@@ -537,3 +537,18 @@
 .terminal-suite .chart-input table {
   min-width: 0;
 }
+
+.skip-workspace {
+  position: fixed; z-index: 1000; top: .5rem; left: .5rem; padding: .75rem;
+  background: var(--tf-bg-surface); color: white; transform: translateY(-160%);
+}
+.skip-workspace:focus { transform: translateY(0); }
+.app-shell[data-density="comfortable"] .nav-item { min-height: 46px; }
+.app-shell[data-density="comfortable"] .page-content :is(th,td) { padding-block: .75rem; }
+.app-shell table { font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  .app-shell .topbar button, .terminal-suite .terminal-action-strip button { min-width: 44px; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *, .app-shell *::before, .app-shell *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
