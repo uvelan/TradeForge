@@ -1,3 +1,4 @@
+import {sessionLevels} from './sessionLevels';
 import {createPortal} from 'react-dom';
 import {useEffect,useMemo,useState} from 'react';
 import {useTimestampFormat,useTimezone} from './timezone';
@@ -68,6 +69,24 @@ function SessionRow({session,rows,step,cutoff,digits,onZone,strip}: {
     previousBounds=sessionBounds(cutoff,session.zone,hours,day);
     previous=eligible(rows,step,cutoff,previousBounds);
   }
+  const [showLevels,setShowLevels]=useWorkspacePreference('levels-v1-'+session.id,'off',['on','off']);
+  const range=bounds&&cutoff>=bounds[1]?bounds:previousBounds;
+  const from=range?.[0],untilLevel=range?.[1];
+  const levels=useMemo(()=>showLevels==='on'&&from!==undefined&&untilLevel!==undefined?
+    sessionLevels(rows,step,cutoff,[from,untilLevel]):undefined,[rows,step,cutoff,from,untilLevel,showLevels]);
+  const high=levels?.high,low=levels?.low;
+  const highAnchor=high?.state==='Active'?high.anchor:undefined,lowAnchor=low?.state==='Active'?low.anchor:undefined;
+  const highPrice=high?.price,lowPrice=low?.price;
+  useEffect(()=>{
+    const ids=['high','low'].map(side=>session.id+'-'+side);
+    for(const [i,anchor,price] of [[0,highAnchor,highPrice],[1,lowAnchor,lowPrice]] as const){
+      if(anchor!==undefined&&price!==undefined){
+        onZone(ids[i],{id:ids[i],kind:'horizontal',color:session.color,visible:true,locked:true,
+          label:session.name+' '+(i===0?'high':'low'),anchors:[{time:anchor,price:price.toFixed(digits)}],created_at:0,updated_at:0});
+      }else onZone(ids[i]);
+    }
+    return ()=>ids.forEach(id=>onZone(id));
+  },[onZone,session,highAnchor,lowAnchor,highPrice,lowPrice,digits]);
   const overlayFirst=killBars[0]?.time;
   const overlayLast=killBars.at(-1)?.time;
   useEffect(()=>{
@@ -86,6 +105,12 @@ function SessionRow({session,rows,step,cutoff,digits,onZone,strip}: {
     <p>{bounds?`${format(bounds[0]*1000)} to ${format(bounds[1]*1000)} · ${duration}`:'Use same-day HH:MM-HH:MM hours outside DST ambiguity.'}</p>
     <p>Observed high / low · {rangeText(observed,digits)}</p>
     <p>Previous observed window{previous.length&&previousBounds?` (${format(previousBounds[0]*1000)})`:''} · {rangeText(previous,digits)}</p>
+    <label><input type="checkbox" checked={showLevels==='on'} onChange={e=>setShowLevels(e.target.checked?'on':'off')}/> Track completed session high and low</label>
+    {showLevels==='on'&&(levels?<div>{(['high','low'] as const).map(side=>{
+      const level=levels[side];
+      return <p key={side}>{session.name} {side} · {level.price.toFixed(digits)} · {level.state} · anchor {format(level.anchor*1000)}
+        {level.available!==undefined&&' · first known '+format(level.available*1000)}</p>;
+    })}</div>:<p>Complete session candles unavailable at this cutoff.</p>)}
     <label>Kill zone (local) <input value={kill} maxLength={11} onChange={event=>saveKill(event.target.value)}/></label>
     <label><input type="checkbox" checked={overlay==='on'} onChange={event=>setOverlay(event.target.checked?'on':'off')}/> Show kill zone</label>
   </section>;
