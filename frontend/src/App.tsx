@@ -1,7 +1,7 @@
 import StatementReconciliation from './StatementReconciliation';
 import {JournalPaper} from './PlanPaper';
 import {snapshotLane} from './snapshotLanes';
-import {type DecisionLocation,SnapshotDetails} from './SnapshotDetails';
+import {type DecisionLocation,SnapshotDetails,ReopenCapture,useCaptureSelection} from './SnapshotDetails';
 import LearningDrill from './LearningDrill';
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import { Crosshair, Eraser,   ListFilter,  Minus,  Activity,Archive,ArrowDownToLine,ArrowRight,ArrowUpRight,BarChart3,BookOpen,BrainCircuit,CalendarClock,CheckCircle2,ChevronRight,Clock3,CloudOff,Database,Download,ExternalLink,FileCheck2,FileText,FlaskConical,FolderOpen,LayoutDashboard,Menu,MoreHorizontal,MoveUpRight,Percent,Plus,Radio,RefreshCw,Settings,ShieldCheck,ShieldAlert,Search,Square,Target,TrendingUp,Upload, X, Zap} from 'lucide-react';
@@ -1090,7 +1090,7 @@ function Planner({refresh,incoming,onConsume,onReview,initialLocation,onLesson,o
         setBusy(true);setError('');
         try{
           await api.addJournal('CHART','No trade · '+plan.symbol,reason.trim(),plan.signal_reference,
-            {snapshot_id:plan.snapshot_id,tags:['no-trade']});
+            {snapshot_id:plan.snapshot_id,tags:['no-trade'],origin:'CHART_PASS'});
           localStorage.removeItem(draftKey);onPassSaved();
         }catch(e){setError((e as Error).message);}finally{setBusy(false);}
       }}>Save pass to journal</button>{error&&<p role="alert">{error}</p>}
@@ -1199,16 +1199,49 @@ function StrategyLab(){
 function Journal({refresh,incoming,clearLink,openSignal,initialEntry,initialContext,openPlan,onReturn}:{onReturn:(location:DecisionLocation)=>void;
   refresh:()=>void;incoming?:SignalRecord;initialEntry?:JournalEntry;initialContext?:JournalContext;clearLink:()=>void;openPlan:(id:string,version:number)=>void;openSignal:(reference:import('./types').SignalReference)=>Promise<void>;
 }){
+  const selection=useCaptureSelection(onReturn);
   const formatDate=useTimestampFormat();
- const [entries,setEntries]=useState<JournalEntry[]>([]);
- const [entryQuery,setEntryQuery]=useState("");
- const [entryKind,setEntryKind]=useState("");
+ const [filters,setFilters]=useState({instrument:'',session:'',setup:'',decision:'',category:'',q:''});
+ const [history,setHistory]=useState<string[]>([]);
+ const [refreshCount,setRefreshCount]=useState(0);
+ const load=useCallback(()=>setRefreshCount(n=>n+1),[]);
+ const changeFilter=(k:keyof typeof filters,v:string)=>{setHistory([]);setFilters({...filters,[k]:v});};
+ const filterLabels={instrument:'Pair',session:'Session',setup:'Setup',kind:'Decision',category:'Filter by category'};
+ type Facet=keyof typeof filterLabels;
+ type Page={items:JournalEntry[];matching:number;total:number;next_cursor:string|null;choices:Record<Facet,string[]>;choice_after:Record<Facet,string|null>};
+ const params=new URLSearchParams(Object.entries(filters).filter(([,v])=>v));
+ if(history.length)params.set('cursor',history[history.length-1]);
+ const query=params.toString();
+ const requestKey=JSON.stringify([query,refreshCount]);
+ const [loaded,setLoaded]=useState<{key:string;page:Page}>();
+ const page=loaded?.key===requestKey?loaded.page:undefined;
+ const [failed,setFailed]=useState<{key:string;message:string}>();
+ const listError=failed?.key===requestKey?failed.message:'';
+ const [extras,setExtras]=useState<Partial<Record<Facet,{items:string[];next:string|null}>>>({});
+ const [optionsError,setOptionsError]=useState('');
+ const [loadingFacet,setLoadingFacet]=useState<Facet>();
+ useEffect(()=>{
+   let active=true;
+   setFailed(undefined);
+   api.get<Page>('/journal/page?'+query).then(value=>{if(active)setLoaded({key:requestKey,page:value});})
+     .catch(reason=>{if(active)setFailed({key:requestKey,message:reason.message});});
+   return ()=>{active=false;};
+ },[query,requestKey]);
+ async function moreChoices(k:Facet,after:string){
+   setLoadingFacet(k);setOptionsError('');
+   try{
+     const next=await api.get<{items:string[];next:string|null}>('/journal/choices?'+new URLSearchParams({field:k,after}));
+     setExtras(current=>({...current,[k]:{items:[...new Set([...(current[k]?.items??[]),...next.items])],next:next.next}}));
+   }catch(reason){setOptionsError((reason as Error).message);}
+   finally{setLoadingFacet(undefined);}
+ }
+
  const [tags,setTags]=useState('');
  const [revisionEntry,setRevisionEntry]=useState<JournalEntry>();
  useEffect(()=>setRevisionEntry(undefined),[initialContext]);
  const [focusEntry,setFocusEntry]=useState(initialEntry);
  useEffect(()=>setFocusEntry(initialEntry),[initialEntry]);const [title,setTitle]=useState('');const [content,setContent]=useState('');const [kind,setKind]=useState(incoming||initialContext?.snapshot_id?'CHART':'T');const [error,setError]=useState('');const [message,setMessage]=useState('');const [busy,setBusy]=useState(false);
- const load=useCallback(()=>api.journal().then(setEntries).catch(e=>setError(e.message)),[]);useEffect(()=>{void load()},[load]);
+
  async function add(){setBusy(true);setError('');try{const e=await api.addJournal(kind,title,content,revisionEntry?.signal_reference??(incoming?{event_key:incoming.event_key,status:incoming.status}:undefined),{
    snapshot_id:revisionEntry?.snapshot_id??initialContext?.snapshot_id,plan_reference:revisionEntry?.plan_reference??initialContext?.plan_reference,
    supersedes:revisionEntry?.id,tags:tags.split(',').map(tag=>tag.trim()).filter(Boolean),
@@ -1226,21 +1259,36 @@ function Journal({refresh,incoming,clearLink,openSignal,initialEntry,initialCont
    <h3>{focusEntry.id} · {focusEntry.title}</h3><p>{focusEntry.content}</p>
    <button className="text-button" onClick={()=>setFocusEntry(undefined)}>Close selected entry</button></div>}
    <div className="research-controls">
-     <label>Search journal<input value={entryQuery} onChange={event=>setEntryQuery(event.target.value)}/></label>
-     <label>Filter by category<select value={entryKind} onChange={event=>setEntryKind(event.target.value)}>
-       <option value="">All</option>{['T','Q','CHART','RM','M','R'].map(value=><option key={value}>{value}</option>)}
-     </select></label>
-   </div><SectionTitle eyebrow="CUMULATIVE TIMELINE" title="Learning history" action={<Badge tone="neutral">{entries.length} entries</Badge>}/><div className="journal-feed">{entries.filter(item=>(!entryKind||entryKind===item.kind)&&[item.id,item.title,item.content,...(item.tags??[])].some(value=>value.toLowerCase().includes(entryQuery.trim().toLowerCase()))).map(e=><div className="journal-item" key={e.id}><div className="journal-rail"><div className="journal-dot"/></div><div><span className="mono tag-id">{e.id}</span><h4>{e.title}</h4><p>{e.content}</p>
+     {(Object.keys(filterLabels) as Facet[]).map(k=>{
+       const field=k==='kind'?'decision':k;
+       const values=new Set([...(loaded?.page.choices[k]??[]),...(extras[k]?.items??[])]);
+       if(filters[field])values.add(filters[field]);
+       const after=extras[k]?extras[k]?.next:page?.choice_after[k];
+       return <span key={k}><label>{filterLabels[k]}<select aria-label={filterLabels[k]} value={filters[field]} onChange={e=>changeFilter(field,e.target.value)}>
+         <option value="">All</option>{[...values].map(v=><option key={v}>{v}</option>)}</select></label>
+         {after&&<button disabled={Boolean(loadingFacet)} className="small-tool" onClick={()=>void moreChoices(k,after)}>More {filterLabels[k].toLowerCase()} choices</button>}</span>;
+     })}
+     <label>Search journal<input value={filters.q} maxLength={256} onChange={e=>changeFilter('q',e.target.value)}/></label>
+     {optionsError&&<span role="alert">{optionsError}</span>}
+   </div><SectionTitle eyebrow="CUMULATIVE TIMELINE" title="Learning history" action={page&&<Badge tone="neutral">{page.matching} of {page.total} entries</Badge>}/>
+   {listError?<p role="alert">{listError} <button onClick={load}>Retry journal</button></p>:!page&&<p role="status">Loading journal…</p>}
+   {(history.length>0||page?.next_cursor)&&<nav aria-label="Journal pages">
+     <button disabled={!history.length} onClick={()=>setHistory(h=>h.slice(0,-1))}>Previous page</button>
+     <span> Page {history.length+1} </span><button disabled={!page?.next_cursor} onClick={()=>page?.next_cursor&&setHistory([...history,page.next_cursor])}>Next page</button></nav>}
+   <div className="journal-feed">{page?.items.map(e=><div className="journal-item" key={e.id}><div className="journal-rail"><div className="journal-dot"/></div><div><span className="mono tag-id">{e.id}</span><h4>{e.title}</h4><p>{e.content}</p>
+ {e.decision_summary&&<p>{[e.decision_summary.kind,e.decision_summary.instrument,e.decision_summary.setup,e.decision_summary.session,e.decision_summary.source].filter(Boolean).join(' · ')}
+   {e.decision_summary.cutoff!=null&&' · Decision cutoff '+formatDate(e.decision_summary.cutoff*1000)}</p>}
+ {e.decision_summary?.can_reopen&&e.snapshot_id&&<ReopenCapture id={e.snapshot_id} selection={selection}/>}
  {e.tags?.length?<small>{e.tags.join(' · ')}</small>:null}
  {e.supersedes&&<small>Supersedes {e.supersedes}</small>}
  {e.plan_reference&&<button className="text-button" onClick={()=>openPlan(e.plan_reference!.trade_id,e.plan_reference!.version)}>
    Open linked plan v{e.plan_reference.version}</button>}
  {e.plan_reference&&<JournalPaper trade={e.plan_reference.trade_id} version={e.plan_reference.version}/>}
- {e.snapshot_id&&<SnapshotDetails id={e.snapshot_id} onReturn={onReturn}/>}
+ {e.snapshot_id&&<SnapshotDetails id={e.snapshot_id} selection={selection}/>}
  {e.snapshot_id&&<a className="text-button" href={`/research/api/chart-snapshots/${e.snapshot_id}/image`} target="_blank" rel="noreferrer">Open chart capture</a>}
- {!entries.some(item=>item.supersedes===e.id)&&<button className="text-button" onClick={()=>{
+ {!e.is_superseded&&<button className="text-button" onClick={()=>{
    setRevisionEntry(e);setKind(e.kind);setTitle(e.title);setContent(e.content);setTags(e.tags?.join(', ')??'');
- }}>Revise entry</button>}{e.signal_reference&&<button className="text-button" onClick={()=>void openSignal(e.signal_reference!).catch(reason=>setError(reason.message))}>Open linked signal revision</button>}<small>{formatDate(e.created_at)}</small></div></div>)}{!entries.length&&<Empty icon={<BookOpen/>} title="Build your knowledge base" body="Start a topic (T) or a question (Q); every entry receives a stable ID."/>}</div></Card></div>
+ }}>Revise entry</button>}{e.signal_reference&&<button className="text-button" onClick={()=>void openSignal(e.signal_reference!).catch(reason=>setError(reason.message))}>Open linked signal revision</button>}<small>{formatDate(e.created_at)}</small></div></div>)}{page&&page.total>0&&!page.items.length&&<p role="status">No entries match these filters.</p>}{page?.total===0&&<Empty icon={<BookOpen/>} title="Build your knowledge base" body="Start a topic (T) or a question (Q); every entry receives a stable ID."/>}</div></Card></div>
  </>
 }
 

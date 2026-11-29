@@ -58,6 +58,7 @@ class Outcome(BaseModel):
     notes: str=Field(default='',max_length=5000)
 
 class JournalInput(BaseModel):
+    origin: Literal["CHART_PASS"] | None = None
     snapshot_id: SnapshotId | None = None
     plan_reference: PlanReference | None = None
     supersedes: str | None = Field(default=None,pattern=r"^(T|Q|CHART|RM|M|R)-[0-9]{5,}$")

@@ -1,0 +1,24 @@
+{
+  "counts": {
+    "journal_entries": 501,
+    "chart_snapshots": 2,
+    "trades": 1,
+    "trade_events": 1,
+    "plan_paper_events": 0,
+    "imported_fills": 0
+  },
+  "pairs": [
+    "All",
+    "EURUSD"
+  ],
+  "question": "Q-00499\nControlled topic 499\n\nQuestion without a recorded decision.\n\nPass\n\nno-trade\nRevise entry\n1 Jan, 05:30",
+  "change": {
+    "from": 1794576000,
+    "to": 1794574800,
+    "id": "4012708e8b63fafdd122e749aae52e1a3fea7bf663a8b0c94b5c517ecd49dcac"
+  },
+  "open": "2026-11-13T13:00:00.000Z",
+  "detail": 409,
+  "shortcutCaptureReads": 0,
+  "visibleTotal": 500
+}
