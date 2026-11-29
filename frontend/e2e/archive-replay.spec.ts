@@ -60,6 +60,20 @@ async function openRange(page:Page, day = '2026-01-05', minutes = 17) {
   await page.getByRole('button',{name:'Load saved range'}).press('Enter');
 }
 
+test('completed London range rewinds its high to the original unswept price',async({page})=>{
+  const session=capture();
+  await page.route('**/research/api/replay/sessions',route=>route.fulfill({status:201,json:session}));
+  await openArchive(page,{'session-v1-london':'06:05-06:10','levels-v1-london':'on'});
+  await openRange(page);
+  await page.getByRole('button',{name:'Freeze range for replay'}).click();
+  const sessions=page.locator('details').filter({has:page.locator('summary').filter({hasText:/^Sessions ·/})}).last();
+  await sessions.locator('summary').first().click();
+  const text=sessions.getByText(/London high · 1.14100/);
+  await expect(text).toContainText('Pierced without reclaim');
+  await page.getByRole('region',{name:'Historical replay'}).getByRole('button',{name:'Restart',exact:true}).click();
+  await expect(text).toContainText('Active');
+});
+
 test('inspects and restores the selected frozen candle without exposing out-of-cutoff bars',async({page})=>{
   const session = capture();
   const captured = Promise.withResolvers<void>();
@@ -522,18 +536,4 @@ test('primary decision levels cancel without writes and seed all three graphical
   expect((await post).postDataJSON()).toMatchObject({symbol:'EURUSD',timeframe:'M5',snapshot_id:'capture-'+ref.time,
     entry:prices[0],stop:prices[1],target:prices[2]});
   expect(writes).toEqual(['/research/api/trades']);
-});
-
-test('completed London range rewinds its high to the original unswept price',async({page})=>{
-  const session=capture();
-  await page.route('**/research/api/replay/sessions',route=>route.fulfill({status:201,json:session}));
-  await openArchive(page,{'session-v1-london':'06:05-06:10','levels-v1-london':'on'});
-  await openRange(page);
-  await page.getByRole('button',{name:'Freeze range for replay'}).click();
-  const sessions=page.locator('details').filter({has:page.locator('summary').filter({hasText:/^Sessions ·/})}).last();
-  await sessions.locator('summary').first().click();
-  const text=sessions.getByText(/London high · 1.14100/);
-  await expect(text).toContainText('Pierced without reclaim');
-  await page.getByRole('region',{name:'Historical replay'}).getByRole('button',{name:'Restart',exact:true}).click();
-  await expect(text).toContainText('Active');
 });
