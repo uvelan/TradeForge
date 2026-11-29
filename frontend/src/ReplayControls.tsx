@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useState, useRef} from 'react';
 import {markNormalizedCandles, normalizeCandles} from './candleSeriesSync';
 import type {Candle, CandleResponse} from './types';
 
@@ -89,6 +89,8 @@ export function ReplayControls({candles,cutoffs,index,onSeek,onExit,step,initial
 }) {
   const [playing,setPlaying] = useState(false);
   useEffect(()=>{if(pauseRequested)setPlaying(false);},[pauseRequested]);
+  const [clock,setClock]=useState<'bars'|'elapsed'>('bars');
+  const anchor=useRef<{wall:number;market:number}|null>(null);
   const [speed,setSpeed] = useState(1);
   const [jump,setJump] = useState('');
   const [jumpError,setJumpError] = useState('');
@@ -99,10 +101,29 @@ export function ReplayControls({candles,cutoffs,index,onSeek,onExit,step,initial
   const last = count - 1;
   const seek = (next:number) => {setPlaying(false);onSeek(Math.max(0,Math.min(last,next)));};
   useEffect(()=>{
-    if (!playing || index>=last) return;
-    const timer = window.setTimeout(()=>onSeek(index+1),750/speed);
+    if (!playing || index>=last) {
+      anchor.current=null;
+      if(playing)setPlaying(false);
+      return;
+    }
+    if(clock==='bars'){
+      const timer=window.setTimeout(()=>onSeek(index+1),750/speed);
+      return ()=>window.clearTimeout(timer);
+    }
+    const timeAt=(i:number)=>cutoffs?.[i]??candles[i].available_at??candles[i].time+step;
+    const origin=anchor.current??{wall:performance.now(),market:timeAt(index)};
+    anchor.current=origin;
+    let timer:number;
+    function schedule(){
+      const now=origin.market+(performance.now()-origin.wall)*speed/1000;
+      let due=index;
+      while(due<last && timeAt(due+1)<=now)due++;
+      if(due>index){onSeek(due);return;}
+      timer=window.setTimeout(schedule,Math.min(2_000_000_000,Math.ceil((timeAt(index+1)-now)*1000/speed)));
+    }
+    schedule();
     return ()=>window.clearTimeout(timer);
-  },[playing,index,last,speed,onSeek]);
+  },[playing,index,last,speed,onSeek,clock,cutoffs,candles,step]);
   useEffect(()=>{
     function shortcut(event:KeyboardEvent) {
       if (event.repeat || event.defaultPrevented || (event.target instanceof Element &&
@@ -131,7 +152,10 @@ export function ReplayControls({candles,cutoffs,index,onSeek,onExit,step,initial
     <button className="small-tool" disabled={index>=last} onClick={()=>setPlaying(index<last&&!playing)}>{playing&&index<last?'Pause':'Play'}</button>
     <button className="small-tool" disabled={index>=last} onClick={()=>seek(index+1)}>Next candle</button>
     <button className="small-tool" disabled={index>=last} onClick={()=>seek(last)}>Last candle</button>
-    <label>Speed <select value={speed} onChange={event=>setSpeed(Number(event.target.value))}>{[0.5,1,2,5,10].map(rate=><option key={rate}>{rate}</option>)}</select></label>
+    <label>Playback clock <select value={clock} onChange={event=>{
+      setPlaying(false);setClock(event.target.value==='elapsed'?'elapsed':'bars');
+    }}><option value="bars">Step by observation</option><option value="elapsed">Elapsed market time</option></select></label>
+    <label>Speed <select value={speed} onChange={event=>{if(clock==='elapsed')setPlaying(false);setSpeed(Number(event.target.value));}}>{[0.5,1,2,5,10].map(rate=><option key={rate}>{rate}</option>)}</select></label>
     <label className="replay-seek">Replay timeline <input type="range" min={0} max={last} value={index} onChange={event=>seek(Number(event.target.value))}/></label>
     <output>{index+1} / {count} {cutoff!==undefined&&new Date(cutoff*1000).toISOString()}</output>
     {cutoffs && index===last && count>candles.length && <span>End of the requested range</span>}

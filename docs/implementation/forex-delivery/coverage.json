@@ -1,0 +1,305 @@
+{
+  "source": "registered Dukascopy Parquet; modeled nominal close for BID candles",
+  "dates": [
+    {
+      "date": "2026-11-09",
+      "primary": {
+        "id": "5857ff8df129c59dc9f92a20f85d2bb0c58225328ee4ca115a93d249e3308783",
+        "sha256": "c830c3475967a004992f22436d1f182e6b77b962cfe9360df86928d396385e96",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "feed_id": "dukascopy-web-m1-v1",
+        "first_time": "2026-11-09T00:00:00+00:00",
+        "last_time": "2026-11-09T23:59:00+00:00"
+      },
+      "peer": {
+        "id": "fa206b3f8f3b4305cb7a019d5813d4e5b35a81928382ffc1183c240372fb78ef",
+        "sha256": "1fc7759e527e0f67a4c0430234780d73bb80e0d468bcfe923053df647e5ad366",
+        "symbol": "GBPUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "feed_id": "dukascopy-web-m1-v1",
+        "first_time": "2026-11-09T00:00:00+00:00",
+        "last_time": "2026-11-09T23:59:00+00:00"
+      },
+      "primary_count": 1437,
+      "peer_count": 1435,
+      "paired_count": 1433,
+      "candidate_counts": {
+        "FAILED": 8
+      },
+      "london_window": [
+        1794218400,
+        1794219300
+      ],
+      "missing_paired_opens": []
+    },
+    {
+      "date": "2026-11-10",
+      "primary": {
+        "id": "e2cbd6a9139b69211b80ce5c77abf267c280de63dca1a20dbcba5f89368634bd",
+        "sha256": "61ef0bbc2262b9e859f56d202de4c0777a5a6524dfd9dc261434b75721771e1d",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "feed_id": "dukascopy-web-m1-v1",
+        "first_time": "2026-11-10T00:00:00+00:00",
+        "last_time": "2026-11-10T23:59:00+00:00"
+      },
+      "peer": {
+        "id": "4ee8cd31b8e13be20347d97115e493d13772c4b3f8d3fc560d3b273b5e53d419",
+        "sha256": "c9352c167a5bc7f31418734fb22f2d5b246ad4ca6a7d50d0f17225566f741ddc",
+        "symbol": "GBPUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "feed_id": "dukascopy-web-m1-v1",
+        "first_time": "2026-11-10T00:00:00+00:00",
+        "last_time": "2026-11-10T23:59:00+00:00"
+      },
+      "primary_count": 1433,
+      "peer_count": 1435,
+      "paired_count": 1429,
+      "candidate_counts": {
+        "FAILED": 6
+      },
+      "london_window": [
+        1794304800,
+        1794305700
+      ],
+      "missing_paired_opens": []
+    },
+    {
+      "date": "2026-11-11",
+      "primary": {
+        "id": "8ba6dbcf4cab08a5d4e4e504de792c8d46c6663ec34b4637c1525311d31764c6",
+        "sha256": "d99e5d4db40c068051b0f061fcb9ea0ed7cb2f82cbac85570246f0f3e28fc856",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "feed_id": "dukascopy-web-m1-v1",
+        "first_time": "2026-11-11T00:00:00+00:00",
+        "last_time": "2026-11-11T23:59:00+00:00"
+      },
+      "peer": {
+        "id": "d5c1d2149080d9dead8d5dd51325e1d59f1f509a036ab30c21a6cd1790766a0c",
+        "sha256": "94f7b9623632df54c29e9bbb5d90cc0602a37ace0530b6936820daf43340dbc4",
+        "symbol": "GBPUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "feed_id": "dukascopy-web-m1-v1",
+        "first_time": "2026-11-11T00:00:00+00:00",
+        "last_time": "2026-11-11T23:59:00+00:00"
+      },
+      "primary_count": 1438,
+      "peer_count": 1435,
+      "paired_count": 1434,
+      "candidate_counts": {
+        "FAILED": 8
+      },
+      "london_window": [
+        1794391200,
+        1794392100
+      ],
+      "missing_paired_opens": []
+    },
+    {
+      "date": "2026-11-12",
+      "primary": {
+        "id": "2bf3a4ec7a539509db3b7ce9797a8f5b7fbdee6df30aeebc14da7a19abb32c75",
+        "sha256": "6e4a82a08ab8483a613a8a4b55a80ef7b149ac75b60ad203b437d6920c2965fa",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "feed_id": "dukascopy-web-m1-v1",
+        "first_time": "2026-11-12T00:00:00+00:00",
+        "last_time": "2026-11-12T23:58:00+00:00"
+      },
+      "peer": {
+        "id": "b5db8bd345060a2e25ef9dfcff470c4985cf002f75c0e7e053e8dcdc129f26d1",
+        "sha256": "a53a51f861a8231f7cf2189dbf8aed3f211ebfee29a30b5802b503ce73c2d68b",
+        "symbol": "GBPUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "feed_id": "dukascopy-web-m1-v1",
+        "first_time": "2026-11-12T00:00:00+00:00",
+        "last_time": "2026-11-12T23:59:00+00:00"
+      },
+      "primary_count": 1436,
+      "peer_count": 1436,
+      "paired_count": 1432,
+      "candidate_counts": {
+        "FAILED": 4
+      },
+      "london_window": [
+        1794477600,
+        1794478500
+      ],
+      "missing_paired_opens": []
+    },
+    {
+      "date": "2026-11-13",
+      "primary": {
+        "id": "6d36dccb1163bec3a3a41dce9667109b139d5c31b8f1f319e207baedee3431ee",
+        "sha256": "31ff002aed2e30215513334e8ca322cd53d7fb4f399dd37c489b09737ca7a015",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "feed_id": "dukascopy-web-m1-v1",
+        "first_time": "2026-11-13T00:00:00+00:00",
+        "last_time": "2026-11-13T21:59:00+00:00"
+      },
+      "peer": {
+        "id": "5573dc1388325a1a09d053c0b9a5f01cd625e10de7e0581d8a606cf430000733",
+        "sha256": "c78281a20c9f23703061a2edb4f70e5288fab22c09d473ab385b1a724ea64aff",
+        "symbol": "GBPUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "feed_id": "dukascopy-web-m1-v1",
+        "first_time": "2026-11-13T00:00:00+00:00",
+        "last_time": "2026-11-13T21:59:00+00:00"
+      },
+      "primary_count": 1320,
+      "peer_count": 1320,
+      "paired_count": 1320,
+      "candidate_counts": {
+        "FAILED": 10
+      },
+      "london_window": [
+        1794564000,
+        1794564900
+      ],
+      "missing_paired_opens": []
+    },
+    {
+      "date": "2026-11-16",
+      "primary": {
+        "id": "5c9f312ac2a3e600df0ed7a766c3d8ec126789d26acc4bf39c601c08f948d0bc",
+        "sha256": "895da62f8035c6a4799d475e5494bff592fe657cb7d4dcf1a2edcd015a801ba8",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "feed_id": "dukascopy-web-m1-v1",
+        "first_time": "2026-11-16T00:00:00+00:00",
+        "last_time": "2026-11-16T23:58:00+00:00"
+      },
+      "peer": {
+        "id": "0e4cb47e35b32bb7706595c9f1916a1ff54b2cab7f28e397b6e7d95a9d7ca3da",
+        "sha256": "02c10b5d005443d762c79fd2c8c04a85029ff47e19ae074f8ffe298f808036af",
+        "symbol": "GBPUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "feed_id": "dukascopy-web-m1-v1",
+        "first_time": "2026-11-16T00:00:00+00:00",
+        "last_time": "2026-11-16T23:59:00+00:00"
+      },
+      "primary_count": 1439,
+      "peer_count": 1439,
+      "paired_count": 1438,
+      "candidate_counts": {
+        "FAILED": 7
+      },
+      "london_window": [
+        1794823200,
+        1794824100
+      ],
+      "missing_paired_opens": []
+    },
+    {
+      "date": "2026-11-17",
+      "primary": {
+        "id": "c07ba1902596db1e2d24442cb50fcfade7fc2088c21f52c2991bd367453c2ad9",
+        "sha256": "8a4607d768b0c2c3768f4034c1fa44a497fc783f1eb8791adaa9e051e11695c5",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "feed_id": "dukascopy-web-m1-v1",
+        "first_time": "2026-11-17T00:00:00+00:00",
+        "last_time": "2026-11-17T23:59:00+00:00"
+      },
+      "peer": {
+        "id": "3e207fbfef644290646375603d76552368b69778a1d0b19aeca7de721057bdd3",
+        "sha256": "c1d0413ff15f450bafec237dafd6e1008203462efe0a842abb7d763e09a0b727",
+        "symbol": "GBPUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "feed_id": "dukascopy-web-m1-v1",
+        "first_time": "2026-11-17T00:00:00+00:00",
+        "last_time": "2026-11-17T23:59:00+00:00"
+      },
+      "primary_count": 1440,
+      "peer_count": 1437,
+      "paired_count": 1437,
+      "candidate_counts": {
+        "FAILED": 9
+      },
+      "london_window": [
+        1794909600,
+        1794910500
+      ],
+      "missing_paired_opens": []
+    },
+    {
+      "date": "2026-11-18",
+      "primary": {
+        "id": "089975ac99528fe2eb78654bdd483d1aeca5c58883fcbecbe8f760c83a81a2f7",
+        "sha256": "40384cd7efc21b86454515001c9b539346998641195fd47fe06f849dcb60aed4",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "feed_id": "dukascopy-web-m1-v1",
+        "first_time": "2026-11-18T00:00:00+00:00",
+        "last_time": "2026-11-18T23:59:00+00:00"
+      },
+      "peer": {
+        "id": "bc436b9c5ae4ea9589a5de76b7293c689a3ee2ead09e06d2ada1c816bf15f48e",
+        "sha256": "9faeef167f56d47d64f883660e64437d9edb536e1da8da868ea419ec5bfedaef",
+        "symbol": "GBPUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "feed_id": "dukascopy-web-m1-v1",
+        "first_time": "2026-11-18T00:00:00+00:00",
+        "last_time": "2026-11-18T23:59:00+00:00"
+      },
+      "primary_count": 1440,
+      "peer_count": 1435,
+      "paired_count": 1435,
+      "candidate_counts": {
+        "FAILED": 4
+      },
+      "london_window": [
+        1794996000,
+        1794996900
+      ],
+      "missing_paired_opens": []
+    }
+  ],
+  "quote_partitions": [
+    {
+      "id": "713b347197c528d5d92242630e3369924152e83e7e9728079ef22a39c32170e2",
+      "sha256": "ca71608096bb6ec870c2a621d761910f0d9a45d7d9ce7fe9e99569ef983e6276",
+      "symbol": "EURUSD",
+      "timeframe": null,
+      "price_basis": "BID_ASK_UNITS",
+      "feed_id": "dukascopy-bi5-v2",
+      "first_time": "2025-11-13T13:00:00+00:00",
+      "last_time": "2025-11-13T13:59:55+00:00",
+      "count": 3171,
+      "first_ms": 1763038800089,
+      "last_ms": 1763042395096
+    },
+    {
+      "id": "8c201493b65ef8c53da08c0ba53cbb54b6d435d0ff33a38365e13fdbd42f5a02",
+      "sha256": "6944703b23da14f4727177baab237abc04c36cb502a2f95db97e4493dd11e5c8",
+      "symbol": "EURUSD",
+      "timeframe": null,
+      "price_basis": "BID_ASK_UNITS",
+      "feed_id": "dukascopy-bi5-v2",
+      "first_time": "2025-11-13T14:00:00+00:00",
+      "last_time": "2025-11-13T14:59:59+00:00",
+      "count": 5465,
+      "first_ms": 1763042400728,
+      "last_ms": 1763045999825
+    }
+  ]
+}

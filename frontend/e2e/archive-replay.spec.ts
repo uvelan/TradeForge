@@ -1,6 +1,6 @@
 import {installProbe} from './workspace-probe';
 import {expect, test, type Page} from '@playwright/test';
-import type {Candle, ReplaySelection, ReplaySession, Timeframe} from '../src/types';
+import type {Candle, ReplaySession, Timeframe} from '../src/types';
 
 const start = Date.parse('2026-01-05T06:00:00Z') / 1000;
 const partition = {id:'frozen-test-partition',sha256:'f'.repeat(64)};
@@ -60,6 +60,20 @@ async function openRange(page:Page, day = '2026-01-05', minutes = 17) {
   await page.getByRole('button',{name:'Load saved range'}).press('Enter');
 }
 
+test('completed London range rewinds its high to the original unswept price',async({page})=>{
+  const session=capture();
+  await page.route('**/research/api/replay/sessions',route=>route.fulfill({status:201,json:session}));
+  await openArchive(page,{'session-v1-london':'06:05-06:10','levels-v1-london':'on'});
+  await openRange(page);
+  await page.getByRole('button',{name:'Freeze range for replay'}).click();
+  const sessions=page.locator('details').filter({has:page.locator('summary').filter({hasText:/^Sessions ·/})}).last();
+  await sessions.locator('summary').first().click();
+  const text=sessions.getByText(/London high · 1.14100/);
+  await expect(text).toContainText('Pierced without reclaim');
+  await page.getByRole('region',{name:'Historical replay'}).getByRole('button',{name:'Restart',exact:true}).click();
+  await expect(text).toContainText('Active');
+});
+
 test('inspects and restores the selected frozen candle without exposing out-of-cutoff bars',async({page})=>{
   const session = capture();
   const captured = Promise.withResolvers<void>();
@@ -84,10 +98,7 @@ test('inspects and restores the selected frozen candle without exposing out-of-c
   await page.route('**/replay/sessions/'+session.id,route=>route.fulfill({json:session}));
   await page.route('**/replay/sessions/'+session.id+'/checkpoint',route=>{
     session.checkpoint=route.request().postDataJSON();
-    const expected:{position:number;bookmarks:number[];selected:ReplaySelection}={
-      position:0,bookmarks:[],selected:{view:'4',time:start+300},
-    };
-    expect(session.checkpoint).toEqual(expected);
+    expect(session.checkpoint).toEqual({position:0,bookmarks:[],selected:null});
     return route.fulfill({json:{ok:true}});
   });
   await openArchive(page);
@@ -135,10 +146,12 @@ test('inspects and restores the selected frozen candle without exposing out-of-c
   await expect(layout).toHaveValue('1');
   await page.getByRole('combobox',{name:'Resume saved replay'}).press('End');
   await expect(layout).toHaveValue('4');
-  await expect(picker).toHaveValue('4');
+  await expect(picker).toHaveValue('primary');
   await expect(page.getByRole('combobox',{name:'H1 chart pane'}).locator('option[value="2"]')).toHaveText(/GBPUSD/);
-  await expect(selected).toContainText('The selected candle is beyond the replay cutoff.');
+  await expect(selected).toContainText('1.14010');
   await controls.getByRole('button',{name:'Last candle'}).press('Enter');
+  await picker.selectOption('4');
+  await slider.press('ArrowLeft');
   await expect(slider).toHaveAttribute('aria-valuetext',stamp(start+300));
   await expect(selected.getByLabel('Selected candle OHLC')).toContainText('2014.000');
 });
@@ -522,4 +535,35 @@ test('primary decision levels cancel without writes and seed all three graphical
   expect((await post).postDataJSON()).toMatchObject({symbol:'EURUSD',timeframe:'M5',snapshot_id:'capture-'+ref.time,
     entry:prices[0],stop:prices[1],target:prices[2]});
   expect(writes).toEqual(['/research/api/trades']);
+});
+
+test('elapsed market clock waits through closures and releases coincident cutoffs together',async({page})=>{
+  const friday=Date.parse('2026-01-09T22:00:00Z')/1000;
+  const sunday=friday+48*3600+300;
+  const session=capture(friday-600);
+  session.market.candles=session.market.candles.map((bar,i)=>({...bar,
+    time:[friday-600,friday-300,sunday-300][i],available_at:i===0?friday:sunday}));
+  session.market.replay_cutoffs=[friday,sunday,sunday];
+  session.views={};
+  session.request={start:friday-600,end:sunday,window_bars:5000};
+  await page.route('**/research/api/replay/sessions',route=>route.fulfill({status:201,json:session}));
+  await openArchive(page,{'chart-views':'1'});
+  await page.getByLabel('From UTC',{exact:true}).fill('2026-01-09');
+  await page.getByLabel('Until UTC (exclusive)',{exact:true}).fill('2026-01-11');
+  await page.getByLabel('From time (UTC)',{exact:true}).fill('21:50');
+  await page.getByLabel('Until time (UTC)',{exact:true}).fill('22:05');
+  await page.getByRole('button',{name:'Load saved range'}).click();
+  await page.getByRole('button',{name:'Freeze range for replay'}).click();
+  const controls=page.getByRole('region',{name:'Historical replay'});
+  await controls.getByRole('button',{name:'Restart',exact:true}).click();
+  await controls.getByLabel('Playback clock').selectOption('elapsed');
+  await controls.getByLabel('Speed').selectOption('10');
+  await page.clock.install();
+  await controls.getByRole('button',{name:'Play',exact:true}).click();
+  await page.clock.fastForward((sunday-friday)*100-1000);
+  await expect(controls.locator('output')).toContainText('1 / 3');
+  await page.clock.fastForward(1100);
+  await expect(controls.locator('output')).toContainText('3 / 3');
+  await controls.getByRole('button',{name:'Previous candle'}).click();
+  await expect(controls.locator('output')).toContainText('2 / 3');
 });

@@ -78,6 +78,17 @@ def linked_signal(db, plan: TradePlan) -> dict | None:
         return None
     provenance = signal["provenance"]
     if plan.symbol not in {provenance[side]["symbol"] for side in ("primary", "comparison")} or plan.timeframe != provenance["timeframe"]:
+        # A London M1 plan may cite its higher-timeframe scan only through the
+        # exact replay and chart capture that established this handoff.
+        capture=resolve_snapshot(db,plan.snapshot_id)
+        meta=capture[0] if capture else {}
+        bookmark=meta.get("decision_replay") or {}
+        if plan.symbol=="EURUSD" and plan.timeframe=="M1" and bookmark.get("view")=="primary":
+            session=verified_decision_session(db,bookmark["session_id"])
+            origin=session["request"].get("london_origin")
+            if (origin and origin["signal_reference"]==plan.signal_reference.model_dump()
+                    and meta.get("cutoff") is not None and origin["cutoff"]<=meta["cutoff"]):
+                return signal
         raise HTTPException(422, "Signal instrument or timeframe differs from the plan")
     return signal
 

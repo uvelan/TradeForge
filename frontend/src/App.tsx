@@ -1,3 +1,4 @@
+import {LondonSetup} from './LondonSetup';
 import StatementReconciliation from './StatementReconciliation';
 import {JournalPaper} from './PlanPaper';
 import {snapshotLane} from './snapshotLanes';
@@ -13,7 +14,7 @@ import {useBinanceCandles} from './useBinanceCandles';
 import './style.css';
 import './workspace.css';
 import './terminalWorkspace.css';
-import {TerminalSurface, ChartJournal, ChartPassEditor} from './TerminalSurface';
+import {TerminalSurface, ChartJournal, ChartPassEditor, DecisionTags} from './TerminalSurface';
 import {useStableCandles} from './candleSeriesSync';
 import {TERMINAL_DRAWING_SHORTCUTS,TERMINAL_SHORTCUT_GUIDE,isEditableOrModalElement,resolveTerminalShortcut} from './terminalKeyboard';
 import {mergeMt5Candles,subscribeMt5Live,type Mt5TransportMode} from './mt5Stream';
@@ -125,11 +126,13 @@ function App(){
     }
   }
   const planner=<Planner refresh={refresh} openSignal={openSignal} initialLocation={planLocation} onPassSaved={()=>go('journal')} onLesson={(plan_reference,snapshot_id)=>journalFrom({plan_reference,snapshot_id})} incoming={incomingPlan} onConsume={()=>setIncomingPlan(undefined)} onReview={id=>{setReviewPlan(id);go("ai");}}/>;
+  const [density,setDensity]=useWorkspacePreference<'compact'|'comfortable'>('density','compact',['compact','comfortable']);
   const [railOpen,setRailOpen]=useState(false);
-  return <div className={'app-shell '+(section==='terminal'?'terminal-shell '+(railOpen?'nav-wide':'nav-rail'):'')}>
+  return <div data-density={density} className={'app-shell '+(section==='terminal'?'terminal-shell '+(railOpen?'nav-wide':'nav-rail'):'')}>
+    <a className="skip-workspace" href="#workspace-content">Skip to workspace content</a>
     <aside className={'sidebar '+(sidebar?'side-open':'')}>
       <div className="brand"><div className="brand-mark"><TrendingUp size={20} strokeWidth={2.5}/></div><div><strong>Trade<span>Forge</span></strong><small>RESEARCH TERMINAL</small></div></div>
-      <div className="workspace-name"><div className="workspace-avatar">TF</div><div className="workspace-text"><strong>Personal Workspace</strong><span>Local desktop environment</span></div><ChevronRight size={15} className="faint"/></div>
+      <div className="workspace-name"><div className="workspace-avatar">TF</div><div className="workspace-text"><strong>Personal Workspace</strong><span>Local desktop environment</span></div></div>
       <div className="nav-category">WORKSPACE</div><nav>{menu.slice(0,6).map(m=><button className={'nav-item '+(section===m.id?'selected':'')} key={m.id} aria-label={m.name} title={m.name} onClick={()=>go(m.id)}><m.icon size={18} strokeWidth={1.8}/><span>{m.name}</span>{m.id==='ai'&&<span className="tiny-pulse"/>}</button>)}</nav>
       <div className="nav-category nav-category-second">LIBRARY & CONFIG</div><nav>{menu.slice(6).map(m=><button className={'nav-item '+(section===m.id?'selected':'')} key={m.id} aria-label={m.name} title={m.name} onClick={()=>go(m.id)}><m.icon size={18} strokeWidth={1.8}/><span>{m.name}</span></button>)}</nav>
       <div className="sidebar-bottom">
@@ -148,10 +151,10 @@ function App(){
         ]}/><div className="topbar-mode"><span className="dot green"/> LOCAL MODE</div><div className="topbar-sep"/><span className="topbar-date"><CalendarClock size={16}/> {new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:zone})}</span><button className="icon-btn" aria-label="Refresh data" onClick={refresh}><RefreshCw size={17}/></button><div className="top-avatar">U</div></div>
       </header>
       {backendError&&<div className="error-banner" role="alert"><CloudOff size={18}/><span>API offline: {backendError}. Start the API using <code>start-api.ps1</code>.</span><button type="button" className="small-tool" onClick={refresh}>Retry</button></div>}
-      <div className="page-content" key={section}>
-      {section==='overview'&&<Dashboard overview={overview} loading={overviewLoading} error={backendError} onRetry={refresh} go={go}/>}
+      <div className="page-content" id="workspace-content" tabIndex={-1} key={section}>
+      {section==='overview'&&<Dashboard onReplay={openChart} overview={overview} loading={overviewLoading} error={backendError} onRetry={refresh} go={go}/>}
       {section==='terminal'&&<Terminal expanded onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/>}
-      {section==='signals'&&<SignalExplorer selected={selectedSignal} onSelect={selectSignal} onOpenPlan={(id,version)=>{setPlanLocation({id,version});go("plans");}} onJournal={(signal,snapshot_id)=>journalFrom({snapshot_id},signal)} onPlan={(signal,snapshot_id)=>{
+      {section==='signals'&&<SignalExplorer onTerminal={openChart} selected={selectedSignal} onSelect={selectSignal} onOpenPlan={(id,version)=>{setPlanLocation({id,version});go("plans");}} onJournal={(signal,snapshot_id)=>journalFrom({snapshot_id},signal)} onPlan={(signal,snapshot_id)=>{
         const {primary,timeframe}=signal.provenance;
         planFromChart({symbol:primary.symbol as SymbolName,timeframe,strategy:'SMT research',snapshot_id,knowledge_cutoff_utc:snapshot_id?undefined:new Date(signal.transitions.at(-1)!.time*1000).toISOString(),
           context:`${primary.source} · ${primary.feed_id} · ${primary.price_basis}`,
@@ -169,7 +172,7 @@ function App(){
         openPlan={(id,version)=>{setPlanLocation({id,version});go('plans');}}
         openSignal={openSignal}/>}
       {section==='data'&&<><DataLibrary refresh={refresh} initialDataset={dataLocation} openReplay={range=>openChart({symbol:'EURUSD',timeframe:'M5',source:'DUKASCOPY_SAVED',range,pairedCoverage:true})}/><StatementReconciliation/></>}
-      {section==='settings'&&<SettingsPage/>}
+      {section==='settings'&&<SettingsPage density={density} onDensity={setDensity}/>}
       </div>
       <footer className="footer"><span>TRADEFORGE • RESEARCH ENVIRONMENT • SINGLE USER</span><span>Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView</a> · UTC storage · {zone}</span></footer>
     </main>
@@ -281,6 +284,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
   const [levelHistory,setLevelHistory]=useState<{undo:ChartLevel[][];redo:ChartLevel[][]}>({undo:[],redo:[]});
   const [replayIndex,setReplayIndex]=useState<number|null>(null);
   const [loadedReplay,setLoadedReplay]=useState<{generation:object;session:ReplaySession}>();
+  const [londonNote,setLondonNote]=useState<{session:string;at:number;open:number;note:string;side:string;eligible:boolean}>();
   const [replaySelection,setReplaySelection]=useState<ReplaySelection>();
   const [evidenceBookmarks,setEvidenceBookmarks]=useState<EvidenceBookmark[]>(loadEvidenceBookmarks);
   const [bookmarkStatus,setBookmarkStatus]=useState('');
@@ -610,7 +614,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
         status:error instanceof Error?error.message:'Chart capture could not be saved'});
     }
   }
-  async function storeCheckpoint(session:ReplaySession,position:number,bookmarks:number[],selection?:ReplaySelection){
+  async function storeCheckpoint(session:ReplaySession,position:number,bookmarks:number[],selection?:ReplaySelection|null){
     if(checkpointPending.current)throw new Error('A replay checkpoint is already being saved.');
     const merged=[...new Set([...(session.checkpoint?.bookmarks??[]),...bookmarks])].sort((a,b)=>a-b);
     if(merged.length>50)throw new Error('This replay already has 50 bookmarks.');
@@ -757,7 +761,8 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
     pauseRequested={Boolean(surface)} candles={replayData.candles} cutoffs={replayData.replay_cutoffs} index={replayIndex!} onSeek={setReplayIndex}
     onExit={()=>{if(initialLocation?.decision)onLeaveDecision?.();setReplayIndex(null);setLoadedReplay(undefined);setReplaySelection(undefined);}}
     onCheckpoint={async(position,bookmarks)=>{
-      await storeCheckpoint(replaySession,position,bookmarks,replayArchive?replaySelection:undefined);
+      const selection = replaySelection && selectedVisibleTime === undefined ? null : replaySelection;
+      await storeCheckpoint(replaySession,position,bookmarks,replayArchive?selection:undefined);
     }} initialBookmarks={replaySession.checkpoint?.bookmarks} step={replayStep}/>;
   if(!expanded)return <Card className="market-card">
     <div className="market-header"><div className="market-title"><div className="pair-icon"><Activity size={19}/></div><div><div className="market-pair-row"><h3>{pairText}</h3><Badge tone={source==='DEMO'?'amber':'blue'}>{source==='DEMO'?'SIMULATED':source}</Badge></div><p>Market context · research environment</p></div></div><div className="price-head">{last?<><strong>{last.close.toFixed(digits)}</strong><PriceChange value={change}/></>:<strong>—</strong>}</div></div>
@@ -770,6 +775,10 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
   const decisionFrame=inspectedPane?.data.timeframe??timeframe;
   const decisionFeed=inspectedPane?inspectionFeed:indicatorFeed;
   const openTime=decisionTime;
+  const origin=replaySession?.request?.london_origin;
+  const visibleOrigin=origin&&cutoff!=null&&cutoff>=origin.cutoff?origin:undefined;
+  const playbook=londonNote&&londonNote.session===replaySession?.id&&londonNote.at===cutoff&&
+    londonNote.open===openTime&&drawingView==='primary'?londonNote:undefined;
   const companionAtOpen=compare && openTime!==undefined && ['primary','comparison'].includes(inspectedPane?.view??'')
     ? (inspectedPane?.view==='comparison'?visibleCandles:comparison.candles)?.find(bar=>bar.time===openTime) : undefined;
   const counterpart=inspectedPane?.view==='comparison'?symbol:compare;
@@ -869,6 +878,10 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
           {data.coverage.gaps.length} UTC coverage gaps · {data.coverage.duplicate_bars} duplicate bars · {data.coverage.truncated?'Showing latest 600 candles':'Requested range loaded'}
         </div>}
         <TerminalSurface title="Indicators & layers" active={surface==='layers'} close={closeSurface} inline>
+          {surface==='layers'&&<section><label>Find a layer<input type="search" value={indicator.search} onChange={e=>indicator.searchLayers(e.target.value)}/></label>
+            {activeBook?.items.filter(d=>(d.label+' '+d.kind+' drawing').toLowerCase().includes(indicator.search.toLowerCase())).map(d=><button key={d.id}
+              onClick={()=>{activeBook.setSelected(d.id);closeSurface();const dock=document.querySelector<HTMLDetailsElement>('.terminal-drawing-tools details');if(dock){dock.open=true;dock.querySelector('summary')?.focus();}}}>{d.label||d.kind} · {drawingDestination}</button>)}
+            {'evidence provenance'.includes(indicator.search.toLowerCase())&&<button onClick={()=>setSurface('inspector')}>Inspect candle evidence</button>}</section>}
           {indicator.controls}
         </TerminalSurface>
         <TerminalSurface title="Session settings" active={surface==='sessions'} close={closeSurface} inline>
@@ -948,6 +961,14 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
           </section>
           <section id="terminal-provenance" tabIndex={-1}><h2>Provenance</h2>
             <p>Candle evidence · {source}. Executable bid/ask quote coverage is available in Data Library.</p>
+        {replayArchive&&replaySession&&cutoff!=null&&symbol==='EURUSD'&&timeframe==='M1'&&<LondonSetup session={replaySession.id} cutoff={cutoff} cutoffs={replaySession.market.replay_cutoffs??[]}
+          decide={(open,at,note,side,eligible)=>{
+            const pos=replaySession.market.replay_cutoffs?.indexOf(at)??-1;
+            const candle=open??visibleCandles.at(-1)?.time;
+            if(pos<0||candle===undefined)return;
+            setReplayIndex(pos);setReplaySelection({view:'primary',time:candle});
+            setLondonNote({session:replaySession.id,at,open:candle,note,side,eligible});setSurface('decision');
+          }}/>}
         {replayArchive&&<FrozenReplayCoverage panes={archivePanes} start={replaySession?.request?.start} end={replaySession?.request?.end}/>}
         <div className="terminal-inspector" role="region" aria-label="Evidence Inspector">
           <DataTrust key={inspectedPane?.view??'primary'}
@@ -965,6 +986,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
       <TerminalSurface title="Record decision" active={surface==='decision'} close={closeSurface} inline>
         <p>{decisionSymbol} · {decisionFrame}{openTime!==undefined&&' · Candle '+terminalClock(openTime*1000)+' '+zone}</p>
         {cutoff!=null&&<p>Decision cutoff · {terminalClock(cutoff*1000)} {zone}</p>}
+        {playbook&&<p>{playbook.note}</p>}{visibleOrigin&&<p>Originating scan revision · {visibleOrigin.signal_reference.event_key} · {visibleOrigin.signal_reference.status}</p>}
         {!chartCapture&&<button disabled={!canSaveCapture||!visibleCandles.length||currentCapture?.saving} onClick={()=>captureButton.current?.click()}>Attach chart capture</button>}
         {surface==='decision'&&currentCapture?.status&&<p role="status">{currentCapture.status}</p>}
         {onPlan&&watchSymbols.includes(decisionSymbol as SymbolName)&&<div className="research-controls">
@@ -975,8 +997,8 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
           }}>{picking?'Cancel level selection':'Select plan levels'}</button>
           {!primaryDecision&&<small id="manual-plan-levels">Enter {decisionSymbol} levels in the trade plan. Chart picking is available on the primary pane.</small>}
           {primaryDecision&&picking&&<span role="status">Click primary price for {['entry','stop','target'][picked.length]}</span>}
-          <button className="small-tool" aria-describedby={primaryDecision?undefined:'manual-plan-levels'} disabled={replayArchive&&!chartCapture||!replayActive&&(busy||Boolean(error))} onClick={()=>{closeSurface();onPlan({
-            symbol:decisionSymbol as SymbolName,timeframe:decisionFrame,snapshot_id:chartCapture,knowledge_cutoff_utc:cutoff==null?undefined:new Date(cutoff*1000).toISOString(),context:`${decisionFeed?.source??source} · ${decisionFeed?.feed_id??'unverified feed'} · ${decisionFeed?.price_basis??'unverified basis'}`,
+          <button className="small-tool" aria-describedby={primaryDecision?undefined:'manual-plan-levels'} disabled={playbook?.eligible===false||replayArchive&&!chartCapture||!replayActive&&(busy||Boolean(error))} onClick={()=>{closeSurface();onPlan({
+            ...(visibleOrigin?{signal_reference:visibleOrigin.signal_reference}:{}),...(playbook?{strategy:'London CISD v1',setup:playbook.note,direction:playbook.side==='bearish'?'SELL' as const:'BUY' as const}:{}),symbol:decisionSymbol as SymbolName,timeframe:decisionFrame,snapshot_id:chartCapture,knowledge_cutoff_utc:cutoff==null?undefined:new Date(cutoff*1000).toISOString(),context:`${decisionFeed?.source??source} · ${decisionFeed?.feed_id??'unverified feed'} · ${decisionFeed?.price_basis??'unverified basis'}`,
             entry:inspectedPane&&inspectedPane.view!=='primary'?'':picked[0]??'',stop:inspectedPane&&inspectedPane.view!=='primary'?'':picked[1]??'',target:inspectedPane&&inspectedPane.view!=='primary'?'':picked[2]??'',
           });}}>Create trade plan</button>
           {replayArchive&&compare&&!comparison.candles?.length&&<p role="status">{compare} · {comparison.error?
@@ -984,17 +1006,39 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
           {replayArchive&&!chartCapture&&<small>Save chart evidence to attach this candle to a decision.</small>}
           {chartCapture&&onChartLesson&&<button className="small-tool" onClick={()=>onChartLesson(chartCapture)}>Record chart lesson</button>}
         </div>}
-        {chartCapture&&<ChartPassEditor key={chartCapture} snapshot={chartCapture} symbol={decisionSymbol}
+        {chartCapture&&<ChartPassEditor key={chartCapture} snapshot={chartCapture} symbol={decisionSymbol} initialReason={playbook?.note} reference={visibleOrigin?.signal_reference}
           active={surface==='decision'} onCommitted={()=>setJournalRevision(value=>value+1)}/>}
       </TerminalSurface>
     </div></WorkspacePanels>
   </div>;
 }
 
-function Dashboard({overview,loading,error,onRetry,go}:{overview:Overview|null;loading:boolean;error:string;onRetry:()=>void;go:(s:Section)=>void}){
+function ForexOverview({onReplay}:{onReplay:(location:DecisionLocation)=>void}){
+  const [session,setSession]=useState<(DecisionLocation&{cutoff:number})|null>();
+  const [decisions,setDecisions]=useState<JournalEntry[]>(),[error,setError]=useState('');
+  const format=useTimestampFormat();
+  const selection=useCaptureSelection(onReplay);
+  useEffect(()=>{
+    let active=true;
+    Promise.all([api.get<(DecisionLocation&{cutoff:number})|null>('/replay/last-checkpoint'),
+      ...(['Plan','Pass'] as const).map(kind=>api.get<{items:JournalEntry[]}>('/journal/page?limit=3&decision='+kind))] as const)
+      .then(([saved,...pages])=>{if(active){setSession(saved);setDecisions(pages.flatMap(p=>p.items).sort((a,b)=>b.created_at.localeCompare(a.created_at)||b.id.localeCompare(a.id)).slice(0,3));}})
+      .catch(e=>{if(active)setError(e.message);});
+    return()=>{active=false;};
+  },[]);
+  return <section className="card"><h2>Forex session</h2>
+    {session&&<p>{session.symbol} {session.timeframe} · {format(session.cutoff*1000)} <button onClick={()=>onReplay(session)}>Resume last session</button></p>}
+    {session===null&&<p>No saved Forex replay checkpoint.</p>}
+    {error&&<p role="alert">{error}</p>}
+    {decisions?.length===0&&<p>No recorded decisions yet.</p>}
+    {decisions?.map(e=><div key={e.id}>{e.title} · {format(e.created_at)} {e.snapshot_id&&<SnapshotDetails id={e.snapshot_id} selection={selection}/>}</div>)}</section>;
+}
+
+function Dashboard({overview,loading,error,onRetry,go,onReplay}:{onReplay:(location:DecisionLocation)=>void;overview:Overview|null;loading:boolean;error:string;onRetry:()=>void;go:(s:Section)=>void}){
   const formatDate=useTimestampFormat();
   const a=overview?.analytics;return <>
     <PageHeading eyebrow="WORKSPACE" title="Overview" subtitle="Market data, trade plans, and research activity." action={<button className="btn btn-primary" onClick={()=>go('plans')}><Plus size={17}/> Create Trade Plan</button>}/>
+    <ForexOverview onReplay={onReplay}/>
     {loading&&!overview?<div className="metrics-grid" aria-busy="true" aria-label="Loading workspace overview">{[0,1,2,3].map(item=><div key={item} className="metric card"><div className="skeleton-grid"><div className="skeleton-line" style={{width:'55%'}}/><div className="skeleton-line" style={{width:'40%',height:28}}/><div className="skeleton-line" style={{width:'75%'}}/></div></div>)}</div>:
     <div className="metrics-grid"><Metric title="Total trade plans" value={String(a?.trades??'—')} change="Immutable version history" icon={<FileText size={18}/>}/><Metric title="Active plans" value={String(a?.active_plans??'—')} change="Awaiting decision or review" icon={<Target size={18}/>}/><Metric title="Journal outcomes" value={String(a?.closed??'—')} change="Manually recorded outcomes" icon={<BarChart3 size={18}/>}/><Metric title="Historical expectancy" value={a?.expectancy_r==null?'—':`${a.expectancy_r>0?'+':''}${a.expectancy_r} R`} change={a?.closed?`${a.closed} recorded outcomes`:'Requires actual closed trades'} icon={<TrendingUp size={18}/>}/></div>}
     {error&&!overview&&<Notice tone="red">Overview metrics unavailable until the local API responds. <button type="button" className="text-button" onClick={onRetry}>Retry connection</button></Notice>}
@@ -1255,7 +1299,7 @@ function Journal({refresh,incoming,clearLink,openSignal,initialEntry,initialCont
  {initialContext?.plan_reference&&<p>Linked plan {initialContext.plan_reference.trade_id} · v{initialContext.plan_reference.version}</p>}
  {initialContext?.snapshot_id&&<SnapshotDetails id={initialContext.snapshot_id}/>}
  {initialContext?.snapshot_id&&<p><a href={`/research/api/chart-snapshots/${initialContext.snapshot_id}/image`} target="_blank" rel="noreferrer">Open attached chart capture</a></p>}
- {incoming&&<p>{signalSummary(incoming)} <button className="text-button" onClick={clearLink}>Remove signal link</button></p>}<label className="field"><span>Entry category</span><Select value={kind} onChange={setKind} options={['T','Q','CHART','RM','M','R']}/></label><TextField label="Title" value={title} onChange={setTitle} placeholder="What did you learn?"/><TextField label="Tags (comma separated)" value={tags} onChange={setTags}/><TextArea label="Observation / explanation" value={content} onChange={setContent} placeholder="Record the evidence, uncertainty, and what changed in your thinking." rows={7}/><button className="btn btn-primary full" disabled={busy||title.trim().length<2||content.trim().length<5} onClick={()=>void add()}><Plus size={17}/> Append to journal</button>{message&&<Success>{message}</Success>}{error&&<Notice tone="red">{error}</Notice>}</Card>
+ {incoming&&<p>{signalSummary(incoming)} <button className="text-button" onClick={clearLink}>Remove signal link</button></p>}<label className="field"><span>Entry category</span><Select value={kind} onChange={setKind} options={['T','Q','CHART','RM','M','R']}/></label><TextField label="Title" value={title} onChange={setTitle} placeholder="What did you learn?"/><TextField label="Tags (comma separated)" value={tags} onChange={setTags}/><DecisionTags value={tags.split(',').map(t=>t.trim()).filter(Boolean)} onChange={t=>setTags(t.join(', '))}/><TextArea label="Observation / explanation" value={content} onChange={setContent} placeholder="Record the evidence, uncertainty, and what changed in your thinking." rows={7}/><button className="btn btn-primary full" disabled={busy||title.trim().length<2||content.trim().length<5} onClick={()=>void add()}><Plus size={17}/> Append to journal</button>{message&&<Success>{message}</Success>}{error&&<Notice tone="red">{error}</Notice>}</Card>
  <Card>{focusEntry&&<div className="data-trust">
    <h3>{focusEntry.id} · {focusEntry.title}</h3><p>{focusEntry.content}</p>
    <button className="text-button" onClick={()=>setFocusEntry(undefined)}>Close selected entry</button></div>}
@@ -1344,6 +1388,6 @@ function DataLibrary({refresh,initialDataset,openReplay}:{refresh:()=>void;initi
  </>
 }
 
-function SettingsPage(){return <><PageHeading eyebrow="LOCAL ENVIRONMENT / CONFIG" title="Platform settings" subtitle="A minimal, auditable setup that runs on one Windows computer."/><div className="two-column"><Card><SectionTitle eyebrow="RUNTIME" title="Application configuration"/><TimezonePicker/><CandleColorSettings/><WorkspacePresets/><CommandSettings/><div className="settings-list"><div><span>Persistence</span><strong>SQLite (WAL)</strong></div><div><span>Market archive</span><strong>Parquet · Zstandard</strong></div><div><span>Network binding</span><strong>127.0.0.1</strong></div><div><span>AI workflow</span><strong>Manual ZIP / JSON</strong></div><div><span>Order execution</span><Badge tone="green">DISABLED</Badge></div></div></Card><Card><SectionTitle eyebrow="DATA SAFETY" title="Important operational notes"/><div className="settings-notes"><div><ShieldCheck size={18}/><span>Live trading functions are intentionally unavailable.</span></div><div><Archive size={18}/><span>Copy data directory and verify database recovery on a separate storage device.</span></div><div><CloudOff size={18}/><span>Historical research and journal work offline once datasets are imported.</span></div><div><BookOpen size={18}/><span>AI findings are untrusted until checked against source evidence.</span></div></div><a href="http://127.0.0.1:8000/research/docs" className="btn btn-outline full" target="_blank" rel="noreferrer">Open API documentation <ExternalLink size={15}/></a></Card></div></>}
+function SettingsPage({density,onDensity}:{density:"compact"|"comfortable";onDensity:(value:"compact"|"comfortable")=>void}){return <><PageHeading eyebrow="LOCAL ENVIRONMENT / CONFIG" title="Platform settings" subtitle="A minimal, auditable setup that runs on one Windows computer."/><div className="two-column"><Card><SectionTitle eyebrow="RUNTIME" title="Application configuration"/><TimezonePicker/><label>Workspace density <select value={density} onChange={e=>onDensity(e.target.value==="comfortable"?"comfortable":"compact")}><option value="compact">Compact</option><option value="comfortable">Comfortable</option></select></label><CandleColorSettings/><WorkspacePresets/><CommandSettings/><div className="settings-list"><div><span>Persistence</span><strong>SQLite (WAL)</strong></div><div><span>Market archive</span><strong>Parquet · Zstandard</strong></div><div><span>Network binding</span><strong>127.0.0.1</strong></div><div><span>AI workflow</span><strong>Manual ZIP / JSON</strong></div><div><span>Order execution</span><Badge tone="green">DISABLED</Badge></div></div></Card><Card><SectionTitle eyebrow="DATA SAFETY" title="Important operational notes"/><div className="settings-notes"><div><ShieldCheck size={18}/><span>Live trading functions are intentionally unavailable.</span></div><div><Archive size={18}/><span>Copy data directory and verify database recovery on a separate storage device.</span></div><div><CloudOff size={18}/><span>Historical research and journal work offline once datasets are imported.</span></div><div><BookOpen size={18}/><span>AI findings are untrusted until checked against source evidence.</span></div></div><a href="http://127.0.0.1:8000/research/docs" className="btn btn-outline full" target="_blank" rel="noreferrer">Open API documentation <ExternalLink size={15}/></a></Card></div></>}
 
 export default App;

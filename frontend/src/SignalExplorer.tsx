@@ -1,3 +1,4 @@
+import type {DecisionLocation} from './SnapshotDetails';
 import {downloadSignalPage} from './smtScanExport';
 import {emptyFilters, columnViews, readScan, scanParams, savedScans, saveScan, type Scan, type ColumnView} from './smtScans';
 import {SnapshotDetails} from './SnapshotDetails';
@@ -43,7 +44,8 @@ function apiQuery(scan:Scan){
   return params.toString();
 }
 
-export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan}: {
+export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan,onTerminal}: {
+  onTerminal?:(location:DecisionLocation)=>void;
   selected?:SignalRecord; onSelect:(record:SignalRecord|undefined)=>void; onPlan:(record:SignalRecord,snapshot?:string)=>void; onJournal:(record:SignalRecord,snapshot?:string)=>void; onOpenPlan:(id:string,version:number)=>void;
 }) {
   const selectionRequest=useRef(0);
@@ -187,8 +189,8 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan}: 
       </div>
       {selected?compact?<dialog ref={dialog} className="signal-drawer" aria-label="Signal match evidence" onCancel={dismiss}>
         <button className="small-tool" autoFocus onClick={dismiss}>Close evidence</button>
-        <EvidenceInspector key={selected.event_key+selected.status} signal={selected} onPlan={onPlan} onJournal={onJournal} onOpenPlan={onOpenPlan}/></dialog>:
-<EvidenceInspector key={selected.event_key+selected.status} signal={selected} onPlan={onPlan} onJournal={onJournal} onOpenPlan={onOpenPlan}/>:
+        <EvidenceInspector key={selected.event_key+selected.status} signal={selected} onTerminal={onTerminal} onPlan={onPlan} onJournal={onJournal} onOpenPlan={onOpenPlan}/></dialog>:
+<EvidenceInspector key={selected.event_key+selected.status} signal={selected} onTerminal={onTerminal} onPlan={onPlan} onJournal={onJournal} onOpenPlan={onOpenPlan}/>:
         <aside className="card signal-evidence" aria-label="Evidence Inspector">
           <Empty icon={<ListFilter size={20}/>} title="Select a signal record" body="Choose an SMT event on the left to inspect its causal cutoff, paired pivot highs/lows, and dataset checksums."/>
         </aside>}
@@ -196,7 +198,23 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan}: 
   </section>;
 }
 
-export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan}: {signal:SignalRecord;onPlan:(record:SignalRecord,snapshot?:string)=>void;onJournal:(record:SignalRecord,snapshot?:string)=>void;onOpenPlan:(id:string,version:number)=>void}) {
+function LondonWorkspaceLink({id,onOpen}:{id:string;onOpen:(location:DecisionLocation)=>void}){
+  const current=useRef(true);
+  useEffect(()=>{current.current=true;return()=>{current.current=false;};},[]);
+  const [busy,setBusy]=useState(false),[error,setError]=useState('');
+  async function open(){
+    setBusy(true);setError('');
+    try{
+      const decision=await api.post<DecisionLocation['decision']>('/replay/sessions/'+id+'/london-workspace',{});
+      if(current.current)onOpen({symbol:'EURUSD',timeframe:'M1',source:'DUKASCOPY_SAVED',decision});
+    }catch(e){if(current.current)setError((e as Error).message);}
+    finally{if(current.current)setBusy(false);}
+  }
+  return <div><button className="small-tool" disabled={busy} onClick={()=>void open()}>{busy?'Checking paired M1 archive…':'Inspect London setup on M1'}</button>
+    {error&&<p role="alert">{error}</p>}</div>;
+}
+
+export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal}: {onTerminal?:(location:DecisionLocation)=>void;signal:SignalRecord;onPlan:(record:SignalRecord,snapshot?:string)=>void;onJournal:(record:SignalRecord,snapshot?:string)=>void;onOpenPlan:(id:string,version:number)=>void}) {
   const format=useTimestampFormat();
   const {zone}=useTimezone();
   const at=(time:number|null|undefined)=>time==null?'—':format(time*1000);
@@ -293,6 +311,8 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan}: {signal:
       {!exactAvailable&&<p>Exact replay unavailable. {exactClock==null?'This historical revision has no recorded decision cutoff.':transition?.time!==exactClock?'The recorded chart cutoff does not match this revision’s transition.':'A pinned archive lane is missing.'}</p>}
     </section>}
     {replay&&bar&&<p role="status">Primary pane · {primary.symbol} / {comparison.symbol} {timeframe} · Candle {new Date(bar.time*1000).toISOString()} · Cutoff {new Date(cutoff!*1000).toISOString()}</p>}
+    {onTerminal&&frozenReplay&&replay&&exactAvailable&&cutoff===exactClock&&primary.symbol==='EURUSD'&&comparison.symbol==='GBPUSD'&&
+      <LondonWorkspaceLink key={frozenReplay.id} id={frozenReplay.id} onOpen={onTerminal}/>}
     <div className="research-controls">
       <button className="small-tool active" disabled={loading||Boolean(capture)} onClick={()=>void open()}>{loading?'Loading chart…':capture?'Recorded chart loaded':'Open recorded chart'}</button>
       {!replay&&<button className="small-tool" onClick={()=>onJournal(signal,snapshot)}>Record lesson</button>}

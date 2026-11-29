@@ -25,7 +25,7 @@ export function PlanPaper({trade,version,plan,active=false}:{trade:string;versio
       .then(([result,meta])=>{
         if(!current)return;
         setEvents(result.events);
-        setEligible(meta?.source==='DUKASCOPY_SAVED'&&meta?.cutoff!=null&&meta?.lanes?.[0]?.feed_id==='dukascopy-bi5-v2'&&meta.lanes[0].price_basis==='BID');
+        setEligible(meta?.source==='DUKASCOPY_SAVED'&&meta?.cutoff!=null&&['dukascopy-bi5-v2','dukascopy-web-m1-v1'].includes(meta?.lanes?.[0]?.feed_id??'')&&meta?.lanes?.[0]?.price_basis==='BID');
         const t=meta?.cutoff==null?undefined:meta.cutoff*1000;
         setCutoff(t);
         const last=result.events.at(-1)?.quote.time_ms??t;
@@ -34,6 +34,8 @@ export function PlanPaper({trade,version,plan,active=false}:{trade:string;versio
     return ()=>{current=false;};
   },[path,plan?.snapshot_id]);
   const first=events[0],last=events.at(-1);
+  const originalRisk=first?(first.event.price_units-Math.round(Number(first.planned.stop)*100000))*first.request.quantity_eur:0;
+  const netR=last?.event.position_units===0&&originalRisk>0?last.realized_usd_units/originalRisk:undefined;
   const correctRevision=!first||first.request.version===version;
   const equity=Number(plan?.equity_usd);
   const validOpening=equity>0&&equity<=10_000_000;
@@ -57,9 +59,10 @@ export function PlanPaper({trade,version,plan,active=false}:{trade:string;versio
       <table><thead><tr>{['Action','Quantity (EUR)','Executable price','Fill time (UTC)','Cash (USD)','Open EUR','Realized USD'].map(h=><th key={h}>{h}</th>)}</tr></thead>
       <tbody>{events.map(e=><tr key={e.fill_id}><td>{e.request.kind}</td><td>{e.request.quantity_eur}</td><td>{e.side} {dollars(e.event.price_units)}</td><td>{time(e.quote.time_ms)}</td><td>{dollars(e.event.cash_units)}</td><td>{e.event.position_units}</td><td>{dollars(e.realized_usd_units)}</td></tr>)}</tbody></table>
       <p>Modeled fees: USD 0.00000 · Source {first.feed_id}</p>
+      {netR!==undefined&&<p>Closed result {netR.toFixed(3)} R · initial risk USD {dollars(originalRisk)} at the executable entry and frozen stop.</p>}
       <details><summary>Order IDs, quote ordinals and archive pins</summary><pre>{JSON.stringify(events,null,2)}</pre></details></>}
-    {!busy&&!first&&<p>No paper orders for this plan.</p>}
-    {plan&&correctRevision&&!first&&!usable&&!busy&&<p>Entry requires an active long EURUSD plan, supported opening cash, and a frozen chart linked to recorded BI5 BID evidence.</p>}
+    {!busy&&!first&&<p>No paper orders for this plan. A fill requires continuous, independently verified EURUSD BI5 quote coverage.</p>}
+    {plan&&correctRevision&&!first&&!usable&&!busy&&<p>Entry requires an active long EURUSD plan, supported opening cash, and a frozen chart linked to registered Dukascopy BID evidence.</p>}
     {plan&&usable&&<div className="research-controls">
       <label>Decision time (UTC)<input type="datetime-local" step="0.001" value={at} onChange={e=>setAt(e.target.value)}/></label>
       <label>Quantity (EUR)<input type="number" min="1" step="1" value={quantity} onChange={e=>setQuantity(e.target.value)}/></label>
@@ -68,7 +71,7 @@ export function PlanPaper({trade,version,plan,active=false}:{trade:string;versio
       {first&&<button disabled={busy||!at} onClick={()=>void action('CLOSE')}>Close remaining paper position</button>}
       {cutoff!=null&&<small>Chart cutoff {time(cutoff)}</small>}
     </div>}
-    {error&&<p role="alert">{error}</p>}
+    {error&&<p role="alert">Paper action unresolved · {error}</p>}
   </section>;
 }
 

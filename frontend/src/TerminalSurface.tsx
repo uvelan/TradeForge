@@ -47,11 +47,26 @@ export function ChartJournal({onReturn,revision}:{onReturn?:(location:DecisionLo
 }
 
 
+export function DecisionTags({value,onChange}:{value:string[];onChange:(tags:string[])=>void}){
+  const tagged=(kind:string)=>value.find(t=>t.startsWith(kind+'-'))?.slice(kind.length+1)??'';
+  const replace=(kind:string,text:string)=>onChange([...value.filter(t=>!t.startsWith(kind+'-')),...(text?[kind+'-'+text]:[])]);
+  const london=tagged('setup')==='london-cisd';
+  const checklist=london?['m15','cisd','retest','quotes']:['evidence','risk'];
+  return <details><summary>Decision tags and checklist</summary>
+    {(['setup','mistake','emotion'] as const).map(kind=><label key={kind}>{kind} tag<input maxLength={16}
+      value={tagged(kind)} placeholder={kind==='setup'?'london-cisd':undefined}
+      onChange={e=>replace(kind,e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g,''))}/></label>)}
+    {checklist.map(item=><label key={item}><input type="checkbox" checked={value.includes('checked-'+item)}
+      onChange={e=>onChange(e.target.checked?[...value,'checked-'+item]:value.filter(t=>t!=='checked-'+item))}/>{item.toUpperCase()} reviewed</label>)}
+  </details>;
+}
+
 // The parent keys this editor by the immutable capture. Only journal refresh crosses captures.
-export function ChartPassEditor({snapshot,symbol,active,onCommitted}:{
-  snapshot:string;symbol:string;active:boolean;onCommitted:()=>void
+export function ChartPassEditor({snapshot,symbol,active,onCommitted,initialReason,reference}:{
+  snapshot:string;symbol:string;active:boolean;onCommitted:()=>void;initialReason?:string;reference?:import('./types').SignalReference
 }){
-  const [reason,setReason]=useState('');
+  const [tags,setTags]=useState<string[]>(initialReason?['setup-london-cisd','session-london']:[]);
+  const [reason,setReason]=useState(initialReason??'');
   const [pending,setPending]=useState(false);
   const [status,setStatus]=useState('');
   const edit=useRef(0);
@@ -62,7 +77,7 @@ export function ChartPassEditor({snapshot,symbol,active,onCommitted}:{
     const submitted=edit.current;
     setPending(true);setStatus('');
     try{
-      await api.addJournal('CHART','No trade · '+symbol,reason.trim(),undefined,{snapshot_id:snapshot,tags:['no-trade'],origin:'CHART_PASS'});
+      await api.addJournal('CHART','No trade · '+symbol,reason.trim(),reference,{snapshot_id:snapshot,tags:['no-trade',...tags],origin:'CHART_PASS'});
       onCommitted();
       if(submitted===edit.current){setReason('');setStatus('Pass saved to journal');}
       else setStatus('Pass saved with the earlier text. Your current edits are unsaved.');
@@ -70,6 +85,7 @@ export function ChartPassEditor({snapshot,symbol,active,onCommitted}:{
     finally{setPending(false);}
   }}>
     <TextArea label="Reason to pass" value={reason} onChange={value=>{edit.current++;setReason(value);setStatus('');}}/>
+    <DecisionTags value={tags} onChange={next=>{edit.current++;setTags(next);setStatus('');}}/>
     <button disabled={pending||reason.trim().length<5}>Save pass to journal</button>
     {status&&<p role="status">{status}</p>}
   </form>;
