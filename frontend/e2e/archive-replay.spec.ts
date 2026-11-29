@@ -523,3 +523,34 @@ test('primary decision levels cancel without writes and seed all three graphical
     entry:prices[0],stop:prices[1],target:prices[2]});
   expect(writes).toEqual(['/research/api/trades']);
 });
+
+test('elapsed market clock waits through closures and releases coincident cutoffs together',async({page})=>{
+  const friday=Date.parse('2026-01-09T22:00:00Z')/1000;
+  const sunday=friday+48*3600+300;
+  const session=capture(friday-600);
+  session.market.candles=session.market.candles.map((bar,i)=>({...bar,
+    time:[friday-600,friday-300,sunday-300][i],available_at:i===0?friday:sunday}));
+  session.market.replay_cutoffs=[friday,sunday,sunday];
+  session.views={};
+  session.request={start:friday-600,end:sunday,window_bars:5000};
+  await page.route('**/research/api/replay/sessions',route=>route.fulfill({status:201,json:session}));
+  await openArchive(page,{'chart-views':'1'});
+  await page.getByLabel('From UTC',{exact:true}).fill('2026-01-09');
+  await page.getByLabel('Until UTC (exclusive)',{exact:true}).fill('2026-01-11');
+  await page.getByLabel('From time (UTC)',{exact:true}).fill('21:50');
+  await page.getByLabel('Until time (UTC)',{exact:true}).fill('22:05');
+  await page.getByRole('button',{name:'Load saved range'}).click();
+  await page.getByRole('button',{name:'Freeze range for replay'}).click();
+  const controls=page.getByRole('region',{name:'Historical replay'});
+  await controls.getByRole('button',{name:'Restart',exact:true}).click();
+  await controls.getByLabel('Playback clock').selectOption('elapsed');
+  await controls.getByLabel('Speed').selectOption('10');
+  await page.clock.install();
+  await controls.getByRole('button',{name:'Play',exact:true}).click();
+  await page.clock.fastForward((sunday-friday)*100-1000);
+  await expect(controls.locator('output')).toContainText('1 / 3');
+  await page.clock.fastForward(1100);
+  await expect(controls.locator('output')).toContainText('3 / 3');
+  await controls.getByRole('button',{name:'Previous candle'}).click();
+  await expect(controls.locator('output')).toContainText('2 / 3');
+});
