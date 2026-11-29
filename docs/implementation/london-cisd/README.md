@@ -25,3 +25,11 @@ npm.cmd --prefix frontend run build
 ```
 
 The synthetic fixtures exercise winter, summer and both London offset-change dates. The browser test uses real Parquet and SQLite in a disposable workspace. Its first run needed a committed checkpoint to enter via Resume saved replay; a subsequent test correction reacquired the timeline locator in the restarted browser. Independent review exposed a backdated retest after a delayed miss, a delayed M15 witness, and a failed trigger that could open the latest candle. Dedicated regressions pin those cases. Revert the feature commit and restart the local application to roll back. Existing receipts need no migration.
+
+## Independent review on the merged scan and journal base
+
+Main `2a7ce6d2540d91d530afc82c559c7efe00914b07` includes #53, #49 and #56. The review reproduced two missed setups on `b672e90f2aa5e18d48145c00c951924f57324692`. A 09:58 trigger first delivered at 10:00 was omitted by a scan starting at the 09:59 open. The corrected scan evaluates the delivery boundary and retains the original candle open. A 10:15 confirmation remains outside the window. A late M15 child that becomes available only after the trigger still cannot qualify it.
+
+In the optional-sweep control, changing the 09:57 candle's delivery from 09:58:00 to 09:58:01 hid an earlier confirmed swing in both directions. The 09:57 candle can never confirm a swing strictly before the 09:58 reference run. The correction starts the swing search at the last open that could contribute before that boundary.
+
+For the controlled winter cases, both lanes had pivots on the 08:00 and 09:00 UTC M15 opens. They first became knowable at 08:45 and 09:45 respectively. The 09:45 shared confirmation candle closed at 10:00. The M1 reference run started at 09:58, the trigger closed at 10:01, the FVG became available at 10:02, and the 10:02 retest became eligible at 10:03. Rewinding the terminal before confirmation removed the eligible action. Advancing and reopening after restart reproduced the [controlled bookmark and both pins](controlled-restart.json). The genuine default report matched the [committed receipt](recorded-2026-11-13.json) across all fields.

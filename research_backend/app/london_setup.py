@@ -65,7 +65,8 @@ def context(left, right, at, direction, period, tolerance, confirmation):
 
 def sweep(rows, run, trigger, direction, period):
     first = run[0]["time"]
-    t = first-60
+    # The candle ending at first cannot confirm a swing strictly before first.
+    t = first-120
     prior = []
     while t in rows and available(rows[t]) <= first:
         if available(rows[t]) < first:
@@ -104,7 +105,10 @@ def evaluate(market, peer, cutoff, rules, require_sweep=False):
               "execution":"UNAVAILABLE: no executable quote was evaluated"}
     candidates = report["candidates"]
     # Check candidate closes at the inclusive start and strictly before the deadline.
-    for t in range(start-60,min(end-60,cutoff),60):
+    nominal_opens = range(start-60,min(end-60,cutoff),60)
+    # An earlier open can have its first usable close inside the window.
+    delayed_opens = (t for t,row in rows.items() if t < start-60 and start <= available(row) < end)
+    for t in sorted(set(nominal_opens).union(delayed_opens)):
         if t+60>cutoff:
             break
         trigger=rows.get(t)

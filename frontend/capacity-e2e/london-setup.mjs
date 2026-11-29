@@ -25,7 +25,13 @@ export async function verifyLondon(origin,{start,pins},restart,counts){
     const details=page.locator('details').filter({has:page.locator('summary').filter({hasText:'London CISD v1 · EURUSD'})}).last();
     await details.locator('summary').first().click();
     await expect(details).toContainText('1.10080 – 1.10110');
-    await details.getByRole('button',{name:'Review eligible plan or pass'}).click();
+    const eligible=details.getByRole('button',{name:'Review eligible plan or pass'});
+    await expect(eligible).toBeVisible();
+    await timeline.fill(String(session.market.replay_cutoffs.indexOf(start)));
+    await expect(details).toContainText('No CISD candidate confirmed by this cutoff.');
+    await expect(eligible).toHaveCount(0);
+    await timeline.fill(String(pos));
+    await eligible.click();
     const saved=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/chart-snapshots'));
     await button('Attach chart capture').click();const shot=await (await saved).json();
     await expect(page.getByLabel('Reason to pass')).toHaveValue(/London CISD v1.*MATCHED/);

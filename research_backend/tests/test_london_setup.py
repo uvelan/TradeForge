@@ -49,9 +49,15 @@ def test_worked_session_forward_and_backward(day,hour,side,zone):
     assert candidate(lanes,59) is None
     trigger=candidate(lanes,60)
     assert trigger["reference_points"]==110100 and trigger["confirmed_at"]==start+60
-    assert trigger["state"]=="PENDING" and trigger["smt"]["confirmed_at"]<=start+60
+    assert trigger["state"]=="PENDING"
+    smt=trigger["smt"]
+    for lane in ("primary","comparison"):
+        assert (smt[lane]["previous"]["time"],smt[lane]["current"]["time"])==(start-7200,start-3600)
+    assert (smt["transitions"][0]["time"],smt["confirmed_at"],smt["available_at"])==(start-900,start,start)
+    assert "zone_points" not in candidate(lanes,119)
     formed=candidate(lanes,120)
     assert formed["zone_points"]==zone and formed["state"]=="PENDING"
+    assert candidate(lanes,179)["state"]=="PENDING"
     decision=candidate(lanes,180)
     assert decision["state"]=="MATCHED" and decision["decision_at"]==start+180
     assert decision["decision_open"]==start+120
@@ -136,3 +142,51 @@ def test_doji_breaks_reference_run_and_does_not_supply_a_trigger():
     assert candidate(lanes,180) is None
     market["candles"][-3]["close"]=market["candles"][-3]["open"]
     assert candidate(lanes,180) is None
+
+
+@pytest.mark.parametrize("delivery,eligible", [(0,True), (897,True), (900,False)])
+def test_window_uses_the_delivered_trigger_close(delivery,eligible):
+    start,market,peer=fixture()
+    # The same sequence now has A at 09:57, B at 09:58, C at 09:59.
+    for bar,source in zip(market["candles"][-7:-2], [dict(r) for r in market["candles"][-5:]]):
+        bar.update({k:v for k,v in source.items() if k!="time"})
+    trigger=start-120
+    market["candles"][-5]["available_at"]=start+delivery
+    if delivery:
+        market["candles"][-3]["available_at"]=start+delivery+2
+    def find(seconds):
+        return next((c for c in evaluate(market,peer,start+seconds,RULES)["candidates"]
+                     if c["trigger"]==trigger), None)
+    assert find(delivery-1) is None
+    result=find(max(60,delivery+2))
+    if eligible:
+        assert result["state"]=="MATCHED"
+        assert result["confirmed_at"]==start+delivery
+        assert (result["decision_open"],result["decision_at"])==(start,max(start+60,start+delivery+2))
+        # C is also the last M1 witness for the M15 confirmation. If it arrives
+        # after B, a later replay must not retroactively qualify the trigger.
+        market["candles"][-4]["available_at"]=start+delivery+1
+        assert find(max(60,delivery+2))["state"]=="UNAVAILABLE"
+    else:
+        assert result is None
+
+
+@pytest.mark.parametrize("side", ["bullish","bearish"])
+def test_last_pre_run_close_cannot_hide_an_earlier_confirmed_swing(side):
+    lanes=fixture(side)
+    start,market,_=lanes
+    bars=market["candles"]
+    extreme="low" if side=="bullish" else "high"
+    def level(price):
+        return price if side=="bullish" else round(2.202-price,5)
+    for row in bars[-16:-5]:
+        row[extreme]=level(1.10065)
+    bars[-11][extreme]=level(1.10050)
+    bars[-5][extreme]=level(1.10045)
+    before=candidate(lanes,180,True)
+    assert before["state"]=="MATCHED" and before["sweep"]["confirmed"]<before["reference"]
+    # Even on time, this close arrives exactly at the run start, so its
+    # evidence cannot establish a swing strictly before the run.
+    bars[-6]["available_at"]=start-120+1
+    after=candidate(lanes,180,True)
+    assert (after["state"],after["sweep"])==("MATCHED",before["sweep"])
