@@ -42,10 +42,6 @@ def test_scan_to_minute_archive_range_and_resume(client):
 
 def test_london_paper_separates_chart_and_quote_evidence(client,plan):
     import base64
-    import lzma
-    import struct
-    from datetime import UTC, datetime
-    from research_backend.app.historical_import import import_bi5
     from test_chart_snapshot_lanes import png_bytes
     fixture,_,location,ref=open_scan(client)
     start=fixture["start"]
@@ -65,9 +61,8 @@ def test_london_paper_separates_chart_and_quote_evidence(client,plan):
     order=dict(kind="ENTRY",sequence=1,version=1,quantity_eur=1000,decision_ms=decision*1000)
     assert client.post(action,json=order).status_code==409
     assert one("SELECT count(*) AS n FROM plan_paper_events")["n"]==0
-    quotes=[(179990,110124,110122),(180001,110125,110123),(180500,110180,110178),(180999,110190,110188)]
-    payload=lzma.compress(b"".join(struct.pack(">IIIff",ms,ask,bid,1,1) for ms,ask,bid in quotes))
-    import_bi5(payload,"EURUSD",datetime.fromtimestamp(start,UTC),10)
+    from scripts.decision_boundary_fixture import london_quote_control
+    london_quote_control()
     fill=client.post(action,json=order)
     assert fill.is_success,fill.text
     assert fill.json()["event"]["price_units"]==110125

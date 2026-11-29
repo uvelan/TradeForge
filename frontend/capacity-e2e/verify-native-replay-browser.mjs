@@ -366,7 +366,7 @@ async function run() {
         {env,cwd:root,encoding:'utf8',windowsHide:true}));
       if(args['london-setup']){
         const {verifyLondon}=await import('./london-setup.mjs');
-        receipt=await verifyLondon(uiOrigin,fixtureData('london'),restart,()=>fixtureData('counts'));
+        receipt=await verifyLondon(uiOrigin,fixtureData('london'),restart,()=>fixtureData('counts'),()=>fixtureData('london-quote-control'));
       }else if(args['decision-review']){
         const {verifyDecisionReview}=await import('./decision-review.mjs');
         receipt=await verifyDecisionReview(uiOrigin,fixtureData('numbered'),()=>fixtureData('counts'));

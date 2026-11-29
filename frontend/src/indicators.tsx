@@ -824,5 +824,5 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
     <small role="status">{libraryError || (active.length && replayLimit) || current?.error || (warnings.length ? warnings.map(value => value.toLowerCase().replaceAll("_", " ")).join(" · ") :
       selected === "swings" ? "Markers appear at the pivot after confirmation" : active.length ? "Closed candles · dashed session levels are developing" : "")}</small>
   </div>;
-  return {data, controls};
+  return {data, controls, search, searchLayers:(value:string)=>{setSearch(value);setCandidate("");}};
 }

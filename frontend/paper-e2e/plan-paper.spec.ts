@@ -53,15 +53,18 @@ test('plan-linked local paper position across fresh application processes',async
         expect(imported.ok(),await imported.text()).toBeTruthy();
       }
       await click('Market Terminal');
+      // Only the EURUSD quote archive exists on the 2025 paper date.
+      await page.getByLabel('SMT comparison',{exact:true}).selectOption('none');
       await click('Bar replay');
       await page.getByLabel('Historical replay').getByRole('button',{name:'Restart'}).click();
       await expect(page.getByLabel('Historical replay').locator('output')).toContainText('13:05:00.000Z');
-      const saved=response('/chart-snapshots');await click('Save chart evidence');
+      await click('Record decision');
+      const saved=response('/chart-snapshots');await click('Attach chart capture');
       const chart=await (await saved).json();
       expect(chart.lanes?.[0]?.feed_id).toBe('dukascopy-bi5-v2');
-      await expect(page.getByText('Chart capture saved',{exact:true})).toBeVisible();
+      await expect(page.getByRole('dialog',{name:'Record decision'}).getByText('Chart capture saved',{exact:true})).toBeVisible();
       await click('Create trade plan');
-      const plan=await fillPlan();receipts.trade=plan.id;receipts.snapshot=chart.id;receipts.events=[];
+      const plan=await fillPlan();await click('Close Trade plan');receipts.trade=plan.id;receipts.snapshot=chart.id;receipts.events=[];
       expect(plan.plan.snapshot_id).toBe(chart.id);expect(plan.plan.knowledge_cutoff_utc).toBe('2025-11-13T13:05:00.000Z');
     }
     await open(receipts.trade);

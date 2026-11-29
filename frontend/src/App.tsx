@@ -14,7 +14,7 @@ import {useBinanceCandles} from './useBinanceCandles';
 import './style.css';
 import './workspace.css';
 import './terminalWorkspace.css';
-import {TerminalSurface, ChartJournal, ChartPassEditor} from './TerminalSurface';
+import {TerminalSurface, ChartJournal, ChartPassEditor, DecisionTags} from './TerminalSurface';
 import {useStableCandles} from './candleSeriesSync';
 import {TERMINAL_DRAWING_SHORTCUTS,TERMINAL_SHORTCUT_GUIDE,isEditableOrModalElement,resolveTerminalShortcut} from './terminalKeyboard';
 import {mergeMt5Candles,subscribeMt5Live,type Mt5TransportMode} from './mt5Stream';
@@ -205,7 +205,6 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
   onSignal?:(reference:import('./types').SignalReference)=>Promise<void>; initialLocation?:ChartLocation;onChartLesson?:(snapshot:string)=>void}){
   const [strip,setStrip]=useState<HTMLDivElement|null>(null);
   const [mobileControls,setMobileControls]=useState(false);
-  const [layerQuery,setLayerQuery]=useState('');
   const [surface,setSurface]=useState<'layers'|'sessions'|'decision'|'inspector'>();
   const [journalVisible,setJournalVisible]=useState(false);
   const [journalRevision,setJournalRevision]=useState(0);
@@ -878,10 +877,10 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
           {data.coverage.gaps.length} UTC coverage gaps · {data.coverage.duplicate_bars} duplicate bars · {data.coverage.truncated?'Showing latest 600 candles':'Requested range loaded'}
         </div>}
         <TerminalSurface title="Indicators & layers" active={surface==='layers'} close={closeSurface} inline>
-          {surface==='layers'&&<section><label>Find a layer<input type="search" value={layerQuery} onChange={e=>setLayerQuery(e.target.value)}/></label>
-            {activeBook?.items.filter(d=>(d.label+' '+d.kind+' drawing').toLowerCase().includes(layerQuery.toLowerCase())).map(d=><button key={d.id}
+          {surface==='layers'&&<section><label>Find a layer<input type="search" value={indicator.search} onChange={e=>indicator.searchLayers(e.target.value)}/></label>
+            {activeBook?.items.filter(d=>(d.label+' '+d.kind+' drawing').toLowerCase().includes(indicator.search.toLowerCase())).map(d=><button key={d.id}
               onClick={()=>{activeBook.setSelected(d.id);closeSurface();const dock=document.querySelector<HTMLDetailsElement>('.terminal-drawing-tools details');if(dock){dock.open=true;dock.querySelector('summary')?.focus();}}}>{d.label||d.kind} · {drawingDestination}</button>)}
-            {'evidence provenance'.includes(layerQuery.toLowerCase())&&<button onClick={()=>setSurface('inspector')}>Inspect candle evidence</button>}</section>}
+            {'evidence provenance'.includes(indicator.search.toLowerCase())&&<button onClick={()=>setSurface('inspector')}>Inspect candle evidence</button>}</section>}
           {indicator.controls}
         </TerminalSurface>
         <TerminalSurface title="Session settings" active={surface==='sessions'} close={closeSurface} inline>
@@ -1299,7 +1298,7 @@ function Journal({refresh,incoming,clearLink,openSignal,initialEntry,initialCont
  {initialContext?.plan_reference&&<p>Linked plan {initialContext.plan_reference.trade_id} · v{initialContext.plan_reference.version}</p>}
  {initialContext?.snapshot_id&&<SnapshotDetails id={initialContext.snapshot_id}/>}
  {initialContext?.snapshot_id&&<p><a href={`/research/api/chart-snapshots/${initialContext.snapshot_id}/image`} target="_blank" rel="noreferrer">Open attached chart capture</a></p>}
- {incoming&&<p>{signalSummary(incoming)} <button className="text-button" onClick={clearLink}>Remove signal link</button></p>}<label className="field"><span>Entry category</span><Select value={kind} onChange={setKind} options={['T','Q','CHART','RM','M','R']}/></label><TextField label="Title" value={title} onChange={setTitle} placeholder="What did you learn?"/><TextField label="Tags (comma separated)" value={tags} onChange={setTags}/><TextArea label="Observation / explanation" value={content} onChange={setContent} placeholder="Record the evidence, uncertainty, and what changed in your thinking." rows={7}/><button className="btn btn-primary full" disabled={busy||title.trim().length<2||content.trim().length<5} onClick={()=>void add()}><Plus size={17}/> Append to journal</button>{message&&<Success>{message}</Success>}{error&&<Notice tone="red">{error}</Notice>}</Card>
+ {incoming&&<p>{signalSummary(incoming)} <button className="text-button" onClick={clearLink}>Remove signal link</button></p>}<label className="field"><span>Entry category</span><Select value={kind} onChange={setKind} options={['T','Q','CHART','RM','M','R']}/></label><TextField label="Title" value={title} onChange={setTitle} placeholder="What did you learn?"/><TextField label="Tags (comma separated)" value={tags} onChange={setTags}/><DecisionTags value={tags.split(',').map(t=>t.trim()).filter(Boolean)} onChange={t=>setTags(t.join(', '))}/><TextArea label="Observation / explanation" value={content} onChange={setContent} placeholder="Record the evidence, uncertainty, and what changed in your thinking." rows={7}/><button className="btn btn-primary full" disabled={busy||title.trim().length<2||content.trim().length<5} onClick={()=>void add()}><Plus size={17}/> Append to journal</button>{message&&<Success>{message}</Success>}{error&&<Notice tone="red">{error}</Notice>}</Card>
  <Card>{focusEntry&&<div className="data-trust">
    <h3>{focusEntry.id} · {focusEntry.title}</h3><p>{focusEntry.content}</p>
    <button className="text-button" onClick={()=>setFocusEntry(undefined)}>Close selected entry</button></div>}

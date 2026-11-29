@@ -15,7 +15,7 @@ The integration preserves #49, #53 and #56 on main and includes the feature comm
 
 [Inventory and SHA-256 pins](coverage.json). Eight paired M1 BID dates in November 2026 have zero eligible London setups under the documented default. On November 13 the ten candidates failed. The retained executable EURUSD BI5 files cover November 13 **2025**, 13:00–15:00 UTC (8,636 quotes). These sources cannot demonstrate a genuine London trade. Two bounded attempts to obtain the November 13 2026 10:00 UTC quote hour ended with curl timeout 28 and no provider Retry-After response.
 
-Controlled M1 data derived from the worked bullish fixture tests the scan, M15-to-M1 handoff, pass, restart, and unchanged chart pins. The public API regression separately imports controlled bid/ask prices and tests an explicitly submitted, completed long. It first tries the identical action without quotes and verifies zero paper events. The genuine paper-price test uses a separately authored plan on recorded 2025 quotes.
+Controlled M1 data derived from the worked bullish fixture tests the scan, M15-to-M1 handoff, pass, restart, and unchanged chart pins. Both the Chromium journey and public API regression import controlled bid/ask prices and test an explicitly submitted, completed long. The browser returns from its journal after a second restart. It first tries the identical action without quotes and verifies zero paper events. The genuine paper-price test uses a separately authored plan on recorded 2025 quotes.
 
 ## Backlog scope
 
@@ -27,10 +27,14 @@ Controlled M1 data derived from the worked bullish fixture tests the scan, M15-t
 | F4 London playbook | #50 rules plus verified minute handoff, dated report and decision actions. Genuine full trade blocked by same-date execution evidence and a qualifying setup. MMXM and PSP require additional rules. |
 | F5 sessions and FVGs | #55 session levels, configurable hours and sweeps. Existing replayed zone receipts provide cutoff-specific mitigation depth and time. Premium/discount, session opens, NDOG/NWOG, range statistics and Asia bias need agreed definitions. |
 | F6 indicators | PSP, HTF EMA/MACD, squeeze, optional WaveTrend, inverse FVG and breakers deferred until numerical definitions and licensing are settled. VWAP, volume profile and order flow require suitable volume or trade evidence. Pine importing and repainting indicators deferred. |
-| F7, U5 journal and Overview | Verified bookmark reopen, append-only entries, journal filters and paper receipt inspection. Overview exposes recent decisions and session resume. London checklists and structured tags are on the pass action. Equity curves, outcome heatmaps and win-rate rankings await a representative reconciled outcome set. |
+| F7, U5 journal and Overview | Verified bookmark reopen, append-only entries, journal filters and paper receipt inspection. Overview exposes recent decisions and session resume. Passes and journal lessons support model-specific checklists and structured tags; the session and setup facets include authentic tagged passes. Equity curves, outcome heatmaps and win-rate rankings await a representative reconciled outcome set. |
 | F8 market context | Existing Data Trust/source freshness. Replay-safe macro calendar requires an attributable event/revision history. Currency strength needs verified multi-pair coverage. NSE deferred until Forex acceptance. |
 | F9 exports and bulk actions | Saved-scan displayed page CSV/JSON on main. Other library export formats, bulk writes, language filtering and alerts deferred pending scope, deduplication and freshness rules. |
 | U6, U7 offline/mobile | #51 bundled fonts, density, focus, reduced motion and responsive controls. Existing Chromium checks at 320, 375, 768 and 1440 px. Broader component extraction deferred. |
+
+## Review methods
+
+Prototype walkthroughs located the missing handoff between the exact signal replay and native M1. Frontend-design and impeccable informed the adjacent M1 action, scoped feedback, reusable checklist and focusable Layers actions. Systematic-debugging isolated two final-journey failures: a hidden invalid tag blocked form submission, and the older paper test expected an unavailable 2025 comparison instrument. The controlled browser journey checks the resulting pass, explicit paper order, net R and reviewed bookmark. The ponytail-review checklist was applied to source claim verification, matching M1 witnesses, immutable replay identity, missing inputs and cutoff bounds. Owner review is independent of this implementation.
 
 ## Reproduction (PowerShell)
 

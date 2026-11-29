@@ -14,7 +14,10 @@ CHOICE_LIMIT = 50
 
 # Only scalar metadata is selected. The image and full replay payload stay in SQLite.
 PROJECTION = """WITH RECURSIVE evidence AS (SELECT """ + JOURNAL_FIELDS + """,
-    json_extract(plan.payload,'$.setup') AS setup, json_extract(plan.payload,'$.session') AS session,
+    coalesce(json_extract(plan.payload,'$.setup'),(SELECT substr(value,7) FROM json_each(context.payload,'$.tags')
+        WHERE value GLOB 'setup-?*' ORDER BY key LIMIT 1)) AS setup,
+    coalesce(json_extract(plan.payload,'$.session'),(SELECT upper(substr(value,9)) FROM json_each(context.payload,'$.tags')
+        WHERE value GLOB 'session-?*' ORDER BY key LIMIT 1)) AS session,
     coalesce(json_extract(plan.payload,'$.symbol'),
         CASE json_extract(snap.metadata,'$.decision_replay.view')
           WHEN 'comparison' THEN json_extract(snap.metadata,'$.lanes[1].symbol')

@@ -76,10 +76,21 @@ def london():
     return dict(start=start,pins=pins)
 
 
+def london_quote_control():
+    import lzma
+    import struct
+    from research_backend.app.historical_import import import_bi5
+    quotes=[(179990,110124,110122),(180001,110125,110123),(180500,110180,110178),(180999,110190,110188)]
+    payload=lzma.compress(b"".join(struct.pack(">IIIff",ms,ask,bid,1,1) for ms,ask,bid in quotes))
+    return import_bi5(payload,"EURUSD",datetime(2026,1,15,tzinfo=UTC),10)["source"]
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["counts"]:
         print(json.dumps({table:db.one(f"SELECT count(*) AS n FROM {table}")["n"]
                           for table in ("journal_entries", "chart_snapshots", "trades", "plan_paper_events")}))
+    elif sys.argv[1:] == ["london-quote-control"]:
+        print(json.dumps(london_quote_control()))
     elif sys.argv[1:] == ["london"]:
         print(json.dumps(london()))
     elif sys.argv[1:] == ["numbered"]:
