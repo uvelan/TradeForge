@@ -249,7 +249,7 @@ test("a delayed drawing save cannot select a drawing in a different chart scope"
   await page.getByRole("button",{name:"M1",exact:true}).click();
   const toolbox=page.getByText(/^Drawing toolbox/);
   await toolbox.click();
-  await page.getByLabel("Drawing tool").selectOption("horizontal");
+  await page.getByRole("combobox",{name:"Drawing tool",exact:true}).selectOption("horizontal");
   const completed=Promise.withResolvers<string>();
   const release=Promise.withResolvers<void>();
   await page.route("**/drawings?*",async route=>{

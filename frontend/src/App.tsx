@@ -562,6 +562,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
   const primaryDrawings=useMemo(()=>[...drawingBook.items,...Object.values(sessionZones)
     .filter(zone=>drawingBook.eligible(zone.anchors))],[drawingBook.items,drawingBook.eligible,sessionZones]);
   const [armedTool,setArmedTool]=useState<DrawingTool>();
+  useLayoutEffect(()=>{if(activeBook?.interaction.mode!=='navigate')setArmedTool(undefined);},[activeBook?.interaction.mode]);
   const [lastTool,setLastTool]=useState<DrawingTool>('trend');
   const railPicker=useRef<HTMLDetailsElement>(null);
   function armTool(kind:DrawingTool){
@@ -840,7 +841,9 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
         </div>
         <div className="terminal-chart-zone"><div className="chart-tool-rail" role="toolbar" aria-label="Chart drawing tools">
           <button className="rail-tool" title="Crosshair (Esc)" aria-label="Cursor" aria-pressed={!armedTool&&!activeBook?.edit} onClick={()=>{setArmedTool(undefined);activeBook?.setEdit(undefined);}}><Crosshair size={18}/></button>
-          <details className="rail-picker" ref={railPicker}><summary title="Choose drawing tool" aria-label="Choose drawing tool"><TrendingUp size={18}/><span>{drawingTools[armedTool??lastTool][0]}</span><b>Draw</b></summary>
+          <details className="rail-picker" ref={railPicker} onKeyDown={event=>{
+            if(event.key==='Escape'&&event.currentTarget.open){event.currentTarget.open=false;event.currentTarget.querySelector('summary')?.focus();}
+          }}><summary title={'Choose drawing tool · '+drawingTools[lastTool][0]} aria-label="Choose drawing tool"><TrendingUp size={18}/><span>{drawingTools[armedTool??lastTool][0]}</span><b>Draw</b></summary>
             <div className="rail-menu">{(Object.keys(drawingTools) as DrawingTool[]).map(kind=><button type="button" key={kind} disabled={!activeBook?.current||activeBook.saving||activeBook.conflict||activeBook.current.items.length>=100} aria-label={'Draw '+drawingTools[kind][0]} aria-pressed={(armedTool??lastTool)===kind} onClick={()=>armTool(kind)}>{drawingTools[kind][0]}</button>)}</div>
           </details>
           <button className="rail-tool" title="Snap to wick" aria-label="Toggle wick snapping" disabled={!activeBook} aria-pressed={activeBook?.snap??false} onClick={()=>activeBook?.setSnap(!activeBook.snap)}><Activity size={18}/></button>

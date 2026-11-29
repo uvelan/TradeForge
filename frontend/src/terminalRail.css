@@ -31,8 +31,6 @@
  .terminal-suite .terminal-controls {pointer-events:none;align-self:center;justify-self:center;background:none;border:0;min-height:0;padding:0}
  .terminal-controls .timeframe-buttons {pointer-events:auto}
  .terminal-control-right,.terminal-controls .broker-picker {pointer-events:auto}
- .terminal-suite .terminal-controls .terminal-control-right {position:absolute;bottom:8px;right:12px;display:none}
- .terminal-suite:has(.workspace-panel-options[open]) .terminal-control-right {display:flex;top:52px;bottom:auto;right:10px;background:#182733;padding:8px;z-index:12}
  .terminal-suite .terminal-action-strip {grid-column:var(--left)/span 2;grid-row:2;min-width:0;background:#14212a;border:1px solid var(--tf-border-default);border-radius:6px;padding:5px 8px}
  .terminal-suite .terminal-action-strip button {min-height:30px;font-size:12px;padding:4px 8px}
  .terminal-suite .terminal-action-strip .decision-trigger {margin-left:auto;color:#07251c;background:#35dbac}
@@ -51,10 +49,6 @@
  .terminal-suite .terminal-surface[aria-label="Session settings"]:not(:modal) {grid-column:var(--left);grid-row:4}
  .terminal-suite .replay-card {grid-column:var(--mid);grid-row:4}
  .terminal-suite .terminal-surface[aria-label="Indicators & layers"]:not(:modal) {grid-column:var(--right);grid-row:4}
- .terminal-suite .workspace-panel-bar {position:absolute;right:0;top:-43px;z-index:6;margin:0;background:#13202a;border-radius:5px}
- .terminal-suite .workspace-panel-bar:has(.workspace-panel-options[open]) {top:0;max-width:min(600px,90vw);padding:8px;box-shadow:0 5px 20px #0009}
- .terminal-suite .workspace-panel-bar:not(:has(details[open])) .workspace-dock-controls {display:none}
- .terminal-suite .workspace-panel-options summary {padding:6px}
 }
 @media(max-width:800px){
  .terminal-suite .chart-tool-rail{display:flex;width:44px;flex-basis:44px}
@@ -71,7 +65,6 @@
 .rail-picker summary b {display:none}
 .rail-picker summary span {max-width:38px;overflow:hidden;text-overflow:ellipsis}
 @media(min-width:801px){
- .terminal-suite .workspace-panel-bar:not(:has(details[open])) {top:-44px;right:clamp(380px,34vw,520px)}
  .terminal-suite .chart-tool-rail {flex-shrink:0}
  .terminal-suite .terminal-chart-columns:not(.multi-chart) .chart-surface:not(:fullscreen){height:0!important;min-height:0;flex:1 1 0}
  .terminal-suite .replay-card .terminal-control-right {display:flex;flex-wrap:wrap;gap:4px}
@@ -97,8 +90,7 @@
 #terminal-layout-slot .workspace-panel-options {margin:0}
 #terminal-layout-slot details>div,#terminal-layout-slot .workspace-dock-controls {display:none}
 #terminal-layout-slot details[open]>div {display:grid;position:absolute;right:0;top:100%;width:min(380px,86vw);z-index:30;background:#14202a;border:1px solid #344650;border-radius:7px;padding:10px}
-#terminal-layout-slot:has(details[open]) .workspace-dock-controls {display:flex;flex-wrap:wrap;position:absolute;right:0;bottom:100%;z-index:30;background:#14202a}
-#terminal-layout-slot:has(details[open]) .workspace-dock-controls {position:static}
+#terminal-layout-slot:has(details[open]) .workspace-dock-controls {display:flex;flex-wrap:wrap;gap:4px;background:#14202a}
 .chart-tool-rail .terminal-drawing-tools {min-width:30px;min-height:28px}
 @media(max-width:800px){#terminal-layout-slot {margin-left:auto} #terminal-layout-slot summary {min-height:44px;display:grid;align-items:center} #terminal-layout-slot details[open]>div {position:fixed;top:52px;right:6px} #terminal-layout-slot:has(details[open]) .workspace-dock-controls{display:none}}
 
@@ -115,4 +107,17 @@
  .terminal-suite .chart-viewport-actions button {min-width:44px;min-height:44px;padding:4px}
  .terminal-suite .chart-surface:not(:fullscreen) .chart-data-legend {left:4px;right:auto;max-width:calc(100% - 56px);padding:3px 5px;pointer-events:auto}
  .terminal-suite .chart-viewport-actions .snapshot-btn {font-size:10px}
+}
+
+@media(min-width:801px) and (max-width:1000px){
+ /* Keep the splitter and its gutters inside the ten pixels reserved by the dock model. */
+ .terminal-suite .panel-workspace .terminal-layout {column-gap:2px}
+}
+@media(max-width:800px){
+ .terminal-suite .terminal-chart-zone:has(.terminal-drawing-tools details[open]) {display:grid;grid-template-columns:44px minmax(0,1fr);align-content:start}
+ .terminal-suite .chart-tool-rail:has(.terminal-drawing-tools details[open]) {display:contents}
+ .terminal-suite .chart-tool-rail:has(.terminal-drawing-tools details[open]) .rail-picker {grid-column:1;grid-row:1;align-self:start;position:relative}
+ .terminal-suite .terminal-chart-zone:has(.terminal-drawing-tools details[open]) .terminal-chart-columns {grid-column:2;grid-row:1}
+ .terminal-suite .chart-tool-rail .terminal-drawing-tools:has(details[open]) {grid-column:1/-1;grid-row:2;max-width:none}
+ .terminal-suite .chart-tool-rail .terminal-drawing-tools details[open] {position:static;width:100%;padding:8px}
 }
