@@ -1,6 +1,7 @@
 import {expect,test} from '@playwright/test';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {downloadScanPage} from '../e2e/download-scan-page';
 const profile=resolve(process.env.TRADEFORGE_PAIR_STORAGE??'.','scan-browser-state.json');
 if(process.env.TRADEFORGE_PAIR_REOPEN==='1')test.use({storageState:profile});
 
@@ -50,6 +51,28 @@ test('restore paired watch and inspect the original confirmation',async({page})=
   await page.goBack();await expect(page.getByRole('combobox',{name:'Direction',exact:true})).toHaveValue('bullish');
   await page.goForward();await expect(page.getByRole('combobox',{name:'Direction',exact:true})).toHaveValue('bearish');
   const family=page.locator('.signal-results tbody tr').filter({hasText:'bearish'}).filter({hasText:'Invalidated'}).first();
+  // Export the displayed latest states before opening a historical revision.
+  await expect(family).toBeVisible();
+  const requests:string[]=[];
+  const track=(r:import('@playwright/test').Request)=>{
+    if(r.method()!=='GET'||new URL(r.url()).pathname==='/research/api/indicators/signals')requests.push(r.url());
+  };
+  page.on('request',track);
+  const exported=await downloadScanPage(page,'JSON',1);
+  expect(exported.items).toHaveLength(await page.locator('.signal-results tbody .signal-row').count());
+  const matched=exported.items.find((r:{event_key:string})=>r.event_key==='7e9485b627eb7c327f80ae78f4e524920c33ef6ffe6802ecdd76397c53985e43');
+  expect(matched).toMatchObject({direction:'bearish',status:'SMT_INVALIDATED'});
+  for(const [side,key] of [['primary','PRIMARY:M5'],['comparison','COMPARISON:M5']]){
+    const lane=matched.provenance[side],pin=lanes[key].partitions[0];
+    expect(lane.partitions??[{id:lane.dataset_id,sha256:lane.sha256}]).toContainEqual(expect.objectContaining(pin));
+  }
+  const [columns,...records]=await downloadScanPage(page,'CSV',1);
+  expect(records).toHaveLength(exported.items.length);
+  const row=records.find((r:string[])=>r[columns.indexOf('event_key')]===matched.event_key);
+  expect(row).toEqual([matched.event_key,matched.strategy_revision.id,'bearish','SMT_INVALIDATED','EURUSD','GBPUSD','M5',
+    lanes['PRIMARY:M5'].feed_id,lanes['COMPARISON:M5'].feed_id,'2026-11-13T13:30:00.000Z']);
+  console.log('Genuine export',JSON.stringify({page:exported.page,total:exported.total,key:matched.event_key,status:matched.status,revision:matched.strategy_revision.id,requests}));
+  expect(requests).toEqual([]);page.off('request',track);
   await family.getByRole('button',{name:/^Confirmed ·/}).focus();await page.keyboard.press('Enter');
   const bookmark=resolve(process.env.TRADEFORGE_PAIR_STORAGE!,'confirmation-url.txt');
   await expect(page).toHaveURL(/scan.revision=SMT_CONFIRMED/);

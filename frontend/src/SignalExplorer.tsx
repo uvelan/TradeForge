@@ -1,3 +1,4 @@
+import {downloadSignalPage} from './smtScanExport';
 import {emptyFilters, columnViews, readScan, scanParams, savedScans, saveScan, type Scan, type ColumnView} from './smtScans';
 import {SnapshotDetails} from './SnapshotDetails';
 import {snapshotLane} from './snapshotLanes';
@@ -153,6 +154,10 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan}: 
     <WorkspacePanels inspectorOnly><div className="signal-layout">
       <div className="card signal-results">
         <SectionTitle eyebrow="LIFECYCLE LOG" title="Recorded signals" action={result&&<Badge tone="neutral">{result.total??result.items.length} matching</Badge>}/>
+        {result&&!error&&<div className="research-controls">{(['csv','json'] as const).map(format=>
+          <button key={format} className="small-tool" onClick={()=>downloadSignalPage(format,scan,result.items,previous.length+1,result.total)}>
+            Export page as {format.toUpperCase()}
+          </button>)}</div>}
         {error?<Notice tone="red">{error}</Notice>:!result?<div className="loading-zone" role="status"><Spinner/><span>Loading signals…</span></div>:
           result.items.length===0?<Empty icon={<ListFilter size={20}/>} title={result.total>0?"No more signals on this page":"No recorded signals match these filters"} body="Adjust timeframe, source, or UTC window filters to inspect historical SMT events."/>:
           <div className="scan-table-wrap"><table className="scan-table"><thead><tr>{columnViews[scan.view].map(c=><th key={c} scope="col"
