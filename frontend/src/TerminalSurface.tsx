@@ -2,7 +2,7 @@ import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {X} from 'lucide-react';
 import {TextArea} from './components';
 import {api} from './api';
-import {SnapshotDetails, type DecisionLocation} from './SnapshotDetails';
+import {SnapshotDetails,useCaptureSelection, type DecisionLocation} from './SnapshotDetails';
 import type {JournalEntry} from './types';
 
 // Keep the controls mounted when their panel expands, including overlay subscriptions.
@@ -29,6 +29,7 @@ export function TerminalSurface({title, active, close, children, inline=false}:{
 }
 
 export function ChartJournal({onReturn,revision}:{onReturn?:(location:DecisionLocation)=>void;revision:number}){
+  const selection=useCaptureSelection(onReturn);
   const [entries,setEntries]=useState<JournalEntry[]>();
   const [error,setError]=useState('');
   const [attempt,retry]=useState(0);
@@ -42,7 +43,7 @@ export function ChartJournal({onReturn,revision}:{onReturn?:(location:DecisionLo
   if(error)return <div><p role="alert">{error}</p><button type="button" onClick={()=>retry(n=>n+1)}>Retry journal</button></div>;
   if(!entries)return <p role="status">Loading chart decisions…</p>;
   if(!entries.length)return <p>No journal entries with a chart capture.</p>;
-  return <ul>{entries.map(entry=><li key={entry.id}><strong>{entry.title}</strong><SnapshotDetails id={entry.snapshot_id!} onReturn={onReturn}/></li>)}</ul>;
+  return <ul>{entries.map(entry=><li key={entry.id}><strong>{entry.title}</strong><SnapshotDetails id={entry.snapshot_id!} selection={onReturn?selection:undefined}/></li>)}</ul>;
 }
 
 

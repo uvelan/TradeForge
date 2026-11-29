@@ -29,3 +29,13 @@ node frontend/capacity-e2e/verify-native-replay-browser.mjs --forex-decisions --
 Systematic debugging traced the first loss to limiting before filtering, and the integrity failure to navigating from list metadata. A disposable keyboard prototype retained the active pair and exposed retry on checksum failure. Independent ponytail review caught a Unicode search regression; a fresh API run verified case-insensitive matching of CAFÉ and all 56 setup choices across two batches.
 
 Roll back the correction commit and restart the API and frontend. No database migration or receipt rewrite is required.
+
+## Pass revisions and overlapping capture reads
+
+On reviewed head `f2ef813546699acafd4f1e16889e54c35fb18faf`, revising the reason returned HTTP 201 and appended a journal entry. Searching for that reason under Pass returned zero matches. The corrected reader follows the saved predecessor chain to the original decision and checks its capture, pinned plan and signal links. The original and both revisions remain individually retrievable. A conflicting revision breaks the chain.
+
+In the Windows browser journey the two deliberate reason edits grew the journal from 501 to 503 entries. Filtering and opening the captures left all counts unchanged. The latest correction reopened EURUSD at 13:20 UTC on 13 November 2026, with the original 14:10 cutoff and both archived pins. The appended notes and the checksum corruption are controlled. The paired chart candles come from the retained Dukascopy files. [Revision IDs, counts and archive pins](pass-revisions.json)
+
+The reviewed shortcut and details each tracked their own request. When A completed first after B had been selected, B never opened. A keyboard prototype exercised a failed B followed by a successful A. It retained B's error in the journal. The Chromium regression exercises both response orders and both control assignments, including leaving the journal while verification is pending. Independent review checked the predecessor chain and cancellation when a control disappears.
+
+Run the Windows commands above, adding `journal-replay-selection.spec.ts` to the Chromium command. The archive command exercises both corrections through **Revise entry**. To roll back, revert the pass-revision and replay-selection commit and restart the API and frontend. Existing append-only entries remain readable.

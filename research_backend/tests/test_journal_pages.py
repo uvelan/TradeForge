@@ -76,3 +76,32 @@ def test_facet_choices_are_bounded_and_reachable(client,plan):
     rest=client.get("/api/journal/choices",params={"field":"setup","after":first["choice_after"]["setup"]}).json()
     assert rest=={"items":["Setup 52"],"next":None}
     assert client.get("/api/journal/page",params={"setup":"Setup 52"}).json()["matching"]==1
+
+def test_pass_corrections_follow_the_original_capture(client,plan):
+    def capture(symbol):
+        return client.post("/api/chart-snapshots",json=dict(png=base64.b64encode(png_bytes()).decode(),
+            symbol=symbol,source="DEMO",timeframe="M5")).json()["id"]
+    original,other=capture("EURUSD"),capture("GBPUSD")
+    trade=client.post("/api/trades",json=plan).json()["id"]
+    fields=dict(kind="CHART",title="No trade · EURUSD",snapshot_id=original,content="Original reason",tags=["no-trade"])
+    def add(**changes):
+        r=client.post("/api/journal",json={**fields,**changes})
+        assert r.status_code==201,r.text
+        return r.json()["id"]
+    def listed(q):
+        return client.get("/api/journal/page",params={"decision":"Pass","q":q}).json()["items"]
+    root=add(origin="CHART_PASS")
+    first=add(supersedes=root,content="First corrected reason")
+    second=add(supersedes=first,content="Second corrected reason")
+    assert [(e["id"],e["supersedes"],e["snapshot_id"]) for e in listed("corrected reason")]==[
+        (second,first,original),(first,root,original)]
+    assert listed("Original reason")[0]["id"]==root
+    wrong_capture=add(supersedes=second,snapshot_id=other)
+    switched_back=add(supersedes=wrong_capture)
+    another=add(origin="CHART_PASS")
+    wrong_plan=add(supersedes=another,plan_reference={"trade_id":trade,"version":1},tags=[])
+    note=add();note_revision=add(supersedes=note)
+    question=add(kind="Q",snapshot_id=None)
+    all_rows=client.get("/api/journal/page").json()["items"]
+    for entry in (wrong_capture,switched_back,wrong_plan,note,note_revision,question):
+        assert "decision_summary" not in next(e for e in all_rows if e["id"]==entry)

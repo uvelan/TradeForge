@@ -13,7 +13,7 @@ FACETS = {"instrument": "instrument", "session": "session", "setup": "setup", "k
 CHOICE_LIMIT = 50
 
 # Only scalar metadata is selected. The image and full replay payload stay in SQLite.
-PROJECTION = """WITH evidence AS (SELECT """ + JOURNAL_FIELDS + """,
+PROJECTION = """WITH RECURSIVE evidence AS (SELECT """ + JOURNAL_FIELDS + """,
     json_extract(plan.payload,'$.setup') AS setup, json_extract(plan.payload,'$.session') AS session,
     coalesce(json_extract(plan.payload,'$.symbol'),
         CASE json_extract(snap.metadata,'$.decision_replay.view')
@@ -25,6 +25,7 @@ PROJECTION = """WITH evidence AS (SELECT """ + JOURNAL_FIELDS + """,
     json_extract(snap.metadata,'$.source') AS source, json_extract(snap.metadata,'$.cutoff') AS cutoff,
     json_type(snap.metadata,'$.decision_replay')='object' AS can_reopen,
     snap.id AS capture_id, plan.id AS plan_id,
+    json_extract(context.payload,'$.supersedes') AS predecessor,
     json_extract(context.payload,'$.journal_origin') AS origin,
     EXISTS(SELECT 1 FROM json_each(context.payload,'$.tags') WHERE value='no-trade') AS tagged_pass
     """ + JOURNAL_TABLES + """
@@ -33,12 +34,22 @@ PROJECTION = """WITH evidence AS (SELECT """ + JOURNAL_FIELDS + """,
     LEFT JOIN chart_snapshots snap ON snap.id=json_extract(context.payload,'$.snapshot_id')
     LEFT JOIN replay_sessions replay ON replay.id=json_extract(snap.metadata,'$.decision_replay.session_id')
         AND json_extract(snap.metadata,'$.decision_replay.view') IN ('2','3','4')
-), classified AS (SELECT *, CASE
+), roots AS (SELECT *, CASE
     WHEN plan_id IS NOT NULL AND NOT tagged_pass THEN 'Plan'
-    WHEN capture_id IS NOT NULL AND plan_id IS NULL AND kind='CHART' AND (
+    WHEN capture_id IS NOT NULL AND json_extract(context,'$.plan_reference') IS NULL AND kind='CHART' AND (
         origin='CHART_PASS' OR (origin IS NULL AND tagged_pass AND title='No trade · '||instrument
-        AND json_array_length(context,'$.tags')=1 AND json_extract(context,'$.supersedes') IS NULL)
-    ) THEN 'Pass' END AS decision FROM evidence)
+        AND json_array_length(context,'$.tags')=1)
+    ) THEN 'Pass' END AS decision FROM evidence WHERE predecessor IS NULL),
+lineage(id,decision,capture_id,plan_id,kind,event_key,status) AS (
+    SELECT id,decision,capture_id,plan_id,kind,event_key,status FROM roots WHERE decision IS NOT NULL
+    UNION ALL
+    SELECT child.id,parent.decision,parent.capture_id,parent.plan_id,parent.kind,parent.event_key,parent.status
+    FROM lineage parent JOIN evidence child ON child.predecessor=parent.id
+    WHERE child.capture_id IS parent.capture_id AND child.plan_id IS parent.plan_id
+        AND child.kind=parent.kind AND child.event_key IS parent.event_key AND child.status IS parent.status
+        AND (parent.decision!='Pass' OR json_extract(child.context,'$.plan_reference') IS NULL)
+        AND (parent.decision!='Plan' OR NOT child.tagged_pass)
+), classified AS (SELECT evidence.*,lineage.decision FROM evidence LEFT JOIN lineage ON lineage.id=evidence.id)
 """
 
 
