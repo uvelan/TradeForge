@@ -1,0 +1,30 @@
+{
+  "source": "controlled London CISD v1",
+  "session": "5be30be28b764f36143209a73971b498e256a8749995074ee07ab95a6221dc15",
+  "cutoff": 1768471380,
+  "bookmark": {
+    "comparison_placement": "Overlay",
+    "position": 152,
+    "session_id": "5be30be28b764f36143209a73971b498e256a8749995074ee07ab95a6221dc15",
+    "time": 1768471320,
+    "view": "primary"
+  },
+  "snapshot": "4051f3c33530d001f09d4117c0d602db7f36f677b31e48dff1f86c5f35c499d9",
+  "journal": "CHART-00001",
+  "pins": {
+    "EURUSD": {
+      "id": "f34773a2166ba56daa51cab4d31cfb2adffffcc3ece3f579337373db732cf755",
+      "sha256": "6b87541187437031036551dd4cd1cc93872ee759f5a2f80acca4c9d41f4486ac"
+    },
+    "GBPUSD": {
+      "id": "86e9b64c865b46e42e82487b6dd093d958faf84a81c0c4b53152b87634dc915e",
+      "sha256": "c2789d3d5a14894a49a3c24972558581eb98d78815a9c9a9e4c3196cc04ac341"
+    }
+  },
+  "counts": {
+    "journal_entries": 1,
+    "chart_snapshots": 1,
+    "trades": 0,
+    "plan_paper_events": 0
+  }
+}

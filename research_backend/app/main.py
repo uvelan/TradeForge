@@ -733,6 +733,29 @@ def replay_session(session_id:str):
 
 
 
+@app.get('/api/replay/sessions/{session_id}/london-setup')
+def replay_london_setup(session_id: str, cutoff: int = Query(ge=0), require_sweep: bool = False):
+    from .london_setup import evaluate
+    session = replay_session(session_id)
+    request, market = session["request"], session["market"]
+    if (request.get("symbol"), request.get("timeframe")) != ("EURUSD", "M1") or not request.get("window_bars"):
+        raise HTTPException(422, "Choose a frozen EURUSD M1 archive window")
+    if cutoff not in market.get("replay_cutoffs", []):
+        raise HTTPException(422, "Choose a captured session cutoff")
+    peer = session["views"].get("comparison", {})
+    if market.get("price_basis") != "BID" or not market.get("partitions"):
+        raise HTTPException(409, "EURUSD requires pinned M1 BID candles")
+    if peer.get("candles") and (peer.get("symbol"),peer.get("timeframe"),peer.get("price_basis"),peer.get("feed_id")) != (
+            "GBPUSD","M1","BID",market.get("feed_id")):
+        raise HTTPException(409, "Select GBPUSD M1 BID from the same feed for exact M15 context")
+    # These are policy inputs from the frozen session. Alignment is always exact in London v1.
+    rules=request.get("smt_rules") or {"period":3,"tolerance_bps":0.5,"confirmation_bars":1}
+    try:
+        return evaluate(market,peer,cutoff,rules,require_sweep)
+    except ValueError as error:
+        raise HTTPException(409,str(error)) from error
+
+
 @app.get('/api/replay/sessions/{session_id}/higher-timeframe')
 def replay_higher_timeframe(session_id: str, hour_start: int = Query(ge=0), cutoff: int = Query(ge=0),
                             view: str = Query(default="primary", pattern=r"^(primary|comparison|[234])$")):

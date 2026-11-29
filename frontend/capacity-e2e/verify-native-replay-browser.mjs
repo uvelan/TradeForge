@@ -15,6 +15,7 @@ import {cutoffJourney, installCutoffClock, createBoundedSession, checkServerSess
 const {values: args} = parseArgs({options: {
   cutoff: {type: 'boolean'},
   drawings: {type: 'boolean'},
+  'london-setup': {type:'boolean'},
   'decision-review': {type:'boolean'},
   'forex-decisions': {type:'boolean'},
   'decision-boundaries': {type:'boolean'},
@@ -26,7 +27,7 @@ const {values: args} = parseArgs({options: {
   'ui-port': {type: 'string', default: '4793'},
 }});
 if(args.cutoff&&!args.drawings)throw Error('--cutoff requires --drawings');
-if (!args.output || !args.workspace || (!args['decision-review'] && !args['decision-boundaries'] && (!args.csv || (!args.drawings && !args.bi5)))) {
+if (!args.output || !args.workspace || (!args['london-setup'] && !args['decision-review'] && !args['decision-boundaries'] && (!args.csv || (!args.drawings && !args.bi5)))) {
   throw Error('Supply --output and --workspace, plus source paths for the selected replay journey.');
 }
 for (const port of [args['api-port'], args['ui-port']]) {
@@ -62,7 +63,7 @@ function start(executable, parameters, cwd, log) {
 function startApi() {
   // The archived decision journeys are independent of the optional live Windows terminal.
   // Exercise the application's normal missing-MT5 path in this disposable API process.
-  const runner=args['decision-review']||args['forex-decisions']
+  const runner=args['london-setup']||args['decision-review']||args['forex-decisions']
     ? ['-c',"import sys; sys.modules['MetaTrader5'] = None; import uvicorn; uvicorn.main()"]
     : ['-m','uvicorn'];
   return start(python, [...runner, 'tradeforge.api:app', '--host', '127.0.0.1',
@@ -348,7 +349,7 @@ async function run() {
     console.log('Genuine replay drawing journey and two-process reopen passed.');
     return;
   }
-  if(args['forex-decisions'] || args['decision-boundaries'] || args['decision-review']){
+  if(args['forex-decisions'] || args['decision-boundaries'] || args['decision-review'] || args['london-setup']){
     if(args['forex-decisions'])fixture('genuine-csv', ['--csv', resolve(args.csv), '--storage', storage]);
     vite=startVite();
     await awaitReady(uiOrigin,'/',vite);
@@ -358,10 +359,13 @@ async function run() {
       await awaitReady(apiOrigin,'/api/health',api);
     };
     let receipt;
-    if(args['decision-boundaries']||args['decision-review']){
+    if(args['decision-boundaries']||args['decision-review']||args['london-setup']){
       const fixtureData=(...args)=>JSON.parse(execFileSync(python,['-m','scripts.decision_boundary_fixture',...args],
         {env,cwd:root,encoding:'utf8',windowsHide:true}));
-      if(args['decision-review']){
+      if(args['london-setup']){
+        const {verifyLondon}=await import('./london-setup.mjs');
+        receipt=await verifyLondon(uiOrigin,fixtureData('london'),restart,()=>fixtureData('counts'));
+      }else if(args['decision-review']){
         const {verifyDecisionReview}=await import('./decision-review.mjs');
         receipt=await verifyDecisionReview(uiOrigin,fixtureData('numbered'),()=>fixtureData('counts'));
       }else{
