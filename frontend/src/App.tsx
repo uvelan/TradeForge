@@ -844,7 +844,10 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
           <details className="rail-picker" ref={railPicker} onKeyDown={event=>{
             if(event.key==='Escape'&&event.currentTarget.open){event.currentTarget.open=false;event.currentTarget.querySelector('summary')?.focus();}
           }}><summary title={'Choose drawing tool · '+drawingTools[lastTool][0]} aria-label="Choose drawing tool"><TrendingUp size={18}/><span>{drawingTools[armedTool??lastTool][0]}</span><b>Draw</b></summary>
-            <div className="rail-menu">{(Object.keys(drawingTools) as DrawingTool[]).map(kind=><button type="button" key={kind} disabled={!activeBook?.current||activeBook.saving||activeBook.conflict||activeBook.current.items.length>=100} aria-label={'Draw '+drawingTools[kind][0]} aria-pressed={(armedTool??lastTool)===kind} onClick={()=>armTool(kind)}>{drawingTools[kind][0]}</button>)}</div>
+            <div className="rail-menu">{(Object.keys(drawingTools) as DrawingTool[]).map(kind=><button type="button" key={kind} disabled={!activeBook?.current||activeBook.saving||activeBook.conflict||activeBook.current.items.length>=100} aria-label={'Draw '+drawingTools[kind][0]} aria-pressed={(armedTool??lastTool)===kind} onClick={event=>{
+              armTool(kind);
+              if(event.detail===0)railPicker.current?.querySelector('summary')?.focus();
+            }}>{drawingTools[kind][0]}</button>)}</div>
           </details>
           <button className="rail-tool" title="Snap to wick" aria-label="Toggle wick snapping" disabled={!activeBook} aria-pressed={activeBook?.snap??false} onClick={()=>activeBook?.setSnap(!activeBook.snap)}><Activity size={18}/></button>
           <button className="rail-tool" title="Undo drawing edit" aria-label="Undo" disabled={!activeBook?.canUndo||activeBook.saving} onClick={()=>activeBook&&void activeBook.save(activeBook.history.undo.at(-1)!,'undo')}>↶</button>
