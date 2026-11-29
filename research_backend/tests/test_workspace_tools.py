@@ -161,6 +161,13 @@ def test_chart_capture_links_to_plan_exports_and_journal_revisions(client,plan):
     journal={"kind":"CHART","title":"Observed session","content":"Review and retain evidence.","tags":["London","signal"],
              "snapshot_id":snapshot_id,"plan_reference":{"trade_id":trade_id,"version":1}}
     first=client.post("/api/journal",json=journal).json()
+    amended = {**plan, "setup":"Later plan edit", "snapshot_id":snapshot_id}
+    assert client.post(f"/api/trades/{trade_id}/revisions?expected_version=1",json=amended).status_code==200
+    listed = next(e for e in client.get("/api/journal").json() if e["id"]==first["id"])
+    assert listed["decision_summary"] == {"kind":"Plan","instrument":plan["symbol"],"setup":plan["setup"],
+                                         "source":"DEMO","session":plan["session"],"cutoff":None}
+    assert "decision_summary" not in client.get("/api/journal/entries/"+first["id"]).json()
+
     followup={**journal,"title":"Corrected observation","supersedes":first["id"]}
     revision=client.post("/api/journal",json=followup)
     assert revision.status_code==201,revision.text

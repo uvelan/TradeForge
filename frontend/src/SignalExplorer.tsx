@@ -116,7 +116,11 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan}: 
       <option value="">All</option>{options.map(([value,text])=><option key={value} value={value}>{text}</option>)}
     </select></label>;
   }
-  return <section className="signal-page">
+  return <section className="signal-page" onKeyDown={event=>{
+    if(event.key==='Escape'&&!event.defaultPrevented&&!compact&&selected){
+      event.preventDefault();dismiss();
+    }
+  }}>
     <div className="page-heading"><div><span className="eyebrow">SMT RESEARCH / EVIDENCE</span><h1>Signal Explorer</h1><p>Recorded SMT evidence and its latest lifecycle state.</p></div></div>
     <section className="card scan-toolbar" aria-label="Saved SMT scans">
       <div className="research-controls">{['Confirmed','Bullish','Bearish'].map(label=><button key={label} className="small-tool" onClick={()=>{

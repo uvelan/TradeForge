@@ -27,7 +27,7 @@ export interface Analytics {trades:number;active_plans:number;closed:number;win_
 export interface Dataset {id:string;sha256?:string;provider:string;symbol:string;kind:string;timeframe:string|null;rows_count:number;created_at:string;relative_path:string;price_basis:string}
 export interface Package {id:string;trade_id:string;plan_version:number;created_at:string;knowledge_cutoff:string}
 export interface Review {original_integrity:string;duplicate_key:string|null;corrects_review_id:string|null;recorded_package?:0|1;has_original?:0|1;id:string;package_id:string;assessment:string;verification:string;created_at:string}
-export interface JournalEntry {snapshot_id?:string;plan_reference?:PlanReference;supersedes?:string;tags?:string[];signal_reference?:SignalReference;id:string;kind:string;title:string;content:string;created_at:string}
+export interface JournalEntry {is_superseded?:boolean;decision_summary?:{kind:"Plan"|"Pass";setup:string|null;session:string|null;instrument:string|null;source:string|null;cutoff:number|null;can_reopen?:boolean};snapshot_id?:string;plan_reference?:PlanReference;supersedes?:string;tags?:string[];signal_reference?:SignalReference;id:string;kind:string;title:string;content:string;created_at:string}
 export interface Overview {analytics:Analytics;mt5:{connected:boolean;reason?:string;broker?:string;mode?:string};datasets:Dataset[];recent_trades:Trade[];recent_reviews:Review[];journal_count:number}
 export interface BacktestResult {strategy:string;source:string;synthetic:boolean;symbol:string;timeframe:string;count:number;eligible_signals:number;ambiguous_excluded:number;ambiguous_rate:number|null;missing_tick_windows?:number;candle_gaps?:{start:number;end:number}[];unresolved_outcomes?:{signal_time:number;reason:string}[];win_rate:number|null;expectancy_r:number|null;expectancy_bounds_r:{worst:number;best:number}|null;total_r:number|null;data_note:string;execution_model?:{version:number;max_quote_gap_ms:number;slippage_bps:string;commission_bps_per_side:string};lineage?:{candle_partitions:{id:string;sha256:string}[];tick_partition?:{id:string;sha256:string};tick_partitions?:{id:string;sha256:string}[]};trades:{entry_time:number;exit_time?:number;exit_time_ms?:number;exit?:number;exit_reason?:string;side:string;entry:number;stop:number;target:number;result_r:number}[]}
 
@@ -44,4 +44,4 @@ export interface ReplaySession {signal_rules?:import('./smt').SmtRules;id:string
 export interface ReplayViewRequest {view:string;symbol:string;timeframe:Timeframe}
 
 export type PlanReference={trade_id:string;version:number};
-export type JournalContext={snapshot_id?:string;plan_reference?:PlanReference;supersedes?:string;tags?:string[]};
+export type JournalContext={origin?:"CHART_PASS";snapshot_id?:string;plan_reference?:PlanReference;supersedes?:string;tags?:string[]};

@@ -406,6 +406,8 @@ def journal_add(inp:JournalInput)->dict:
         db.execute("BEGIN IMMEDIATE")
         resolve_signal(db, inp.signal_reference)
         resolve_snapshot(db, inp.snapshot_id)
+        if inp.origin == "CHART_PASS" and (inp.kind != "CHART" or not inp.snapshot_id or inp.plan_reference or inp.supersedes):
+            raise HTTPException(422, "A chart pass requires its original chart capture")
         if inp.plan_reference and db.execute("SELECT 1 FROM plan_versions WHERE trade_id=? AND version=?",
                                             (inp.plan_reference.trade_id,inp.plan_reference.version)).fetchone() is None:
             raise HTTPException(422,"Linked plan version unavailable")
@@ -423,8 +425,9 @@ def journal_add(inp:JournalInput)->dict:
                        (uid, inp.signal_reference.event_key, inp.signal_reference.status))
         context=inp.model_dump(mode="json",include={"snapshot_id","plan_reference","supersedes","tags"},exclude_none=True)
         context["tags"]=sorted(set(context["tags"]))
-        if any(context.values()):
-            db.execute("INSERT INTO journal_entry_context VALUES(?,?)",(uid,_json(context)))
+        if any(context.values()) or inp.origin:
+            stored = {**context, "journal_origin": inp.origin or "JOURNAL_NOTE"}
+            db.execute("INSERT INTO journal_entry_context VALUES(?,?)",(uid,_json(stored)))
     journal_materialize()
     return {'id':uid,'kind':inp.kind,'title':inp.title,'content':inp.content,'created_at':now,
             'signal_reference':inp.signal_reference,**context}
@@ -446,13 +449,17 @@ def format_journal_entry(entry:dict)->dict:
     if key:
         entry["signal_reference"] = {"event_key": key, "status": status}
     if context:
-        entry.update(json.loads(context))
+        fields = json.loads(context)
+        fields.pop("journal_origin", None)
+        entry.update(fields)
     return entry
 
 
-JOURNAL_QUERY = """SELECT entry.*, link.event_key, link.status, context.payload AS context FROM journal_entries entry
+JOURNAL_FIELDS = "entry.*, link.event_key, link.status, context.payload AS context"
+JOURNAL_TABLES = """ FROM journal_entries entry
                    LEFT JOIN journal_signal_links link ON entry.id=link.entry_id
                    LEFT JOIN journal_entry_context context ON entry.id=context.entry_id """
+JOURNAL_QUERY = "SELECT " + JOURNAL_FIELDS + JOURNAL_TABLES
 
 
 def journal_records(order: str):
@@ -464,7 +471,3 @@ def journal_detail(entry_id:str):
     if entry is None:
         raise HTTPException(404,"Journal entry unavailable")
     return format_journal_entry(entry)
-
-
-def journal_list():
-    return journal_records("ORDER BY created_at DESC,id DESC LIMIT 500")

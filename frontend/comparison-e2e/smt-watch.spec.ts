@@ -1,5 +1,5 @@
 import {expect,test} from '@playwright/test';
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 const profile=resolve(process.env.TRADEFORGE_PAIR_STORAGE??'.','scan-browser-state.json');
 if(process.env.TRADEFORGE_PAIR_REOPEN==='1')test.use({storageState:profile});
@@ -23,23 +23,38 @@ test('restore paired watch and inspect the original confirmation',async({page})=
   const reopening=process.env.TRADEFORGE_PAIR_REOPEN==='1';
   if(!reopening){
     await page.getByRole('button',{name:'Bullish SMT'}).click();
+    await page.getByLabel('Instrument',{exact:true}).fill('EURUSD');
+    await page.getByRole('combobox',{name:'Timeframe',exact:true}).selectOption('M5');
+    await page.getByRole('button',{name:'Search signals'}).click();
     await page.getByLabel('Transition order').selectOption('oldest');
     await page.getByRole('combobox',{name:'Columns',exact:true}).selectOption('Data');
     await page.getByLabel('Scan name').fill('Bullish archive');
     await page.getByRole('button',{name:'Save scan',exact:true}).click();
     await expect(page.getByRole('status').filter({hasText:'Saved Bullish archive'})).toBeVisible();
-    await page.getByRole('button',{name:'Bearish SMT'}).click();
+    await page.getByRole('combobox',{name:'Direction',exact:true}).selectOption('bearish');
+    await expect(page.getByRole('button',{name:'Save scan',exact:true})).toBeDisabled();
   }
   await page.getByRole('combobox',{name:'Saved scans',exact:true}).selectOption('Bullish archive');
   await expect(page.getByRole('combobox',{name:'Direction',exact:true})).toHaveValue('bullish');
   await expect(page.getByRole('combobox',{name:'Columns',exact:true})).toHaveValue('Data');
   await expect(page).toHaveURL(/scan.sort=oldest/);
+  await page.reload();
+  await expect(page.getByLabel('Instrument',{exact:true})).toHaveValue('EURUSD');
+  await expect(page.getByRole('combobox',{name:'Timeframe',exact:true})).toHaveValue('M5');
+  await expect(page.getByRole('combobox',{name:'Direction',exact:true})).toHaveValue('bullish');
+  await expect(page.getByLabel('Transition order')).toHaveValue('oldest');
+  await expect(page.getByRole('combobox',{name:'Columns',exact:true})).toHaveValue('Data');
+  console.log('Saved bullish scan:',await page.getByText(/^\d+ matching$/).innerText());
   await page.getByRole('combobox',{name:'Columns',exact:true}).selectOption('Setup');
   await page.getByRole('button',{name:'Bearish SMT'}).click();
   await page.goBack();await expect(page.getByRole('combobox',{name:'Direction',exact:true})).toHaveValue('bullish');
   await page.goForward();await expect(page.getByRole('combobox',{name:'Direction',exact:true})).toHaveValue('bearish');
   const family=page.locator('.signal-results tbody tr').filter({hasText:'bearish'}).filter({hasText:'Invalidated'}).first();
   await family.getByRole('button',{name:/^Confirmed ·/}).focus();await page.keyboard.press('Enter');
+  const bookmark=resolve(process.env.TRADEFORGE_PAIR_STORAGE!,'confirmation-url.txt');
+  await expect(page).toHaveURL(/scan.revision=SMT_CONFIRMED/);
+  if(reopening)await page.goto(readFileSync(bookmark,'utf8'));
+  else writeFileSync(bookmark,page.url());
   const inspector=page.getByRole('complementary',{name:'Evidence Inspector'});
   await expect(inspector).toContainText('7e9485b627eb7c327f80ae78f4e524920c33ef6ffe6802ecdd76397c53985e43');
   await expect(inspector.getByText('c04e4d87c513f365988fa35d9e81f4c67eb80afb603623b550b7d82e012c9ff0',{exact:true})).toBeVisible();
@@ -51,6 +66,9 @@ test('restore paired watch and inspect the original confirmation',async({page})=
   await expect(inspector.getByRole('heading',{name:'Why it matched'})).toBeVisible();
   await inspector.getByRole('button',{name:'Open exact replay'}).press('Enter');
   await expect(inspector).toContainText('Candle 2026-11-13T13:20:00.000Z · Cutoff 2026-11-13T13:25:00.000Z');
+  await inspector.getByRole('button',{name:'Previous candle'}).click();
+  await expect(inspector.locator('.evidence-chart span[role=status]')).toHaveText('Candidate');
+  await expect(inspector.getByText('c04e4d87c513f365988fa35d9e81f4c67eb80afb603623b550b7d82e012c9ff0',{exact:true})).toHaveCount(0);
   await inspector.getByRole('button',{name:'Exit replay'}).click();
   await page.reload();await expect(inspector).toContainText('7e9485b627eb7c327f80ae78f4e524920c33ef6ffe6802ecdd76397c53985e43');
   const loaded=page.waitForResponse(r=>r.url().includes('/candles?status=SMT_CONFIRMED'));

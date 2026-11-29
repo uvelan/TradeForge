@@ -35,9 +35,11 @@ for(const width of [320,375,768,1440]){
     await page.screenshot({path:info.outputPath('match-'+width+'.png')});
     if(width<768){
       await expect(page.getByRole('button',{name:'Close evidence'})).toBeFocused();
-      await page.keyboard.press('Escape');await expect(row).toBeFocused();
-      await expect(page).not.toHaveURL(/scan.event/);
     }
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('heading',{name:'Why it matched'})).toHaveCount(0);
+    await expect(row).toBeFocused();
+    await expect(page).not.toHaveURL(/scan.event/);
     expect(writes).toEqual([]);
   });
 }
