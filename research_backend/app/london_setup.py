@@ -16,6 +16,11 @@ def session_window(cutoff):
     return tuple(int(datetime.combine(day, time(10, minute), LONDON).timestamp()) for minute in (0, 15))
 
 
+def decision_opens(start, end, cutoff):
+    """M1 opens whose scheduled close is within the half-open decision window."""
+    return range(start - 60, min(end - 60, cutoff), 60)
+
+
 def available(row):
     return max(row["time"] + 60, row.get("available_at") or 0)
 
@@ -105,7 +110,7 @@ def evaluate(market, peer, cutoff, rules, require_sweep=False):
               "execution":"UNAVAILABLE: no executable quote was evaluated"}
     candidates = report["candidates"]
     # Check candidate closes at the inclusive start and strictly before the deadline.
-    nominal_opens = range(start-60,min(end-60,cutoff),60)
+    nominal_opens = decision_opens(start, end, cutoff)
     # An earlier open can have its first usable close inside the window.
     delayed_opens = (t for t,row in rows.items() if t < start-60 and start <= available(row) < end)
     for t in sorted(set(nominal_opens).union(delayed_opens)):

@@ -614,7 +614,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
         status:error instanceof Error?error.message:'Chart capture could not be saved'});
     }
   }
-  async function storeCheckpoint(session:ReplaySession,position:number,bookmarks:number[],selection?:ReplaySelection){
+  async function storeCheckpoint(session:ReplaySession,position:number,bookmarks:number[],selection?:ReplaySelection|null){
     if(checkpointPending.current)throw new Error('A replay checkpoint is already being saved.');
     const merged=[...new Set([...(session.checkpoint?.bookmarks??[]),...bookmarks])].sort((a,b)=>a-b);
     if(merged.length>50)throw new Error('This replay already has 50 bookmarks.');
@@ -761,7 +761,8 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
     pauseRequested={Boolean(surface)} candles={replayData.candles} cutoffs={replayData.replay_cutoffs} index={replayIndex!} onSeek={setReplayIndex}
     onExit={()=>{if(initialLocation?.decision)onLeaveDecision?.();setReplayIndex(null);setLoadedReplay(undefined);setReplaySelection(undefined);}}
     onCheckpoint={async(position,bookmarks)=>{
-      await storeCheckpoint(replaySession,position,bookmarks,replayArchive?replaySelection:undefined);
+      const selection = replaySelection && selectedVisibleTime === undefined ? null : replaySelection;
+      await storeCheckpoint(replaySession,position,bookmarks,replayArchive?selection:undefined);
     }} initialBookmarks={replaySession.checkpoint?.bookmarks} step={replayStep}/>;
   if(!expanded)return <Card className="market-card">
     <div className="market-header"><div className="market-title"><div className="pair-icon"><Activity size={19}/></div><div><div className="market-pair-row"><h3>{pairText}</h3><Badge tone={source==='DEMO'?'amber':'blue'}>{source==='DEMO'?'SIMULATED':source}</Badge></div><p>Market context · research environment</p></div></div><div className="price-head">{last?<><strong>{last.close.toFixed(digits)}</strong><PriceChange value={change}/></>:<strong>—</strong>}</div></div>

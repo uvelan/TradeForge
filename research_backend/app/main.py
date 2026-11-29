@@ -715,6 +715,22 @@ def list_replays(symbol:str=Query(max_length=64),timeframe:str=Query(max_length=
                  ORDER BY checkpoint.updated_at DESC,session.id LIMIT 20""",(symbol,timeframe,source))
 
 
+def replay_bar_available(pane, bar):
+    return bar.get("available_at") or bar["time"] + FRAME_MIN[pane["timeframe"]] * 60
+
+
+def checkpoint_cutoff(market, position):
+    clock = market.get("replay_cutoffs")
+    if clock:
+        return clock[position]
+    return replay_bar_available(market, market["candles"][position])
+
+
+def selection_available_at(session, view, time):
+    pane = session["market"] if view == "primary" else session["views"].get(view, {})
+    return next((replay_bar_available(pane, bar) for bar in pane.get("candles", []) if bar["time"] == time), None)
+
+
 @app.get('/api/replay/last-checkpoint')
 def last_forex_checkpoint():
     row=one("""SELECT s.id FROM replay_sessions s JOIN replay_checkpoints c ON s.id=c.session_id
@@ -728,10 +744,10 @@ def last_forex_checkpoint():
     pos=checkpoint["position"]
     if not market["candles"]:
         raise HTTPException(409,"Saved replay has no primary candle")
-    cutoff=(market.get("replay_cutoffs") or [b.get("available_at") or b["time"]+FRAME_MIN[market["timeframe"]]*60 for b in market["candles"]])[pos]
+    cutoff=checkpoint_cutoff(market, pos)
     selected=checkpoint.get("selected")
     if not selected:
-        visible=[b["time"] for b in market["candles"] if (b.get("available_at") or b["time"]+FRAME_MIN[market["timeframe"]]*60)<=cutoff]
+        visible=[b["time"] for b in market["candles"] if replay_bar_available(market, b)<=cutoff]
         if not visible:
             raise HTTPException(409,"Saved checkpoint has no available primary candle")
         selected={"view":"primary","time":max(visible)}
@@ -748,13 +764,15 @@ def replay_session(session_id:str):
         raise HTTPException(409,"Replay session checksum mismatch")
     checkpoint=one("""SELECT c.position,c.bookmarks,s.view,s.candle_time FROM replay_checkpoints c
                    LEFT JOIN replay_selections s USING(session_id) WHERE c.session_id=?""",(session_id,))
+    session = json.loads(row["payload"])
     if checkpoint:
         selected = checkpoint.pop("view")
         time = checkpoint.pop("candle_time")
         checkpoint["bookmarks"] = json.loads(checkpoint["bookmarks"])
         if selected is not None:
-            checkpoint["selected"] = {"view": selected, "time": time}
-    session = json.loads(row["payload"])
+            available = selection_available_at(session, selected, time)
+            if available is not None and available <= checkpoint_cutoff(session["market"], checkpoint["position"]):
+                checkpoint["selected"] = {"view": selected, "time": time}
     reference = session["request"].get("signal_reference")
     if reference:
         revision = signal_revision(reference["event_key"], reference["status"])
@@ -812,7 +830,7 @@ def replay_london_setup(session_id: str, cutoff: int = Query(ge=0), require_swee
 @app.get('/api/replay/sessions/{session_id}/london-range')
 def london_range(session_id: str, first: date, last: date, cutoff: int, require_sweep: bool = False):
     from datetime import timedelta
-    from .london_setup import LONDON, evaluate, session_window
+    from .london_setup import LONDON, evaluate, session_window, decision_opens
     if not 0 <= (last-first).days < 31:
         raise HTTPException(422,"Select one to 31 London dates in order")
     session = replay_session(session_id)
@@ -836,6 +854,7 @@ def london_range(session_id: str, first: date, last: date, cutoff: int, require_
             row["state"]="SCHEDULED_CLOSURE"
         else:
             required=set(range(start-60,end,60))
+            eligible = decision_opens(start, end, end)
             missing={}
             for symbol,lane in (("EURUSD",market),("GBPUSD",peer)):
                 observed={bar["time"] for bar in lane.get("candles",[]) if (bar.get("available_at") or bar["time"]+60)<=end}
@@ -843,7 +862,7 @@ def london_range(session_id: str, first: date, last: date, cutoff: int, require_
             result=evaluate(market,peer,end,rules,require_sweep)
             row.update(missing=missing,candidates=result["candidates"],execution=result["execution"])
             row["state"]=("MATCHED" if any(c["state"]=="MATCHED" for c in row["candidates"]) else
-                          "UNAVAILABLE" if any(missing.values()) or any(c["state"]=="UNAVAILABLE" for c in row["candidates"]) else "NO_SETUP")
+                          "UNAVAILABLE" if any(t in eligible for gaps in missing.values() for t in gaps) or any(c["state"]=="UNAVAILABLE" for c in row["candidates"]) else "NO_SETUP")
         report["days"].append(row)
     encoded=json.dumps(report,sort_keys=True,separators=(",",":"),allow_nan=False)
     return dict(report,report_id=sha256(encoded.encode()).hexdigest())
@@ -913,8 +932,7 @@ def checkpoint_replay(session_id:str,checkpoint:ReplayCheckpoint):
         raise HTTPException(422,"Replay position or bookmark is outside the frozen snapshot")
     selected = checkpoint.selected
     if selected is not None:
-        pane = session["market"] if selected.view == "primary" else session["views"].get(selected.view, {})
-        if not any(bar["time"] == selected.time for bar in pane.get("candles", [])):
+        if selection_available_at(session, selected.view, selected.time) is None:
             raise HTTPException(422, "Selected candle is outside its frozen replay pane")
     result = {"position": checkpoint.position, "bookmarks": sorted(set(checkpoint.bookmarks))}
     with transaction() as db:
@@ -928,5 +946,9 @@ def checkpoint_replay(session_id:str,checkpoint:ReplayCheckpoint):
             db.execute("DELETE FROM replay_selections WHERE session_id=?", (session_id,))
         selection = db.execute("SELECT view,candle_time AS time FROM replay_selections WHERE session_id=?", (session_id,)).fetchone()
         if selection:
-            result["selected"] = dict(selection)
+            available = selection_available_at(session, selection["view"], selection["time"])
+            if available is not None and available <= checkpoint_cutoff(market, checkpoint.position):
+                result["selected"] = dict(selection)
+            else:
+                db.execute("DELETE FROM replay_selections WHERE session_id=?", (session_id,))
     return result

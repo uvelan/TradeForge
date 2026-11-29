@@ -72,3 +72,58 @@ def test_london_paper_separates_chart_and_quote_evidence(client,plan):
     assert close.json()["event"]["position_units"]==0
     assert client.post(action,json=order).json()==fill.json()
     assert one("SELECT count(*) AS n FROM plan_paper_events")["n"]==2
+
+
+def test_rewind_discards_only_unavailable_selections(client):
+    from research_backend.app.db import transaction
+
+    fixture, _, location, _ = open_scan(client)
+    url = "/api/replay/sessions/" + location["session_id"]
+    session = client.get(url).json()
+    clock = session["market"]["replay_cutoffs"]
+    start = fixture["start"]
+    earlier = clock.index(start)
+    later = clock.index(start + 180)
+    selected = dict(view="comparison", time=start + 120)
+
+    def save(position, **fields):
+        response = client.post(url + "/checkpoint", json=dict(position=position, bookmarks=[earlier], **fields))
+        assert response.is_success, response.text
+        return response.json()
+
+    for fields in ({}, {"selected": selected}):
+        assert save(later, selected=selected)["selected"] == selected
+        assert save(later)["selected"] == selected
+        assert save(earlier, **fields) == {"position": earlier, "bookmarks": [earlier]}
+        assert client.get(url).json()["checkpoint"] == {"position": earlier, "bookmarks": [earlier]}
+
+    # Read a checkpoint written by a version that retained the now-hidden peer.
+    with transaction() as db:
+        db.execute("INSERT INTO replay_selections VALUES(?,?,?)", (location["session_id"], "comparison", start + 120))
+    assert "selected" not in client.get(url).json()["checkpoint"]
+    assert client.get("/api/replay/last-checkpoint").json()["decision"] == location
+    assert one("SELECT count(*) AS n FROM plan_paper_events")["n"] == 0
+
+
+def test_london_range_only_requires_closes_inside_window(client):
+    from datetime import date, datetime, time
+    from research_backend.app.london_setup import LONDON
+    from research_backend.app.main import store_replay
+
+    for day in (date(2026, 1, 15), date(2026, 7, 15)):
+        start = int(datetime.combine(day, time(10), LONDON).timestamp())
+        cutoff = start + 16 * 60
+        for omit, expected in ((None, "NO_SETUP"), (14, "NO_SETUP"), (13, "UNAVAILABLE")):
+            bars = [dict(time=start + minute * 60, open=1.1, high=1.1, low=1.1, close=1.1)
+                    for minute in range(-180, 16) if minute != omit]
+            market = dict(symbol="EURUSD", timeframe="M1", source="DUKASCOPY_SAVED", price_basis="BID",
+                          feed_id="test", candles=bars, partitions=[{"id":"test"}], replay_cutoffs=[cutoff])
+            session = store_replay("EURUSD", "M1", "DUKASCOPY_SAVED", {}, market,
+                                   {"comparison": dict(market, symbol="GBPUSD")})
+            response = client.get("/api/replay/sessions/" + session["id"] + "/london-range",
+                                  params=dict(first=day.isoformat(), last=day.isoformat(), cutoff=cutoff))
+            assert response.is_success, response.text
+            row = response.json()["days"][0]
+            assert row["state"] == expected
+            gaps = [] if omit is None else [start + omit * 60]
+            assert row["missing"] == {"EURUSD": gaps, "GBPUSD": gaps}
