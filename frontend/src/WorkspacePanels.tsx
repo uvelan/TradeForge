@@ -1,4 +1,5 @@
 import {createContext,useCallback,useContext,useEffect,useMemo,useRef,useState,type CSSProperties,type PointerEvent as ReactPointerEvent,type ReactNode} from 'react';
+import {createPortal} from 'react-dom';
 import {PanelLeft,PanelRight,RotateCcw} from 'lucide-react';
 import {useWorkspacePreference} from './useWorkspacePreference';
 import {clampDockWidth,getDockBounds,normalizeDockSide,stepDockWidthForKey,type DockSide} from './workspaceLayout';
@@ -60,8 +61,13 @@ function PanelControls({items,dockControls}:{
     onPresetSize:(value:string)=>void;
   };
 }) {
-  return <div className="workspace-panel-bar">
-    <details className="workspace-panel-options"><summary>{dockControls?'Layout':'Panel settings'}</summary>
+  const [host,setHost]=useState<HTMLElement|null>(null);
+  const menu=useRef<HTMLDetailsElement>(null);
+  useEffect(()=>{if(dockControls)setHost(document.getElementById('terminal-layout-slot'));},[Boolean(dockControls)]);
+  const controls=<div className="workspace-panel-bar" onKeyDown={event=>{
+    if(event.key==='Escape'&&menu.current?.open){menu.current.open=false;menu.current.querySelector('summary')?.focus();event.stopPropagation();}
+  }}>
+    <details ref={menu} className="workspace-panel-options"><summary>{dockControls?'Layout':'Panel settings'}</summary>
       <div>{items.map(({id,label,size,sizes,setSize,state,setState})=><fieldset key={id}>
         <legend>{label}</legend><label><input type="checkbox" aria-label={'Show '+label}
           checked={state==='shown'} onChange={e=>setState(e.target.checked?'shown':'collapsed')}/> Show</label>
@@ -88,6 +94,7 @@ function PanelControls({items,dockControls}:{
       <button type="button" className="small-tool" onClick={dockControls.resetLayout}><RotateCcw size={13}/> Reset layout</button>
     </div>}
   </div>;
+  return host?createPortal(controls,host):controls;
 }
 
 export function WorkspaceSplitter() {

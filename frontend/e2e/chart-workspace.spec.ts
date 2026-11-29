@@ -125,7 +125,7 @@ test('panel preferences, drawing geometry and linked charts',async({page},info)=
   await expect(levels).toBeVisible();
   const saved=await levels.innerText();
   await page.getByLabel('Watchlist size').selectOption('340');
-  await expect(page.locator('.market-watchlist')).toHaveCSS('width','340px');
+  await expect(page.getByRole('separator',{name:'Resize inspector panel'})).toHaveAttribute('aria-valuenow','340');
   for(const [label,selector] of [['Toolbar','.terminal-controls'],['Chart tools','.chart-tool-rail'],['Evidence Inspector','.terminal-inspector']]){
     await page.getByLabel('Show '+label,{exact:true}).uncheck();
     await expect(page.locator(selector)).toBeHidden();
@@ -139,7 +139,7 @@ test('panel preferences, drawing geometry and linked charts',async({page},info)=
   const panelPixels=await options.locator('fieldset').first().screenshot({animations:'disabled'});
   await panels.click();await page.locator(chart).scrollIntoViewIfNeeded();
   await page.screenshot({path:info.outputPath('desktop-workspace.png')});
-  await page.reload();await expect(page.locator('.market-watchlist')).toHaveCSS('width','340px');
+  await page.reload();await expect(page.getByRole('separator',{name:'Resize inspector panel'})).toHaveAttribute('aria-valuenow','340');
   await panels.click();await options.locator('summary').focus();
   const restored=await options.locator('fieldset').first().screenshot({animations:'disabled'});
   const changed=await page.evaluate(async images=>{

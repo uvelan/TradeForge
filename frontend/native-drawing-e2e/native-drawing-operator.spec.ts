@@ -175,7 +175,7 @@ test('first pointer placement after switching the active archive pane belongs to
   await control(page,'Draw').click();
   await expect(fourth.locator('.drawing-prompt')).toBeVisible();
   await expect(page.getByRole('region',{name:'Primary chart'}).locator('.drawing-prompt')).toHaveCount(0);
-  await toolbox.screenshot({path:info.outputPath('companion-toolbox.png')});
+  await toolbox.locator('details').screenshot({path:info.outputPath('companion-toolbox.png')});
   await click(page,fourth,.48,.67);
   await expect.poll(async()=>(await scene(page,'4')).revision,{timeout:4000}).toBe(beforeFourth.revision+1);
   expect(await scene(page)).toEqual(beforePrimary);

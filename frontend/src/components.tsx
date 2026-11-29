@@ -723,7 +723,7 @@ export function CandleChart({candles,height=340,levels=[],drawMode=false,onAddLe
     onPointerEnter={()=>{if(linkId)link?.activate(linkId);focusPaneRef.current?.();}}
     onPointerDownCapture={()=>{if(linkId)link?.activate(linkId);focusPaneRef.current?.();}}
     onFocusCapture={()=>{if(linkId)link?.activate(linkId);focusPaneRef.current?.();}}>
-    <div ref={element} className="chart-input" style={{height:'100%',width:'100%'}} aria-label="Interactive market candlestick chart"
+    <div className="chart-plot-area"><div ref={element} className="chart-input" style={{height:'100%',width:'100%'}} aria-label="Interactive market candlestick chart"
       role={keyboardPlacement?'group':undefined} tabIndex={keyboardPlacement?0:undefined}
       aria-describedby={keyboardPlacement?drawingPromptId:undefined}
       onFocus={keyboardPlacement?()=>keyboardInput.current?.focus():undefined}
@@ -779,6 +779,7 @@ export function CandleChart({candles,height=340,levels=[],drawMode=false,onAddLe
         {event.transitions.filter(entry=>entry.status==="SMT_INVALIDATED").map(entry=><span key={entry.status}>Invalidated {at(entry.time)}</span>)}
       </div>)}
     </div>}
+    </div>
     <div className="chart-viewport-actions">
       <button type="button" className="snapshot-btn" aria-label="Show recent candles" title="Show recent candles"
         onClick={()=>showRecentCandles(normalizeCandles(candles))}><SkipForward size={15}/></button>

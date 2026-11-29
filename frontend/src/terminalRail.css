@@ -90,3 +90,29 @@
  .terminal-suite .chart-tool-rail:has(.terminal-drawing-tools details[open])>.terminal-drawing-tools{display:block}
  .chart-tool-rail .terminal-drawing-tools details[open]{position:fixed;inset:auto 8px 8px;width:auto;max-height:38dvh}
 }
+
+#terminal-layout-slot {position:relative}
+#terminal-layout-slot .workspace-panel-bar {display:flex;align-items:center}
+#terminal-layout-slot summary {padding:7px 10px;color:#c9d7db;border:1px solid #344650;border-radius:6px;list-style:none;font-weight:600}
+#terminal-layout-slot .workspace-panel-options {margin:0}
+#terminal-layout-slot details>div,#terminal-layout-slot .workspace-dock-controls {display:none}
+#terminal-layout-slot details[open]>div {display:grid;position:absolute;right:0;top:100%;width:min(380px,86vw);z-index:30;background:#14202a;border:1px solid #344650;border-radius:7px;padding:10px}
+#terminal-layout-slot:has(details[open]) .workspace-dock-controls {display:flex;flex-wrap:wrap;position:absolute;right:0;bottom:100%;z-index:30;background:#14202a}
+#terminal-layout-slot:has(details[open]) .workspace-dock-controls {position:static}
+.chart-tool-rail .terminal-drawing-tools {min-width:30px;min-height:28px}
+@media(max-width:800px){#terminal-layout-slot {margin-left:auto} #terminal-layout-slot summary {min-height:44px;display:grid;align-items:center} #terminal-layout-slot details[open]>div {position:fixed;top:52px;right:6px} #terminal-layout-slot:has(details[open]) .workspace-dock-controls{display:none}}
+
+.chart-plot-area {display:contents}
+.terminal-suite .chart-surface:not(:fullscreen) .chart-plot-area {display:block;position:relative;flex:1;min-height:0}
+/* Keep file and evidence actions above the plot, including its price scales. */
+.terminal-suite .chart-surface:has(.chart-viewport-actions):not(:fullscreen) {display:flex;flex-direction:column}
+.terminal-suite .chart-surface:not(:fullscreen) .chart-viewport-actions {order:-2;position:static;justify-content:flex-end;min-height:32px;flex-wrap:wrap;padding:2px 5px;border-bottom:1px solid var(--tf-border-subtle)}
+.terminal-suite .chart-surface:not(:fullscreen) .chart-input {flex:1;min-height:0}
+.terminal-suite .chart-surface:not(:fullscreen) .chart-data-legend {top:4px}
+@media(max-width:800px){
+ .terminal-suite .chart-tool-rail {padding-inline:2px}
+ .terminal-suite .chart-surface:not(:fullscreen) .chart-viewport-actions {min-height:44px;gap:1px;justify-content:space-between}
+ .terminal-suite .chart-viewport-actions button {min-width:44px;min-height:44px;padding:4px}
+ .terminal-suite .chart-surface:not(:fullscreen) .chart-data-legend {left:4px;right:auto;max-width:calc(100% - 56px);padding:3px 5px;pointer-events:auto}
+ .terminal-suite .chart-viewport-actions .snapshot-btn {font-size:10px}
+}

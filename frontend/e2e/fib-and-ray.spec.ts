@@ -150,6 +150,7 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
 
   // Cancelled placement issues zero writes
   const countBeforeCancel = writeCount;
+  await page.getByLabel("Choose drawing tool").click();
   await fibBtn.click();
   await page.keyboard.press("Escape");
   expect(writeCount).toBe(countBeforeCancel);
@@ -201,6 +202,7 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
   expect(scene.items.find(i => i.id === createdRay.id)!.anchors[1]).not.toEqual(rayBefore);
 
   // Descending Fib via keyboard placement (higher anchor 1 -> lower anchor 2)
+  await page.getByLabel("Choose drawing tool").click();
   await fibBtn.click();
   await plot.focus();
   for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowUp");
@@ -223,5 +225,6 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
   await page.getByLabel("Select drawing").selectOption(descFib.id);
   await page.getByRole("button", { name: "Hide", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("Drawings changed");
+  await page.getByLabel("Choose drawing tool").click();
   await expect(fibBtn).toBeDisabled();
 });
