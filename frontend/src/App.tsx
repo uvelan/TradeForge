@@ -1203,6 +1203,11 @@ function Journal({refresh,incoming,clearLink,openSignal,initialEntry,initialCont
  const [entries,setEntries]=useState<JournalEntry[]>([]);
  const [entryQuery,setEntryQuery]=useState("");
  const [entryKind,setEntryKind]=useState("");
+ const [decisionFilters,setDecisionFilters]=useState({instrument:'',session:'',setup:'',kind:''});
+ const filterLabels={instrument:'Pair',session:'Session',setup:'Setup',kind:'Decision'};
+ const filterKeys=Object.keys(filterLabels) as (keyof typeof filterLabels)[];
+ const matches=entries.filter(e=>(!entryKind||entryKind===e.kind)&&filterKeys.every(k=>!decisionFilters[k]||e.decision_summary?.[k]===decisionFilters[k])&&
+   [e.id,e.title,e.content,...(e.tags??[])].some(value=>value.toLowerCase().includes(entryQuery.trim().toLowerCase())));
  const [tags,setTags]=useState('');
  const [revisionEntry,setRevisionEntry]=useState<JournalEntry>();
  useEffect(()=>setRevisionEntry(undefined),[initialContext]);
@@ -1226,11 +1231,17 @@ function Journal({refresh,incoming,clearLink,openSignal,initialEntry,initialCont
    <h3>{focusEntry.id} · {focusEntry.title}</h3><p>{focusEntry.content}</p>
    <button className="text-button" onClick={()=>setFocusEntry(undefined)}>Close selected entry</button></div>}
    <div className="research-controls">
+     {filterKeys.map(key=><label key={key}>{filterLabels[key]}<select value={decisionFilters[key]}
+       onChange={e=>setDecisionFilters({...decisionFilters,[key]:e.target.value})}><option value="">All</option>
+       {[...new Set(entries.map(e=>e.decision_summary?.[key]).filter((v):v is string=>Boolean(v)))].sort().map(v=><option key={v}>{v}</option>)}</select></label>)}
      <label>Search journal<input value={entryQuery} onChange={event=>setEntryQuery(event.target.value)}/></label>
      <label>Filter by category<select value={entryKind} onChange={event=>setEntryKind(event.target.value)}>
        <option value="">All</option>{['T','Q','CHART','RM','M','R'].map(value=><option key={value}>{value}</option>)}
      </select></label>
-   </div><SectionTitle eyebrow="CUMULATIVE TIMELINE" title="Learning history" action={<Badge tone="neutral">{entries.length} entries</Badge>}/><div className="journal-feed">{entries.filter(item=>(!entryKind||entryKind===item.kind)&&[item.id,item.title,item.content,...(item.tags??[])].some(value=>value.toLowerCase().includes(entryQuery.trim().toLowerCase()))).map(e=><div className="journal-item" key={e.id}><div className="journal-rail"><div className="journal-dot"/></div><div><span className="mono tag-id">{e.id}</span><h4>{e.title}</h4><p>{e.content}</p>
+   </div><SectionTitle eyebrow="CUMULATIVE TIMELINE" title="Learning history" action={<Badge tone="neutral">{matches.length} of {entries.length} entries</Badge>}/><div className="journal-feed">{matches.map(e=><div className="journal-item" key={e.id}><div className="journal-rail"><div className="journal-dot"/></div><div><span className="mono tag-id">{e.id}</span><h4>{e.title}</h4><p>{e.content}</p>
+ {e.decision_summary&&<p>{[e.decision_summary.kind,e.decision_summary.instrument,e.decision_summary.setup,e.decision_summary.session,e.decision_summary.source].filter(Boolean).join(' · ')}
+   {e.decision_summary.cutoff!=null&&' · Decision cutoff '+formatDate(e.decision_summary.cutoff*1000)}</p>}
+ {e.decision_summary?.location&&<button className="small-tool" onClick={()=>onReturn(e.decision_summary!.location!)}>Reopen decision replay</button>}
  {e.tags?.length?<small>{e.tags.join(' · ')}</small>:null}
  {e.supersedes&&<small>Supersedes {e.supersedes}</small>}
  {e.plan_reference&&<button className="text-button" onClick={()=>openPlan(e.plan_reference!.trade_id,e.plan_reference!.version)}>
@@ -1240,7 +1251,7 @@ function Journal({refresh,incoming,clearLink,openSignal,initialEntry,initialCont
  {e.snapshot_id&&<a className="text-button" href={`/research/api/chart-snapshots/${e.snapshot_id}/image`} target="_blank" rel="noreferrer">Open chart capture</a>}
  {!entries.some(item=>item.supersedes===e.id)&&<button className="text-button" onClick={()=>{
    setRevisionEntry(e);setKind(e.kind);setTitle(e.title);setContent(e.content);setTags(e.tags?.join(', ')??'');
- }}>Revise entry</button>}{e.signal_reference&&<button className="text-button" onClick={()=>void openSignal(e.signal_reference!).catch(reason=>setError(reason.message))}>Open linked signal revision</button>}<small>{formatDate(e.created_at)}</small></div></div>)}{!entries.length&&<Empty icon={<BookOpen/>} title="Build your knowledge base" body="Start a topic (T) or a question (Q); every entry receives a stable ID."/>}</div></Card></div>
+ }}>Revise entry</button>}{e.signal_reference&&<button className="text-button" onClick={()=>void openSignal(e.signal_reference!).catch(reason=>setError(reason.message))}>Open linked signal revision</button>}<small>{formatDate(e.created_at)}</small></div></div>)}{entries.length>0&&!matches.length&&<p role="status">No entries match these filters.</p>}{!entries.length&&<Empty icon={<BookOpen/>} title="Build your knowledge base" body="Start a topic (T) or a question (Q); every entry receives a stable ID."/>}</div></Card></div>
  </>
 }
 

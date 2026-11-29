@@ -450,9 +450,11 @@ def format_journal_entry(entry:dict)->dict:
     return entry
 
 
-JOURNAL_QUERY = """SELECT entry.*, link.event_key, link.status, context.payload AS context FROM journal_entries entry
+JOURNAL_FIELDS = "entry.*, link.event_key, link.status, context.payload AS context"
+JOURNAL_TABLES = """ FROM journal_entries entry
                    LEFT JOIN journal_signal_links link ON entry.id=link.entry_id
                    LEFT JOIN journal_entry_context context ON entry.id=context.entry_id """
+JOURNAL_QUERY = "SELECT " + JOURNAL_FIELDS + JOURNAL_TABLES
 
 
 def journal_records(order: str):
@@ -467,4 +469,40 @@ def journal_detail(entry_id:str):
 
 
 def journal_list():
-    return journal_records("ORDER BY created_at DESC,id DESC LIMIT 500")
+    # Project the list from the exact linked version; reading a journal never changes its receipt.
+    query = "SELECT " + JOURNAL_FIELDS + """,
+        json_extract(plan.payload,'$.setup') AS setup,
+        json_extract(plan.payload,'$.session') AS session,
+        coalesce(json_extract(plan.payload,'$.symbol'),
+            CASE json_extract(snap.metadata,'$.decision_replay.view')
+              WHEN 'comparison' THEN json_extract(snap.metadata,'$.lanes[1].symbol')
+              WHEN '2' THEN json_extract(replay.payload,'$.views."2".symbol')
+              WHEN '3' THEN json_extract(replay.payload,'$.views."3".symbol')
+              WHEN '4' THEN json_extract(replay.payload,'$.views."4".symbol')
+              ELSE json_extract(snap.metadata,'$.symbol') END) AS instrument,
+        json_extract(snap.metadata,'$.source') AS source,
+        json_extract(snap.metadata,'$.cutoff') AS cutoff,
+        json_extract(snap.metadata,'$.decision_replay') AS bookmark,
+        json_extract(snap.metadata,'$.symbol') AS primary_symbol,
+        json_extract(snap.metadata,'$.timeframe') AS primary_frame
+        """ + JOURNAL_TABLES + """
+        LEFT JOIN plan_versions plan ON plan.trade_id=json_extract(context.payload,'$.plan_reference.trade_id')
+            AND plan.version=json_extract(context.payload,'$.plan_reference.version')
+        LEFT JOIN chart_snapshots snap ON snap.id=json_extract(context.payload,'$.snapshot_id')
+        LEFT JOIN replay_sessions replay ON replay.id=json_extract(snap.metadata,'$.decision_replay.session_id')
+            AND json_extract(snap.metadata,'$.decision_replay.view') IN ('2','3','4')
+        ORDER BY entry.created_at DESC,entry.id DESC LIMIT 500"""
+    result = []
+    for row in rows(query):
+        decision = {key: row.pop(key) for key in ("setup", "session", "instrument", "source", "cutoff")}
+        bookmark = row.pop("bookmark")
+        symbol, frame = row.pop("primary_symbol"), row.pop("primary_frame")
+        entry = format_journal_entry(row)
+        if entry.get("plan_reference") or "no-trade" in entry.get("tags", []):
+            decision["kind"] = "Pass" if "no-trade" in entry.get("tags", []) else "Plan"
+            if bookmark:
+                decision["location"] = dict(symbol=symbol, timeframe=frame, source=decision["source"],
+                                            decision=json.loads(bookmark))
+            entry["decision_summary"] = decision
+        result.append(entry)
+    return result
