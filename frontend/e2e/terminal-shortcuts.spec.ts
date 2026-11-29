@@ -215,6 +215,16 @@ test("terminal keyboard shortcuts fit focused pane, bookmark inspected candle ac
   await cpWait;
   await expect(page1.getByText(/Bookmarked GBPUSD H1/)).toBeVisible();
   await expect(page1.locator(".cutoff-readout time")).toHaveAttribute("datetime", aheadCutoffIso);
+  // Reopen the local evidence bookmark after a different replay position was shown.
+  await page1.getByRole("button", {name:"Next candle",exact:true}).click();
+  await expect(page1.locator(".cutoff-readout time")).not.toHaveAttribute("datetime", aheadCutoffIso);
+  await page1.getByText("Evidence bookmarks (1)", {exact:true}).click();
+  await page1.locator(".evidence-bookmark-row").getByRole("button", {name:"Open"}).click();
+  await expect(page1.getByLabel("Inspection pane")).toHaveValue("2");
+  await expect(page1.locator(".cutoff-readout time")).toHaveAttribute("datetime", aheadCutoffIso);
+  await expect(page1.locator(".archive-replay-readout time").first()).toHaveAttribute("datetime", new Date(earlierGbpTime*1000).toISOString());
+  await page1.getByRole("button", {name:"Next candle",exact:true}).click();
+  await expect(page1.getByLabel("Replay timeline")).toHaveValue("96");
   await ctx1.close();
 
   // Context 2 (fresh restart, clean storage): reopen from persisted backend checkpoint

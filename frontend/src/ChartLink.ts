@@ -24,9 +24,9 @@ export class ChartLink {
   private release(id:string,member:Member){
     if(this.members.get(id)!==member)return;
     this.members.delete(id);
+    if(this.activeId===id)this.activeId=undefined;
     if(this.driver!==id&&this.pointer?.member!==member)return;
     if(this.driver===id)this.driver=undefined;
-    if(this.activeId===id)this.activeId=undefined;
     const pending=this.pointer?.member===member;
     if(pending)this.cancelPointer();
     if(pending||this.options.crosshair)this.clearPeers(id);

@@ -26,23 +26,8 @@ MT5_KEEPALIVE_TICKS = 15
 
 
 def _candle_signature(candles: list[dict[str, Any]], provenance: dict[str, Any]) -> tuple[Any, ...]:
-    tail = candles[-1] if candles else None
-    tail_key = (
-        None
-        if tail is None
-        else (
-            tail.get("time"),
-            tail.get("open"),
-            tail.get("high"),
-            tail.get("low"),
-            tail.get("close"),
-            tail.get("volume"),
-        )
-    )
     return (
-        len(candles),
-        candles[0].get("time") if candles else None,
-        tail_key,
+        tuple(tuple(bar.get(key) for key in ("time", "open", "high", "low", "close", "volume")) for bar in candles),
         provenance.get("feed_id"),
         provenance.get("price_basis"),
     )
@@ -236,9 +221,10 @@ class Mt5StreamHub:
                     self._enqueue(sub, format_sse("mt5_error", {"sequence": seq, "error": err, "recoverable": True}, event_id=seq))
                     emitted = True
             elif payload is not None:
+                recovering = sub.last_error is not None
                 sub.last_error = None
                 sig = _candle_signature(payload["candles"], payload)
-                if sig != sub.last_candle_sig:
+                if recovering or sig != sub.last_candle_sig:
                     sub.last_candle_sig = sig
                     seq = self._next_seq()
                     self._enqueue(sub, format_sse("candles", {"sequence": seq, "candles": payload}, event_id=seq))
@@ -270,7 +256,8 @@ class Mt5StreamHub:
         except asyncio.CancelledError:
             pass
         finally:
-            self._worker = None
+            if self._worker is asyncio.current_task():
+                self._worker = None
 
     def _ensure_worker(self) -> None:
         if self._worker is None or self._worker.done():

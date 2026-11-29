@@ -702,7 +702,7 @@ export function CandleChart({candles,height=340,levels=[],drawMode=false,onAddLe
     }
   }
   const displayTime=cursorTime ?? replayCandleTime ?? commonBar?.time ?? candles.at(-1)?.time;
-  const primaryBar=displayTime===undefined?undefined:linkedBars.current.get(displayTime)??candles.find(bar=>bar.time===displayTime);
+  const primaryBar=displayTime===undefined?undefined:(candles.at(-1)?.time===displayTime?candles.at(-1):candles.find(bar=>bar.time===displayTime));
   const comparisonBar=displayTime===undefined?undefined:comparisonBars.get(displayTime);
   const hoveredSmt=smtEvents?.filter(event=>
     event.confirmation_bar_time===cursorTime||

@@ -74,6 +74,13 @@ def test_mt5_hub_shares_cache_across_subscribers_handles_revisions_errors_and_cl
         assert p1_rev["candles"]["candles"][-1]["close"] == 1.0811
         assert p2_rev["candles"]["candles"][-1]["close"] == 1.0811
 
+        # A corrected earlier candle must reach both clients even with an identical tail.
+        bars[0]["volume"] += 1
+        for stream in (gen1, gen2):
+            name, event = _parse_sse_chunk(await asyncio.wait_for(anext(stream), timeout=2))
+            assert name == "candles"
+            assert event["candles"]["candles"][0]["volume"] == 11
+
         # New bar + quote update.
         bars.append({"time": 1700001000, "open": 1.0811, "high": 1.082, "low": 1.081, "close": 1.0818, "volume": 5})
         quote_bid["EURUSD"] = 1.0818
@@ -91,10 +98,9 @@ def test_mt5_hub_shares_cache_across_subscribers_handles_revisions_errors_and_cl
         assert "disconnected" in p1_err["error"]
 
         fail_next = False
-        bars[-1]["close"] = 1.0819
-        ev1_rec, p1_rec = _parse_sse_chunk(await anext(gen1))
+        ev1_rec, p1_rec = _parse_sse_chunk(await asyncio.wait_for(anext(gen1), timeout=2))
         assert ev1_rec == "candles"
-        assert p1_rec["candles"]["candles"][-1]["close"] == 1.0819
+        assert p1_rec["candles"]["candles"][-1]["close"] == 1.0818
 
         # Cleanup on unsubscribe stops the background worker task.
         await gen1.aclose()

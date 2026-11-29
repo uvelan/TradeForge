@@ -79,11 +79,20 @@ export function barsEqual(a: Candle, b: Candle): boolean {
   );
 }
 
+function sameObservation(a: Candle, b: Candle): boolean {
+  if (a === b) return true;
+  if (!barsEqual(a,b) || a.volume !== b.volume || a.available_at !== b.available_at ||
+      a.availability_basis !== b.availability_basis) return false;
+  const left = a.source_partition_indexes;
+  const right = b.source_partition_indexes;
+  return left === right || Boolean(left && right && left.length === right.length && left.every((v,i)=>v===right[i]));
+}
+
 export function sameCandleSequence(a: readonly Candle[], b: readonly Candle[]): boolean {
   if (a === b) return true;
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i++) {
-    if (!barsEqual(a[i], b[i])) return false;
+    if (!sameObservation(a[i], b[i])) return false;
   }
   return true;
 }
@@ -181,7 +190,7 @@ export function syncCandleMap(
   next: readonly Candle[],
   mode: SyncMode,
 ): void {
-  if (mode === 'noop') return;
+  if (prev === next) return;
   if (mode === 'setData') {
     map.clear();
     for (const bar of next) map.set(bar.time, bar);
@@ -189,7 +198,7 @@ export function syncCandleMap(
   }
   let prefix = 0;
   const minLen = Math.min(prev.length, next.length);
-  while (prefix < minLen && barsEqual(prev[prefix], next[prefix])) {
+  while (prefix < minLen && sameObservation(prev[prefix], next[prefix])) {
     prefix++;
   }
   for (let i = prefix; i < prev.length; i++) {

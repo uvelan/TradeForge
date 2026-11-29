@@ -14,7 +14,7 @@ import './style.css';
 import './workspace.css';
 import './terminalWorkspace.css';
 import {TerminalSurface, ChartJournal, ChartPassEditor} from './TerminalSurface';
-import {markNormalizedCandles,useStableCandles} from './candleSeriesSync';
+import {useStableCandles} from './candleSeriesSync';
 import {TERMINAL_DRAWING_SHORTCUTS,TERMINAL_SHORTCUT_GUIDE,isEditableOrModalElement,resolveTerminalShortcut} from './terminalKeyboard';
 import {mergeMt5Candles,subscribeMt5Live,type Mt5TransportMode} from './mt5Stream';
 import {TimezonePicker,useTimestampFormat,useTimezone} from './timezone';
@@ -283,7 +283,9 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
   const [replaySelection,setReplaySelection]=useState<ReplaySelection>();
   const [evidenceBookmarks,setEvidenceBookmarks]=useState<EvidenceBookmark[]>(loadEvidenceBookmarks);
   const [bookmarkStatus,setBookmarkStatus]=useState('');
-  const [pendingRestore,setPendingRestore]=useState<EvidenceBookmark>();
+  const restoreRequest=useRef<EvidenceBookmark>();
+  const [restoreSequence,setRestoreSequence]=useState(0);
+  const checkpointPending=useRef(false);
   const [replayBusy,setReplayBusy]=useState<ReplayLoadKind>();
   const [replayError,setReplayError]=useState<{kind:ReplayLoadKind;message:string}>();
   const replayLoadSequence=useRef(0);
@@ -295,7 +297,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
   const replayActiveRef=useRef(false);
   const indicatorScope=JSON.stringify([source,symbol,timeframe,range]);
   const primaryLoadGeneration=useMemo(()=>({}),
-    [symbol,timeframe,source,expanded,refreshCount,range,initialLocation,exactEvidence,pendingRestore]);
+    [symbol,timeframe,source,expanded,refreshCount,range,initialLocation,exactEvidence,restoreSequence]);
   const replaySession=loadedReplay?.generation===primaryLoadGeneration ? loadedReplay.session : undefined;
   const replayData=replaySession?.market;
   const replayActive=replayIndex!==null&&Boolean(replayData);
@@ -327,7 +329,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
   const archiveCutoff=replayArchive&&replayIndex!==null ? replayData?.replay_cutoffs?.[replayIndex] : undefined;
   const rawVisibleCandles=useMemo(()=> {
     if (!replayData||replayIndex===null)return candles;
-    return archiveCutoff===undefined ? markNormalizedCandles(replayData.candles.slice(0,replayIndex+1))
+    return archiveCutoff===undefined ? replayData.candles.slice(0,replayIndex+1)
       : visibleAt(replayData.candles,archiveCutoff,replayStep);
   },[replayData,replayIndex,candles,archiveCutoff,replayStep]);
   const visibleCandles=useStableCandles(rawVisibleCandles);
@@ -361,6 +363,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
     let active=true;
     setBusy(true);setError('');setPollError('');setData(null);setReplayIndex(null);setLoadedReplay(undefined);setReplaySelection(undefined);setPlanPrices([]);
     setInteraction(current=>current.mode==='plan'?{mode:'navigate'}:current);
+    const pendingRestore=restoreRequest.current;
     const decision=pendingRestore && pendingRestore.symbol===symbol && pendingRestore.source===source && pendingRestore.timeframe===timeframe
       ? {session_id:pendingRestore.session_id,position:pendingRestore.position,view:pendingRestore.view,time:pendingRestore.time}
       : initialLocation?.decision;
@@ -370,7 +373,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
         setLoadedReplay({generation:primaryLoadGeneration,session});
         setReplaySelection({view:decision.view,time:decision.time});
         setReplayIndex(decision.position);
-        if(pendingRestore)setPendingRestore(undefined);
+        if(restoreRequest.current===pendingRestore)restoreRequest.current=undefined;
       }).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setBusy(false);});
       return ()=>{active=false;};
     }
@@ -606,33 +609,44 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
         status:error instanceof Error?error.message:'Chart capture could not be saved'});
     }
   }
-  const bookmarkEvidence=useCallback(()=>{
+  async function storeCheckpoint(session:ReplaySession,position:number,bookmarks:number[],selection?:ReplaySelection){
+    if(checkpointPending.current)throw new Error('A replay checkpoint is already being saved.');
+    const merged=[...new Set([...(session.checkpoint?.bookmarks??[]),...bookmarks])].sort((a,b)=>a-b);
+    if(merged.length>50)throw new Error('This replay already has 50 bookmarks.');
+    checkpointPending.current=true;
+    try {
+      await api.saveCheckpoint(session.id,position,merged,selection);
+      setLoadedReplay(current=>current?.session===session?{...current,session:{...session,
+        checkpoint:{position,bookmarks:merged,selected:selection}}}:current);
+      replayOptions();
+    } finally {checkpointPending.current=false;}
+  }
+  async function bookmarkEvidence(){
     if(!replayActive||!replaySession||replayIndex===null)return;
     const targetView=inspectedPane?.view??'primary';
     const targetInstrument=inspectedPane?.data.symbol??symbol;
     const targetFrame=inspectedPane?.data.timeframe??timeframe;
-    const targetTime=decisionTime??visibleCandles.at(-1)?.time;
+    const targetTime=replayArchive?decisionTime:visibleCandles.at(-1)?.time;
     const targetCutoff=cutoff??(targetTime!==undefined?targetTime+frameMinutes[targetFrame]*60:undefined);
-    if(targetTime===undefined||targetCutoff===undefined)return;
-    const nextSelection=replaySelection??{view:targetView,time:targetTime};
-    const mergedBookmarks=[...new Set([...(replaySession.checkpoint?.bookmarks??[]),replayIndex])].sort((a,b)=>a-b);
+    if(targetTime===undefined||targetCutoff===undefined){
+      setBookmarkStatus('Choose a candle visible at this replay cutoff.');return;
+    }
+    const nextSelection=replayArchive?{view:targetView,time:targetTime}:undefined;
     const entry:EvidenceBookmark={
       id:`${replaySession.id}:${replayIndex}:${targetView}:${targetTime}`,
       session_id:replaySession.id,source,symbol,timeframe,position:replayIndex,
       view:targetView,instrument:targetInstrument,candle_timeframe:targetFrame,
       time:targetTime,cutoff:targetCutoff,created_at:new Date().toISOString(),
     };
+    try {await storeCheckpoint(replaySession,replayIndex,[replayIndex],nextSelection);}
+    catch(reason){setBookmarkStatus(reason instanceof Error?reason.message:'Bookmark could not be saved');return;}
     setEvidenceBookmarks(prev=>{
       const updated=[entry,...prev.filter(item=>item.id!==entry.id)].slice(0,25);
       try{localStorage.setItem(evidenceBookmarksKey,JSON.stringify(updated));}catch{}
       return updated;
     });
     setBookmarkStatus(`Bookmarked ${targetInstrument} ${targetFrame} (${replayPaneName(targetView)}) · candle ${terminalClock(targetTime*1000)} · cutoff ${terminalClock(targetCutoff*1000)}`);
-    void api.saveCheckpoint(replaySession.id,replayIndex,mergedBookmarks,nextSelection)
-      .then(()=>replayOptions())
-      .catch(reason=>setBookmarkStatus(reason instanceof Error?reason.message:'Bookmark could not be saved'));
-    if(canSaveCapture&&!chartCapture)captureButton.current?.click();
-  },[replayActive,replaySession,replayIndex,inspectedPane,symbol,timeframe,decisionTime,visibleCandles,cutoff,replaySelection,source,terminalClock,replayOptions,canSaveCapture,chartCapture]);
+  }
   useEffect(()=>{
     if(!expanded)return;
     const onKey=(e:KeyboardEvent)=>{
@@ -742,8 +756,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
     pauseRequested={Boolean(surface)} candles={replayData.candles} cutoffs={replayData.replay_cutoffs} index={replayIndex!} onSeek={setReplayIndex}
     onExit={()=>{if(initialLocation?.decision)onLeaveDecision?.();setReplayIndex(null);setLoadedReplay(undefined);setReplaySelection(undefined);}}
     onCheckpoint={async(position,bookmarks)=>{
-      await api.saveCheckpoint(replaySession.id,position,bookmarks,replayArchive?replaySelection:undefined);
-      replayOptions();
+      await storeCheckpoint(replaySession,position,bookmarks,replayArchive?replaySelection:undefined);
     }} initialBookmarks={replaySession.checkpoint?.bookmarks} step={replayStep}/>;
   if(!expanded)return <Card className="market-card">
     <div className="market-header"><div className="market-title"><div className="pair-icon"><Activity size={19}/></div><div><div className="market-pair-row"><h3>{pairText}</h3><Badge tone={source==='DEMO'?'amber':'blue'}>{source==='DEMO'?'SIMULATED':source}</Badge></div><p>Market context · research environment</p></div></div><div className="price-head">{last?<><strong>{last.close.toFixed(digits)}</strong><PriceChange value={change}/></>:<strong>—</strong>}</div></div>
@@ -870,7 +883,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
           <section id="terminal-evidence" tabIndex={-1}><h2>Evidence</h2>
           {replayActive&&<div className="evidence-bookmark-bar"><button type="button" className="small-tool" onClick={bookmarkEvidence}>Bookmark candle (E)</button>{bookmarkStatus&&<small role="status">{bookmarkStatus}</small>}</div>}
           {!replayActive&&bookmarkStatus&&<small role="status">{bookmarkStatus}</small>}
-          {evidenceBookmarks.length>0&&<details className="data-trust"><summary>Evidence bookmarks ({evidenceBookmarks.length})</summary>{evidenceBookmarks.map(item=><div key={item.id} className="evidence-bookmark-row"><span><strong>{item.instrument} {item.candle_timeframe}</strong> · {replayPaneName(item.view)} · {terminalClock(item.time*1000)}</span><button type="button" className="small-tool" onClick={()=>{setSource(item.source as ChartSource);setSymbol(item.symbol as SymbolName);setTimeframe(item.timeframe as Timeframe);setPendingRestore(item);}}>Open</button></div>)}</details>}
+          {evidenceBookmarks.length>0&&<details className="data-trust"><summary>Evidence bookmarks ({evidenceBookmarks.length})</summary>{evidenceBookmarks.map(item=><div key={item.id} className="evidence-bookmark-row"><span><strong>{item.instrument} {item.candle_timeframe}</strong> · {replayPaneName(item.view)} · {terminalClock(item.time*1000)}</span><button type="button" className="small-tool" onClick={()=>{setSource(item.source as ChartSource);setSymbol(item.symbol as SymbolName);setTimeframe(item.timeframe as Timeframe);restoreRequest.current=item;setRestoreSequence(value=>value+1);}}>Open</button></div>)}</details>}
           {cutoff!=null&&<p className="cutoff-readout">Replay cutoff <time dateTime={new Date(cutoff*1000).toISOString()}>{terminalClock(cutoff*1000)} · {zone}</time></p>}
         {inspectedPane&&<ReplayCandleInspector panes={archivePanes} pane={inspectedPane} candles={inspectionCandles}
           selectedTime={inspectedTime} precision={precisionFor(inspectedPane.data.symbol)} onView={selectInspectionPane}

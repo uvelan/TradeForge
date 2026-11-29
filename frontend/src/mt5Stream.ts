@@ -68,6 +68,7 @@ export function subscribeMt5Live(options: Mt5LiveOptions): () => void {
   let pollTimer: ReturnType<typeof setInterval> | null = null;
   let quoteTimer: ReturnType<typeof setInterval> | null = null;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  let fallbackGeneration = 0;
   let pollInFlight = false;
   let quoteInFlight = false;
   let transport: Mt5TransportMode = 'idle';
@@ -102,14 +103,15 @@ export function subscribeMt5Live(options: Mt5LiveOptions): () => void {
 
   async function pollCandlesOnce() {
     if (closed || transport !== 'polling' || pollInFlight || (typeof document !== 'undefined' && document.hidden)) return;
+    const generation = fallbackGeneration;
     pollInFlight = true;
     try {
       const update = await api.candles(options.symbol, options.timeframe, 'MT5', limit, includeLatest);
-      if (!closed && transport === 'polling') {
+      if (!closed && transport === 'polling' && generation === fallbackGeneration) {
         options.onCandles(update);
       }
     } catch {
-      if (!closed && transport === 'polling') {
+      if (!closed && transport === 'polling' && generation === fallbackGeneration) {
         options.onError?.('MT5 update unavailable · showing last received bars');
       }
     } finally {
@@ -119,6 +121,7 @@ export function subscribeMt5Live(options: Mt5LiveOptions): () => void {
 
   async function pollQuotesOnce() {
     if (closed || transport !== 'polling' || !quoteSymbols.length || quoteInFlight) return;
+    const generation = fallbackGeneration;
     quoteInFlight = true;
     try {
       const entries = await Promise.all(
@@ -131,7 +134,7 @@ export function subscribeMt5Live(options: Mt5LiveOptions): () => void {
           }
         }),
       );
-      if (!closed && transport === 'polling') {
+      if (!closed && transport === 'polling' && generation === fallbackGeneration) {
         options.onQuotes?.(Object.fromEntries(entries));
       }
     } finally {
@@ -143,6 +146,7 @@ export function subscribeMt5Live(options: Mt5LiveOptions): () => void {
     if (closed) return;
     // Enforce single active transport: SSE must be closed before polling starts.
     stopSse();
+    fallbackGeneration++;
     setTransport('polling');
     pollTimer = setInterval(() => {
       void pollCandlesOnce();

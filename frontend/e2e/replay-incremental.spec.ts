@@ -160,12 +160,16 @@ test("incremental replay matches full rebuild across gaps, static H1 pane, rewin
 
   // Verify manual pan/zoom stays anchored while stepping when scrolled back into history
   await page.evaluate(() => (window as any).workspaceProbe.setPrimaryLogicalRange(2500, 2560));
-  const beforePan = await page.evaluate(() => (window as any).workspaceProbe.getPrimaryLogicalRange());
+  const rangeError = () => page.evaluate(() => {
+    const range = (window as any).workspaceProbe.getPrimaryLogicalRange();
+    return range ? Math.max(Math.abs(range.from - 2500), Math.abs(range.to - 2560)) : Infinity;
+  });
+  await expect.poll(rangeError).toBeLessThan(2);
+  await page.evaluate(() => (window as any).workspaceProbe.resetWrites());
   await page.getByRole("button", { name: "Next candle", exact: true }).click();
-  await page.waitForTimeout(100);
-  const afterPan = await page.evaluate(() => (window as any).workspaceProbe.getPrimaryLogicalRange());
-  expect(Math.abs(afterPan.from - beforePan.from)).toBeLessThan(2);
-  expect(Math.abs(afterPan.to - beforePan.to)).toBeLessThan(2);
+  await expect.poll(() => page.evaluate(() => (window as any).workspaceProbe.writes.update)).toBe(1);
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  expect(await rangeError()).toBeLessThan(2);
 
   // Rewind uses pop and skips static comparison/H1 panes
   await page.evaluate(() => (window as any).workspaceProbe.resetWrites());

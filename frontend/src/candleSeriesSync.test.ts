@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   normalizeCandles,
+  sameCandleSequence,
   syncCandleMap,
   syncCandlestickSeries,
   type CandlestickSeriesTarget,
@@ -59,6 +60,18 @@ class MemorySeries implements CandlestickSeriesTarget {
 }
 
 describe('candleSeriesSync', () => {
+  it('refreshes evidence without chart writes when only arrival, volume or archive pins change', () => {
+    const previous = [makeBar(100)];
+    const next = [{...previous[0], available_at: 450, volume: 25, source_partition_indexes: [2]}];
+    const series = new MemorySeries();
+    syncCandlestickSeries(series, [], previous);
+    const lookup = new Map([[100, previous[0]]]);
+    expect(sameCandleSequence(previous,next)).toBe(false);
+    const result = syncCandlestickSeries(series,previous,next);
+    expect(result.writes).toBe(0);
+    syncCandleMap(lookup,previous,next,result.mode);
+    expect(lookup.get(100)).toEqual(next[0]);
+  });
   it('syncs initial load, noop, append update, last-bar revision, rewind pop, and large seek identically to setData', () => {
     const series = new MemorySeries();
     const map = new Map<number, Candle>();
