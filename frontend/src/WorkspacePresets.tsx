@@ -11,7 +11,22 @@ const frames=['M1','M3','M5','M15','M30','H1','H4','D1'];
 type Preset={version:1;name:string;preferences:Record<string,string>};
 
 function validSetting(key:string,value:unknown):value is string {
-  if(typeof value!=='string'||value.length>64)return false;
+  if(typeof value!=='string')return false;
+  if(/^indicators-v1(?:-view-[234])?$/.test(key)){
+    if(value.length>16000)return false;
+    try{
+      const entries:unknown=JSON.parse(value);
+      return Array.isArray(entries)&&entries.length<=8&&entries.every(row=>
+        row&&typeof row==='object'&&typeof row.id==='string'&&/^[a-zA-Z0-9_-]{1,40}$/.test(row.id)&&
+        (row.period===undefined||typeof row.period==='string'));
+    }catch{return false;}
+  }
+  if(value.length>64)return false;
+  if(/^(view-[234]-)?indicator$/.test(key))return /^[a-zA-Z0-9_-]{1,40}$/.test(value);
+  if(/^(view-[234]-)?indicator-period$/.test(key))return /^\d{0,5}$/.test(value);
+  if(/^(view-[234]-)?analytical-timing$/.test(key))return ['LEGACY_RESEARCH','STRICT_CAUSAL'].includes(value);
+  if(/^drawing-color-(primary|[234])$/.test(key))return /^#[a-fA-F0-9]{6}$/.test(value);
+  if(key==='drawing-snap')return value==='on'||value==='off';
   if(Object.hasOwn(enumSettings,key))return enumSettings[key].includes(value);
   if(/^(timeframe|secondary-timeframe|view-[34]-frame)$/.test(key))return frames.includes(value);
   if(/^(broker-symbol|chart-comparison|view-[234]-symbol)$/.test(key))return /^[a-z0-9._#+-]{0,64}$/i.test(value);
@@ -32,7 +47,7 @@ export function parsePreset(raw:unknown):Preset {
   if(version!==1||typeof name!=='string'||!name.trim()||name.length>60||
     !preferences||typeof preferences!=='object'||Array.isArray(preferences))throw new Error('Invalid preset schema');
   const values=Object.entries(preferences);
-  if(values.length>36||values.some(([key,value])=>!validSetting(key,value)))throw new Error('Preset contains unsupported settings');
+  if(values.length>64||values.some(([key,value])=>!validSetting(key,value)))throw new Error('Preset contains unsupported settings');
   return {version:1,name:name.trim(),preferences:Object.fromEntries(values)};
 }
 
@@ -70,6 +85,10 @@ export function WorkspacePresets() {
       const key=stored.slice(prefix.length);const value=localStorage.getItem(stored);
       if(validSetting(key,value))preferences[key]=value;
     }
+    for(const suffix of ['','-view-2','-view-3','-view-4']){
+      const key='indicators-v1'+suffix;
+      preferences[key]??='[]';
+    }
     store(parsePreset({version:1,name,preferences}));
   }
   return <section className="card data-trust">
@@ -80,7 +99,7 @@ export function WorkspacePresets() {
       <label>Import preset JSON<input type="file" accept=".json,application/json" onChange={async event=>{
         const file=event.target.files?.[0];event.target.value='';
         if(!file)return;
-        if(file.size>10000){setError('Preset file exceeds 10 KB');return;}
+        if(file.size>100000){setError('Preset file exceeds 100 KB');return;}
         try{store(parsePreset(JSON.parse(await file.text())));}catch(reason){setError((reason as Error).message);}
       }}/></label>
     </div>
