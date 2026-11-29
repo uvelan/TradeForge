@@ -39,12 +39,14 @@ def test_explicit_boundaries_pin_complete_partition_and_reopen(client):
     selection = {"view": "primary", "time": START+4999*60}
     checkpoint = {"position": 4999, "bookmarks": [0, 4999], "selected": selection}
     assert client.post(url+"/checkpoint", json=checkpoint).json() == checkpoint
-    # Even when source bytes disappear, a pinned future candle survives a rewind.
+    # Frozen bars and bookmarks survive source removal; a rewound decision must be visible.
     (storage.MARKET_DIR / archive["relative_path"]).unlink()
-    assert client.post(url+"/checkpoint", json={"position": 0, "bookmarks": [4999]}).json()["selected"] == selection
+    rewound = {"position": 0, "bookmarks": [4999]}
+    assert client.post(url+"/checkpoint", json=rewound).json() == rewound
     restored = client.get(url).json()
     assert restored["market"] == market
-    assert restored["checkpoint"] == {"position": 0, "bookmarks": [4999], "selected": selection}
+    assert restored["checkpoint"] == rewound
+    assert client.post(url+"/checkpoint", json=checkpoint).json() == checkpoint
     for update in ({"position": 5000}, {"position": 0, "bookmarks": [5000]},
                    {"position": 0, "selected": {"view": "4", "time": START}},
                    {"position": 0, "selected": {"view": "primary", "time": START+1}}):
@@ -97,7 +99,12 @@ def test_shards_overlap_delay_gap_and_independent_panes(client):
         assert "error" in frozen["views"]["3"]
     url = SESSIONS+"/"+frozen["id"]+"/checkpoint"
     selected = {"view": "2", "time": START+600}
-    assert client.post(url, json={"position": 0, "selected": selected}).json()["selected"] == selected
+    clock = market["replay_cutoffs"]
+    first_visible = next(i for i, cutoff in enumerate(clock) if cutoff >= START+920)
+    assert first_visible > 0
+    assert client.post(url, json={"position": first_visible-1, "selected": selected}).json() == {
+        "position": first_visible-1, "bookmarks": []}
+    assert client.post(url, json={"position": first_visible, "selected": selected}).json()["selected"] == selected
 
 
 def test_legacy_capture_identity_and_reader_limits(client):
