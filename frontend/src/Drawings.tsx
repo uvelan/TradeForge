@@ -77,7 +77,9 @@ type DrawingPane={scope:string;step:number;candles?:Candle[]};
 const noDrawings:Drawing[]=[];
 
 function useDrawingBook(document:ReturnType<typeof useDrawingDocument>,snap:boolean,setSnap:(value:boolean)=>void,
-  pane:DrawingPane,cutoff?:number) {
+  pane:DrawingPane,slot:string,cutoff?:number) {
+  const [preferredColor,setColor]=useWorkspacePreference<string>('drawing-color-'+slot,'#55d9b5');
+  const color=/^#[0-9a-f]{6}$/i.test(preferredColor)?preferredColor:'#55d9b5';
   const {scope,current,setError,writing,conflict,refresh}=document;
   const releases=useMemo(()=>pane.candles&&new Map(pane.candles.map(bar=>
     [bar.time,bar.available_at??bar.time+pane.step])),[pane.candles,pane.step]);
@@ -190,7 +192,7 @@ function useDrawingBook(document:ReturnType<typeof useDrawingDocument>,snap:bool
       return;
     }
     const item:Drawing={id:crypto.randomUUID(),kind:edit.kind,anchors,label:edit.kind==='text'?'Annotation':'',
-      visible:true,locked:false,color:'#55d9b5',created_at:now(),updated_at:now()};
+      visible:true,locked:false,color,created_at:now(),updated_at:now()};
     setEdit(undefined);
     void save([...current.items,item],'edit',item.id);
   }
@@ -199,7 +201,7 @@ function useDrawingBook(document:ReturnType<typeof useDrawingDocument>,snap:bool
       original.locked||!original.visible||!current.items.includes(original)||sameAnchors(anchors,original.anchors))return;
     void save(current.items.map(item=>item===original?{...item,anchors,updated_at:now()}:item));
   }
-  return {current,items,eligible,canUndo:Boolean(undo&&preservesHidden(undo)),canRedo:Boolean(redo&&preservesHidden(redo)),error:document.error,saving:document.saving,conflict,saveDirect,selected,setSelected,interaction,setInteraction,edit,setEdit,snap,setSnap,history,save,begin,anchor,point,reload:document.reload};
+  return {color,setColor,current,items,eligible,canUndo:Boolean(undo&&preservesHidden(undo)),canRedo:Boolean(redo&&preservesHidden(redo)),error:document.error,saving:document.saving,conflict,saveDirect,selected,setSelected,interaction,setInteraction,edit,setEdit,snap,setSnap,history,save,begin,anchor,point,reload:document.reload};
 }
 
 export type DrawingBook=ReturnType<typeof useDrawingBook>;
@@ -216,10 +218,10 @@ export function usePaneDrawingBooks(cutoff:number|undefined,primary:DrawingPane,
   const [snapValue,saveSnap]=useWorkspacePreference('drawing-snap','off',['on','off']);
   const snap=snapValue==='on';
   const setSnap=(value:boolean)=>saveSnap(value?'on':'off');
-  const primaryBook=useDrawingBook(first,snap,setSnap,primary,cutoff);
-  const secondBook=useDrawingBook(documents[scopes.indexOf(second.scope)],snap,setSnap,second,cutoff);
-  const thirdBook=useDrawingBook(documents[scopes.indexOf(third.scope)],snap,setSnap,third,cutoff);
-  const fourthBook=useDrawingBook(documents[scopes.indexOf(fourth.scope)],snap,setSnap,fourth,cutoff);
+  const primaryBook=useDrawingBook(first,snap,setSnap,primary,'primary',cutoff);
+  const secondBook=useDrawingBook(documents[scopes.indexOf(second.scope)],snap,setSnap,second,'2',cutoff);
+  const thirdBook=useDrawingBook(documents[scopes.indexOf(third.scope)],snap,setSnap,third,'3',cutoff);
+  const fourthBook=useDrawingBook(documents[scopes.indexOf(fourth.scope)],snap,setSnap,fourth,'4',cutoff);
   return {primary:primaryBook,'2':secondBook,'3':thirdBook,'4':fourthBook};
 }
 
@@ -265,6 +267,7 @@ export function DrawingToolbox({book,destination}: {book:DrawingBook;destination
         {Object.entries(tools).map(([value,[label]])=><option key={value} value={value}>{label}</option>)}
       </select></label>
       <button className="small-tool" disabled={blocked||book.current?.items.length===100} onClick={()=>book.begin(tool)}>Draw</button>
+      <label>New drawing color <input type="color" value={book.color} onChange={e=>book.setColor(e.target.value)}/></label>
       <label><input type="checkbox" checked={book.snap} onChange={event=>book.setSnap(event.target.checked)}/> Snap to wick</label>
       {book.edit&&<button className="small-tool" onClick={()=>book.setEdit(undefined)}>Cancel drawing</button>}
       <button className="small-tool" disabled={blocked||!book.canUndo}
