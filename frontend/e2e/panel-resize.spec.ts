@@ -88,7 +88,7 @@ test("desktop panels resize via drag and keyboard, dock left/right, collapse/res
   await page.goto("/");
   await page.getByLabel("Resume saved replay").selectOption("panel-session");
 
-  const core = page.locator(".terminal-core");
+  const core = page.locator(".terminal-chart-zone");
   const dock = page.locator(".terminal-dock");
   const splitter = page.getByRole("separator", { name: "Resize inspector panel" });
 
@@ -125,7 +125,9 @@ test("desktop panels resize via drag and keyboard, dock left/right, collapse/res
   expect(endVal).toBeGreaterThanOrEqual(480);
 
   // Switch dock to left and reload to check persistence
+  await page.getByText("Layout",{exact:true}).click();
   await page.getByRole("button", { name: "Dock inspector left" }).click();
+  await page.getByText("Layout",{exact:true}).click();
   await expect.poll(async () => {
     const c = (await core.boundingBox())!;
     const d = (await dock.boundingBox())!;
@@ -151,11 +153,13 @@ test("desktop panels resize via drag and keyboard, dock left/right, collapse/res
 
   // Back to desktop 1440: test Collapse -> Restore -> Reset layout
   await page.setViewportSize({ width: 1440, height: 960 });
+  await page.getByText("Layout",{exact:true}).click();
   await page.getByRole("button", { name: "Collapse inspector" }).click();
   await expect(dock).toBeHidden();
   await expect(splitter).toBeHidden();
   await page.reload();
   await expect(dock).toBeHidden();
+  await page.getByText("Layout",{exact:true}).click();
   await page.getByRole("button", { name: "Restore inspector" }).click();
   await page.getByLabel("Resume saved replay").selectOption("panel-session");
   await expect(dock).toBeVisible();

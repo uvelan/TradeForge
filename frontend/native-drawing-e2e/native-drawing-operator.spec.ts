@@ -412,3 +412,34 @@ for(const action of ['lock move','restyle companion anchor'] as const){
     writeFileSync(info.outputPath('stale-edit.json'),JSON.stringify({action,id,initial,changed,after,final,bodies},null,2));
   });
 }
+
+test('one rail claims the first point on the fourth pane and ignores a different plot mid-trend',async({page})=>{
+  await openReplay(page);
+  await page.getByText(/^Drawing toolbox/).click();
+  const primary=page.getByRole('region',{name:'Primary chart'});
+  const fourth=page.getByRole('region',{name:'Chart view 4'});
+  const before=await scene(page,'4'),primaryBefore=await scene(page);
+  const choose=async()=>{
+    await page.getByLabel('Choose drawing tool').click();
+    await control(page,'Draw Trendline').click();
+  };
+  await choose();await click(page,fourth,.48,.67);
+  await expect(fourth.locator('.drawing-prompt')).toContainText('select 2');
+  await click(page,primary,.58,.61);
+  expect(await scene(page,'4')).toEqual(before);
+  expect(await scene(page)).toEqual(primaryBefore);
+  await click(page,fourth,.66,.52);
+  await expect.poll(async()=>(await scene(page,'4')).revision).toBe(before.revision+1);
+  const completed=await scene(page,'4');
+  const trend=completed.items.find(item=>!before.items.some(prior=>prior.id===item.id))!;
+  expect(trend.kind).toBe('trend');expect(trend.anchors).toHaveLength(2);
+  await choose();await click(page,fourth,.43,.55);await page.keyboard.press('Escape');
+  expect(await scene(page,'4')).toEqual(completed);
+  await control(page,'Undo').click();
+  await expect.poll(async()=>(await scene(page,'4')).items).toEqual(before.items);
+  await control(page,'Redo').click();
+  await expect.poll(async()=>(await scene(page,'4')).items).toEqual(completed.items);
+  await page.reload();
+  expect((await scene(page,'4')).items).toEqual(completed.items);
+  expect(await scene(page)).toEqual(primaryBefore);
+});

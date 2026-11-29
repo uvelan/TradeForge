@@ -98,6 +98,7 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
   // Existing book reopened
   await expect(page.getByLabel("Select drawing").locator('option[value="00000000-0000-4000-8000-000000000099"]')).toHaveCount(1);
 
+  await page.getByLabel("Choose drawing tool").click();
   // Discover Ray & Fibonacci directly on the chart toolbar
   await expect(page.getByRole("button", { name: "Draw Ray", exact: true })).toBeVisible();
   const fibBtn = page.getByRole("button", { name: "Draw Fibonacci retracement", exact: true });
@@ -175,6 +176,7 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
   await page.getByRole("button", { name: "Unlock", exact: true }).click();
   await unlockPost;
 
+  await page.getByLabel("Choose drawing tool").click();
   await page.getByRole("button", { name: "Draw Ray", exact: true }).click();
   await plot.focus();
   await page.keyboard.press("Enter");

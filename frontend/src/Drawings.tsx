@@ -140,7 +140,9 @@ function useDrawingBook(document:ReturnType<typeof useDrawingDocument>,snap:bool
     const nearest=snap?(Math.abs(price-bar.high)<Math.abs(price-bar.low)?bar.high:bar.low):price;
     return {time:bar.time,price:nearest.toFixed(Math.min(digits,10))};
   }
-  function anchor(additions:Anchor[],digits:number) {
+  const currentEdit=edit;
+  function anchor(additions:Anchor[],digits:number,editOverride?:Edit) {
+    const edit=editOverride??currentEdit;
     if(!edit||!current||writing.current||!additions.length||additions.some(point=>Number(point.price)<0))return;
     const next=additions[additions.length-1];
     const nearest=Number(next.price);
@@ -225,20 +227,25 @@ export function usePaneDrawingBooks(cutoff:number|undefined,primary:DrawingPane,
   return {primary:primaryBook,'2':secondBook,'3':thirdBook,'4':fourthBook};
 }
 
-export function drawingChartProps(book:DrawingBook,digits:number,active:boolean) {
-  const {edit,interaction}=book;
-  const draft=active?edit:undefined;
+export type ArmedDrawing={kind:DrawingTool;claim:(time:number)=>void};
+export function drawingChartProps(book:DrawingBook,digits:number,active:boolean,armed?:ArmedDrawing) {
+  const draft:Edit|undefined=armed?{kind:armed.kind,anchors:[]}:active?book.edit:undefined;
+  const interaction:ChartInteraction=armed&&draft?{mode:'place',draft}:book.interaction;
   const drag=interaction.mode==='level'||(interaction.mode==='place'&&tools[interaction.draft.kind][1]===1)?'release-point':
     interaction.mode==='place'&&!interaction.draft.anchors.length&&['trend','ray','fib','rectangle','risk-reward'].includes(interaction.draft.kind)?'two-points':'none';
   return {
-    drawMode:active&&interaction.mode!=='navigate',placementInteraction:interaction,
+    drawMode:Boolean(armed)||active&&interaction.mode!=='navigate',placementInteraction:interaction,
     placementDrag:drag as 'release-point'|'two-points'|'none',requirePlacementCandle:interaction.mode==='level',
     placementDraft:draft&&{kind:draft.kind,anchors:draft.anchors},
     onDrawingSelect:(id:string)=>{if(!id||book.items.some(item=>item.visible&&item.id===id))book.setSelected(id);},
     directEdit:{selected:active?book.selected:'',enabled:active&&Boolean(book.current&&!book.saving&&!book.conflict),
       revision:book.current?.revision,snap:book.snap,save:book.saveDirect},
     resolvePlacementAnchor:draft?(bar:Candle,price:number)=>book.point(bar,price,digits):undefined,
-    onAnchor:draft?(anchors:Anchor[])=>book.anchor(anchors,digits):undefined,
+    onAnchor:draft?(anchors:Anchor[])=>{
+      if(!anchors.length||!book.current||book.saving||book.conflict)return;
+      armed?.claim(anchors[0].time);
+      book.anchor(anchors,digits,draft);
+    }:undefined,
     onPlacementPreview:draft?(anchors:Anchor[])=>({kind:draft.kind,
       anchors:[...draft.anchors,...anchors]}):undefined,
     drawingPrompt:draft?(draft.kind==='fib'&&!draft.mode?

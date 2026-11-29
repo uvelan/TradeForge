@@ -100,7 +100,9 @@ function SessionRow({session,rows,step,cutoff,digits,onZone,strip}: {
   const until=bounds?(cutoff<bounds[0]?bounds[0]-cutoff:cutoff<bounds[1]?bounds[1]-cutoff:0):0;
   const duration=until?`${Math.floor(until/3600)}h ${Math.floor(until%3600/60)}m to ${cutoff<bounds![0]?'open':'close'}`:'Window ended';
   const active=Boolean(bounds&&cutoff>=bounds[0]&&cutoff<bounds[1]);
-  return <section>{strip&&createPortal(<span data-active={active}>{session.name} <b>{!bounds?'Invalid hours':active?'In session':cutoff<bounds[0]?'Upcoming':'Ended'}</b></span>,strip)}<h3>{session.name}</h3>
+  const istClock=(at:number)=>new Date((at+19800)*1000).toISOString().slice(11,16);
+  const offset=bounds?((bounds[0]+19800)%86400)/864:0;
+  return <section>{strip&&createPortal(<span data-active={active} title={session.zone+' '+hours} style={{backgroundImage:bounds?`linear-gradient(90deg,transparent ${offset}%,#21735e55 ${offset}%,#21735e55 ${Math.min(100,offset+(bounds[1]-bounds[0])/864)}%,transparent 0)`:undefined}}>{session.name} <small>{bounds?istClock(bounds[0])+'–'+istClock(bounds[1])+' IST':'Hours unavailable'}</small> <b>{!bounds?'Invalid hours':active?'In session':cutoff<bounds[0]?'Upcoming':'Ended'}</b></span>,strip)}<h3>{session.name}</h3>
     <label>{session.zone} hours <input value={hours} maxLength={11} onChange={event=>save(event.target.value)}/></label>
     <p>{bounds?`${format(bounds[0]*1000)} to ${format(bounds[1]*1000)} · ${duration}`:'Use same-day HH:MM-HH:MM hours outside DST ambiguity.'}</p>
     <p>Observed high / low · {rangeText(observed,digits)}</p>

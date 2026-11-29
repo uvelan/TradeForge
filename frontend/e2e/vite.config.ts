@@ -1,3 +1,5 @@
+import {realpathSync} from "node:fs";
+import {resolve} from "node:path";
 import {defineConfig} from "vite";
 
 const apiPort = Number(process.env.TRADEFORGE_E2E_API_PORT ?? "8000");
@@ -9,7 +11,7 @@ export default defineConfig({
     if(id.endsWith("/src/components.tsx"))return code.replace("const chart=createChart(",
       "const chart=(window.workspaceProbe?.chart(createChart) ?? createChart)(");
   }}],
-  server:{proxy:Object.fromEntries(["/api","/research/api"].map(path=>[path,{
+  server:{fs:{allow:[resolve("."),realpathSync("node_modules/@fontsource-variable")]},proxy:Object.fromEntries(["/api","/research/api"].map(path=>[path,{
     target,
     configure(proxy){
       // Only the explicitly isolated development origin uses the standard local API origin.

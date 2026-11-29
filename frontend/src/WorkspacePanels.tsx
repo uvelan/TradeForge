@@ -61,7 +61,7 @@ function PanelControls({items,dockControls}:{
   };
 }) {
   return <div className="workspace-panel-bar">
-    <details className="workspace-panel-options"><summary>Panel settings</summary>
+    <details className="workspace-panel-options"><summary>{dockControls?'Layout':'Panel settings'}</summary>
       <div>{items.map(({id,label,size,sizes,setSize,state,setState})=><fieldset key={id}>
         <legend>{label}</legend><label><input type="checkbox" aria-label={'Show '+label}
           checked={state==='shown'} onChange={e=>setState(e.target.checked?'shown':'collapsed')}/> Show</label>

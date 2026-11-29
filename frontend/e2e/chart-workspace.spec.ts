@@ -115,7 +115,7 @@ test('panel preferences, drawing geometry and linked charts',async({page},info)=
     return {scene:await res.json(),url:res.url()};
   }
   const drawing=await draw();
-  const panels=page.getByText('Panel settings',{exact:true});
+  const panels=page.getByText('Layout',{exact:true});
   await panels.click();
   const original=await page.locator(chart).elementHandle();
   const created=await page.evaluate(()=>window.workspaceProbe.created);
@@ -191,7 +191,7 @@ test('invalid stored arrangement recovers',async({page})=>{
     for(const [k,v] of [['panel-tools-size','999999'],['panel-watchlist','broken'],['chart-views','0']])
       localStorage.setItem('tradeforge.workspace.'+k,v);
   });
-  await page.reload();await nav(page,'Market Terminal');await page.getByText('Panel settings',{exact:true}).click();
+  await page.reload();await nav(page,'Market Terminal');await page.getByText('Layout',{exact:true}).click();
   await expect(page.getByLabel('Chart tools size')).toHaveValue('auto');
   await expect(page.getByLabel('Show Watchlist')).toBeChecked();
   await expect(page.getByLabel('Chart layout')).toHaveValue('1');
