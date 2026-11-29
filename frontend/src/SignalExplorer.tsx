@@ -154,7 +154,7 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan}: 
     <WorkspacePanels inspectorOnly><div className="signal-layout">
       <div className="card signal-results">
         <SectionTitle eyebrow="LIFECYCLE LOG" title="Recorded signals" action={result&&<Badge tone="neutral">{result.total??result.items.length} matching</Badge>}/>
-        {result&&<div className="research-controls">{(['csv','json'] as const).map(format=>
+        {result&&!error&&<div className="research-controls">{(['csv','json'] as const).map(format=>
           <button key={format} className="small-tool" onClick={()=>downloadSignalPage(format,scan,result.items,previous.length+1,result.total)}>
             Export page as {format.toUpperCase()}
           </button>)}</div>}
