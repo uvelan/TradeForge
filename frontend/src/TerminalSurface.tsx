@@ -48,9 +48,11 @@ export function ChartJournal({onReturn,revision}:{onReturn?:(location:DecisionLo
 
 
 // The parent keys this editor by the immutable capture. Only journal refresh crosses captures.
-export function ChartPassEditor({snapshot,symbol,active,onCommitted,initialReason}:{
-  snapshot:string;symbol:string;active:boolean;onCommitted:()=>void;initialReason?:string
+export function ChartPassEditor({snapshot,symbol,active,onCommitted,initialReason,reference}:{
+  snapshot:string;symbol:string;active:boolean;onCommitted:()=>void;initialReason?:string;reference?:import('./types').SignalReference
 }){
+  const [tags,setTags]=useState({setup:initialReason?'london-cisd':'',mistake:'',emotion:''});
+  const [checked,setChecked]=useState<string[]>([]);
   const [reason,setReason]=useState(initialReason??'');
   const [pending,setPending]=useState(false);
   const [status,setStatus]=useState('');
@@ -62,7 +64,7 @@ export function ChartPassEditor({snapshot,symbol,active,onCommitted,initialReaso
     const submitted=edit.current;
     setPending(true);setStatus('');
     try{
-      await api.addJournal('CHART','No trade · '+symbol,reason.trim(),undefined,{snapshot_id:snapshot,tags:['no-trade'],origin:'CHART_PASS'});
+      await api.addJournal('CHART','No trade · '+symbol,reason.trim(),reference,{snapshot_id:snapshot,tags:['no-trade',...Object.entries(tags).filter(([,v])=>v).map(([k,v])=>k+'-'+v),...checked],origin:'CHART_PASS'});
       onCommitted();
       if(submitted===edit.current){setReason('');setStatus('Pass saved to journal');}
       else setStatus('Pass saved with the earlier text. Your current edits are unsaved.');
@@ -70,6 +72,8 @@ export function ChartPassEditor({snapshot,symbol,active,onCommitted,initialReaso
     finally{setPending(false);}
   }}>
     <TextArea label="Reason to pass" value={reason} onChange={value=>{edit.current++;setReason(value);setStatus('');}}/>
+    <details><summary>Decision tags and checklist</summary>{(['setup','mistake','emotion'] as const).map(k=><label key={k}>{k} tag<input maxLength={16} pattern="[a-z0-9_]{1,16}" value={tags[k]} onChange={e=>{edit.current++;setTags({...tags,[k]:e.target.value});}}/></label>)}
+    {(initialReason?['checked-m15','checked-cisd','checked-retest','checked-quotes']:['checked-evidence','checked-risk']).map(tag=><label key={tag}><input type="checkbox" checked={checked.includes(tag)} onChange={e=>{edit.current++;setChecked(e.target.checked?[...checked,tag]:checked.filter(t=>t!==tag));}}/>{tag.slice(8).toUpperCase()} reviewed</label>)}</details>
     <button disabled={pending||reason.trim().length<5}>Save pass to journal</button>
     {status&&<p role="status">{status}</p>}
   </form>;

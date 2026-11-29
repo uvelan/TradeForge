@@ -64,15 +64,15 @@ def frozen_cutoff(db, plan):
     meta = captured[0]
     lanes = meta.get("lanes") or []
     if (meta["cutoff"] is None or meta["source"]!="DUKASCOPY_SAVED" or not lanes
-            or lanes[0]["feed_id"]!=FEED or lanes[0]["price_basis"]!="BID"):
-        raise ValueError("Paper replay requires a frozen chart with recorded Dukascopy BI5 BID pins")
+            or lanes[0]["feed_id"] not in (FEED,"dukascopy-web-m1-v1") or lanes[0]["price_basis"]!="BID"):
+        raise ValueError("Paper replay requires a frozen chart with registered Dukascopy EURUSD BID pins")
     # A free-form feed label alone cannot attest a chart to a verified BI5 import.
     for pin in lanes[0]["partitions"]:
         dataset = db.execute("SELECT * FROM datasets WHERE id=?", (pin["id"],)).fetchone()
         if (not dataset or dataset["sha256"] != pin["sha256"] or dataset["symbol"] != "EURUSD"
-                or dataset["timeframe"] != meta["timeframe"] or dataset["feed_id"] != FEED
+                or dataset["timeframe"] != meta["timeframe"] or dataset["feed_id"] != lanes[0]["feed_id"]
                 or dataset["price_basis"] != "BID" or not candle_import_claim(db, dataset)):
-            raise ValueError("Chart partition lacks a matching recorded BI5 import")
+            raise ValueError("Chart partition lacks a matching recorded Dukascopy import")
     cutoff = meta["cutoff"]*1000
     for ref in (meta.get("signal_reference"),plan.get("signal_reference")):
         if ref:

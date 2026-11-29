@@ -152,9 +152,9 @@ function App(){
       </header>
       {backendError&&<div className="error-banner" role="alert"><CloudOff size={18}/><span>API offline: {backendError}. Start the API using <code>start-api.ps1</code>.</span><button type="button" className="small-tool" onClick={refresh}>Retry</button></div>}
       <div className="page-content" id="workspace-content" tabIndex={-1} key={section}>
-      {section==='overview'&&<Dashboard overview={overview} loading={overviewLoading} error={backendError} onRetry={refresh} go={go}/>}
+      {section==='overview'&&<Dashboard onReplay={openChart} overview={overview} loading={overviewLoading} error={backendError} onRetry={refresh} go={go}/>}
       {section==='terminal'&&<Terminal expanded onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/>}
-      {section==='signals'&&<SignalExplorer selected={selectedSignal} onSelect={selectSignal} onOpenPlan={(id,version)=>{setPlanLocation({id,version});go("plans");}} onJournal={(signal,snapshot_id)=>journalFrom({snapshot_id},signal)} onPlan={(signal,snapshot_id)=>{
+      {section==='signals'&&<SignalExplorer onTerminal={openChart} selected={selectedSignal} onSelect={selectSignal} onOpenPlan={(id,version)=>{setPlanLocation({id,version});go("plans");}} onJournal={(signal,snapshot_id)=>journalFrom({snapshot_id},signal)} onPlan={(signal,snapshot_id)=>{
         const {primary,timeframe}=signal.provenance;
         planFromChart({symbol:primary.symbol as SymbolName,timeframe,strategy:'SMT research',snapshot_id,knowledge_cutoff_utc:snapshot_id?undefined:new Date(signal.transitions.at(-1)!.time*1000).toISOString(),
           context:`${primary.source} · ${primary.feed_id} · ${primary.price_basis}`,
@@ -205,6 +205,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
   onSignal?:(reference:import('./types').SignalReference)=>Promise<void>; initialLocation?:ChartLocation;onChartLesson?:(snapshot:string)=>void}){
   const [strip,setStrip]=useState<HTMLDivElement|null>(null);
   const [mobileControls,setMobileControls]=useState(false);
+  const [layerQuery,setLayerQuery]=useState('');
   const [surface,setSurface]=useState<'layers'|'sessions'|'decision'|'inspector'>();
   const [journalVisible,setJournalVisible]=useState(false);
   const [journalRevision,setJournalRevision]=useState(0);
@@ -774,6 +775,8 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
   const decisionFrame=inspectedPane?.data.timeframe??timeframe;
   const decisionFeed=inspectedPane?inspectionFeed:indicatorFeed;
   const openTime=decisionTime;
+  const origin=replaySession?.request?.london_origin;
+  const visibleOrigin=origin&&cutoff!=null&&cutoff>=origin.cutoff?origin:undefined;
   const playbook=londonNote&&londonNote.session===replaySession?.id&&londonNote.at===cutoff&&
     londonNote.open===openTime&&drawingView==='primary'?londonNote:undefined;
   const companionAtOpen=compare && openTime!==undefined && ['primary','comparison'].includes(inspectedPane?.view??'')
@@ -875,6 +878,10 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
           {data.coverage.gaps.length} UTC coverage gaps · {data.coverage.duplicate_bars} duplicate bars · {data.coverage.truncated?'Showing latest 600 candles':'Requested range loaded'}
         </div>}
         <TerminalSurface title="Indicators & layers" active={surface==='layers'} close={closeSurface} inline>
+          {surface==='layers'&&<section><label>Find a layer<input type="search" value={layerQuery} onChange={e=>setLayerQuery(e.target.value)}/></label>
+            {activeBook?.items.filter(d=>(d.label+' '+d.kind+' drawing').toLowerCase().includes(layerQuery.toLowerCase())).map(d=><button key={d.id}
+              onClick={()=>{activeBook.setSelected(d.id);closeSurface();const dock=document.querySelector<HTMLDetailsElement>('.terminal-drawing-tools details');if(dock){dock.open=true;dock.querySelector('summary')?.focus();}}}>{d.label||d.kind} · {drawingDestination}</button>)}
+            {'evidence provenance'.includes(layerQuery.toLowerCase())&&<button onClick={()=>setSurface('inspector')}>Inspect candle evidence</button>}</section>}
           {indicator.controls}
         </TerminalSurface>
         <TerminalSurface title="Session settings" active={surface==='sessions'} close={closeSurface} inline>
@@ -979,7 +986,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
       <TerminalSurface title="Record decision" active={surface==='decision'} close={closeSurface} inline>
         <p>{decisionSymbol} · {decisionFrame}{openTime!==undefined&&' · Candle '+terminalClock(openTime*1000)+' '+zone}</p>
         {cutoff!=null&&<p>Decision cutoff · {terminalClock(cutoff*1000)} {zone}</p>}
-        {playbook&&<p>{playbook.note}</p>}
+        {playbook&&<p>{playbook.note}</p>}{visibleOrigin&&<p>Originating scan revision · {visibleOrigin.signal_reference.event_key} · {visibleOrigin.signal_reference.status}</p>}
         {!chartCapture&&<button disabled={!canSaveCapture||!visibleCandles.length||currentCapture?.saving} onClick={()=>captureButton.current?.click()}>Attach chart capture</button>}
         {surface==='decision'&&currentCapture?.status&&<p role="status">{currentCapture.status}</p>}
         {onPlan&&watchSymbols.includes(decisionSymbol as SymbolName)&&<div className="research-controls">
@@ -991,7 +998,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
           {!primaryDecision&&<small id="manual-plan-levels">Enter {decisionSymbol} levels in the trade plan. Chart picking is available on the primary pane.</small>}
           {primaryDecision&&picking&&<span role="status">Click primary price for {['entry','stop','target'][picked.length]}</span>}
           <button className="small-tool" aria-describedby={primaryDecision?undefined:'manual-plan-levels'} disabled={playbook?.eligible===false||replayArchive&&!chartCapture||!replayActive&&(busy||Boolean(error))} onClick={()=>{closeSurface();onPlan({
-            ...(playbook?{strategy:'London CISD v1',setup:playbook.note,direction:playbook.side==='bearish'?'SELL' as const:'BUY' as const}:{}),symbol:decisionSymbol as SymbolName,timeframe:decisionFrame,snapshot_id:chartCapture,knowledge_cutoff_utc:cutoff==null?undefined:new Date(cutoff*1000).toISOString(),context:`${decisionFeed?.source??source} · ${decisionFeed?.feed_id??'unverified feed'} · ${decisionFeed?.price_basis??'unverified basis'}`,
+            ...(visibleOrigin?{signal_reference:visibleOrigin.signal_reference}:{}),...(playbook?{strategy:'London CISD v1',setup:playbook.note,direction:playbook.side==='bearish'?'SELL' as const:'BUY' as const}:{}),symbol:decisionSymbol as SymbolName,timeframe:decisionFrame,snapshot_id:chartCapture,knowledge_cutoff_utc:cutoff==null?undefined:new Date(cutoff*1000).toISOString(),context:`${decisionFeed?.source??source} · ${decisionFeed?.feed_id??'unverified feed'} · ${decisionFeed?.price_basis??'unverified basis'}`,
             entry:inspectedPane&&inspectedPane.view!=='primary'?'':picked[0]??'',stop:inspectedPane&&inspectedPane.view!=='primary'?'':picked[1]??'',target:inspectedPane&&inspectedPane.view!=='primary'?'':picked[2]??'',
           });}}>Create trade plan</button>
           {replayArchive&&compare&&!comparison.candles?.length&&<p role="status">{compare} · {comparison.error?
@@ -999,17 +1006,39 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
           {replayArchive&&!chartCapture&&<small>Save chart evidence to attach this candle to a decision.</small>}
           {chartCapture&&onChartLesson&&<button className="small-tool" onClick={()=>onChartLesson(chartCapture)}>Record chart lesson</button>}
         </div>}
-        {chartCapture&&<ChartPassEditor key={chartCapture} snapshot={chartCapture} symbol={decisionSymbol} initialReason={playbook?.note}
+        {chartCapture&&<ChartPassEditor key={chartCapture} snapshot={chartCapture} symbol={decisionSymbol} initialReason={playbook?.note} reference={visibleOrigin?.signal_reference}
           active={surface==='decision'} onCommitted={()=>setJournalRevision(value=>value+1)}/>}
       </TerminalSurface>
     </div></WorkspacePanels>
   </div>;
 }
 
-function Dashboard({overview,loading,error,onRetry,go}:{overview:Overview|null;loading:boolean;error:string;onRetry:()=>void;go:(s:Section)=>void}){
+function ForexOverview({onReplay}:{onReplay:(location:DecisionLocation)=>void}){
+  const [session,setSession]=useState<(DecisionLocation&{cutoff:number})|null>();
+  const [decisions,setDecisions]=useState<JournalEntry[]>(),[error,setError]=useState('');
+  const format=useTimestampFormat();
+  const selection=useCaptureSelection(onReplay);
+  useEffect(()=>{
+    let active=true;
+    Promise.all([api.get<(DecisionLocation&{cutoff:number})|null>('/replay/last-checkpoint'),
+      ...(['Plan','Pass'] as const).map(kind=>api.get<{items:JournalEntry[]}>('/journal/page?limit=3&decision='+kind))] as const)
+      .then(([saved,...pages])=>{if(active){setSession(saved);setDecisions(pages.flatMap(p=>p.items).sort((a,b)=>b.created_at.localeCompare(a.created_at)||b.id.localeCompare(a.id)).slice(0,3));}})
+      .catch(e=>{if(active)setError(e.message);});
+    return()=>{active=false;};
+  },[]);
+  return <section className="card"><h2>Forex session</h2>
+    {session&&<p>{session.symbol} {session.timeframe} · {format(session.cutoff*1000)} <button onClick={()=>onReplay(session)}>Resume last session</button></p>}
+    {session===null&&<p>No saved Forex replay checkpoint.</p>}
+    {error&&<p role="alert">{error}</p>}
+    {decisions?.length===0&&<p>No recorded decisions yet.</p>}
+    {decisions?.map(e=><div key={e.id}>{e.title} · {format(e.created_at)} {e.snapshot_id&&<SnapshotDetails id={e.snapshot_id} selection={selection}/>}</div>)}</section>;
+}
+
+function Dashboard({overview,loading,error,onRetry,go,onReplay}:{onReplay:(location:DecisionLocation)=>void;overview:Overview|null;loading:boolean;error:string;onRetry:()=>void;go:(s:Section)=>void}){
   const formatDate=useTimestampFormat();
   const a=overview?.analytics;return <>
     <PageHeading eyebrow="WORKSPACE" title="Overview" subtitle="Market data, trade plans, and research activity." action={<button className="btn btn-primary" onClick={()=>go('plans')}><Plus size={17}/> Create Trade Plan</button>}/>
+    <ForexOverview onReplay={onReplay}/>
     {loading&&!overview?<div className="metrics-grid" aria-busy="true" aria-label="Loading workspace overview">{[0,1,2,3].map(item=><div key={item} className="metric card"><div className="skeleton-grid"><div className="skeleton-line" style={{width:'55%'}}/><div className="skeleton-line" style={{width:'40%',height:28}}/><div className="skeleton-line" style={{width:'75%'}}/></div></div>)}</div>:
     <div className="metrics-grid"><Metric title="Total trade plans" value={String(a?.trades??'—')} change="Immutable version history" icon={<FileText size={18}/>}/><Metric title="Active plans" value={String(a?.active_plans??'—')} change="Awaiting decision or review" icon={<Target size={18}/>}/><Metric title="Journal outcomes" value={String(a?.closed??'—')} change="Manually recorded outcomes" icon={<BarChart3 size={18}/>}/><Metric title="Historical expectancy" value={a?.expectancy_r==null?'—':`${a.expectancy_r>0?'+':''}${a.expectancy_r} R`} change={a?.closed?`${a.closed} recorded outcomes`:'Requires actual closed trades'} icon={<TrendingUp size={18}/>}/></div>}
     {error&&!overview&&<Notice tone="red">Overview metrics unavailable until the local API responds. <button type="button" className="text-button" onClick={onRetry}>Retry connection</button></Notice>}

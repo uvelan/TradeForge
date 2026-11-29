@@ -11,14 +11,20 @@ export async function verifyLondon(origin,{start,pins},restart,counts){
   }
   try{
     await launch();
-    const request={source:'DUKASCOPY_SAVED',symbol:'EURUSD',timeframe:'M1',window_bars:5000,start:start-9000,end:start+180,
-      smt_rules:{period:2,alignment_bars:0,tolerance_bps:0.5,confirmation_bars:1},views:[{view:'comparison',symbol:'GBPUSD',timeframe:'M1'}]};
-    const response=await page.request.post('/research/api/replay/sessions',{data:request});
-    assert.ok(response.ok(),await response.text());const session=await response.json();
-    const checkpoint=await page.request.post('/research/api/replay/sessions/'+session.id+'/checkpoint',{data:{position:0,bookmarks:[]}});
-    assert.ok(checkpoint.ok(),await checkpoint.text());
-    await button('Market Terminal').click();
-    await page.getByLabel('Resume saved replay').selectOption(session.id);
+    await button('Signal Explorer').click();
+    await button('Confirmed SMT').click();
+    await page.getByLabel('Scan name').fill('London confirmations');
+    await button('Save scan').click();
+    await page.getByLabel('Saved scans').selectOption('London confirmations');
+    await page.locator('.signal-results .signal-row').first().click();
+    await expect(page.getByRole('heading',{name:'Why it matched'})).toBeVisible();
+    await button('Open exact replay').click();
+    const opened=page.waitForResponse(r=>r.url().endsWith('/london-workspace'));
+    await button('Inspect London setup on M1').click();
+    const response=await opened;assert.ok(response.ok(),await response.text());
+    const location=await response.json();
+    const session=await (await page.request.get('/research/api/replay/sessions/'+location.session_id)).json();
+    assert.equal(session.request.london_origin.cutoff,start);
     const timeline=page.getByLabel('Replay timeline');
     const pos=session.market.replay_cutoffs.indexOf(start+180);
     await timeline.fill(String(pos));

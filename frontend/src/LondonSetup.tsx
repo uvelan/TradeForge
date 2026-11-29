@@ -8,6 +8,28 @@ type Receipt={version:string;cutoff:number;window:[number,number];candidates:Can
 const clock=(time:number,zone:string)=>new Intl.DateTimeFormat('en-GB',{timeZone:zone,dateStyle:'short',timeStyle:'medium'}).format(time*1000);
 const price=(points:number)=>(points/100000).toFixed(5);
 
+function LondonRange({session,cutoff,sweep}:{session:string;cutoff:number;sweep:boolean}){
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(cutoff*1000);
+  const [first,setFirst]=useState(today),[last,setLast]=useState(today),[run,setRun]=useState(0);
+  const [result,setResult]=useState<{report_id:string;days:{date:string;state:string;candidates?:Candidate[]}[]}>();
+  const [error,setError]=useState('');
+  useEffect(()=>{
+    setResult(undefined);setError('');
+    if(!run)return;
+    let active=true;
+    const query=new URLSearchParams({first,last,cutoff:String(cutoff),require_sweep:String(sweep)});
+    api.get<NonNullable<typeof result>>('/replay/sessions/'+session+'/london-range?'+query)
+      .then(r=>{if(active)setResult(r);}).catch(e=>{if(active)setError(e.message);});
+    return()=>{active=false;};
+  },[run,first,last,session,cutoff,sweep]);
+  return <details><summary>Backtest London dates on this frozen archive</summary>
+    <label>First London date<input type="date" value={first} onChange={e=>{setRun(0);setFirst(e.target.value);}}/></label>
+    <label>Last London date<input type="date" value={last} onChange={e=>{setRun(0);setLast(e.target.value);}}/></label>
+    <button onClick={()=>setRun(n=>n+1)}>Evaluate closed windows</button>
+    {error&&<p role="alert">{error}</p>}{result&&<><p>Result {result.report_id}</p>{result.days.map(d=><p key={d.date}>{d.date} · {d.state} · {d.candidates?.filter(c=>c.state==='MATCHED').length??0} eligible</p>)}
+    <p>Execution requires separate bid/ask evidence. These counts describe setup eligibility.</p></>}</details>;
+}
+
 export function LondonSetup({session,cutoff,cutoffs,decide}:{session:string;cutoff:number;cutoffs:readonly number[];decide:(open:number|undefined,at:number,note:string,side:string,eligible:boolean)=>void}){
   const [expanded,setExpanded]=useState(false),[sweep,setSweep]=useState(false);
   const key=session+':'+cutoff+':'+sweep;
@@ -38,7 +60,7 @@ export function LondonSetup({session,cutoff,cutoffs,decide}:{session:string;cuto
         <button className="small-tool" disabled={c.decision_open==null||!cutoffs.includes(c.decision_at??cutoff)} onClick={()=>decide(c.decision_open,c.decision_at??cutoff,
           ['London CISD v1',new Date(c.trigger*1000).toISOString(),c.direction,c.state,c.reason,c.reference_points!=null?'reference '+price(c.reference_points):'',c.zone_points?'FVG '+c.zone_points.map(price).join('–'):'','sweep '+(sweep?'required':'optional'),c.smt?.id,'1:2 planned'].filter(Boolean).join(' · '),c.direction??'',c.state==='MATCHED')}>
           {c.state==='MATCHED'?'Review eligible plan or pass':'Review reason to pass'}</button></section>)}
-      <p>{result.data.execution}</p><details><summary>Frozen archive references</summary>
+      <p>{result.data.execution}</p><LondonRange session={session} cutoff={cutoff} sweep={sweep}/><details><summary>Frozen archive references</summary>
         {[...result.data.primary_pins,...result.data.peer_pins].map(p=><p key={p.id}>{p.id} · {p.sha256}</p>)}</details>
     </>}</>}</details>;
 }

@@ -1,5 +1,6 @@
 """TradeForge — localhost-only API, no execution/trading authority."""
 from __future__ import annotations
+from datetime import date
 from contextlib import asynccontextmanager, nullcontext
 from datetime import datetime,timedelta,timezone
 from decimal import Decimal
@@ -693,12 +694,16 @@ def create_replay(request:ReplayRequest):
         settings.pop("smt_rules")
     if request.coverage_selection is None:
         settings.pop("coverage_selection")
+    return store_replay(request.symbol,request.timeframe,request.source,settings,market,panes)
+
+
+def store_replay(symbol,timeframe,source,settings,market,panes):
     snapshot = {"schema_version":1,"request":settings,"market":market,"views":panes}
     encoded=json.dumps(snapshot,sort_keys=True,separators=(",",":"),allow_nan=False)
     session_id=sha256(encoded.encode()).hexdigest()
     with transaction() as db:
         db.execute("INSERT INTO replay_sessions VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING",
-                   (session_id,request.symbol,request.timeframe,request.source,encoded,utc_now()))
+                   (session_id,symbol,timeframe,source,encoded,utc_now()))
     return replay_session(session_id)
 
 
@@ -708,6 +713,30 @@ def list_replays(symbol:str=Query(max_length=64),timeframe:str=Query(max_length=
                  JOIN replay_checkpoints checkpoint ON checkpoint.session_id=session.id
                  WHERE session.symbol=? AND session.timeframe=? AND session.source=?
                  ORDER BY checkpoint.updated_at DESC,session.id LIMIT 20""",(symbol,timeframe,source))
+
+
+@app.get('/api/replay/last-checkpoint')
+def last_forex_checkpoint():
+    row=one("""SELECT s.id FROM replay_sessions s JOIN replay_checkpoints c ON s.id=c.session_id
+        WHERE s.source='DUKASCOPY_SAVED' AND s.symbol IN ('EURUSD','GBPUSD')
+        ORDER BY c.updated_at DESC,c.rowid DESC LIMIT 1""",())
+    if not row:
+        return None
+    session=replay_session(row["id"])
+    market=session["market"]
+    checkpoint=session["checkpoint"]
+    pos=checkpoint["position"]
+    if not market["candles"]:
+        raise HTTPException(409,"Saved replay has no primary candle")
+    cutoff=(market.get("replay_cutoffs") or [b.get("available_at") or b["time"]+FRAME_MIN[market["timeframe"]]*60 for b in market["candles"]])[pos]
+    selected=checkpoint.get("selected")
+    if not selected:
+        visible=[b["time"] for b in market["candles"] if (b.get("available_at") or b["time"]+FRAME_MIN[market["timeframe"]]*60)<=cutoff]
+        if not visible:
+            raise HTTPException(409,"Saved checkpoint has no available primary candle")
+        selected={"view":"primary","time":max(visible)}
+    return dict(symbol=market["symbol"],timeframe=market["timeframe"],source=market["source"],cutoff=cutoff,
+                decision=dict(session_id=session["id"],position=pos,**selected))
 
 
 @app.get('/api/replay/sessions/{session_id}')
@@ -735,6 +764,28 @@ def replay_session(session_id:str):
 
 
 
+@app.post('/api/replay/sessions/{session_id}/london-workspace')
+def open_london_workspace(session_id: str):
+    from .london_workspace import workspace_lanes
+    session = replay_session(session_id)
+    ref = session["request"].get("signal_reference")
+    if not ref:
+        raise HTTPException(422,"Open an exact recorded signal first")
+    revision = signal_revision(ref["event_key"],ref["status"])
+    original = signal_candles(ref["event_key"],ref["status"])
+    try:
+        lanes,cutoff,start,end = workspace_lanes(session,revision,original)
+    except (ValueError,RuntimeError,OSError) as error:
+        raise HTTPException(409,str(error)) from error
+    settings = dict(symbol="EURUSD",timeframe="M1",source="DUKASCOPY_SAVED",start=start,end=end,window_bars=5000,
+                    views=[dict(view="comparison",symbol="GBPUSD",timeframe="M1")],
+                    london_origin=dict(session_id=session_id,signal_reference=ref,cutoff=cutoff))
+    if revision.get("rules"):
+        settings["smt_rules"]=revision["rules"]
+    native=store_replay("EURUSD","M1","DUKASCOPY_SAVED",settings,lanes["primary"],{"comparison":lanes["comparison"]})
+    return dict(session_id=native["id"],view="primary",time=cutoff-60,position=lanes["primary"]["replay_cutoffs"].index(cutoff))
+
+
 @app.get('/api/replay/sessions/{session_id}/london-setup')
 def replay_london_setup(session_id: str, cutoff: int = Query(ge=0), require_sweep: bool = False):
     from .london_setup import evaluate
@@ -756,6 +807,46 @@ def replay_london_setup(session_id: str, cutoff: int = Query(ge=0), require_swee
         return evaluate(market,peer,cutoff,rules,require_sweep)
     except ValueError as error:
         raise HTTPException(409,str(error)) from error
+
+
+@app.get('/api/replay/sessions/{session_id}/london-range')
+def london_range(session_id: str, first: date, last: date, cutoff: int, require_sweep: bool = False):
+    from datetime import timedelta
+    from .london_setup import LONDON, evaluate, session_window
+    if not 0 <= (last-first).days < 31:
+        raise HTTPException(422,"Select one to 31 London dates in order")
+    session = replay_session(session_id)
+    market, peer = session["market"], session["views"].get("comparison", {})
+    if (market.get("symbol"), market.get("timeframe"), market.get("price_basis")) != ("EURUSD","M1","BID") or not market.get("partitions"):
+        raise HTTPException(422,"Select a frozen EURUSD M1 BID archive")
+    if cutoff not in market.get("replay_cutoffs",[]):
+        raise HTTPException(422,"Select a captured cutoff")
+    if peer.get("candles") and (peer.get("symbol"),peer.get("timeframe"),peer.get("price_basis"),peer.get("feed_id")) != ("GBPUSD","M1","BID",market["feed_id"]):
+        raise HTTPException(409,"Comparison requires GBPUSD M1 BID from the same feed")
+    rules=session["request"].get("smt_rules") or {"period":3,"tolerance_bps":0.5,"confirmation_bars":1}
+    report={"session":session_id,"policy":"LONDON_CISD_V1","cutoff":cutoff,"require_sweep":require_sweep,"rules":rules,
+            "primary_pins":market["partitions"],"peer_pins":peer.get("partitions",[]),"days":[]}
+    for offset in range((last-first).days+1):
+        day=first+timedelta(days=offset)
+        start,end=session_window(int(datetime(day.year,day.month,day.day,12,tzinfo=LONDON).timestamp()))
+        row={"date":day.isoformat(),"window":[start,end]}
+        if end>cutoff:
+            raise HTTPException(422,"The selected date range ends after the replay cutoff")
+        if day.weekday()>=5:
+            row["state"]="SCHEDULED_CLOSURE"
+        else:
+            required=set(range(start-60,end,60))
+            missing={}
+            for symbol,lane in (("EURUSD",market),("GBPUSD",peer)):
+                observed={bar["time"] for bar in lane.get("candles",[]) if (bar.get("available_at") or bar["time"]+60)<=end}
+                missing[symbol]=sorted(required-observed)
+            result=evaluate(market,peer,end,rules,require_sweep)
+            row.update(missing=missing,candidates=result["candidates"],execution=result["execution"])
+            row["state"]=("MATCHED" if any(c["state"]=="MATCHED" for c in row["candidates"]) else
+                          "UNAVAILABLE" if any(missing.values()) or any(c["state"]=="UNAVAILABLE" for c in row["candidates"]) else "NO_SETUP")
+        report["days"].append(row)
+    encoded=json.dumps(report,sort_keys=True,separators=(",",":"),allow_nan=False)
+    return dict(report,report_id=sha256(encoded.encode()).hexdigest())
 
 
 @app.get('/api/replay/sessions/{session_id}/higher-timeframe')
