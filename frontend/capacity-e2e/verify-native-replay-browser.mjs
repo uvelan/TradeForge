@@ -18,6 +18,7 @@ const {values: args} = parseArgs({options: {
   'london-setup': {type:'boolean'},
   'decision-review': {type:'boolean'},
   'forex-decisions': {type:'boolean'},
+  'journal-integrity': {type:'boolean'},
   'decision-boundaries': {type:'boolean'},
   output: {type: 'string'},
   workspace: {type: 'string'},
@@ -26,6 +27,7 @@ const {values: args} = parseArgs({options: {
   'api-port': {type: 'string', default: '8793'},
   'ui-port': {type: 'string', default: '4793'},
 }});
+if(args['journal-integrity']&&!args['forex-decisions'])throw Error('--journal-integrity requires --forex-decisions');
 if(args.cutoff&&!args.drawings)throw Error('--cutoff requires --drawings');
 if (!args.output || !args.workspace || (!args['london-setup'] && !args['decision-review'] && !args['decision-boundaries'] && (!args.csv || (!args.drawings && !args.bi5)))) {
   throw Error('Supply --output and --workspace, plus source paths for the selected replay journey.');
@@ -375,6 +377,12 @@ async function run() {
     }else{
       const {verifyDecisions}=await import('./forex-decisions.mjs');
       receipt=await verifyDecisions(uiOrigin,restart);
+      if(args['journal-integrity']){
+        const {verifyJournalIntegrity}=await import('./journal-integrity.mjs');
+        const fixtureAction=(...args)=>JSON.parse(execFileSync(python,['-m','scripts.journal_integrity_fixture',...args],
+          {env,cwd:root,encoding:'utf8',windowsHide:true}));
+        receipt.integrity=await verifyJournalIntegrity(uiOrigin,restart,receipt,fixtureAction);
+      }
     }
     mkdirSync(dirname(resolve(args.output)),{recursive:true});
     writeFileSync(resolve(args.output),JSON.stringify(receipt,null,2));

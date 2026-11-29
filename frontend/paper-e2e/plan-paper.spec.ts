@@ -24,7 +24,7 @@ test('plan-linked local paper position across fresh application processes',async
   await page.goto('/');
   if(phase==='signal'){
     await click('Signal Explorer');
-    const item=page.locator('.signal-results li').filter({hasText:'bearish'}).filter({hasText:'Invalidated'}).first();
+    const item=page.locator('.signal-results tbody tr').filter({hasText:'bearish'}).filter({hasText:'Invalidated'}).first();
     await item.getByRole('button',{name:/^Confirmed ·/}).click();
     await click('Create plan draft');
     const trade=await fillPlan();

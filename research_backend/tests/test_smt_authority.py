@@ -225,6 +225,13 @@ def test_signal_keyset_paginates_tied_transitions(client):
     second = client.get(path, params={"limit": 2, "cursor": first["next_cursor"]}).json()
     assert [row["event_key"] for row in first["items"] + second["items"]] == keys
     assert second["next_cursor"] is None
+    assert first["total"] == second["total"] == 3
+    oldest=client.get(path,params={"limit":1,"sort":"oldest"}).json()
+    following=client.get(path,params={"limit":1,"sort":"oldest","cursor":oldest["next_cursor"]}).json()
+    assert [oldest["items"][0]["event_key"],following["items"][0]["event_key"]] == keys[:2]
+    assert following["total"] == 3
+    exhausted=client.get(path,params={"cursor":"0:"+"f"*64}).json()
+    assert exhausted == {"items":[], "total":3, "next_cursor":None}
     assert client.get(path, params={"cursor": "1:"+"z"*64}).status_code == 422
 
 

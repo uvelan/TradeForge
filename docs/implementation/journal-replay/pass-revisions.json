@@ -1,0 +1,71 @@
+{
+  "chain": [
+    {
+      "id": "CHART-00002",
+      "content": "No confirmed paired divergence at the cutoff.",
+      "supersedes": null,
+      "snapshot": "c6410dfd1d67e9245e48a1abcb4dbccad99c21e7decae0f1ecd8ac1bfa76871a"
+    },
+    {
+      "id": "CHART-00003",
+      "content": "First correction: the executable hour was incomplete.",
+      "supersedes": "CHART-00002",
+      "snapshot": "c6410dfd1d67e9245e48a1abcb4dbccad99c21e7decae0f1ecd8ac1bfa76871a"
+    },
+    {
+      "id": "CHART-00004",
+      "content": "Second correction: the recorded spread was unavailable.",
+      "supersedes": "CHART-00003",
+      "snapshot": "c6410dfd1d67e9245e48a1abcb4dbccad99c21e7decae0f1ecd8ac1bfa76871a"
+    }
+  ],
+  "reopened": "c6410dfd1d67e9245e48a1abcb4dbccad99c21e7decae0f1ecd8ac1bfa76871a",
+  "bookmark": {
+    "comparison_placement": "New pane",
+    "position": 13,
+    "session_id": "6f823762d2a8b1b7352f8ed482bb095be2f1a5246454fd4a35ff61559d552a57",
+    "time": 1794576000,
+    "view": "primary"
+  },
+  "cutoff": 1794579000,
+  "pins": [
+    [
+      {
+        "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+        "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+      }
+    ],
+    [
+      {
+        "id": "1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0",
+        "sha256": "aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02"
+      }
+    ]
+  ],
+  "countsBefore": {
+    "journal_entries": 501,
+    "chart_snapshots": 2,
+    "trades": 1,
+    "trade_events": 1,
+    "plan_paper_events": 0,
+    "imported_fills": 0
+  },
+  "countsAfter": {
+    "journal_entries": 503,
+    "chart_snapshots": 2,
+    "trades": 1,
+    "trade_events": 1,
+    "plan_paper_events": 0,
+    "imported_fills": 0
+  },
+  "economicOrJournal": [
+    [
+      "POST",
+      "/research/api/journal"
+    ],
+    [
+      "POST",
+      "/research/api/journal"
+    ]
+  ]
+}

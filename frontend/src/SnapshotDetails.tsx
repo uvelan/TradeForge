@@ -1,16 +1,51 @@
-import {useEffect,useState} from 'react';
+import {useCallback,useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 import {api} from './api';
 import type {SnapshotLane} from './snapshotLanes';
 
 import type {DecisionReplay,SymbolName,Timeframe,ChartSource} from './types';
 export type DecisionLocation={symbol:SymbolName;timeframe:Timeframe;source:ChartSource;decision:DecisionReplay};
-type ReturnAction={onReturn?:(location:DecisionLocation)=>void};
+type Navigate=(location:DecisionLocation)=>void;
 type Metadata={symbol:SymbolName;source:ChartSource;timeframe:Timeframe;decision_replay?:DecisionReplay;cutoff:number|null;
   chart_context?:"FROZEN"|"RETROSPECTIVE"; signal_reference?:unknown; signal_transition_at?:number; chart_evidence_through?:number;
   comparison_gap?:{symbol:string;timeframe:string;status:"NO_VISIBLE_OBSERVATIONS"|"SOURCE_ERROR";error?:string};
   lanes?:Array<Omit<SnapshotLane,'bars'>&{last_bar:{time:number;close:number};bar_times:number[]}>};
 
-function MetadataView({id,onReturn}:{id:string}&ReturnAction){
+export function useCaptureSelection(onReturn?:Navigate){
+  const active=useRef<{control:string}|null>(null);
+  const [state,setState]=useState({control:'',busy:false,error:''});
+  useLayoutEffect(()=>()=>{active.current=null;},[]);
+  const cancel=useCallback((control:string)=>{
+    if(active.current?.control===control)active.current=null;
+  },[]);
+  async function reopen(control:string,id:string){
+    const request={control};
+    active.current=request;
+    setState({control,busy:true,error:''});
+    try{
+      const capture=await api.get<Metadata>('/chart-snapshots/'+encodeURIComponent(id));
+      if(active.current!==request)return;
+      if(!capture.decision_replay)throw Error('This capture has no recorded replay bookmark.');
+      setState({control,busy:false,error:''});
+      onReturn?.({symbol:capture.symbol,timeframe:capture.timeframe,source:capture.source,decision:capture.decision_replay});
+    }catch(reason){
+      if(active.current===request)setState({control,busy:false,error:(reason as Error).message});
+    }
+  }
+  return {state,reopen,cancel};
+}
+type Selection=ReturnType<typeof useCaptureSelection>;
+
+export function ReopenCapture({id,selection,label="Reopen decision replay"}:{id:string;selection:Selection;label?:string}){
+  const control=useId();
+  const {cancel}=selection;
+  useLayoutEffect(()=>()=>cancel(control),[id,control,cancel]);
+  const {busy,error}=selection.state;
+  const selected=selection.state.control===control;
+  return <><button className="small-tool" disabled={selected&&busy} onClick={()=>void selection.reopen(control,id)}>{label}</button>
+    {selected&&error&&<p role="alert">{error}. Check the saved capture or restore a verified workspace, then retry.</p>}</>;
+}
+
+function MetadataView({id,selection}:{id:string;selection?:Selection}){
   const [data,setData]=useState<Metadata>();
   const [error,setError]=useState('');
   useEffect(()=>{
@@ -23,9 +58,7 @@ function MetadataView({id,onReturn}:{id:string}&ReturnAction){
   if(!data)return <p role="status">Loading capture details…</p>;
   return <div><p>{data.source} · {data.symbol} · {data.timeframe}
     </p>
-    {data.decision_replay&&onReturn&&<button className="small-tool" onClick={()=>onReturn({
-      symbol:data.symbol,timeframe:data.timeframe,source:data.source,decision:data.decision_replay!
-    })}>Return to decision candle</button>}
+    {data.decision_replay&&selection&&<ReopenCapture id={id} selection={selection} label="Return to decision candle"/>}
     {data.chart_context==='RETROSPECTIVE'&&<p>Retrospective signal chart</p>}
     {data.cutoff!=null&&<p>{data.signal_reference&&!data.chart_context?'Legacy linked timestamp (cutoff semantics unverified)':'Frozen chart cutoff'}: {new Date(data.cutoff*1000).toISOString()}</p>}
     {data.signal_transition_at!=null&&<p>Signal transition: {new Date(data.signal_transition_at*1000).toISOString()}</p>}
@@ -40,8 +73,8 @@ function MetadataView({id,onReturn}:{id:string}&ReturnAction){
       {lane.partitions.map(pin=><p className="evidence-id" key={pin.id}>Dataset {pin.id}<br/>SHA-256 {pin.sha256}</p>)}
     </section>):<p>This capture has no recorded comparison-lane references. Its historical peer cannot be verified from the image metadata.</p>}</div>;
 }
-export function SnapshotDetails({id,onReturn}:{id:string}&ReturnAction){
+export function SnapshotDetails({id,selection}:{id:string;selection?:Selection}){
   const [open,setOpen]=useState(false);
   return <details onToggle={e=>setOpen(e.currentTarget.open)}><summary>Chart capture details</summary>
-    {open&&<MetadataView key={id} id={id} onReturn={onReturn}/>}</details>;
+    {open&&<MetadataView key={id} id={id} selection={selection}/>}</details>;
 }

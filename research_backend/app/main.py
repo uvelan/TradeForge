@@ -23,7 +23,8 @@ from .historical_import import import_bi5
 from .reviewed_archives import import_reviewed, candle_origin
 import errno
 from .legacy_quote_evidence import read_v2_quote_evidence
-from .domain import create_trade,get_trade,revise,decline_trade,close_trade,list_trades,analytics,export_ai,import_ai,journal_add,journal_list,journal_materialize
+from .domain import create_trade,get_trade,revise,decline_trade,close_trade,list_trades,analytics,export_ai,import_ai,journal_add,journal_materialize
+from .journal_pages import router as journal_page_router, journal_list
 from .risk import evaluate
 from .backtest import breakout_backtest
 from .tick_replay import effective_tick_period, replay_breakout, replay_coverage, validate_bid_extremes
@@ -79,6 +80,7 @@ app.include_router(arrival_router)
 app.include_router(review_decision_router)
 app.include_router(drawing_router)
 app.include_router(workspace_router)
+app.include_router(journal_page_router)
 app.include_router(learning_router)
 app.include_router(decision_review_router)
 from .statement_routes import router as statement_router
