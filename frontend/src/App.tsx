@@ -47,6 +47,11 @@ import type {EvidenceChartLocation} from './StrategyEvaluation';
 import {ForexCoverage} from './ForexCoverage';
 import {MonthReplay} from './MonthReplay';
 import {HistoricalResearch} from './HistoricalResearch';
+import {SubTabNav} from './ObsidianComponents';
+import EvidenceSmtMatrix from './EvidenceSmtMatrix';
+import WatchlistMarketDepth from './WatchlistMarketDepth';
+import TradeJournalAnalytics from './TradeJournalAnalytics';
+import TerminalChartView from './TerminalChartView';
 
 type ChartLocation = Partial<EvidenceChartLocation> & {indicator?:string;decision?:DecisionLocation['decision'];pairedCoverage?:boolean;sequence:number};
 
@@ -77,7 +82,7 @@ function loadDraft():Plan|null {
 const snippets={context:'H1 structure and session trend; verify higher timeframe bias.',observation:'M5 price swept a prior session extreme and re-entered the range.',evidence:'Document exact candle times and levels; no historical edge established.',hypothesis:'If reclaim holds, next impulse may reach opposite range liquidity.',setup:'Candidate range and sweep: unconfirmed until close.',trigger:'Wait for M5 close back inside the reference range.',invalidation:'Structure breaks beyond the sweep with a completed candle.'};
 function App(){
   const {zone}=useTimezone();
-  const [section,setSection]=useWorkspacePreference<Section>('page','overview',menu.map(item=>item.id));const [sidebar,setSidebar]=useState(false);const [reload,setReload]=useState(0);
+  const [section,setSection]=useWorkspacePreference<Section>('page','overview',menu.map(item=>item.id));const [terminalTab,setTerminalTab]=useWorkspacePreference<'chart'|'evidence'|'watchlist'|'journal'>('terminal-tab','chart',['chart','evidence','watchlist','journal']);const [sidebar,setSidebar]=useState(false);const [reload,setReload]=useState(0);
   const [selectedSignal,selectSignal]=useState<SignalRecord>();
   const [terminalPlan,setTerminalPlan]=useState(false);
   const [incomingPlan,setIncomingPlan]=useState<Plan>();
@@ -98,7 +103,7 @@ function App(){
     return()=>{active=false;};
   },[]);
   const openChart=(location:Omit<ChartLocation,'sequence'>)=>{
-    setChartLocation(previous=>({...location,sequence:(previous?.sequence??0)+1}));go('terminal');
+    setChartLocation(previous=>({...location,sequence:(previous?.sequence??0)+1}));setTerminalTab('chart');go('terminal');
   };
 
   const [overview,setOverview]=useState<Overview|null>(null);const [overviewLoading,setOverviewLoading]=useState(true);const [backendError,setBackendError]=useState('');
@@ -154,7 +159,52 @@ function App(){
       {backendError&&<div className="error-banner" role="alert"><CloudOff size={18}/><span>API offline: {backendError}. Start the API using <code>start-api.ps1</code>.</span><button type="button" className="small-tool" onClick={refresh}>Retry</button></div>}
       <div className="page-content" id="workspace-content" tabIndex={-1} key={section}>
       {section==='overview'&&<Dashboard onReplay={openChart} overview={overview} loading={overviewLoading} error={backendError} onRetry={refresh} go={go}/>}
-      {section==='terminal'&&<Terminal expanded onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/>}
+      {section==='terminal'&&(
+        <>
+          <SubTabNav
+            tabs={[
+              {id:'chart',label:'Terminal (Chart & Orders)'},
+              {id:'evidence',label:'Evidence & SMT Matrix'},
+              {id:'watchlist',label:'Watchlist & Order Book'},
+              {id:'journal',label:'Trade Journal & Analytics'},
+            ]}
+            active={terminalTab}
+            onChange={id=>setTerminalTab(id as typeof terminalTab)}
+            rightSlot={<span>UTC: {new Date().toISOString().slice(11,16)} · Read-only</span>}
+          />
+          {terminalTab==='chart'&&(
+            <TerminalChartView
+              symbol={chartLocation?.symbol as SymbolName | undefined}
+              timeframe={chartLocation?.timeframe}
+              onPlan={seed=>planFromChart(seed??{})}
+              onOpenEvidence={()=>setTerminalTab('evidence')}
+              onOpenWatchlist={()=>setTerminalTab('watchlist')}
+              onOpenJournal={()=>setTerminalTab('journal')}
+            >
+              <Terminal expanded onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/>
+            </TerminalChartView>
+          )}
+          {terminalTab==='evidence'&&(
+            <EvidenceSmtMatrix
+              onRecordDecision={seed=>planFromChart(seed??{})}
+              onOpenChart={loc=>openChart(loc)}
+              onOpenSignal={ref=>void openSignal(ref)}
+            />
+          )}
+          {terminalTab==='watchlist'&&(
+            <WatchlistMarketDepth
+              onSelectSymbol={sym=>openChart({symbol:sym})}
+              onOpenChart={loc=>openChart(loc)}
+            />
+          )}
+          {terminalTab==='journal'&&(
+            <TradeJournalAnalytics
+              onPlan={seed=>{if(seed)planFromChart(seed);else go('plans');}}
+              onOpenChart={loc=>openChart(loc)}
+            />
+          )}
+        </>
+      )}
       {section==='signals'&&<SignalExplorer onTerminal={openChart} selected={selectedSignal} onSelect={selectSignal} onOpenPlan={(id,version)=>{setPlanLocation({id,version});go("plans");}} onJournal={(signal,snapshot_id)=>journalFrom({snapshot_id},signal)} onPlan={(signal,snapshot_id)=>{
         const {primary,timeframe}=signal.provenance;
         planFromChart({symbol:primary.symbol as SymbolName,timeframe,strategy:'SMT research',snapshot_id,knowledge_cutoff_utc:snapshot_id?undefined:new Date(signal.transitions.at(-1)!.time*1000).toISOString(),
