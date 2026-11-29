@@ -61,11 +61,11 @@ export function useViewCandles(symbol: string, frame: Timeframe, source: ChartSo
 }
 
 export function ChartView({number, mainSymbol, source, options, refresh, cutoff, precision,range,link,linkedFrame,linkedSymbol,frozen,
-  drawingBook, inspecting, selectedCandle, onCandleSelect, onConfigurationChange}: {
+  drawingBook, armedDrawing, inspecting, selectedCandle, onCandleSelect, onConfigurationChange}: {
   number: number; mainSymbol: string; source: ChartSource; options: string[]; refresh: number;
   cutoff?: number; precision: (symbol: string) => number;
   range?:CandleRange; link?:ChartLink; linkedFrame?:Timeframe; linkedSymbol?:string; frozen?:ReplayPane;
-  drawingBook?:DrawingBook; inspecting?:boolean; selectedCandle?:number; onCandleSelect?:(time:number)=>void; onConfigurationChange?:()=>void;
+  armedDrawing?:import('./Drawings').ArmedDrawing; drawingBook?:DrawingBook; inspecting?:boolean; selectedCandle?:number; onCandleSelect?:(time:number)=>void; onConfigurationChange?:()=>void;
 }) {
   const [savedSymbol, setSymbol] = useWorkspacePreference<string>(`view-${number}-symbol`, "");
   const defaultFrame = number === 2 ? "H1" : number === 3 ? "M15" : "H4";
@@ -97,7 +97,7 @@ export function ChartView({number, mainSymbol, source, options, refresh, cutoff,
     {candles?.length ? <CandleChart key={`${symbol}-${frame}-${source}`} candles={candles} height={360}
       symbol={symbol} timeframe={frame} indicators={indicators.data} precision={precision(symbol)} link={link} linkId={String(number)}
       onSetTimeframe={frozen||linkedFrame?undefined:value=>{onConfigurationChange?.();setFrame(value);}}
-      {...(drawingBook?drawingChartProps(drawingBook,precision(symbol),Boolean(inspecting)):undefined)} drawings={drawingBook?.items}
+      {...(drawingBook?drawingChartProps(drawingBook,precision(symbol),Boolean(inspecting),armedDrawing):undefined)} drawings={drawingBook?.items}
       replayCandleTime={selectedCandle} onReplayCandleSelect={onCandleSelect} showSnapshot showDataLegend/> :
       <div className="chart-loading" role="status">{error ?? (candles ? "No completed candles at this time" : "Loading candles…")}</div>}
   </section>;

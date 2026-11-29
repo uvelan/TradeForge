@@ -17,7 +17,7 @@ async function openTool(page:Page,kind:string){
   await page.getByRole("button",{name:"Market Terminal",exact:true}).click();
   await page.getByRole("combobox",{name:"Market data source"}).selectOption("DEMO");
   await page.getByText(/^Drawing toolbox/).click();
-  await page.getByLabel("Drawing tool").selectOption(kind);
+  await page.getByRole("combobox",{name:"Drawing tool",exact:true}).selectOption(kind);
   await expect(page.getByRole("button",{name:"Draw",exact:true})).toBeEnabled();
   const title=page.getByText(/^Drawing toolbox/);
   const prior=Number((await title.innerText()).match(/\((\d+)\)/)?.[1]??0);
@@ -576,7 +576,7 @@ test("Alt+H and the rail discard rectangle and risk/reward draft anchors",async 
   expect(await savedScene(page)).toEqual(before);
   expect(await localLevels(page)).toHaveLength(1);
 
-  await page.getByLabel("Drawing tool").selectOption("risk-reward");
+  await page.getByRole("combobox",{name:"Drawing tool",exact:true}).selectOption("risk-reward");
   await page.getByRole("button",{name:"Draw",exact:true}).click();
   await clickPlot(page,.41,.49);
   await clickPlot(page,.62,.70);
@@ -593,7 +593,7 @@ test("toolbox activation clears other modes and repeated switches save only the 
   const before=await savedScene(page);
   const rail=page.getByTitle("Place horizontal level (Alt+H)",{exact:true});
   await rail.click();
-  await page.getByLabel("Drawing tool").selectOption("trend");
+  await page.getByRole("combobox",{name:"Drawing tool",exact:true}).selectOption("trend");
   await page.getByRole("button",{name:"Draw",exact:true}).click();
   await clickPlot(page,.41,.37);
   await expect(page.getByText(/Trendline.*select 2/)).toBeVisible();
@@ -601,11 +601,11 @@ test("toolbox activation clears other modes and repeated switches save only the 
   await page.getByRole("button",{name:"Select plan levels",exact:true}).click();
   await clickPlot(page,.51,.43);
   await expect(page.getByText("Click primary price for stop")).toBeVisible();
-  await page.getByLabel("Drawing tool").selectOption("rectangle");
+  await page.getByRole("combobox",{name:"Drawing tool",exact:true}).selectOption("rectangle");
   await page.getByRole("button",{name:"Draw",exact:true}).click();
   await expect(page.getByText("Click primary price for stop")).toHaveCount(0);
   await clickPlot(page,.42,.35);
-  await page.getByLabel("Drawing tool").selectOption("trend");
+  await page.getByRole("combobox",{name:"Drawing tool",exact:true}).selectOption("trend");
   await page.getByRole("button",{name:"Draw",exact:true}).click();
   await clickPlot(page,.43,.37);
   const response=postDrawing(page);
@@ -718,7 +718,7 @@ test("negative chart prices are rejected and navigation still pans and zooms",as
   await page.goto("/");
   await openTool(page,"horizontal");
   const prior=await savedScene(page);
-  await page.getByLabel("Drawing tool").focus();
+  await page.getByRole("combobox",{name:"Drawing tool",exact:true}).focus();
   await page.keyboard.press("Escape");
   await expect(page.getByText(/Horizontal line.*select 1/)).toHaveCount(0);
   await page.getByLabel("SMT comparison",{exact:true}).selectOption("GBPUSD");

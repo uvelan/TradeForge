@@ -79,7 +79,7 @@ export async function verifyDecisions(origin,restart){
       if(process.env.TF_TERMINAL_SHOTS && !index){
         const dir=process.env.TF_TERMINAL_SHOTS;
         mkdirSync(dir,{recursive:true});
-        for(const [width,height] of [[1440,900],[1280,800],[390,844]]){
+        for(const [width,height] of [[1376,768],[1440,900],[1280,800],[390,844]]){
           await page.setViewportSize({width,height});
           await page.locator('.terminal-suite-header').scrollIntoViewIfNeeded();
           await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

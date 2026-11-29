@@ -478,6 +478,7 @@ for(const width of [390,1280]){
       return route.fulfill({json:{schema_version:1,revision:3,items:[drawing]}});
     });
     await reviewReplay(page);
+    if(width===390)await page.getByLabel("Choose drawing tool").click();
     await page.getByText(/^Drawing toolbox/).click();
     const picker=page.getByLabel('Select drawing');await picker.selectOption(drawing.id);
 

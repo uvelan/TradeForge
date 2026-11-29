@@ -98,6 +98,7 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
   // Existing book reopened
   await expect(page.getByLabel("Select drawing").locator('option[value="00000000-0000-4000-8000-000000000099"]')).toHaveCount(1);
 
+  await page.getByLabel("Choose drawing tool").click();
   // Discover Ray & Fibonacci directly on the chart toolbar
   await expect(page.getByRole("button", { name: "Draw Ray", exact: true })).toBeVisible();
   const fibBtn = page.getByRole("button", { name: "Draw Fibonacci retracement", exact: true });
@@ -149,6 +150,7 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
 
   // Cancelled placement issues zero writes
   const countBeforeCancel = writeCount;
+  await page.getByLabel("Choose drawing tool").click();
   await fibBtn.click();
   await page.keyboard.press("Escape");
   expect(writeCount).toBe(countBeforeCancel);
@@ -175,6 +177,7 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
   await page.getByRole("button", { name: "Unlock", exact: true }).click();
   await unlockPost;
 
+  await page.getByLabel("Choose drawing tool").click();
   await page.getByRole("button", { name: "Draw Ray", exact: true }).click();
   await plot.focus();
   await page.keyboard.press("Enter");
@@ -199,6 +202,7 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
   expect(scene.items.find(i => i.id === createdRay.id)!.anchors[1]).not.toEqual(rayBefore);
 
   // Descending Fib via keyboard placement (higher anchor 1 -> lower anchor 2)
+  await page.getByLabel("Choose drawing tool").click();
   await fibBtn.click();
   await plot.focus();
   for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowUp");
@@ -221,5 +225,6 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
   await page.getByLabel("Select drawing").selectOption(descFib.id);
   await page.getByRole("button", { name: "Hide", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("Drawings changed");
+  await page.getByLabel("Choose drawing tool").click();
   await expect(fibBtn).toBeDisabled();
 });

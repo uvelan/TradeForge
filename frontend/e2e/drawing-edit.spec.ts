@@ -108,7 +108,7 @@ async function setup(page:Page,kind:string,points:number[][],withEma=false,frame
     expect((await response.json()).results[0].series.EMA.length).toBeGreaterThan(0);
   }
   await page.getByText(/^Drawing toolbox/).click();
-  await page.getByLabel("Drawing tool").selectOption(kind);
+  await page.getByRole("combobox",{name:"Drawing tool",exact:true}).selectOption(kind);
   await page.getByRole("button",{name:"Draw",exact:true}).click();
   for(const [x,y] of points.slice(0,-1))await clickAt(page,x,y);
   const response=posted(page);

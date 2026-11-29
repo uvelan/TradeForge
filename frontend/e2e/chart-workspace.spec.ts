@@ -115,7 +115,7 @@ test('panel preferences, drawing geometry and linked charts',async({page},info)=
     return {scene:await res.json(),url:res.url()};
   }
   const drawing=await draw();
-  const panels=page.getByText('Panel settings',{exact:true});
+  const panels=page.getByText('Layout',{exact:true});
   await panels.click();
   const original=await page.locator(chart).elementHandle();
   const created=await page.evaluate(()=>window.workspaceProbe.created);
@@ -125,7 +125,7 @@ test('panel preferences, drawing geometry and linked charts',async({page},info)=
   await expect(levels).toBeVisible();
   const saved=await levels.innerText();
   await page.getByLabel('Watchlist size').selectOption('340');
-  await expect(page.locator('.market-watchlist')).toHaveCSS('width','340px');
+  await expect(page.getByRole('separator',{name:'Resize inspector panel'})).toHaveAttribute('aria-valuenow','340');
   for(const [label,selector] of [['Toolbar','.terminal-controls'],['Chart tools','.chart-tool-rail'],['Evidence Inspector','.terminal-inspector']]){
     await page.getByLabel('Show '+label,{exact:true}).uncheck();
     await expect(page.locator(selector)).toBeHidden();
@@ -139,7 +139,7 @@ test('panel preferences, drawing geometry and linked charts',async({page},info)=
   const panelPixels=await options.locator('fieldset').first().screenshot({animations:'disabled'});
   await panels.click();await page.locator(chart).scrollIntoViewIfNeeded();
   await page.screenshot({path:info.outputPath('desktop-workspace.png')});
-  await page.reload();await expect(page.locator('.market-watchlist')).toHaveCSS('width','340px');
+  await page.reload();await expect(page.getByRole('separator',{name:'Resize inspector panel'})).toHaveAttribute('aria-valuenow','340');
   await panels.click();await options.locator('summary').focus();
   const restored=await options.locator('fieldset').first().screenshot({animations:'disabled'});
   const changed=await page.evaluate(async images=>{
@@ -191,7 +191,7 @@ test('invalid stored arrangement recovers',async({page})=>{
     for(const [k,v] of [['panel-tools-size','999999'],['panel-watchlist','broken'],['chart-views','0']])
       localStorage.setItem('tradeforge.workspace.'+k,v);
   });
-  await page.reload();await nav(page,'Market Terminal');await page.getByText('Panel settings',{exact:true}).click();
+  await page.reload();await nav(page,'Market Terminal');await page.getByText('Layout',{exact:true}).click();
   await expect(page.getByLabel('Chart tools size')).toHaveValue('auto');
   await expect(page.getByLabel('Show Watchlist')).toBeChecked();
   await expect(page.getByLabel('Chart layout')).toHaveValue('1');

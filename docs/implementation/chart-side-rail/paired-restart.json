@@ -1,0 +1,158 @@
+{
+  "checks": [
+    {
+      "journal": {
+        "entry": "CHART-00001",
+        "trade": "TD-4533C98134C2"
+      },
+      "id": "5950124bc16c374d5bdf1a599e761b9f37366922b8c25fef04c7a1f9aa0ada4a",
+      "ref": {
+        "comparison_placement": "Overlay",
+        "session_id": "6f823762d2a8b1b7352f8ed482bb095be2f1a5246454fd4a35ff61559d552a57",
+        "position": 12,
+        "view": "comparison",
+        "time": 1794576000
+      },
+      "cutoff": 1794578700,
+      "pins": [
+        [
+          {
+            "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+          }
+        ],
+        [
+          {
+            "id": "1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0",
+            "sha256": "aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02"
+          }
+        ]
+      ],
+      "reopenedId": "5950124bc16c374d5bdf1a599e761b9f37366922b8c25fef04c7a1f9aa0ada4a"
+    },
+    {
+      "journal": {
+        "entry": "CHART-00002"
+      },
+      "id": "ed7d747a9170a2077e36ef4cc5cd37f51c474fcc064b48e8436d909f989c209d",
+      "ref": {
+        "comparison_placement": "New pane",
+        "session_id": "6f823762d2a8b1b7352f8ed482bb095be2f1a5246454fd4a35ff61559d552a57",
+        "position": 13,
+        "view": "primary",
+        "time": 1794576000
+      },
+      "cutoff": 1794579000,
+      "pins": [
+        [
+          {
+            "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+          }
+        ],
+        [
+          {
+            "id": "1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0",
+            "sha256": "aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02"
+          }
+        ]
+      ],
+      "reopenedId": "ed7d747a9170a2077e36ef4cc5cd37f51c474fcc064b48e8436d909f989c209d"
+    }
+  ],
+  "plots": [
+    {
+      "kind": "desktop-resized",
+      "viewport": 1376,
+      "host": [
+        123,
+        1023.984375
+      ],
+      "plot": [
+        187,
+        959
+      ],
+      "axis": [
+        959,
+        1023
+      ],
+      "lastPriceLabel": true,
+      "lastClose": "1.10527"
+    },
+    {
+      "kind": "desktop-resized",
+      "viewport": 1440,
+      "host": [
+        123,
+        1088
+      ],
+      "plot": [
+        187,
+        1023
+      ],
+      "axis": [
+        1023,
+        1087
+      ],
+      "lastPriceLabel": true,
+      "lastClose": "1.10527"
+    },
+    {
+      "kind": "desktop-resized",
+      "viewport": 1280,
+      "host": [
+        123,
+        928
+      ],
+      "plot": [
+        187,
+        863
+      ],
+      "axis": [
+        863,
+        927
+      ],
+      "lastPriceLabel": true,
+      "lastClose": "1.10527"
+    },
+    {
+      "kind": "desktop-resized",
+      "viewport": 390,
+      "host": [
+        53,
+        381
+      ],
+      "plot": [
+        117,
+        317
+      ],
+      "axis": [
+        317,
+        381
+      ],
+      "lastPriceLabel": true,
+      "lastClose": "1.10527"
+    },
+    {
+      "kind": "fresh-phone",
+      "viewport": 390,
+      "host": [
+        53,
+        381
+      ],
+      "plot": [
+        117,
+        317
+      ],
+      "axis": [
+        317,
+        381
+      ],
+      "lastPriceLabel": true,
+      "lastClose": "1.10527"
+    }
+  ],
+  "journalWrites": 2,
+  "planned": 1,
+  "paperEvents": 0
+}

@@ -5,13 +5,26 @@ type Candidate={trigger:number;direction?:string;state:string;reason:string;refe
   decision_at?:number;decision_open?:number;sweep?:{pivot:number;level_points:number;reclaim?:number}};
 type Receipt={version:string;cutoff:number;window:[number,number];candidates:Candidate[];execution:string;
   primary_pins:{id:string;sha256:string}[];peer_pins:{id:string;sha256:string}[]};
+type RangeDay={date:string;state:string;candidates?:Candidate[];missing?:Record<string,number[]>};
 const clock=(time:number,zone:string)=>new Intl.DateTimeFormat('en-GB',{timeZone:zone,dateStyle:'short',timeStyle:'medium'}).format(time*1000);
+const londonMinute=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const price=(points:number)=>(points/100000).toFixed(5);
+
+function LondonDay({day}:{day:RangeDay}){
+  const gaps=Object.entries(day.missing??{}).filter(([,opens])=>opens.length>0);
+  return <section aria-label={day.date}>
+    <p>{day.date} · {day.state} · {day.candidates?.filter(c=>c.state==='MATCHED').length??0} eligible</p>
+    {day.missing&&(gaps.length>0?<><p>Missing M1 candle opens (London time)</p>
+      <ul>{gaps.map(([pair,opens])=><li key={pair}>{pair}: {opens.map(open=>
+        londonMinute.format(open*1000)).join(', ')}</li>)}</ul>
+    </>:<p>No missing M1 candle opens reported.</p>)}
+  </section>;
+}
 
 function LondonRange({session,cutoff,sweep}:{session:string;cutoff:number;sweep:boolean}){
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(cutoff*1000);
   const [first,setFirst]=useState(today),[last,setLast]=useState(today),[run,setRun]=useState(0);
-  const [result,setResult]=useState<{report_id:string;days:{date:string;state:string;candidates?:Candidate[]}[]}>();
+  const [result,setResult]=useState<{report_id:string;days:RangeDay[]}>();
   const [error,setError]=useState('');
   useEffect(()=>{
     setResult(undefined);setError('');
@@ -26,7 +39,7 @@ function LondonRange({session,cutoff,sweep}:{session:string;cutoff:number;sweep:
     <label>First London date<input type="date" value={first} onChange={e=>{setRun(0);setFirst(e.target.value);}}/></label>
     <label>Last London date<input type="date" value={last} onChange={e=>{setRun(0);setLast(e.target.value);}}/></label>
     <button onClick={()=>setRun(n=>n+1)}>Evaluate closed windows</button>
-    {error&&<p role="alert">{error}</p>}{result&&<><p>Result {result.report_id}</p>{result.days.map(d=><p key={d.date}>{d.date} · {d.state} · {d.candidates?.filter(c=>c.state==='MATCHED').length??0} eligible</p>)}
+    {error&&<p role="alert">{error}</p>}{result&&<><p>Result {result.report_id}</p>{result.days.map(day=><LondonDay key={day.date} day={day}/>)}
     <p>Execution requires separate bid/ask evidence. These counts describe setup eligibility.</p></>}</details>;
 }
 

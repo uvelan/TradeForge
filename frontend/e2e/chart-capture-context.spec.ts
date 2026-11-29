@@ -76,7 +76,7 @@ for (const scenario of ['timeframe', 'same-key return', 'source', 'comparison er
         expect(response.request().postDataJSON().cutoff).toBeGreaterThan(original.cutoff!);
       }
       currentId = (await response.json()).id;
-      await expect(lesson).toBeVisible();
+      await expect(lesson).toBeEnabled();
     }
 
     const settled = page.waitForResponse(r=>r.url().endsWith('/chart-snapshots') && r.request().method()==='POST');
@@ -96,15 +96,15 @@ for (const scenario of ['timeframe', 'same-key return', 'source', 'comparison er
       await expect(page.getByRole('link', {name:'Open linked chart capture'}))
         .toHaveAttribute('href', `/research/api/chart-snapshots/${currentId}/image`);
     } else {
-      await expect(lesson).toHaveCount(0);
+      await expect(lesson).toBeDisabled();
       await expect(page.getByText('Obsolete chart save error')).toHaveCount(0);
     }
 
     if (scenario === 'comparison error') {
       await save.click();
-      await expect(lesson).toBeVisible();
+      await expect(lesson).toBeEnabled();
       await page.getByRole('combobox', {name:'SMT comparison'}).selectOption('none');
-      await expect(lesson).toHaveCount(0);
+      await expect(lesson).toBeDisabled();
       await expect(save).toBeEnabled();
       await expect(page.getByText('Chart capture saved')).toHaveCount(0);
     }
@@ -115,7 +115,7 @@ for (const scenario of ['timeframe', 'same-key return', 'source', 'comparison er
       const response = await current;
       expect(response.request().postDataJSON()).toMatchObject({source:'DEMO', timeframe:'M15'});
       const {id} = await response.json();
-      await expect(lesson).toBeVisible();
+      await expect(lesson).toBeEnabled();
       await lesson.click();
       await expect(page.getByRole('link', {name:'Open attached chart capture'}))
         .toHaveAttribute('href', `/research/api/chart-snapshots/${id}/image`);
