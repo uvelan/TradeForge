@@ -45,10 +45,22 @@ def numbered_decision():
     return dict(start=start, pins=pins)
 
 
+def london():
+    from research_backend.tests.test_london_setup import fixture
+    start,primary,peer=fixture()
+    pins={}
+    for symbol,lane in (("EURUSD",primary),("GBPUSD",peer)):
+        partition=storage.write_partition("DUKASCOPY","controlled-london-v1",symbol,"candles","M1","BID",lane["candles"])
+        pins[symbol]={key:partition[key] for key in ("id","sha256")}
+    return dict(start=start,pins=pins)
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["counts"]:
         print(json.dumps({table:db.one(f"SELECT count(*) AS n FROM {table}")["n"]
                           for table in ("journal_entries", "chart_snapshots", "trades", "plan_paper_events")}))
+    elif sys.argv[1:] == ["london"]:
+        print(json.dumps(london()))
     elif sys.argv[1:] == ["numbered"]:
         print(json.dumps(numbered_decision()))
     elif not sys.argv[1:]:

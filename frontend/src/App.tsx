@@ -1,3 +1,4 @@
+import {LondonSetup} from './LondonSetup';
 import StatementReconciliation from './StatementReconciliation';
 import {JournalPaper} from './PlanPaper';
 import {snapshotLane} from './snapshotLanes';
@@ -281,6 +282,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
   const [levelHistory,setLevelHistory]=useState<{undo:ChartLevel[][];redo:ChartLevel[][]}>({undo:[],redo:[]});
   const [replayIndex,setReplayIndex]=useState<number|null>(null);
   const [loadedReplay,setLoadedReplay]=useState<{generation:object;session:ReplaySession}>();
+  const [londonNote,setLondonNote]=useState<{session:string;at:number;open:number;note:string;side:string;eligible:boolean}>();
   const [replaySelection,setReplaySelection]=useState<ReplaySelection>();
   const [evidenceBookmarks,setEvidenceBookmarks]=useState<EvidenceBookmark[]>(loadEvidenceBookmarks);
   const [bookmarkStatus,setBookmarkStatus]=useState('');
@@ -770,6 +772,8 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
   const decisionFrame=inspectedPane?.data.timeframe??timeframe;
   const decisionFeed=inspectedPane?inspectionFeed:indicatorFeed;
   const openTime=decisionTime;
+  const playbook=londonNote&&londonNote.session===replaySession?.id&&londonNote.at===cutoff&&
+    londonNote.open===openTime&&drawingView==='primary'?londonNote:undefined;
   const companionAtOpen=compare && openTime!==undefined && ['primary','comparison'].includes(inspectedPane?.view??'')
     ? (inspectedPane?.view==='comparison'?visibleCandles:comparison.candles)?.find(bar=>bar.time===openTime) : undefined;
   const counterpart=inspectedPane?.view==='comparison'?symbol:compare;
@@ -948,6 +952,14 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
           </section>
           <section id="terminal-provenance" tabIndex={-1}><h2>Provenance</h2>
             <p>Candle evidence · {source}. Executable bid/ask quote coverage is available in Data Library.</p>
+        {replayArchive&&replaySession&&cutoff!=null&&symbol==='EURUSD'&&timeframe==='M1'&&<LondonSetup session={replaySession.id} cutoff={cutoff} cutoffs={replaySession.market.replay_cutoffs??[]}
+          decide={(open,at,note,side,eligible)=>{
+            const pos=replaySession.market.replay_cutoffs?.indexOf(at)??-1;
+            const candle=open??visibleCandles.at(-1)?.time;
+            if(pos<0||candle===undefined)return;
+            setReplayIndex(pos);setReplaySelection({view:'primary',time:candle});
+            setLondonNote({session:replaySession.id,at,open:candle,note,side,eligible});setSurface('decision');
+          }}/>}
         {replayArchive&&<FrozenReplayCoverage panes={archivePanes} start={replaySession?.request?.start} end={replaySession?.request?.end}/>}
         <div className="terminal-inspector" role="region" aria-label="Evidence Inspector">
           <DataTrust key={inspectedPane?.view??'primary'}
@@ -965,6 +977,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
       <TerminalSurface title="Record decision" active={surface==='decision'} close={closeSurface} inline>
         <p>{decisionSymbol} · {decisionFrame}{openTime!==undefined&&' · Candle '+terminalClock(openTime*1000)+' '+zone}</p>
         {cutoff!=null&&<p>Decision cutoff · {terminalClock(cutoff*1000)} {zone}</p>}
+        {playbook&&<p>{playbook.note}</p>}
         {!chartCapture&&<button disabled={!canSaveCapture||!visibleCandles.length||currentCapture?.saving} onClick={()=>captureButton.current?.click()}>Attach chart capture</button>}
         {surface==='decision'&&currentCapture?.status&&<p role="status">{currentCapture.status}</p>}
         {onPlan&&watchSymbols.includes(decisionSymbol as SymbolName)&&<div className="research-controls">
@@ -975,8 +988,8 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
           }}>{picking?'Cancel level selection':'Select plan levels'}</button>
           {!primaryDecision&&<small id="manual-plan-levels">Enter {decisionSymbol} levels in the trade plan. Chart picking is available on the primary pane.</small>}
           {primaryDecision&&picking&&<span role="status">Click primary price for {['entry','stop','target'][picked.length]}</span>}
-          <button className="small-tool" aria-describedby={primaryDecision?undefined:'manual-plan-levels'} disabled={replayArchive&&!chartCapture||!replayActive&&(busy||Boolean(error))} onClick={()=>{closeSurface();onPlan({
-            symbol:decisionSymbol as SymbolName,timeframe:decisionFrame,snapshot_id:chartCapture,knowledge_cutoff_utc:cutoff==null?undefined:new Date(cutoff*1000).toISOString(),context:`${decisionFeed?.source??source} · ${decisionFeed?.feed_id??'unverified feed'} · ${decisionFeed?.price_basis??'unverified basis'}`,
+          <button className="small-tool" aria-describedby={primaryDecision?undefined:'manual-plan-levels'} disabled={playbook?.eligible===false||replayArchive&&!chartCapture||!replayActive&&(busy||Boolean(error))} onClick={()=>{closeSurface();onPlan({
+            ...(playbook?{strategy:'London CISD v1',setup:playbook.note,direction:playbook.side==='bearish'?'SELL' as const:'BUY' as const}:{}),symbol:decisionSymbol as SymbolName,timeframe:decisionFrame,snapshot_id:chartCapture,knowledge_cutoff_utc:cutoff==null?undefined:new Date(cutoff*1000).toISOString(),context:`${decisionFeed?.source??source} · ${decisionFeed?.feed_id??'unverified feed'} · ${decisionFeed?.price_basis??'unverified basis'}`,
             entry:inspectedPane&&inspectedPane.view!=='primary'?'':picked[0]??'',stop:inspectedPane&&inspectedPane.view!=='primary'?'':picked[1]??'',target:inspectedPane&&inspectedPane.view!=='primary'?'':picked[2]??'',
           });}}>Create trade plan</button>
           {replayArchive&&compare&&!comparison.candles?.length&&<p role="status">{compare} · {comparison.error?
@@ -984,7 +997,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
           {replayArchive&&!chartCapture&&<small>Save chart evidence to attach this candle to a decision.</small>}
           {chartCapture&&onChartLesson&&<button className="small-tool" onClick={()=>onChartLesson(chartCapture)}>Record chart lesson</button>}
         </div>}
-        {chartCapture&&<ChartPassEditor key={chartCapture} snapshot={chartCapture} symbol={decisionSymbol}
+        {chartCapture&&<ChartPassEditor key={chartCapture} snapshot={chartCapture} symbol={decisionSymbol} initialReason={playbook?.note}
           active={surface==='decision'} onCommitted={()=>setJournalRevision(value=>value+1)}/>}
       </TerminalSurface>
     </div></WorkspacePanels>

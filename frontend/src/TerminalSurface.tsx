@@ -48,10 +48,10 @@ export function ChartJournal({onReturn,revision}:{onReturn?:(location:DecisionLo
 
 
 // The parent keys this editor by the immutable capture. Only journal refresh crosses captures.
-export function ChartPassEditor({snapshot,symbol,active,onCommitted}:{
-  snapshot:string;symbol:string;active:boolean;onCommitted:()=>void
+export function ChartPassEditor({snapshot,symbol,active,onCommitted,initialReason}:{
+  snapshot:string;symbol:string;active:boolean;onCommitted:()=>void;initialReason?:string
 }){
-  const [reason,setReason]=useState('');
+  const [reason,setReason]=useState(initialReason??'');
   const [pending,setPending]=useState(false);
   const [status,setStatus]=useState('');
   const edit=useRef(0);
