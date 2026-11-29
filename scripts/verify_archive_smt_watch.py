@@ -232,7 +232,8 @@ if __name__=="__main__":
                 subprocess.run([shutil.which("npm.cmd") or "npm","run","e2e","--","--config","playwright.comparison.config.ts","--retries=0"],
                                cwd=ROOT/"frontend",env=env,check=True)
                 import sqlite3
-                with sqlite3.connect((Path(tmp)/"research"/"tradeforge.sqlite3").as_uri()+"?mode=ro",uri=True) as conn:
+                from contextlib import closing
+                with closing(sqlite3.connect((Path(tmp)/"research"/"tradeforge.sqlite3").as_uri()+"?mode=ro",uri=True)) as conn:
                     assert conn.execute("select count(*) from plan_paper_events").fetchone()[0] == 0
                     assert conn.execute("select count(*) from imported_fills").fetchone()[0] == 0
     elif len(sys.argv)>1:
