@@ -33,3 +33,11 @@ The prototype walk exposed a genuine empty bullish scan and established that its
 ## Separate gates
 
 The London CISD v1 definitions arrived during this PR. They belong to a separate playbook change. London Killzone, Confirmed Today, Awaiting Close and Unplanned scans require explicit filter, clock and outcome semantics. Premium/discount, NDOG/NWOG and Asia bias require reference and session definitions. PSP requires participating markets, doji and missing-bar rules. Volume-based studies need an attributable volume source. Performance summaries need validated costs and outcomes with denominators. Economic calendar replay needs timestamped releases and revisions. NSE remains downstream of Forex acceptance.
+
+## Independent Windows review with the journal integration
+
+Reviewed PR head `0f8f30a6c11d939527ac7a7a195eb44bf36183da` against main `a0b5ff087599c4b924f68b4a5843f482f92bfcec` in a disposable worktree. At 1440 px, Escape left the inline match inspector open. The correction dismisses the selected match and returns focus to the activating row. The controlled keyboard test now checks dismissal and focus at 320, 375, 768 and 1440 px, including disabled exact replay for missing peer pins and legacy clocks.
+
+The two-process archive test saves a bullish EURUSD M5 scan (oldest first, Data columns), changes the direction field to bearish without applying it, then checks the saved filters after reopening and URL reload. It observed zero bullish matches on each run. The restarted browser also uses the confirmation URL recorded by the first browser. Both runs recovered the primary EURUSD pane with GBPUSD M5 BID, the 13:20 UTC candle and 13:25 UTC cutoff on 13 November 2026, both [partition pins](evidence/TF-I10A1-dukascopy-nov13/pin.json), and the original confirmation revision. One step back showed Candidate and hid the confirmation ID. The disposable database contained zero paper events and zero imported fills.
+
+The controlled API test checks a three-family total on successive pages and on an exhausted cursor. Run the commands above with `TRADEFORGE_COMPARISON_SOURCE_DIR` pointing at the retained research catalog. For combined-tree journal coverage add `research_backend/tests/test_journal_pages.py` to pytest and `journal-filters.spec.ts journal-replay-selection.spec.ts` to the standard Chromium command.
