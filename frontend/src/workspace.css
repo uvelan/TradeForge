@@ -1162,3 +1162,22 @@
 .forex-coverage th {
   white-space: nowrap;
 }
+
+.scan-toolbar,.scan-options {padding:12px;margin-bottom:8px}
+.scan-toolbar label {display:grid;gap:4px}
+.scan-options summary {cursor:pointer}
+.scan-table-wrap {max-height:65vh;overflow:auto}
+.scan-table thead th {position:sticky;top:0;background:var(--panel,#141d29);z-index:1}
+.scan-table .signal-row {min-width:0;width:auto}
+.scan-table td {white-space:normal}
+.signal-drawer {width:min(96vw,42rem);max-height:92dvh;overflow:auto;color:inherit;background:var(--panel,#141d29)}
+.signal-drawer::backdrop {background:#0009}
+@media(max-width:767px){
+  .scan-table-wrap {max-height:none}
+  .scan-table,.scan-table tbody,.scan-table tr,.scan-table td {display:block;min-width:0}
+  .scan-table thead {display:block}.scan-table thead th {display:none}.scan-table thead th:last-child {display:block}
+  .scan-table tr {border-bottom:1px solid var(--border,#425064);padding:8px}
+  .scan-table td {display:flex;gap:12px;align-items:center;justify-content:space-between}
+  .scan-table td::before {content:attr(data-label)}
+  .signal-page :is(button,select,input,summary) {min-height:44px}
+}

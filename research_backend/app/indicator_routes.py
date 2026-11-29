@@ -444,7 +444,7 @@ def signals(q: str = Query("", max_length=128), direction: Literal["bullish", "b
             timeframe: str | None = Query(None, max_length=10), source: str | None = Query(None, max_length=30),
             instrument: str | None = Query(None, max_length=64), start: int | None = Query(None, ge=0),
             end: int | None = Query(None, ge=0), as_of: int | None = Query(None,ge=0), cursor: str | None = Query(None, max_length=90),
-            limit: int = Query(25, ge=1, le=100), event_key: str | None = Query(None, pattern=r"^[0-9a-f]{64}$")):
+            sort: Literal["newest", "oldest"] = "newest", limit: int = Query(25, ge=1, le=100), event_key: str | None = Query(None, pattern=r"^[0-9a-f]{64}$")):
     if start is not None and end is not None and start >= end:
         raise HTTPException(422, "Choose an end time after the start")
     conditions, parameters = [], []
@@ -468,11 +468,13 @@ def signals(q: str = Query("", max_length=128), direction: Literal["bullish", "b
                        WHERE json_extract(plan.payload,'$.signal_reference.event_key')=latest.event_key
                          AND instr(lower(plan.trade_id), lower(?))))""")
         parameters.extend([q] * 4)
+    page_filter = ""
     if cursor is not None:
         timestamp, _, key = cursor.partition(":")
         if not timestamp.isascii() or not timestamp.isdecimal() or int(timestamp) >= 2**63 or len(key) != 64 or any(char not in "0123456789abcdef" for char in key):
             raise HTTPException(422, "Invalid signal cursor")
-        conditions.append("(event_time < ? OR (event_time = ? AND event_key > ?))")
+        comparison = "<" if sort == "newest" else ">"
+        page_filter = f" WHERE (event_time {comparison} ? OR (event_time = ? AND event_key > ?))"
         parameters.extend([int(timestamp), int(timestamp), key])
     where = " AND " + " AND ".join(conditions) if conditions else ""
     page = rows("""
@@ -485,15 +487,21 @@ def signals(q: str = Query("", max_length=128), direction: Literal["bullish", "b
         ), latest AS (
             SELECT *, row_number() OVER(PARTITION BY event_key ORDER BY priority DESC) AS position FROM history WHERE (? IS NULL OR event_time<=?)
         )
-        SELECT event_key,event_time,json_remove(payload,'$.capture') AS payload FROM latest WHERE position=1
-    """ + where + " ORDER BY event_time DESC,event_key LIMIT ?", (as_of,as_of,*parameters, limit + 1))
+        , matched AS (
+            SELECT event_key,event_time,json_remove(payload,'$.capture') AS payload
+            FROM latest WHERE position=1
+        """ + where + "), page AS (SELECT * FROM matched" + page_filter + " ORDER BY event_time " +
+        ("DESC" if sort == "newest" else "ASC") + ",event_key LIMIT ?) SELECT page.*, counts.total FROM (SELECT count(*) AS total FROM matched) counts LEFT JOIN page ON 1 ORDER BY page.event_time " + ("DESC" if sort == "newest" else "ASC") + ",page.event_key", (as_of,as_of,*parameters, limit + 1))
+    total = page[0]["total"]
     results = []
     for row in page[:limit]:
+        if row["event_key"] is None:
+            continue
         event = json.loads(row["payload"])
         event.pop("capture", None)
         results.append(event)
     last = page[limit-1] if len(page) > limit else None
-    return {"items": results, "next_cursor": f"{last['event_time']}:{last['event_key']}" if last else None}
+    return {"items": results, "total": total, "next_cursor": f"{last['event_time']}:{last['event_key']}" if last else None}
 
 
 @router.get("/signals/{event_key}")
