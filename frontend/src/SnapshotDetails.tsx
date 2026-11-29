@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {api} from './api';
 import type {SnapshotLane} from './snapshotLanes';
 
@@ -9,6 +9,25 @@ type Metadata={symbol:SymbolName;source:ChartSource;timeframe:Timeframe;decision
   chart_context?:"FROZEN"|"RETROSPECTIVE"; signal_reference?:unknown; signal_transition_at?:number; chart_evidence_through?:number;
   comparison_gap?:{symbol:string;timeframe:string;status:"NO_VISIBLE_OBSERVATIONS"|"SOURCE_ERROR";error?:string};
   lanes?:Array<Omit<SnapshotLane,'bars'>&{last_bar:{time:number;close:number};bar_times:number[]}>};
+
+export function ReopenCapture({id,onReturn,label="Reopen decision replay"}:{id:string;onReturn:(where:DecisionLocation)=>void;label?:string}){
+  const [busy,setBusy]=useState(false),[error,setError]=useState('');
+  const generation=useRef(0);
+  useEffect(()=>()=>{generation.current++;},[id]);
+  async function reopen(){
+    const token=++generation.current;
+    setBusy(true);setError('');
+    try{
+      const capture=await api.get<Metadata>('/chart-snapshots/'+encodeURIComponent(id));
+      if(token!==generation.current)return;
+      if(!capture.decision_replay)throw Error('This capture has no recorded replay bookmark.');
+      onReturn({symbol:capture.symbol,timeframe:capture.timeframe,source:capture.source,decision:capture.decision_replay});
+    }catch(reason){if(token===generation.current)setError((reason as Error).message);}
+    finally{if(token===generation.current)setBusy(false);}
+  }
+  return <><button className="small-tool" disabled={busy} onClick={()=>void reopen()}>{label}</button>
+    {error&&<p role="alert">{error}. Check the saved capture or restore a verified workspace, then retry.</p>}</>;
+}
 
 function MetadataView({id,onReturn}:{id:string}&ReturnAction){
   const [data,setData]=useState<Metadata>();
@@ -23,9 +42,7 @@ function MetadataView({id,onReturn}:{id:string}&ReturnAction){
   if(!data)return <p role="status">Loading capture details…</p>;
   return <div><p>{data.source} · {data.symbol} · {data.timeframe}
     </p>
-    {data.decision_replay&&onReturn&&<button className="small-tool" onClick={()=>onReturn({
-      symbol:data.symbol,timeframe:data.timeframe,source:data.source,decision:data.decision_replay!
-    })}>Return to decision candle</button>}
+    {data.decision_replay&&onReturn&&<ReopenCapture id={id} onReturn={onReturn} label="Return to decision candle"/>}
     {data.chart_context==='RETROSPECTIVE'&&<p>Retrospective signal chart</p>}
     {data.cutoff!=null&&<p>{data.signal_reference&&!data.chart_context?'Legacy linked timestamp (cutoff semantics unverified)':'Frozen chart cutoff'}: {new Date(data.cutoff*1000).toISOString()}</p>}
     {data.signal_transition_at!=null&&<p>Signal transition: {new Date(data.signal_transition_at*1000).toISOString()}</p>}

@@ -61,7 +61,7 @@ export function ChartPassEditor({snapshot,symbol,active,onCommitted}:{
     const submitted=edit.current;
     setPending(true);setStatus('');
     try{
-      await api.addJournal('CHART','No trade · '+symbol,reason.trim(),undefined,{snapshot_id:snapshot,tags:['no-trade']});
+      await api.addJournal('CHART','No trade · '+symbol,reason.trim(),undefined,{snapshot_id:snapshot,tags:['no-trade'],origin:'CHART_PASS'});
       onCommitted();
       if(submitted===edit.current){setReason('');setStatus('Pass saved to journal');}
       else setStatus('Pass saved with the earlier text. Your current edits are unsaved.');

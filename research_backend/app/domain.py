@@ -406,6 +406,8 @@ def journal_add(inp:JournalInput)->dict:
         db.execute("BEGIN IMMEDIATE")
         resolve_signal(db, inp.signal_reference)
         resolve_snapshot(db, inp.snapshot_id)
+        if inp.origin == "CHART_PASS" and (inp.kind != "CHART" or not inp.snapshot_id or inp.plan_reference or inp.supersedes):
+            raise HTTPException(422, "A chart pass requires its original chart capture")
         if inp.plan_reference and db.execute("SELECT 1 FROM plan_versions WHERE trade_id=? AND version=?",
                                             (inp.plan_reference.trade_id,inp.plan_reference.version)).fetchone() is None:
             raise HTTPException(422,"Linked plan version unavailable")
@@ -423,8 +425,9 @@ def journal_add(inp:JournalInput)->dict:
                        (uid, inp.signal_reference.event_key, inp.signal_reference.status))
         context=inp.model_dump(mode="json",include={"snapshot_id","plan_reference","supersedes","tags"},exclude_none=True)
         context["tags"]=sorted(set(context["tags"]))
-        if any(context.values()):
-            db.execute("INSERT INTO journal_entry_context VALUES(?,?)",(uid,_json(context)))
+        if any(context.values()) or inp.origin:
+            stored = {**context, "journal_origin": inp.origin or "JOURNAL_NOTE"}
+            db.execute("INSERT INTO journal_entry_context VALUES(?,?)",(uid,_json(stored)))
     journal_materialize()
     return {'id':uid,'kind':inp.kind,'title':inp.title,'content':inp.content,'created_at':now,
             'signal_reference':inp.signal_reference,**context}
@@ -446,7 +449,9 @@ def format_journal_entry(entry:dict)->dict:
     if key:
         entry["signal_reference"] = {"event_key": key, "status": status}
     if context:
-        entry.update(json.loads(context))
+        fields = json.loads(context)
+        fields.pop("journal_origin", None)
+        entry.update(fields)
     return entry
 
 
@@ -466,43 +471,3 @@ def journal_detail(entry_id:str):
     if entry is None:
         raise HTTPException(404,"Journal entry unavailable")
     return format_journal_entry(entry)
-
-
-def journal_list():
-    # Project the list from the exact linked version; reading a journal never changes its receipt.
-    query = "SELECT " + JOURNAL_FIELDS + """,
-        json_extract(plan.payload,'$.setup') AS setup,
-        json_extract(plan.payload,'$.session') AS session,
-        coalesce(json_extract(plan.payload,'$.symbol'),
-            CASE json_extract(snap.metadata,'$.decision_replay.view')
-              WHEN 'comparison' THEN json_extract(snap.metadata,'$.lanes[1].symbol')
-              WHEN '2' THEN json_extract(replay.payload,'$.views."2".symbol')
-              WHEN '3' THEN json_extract(replay.payload,'$.views."3".symbol')
-              WHEN '4' THEN json_extract(replay.payload,'$.views."4".symbol')
-              ELSE json_extract(snap.metadata,'$.symbol') END) AS instrument,
-        json_extract(snap.metadata,'$.source') AS source,
-        json_extract(snap.metadata,'$.cutoff') AS cutoff,
-        json_extract(snap.metadata,'$.decision_replay') AS bookmark,
-        json_extract(snap.metadata,'$.symbol') AS primary_symbol,
-        json_extract(snap.metadata,'$.timeframe') AS primary_frame
-        """ + JOURNAL_TABLES + """
-        LEFT JOIN plan_versions plan ON plan.trade_id=json_extract(context.payload,'$.plan_reference.trade_id')
-            AND plan.version=json_extract(context.payload,'$.plan_reference.version')
-        LEFT JOIN chart_snapshots snap ON snap.id=json_extract(context.payload,'$.snapshot_id')
-        LEFT JOIN replay_sessions replay ON replay.id=json_extract(snap.metadata,'$.decision_replay.session_id')
-            AND json_extract(snap.metadata,'$.decision_replay.view') IN ('2','3','4')
-        ORDER BY entry.created_at DESC,entry.id DESC LIMIT 500"""
-    result = []
-    for row in rows(query):
-        decision = {key: row.pop(key) for key in ("setup", "session", "instrument", "source", "cutoff")}
-        bookmark = row.pop("bookmark")
-        symbol, frame = row.pop("primary_symbol"), row.pop("primary_frame")
-        entry = format_journal_entry(row)
-        if entry.get("plan_reference") or "no-trade" in entry.get("tags", []):
-            decision["kind"] = "Pass" if "no-trade" in entry.get("tags", []) else "Plan"
-            if bookmark:
-                decision["location"] = dict(symbol=symbol, timeframe=frame, source=decision["source"],
-                                            decision=json.loads(bookmark))
-            entry["decision_summary"] = decision
-        result.append(entry)
-    return result
