@@ -111,7 +111,8 @@ function App(){
   }
   async function openSignal(reference:import('./types').SignalReference) {
     const record=await api.get<SignalRecord>(`/indicators/signals/${reference.event_key}?status=${reference.status}`);
-    selectSignal(record);go('signals');
+    const url=new URL(location.href);url.searchParams.set('scan.event',record.event_key);url.searchParams.set('scan.revision',record.status);
+    history.replaceState(null,'',url);selectSignal(record);go('signals');
   }
   async function openCommand(target:CommandTarget){
     if(target.type==='signal'&&target.status){await openSignal({event_key:target.id,status:target.status});return;}
