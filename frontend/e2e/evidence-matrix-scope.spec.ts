@@ -94,16 +94,19 @@ for(const action of ['Record Decision','Commit to Trade Plan'])test(`${action} o
   await expect(planner.getByLabel('Entry',{exact:true})).toHaveValue(entry);
   const context=planner.getByPlaceholder('Enter context with observed levels, times, or rules',{exact:true});
   const evidence=planner.getByPlaceholder('Enter evidence with observed levels, times, or rules',{exact:true});
+  const chosenOpen=new Date(chosen.time*1000).toISOString();
+  const chosenClose=new Date((chosen.time+3600)*1000).toISOString();
   if(primaryOnly){
     await expect(context).toHaveValue(/MT5 · EURUSD.r · H1 · BID .* 9 closed bars/);
-    await expect(evidence).toHaveValue(new RegExp(`^Primary close at .*: EURUSD.r ${entry}\\.$`));
+    await expect(evidence).toHaveValue(
+      `Primary close at ${chosenClose}: EURUSD.r ${entry}. Closing bar opened at ${chosenOpen}. Knowledge cutoff ${chosenClose}. EURUSD.r close availability unknown.`);
   }else{
     await expect(context).toHaveValue(/MT5 · EURUSD.r \/ GBPUSD.r · H1 · BID .* 8 matched closed bars/);
     await expect(evidence).toHaveValue(
       new RegExp(`EURUSD.r ${entry}, GBPUSD.r ${last.close.toFixed(5)}.*Return correlation 1.00.*Checklist reviewed 1/5: HTF Bias Aligned`));
   }
   await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('tradeforge.planner.draft.v1')??'{}')))
-    .toMatchObject({timeframe:'H1',entry,knowledge_cutoff_utc:new Date((chosen.time+3600)*1000).toISOString()});
+    .toMatchObject({timeframe:'H1',entry,knowledge_cutoff_utc:chosenClose});
 });
 
 test('matrix market-zone clock follows configured wall time while chart stays at replay cutoff',async({page},info)=>{

@@ -25,6 +25,7 @@ import type { SignalRecord } from './SignalExplorer';
 import type { Candle, CandleResponse, Overview, Plan, Timeframe } from './types';
 import { frameMinutes } from './chartViews';
 import { activeKillZones, marketSessions, sessionClock } from './marketSessions';
+import { matchClosedCandles, matchedReturnCorrelation, priceChange } from './smtMatrixCandles';
 import { useWorkspacePreference } from './useWorkspacePreference';
 
 interface EvidenceSmtMatrixProps {
@@ -57,39 +58,6 @@ interface PrimaryLoad {
   feed: CandleResponse;
 }
 
-function pearsonCorrelation(a: number[], b: number[]): number | null {
-  const n = Math.min(a.length, b.length);
-  if (n < 5) return null;
-  const xs = a.slice(-n);
-  const ys = b.slice(-n);
-  const meanX = xs.reduce((s, v) => s + v, 0) / n;
-  const meanY = ys.reduce((s, v) => s + v, 0) / n;
-  let num = 0;
-  let denX = 0;
-  let denY = 0;
-  for (let i = 0; i < n; i++) {
-    const dx = xs[i] - meanX;
-    const dy = ys[i] - meanY;
-    num += dx * dy;
-    denX += dx * dx;
-    denY += dy * dy;
-  }
-  const denom = Math.sqrt(denX * denY);
-  return denom === 0 ? null : num / denom;
-}
-
-function alignedReturnCorrelation(primary: Candle[], comparison: Candle[]): number | null {
-  const comparisonByTime = new Map(comparison.map(bar => [bar.time, bar.close]));
-  const pairs = primary.flatMap(bar => {
-    const peer = comparisonByTime.get(bar.time);
-    return peer && bar.close > 0 ? [[bar.close, peer]] : [];
-  });
-  return pearsonCorrelation(
-    pairs.slice(1).map(([a], index) => Math.log(a / pairs[index][0])),
-    pairs.slice(1).map(([, b], index) => Math.log(b / pairs[index][1])),
-  );
-}
-
 function closedCandles(feed:CandleResponse|undefined):Candle[]{
   if(!feed||feed.source!=='MT5'||feed.synthetic)return [];
   const bars=feed.latest_unconfirmed?feed.candles.slice(0,-1):feed.candles;
@@ -100,30 +68,45 @@ function closedCandles(feed:CandleResponse|undefined):Candle[]{
 function pairedObservation(result:MatrixLoad,timeframe:Timeframe){
   const [primary,comparison]=result.feeds;
   if(!primary?.price_basis||primary.price_basis!==comparison?.price_basis)return;
-  const peerByTime=new Map(closedCandles(comparison).map(bar=>[bar.time,bar]));
-  const matched=[...new Map(closedCandles(primary).map(bar=>[bar.time,bar])).values()].flatMap(bar=>{
-    const peer=peerByTime.get(bar.time);
-    return peer?[{primary:bar,comparison:peer}]:[];
-  });
-  if(matched.length<2)return;
-  const start=matched[0].primary.time;
-  const last=matched[matched.length-1];
-  const step=frameMinutes[timeframe]*60;
-  const cutoff=Math.max(last.primary.time+step,last.primary.available_at??0,last.comparison.available_at??0);
-  const eur=matched.map(pair=>pair.primary),gbp=matched.map(pair=>pair.comparison);
+  const {primary:eur,comparison:gbp}=matchClosedCandles(closedCandles(primary),closedCandles(comparison));
+  const lastPrimary=eur.at(-1), lastComparison=gbp.at(-1);
+  if(!lastPrimary||!lastComparison)return;
   const [primarySymbol,comparisonSymbol]=result.names;
   const identity=JSON.stringify([timeframe,primarySymbol,comparisonSymbol,primary.feed_id,comparison.feed_id,
-    primary.price_basis,matched.map(pair=>[pair.primary,pair.comparison].map(bar=>[
-      bar.time,bar.open,bar.high,bar.low,bar.close,bar.available_at,
+    primary.price_basis,[eur,gbp].map(candles=>candles.map(bar=>[
+      bar.time,bar.open,bar.high,bar.low,bar.close,bar.available_at,bar.availability_basis,
     ]))]);
-  return {identity,primarySymbol,comparisonSymbol,eur,gbp,start,last,cutoff,basis:primary.price_basis,
-    correlation:alignedReturnCorrelation(eur,gbp)};
+  return {identity,primarySymbol,comparisonSymbol,eur,gbp,last:{primary:lastPrimary,comparison:lastComparison},
+    basis:primary.price_basis,correlation:matchedReturnCorrelation(eur,gbp)};
 }
 
-function priceChange(candles: Candle[]): number | null {
-  const first = candles[0];
-  const last = candles.at(-1);
-  return first && last && first.open > 0 ? (last.close / first.open - 1) * 100 : null;
+const iso=(time:number)=>new Date(time*1000).toISOString();
+
+function recordedAvailability(bar: Candle): number | undefined {
+  return Number.isFinite(bar.available_at) && bar.availability_basis !== 'MODELED_NOMINAL_CLOSE'
+    ? bar.available_at
+    : undefined;
+}
+
+function decisionWindow(timeframe: Timeframe, primary: Candle[], comparison?: Candle[]) {
+  const open = primary.at(-1)!.time;
+  const close = open + frameMinutes[timeframe] * 60;
+  const cutoff = [...primary, ...(comparison ?? [])].reduce(
+    (latest, bar) => Math.max(latest, recordedAvailability(bar) ?? close), close,
+  );
+  return {
+    close: iso(close),
+    cutoff: iso(cutoff),
+    text: `${iso(primary[0].time)} to ${iso(close)} · ${primary.length} ${comparison ? 'matched ' : ''}closed bars`,
+    timing: `Closing bar opened at ${iso(open)}. Knowledge cutoff ${iso(cutoff)}.`,
+  };
+}
+
+function closeAvailability(symbol: string, bar: Candle): string {
+  const available = recordedAvailability(bar);
+  return available === undefined
+    ? `${symbol} close availability unknown.`
+    : `${symbol} recorded close availability ${iso(available)}.`;
 }
 
 function PriceDelta({value}: {value: number | null}) {
@@ -265,7 +248,7 @@ export default function EvidenceSmtMatrix({
       const next={requestKey,names,feeds:candles.map(result=>result.status==='fulfilled'?result.value:undefined),
         overview:overviewResult,catalog,signals:saved.items,error:'error' in saved?String(saved.error):''};
       const observation=pairedObservation(next,timeframe);
-      if(observation)setReview(previous=>previous?.identity===observation.identity?previous:undefined);
+      if(observation&&observation.eur.length>=2)setReview(previous=>previous?.identity===observation.identity?previous:undefined);
       setResult(next);
     }
     void load();
@@ -290,11 +273,14 @@ export default function EvidenceSmtMatrix({
   const primaryClose=primaryCandles.at(-1);
   const canRecordPrimary=Boolean(primary?.feed.price_basis&&primaryClose);
   const loading=!current;
-  const observation=useMemo(()=>current&&pairedObservation(current,timeframe),[current,timeframe]);
+  const eurGbp=useMemo(()=>current&&pairedObservation(current,timeframe),[current,timeframe]);
+  const observation=eurGbp&&eurGbp.eur.length>=2?eurGbp:undefined;
   const [primarySymbol,comparisonSymbol,jpySymbol]=current?.names??['EURUSD','GBPUSD','USDJPY'];
-  const eurCandles=observation?.eur??closedCandles(current?.feeds[0]);
+  const eurClosedCandles=closedCandles(current?.feeds[0]);
+  const eurCandles=observation?.eur??eurClosedCandles;
   const gbpCandles=observation?.gbp??closedCandles(current?.feeds[1]);
   const usdjpyCandles=closedCandles(current?.feeds[2]);
+  const eurJpy=matchClosedCandles(eurClosedCandles,usdjpyCandles);
   const overview=current?.overview;
   const error=current?.error;
   const marketWarning=loading?'':!observation?'Matching MT5 candles are unavailable for EURUSD and GBPUSD. Refresh to retry.'
@@ -303,8 +289,7 @@ export default function EvidenceSmtMatrix({
   const checkedCount = checklist.filter(item => item.checked).length;
   const confluenceScore = Math.round((checkedCount / checklist.length) * 100);
 
-  const eurGbpCorr = observation?.correlation ?? null;
-  const eurJpyCorr = alignedReturnCorrelation(eurCandles, usdjpyCandles);
+  const eurGbpCorr = eurGbp?.correlation ?? null;
   const eurChange = priceChange(eurCandles);
   const gbpChange = priceChange(gbpCandles);
   const jpyChange = priceChange(usdjpyCandles);
@@ -312,14 +297,14 @@ export default function EvidenceSmtMatrix({
   const confirmed = displaySignals.find(signal => signal.status === 'SMT_CONFIRMED');
 
   const pairMatrixRows = [
-    {symbol: comparisonSymbol, correlation: eurGbpCorr, change: gbpChange},
-    {symbol: jpySymbol, correlation: eurJpyCorr, change: jpyChange},
+    {symbol: comparisonSymbol, correlation: eurGbpCorr, primary: eurGbp?.eur ?? [], comparison: eurGbp?.gbp ?? []},
+    {symbol: jpySymbol, correlation: matchedReturnCorrelation(eurJpy.primary, eurJpy.comparison), ...eurJpy},
   ].map(pair => ({
     pairA: <strong>{primarySymbol}</strong>,
     pairB: <strong>{pair.symbol}</strong>,
     corr: pair.correlation == null ? '—' : pair.correlation.toFixed(2),
-    deltaA: <PriceDelta value={eurChange}/>,
-    deltaB: <PriceDelta value={pair.change}/>,
+    deltaA: <PriceDelta value={priceChange(pair.primary)}/>,
+    deltaB: <PriceDelta value={priceChange(pair.comparison)}/>,
   }));
 
   const signalRows = useMemo(
@@ -389,29 +374,26 @@ export default function EvidenceSmtMatrix({
   const lastEur = eurCandles.at(-1);
   const lastGbp = gbpCandles.at(-1);
   const lastJpy = usdjpyCandles.at(-1);
-  const iso=(time:number)=>new Date(time*1000).toISOString();
-  const windowText=observation
-    ? `${iso(observation.start)} to ${iso(observation.cutoff)} · ${observation.eur.length} matched closed bars`
-    : undefined;
+  const pairedWindow=observation&&decisionWindow(timeframe,observation.eur,observation.gbp);
   function recordPrimary(){
     if(!primary?.feed.price_basis||!primaryClose)return;
-    const cutoff=Math.max(primaryClose.time+frameMinutes[timeframe]*60,primaryClose.available_at??0);
+    const window=decisionWindow(timeframe,primaryCandles);
     onRecordDecision?.({
       symbol:'EURUSD',timeframe,strategy:'SMT Divergence',entry:primaryClose.close.toFixed(5),
-      knowledge_cutoff_utc:iso(cutoff),
-      context:`MT5 · ${primary.symbol} · ${timeframe} · ${primary.feed.price_basis} · ${iso(primaryCandles[0].time)} to ${iso(cutoff)} · ${primaryCandles.length} closed bars`,
-      evidence:`Primary close at ${iso(primaryClose.time)}: ${primary.symbol} ${primaryClose.close.toFixed(5)}.`,
+      knowledge_cutoff_utc:window.cutoff,
+      context:`MT5 · ${primary.symbol} · ${timeframe} · ${primary.feed.price_basis} · ${window.text}`,
+      evidence:`Primary close at ${window.close}: ${primary.symbol} ${primaryClose.close.toFixed(5)}. ${window.timing} ${closeAvailability(primary.symbol,primaryClose)}`,
     });
   }
 
   function commitDecision(){
-    if(!observation||!windowText)return;
+    if(!observation||!pairedWindow)return;
     const labels=checklist.filter(item=>item.checked).map(item=>item.label);
     onRecordDecision?.({
       symbol:'EURUSD',timeframe,strategy:'SMT Confluence',entry:observation.last.primary.close.toFixed(5),
-      knowledge_cutoff_utc:iso(observation.cutoff),
-      context:`MT5 · ${observation.primarySymbol} / ${observation.comparisonSymbol} · ${timeframe} · ${observation.basis} · ${windowText}`,
-      evidence:`Matched closes at ${iso(observation.last.primary.time)}: ${observation.primarySymbol} ${observation.last.primary.close.toFixed(5)}, ${observation.comparisonSymbol} ${observation.last.comparison.close.toFixed(5)}. Return correlation ${observation.correlation?.toFixed(2)??'unavailable'}. Checklist reviewed ${checkedCount}/${checklist.length}${labels.length?': '+labels.join(', '):''}.`,
+      knowledge_cutoff_utc:pairedWindow.cutoff,
+      context:`MT5 · ${observation.primarySymbol} / ${observation.comparisonSymbol} · ${timeframe} · ${observation.basis} · ${pairedWindow.text}`,
+      evidence:`Matched closes at ${pairedWindow.close}: ${observation.primarySymbol} ${observation.last.primary.close.toFixed(5)}, ${observation.comparisonSymbol} ${observation.last.comparison.close.toFixed(5)}. ${pairedWindow.timing} ${closeAvailability(observation.primarySymbol,observation.last.primary)} ${closeAvailability(observation.comparisonSymbol,observation.last.comparison)} Return correlation ${observation.correlation?.toFixed(2)??'unavailable'}. Checklist reviewed ${checkedCount}/${checklist.length}${labels.length?': '+labels.join(', '):''}.`,
     });
   }
 
@@ -713,7 +695,7 @@ export default function EvidenceSmtMatrix({
                 <strong className="mono">{killNames || 'Inter-Session'}</strong>
               </div>
             </div>
-            {windowText&&<p className="mono muted">{windowText}</p>}
+            {pairedWindow&&<p className="mono muted">{pairedWindow.text}</p>}
             {onRecordDecision && (
               <button
                 type="button"
