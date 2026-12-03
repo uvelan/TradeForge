@@ -1,0 +1,153 @@
+
+> e2e
+> playwright test evidence-matrix-scope.spec.ts --output C:\Users\Uday\AppData\Local\Temp\tf-pr59-negative-27732 --reporter=list
+
+[WebServer] INFO:     Started server process [27104]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8525 (Press CTRL+C to quit)
+[WebServer] (node:12588) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:8596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 e2e\evidence-matrix-scope.spec.ts:19:64 › Record Decision opens only the current matched observation (10.0s)
+(node:13560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 e2e\evidence-matrix-scope.spec.ts:19:64 › Commit to Trade Plan opens only the current matched observation (9.0s)
+(node:34560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 e2e\evidence-matrix-scope.spec.ts:109:1 › matrix market-zone clock follows configured wall time while chart stays at replay cutoff (8.4s)
+
+
+  1) e2e\evidence-matrix-scope.spec.ts:19:64 › Record Decision opens only the current matched observation 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Matching MT5 candles are unavailable for EURUSD and GBPUSD. Refresh to retry.')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Matching MT5 candles are unavailable for EURUSD and GBPUSD. Refresh to retry.') with timeout 5000ms
+      - waiting for getByText('Matching MT5 candles are unavailable for EURUSD and GBPUSD. Refresh to retry.')
+
+
+      46 |
+      47 |   failedSymbol='GBP';await refresh.click();
+    > 48 |   await expect(page.getByText('Matching MT5 candles are unavailable for EURUSD and GBPUSD. Refresh to retry.')).toBeVisible();
+         |                                                                                                                 ^
+      49 |   await expect(record).toBeEnabled();await expect(commit).toBeDisabled();
+      50 |   await expect(factor).toHaveAttribute('aria-pressed','false');
+      51 |   failedSymbol='EUR';await refresh.click();
+        at C:\Users\Uday\AppData\Local\Temp\tradeforge-review59-367556dd\frontend\e2e\evidence-matrix-scope.spec.ts:48:113
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\..\tf-pr59-negative-27732\evidence-matrix-scope-Reco-1721c-current-matched-observation\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ..\..\tf-pr59-negative-27732\evidence-matrix-scope-Reco-1721c-current-matched-observation\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\..\tf-pr59-negative-27732\evidence-matrix-scope-Reco-1721c-current-matched-observation\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\tf-pr59-negative-27732\evidence-matrix-scope-Reco-1721c-current-matched-observation\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\tf-pr59-negative-27732\evidence-matrix-scope-Reco-1721c-current-matched-observation\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e\evidence-matrix-scope.spec.ts:19:64 › Commit to Trade Plan opens only the current matched observation 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Matching MT5 candles are unavailable for EURUSD and GBPUSD. Refresh to retry.')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Matching MT5 candles are unavailable for EURUSD and GBPUSD. Refresh to retry.') with timeout 5000ms
+      - waiting for getByText('Matching MT5 candles are unavailable for EURUSD and GBPUSD. Refresh to retry.')
+
+
+      46 |
+      47 |   failedSymbol='GBP';await refresh.click();
+    > 48 |   await expect(page.getByText('Matching MT5 candles are unavailable for EURUSD and GBPUSD. Refresh to retry.')).toBeVisible();
+         |                                                                                                                 ^
+      49 |   await expect(record).toBeEnabled();await expect(commit).toBeDisabled();
+      50 |   await expect(factor).toHaveAttribute('aria-pressed','false');
+      51 |   failedSymbol='EUR';await refresh.click();
+        at C:\Users\Uday\AppData\Local\Temp\tradeforge-review59-367556dd\frontend\e2e\evidence-matrix-scope.spec.ts:48:113
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\..\tf-pr59-negative-27732\evidence-matrix-scope-Comm-87422-current-matched-observation\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ..\..\tf-pr59-negative-27732\evidence-matrix-scope-Comm-87422-current-matched-observation\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\..\tf-pr59-negative-27732\evidence-matrix-scope-Comm-87422-current-matched-observation\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\tf-pr59-negative-27732\evidence-matrix-scope-Comm-87422-current-matched-observation\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\tf-pr59-negative-27732\evidence-matrix-scope-Comm-87422-current-matched-observation\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) e2e\evidence-matrix-scope.spec.ts:109:1 › matrix market-zone clock follows configured wall time while chart stays at replay cutoff 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.obsidian-kpi-card').filter({ hasText: 'Active Kill Zone' })
+    Expected substring: "08:30 London"
+    Received string:    "Active Kill ZoneInter-SessionSTANDBYOff KillZone (07:30 UTC)"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('.obsidian-kpi-card').filter({ hasText: 'Active Kill Zone' }) with timeout 5000ms
+      - waiting for locator('.obsidian-kpi-card').filter({ hasText: 'Active Kill Zone' })
+        14 × locator resolved to <div class="obsidian-kpi-card">…</div>
+           - unexpected value "Active Kill ZoneInter-SessionSTANDBYOff KillZone (07:30 UTC)"
+
+
+      116 |   await nav(page);await matrix(page);
+      117 |   const zone=page.locator('.obsidian-kpi-card').filter({hasText:'Active Kill Zone'});
+    > 118 |   await expect(zone).toContainText('08:30 London');
+          |                      ^
+      119 |   await expect(zone).toContainText('Wall clock 07:30 UTC · 13:00 IST');
+      120 |
+      121 |   const replayStart=utc('2026-07-06T06:50:00Z'),end=utc('2026-07-06T09:00:00Z');
+        at C:\Users\Uday\AppData\Local\Temp\tradeforge-review59-367556dd\frontend\e2e\evidence-matrix-scope.spec.ts:118:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\..\tf-pr59-negative-27732\evidence-matrix-scope-matr-98434-hart-stays-at-replay-cutoff\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ..\..\tf-pr59-negative-27732\evidence-matrix-scope-matr-98434-hart-stays-at-replay-cutoff\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\..\tf-pr59-negative-27732\evidence-matrix-scope-matr-98434-hart-stays-at-replay-cutoff\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\tf-pr59-negative-27732\evidence-matrix-scope-matr-98434-hart-stays-at-replay-cutoff\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\tf-pr59-negative-27732\evidence-matrix-scope-matr-98434-hart-stays-at-replay-cutoff\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    e2e\evidence-matrix-scope.spec.ts:19:64 › Record Decision opens only the current matched observation 
+    e2e\evidence-matrix-scope.spec.ts:19:64 › Commit to Trade Plan opens only the current matched observation 
+    e2e\evidence-matrix-scope.spec.ts:109:1 › matrix market-zone clock follows configured wall time while chart stays at replay cutoff 

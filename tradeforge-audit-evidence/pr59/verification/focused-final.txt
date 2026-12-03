@@ -1,0 +1,20 @@
+
+> e2e
+> playwright test evidence-matrix-scope.spec.ts --output C:\Users\Uday\AppData\Local\Temp\tf-pr59-focused-final-6456 --reporter=list
+
+[WebServer] INFO:     Started server process [19012]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8516 (Press CTRL+C to quit)
+[WebServer] (node:1428) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:20124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 e2e\evidence-matrix-scope.spec.ts:19:64 › Record Decision opens only the current matched observation (7.9s)
+  ok 2 e2e\evidence-matrix-scope.spec.ts:19:64 › Commit to Trade Plan opens only the current matched observation (7.9s)
+  ok 3 e2e\evidence-matrix-scope.spec.ts:109:1 › matrix market-zone clock follows configured wall time while chart stays at replay cutoff (7.6s)
+
+  3 passed (31.2s)

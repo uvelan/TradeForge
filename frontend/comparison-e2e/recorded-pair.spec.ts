@@ -164,7 +164,7 @@ test('verified local M5 comparison follows the selected instruments and frozen c
   expect(captured.lanes.map((lane:{symbol:string})=>lane.symbol)).toEqual(['GBPUSD','EURUSD']);
   const originalPng=Buffer.from(response.request().postDataJSON().png,'base64');
   expect(await (await request.get('/research/api/chart-snapshots/'+captured.id+'/image')).body()).toEqual(originalPng);
-  await expect(page.getByRole('button',{name:'Record chart lesson'})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Record chart lesson'})).toBeDisabled();
   await click('Signal Explorer');
   const feedFor=(symbol:SymbolName)=>({source,symbol,feed_id:feed,price_basis:'BID',dataset_id:refs[symbol].partition.id});
   const detected=await request.post('/research/api/indicators/smt',{data:{timeframe:'M5',primary:refs.EURUSD.bars,
