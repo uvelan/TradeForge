@@ -12,7 +12,7 @@ function candles(symbol:string,step:number,revision=0):Candle[]{
   const n=symbol.startsWith('EUR')?9:8;
   return Array.from({length:n},(_,i)=>{
     const open=price+(i*i+revision)*.0001;
-    return {time:start+i*step,open,high:open+.001,low:open-.001,close:open+.0002};
+    return {time:start+i*step,open,high:open+.001,low:open-.001,close:Number((open+.0002).toFixed(5))};
   });
 }
 

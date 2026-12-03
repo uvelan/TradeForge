@@ -14,7 +14,7 @@ function bar(time:number,close:number,available_at?:number):Candle{
 }
 
 async function openMatrix(page:Page, fixture:(symbol:string, frame:string)=>Candle[]){
-  await page.route('**/api/market/mt5/symbols',route=>route.fulfill({json:names.map(name=>({name,digits:5}))}));
+  await page.route('**/api/market/mt5/symbols',route=>route.fulfill({json:names.map(name=>({name,digits:name===names[2]?3:5}))}));
   await page.route('**/research/api/market/candles?*',route=>{
     const params=new URL(route.request().url()).searchParams;
     return route.fulfill({json:{source:'MT5',synthetic:false,price_basis:'BID',feed_id:'matrix-regression',
@@ -212,8 +212,8 @@ test('M15 mini charts keep each symbol independent while planner actions use the
   }
 
   for(const {action,entry,copy} of [
-    {action:'Record Decision',entry:'1.13124',copy:'Primary close at 2026-07-06T10:00:00.000Z: EURUSD.r 1.13124.'},
-    {action:'Commit to Trade Plan',entry:'1.12334',copy:'Matched closes at 2026-07-06T09:45:00.000Z: EURUSD.r 1.12334, GBPUSD.r 1.34765.'},
+    {action:'Record Decision',entry:'1.1312352528635679',copy:'Primary close at 2026-07-06T10:00:00.000Z: EURUSD.r 1.13124.'},
+    {action:'Commit to Trade Plan',entry:'1.1233442568012817',copy:'Matched closes at 2026-07-06T09:45:00.000Z: EURUSD.r 1.12334, GBPUSD.r 1.34765.'},
   ]){
     await button(page,action).click();
     await expect(planner(page).getByLabel('Entry',{exact:true})).toHaveValue(entry);

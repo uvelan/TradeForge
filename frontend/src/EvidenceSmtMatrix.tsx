@@ -44,7 +44,7 @@ interface ChecklistItem {
 
 interface MatrixLoad {
   requestKey: string;
-  names: string[];
+  instruments: MatrixInstrument[];
   feeds: (CandleResponse | undefined)[];
   overview: Overview | null;
   catalog: {id:string;label:string}[];
@@ -54,8 +54,25 @@ interface MatrixLoad {
 
 interface PrimaryLoad {
   requestKey: string;
-  symbol: string;
+  instrument: MatrixInstrument;
   feed: CandleResponse;
+}
+
+interface MatrixInstrument {
+  symbol: string;
+  digits?: number;
+}
+
+const matrixSymbols = ['EURUSD', 'GBPUSD', 'USDJPY'];
+
+function formatClose(price: number, {digits}: MatrixInstrument): string {
+  return digits === undefined ? String(price) : price.toFixed(digits);
+}
+
+function entryFromClose(price: number, quote: string): string {
+  const observed = String(price);
+  const unpadded = quote.includes('.') ? quote.replace(/0+$/, '').replace(/\.$/, '') : quote;
+  return unpadded === observed ? quote : observed;
 }
 
 function closedCandles(feed:CandleResponse|undefined):Candle[]{
@@ -71,12 +88,12 @@ function pairedObservation(result:MatrixLoad,timeframe:Timeframe){
   const {primary:eur,comparison:gbp}=matchClosedCandles(closedCandles(primary),closedCandles(comparison));
   const lastPrimary=eur.at(-1), lastComparison=gbp.at(-1);
   if(!lastPrimary||!lastComparison)return;
-  const [primarySymbol,comparisonSymbol]=result.names;
-  const identity=JSON.stringify([timeframe,primarySymbol,comparisonSymbol,primary.feed_id,comparison.feed_id,
+  const [primaryInstrument,comparisonInstrument]=result.instruments;
+  const identity=JSON.stringify([timeframe,primaryInstrument.symbol,comparisonInstrument.symbol,primary.feed_id,comparison.feed_id,
     primary.price_basis,[eur,gbp].map(candles=>candles.map(bar=>[
       bar.time,bar.open,bar.high,bar.low,bar.close,bar.available_at,bar.availability_basis,
     ]))]);
-  return {identity,primarySymbol,comparisonSymbol,eur,gbp,last:{primary:lastPrimary,comparison:lastComparison},
+  return {identity,primaryInstrument,comparisonInstrument,eur,gbp,last:{primary:lastPrimary,comparison:lastComparison},
     basis:primary.price_basis,correlation:matchedReturnCorrelation(eur,gbp)};
 }
 
@@ -228,19 +245,24 @@ export default function EvidenceSmtMatrix({
   useEffect(() => {
     let active = true;
     async function load() {
-      const market = api.brokerSymbols().catch(() => []).then(async instruments => {
-        const names = ['EURUSD', 'GBPUSD', 'USDJPY'].map(name =>
-          instruments.find(item => item.name.toUpperCase() === name)?.name ??
-          instruments.find(item => item.name.toUpperCase().startsWith(name))?.name ?? name
-        );
-        const requests=names.map(name=>api.candles(name,timeframe,'MT5',60));
+      const market = api.brokerSymbols().catch(() => []).then(async brokerSymbols => {
+        const instruments = matrixSymbols.map(symbol => {
+          const broker = brokerSymbols.find(item => item.name.toUpperCase() === symbol) ??
+            brokerSymbols.find(item => item.name.toUpperCase().startsWith(symbol));
+          const digits = broker?.digits;
+          return {
+            symbol: broker?.name ?? symbol,
+            digits: digits !== undefined && Number.isInteger(digits) && digits >= 0 && digits <= 100 ? digits : undefined,
+          };
+        });
+        const requests=instruments.map(({symbol})=>api.candles(symbol,timeframe,'MT5',60));
         void requests[0].then(feed=>{
-          if(active)setPrimaryResult({requestKey,symbol:names[0],feed});
+          if(active)setPrimaryResult({requestKey,instrument:instruments[0],feed});
         }).catch(()=>{});
         const candles = await Promise.allSettled(requests);
-        return {names, candles};
+        return {instruments, candles};
       });
-      const [overviewResult, catalog, saved, {names, candles}] = await Promise.all([
+      const [overviewResult, catalog, saved, {instruments, candles}] = await Promise.all([
         api.overview().catch(() => null),
         api.get<{id: string; label: string}[]>('/indicators').catch(() => []),
         api.get<{items: SignalRecord[]}>(`/indicators/signals?limit=12&timeframe=${timeframe}&source=MT5`)
@@ -248,7 +270,7 @@ export default function EvidenceSmtMatrix({
         market,
       ]);
       if (!active) return;
-      const next={requestKey,names,feeds:candles.map(result=>result.status==='fulfilled'?result.value:undefined),
+      const next={requestKey,instruments,feeds:candles.map(result=>result.status==='fulfilled'?result.value:undefined),
         overview:overviewResult,catalog,signals:saved.items,error:'error' in saved?String(saved.error):''};
       const observation=pairedObservation(next,timeframe);
       if(observation&&observation.eur.length>=2)setReview(previous=>previous?.identity===observation.identity?previous:undefined);
@@ -278,7 +300,7 @@ export default function EvidenceSmtMatrix({
   const loading=!current;
   const eurGbp=useMemo(()=>current&&pairedObservation(current,timeframe),[current,timeframe]);
   const observation=eurGbp&&eurGbp.eur.length>=2?eurGbp:undefined;
-  const [primarySymbol,comparisonSymbol,jpySymbol]=current?.names??['EURUSD','GBPUSD','USDJPY'];
+  const [primarySymbol,comparisonSymbol,jpySymbol]=current?.instruments.map(({symbol})=>symbol)??matrixSymbols;
   const eurCandles=closedCandles(current?.feeds[0]);
   const gbpCandles=closedCandles(current?.feeds[1]);
   const usdjpyCandles=closedCandles(current?.feeds[2]);
@@ -371,25 +393,31 @@ export default function EvidenceSmtMatrix({
   }
 
   const pairedWindow=observation&&decisionWindow(timeframe,observation.eur,observation.gbp);
+  const referenceClose=observation&&formatClose(observation.last.primary.close,observation.primaryInstrument);
   function recordPrimary(){
     if(!primary?.feed.price_basis||!primaryClose)return;
     const window=decisionWindow(timeframe,primaryCandles);
+    const {symbol}=primary.instrument;
+    const quote=formatClose(primaryClose.close,primary.instrument);
     onRecordDecision?.({
-      symbol:'EURUSD',timeframe,strategy:'SMT Divergence',entry:primaryClose.close.toFixed(5),
+      symbol:'EURUSD',timeframe,strategy:'SMT Divergence',entry:entryFromClose(primaryClose.close,quote),
       knowledge_cutoff_utc:window.cutoff,
-      context:`MT5 · ${primary.symbol} · ${timeframe} · ${primary.feed.price_basis} · ${window.text}`,
-      evidence:`Primary close at ${window.close}: ${primary.symbol} ${primaryClose.close.toFixed(5)}. ${window.timing} ${closeAvailability(primary.symbol,primaryClose,timeframe)}`,
+      context:`MT5 · ${symbol} · ${timeframe} · ${primary.feed.price_basis} · ${window.text}`,
+      evidence:`Primary close at ${window.close}: ${symbol} ${quote}. ${window.timing} ${closeAvailability(symbol,primaryClose,timeframe)}`,
     });
   }
 
   function commitDecision(){
-    if(!observation||!pairedWindow)return;
+    if(!observation||!pairedWindow||referenceClose===undefined)return;
     const labels=checklist.filter(item=>item.checked).map(item=>item.label);
+    const {primaryInstrument,comparisonInstrument,last}=observation;
+    const primaryName=primaryInstrument.symbol,comparisonName=comparisonInstrument.symbol;
+    const comparisonClose=formatClose(last.comparison.close,comparisonInstrument);
     onRecordDecision?.({
-      symbol:'EURUSD',timeframe,strategy:'SMT Confluence',entry:observation.last.primary.close.toFixed(5),
+      symbol:'EURUSD',timeframe,strategy:'SMT Confluence',entry:entryFromClose(last.primary.close,referenceClose),
       knowledge_cutoff_utc:pairedWindow.cutoff,
-      context:`MT5 · ${observation.primarySymbol} / ${observation.comparisonSymbol} · ${timeframe} · ${observation.basis} · ${pairedWindow.text}`,
-      evidence:`Matched closes at ${pairedWindow.close}: ${observation.primarySymbol} ${observation.last.primary.close.toFixed(5)}, ${observation.comparisonSymbol} ${observation.last.comparison.close.toFixed(5)}. ${pairedWindow.timing} ${closeAvailability(observation.primarySymbol,observation.last.primary,timeframe)} ${closeAvailability(observation.comparisonSymbol,observation.last.comparison,timeframe)} Return correlation ${observation.correlation?.toFixed(2)??'unavailable'}. Checklist reviewed ${checkedCount}/${checklist.length}${labels.length?': '+labels.join(', '):''}.`,
+      context:`MT5 · ${primaryName} / ${comparisonName} · ${timeframe} · ${observation.basis} · ${pairedWindow.text}`,
+      evidence:`Matched closes at ${pairedWindow.close}: ${primaryName} ${referenceClose}, ${comparisonName} ${comparisonClose}. ${pairedWindow.timing} ${closeAvailability(primaryName,last.primary,timeframe)} ${closeAvailability(comparisonName,last.comparison,timeframe)} Return correlation ${observation.correlation?.toFixed(2)??'unavailable'}. Checklist reviewed ${checkedCount}/${checklist.length}${labels.length?': '+labels.join(', '):''}.`,
     });
   }
 
@@ -527,18 +555,16 @@ export default function EvidenceSmtMatrix({
               </div>
             ) : (
               <div className="obsidian-tri-grid">
-                {[
-                  { symbol: primarySymbol, candles: eurCandles, decimals: 5 },
-                  { symbol: comparisonSymbol, candles: gbpCandles, decimals: 5 },
-                  { symbol: jpySymbol, candles: usdjpyCandles, decimals: 3 },
-                ].map(({ symbol, candles, decimals }) => {
+                {current.instruments.map((instrument, index) => {
+                  const candles = [eurCandles, gbpCandles, usdjpyCandles][index];
+                  const {symbol} = instrument;
                   const last = candles.at(-1);
                   const barOpen = last && iso(last.time);
                   return (
                     <div key={symbol} className="obsidian-mini-chart-card">
                       <div className="obsidian-panel-head">
                         <strong>{symbol}</strong>
-                        <span className="mono">{last?.close.toFixed(decimals) ?? '—'} <PriceDelta value={priceChange(candles)}/></span>
+                        <span className="mono">{last ? formatClose(last.close,instrument) : '—'} <PriceDelta value={priceChange(candles)}/></span>
                       </div>
                       {barOpen && <time className="mono muted" dateTime={barOpen}>
                         Bar open · {barOpen.slice(0, 16).replace('T', ' ')} UTC
@@ -675,7 +701,7 @@ export default function EvidenceSmtMatrix({
               </div>
               <div className="obsidian-mini-chart-card">
                 <span className="obsidian-kpi-label">Reference Close</span>
-                <strong className="mono">{observation?.last.primary.close.toFixed(5) ?? '—'}</strong>
+                <strong className="mono">{referenceClose ?? '—'}</strong>
               </div>
               <div className="obsidian-mini-chart-card">
                 <span className="obsidian-kpi-label">Confluence</span>
