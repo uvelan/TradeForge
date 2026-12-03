@@ -1,0 +1,2013 @@
+[
+  {
+    "topic": "SET-17.fair_value_gap.fvg.displacement",
+    "value": {
+      "label": "FVG displacement",
+      "before": {
+        "value": "none"
+      },
+      "after": {
+        "value": "directional_body_bps_v1"
+      },
+      "applied": "directional_body_bps_v1",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "fair_value_gap",
+            "fvg": {
+              "min_price": 0,
+              "min_bps": 0,
+              "min_ticks": 0,
+              "atr_multiple": 0,
+              "atr_period": 14,
+              "displacement": "none",
+              "min_body_bps": 0,
+              "mitigation": "wick",
+              "max_age_bars": 250,
+              "market_schedule": {
+                "kind": "unknown"
+              },
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "fair_value_gap",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "atr_multiple": 0,
+                "atr_period": 14,
+                "displacement": "none",
+                "history_bars": 2000,
+                "history_start": null,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age_bars": 250,
+                "min_body_bps": 0,
+                "min_bps": 0,
+                "min_price": 0,
+                "min_ticks": 0,
+                "mitigation": "wick",
+                "tick_size": null,
+                "tick_size_reference": null
+              }
+            },
+            "fields": {
+              "formations": {
+                "count": 40,
+                "tail": [
+                  {
+                    "id": "c4fdf37f7778a821c03f384a0c114db6f6fcaeb05b361d31974199bb39a11215",
+                    "fvg_id": "4ae292fd98f7d2525f0e43e0743479a6bd3fea00d53e3bf94dde98c36012e470",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "28a1fd90763b1c3aeab18ec05287250ad3b5fce5509d6feb613d9bdf5494f725",
+                    "input_fingerprint": "8d0458e02b680733b9f5453570bee365091c5841de4b362fde12aa693e8162dc",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BEARISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794583200,
+                    "b_time": 1794583500,
+                    "c_time": 1794583800,
+                    "formation_ohlc": [
+                      [
+                        1.105,
+                        1.10519,
+                        1.1047,
+                        1.10478
+                      ],
+                      [
+                        1.10477,
+                        1.10485,
+                        1.10349,
+                        1.10353
+                      ],
+                      [
+                        1.10354,
+                        1.10429,
+                        1.10353,
+                        1.10395
+                      ]
+                    ],
+                    "lower": 1.10429,
+                    "upper": 1.1047,
+                    "width": 0.00041,
+                    "remaining_lower": 1.10429,
+                    "remaining_upper": 1.1047,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794584100,
+                    "formation_available_at": 1794584100,
+                    "observation_time": 1794583800,
+                    "confirmation_time": 1794584100,
+                    "available_at": 1794584100,
+                    "evidence_cutoff": 1794584100,
+                    "observed_price": null,
+                    "warnings": [],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  },
+                  {
+                    "id": "277a21d255e74b50608ab988546fdb0926f7b9a905cc4dc5945431ff4033aa1c",
+                    "fvg_id": "d620784237cc47612f5bb2f37dafee7287fabe118f614acfb79e952344e710e0",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "28a1fd90763b1c3aeab18ec05287250ad3b5fce5509d6feb613d9bdf5494f725",
+                    "input_fingerprint": "5f6a650be475604ea1ff87d77869ed8425e81d08c6e9c7de49bcf504178c3133",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BEARISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794584100,
+                    "b_time": 1794584400,
+                    "c_time": 1794584700,
+                    "formation_ohlc": [
+                      [
+                        1.10395,
+                        1.10416,
+                        1.10362,
+                        1.10373
+                      ],
+                      [
+                        1.10375,
+                        1.10387,
+                        1.10314,
+                        1.10317
+                      ],
+                      [
+                        1.10318,
+                        1.10333,
+                        1.10276,
+                        1.10284
+                      ]
+                    ],
+                    "lower": 1.10333,
+                    "upper": 1.10362,
+                    "width": 0.00029,
+                    "remaining_lower": 1.10333,
+                    "remaining_upper": 1.10362,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794585000,
+                    "formation_available_at": 1794585000,
+                    "observation_time": 1794584700,
+                    "confirmation_time": 1794585000,
+                    "available_at": 1794585000,
+                    "evidence_cutoff": 1794585000,
+                    "observed_price": null,
+                    "warnings": [],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "revisions": {
+                "count": 60,
+                "tail": [
+                  {
+                    "id": "526166d9473c54b23d676338a2395e334dd60b253784524e2486d52bcb2c3d59",
+                    "fvg_id": "d620784237cc47612f5bb2f37dafee7287fabe118f614acfb79e952344e710e0",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "28a1fd90763b1c3aeab18ec05287250ad3b5fce5509d6feb613d9bdf5494f725",
+                    "input_fingerprint": "239ba1de7521cfff5be6afcfbdc3fb21b6918f4ddf027b1b0d86abc378cfc4fb",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BEARISH",
+                    "state": "PARTIALLY_MITIGATED",
+                    "reason": "OBSERVED_DEPTH",
+                    "revision": 4,
+                    "a_time": 1794584100,
+                    "b_time": 1794584400,
+                    "c_time": 1794584700,
+                    "formation_ohlc": [
+                      [
+                        1.10395,
+                        1.10416,
+                        1.10362,
+                        1.10373
+                      ],
+                      [
+                        1.10375,
+                        1.10387,
+                        1.10314,
+                        1.10317
+                      ],
+                      [
+                        1.10318,
+                        1.10333,
+                        1.10276,
+                        1.10284
+                      ]
+                    ],
+                    "lower": 1.10333,
+                    "upper": 1.10362,
+                    "width": 0.00029,
+                    "remaining_lower": 1.10353,
+                    "remaining_upper": 1.10362,
+                    "mitigation_pct": 68.96551724137932,
+                    "formation_confirmation_time": 1794585000,
+                    "formation_available_at": 1794585000,
+                    "observation_time": 1794586800,
+                    "confirmation_time": 1794587100,
+                    "available_at": 1794587100,
+                    "evidence_cutoff": 1794587100,
+                    "observed_price": 1.10353,
+                    "warnings": []
+                  },
+                  {
+                    "id": "c67cc81cba033e344ea40c8102c40d840542719cca6b0cb198f6c223d9717262",
+                    "fvg_id": "d620784237cc47612f5bb2f37dafee7287fabe118f614acfb79e952344e710e0",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "28a1fd90763b1c3aeab18ec05287250ad3b5fce5509d6feb613d9bdf5494f725",
+                    "input_fingerprint": "76cdd08900e90b1b9fce5d6e2bfdd7de31fb7a98de9a06648a130b36aab8ecb0",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BEARISH",
+                    "state": "PARTIALLY_MITIGATED",
+                    "reason": "OBSERVED_DEPTH",
+                    "revision": 5,
+                    "a_time": 1794584100,
+                    "b_time": 1794584400,
+                    "c_time": 1794584700,
+                    "formation_ohlc": [
+                      [
+                        1.10395,
+                        1.10416,
+                        1.10362,
+                        1.10373
+                      ],
+                      [
+                        1.10375,
+                        1.10387,
+                        1.10314,
+                        1.10317
+                      ],
+                      [
+                        1.10318,
+                        1.10333,
+                        1.10276,
+                        1.10284
+                      ]
+                    ],
+                    "lower": 1.10333,
+                    "upper": 1.10362,
+                    "width": 0.00029,
+                    "remaining_lower": 1.10361,
+                    "remaining_upper": 1.10362,
+                    "mitigation_pct": 96.55172413793103,
+                    "formation_confirmation_time": 1794585000,
+                    "formation_available_at": 1794585000,
+                    "observation_time": 1794587100,
+                    "confirmation_time": 1794587400,
+                    "available_at": 1794587400,
+                    "evidence_cutoff": 1794587400,
+                    "observed_price": 1.10361,
+                    "warnings": []
+                  }
+                ]
+              },
+              "current_fvgs": {
+                "total": 3,
+                "items": [
+                  {
+                    "id": "c4fdf37f7778a821c03f384a0c114db6f6fcaeb05b361d31974199bb39a11215",
+                    "fvg_id": "4ae292fd98f7d2525f0e43e0743479a6bd3fea00d53e3bf94dde98c36012e470",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "28a1fd90763b1c3aeab18ec05287250ad3b5fce5509d6feb613d9bdf5494f725",
+                    "input_fingerprint": "8d0458e02b680733b9f5453570bee365091c5841de4b362fde12aa693e8162dc",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BEARISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794583200,
+                    "b_time": 1794583500,
+                    "c_time": 1794583800,
+                    "formation_ohlc": [
+                      [
+                        1.105,
+                        1.10519,
+                        1.1047,
+                        1.10478
+                      ],
+                      [
+                        1.10477,
+                        1.10485,
+                        1.10349,
+                        1.10353
+                      ],
+                      [
+                        1.10354,
+                        1.10429,
+                        1.10353,
+                        1.10395
+                      ]
+                    ],
+                    "lower": 1.10429,
+                    "upper": 1.1047,
+                    "width": 0.00041,
+                    "remaining_lower": 1.10429,
+                    "remaining_upper": 1.1047,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794584100,
+                    "formation_available_at": 1794584100,
+                    "observation_time": 1794583800,
+                    "confirmation_time": 1794584100,
+                    "available_at": 1794584100,
+                    "evidence_cutoff": 1794584100,
+                    "observed_price": null,
+                    "warnings": [],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  },
+                  {
+                    "id": "fe83958ef026398ef45b3d92dc352f66731549885d0aca666976083c7816a1a0",
+                    "fvg_id": "f2070402ed85815136b35d080dc023227d00128075d8691d66b4adb1efecfd00",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "28a1fd90763b1c3aeab18ec05287250ad3b5fce5509d6feb613d9bdf5494f725",
+                    "input_fingerprint": "8068136038c3aea90c00706dad4caa81d45e18231831beff2bb8d5da21b595a5",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BEARISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794576900,
+                    "b_time": 1794577200,
+                    "c_time": 1794577500,
+                    "formation_ohlc": [
+                      [
+                        1.1068,
+                        1.1068,
+                        1.1062,
+                        1.10622
+                      ],
+                      [
+                        1.10623,
+                        1.10636,
+                        1.10591,
+                        1.10602
+                      ],
+                      [
+                        1.10604,
+                        1.10612,
+                        1.10547,
+                        1.1057
+                      ]
+                    ],
+                    "lower": 1.10612,
+                    "upper": 1.1062,
+                    "width": 0.00008,
+                    "remaining_lower": 1.10612,
+                    "remaining_upper": 1.1062,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794577800,
+                    "formation_available_at": 1794577800,
+                    "observation_time": 1794577500,
+                    "confirmation_time": 1794577800,
+                    "available_at": 1794577800,
+                    "evidence_cutoff": 1794577800,
+                    "observed_price": null,
+                    "warnings": [],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {},
+            "warnings": []
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "fair_value_gap",
+            "fvg": {
+              "min_price": 0,
+              "min_bps": 0,
+              "min_ticks": 0,
+              "atr_multiple": 0,
+              "atr_period": 14,
+              "displacement": "directional_body_bps_v1",
+              "min_body_bps": 0,
+              "mitigation": "wick",
+              "max_age_bars": 250,
+              "market_schedule": {
+                "kind": "unknown"
+              },
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "fair_value_gap",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "atr_multiple": 0,
+                "atr_period": 14,
+                "displacement": "directional_body_bps_v1",
+                "history_bars": 2000,
+                "history_start": null,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age_bars": 250,
+                "min_body_bps": 0,
+                "min_bps": 0,
+                "min_price": 0,
+                "min_ticks": 0,
+                "mitigation": "wick",
+                "tick_size": null,
+                "tick_size_reference": null
+              }
+            },
+            "fields": {
+              "formations": {
+                "count": 40,
+                "tail": [
+                  {
+                    "id": "1c956c87aa0a6bb3520017341f3f73e80b604ea833d1cad0515605f4c475db6a",
+                    "fvg_id": "94d2a24df60e985153a43363680612790ad23f9ea3a42097455806c9a02a0fbd",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "89723a44f25497c51b763eff4dbb18da8b756de6dc1b50f05f7a5883cae66e11",
+                    "input_fingerprint": "8d0458e02b680733b9f5453570bee365091c5841de4b362fde12aa693e8162dc",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BEARISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794583200,
+                    "b_time": 1794583500,
+                    "c_time": 1794583800,
+                    "formation_ohlc": [
+                      [
+                        1.105,
+                        1.10519,
+                        1.1047,
+                        1.10478
+                      ],
+                      [
+                        1.10477,
+                        1.10485,
+                        1.10349,
+                        1.10353
+                      ],
+                      [
+                        1.10354,
+                        1.10429,
+                        1.10353,
+                        1.10395
+                      ]
+                    ],
+                    "lower": 1.10429,
+                    "upper": 1.1047,
+                    "width": 0.00041,
+                    "remaining_lower": 1.10429,
+                    "remaining_upper": 1.1047,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794584100,
+                    "formation_available_at": 1794584100,
+                    "observation_time": 1794583800,
+                    "confirmation_time": 1794584100,
+                    "available_at": 1794584100,
+                    "evidence_cutoff": 1794584100,
+                    "observed_price": null,
+                    "warnings": [],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  },
+                  {
+                    "id": "1f6accb482e41dbf5a2f43af5e913517ebf9602bcaaca82163d35f5e645e81a0",
+                    "fvg_id": "e7471a8b9554498cb1e38beb6f9f9e307f81d0d9d6e86febe36f7154264c3805",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "89723a44f25497c51b763eff4dbb18da8b756de6dc1b50f05f7a5883cae66e11",
+                    "input_fingerprint": "5f6a650be475604ea1ff87d77869ed8425e81d08c6e9c7de49bcf504178c3133",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BEARISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794584100,
+                    "b_time": 1794584400,
+                    "c_time": 1794584700,
+                    "formation_ohlc": [
+                      [
+                        1.10395,
+                        1.10416,
+                        1.10362,
+                        1.10373
+                      ],
+                      [
+                        1.10375,
+                        1.10387,
+                        1.10314,
+                        1.10317
+                      ],
+                      [
+                        1.10318,
+                        1.10333,
+                        1.10276,
+                        1.10284
+                      ]
+                    ],
+                    "lower": 1.10333,
+                    "upper": 1.10362,
+                    "width": 0.00029,
+                    "remaining_lower": 1.10333,
+                    "remaining_upper": 1.10362,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794585000,
+                    "formation_available_at": 1794585000,
+                    "observation_time": 1794584700,
+                    "confirmation_time": 1794585000,
+                    "available_at": 1794585000,
+                    "evidence_cutoff": 1794585000,
+                    "observed_price": null,
+                    "warnings": [],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "revisions": {
+                "count": 60,
+                "tail": [
+                  {
+                    "id": "870b44733879358555df46235f1470dc84e8dcb7e369eb9a5c4e78c6b2f8fe85",
+                    "fvg_id": "e7471a8b9554498cb1e38beb6f9f9e307f81d0d9d6e86febe36f7154264c3805",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "89723a44f25497c51b763eff4dbb18da8b756de6dc1b50f05f7a5883cae66e11",
+                    "input_fingerprint": "9a6682408e6d22529e23d3e0de9788e24e0851ec1f63249ad63257a2d116d829",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BEARISH",
+                    "state": "PARTIALLY_MITIGATED",
+                    "reason": "OBSERVED_DEPTH",
+                    "revision": 4,
+                    "a_time": 1794584100,
+                    "b_time": 1794584400,
+                    "c_time": 1794584700,
+                    "formation_ohlc": [
+                      [
+                        1.10395,
+                        1.10416,
+                        1.10362,
+                        1.10373
+                      ],
+                      [
+                        1.10375,
+                        1.10387,
+                        1.10314,
+                        1.10317
+                      ],
+                      [
+                        1.10318,
+                        1.10333,
+                        1.10276,
+                        1.10284
+                      ]
+                    ],
+                    "lower": 1.10333,
+                    "upper": 1.10362,
+                    "width": 0.00029,
+                    "remaining_lower": 1.10353,
+                    "remaining_upper": 1.10362,
+                    "mitigation_pct": 68.96551724137932,
+                    "formation_confirmation_time": 1794585000,
+                    "formation_available_at": 1794585000,
+                    "observation_time": 1794586800,
+                    "confirmation_time": 1794587100,
+                    "available_at": 1794587100,
+                    "evidence_cutoff": 1794587100,
+                    "observed_price": 1.10353,
+                    "warnings": []
+                  },
+                  {
+                    "id": "0430016ad13ef430ab9b6fad87dd72bd1dc67f8a2b54ff33de704b40a9a1dc01",
+                    "fvg_id": "e7471a8b9554498cb1e38beb6f9f9e307f81d0d9d6e86febe36f7154264c3805",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "89723a44f25497c51b763eff4dbb18da8b756de6dc1b50f05f7a5883cae66e11",
+                    "input_fingerprint": "3ec3a78c0fc7e28959dd237d75bbd4fee7d4ba82240437afa73b2ef99cf429a9",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BEARISH",
+                    "state": "PARTIALLY_MITIGATED",
+                    "reason": "OBSERVED_DEPTH",
+                    "revision": 5,
+                    "a_time": 1794584100,
+                    "b_time": 1794584400,
+                    "c_time": 1794584700,
+                    "formation_ohlc": [
+                      [
+                        1.10395,
+                        1.10416,
+                        1.10362,
+                        1.10373
+                      ],
+                      [
+                        1.10375,
+                        1.10387,
+                        1.10314,
+                        1.10317
+                      ],
+                      [
+                        1.10318,
+                        1.10333,
+                        1.10276,
+                        1.10284
+                      ]
+                    ],
+                    "lower": 1.10333,
+                    "upper": 1.10362,
+                    "width": 0.00029,
+                    "remaining_lower": 1.10361,
+                    "remaining_upper": 1.10362,
+                    "mitigation_pct": 96.55172413793103,
+                    "formation_confirmation_time": 1794585000,
+                    "formation_available_at": 1794585000,
+                    "observation_time": 1794587100,
+                    "confirmation_time": 1794587400,
+                    "available_at": 1794587400,
+                    "evidence_cutoff": 1794587400,
+                    "observed_price": 1.10361,
+                    "warnings": []
+                  }
+                ]
+              },
+              "current_fvgs": {
+                "total": 3,
+                "items": [
+                  {
+                    "id": "1c956c87aa0a6bb3520017341f3f73e80b604ea833d1cad0515605f4c475db6a",
+                    "fvg_id": "94d2a24df60e985153a43363680612790ad23f9ea3a42097455806c9a02a0fbd",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "89723a44f25497c51b763eff4dbb18da8b756de6dc1b50f05f7a5883cae66e11",
+                    "input_fingerprint": "8d0458e02b680733b9f5453570bee365091c5841de4b362fde12aa693e8162dc",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BEARISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794583200,
+                    "b_time": 1794583500,
+                    "c_time": 1794583800,
+                    "formation_ohlc": [
+                      [
+                        1.105,
+                        1.10519,
+                        1.1047,
+                        1.10478
+                      ],
+                      [
+                        1.10477,
+                        1.10485,
+                        1.10349,
+                        1.10353
+                      ],
+                      [
+                        1.10354,
+                        1.10429,
+                        1.10353,
+                        1.10395
+                      ]
+                    ],
+                    "lower": 1.10429,
+                    "upper": 1.1047,
+                    "width": 0.00041,
+                    "remaining_lower": 1.10429,
+                    "remaining_upper": 1.1047,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794584100,
+                    "formation_available_at": 1794584100,
+                    "observation_time": 1794583800,
+                    "confirmation_time": 1794584100,
+                    "available_at": 1794584100,
+                    "evidence_cutoff": 1794584100,
+                    "observed_price": null,
+                    "warnings": [],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  },
+                  {
+                    "id": "efc9675af3ef4fc66a7f513ed6590c10adde7cae1598cc679387a515dbd36b11",
+                    "fvg_id": "1a728036053ef77b6a04dea14a318f57f2140f88e06e768cec4f0135cfa10722",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "89723a44f25497c51b763eff4dbb18da8b756de6dc1b50f05f7a5883cae66e11",
+                    "input_fingerprint": "8068136038c3aea90c00706dad4caa81d45e18231831beff2bb8d5da21b595a5",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BEARISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794576900,
+                    "b_time": 1794577200,
+                    "c_time": 1794577500,
+                    "formation_ohlc": [
+                      [
+                        1.1068,
+                        1.1068,
+                        1.1062,
+                        1.10622
+                      ],
+                      [
+                        1.10623,
+                        1.10636,
+                        1.10591,
+                        1.10602
+                      ],
+                      [
+                        1.10604,
+                        1.10612,
+                        1.10547,
+                        1.1057
+                      ]
+                    ],
+                    "lower": 1.10612,
+                    "upper": 1.1062,
+                    "width": 0.00008,
+                    "remaining_lower": 1.10612,
+                    "remaining_upper": 1.1062,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794577800,
+                    "formation_available_at": 1794577800,
+                    "observation_time": 1794577500,
+                    "confirmation_time": 1794577800,
+                    "available_at": 1794577800,
+                    "evidence_cutoff": 1794577800,
+                    "observed_price": null,
+                    "warnings": [],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {},
+            "warnings": []
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [
+          [
+            "FVG invalidated",
+            1794574500,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794574800,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794575400,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794576600,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794576600,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794577500,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794577800,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794579600,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794580800,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794581400,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794582000,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794582900,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ]
+          ]
+        ],
+        "sha256": "62b2199fad3c5cca3baedcd75c91ba6fd5d91de6e0a57b631378a100438e8242"
+      },
+      "renderAfter": {
+        "markers": [
+          [
+            "FVG invalidated",
+            1794574500,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794574800,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794575400,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794576600,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794576600,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794577500,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794577800,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794579600,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794580800,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794581400,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794582000,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794582900,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ]
+          ]
+        ],
+        "sha256": "62b2199fad3c5cca3baedcd75c91ba6fd5d91de6e0a57b631378a100438e8242"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.candle_range_theory.crt.candidate_age",
+    "value": {
+      "label": "CRT maximum candidate age",
+      "before": {
+        "value": "3",
+        "placeholder": "",
+        "min": "1",
+        "max": "40"
+      },
+      "after": {
+        "value": "1",
+        "placeholder": "",
+        "min": "1",
+        "max": "40"
+      },
+      "applied": 1,
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "candle_range_theory",
+            "crt": {
+              "reference_frame": "H1",
+              "reference_mode": "aggregated",
+              "daily_timezone": "UTC",
+              "daily_boundary": "00:00",
+              "market_schedule": {
+                "kind": "unknown"
+              },
+              "reference_start": 1794556800,
+              "history_bars": 2000,
+              "history_start": null,
+              "max_ranges": 2,
+              "max_age": 96,
+              "candidate_age": 3,
+              "min_penetration": 0,
+              "min_reclaim": 0.001,
+              "invalidate": "sweep_extreme",
+              "include_context": false
+            }
+          }
+        ],
+        "cutoff": 1794562800,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "candle_range_theory",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "candidate_age": 3,
+                "daily_boundary": "00:00",
+                "daily_timezone": "UTC",
+                "history_bars": 2000,
+                "history_start": null,
+                "include_context": false,
+                "invalidate": "sweep_extreme",
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age": 96,
+                "max_ranges": 2,
+                "min_penetration": 0,
+                "min_reclaim": 0.001,
+                "reference_frame": "H1",
+                "reference_mode": "aggregated",
+                "reference_start": 1794556800
+              }
+            },
+            "fields": {
+              "crt_formations": {
+                "count": 1,
+                "tail": [
+                  {
+                    "range_id": "c2146c7809a58e824443e03a97eea9403a48dae932d34f1244157e0b79b541fd",
+                    "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794560400,
+                    "reference_available_at": 1794560400,
+                    "reference_ohlc": [
+                      1.10589,
+                      1.10683,
+                      1.10557,
+                      1.10592
+                    ],
+                    "reference_mode": "aggregated",
+                    "reference_frame": "H1",
+                    "constituents": 12,
+                    "high": 1.10683,
+                    "low": 1.10557,
+                    "width": 0.00126,
+                    "midpoint": 1.1062,
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                    "configuration_fingerprint": "98c3aa8dfed3967fce47b428d3d5a9f1ad6031a6188ddb0afedc27c87fc23c40",
+                    "id": "3d404c8977784b34cdeef42b047c024f6bca96e0a6902b2e25235a102c3fc9eb",
+                    "revision": 1,
+                    "evidence_fingerprint": "39f8e6328a6bb019a8960a412889c1a0f4e535d782bf54acb321bd058c88a4d7",
+                    "state": "ACTIVE",
+                    "reason": "CLOSED_REFERENCE",
+                    "observation_time": 1794556800,
+                    "available_at": 1794560400,
+                    "confirmation_time": 1794560400,
+                    "observation_ohlc": null,
+                    "context": {}
+                  }
+                ]
+              },
+              "crt_sweeps": {
+                "count": 1,
+                "tail": [
+                  {
+                    "range_id": "c2146c7809a58e824443e03a97eea9403a48dae932d34f1244157e0b79b541fd",
+                    "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794560400,
+                    "reference_available_at": 1794560400,
+                    "reference_ohlc": [
+                      1.10589,
+                      1.10683,
+                      1.10557,
+                      1.10592
+                    ],
+                    "reference_mode": "aggregated",
+                    "reference_frame": "H1",
+                    "constituents": 12,
+                    "high": 1.10683,
+                    "low": 1.10557,
+                    "width": 0.00126,
+                    "midpoint": 1.1062,
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                    "configuration_fingerprint": "98c3aa8dfed3967fce47b428d3d5a9f1ad6031a6188ddb0afedc27c87fc23c40",
+                    "id": "5842441dd77775b8e70edc07e10a3e328db00a84df2459ccf5673b9842e1f0e8",
+                    "revision": 2,
+                    "evidence_fingerprint": "bc72d6a1aee18afae5ceee45c12e423b37ffbc1d1763ef82ef7e2ccb9bf8333d",
+                    "state": "LOW_SWEEP_CANDIDATE",
+                    "reason": "NO_SAME_CANDLE_RECLAIM",
+                    "observation_time": 1794562200,
+                    "available_at": 1794562500,
+                    "confirmation_time": 1794562500,
+                    "observation_ohlc": [
+                      1.106,
+                      1.10606,
+                      1.10551,
+                      1.10561
+                    ],
+                    "context": {},
+                    "sweep_side": "LOW",
+                    "swept_boundary": 1.10557,
+                    "sweep_extreme": 1.10551,
+                    "penetration": 0.00006,
+                    "reclaim_close": null,
+                    "sweep_id": "b72ec0102c085e339e4f8a3e9a4f462a040424059962baf18bfaa405c330f990"
+                  }
+                ]
+              },
+              "crt_revisions": {
+                "count": 0,
+                "tail": []
+              },
+              "current_crt": {
+                "total": 1,
+                "items": [
+                  {
+                    "range_id": "c2146c7809a58e824443e03a97eea9403a48dae932d34f1244157e0b79b541fd",
+                    "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794560400,
+                    "reference_available_at": 1794560400,
+                    "reference_ohlc": [
+                      1.10589,
+                      1.10683,
+                      1.10557,
+                      1.10592
+                    ],
+                    "reference_mode": "aggregated",
+                    "reference_frame": "H1",
+                    "constituents": 12,
+                    "high": 1.10683,
+                    "low": 1.10557,
+                    "width": 0.00126,
+                    "midpoint": 1.1062,
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                    "configuration_fingerprint": "98c3aa8dfed3967fce47b428d3d5a9f1ad6031a6188ddb0afedc27c87fc23c40",
+                    "id": "5842441dd77775b8e70edc07e10a3e328db00a84df2459ccf5673b9842e1f0e8",
+                    "revision": 2,
+                    "evidence_fingerprint": "bc72d6a1aee18afae5ceee45c12e423b37ffbc1d1763ef82ef7e2ccb9bf8333d",
+                    "state": "LOW_SWEEP_CANDIDATE",
+                    "reason": "NO_SAME_CANDLE_RECLAIM",
+                    "observation_time": 1794562200,
+                    "available_at": 1794562500,
+                    "confirmation_time": 1794562500,
+                    "observation_ohlc": [
+                      1.106,
+                      1.10606,
+                      1.10551,
+                      1.10561
+                    ],
+                    "context": {},
+                    "sweep_side": "LOW",
+                    "swept_boundary": 1.10557,
+                    "sweep_extreme": 1.10551,
+                    "penetration": 0.00006,
+                    "reclaim_close": null,
+                    "sweep_id": "b72ec0102c085e339e4f8a3e9a4f462a040424059962baf18bfaa405c330f990"
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "UNVERIFIED_MARKET_SCHEDULE"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "UNVERIFIED_MARKET_SCHEDULE"
+            ],
+            "quality": {
+              "UNVERIFIED_MARKET_SCHEDULE": 1
+            }
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "candle_range_theory",
+            "crt": {
+              "reference_frame": "H1",
+              "reference_mode": "aggregated",
+              "daily_timezone": "UTC",
+              "daily_boundary": "00:00",
+              "market_schedule": {
+                "kind": "unknown"
+              },
+              "reference_start": 1794556800,
+              "history_bars": 2000,
+              "history_start": null,
+              "max_ranges": 2,
+              "max_age": 96,
+              "candidate_age": 1,
+              "min_penetration": 0,
+              "min_reclaim": 0.001,
+              "invalidate": "sweep_extreme",
+              "include_context": false
+            }
+          }
+        ],
+        "cutoff": 1794562800,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "candle_range_theory",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "candidate_age": 1,
+                "daily_boundary": "00:00",
+                "daily_timezone": "UTC",
+                "history_bars": 2000,
+                "history_start": null,
+                "include_context": false,
+                "invalidate": "sweep_extreme",
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age": 96,
+                "max_ranges": 2,
+                "min_penetration": 0,
+                "min_reclaim": 0.001,
+                "reference_frame": "H1",
+                "reference_mode": "aggregated",
+                "reference_start": 1794556800
+              }
+            },
+            "fields": {
+              "crt_formations": {
+                "count": 1,
+                "tail": [
+                  {
+                    "range_id": "5243ce7ed8bbd74fc0862bccec6dd972ceddac5fb7e3a91a992fac342087c00f",
+                    "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794560400,
+                    "reference_available_at": 1794560400,
+                    "reference_ohlc": [
+                      1.10589,
+                      1.10683,
+                      1.10557,
+                      1.10592
+                    ],
+                    "reference_mode": "aggregated",
+                    "reference_frame": "H1",
+                    "constituents": 12,
+                    "high": 1.10683,
+                    "low": 1.10557,
+                    "width": 0.00126,
+                    "midpoint": 1.1062,
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                    "configuration_fingerprint": "bcf8fdb1ce4789f369bfe8c2b8582e61eaaebe86745ed8b6b56cf6423b0119ec",
+                    "id": "265637a2e2c5979609e9a726a5b5b99230efcaf4285a04709259661e0096c111",
+                    "revision": 1,
+                    "evidence_fingerprint": "0515035b7647722882297b01a355f85bc62bc919934f06bac4b5ce723ad34df1",
+                    "state": "ACTIVE",
+                    "reason": "CLOSED_REFERENCE",
+                    "observation_time": 1794556800,
+                    "available_at": 1794560400,
+                    "confirmation_time": 1794560400,
+                    "observation_ohlc": null,
+                    "context": {}
+                  }
+                ]
+              },
+              "crt_sweeps": {
+                "count": 1,
+                "tail": [
+                  {
+                    "range_id": "5243ce7ed8bbd74fc0862bccec6dd972ceddac5fb7e3a91a992fac342087c00f",
+                    "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794560400,
+                    "reference_available_at": 1794560400,
+                    "reference_ohlc": [
+                      1.10589,
+                      1.10683,
+                      1.10557,
+                      1.10592
+                    ],
+                    "reference_mode": "aggregated",
+                    "reference_frame": "H1",
+                    "constituents": 12,
+                    "high": 1.10683,
+                    "low": 1.10557,
+                    "width": 0.00126,
+                    "midpoint": 1.1062,
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                    "configuration_fingerprint": "bcf8fdb1ce4789f369bfe8c2b8582e61eaaebe86745ed8b6b56cf6423b0119ec",
+                    "id": "4d44730130c6ca52a68e5dfdc3e551fabcc9b042266cd8ded3f5d023fbd3b6a7",
+                    "revision": 2,
+                    "evidence_fingerprint": "2ae35b7d72c05c55d9420b57b5d2659e0b5d76eebbf9e7da613f9420c46c51a2",
+                    "state": "LOW_SWEEP_CANDIDATE",
+                    "reason": "NO_SAME_CANDLE_RECLAIM",
+                    "observation_time": 1794562200,
+                    "available_at": 1794562500,
+                    "confirmation_time": 1794562500,
+                    "observation_ohlc": [
+                      1.106,
+                      1.10606,
+                      1.10551,
+                      1.10561
+                    ],
+                    "context": {},
+                    "sweep_side": "LOW",
+                    "swept_boundary": 1.10557,
+                    "sweep_extreme": 1.10551,
+                    "penetration": 0.00006,
+                    "reclaim_close": null,
+                    "sweep_id": "7316351ce68f18cdf9d66016032264f706cec54ad7f9344db94baec6390fe375"
+                  }
+                ]
+              },
+              "crt_revisions": {
+                "count": 1,
+                "tail": [
+                  {
+                    "range_id": "5243ce7ed8bbd74fc0862bccec6dd972ceddac5fb7e3a91a992fac342087c00f",
+                    "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794560400,
+                    "reference_available_at": 1794560400,
+                    "reference_ohlc": [
+                      1.10589,
+                      1.10683,
+                      1.10557,
+                      1.10592
+                    ],
+                    "reference_mode": "aggregated",
+                    "reference_frame": "H1",
+                    "constituents": 12,
+                    "high": 1.10683,
+                    "low": 1.10557,
+                    "width": 0.00126,
+                    "midpoint": 1.1062,
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                    "configuration_fingerprint": "bcf8fdb1ce4789f369bfe8c2b8582e61eaaebe86745ed8b6b56cf6423b0119ec",
+                    "id": "a2dd76d853fb62cbc3b9e288cc3c3559d1ea8582ca554b657616512824f02b36",
+                    "revision": 3,
+                    "evidence_fingerprint": "9d83e328e5e73bee3f5e4cc4b358a757bdc4fee16c80e8e572069beed3a2dc99",
+                    "state": "EXPIRED",
+                    "reason": "CANDIDATE_AGE",
+                    "observation_time": 1794562500,
+                    "available_at": 1794562800,
+                    "confirmation_time": 1794562800,
+                    "observation_ohlc": [
+                      1.10559,
+                      1.10582,
+                      1.10557,
+                      1.10566
+                    ],
+                    "context": {},
+                    "sweep_side": "LOW",
+                    "swept_boundary": 1.10557,
+                    "sweep_extreme": 1.10551,
+                    "penetration": 0.00006,
+                    "reclaim_close": null,
+                    "sweep_id": "7316351ce68f18cdf9d66016032264f706cec54ad7f9344db94baec6390fe375"
+                  }
+                ]
+              },
+              "current_crt": {
+                "total": 0,
+                "items": []
+              },
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "UNVERIFIED_MARKET_SCHEDULE"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "UNVERIFIED_MARKET_SCHEDULE"
+            ],
+            "quality": {
+              "UNVERIFIED_MARKET_SCHEDULE": 1
+            }
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [
+          [
+            "CRT low sweep candidate",
+            1794562200,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              116,
+              null
+            ]
+          ]
+        ],
+        "sha256": "b364e893385ebead8322b1454295aa073f8ea6779906397a97093e3eeff10c3b"
+      },
+      "renderAfter": {
+        "markers": [
+          [
+            "CRT low sweep candidate",
+            1794562200,
+            null
+          ],
+          [
+            "CRT expired",
+            1794562500,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              116,
+              null
+            ]
+          ]
+        ],
+        "sha256": "4b7afe111d0caa4dcf966ff3c299720b45983dbae2d22b47bdd1385b2d424ee6"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.candle_range_theory.crt.invalidate",
+    "value": {
+      "label": "CRT close invalidation",
+      "before": {
+        "value": "sweep_extreme"
+      },
+      "after": {
+        "value": "none"
+      },
+      "applied": "none",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "candle_range_theory",
+            "crt": {
+              "reference_frame": "H1",
+              "reference_mode": "aggregated",
+              "daily_timezone": "UTC",
+              "daily_boundary": "00:00",
+              "market_schedule": {
+                "kind": "unknown"
+              },
+              "reference_start": 1794556800,
+              "history_bars": 2000,
+              "history_start": null,
+              "max_ranges": 2,
+              "max_age": 96,
+              "candidate_age": 3,
+              "min_penetration": 0,
+              "min_reclaim": 0,
+              "invalidate": "sweep_extreme",
+              "include_context": false
+            }
+          }
+        ],
+        "cutoff": 1794566700,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "candle_range_theory",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "candidate_age": 3,
+                "daily_boundary": "00:00",
+                "daily_timezone": "UTC",
+                "history_bars": 2000,
+                "history_start": null,
+                "include_context": false,
+                "invalidate": "sweep_extreme",
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age": 96,
+                "max_ranges": 2,
+                "min_penetration": 0,
+                "min_reclaim": 0,
+                "reference_frame": "H1",
+                "reference_mode": "aggregated",
+                "reference_start": 1794556800
+              }
+            },
+            "fields": {
+              "crt_formations": {
+                "count": 1,
+                "tail": [
+                  {
+                    "range_id": "603d08cb971ee6a8f4a3b5c98e400c734a908cdf593299ce160b99618951d7a6",
+                    "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794560400,
+                    "reference_available_at": 1794560400,
+                    "reference_ohlc": [
+                      1.10589,
+                      1.10683,
+                      1.10557,
+                      1.10592
+                    ],
+                    "reference_mode": "aggregated",
+                    "reference_frame": "H1",
+                    "constituents": 12,
+                    "high": 1.10683,
+                    "low": 1.10557,
+                    "width": 0.00126,
+                    "midpoint": 1.1062,
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                    "configuration_fingerprint": "5f90c6eaa6281151fb5819e876062b610eb9850350d97bb9df0783c193048b86",
+                    "id": "3453086695c6d1f308fe6e991da2465d6eb86570cad1efc79f661ecd12a03fb0",
+                    "revision": 1,
+                    "evidence_fingerprint": "f4d6015fa48cc5a1ff8779ef7e87fbb9b52436925be4eec5f742a4d44c35fb06",
+                    "state": "ACTIVE",
+                    "reason": "CLOSED_REFERENCE",
+                    "observation_time": 1794556800,
+                    "available_at": 1794560400,
+                    "confirmation_time": 1794560400,
+                    "observation_ohlc": null,
+                    "context": {}
+                  }
+                ]
+              },
+              "crt_sweeps": {
+                "count": 1,
+                "tail": [
+                  {
+                    "range_id": "603d08cb971ee6a8f4a3b5c98e400c734a908cdf593299ce160b99618951d7a6",
+                    "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794560400,
+                    "reference_available_at": 1794560400,
+                    "reference_ohlc": [
+                      1.10589,
+                      1.10683,
+                      1.10557,
+                      1.10592
+                    ],
+                    "reference_mode": "aggregated",
+                    "reference_frame": "H1",
+                    "constituents": 12,
+                    "high": 1.10683,
+                    "low": 1.10557,
+                    "width": 0.00126,
+                    "midpoint": 1.1062,
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                    "configuration_fingerprint": "5f90c6eaa6281151fb5819e876062b610eb9850350d97bb9df0783c193048b86",
+                    "id": "4595999170e126fc9e8123b3889a09f5c1ed8101dace835136c024cdd6c63871",
+                    "revision": 2,
+                    "evidence_fingerprint": "4d67db96fe9103d81e2e9927cf44b35e525a250321dd7908da41a3a3826af33a",
+                    "state": "LOW_SWEPT_RECLAIMED",
+                    "reason": "SAME_CANDLE_RECLAIM",
+                    "observation_time": 1794562200,
+                    "available_at": 1794562500,
+                    "confirmation_time": 1794562500,
+                    "observation_ohlc": [
+                      1.106,
+                      1.10606,
+                      1.10551,
+                      1.10561
+                    ],
+                    "context": {},
+                    "sweep_side": "LOW",
+                    "swept_boundary": 1.10557,
+                    "sweep_extreme": 1.10551,
+                    "penetration": 0.00006,
+                    "reclaim_close": 1.10561,
+                    "sweep_id": "23c2115238c2ca0755038e524e90e7a0911711601383bcb1e1db83358339cbbb",
+                    "reclaim_id": "a6d3679e9157b5e93f08f4e43dbd8edb857aa636539f4aff098615f60090339f"
+                  }
+                ]
+              },
+              "crt_revisions": {
+                "count": 1,
+                "tail": [
+                  {
+                    "range_id": "603d08cb971ee6a8f4a3b5c98e400c734a908cdf593299ce160b99618951d7a6",
+                    "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794560400,
+                    "reference_available_at": 1794560400,
+                    "reference_ohlc": [
+                      1.10589,
+                      1.10683,
+                      1.10557,
+                      1.10592
+                    ],
+                    "reference_mode": "aggregated",
+                    "reference_frame": "H1",
+                    "constituents": 12,
+                    "high": 1.10683,
+                    "low": 1.10557,
+                    "width": 0.00126,
+                    "midpoint": 1.1062,
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                    "configuration_fingerprint": "5f90c6eaa6281151fb5819e876062b610eb9850350d97bb9df0783c193048b86",
+                    "id": "587622a3ffc0ab1a384166a50270d0d2e8d31178b429542969807702de752178",
+                    "revision": 3,
+                    "evidence_fingerprint": "dd080a4f8f03edb8de7dc4b5f241d67234f5ee8b25d22fa50028db51ea1a9b6e",
+                    "state": "INVALIDATED",
+                    "reason": "CLOSE_BEYOND_INVALIDATION",
+                    "observation_time": 1794562800,
+                    "available_at": 1794563100,
+                    "confirmation_time": 1794563100,
+                    "observation_ohlc": [
+                      1.10566,
+                      1.10576,
+                      1.10545,
+                      1.10549
+                    ],
+                    "context": {},
+                    "sweep_side": "LOW",
+                    "swept_boundary": 1.10557,
+                    "sweep_extreme": 1.10551,
+                    "penetration": 0.00006,
+                    "reclaim_close": 1.10561,
+                    "sweep_id": "23c2115238c2ca0755038e524e90e7a0911711601383bcb1e1db83358339cbbb",
+                    "reclaim_id": "a6d3679e9157b5e93f08f4e43dbd8edb857aa636539f4aff098615f60090339f"
+                  }
+                ]
+              },
+              "current_crt": {
+                "total": 0,
+                "items": []
+              },
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "UNVERIFIED_MARKET_SCHEDULE"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "UNVERIFIED_MARKET_SCHEDULE"
+            ],
+            "quality": {
+              "UNVERIFIED_MARKET_SCHEDULE": 1
+            }
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "candle_range_theory",
+            "crt": {
+              "reference_frame": "H1",
+              "reference_mode": "aggregated",
+              "daily_timezone": "UTC",
+              "daily_boundary": "00:00",
+              "market_schedule": {
+                "kind": "unknown"
+              },
+              "reference_start": 1794556800,
+              "history_bars": 2000,
+              "history_start": null,
+              "max_ranges": 2,
+              "max_age": 96,
+              "candidate_age": 3,
+              "min_penetration": 0,
+              "min_reclaim": 0,
+              "invalidate": "none",
+              "include_context": false
+            }
+          }
+        ],
+        "cutoff": 1794566700,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "candle_range_theory",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "candidate_age": 3,
+                "daily_boundary": "00:00",
+                "daily_timezone": "UTC",
+                "history_bars": 2000,
+                "history_start": null,
+                "include_context": false,
+                "invalidate": "none",
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age": 96,
+                "max_ranges": 2,
+                "min_penetration": 0,
+                "min_reclaim": 0,
+                "reference_frame": "H1",
+                "reference_mode": "aggregated",
+                "reference_start": 1794556800
+              }
+            },
+            "fields": {
+              "crt_formations": {
+                "count": 1,
+                "tail": [
+                  {
+                    "range_id": "7fb6dbe9d989bcbf157ff42a67a1bd4dcc04ba64a7a310098c16749fba21e6e0",
+                    "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794560400,
+                    "reference_available_at": 1794560400,
+                    "reference_ohlc": [
+                      1.10589,
+                      1.10683,
+                      1.10557,
+                      1.10592
+                    ],
+                    "reference_mode": "aggregated",
+                    "reference_frame": "H1",
+                    "constituents": 12,
+                    "high": 1.10683,
+                    "low": 1.10557,
+                    "width": 0.00126,
+                    "midpoint": 1.1062,
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                    "configuration_fingerprint": "6718365e75cab75dc814c13bc25608de228e33d38fc26c2d19f6e3b465f74e06",
+                    "id": "5d4bb8c18674beac606230593ecf637639321c84b32e5929a513f4c7d4e7bbd8",
+                    "revision": 1,
+                    "evidence_fingerprint": "0961357094429f3852c5e0d22fead083ba03d6f65c4b7becbe18a6709b387942",
+                    "state": "ACTIVE",
+                    "reason": "CLOSED_REFERENCE",
+                    "observation_time": 1794556800,
+                    "available_at": 1794560400,
+                    "confirmation_time": 1794560400,
+                    "observation_ohlc": null,
+                    "context": {}
+                  }
+                ]
+              },
+              "crt_sweeps": {
+                "count": 1,
+                "tail": [
+                  {
+                    "range_id": "7fb6dbe9d989bcbf157ff42a67a1bd4dcc04ba64a7a310098c16749fba21e6e0",
+                    "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794560400,
+                    "reference_available_at": 1794560400,
+                    "reference_ohlc": [
+                      1.10589,
+                      1.10683,
+                      1.10557,
+                      1.10592
+                    ],
+                    "reference_mode": "aggregated",
+                    "reference_frame": "H1",
+                    "constituents": 12,
+                    "high": 1.10683,
+                    "low": 1.10557,
+                    "width": 0.00126,
+                    "midpoint": 1.1062,
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                    "configuration_fingerprint": "6718365e75cab75dc814c13bc25608de228e33d38fc26c2d19f6e3b465f74e06",
+                    "id": "d983fd931c53cf761a6b6e162957d4f9f0bc8242b61ebcc06c9065605db97bef",
+                    "revision": 2,
+                    "evidence_fingerprint": "6e469e3594a36b124158ce6dc941bf8885ad56c6d922f802db401a5b2ed7c853",
+                    "state": "LOW_SWEPT_RECLAIMED",
+                    "reason": "SAME_CANDLE_RECLAIM",
+                    "observation_time": 1794562200,
+                    "available_at": 1794562500,
+                    "confirmation_time": 1794562500,
+                    "observation_ohlc": [
+                      1.106,
+                      1.10606,
+                      1.10551,
+                      1.10561
+                    ],
+                    "context": {},
+                    "sweep_side": "LOW",
+                    "swept_boundary": 1.10557,
+                    "sweep_extreme": 1.10551,
+                    "penetration": 0.00006,
+                    "reclaim_close": 1.10561,
+                    "sweep_id": "a3ecb44840fd4be7f84eed968b60e73601457b2504b08475ce5e49967b777939",
+                    "reclaim_id": "72658e2accdc4e71733cfdc3a7eaf7f228bee266d0a5b813b64cab79d68effac"
+                  }
+                ]
+              },
+              "crt_revisions": {
+                "count": 1,
+                "tail": [
+                  {
+                    "range_id": "7fb6dbe9d989bcbf157ff42a67a1bd4dcc04ba64a7a310098c16749fba21e6e0",
+                    "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794560400,
+                    "reference_available_at": 1794560400,
+                    "reference_ohlc": [
+                      1.10589,
+                      1.10683,
+                      1.10557,
+                      1.10592
+                    ],
+                    "reference_mode": "aggregated",
+                    "reference_frame": "H1",
+                    "constituents": 12,
+                    "high": 1.10683,
+                    "low": 1.10557,
+                    "width": 0.00126,
+                    "midpoint": 1.1062,
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                    "configuration_fingerprint": "6718365e75cab75dc814c13bc25608de228e33d38fc26c2d19f6e3b465f74e06",
+                    "id": "bda9293fb789724ff9b58fed1fe3330b53c18c0285e17bf6197686819224dae6",
+                    "revision": 3,
+                    "evidence_fingerprint": "eb2bbe399aac66381567f813547b54a04236c4f7a301dfc487372ad84a9d62da",
+                    "state": "LOW_SWEPT_RECLAIMED",
+                    "reason": "NEW_SWEEP_EXTREME",
+                    "observation_time": 1794562800,
+                    "available_at": 1794563100,
+                    "confirmation_time": 1794563100,
+                    "observation_ohlc": [
+                      1.10566,
+                      1.10576,
+                      1.10545,
+                      1.10549
+                    ],
+                    "context": {},
+                    "sweep_side": "LOW",
+                    "swept_boundary": 1.10557,
+                    "sweep_extreme": 1.10551,
+                    "penetration": 0.00006,
+                    "reclaim_close": 1.10561,
+                    "sweep_id": "a3ecb44840fd4be7f84eed968b60e73601457b2504b08475ce5e49967b777939",
+                    "reclaim_id": "72658e2accdc4e71733cfdc3a7eaf7f228bee266d0a5b813b64cab79d68effac"
+                  }
+                ]
+              },
+              "current_crt": {
+                "total": 1,
+                "items": [
+                  {
+                    "range_id": "7fb6dbe9d989bcbf157ff42a67a1bd4dcc04ba64a7a310098c16749fba21e6e0",
+                    "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794560400,
+                    "reference_available_at": 1794560400,
+                    "reference_ohlc": [
+                      1.10589,
+                      1.10683,
+                      1.10557,
+                      1.10592
+                    ],
+                    "reference_mode": "aggregated",
+                    "reference_frame": "H1",
+                    "constituents": 12,
+                    "high": 1.10683,
+                    "low": 1.10557,
+                    "width": 0.00126,
+                    "midpoint": 1.1062,
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                    "configuration_fingerprint": "6718365e75cab75dc814c13bc25608de228e33d38fc26c2d19f6e3b465f74e06",
+                    "id": "bda9293fb789724ff9b58fed1fe3330b53c18c0285e17bf6197686819224dae6",
+                    "revision": 3,
+                    "evidence_fingerprint": "eb2bbe399aac66381567f813547b54a04236c4f7a301dfc487372ad84a9d62da",
+                    "state": "LOW_SWEPT_RECLAIMED",
+                    "reason": "NEW_SWEEP_EXTREME",
+                    "observation_time": 1794562800,
+                    "available_at": 1794563100,
+                    "confirmation_time": 1794563100,
+                    "observation_ohlc": [
+                      1.10566,
+                      1.10576,
+                      1.10545,
+                      1.10549
+                    ],
+                    "context": {},
+                    "sweep_side": "LOW",
+                    "swept_boundary": 1.10557,
+                    "sweep_extreme": 1.10551,
+                    "penetration": 0.00006,
+                    "reclaim_close": 1.10561,
+                    "sweep_id": "a3ecb44840fd4be7f84eed968b60e73601457b2504b08475ce5e49967b777939",
+                    "reclaim_id": "72658e2accdc4e71733cfdc3a7eaf7f228bee266d0a5b813b64cab79d68effac"
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "UNVERIFIED_MARKET_SCHEDULE"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "UNVERIFIED_MARKET_SCHEDULE"
+            ],
+            "quality": {
+              "UNVERIFIED_MARKET_SCHEDULE": 1
+            }
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [
+          [
+            "CRT low swept reclaimed",
+            1794562200,
+            null
+          ],
+          [
+            "CRT invalidated",
+            1794562800,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              129,
+              null
+            ]
+          ]
+        ],
+        "sha256": "08156f1019ec48f011326a68e8ff54a7ad15707f91b9bf75f2c09c6c2698f52f"
+      },
+      "renderAfter": {
+        "markers": [
+          [
+            "CRT low swept reclaimed",
+            1794562200,
+            null
+          ],
+          [
+            "CRT low swept reclaimed",
+            1794562800,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              129,
+              null
+            ]
+          ]
+        ],
+        "sha256": "1b36c83cefa0f0baae85a33586b522d9fb6bb60a7052ad470c2f1900ccf683bf"
+      }
+    }
+  },
+  {
+    "topic": "completed",
+    "value": {
+      "events": 11,
+      "browser": "159.0.8154.6"
+    }
+  }
+]

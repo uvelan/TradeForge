@@ -1,0 +1,16 @@
+
+> test
+> vitest run
+
+
+ RUN  v5.1.0 K:/Projects/TradeForge/frontend
+
+
+ Test Files  10 passed (10)
+      Tests  31 passed (31)
+   Start at  10:00:44
+   Duration  4.66s (transform 71%, import 21%, worker 6%, tests 2%)
+
+    Isolate  10 workers spawned · ~889ms startup each (spawn + environment, per file)
+             at least ~381ms faster with isolate: false — reuses workers across files instead of one per file
+

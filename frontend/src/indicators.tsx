@@ -4,7 +4,7 @@ import { isValidIndicatorPeriod, loadIndicatorCatalog, periodBounds, type Catalo
 import type { Candle, CandleResponse, ChartSource, Timeframe } from "./types";
 import { useWorkspacePreference } from "./useWorkspacePreference";
 
-type Window = { timezone: string; start: string; end: string };
+export type IndicatorSessionWindow = { timezone: string; start: string; end: string };
 type Schedule = {kind: "continuous" | "forex_weekly" | "unknown"; timezone?: string;
   sunday_open?: string; friday_close?: string};
 type Structure = {algorithm_version?: 1 | 2; market_schedule?: Schedule; left: number; right: number; price_source: "wick" | "close";
@@ -72,15 +72,15 @@ export type CurrentLiquidityPool = Omit<LiquidityEvent,"id"> & {revision_id:stri
 type StructureVisibility = {swings: boolean; breaks: boolean; candidates: boolean};
 export type StructureEvent = {
   id: string; type: string; side: "HIGH" | "LOW"; status: "confirmed" | "provisional" | "invalidated";
-  timing?:EventTiming; available_at: number; confirmation_time: number | null; confirmation_bar_time?: number;
+  timing?:EventTiming; available_at: number; confirmation_time: number | null; confirmation_bar_time?: number; pivot_time?:number;
   price?: number; classification?: string; direction?: "BULLISH" | "BEARISH";
   break_time?: number; break_price?: number; level_time?: number; level_price?: number;
 };
 const structureVisibility: StructureVisibility = {swings: true, breaks: true, candidates: true};
 
 type Definition = { id: string; label: string; period: number | null; timeframes: Timeframe[];
-  parameters: CatalogParameters & { session?: Window; schedule?: Schedule["kind"][]; structure?: Structure; liquidity?: Liquidity; fvg?: FvgRules; ob?: ObRules; crt?:CrtRules;crt_frames?:Partial<Record<Timeframe,NonNullable<CrtRules['reference_frame']>[]>> } };
-type Settings = { id: string; period?: string; session?: Window; schedules?: Record<string, Schedule>; structure?: Structure; visibility?: StructureVisibility; liquidity?: Liquidity; liquidityVisibility?: LiquidityVisibility; fvg?: FvgRules; fvgVisibility?: FvgVisibility; ob?: ObRules; obVisibility?:ObVisibility; crt?:CrtRules;crtVisibility?:CrtVisibility; contextPolicy?:ContextPolicy; tickSize?: Record<string,{size:number;reference:string}> };
+  parameters: CatalogParameters & { session?: IndicatorSessionWindow; schedule?: Schedule["kind"][]; structure?: Structure; liquidity?: Liquidity; fvg?: FvgRules; ob?: ObRules; crt?:CrtRules;crt_frames?:Partial<Record<Timeframe,NonNullable<CrtRules['reference_frame']>[]>> } };
+type Settings = { id: string; period?: string; session?: IndicatorSessionWindow; schedules?: Record<string, Schedule>; structure?: Structure; visibility?: StructureVisibility; liquidity?: Liquidity; liquidityVisibility?: LiquidityVisibility; fvg?: FvgRules; fvgVisibility?: FvgVisibility; ob?: ObRules; obVisibility?:ObVisibility; crt?:CrtRules;crtVisibility?:CrtVisibility; contextPolicy?:ContextPolicy; tickSize?: Record<string,{size:number;reference:string}> };
 type Point = { time: number; value: number; pivot_time?: number; status: "confirmed" | "provisional" };
 export type IndicatorResult = {
   id: string;
@@ -824,5 +824,10 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
     <small role="status">{libraryError || (active.length && replayLimit) || current?.error || (warnings.length ? warnings.map(value => value.toLowerCase().replaceAll("_", " ")).join(" · ") :
       selected === "swings" ? "Markers appear at the pivot after confirmation" : active.length ? "Closed candles · dashed session levels are developing" : "")}</small>
   </div>;
-  return {data, controls, search, searchLayers:(value:string)=>{setSearch(value);setCandidate("");}};
+  const sessionWindows = definitions.flatMap(definition => {
+    const configured = settings.find(item => item.id === definition.id);
+    const window = configured?.session ?? definition.parameters.session;
+    return window ? [{id: definition.id, window, enabled: enabled && Boolean(configured)}] : [];
+  });
+  return {data, controls, sessionWindows, search, searchLayers:(value:string)=>{setSearch(value);setCandidate("");}};
 }

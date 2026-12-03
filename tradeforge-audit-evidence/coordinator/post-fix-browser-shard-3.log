@@ -1,0 +1,152 @@
+
+> e2e
+> playwright test --shard=3/3 --timeout=75000 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-3-4483 --reporter=list
+
+[WebServer] INFO:     Started server process [24928]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8483 (Press CTRL+C to quit)
+[WebServer] (node:22608) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 51 tests using 1 worker, shard 3 of 3
+
+(node:30568) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 e2e\drawing-edit.spec.ts:130:1 › select, move and resize a trendline; reload and undo/redo exact revisions (46.5s)
+  ok  2 e2e\drawing-edit.spec.ts:181:1 › all four rectangle handles edit only their corresponding boundaries (31.1s)
+  ok  3 e2e\drawing-edit.spec.ts:201:3 › long position rejects crossed handles and preserves direction on a valid resize (15.9s)
+  ok  4 e2e\drawing-edit.spec.ts:201:3 › short position rejects crossed handles and preserves direction on a valid resize (23.9s)
+  ok  5 e2e\drawing-edit.spec.ts:227:1 › vertical horizontal edit works after zoom, resize and fullscreen with left scale and comparison pane (45.8s)
+  ok  6 e2e\drawing-edit.spec.ts:254:1 › overlapping strokes prefer the later item; locked and hidden drawings cannot drag (22.6s)
+  ok  7 e2e\drawing-edit.spec.ts:279:1 › Escape and pointer cancellation discard edits; a scope change cannot save an obsolete gesture (25.9s)
+  ok  8 e2e\drawing-edit.spec.ts:310:1 › a native touchscreen cancel releases the selected drawing without writing (12.0s)
+  ok  9 e2e\drawing-edit.spec.ts:325:1 › a real 409 blocks further edits and reload preserves the competing drawing (15.6s)
+  ok 10 e2e\drawing-edit.spec.ts:350:1 › a canonical EMA overlay leaves creating and editing a drawing functional (15.7s)
+  ok 11 e2e\drawing-edit.spec.ts:362:1 › market structure overlays preserve ownership of a saved drawing handle (47.0s)
+  ok 12 e2e\drawing-edit.spec.ts:384:1 › Liquidity overlays preserve a saved drawing handle gesture (25.1s)
+  ok 13 e2e\drawing-edit.spec.ts:384:1 › FVG overlays preserve a saved drawing handle gesture (45.7s)
+  ok 14 e2e\drawing-edit.spec.ts:384:1 › Order block overlays preserve a saved drawing handle gesture (21.5s)
+  ok 15 e2e\drawing-edit.spec.ts:384:1 › CRT overlays preserve a saved drawing handle gesture (43.8s)
+  ok 16 e2e\drawing-placement.spec.ts:34:3 › drag places one trendline at 1366x768 (15.8s)
+  ok 17 e2e\drawing-placement.spec.ts:34:3 › drag places one trendline at 1920x1080 (16.5s)
+  ok 18 e2e\drawing-placement.spec.ts:52:1 › touch places a horizontal drawing and its persisted anchor can be edited (27.5s)
+  ok 19 e2e\drawing-placement.spec.ts:81:1 › rejects outside release and Escape then saves a rectangle with two clicks (8.8s)
+  ok 20 e2e\drawing-placement.spec.ts:102:1 › risk/reward commits valid prices after zoom and excludes the comparison axis (8.1s)
+  ok 21 e2e\drawing-placement.spec.ts:137:1 › a stale drawing save reports 409 and reload preserves the competing scene (9.5s)
+  ok 22 e2e\drawing-placement.spec.ts:157:1 › blank chart space and a secondary plot cannot save into the primary scope (7.6s)
+  ok 23 e2e\drawing-placement.spec.ts:218:3 › persists in-place edits of every trend anchor (13.6s)
+  ok 24 e2e\drawing-placement.spec.ts:218:3 › persists in-place edits of every rectangle anchor (12.3s)
+  ok 25 e2e\drawing-placement.spec.ts:218:3 › persists in-place edits of every risk-reward anchor (15.9s)
+  ok 26 e2e\drawing-placement.spec.ts:261:1 › previews and saves both position directions and rejects an invalid edit (12.6s)
+  ok 27 e2e\drawing-placement.spec.ts:323:1 › releases pointer ownership on candle refresh and scope remount (7.4s)
+  ok 28 e2e\drawing-placement.spec.ts:421:1 › maps anchors across fullscreen and resized plots with a left comparison scale (6.2s)
+  ok 29 e2e\drawing-placement.spec.ts:508:1 › the horizontal rail takes precedence over an unfinished trendline (4.1s)
+  x  30 e2e\drawing-placement.spec.ts:521:1 › a horizontal drawing drag uses the release candle and price after zoom and resize (10.2s)
+(node:25408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 31 e2e\drawing-placement.spec.ts:570:1 › Alt+H and the rail discard rectangle and risk/reward draft anchors (6.5s)
+  ok 32 e2e\drawing-placement.spec.ts:591:1 › toolbox activation clears other modes and repeated switches save only the final intended drawing (8.2s)
+  ok 33 e2e\drawing-placement.spec.ts:627:1 › Escape cancels all armed modes and an active drag cannot complete in a replacement mode (6.5s)
+  ok 34 e2e\drawing-placement.spec.ts:671:1 › horizontal drags reject outside, missing candle and pointer cancellation (3.8s)
+  ok 35 e2e\drawing-placement.spec.ts:706:1 › negative chart prices are rejected and navigation still pans and zooms (5.0s)
+(node:29312) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 36 e2e\strategy-evaluator.spec.ts:3:1 › saves a canonical strategy decision, reconstructs, and opens exact chart evidence (10.7s)
+  ok 37 e2e\terminal-rail.spec.ts:5:2 › terminal working area at 1376 (1.4s)
+  x  38 e2e\terminal-rail.spec.ts:5:2 › terminal working area at 320 (2.0s)
+(node:27404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 39 e2e\terminal-rail.spec.ts:5:2 › terminal working area at 375 (1.7s)
+  ok 40 e2e\terminal-rail.spec.ts:5:2 › terminal working area at 768 (1.6s)
+  ok 41 e2e\terminal-rail.spec.ts:5:2 › terminal working area at 1440 (1.5s)
+  ok 42 e2e\terminal-rail.spec.ts:31:3 › keyboard drawing selection keeps focus at 320 (2.3s)
+  ok 43 e2e\terminal-rail.spec.ts:31:3 › keyboard drawing selection keeps focus at 1440 (2.5s)
+  ok 44 e2e\terminal-rail.spec.ts:74:3 › drawing controls open in the chart inspector at 390 (2.0s)
+  ok 45 e2e\terminal-rail.spec.ts:74:3 › drawing controls open in the chart inspector at 1440 (2.0s)
+  ok 46 e2e\terminal-rail.spec.ts:112:1 › grouped drawing tools and layer actions use the current drawing book (3.6s)
+  ok 47 e2e\terminal-shortcuts.spec.ts:3:1 › terminal keyboard shortcuts fit focused pane, bookmark inspected candle across restart, switch tools and timeframes safely (11.4s)
+  ok 48 e2e\terminal.spec.ts:3:1 › generates a simulated dataset and reopens it after reload (7.8s)
+  ok 49 e2e\ui-review-findings.spec.ts:3:1 › Forex coverage verifies unequal per-label totals and all five hourly status badge tones (3.5s)
+  ok 50 e2e\ui-review-findings.spec.ts:118:1 › Decision review exposes one keyboard-reachable queue link on mobile and desktop (4.8s)
+  ok 51 e2e\ui-review-findings.spec.ts:183:1 › Catalog returns to workspace preserving Data Library preference and clean-profile Overview (7.9s)
+
+
+  1) e2e\drawing-placement.spec.ts:521:1 › a horizontal drawing drag uses the release candle and price after zoom and resize 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.primary-chart .chart-legend-row').first()
+    Expected substring: "EURUSD"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" locator('.primary-chart .chart-legend-row').first() with timeout 5000ms
+      - waiting for locator('.primary-chart .chart-legend-row').first()
+
+
+      540 |   await page.mouse.move(release.x,release.y);
+      541 |   const legend=page.locator(".primary-chart .chart-legend-row").first();
+    > 542 |   await expect(legend).toContainText("EURUSD");
+          |                        ^
+      543 |   const rendered=(await legend.locator("span").allTextContents()).map(value=>Number(value.trim().split(/\s+/).at(-1)));
+      544 |   const candle=candles.find(bar=>[bar.open,bar.high,bar.low,bar.close]
+      545 |     .every((price,index)=>Number(price.toFixed(5))===rendered[index]));
+        at K:\Projects\TradeForge\frontend\e2e\drawing-placement.spec.ts:542:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-3-4483\drawing-placement-a-horizo-4d449-price-after-zoom-and-resize\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-3-4483\drawing-placement-a-horizo-4d449-price-after-zoom-and-resize\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-3-4483\drawing-placement-a-horizo-4d449-price-after-zoom-and-resize\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-3-4483\drawing-placement-a-horizo-4d449-price-after-zoom-and-resize\trace.zip
+    Usage:
+
+        npx playwright show-trace C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-3-4483\drawing-placement-a-horizo-4d449-price-after-zoom-and-resize\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e\terminal-rail.spec.ts:5:2 › terminal working area at 320 ──────────────────────────────────
+
+    Error: page.evaluate: Execution context was destroyed, most likely because of a navigation
+
+      25 |   const tag=process.env.TF_RAIL_SHOT;
+      26 |   await page.screenshot({path:tag?resolve('../docs/implementation/chart-side-rail/'+tag+'-'+width+'.png'):info.outputPath('terminal.png')});
+    > 27 |   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+         |                     ^
+      28 |  });
+      29 | }
+      30 | for (const width of [320, 1440]) {
+        at K:\Projects\TradeForge\frontend\e2e\terminal-rail.spec.ts:27:21
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-3-4483\terminal-rail-terminal-working-area-at-320\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-3-4483\terminal-rail-terminal-working-area-at-320\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-3-4483\terminal-rail-terminal-working-area-at-320\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-3-4483\terminal-rail-terminal-working-area-at-320\trace.zip
+    Usage:
+
+        npx playwright show-trace C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-3-4483\terminal-rail-terminal-working-area-at-320\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Slow test file: e2e\drawing-edit.spec.ts (7.3m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  2 failed
+    e2e\drawing-placement.spec.ts:521:1 › a horizontal drawing drag uses the release candle and price after zoom and resize 
+    e2e\terminal-rail.spec.ts:5:2 › terminal working area at 320 ───────────────────────────────────
+  49 passed (15.4m)

@@ -1,0 +1,15 @@
+K:\Projects\TradeForge\tradeforge-audit-evidence\coordinator\routes.py:9: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient
+pytest -q -ra -p no:cacheprovider research_backend\tests\test_ai_evidence_snapshot.py research_backend\tests\test_ai_review_decisions.py research_backend\tests\test_arrival_capture.py research_backend\tests\test_decision_reviews.py research_backend\tests\test_historical_import.py research_backend\tests\test_import_claim_lookup.py research_backend\tests\test_indicators.py research_backend\tests\test_journal_pages.py research_backend\tests\test_market_contracts.py research_backend\tests\test_plan_paper.py research_backend\tests\test_recorded_limit_entry.py research_backend\tests\test_recorded_market_entry.py research_backend\tests\test_recorded_session.py research_backend\tests\test_smt_monitor_lease.py research_backend\tests\test_strategy_evaluator.py research_backend\tests\test_tick_replay.py research_backend\tests\test_workflows.py research_backend\tests\test_workspace_tools.py
+........................................................................ [ 44%]
+........................................................................ [ 88%]
+...................                                                      [100%]Recorded routes 67 passing nodes 163
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\_pytest\config\__init__.py:1507
+  K:\Projects\TradeForge\.venv\Lib\site-packages\_pytest\config\__init__.py:1507: PytestAssertRewriteWarning: Module already imported so cannot be rewritten; anyio
+    self._mark_plugins_for_rewrite(hook, disable_autoload)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+163 passed, 1 warning in 114.52s (0:01:54)
+exit=0

@@ -1,3 +1,4 @@
+import { drawingLayers, drawingLayer, selectedDrawing, selectDrawing } from '../e2e/drawing-layers.mjs';
 import assert from 'node:assert/strict';
 import {expect} from '@playwright/test';
 import {place,save,scene,selectPane} from './native-drawing-journey.mjs';
@@ -22,7 +23,6 @@ export async function installCutoffClock(page,details){
 export async function cutoffJourney(page,details,verifyBars,existing){
   const entries=existing??[],leaks=[],observations=[];
 
-  const picker=page.getByLabel('Select drawing');
   const button=name=>page.getByRole('button',{name,exact:true});
   for(const view of ['primary','2']){
     const pane=details.panes[view], last=pane.candles.at(-1), prior=pane.candles.at(-3);
@@ -41,11 +41,11 @@ export async function cutoffJourney(page,details,verifyBars,existing){
         sources:marks.map(bar=>({bar,partitions:bar.source_partition_indexes.map(i=>pane.partitions[i])}))};
       entries.push(entry);
     }
-    await picker.selectOption(entry.item.id);
+    await selectDrawing(page, entry.item.id);
     await button('Previous candle').click();
     const counts=await verifyBars(page,details.panes,details.request.end-1);
-    const options=await picker.locator('option').allTextContents();
-    const selected=await picker.inputValue();
+    const options=await drawingLayers(page).allTextContents();
+    const selected=await selectedDrawing(page).evaluateAll(rows=>rows[0]?.getAttribute('data-drawing-id')??'');
     const editActions=await button('Delete drawing').count();
     const undo=await button('Undo drawing edit').isEnabled();
     observations.push({view,counts,options,selected,editActions,undo});
@@ -53,7 +53,7 @@ export async function cutoffJourney(page,details,verifyBars,existing){
       leaks.push({view,options,selected,editActions,undo});
     assert.deepEqual((await scene(page,entry.scope)).items.find(item=>item.id===entry.item.id),entry.item);
     if(!existing&&!leaks.length){
-      await picker.selectOption(entry.older);
+      await selectDrawing(page, entry.older);
       page.once('dialog',dialog=>dialog.accept());
       const cleared=await save(page,entry.scope,()=>button('Clear drawings').click());
       assert.deepEqual(cleared.items,[entry.item]);
@@ -62,7 +62,7 @@ export async function cutoffJourney(page,details,verifyBars,existing){
     }
     await button('Next candle').click();
     await verifyBars(page,details.panes,details.request.end);
-    await picker.selectOption(entry.item.id);
+    await selectDrawing(page, entry.item.id);
     await expect(page.getByLabel('Label',{exact:true})).toHaveValue(entry.item.label);
     assert.deepEqual((await scene(page,entry.scope)).items.find(item=>item.id===entry.item.id),entry.item);
   }
@@ -93,12 +93,11 @@ export async function checkServerSessions(page,details,boundedId,entries,resume)
       await selectPane(page,entry.view);
       const summary=page.getByText(/^Drawing toolbox/);
       if(!await summary.evaluate(el=>el.closest('details').open))await summary.click();
-      const picker=page.getByLabel('Select drawing');
-      await expect(picker.locator('option[value="'+entry.older+'"]')).toHaveCount(1);
-      const option=picker.locator('option[value="'+entry.item.id+'"]');
+      await expect(drawingLayer(page, entry.older)).toHaveCount(1);
+      const option=drawingLayer(page, entry.item.id);
       if(available)await expect(option).toHaveCount(1);
       if(available){
-        await picker.selectOption(entry.item.id);
+        await selectDrawing(page, entry.item.id);
         await expect(page.getByLabel('Label',{exact:true})).toHaveValue(entry.item.label);
       }
       const selector=entry.view==='primary'?'.primary-chart .chart-input':'[aria-label="Chart view '+entry.view+'"] .chart-input';
@@ -119,7 +118,7 @@ export async function checkServerSessions(page,details,boundedId,entries,resume)
       assert(canvasLabels.includes('Horizontal line'),'Expected a painted eligible control');
       assert.equal(canvasLabels.includes(entry.item.label),available);
       assert.deepEqual((await scene(page,entry.scope)).items.find(item=>item.id===entry.item.id),entry.item);
-      observations.push({id,cutoff,view:entry.view,leaked:!available&&await option.count()>0,canvasLabels,options:await picker.locator('option').allTextContents()});
+      observations.push({id,cutoff,view:entry.view,leaked:!available&&await option.count()>0,canvasLabels,options:await drawingLayers(page).allTextContents()});
     }
     await page.getByRole('button',{name:'Exit replay',exact:true}).click();
   }

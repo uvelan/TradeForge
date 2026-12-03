@@ -11,12 +11,6 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  scrollbar-width: thin;
-}
-
-.app-shell > .sidebar::-webkit-scrollbar,
-.app-shell > .main::-webkit-scrollbar {
-  width: 6px;
 }
 
 .app-shell > .sidebar > * {
@@ -1180,4 +1174,69 @@
   .scan-table td {display:flex;gap:12px;align-items:center;justify-content:space-between}
   .scan-table td::before {content:attr(data-label)}
   .signal-page :is(button,select,input,summary) {min-height:44px}
+}
+
+.chart-overlay-popover {
+  position: absolute;
+  inset: 43px 8px auto auto;
+  z-index: 6;
+  width: min(350px, calc(100% - 16px));
+  max-height: calc(100% - 64px);
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid var(--tf-border-default);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-bg-surface);
+  color: var(--tf-text-primary);
+  font-size: 12px;
+}
+
+.chart-overlay-popover label {
+  display: grid;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.chart-overlay-popover select {
+  width: 100%;
+  min-width: 0;
+}
+
+.chart-overlay-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+
+.chart-overlay-filters label:has(input) {
+  display: flex;
+  align-self: end;
+  min-height: 30px;
+}
+
+.chart-overlay-popover dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 10px;
+  margin: 10px 0 0;
+}
+
+.chart-overlay-popover dt {
+  color: var(--tf-text-secondary);
+}
+
+.chart-overlay-popover dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-overlay-field {
+  display: contents;
+}
+
+.session-indicator-window {
+  grid-column: 1 / -1;
 }

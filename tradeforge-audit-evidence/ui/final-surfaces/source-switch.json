@@ -1,0 +1,52 @@
+{
+  "responses": [
+    {
+      "phase": "initial",
+      "symbol": "EURUSD",
+      "source": "DUKASCOPY_SAVED",
+      "frame": "M5",
+      "http": 200
+    },
+    {
+      "phase": "initial",
+      "symbol": "GBPUSD",
+      "source": "DUKASCOPY_SAVED",
+      "frame": "M5",
+      "http": 404
+    },
+    {
+      "phase": "unavailable",
+      "symbol": "GBPUSD",
+      "source": "MT5_SAVED",
+      "frame": "M5",
+      "http": 404
+    },
+    {
+      "phase": "unavailable",
+      "symbol": "EURUSD",
+      "source": "MT5_SAVED",
+      "frame": "M5",
+      "http": 404
+    },
+    {
+      "phase": "restored",
+      "symbol": "GBPUSD",
+      "source": "DUKASCOPY_SAVED",
+      "frame": "M5",
+      "http": 404
+    },
+    {
+      "phase": "restored",
+      "symbol": "EURUSD",
+      "source": "DUKASCOPY_SAVED",
+      "frame": "M5",
+      "http": 200
+    }
+  ],
+  "primaryRestored": {
+    "http": 200,
+    "feed": "dukascopy-bi5-v2",
+    "count": 12,
+    "visible": true
+  }
+}

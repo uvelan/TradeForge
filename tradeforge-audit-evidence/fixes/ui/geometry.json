@@ -1,0 +1,450 @@
+[
+  {
+    "width": 1440,
+    "height": 900,
+    "zoom": 1,
+    "geometry": {
+      "screen": {
+        "width": 1440,
+        "height": 900,
+        "ratio": 1
+      },
+      "zone": {
+        "x": 109,
+        "y": 196.5,
+        "width": 981,
+        "height": 555.5,
+        "top": 196.5,
+        "right": 1090,
+        "bottom": 752,
+        "left": 109
+      },
+      "scrollHeight": 556,
+      "clientHeight": 556,
+      "panes": [
+        {
+          "x": 109,
+          "y": 260.5,
+          "width": 490,
+          "height": 213.25,
+          "top": 260.5,
+          "right": 599,
+          "bottom": 473.75,
+          "left": 109,
+          "hit": true,
+          "canvas": 7,
+          "plotHeight": 184
+        },
+        {
+          "x": 601,
+          "y": 260.5,
+          "width": 489,
+          "height": 213.25,
+          "top": 260.5,
+          "right": 1090,
+          "bottom": 473.75,
+          "left": 601,
+          "hit": true,
+          "canvas": 7,
+          "plotHeight": 184
+        },
+        {
+          "x": 110,
+          "y": 538.75,
+          "width": 489,
+          "height": 213.25,
+          "top": 538.75,
+          "right": 599,
+          "bottom": 752,
+          "left": 110,
+          "hit": true,
+          "canvas": 7,
+          "plotHeight": 184
+        },
+        {
+          "x": 601,
+          "y": 538.75,
+          "width": 489,
+          "height": 213.25,
+          "top": 538.75,
+          "right": 1090,
+          "bottom": 752,
+          "left": 601,
+          "hit": true,
+          "canvas": 7,
+          "plotHeight": 184
+        }
+      ]
+    },
+    "actions": [
+      {
+        "text": "Dock left",
+        "top": 422.25,
+        "right": 656.8125,
+        "bottom": 458.25,
+        "left": 558.109375,
+        "hit": true
+      },
+      {
+        "text": "Dock right",
+        "top": 422.25,
+        "right": 767.90625,
+        "bottom": 458.25,
+        "left": 660.8125,
+        "hit": true
+      },
+      {
+        "text": "Collapse inspector",
+        "top": 422.25,
+        "right": 906.46875,
+        "bottom": 458.25,
+        "left": 771.90625,
+        "hit": true
+      },
+      {
+        "text": "Reset layout",
+        "top": 462.25,
+        "right": 675.59375,
+        "bottom": 498.25,
+        "left": 558.109375,
+        "hit": true
+      }
+    ]
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "zoom": 1,
+    "geometry": {
+      "screen": {
+        "width": 1366,
+        "height": 768,
+        "ratio": 1
+      },
+      "zone": {
+        "x": 109,
+        "y": 196.5,
+        "width": 907,
+        "height": 444.625,
+        "top": 196.5,
+        "right": 1016,
+        "bottom": 641.125,
+        "left": 109
+      },
+      "scrollHeight": 445,
+      "clientHeight": 445,
+      "panes": [
+        {
+          "x": 109,
+          "y": 260.5,
+          "width": 453,
+          "height": 157.8125,
+          "top": 260.5,
+          "right": 562,
+          "bottom": 418.3125,
+          "left": 109,
+          "hit": true,
+          "canvas": 7,
+          "plotHeight": 128
+        },
+        {
+          "x": 564,
+          "y": 260.5,
+          "width": 452,
+          "height": 157.8125,
+          "top": 260.5,
+          "right": 1016,
+          "bottom": 418.3125,
+          "left": 564,
+          "hit": true,
+          "canvas": 7,
+          "plotHeight": 128
+        },
+        {
+          "x": 110,
+          "y": 483.3125,
+          "width": 452,
+          "height": 157.8125,
+          "top": 483.3125,
+          "right": 562,
+          "bottom": 641.125,
+          "left": 110,
+          "hit": true,
+          "canvas": 7,
+          "plotHeight": 128
+        },
+        {
+          "x": 564,
+          "y": 483.3125,
+          "width": 452,
+          "height": 157.8125,
+          "top": 483.3125,
+          "right": 1016,
+          "bottom": 641.125,
+          "left": 564,
+          "hit": true,
+          "canvas": 7,
+          "plotHeight": 128
+        }
+      ]
+    },
+    "actions": [
+      {
+        "text": "Dock left",
+        "top": 422.25,
+        "right": 582.8125,
+        "bottom": 458.25,
+        "left": 484.109375,
+        "hit": true
+      },
+      {
+        "text": "Dock right",
+        "top": 422.25,
+        "right": 693.90625,
+        "bottom": 458.25,
+        "left": 586.8125,
+        "hit": true
+      },
+      {
+        "text": "Collapse inspector",
+        "top": 422.25,
+        "right": 832.46875,
+        "bottom": 458.25,
+        "left": 697.90625,
+        "hit": true
+      },
+      {
+        "text": "Reset layout",
+        "top": 462.25,
+        "right": 601.59375,
+        "bottom": 498.25,
+        "left": 484.109375,
+        "hit": true
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "zoom": 1,
+    "geometry": {
+      "screen": {
+        "width": 1280,
+        "height": 720,
+        "ratio": 1
+      },
+      "zone": {
+        "x": 109,
+        "y": 196.5,
+        "width": 821,
+        "height": 403.5,
+        "top": 196.5,
+        "right": 930,
+        "bottom": 600,
+        "left": 109
+      },
+      "scrollHeight": 404,
+      "clientHeight": 404,
+      "panes": [
+        {
+          "x": 109,
+          "y": 260.5,
+          "width": 410,
+          "height": 137.25,
+          "top": 260.5,
+          "right": 519,
+          "bottom": 397.75,
+          "left": 109,
+          "hit": true,
+          "canvas": 7,
+          "plotHeight": 108
+        },
+        {
+          "x": 521,
+          "y": 260.5,
+          "width": 409,
+          "height": 137.25,
+          "top": 260.5,
+          "right": 930,
+          "bottom": 397.75,
+          "left": 521,
+          "hit": true,
+          "canvas": 7,
+          "plotHeight": 108
+        },
+        {
+          "x": 110,
+          "y": 462.75,
+          "width": 409,
+          "height": 137.25,
+          "top": 462.75,
+          "right": 519,
+          "bottom": 600,
+          "left": 110,
+          "hit": true,
+          "canvas": 7,
+          "plotHeight": 108
+        },
+        {
+          "x": 521,
+          "y": 462.75,
+          "width": 409,
+          "height": 137.25,
+          "top": 462.75,
+          "right": 930,
+          "bottom": 600,
+          "left": 521,
+          "hit": true,
+          "canvas": 7,
+          "plotHeight": 108
+        }
+      ]
+    },
+    "actions": [
+      {
+        "text": "Dock left",
+        "top": 422.25,
+        "right": 496.8125,
+        "bottom": 458.25,
+        "left": 398.109375,
+        "hit": true
+      },
+      {
+        "text": "Dock right",
+        "top": 422.25,
+        "right": 607.90625,
+        "bottom": 458.25,
+        "left": 500.8125,
+        "hit": true
+      },
+      {
+        "text": "Collapse inspector",
+        "top": 422.25,
+        "right": 746.46875,
+        "bottom": 458.25,
+        "left": 611.90625,
+        "hit": true
+      },
+      {
+        "text": "Reset layout",
+        "top": 462.25,
+        "right": 515.59375,
+        "bottom": 498.25,
+        "left": 398.109375,
+        "hit": true
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "zoom": 1.25,
+    "geometry": {
+      "screen": {
+        "width": 1024,
+        "height": 576,
+        "ratio": 1.25
+      },
+      "zone": {
+        "x": 108.80000305175781,
+        "y": 231.3000030517578,
+        "width": 565.4000244140625,
+        "height": 324.70001220703125,
+        "top": 231.3000030517578,
+        "right": 674.2000274658203,
+        "bottom": 556.0000152587891,
+        "left": 108.80000305175781
+      },
+      "scrollHeight": 325,
+      "clientHeight": 325,
+      "panes": [
+        {
+          "x": 108.80000305175781,
+          "y": 295.3000183105469,
+          "width": 305.5,
+          "height": 97.8499984741211,
+          "top": 295.3000183105469,
+          "right": 414.3000030517578,
+          "bottom": 393.15001678466797,
+          "left": 108.80000305175781,
+          "hit": true,
+          "canvas": 7,
+          "plotHeight": 68
+        },
+        {
+          "x": 416.1000061035156,
+          "y": 295.3000183105469,
+          "width": 258.1000061035156,
+          "height": 97.8499984741211,
+          "top": 295.3000183105469,
+          "right": 674.2000122070312,
+          "bottom": 393.15001678466797,
+          "left": 416.1000061035156,
+          "hit": true,
+          "canvas": 7,
+          "plotHeight": 68
+        },
+        {
+          "x": 109.5999984741211,
+          "y": 458.1499938964844,
+          "width": 304.70001220703125,
+          "height": 97.8499984741211,
+          "top": 458.1499938964844,
+          "right": 414.30001068115234,
+          "bottom": 555.9999923706055,
+          "left": 109.5999984741211,
+          "hit": true,
+          "canvas": 7,
+          "plotHeight": 68
+        },
+        {
+          "x": 416.1000061035156,
+          "y": 458.1499938964844,
+          "width": 258.1000061035156,
+          "height": 97.8499984741211,
+          "top": 458.1499938964844,
+          "right": 674.2000122070312,
+          "bottom": 555.9999923706055,
+          "left": 416.1000061035156,
+          "hit": true,
+          "canvas": 7,
+          "plotHeight": 68
+        }
+      ]
+    },
+    "actions": [
+      {
+        "text": "Dock left",
+        "top": 421.3500061035156,
+        "right": 241.2375030517578,
+        "bottom": 457.3500061035156,
+        "left": 142.9250030517578,
+        "hit": true
+      },
+      {
+        "text": "Dock right",
+        "top": 421.3500061035156,
+        "right": 351.9250030517578,
+        "bottom": 457.3500061035156,
+        "left": 245.2375030517578,
+        "hit": true
+      },
+      {
+        "text": "Collapse inspector",
+        "top": 421.3500061035156,
+        "right": 490.0875244140625,
+        "bottom": 457.3500061035156,
+        "left": 355.9250183105469,
+        "hit": true
+      },
+      {
+        "text": "Reset layout",
+        "top": 461.3500061035156,
+        "right": 260.0125045776367,
+        "bottom": 497.3500061035156,
+        "left": 142.9250030517578,
+        "hit": true
+      }
+    ]
+  }
+]

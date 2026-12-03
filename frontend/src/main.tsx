@@ -1,8 +1,8 @@
 import './local-fonts.css';
+import './scrollbars.css';
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import './tokens.css';
-import './obsidian.css';
 import App from './App';
 import DecisionReview from './DecisionReview';
 import {TimezoneProvider} from './timezone';

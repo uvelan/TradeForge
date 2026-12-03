@@ -1,0 +1,63 @@
+{
+  "browser": "159.0.8154.6",
+  "steps": {
+    "bookmark": {
+      "session": "a6c5704d6b0d84b9ad8a64736ca3ec22f831ed4e8161761c2db5cc45a57d8e72",
+      "marker": {
+        "position": 5,
+        "bookmarks": [
+          5
+        ],
+        "selected": {
+          "view": "primary",
+          "time": 1763040300
+        }
+      },
+      "original": "6 / 12 2025-11-13T13:30:00.000Z",
+      "restored": "6 / 12 2025-11-13T13:30:00.000Z"
+    },
+    "journal": {
+      "entry": "CHART-00001",
+      "snapshot": "3ceb25266ab4acd7a460828f678fed898b1217929da945eb8724bf9b7c965579",
+      "replay": {
+        "session_id": "a6c5704d6b0d84b9ad8a64736ca3ec22f831ed4e8161761c2db5cc45a57d8e72",
+        "position": 5,
+        "view": "primary",
+        "time": 1763040300
+      },
+      "lanes": [
+        {
+          "role": "primary",
+          "symbol": "EURUSD",
+          "timeframe": "M5",
+          "feed_id": "dukascopy-bi5-v2",
+          "price_basis": "BID",
+          "partitions": [
+            {
+              "id": "55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d",
+              "sha256": "a6a0d7ee85e62b4947e9b0735d31ed4985871d0cb90d2efb8c621f7d14b63e41"
+            }
+          ],
+          "bar_times": [
+            1763038800,
+            1763039100,
+            1763039400,
+            1763039700,
+            1763040000,
+            1763040300
+          ],
+          "last_bar": {
+            "time": 1763040300,
+            "open": 1.16204,
+            "high": 1.16213,
+            "low": 1.16151,
+            "close": 1.16152
+          },
+          "ohlc_sha256": "d7c74d24efe38346c14d48367d09506b23089e4dd20cb06afaa4bce9006f149c"
+        }
+      ],
+      "restored": "6 / 12 2025-11-13T13:30:00.000Z"
+    }
+  },
+  "error": null
+}

@@ -1,0 +1,96 @@
+K:\Projects\TradeForge\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{
+  "api_parquet_opens": 2,
+  "worker_open_count_and_peak_bytes": [
+    [
+      2,
+      83791872
+    ]
+  ],
+  "seconds": 3.0869691999996576,
+  "process_peak_bytes": 150118400,
+  "recipe": {
+    "evaluator_version": 6,
+    "purpose": "HISTORICAL_SIMULATION",
+    "selection_id": "WORKSPACE",
+    "selection_fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+    "strategy_id": "ST-517fedbb088540bd91437f85918d73a2",
+    "strategy_version_id": "SV-744f6ea8ee244d0cb8c3e9f9bddead9a",
+    "configuration_fingerprint": "f8b850e6108bf37c308c66e22e243ffa0b0e79f1af35bf2117bbb62a0d1acd5b",
+    "partitions": [
+      "55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d",
+      "42d67cb27e0d1b3554cd2f787b4d3268f8fdd9b022a520e2ce68477a2b1f6ca4"
+    ],
+    "warmup_start": 1763038800,
+    "evaluation_start": 1763042400,
+    "cutoff": 1763046000
+  },
+  "decisions": [
+    {
+      "id": "HD-37f2b2701412a0be097645d87871485d1fa932114166f3146df08a2e829c1816",
+      "attempt_id": "ATT-4794d50d63d542027c19fb4564fc2379a789d205012a007f854290a758117565",
+      "state": "INVALIDATED",
+      "cutoff": 1763046000,
+      "reason": "EXPLICIT_INVALIDATION",
+      "available_at": 1763046000
+    }
+  ],
+  "positions": [],
+  "binding": {
+    "policy": "RECORDED_STRATEGY_POSITION_V1",
+    "run_id": "HR-4205b5f31eba858f09106aab242a4752263a4d1c4522dfb4a1b17ef58f488cae",
+    "symbol": "EURUSD",
+    "feed": "dukascopy-bi5-v2",
+    "basis": "BID_ASK_UNITS",
+    "start": 1763038800,
+    "end": 1763046000,
+    "sources": [
+      {
+        "partition": {
+          "id": "713b347197c528d5d92242630e3369924152e83e7e9728079ef22a39c32170e2",
+          "sha256": "ca71608096bb6ec870c2a621d761910f0d9a45d7d9ce7fe9e99569ef983e6276"
+        },
+        "source_sha256": "2f47bcb14e0a2c4dcd6d65eb819b85f1b5168b656d1f5f67c3dcd2240569f014",
+        "start": 1763038800,
+        "end": 1763042400
+      },
+      {
+        "partition": {
+          "id": "8c201493b65ef8c53da08c0ba53cbb54b6d435d0ff33a38365e13fdbd42f5a02",
+          "sha256": "6944703b23da14f4727177baab237abc04c36cb502a2f95db97e4493dd11e5c8"
+        },
+        "source_sha256": "9d40aa3147d93e6daa2218933877adb9471dc02ff08b19fc0d272f1eb781688f",
+        "start": 1763042400,
+        "end": 1763046000
+      }
+    ],
+    "delay_ms": 0,
+    "spread": "OBSERVED_BID_ASK",
+    "slippage_bps": 0.0,
+    "declared_commission_bps": 0.0,
+    "quantity_unit": "FRACTION_OF_INITIAL_POSITION",
+    "max_gap_ms": 60000,
+    "calendar": "DUKASCOPY_FX_NY17_V1"
+  },
+  "unverified_intervals_ms": [
+    [
+      1763038800000,
+      1763038800089
+    ],
+    [
+      1763045999826,
+      1763046000000
+    ]
+  ],
+  "intervals": [
+    {
+      "start_ms": 1763038800089,
+      "end_ms": 1763045999825
+    }
+  ],
+  "observed_quotes": 8636,
+  "parquet_reads": 2,
+  "bi5_reads": 2
+}
+exit=0

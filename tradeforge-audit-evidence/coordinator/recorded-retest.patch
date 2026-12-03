@@ -1,0 +1,33 @@
+--- recorded-e2e\recorded-workspace.spec.ts
++++ temporary copy
+@@ -5,7 +5,7 @@
+ import {resolve} from 'node:path';
+ import {installProbe} from '../e2e/workspace-probe';
+ 
+-const directory=resolve('../storage/t06-input');
++const directory="K:/Projects/TradeForge/storage/t06-input";
+ const source='DUKASCOPY_SAVED',feed='dukascopy-bi5-v2';
+ const pins=[
+   ['2f47bcb14e0a2c4dcd6d65eb819b85f1b5168b656d1f5f67c3dcd2240569f014','55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d','a6a0d7ee85e62b4947e9b0735d31ed4985871d0cb90d2efb8c621f7d14b63e41'],
+@@ -37,7 +37,7 @@
+     expect(receipt.source.sha256).toBe(pin);
+     expect(receipt.candle_datasets).toContainEqual(expect.objectContaining({timeframe:'M5',price_basis:'BID',id,sha256}));
+   }
+-  const {bars}=JSON.parse(execFileSync(resolve('../.venv/Scripts/python.exe'),
++  const {bars}=JSON.parse(execFileSync("K:/Projects/TradeForge/.venv/Scripts/python.exe",
+     ['-m','scripts.u01_recorded_quotes','--source',directory],{cwd:resolve('..'),encoding:'utf8'})) as {bars:Bar[]};
+   const partitions=pins.map(([,id,sha256])=>({id,sha256}));
+   const start=Date.parse('2025-11-13T13:00:00Z')/1000, end=start+7200;
+@@ -98,7 +98,11 @@
+   await selector.selectOption('MT5_SAVED');
+   expect((await unavailable).status()).toBe(404);
+   await expect.poll(read).toEqual([]);
+-  const restored=page.waitForResponse(r=>r.url().includes('/market/candles?')&&r.url().includes(source));
++  const restored=page.waitForResponse(r=>{
++    const url=new URL(r.url());
++    return url.pathname.endsWith('/market/candles') && url.searchParams.get('source')===source
++      && url.searchParams.get('symbol')==='EURUSD' && url.searchParams.get('timeframe')==='M5';
++  });
+   await selector.selectOption(source);
+   expect(await (await restored).json()).toMatchObject({source,synthetic:false,price_basis:'BID',feed_id:feed,partitions});
+   for(let cycle=0;cycle<100;cycle++){

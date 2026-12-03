@@ -1,0 +1,206 @@
+{
+  "browser": "159.0.8154.6",
+  "checks": {
+    "UI-01.page": {
+      "stored": "lab",
+      "navPage": "Strategy Lab"
+    },
+    "UI-02.terminal-tab": {
+      "stored": "watchlist",
+      "selected": "true"
+    },
+    "SET-05.preset-new-name": [
+      "Audit conflict",
+      "Audit renamed"
+    ],
+    "SET-06.panel-watchlist-size": {
+      "measure": "width",
+      "initial": 318,
+      "after": 218,
+      "reloaded": 218,
+      "css": "220px",
+      "changed": true
+    },
+    "SET-06.panel-watchlist": {
+      "hidden": true,
+      "reloadHidden": true,
+      "restored": true
+    },
+    "SET-06.panel-toolbar-size": {
+      "measure": "height",
+      "initial": 42,
+      "after": 112,
+      "reloaded": 112,
+      "css": "112px",
+      "changed": true
+    },
+    "SET-06.panel-toolbar": {
+      "hidden": true,
+      "reloadHidden": true,
+      "restored": true
+    },
+    "SET-06.panel-inspector-size": {
+      "measure": "width",
+      "initial": 218,
+      "after": 278,
+      "reloaded": 278,
+      "css": "280px",
+      "changed": true
+    },
+    "SET-06.panel-inspector": {
+      "hidden": true,
+      "reloadHidden": true,
+      "restored": true
+    },
+    "SET-06.panel-tools-size": {
+      "measure": "width",
+      "initial": 48,
+      "after": 68,
+      "reloaded": 68,
+      "css": "68px",
+      "changed": true
+    },
+    "SET-06.panel-tools": {
+      "hidden": true,
+      "reloadHidden": true,
+      "restored": true
+    },
+    "SET-10.view-2-symbol": {
+      "choice": "GBPUSD",
+      "requested": "?symbol=GBPUSD&timeframe=H1&source=DEMO&limit=600&include_latest=false",
+      "canvas": 7
+    },
+    "SET-10.view-2-timeframe": {
+      "choice": "M15",
+      "requested": "?symbol=GBPUSD&timeframe=M15&source=DEMO&limit=600&include_latest=false",
+      "canvas": 7
+    },
+    "SET-10.view-3-symbol": {
+      "choice": "USDJPY",
+      "requested": "?symbol=USDJPY&timeframe=M15&source=DEMO&limit=600&include_latest=false",
+      "canvas": 7
+    },
+    "SET-10.view-3-timeframe": {
+      "choice": "M30",
+      "requested": "?symbol=USDJPY&timeframe=M30&source=DEMO&limit=600&include_latest=false",
+      "canvas": 7
+    },
+    "SET-10.view-4-symbol": {
+      "choice": "XAUUSD",
+      "requested": "?symbol=XAUUSD&timeframe=H4&source=DEMO&limit=600&include_latest=false",
+      "canvas": 7
+    },
+    "SET-10.view-4-timeframe": {
+      "choice": "H1",
+      "requested": "?symbol=XAUUSD&timeframe=H1&source=DEMO&limit=600&include_latest=false",
+      "canvas": 7
+    },
+    "SET-11.link-instrument": {
+      "original": "GBPUSD",
+      "linked": "USDJPY",
+      "restoredStandalone": "GBPUSD"
+    },
+    "SET-11.link-timeframe": {
+      "original": "M15",
+      "linked": "M30",
+      "restoredStandalone": "M15"
+    },
+    "SET-11.link-crosshair": {
+      "initial": {
+        "cursor": 0,
+        "range": 0,
+        "primary": {
+          "from": 554.5,
+          "to": 602
+        },
+        "peer": {
+          "from": 554.5,
+          "to": 602
+        }
+      },
+      "after": {
+        "cursor": 2,
+        "range": 0,
+        "primary": {
+          "from": 554.5,
+          "to": 602
+        },
+        "peer": {
+          "from": 554.5,
+          "to": 602
+        }
+      },
+      "peerChanged": false,
+      "delta": 2
+    },
+    "SET-11.link-range": {
+      "initial": {
+        "cursor": 0,
+        "range": 0,
+        "primary": {
+          "from": 554.5,
+          "to": 602
+        },
+        "peer": {
+          "from": 554.5,
+          "to": 602
+        }
+      },
+      "after": {
+        "cursor": 0,
+        "range": 1,
+        "primary": {
+          "from": 370,
+          "to": 460
+        },
+        "peer": {
+          "from": 391.25,
+          "to": 438.75
+        }
+      },
+      "peerChanged": true,
+      "delta": 1
+    },
+    "SET-11.link-zoom": {
+      "initial": {
+        "cursor": 0,
+        "range": 0,
+        "primary": {
+          "from": 554.5,
+          "to": 602
+        },
+        "peer": {
+          "from": 554.5,
+          "to": 602
+        }
+      },
+      "after": {
+        "cursor": 0,
+        "range": 0,
+        "primary": {
+          "from": 557.6164259090908,
+          "to": 600.707335
+        },
+        "peer": {
+          "from": 556.7045454545455,
+          "to": 599.7954545454545
+        }
+      },
+      "peerChanged": true,
+      "delta": 0
+    },
+    "SET-11.link-replay": {
+      "off": "off",
+      "on": "on",
+      "offViews": [],
+      "onViews": [
+        {
+          "view": "2",
+          "symbol": "GBPUSD",
+          "timeframe": "M30"
+        }
+      ]
+    }
+  },
+  "errors": []
+}

@@ -85,11 +85,17 @@ test("MT5 live SSE pushes same-bar revisions, new bars, and quotes, falls back w
         },
       });
     }
+    if (url.includes("/market/mt5/depth")) {
+      const symbol = new URL(url).searchParams.get("symbol") ?? "EURUSD";
+      return route.fulfill({ json: { source: "MT5", symbol, supported: true, digits: 5,
+        as_of: "2023-11-15T01:15:00Z", bids: [{ price: 1.0841, volume: 2 }],
+        asks: [{ price: 1.0842, volume: 3 }] } });
+    }
     if (url.includes("/market/quote")) {
       quotePollRequests++;
       const sym = new URL(url).searchParams.get("symbol") ?? "EURUSD";
       const bid = sym === "GBPUSD" ? 1.27111 : sym === "USDJPY" ? 151.111 : sym === "XAUUSD" ? 2650.11 : 1.0841;
-      return route.fulfill({ json: { source: "MT5", synthetic: false, symbol: sym, bid, ask: bid + 0.0001, stale: false } });
+      return route.fulfill({ json: { source: "MT5", synthetic: false, symbol: sym, bid, ask: bid + 0.0001, as_of: "2023-11-15T01:15:00Z", stale: false } });
     }
     if (url.includes("/replay/sessions") && method === "POST") {
       return route.fulfill({

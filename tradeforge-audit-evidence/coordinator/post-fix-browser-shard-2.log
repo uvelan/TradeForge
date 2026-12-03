@@ -1,0 +1,69 @@
+
+> e2e
+> playwright test --shard=2/3 --timeout=75000 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-2-4482 --reporter=list
+
+[WebServer] INFO:     Started server process [9940]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8482 (Press CTRL+C to quit)
+[WebServer] (node:32824) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 52 tests using 1 worker, shard 2 of 3
+
+(node:25712) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 e2e\journal-filters.spec.ts:3:1 › journal filters a tagged question without classifying it as a pass (22.8s)
+  ok  2 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=false, release A, outcome=open (11.9s)
+  ok  3 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=false, release A, outcome=reject (7.8s)
+  ok  4 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=false, release A, outcome=leave (3.2s)
+  ok  5 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=false, release B, outcome=open (3.5s)
+  ok  6 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=false, release B, outcome=reject (4.1s)
+  ok  7 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=false, release B, outcome=leave (8.4s)
+  ok  8 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=true, release A, outcome=open (8.9s)
+  ok  9 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=true, release A, outcome=reject (4.7s)
+  ok 10 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=true, release A, outcome=leave (6.5s)
+  ok 11 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=true, release B, outcome=open (5.0s)
+  ok 12 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=true, release B, outcome=reject (5.3s)
+  ok 13 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=true, release B, outcome=leave (7.3s)
+  ok 14 e2e\learning-drill.spec.ts:3:1 › a blind SMT answer is revealed after reasoning is saved and linked to the journal (7.8s)
+  ok 15 e2e\liquidity-active.spec.ts:3:1 › unchanged live liquidity remains on chart beyond the revision page (6.4s)
+  ok 16 e2e\london-range-coverage.spec.ts:8:3 › London date report shows paired gap opens without changing the verdict (GMT) (3.4s)
+  ok 17 e2e\london-range-coverage.spec.ts:8:3 › London date report shows paired gap opens without changing the verdict (BST) (5.2s)
+  ok 18 e2e\mt5-stream.spec.ts:3:1 › MT5 live SSE pushes same-bar revisions, new bars, and quotes, falls back without overlap, and isolates late events on replay or source switch (13.6s)
+  ok 19 e2e\named-layout.spec.ts:3:1 › a restored four-pane layout keeps independent studies, colours and linking (16.3s)
+  ok 20 e2e\named-layout.spec.ts:28:1 › captures and resets density and panel preferences while accepting older presets (30.2s)
+  ok 21 e2e\named-layout.spec.ts:74:53 › Layout actions and all four charts fit at 1440×900 (21.9s)
+  ok 22 e2e\named-layout.spec.ts:74:53 › Layout actions and all four charts fit at 1366×768 (9.4s)
+  ok 23 e2e\offline-shell.spec.ts:4:3 › local fonts and keyboard navigation at 320px (13.3s)
+  ok 24 e2e\offline-shell.spec.ts:4:3 › local fonts and keyboard navigation at 375px (13.3s)
+  ok 25 e2e\offline-shell.spec.ts:4:3 › local fonts and keyboard navigation at 768px (11.2s)
+  ok 26 e2e\offline-shell.spec.ts:4:3 › local fonts and keyboard navigation at 1440px (10.7s)
+  ok 27 e2e\panel-resize.spec.ts:4:1 › desktop panels resize via drag and keyboard, dock left/right, collapse/restore/reset, clamp to viewport, and preserve chart on phone (22.8s)
+  ok 28 e2e\recorded-review-identity.spec.ts:47:1 › a checksum failure cannot leave the previous package review on screen (4.8s)
+  ok 29 e2e\replay-incremental.spec.ts:3:1 › incremental replay matches full rebuild across gaps, static H1 pane, rewind, large seek, pan/zoom, and drawings (13.8s)
+  ok 30 e2e\research.spec.ts:4:1 › pre-trade export lists eligible plans and clears a selection closed in another session (8.4s)
+  ok 31 e2e\research.spec.ts:35:1 › opens the research dashboard, replays demo bars, and links to the preserved catalog (8.6s)
+  ok 32 e2e\research.spec.ts:54:1 › shows a saved background SMT watch and stops it from Market Terminal (11.0s)
+  ok 33 e2e\research.spec.ts:77:1 › navigates by keyboard and moves recorded signal evidence into a persisted draft (22.7s)
+  ok 34 e2e\research.spec.ts:141:36 › persists a trendline and resumes a frozen replay checkpoint (29.7s)
+  ok 35 e2e\research.spec.ts:141:36 › persists a trendline and resumes replay during delayed analytical and persistence responses (45.6s)
+  ok 36 e2e\research.spec.ts:275:1 › a delayed drawing save cannot select a drawing in a different chart scope (16.3s)
+  ok 37 e2e\research.spec.ts:310:1 › links four chart views and opens a saved simulation after reload (24.9s)
+  ok 38 e2e\saved-scans.spec.ts:5:3 › SMT scan keyboard evidence and unavailable exact replay at 320 (9.5s)
+  ok 39 e2e\saved-scans.spec.ts:5:3 › SMT scan keyboard evidence and unavailable exact replay at 375 (11.2s)
+  ok 40 e2e\saved-scans.spec.ts:5:3 › SMT scan keyboard evidence and unavailable exact replay at 768 (7.1s)
+  ok 41 e2e\saved-scans.spec.ts:5:3 › SMT scan keyboard evidence and unavailable exact replay at 1440 (8.5s)
+  ok 42 e2e\scan-export.spec.ts:4:1 › page two exports the inspected rows and provenance; pending and failed pages cannot export (14.2s)
+  ok 43 e2e\smt-causal.spec.ts:3:1 › strict SMT ignores stale pair responses and rewinds a frozen pair (33.2s)
+  ok 44 e2e\smt-causal.spec.ts:92:1 › background SMT labels degraded coverage and ignores a stale poll (19.4s)
+  ok 45 e2e\statement-reconciliation.spec.ts:4:1 › inspect a redacted period, its reversal and corrected source rows after reload (10.5s)
+  ok 46 e2e\strategy-builder.spec.ts:5:1 › validates nested rules and saves immutable strategy revisions (19.4s)
+  ok 47 e2e\strategy-builder.spec.ts:60:1 › requires reloading before a stale editor can overwrite a concurrent revision (7.1s)
+  ok 48 e2e\strategy-builder.spec.ts:82:1 › requires an explicit fixed price and preserves CRT family binding (18.2s)
+  ok 49 e2e\strategy-builder.spec.ts:128:1 › requires the tracked CRT and confirmed SMT aliases for dependent triggers (13.8s)
+  ok 50 e2e\strategy-builder.spec.ts:162:1 › acknowledges committed create and revision despite failed refreshes (5.8s)
+  ok 51 e2e\strategy-builder.spec.ts:227:1 › retains contiguous history after a save and restores paging at a stale reload gap (9.6s)
+  ok 52 e2e\strategy-builder.spec.ts:271:1 › retries an unavailable strategy library after reopening (5.2s)
+
+  52 passed (11.8m)

@@ -3,9 +3,25 @@ import { expect, test } from "@playwright/test";
 const endpoint = "/research/api/strategies/v1";
 
 test("validates nested rules and saves immutable strategy revisions", async ({ page }, info) => {
+  // Exercise a draft containing the string value emitted by the earlier editor.
+  await page.route("**/strategies/v1/templates",async route=>{
+    const response=await route.fetch();
+    const templates=await response.json();
+    templates.find((item:{id:string})=>item.id==="bearish").definition.indicators[0].settings.history_bars="2000";
+    await route.fulfill({response,json:templates});
+  });
   await page.goto("/");
   await page.getByRole("button", { name: "Strategy Builder", exact: true }).click();
   await page.getByRole("button", { name: "Use Bearish CRT / SMT template" }).click();
+  const crt = page.locator("details.strategy-subgroup").filter({has: page.locator("summary", {hasText: /^CRT v/})}).first();
+  await crt.locator("summary").click();
+  const history = crt.getByRole("combobox", {name:"history bars",exact:true});
+  await expect(history).toBeEnabled();
+  await history.selectOption("2000");
+  await expect(history).toHaveValue("2000");
+  await expect(history).toBeDisabled();
+  await expect(history.locator('option[value="10000"]')).toHaveCount(0);
+  await crt.locator("summary").click();
   const name = "Nested evidence strategy";
   await page.getByLabel("Strategy name").fill(name);
   const context = page.getByRole("region", { name: "context phase" });

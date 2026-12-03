@@ -39,11 +39,15 @@ def test_paper_compare_and_append(client,journey):
     def post(command):
         return client.post(path+"/actions",json=command)
     assert client.get(path).json()["events"]==[]
+    eligible="/api/trades?pre_trade_eligible=true"
+    assert trade["id"] in [row["id"] for row in client.get(eligible).json()]
     with ThreadPoolExecutor(2) as pool:
         replies=list(pool.map(post,[cmd,cmd]))
     a,b=replies
     assert a.status_code==b.status_code==200,a.text
     assert a.json()==b.json()
+    assert trade["id"] not in [row["id"] for row in client.get(eligible).json()]
+    assert trade["id"] in [row["id"] for row in client.get("/api/trades").json()]
     assert (a.json()["side"],a.json()["event"]["price_units"],a.json()["quote"]["source_order"])==("ASK",112007,2)
     assert post(cmd|{"quantity_eur":900}).status_code==409
     assert client.post("/api/trades/"+trade["id"]+"/decline",json={"reason":"Retrospective no trade"}).status_code==409

@@ -80,3 +80,23 @@ def test_risk_buy_and_sell_validity(plan):
     sell=evaluate(TradePlan(**{**plan,'direction':'SELL','entry':'1.08500','stop':'1.08700','target':'1.08100'}))
     assert buy['maximum_planned_loss_usd']==sell['maximum_planned_loss_usd']=='50.00'
     assert buy['reward_risk']=='2.00'
+
+def test_trade_journal_pages_saved_outcomes_with_stable_cursor(client, plan):
+    closed = client.post("/api/trades", json=plan).json()
+    active = client.post("/api/trades", json=plan).json()
+    outcome = client.post(f"/api/trades/{closed['id']}/close", json={
+        "pnl_usd": "100.00", "result_r": "2", "notes": "Recorded paper result",
+    }).json()["outcome"]
+
+    first = client.get("/api/journal/trade-decisions?limit=1").json()
+    assert len(first["items"]) == 1
+    assert first["next_cursor"] == first["items"][0]["id"]
+    second = client.get("/api/journal/trade-decisions", params={
+        "limit": 1, "before": first["next_cursor"],
+    }).json()
+    combined = {item["id"]: item for item in first["items"] + second["items"]}
+    assert set(combined) == {closed["id"], active["id"]}
+    assert combined[closed["id"]]["outcome"]["recorded_at"] == outcome["recorded_at"]
+    assert combined[active["id"]]["outcome"] is None
+    assert second["next_cursor"] is None
+    assert client.get("/api/journal/trade-decisions?before=missing").status_code == 404

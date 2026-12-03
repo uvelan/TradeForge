@@ -1,0 +1,59 @@
+{
+  "browser": "159.0.8154.6",
+  "steps": {
+    "create-plan-revise": {
+      "id": "TD-22C19682F3A4",
+      "unsavedReopen": "Audit revision changes the management instruction.",
+      "management": [
+        [
+          2,
+          "Audit revision changes the management instruction."
+        ],
+        [
+          1,
+          "No automatic execution. Manual exit at planned levels."
+        ]
+      ]
+    },
+    "plan-outcome": {
+      "escapeDismisses": false,
+      "status": "CLOSED",
+      "outcome": {
+        "trade_id": "TD-22C19682F3A4",
+        "pnl_usd": "100",
+        "result_r": "2",
+        "notes": "Audit manual journal only.",
+        "recorded_at": "2026-12-02T15:36:09.729Z"
+      }
+    },
+    "plan-decline": {
+      "id": "TD-D2C32F713D06",
+      "status": "CANCELLED",
+      "outcome": null,
+      "cancelStatus": "PLANNED"
+    },
+    "ai-package-and-review": {
+      "closedExport": {
+        "enabled": true,
+        "http": 422,
+        "detail": {
+          "detail": "Pre-trade review packages require an open plan"
+        }
+      },
+      "pack": {
+        "package_id": "PKG-B0B595DCEC74",
+        "sha256": "1ea084d4e149aabeb5334ecd73d51d943b5eae0135924968c7c02b3d12f62386",
+        "download_url": "/research/api/ai/packages/PKG-B0B595DCEC74/download"
+      },
+      "zipBytes": 3935,
+      "review": {
+        "id": "REVIEW-E27375C8F9F8",
+        "assessment": "INSUFFICIENT_DATA",
+        "verification": "STRUCTURE_VALID_CONTENT_UNVERIFIED",
+        "warning": "Free-text findings are not fact-checked by a model or by this importer."
+      },
+      "originalExact": true
+    }
+  },
+  "errors": []
+}

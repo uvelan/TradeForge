@@ -1,0 +1,2234 @@
+[
+  {
+    "id": "BE-API-007",
+    "route": "/research/api/paper/plans/{trade}",
+    "node": "research_backend/tests/test_plan_paper.py::test_paper_compare_and_append",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-009",
+    "route": "/research/api/paper/plans/{trade}/actions",
+    "node": "research_backend/tests/test_decision_reviews.py::test_paper_import_claim_scope[False]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-009",
+    "route": "/research/api/paper/plans/{trade}/actions",
+    "node": "research_backend/tests/test_decision_reviews.py::test_paper_import_claim_scope[True]",
+    "status": [
+      200,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-009",
+    "route": "/research/api/paper/plans/{trade}/actions",
+    "node": "research_backend/tests/test_plan_paper.py::test_paper_compare_and_append",
+    "status": [
+      200,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-009",
+    "route": "/research/api/paper/plans/{trade}/actions",
+    "node": "research_backend/tests/test_plan_paper.py::test_pre_trade_export_requires_an_unexecuted_paper_plan",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-009",
+    "route": "/research/api/paper/plans/{trade}/actions",
+    "node": "research_backend/tests/test_plan_paper.py::test_unsupported_sizing_chronology_and_no_trade",
+    "status": [
+      409
+    ]
+  },
+  {
+    "id": "BE-API-010",
+    "route": "/research/api/indicators/smt/strict",
+    "node": "research_backend/tests/test_arrival_capture.py::test_simulated_smt_delay_identity_and_purpose_are_separate",
+    "status": [
+      200,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-022",
+    "route": "/research/api/indicators",
+    "node": "research_backend/tests/test_indicators.py::test_new_indicators_remain_unverified_in_public_preview",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-022",
+    "route": "/research/api/indicators",
+    "node": "research_backend/tests/test_indicators.py::test_registry_metadata_flows_to_catalog",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-024",
+    "route": "/research/api/indicators/calculate",
+    "node": "research_backend/tests/test_indicators.py::test_indicator_api_rejects_nonordered_candles",
+    "status": [
+      200,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-024",
+    "route": "/research/api/indicators/calculate",
+    "node": "research_backend/tests/test_indicators.py::test_new_indicators_remain_unverified_in_public_preview",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-024",
+    "route": "/research/api/indicators/calculate",
+    "node": "research_backend/tests/test_indicators.py::test_preview_rejects_nonfinite_calculated_quotes[adx]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-024",
+    "route": "/research/api/indicators/calculate",
+    "node": "research_backend/tests/test_indicators.py::test_preview_rejects_nonfinite_calculated_quotes[cci]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-024",
+    "route": "/research/api/indicators/calculate",
+    "node": "research_backend/tests/test_indicators.py::test_preview_rejects_nonfinite_calculated_quotes[keltner]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-024",
+    "route": "/research/api/indicators/calculate",
+    "node": "research_backend/tests/test_indicators.py::test_preview_rejects_nonfinite_calculated_quotes[stochastic]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-024",
+    "route": "/research/api/indicators/calculate",
+    "node": "research_backend/tests/test_indicators.py::test_preview_rejects_nonfinite_calculated_quotes[supertrend]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-032",
+    "route": "/research/api/market/arrival/readiness",
+    "node": "research_backend/tests/test_arrival_capture.py::test_forward_duplicate_correction_and_frozen_rewind",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-032",
+    "route": "/research/api/market/arrival/readiness",
+    "node": "research_backend/tests/test_historical_import.py::test_tick_m5_incomplete_constituents_excluded_from_simulation",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-033",
+    "route": "/research/api/ai/reviews/{review_id}/decisions",
+    "node": "research_backend/tests/test_ai_review_decisions.py::test_operator_history_keeps_review_revisions_and_original_bytes_separate",
+    "status": [
+      200,
+      404
+    ]
+  },
+  {
+    "id": "BE-API-034",
+    "route": "/research/api/ai/reviews/{review_id}/decisions",
+    "node": "research_backend/tests/test_ai_review_decisions.py::test_operator_history_keeps_review_revisions_and_original_bytes_separate",
+    "status": [
+      201,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-035",
+    "route": "/research/api/drawings",
+    "node": "research_backend/tests/test_workspace_tools.py::test_saved_drawings_are_scoped_versioned_and_conflict_checked",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-036",
+    "route": "/research/api/drawings",
+    "node": "research_backend/tests/test_workspace_tools.py::test_saved_drawings_are_scoped_versioned_and_conflict_checked",
+    "status": [
+      200,
+      409,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-037",
+    "route": "/research/api/workspace/search",
+    "node": "research_backend/tests/test_workspace_tools.py::test_chart_capture_links_to_plan_exports_and_journal_revisions",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-038",
+    "route": "/research/api/journal/entries/{entry_id}",
+    "node": "research_backend/tests/test_journal_pages.py::test_pass_requires_writer_provenance_and_plan_conflicts_are_unknown",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-038",
+    "route": "/research/api/journal/entries/{entry_id}",
+    "node": "research_backend/tests/test_workspace_tools.py::test_chart_capture_links_to_plan_exports_and_journal_revisions",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-040",
+    "route": "/research/api/chart-snapshots",
+    "node": "research_backend/tests/test_decision_reviews.py::test_no_trade_blind_then_immutable_assessment",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-040",
+    "route": "/research/api/chart-snapshots",
+    "node": "research_backend/tests/test_decision_reviews.py::test_paper_import_claim_scope[False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-040",
+    "route": "/research/api/chart-snapshots",
+    "node": "research_backend/tests/test_decision_reviews.py::test_paper_import_claim_scope[True]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-040",
+    "route": "/research/api/chart-snapshots",
+    "node": "research_backend/tests/test_journal_pages.py::test_pass_corrections_follow_the_original_capture",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-040",
+    "route": "/research/api/chart-snapshots",
+    "node": "research_backend/tests/test_journal_pages.py::test_pass_requires_writer_provenance_and_plan_conflicts_are_unknown",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-040",
+    "route": "/research/api/chart-snapshots",
+    "node": "research_backend/tests/test_plan_paper.py::test_paper_compare_and_append",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-040",
+    "route": "/research/api/chart-snapshots",
+    "node": "research_backend/tests/test_plan_paper.py::test_pre_trade_export_requires_an_unexecuted_paper_plan",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-040",
+    "route": "/research/api/chart-snapshots",
+    "node": "research_backend/tests/test_plan_paper.py::test_unsupported_sizing_chronology_and_no_trade",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-040",
+    "route": "/research/api/chart-snapshots",
+    "node": "research_backend/tests/test_workspace_tools.py::test_chart_capture_links_to_plan_exports_and_journal_revisions",
+    "status": [
+      201,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-043",
+    "route": "/research/api/chart-snapshots/{snapshot_id}/image",
+    "node": "research_backend/tests/test_journal_pages.py::test_pass_requires_writer_provenance_and_plan_conflicts_are_unknown",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-043",
+    "route": "/research/api/chart-snapshots/{snapshot_id}/image",
+    "node": "research_backend/tests/test_workspace_tools.py::test_chart_capture_links_to_plan_exports_and_journal_revisions",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-044",
+    "route": "/research/api/journal/choices",
+    "node": "research_backend/tests/test_journal_pages.py::test_facet_choices_are_bounded_and_reachable",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-045",
+    "route": "/research/api/journal/page",
+    "node": "research_backend/tests/test_journal_pages.py::test_facet_choices_are_bounded_and_reachable",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-045",
+    "route": "/research/api/journal/page",
+    "node": "research_backend/tests/test_journal_pages.py::test_full_history_before_filters_limit_and_cursor",
+    "status": [
+      200,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-045",
+    "route": "/research/api/journal/page",
+    "node": "research_backend/tests/test_journal_pages.py::test_pass_corrections_follow_the_original_capture",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-045",
+    "route": "/research/api/journal/page",
+    "node": "research_backend/tests/test_journal_pages.py::test_pass_requires_writer_provenance_and_plan_conflicts_are_unknown",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-049",
+    "route": "/research/api/learning/reviews/{trade}/{version}",
+    "node": "research_backend/tests/test_decision_reviews.py::test_no_trade_blind_then_immutable_assessment",
+    "status": [
+      200,
+      404
+    ]
+  },
+  {
+    "id": "BE-API-050",
+    "route": "/research/api/learning/reviews/{trade}/{version}/assess",
+    "node": "research_backend/tests/test_decision_reviews.py::test_no_trade_blind_then_immutable_assessment",
+    "status": [
+      200,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-051",
+    "route": "/research/api/learning/reviews/{trade}/{version}/reveal",
+    "node": "research_backend/tests/test_decision_reviews.py::test_no_trade_blind_then_immutable_assessment",
+    "status": [
+      200,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-052",
+    "route": "/research/api/learning/reviews/{trade}/{version}/practice",
+    "node": "research_backend/tests/test_decision_reviews.py::test_no_trade_blind_then_immutable_assessment",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-053",
+    "route": "/research/api/learning/reviews/{trade}/{version}/complete",
+    "node": "research_backend/tests/test_decision_reviews.py::test_no_trade_blind_then_immutable_assessment",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_first_touch[bearish-1.16272-BID-116273-1924-4920-controlled0]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_first_touch[bullish-1.16274-ASK-116274-17210-4932-controlled0]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[alteration-None-controlled0]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[altered_metadata-None-controlled0]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[deadline_touch-SIMULATED_FILLED-controlled0]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[expiry-VERIFIED_EXPIRED-controlled0]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[gap-INSUFFICIENT_QUOTE_COVERAGE-controlled0]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[insertion-None-controlled0]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[invalid_then_conflict-None-controlled0]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[later_conflict-SIMULATED_FILLED-controlled0]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[miss_touch-AMBIGUOUS_QUOTE_ORDER-controlled0]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[omission-None-controlled0]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[touch_miss-AMBIGUOUS_QUOTE_ORDER-controlled0]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_published_compatibility[LIMIT-controlled0]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_published_compatibility[MARKET-controlled0]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_failures[ambiguous-AMBIGUOUS_QUOTE_ORDER]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_failures[expiry-VERIFIED_EXPIRED]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_failures[gap-INSUFFICIENT_QUOTE_COVERAGE]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_layouts[bearish-BID-116170]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_layouts[bullish-ASK-116174]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_omission_and_pin",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_suffix_and_retry_integrity",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_winning_conflict_requires_verified_prefix[added]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_winning_conflict_requires_verified_prefix[changed]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_winning_conflict_requires_verified_prefix[exact]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_winning_conflict_requires_verified_prefix[omitted]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_session.py::test_fixed_price_entries_on_session_path[controlled0-LIMIT-17210-116274]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_session.py::test_fixed_price_entries_on_session_path[controlled0-STOP-449-116276]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_session.py::test_open_session_gap_blocks_later_close",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_recorded_session.py::test_session_checkpoint_partition_and_reference",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_candidate_overflow_fails_closed",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_canonical_bullish_pair_qualifies_long_with_own_crt_family",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_complete_coverage_vs_missing_direct_archive_slot[1577959500-422]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_complete_coverage_vs_missing_direct_archive_slot[1577964600-201]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_concurrent_advances_and_revision_snapshot",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_draft_archived_and_historical_version_scope",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_expired_earliest_crt_cannot_block_usable_new_reference",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_independent_producer_configurations_and_shared_scope_reuse",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_invalidation_precedes_trigger_and_expiry_boundary",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_later_cutoff_references_the_same_terminal_intent",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_price_intent_remains_unexecuted[LIMIT]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_price_intent_remains_unexecuted[STOP]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_public_delivery_cannot_change_internal_crt_snapshot",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_scope_rejections_and_quarantine",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_source_corruption_rejected_before_analytical_publications",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_two_range_smt_sequence_and_reconstruct",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_unknown_smt_invalidation_blocks_matching_expansion",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-079",
+    "route": "/research/api/strategies/v1/{strategy_id}/revisions",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_concurrent_advances_and_revision_snapshot",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-080",
+    "route": "/research/api/strategies/v1/{strategy_id}/archive",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_draft_archived_and_historical_version_scope",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-083",
+    "route": "/research/api/strategy-evaluations/v1/selections",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_scope_rejections_and_quarantine",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_candidate_overflow_fails_closed",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_canonical_bullish_pair_qualifies_long_with_own_crt_family",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_complete_coverage_vs_missing_direct_archive_slot[1577959500-422]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_complete_coverage_vs_missing_direct_archive_slot[1577964600-201]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_concurrent_advances_and_revision_snapshot",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_draft_archived_and_historical_version_scope",
+    "status": [
+      201,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_expired_earliest_crt_cannot_block_usable_new_reference",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_independent_producer_configurations_and_shared_scope_reuse",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_invalidation_precedes_trigger_and_expiry_boundary",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_later_cutoff_references_the_same_terminal_intent",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_price_intent_remains_unexecuted[LIMIT]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_price_intent_remains_unexecuted[STOP]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_scope_rejections_and_quarantine",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_source_corruption_rejected_before_analytical_publications",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_two_range_smt_sequence_and_reconstruct",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_unknown_smt_invalidation_blocks_matching_expansion",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-087",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_draft_archived_and_historical_version_scope",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-088",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/advance",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_canonical_bullish_pair_qualifies_long_with_own_crt_family",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-088",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/advance",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_concurrent_advances_and_revision_snapshot",
+    "status": [
+      200,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-088",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/advance",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_later_cutoff_references_the_same_terminal_intent",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-088",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/advance",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_two_range_smt_sequence_and_reconstruct",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-089",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/reconstruct",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_two_range_smt_sequence_and_reconstruct",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-090",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/decisions",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_two_range_smt_sequence_and_reconstruct",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-092",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/attempts/{attempt_id}",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_two_range_smt_sequence_and_reconstruct",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-093",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/decisions/{cutoff}/evidence/{snapshot}/{event_id}",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_two_range_smt_sequence_and_reconstruct",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-094",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/decisions/{cutoff}/evidence/{snapshot}/{event_id}/chart",
+    "node": "research_backend/tests/test_strategy_evaluator.py::test_two_range_smt_sequence_and_reconstruct",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_first_touch[bearish-1.16272-BID-116273-1924-4920-controlled0]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_first_touch[bullish-1.16274-ASK-116274-17210-4932-controlled0]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[alteration-None-controlled0]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[altered_metadata-None-controlled0]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[deadline_touch-SIMULATED_FILLED-controlled0]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[expiry-VERIFIED_EXPIRED-controlled0]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[gap-INSUFFICIENT_QUOTE_COVERAGE-controlled0]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[insertion-None-controlled0]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[invalid_then_conflict-None-controlled0]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[later_conflict-SIMULATED_FILLED-controlled0]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[miss_touch-AMBIGUOUS_QUOTE_ORDER-controlled0]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[omission-None-controlled0]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[touch_miss-AMBIGUOUS_QUOTE_ORDER-controlled0]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_published_compatibility[LIMIT-controlled0]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_published_compatibility[MARKET-controlled0]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_failures[ambiguous-AMBIGUOUS_QUOTE_ORDER]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_failures[expiry-VERIFIED_EXPIRED]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_failures[gap-INSUFFICIENT_QUOTE_COVERAGE]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_layouts[bearish-BID-116170]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_layouts[bullish-ASK-116174]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_omission_and_pin",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_suffix_and_retry_integrity",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_winning_conflict_requires_verified_prefix[added]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_winning_conflict_requires_verified_prefix[changed]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_winning_conflict_requires_verified_prefix[exact]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_winning_conflict_requires_verified_prefix[omitted]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_session.py::test_fixed_price_entries_on_session_path[controlled0-LIMIT-17210-116274]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_session.py::test_fixed_price_entries_on_session_path[controlled0-STOP-449-116276]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_session.py::test_open_session_gap_blocks_later_close",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_recorded_session.py::test_session_checkpoint_partition_and_reference",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_first_touch[bearish-1.16272-BID-116273-1924-4920-controlled0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_first_touch[bullish-1.16274-ASK-116274-17210-4932-controlled0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[alteration-None-controlled0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[altered_metadata-None-controlled0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[deadline_touch-SIMULATED_FILLED-controlled0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[expiry-VERIFIED_EXPIRED-controlled0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[gap-INSUFFICIENT_QUOTE_COVERAGE-controlled0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[insertion-None-controlled0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[invalid_then_conflict-None-controlled0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[later_conflict-SIMULATED_FILLED-controlled0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[miss_touch-AMBIGUOUS_QUOTE_ORDER-controlled0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[omission-None-controlled0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_limit_evidence_boundaries[touch_miss-AMBIGUOUS_QUOTE_ORDER-controlled0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_published_compatibility[LIMIT-controlled0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_limit_entry.py::test_published_compatibility[MARKET-controlled0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_failures[ambiguous-AMBIGUOUS_QUOTE_ORDER]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_failures[expiry-VERIFIED_EXPIRED]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_failures[gap-INSUFFICIENT_QUOTE_COVERAGE]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_layouts[bearish-BID-116170]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_layouts[bullish-ASK-116174]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_omission_and_pin",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_recorded_suffix_and_retry_integrity",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_winning_conflict_requires_verified_prefix[added]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_winning_conflict_requires_verified_prefix[changed]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_winning_conflict_requires_verified_prefix[exact]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_market_entry.py::test_winning_conflict_requires_verified_prefix[omitted]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_session.py::test_fixed_price_entries_on_session_path[controlled0-LIMIT-17210-116274]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_session.py::test_fixed_price_entries_on_session_path[controlled0-STOP-449-116276]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_session.py::test_open_session_gap_blocks_later_close",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_recorded_session.py::test_session_checkpoint_partition_and_reference",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-111",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/recorded-replay",
+    "node": "research_backend/tests/test_recorded_session.py::test_session_checkpoint_partition_and_reference",
+    "status": [
+      200,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-112",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/recorded-replay",
+    "node": "research_backend/tests/test_recorded_session.py::test_session_checkpoint_partition_and_reference",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-114",
+    "route": "/research/api/health",
+    "node": "research_backend/tests/test_workflows.py::test_health_and_demo_candle_labels",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-117",
+    "route": "/research/api/market/candles",
+    "node": "research_backend/tests/test_market_contracts.py::test_mt5_failure_does_not_fallback_to_demo",
+    "status": [
+      503
+    ]
+  },
+  {
+    "id": "BE-API-117",
+    "route": "/research/api/market/candles",
+    "node": "research_backend/tests/test_market_contracts.py::test_mt5_symbol_discovery_and_latest_bar_opt_in",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-117",
+    "route": "/research/api/market/candles",
+    "node": "research_backend/tests/test_market_contracts.py::test_synthetic_candles_are_visibly_identified",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-117",
+    "route": "/research/api/market/candles",
+    "node": "research_backend/tests/test_market_contracts.py::test_unknown_symbol_or_market_source_is_rejected",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-117",
+    "route": "/research/api/market/candles",
+    "node": "research_backend/tests/test_workflows.py::test_health_and_demo_candle_labels",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-118",
+    "route": "/research/api/market/quote",
+    "node": "research_backend/tests/test_market_contracts.py::test_demo_quote_is_never_declared_live",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-118",
+    "route": "/research/api/market/quote",
+    "node": "research_backend/tests/test_market_contracts.py::test_unknown_symbol_or_market_source_is_rejected",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-119",
+    "route": "/research/api/market/mt5/depth",
+    "node": "research_backend/tests/test_market_contracts.py::test_depth_uses_broker_levels_and_releases_subscription",
+    "status": [
+      200,
+      503
+    ]
+  },
+  {
+    "id": "BE-API-120",
+    "route": "/research/api/market/mt5/symbols",
+    "node": "research_backend/tests/test_market_contracts.py::test_mt5_symbol_discovery_and_latest_bar_opt_in",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_ai_evidence_snapshot.py::test_export_pins_one_snapshot_during_concurrent_trade_change[cancel]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_ai_evidence_snapshot.py::test_export_pins_one_snapshot_during_concurrent_trade_change[close]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_ai_evidence_snapshot.py::test_export_pins_one_snapshot_during_concurrent_trade_change[revise]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_ai_review_decisions.py::test_operator_history_keeps_review_revisions_and_original_bytes_separate",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_decision_reviews.py::test_no_trade_blind_then_immutable_assessment",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_decision_reviews.py::test_paper_import_claim_scope[False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_decision_reviews.py::test_paper_import_claim_scope[True]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_journal_pages.py::test_facet_choices_are_bounded_and_reachable",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_journal_pages.py::test_full_history_before_filters_limit_and_cursor",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_journal_pages.py::test_pass_corrections_follow_the_original_capture",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_journal_pages.py::test_pass_requires_writer_provenance_and_plan_conflicts_are_unknown",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_plan_paper.py::test_paper_compare_and_append",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_plan_paper.py::test_pre_trade_export_requires_an_unexecuted_paper_plan",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_plan_paper.py::test_unsupported_sizing_chronology_and_no_trade",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_workflows.py::test_immutable_plan_and_events",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_workflows.py::test_plan_export_import_closure",
+    "status": [
+      201,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_workflows.py::test_trade_journal_pages_saved_outcomes_with_stable_cursor",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_workspace_tools.py::test_chart_capture_links_to_plan_exports_and_journal_revisions",
+    "status": [
+      201,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_workspace_tools.py::test_plan_revisions_check_previous_version_and_no_trade_finalizes",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-124",
+    "route": "/research/api/trades/{uid}",
+    "node": "research_backend/tests/test_ai_evidence_snapshot.py::test_export_pins_one_snapshot_during_concurrent_trade_change[cancel]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-124",
+    "route": "/research/api/trades/{uid}",
+    "node": "research_backend/tests/test_ai_evidence_snapshot.py::test_export_pins_one_snapshot_during_concurrent_trade_change[close]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-124",
+    "route": "/research/api/trades/{uid}",
+    "node": "research_backend/tests/test_ai_evidence_snapshot.py::test_export_pins_one_snapshot_during_concurrent_trade_change[revise]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-125",
+    "route": "/research/api/trades/{uid}/revisions",
+    "node": "research_backend/tests/test_plan_paper.py::test_paper_compare_and_append",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-125",
+    "route": "/research/api/trades/{uid}/revisions",
+    "node": "research_backend/tests/test_workflows.py::test_plan_export_import_closure",
+    "status": [
+      200,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-125",
+    "route": "/research/api/trades/{uid}/revisions",
+    "node": "research_backend/tests/test_workspace_tools.py::test_chart_capture_links_to_plan_exports_and_journal_revisions",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-125",
+    "route": "/research/api/trades/{uid}/revisions",
+    "node": "research_backend/tests/test_workspace_tools.py::test_plan_revisions_check_previous_version_and_no_trade_finalizes",
+    "status": [
+      200,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-126",
+    "route": "/research/api/trades/{uid}/decline",
+    "node": "research_backend/tests/test_decision_reviews.py::test_no_trade_blind_then_immutable_assessment",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-126",
+    "route": "/research/api/trades/{uid}/decline",
+    "node": "research_backend/tests/test_plan_paper.py::test_paper_compare_and_append",
+    "status": [
+      409
+    ]
+  },
+  {
+    "id": "BE-API-126",
+    "route": "/research/api/trades/{uid}/decline",
+    "node": "research_backend/tests/test_plan_paper.py::test_unsupported_sizing_chronology_and_no_trade",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-126",
+    "route": "/research/api/trades/{uid}/decline",
+    "node": "research_backend/tests/test_workspace_tools.py::test_plan_revisions_check_previous_version_and_no_trade_finalizes",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-127",
+    "route": "/research/api/trades/{uid}/close",
+    "node": "research_backend/tests/test_workflows.py::test_plan_export_import_closure",
+    "status": [
+      200,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-127",
+    "route": "/research/api/trades/{uid}/close",
+    "node": "research_backend/tests/test_workflows.py::test_trade_journal_pages_saved_outcomes_with_stable_cursor",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-128",
+    "route": "/research/api/risk/evaluate",
+    "node": "research_backend/tests/test_workflows.py::test_plan_export_import_closure",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-129",
+    "route": "/research/api/analytics",
+    "node": "research_backend/tests/test_workflows.py::test_plan_export_import_closure",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-130",
+    "route": "/research/api/ai/exports/{uid}",
+    "node": "research_backend/tests/test_ai_evidence_snapshot.py::test_export_pins_one_snapshot_during_concurrent_trade_change[cancel]",
+    "status": [
+      201,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-130",
+    "route": "/research/api/ai/exports/{uid}",
+    "node": "research_backend/tests/test_ai_evidence_snapshot.py::test_export_pins_one_snapshot_during_concurrent_trade_change[close]",
+    "status": [
+      201,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-130",
+    "route": "/research/api/ai/exports/{uid}",
+    "node": "research_backend/tests/test_ai_evidence_snapshot.py::test_export_pins_one_snapshot_during_concurrent_trade_change[revise]",
+    "status": [
+      201,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-130",
+    "route": "/research/api/ai/exports/{uid}",
+    "node": "research_backend/tests/test_ai_review_decisions.py::test_operator_history_keeps_review_revisions_and_original_bytes_separate",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-130",
+    "route": "/research/api/ai/exports/{uid}",
+    "node": "research_backend/tests/test_plan_paper.py::test_pre_trade_export_requires_an_unexecuted_paper_plan",
+    "status": [
+      201,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-130",
+    "route": "/research/api/ai/exports/{uid}",
+    "node": "research_backend/tests/test_workflows.py::test_plan_export_import_closure",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-130",
+    "route": "/research/api/ai/exports/{uid}",
+    "node": "research_backend/tests/test_workspace_tools.py::test_chart_capture_links_to_plan_exports_and_journal_revisions",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-132",
+    "route": "/research/api/ai/packages/{pkg}/download",
+    "node": "research_backend/tests/test_ai_evidence_snapshot.py::test_export_pins_one_snapshot_during_concurrent_trade_change[cancel]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-132",
+    "route": "/research/api/ai/packages/{pkg}/download",
+    "node": "research_backend/tests/test_ai_evidence_snapshot.py::test_export_pins_one_snapshot_during_concurrent_trade_change[close]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-132",
+    "route": "/research/api/ai/packages/{pkg}/download",
+    "node": "research_backend/tests/test_ai_evidence_snapshot.py::test_export_pins_one_snapshot_during_concurrent_trade_change[revise]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-132",
+    "route": "/research/api/ai/packages/{pkg}/download",
+    "node": "research_backend/tests/test_ai_review_decisions.py::test_operator_history_keeps_review_revisions_and_original_bytes_separate",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-132",
+    "route": "/research/api/ai/packages/{pkg}/download",
+    "node": "research_backend/tests/test_plan_paper.py::test_pre_trade_export_requires_an_unexecuted_paper_plan",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-132",
+    "route": "/research/api/ai/packages/{pkg}/download",
+    "node": "research_backend/tests/test_workflows.py::test_plan_export_import_closure",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-132",
+    "route": "/research/api/ai/packages/{pkg}/download",
+    "node": "research_backend/tests/test_workspace_tools.py::test_chart_capture_links_to_plan_exports_and_journal_revisions",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-134",
+    "route": "/research/api/ai/reviews",
+    "node": "research_backend/tests/test_ai_evidence_snapshot.py::test_export_pins_one_snapshot_during_concurrent_trade_change[cancel]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-134",
+    "route": "/research/api/ai/reviews",
+    "node": "research_backend/tests/test_ai_evidence_snapshot.py::test_export_pins_one_snapshot_during_concurrent_trade_change[close]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-134",
+    "route": "/research/api/ai/reviews",
+    "node": "research_backend/tests/test_ai_evidence_snapshot.py::test_export_pins_one_snapshot_during_concurrent_trade_change[revise]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-134",
+    "route": "/research/api/ai/reviews",
+    "node": "research_backend/tests/test_ai_review_decisions.py::test_operator_history_keeps_review_revisions_and_original_bytes_separate",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-134",
+    "route": "/research/api/ai/reviews",
+    "node": "research_backend/tests/test_workflows.py::test_plan_export_import_closure",
+    "status": [
+      201,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-135",
+    "route": "/research/api/ai/reviews/{review_id}/original",
+    "node": "research_backend/tests/test_ai_review_decisions.py::test_operator_history_keeps_review_revisions_and_original_bytes_separate",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-135",
+    "route": "/research/api/ai/reviews/{review_id}/original",
+    "node": "research_backend/tests/test_workflows.py::test_plan_export_import_closure",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-136",
+    "route": "/research/api/journal",
+    "node": "research_backend/tests/test_workspace_tools.py::test_chart_capture_links_to_plan_exports_and_journal_revisions",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-137",
+    "route": "/research/api/journal",
+    "node": "research_backend/tests/test_journal_pages.py::test_full_history_before_filters_limit_and_cursor",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-137",
+    "route": "/research/api/journal",
+    "node": "research_backend/tests/test_journal_pages.py::test_pass_corrections_follow_the_original_capture",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-137",
+    "route": "/research/api/journal",
+    "node": "research_backend/tests/test_journal_pages.py::test_pass_requires_writer_provenance_and_plan_conflicts_are_unknown",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-137",
+    "route": "/research/api/journal",
+    "node": "research_backend/tests/test_workflows.py::test_journal_stable_ids",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-137",
+    "route": "/research/api/journal",
+    "node": "research_backend/tests/test_workspace_tools.py::test_chart_capture_links_to_plan_exports_and_journal_revisions",
+    "status": [
+      201,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-138",
+    "route": "/research/api/journal/trade-decisions",
+    "node": "research_backend/tests/test_workflows.py::test_trade_journal_pages_saved_outcomes_with_stable_cursor",
+    "status": [
+      200,
+      404
+    ]
+  },
+  {
+    "id": "BE-API-139",
+    "route": "/research/api/journal/download",
+    "node": "research_backend/tests/test_journal_pages.py::test_pass_requires_writer_provenance_and_plan_conflicts_are_unknown",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-139",
+    "route": "/research/api/journal/download",
+    "node": "research_backend/tests/test_workflows.py::test_journal_stable_ids",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-141",
+    "route": "/research/api/datasets/{dataset_id}/coverage",
+    "node": "research_backend/tests/test_import_claim_lookup.py::test_coverage_resolves_only_unique_claim_for_requested_partition",
+    "status": [
+      200,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-141",
+    "route": "/research/api/datasets/{dataset_id}/coverage",
+    "node": "research_backend/tests/test_tick_replay.py::test_corrupt_candle_partition_cannot_be_acknowledged_on_duplicate",
+    "status": [
+      409
+    ]
+  },
+  {
+    "id": "BE-API-143",
+    "route": "/research/api/market/import/bi5",
+    "node": "research_backend/tests/test_historical_import.py::test_future_source_is_rejected_without_catalog_write",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-147",
+    "route": "/research/api/backtest",
+    "node": "research_backend/tests/test_tick_replay.py::test_tick_backtest_accepts_saved_range_across_weekend",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-147",
+    "route": "/research/api/backtest",
+    "node": "research_backend/tests/test_tick_replay.py::test_tick_backtest_endpoint_returns_execution_lineage",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-147",
+    "route": "/research/api/backtest",
+    "node": "research_backend/tests/test_tick_replay.py::test_tick_backtest_endpoint_returns_unresolved_coverage",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-147",
+    "route": "/research/api/backtest",
+    "node": "research_backend/tests/test_tick_replay.py::test_tick_backtest_rejects_contradictory_bid_candle",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-147",
+    "route": "/research/api/backtest",
+    "node": "research_backend/tests/test_workflows.py::test_backtest_does_not_overlap_and_rejects_short_series",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-148",
+    "route": "/research/api/backtest/runs",
+    "node": "research_backend/tests/test_workspace_tools.py::test_archive_tick_run_merges_and_pins_verified_partitions",
+    "status": [
+      201,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-148",
+    "route": "/research/api/backtest/runs",
+    "node": "research_backend/tests/test_workspace_tools.py::test_saved_run_quote_path_stops_at_exact_source_order",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-150",
+    "route": "/research/api/backtest/runs/{run_id}",
+    "node": "research_backend/tests/test_workspace_tools.py::test_saved_run_quote_path_stops_at_exact_source_order",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-151",
+    "route": "/research/api/backtest/runs/{run_id}/trades/{trade_index}/quotes",
+    "node": "research_backend/tests/test_workspace_tools.py::test_archive_tick_run_merges_and_pins_verified_partitions",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-151",
+    "route": "/research/api/backtest/runs/{run_id}/trades/{trade_index}/quotes",
+    "node": "research_backend/tests/test_workspace_tools.py::test_saved_run_quote_path_stops_at_exact_source_order",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-152",
+    "route": "/research/api/replay/sessions",
+    "node": "research_backend/tests/test_workspace_tools.py::test_replay_manifest_keeps_completed_peer_and_checkpoints",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-153",
+    "route": "/research/api/replay/sessions",
+    "node": "research_backend/tests/test_workspace_tools.py::test_replay_manifest_keeps_completed_peer_and_checkpoints",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-155",
+    "route": "/research/api/replay/sessions/{session_id}",
+    "node": "research_backend/tests/test_workspace_tools.py::test_replay_manifest_keeps_completed_peer_and_checkpoints",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-166",
+    "route": "/research/api/replay/sessions/{session_id}/checkpoint",
+    "node": "research_backend/tests/test_workspace_tools.py::test_replay_manifest_keeps_completed_peer_and_checkpoints",
+    "status": [
+      200,
+      422
+    ]
+  }
+]

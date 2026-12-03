@@ -1,0 +1,1309 @@
+{
+  "availability_mode": "HISTORICAL_SIMULATION",
+  "assessment": {
+    "primary": {
+      "symbol": "EURUSD",
+      "status": "READY_SIMULATION",
+      "supported_modes": [
+        "LEGACY_RESEARCH",
+        "HISTORICAL_SIMULATION"
+      ],
+      "modes": {
+        "STRICT_RECORDED": {
+          "authority": "CHECKSUM_VERIFIED_UNRECORDED_ARCHIVE",
+          "status": "REFERENCE_ABSENT",
+          "blocking_reason": "UNVERIFIED_AVAILABILITY",
+          "total_candles": 12,
+          "eligible_candles": 0,
+          "unverified_candles": 12,
+          "first_eligible": null,
+          "last_eligible": null,
+          "coverage": {
+            "status": "REFERENCE_ABSENT",
+            "reference_start": 1763038800,
+            "reference_end": 1763042400,
+            "expected_candles": 12,
+            "observed_candles": 0,
+            "available_at": null,
+            "scheduled_closed_seconds": 0,
+            "candidate_high": null,
+            "candidate_low": null
+          },
+          "coverage_intervals": [
+            [
+              1763038800,
+              1763042400
+            ]
+          ],
+          "missing_slots": 12,
+          "arrival_delay_seconds": null,
+          "duplicate_observation_detected": false,
+          "source_corrections": 0,
+          "recovery_observations": 0,
+          "clock_warnings": [],
+          "frozen_quality": {}
+        },
+        "HISTORICAL_SIMULATION": {
+          "authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+          "status": "COMPLETE",
+          "blocking_reason": null,
+          "total_candles": 12,
+          "eligible_candles": 12,
+          "unverified_candles": 0,
+          "first_eligible": 1763038800,
+          "last_eligible": 1763042100,
+          "coverage": {
+            "status": "COMPLETE",
+            "reference_start": 1763038800,
+            "reference_end": 1763042400,
+            "expected_candles": 12,
+            "observed_candles": 12,
+            "available_at": 1763042400,
+            "scheduled_closed_seconds": 0,
+            "candidate_high": 1.16249,
+            "candidate_low": 1.16116
+          },
+          "coverage_intervals": [
+            [
+              1763038800,
+              1763042400
+            ]
+          ],
+          "missing_slots": 0,
+          "arrival_delay_seconds": {
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "duplicate_observation_detected": false,
+          "source_corrections": 0,
+          "recovery_observations": 0,
+          "clock_warnings": [],
+          "frozen_quality": {}
+        }
+      }
+    }
+  },
+  "analysis": {
+    "schema_version": 1,
+    "diagnostics": {
+      "version": 1,
+      "executions": {
+        "requested_slots": 12,
+        "history_reads": 1,
+        "normalized_records": 12,
+        "structure": 1,
+        "history_reuses": 2,
+        "fvg": 1
+      },
+      "reuse": {},
+      "strategy_evidence": {
+        "publications": 7,
+        "dependency_lookups": 4
+      },
+      "archive": {
+        "checksum_attempts": 1,
+        "partition_decodes": 1,
+        "decoded_records": 12
+      },
+      "observation_work": 24,
+      "estimated_evidence_bytes": 29696,
+      "calculation_ms": {
+        "structure": 0.387,
+        "fvg": 1.06
+      },
+      "authorities": [
+        "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY"
+      ],
+      "warning_count": 0
+    },
+    "calculated_at": 1796227447,
+    "cutoff": 1763042400,
+    "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+    "input": {
+      "source": "DUKASCOPY_SAVED",
+      "symbol": "EURUSD",
+      "timeframe": "M5",
+      "feed_id": "dukascopy-bi5-v2",
+      "dataset_id": null,
+      "price_basis": "BID",
+      "partitions": [
+        {
+          "id": "55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d",
+          "sha256": "a6a0d7ee85e62b4947e9b0735d31ed4985871d0cb90d2efb8c621f7d14b63e41"
+        }
+      ],
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candles": 0
+    },
+    "results": [
+      {
+        "id": "market_structure",
+        "version": 2,
+        "render": "markers",
+        "series": {},
+        "warmup_bars": 7,
+        "parameters": {
+          "algorithm_version": 2,
+          "market_schedule": {
+            "kind": "forex_weekly",
+            "timezone": "America/New_York",
+            "sunday_open": "17:00",
+            "friday_close": "17:00"
+          },
+          "left": 3,
+          "right": 3,
+          "price_source": "wick",
+          "ties": "strict",
+          "tolerance_bps": 0,
+          "break_bps": 0,
+          "wick_candidates": false,
+          "history_bars": 10000,
+          "history_start": 1763038800
+        },
+        "provenance": {
+          "source": "DUKASCOPY_SAVED",
+          "symbol": "EURUSD",
+          "timeframe": "M5",
+          "feed_id": "dukascopy-bi5-v2",
+          "dataset_id": null,
+          "price_basis": "BID",
+          "partitions": [
+            {
+              "id": "55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d",
+              "sha256": "a6a0d7ee85e62b4947e9b0735d31ed4985871d0cb90d2efb8c621f7d14b63e41"
+            }
+          ],
+          "context_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+          "context_partitions": [
+            {
+              "id": "55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d",
+              "sha256": "a6a0d7ee85e62b4947e9b0735d31ed4985871d0cb90d2efb8c621f7d14b63e41"
+            }
+          ],
+          "retrieval": {
+            "requested_candles": 12,
+            "decoded_candles": 12,
+            "partitions_examined": 1
+          },
+          "availability_policy": "SIMULATED_NOMINAL_CLOSE_PLUS_DELAY_V1",
+          "delay_seconds": 0,
+          "simulation_calendar": {
+            "kind": "forex_weekly",
+            "timezone": "America/New_York",
+            "sunday_open": "17:00",
+            "friday_close": "17:00"
+          },
+          "availability_mode": "HISTORICAL_SIMULATION",
+          "availability_mode_version": 1,
+          "timing_policy": "STRICT_CAUSAL",
+          "timing_policy_version": 3,
+          "schedule_completeness": "NOT_ESTABLISHED"
+        },
+        "pivots": [
+          {
+            "id": "d0c362d19af862f524c73494f30e500bedd7f5acca7994dcd601542cdc25f97f",
+            "type": "PIVOT",
+            "side": "LOW",
+            "algorithm_version": 2,
+            "confirmation_time": 1763042400,
+            "available_at": 1763042400,
+            "input_fingerprint": "3e424dedbb6c8baa0a0a222e8ee1f2036f13f111a278016504aaecc1ceac121b",
+            "provenance_id": "5ecf52461571f11c674d7ecfe724a7dc9f00fca5fc115b23061bf1e886e27789",
+            "status": "confirmed",
+            "price": 1.16116,
+            "pivot_time": 1763041200,
+            "confirmation_bar_time": 1763042100,
+            "previous_pivot_id": null,
+            "classification": "UNCLASSIFIED",
+            "timing_recorded": true,
+            "timing": {
+              "timing_policy": "STRICT_CAUSAL",
+              "timing_policy_version": 3,
+              "observation_start": 1763042100,
+              "observation_end": 1763042400,
+              "nominal_confirmation_time": 1763042400,
+              "actual_availability": 1763042400,
+              "availability_basis": "MODELED_NOMINAL_CLOSE_PLUS_DELAY",
+              "dependency_available_at": 0,
+              "first_eligible_interaction_time": 1763042400,
+              "evaluation_cutoff": 1763042400,
+              "source_correction_time": null,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "required_dependencies": [],
+              "strategy_eligibility": "SIMULATION_ONLY_ELIGIBLE",
+              "eligibility_reason": "SIMULATION_ONLY_ELIGIBLE",
+              "evidence_category": "structure",
+              "configuration_fingerprint": "c99d2cd9160351482ec62e0fce8504c52050111063127653391bb50069227c70",
+              "predicate": "FORMATION",
+              "lineage_dependencies": [],
+              "coverage": "ESTABLISHED",
+              "dependency_references": {}
+            },
+            "state_after": "UNCONFIRMED",
+            "evidence_reference": {
+              "version": 1,
+              "category": "structure",
+              "event_id": "d0c362d19af862f524c73494f30e500bedd7f5acca7994dcd601542cdc25f97f",
+              "calculation_id": "6ef0c84fa9d58475d02bb4b5f69cbee8bfb4260a6e6c9593c464a53f1ac692cf",
+              "calculation_snapshot": "2f7dd4f9b67863a06ed5eaff167cf55272343ad5a6127734c16c2f76f7d5d16c",
+              "configuration": "c99d2cd9160351482ec62e0fce8504c52050111063127653391bb50069227c70",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-bi5-v2",
+                "BID",
+                null
+              ],
+              "available_at": 1763042400,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION"
+            }
+          }
+        ],
+        "breaks": [],
+        "structure_state": "UNCONFIRMED",
+        "provenance_id": "5ecf52461571f11c674d7ecfe724a7dc9f00fca5fc115b23061bf1e886e27789",
+        "structure_input_fingerprint": "3e424dedbb6c8baa0a0a222e8ee1f2036f13f111a278016504aaecc1ceac121b",
+        "event_page": {
+          "snapshot": "3e4b7e1d4710a12d17784a571d9242be2ba704e3ab1d1a3c8b9dcd96e82c90a8",
+          "pivots": {
+            "total": 1,
+            "returned": 1,
+            "start": 0,
+            "end": 1,
+            "truncated": false,
+            "next_cursor": null
+          },
+          "breaks": {
+            "total": 0,
+            "returned": 0,
+            "start": 0,
+            "end": 0,
+            "truncated": false,
+            "next_cursor": null
+          }
+        },
+        "continuity": {
+          "policy_version": 1,
+          "schedule": {
+            "kind": "forex_weekly",
+            "timezone": "America/New_York",
+            "sunday_open": "17:00",
+            "friday_close": "17:00"
+          },
+          "schedule_authority": "CONFIGURED_ASSUMPTION",
+          "counts": {},
+          "recent": []
+        },
+        "warnings": [],
+        "unit": "price",
+        "analysis": {
+          "version": 1,
+          "indicator": "market_structure",
+          "source_identity": {
+            "source": "DUKASCOPY_SAVED",
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "feed_id": "dukascopy-bi5-v2",
+            "dataset_id": null,
+            "price_basis": "BID"
+          },
+          "history": {
+            "caller_first": null,
+            "caller_last": null,
+            "context_partitions": [
+              {
+                "id": "55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d",
+                "sha256": "a6a0d7ee85e62b4947e9b0735d31ed4985871d0cb90d2efb8c621f7d14b63e41"
+              }
+            ],
+            "history_start": 1763038800,
+            "mode": "extended",
+            "partitions": [
+              {
+                "id": "55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d",
+                "sha256": "a6a0d7ee85e62b4947e9b0735d31ed4985871d0cb90d2efb8c621f7d14b63e41"
+              }
+            ],
+            "retrieval": {
+              "decoded_candles": 12,
+              "partitions_examined": 1,
+              "requested_candles": 12
+            }
+          },
+          "cutoff": 1763042400,
+          "frozen": true,
+          "parameters": {
+            "parameters": {
+              "algorithm_version": 2,
+              "break_bps": 0,
+              "history_bars": 10000,
+              "history_start": 1763038800,
+              "left": 3,
+              "market_schedule": {
+                "friday_close": "17:00",
+                "kind": "forex_weekly",
+                "sunday_open": "17:00",
+                "timezone": "America/New_York"
+              },
+              "price_source": "wick",
+              "right": 3,
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "wick_candidates": false
+            },
+            "timing_policy": {
+              "mode": "STRICT_CAUSAL",
+              "version": 3
+            }
+          },
+          "algorithm_version": 2,
+          "identity_policy_version": 1,
+          "dependencies": [
+            "candles"
+          ],
+          "authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+          "calculation_id": "7004b9549882c4b2b68e4609772436c3caf829cc4c90233ecc1bfe3993c99223",
+          "configuration_fingerprint": "f504b0a241d5baf6a43b862338ba04de546b6982bf4286c620227dbb719bb08e",
+          "calculation_snapshot": "3e4b7e1d4710a12d17784a571d9242be2ba704e3ab1d1a3c8b9dcd96e82c90a8",
+          "timing_policy": "STRICT_CAUSAL",
+          "timing_policy_version": 3,
+          "availability_mode": "HISTORICAL_SIMULATION"
+        }
+      },
+      {
+        "id": "fair_value_gap",
+        "version": 1,
+        "render": "markers",
+        "series": {},
+        "warmup_bars": 3,
+        "parameters": {
+          "min_price": 0,
+          "min_bps": 0,
+          "min_ticks": 0,
+          "tick_size": null,
+          "tick_size_reference": null,
+          "atr_multiple": 0,
+          "atr_period": 14,
+          "displacement": "none",
+          "min_body_bps": 0,
+          "mitigation": "wick",
+          "max_age_bars": 250,
+          "market_schedule": {
+            "kind": "forex_weekly",
+            "timezone": "America/New_York",
+            "sunday_open": "17:00",
+            "friday_close": "17:00"
+          },
+          "history_bars": 10000,
+          "history_start": 1763038800
+        },
+        "provenance": {
+          "source": "DUKASCOPY_SAVED",
+          "symbol": "EURUSD",
+          "timeframe": "M5",
+          "feed_id": "dukascopy-bi5-v2",
+          "dataset_id": null,
+          "price_basis": "BID",
+          "partitions": [
+            {
+              "id": "55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d",
+              "sha256": "a6a0d7ee85e62b4947e9b0735d31ed4985871d0cb90d2efb8c621f7d14b63e41"
+            }
+          ],
+          "context_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+          "context_partitions": [
+            {
+              "id": "55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d",
+              "sha256": "a6a0d7ee85e62b4947e9b0735d31ed4985871d0cb90d2efb8c621f7d14b63e41"
+            }
+          ],
+          "retrieval": {
+            "requested_candles": 12,
+            "decoded_candles": 12,
+            "partitions_examined": 1
+          },
+          "availability_policy": "SIMULATED_NOMINAL_CLOSE_PLUS_DELAY_V1",
+          "delay_seconds": 0,
+          "simulation_calendar": {
+            "kind": "forex_weekly",
+            "timezone": "America/New_York",
+            "sunday_open": "17:00",
+            "friday_close": "17:00"
+          },
+          "availability_mode": "HISTORICAL_SIMULATION",
+          "availability_mode_version": 1,
+          "timing_policy": "STRICT_CAUSAL",
+          "timing_policy_version": 3,
+          "schedule_completeness": "NOT_ESTABLISHED"
+        },
+        "formations": [
+          {
+            "id": "62121fc6fcbab0028858cda22b57919aae547524c9d0fce783652b111f633f49",
+            "fvg_id": "9000a8076447f7e57a46396874ee9fd740aa674995457cb8f436b3170a2b9c87",
+            "algorithm_version": 1,
+            "identity_policy_version": 2,
+            "configuration_fingerprint": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+            "input_fingerprint": "0580362c246bcd257f96bfd9ce7465a91ec08a3518c3e773a49cb47a51e63e60",
+            "provenance_id": "269a70dcd0dd8a3cd9541a001fccaa5ee75d1a735af15a6bf8be9ca548108249",
+            "direction": "BEARISH",
+            "state": "ACTIVE",
+            "reason": "THREE_CLOSED_CANDLES",
+            "revision": 1,
+            "a_time": 1763038800,
+            "b_time": 1763039100,
+            "c_time": 1763039400,
+            "formation_ohlc": [
+              [
+                1.16229,
+                1.16249,
+                1.16205,
+                1.16206
+              ],
+              [
+                1.16207,
+                1.16215,
+                1.16186,
+                1.16188
+              ],
+              [
+                1.16188,
+                1.16204,
+                1.16166,
+                1.16203
+              ]
+            ],
+            "lower": 1.16204,
+            "upper": 1.16205,
+            "width": 0.00001,
+            "remaining_lower": 1.16204,
+            "remaining_upper": 1.16205,
+            "mitigation_pct": 0,
+            "formation_confirmation_time": 1763039700,
+            "formation_available_at": 1763039700,
+            "observation_time": 1763039400,
+            "confirmation_time": 1763039700,
+            "available_at": 1763039700,
+            "evidence_cutoff": 1763039700,
+            "observed_price": null,
+            "warnings": [],
+            "overlaps": [],
+            "overlaps_truncated": false,
+            "atr_at_formation": null,
+            "timing": {
+              "timing_policy": "STRICT_CAUSAL",
+              "timing_policy_version": 3,
+              "observation_start": 1763039400,
+              "observation_end": 1763039700,
+              "nominal_confirmation_time": 1763039700,
+              "actual_availability": 1763039700,
+              "availability_basis": "MODELED_NOMINAL_CLOSE_PLUS_DELAY",
+              "dependency_available_at": 0,
+              "first_eligible_interaction_time": 1763039700,
+              "evaluation_cutoff": 1763042400,
+              "source_correction_time": null,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "required_dependencies": [],
+              "strategy_eligibility": "SIMULATION_ONLY_ELIGIBLE",
+              "eligibility_reason": "SIMULATION_ONLY_ELIGIBLE",
+              "evidence_category": "fvg",
+              "configuration_fingerprint": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+              "predicate": "FORMATION",
+              "lineage_dependencies": [],
+              "coverage": "ESTABLISHED",
+              "dependency_references": {}
+            },
+            "evidence_reference": {
+              "version": 1,
+              "category": "fvg",
+              "event_id": "62121fc6fcbab0028858cda22b57919aae547524c9d0fce783652b111f633f49",
+              "calculation_id": "57f26c070cd11177f0dfad752faf0ed21523b6e6c3c58ba5b2e0a8e435044d30",
+              "calculation_snapshot": "6add0110fa74ecf6eb9bfa11f88e9ef4267392e01dd54aaa014381098778e359",
+              "configuration": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-bi5-v2",
+                "BID",
+                null
+              ],
+              "available_at": 1763039700,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION"
+            }
+          },
+          {
+            "id": "3a71204235b2a8619579d899ef2a49f6c3fc6c107bef64b54d9ad411aee6db17",
+            "fvg_id": "7daa2bc29fc2e8427a20a8bb866464c8f3426df5fbe88c57d362aac7a7558f17",
+            "algorithm_version": 1,
+            "identity_policy_version": 2,
+            "configuration_fingerprint": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+            "input_fingerprint": "03f785f13dc4a77f84c199f6a7fb5a77fe0d33c28e12539f90dd6519daef28e6",
+            "provenance_id": "269a70dcd0dd8a3cd9541a001fccaa5ee75d1a735af15a6bf8be9ca548108249",
+            "direction": "BEARISH",
+            "state": "ACTIVE",
+            "reason": "THREE_CLOSED_CANDLES",
+            "revision": 1,
+            "a_time": 1763040000,
+            "b_time": 1763040300,
+            "c_time": 1763040600,
+            "formation_ohlc": [
+              [
+                1.16214,
+                1.16214,
+                1.16181,
+                1.16202
+              ],
+              [
+                1.16204,
+                1.16213,
+                1.16151,
+                1.16152
+              ],
+              [
+                1.16151,
+                1.16166,
+                1.16126,
+                1.16157
+              ]
+            ],
+            "lower": 1.16166,
+            "upper": 1.16181,
+            "width": 0.00015,
+            "remaining_lower": 1.16166,
+            "remaining_upper": 1.16181,
+            "mitigation_pct": 0,
+            "formation_confirmation_time": 1763040900,
+            "formation_available_at": 1763040900,
+            "observation_time": 1763040600,
+            "confirmation_time": 1763040900,
+            "available_at": 1763040900,
+            "evidence_cutoff": 1763040900,
+            "observed_price": null,
+            "warnings": [],
+            "overlaps": [],
+            "overlaps_truncated": false,
+            "atr_at_formation": null,
+            "timing": {
+              "timing_policy": "STRICT_CAUSAL",
+              "timing_policy_version": 3,
+              "observation_start": 1763040600,
+              "observation_end": 1763040900,
+              "nominal_confirmation_time": 1763040900,
+              "actual_availability": 1763040900,
+              "availability_basis": "MODELED_NOMINAL_CLOSE_PLUS_DELAY",
+              "dependency_available_at": 0,
+              "first_eligible_interaction_time": 1763040900,
+              "evaluation_cutoff": 1763042400,
+              "source_correction_time": null,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "required_dependencies": [],
+              "strategy_eligibility": "SIMULATION_ONLY_ELIGIBLE",
+              "eligibility_reason": "SIMULATION_ONLY_ELIGIBLE",
+              "evidence_category": "fvg",
+              "configuration_fingerprint": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+              "predicate": "FORMATION",
+              "lineage_dependencies": [],
+              "coverage": "ESTABLISHED",
+              "dependency_references": {}
+            },
+            "evidence_reference": {
+              "version": 1,
+              "category": "fvg",
+              "event_id": "3a71204235b2a8619579d899ef2a49f6c3fc6c107bef64b54d9ad411aee6db17",
+              "calculation_id": "57f26c070cd11177f0dfad752faf0ed21523b6e6c3c58ba5b2e0a8e435044d30",
+              "calculation_snapshot": "6add0110fa74ecf6eb9bfa11f88e9ef4267392e01dd54aaa014381098778e359",
+              "configuration": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-bi5-v2",
+                "BID",
+                null
+              ],
+              "available_at": 1763040900,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION"
+            }
+          },
+          {
+            "id": "466dc45c5977730f7a442e028c21aecfddb687073078ec40632f5533d405e4fd",
+            "fvg_id": "7bd33db0602697c6c02bd37c707613b3cbac613cdcc5e6479dc45a86015cdbdd",
+            "algorithm_version": 1,
+            "identity_policy_version": 2,
+            "configuration_fingerprint": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+            "input_fingerprint": "08b784facabb80f947e0df0d1ea0a7c90085862dffa43b4ccede1df2ddc37e35",
+            "provenance_id": "269a70dcd0dd8a3cd9541a001fccaa5ee75d1a735af15a6bf8be9ca548108249",
+            "direction": "BULLISH",
+            "state": "ACTIVE",
+            "reason": "THREE_CLOSED_CANDLES",
+            "revision": 1,
+            "a_time": 1763041500,
+            "b_time": 1763041800,
+            "c_time": 1763042100,
+            "formation_ohlc": [
+              [
+                1.1614,
+                1.16163,
+                1.16131,
+                1.16154
+              ],
+              [
+                1.16152,
+                1.16174,
+                1.16137,
+                1.16166
+              ],
+              [
+                1.16168,
+                1.16205,
+                1.16167,
+                1.16204
+              ]
+            ],
+            "lower": 1.16163,
+            "upper": 1.16167,
+            "width": 0.00004,
+            "remaining_lower": 1.16163,
+            "remaining_upper": 1.16167,
+            "mitigation_pct": 0,
+            "formation_confirmation_time": 1763042400,
+            "formation_available_at": 1763042400,
+            "observation_time": 1763042100,
+            "confirmation_time": 1763042400,
+            "available_at": 1763042400,
+            "evidence_cutoff": 1763042400,
+            "observed_price": null,
+            "warnings": [],
+            "overlaps": [],
+            "overlaps_truncated": false,
+            "atr_at_formation": null,
+            "timing": {
+              "timing_policy": "STRICT_CAUSAL",
+              "timing_policy_version": 3,
+              "observation_start": 1763042100,
+              "observation_end": 1763042400,
+              "nominal_confirmation_time": 1763042400,
+              "actual_availability": 1763042400,
+              "availability_basis": "MODELED_NOMINAL_CLOSE_PLUS_DELAY",
+              "dependency_available_at": 0,
+              "first_eligible_interaction_time": 1763042400,
+              "evaluation_cutoff": 1763042400,
+              "source_correction_time": null,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "required_dependencies": [],
+              "strategy_eligibility": "SIMULATION_ONLY_ELIGIBLE",
+              "eligibility_reason": "SIMULATION_ONLY_ELIGIBLE",
+              "evidence_category": "fvg",
+              "configuration_fingerprint": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+              "predicate": "FORMATION",
+              "lineage_dependencies": [],
+              "coverage": "ESTABLISHED",
+              "dependency_references": {}
+            },
+            "evidence_reference": {
+              "version": 1,
+              "category": "fvg",
+              "event_id": "466dc45c5977730f7a442e028c21aecfddb687073078ec40632f5533d405e4fd",
+              "calculation_id": "57f26c070cd11177f0dfad752faf0ed21523b6e6c3c58ba5b2e0a8e435044d30",
+              "calculation_snapshot": "6add0110fa74ecf6eb9bfa11f88e9ef4267392e01dd54aaa014381098778e359",
+              "configuration": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-bi5-v2",
+                "BID",
+                null
+              ],
+              "available_at": 1763042400,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION"
+            }
+          }
+        ],
+        "revisions": [
+          {
+            "id": "023437445e4f545fa403f939e7730da5efab05f77ed62e7b9a385328b8578855",
+            "fvg_id": "9000a8076447f7e57a46396874ee9fd740aa674995457cb8f436b3170a2b9c87",
+            "algorithm_version": 1,
+            "identity_policy_version": 2,
+            "configuration_fingerprint": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+            "input_fingerprint": "bfb21bb06ef5b28db32960b5726c5635fa0ca9d57be7ace3fc0e95d486a9cc30",
+            "provenance_id": "269a70dcd0dd8a3cd9541a001fccaa5ee75d1a735af15a6bf8be9ca548108249",
+            "direction": "BEARISH",
+            "state": "INVALIDATED",
+            "reason": "CLOSE_BEYOND_OPPOSITE_BOUNDARY",
+            "revision": 2,
+            "a_time": 1763038800,
+            "b_time": 1763039100,
+            "c_time": 1763039400,
+            "formation_ohlc": [
+              [
+                1.16229,
+                1.16249,
+                1.16205,
+                1.16206
+              ],
+              [
+                1.16207,
+                1.16215,
+                1.16186,
+                1.16188
+              ],
+              [
+                1.16188,
+                1.16204,
+                1.16166,
+                1.16203
+              ]
+            ],
+            "lower": 1.16204,
+            "upper": 1.16205,
+            "width": 0.00001,
+            "remaining_lower": 1.16205,
+            "remaining_upper": 1.16205,
+            "mitigation_pct": 100,
+            "formation_confirmation_time": 1763039700,
+            "formation_available_at": 1763039700,
+            "observation_time": 1763039700,
+            "confirmation_time": 1763040000,
+            "available_at": 1763040000,
+            "evidence_cutoff": 1763040000,
+            "observed_price": 1.16238,
+            "warnings": [],
+            "timing": {
+              "timing_policy": "STRICT_CAUSAL",
+              "timing_policy_version": 3,
+              "observation_start": 1763039700,
+              "observation_end": 1763040000,
+              "nominal_confirmation_time": 1763040000,
+              "actual_availability": 1763040000,
+              "availability_basis": "MODELED_NOMINAL_CLOSE_PLUS_DELAY",
+              "dependency_available_at": 1763039700,
+              "first_eligible_interaction_time": 1763040000,
+              "evaluation_cutoff": 1763042400,
+              "source_correction_time": null,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "required_dependencies": [
+                "62121fc6fcbab0028858cda22b57919aae547524c9d0fce783652b111f633f49"
+              ],
+              "strategy_eligibility": "INVALID_TEMPORAL_EVIDENCE",
+              "eligibility_reason": "INVALID_TEMPORAL_EVIDENCE",
+              "evidence_category": "fvg",
+              "configuration_fingerprint": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+              "predicate": "WHOLE_CANDLE",
+              "lineage_dependencies": [
+                "62121fc6fcbab0028858cda22b57919aae547524c9d0fce783652b111f633f49"
+              ],
+              "coverage": "ESTABLISHED",
+              "dependency_references": {
+                "62121fc6fcbab0028858cda22b57919aae547524c9d0fce783652b111f633f49": {
+                  "version": 1,
+                  "category": "fvg",
+                  "event_id": "62121fc6fcbab0028858cda22b57919aae547524c9d0fce783652b111f633f49",
+                  "calculation_id": "57f26c070cd11177f0dfad752faf0ed21523b6e6c3c58ba5b2e0a8e435044d30",
+                  "calculation_snapshot": "6add0110fa74ecf6eb9bfa11f88e9ef4267392e01dd54aaa014381098778e359",
+                  "configuration": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+                  "source": [
+                    "DUKASCOPY_SAVED",
+                    "EURUSD",
+                    "M5",
+                    "dukascopy-bi5-v2",
+                    "BID",
+                    null
+                  ],
+                  "available_at": 1763039700,
+                  "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+                  "availability_mode": "HISTORICAL_SIMULATION"
+                }
+              }
+            },
+            "evidence_reference": {
+              "version": 1,
+              "category": "fvg",
+              "event_id": "023437445e4f545fa403f939e7730da5efab05f77ed62e7b9a385328b8578855",
+              "calculation_id": "57f26c070cd11177f0dfad752faf0ed21523b6e6c3c58ba5b2e0a8e435044d30",
+              "calculation_snapshot": "6add0110fa74ecf6eb9bfa11f88e9ef4267392e01dd54aaa014381098778e359",
+              "configuration": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-bi5-v2",
+                "BID",
+                null
+              ],
+              "available_at": 1763040000,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION"
+            }
+          },
+          {
+            "id": "19baa0394e4ffb75d4cd0fbc3ed74d5420258b243a12a8df573714f2008fd4e2",
+            "fvg_id": "7daa2bc29fc2e8427a20a8bb866464c8f3426df5fbe88c57d362aac7a7558f17",
+            "algorithm_version": 1,
+            "identity_policy_version": 2,
+            "configuration_fingerprint": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+            "input_fingerprint": "aacbc74a1a186df50eae22e9e211f501047593b14715fbafd9798418ba28e729",
+            "provenance_id": "269a70dcd0dd8a3cd9541a001fccaa5ee75d1a735af15a6bf8be9ca548108249",
+            "direction": "BEARISH",
+            "state": "PARTIALLY_MITIGATED",
+            "reason": "OBSERVED_DEPTH",
+            "revision": 2,
+            "a_time": 1763040000,
+            "b_time": 1763040300,
+            "c_time": 1763040600,
+            "formation_ohlc": [
+              [
+                1.16214,
+                1.16214,
+                1.16181,
+                1.16202
+              ],
+              [
+                1.16204,
+                1.16213,
+                1.16151,
+                1.16152
+              ],
+              [
+                1.16151,
+                1.16166,
+                1.16126,
+                1.16157
+              ]
+            ],
+            "lower": 1.16166,
+            "upper": 1.16181,
+            "width": 0.00015,
+            "remaining_lower": 1.16174,
+            "remaining_upper": 1.16181,
+            "mitigation_pct": 53.333333333333336,
+            "formation_confirmation_time": 1763040900,
+            "formation_available_at": 1763040900,
+            "observation_time": 1763041800,
+            "confirmation_time": 1763042100,
+            "available_at": 1763042100,
+            "evidence_cutoff": 1763042100,
+            "observed_price": 1.16174,
+            "warnings": [],
+            "timing": {
+              "timing_policy": "STRICT_CAUSAL",
+              "timing_policy_version": 3,
+              "observation_start": 1763041800,
+              "observation_end": 1763042100,
+              "nominal_confirmation_time": 1763042100,
+              "actual_availability": 1763042100,
+              "availability_basis": "MODELED_NOMINAL_CLOSE_PLUS_DELAY",
+              "dependency_available_at": 1763040900,
+              "first_eligible_interaction_time": 1763042100,
+              "evaluation_cutoff": 1763042400,
+              "source_correction_time": null,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "required_dependencies": [
+                "3a71204235b2a8619579d899ef2a49f6c3fc6c107bef64b54d9ad411aee6db17"
+              ],
+              "strategy_eligibility": "SIMULATION_ONLY_ELIGIBLE",
+              "eligibility_reason": "SIMULATION_ONLY_ELIGIBLE",
+              "evidence_category": "fvg",
+              "configuration_fingerprint": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+              "predicate": "WHOLE_CANDLE",
+              "lineage_dependencies": [
+                "3a71204235b2a8619579d899ef2a49f6c3fc6c107bef64b54d9ad411aee6db17"
+              ],
+              "coverage": "ESTABLISHED",
+              "dependency_references": {
+                "3a71204235b2a8619579d899ef2a49f6c3fc6c107bef64b54d9ad411aee6db17": {
+                  "version": 1,
+                  "category": "fvg",
+                  "event_id": "3a71204235b2a8619579d899ef2a49f6c3fc6c107bef64b54d9ad411aee6db17",
+                  "calculation_id": "57f26c070cd11177f0dfad752faf0ed21523b6e6c3c58ba5b2e0a8e435044d30",
+                  "calculation_snapshot": "6add0110fa74ecf6eb9bfa11f88e9ef4267392e01dd54aaa014381098778e359",
+                  "configuration": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+                  "source": [
+                    "DUKASCOPY_SAVED",
+                    "EURUSD",
+                    "M5",
+                    "dukascopy-bi5-v2",
+                    "BID",
+                    null
+                  ],
+                  "available_at": 1763040900,
+                  "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+                  "availability_mode": "HISTORICAL_SIMULATION"
+                }
+              }
+            },
+            "evidence_reference": {
+              "version": 1,
+              "category": "fvg",
+              "event_id": "19baa0394e4ffb75d4cd0fbc3ed74d5420258b243a12a8df573714f2008fd4e2",
+              "calculation_id": "57f26c070cd11177f0dfad752faf0ed21523b6e6c3c58ba5b2e0a8e435044d30",
+              "calculation_snapshot": "6add0110fa74ecf6eb9bfa11f88e9ef4267392e01dd54aaa014381098778e359",
+              "configuration": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-bi5-v2",
+                "BID",
+                null
+              ],
+              "available_at": 1763042100,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION"
+            }
+          },
+          {
+            "id": "39bea84b714f736029231d851a186e53438ce72549d3a341daac6b1797d06832",
+            "fvg_id": "7daa2bc29fc2e8427a20a8bb866464c8f3426df5fbe88c57d362aac7a7558f17",
+            "algorithm_version": 1,
+            "identity_policy_version": 2,
+            "configuration_fingerprint": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+            "input_fingerprint": "832dc2da23b4d8a53eec384c10aedfcf1f62c8aada36b9a4bceab6d67f3015dc",
+            "provenance_id": "269a70dcd0dd8a3cd9541a001fccaa5ee75d1a735af15a6bf8be9ca548108249",
+            "direction": "BEARISH",
+            "state": "INVALIDATED",
+            "reason": "CLOSE_BEYOND_OPPOSITE_BOUNDARY",
+            "revision": 3,
+            "a_time": 1763040000,
+            "b_time": 1763040300,
+            "c_time": 1763040600,
+            "formation_ohlc": [
+              [
+                1.16214,
+                1.16214,
+                1.16181,
+                1.16202
+              ],
+              [
+                1.16204,
+                1.16213,
+                1.16151,
+                1.16152
+              ],
+              [
+                1.16151,
+                1.16166,
+                1.16126,
+                1.16157
+              ]
+            ],
+            "lower": 1.16166,
+            "upper": 1.16181,
+            "width": 0.00015,
+            "remaining_lower": 1.16181,
+            "remaining_upper": 1.16181,
+            "mitigation_pct": 100,
+            "formation_confirmation_time": 1763040900,
+            "formation_available_at": 1763040900,
+            "observation_time": 1763042100,
+            "confirmation_time": 1763042400,
+            "available_at": 1763042400,
+            "evidence_cutoff": 1763042400,
+            "observed_price": 1.16205,
+            "warnings": [],
+            "timing": {
+              "timing_policy": "STRICT_CAUSAL",
+              "timing_policy_version": 3,
+              "observation_start": 1763042100,
+              "observation_end": 1763042400,
+              "nominal_confirmation_time": 1763042400,
+              "actual_availability": 1763042400,
+              "availability_basis": "MODELED_NOMINAL_CLOSE_PLUS_DELAY",
+              "dependency_available_at": 1763040900,
+              "first_eligible_interaction_time": 1763042400,
+              "evaluation_cutoff": 1763042400,
+              "source_correction_time": null,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "required_dependencies": [
+                "3a71204235b2a8619579d899ef2a49f6c3fc6c107bef64b54d9ad411aee6db17"
+              ],
+              "strategy_eligibility": "INVALID_TEMPORAL_EVIDENCE",
+              "eligibility_reason": "INVALID_TEMPORAL_EVIDENCE",
+              "evidence_category": "fvg",
+              "configuration_fingerprint": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+              "predicate": "WHOLE_CANDLE",
+              "lineage_dependencies": [
+                "19baa0394e4ffb75d4cd0fbc3ed74d5420258b243a12a8df573714f2008fd4e2"
+              ],
+              "coverage": "ESTABLISHED",
+              "dependency_references": {
+                "3a71204235b2a8619579d899ef2a49f6c3fc6c107bef64b54d9ad411aee6db17": {
+                  "version": 1,
+                  "category": "fvg",
+                  "event_id": "3a71204235b2a8619579d899ef2a49f6c3fc6c107bef64b54d9ad411aee6db17",
+                  "calculation_id": "57f26c070cd11177f0dfad752faf0ed21523b6e6c3c58ba5b2e0a8e435044d30",
+                  "calculation_snapshot": "6add0110fa74ecf6eb9bfa11f88e9ef4267392e01dd54aaa014381098778e359",
+                  "configuration": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+                  "source": [
+                    "DUKASCOPY_SAVED",
+                    "EURUSD",
+                    "M5",
+                    "dukascopy-bi5-v2",
+                    "BID",
+                    null
+                  ],
+                  "available_at": 1763040900,
+                  "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+                  "availability_mode": "HISTORICAL_SIMULATION"
+                },
+                "19baa0394e4ffb75d4cd0fbc3ed74d5420258b243a12a8df573714f2008fd4e2": {
+                  "version": 1,
+                  "category": "fvg",
+                  "event_id": "19baa0394e4ffb75d4cd0fbc3ed74d5420258b243a12a8df573714f2008fd4e2",
+                  "calculation_id": "57f26c070cd11177f0dfad752faf0ed21523b6e6c3c58ba5b2e0a8e435044d30",
+                  "calculation_snapshot": "6add0110fa74ecf6eb9bfa11f88e9ef4267392e01dd54aaa014381098778e359",
+                  "configuration": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+                  "source": [
+                    "DUKASCOPY_SAVED",
+                    "EURUSD",
+                    "M5",
+                    "dukascopy-bi5-v2",
+                    "BID",
+                    null
+                  ],
+                  "available_at": 1763042100,
+                  "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+                  "availability_mode": "HISTORICAL_SIMULATION"
+                }
+              }
+            },
+            "evidence_reference": {
+              "version": 1,
+              "category": "fvg",
+              "event_id": "39bea84b714f736029231d851a186e53438ce72549d3a341daac6b1797d06832",
+              "calculation_id": "57f26c070cd11177f0dfad752faf0ed21523b6e6c3c58ba5b2e0a8e435044d30",
+              "calculation_snapshot": "6add0110fa74ecf6eb9bfa11f88e9ef4267392e01dd54aaa014381098778e359",
+              "configuration": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-bi5-v2",
+                "BID",
+                null
+              ],
+              "available_at": 1763042400,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION"
+            }
+          }
+        ],
+        "fvg_page": {
+          "snapshot": "7e78908aa23289f23007e7f0e4fa9eaac840f0227f23b86f39af8ca83efa435e",
+          "formations": {
+            "total": 3,
+            "returned": 3,
+            "start": 0,
+            "end": 3,
+            "truncated": false,
+            "next_cursor": null
+          },
+          "revisions": {
+            "total": 3,
+            "returned": 3,
+            "start": 0,
+            "end": 3,
+            "truncated": false,
+            "next_cursor": null
+          }
+        },
+        "current_fvgs": {
+          "snapshot": "7e78908aa23289f23007e7f0e4fa9eaac840f0227f23b86f39af8ca83efa435e",
+          "selection": "nearest_close",
+          "total": 1,
+          "returned": 1,
+          "start": 0,
+          "end": 1,
+          "truncated": false,
+          "next_cursor": null,
+          "items": [
+            {
+              "id": "466dc45c5977730f7a442e028c21aecfddb687073078ec40632f5533d405e4fd",
+              "fvg_id": "7bd33db0602697c6c02bd37c707613b3cbac613cdcc5e6479dc45a86015cdbdd",
+              "algorithm_version": 1,
+              "identity_policy_version": 2,
+              "configuration_fingerprint": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+              "input_fingerprint": "08b784facabb80f947e0df0d1ea0a7c90085862dffa43b4ccede1df2ddc37e35",
+              "provenance_id": "269a70dcd0dd8a3cd9541a001fccaa5ee75d1a735af15a6bf8be9ca548108249",
+              "direction": "BULLISH",
+              "state": "ACTIVE",
+              "reason": "THREE_CLOSED_CANDLES",
+              "revision": 1,
+              "a_time": 1763041500,
+              "b_time": 1763041800,
+              "c_time": 1763042100,
+              "formation_ohlc": [
+                [
+                  1.1614,
+                  1.16163,
+                  1.16131,
+                  1.16154
+                ],
+                [
+                  1.16152,
+                  1.16174,
+                  1.16137,
+                  1.16166
+                ],
+                [
+                  1.16168,
+                  1.16205,
+                  1.16167,
+                  1.16204
+                ]
+              ],
+              "lower": 1.16163,
+              "upper": 1.16167,
+              "width": 0.00004,
+              "remaining_lower": 1.16163,
+              "remaining_upper": 1.16167,
+              "mitigation_pct": 0,
+              "formation_confirmation_time": 1763042400,
+              "formation_available_at": 1763042400,
+              "observation_time": 1763042100,
+              "confirmation_time": 1763042400,
+              "available_at": 1763042400,
+              "evidence_cutoff": 1763042400,
+              "observed_price": null,
+              "warnings": [],
+              "overlaps": [],
+              "overlaps_truncated": false,
+              "atr_at_formation": null,
+              "timing": {
+                "timing_policy": "STRICT_CAUSAL",
+                "timing_policy_version": 3,
+                "observation_start": 1763042100,
+                "observation_end": 1763042400,
+                "nominal_confirmation_time": 1763042400,
+                "actual_availability": 1763042400,
+                "availability_basis": "MODELED_NOMINAL_CLOSE_PLUS_DELAY",
+                "dependency_available_at": 0,
+                "first_eligible_interaction_time": 1763042400,
+                "evaluation_cutoff": 1763042400,
+                "source_correction_time": null,
+                "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+                "required_dependencies": [],
+                "strategy_eligibility": "SIMULATION_ONLY_ELIGIBLE",
+                "eligibility_reason": "SIMULATION_ONLY_ELIGIBLE",
+                "evidence_category": "fvg",
+                "configuration_fingerprint": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+                "predicate": "FORMATION",
+                "lineage_dependencies": [],
+                "coverage": "ESTABLISHED",
+                "dependency_references": {}
+              },
+              "evidence_reference": {
+                "version": 1,
+                "category": "fvg",
+                "event_id": "466dc45c5977730f7a442e028c21aecfddb687073078ec40632f5533d405e4fd",
+                "calculation_id": "57f26c070cd11177f0dfad752faf0ed21523b6e6c3c58ba5b2e0a8e435044d30",
+                "calculation_snapshot": "6add0110fa74ecf6eb9bfa11f88e9ef4267392e01dd54aaa014381098778e359",
+                "configuration": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+                "source": [
+                  "DUKASCOPY_SAVED",
+                  "EURUSD",
+                  "M5",
+                  "dukascopy-bi5-v2",
+                  "BID",
+                  null
+                ],
+                "available_at": 1763042400,
+                "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+                "availability_mode": "HISTORICAL_SIMULATION"
+              }
+            }
+          ]
+        },
+        "identity_policy_version": 2,
+        "configuration_fingerprint": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+        "provenance_id": "269a70dcd0dd8a3cd9541a001fccaa5ee75d1a735af15a6bf8be9ca548108249",
+        "warnings": [],
+        "unit": "price",
+        "analysis": {
+          "version": 1,
+          "indicator": "fair_value_gap",
+          "source_identity": {
+            "source": "DUKASCOPY_SAVED",
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "feed_id": "dukascopy-bi5-v2",
+            "dataset_id": null,
+            "price_basis": "BID"
+          },
+          "history": {
+            "caller_first": null,
+            "caller_last": null,
+            "context_partitions": [
+              {
+                "id": "55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d",
+                "sha256": "a6a0d7ee85e62b4947e9b0735d31ed4985871d0cb90d2efb8c621f7d14b63e41"
+              }
+            ],
+            "history_start": 1763038800,
+            "mode": "extended",
+            "partitions": [
+              {
+                "id": "55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d",
+                "sha256": "a6a0d7ee85e62b4947e9b0735d31ed4985871d0cb90d2efb8c621f7d14b63e41"
+              }
+            ],
+            "retrieval": {
+              "decoded_candles": 12,
+              "partitions_examined": 1,
+              "requested_candles": 12
+            }
+          },
+          "cutoff": 1763042400,
+          "frozen": true,
+          "parameters": {
+            "parameters": {
+              "atr_multiple": 0,
+              "atr_period": 14,
+              "displacement": "none",
+              "history_bars": 10000,
+              "history_start": 1763038800,
+              "market_schedule": {
+                "friday_close": "17:00",
+                "kind": "forex_weekly",
+                "sunday_open": "17:00",
+                "timezone": "America/New_York"
+              },
+              "max_age_bars": 250,
+              "min_body_bps": 0,
+              "min_bps": 0,
+              "min_price": 0,
+              "min_ticks": 0,
+              "mitigation": "wick",
+              "tick_size": null,
+              "tick_size_reference": null
+            },
+            "timing_policy": {
+              "mode": "STRICT_CAUSAL",
+              "version": 3
+            }
+          },
+          "algorithm_version": 1,
+          "identity_policy_version": 2,
+          "dependencies": [
+            "candles"
+          ],
+          "authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+          "calculation_id": "997be8711c54a1f49b7974062be52f3ef32441be49d94f3e1de29ea611559fba",
+          "configuration_fingerprint": "cfc7006e38352fee98999f514ff1432f8692e7bae63fd1ca27bbd7fb48a50fed",
+          "calculation_snapshot": "7e78908aa23289f23007e7f0e4fa9eaac840f0227f23b86f39af8ca83efa435e",
+          "timing_policy": "STRICT_CAUSAL",
+          "timing_policy_version": 3,
+          "availability_mode": "HISTORICAL_SIMULATION"
+        }
+      }
+    ]
+  }
+}

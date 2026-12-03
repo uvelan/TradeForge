@@ -1,0 +1,19 @@
+
+> e2e
+> playwright test research.spec.ts strategy-builder.spec.ts --grep pre-trade export|validates nested rules --output C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-eligibility-4472 --reporter=list
+
+[WebServer] INFO:     Started server process [24528]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8472 (Press CTRL+C to quit)
+[WebServer] (node:18688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:9388) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 e2e\research.spec.ts:4:1 › pre-trade export lists eligible plans and clears a selection closed in another session (2.2s)
+  ok 2 e2e\strategy-builder.spec.ts:5:1 › validates nested rules and saves immutable strategy revisions (6.3s)
+
+  2 passed (17.5s)

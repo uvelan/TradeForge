@@ -1,0 +1,40 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- K:\Projects\TradeForge\.venv\Scripts\python.exe
+rootdir: K:\Projects\TradeForge
+plugins: anyio-4.16.0
+collecting ... collected 26 items
+
+research_backend/tests/test_market_contracts.py::test_mt5_picker_includes_forex_and_selected_markets PASSED [  3%]
+research_backend/tests/test_market_contracts.py::test_mt5_symbol_discovery_and_latest_bar_opt_in PASSED [  7%]
+research_backend/tests/test_market_contracts.py::test_synthetic_candles_are_visibly_identified PASSED [ 11%]
+research_backend/tests/test_market_contracts.py::test_unknown_symbol_or_market_source_is_rejected PASSED [ 15%]
+research_backend/tests/test_market_contracts.py::test_mt5_failure_does_not_fallback_to_demo PASSED [ 19%]
+research_backend/tests/test_market_contracts.py::test_demo_quote_is_never_declared_live PASSED [ 23%]
+research_backend/tests/test_market_contracts.py::test_depth_uses_broker_levels_and_releases_subscription PASSED [ 26%]
+research_backend/tests/test_workflows.py::test_health_and_demo_candle_labels PASSED [ 30%]
+research_backend/tests/test_workflows.py::test_plan_export_import_closure PASSED [ 34%]
+research_backend/tests/test_workflows.py::test_immutable_plan_and_events PASSED [ 38%]
+research_backend/tests/test_workflows.py::test_journal_stable_ids PASSED [ 42%]
+research_backend/tests/test_workflows.py::test_backtest_does_not_overlap_and_rejects_short_series PASSED [ 46%]
+research_backend/tests/test_workflows.py::test_risk_buy_and_sell_validity PASSED [ 50%]
+research_backend/tests/test_workflows.py::test_trade_journal_pages_saved_outcomes_with_stable_cursor PASSED [ 53%]
+research_backend/tests/test_tick_replay.py::test_bid_ask_replay_uses_source_order_and_costs PASSED [ 57%]
+research_backend/tests/test_tick_replay.py::test_early_exit_with_no_quotes_through_deadline[106-TARGET] PASSED [ 61%]
+research_backend/tests/test_tick_replay.py::test_early_exit_with_no_quotes_through_deadline[98-STOP] PASSED [ 65%]
+research_backend/tests/test_tick_replay.py::test_intraday_quote_hole_blocks_later_profitable_exit PASSED [ 69%]
+research_backend/tests/test_tick_replay.py::test_missing_entry_and_incomplete_exit_quote_data PASSED [ 73%]
+research_backend/tests/test_tick_replay.py::test_weekend_boundary_cannot_be_bridged_by_reopening_quote PASSED [ 76%]
+research_backend/tests/test_tick_replay.py::test_partial_run_keeps_verified_trade_and_withholds_aggregate_statistics PASSED [ 80%]
+research_backend/tests/test_tick_replay.py::test_tick_backtest_endpoint_returns_execution_lineage PASSED [ 84%]
+research_backend/tests/test_tick_replay.py::test_tick_backtest_endpoint_returns_unresolved_coverage PASSED [ 88%]
+research_backend/tests/test_tick_replay.py::test_tick_backtest_accepts_saved_range_across_weekend PASSED [ 92%]
+research_backend/tests/test_tick_replay.py::test_tick_backtest_rejects_contradictory_bid_candle PASSED [ 96%]
+research_backend/tests/test_tick_replay.py::test_corrupt_candle_partition_cannot_be_acknowledged_on_duplicate PASSED [100%]
+
+============================== warnings summary ===============================
+research_backend/tests/test_market_contracts.py::test_mt5_symbol_discovery_and_latest_bar_opt_in
+  K:\Projects\TradeForge\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 26 passed, 1 warning in 15.45s ========================

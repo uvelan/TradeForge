@@ -1,0 +1,2875 @@
+[
+  {
+    "id": "BE-API-009",
+    "route": "/research/api/paper/plans/{trade}/actions",
+    "node": "research_backend/tests/test_decision_reviews.py::test_paper_import_claim_scope[False]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-009",
+    "route": "/research/api/paper/plans/{trade}/actions",
+    "node": "research_backend/tests/test_decision_reviews.py::test_paper_import_claim_scope[True]",
+    "status": [
+      200,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-010",
+    "route": "/research/api/indicators/smt/strict",
+    "node": "research_backend/tests/test_strategy_integrity.py::test_smt_canonical_role_fields_do_not_set_trade_direction",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-010",
+    "route": "/research/api/indicators/smt/strict",
+    "node": "research_backend/tests/test_strategy_integrity.py::test_two_range_attempt_cannot_rebind_when_reclaimed_completed_or_expired",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-038",
+    "route": "/research/api/journal/entries/{entry_id}",
+    "node": "research_backend/tests/test_learning_drill.py::test_blind_until_committed_and_restored_after_restart",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-040",
+    "route": "/research/api/chart-snapshots",
+    "node": "research_backend/tests/test_decision_reviews.py::test_no_trade_blind_then_immutable_assessment",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-040",
+    "route": "/research/api/chart-snapshots",
+    "node": "research_backend/tests/test_decision_reviews.py::test_paper_import_claim_scope[False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-040",
+    "route": "/research/api/chart-snapshots",
+    "node": "research_backend/tests/test_decision_reviews.py::test_paper_import_claim_scope[True]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-046",
+    "route": "/research/api/learning/lessons/{lesson_id}",
+    "node": "research_backend/tests/test_learning_drill.py::test_blind_until_committed_and_restored_after_restart",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-046",
+    "route": "/research/api/learning/lessons/{lesson_id}",
+    "node": "research_backend/tests/test_learning_drill.py::test_competing_hypotheses_have_one_journal_event",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-046",
+    "route": "/research/api/learning/lessons/{lesson_id}",
+    "node": "research_backend/tests/test_learning_drill.py::test_journal_is_rolled_back_if_attempt_cannot_be_committed",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-047",
+    "route": "/research/api/learning/lessons/{lesson_id}/hypothesis",
+    "node": "research_backend/tests/test_learning_drill.py::test_blind_until_committed_and_restored_after_restart",
+    "status": [
+      200,
+      409,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-047",
+    "route": "/research/api/learning/lessons/{lesson_id}/hypothesis",
+    "node": "research_backend/tests/test_learning_drill.py::test_competing_hypotheses_have_one_journal_event",
+    "status": [
+      200,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-047",
+    "route": "/research/api/learning/lessons/{lesson_id}/hypothesis",
+    "node": "research_backend/tests/test_learning_drill.py::test_journal_is_rolled_back_if_attempt_cannot_be_committed",
+    "status": [
+      200,
+      500
+    ]
+  },
+  {
+    "id": "BE-API-049",
+    "route": "/research/api/learning/reviews/{trade}/{version}",
+    "node": "research_backend/tests/test_decision_reviews.py::test_no_trade_blind_then_immutable_assessment",
+    "status": [
+      200,
+      404
+    ]
+  },
+  {
+    "id": "BE-API-050",
+    "route": "/research/api/learning/reviews/{trade}/{version}/assess",
+    "node": "research_backend/tests/test_decision_reviews.py::test_no_trade_blind_then_immutable_assessment",
+    "status": [
+      200,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-051",
+    "route": "/research/api/learning/reviews/{trade}/{version}/reveal",
+    "node": "research_backend/tests/test_decision_reviews.py::test_no_trade_blind_then_immutable_assessment",
+    "status": [
+      200,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-052",
+    "route": "/research/api/learning/reviews/{trade}/{version}/practice",
+    "node": "research_backend/tests/test_decision_reviews.py::test_no_trade_blind_then_immutable_assessment",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-053",
+    "route": "/research/api/learning/reviews/{trade}/{version}/complete",
+    "node": "research_backend/tests/test_decision_reviews.py::test_no_trade_blind_then_immutable_assessment",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-054",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_fresh_closing_matrix",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-054",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_precision_before_insertion[path0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-054",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_precision_before_insertion[path1]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-054",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_precision_before_insertion[path2]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-054",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_precision_before_insertion[path3]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-054",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_precision_before_insertion[path4]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-054",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_precision_before_insertion[path5]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-054",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_precision_before_insertion[path6]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-054",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_reopen_v1_database_and_repeat_after_restart",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-054",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_input_rejections_no_receipt",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_closing_point_mark_and_exact_offset",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_fresh_closing_matrix",
+    "status": [
+      201,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_precision_before_insertion[path0]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_precision_before_insertion[path1]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_precision_before_insertion[path2]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_precision_before_insertion[path3]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_precision_before_insertion[path4]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_precision_before_insertion[path5]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_precision_before_insertion[path6]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_reopen_v1_database_and_repeat_after_restart",
+    "status": [
+      201,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_closing.py::test_terms_change_after_mark_before_delivery",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_hedge_by_ticket_and_inline_charge",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_input_rejections_no_receipt",
+    "status": [
+      413,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_jpy_profit_and_causal_fx[None-MISSING_FX]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_jpy_profit_and_causal_fx[direct-None]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_jpy_profit_and_causal_fx[future-STALE_OR_UNAVAILABLE_FX]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_jpy_profit_and_causal_fx[inverse-None]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_jpy_profit_and_causal_fx[stale-STALE_OR_UNAVAILABLE_FX]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_missing_or_contradictory_inputs[balance-RUNNING_BALANCE_MISMATCH]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_missing_or_contradictory_inputs[history-INCOMPLETE_HISTORY]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_missing_or_contradictory_inputs[lots-OFF_GRID_EXECUTION]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_missing_or_contradictory_inputs[mark-STALE_OR_UNAVAILABLE_MARK]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_missing_or_contradictory_inputs[opening-MISSING_OPENING_INVENTORY]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_missing_or_contradictory_inputs[spec-MISSING_OR_OVERLAPPING_DATED_SPEC]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_one_cent_remains_visible",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_reconstruction_resume_reimport_and_amendment",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-055",
+    "route": "/research/api/statements",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_round_each_posting_to_account_minor_unit",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-056",
+    "route": "/research/api/statements/{identity}",
+    "node": "research_backend/tests/test_statement_closing.py::test_fresh_closing_matrix",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-056",
+    "route": "/research/api/statements/{identity}",
+    "node": "research_backend/tests/test_statement_closing.py::test_reopen_v1_database_and_repeat_after_restart",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-056",
+    "route": "/research/api/statements/{identity}",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_reconstruction_resume_reimport_and_amendment",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_closing.py::test_closing_point_mark_and_exact_offset",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_closing.py::test_fresh_closing_matrix",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_closing.py::test_reopen_v1_database_and_repeat_after_restart",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_closing.py::test_terms_change_after_mark_before_delivery",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_hedge_by_ticket_and_inline_charge",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_jpy_profit_and_causal_fx[None-MISSING_FX]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_jpy_profit_and_causal_fx[direct-None]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_jpy_profit_and_causal_fx[future-STALE_OR_UNAVAILABLE_FX]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_jpy_profit_and_causal_fx[inverse-None]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_jpy_profit_and_causal_fx[stale-STALE_OR_UNAVAILABLE_FX]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_missing_or_contradictory_inputs[balance-RUNNING_BALANCE_MISMATCH]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_missing_or_contradictory_inputs[history-INCOMPLETE_HISTORY]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_missing_or_contradictory_inputs[lots-OFF_GRID_EXECUTION]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_missing_or_contradictory_inputs[mark-STALE_OR_UNAVAILABLE_MARK]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_missing_or_contradictory_inputs[opening-MISSING_OPENING_INVENTORY]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_missing_or_contradictory_inputs[spec-MISSING_OR_OVERLAPPING_DATED_SPEC]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_one_cent_remains_visible",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_reconstruction_resume_reimport_and_amendment",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-057",
+    "route": "/research/api/statements/{identity}/advance",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_round_each_posting_to_account_minor_unit",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-058",
+    "route": "/research/api/statements/{identity}/rows",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_jpy_profit_and_causal_fx[None-MISSING_FX]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-058",
+    "route": "/research/api/statements/{identity}/rows",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_jpy_profit_and_causal_fx[direct-None]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-058",
+    "route": "/research/api/statements/{identity}/rows",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_jpy_profit_and_causal_fx[future-STALE_OR_UNAVAILABLE_FX]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-058",
+    "route": "/research/api/statements/{identity}/rows",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_jpy_profit_and_causal_fx[inverse-None]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-058",
+    "route": "/research/api/statements/{identity}/rows",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_jpy_profit_and_causal_fx[stale-STALE_OR_UNAVAILABLE_FX]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-058",
+    "route": "/research/api/statements/{identity}/rows",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_reconstruction_resume_reimport_and_amendment",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-058",
+    "route": "/research/api/statements/{identity}/rows",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_round_each_posting_to_account_minor_unit",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-059",
+    "route": "/research/api/statements/{identity}/evidence",
+    "node": "research_backend/tests/test_statement_reconciliation.py::test_reconstruction_resume_reimport_and_amendment",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-072",
+    "route": "/research/api/strategies/v1/capabilities",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_mirrored_template_resolves_pinned_scope_and_preserves_pending_settings[bearish-HIGH_SWEPT_RECLAIMED]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-072",
+    "route": "/research/api/strategies/v1/capabilities",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_mirrored_template_resolves_pinned_scope_and_preserves_pending_settings[bullish-LOW_SWEPT_RECLAIMED]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-072",
+    "route": "/research/api/strategies/v1/capabilities",
+    "node": "research_backend/tests/test_strategy_integrity.py::test_smt_canonical_role_fields_do_not_set_trade_direction",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-073",
+    "route": "/research/api/strategies/v1/templates",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_mirrored_template_resolves_pinned_scope_and_preserves_pending_settings[bearish-HIGH_SWEPT_RECLAIMED]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-073",
+    "route": "/research/api/strategies/v1/templates",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_mirrored_template_resolves_pinned_scope_and_preserves_pending_settings[bullish-LOW_SWEPT_RECLAIMED]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_mirrored_template_resolves_pinned_scope_and_preserves_pending_settings[bearish-HIGH_SWEPT_RECLAIMED]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_mirrored_template_resolves_pinned_scope_and_preserves_pending_settings[bullish-LOW_SWEPT_RECLAIMED]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_nonfinite_duplicate_key_and_stream_limits",
+    "status": [
+      200,
+      413,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[availability_modes-value26-SCHEMA_LITERAL_ERROR]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[context.children-value23-SCHEMA_TOO_SHORT]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[context.children.0.evidence.max_age_seconds-0-SCHEMA_GREATER_THAN_EQUAL]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[context.children.0.evidence.max_age_seconds-86401-SCHEMA_LESS_THAN_EQUAL]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[context.children.0.evidence.purpose-STRICT_RECORDED-PURPOSE_MISMATCH]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[context.children.0.expected-__import__('os')-INVALID_EXPECTED_VALUE]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[context.children.0.observation-SESSION_MEMBERSHIP-UNSUPPORTED_OBSERVATION]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[context.children.0.operator-EVAL-SCHEMA_LITERAL_ERROR]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[context.children.0.operator-LT-UNSUPPORTED_OPERATOR]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[execution-value33-INCOMPATIBLE_PRICE_BASIS]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[execution-value34-SCHEMA_EXTRA_FORBIDDEN]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[expiry-value31-SCHEMA_VALUE_ERROR]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[expiry-value32-UNBOUND_EXPIRY_TIMEFRAME]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[indicators.0.algorithm_version-0-UNSUPPORTED_ALGORITHM]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[indicators.0.indicator-MACD-SCHEMA_LITERAL_ERROR]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[indicators.0.settings-value5-UNSUPPORTED_INDICATOR_PARAMETER]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[indicators.0.timeframe-M1-UNSUPPORTED_TIMEFRAME]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[indicators.1.settings-value6-INVALID_INDICATOR_PARAMETER]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[indicators.1.settings-value7-INVALID_INDICATOR_PARAMETER]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[indicators.1.settings-value8-INVALID_INDICATOR_PARAMETER]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[instruments.calendar-value13-SCHEMA_EXTRA_FORBIDDEN]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[instruments.calendar-value14-INVALID_SCOPE]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[instruments.comparison.price_basis-ASK-INCOMPATIBLE_PAIR]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[instruments.comparison.symbol-EURUSD-INCOMPATIBLE_PAIR]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[instruments.primary.modeled_delay_seconds-90000-SCHEMA_LESS_THAN_EQUAL]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[instruments.primary.price_basis-LAST_TRADE-UNSUPPORTED_BASIS]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[instruments.primary.source-DEMO-SCHEMA_LITERAL_ERROR]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[name-  -INVALID_SCOPE]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[risk-value29-SCHEMA_LESS_THAN_EQUAL]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[risk-value30-SCHEMA_GREATER_THAN]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[schema_version-2-SCHEMA_LITERAL_ERROR]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[schema_version-True-UNSUPPORTED_SCHEMA_VERSION]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[setup.children.0.dependency-missing-MISSING_DEPENDENCY]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[setup.children.0.evidence.state-CURRENT-UNSUPPORTED_EVIDENCE_STATE]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_reject_bad_roles_algorithms_rules_and_policies[status-READY_FOR_EVALUATION-UNRESOLVED_REQUIRED]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_unsupported_atr_and_missing_exact_producers",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-074",
+    "route": "/research/api/strategies/v1/validate",
+    "node": "research_backend/tests/test_strategy_integrity.py::test_legacy_row_unchanged_on_revision_and_blocked_on_new_ready_write",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_dependency_order.py::test_current_dependencies_follow_graph_order[None]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_dependency_order.py::test_current_dependencies_follow_graph_order[early_gap]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_bounded_fvg_prefix_rearm_and_chunk_equivalence[False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_bounded_fvg_prefix_rearm_and_chunk_equivalence[True]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_false_context_sibling_does_not_mask_opportunity_uncertainty[2700-NOT_SATISFIED-NO_MATCH_COMPLETE_COVERAGE-0-0]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_false_context_sibling_does_not_mask_opportunity_uncertainty[3300-UNKNOWN-CANDIDATE_LIMIT_EXCEEDED-2-1]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_fenced_atomic_publication_and_resume",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_masked_overflow_recovery_preserves_counts_and_established_family",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_measured_zero_opportunities",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_opportunity_accounting_fvg_and_legacy_api[False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_opportunity_accounting_fvg_and_legacy_api[True]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_rearm_requires_declared_positive_family_and_admitted_archives",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_reference_single_retains_first_attempt",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_rejected_checkpoint_batch_leaves_no_partial_decision",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_supervisor_claim_recovers_after_sqlite_busy",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_supervisor_terminates_uncooperative_process[cancel]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_supervisor_terminates_uncooperative_process[deadline]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_supervisor_terminates_uncooperative_process[memory]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_warmup_candidates_follow_existing_selection_without_extra_attempts",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_successor_oracle.py::test_exact_prefix_survives_noncontributing_partition",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_successor_oracle.py::test_rearm_rejects_same_family_and_equal_cutoff",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_successor_oracle.py::test_successor_ledger_matches_independent_asof_decisions[False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_historical_successor_oracle.py::test_successor_ledger_matches_independent_asof_decisions[True]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_persistence_conflict_immutable_duplicate_archive_and_metadata",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_actual_binding_time_can_follow_individual_selection",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_bound_current_fvg_does_not_keep_active_predicate_after_mitigation",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_bound_family_progression_policy[partial]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_bound_family_progression_policy[terminal]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_bound_family_progression_policy[uncertain]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_continuous_non_alias_does_not_replace_latched_temporal_predecessor",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_fvg_activation_proof_and_latest_predicate_are_distinct[False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_fvg_activation_proof_and_latest_predicate_are_distinct[True]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_maintained_order_block_reads_exact_lifecycle_revision[ACTIVE-2700-3000]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_maintained_order_block_reads_exact_lifecycle_revision[TOUCHED-3000-3300]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[BOS_DIRECTION-structure-BULLISH-structure-1200-False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[CHOCH_DIRECTION-structure-BEARISH-structure-3000-False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[FVG_ACTIVE-fvg-ACTIVE-fvg-300-True]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[FVG_STATE-fvg-ACTIVE-fvg-300-False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[LIQUIDITY_ACTIVE_POOL-pool-ACTIVE-pool-900-True]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[LIQUIDITY_POOL-pool-SWEPT-pool-1800-False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[LIQUIDITY_SWEEP-pool-SWEPT-pool-1800-False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[ORDER_BLOCK_ACTIVE-ob-ACTIVE-ob-1200-True]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[ORDER_BLOCK_STATE-ob-ACTIVE-ob-1200-False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[STRUCTURE_BREAK-structure-BOS-structure-1200-False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[STRUCTURE_BREAK_PRICE-structure-15-structure-2400-False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[STRUCTURE_PIVOT-structure-HIGH-structure-900-False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_age_boundary_is_observed_without_producer_publication",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_canonical_family_revision_classification[fvg-0-FULLY_MITIGATED-DEFINITIVELY_INACTIVE]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_canonical_family_revision_classification[ob-0-INVALIDATED-DEFINITIVELY_INACTIVE]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_canonical_family_revision_classification[ob-20-UNCERTAIN-UNKNOWN]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_canonical_family_revision_classification[pool-20-UNCERTAIN-UNKNOWN]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_canonical_smt_role_projection[SMT_LAGGARD-comparison]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_canonical_smt_role_projection[SMT_LEADER-primary]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_concurrent_evaluation_admission_limit",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_continuous_context_preserves_family",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_crt_trigger_inventory[CRT_MIDPOINT-104.75-3600-True-None]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_crt_trigger_inventory[CRT_RECLAIM-HIGH_SWEPT_RECLAIMED-1200-False-crt_reference]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_crt_trigger_inventory[CRT_REFERENCE-ACTIVE-3600-False-None]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_crt_trigger_inventory[CRT_STATE-EXPANSION_OBSERVED-4800-False-crt_reference]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_evaluator_resource_limits_fail_closed[publications]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_evaluator_resource_limits_fail_closed[scans]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_evaluator_resource_limits_fail_closed[serialization]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_evaluator_resource_limits_fail_closed[slots]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_evaluator_resource_limits_fail_closed[timeline]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[1]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[2]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[3]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[4]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[5]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_expiry_during_uncertain_invalidation",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_fvg_current_uncertainty[invalidation]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_fvg_current_uncertainty[negative-context]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_fvg_current_uncertainty[negative-trigger]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_fvg_current_uncertainty[positive-context]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_independent_smt_prefix_equivalence[0]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_independent_smt_prefix_equivalence[15]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_independent_smt_prefix_equivalence[30]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_order_block_unknown_cannot_satisfy_negation",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_saved_run_and_append_limits_are_atomic",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_smt_confirmed_as_later_trigger",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_tentative_historical_setup_cannot_migrate_to_new_context",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-075",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_integrity.py::test_legacy_row_unchanged_on_revision_and_blocked_on_new_ready_write",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-076",
+    "route": "/research/api/strategies/v1",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_persistence_conflict_immutable_duplicate_archive_and_metadata",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-077",
+    "route": "/research/api/strategies/v1/{strategy_id}",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_persistence_conflict_immutable_duplicate_archive_and_metadata",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-077",
+    "route": "/research/api/strategies/v1/{strategy_id}",
+    "node": "research_backend/tests/test_strategy_integrity.py::test_legacy_row_unchanged_on_revision_and_blocked_on_new_ready_write",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-078",
+    "route": "/research/api/strategies/v1/{strategy_id}/history",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_persistence_conflict_immutable_duplicate_archive_and_metadata",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-079",
+    "route": "/research/api/strategies/v1/{strategy_id}/revisions",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_persistence_conflict_immutable_duplicate_archive_and_metadata",
+    "status": [
+      201,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-079",
+    "route": "/research/api/strategies/v1/{strategy_id}/revisions",
+    "node": "research_backend/tests/test_strategy_integrity.py::test_legacy_row_unchanged_on_revision_and_blocked_on_new_ready_write",
+    "status": [
+      201,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-080",
+    "route": "/research/api/strategies/v1/{strategy_id}/archive",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_persistence_conflict_immutable_duplicate_archive_and_metadata",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-081",
+    "route": "/research/api/strategies/v1/{strategy_id}/duplicate",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_persistence_conflict_immutable_duplicate_archive_and_metadata",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-082",
+    "route": "/research/api/strategies/v1/{strategy_id}/compare",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_persistence_conflict_immutable_duplicate_archive_and_metadata",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_historical_dependency_order.py::test_current_dependencies_follow_graph_order[None]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_historical_dependency_order.py::test_current_dependencies_follow_graph_order[early_gap]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_actual_binding_time_can_follow_individual_selection",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_bound_current_fvg_does_not_keep_active_predicate_after_mitigation",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_bound_family_progression_policy[partial]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_bound_family_progression_policy[terminal]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_bound_family_progression_policy[uncertain]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_continuous_non_alias_does_not_replace_latched_temporal_predecessor",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_fvg_activation_proof_and_latest_predicate_are_distinct[False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_fvg_activation_proof_and_latest_predicate_are_distinct[True]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_maintained_order_block_reads_exact_lifecycle_revision[ACTIVE-2700-3000]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_closure.py::test_maintained_order_block_reads_exact_lifecycle_revision[TOUCHED-3000-3300]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[BOS_DIRECTION-structure-BULLISH-structure-1200-False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[CHOCH_DIRECTION-structure-BEARISH-structure-3000-False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[FVG_ACTIVE-fvg-ACTIVE-fvg-300-True]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[FVG_STATE-fvg-ACTIVE-fvg-300-False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[LIQUIDITY_ACTIVE_POOL-pool-ACTIVE-pool-900-True]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[LIQUIDITY_POOL-pool-SWEPT-pool-1800-False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[LIQUIDITY_SWEEP-pool-SWEPT-pool-1800-False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[ORDER_BLOCK_ACTIVE-ob-ACTIVE-ob-1200-True]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[ORDER_BLOCK_STATE-ob-ACTIVE-ob-1200-False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[STRUCTURE_BREAK-structure-BOS-structure-1200-False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[STRUCTURE_BREAK_PRICE-structure-15-structure-2400-False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_advertised_trigger_inventory[STRUCTURE_PIVOT-structure-HIGH-structure-900-False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_age_boundary_is_observed_without_producer_publication",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_canonical_family_revision_classification[fvg-0-FULLY_MITIGATED-DEFINITIVELY_INACTIVE]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_canonical_family_revision_classification[ob-0-INVALIDATED-DEFINITIVELY_INACTIVE]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_canonical_family_revision_classification[ob-20-UNCERTAIN-UNKNOWN]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_canonical_family_revision_classification[pool-20-UNCERTAIN-UNKNOWN]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_canonical_smt_role_projection[SMT_LAGGARD-comparison]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_canonical_smt_role_projection[SMT_LEADER-primary]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_concurrent_evaluation_admission_limit",
+    "status": [
+      201,
+      429
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_continuous_context_preserves_family",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_crt_trigger_inventory[CRT_MIDPOINT-104.75-3600-True-None]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_crt_trigger_inventory[CRT_RECLAIM-HIGH_SWEPT_RECLAIMED-1200-False-crt_reference]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_crt_trigger_inventory[CRT_REFERENCE-ACTIVE-3600-False-None]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_crt_trigger_inventory[CRT_STATE-EXPANSION_OBSERVED-4800-False-crt_reference]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_evaluator_resource_limits_fail_closed[publications]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_evaluator_resource_limits_fail_closed[scans]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_evaluator_resource_limits_fail_closed[serialization]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_evaluator_resource_limits_fail_closed[slots]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_evaluator_resource_limits_fail_closed[timeline]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[1]",
+    "status": [
+      201,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[2]",
+    "status": [
+      201,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[3]",
+    "status": [
+      201,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[4]",
+    "status": [
+      201,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[5]",
+    "status": [
+      201,
+      409
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_expiry_during_uncertain_invalidation",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_fvg_current_uncertainty[invalidation]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_fvg_current_uncertainty[negative-context]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_fvg_current_uncertainty[negative-trigger]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_fvg_current_uncertainty[positive-context]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_independent_smt_prefix_equivalence[0]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_independent_smt_prefix_equivalence[15]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_independent_smt_prefix_equivalence[30]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_order_block_unknown_cannot_satisfy_negation",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_saved_run_and_append_limits_are_atomic",
+    "status": [
+      201,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_smt_confirmed_as_later_trigger",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-085",
+    "route": "/research/api/strategy-evaluations/v1",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_tentative_historical_setup_cannot_migrate_to_new_context",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-086",
+    "route": "/research/api/strategy-evaluations/v1/runs",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_evaluator_resource_limits_fail_closed[publications]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-086",
+    "route": "/research/api/strategy-evaluations/v1/runs",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_evaluator_resource_limits_fail_closed[scans]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-086",
+    "route": "/research/api/strategy-evaluations/v1/runs",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_evaluator_resource_limits_fail_closed[serialization]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-086",
+    "route": "/research/api/strategy-evaluations/v1/runs",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_evaluator_resource_limits_fail_closed[slots]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-086",
+    "route": "/research/api/strategy-evaluations/v1/runs",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_evaluator_resource_limits_fail_closed[timeline]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-087",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[1]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-087",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[2]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-087",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[3]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-087",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[4]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-087",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[5]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-088",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/advance",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[1]",
+    "status": [
+      409
+    ]
+  },
+  {
+    "id": "BE-API-088",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/advance",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[2]",
+    "status": [
+      409
+    ]
+  },
+  {
+    "id": "BE-API-088",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/advance",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[3]",
+    "status": [
+      409
+    ]
+  },
+  {
+    "id": "BE-API-088",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/advance",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[4]",
+    "status": [
+      409
+    ]
+  },
+  {
+    "id": "BE-API-088",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/advance",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[5]",
+    "status": [
+      409
+    ]
+  },
+  {
+    "id": "BE-API-088",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/advance",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_saved_run_and_append_limits_are_atomic",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-089",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/reconstruct",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[1]",
+    "status": [
+      409
+    ]
+  },
+  {
+    "id": "BE-API-089",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/reconstruct",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[2]",
+    "status": [
+      409
+    ]
+  },
+  {
+    "id": "BE-API-089",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/reconstruct",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[3]",
+    "status": [
+      409
+    ]
+  },
+  {
+    "id": "BE-API-089",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/reconstruct",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[4]",
+    "status": [
+      409
+    ]
+  },
+  {
+    "id": "BE-API-089",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/reconstruct",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_existing_run_create_has_exact_cutoff_and_preserves_legacy[5]",
+    "status": [
+      409
+    ]
+  },
+  {
+    "id": "BE-API-090",
+    "route": "/research/api/strategy-evaluations/v1/{run_id}/decisions",
+    "node": "research_backend/tests/test_strategy_evaluator_integrity.py::test_saved_run_and_append_limits_are_atomic",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-097",
+    "route": "/research/api/historical-strategy-runs/v1/validate",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_false_context_sibling_does_not_mask_opportunity_uncertainty[2700-NOT_SATISFIED-NO_MATCH_COMPLETE_COVERAGE-0-0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-097",
+    "route": "/research/api/historical-strategy-runs/v1/validate",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_false_context_sibling_does_not_mask_opportunity_uncertainty[3300-UNKNOWN-CANDIDATE_LIMIT_EXCEEDED-2-1]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-097",
+    "route": "/research/api/historical-strategy-runs/v1/validate",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_masked_overflow_recovery_preserves_counts_and_established_family",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_false_context_sibling_does_not_mask_opportunity_uncertainty[2700-NOT_SATISFIED-NO_MATCH_COMPLETE_COVERAGE-0-0]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_false_context_sibling_does_not_mask_opportunity_uncertainty[3300-UNKNOWN-CANDIDATE_LIMIT_EXCEEDED-2-1]",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-098",
+    "route": "/research/api/historical-strategy-runs/v1",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_masked_overflow_recovery_preserves_counts_and_established_family",
+    "status": [
+      202
+    ]
+  },
+  {
+    "id": "BE-API-100",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_false_context_sibling_does_not_mask_opportunity_uncertainty[2700-NOT_SATISFIED-NO_MATCH_COMPLETE_COVERAGE-0-0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-100",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_false_context_sibling_does_not_mask_opportunity_uncertainty[3300-UNKNOWN-CANDIDATE_LIMIT_EXCEEDED-2-1]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-100",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_masked_overflow_recovery_preserves_counts_and_established_family",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-100",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_measured_zero_opportunities",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-100",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_opportunity_accounting_fvg_and_legacy_api[False]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-100",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_opportunity_accounting_fvg_and_legacy_api[True]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-102",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/resume",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_masked_overflow_recovery_preserves_counts_and_established_family",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-103",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/checkpoint",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_masked_overflow_recovery_preserves_counts_and_established_family",
+    "status": [
+      409
+    ]
+  },
+  {
+    "id": "BE-API-105",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/attempts",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_opportunity_accounting_fvg_and_legacy_api[False]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-105",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/attempts",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_opportunity_accounting_fvg_and_legacy_api[True]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-106",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/opportunities",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_false_context_sibling_does_not_mask_opportunity_uncertainty[2700-NOT_SATISFIED-NO_MATCH_COMPLETE_COVERAGE-0-0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-106",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/opportunities",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_false_context_sibling_does_not_mask_opportunity_uncertainty[3300-UNKNOWN-CANDIDATE_LIMIT_EXCEEDED-2-1]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-106",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/opportunities",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_masked_overflow_recovery_preserves_counts_and_established_family",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-106",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/opportunities",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_measured_zero_opportunities",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-106",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/opportunities",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_opportunity_accounting_fvg_and_legacy_api[False]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-106",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/opportunities",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_opportunity_accounting_fvg_and_legacy_api[True]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-107",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_masked_overflow_recovery_preserves_counts_and_established_family",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-108",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/decisions/{cutoff}",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_false_context_sibling_does_not_mask_opportunity_uncertainty[2700-NOT_SATISFIED-NO_MATCH_COMPLETE_COVERAGE-0-0]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-108",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/decisions/{cutoff}",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_false_context_sibling_does_not_mask_opportunity_uncertainty[3300-UNKNOWN-CANDIDATE_LIMIT_EXCEEDED-2-1]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-108",
+    "route": "/research/api/historical-strategy-runs/v1/{run_id}/decisions/{cutoff}",
+    "node": "research_backend/tests/test_historical_strategy_runs.py::test_masked_overflow_recovery_preserves_counts_and_established_family",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-114",
+    "route": "/research/api/health",
+    "node": "research_backend/tests/test_learning_drill.py::test_blind_until_committed_and_restored_after_restart",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_decision_reviews.py::test_no_trade_blind_then_immutable_assessment",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_decision_reviews.py::test_paper_import_claim_scope[False]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_decision_reviews.py::test_paper_import_claim_scope[True]",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_review_integrity.py::test_backfill_and_linked_pretrade_correction",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_review_integrity.py::test_pretrade_rejects_duplicate_members_even_when_schema_would_accept",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-123",
+    "route": "/research/api/trades",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_persistence_conflict_immutable_duplicate_archive_and_metadata",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-124",
+    "route": "/research/api/trades/{uid}",
+    "node": "research_backend/tests/test_strategy_definitions.py::test_persistence_conflict_immutable_duplicate_archive_and_metadata",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-126",
+    "route": "/research/api/trades/{uid}/decline",
+    "node": "research_backend/tests/test_decision_reviews.py::test_no_trade_blind_then_immutable_assessment",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-130",
+    "route": "/research/api/ai/exports/{uid}",
+    "node": "research_backend/tests/test_review_integrity.py::test_backfill_and_linked_pretrade_correction",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-130",
+    "route": "/research/api/ai/exports/{uid}",
+    "node": "research_backend/tests/test_review_integrity.py::test_pretrade_rejects_duplicate_members_even_when_schema_would_accept",
+    "status": [
+      201
+    ]
+  },
+  {
+    "id": "BE-API-132",
+    "route": "/research/api/ai/packages/{pkg}/download",
+    "node": "research_backend/tests/test_review_integrity.py::test_backfill_and_linked_pretrade_correction",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-132",
+    "route": "/research/api/ai/packages/{pkg}/download",
+    "node": "research_backend/tests/test_review_integrity.py::test_pretrade_rejects_duplicate_members_even_when_schema_would_accept",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-133",
+    "route": "/research/api/ai/reviews",
+    "node": "research_backend/tests/test_review_integrity.py::test_backfill_and_linked_pretrade_correction",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-133",
+    "route": "/research/api/ai/reviews",
+    "node": "research_backend/tests/test_review_integrity.py::test_duplicate_precedes_even_invalid_schema[{\"claims\":[{\"unit\":\"USD\",\"unit\":\"USD per EUR\"}]}]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-133",
+    "route": "/research/api/ai/reviews",
+    "node": "research_backend/tests/test_review_integrity.py::test_duplicate_precedes_even_invalid_schema[{\"irrelevant\":[[{\"value\":1,\"\\u0076alue\":2}]]}]",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-133",
+    "route": "/research/api/ai/reviews",
+    "node": "research_backend/tests/test_review_integrity.py::test_pretrade_rejects_duplicate_members_even_when_schema_would_accept",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-134",
+    "route": "/research/api/ai/reviews",
+    "node": "research_backend/tests/test_review_integrity.py::test_backfill_and_linked_pretrade_correction",
+    "status": [
+      201,
+      409,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-134",
+    "route": "/research/api/ai/reviews",
+    "node": "research_backend/tests/test_review_integrity.py::test_duplicate_precedes_even_invalid_schema[{\"claims\":[{\"unit\":\"USD\",\"unit\":\"USD per EUR\"}]}]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-134",
+    "route": "/research/api/ai/reviews",
+    "node": "research_backend/tests/test_review_integrity.py::test_duplicate_precedes_even_invalid_schema[{\"irrelevant\":[[{\"value\":1,\"\\u0076alue\":2}]]}]",
+    "status": [
+      422
+    ]
+  },
+  {
+    "id": "BE-API-134",
+    "route": "/research/api/ai/reviews",
+    "node": "research_backend/tests/test_review_integrity.py::test_pretrade_rejects_duplicate_members_even_when_schema_would_accept",
+    "status": [
+      201,
+      422
+    ]
+  },
+  {
+    "id": "BE-API-135",
+    "route": "/research/api/ai/reviews/{review_id}/original",
+    "node": "research_backend/tests/test_review_integrity.py::test_backfill_and_linked_pretrade_correction",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-135",
+    "route": "/research/api/ai/reviews/{review_id}/original",
+    "node": "research_backend/tests/test_review_integrity.py::test_pretrade_rejects_duplicate_members_even_when_schema_would_accept",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-136",
+    "route": "/research/api/journal",
+    "node": "research_backend/tests/test_learning_drill.py::test_blind_until_committed_and_restored_after_restart",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-136",
+    "route": "/research/api/journal",
+    "node": "research_backend/tests/test_learning_drill.py::test_competing_hypotheses_have_one_journal_event",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-136",
+    "route": "/research/api/journal",
+    "node": "research_backend/tests/test_learning_drill.py::test_journal_is_rolled_back_if_attempt_cannot_be_committed",
+    "status": [
+      200
+    ]
+  },
+  {
+    "id": "BE-API-139",
+    "route": "/research/api/journal/download",
+    "node": "research_backend/tests/test_learning_drill.py::test_blind_until_committed_and_restored_after_restart",
+    "status": [
+      200
+    ]
+  }
+]

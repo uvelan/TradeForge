@@ -1,0 +1,105 @@
+runtime exercised pass SET-12.chart-comparison smt-observations.json 
+runtime exercised pass SET-12.show-smt smt-observations.json 
+runtime exercised pass SET-13.smt-alignment smt-observations.json 
+runtime exercised pass SET-16.indicators-v1 fvg-observations.json 
+runtime exercised pass SET-17.adx.period ../observer/numerical-observations.json 18
+runtime exercised pass SET-17.atr.period ../observer/numerical-observations.json 18
+runtime exercised pass SET-17.bollinger.period ../observer/numerical-observations.json 18
+partial indeterminate SET-17.candle_range_theory.crt.daily_boundary daily-demo-observations.json | daily-observations.json 
+partial indeterminate SET-17.candle_range_theory.crt.daily_timezone daily-demo-observations.json | daily-observations.json 
+runtime exercised pass SET-17.candle_range_theory.crt.market_schedule.friday_close weekend-candle_range_theory-observations.json 
+runtime exercised pass SET-17.candle_range_theory.crt.market_schedule.kind weekend-candle_range_theory-observations.json 
+runtime exercised pass SET-17.candle_range_theory.crt.market_schedule.sunday_open weekend-candle_range_theory-observations.json 
+runtime exercised pass SET-17.candle_range_theory.crt.market_schedule.timezone weekend-candle_range_theory-observations.json 
+runtime exercised pass SET-17.candle_range_theory.crt.max_ranges crt-observations.json 
+partial indeterminate SET-17.candle_range_theory.crt.reference_frame daily-demo-observations.json | daily-observations.json 
+runtime exercised pass SET-17.candle_range_theory.crt.reference_start crt-observations.json 
+partial indeterminate SET-17.candle_range_theory.crtVisibility.ambiguous crt-observations.json 
+runtime exercised pass SET-17.candle_range_theory.crtVisibility.expansion crt-observations.json 
+runtime exercised pass SET-17.candle_range_theory.crtVisibility.high crt-observations.json 
+runtime exercised pass SET-17.candle_range_theory.crtVisibility.midpoint crt-observations.json 
+runtime exercised pass SET-17.candle_range_theory.crtVisibility.ranges crt-observations.json 
+runtime exercised pass SET-17.candle_range_theory.crtVisibility.terminal crt-observations.json 
+runtime exercised pass SET-17.cci.period ../observer/numerical-observations.json 18
+runtime exercised pass SET-17.donchian.period ../observer/numerical-observations.json 18
+runtime exercised pass SET-17.ema.period ../observer/numerical-observations.json 18
+runtime exercised pass SET-17.fair_value_gap.fvg.mitigation fvg-observations.json 
+runtime exercised pass SET-17.fair_value_gap.fvgVisibility.active fvg-observations.json 
+runtime exercised pass SET-17.fair_value_gap.fvgVisibility.bullish fvg-observations.json 
+runtime exercised pass SET-17.fair_value_gap.fvgVisibility.expired fvg-observations.json 
+runtime exercised pass SET-17.fair_value_gap.fvgVisibility.full fvg-observations.json 
+runtime exercised pass SET-17.fair_value_gap.fvgVisibility.partial fvg-observations.json 
+runtime exercised pass SET-17.fair_value_gap.schedules.{source-symbol-feed-basis}.friday_close weekend-fair_value_gap-observations.json 
+runtime exercised pass SET-17.fair_value_gap.schedules.{source-symbol-feed-basis}.kind weekend-fair_value_gap-observations.json 
+runtime exercised pass SET-17.fair_value_gap.schedules.{source-symbol-feed-basis}.sunday_open weekend-fair_value_gap-observations.json 
+runtime exercised pass SET-17.fair_value_gap.schedules.{source-symbol-feed-basis}.timezone weekend-fair_value_gap-observations.json 
+runtime exercised pass SET-17.keltner.period ../observer/numerical-observations.json | ../observer/evaluator-observations.json 18
+runtime exercised pass SET-17.liquidity_sweeps.liquidity.equality_bps liquidity-observations.json 
+runtime exercised pass SET-17.liquidity_sweeps.liquidityVisibility.candidates liquidity-observations.json 
+runtime exercised pass SET-17.liquidity_sweeps.liquidityVisibility.terminal liquidity-observations.json 
+runtime exercised pass SET-17.liquidity_sweeps.schedules.{source-symbol-feed-basis}.friday_close weekend-liquidity_sweeps-observations.json 
+partial indeterminate SET-17.liquidity_sweeps.schedules.{source-symbol-feed-basis}.kind weekend-liquidity_sweeps-observations.json 
+runtime exercised pass SET-17.liquidity_sweeps.schedules.{source-symbol-feed-basis}.sunday_open weekend-liquidity_sweeps-observations.json 
+runtime exercised pass SET-17.liquidity_sweeps.schedules.{source-symbol-feed-basis}.timezone weekend-liquidity_sweeps-observations.json 
+runtime exercised pass SET-17.liquidity_sweeps.structure.algorithm_version weekend-liquidity_sweeps-observations.json 
+runtime exercised pass SET-17.liquidity_sweeps.structure.break_bps liquidity-observations.json 
+runtime exercised pass SET-17.liquidity_sweeps.structure.left liquidity-observations.json 
+runtime exercised pass SET-17.liquidity_sweeps.structure.price_source liquidity-observations.json 
+runtime exercised pass SET-17.liquidity_sweeps.structure.right liquidity-observations.json 
+runtime exercised pass SET-17.liquidity_sweeps.structure.ties liquidity-observations.json 
+runtime exercised pass SET-17.liquidity_sweeps.structure.tolerance_bps liquidity-observations.json 
+runtime exercised pass SET-17.macd.period ../observer/numerical-observations.json | ../observer/evaluator-observations.json 18
+runtime exercised pass SET-17.market_structure.structure.price_source liquidity-observations.json 
+runtime exercised pass SET-17.market_structure.visibility.candidates liquidity-observations.json 
+runtime exercised pass SET-17.natr.period ../observer/numerical-observations.json 18
+runtime exercised pass SET-17.order_blocks.ob.geometry ob-observations.json 
+runtime exercised pass SET-17.order_blocks.obVisibility.active ob-observations.json 
+runtime exercised pass SET-17.order_blocks.obVisibility.bearish ob-observations.json 
+runtime exercised pass SET-17.order_blocks.obVisibility.bullish ob-observations.json 
+runtime exercised pass SET-17.order_blocks.obVisibility.expired ob-observations.json 
+runtime exercised pass SET-17.order_blocks.obVisibility.invalidated ob-observations.json 
+runtime exercised pass SET-17.order_blocks.obVisibility.partial ob-states-observations.json 
+runtime exercised pass SET-17.order_blocks.obVisibility.touched ob-states-observations.json 
+runtime exercised pass SET-17.order_blocks.schedules.{source-symbol-feed-basis}.friday_close weekend-order_blocks-observations.json 
+partial indeterminate SET-17.order_blocks.schedules.{source-symbol-feed-basis}.kind weekend-order_blocks-observations.json 
+runtime exercised pass SET-17.order_blocks.schedules.{source-symbol-feed-basis}.sunday_open weekend-order_blocks-observations.json 
+runtime exercised pass SET-17.order_blocks.schedules.{source-symbol-feed-basis}.timezone weekend-order_blocks-observations.json 
+partial indeterminate SET-17.order_blocks.structure.algorithm_version weekend-order_blocks-observations.json 
+runtime exercised pass SET-17.order_blocks.structure.break_bps ob-observations.json 
+runtime exercised pass SET-17.order_blocks.structure.left ob-observations.json 
+runtime exercised pass SET-17.order_blocks.structure.price_source ob-observations.json 
+runtime exercised pass SET-17.order_blocks.structure.right ob-observations.json 
+runtime exercised pass SET-17.order_blocks.structure.ties ob-observations.json 
+runtime exercised pass SET-17.order_blocks.structure.tolerance_bps ob-observations.json 
+partial indeterminate SET-17.order_blocks.structure.wick_candidates weekend-order_blocks-observations.json 
+partial indeterminate SET-17.previous_day.schedules.{source-symbol-feed-basis}.friday_close calendars-observations.json 
+runtime exercised pass SET-17.previous_day.schedules.{source-symbol-feed-basis}.kind calendars-observations.json 
+partial indeterminate SET-17.previous_day.schedules.{source-symbol-feed-basis}.sunday_open calendars-observations.json 
+partial indeterminate SET-17.previous_day.schedules.{source-symbol-feed-basis}.timezone calendars-observations.json 
+runtime exercised pass SET-17.previous_week.schedules.{source-symbol-feed-basis}.friday_close week-observations.json 
+runtime exercised pass SET-17.previous_week.schedules.{source-symbol-feed-basis}.kind week-observations.json 
+runtime exercised pass SET-17.previous_week.schedules.{source-symbol-feed-basis}.sunday_open week-observations.json 
+runtime exercised pass SET-17.previous_week.schedules.{source-symbol-feed-basis}.timezone week-observations.json 
+runtime exercised pass SET-17.roc.period ../observer/numerical-observations.json 18
+runtime exercised pass SET-17.rsi.period ../observer/targeted-observations.json 18
+runtime exercised pass SET-17.sma.period ../observer/numerical-observations.json 18
+runtime exercised pass SET-17.stochastic.period ../observer/numerical-observations.json 18
+runtime exercised pass SET-17.stochrsi.period ../observer/numerical-observations.json 18
+runtime exercised pass SET-17.supertrend.period ../observer/numerical-observations.json 18
+runtime exercised pass SET-17.swings.period ../observer/evaluator-observations.json 18
+runtime exercised pass SET-17.wma.period ../observer/numerical-observations.json 18
+runtime exercised pass SET-18.recorded-smt-family.{scope} recorded-observations.json 
+runtime exercised pass SET-18.replay-confluence-open.{session} panels-observations.json 
+runtime exercised pass SET-18.replay-confluence-selected.{session} panels-observations.json 
+runtime exercised pass SET-18.replay-crt-cutoff.{session} panels-observations.json 
+runtime exercised pass SET-18.replay-crt-open.{session} panels-observations.json 
+runtime exercised pass SET-18.replay-crt-pane.{session} panels-observations.json 
+runtime exercised pass SET-18.replay-crt-selected.{session}.{pane} panels-observations.json 
+runtime exercised pass SET-18.replay-h1-view panels-observations.json 
+runtime exercised pass SET-18.replay-structure-event.{session}.{pane} panels-observations.json 
+runtime exercised pass SET-18.replay-structure-open.{session} panels-observations.json 
+runtime exercised pass SET-18.replay-structure-pane.{session} panels-observations.json 
+runtime exercised pass SET-18.replay-zones-mitigation.{session} panels-observations.json 
+runtime exercised pass SET-18.replay-zones-open.{session} panels-observations.json 
+runtime exercised pass SET-18.replay-zones-pane.{session} panels-observations.json 
+runtime exercised pass SET-18.replay-zones-selected.{session}.{pane}.{mitigation} panels-observations.json 

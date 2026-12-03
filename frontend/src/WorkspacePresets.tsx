@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {MAX_DOCK_WIDTH,workspacePanels} from './workspaceLayout';
 
 const prefix='tradeforge.workspace.';
 const storeKey='tradeforge.presets.v1';
@@ -6,9 +7,13 @@ const enumSettings:Record<string,string[]> = {
   'chart-views':['1','2','3','4'], source:['MT5','MT5_SAVED','DUKASCOPY_SAVED','BINANCE_SPOT','DEMO'],
   'forex-symbol':['EURUSD','GBPUSD','USDJPY','XAUUSD'], 'show-smt':['on','off'],
   'comparison-placement':['Overlay','New pane'],
+  density:['compact','comfortable'],
+  'dock-side':['left','right'],
 };
 const frames=['M1','M3','M5','M15','M30','H1','H4','D1'];
 type Preset={version:1;name:string;preferences:Record<string,string>};
+
+const sessionHours=/^(session|kill)-v1-(asia|london|new-york)$/;
 
 function validSetting(key:string,value:unknown):value is string {
   if(typeof value!=='string')return false;
@@ -28,6 +33,17 @@ function validSetting(key:string,value:unknown):value is string {
   if(/^drawing-color-(primary|[234])$/.test(key))return /^#[a-fA-F0-9]{6}$/.test(value);
   if(key==='drawing-snap')return value==='on'||value==='off';
   if(Object.hasOwn(enumSettings,key))return enumSettings[key].includes(value);
+  if(key==='dock-width')return value==='auto'||(/^\d{1,3}$/.test(value)&&Number(value)>0&&Number(value)<=MAX_DOCK_WIDTH);
+  const panel=/^panel-(watchlist|toolbar|inspector|tools)(-size)?$/.exec(key);
+  if(panel){
+    const id=panel[1] as keyof typeof workspacePanels;
+    return panel[2]?value==='auto'||workspacePanels[id].sizes.includes(value):value==='shown'||value==='collapsed';
+  }
+  if(sessionHours.test(key)){
+    const hours=/^((?:[01]\d|2[0-3]):[0-5]\d)-((?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
+    return Boolean(hours&&hours[1]<hours[2]);
+  }
+  if(/^(overlay|levels)-v1-(asia|london|new-york)$/.test(key))return value==='on'||value==='off';
   if(/^(timeframe|secondary-timeframe|view-[34]-frame)$/.test(key))return frames.includes(value);
   if(/^(broker-symbol|chart-comparison|view-[234]-symbol)$/.test(key))return /^[a-z0-9._#+-]{0,64}$/i.test(value);
   if(/^(candles-up|candles-down|comparison-up|comparison-down)$/.test(key))return /^#[0-9a-f]{6}$/i.test(value);
@@ -47,7 +63,7 @@ export function parsePreset(raw:unknown):Preset {
   if(version!==1||typeof name!=='string'||!name.trim()||name.length>60||
     !preferences||typeof preferences!=='object'||Array.isArray(preferences))throw new Error('Invalid preset schema');
   const values=Object.entries(preferences);
-  if(values.length>64||values.some(([key,value])=>!validSetting(key,value)))throw new Error('Preset contains unsupported settings');
+  if(values.some(([key,value])=>!validSetting(key,value)))throw new Error('Preset contains unsupported settings');
   return {version:1,name:name.trim(),preferences:Object.fromEntries(values)};
 }
 
@@ -89,6 +105,7 @@ export function WorkspacePresets() {
       const key='indicators-v1'+suffix;
       preferences[key]??='[]';
     }
+    preferences['dock-width']??='auto';
     store(parsePreset({version:1,name,preferences}));
   }
   return <section className="card data-trust">
@@ -107,7 +124,9 @@ export function WorkspacePresets() {
       if(!window.confirm('Reset chart and workspace preferences to defaults?'))return;
       const keys=Array.from({length:localStorage.length},(_,index)=>localStorage.key(index));
       keys.forEach(key=>{
-        if(key?.startsWith(prefix)&&validSetting(key.slice(prefix.length),localStorage.getItem(key)))localStorage.removeItem(key);
+        if(!key?.startsWith(prefix))return;
+        const preference=key.slice(prefix.length);
+        if(validSetting(preference,localStorage.getItem(key))||sessionHours.test(preference))localStorage.removeItem(key);
       });
       window.location.reload();
     })}>Restore default preferences</button>

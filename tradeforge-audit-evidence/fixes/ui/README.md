@@ -1,0 +1,17 @@
+# UI fixes verification
+
+| Audit ID | Change | Regression result |
+|---|---|---|
+| UI-F01 | Layout now has one popover anchored below its summary. The four desktop actions remain in its normal flow, and small viewports can scroll the popover. Escape closes it and restores summary focus. | All four actions were entirely inside the native browser viewport and passed center hit tests at all four checked settings. |
+| UI-F02 | Workspace presets now capture and restore density, dock side and width, panel preferences, and valid session windows and toggles. The default reset restores these settings. Old version-1 files remain valid and do not overwrite preferences they lack. | Named layout browser checks verified reset of comfortable density and left/380px dock to compact and right/auto, restore of the saved values, and a legacy timezone-only preset that preserved density. |
+| UI-F03 | The desktop chart grid now uses equal-height plotting rows, compact per-pane controls, and shorter ancillary panels. Chart legends begin collapsed across multi-pane views and remain available through their controls. At narrow desktop widths Save chart evidence retains its accessible label and tooltip in an icon button. | Actual candle plot canvases were 184px high per pane at 1440×900, 128px at 1366×768, and 108px at 1280×720 at 100%. At actual Chrome 125% and 1280×720 the four canvases measured 68 CSS px each. All four plot hit tests passed at each size. |
+
+[Native Chrome geometry](geometry.json) · [Native zoom output](native-zoom.log) · [1440 plots](four-panes-1440-zoom-1.png) · [1366 plots](four-panes-1366-zoom-1.png) · [1366 Layout](layout-1366-zoom-1.png) · [125% Layout](layout-1280-zoom-1.25.png)
+
+The dedicated dimensions harness used native Chrome zoom in a disposable persistent profile with actual application data requests on loopback. It uses synthetic DEMO candles for layout alone. The separate native drawing suite used genuine archive input in another disposable store. Existing catch-all audit evidence stays in its original directory.
+
+The full focused run originally had 18 passes and a combined panel test failure. A test click attempted to use the chart beneath the open Layout popover; the case now closes it before drawing, reopens it to adjust panels, and has enough time to complete under concurrent runner load. The targeted case passed and the four named-layout regressions passed. [Original focused run](browser.log) · [Named-layout and initial combined retest](browser-retest.log) · [Passing panel retest](panel-retest.log)
+
+The uncropped native 125% CDP captures cover the entire 1024×576 CSS viewport as 1280×720 physical images. The four candle plots, inspector, and chart action strips are visible. [Full four-pane capture](four-panes-native125-full.png) · [Full Layout capture](layout-native125-full.png) · [Measured pixel dimensions](native125-full-screenshots.json)
+
+The genuine native drawing suite returned seven passes and two original 30-second runner timeouts during drawing API reads. Both timeout cases passed separately with an extended runner timeout in fresh stores. Pointer placement, selection, edit and undo passed in 14.5 seconds. Stale edit after lock and move passed in 15.5 seconds. [Original native suite](native-drawing.log) · [Pointer retest](native-drawing-retry.log) · [Lock retest](native-drawing-lock-retry.log) · [Isolated runner](native-retry.py)

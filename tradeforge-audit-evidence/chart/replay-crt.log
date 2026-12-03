@@ -1,0 +1,81 @@
+K:\Projects\TradeForge\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+
+> e2e
+> playwright test --config playwright.t10-crt.config.ts --retries=0 --grep @phase-initial@end --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-0108bl1c
+
+[WebServer] INFO:     Started server process [27752]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8430 (Press CTRL+C to quit)
+[WebServer] (node:32072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:33956) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 comparison-e2e\t10-crt.spec.ts:334:1 › @phase-initial@end CRT preserves cutoff, witnesses and swapped pane identity (37.5s)
+
+  1 passed (42.5s)
+genuine initial: {'exit_code': 0, 'elapsed_seconds': 43.52}
+
+> e2e
+> playwright test --config playwright.t10-crt.config.ts --retries=0 --grep @phase-restart@end --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-0108bl1c
+
+[WebServer] INFO:     Started server process [33448]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8430 (Press CTRL+C to quit)
+[WebServer] (node:35784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:25096) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 comparison-e2e\t10-crt.spec.ts:420:1 › @phase-restart@end CRT retains both selected ranges in a fresh Chromium process (12.1s)
+
+  1 passed (23.8s)
+genuine restart: {'exit_code': 0, 'elapsed_seconds': 26.42}
+K:\Projects\TradeForge\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+
+> e2e
+> playwright test --config playwright.t10-crt.config.ts --retries=0 --grep @phase-legacy@end --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-0108bl1c
+
+[WebServer] INFO:     Started server process [20288]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8430 (Press CTRL+C to quit)
+[WebServer] (node:22092) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:30696) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 comparison-e2e\t10-crt.spec.ts:461:1 › @phase-legacy@end CRT measures list, selection and rewind in the existing indicator library (14.1s)
+
+  1 passed (23.8s)
+genuine legacy: {'exit_code': 0, 'elapsed_seconds': 25.67}
+
+> e2e
+> playwright test --config playwright.t10-crt.config.ts --retries=0 --grep @phase-legacy-restart@end --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-0108bl1c
+
+[WebServer] INFO:     Started server process [22400]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8430 (Press CTRL+C to quit)
+[WebServer] (node:5668) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:5732) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 comparison-e2e\t10-crt.spec.ts:509:1 › @phase-legacy-restart@end CRT measures cold indicator recomputation and manual selection (3.8s)
+
+  1 passed (8.9s)
+genuine legacy-restart: {'exit_code': 0, 'elapsed_seconds': 10.05}
+exit=0

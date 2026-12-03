@@ -1,0 +1,54 @@
+[WebServer] INFO:     Started server process [21052]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8281 (Press CTRL+C to quit)
+[WebServer] (node:31224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:27104) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 e2e\chart-workspace.spec.ts:105:1 › panel preferences, drawing geometry and linked charts (41.4s)
+(node:23272) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 e2e\named-layout.spec.ts:3:1 › a restored four-pane layout keeps independent studies, colours and linking (17.1s)
+  ok 3 e2e\named-layout.spec.ts:28:1 › captures and resets density and panel preferences while accepting older presets (25.6s)
+  ok 4 e2e\named-layout.spec.ts:74:53 › Layout actions and all four charts fit at 1440×900 (23.3s)
+  ok 5 e2e\named-layout.spec.ts:74:53 › Layout actions and all four charts fit at 1366×768 (18.4s)
+
+
+  1) e2e\chart-workspace.spec.ts:105:1 › panel preferences, drawing geometry and linked charts ─────
+
+    Error: Test timeout of 30000ms exceeded
+
+      179 |   const linked=await point(page);await page.mouse.move(linked.x-10,linked.y);await page.mouse.move(linked.x,linked.y);
+      180 |   await page.mouse.wheel(0,-180);
+    > 181 |   await expect.poll(()=>page.evaluate(()=>[window.workspaceProbe.linkedCursor>0,window.workspaceProbe.linkedRange>0])).toEqual([true,true]);
+          |                                                                                                                        ^
+      182 |   await page.getByRole('combobox',{name:'Indicator',exact:true}).selectOption('ema');
+      183 |   const secondary=page.getByRole('region',{name:'Chart view 2'});
+      184 |   await secondary.getByText('View 2 indicators').click();await secondary.getByRole('combobox',{name:'Indicator',exact:true}).selectOption('rsi');
+        at K:\Projects\TradeForge\frontend\e2e\chart-workspace.spec.ts:181:120
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-ui-fix-retest-3b943126-de7a-4419-8f5b-104d96b92b17\chart-workspace-panel-pref-a15d4--geometry-and-linked-charts\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-ui-fix-retest-3b943126-de7a-4419-8f5b-104d96b92b17\chart-workspace-panel-pref-a15d4--geometry-and-linked-charts\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: C:\Users\Uday\AppData\Local\Temp\tradeforge-ui-fix-retest-3b943126-de7a-4419-8f5b-104d96b92b17\chart-workspace-panel-pref-a15d4--geometry-and-linked-charts\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-ui-fix-retest-3b943126-de7a-4419-8f5b-104d96b92b17\chart-workspace-panel-pref-a15d4--geometry-and-linked-charts\trace.zip
+    Usage:
+
+        npx playwright show-trace C:\Users\Uday\AppData\Local\Temp\tradeforge-ui-fix-retest-3b943126-de7a-4419-8f5b-104d96b92b17\chart-workspace-panel-pref-a15d4--geometry-and-linked-charts\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    e2e\chart-workspace.spec.ts:105:1 › panel preferences, drawing geometry and linked charts ──────
+  4 passed (3.5m)

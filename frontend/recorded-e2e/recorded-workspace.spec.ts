@@ -1,4 +1,4 @@
-import {expect,test} from '@playwright/test';
+import {expect,test,type Response} from '@playwright/test';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
@@ -54,7 +54,7 @@ test('pinned recorded EURUSD ticks reach the chart, frozen replay and saved evid
   await page.addInitScript(()=>{
     if(localStorage.getItem('tradeforge.workspace.source')===null){
       for(const [k,v] of Object.entries({source:'DUKASCOPY_SAVED',timeframe:'M5',timezone:'UTC',
-        'link-timeframe':'on','link-instrument':'on'}))localStorage.setItem('tradeforge.workspace.'+k,v);
+        'link-timeframe':'on','link-instrument':'on','chart-comparison':'none'}))localStorage.setItem('tradeforge.workspace.'+k,v);
     }
   });
   await page.setViewportSize({width:1536,height:900});
@@ -65,7 +65,12 @@ test('pinned recorded EURUSD ticks reach the chart, frozen replay and saved evid
     if(url.pathname.endsWith('/market/candles') && ![source,'MT5_SAVED'].includes(url.searchParams.get('source')??''))
       failures.push('Unexpected chart candle source '+url.searchParams.get('source'));
   });
-  const returned=page.waitForResponse(r=>r.url().includes('/market/candles?')&&r.url().includes(source)&&r.url().includes('timeframe=M5'));
+  const primaryCandles=(response:Response)=>{
+    const url=new URL(response.url());
+    return url.pathname.endsWith('/market/candles') && url.searchParams.get('source')===source
+      && url.searchParams.get('symbol')==='EURUSD' && url.searchParams.get('timeframe')==='M5';
+  };
+  const returned=page.waitForResponse(primaryCandles);
   await page.goto('/');
   const click=(name:string)=>page.getByRole('button',{name,exact:true}).click();
   await click('Market Terminal');
@@ -98,7 +103,7 @@ test('pinned recorded EURUSD ticks reach the chart, frozen replay and saved evid
   await selector.selectOption('MT5_SAVED');
   expect((await unavailable).status()).toBe(404);
   await expect.poll(read).toEqual([]);
-  const restored=page.waitForResponse(r=>r.url().includes('/market/candles?')&&r.url().includes(source));
+  const restored=page.waitForResponse(primaryCandles);
   await selector.selectOption(source);
   expect(await (await restored).json()).toMatchObject({source,synthetic:false,price_basis:'BID',feed_id:feed,partitions});
   for(let cycle=0;cycle<100;cycle++){

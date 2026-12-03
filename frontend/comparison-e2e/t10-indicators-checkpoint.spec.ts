@@ -144,6 +144,7 @@ test('saves both genuine oscillator charts at the final 15:00 UTC checkpoint', a
   await indicators(other);
   await disclosure.click();
 
+  await select(page, 'SMT comparison').selectOption('none');
   const created = responseFor(page, '/replay/sessions', 'POST');
   await button(page, 'Bar replay').click();
   const createResponse = await created;

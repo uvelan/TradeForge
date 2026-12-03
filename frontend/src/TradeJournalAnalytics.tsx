@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
   Download,
@@ -18,14 +18,15 @@ import {
   StatusPill,
   TimeframeChips,
 } from './ObsidianComponents';
-import type { JournalEntry, Overview, Plan, SymbolName, Timeframe, Trade } from './types';
+import type { Plan, SymbolName, Timeframe, Trade } from './types';
 
 interface TradeJournalAnalyticsProps {
+  dataRevision: number;
   onPlan?: (seed?: Partial<Plan>) => void;
   onOpenChart?: (location: { symbol: SymbolName; timeframe: Timeframe }) => void;
 }
 
-type PeriodFilter = 'MTD' | 'Q4' | 'YTD' | 'All';
+type PeriodFilter = 'MTD' | 'QTD' | 'YTD' | 'All';
 
 function parseNum(v: string | number | null | undefined): number {
   if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
@@ -35,6 +36,7 @@ function parseNum(v: string | number | null | undefined): number {
 }
 
 export default function TradeJournalAnalytics({
+  dataRevision,
   onPlan,
   onOpenChart,
 }: TradeJournalAnalyticsProps) {
@@ -45,51 +47,48 @@ export default function TradeJournalAnalytics({
   const [searchQuery, setSearchQuery] = useState('');
 
   const [trades, setTrades] = useState<Trade[]>([]);
-  const [overview, setOverview] = useState<Overview | null>(null);
-  const [journalEntries, setJournalEntries] = useState<JournalEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadData = useCallback(async () => {
+  const [revision, setRevision] = useState(0);
+  const loadData = () => setRevision(value => value + 1);
+  useEffect(() => {
+    let active = true;
     setLoading(true);
     setError('');
-    try {
-      const [tRes, oRes, jRes] = await Promise.allSettled([
-        api.trades(),
-        api.overview(),
-        api.journal(),
-      ]);
-      if (tRes.status === 'fulfilled') setTrades(tRes.value);
-      if (oRes.status === 'fulfilled') setOverview(oRes.value);
-      if (jRes.status === 'fulfilled') setJournalEntries(jRes.value);
-
-      if (tRes.status === 'rejected' && oRes.status === 'rejected') {
-        setError('Unable to load trade journal analytics. Start the FastAPI backend.');
+    async function load() {
+      const items: Trade[] = [];
+      let cursor: string | undefined;
+      try {
+        do {
+          const page = await api.tradeJournalPage(cursor);
+          if (!active) return;
+          items.push(...page.items);
+          cursor = page.next_cursor ?? undefined;
+        } while (cursor);
+        setTrades(items);
+      } catch (error) {
+        if (active) {
+          setTrades([]);
+          setError((error as Error).message);
+        }
+      } finally {
+        if (active) setLoading(false);
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load journal analytics');
-    } finally {
-      setLoading(false);
     }
-  }, []);
-
-  useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    void load();
+    return () => {active = false;};
+  }, [revision, dataRevision]);
 
   const periodTrades = useMemo(() => {
     if (period === 'All') return trades;
     const now = new Date();
-    return trades.filter((t) => {
-      const dt = new Date(t.created_at);
-      if (Number.isNaN(dt.getTime())) return true;
-      if (period === 'MTD') {
-        return dt.getUTCFullYear() === now.getUTCFullYear() && dt.getUTCMonth() === now.getUTCMonth();
-      }
-      if (period === 'Q4') {
-        return dt.getUTCFullYear() === now.getUTCFullYear() && dt.getUTCMonth() >= 9;
-      }
-      return dt.getUTCFullYear() === now.getUTCFullYear();
+    const month = now.getUTCMonth();
+    const firstMonth = period === 'MTD' ? month : period === 'QTD' ? month - month % 3 : 0;
+    const start = Date.UTC(now.getUTCFullYear(), firstMonth, 1);
+    return trades.filter(trade => {
+      const timestamp = Date.parse(trade.outcome?.recorded_at ?? trade.created_at);
+      return timestamp >= start && timestamp <= now.getTime();
     });
   }, [trades, period]);
 
@@ -108,17 +107,21 @@ export default function TradeJournalAnalytics({
     let maxDd = 0;
     const equityPoints: number[] = [0];
 
-    const chronological = [...closed].sort((a, b) => a.created_at.localeCompare(b.created_at));
+    const outcomeTime = (trade: Trade) => trade.outcome?.recorded_at ?? trade.created_at;
+    const chronological = [...closed].sort((a, b) => outcomeTime(a).localeCompare(outcomeTime(b)));
+    const equityLabels = chronological.length
+      ? [outcomeTime(chronological[0]).slice(0, 10), outcomeTime(chronological.at(-1)!).slice(0, 10)]
+      : [];
     for (const t of chronological) {
       const pnl = parseNum(t.outcome?.pnl_usd);
       const r = parseNum(t.outcome?.result_r);
       netPnl += pnl;
       totalR += r;
+      if (r > 0) wins++;
+      if (r < 0) losses++;
       if (pnl > 0) {
-        wins++;
         grossWin += pnl;
       } else if (pnl < 0) {
-        losses++;
         grossLoss += Math.abs(pnl);
       }
       running += pnl;
@@ -129,9 +132,8 @@ export default function TradeJournalAnalytics({
     }
 
     const winRate = closed.length ? (wins / closed.length) * 100 : null;
-    const profitFactor = grossLoss > 0 ? grossWin / grossLoss : grossWin > 0 ? null : null;
+    const profitFactor = grossLoss > 0 ? grossWin / grossLoss : null;
     const avgR = closed.length ? totalR / closed.length : null;
-    const maxDdPct = peak > 0 ? (maxDd / peak) * 100 : 0;
 
     return {
       closedCount: closed.length,
@@ -144,28 +146,30 @@ export default function TradeJournalAnalytics({
       profitFactor,
       avgR,
       maxDd,
-      maxDdPct,
+      equityLabels,
+      recentOutcomes: chronological.slice(-20),
       equityPoints: chronological.length ? equityPoints : [],
     };
   }, [periodTrades]);
 
   const strategyBreakdown = useMemo(() => {
-    const map = new Map<string, { count: number; wins: number; pnl: number }>();
+    const map = new Map<string, { count: number; closed: number; wins: number; pnl: number }>();
     for (const t of periodTrades) {
       const key = t.plan.strategy || 'Unspecified';
-      const entry = map.get(key) ?? { count: 0, wins: 0, pnl: 0 };
+      const entry = map.get(key) ?? { count: 0, closed: 0, wins: 0, pnl: 0 };
       entry.count++;
       if (t.outcome) {
         const pnl = parseNum(t.outcome.pnl_usd);
         entry.pnl += pnl;
-        if (pnl > 0) entry.wins++;
+        entry.closed++;
+        if (parseNum(t.outcome.result_r) > 0) entry.wins++;
       }
       map.set(key, entry);
     }
     return [...map.entries()].map(([name, stats]) => ({
       name,
       ...stats,
-      winRate: stats.count ? Math.round((stats.wins / stats.count) * 100) : 0,
+      winRate: stats.closed ? Math.round((stats.wins / stats.closed) * 100) : null,
     }));
   }, [periodTrades]);
 
@@ -195,7 +199,7 @@ export default function TradeJournalAnalytics({
         const pnl = t.outcome ? parseNum(t.outcome.pnl_usd) : null;
         const r = t.outcome ? parseNum(t.outcome.result_r) : null;
         return {
-          date: new Date(t.created_at).toLocaleString(),
+          date: (t.outcome?.recorded_at ?? t.created_at).replace('T', ' ').slice(0, 16),
           instrument: <strong>{t.symbol}</strong>,
           side: <Badge tone={t.direction === 'BUY' ? 'green' : 'red'}>{t.direction}</Badge>,
           session: t.plan.session,
@@ -203,7 +207,7 @@ export default function TradeJournalAnalytics({
           result:
             pnl !== null && r !== null ? (
               <span className={pnl >= 0 ? 'positive' : 'negative'}>
-                {pnl >= 0 ? '+' : ''}${pnl.toFixed(2)} ({r >= 0 ? '+' : ''}
+                {pnl >= 0 ? '+' : '-'}${Math.abs(pnl).toFixed(2)} ({r >= 0 ? '+' : ''}
                 {r.toFixed(2)}R)
               </span>
             ) : (
@@ -220,10 +224,11 @@ export default function TradeJournalAnalytics({
   );
 
   function exportCsv() {
-    const header = ['ID', 'CreatedAt', 'Symbol', 'Direction', 'Session', 'Strategy', 'Status', 'PnL_USD', 'Result_R'];
+    const header = ['ID', 'CreatedAt', 'OutcomeRecordedAt', 'Symbol', 'Direction', 'Session', 'Strategy', 'Status', 'PnL_USD', 'Result_R'];
     const lines = filteredTrades.map((t) => [
       t.id,
       t.created_at,
+      t.outcome?.recorded_at ?? '',
       t.symbol,
       t.direction,
       t.plan.session,
@@ -243,20 +248,19 @@ export default function TradeJournalAnalytics({
   }
 
   return (
-    <div className="obsidian-page">
+    <div className="obsidian-page obsidian-journal-page">
       {/* Sub-header & Action Bar */}
       <div className="obsidian-header-strip">
         <div className="obsidian-header-title-group">
           <div className="obsidian-header-badges">
-            <StatusPill label="DECISION LOGS" tone="green" pulse />
-            <Badge tone="neutral">{journalEntries.length} Journal Entries</Badge>
-            <span className="mono muted">Read-only research performance</span>
+            <StatusPill label="Recorded decisions" tone="green" />
+            <span className="mono muted">{loading || error ? '—' : periodTrades.length} decisions · UTC</span>
           </div>
           <h1>Trade Journal &amp; Analytics</h1>
         </div>
         <div className="obsidian-header-actions">
           <TimeframeChips
-            options={['MTD', 'Q4', 'YTD', 'All']}
+            options={['MTD', 'QTD', 'YTD', 'All']}
             active={period}
             onChange={(p) => setPeriod(p as PeriodFilter)}
             ariaLabel="Analytics time period"
@@ -269,7 +273,7 @@ export default function TradeJournalAnalytics({
           >
             <RefreshCw size={14} />
           </button>
-          <button type="button" className="small-tool" onClick={exportCsv}>
+          <button type="button" className="small-tool" disabled={loading || !filteredTrades.length} onClick={exportCsv}>
             <Download size={14} />
             <span>Export CSV</span>
           </button>
@@ -295,15 +299,15 @@ export default function TradeJournalAnalytics({
       <div className="obsidian-kpi-grid">
         <KpiCard
           label={`Net P&L (${period})`}
-          value={`${metrics.netPnl >= 0 ? '+' : ''}$${metrics.netPnl.toFixed(2)}`}
-          changeTone={metrics.netPnl >= 0 ? 'bull' : 'bear'}
+          value={metrics.closedCount ? `${metrics.netPnl >= 0 ? '+' : '-'}$${Math.abs(metrics.netPnl).toFixed(2)}` : '—'}
+          changeTone={!metrics.closedCount ? 'neutral' : metrics.netPnl >= 0 ? 'bull' : 'bear'}
           detail={`${metrics.closedCount} closed outcomes`}
           icon={<TrendingUp size={16} />}
         />
         <KpiCard
           label="Win Rate"
           value={metrics.winRate !== null ? `${metrics.winRate.toFixed(1)}%` : '—'}
-          change={`${metrics.wins}W / ${metrics.losses}L`}
+          change={metrics.closedCount ? `${metrics.wins}W / ${metrics.losses}L` : undefined}
           changeTone={
             metrics.winRate !== null && metrics.winRate >= 50 ? 'bull' : 'neutral'
           }
@@ -312,14 +316,8 @@ export default function TradeJournalAnalytics({
         />
         <KpiCard
           label="Profit Factor"
-          value={
-            metrics.profitFactor !== null
-              ? metrics.profitFactor.toFixed(2)
-              : overview?.analytics.profit_factor != null
-                ? overview.analytics.profit_factor.toFixed(2)
-                : '—'
-          }
-          detail={`Gross +$${metrics.grossWin.toFixed(0)} / -$${metrics.grossLoss.toFixed(0)}`}
+          value={metrics.profitFactor?.toFixed(2) ?? '—'}
+          detail={metrics.closedCount ? `Gross +$${metrics.grossWin.toFixed(0)} / -$${metrics.grossLoss.toFixed(0)}` : undefined}
           icon={<BarChart3 size={16} />}
         />
         <KpiCard
@@ -329,15 +327,14 @@ export default function TradeJournalAnalytics({
               ? `${metrics.avgR >= 0 ? '+' : ''}${metrics.avgR.toFixed(2)}R`
               : '—'
           }
-          changeTone={metrics.avgR !== null && metrics.avgR >= 0 ? 'bull' : 'bear'}
+          changeTone={metrics.avgR == null ? 'neutral' : metrics.avgR >= 0 ? 'bull' : 'bear'}
           detail="Per closed trade"
           icon={<TrendingUp size={16} />}
         />
         <KpiCard
           label="Max Drawdown"
-          value={`${metrics.maxDdPct.toFixed(1)}%`}
-          change={`-$${metrics.maxDd.toFixed(0)}`}
-          changeTone={metrics.maxDdPct > 5 ? 'bear' : 'neutral'}
+          value={metrics.closedCount ? `$${metrics.maxDd.toFixed(2)}` : '—'}
+          changeTone={metrics.maxDd > 0 ? 'bear' : 'neutral'}
           detail="Peak-to-trough realized"
           icon={<ShieldAlert size={16} />}
         />
@@ -350,7 +347,7 @@ export default function TradeJournalAnalytics({
             <div className="obsidian-panel-head">
               <div className="obsidian-panel-title">
                 <TrendingUp size={16} />
-                <span>Cumulative Realized Equity Curve</span>
+                <span>Cumulative Realized P&amp;L</span>
               </div>
               <span className="mono muted">
                 {metrics.closedCount} closed trades
@@ -362,16 +359,14 @@ export default function TradeJournalAnalytics({
                 <span>Calculating equity curve…</span>
               </div>
             ) : (
-              <EquityCurve data={metrics.equityPoints} height={220} />
+              <EquityCurve data={metrics.equityPoints} height={260} labels={metrics.equityLabels} />
             )}
 
             {metrics.closedCount > 0 && (
               <div className="obsidian-panel-head" style={{ borderBottom: 'none', paddingBottom: 0 }}>
                 <span className="obsidian-kpi-label">Recent Outcome Momentum</span>
                 <div className="obsidian-heatmap-strip">
-                  {periodTrades
-                    .filter((t) => t.outcome)
-                    .slice(-14)
+                  {metrics.recentOutcomes
                     .map((t) => {
                       const pnl = parseNum(t.outcome?.pnl_usd);
                       return (
@@ -393,10 +388,16 @@ export default function TradeJournalAnalytics({
             <div className="obsidian-panel-head">
               <div className="obsidian-panel-title">
                 <BarChart3 size={16} />
-                <span>Strategy Breakdown</span>
+                <span>Setup Performance</span>
               </div>
               <Badge tone="neutral">{periodTrades.length} plans</Badge>
             </div>
+            {metrics.winRate != null && <div className="obsidian-outcome-summary">
+              <div className="obsidian-outcome-ring" style={{background: `conic-gradient(var(--tf-accent) ${metrics.winRate}%, var(--tf-bg-surface-highest) 0)`}}>
+                <span><strong>{metrics.closedCount}</strong><small>closed</small></span>
+              </div>
+              <div><strong>{metrics.winRate.toFixed(1)}% win rate</strong><p>{metrics.wins} wins · {metrics.losses} losses</p></div>
+            </div>}
             {strategyBreakdown.length === 0 ? (
               <p style={{ fontSize: 13, color: 'var(--tf-text-muted)' }}>
                 No trade plans recorded in this period.
@@ -408,13 +409,13 @@ export default function TradeJournalAnalytics({
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
                       <strong>{item.name}</strong>
                       <span className="mono" style={{ color: 'var(--tf-accent)' }}>
-                        {item.winRate}% ({item.wins}/{item.count})
+                        {item.winRate == null ? '—' : `${item.winRate}% (${item.wins}/${item.closed})`}
                       </span>
                     </div>
                     <div className="obsidian-progress-track">
                       <div
                         className="obsidian-progress-fill tone-bull"
-                        style={{ width: `${item.winRate}%` }}
+                        style={{ width: `${item.winRate ?? 0}%` }}
                       />
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--tf-text-muted)' }}>
@@ -507,7 +508,7 @@ export default function TradeJournalAnalytics({
 
         <DataTable
           columns={[
-            { key: 'date', label: 'Date (Local)', mono: true },
+            { key: 'date', label: 'Decision / outcome (UTC)', mono: true },
             { key: 'instrument', label: 'Instrument' },
             { key: 'side', label: 'Side', align: 'center' },
             { key: 'session', label: 'Session', mono: true },

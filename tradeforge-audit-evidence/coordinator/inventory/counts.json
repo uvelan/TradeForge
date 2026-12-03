@@ -1,0 +1,185 @@
+{
+  "backend capability": {
+    "coverage": {
+      "runtime exercised": 10,
+      "partial": 21,
+      "source only": 2
+    },
+    "behavior": {
+      "pass": 26,
+      "indeterminate": 5,
+      "fail": 2
+    },
+    "total": 33
+  },
+  "API operation": {
+    "coverage": {
+      "runtime exercised": 144,
+      "partial": 22
+    },
+    "behavior": {
+      "pass": 81,
+      "indeterminate": 82,
+      "fail": 3
+    },
+    "total": 166
+  },
+  "UI surface": {
+    "coverage": {
+      "runtime exercised": 20,
+      "partial": 28
+    },
+    "behavior": {
+      "pass": 41,
+      "fail": 5,
+      "indeterminate": 2
+    },
+    "total": 48
+  },
+  "workflow": {
+    "coverage": {
+      "partial": 7,
+      "runtime exercised": 3
+    },
+    "behavior": {
+      "pass": 8,
+      "fail": 2
+    },
+    "total": 10
+  },
+  "settings crosswalk": {
+    "coverage": {
+      "source only": 18
+    },
+    "behavior": {
+      "indeterminate": 18
+    },
+    "total": 18
+  },
+  "setting": {
+    "coverage": {
+      "runtime exercised": 306,
+      "partial": 35
+    },
+    "behavior": {
+      "pass": 314,
+      "fail": 7,
+      "indeterminate": 20
+    },
+    "total": 341
+  },
+  "indicator family": {
+    "coverage": {
+      "partial": 28
+    },
+    "behavior": {
+      "pass": 28
+    },
+    "total": 28
+  },
+  "indicator mode": {
+    "coverage": {
+      "partial": 63
+    },
+    "behavior": {
+      "pass": 54,
+      "indeterminate": 9
+    },
+    "total": 63
+  },
+  "indicator case": {
+    "coverage": {
+      "partial": 13
+    },
+    "behavior": {
+      "pass": 13
+    },
+    "total": 13
+  },
+  "operation input": {
+    "coverage": {
+      "partial": 21,
+      "source only": 7,
+      "runtime exercised": 7
+    },
+    "behavior": {
+      "pass": 28,
+      "indeterminate": 7
+    },
+    "total": 35
+  },
+  "configuration": {
+    "coverage": {
+      "partial": 2,
+      "source only": 1
+    },
+    "behavior": {
+      "pass": 2,
+      "indeterminate": 1
+    },
+    "total": 3
+  },
+  "feature flag": {
+    "coverage": {
+      "partial": 1
+    },
+    "behavior": {
+      "pass": 1
+    },
+    "total": 1
+  },
+  "job": {
+    "coverage": {
+      "source only": 1
+    },
+    "behavior": {
+      "indeterminate": 1
+    },
+    "total": 1
+  },
+  "persistence": {
+    "coverage": {
+      "source only": 3
+    },
+    "behavior": {
+      "indeterminate": 3
+    },
+    "total": 3
+  },
+  "simulation engine": {
+    "coverage": {
+      "source only": 3
+    },
+    "behavior": {
+      "indeterminate": 3
+    },
+    "total": 3
+  },
+  "registry": {
+    "coverage": {
+      "source only": 1
+    },
+    "behavior": {
+      "indeterminate": 1
+    },
+    "total": 1
+  },
+  "importer": {
+    "coverage": {
+      "source only": 3
+    },
+    "behavior": {
+      "indeterminate": 3
+    },
+    "total": 3
+  },
+  "platform surface": {
+    "coverage": {
+      "source only": 1
+    },
+    "behavior": {
+      "indeterminate": 1
+    },
+    "total": 1
+  }
+}

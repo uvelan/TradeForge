@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useId} from 'react';
 import { Empty, Spinner } from './components';
 
 export interface SubTabItem {
@@ -20,7 +20,19 @@ export function SubTabNav({
 }) {
   return (
     <div className="obsidian-subtab-bar">
-      <nav className="obsidian-subtab-nav" aria-label="Terminal workspace sections">
+      <div className="obsidian-subtab-nav" role="tablist" aria-label="Terminal workspace sections"
+        onKeyDown={event => {
+          const index = tabs.findIndex(tab => tab.id === active);
+          const count = tabs.length;
+          const destinations: Record<string, number> = {
+            ArrowLeft: (index + count - 1) % count, ArrowRight: (index + 1) % count, Home: 0, End: count - 1,
+          };
+          const next = destinations[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          onChange(tabs[next].id);
+          event.currentTarget.querySelectorAll('button')[next]?.focus();
+        }}>
         {tabs.map((tab) => {
           const isActive = tab.id === active;
           return (
@@ -29,7 +41,9 @@ export function SubTabNav({
               type="button"
               role="tab"
               aria-selected={isActive}
-              aria-current={isActive ? 'page' : undefined}
+              id={`terminal-tab-${tab.id}`}
+              aria-controls="terminal-tab-content"
+              tabIndex={isActive ? 0 : -1}
               className={`obsidian-subtab-btn ${isActive ? 'active' : ''}`}
               onClick={() => onChange(tab.id)}
             >
@@ -38,7 +52,7 @@ export function SubTabNav({
             </button>
           );
         })}
-      </nav>
+      </div>
       {rightSlot && <div className="obsidian-subtab-right">{rightSlot}</div>}
     </div>
   );
@@ -196,7 +210,7 @@ export function DataTable({
                 onKeyDown={
                   clickable
                     ? (e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
+                        if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
                           e.preventDefault();
                           onRowClick?.(idx);
                         }
@@ -276,17 +290,24 @@ export function EquityCurve({
   color = 'var(--tf-accent)',
   benchmark,
   labels,
+  ariaLabel = 'Cumulative realized P&L chart',
+  emptyTitle = 'No recorded outcomes',
+  emptyBody = 'Record a trade outcome to see cumulative P&L.',
 }: {
   data: number[];
+  ariaLabel?: string;
+  emptyTitle?: string;
+  emptyBody?: string;
   height?: number;
   color?: string;
   benchmark?: number[];
   labels?: string[];
 }) {
+  const gradId = useId();
   if (!data.length) {
     return (
       <div className="obsidian-equity-empty" style={{ height }}>
-        <Empty title="No equity history" body="Close planned trades or record journal outcomes to plot equity." />
+        <Empty title={emptyTitle} body={emptyBody} />
       </div>
     );
   }
@@ -317,7 +338,6 @@ export function EquityCurve({
       : null;
 
   const lastPt = pts[pts.length - 1];
-  const gradId = 'obsidian-equity-grad';
 
   return (
     <div className="obsidian-equity-wrap">
@@ -327,7 +347,7 @@ export function EquityCurve({
         preserveAspectRatio="none"
         style={{ height }}
         role="img"
-        aria-label="Equity curve chart"
+        aria-label={ariaLabel}
       >
         <defs>
           <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
@@ -372,58 +392,18 @@ export function EquityCurve({
   );
 }
 
-export function SessionBlock({
-  name,
-  status,
-  timeRange,
-  elapsed,
-  offsetPercent = 0,
-  widthPercent = 100,
-}: {
-  name: string;
-  status: 'active' | 'closed' | 'upcoming';
-  timeRange: string;
-  elapsed?: string;
-  offsetPercent?: number;
-  widthPercent?: number;
-}) {
-  const badgeText = status === 'active' ? 'In session' : status === 'upcoming' ? 'Upcoming' : 'Closed';
-  return (
-    <div className="obsidian-session-row">
-      <div
-        className={`obsidian-session-bar status-${status}`}
-        style={{
-          marginLeft: `${offsetPercent}%`,
-          width: `${widthPercent}%`,
-        }}
-      >
-        <div className="obsidian-session-meta">
-          <span className="obsidian-session-name">{name}</span>
-          <span className="obsidian-session-time">
-            {timeRange}
-            {elapsed ? ` (${elapsed})` : ''}
-          </span>
-        </div>
-        <span className={`obsidian-session-badge status-${status}`}>{badgeText}</span>
-      </div>
-    </div>
-  );
-}
-
 export function OrderBookLadder({
   bids,
   asks,
   precision,
   spread,
   midPrice,
-  onSelectPrice,
 }: {
   bids: { price: number; volume: number }[];
   asks: { price: number; volume: number }[];
   precision: number;
   spread?: string;
   midPrice?: number;
-  onSelectPrice?: (price: number, side: 'BUY' | 'SELL') => void;
 }) {
   const maxVol = Math.max(1, ...bids.map((b) => b.volume), ...asks.map((a) => a.volume));
 
@@ -432,24 +412,19 @@ export function OrderBookLadder({
       <div className="obsidian-ladder-head">
         <span>Volume</span>
         <span className="center">Price</span>
-        <span className="right">Depth</span>
+        <span className="right">Relative size</span>
       </div>
       <div className="obsidian-ladder-side asks">
         {asks.map((ask, idx) => {
           const pct = Math.min(100, Math.round((ask.volume / maxVol) * 100));
           const isBest = idx === asks.length - 1;
           return (
-            <button
-              key={`ask-${ask.price}-${idx}`}
-              type="button"
-              className={`obsidian-ladder-row ask ${isBest ? 'best' : ''}`}
-              onClick={() => onSelectPrice?.(ask.price, 'SELL')}
-            >
+            <div key={ask.price} className={`obsidian-ladder-row ask ${isBest ? 'best' : ''}`}>
               <span className="obsidian-ladder-bar ask" style={{ width: `${pct}%` }} aria-hidden="true" />
-              <span className="mono vol">{ask.volume.toFixed(1)}</span>
+              <span className="mono vol">{ask.volume.toLocaleString(undefined, {maximumFractionDigits: 8})}</span>
               <span className="mono price bear">{ask.price.toFixed(precision)}</span>
               <span className="mono depth bear">{isBest ? 'Best Ask' : `${pct}%`}</span>
-            </button>
+            </div>
           );
         })}
       </div>
@@ -465,17 +440,12 @@ export function OrderBookLadder({
           const pct = Math.min(100, Math.round((bid.volume / maxVol) * 100));
           const isBest = idx === 0;
           return (
-            <button
-              key={`bid-${bid.price}-${idx}`}
-              type="button"
-              className={`obsidian-ladder-row bid ${isBest ? 'best' : ''}`}
-              onClick={() => onSelectPrice?.(bid.price, 'BUY')}
-            >
+            <div key={bid.price} className={`obsidian-ladder-row bid ${isBest ? 'best' : ''}`}>
               <span className="obsidian-ladder-bar bid" style={{ width: `${pct}%` }} aria-hidden="true" />
-              <span className="mono vol">{bid.volume.toFixed(1)}</span>
+              <span className="mono vol">{bid.volume.toLocaleString(undefined, {maximumFractionDigits: 8})}</span>
               <span className="mono price bull">{bid.price.toFixed(precision)}</span>
               <span className="mono depth bull">{isBest ? 'Best Bid' : `${pct}%`}</span>
-            </button>
+            </div>
           );
         })}
       </div>

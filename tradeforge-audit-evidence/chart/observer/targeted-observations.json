@@ -1,0 +1,5814 @@
+[
+  {
+    "topic": "rsi",
+    "value": {
+      "variant": "default",
+      "cutoff": "2026-11-13T08:00:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 96,
+              "tail": [
+                {
+                  "open": 1.10614,
+                  "high": 1.10626,
+                  "low": 1.10604,
+                  "close": 1.10612,
+                  "time": 1794556200
+                },
+                {
+                  "open": 1.10612,
+                  "high": 1.10612,
+                  "low": 1.1058,
+                  "close": 1.10589,
+                  "time": 1794556500
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "type": "Line",
+              "title": "RSI",
+              "n": 82,
+              "tail": [
+                {
+                  "value": 48.10754272428312,
+                  "time": 1794556200
+                },
+                {
+                  "value": 42.3597684048306,
+                  "time": 1794556500
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 07:55 · UTC\nEURUSD\nO 1.10612\nH 1.10612\nL 1.10580\nC 1.10589"
+      },
+      "actualCutoff": "96 / 264 2026-11-13T08:00:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "rsi",
+          "period": 14
+        },
+        "series": {
+          "RSI": {
+            "count": 82,
+            "tail": [
+              {
+                "time": 1794555600,
+                "value": 50.72768293687128,
+                "available_at": 1794555900,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794555900,
+                "value": 48.64046183781676,
+                "available_at": 1794556200,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794556200,
+                "value": 48.10754272428312,
+                "available_at": 1794556500,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794556500,
+                "value": 42.3597684048306,
+                "available_at": 1794556800,
+                "status": "confirmed"
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "rsi",
+          "version": 1,
+          "period": 14,
+          "render": "pane",
+          "warmup_bars": 15,
+          "availability": "confirmed_input_close",
+          "warnings": {
+            "count": 0,
+            "tail": []
+          },
+          "unit": "percent",
+          "analysis": {
+            "version": 1,
+            "indicator": "rsi",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794556500,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794556800,
+            "frozen": true,
+            "parameters": {
+              "period": 14
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "1e0fd5b777a884d9161648e9bfa44dde13a77ad17b532f5ca00cbcd397913dc2",
+            "configuration_fingerprint": "b8fed319398cba4f6039880aa46971662043a8e3a1f28083e93c8331a7858b88",
+            "calculation_snapshot": "1e0fd5b777a884d9161648e9bfa44dde13a77ad17b532f5ca00cbcd397913dc2",
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "rsi",
+    "value": {
+      "variant": "default",
+      "cutoff": "2026-11-13T08:05:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 97,
+              "tail": [
+                {
+                  "open": 1.10612,
+                  "high": 1.10612,
+                  "low": 1.1058,
+                  "close": 1.10589,
+                  "time": 1794556500
+                },
+                {
+                  "open": 1.10589,
+                  "high": 1.10598,
+                  "low": 1.10568,
+                  "close": 1.10596,
+                  "time": 1794556800
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "type": "Line",
+              "title": "RSI",
+              "n": 83,
+              "tail": [
+                {
+                  "value": 42.3597684048306,
+                  "time": 1794556500
+                },
+                {
+                  "value": 44.53189315533112,
+                  "time": 1794556800
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 08:00 · UTC\nEURUSD\nO 1.10589\nH 1.10598\nL 1.10568\nC 1.10596"
+      },
+      "actualCutoff": "97 / 264 2026-11-13T08:05:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "rsi",
+          "period": 14
+        },
+        "series": {
+          "RSI": {
+            "count": 83,
+            "tail": [
+              {
+                "time": 1794555900,
+                "value": 48.64046183781676,
+                "available_at": 1794556200,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794556200,
+                "value": 48.10754272428312,
+                "available_at": 1794556500,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794556500,
+                "value": 42.3597684048306,
+                "available_at": 1794556800,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794556800,
+                "value": 44.53189315533112,
+                "available_at": 1794557100,
+                "status": "confirmed"
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "rsi",
+          "version": 1,
+          "period": 14,
+          "render": "pane",
+          "warmup_bars": 15,
+          "availability": "confirmed_input_close",
+          "warnings": {
+            "count": 0,
+            "tail": []
+          },
+          "unit": "percent",
+          "analysis": {
+            "version": 1,
+            "indicator": "rsi",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794556800,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794557100,
+            "frozen": true,
+            "parameters": {
+              "period": 14
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "9c4802efa692ab2de9fe974c8d2429a7a5e520dd9acb2c1d0ca9903c7d78cb7f",
+            "configuration_fingerprint": "b8fed319398cba4f6039880aa46971662043a8e3a1f28083e93c8331a7858b88",
+            "calculation_snapshot": "9c4802efa692ab2de9fe974c8d2429a7a5e520dd9acb2c1d0ca9903c7d78cb7f",
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "rsi",
+    "value": {
+      "variant": "default",
+      "cutoff": "2026-11-13T08:10:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 98,
+              "tail": [
+                {
+                  "open": 1.10589,
+                  "high": 1.10598,
+                  "low": 1.10568,
+                  "close": 1.10596,
+                  "time": 1794556800
+                },
+                {
+                  "open": 1.10594,
+                  "high": 1.10626,
+                  "low": 1.10587,
+                  "close": 1.1062,
+                  "time": 1794557100
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "type": "Line",
+              "title": "RSI",
+              "n": 84,
+              "tail": [
+                {
+                  "value": 44.53189315533112,
+                  "time": 1794556800
+                },
+                {
+                  "value": 51.307100193817575,
+                  "time": 1794557100
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 08:05 · UTC\nEURUSD\nO 1.10594\nH 1.10626\nL 1.10587\nC 1.10620"
+      },
+      "actualCutoff": "98 / 264 2026-11-13T08:10:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "rsi",
+          "period": 14
+        },
+        "series": {
+          "RSI": {
+            "count": 84,
+            "tail": [
+              {
+                "time": 1794556200,
+                "value": 48.10754272428312,
+                "available_at": 1794556500,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794556500,
+                "value": 42.3597684048306,
+                "available_at": 1794556800,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794556800,
+                "value": 44.53189315533112,
+                "available_at": 1794557100,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794557100,
+                "value": 51.307100193817575,
+                "available_at": 1794557400,
+                "status": "confirmed"
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "rsi",
+          "version": 1,
+          "period": 14,
+          "render": "pane",
+          "warmup_bars": 15,
+          "availability": "confirmed_input_close",
+          "warnings": {
+            "count": 0,
+            "tail": []
+          },
+          "unit": "percent",
+          "analysis": {
+            "version": 1,
+            "indicator": "rsi",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794557100,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794557400,
+            "frozen": true,
+            "parameters": {
+              "period": 14
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "98b8c8bf66093404d5a6e93a4c13e2f095a23e8eee297535f84e43b83a929813",
+            "configuration_fingerprint": "b8fed319398cba4f6039880aa46971662043a8e3a1f28083e93c8331a7858b88",
+            "calculation_snapshot": "98b8c8bf66093404d5a6e93a4c13e2f095a23e8eee297535f84e43b83a929813",
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "rsi",
+    "value": {
+      "variant": "default",
+      "cutoff": "2026-11-13T12:00:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 144,
+              "tail": [
+                {
+                  "open": 1.10529,
+                  "high": 1.1055,
+                  "low": 1.10526,
+                  "close": 1.10543,
+                  "time": 1794570600
+                },
+                {
+                  "open": 1.10544,
+                  "high": 1.10551,
+                  "low": 1.10531,
+                  "close": 1.10533,
+                  "time": 1794570900
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "type": "Line",
+              "title": "RSI",
+              "n": 130,
+              "tail": [
+                {
+                  "value": 51.933881818620705,
+                  "time": 1794570600
+                },
+                {
+                  "value": 49.18347909836804,
+                  "time": 1794570900
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 11:55 · UTC\nEURUSD\nO 1.10544\nH 1.10551\nL 1.10531\nC 1.10533"
+      },
+      "actualCutoff": "144 / 264 2026-11-13T12:00:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "rsi",
+          "period": 14
+        },
+        "series": {
+          "RSI": {
+            "count": 130,
+            "tail": [
+              {
+                "time": 1794570000,
+                "value": 45.020968579284194,
+                "available_at": 1794570300,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794570300,
+                "value": 48.16564588830252,
+                "available_at": 1794570600,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794570600,
+                "value": 51.933881818620705,
+                "available_at": 1794570900,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794570900,
+                "value": 49.18347909836804,
+                "available_at": 1794571200,
+                "status": "confirmed"
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "rsi",
+          "version": 1,
+          "period": 14,
+          "render": "pane",
+          "warmup_bars": 15,
+          "availability": "confirmed_input_close",
+          "warnings": {
+            "count": 0,
+            "tail": []
+          },
+          "unit": "percent",
+          "analysis": {
+            "version": 1,
+            "indicator": "rsi",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794570900,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794571200,
+            "frozen": true,
+            "parameters": {
+              "period": 14
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "3eca4d8fabdff37b45cc4b3dd6108d47691f4c2ac3cc0a30129613ff0f705a91",
+            "configuration_fingerprint": "b8fed319398cba4f6039880aa46971662043a8e3a1f28083e93c8331a7858b88",
+            "calculation_snapshot": "3eca4d8fabdff37b45cc4b3dd6108d47691f4c2ac3cc0a30129613ff0f705a91",
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "rsi",
+    "value": {
+      "variant": "default",
+      "cutoff": "2026-11-13T12:05:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 145,
+              "tail": [
+                {
+                  "open": 1.10544,
+                  "high": 1.10551,
+                  "low": 1.10531,
+                  "close": 1.10533,
+                  "time": 1794570900
+                },
+                {
+                  "open": 1.10533,
+                  "high": 1.10547,
+                  "low": 1.10515,
+                  "close": 1.10529,
+                  "time": 1794571200
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "type": "Line",
+              "title": "RSI",
+              "n": 131,
+              "tail": [
+                {
+                  "value": 49.18347909836804,
+                  "time": 1794570900
+                },
+                {
+                  "value": 48.08646297231183,
+                  "time": 1794571200
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 12:00 · UTC\nEURUSD\nO 1.10533\nH 1.10547\nL 1.10515\nC 1.10529"
+      },
+      "actualCutoff": "145 / 264 2026-11-13T12:05:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "rsi",
+          "period": 14
+        },
+        "series": {
+          "RSI": {
+            "count": 131,
+            "tail": [
+              {
+                "time": 1794570300,
+                "value": 48.16564588830252,
+                "available_at": 1794570600,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794570600,
+                "value": 51.933881818620705,
+                "available_at": 1794570900,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794570900,
+                "value": 49.18347909836804,
+                "available_at": 1794571200,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794571200,
+                "value": 48.08646297231183,
+                "available_at": 1794571500,
+                "status": "confirmed"
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "rsi",
+          "version": 1,
+          "period": 14,
+          "render": "pane",
+          "warmup_bars": 15,
+          "availability": "confirmed_input_close",
+          "warnings": {
+            "count": 0,
+            "tail": []
+          },
+          "unit": "percent",
+          "analysis": {
+            "version": 1,
+            "indicator": "rsi",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794571200,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794571500,
+            "frozen": true,
+            "parameters": {
+              "period": 14
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "664ed15208fe0a838b5e723f64c2c9e721ba6fdafa8784970c8bee8ebe169de1",
+            "configuration_fingerprint": "b8fed319398cba4f6039880aa46971662043a8e3a1f28083e93c8331a7858b88",
+            "calculation_snapshot": "664ed15208fe0a838b5e723f64c2c9e721ba6fdafa8784970c8bee8ebe169de1",
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "rsi",
+    "value": {
+      "variant": "default",
+      "cutoff": "2026-11-13T12:10:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 146,
+              "tail": [
+                {
+                  "open": 1.10533,
+                  "high": 1.10547,
+                  "low": 1.10515,
+                  "close": 1.10529,
+                  "time": 1794571200
+                },
+                {
+                  "open": 1.10528,
+                  "high": 1.10529,
+                  "low": 1.10502,
+                  "close": 1.10502,
+                  "time": 1794571500
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "type": "Line",
+              "title": "RSI",
+              "n": 132,
+              "tail": [
+                {
+                  "value": 48.08646297231183,
+                  "time": 1794571200
+                },
+                {
+                  "value": 41.37761864844228,
+                  "time": 1794571500
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 12:05 · UTC\nEURUSD\nO 1.10528\nH 1.10529\nL 1.10502\nC 1.10502"
+      },
+      "actualCutoff": "146 / 264 2026-11-13T12:10:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "rsi",
+          "period": 14
+        },
+        "series": {
+          "RSI": {
+            "count": 132,
+            "tail": [
+              {
+                "time": 1794570600,
+                "value": 51.933881818620705,
+                "available_at": 1794570900,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794570900,
+                "value": 49.18347909836804,
+                "available_at": 1794571200,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794571200,
+                "value": 48.08646297231183,
+                "available_at": 1794571500,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794571500,
+                "value": 41.37761864844228,
+                "available_at": 1794571800,
+                "status": "confirmed"
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "rsi",
+          "version": 1,
+          "period": 14,
+          "render": "pane",
+          "warmup_bars": 15,
+          "availability": "confirmed_input_close",
+          "warnings": {
+            "count": 0,
+            "tail": []
+          },
+          "unit": "percent",
+          "analysis": {
+            "version": 1,
+            "indicator": "rsi",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794571500,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794571800,
+            "frozen": true,
+            "parameters": {
+              "period": 14
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "1c4184a559de4e9bcfd1fe26b0b35d3d9d64a46479d442efd39421c48e596ed4",
+            "configuration_fingerprint": "b8fed319398cba4f6039880aa46971662043a8e3a1f28083e93c8331a7858b88",
+            "calculation_snapshot": "1c4184a559de4e9bcfd1fe26b0b35d3d9d64a46479d442efd39421c48e596ed4",
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "rsi",
+    "value": {
+      "variant": "default",
+      "cutoff": "2026-11-13T15:00:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 180,
+              "tail": [
+                {
+                  "open": 1.10585,
+                  "high": 1.10598,
+                  "low": 1.10554,
+                  "close": 1.1057,
+                  "time": 1794581400
+                },
+                {
+                  "open": 1.10569,
+                  "high": 1.10595,
+                  "low": 1.10557,
+                  "close": 1.10568,
+                  "time": 1794581700
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "type": "Line",
+              "title": "RSI",
+              "n": 166,
+              "tail": [
+                {
+                  "value": 55.80510348626379,
+                  "time": 1794581400
+                },
+                {
+                  "value": 55.481252455807805,
+                  "time": 1794581700
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 14:55 · UTC\nEURUSD\nO 1.10569\nH 1.10595\nL 1.10557\nC 1.10568"
+      },
+      "actualCutoff": "180 / 264 2026-11-13T15:00:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "rsi",
+          "period": 14
+        },
+        "series": {
+          "RSI": {
+            "count": 166,
+            "tail": [
+              {
+                "time": 1794580800,
+                "value": 53.266195005711545,
+                "available_at": 1794581100,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794581100,
+                "value": 58.16978732266814,
+                "available_at": 1794581400,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794581400,
+                "value": 55.80510348626379,
+                "available_at": 1794581700,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794581700,
+                "value": 55.481252455807805,
+                "available_at": 1794582000,
+                "status": "confirmed"
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "rsi",
+          "version": 1,
+          "period": 14,
+          "render": "pane",
+          "warmup_bars": 15,
+          "availability": "confirmed_input_close",
+          "warnings": {
+            "count": 0,
+            "tail": []
+          },
+          "unit": "percent",
+          "analysis": {
+            "version": 1,
+            "indicator": "rsi",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794581700,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794582000,
+            "frozen": true,
+            "parameters": {
+              "period": 14
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "2638ebbb5931f79c11edb432381c4e8fb71917d0dbb58a83941817fe06245886",
+            "configuration_fingerprint": "b8fed319398cba4f6039880aa46971662043a8e3a1f28083e93c8331a7858b88",
+            "calculation_snapshot": "2638ebbb5931f79c11edb432381c4e8fb71917d0dbb58a83941817fe06245886",
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "rsi",
+    "value": {
+      "variant": "default",
+      "cutoff": "2026-11-13T15:05:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 181,
+              "tail": [
+                {
+                  "open": 1.10569,
+                  "high": 1.10595,
+                  "low": 1.10557,
+                  "close": 1.10568,
+                  "time": 1794581700
+                },
+                {
+                  "open": 1.10566,
+                  "high": 1.1058,
+                  "low": 1.10537,
+                  "close": 1.10568,
+                  "time": 1794582000
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "type": "Line",
+              "title": "RSI",
+              "n": 167,
+              "tail": [
+                {
+                  "value": 55.481252455807805,
+                  "time": 1794581700
+                },
+                {
+                  "value": 55.481252455807805,
+                  "time": 1794582000
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 15:00 · UTC\nEURUSD\nO 1.10566\nH 1.10580\nL 1.10537\nC 1.10568"
+      },
+      "actualCutoff": "181 / 264 2026-11-13T15:05:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "rsi",
+          "period": 14
+        },
+        "series": {
+          "RSI": {
+            "count": 167,
+            "tail": [
+              {
+                "time": 1794581100,
+                "value": 58.16978732266814,
+                "available_at": 1794581400,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794581400,
+                "value": 55.80510348626379,
+                "available_at": 1794581700,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794581700,
+                "value": 55.481252455807805,
+                "available_at": 1794582000,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794582000,
+                "value": 55.481252455807805,
+                "available_at": 1794582300,
+                "status": "confirmed"
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "rsi",
+          "version": 1,
+          "period": 14,
+          "render": "pane",
+          "warmup_bars": 15,
+          "availability": "confirmed_input_close",
+          "warnings": {
+            "count": 0,
+            "tail": []
+          },
+          "unit": "percent",
+          "analysis": {
+            "version": 1,
+            "indicator": "rsi",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794582000,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794582300,
+            "frozen": true,
+            "parameters": {
+              "period": 14
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "08cc94d2141a4af12a7cee2a2a3cc723091b30a53bb42b5453cd6b591ec01a14",
+            "configuration_fingerprint": "b8fed319398cba4f6039880aa46971662043a8e3a1f28083e93c8331a7858b88",
+            "calculation_snapshot": "08cc94d2141a4af12a7cee2a2a3cc723091b30a53bb42b5453cd6b591ec01a14",
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "rsi",
+    "value": {
+      "variant": "default",
+      "cutoff": "2026-11-13T15:10:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 182,
+              "tail": [
+                {
+                  "open": 1.10566,
+                  "high": 1.1058,
+                  "low": 1.10537,
+                  "close": 1.10568,
+                  "time": 1794582000
+                },
+                {
+                  "open": 1.10567,
+                  "high": 1.10573,
+                  "low": 1.10493,
+                  "close": 1.10513,
+                  "time": 1794582300
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "type": "Line",
+              "title": "RSI",
+              "n": 168,
+              "tail": [
+                {
+                  "value": 55.481252455807805,
+                  "time": 1794582000
+                },
+                {
+                  "value": 46.81622711226702,
+                  "time": 1794582300
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 15:05 · UTC\nEURUSD\nO 1.10567\nH 1.10573\nL 1.10493\nC 1.10513"
+      },
+      "actualCutoff": "182 / 264 2026-11-13T15:10:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "rsi",
+          "period": 14
+        },
+        "series": {
+          "RSI": {
+            "count": 168,
+            "tail": [
+              {
+                "time": 1794581400,
+                "value": 55.80510348626379,
+                "available_at": 1794581700,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794581700,
+                "value": 55.481252455807805,
+                "available_at": 1794582000,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794582000,
+                "value": 55.481252455807805,
+                "available_at": 1794582300,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794582300,
+                "value": 46.81622711226702,
+                "available_at": 1794582600,
+                "status": "confirmed"
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "rsi",
+          "version": 1,
+          "period": 14,
+          "render": "pane",
+          "warmup_bars": 15,
+          "availability": "confirmed_input_close",
+          "warnings": {
+            "count": 0,
+            "tail": []
+          },
+          "unit": "percent",
+          "analysis": {
+            "version": 1,
+            "indicator": "rsi",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794582300,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794582600,
+            "frozen": true,
+            "parameters": {
+              "period": 14
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "a29c36f93a0407daca35e54e272ead4087005085c093cf93d118500846bac88c",
+            "configuration_fingerprint": "b8fed319398cba4f6039880aa46971662043a8e3a1f28083e93c8331a7858b88",
+            "calculation_snapshot": "a29c36f93a0407daca35e54e272ead4087005085c093cf93d118500846bac88c",
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "rsi",
+    "value": {
+      "variant": "P5",
+      "cutoff": "2026-11-13T08:00:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 96,
+              "tail": [
+                {
+                  "open": 1.10614,
+                  "high": 1.10626,
+                  "low": 1.10604,
+                  "close": 1.10612,
+                  "time": 1794556200
+                },
+                {
+                  "open": 1.10612,
+                  "high": 1.10612,
+                  "low": 1.1058,
+                  "close": 1.10589,
+                  "time": 1794556500
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "type": "Line",
+              "title": "RSI",
+              "n": 91,
+              "tail": [
+                {
+                  "value": 31.553370886498577,
+                  "time": 1794556200
+                },
+                {
+                  "value": 18.726972097588394,
+                  "time": 1794556500
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 07:55 · UTC\nEURUSD\nO 1.10612\nH 1.10612\nL 1.10580\nC 1.10589"
+      },
+      "actualCutoff": "96 / 264 2026-11-13T08:00:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "rsi",
+          "period": 5
+        },
+        "series": {
+          "RSI": {
+            "count": 91,
+            "tail": [
+              {
+                "time": 1794555600,
+                "value": 39.447360740184294,
+                "available_at": 1794555900,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794555900,
+                "value": 33.13198804034778,
+                "available_at": 1794556200,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794556200,
+                "value": 31.553370886498577,
+                "available_at": 1794556500,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794556500,
+                "value": 18.726972097588394,
+                "available_at": 1794556800,
+                "status": "confirmed"
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "rsi",
+          "version": 1,
+          "period": 5,
+          "render": "pane",
+          "warmup_bars": 6,
+          "availability": "confirmed_input_close",
+          "warnings": {
+            "count": 0,
+            "tail": []
+          },
+          "unit": "percent",
+          "analysis": {
+            "version": 1,
+            "indicator": "rsi",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794556500,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794556800,
+            "frozen": true,
+            "parameters": {
+              "period": 5
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "7f187f7c91082dea8e32a28a12f80b76f3a003ffe4af4882a5a0b2d187bb6b73",
+            "configuration_fingerprint": "3bbbd3ca34bc3219b90bcd917acd49733595c2e0aa824ef12c50814fcba86e7c",
+            "calculation_snapshot": "7f187f7c91082dea8e32a28a12f80b76f3a003ffe4af4882a5a0b2d187bb6b73",
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "rsi",
+    "value": {
+      "variant": "P5",
+      "cutoff": "2026-11-13T08:05:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 97,
+              "tail": [
+                {
+                  "open": 1.10612,
+                  "high": 1.10612,
+                  "low": 1.1058,
+                  "close": 1.10589,
+                  "time": 1794556500
+                },
+                {
+                  "open": 1.10589,
+                  "high": 1.10598,
+                  "low": 1.10568,
+                  "close": 1.10596,
+                  "time": 1794556800
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "type": "Line",
+              "title": "RSI",
+              "n": 92,
+              "tail": [
+                {
+                  "value": 18.726972097588394,
+                  "time": 1794556500
+                },
+                {
+                  "value": 29.612179560512768,
+                  "time": 1794556800
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 08:00 · UTC\nEURUSD\nO 1.10589\nH 1.10598\nL 1.10568\nC 1.10596"
+      },
+      "actualCutoff": "97 / 264 2026-11-13T08:05:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "rsi",
+          "period": 5
+        },
+        "series": {
+          "RSI": {
+            "count": 92,
+            "tail": [
+              {
+                "time": 1794555900,
+                "value": 33.13198804034778,
+                "available_at": 1794556200,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794556200,
+                "value": 31.553370886498577,
+                "available_at": 1794556500,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794556500,
+                "value": 18.726972097588394,
+                "available_at": 1794556800,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794556800,
+                "value": 29.612179560512768,
+                "available_at": 1794557100,
+                "status": "confirmed"
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "rsi",
+          "version": 1,
+          "period": 5,
+          "render": "pane",
+          "warmup_bars": 6,
+          "availability": "confirmed_input_close",
+          "warnings": {
+            "count": 0,
+            "tail": []
+          },
+          "unit": "percent",
+          "analysis": {
+            "version": 1,
+            "indicator": "rsi",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794556800,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794557100,
+            "frozen": true,
+            "parameters": {
+              "period": 5
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "84416dc93a91807b0705ad68401231dbf6bf6250a891803ad110847a6d15a667",
+            "configuration_fingerprint": "3bbbd3ca34bc3219b90bcd917acd49733595c2e0aa824ef12c50814fcba86e7c",
+            "calculation_snapshot": "84416dc93a91807b0705ad68401231dbf6bf6250a891803ad110847a6d15a667",
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "rsi",
+    "value": {
+      "variant": "P5",
+      "cutoff": "2026-11-13T08:10:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 98,
+              "tail": [
+                {
+                  "open": 1.10589,
+                  "high": 1.10598,
+                  "low": 1.10568,
+                  "close": 1.10596,
+                  "time": 1794556800
+                },
+                {
+                  "open": 1.10594,
+                  "high": 1.10626,
+                  "low": 1.10587,
+                  "close": 1.1062,
+                  "time": 1794557100
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "type": "Line",
+              "title": "RSI",
+              "n": 93,
+              "tail": [
+                {
+                  "value": 29.612179560512768,
+                  "time": 1794556800
+                },
+                {
+                  "value": 55.280987110006116,
+                  "time": 1794557100
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 08:05 · UTC\nEURUSD\nO 1.10594\nH 1.10626\nL 1.10587\nC 1.10620"
+      },
+      "actualCutoff": "98 / 264 2026-11-13T08:10:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "rsi",
+          "period": 5
+        },
+        "series": {
+          "RSI": {
+            "count": 93,
+            "tail": [
+              {
+                "time": 1794556200,
+                "value": 31.553370886498577,
+                "available_at": 1794556500,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794556500,
+                "value": 18.726972097588394,
+                "available_at": 1794556800,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794556800,
+                "value": 29.612179560512768,
+                "available_at": 1794557100,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794557100,
+                "value": 55.280987110006116,
+                "available_at": 1794557400,
+                "status": "confirmed"
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "rsi",
+          "version": 1,
+          "period": 5,
+          "render": "pane",
+          "warmup_bars": 6,
+          "availability": "confirmed_input_close",
+          "warnings": {
+            "count": 0,
+            "tail": []
+          },
+          "unit": "percent",
+          "analysis": {
+            "version": 1,
+            "indicator": "rsi",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794557100,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794557400,
+            "frozen": true,
+            "parameters": {
+              "period": 5
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "14790ba9ef6bfb1dac46515f3a22a57a55d18a9c0e2add83b108711bc92d284b",
+            "configuration_fingerprint": "3bbbd3ca34bc3219b90bcd917acd49733595c2e0aa824ef12c50814fcba86e7c",
+            "calculation_snapshot": "14790ba9ef6bfb1dac46515f3a22a57a55d18a9c0e2add83b108711bc92d284b",
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "rsi",
+    "value": {
+      "variant": "P5",
+      "cutoff": "2026-11-13T12:00:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 144,
+              "tail": [
+                {
+                  "open": 1.10529,
+                  "high": 1.1055,
+                  "low": 1.10526,
+                  "close": 1.10543,
+                  "time": 1794570600
+                },
+                {
+                  "open": 1.10544,
+                  "high": 1.10551,
+                  "low": 1.10531,
+                  "close": 1.10533,
+                  "time": 1794570900
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "type": "Line",
+              "title": "RSI",
+              "n": 139,
+              "tail": [
+                {
+                  "value": 67.04660199953649,
+                  "time": 1794570600
+                },
+                {
+                  "value": 55.745045281812615,
+                  "time": 1794570900
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 11:55 · UTC\nEURUSD\nO 1.10544\nH 1.10551\nL 1.10531\nC 1.10533"
+      },
+      "actualCutoff": "144 / 264 2026-11-13T12:00:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "rsi",
+          "period": 5
+        },
+        "series": {
+          "RSI": {
+            "count": 139,
+            "tail": [
+              {
+                "time": 1794570000,
+                "value": 47.71033107668803,
+                "available_at": 1794570300,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794570300,
+                "value": 57.36589229829646,
+                "available_at": 1794570600,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794570600,
+                "value": 67.04660199953649,
+                "available_at": 1794570900,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794570900,
+                "value": 55.745045281812615,
+                "available_at": 1794571200,
+                "status": "confirmed"
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "rsi",
+          "version": 1,
+          "period": 5,
+          "render": "pane",
+          "warmup_bars": 6,
+          "availability": "confirmed_input_close",
+          "warnings": {
+            "count": 0,
+            "tail": []
+          },
+          "unit": "percent",
+          "analysis": {
+            "version": 1,
+            "indicator": "rsi",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794570900,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794571200,
+            "frozen": true,
+            "parameters": {
+              "period": 5
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "8195883f69b7b70a2bedd7880a789d1368fae8e6485bba77c085f5c146404520",
+            "configuration_fingerprint": "3bbbd3ca34bc3219b90bcd917acd49733595c2e0aa824ef12c50814fcba86e7c",
+            "calculation_snapshot": "8195883f69b7b70a2bedd7880a789d1368fae8e6485bba77c085f5c146404520",
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "rsi",
+    "value": {
+      "variant": "P5",
+      "cutoff": "2026-11-13T12:05:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 145,
+              "tail": [
+                {
+                  "open": 1.10544,
+                  "high": 1.10551,
+                  "low": 1.10531,
+                  "close": 1.10533,
+                  "time": 1794570900
+                },
+                {
+                  "open": 1.10533,
+                  "high": 1.10547,
+                  "low": 1.10515,
+                  "close": 1.10529,
+                  "time": 1794571200
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "type": "Line",
+              "title": "RSI",
+              "n": 140,
+              "tail": [
+                {
+                  "value": 55.745045281812615,
+                  "time": 1794570900
+                },
+                {
+                  "value": 51.411974489742946,
+                  "time": 1794571200
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 12:00 · UTC\nEURUSD\nO 1.10533\nH 1.10547\nL 1.10515\nC 1.10529"
+      },
+      "actualCutoff": "145 / 264 2026-11-13T12:05:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "rsi",
+          "period": 5
+        },
+        "series": {
+          "RSI": {
+            "count": 140,
+            "tail": [
+              {
+                "time": 1794570300,
+                "value": 57.36589229829646,
+                "available_at": 1794570600,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794570600,
+                "value": 67.04660199953649,
+                "available_at": 1794570900,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794570900,
+                "value": 55.745045281812615,
+                "available_at": 1794571200,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794571200,
+                "value": 51.411974489742946,
+                "available_at": 1794571500,
+                "status": "confirmed"
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "rsi",
+          "version": 1,
+          "period": 5,
+          "render": "pane",
+          "warmup_bars": 6,
+          "availability": "confirmed_input_close",
+          "warnings": {
+            "count": 0,
+            "tail": []
+          },
+          "unit": "percent",
+          "analysis": {
+            "version": 1,
+            "indicator": "rsi",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794571200,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794571500,
+            "frozen": true,
+            "parameters": {
+              "period": 5
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "c65efdc6ee1a3aae75531f2b2937faa8829b136b232b6da2cb88a039e64fc40c",
+            "configuration_fingerprint": "3bbbd3ca34bc3219b90bcd917acd49733595c2e0aa824ef12c50814fcba86e7c",
+            "calculation_snapshot": "c65efdc6ee1a3aae75531f2b2937faa8829b136b232b6da2cb88a039e64fc40c",
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "rsi",
+    "value": {
+      "variant": "P5",
+      "cutoff": "2026-11-13T12:10:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 146,
+              "tail": [
+                {
+                  "open": 1.10533,
+                  "high": 1.10547,
+                  "low": 1.10515,
+                  "close": 1.10529,
+                  "time": 1794571200
+                },
+                {
+                  "open": 1.10528,
+                  "high": 1.10529,
+                  "low": 1.10502,
+                  "close": 1.10502,
+                  "time": 1794571500
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "type": "Line",
+              "title": "RSI",
+              "n": 141,
+              "tail": [
+                {
+                  "value": 51.411974489742946,
+                  "time": 1794571200
+                },
+                {
+                  "value": 31.04872538953876,
+                  "time": 1794571500
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 12:05 · UTC\nEURUSD\nO 1.10528\nH 1.10529\nL 1.10502\nC 1.10502"
+      },
+      "actualCutoff": "146 / 264 2026-11-13T12:10:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "rsi",
+          "period": 5
+        },
+        "series": {
+          "RSI": {
+            "count": 141,
+            "tail": [
+              {
+                "time": 1794570600,
+                "value": 67.04660199953649,
+                "available_at": 1794570900,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794570900,
+                "value": 55.745045281812615,
+                "available_at": 1794571200,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794571200,
+                "value": 51.411974489742946,
+                "available_at": 1794571500,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794571500,
+                "value": 31.04872538953876,
+                "available_at": 1794571800,
+                "status": "confirmed"
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "rsi",
+          "version": 1,
+          "period": 5,
+          "render": "pane",
+          "warmup_bars": 6,
+          "availability": "confirmed_input_close",
+          "warnings": {
+            "count": 0,
+            "tail": []
+          },
+          "unit": "percent",
+          "analysis": {
+            "version": 1,
+            "indicator": "rsi",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794571500,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794571800,
+            "frozen": true,
+            "parameters": {
+              "period": 5
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "e2e012483696ac2cd5df98fef916a52f500a00729e3de659cf7132c0659970ee",
+            "configuration_fingerprint": "3bbbd3ca34bc3219b90bcd917acd49733595c2e0aa824ef12c50814fcba86e7c",
+            "calculation_snapshot": "e2e012483696ac2cd5df98fef916a52f500a00729e3de659cf7132c0659970ee",
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "rsi",
+    "value": {
+      "variant": "P5",
+      "cutoff": "2026-11-13T15:00:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 180,
+              "tail": [
+                {
+                  "open": 1.10585,
+                  "high": 1.10598,
+                  "low": 1.10554,
+                  "close": 1.1057,
+                  "time": 1794581400
+                },
+                {
+                  "open": 1.10569,
+                  "high": 1.10595,
+                  "low": 1.10557,
+                  "close": 1.10568,
+                  "time": 1794581700
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "type": "Line",
+              "title": "RSI",
+              "n": 175,
+              "tail": [
+                {
+                  "value": 67.00293941385601,
+                  "time": 1794581400
+                },
+                {
+                  "value": 65.75542431890445,
+                  "time": 1794581700
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 14:55 · UTC\nEURUSD\nO 1.10569\nH 1.10595\nL 1.10557\nC 1.10568"
+      },
+      "actualCutoff": "180 / 264 2026-11-13T15:00:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "rsi",
+          "period": 5
+        },
+        "series": {
+          "RSI": {
+            "count": 175,
+            "tail": [
+              {
+                "time": 1794580800,
+                "value": 66.40296105084141,
+                "available_at": 1794581100,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794581100,
+                "value": 75.60977307489242,
+                "available_at": 1794581400,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794581400,
+                "value": 67.00293941385601,
+                "available_at": 1794581700,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794581700,
+                "value": 65.75542431890445,
+                "available_at": 1794582000,
+                "status": "confirmed"
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "rsi",
+          "version": 1,
+          "period": 5,
+          "render": "pane",
+          "warmup_bars": 6,
+          "availability": "confirmed_input_close",
+          "warnings": {
+            "count": 0,
+            "tail": []
+          },
+          "unit": "percent",
+          "analysis": {
+            "version": 1,
+            "indicator": "rsi",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794581700,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794582000,
+            "frozen": true,
+            "parameters": {
+              "period": 5
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "7f68b267c94966259d4e5c7f891fa085de8d0d74a098cd1d9e5a92f435ce3d07",
+            "configuration_fingerprint": "3bbbd3ca34bc3219b90bcd917acd49733595c2e0aa824ef12c50814fcba86e7c",
+            "calculation_snapshot": "7f68b267c94966259d4e5c7f891fa085de8d0d74a098cd1d9e5a92f435ce3d07",
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "rsi",
+    "value": {
+      "variant": "P5",
+      "cutoff": "2026-11-13T15:05:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 181,
+              "tail": [
+                {
+                  "open": 1.10569,
+                  "high": 1.10595,
+                  "low": 1.10557,
+                  "close": 1.10568,
+                  "time": 1794581700
+                },
+                {
+                  "open": 1.10566,
+                  "high": 1.1058,
+                  "low": 1.10537,
+                  "close": 1.10568,
+                  "time": 1794582000
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "type": "Line",
+              "title": "RSI",
+              "n": 176,
+              "tail": [
+                {
+                  "value": 65.75542431890445,
+                  "time": 1794581700
+                },
+                {
+                  "value": 65.75542431890443,
+                  "time": 1794582000
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 15:00 · UTC\nEURUSD\nO 1.10566\nH 1.10580\nL 1.10537\nC 1.10568"
+      },
+      "actualCutoff": "181 / 264 2026-11-13T15:05:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "rsi",
+          "period": 5
+        },
+        "series": {
+          "RSI": {
+            "count": 176,
+            "tail": [
+              {
+                "time": 1794581100,
+                "value": 75.60977307489242,
+                "available_at": 1794581400,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794581400,
+                "value": 67.00293941385601,
+                "available_at": 1794581700,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794581700,
+                "value": 65.75542431890445,
+                "available_at": 1794582000,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794582000,
+                "value": 65.75542431890443,
+                "available_at": 1794582300,
+                "status": "confirmed"
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "rsi",
+          "version": 1,
+          "period": 5,
+          "render": "pane",
+          "warmup_bars": 6,
+          "availability": "confirmed_input_close",
+          "warnings": {
+            "count": 0,
+            "tail": []
+          },
+          "unit": "percent",
+          "analysis": {
+            "version": 1,
+            "indicator": "rsi",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794582000,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794582300,
+            "frozen": true,
+            "parameters": {
+              "period": 5
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "982e7b1012cadf5e0b66a05ae44c2645b6ce8731768e5028a182dac3dabd4a33",
+            "configuration_fingerprint": "3bbbd3ca34bc3219b90bcd917acd49733595c2e0aa824ef12c50814fcba86e7c",
+            "calculation_snapshot": "982e7b1012cadf5e0b66a05ae44c2645b6ce8731768e5028a182dac3dabd4a33",
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "rsi",
+    "value": {
+      "variant": "P5",
+      "cutoff": "2026-11-13T15:10:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 182,
+              "tail": [
+                {
+                  "open": 1.10566,
+                  "high": 1.1058,
+                  "low": 1.10537,
+                  "close": 1.10568,
+                  "time": 1794582000
+                },
+                {
+                  "open": 1.10567,
+                  "high": 1.10573,
+                  "low": 1.10493,
+                  "close": 1.10513,
+                  "time": 1794582300
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "type": "Line",
+              "title": "RSI",
+              "n": 177,
+              "tail": [
+                {
+                  "value": 65.75542431890443,
+                  "time": 1794582000
+                },
+                {
+                  "value": 36.53024223636436,
+                  "time": 1794582300
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 15:05 · UTC\nEURUSD\nO 1.10567\nH 1.10573\nL 1.10493\nC 1.10513"
+      },
+      "actualCutoff": "182 / 264 2026-11-13T15:10:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "rsi",
+          "period": 5
+        },
+        "series": {
+          "RSI": {
+            "count": 177,
+            "tail": [
+              {
+                "time": 1794581400,
+                "value": 67.00293941385601,
+                "available_at": 1794581700,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794581700,
+                "value": 65.75542431890445,
+                "available_at": 1794582000,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794582000,
+                "value": 65.75542431890443,
+                "available_at": 1794582300,
+                "status": "confirmed"
+              },
+              {
+                "time": 1794582300,
+                "value": 36.53024223636436,
+                "available_at": 1794582600,
+                "status": "confirmed"
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "rsi",
+          "version": 1,
+          "period": 5,
+          "render": "pane",
+          "warmup_bars": 6,
+          "availability": "confirmed_input_close",
+          "warnings": {
+            "count": 0,
+            "tail": []
+          },
+          "unit": "percent",
+          "analysis": {
+            "version": 1,
+            "indicator": "rsi",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794582300,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794582600,
+            "frozen": true,
+            "parameters": {
+              "period": 5
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "82c39b4d8b2b81dea7d164e8e189bad7b77b5db7be5cd931f646d3153388b60c",
+            "configuration_fingerprint": "3bbbd3ca34bc3219b90bcd917acd49733595c2e0aa824ef12c50814fcba86e7c",
+            "calculation_snapshot": "82c39b4d8b2b81dea7d164e8e189bad7b77b5db7be5cd931f646d3153388b60c",
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "candle_range_theory",
+    "value": {
+      "variant": "H1",
+      "cutoff": "2026-11-13T08:55:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 107,
+              "tail": [
+                {
+                  "open": 1.10582,
+                  "high": 1.10615,
+                  "low": 1.10557,
+                  "close": 1.10609,
+                  "time": 1794559500
+                },
+                {
+                  "open": 1.10609,
+                  "high": 1.10616,
+                  "low": 1.10594,
+                  "close": 1.10599,
+                  "time": 1794559800
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 08:50 · UTC\nEURUSD\nO 1.10609\nH 1.10616\nL 1.10594\nC 1.10599"
+      },
+      "actualCutoff": "107 / 264 2026-11-13T08:55:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "candle_range_theory",
+          "crt": {
+            "reference_frame": "H1",
+            "reference_mode": "aggregated",
+            "daily_timezone": "UTC",
+            "daily_boundary": "00:00",
+            "market_schedule": {
+              "kind": "unknown"
+            },
+            "reference_start": 1794556800,
+            "history_bars": 2000,
+            "history_start": null,
+            "max_ranges": 2,
+            "max_age": 96,
+            "candidate_age": 3,
+            "min_penetration": 0,
+            "min_reclaim": 0,
+            "invalidate": "sweep_extreme",
+            "include_context": false
+          }
+        },
+        "series": {},
+        "fields": {
+          "id": "candle_range_theory",
+          "version": 1,
+          "render": "markers",
+          "warmup_bars": null,
+          "parameters": {
+            "reference_frame": "H1",
+            "reference_mode": "aggregated",
+            "daily_timezone": "UTC",
+            "daily_boundary": "00:00",
+            "market_schedule": {
+              "kind": "unknown",
+              "timezone": "America/New_York",
+              "sunday_open": "17:00",
+              "friday_close": "17:00"
+            },
+            "reference_start": 1794556800,
+            "history_bars": 2000,
+            "history_start": null,
+            "max_ranges": 2,
+            "max_age": 96,
+            "candidate_age": 3,
+            "min_penetration": 0,
+            "min_reclaim": 0,
+            "invalidate": "sweep_extreme",
+            "include_context": false
+          },
+          "provenance": {
+            "source": "DUKASCOPY_SAVED",
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "feed_id": "dukascopy-web-m1-v1",
+            "dataset_id": null,
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+              }
+            ],
+            "context_authority": "CLIENT_SUPPLIED_UNVERIFIED"
+          },
+          "crt_formations": {
+            "count": 0,
+            "tail": []
+          },
+          "crt_sweeps": {
+            "count": 0,
+            "tail": []
+          },
+          "crt_revisions": {
+            "count": 0,
+            "tail": []
+          },
+          "crt_page": {
+            "snapshot": "a02d983569e103017b20f7841222ce385db3dedc2419edb78174d2c82bc7d4c6",
+            "formations": {
+              "total": 0,
+              "returned": 0,
+              "start": 0,
+              "end": 0,
+              "truncated": false,
+              "next_cursor": null
+            },
+            "sweeps": {
+              "total": 0,
+              "returned": 0,
+              "start": 0,
+              "end": 0,
+              "truncated": false,
+              "next_cursor": null
+            },
+            "revisions": {
+              "total": 0,
+              "returned": 0,
+              "start": 0,
+              "end": 0,
+              "truncated": false,
+              "next_cursor": null
+            }
+          },
+          "current_crt": {
+            "snapshot": "a02d983569e103017b20f7841222ce385db3dedc2419edb78174d2c82bc7d4c6",
+            "total": 0,
+            "returned": 0,
+            "start": 0,
+            "end": 0,
+            "truncated": false,
+            "next_cursor": null,
+            "items": []
+          },
+          "quality": {
+            "UNVERIFIED_MARKET_SCHEDULE": 1,
+            "DEVELOPING_REFERENCE": 1
+          },
+          "reference_frame": "H1",
+          "identity_policy_version": 1,
+          "warnings": {
+            "count": 2,
+            "tail": [
+              "DEVELOPING_REFERENCE",
+              "UNVERIFIED_MARKET_SCHEDULE"
+            ]
+          },
+          "unit": "price",
+          "analysis": {
+            "version": 1,
+            "indicator": "candle_range_theory",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794559800,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794560100,
+            "frozen": true,
+            "parameters": {
+              "parameters": {
+                "candidate_age": 3,
+                "daily_boundary": "00:00",
+                "daily_timezone": "UTC",
+                "history_bars": 2000,
+                "history_start": null,
+                "include_context": false,
+                "invalidate": "sweep_extreme",
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age": 96,
+                "max_ranges": 2,
+                "min_penetration": 0,
+                "min_reclaim": 0,
+                "reference_frame": "H1",
+                "reference_mode": "aggregated",
+                "reference_start": 1794556800
+              }
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles",
+              "higher_timeframe"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "b26cf23521cfeb7af24ac5f6552081a61fb85879aad257c38d25463b50f325b1",
+            "configuration_fingerprint": "19e034f8b56691226cf88925ad809e180eab7346b6681e68bb1a199d3d1b1272",
+            "calculation_snapshot": "a02d983569e103017b20f7841222ce385db3dedc2419edb78174d2c82bc7d4c6",
+            "timeframe_evidence": {
+              "version": 1,
+              "observation_frame": "M5",
+              "reference_frame": "H1",
+              "mode": "aggregated",
+              "boundary_timezone": "UTC",
+              "daily_boundary": null,
+              "calendar": {
+                "kind": "unknown",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              },
+              "reference_authority": "CLIENT_SUPPLIED_UNVERIFIED",
+              "eligibility": "closed_and_available_before_interaction"
+            },
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "candle_range_theory",
+    "value": {
+      "variant": "H1",
+      "cutoff": "2026-11-13T09:00:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 108,
+              "tail": [
+                {
+                  "open": 1.10609,
+                  "high": 1.10616,
+                  "low": 1.10594,
+                  "close": 1.10599,
+                  "time": 1794559800
+                },
+                {
+                  "open": 1.10598,
+                  "high": 1.10609,
+                  "low": 1.10585,
+                  "close": 1.10592,
+                  "time": 1794560100
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 08:55 · UTC\nEURUSD\nO 1.10598\nH 1.10609\nL 1.10585\nC 1.10592"
+      },
+      "actualCutoff": "108 / 264 2026-11-13T09:00:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "candle_range_theory",
+          "crt": {
+            "reference_frame": "H1",
+            "reference_mode": "aggregated",
+            "daily_timezone": "UTC",
+            "daily_boundary": "00:00",
+            "market_schedule": {
+              "kind": "unknown"
+            },
+            "reference_start": 1794556800,
+            "history_bars": 2000,
+            "history_start": null,
+            "max_ranges": 2,
+            "max_age": 96,
+            "candidate_age": 3,
+            "min_penetration": 0,
+            "min_reclaim": 0,
+            "invalidate": "sweep_extreme",
+            "include_context": false
+          }
+        },
+        "series": {},
+        "fields": {
+          "id": "candle_range_theory",
+          "version": 1,
+          "render": "markers",
+          "warmup_bars": null,
+          "parameters": {
+            "reference_frame": "H1",
+            "reference_mode": "aggregated",
+            "daily_timezone": "UTC",
+            "daily_boundary": "00:00",
+            "market_schedule": {
+              "kind": "unknown",
+              "timezone": "America/New_York",
+              "sunday_open": "17:00",
+              "friday_close": "17:00"
+            },
+            "reference_start": 1794556800,
+            "history_bars": 2000,
+            "history_start": null,
+            "max_ranges": 2,
+            "max_age": 96,
+            "candidate_age": 3,
+            "min_penetration": 0,
+            "min_reclaim": 0,
+            "invalidate": "sweep_extreme",
+            "include_context": false
+          },
+          "provenance": {
+            "source": "DUKASCOPY_SAVED",
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "feed_id": "dukascopy-web-m1-v1",
+            "dataset_id": null,
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+              }
+            ],
+            "context_authority": "CLIENT_SUPPLIED_UNVERIFIED"
+          },
+          "crt_formations": {
+            "count": 1,
+            "tail": [
+              {
+                "range_id": "603d08cb971ee6a8f4a3b5c98e400c734a908cdf593299ce160b99618951d7a6",
+                "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                "reference_start": 1794556800,
+                "reference_end": 1794560400,
+                "reference_available_at": 1794560400,
+                "reference_ohlc": [
+                  1.10589,
+                  1.10683,
+                  1.10557,
+                  1.10592
+                ],
+                "reference_mode": "aggregated",
+                "reference_frame": "H1",
+                "constituents": 12,
+                "high": 1.10683,
+                "low": 1.10557,
+                "width": 0.00126,
+                "midpoint": 1.1062,
+                "algorithm_version": 1,
+                "identity_policy_version": 1,
+                "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                "configuration_fingerprint": "5f90c6eaa6281151fb5819e876062b610eb9850350d97bb9df0783c193048b86",
+                "id": "3453086695c6d1f308fe6e991da2465d6eb86570cad1efc79f661ecd12a03fb0",
+                "revision": 1,
+                "evidence_fingerprint": "f4d6015fa48cc5a1ff8779ef7e87fbb9b52436925be4eec5f742a4d44c35fb06",
+                "state": "ACTIVE",
+                "reason": "CLOSED_REFERENCE",
+                "observation_time": 1794556800,
+                "available_at": 1794560400,
+                "confirmation_time": 1794560400,
+                "observation_ohlc": null,
+                "context": {}
+              }
+            ]
+          },
+          "crt_sweeps": {
+            "count": 0,
+            "tail": []
+          },
+          "crt_revisions": {
+            "count": 0,
+            "tail": []
+          },
+          "crt_page": {
+            "snapshot": "6407b9b94d9b848e50b40e4674a6bdd5834779185b787b84ec1ef597d79c4fb2",
+            "formations": {
+              "total": 1,
+              "returned": 1,
+              "start": 0,
+              "end": 1,
+              "truncated": false,
+              "next_cursor": null
+            },
+            "sweeps": {
+              "total": 0,
+              "returned": 0,
+              "start": 0,
+              "end": 0,
+              "truncated": false,
+              "next_cursor": null
+            },
+            "revisions": {
+              "total": 0,
+              "returned": 0,
+              "start": 0,
+              "end": 0,
+              "truncated": false,
+              "next_cursor": null
+            }
+          },
+          "current_crt": {
+            "snapshot": "6407b9b94d9b848e50b40e4674a6bdd5834779185b787b84ec1ef597d79c4fb2",
+            "total": 1,
+            "returned": 1,
+            "start": 0,
+            "end": 1,
+            "truncated": false,
+            "next_cursor": null,
+            "items": [
+              {
+                "range_id": "603d08cb971ee6a8f4a3b5c98e400c734a908cdf593299ce160b99618951d7a6",
+                "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                "reference_start": 1794556800,
+                "reference_end": 1794560400,
+                "reference_available_at": 1794560400,
+                "reference_ohlc": [
+                  1.10589,
+                  1.10683,
+                  1.10557,
+                  1.10592
+                ],
+                "reference_mode": "aggregated",
+                "reference_frame": "H1",
+                "constituents": 12,
+                "high": 1.10683,
+                "low": 1.10557,
+                "width": 0.00126,
+                "midpoint": 1.1062,
+                "algorithm_version": 1,
+                "identity_policy_version": 1,
+                "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                "configuration_fingerprint": "5f90c6eaa6281151fb5819e876062b610eb9850350d97bb9df0783c193048b86",
+                "id": "3453086695c6d1f308fe6e991da2465d6eb86570cad1efc79f661ecd12a03fb0",
+                "revision": 1,
+                "evidence_fingerprint": "f4d6015fa48cc5a1ff8779ef7e87fbb9b52436925be4eec5f742a4d44c35fb06",
+                "state": "ACTIVE",
+                "reason": "CLOSED_REFERENCE",
+                "observation_time": 1794556800,
+                "available_at": 1794560400,
+                "confirmation_time": 1794560400,
+                "observation_ohlc": null,
+                "context": {}
+              }
+            ]
+          },
+          "quality": {
+            "UNVERIFIED_MARKET_SCHEDULE": 1
+          },
+          "reference_frame": "H1",
+          "identity_policy_version": 1,
+          "warnings": {
+            "count": 1,
+            "tail": [
+              "UNVERIFIED_MARKET_SCHEDULE"
+            ]
+          },
+          "unit": "price",
+          "analysis": {
+            "version": 1,
+            "indicator": "candle_range_theory",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794560100,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794560400,
+            "frozen": true,
+            "parameters": {
+              "parameters": {
+                "candidate_age": 3,
+                "daily_boundary": "00:00",
+                "daily_timezone": "UTC",
+                "history_bars": 2000,
+                "history_start": null,
+                "include_context": false,
+                "invalidate": "sweep_extreme",
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age": 96,
+                "max_ranges": 2,
+                "min_penetration": 0,
+                "min_reclaim": 0,
+                "reference_frame": "H1",
+                "reference_mode": "aggregated",
+                "reference_start": 1794556800
+              }
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles",
+              "higher_timeframe"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "c1e90e18bcf3fa4881fd97db595fc7774337d1965c23a15e7ec21e0ad5df5870",
+            "configuration_fingerprint": "19e034f8b56691226cf88925ad809e180eab7346b6681e68bb1a199d3d1b1272",
+            "calculation_snapshot": "6407b9b94d9b848e50b40e4674a6bdd5834779185b787b84ec1ef597d79c4fb2",
+            "timeframe_evidence": {
+              "version": 1,
+              "observation_frame": "M5",
+              "reference_frame": "H1",
+              "mode": "aggregated",
+              "boundary_timezone": "UTC",
+              "daily_boundary": null,
+              "calendar": {
+                "kind": "unknown",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              },
+              "reference_authority": "CLIENT_SUPPLIED_UNVERIFIED",
+              "eligibility": "closed_and_available_before_interaction"
+            },
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "candle_range_theory",
+    "value": {
+      "variant": "H1",
+      "cutoff": "2026-11-13T09:05:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 109,
+              "tail": [
+                {
+                  "open": 1.10598,
+                  "high": 1.10609,
+                  "low": 1.10585,
+                  "close": 1.10592,
+                  "time": 1794560100
+                },
+                {
+                  "open": 1.10594,
+                  "high": 1.1064,
+                  "low": 1.10582,
+                  "close": 1.10627,
+                  "time": 1794560400
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:00 · UTC\nEURUSD\nO 1.10594\nH 1.10640\nL 1.10582\nC 1.10627"
+      },
+      "actualCutoff": "109 / 264 2026-11-13T09:05:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "candle_range_theory",
+          "crt": {
+            "reference_frame": "H1",
+            "reference_mode": "aggregated",
+            "daily_timezone": "UTC",
+            "daily_boundary": "00:00",
+            "market_schedule": {
+              "kind": "unknown"
+            },
+            "reference_start": 1794556800,
+            "history_bars": 2000,
+            "history_start": null,
+            "max_ranges": 2,
+            "max_age": 96,
+            "candidate_age": 3,
+            "min_penetration": 0,
+            "min_reclaim": 0,
+            "invalidate": "sweep_extreme",
+            "include_context": false
+          }
+        },
+        "series": {},
+        "fields": {
+          "id": "candle_range_theory",
+          "version": 1,
+          "render": "markers",
+          "warmup_bars": null,
+          "parameters": {
+            "reference_frame": "H1",
+            "reference_mode": "aggregated",
+            "daily_timezone": "UTC",
+            "daily_boundary": "00:00",
+            "market_schedule": {
+              "kind": "unknown",
+              "timezone": "America/New_York",
+              "sunday_open": "17:00",
+              "friday_close": "17:00"
+            },
+            "reference_start": 1794556800,
+            "history_bars": 2000,
+            "history_start": null,
+            "max_ranges": 2,
+            "max_age": 96,
+            "candidate_age": 3,
+            "min_penetration": 0,
+            "min_reclaim": 0,
+            "invalidate": "sweep_extreme",
+            "include_context": false
+          },
+          "provenance": {
+            "source": "DUKASCOPY_SAVED",
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "feed_id": "dukascopy-web-m1-v1",
+            "dataset_id": null,
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+              }
+            ],
+            "context_authority": "CLIENT_SUPPLIED_UNVERIFIED"
+          },
+          "crt_formations": {
+            "count": 1,
+            "tail": [
+              {
+                "range_id": "603d08cb971ee6a8f4a3b5c98e400c734a908cdf593299ce160b99618951d7a6",
+                "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                "reference_start": 1794556800,
+                "reference_end": 1794560400,
+                "reference_available_at": 1794560400,
+                "reference_ohlc": [
+                  1.10589,
+                  1.10683,
+                  1.10557,
+                  1.10592
+                ],
+                "reference_mode": "aggregated",
+                "reference_frame": "H1",
+                "constituents": 12,
+                "high": 1.10683,
+                "low": 1.10557,
+                "width": 0.00126,
+                "midpoint": 1.1062,
+                "algorithm_version": 1,
+                "identity_policy_version": 1,
+                "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                "configuration_fingerprint": "5f90c6eaa6281151fb5819e876062b610eb9850350d97bb9df0783c193048b86",
+                "id": "3453086695c6d1f308fe6e991da2465d6eb86570cad1efc79f661ecd12a03fb0",
+                "revision": 1,
+                "evidence_fingerprint": "f4d6015fa48cc5a1ff8779ef7e87fbb9b52436925be4eec5f742a4d44c35fb06",
+                "state": "ACTIVE",
+                "reason": "CLOSED_REFERENCE",
+                "observation_time": 1794556800,
+                "available_at": 1794560400,
+                "confirmation_time": 1794560400,
+                "observation_ohlc": null,
+                "context": {}
+              }
+            ]
+          },
+          "crt_sweeps": {
+            "count": 0,
+            "tail": []
+          },
+          "crt_revisions": {
+            "count": 0,
+            "tail": []
+          },
+          "crt_page": {
+            "snapshot": "6f4cf7437a77a7a3a4b6a3e2dd789f01fb2c6f302d9130e3f96d146f131f6455",
+            "formations": {
+              "total": 1,
+              "returned": 1,
+              "start": 0,
+              "end": 1,
+              "truncated": false,
+              "next_cursor": null
+            },
+            "sweeps": {
+              "total": 0,
+              "returned": 0,
+              "start": 0,
+              "end": 0,
+              "truncated": false,
+              "next_cursor": null
+            },
+            "revisions": {
+              "total": 0,
+              "returned": 0,
+              "start": 0,
+              "end": 0,
+              "truncated": false,
+              "next_cursor": null
+            }
+          },
+          "current_crt": {
+            "snapshot": "6f4cf7437a77a7a3a4b6a3e2dd789f01fb2c6f302d9130e3f96d146f131f6455",
+            "total": 1,
+            "returned": 1,
+            "start": 0,
+            "end": 1,
+            "truncated": false,
+            "next_cursor": null,
+            "items": [
+              {
+                "range_id": "603d08cb971ee6a8f4a3b5c98e400c734a908cdf593299ce160b99618951d7a6",
+                "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                "reference_start": 1794556800,
+                "reference_end": 1794560400,
+                "reference_available_at": 1794560400,
+                "reference_ohlc": [
+                  1.10589,
+                  1.10683,
+                  1.10557,
+                  1.10592
+                ],
+                "reference_mode": "aggregated",
+                "reference_frame": "H1",
+                "constituents": 12,
+                "high": 1.10683,
+                "low": 1.10557,
+                "width": 0.00126,
+                "midpoint": 1.1062,
+                "algorithm_version": 1,
+                "identity_policy_version": 1,
+                "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                "configuration_fingerprint": "5f90c6eaa6281151fb5819e876062b610eb9850350d97bb9df0783c193048b86",
+                "id": "3453086695c6d1f308fe6e991da2465d6eb86570cad1efc79f661ecd12a03fb0",
+                "revision": 1,
+                "evidence_fingerprint": "f4d6015fa48cc5a1ff8779ef7e87fbb9b52436925be4eec5f742a4d44c35fb06",
+                "state": "ACTIVE",
+                "reason": "CLOSED_REFERENCE",
+                "observation_time": 1794556800,
+                "available_at": 1794560400,
+                "confirmation_time": 1794560400,
+                "observation_ohlc": null,
+                "context": {}
+              }
+            ]
+          },
+          "quality": {
+            "UNVERIFIED_MARKET_SCHEDULE": 1
+          },
+          "reference_frame": "H1",
+          "identity_policy_version": 1,
+          "warnings": {
+            "count": 1,
+            "tail": [
+              "UNVERIFIED_MARKET_SCHEDULE"
+            ]
+          },
+          "unit": "price",
+          "analysis": {
+            "version": 1,
+            "indicator": "candle_range_theory",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794560400,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794560700,
+            "frozen": true,
+            "parameters": {
+              "parameters": {
+                "candidate_age": 3,
+                "daily_boundary": "00:00",
+                "daily_timezone": "UTC",
+                "history_bars": 2000,
+                "history_start": null,
+                "include_context": false,
+                "invalidate": "sweep_extreme",
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age": 96,
+                "max_ranges": 2,
+                "min_penetration": 0,
+                "min_reclaim": 0,
+                "reference_frame": "H1",
+                "reference_mode": "aggregated",
+                "reference_start": 1794556800
+              }
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles",
+              "higher_timeframe"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "7396d0a2ffd9489389c46593f63b721325acd8be03e3acab615634a0754c0224",
+            "configuration_fingerprint": "19e034f8b56691226cf88925ad809e180eab7346b6681e68bb1a199d3d1b1272",
+            "calculation_snapshot": "6f4cf7437a77a7a3a4b6a3e2dd789f01fb2c6f302d9130e3f96d146f131f6455",
+            "timeframe_evidence": {
+              "version": 1,
+              "observation_frame": "M5",
+              "reference_frame": "H1",
+              "mode": "aggregated",
+              "boundary_timezone": "UTC",
+              "daily_boundary": null,
+              "calendar": {
+                "kind": "unknown",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              },
+              "reference_authority": "CLIENT_SUPPLIED_UNVERIFIED",
+              "eligibility": "closed_and_available_before_interaction"
+            },
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "candle_range_theory",
+    "value": {
+      "variant": "H1",
+      "cutoff": "2026-11-13T09:10:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 110,
+              "tail": [
+                {
+                  "open": 1.10594,
+                  "high": 1.1064,
+                  "low": 1.10582,
+                  "close": 1.10627,
+                  "time": 1794560400
+                },
+                {
+                  "open": 1.10628,
+                  "high": 1.10647,
+                  "low": 1.10603,
+                  "close": 1.10644,
+                  "time": 1794560700
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:05 · UTC\nEURUSD\nO 1.10628\nH 1.10647\nL 1.10603\nC 1.10644"
+      },
+      "actualCutoff": "110 / 264 2026-11-13T09:10:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "candle_range_theory",
+          "crt": {
+            "reference_frame": "H1",
+            "reference_mode": "aggregated",
+            "daily_timezone": "UTC",
+            "daily_boundary": "00:00",
+            "market_schedule": {
+              "kind": "unknown"
+            },
+            "reference_start": 1794556800,
+            "history_bars": 2000,
+            "history_start": null,
+            "max_ranges": 2,
+            "max_age": 96,
+            "candidate_age": 3,
+            "min_penetration": 0,
+            "min_reclaim": 0,
+            "invalidate": "sweep_extreme",
+            "include_context": false
+          }
+        },
+        "series": {},
+        "fields": {
+          "id": "candle_range_theory",
+          "version": 1,
+          "render": "markers",
+          "warmup_bars": null,
+          "parameters": {
+            "reference_frame": "H1",
+            "reference_mode": "aggregated",
+            "daily_timezone": "UTC",
+            "daily_boundary": "00:00",
+            "market_schedule": {
+              "kind": "unknown",
+              "timezone": "America/New_York",
+              "sunday_open": "17:00",
+              "friday_close": "17:00"
+            },
+            "reference_start": 1794556800,
+            "history_bars": 2000,
+            "history_start": null,
+            "max_ranges": 2,
+            "max_age": 96,
+            "candidate_age": 3,
+            "min_penetration": 0,
+            "min_reclaim": 0,
+            "invalidate": "sweep_extreme",
+            "include_context": false
+          },
+          "provenance": {
+            "source": "DUKASCOPY_SAVED",
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "feed_id": "dukascopy-web-m1-v1",
+            "dataset_id": null,
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+              }
+            ],
+            "context_authority": "CLIENT_SUPPLIED_UNVERIFIED"
+          },
+          "crt_formations": {
+            "count": 1,
+            "tail": [
+              {
+                "range_id": "603d08cb971ee6a8f4a3b5c98e400c734a908cdf593299ce160b99618951d7a6",
+                "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                "reference_start": 1794556800,
+                "reference_end": 1794560400,
+                "reference_available_at": 1794560400,
+                "reference_ohlc": [
+                  1.10589,
+                  1.10683,
+                  1.10557,
+                  1.10592
+                ],
+                "reference_mode": "aggregated",
+                "reference_frame": "H1",
+                "constituents": 12,
+                "high": 1.10683,
+                "low": 1.10557,
+                "width": 0.00126,
+                "midpoint": 1.1062,
+                "algorithm_version": 1,
+                "identity_policy_version": 1,
+                "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                "configuration_fingerprint": "5f90c6eaa6281151fb5819e876062b610eb9850350d97bb9df0783c193048b86",
+                "id": "3453086695c6d1f308fe6e991da2465d6eb86570cad1efc79f661ecd12a03fb0",
+                "revision": 1,
+                "evidence_fingerprint": "f4d6015fa48cc5a1ff8779ef7e87fbb9b52436925be4eec5f742a4d44c35fb06",
+                "state": "ACTIVE",
+                "reason": "CLOSED_REFERENCE",
+                "observation_time": 1794556800,
+                "available_at": 1794560400,
+                "confirmation_time": 1794560400,
+                "observation_ohlc": null,
+                "context": {}
+              }
+            ]
+          },
+          "crt_sweeps": {
+            "count": 0,
+            "tail": []
+          },
+          "crt_revisions": {
+            "count": 0,
+            "tail": []
+          },
+          "crt_page": {
+            "snapshot": "28fa167baddc3d29f8a22ecef9d474fc485278d8c145d03d3bbb37f1cf2e5231",
+            "formations": {
+              "total": 1,
+              "returned": 1,
+              "start": 0,
+              "end": 1,
+              "truncated": false,
+              "next_cursor": null
+            },
+            "sweeps": {
+              "total": 0,
+              "returned": 0,
+              "start": 0,
+              "end": 0,
+              "truncated": false,
+              "next_cursor": null
+            },
+            "revisions": {
+              "total": 0,
+              "returned": 0,
+              "start": 0,
+              "end": 0,
+              "truncated": false,
+              "next_cursor": null
+            }
+          },
+          "current_crt": {
+            "snapshot": "28fa167baddc3d29f8a22ecef9d474fc485278d8c145d03d3bbb37f1cf2e5231",
+            "total": 1,
+            "returned": 1,
+            "start": 0,
+            "end": 1,
+            "truncated": false,
+            "next_cursor": null,
+            "items": [
+              {
+                "range_id": "603d08cb971ee6a8f4a3b5c98e400c734a908cdf593299ce160b99618951d7a6",
+                "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                "reference_start": 1794556800,
+                "reference_end": 1794560400,
+                "reference_available_at": 1794560400,
+                "reference_ohlc": [
+                  1.10589,
+                  1.10683,
+                  1.10557,
+                  1.10592
+                ],
+                "reference_mode": "aggregated",
+                "reference_frame": "H1",
+                "constituents": 12,
+                "high": 1.10683,
+                "low": 1.10557,
+                "width": 0.00126,
+                "midpoint": 1.1062,
+                "algorithm_version": 1,
+                "identity_policy_version": 1,
+                "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                "configuration_fingerprint": "5f90c6eaa6281151fb5819e876062b610eb9850350d97bb9df0783c193048b86",
+                "id": "3453086695c6d1f308fe6e991da2465d6eb86570cad1efc79f661ecd12a03fb0",
+                "revision": 1,
+                "evidence_fingerprint": "f4d6015fa48cc5a1ff8779ef7e87fbb9b52436925be4eec5f742a4d44c35fb06",
+                "state": "ACTIVE",
+                "reason": "CLOSED_REFERENCE",
+                "observation_time": 1794556800,
+                "available_at": 1794560400,
+                "confirmation_time": 1794560400,
+                "observation_ohlc": null,
+                "context": {}
+              }
+            ]
+          },
+          "quality": {
+            "UNVERIFIED_MARKET_SCHEDULE": 1
+          },
+          "reference_frame": "H1",
+          "identity_policy_version": 1,
+          "warnings": {
+            "count": 1,
+            "tail": [
+              "UNVERIFIED_MARKET_SCHEDULE"
+            ]
+          },
+          "unit": "price",
+          "analysis": {
+            "version": 1,
+            "indicator": "candle_range_theory",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794560700,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794561000,
+            "frozen": true,
+            "parameters": {
+              "parameters": {
+                "candidate_age": 3,
+                "daily_boundary": "00:00",
+                "daily_timezone": "UTC",
+                "history_bars": 2000,
+                "history_start": null,
+                "include_context": false,
+                "invalidate": "sweep_extreme",
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age": 96,
+                "max_ranges": 2,
+                "min_penetration": 0,
+                "min_reclaim": 0,
+                "reference_frame": "H1",
+                "reference_mode": "aggregated",
+                "reference_start": 1794556800
+              }
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles",
+              "higher_timeframe"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "fdc254d2f370359062de40f4ef2d0faf667f97be51974f2995a2049bffc9c512",
+            "configuration_fingerprint": "19e034f8b56691226cf88925ad809e180eab7346b6681e68bb1a199d3d1b1272",
+            "calculation_snapshot": "28fa167baddc3d29f8a22ecef9d474fc485278d8c145d03d3bbb37f1cf2e5231",
+            "timeframe_evidence": {
+              "version": 1,
+              "observation_frame": "M5",
+              "reference_frame": "H1",
+              "mode": "aggregated",
+              "boundary_timezone": "UTC",
+              "daily_boundary": null,
+              "calendar": {
+                "kind": "unknown",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              },
+              "reference_authority": "CLIENT_SUPPLIED_UNVERIFIED",
+              "eligibility": "closed_and_available_before_interaction"
+            },
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "candle_range_theory",
+    "value": {
+      "variant": "H1",
+      "cutoff": "2026-11-13T09:15:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 111,
+              "tail": [
+                {
+                  "open": 1.10628,
+                  "high": 1.10647,
+                  "low": 1.10603,
+                  "close": 1.10644,
+                  "time": 1794560700
+                },
+                {
+                  "open": 1.10646,
+                  "high": 1.10648,
+                  "low": 1.1061,
+                  "close": 1.10619,
+                  "time": 1794561000
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:10 · UTC\nEURUSD\nO 1.10646\nH 1.10648\nL 1.10610\nC 1.10619"
+      },
+      "actualCutoff": "111 / 264 2026-11-13T09:15:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "candle_range_theory",
+          "crt": {
+            "reference_frame": "H1",
+            "reference_mode": "aggregated",
+            "daily_timezone": "UTC",
+            "daily_boundary": "00:00",
+            "market_schedule": {
+              "kind": "unknown"
+            },
+            "reference_start": 1794556800,
+            "history_bars": 2000,
+            "history_start": null,
+            "max_ranges": 2,
+            "max_age": 96,
+            "candidate_age": 3,
+            "min_penetration": 0,
+            "min_reclaim": 0,
+            "invalidate": "sweep_extreme",
+            "include_context": false
+          }
+        },
+        "series": {},
+        "fields": {
+          "id": "candle_range_theory",
+          "version": 1,
+          "render": "markers",
+          "warmup_bars": null,
+          "parameters": {
+            "reference_frame": "H1",
+            "reference_mode": "aggregated",
+            "daily_timezone": "UTC",
+            "daily_boundary": "00:00",
+            "market_schedule": {
+              "kind": "unknown",
+              "timezone": "America/New_York",
+              "sunday_open": "17:00",
+              "friday_close": "17:00"
+            },
+            "reference_start": 1794556800,
+            "history_bars": 2000,
+            "history_start": null,
+            "max_ranges": 2,
+            "max_age": 96,
+            "candidate_age": 3,
+            "min_penetration": 0,
+            "min_reclaim": 0,
+            "invalidate": "sweep_extreme",
+            "include_context": false
+          },
+          "provenance": {
+            "source": "DUKASCOPY_SAVED",
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "feed_id": "dukascopy-web-m1-v1",
+            "dataset_id": null,
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+              }
+            ],
+            "context_authority": "CLIENT_SUPPLIED_UNVERIFIED"
+          },
+          "crt_formations": {
+            "count": 1,
+            "tail": [
+              {
+                "range_id": "603d08cb971ee6a8f4a3b5c98e400c734a908cdf593299ce160b99618951d7a6",
+                "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                "reference_start": 1794556800,
+                "reference_end": 1794560400,
+                "reference_available_at": 1794560400,
+                "reference_ohlc": [
+                  1.10589,
+                  1.10683,
+                  1.10557,
+                  1.10592
+                ],
+                "reference_mode": "aggregated",
+                "reference_frame": "H1",
+                "constituents": 12,
+                "high": 1.10683,
+                "low": 1.10557,
+                "width": 0.00126,
+                "midpoint": 1.1062,
+                "algorithm_version": 1,
+                "identity_policy_version": 1,
+                "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                "configuration_fingerprint": "5f90c6eaa6281151fb5819e876062b610eb9850350d97bb9df0783c193048b86",
+                "id": "3453086695c6d1f308fe6e991da2465d6eb86570cad1efc79f661ecd12a03fb0",
+                "revision": 1,
+                "evidence_fingerprint": "f4d6015fa48cc5a1ff8779ef7e87fbb9b52436925be4eec5f742a4d44c35fb06",
+                "state": "ACTIVE",
+                "reason": "CLOSED_REFERENCE",
+                "observation_time": 1794556800,
+                "available_at": 1794560400,
+                "confirmation_time": 1794560400,
+                "observation_ohlc": null,
+                "context": {}
+              }
+            ]
+          },
+          "crt_sweeps": {
+            "count": 0,
+            "tail": []
+          },
+          "crt_revisions": {
+            "count": 0,
+            "tail": []
+          },
+          "crt_page": {
+            "snapshot": "9349a867af28eb8d6501a6de126c8e33bb48006c1d5ae9b15f3794b9bc3d04e5",
+            "formations": {
+              "total": 1,
+              "returned": 1,
+              "start": 0,
+              "end": 1,
+              "truncated": false,
+              "next_cursor": null
+            },
+            "sweeps": {
+              "total": 0,
+              "returned": 0,
+              "start": 0,
+              "end": 0,
+              "truncated": false,
+              "next_cursor": null
+            },
+            "revisions": {
+              "total": 0,
+              "returned": 0,
+              "start": 0,
+              "end": 0,
+              "truncated": false,
+              "next_cursor": null
+            }
+          },
+          "current_crt": {
+            "snapshot": "9349a867af28eb8d6501a6de126c8e33bb48006c1d5ae9b15f3794b9bc3d04e5",
+            "total": 1,
+            "returned": 1,
+            "start": 0,
+            "end": 1,
+            "truncated": false,
+            "next_cursor": null,
+            "items": [
+              {
+                "range_id": "603d08cb971ee6a8f4a3b5c98e400c734a908cdf593299ce160b99618951d7a6",
+                "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                "reference_start": 1794556800,
+                "reference_end": 1794560400,
+                "reference_available_at": 1794560400,
+                "reference_ohlc": [
+                  1.10589,
+                  1.10683,
+                  1.10557,
+                  1.10592
+                ],
+                "reference_mode": "aggregated",
+                "reference_frame": "H1",
+                "constituents": 12,
+                "high": 1.10683,
+                "low": 1.10557,
+                "width": 0.00126,
+                "midpoint": 1.1062,
+                "algorithm_version": 1,
+                "identity_policy_version": 1,
+                "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                "configuration_fingerprint": "5f90c6eaa6281151fb5819e876062b610eb9850350d97bb9df0783c193048b86",
+                "id": "3453086695c6d1f308fe6e991da2465d6eb86570cad1efc79f661ecd12a03fb0",
+                "revision": 1,
+                "evidence_fingerprint": "f4d6015fa48cc5a1ff8779ef7e87fbb9b52436925be4eec5f742a4d44c35fb06",
+                "state": "ACTIVE",
+                "reason": "CLOSED_REFERENCE",
+                "observation_time": 1794556800,
+                "available_at": 1794560400,
+                "confirmation_time": 1794560400,
+                "observation_ohlc": null,
+                "context": {}
+              }
+            ]
+          },
+          "quality": {
+            "UNVERIFIED_MARKET_SCHEDULE": 1
+          },
+          "reference_frame": "H1",
+          "identity_policy_version": 1,
+          "warnings": {
+            "count": 1,
+            "tail": [
+              "UNVERIFIED_MARKET_SCHEDULE"
+            ]
+          },
+          "unit": "price",
+          "analysis": {
+            "version": 1,
+            "indicator": "candle_range_theory",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794561000,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794561300,
+            "frozen": true,
+            "parameters": {
+              "parameters": {
+                "candidate_age": 3,
+                "daily_boundary": "00:00",
+                "daily_timezone": "UTC",
+                "history_bars": 2000,
+                "history_start": null,
+                "include_context": false,
+                "invalidate": "sweep_extreme",
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age": 96,
+                "max_ranges": 2,
+                "min_penetration": 0,
+                "min_reclaim": 0,
+                "reference_frame": "H1",
+                "reference_mode": "aggregated",
+                "reference_start": 1794556800
+              }
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles",
+              "higher_timeframe"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "98e8152ccd868e51626285390245e0410a0b13397fd6cb6517ba55f57c089226",
+            "configuration_fingerprint": "19e034f8b56691226cf88925ad809e180eab7346b6681e68bb1a199d3d1b1272",
+            "calculation_snapshot": "9349a867af28eb8d6501a6de126c8e33bb48006c1d5ae9b15f3794b9bc3d04e5",
+            "timeframe_evidence": {
+              "version": 1,
+              "observation_frame": "M5",
+              "reference_frame": "H1",
+              "mode": "aggregated",
+              "boundary_timezone": "UTC",
+              "daily_boundary": null,
+              "calendar": {
+                "kind": "unknown",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              },
+              "reference_authority": "CLIENT_SUPPLIED_UNVERIFIED",
+              "eligibility": "closed_and_available_before_interaction"
+            },
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "candle_range_theory",
+    "value": {
+      "variant": "H1",
+      "cutoff": "2026-11-13T09:30:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 114,
+              "tail": [
+                {
+                  "open": 1.10605,
+                  "high": 1.10619,
+                  "low": 1.10595,
+                  "close": 1.10605,
+                  "time": 1794561600
+                },
+                {
+                  "open": 1.10603,
+                  "high": 1.10607,
+                  "low": 1.10594,
+                  "close": 1.10599,
+                  "time": 1794561900
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:25 · UTC\nEURUSD\nO 1.10603\nH 1.10607\nL 1.10594\nC 1.10599"
+      },
+      "actualCutoff": "114 / 264 2026-11-13T09:30:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "candle_range_theory",
+          "crt": {
+            "reference_frame": "H1",
+            "reference_mode": "aggregated",
+            "daily_timezone": "UTC",
+            "daily_boundary": "00:00",
+            "market_schedule": {
+              "kind": "unknown"
+            },
+            "reference_start": 1794556800,
+            "history_bars": 2000,
+            "history_start": null,
+            "max_ranges": 2,
+            "max_age": 96,
+            "candidate_age": 3,
+            "min_penetration": 0,
+            "min_reclaim": 0,
+            "invalidate": "sweep_extreme",
+            "include_context": false
+          }
+        },
+        "series": {},
+        "fields": {
+          "id": "candle_range_theory",
+          "version": 1,
+          "render": "markers",
+          "warmup_bars": null,
+          "parameters": {
+            "reference_frame": "H1",
+            "reference_mode": "aggregated",
+            "daily_timezone": "UTC",
+            "daily_boundary": "00:00",
+            "market_schedule": {
+              "kind": "unknown",
+              "timezone": "America/New_York",
+              "sunday_open": "17:00",
+              "friday_close": "17:00"
+            },
+            "reference_start": 1794556800,
+            "history_bars": 2000,
+            "history_start": null,
+            "max_ranges": 2,
+            "max_age": 96,
+            "candidate_age": 3,
+            "min_penetration": 0,
+            "min_reclaim": 0,
+            "invalidate": "sweep_extreme",
+            "include_context": false
+          },
+          "provenance": {
+            "source": "DUKASCOPY_SAVED",
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "feed_id": "dukascopy-web-m1-v1",
+            "dataset_id": null,
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+              }
+            ],
+            "context_authority": "CLIENT_SUPPLIED_UNVERIFIED"
+          },
+          "crt_formations": {
+            "count": 1,
+            "tail": [
+              {
+                "range_id": "603d08cb971ee6a8f4a3b5c98e400c734a908cdf593299ce160b99618951d7a6",
+                "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                "reference_start": 1794556800,
+                "reference_end": 1794560400,
+                "reference_available_at": 1794560400,
+                "reference_ohlc": [
+                  1.10589,
+                  1.10683,
+                  1.10557,
+                  1.10592
+                ],
+                "reference_mode": "aggregated",
+                "reference_frame": "H1",
+                "constituents": 12,
+                "high": 1.10683,
+                "low": 1.10557,
+                "width": 0.00126,
+                "midpoint": 1.1062,
+                "algorithm_version": 1,
+                "identity_policy_version": 1,
+                "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                "configuration_fingerprint": "5f90c6eaa6281151fb5819e876062b610eb9850350d97bb9df0783c193048b86",
+                "id": "3453086695c6d1f308fe6e991da2465d6eb86570cad1efc79f661ecd12a03fb0",
+                "revision": 1,
+                "evidence_fingerprint": "f4d6015fa48cc5a1ff8779ef7e87fbb9b52436925be4eec5f742a4d44c35fb06",
+                "state": "ACTIVE",
+                "reason": "CLOSED_REFERENCE",
+                "observation_time": 1794556800,
+                "available_at": 1794560400,
+                "confirmation_time": 1794560400,
+                "observation_ohlc": null,
+                "context": {}
+              }
+            ]
+          },
+          "crt_sweeps": {
+            "count": 0,
+            "tail": []
+          },
+          "crt_revisions": {
+            "count": 0,
+            "tail": []
+          },
+          "crt_page": {
+            "snapshot": "f616f074dd4baa70ba1700cf0e286095da02d530dc65379444a9935df3f0efda",
+            "formations": {
+              "total": 1,
+              "returned": 1,
+              "start": 0,
+              "end": 1,
+              "truncated": false,
+              "next_cursor": null
+            },
+            "sweeps": {
+              "total": 0,
+              "returned": 0,
+              "start": 0,
+              "end": 0,
+              "truncated": false,
+              "next_cursor": null
+            },
+            "revisions": {
+              "total": 0,
+              "returned": 0,
+              "start": 0,
+              "end": 0,
+              "truncated": false,
+              "next_cursor": null
+            }
+          },
+          "current_crt": {
+            "snapshot": "f616f074dd4baa70ba1700cf0e286095da02d530dc65379444a9935df3f0efda",
+            "total": 1,
+            "returned": 1,
+            "start": 0,
+            "end": 1,
+            "truncated": false,
+            "next_cursor": null,
+            "items": [
+              {
+                "range_id": "603d08cb971ee6a8f4a3b5c98e400c734a908cdf593299ce160b99618951d7a6",
+                "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                "reference_start": 1794556800,
+                "reference_end": 1794560400,
+                "reference_available_at": 1794560400,
+                "reference_ohlc": [
+                  1.10589,
+                  1.10683,
+                  1.10557,
+                  1.10592
+                ],
+                "reference_mode": "aggregated",
+                "reference_frame": "H1",
+                "constituents": 12,
+                "high": 1.10683,
+                "low": 1.10557,
+                "width": 0.00126,
+                "midpoint": 1.1062,
+                "algorithm_version": 1,
+                "identity_policy_version": 1,
+                "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                "configuration_fingerprint": "5f90c6eaa6281151fb5819e876062b610eb9850350d97bb9df0783c193048b86",
+                "id": "3453086695c6d1f308fe6e991da2465d6eb86570cad1efc79f661ecd12a03fb0",
+                "revision": 1,
+                "evidence_fingerprint": "f4d6015fa48cc5a1ff8779ef7e87fbb9b52436925be4eec5f742a4d44c35fb06",
+                "state": "ACTIVE",
+                "reason": "CLOSED_REFERENCE",
+                "observation_time": 1794556800,
+                "available_at": 1794560400,
+                "confirmation_time": 1794560400,
+                "observation_ohlc": null,
+                "context": {}
+              }
+            ]
+          },
+          "quality": {
+            "UNVERIFIED_MARKET_SCHEDULE": 1
+          },
+          "reference_frame": "H1",
+          "identity_policy_version": 1,
+          "warnings": {
+            "count": 1,
+            "tail": [
+              "UNVERIFIED_MARKET_SCHEDULE"
+            ]
+          },
+          "unit": "price",
+          "analysis": {
+            "version": 1,
+            "indicator": "candle_range_theory",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794561900,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794562200,
+            "frozen": true,
+            "parameters": {
+              "parameters": {
+                "candidate_age": 3,
+                "daily_boundary": "00:00",
+                "daily_timezone": "UTC",
+                "history_bars": 2000,
+                "history_start": null,
+                "include_context": false,
+                "invalidate": "sweep_extreme",
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age": 96,
+                "max_ranges": 2,
+                "min_penetration": 0,
+                "min_reclaim": 0,
+                "reference_frame": "H1",
+                "reference_mode": "aggregated",
+                "reference_start": 1794556800
+              }
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles",
+              "higher_timeframe"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "d580e12bc2e2b8ccf20a68e9a2d5ab69e765e52879a9533425e913fef77ce27e",
+            "configuration_fingerprint": "19e034f8b56691226cf88925ad809e180eab7346b6681e68bb1a199d3d1b1272",
+            "calculation_snapshot": "f616f074dd4baa70ba1700cf0e286095da02d530dc65379444a9935df3f0efda",
+            "timeframe_evidence": {
+              "version": 1,
+              "observation_frame": "M5",
+              "reference_frame": "H1",
+              "mode": "aggregated",
+              "boundary_timezone": "UTC",
+              "daily_boundary": null,
+              "calendar": {
+                "kind": "unknown",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              },
+              "reference_authority": "CLIENT_SUPPLIED_UNVERIFIED",
+              "eligibility": "closed_and_available_before_interaction"
+            },
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "candle_range_theory",
+    "value": {
+      "variant": "H1",
+      "cutoff": "2026-11-13T09:35:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 115,
+              "tail": [
+                {
+                  "open": 1.10603,
+                  "high": 1.10607,
+                  "low": 1.10594,
+                  "close": 1.10599,
+                  "time": 1794561900
+                },
+                {
+                  "open": 1.106,
+                  "high": 1.10606,
+                  "low": 1.10551,
+                  "close": 1.10561,
+                  "time": 1794562200
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:30 · UTC\nEURUSD\nO 1.10600\nH 1.10606\nL 1.10551\nC 1.10561"
+      },
+      "actualCutoff": "115 / 264 2026-11-13T09:35:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "candle_range_theory",
+          "crt": {
+            "reference_frame": "H1",
+            "reference_mode": "aggregated",
+            "daily_timezone": "UTC",
+            "daily_boundary": "00:00",
+            "market_schedule": {
+              "kind": "unknown"
+            },
+            "reference_start": 1794556800,
+            "history_bars": 2000,
+            "history_start": null,
+            "max_ranges": 2,
+            "max_age": 96,
+            "candidate_age": 3,
+            "min_penetration": 0,
+            "min_reclaim": 0,
+            "invalidate": "sweep_extreme",
+            "include_context": false
+          }
+        },
+        "series": {},
+        "fields": {
+          "id": "candle_range_theory",
+          "version": 1,
+          "render": "markers",
+          "warmup_bars": null,
+          "parameters": {
+            "reference_frame": "H1",
+            "reference_mode": "aggregated",
+            "daily_timezone": "UTC",
+            "daily_boundary": "00:00",
+            "market_schedule": {
+              "kind": "unknown",
+              "timezone": "America/New_York",
+              "sunday_open": "17:00",
+              "friday_close": "17:00"
+            },
+            "reference_start": 1794556800,
+            "history_bars": 2000,
+            "history_start": null,
+            "max_ranges": 2,
+            "max_age": 96,
+            "candidate_age": 3,
+            "min_penetration": 0,
+            "min_reclaim": 0,
+            "invalidate": "sweep_extreme",
+            "include_context": false
+          },
+          "provenance": {
+            "source": "DUKASCOPY_SAVED",
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "feed_id": "dukascopy-web-m1-v1",
+            "dataset_id": null,
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+              }
+            ],
+            "context_authority": "CLIENT_SUPPLIED_UNVERIFIED"
+          },
+          "crt_formations": {
+            "count": 1,
+            "tail": [
+              {
+                "range_id": "603d08cb971ee6a8f4a3b5c98e400c734a908cdf593299ce160b99618951d7a6",
+                "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                "reference_start": 1794556800,
+                "reference_end": 1794560400,
+                "reference_available_at": 1794560400,
+                "reference_ohlc": [
+                  1.10589,
+                  1.10683,
+                  1.10557,
+                  1.10592
+                ],
+                "reference_mode": "aggregated",
+                "reference_frame": "H1",
+                "constituents": 12,
+                "high": 1.10683,
+                "low": 1.10557,
+                "width": 0.00126,
+                "midpoint": 1.1062,
+                "algorithm_version": 1,
+                "identity_policy_version": 1,
+                "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                "configuration_fingerprint": "5f90c6eaa6281151fb5819e876062b610eb9850350d97bb9df0783c193048b86",
+                "id": "3453086695c6d1f308fe6e991da2465d6eb86570cad1efc79f661ecd12a03fb0",
+                "revision": 1,
+                "evidence_fingerprint": "f4d6015fa48cc5a1ff8779ef7e87fbb9b52436925be4eec5f742a4d44c35fb06",
+                "state": "ACTIVE",
+                "reason": "CLOSED_REFERENCE",
+                "observation_time": 1794556800,
+                "available_at": 1794560400,
+                "confirmation_time": 1794560400,
+                "observation_ohlc": null,
+                "context": {}
+              }
+            ]
+          },
+          "crt_sweeps": {
+            "count": 1,
+            "tail": [
+              {
+                "range_id": "603d08cb971ee6a8f4a3b5c98e400c734a908cdf593299ce160b99618951d7a6",
+                "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                "reference_start": 1794556800,
+                "reference_end": 1794560400,
+                "reference_available_at": 1794560400,
+                "reference_ohlc": [
+                  1.10589,
+                  1.10683,
+                  1.10557,
+                  1.10592
+                ],
+                "reference_mode": "aggregated",
+                "reference_frame": "H1",
+                "constituents": 12,
+                "high": 1.10683,
+                "low": 1.10557,
+                "width": 0.00126,
+                "midpoint": 1.1062,
+                "algorithm_version": 1,
+                "identity_policy_version": 1,
+                "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                "configuration_fingerprint": "5f90c6eaa6281151fb5819e876062b610eb9850350d97bb9df0783c193048b86",
+                "id": "4595999170e126fc9e8123b3889a09f5c1ed8101dace835136c024cdd6c63871",
+                "revision": 2,
+                "evidence_fingerprint": "4d67db96fe9103d81e2e9927cf44b35e525a250321dd7908da41a3a3826af33a",
+                "state": "LOW_SWEPT_RECLAIMED",
+                "reason": "SAME_CANDLE_RECLAIM",
+                "observation_time": 1794562200,
+                "available_at": 1794562500,
+                "confirmation_time": 1794562500,
+                "observation_ohlc": [
+                  1.106,
+                  1.10606,
+                  1.10551,
+                  1.10561
+                ],
+                "context": {},
+                "sweep_side": "LOW",
+                "swept_boundary": 1.10557,
+                "sweep_extreme": 1.10551,
+                "penetration": 0.00006,
+                "reclaim_close": 1.10561,
+                "sweep_id": "23c2115238c2ca0755038e524e90e7a0911711601383bcb1e1db83358339cbbb",
+                "reclaim_id": "a6d3679e9157b5e93f08f4e43dbd8edb857aa636539f4aff098615f60090339f"
+              }
+            ]
+          },
+          "crt_revisions": {
+            "count": 0,
+            "tail": []
+          },
+          "crt_page": {
+            "snapshot": "e2e97328d92261125ed6ae753c19a548ce2c1474d7cc2b8c78308dbf3f6fccf2",
+            "formations": {
+              "total": 1,
+              "returned": 1,
+              "start": 0,
+              "end": 1,
+              "truncated": false,
+              "next_cursor": null
+            },
+            "sweeps": {
+              "total": 1,
+              "returned": 1,
+              "start": 0,
+              "end": 1,
+              "truncated": false,
+              "next_cursor": null
+            },
+            "revisions": {
+              "total": 0,
+              "returned": 0,
+              "start": 0,
+              "end": 0,
+              "truncated": false,
+              "next_cursor": null
+            }
+          },
+          "current_crt": {
+            "snapshot": "e2e97328d92261125ed6ae753c19a548ce2c1474d7cc2b8c78308dbf3f6fccf2",
+            "total": 1,
+            "returned": 1,
+            "start": 0,
+            "end": 1,
+            "truncated": false,
+            "next_cursor": null,
+            "items": [
+              {
+                "range_id": "603d08cb971ee6a8f4a3b5c98e400c734a908cdf593299ce160b99618951d7a6",
+                "reference_id": "d9e0578b9469a3934e3d5d2152ed8dcab69d9e8f95c0e4d62ce6d9d214894772",
+                "reference_start": 1794556800,
+                "reference_end": 1794560400,
+                "reference_available_at": 1794560400,
+                "reference_ohlc": [
+                  1.10589,
+                  1.10683,
+                  1.10557,
+                  1.10592
+                ],
+                "reference_mode": "aggregated",
+                "reference_frame": "H1",
+                "constituents": 12,
+                "high": 1.10683,
+                "low": 1.10557,
+                "width": 0.00126,
+                "midpoint": 1.1062,
+                "algorithm_version": 1,
+                "identity_policy_version": 1,
+                "provenance_id": "3c0257a5547d08370bcb87cbe398107c639cb370c459009f02d0f3d9b9656ff0",
+                "configuration_fingerprint": "5f90c6eaa6281151fb5819e876062b610eb9850350d97bb9df0783c193048b86",
+                "id": "4595999170e126fc9e8123b3889a09f5c1ed8101dace835136c024cdd6c63871",
+                "revision": 2,
+                "evidence_fingerprint": "4d67db96fe9103d81e2e9927cf44b35e525a250321dd7908da41a3a3826af33a",
+                "state": "LOW_SWEPT_RECLAIMED",
+                "reason": "SAME_CANDLE_RECLAIM",
+                "observation_time": 1794562200,
+                "available_at": 1794562500,
+                "confirmation_time": 1794562500,
+                "observation_ohlc": [
+                  1.106,
+                  1.10606,
+                  1.10551,
+                  1.10561
+                ],
+                "context": {},
+                "sweep_side": "LOW",
+                "swept_boundary": 1.10557,
+                "sweep_extreme": 1.10551,
+                "penetration": 0.00006,
+                "reclaim_close": 1.10561,
+                "sweep_id": "23c2115238c2ca0755038e524e90e7a0911711601383bcb1e1db83358339cbbb",
+                "reclaim_id": "a6d3679e9157b5e93f08f4e43dbd8edb857aa636539f4aff098615f60090339f"
+              }
+            ]
+          },
+          "quality": {
+            "UNVERIFIED_MARKET_SCHEDULE": 1
+          },
+          "reference_frame": "H1",
+          "identity_policy_version": 1,
+          "warnings": {
+            "count": 1,
+            "tail": [
+              "UNVERIFIED_MARKET_SCHEDULE"
+            ]
+          },
+          "unit": "price",
+          "analysis": {
+            "version": 1,
+            "indicator": "candle_range_theory",
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "history": {
+              "caller_first": 1794528000,
+              "caller_last": 1794562200,
+              "history_start": null,
+              "mode": "caller",
+              "partitions": [
+                {
+                  "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                  "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+                }
+              ]
+            },
+            "cutoff": 1794562500,
+            "frozen": true,
+            "parameters": {
+              "parameters": {
+                "candidate_age": 3,
+                "daily_boundary": "00:00",
+                "daily_timezone": "UTC",
+                "history_bars": 2000,
+                "history_start": null,
+                "include_context": false,
+                "invalidate": "sweep_extreme",
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age": 96,
+                "max_ranges": 2,
+                "min_penetration": 0,
+                "min_reclaim": 0,
+                "reference_frame": "H1",
+                "reference_mode": "aggregated",
+                "reference_start": 1794556800
+              }
+            },
+            "algorithm_version": 1,
+            "identity_policy_version": 1,
+            "dependencies": [
+              "candles",
+              "higher_timeframe"
+            ],
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "calculation_id": "ecdf0604ac59b68d66ad96dc587752fe5837847cef9a39b9475a207e3dfbcbcc",
+            "configuration_fingerprint": "19e034f8b56691226cf88925ad809e180eab7346b6681e68bb1a199d3d1b1272",
+            "calculation_snapshot": "e2e97328d92261125ed6ae753c19a548ce2c1474d7cc2b8c78308dbf3f6fccf2",
+            "timeframe_evidence": {
+              "version": 1,
+              "observation_frame": "M5",
+              "reference_frame": "H1",
+              "mode": "aggregated",
+              "boundary_timezone": "UTC",
+              "daily_boundary": null,
+              "calendar": {
+                "kind": "unknown",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              },
+              "reference_authority": "CLIENT_SUPPLIED_UNVERIFIED",
+              "eligibility": "closed_and_available_before_interaction"
+            },
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          }
+        }
+      }
+    }
+  },
+  {
+    "topic": "session_new_york",
+    "value": {
+      "variant": "Thursday",
+      "cutoff": "2026-11-12T21:55:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 262,
+              "tail": [
+                {
+                  "open": 1.10545,
+                  "high": 1.10551,
+                  "low": 1.10541,
+                  "close": 1.10548,
+                  "time": 1794519900
+                },
+                {
+                  "open": 1.1055,
+                  "high": 1.1055,
+                  "low": 1.10537,
+                  "close": 1.1054,
+                  "time": 1794520200
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "session new york High (developing)",
+              "n": 106,
+              "tail": [
+                {
+                  "value": 1.10985,
+                  "time": 1794519900
+                },
+                {
+                  "value": 1.10985,
+                  "time": 1794520200
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "session new york Low (developing)",
+              "n": 106,
+              "tail": [
+                {
+                  "value": 1.10457,
+                  "time": 1794519900
+                },
+                {
+                  "value": 1.10457,
+                  "time": 1794520200
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n12 Nov 2026, 21:50 · UTC\nEURUSD\nO 1.10550\nH 1.10550\nL 1.10537\nC 1.10540"
+      },
+      "actualCutoff": "262 / 266 2026-11-12T21:55:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "session_new_york",
+          "session": {
+            "timezone": "America/New_York",
+            "start": "08:00",
+            "end": "17:00"
+          }
+        },
+        "series": {
+          "High": {
+            "count": 106,
+            "tail": [
+              {
+                "time": 1794519300,
+                "value": 1.10985,
+                "available_at": 1794519600,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              },
+              {
+                "time": 1794519600,
+                "value": 1.10985,
+                "available_at": 1794519900,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              },
+              {
+                "time": 1794519900,
+                "value": 1.10985,
+                "available_at": 1794520200,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              },
+              {
+                "time": 1794520200,
+                "value": 1.10985,
+                "available_at": 1794520500,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              }
+            ]
+          },
+          "Low": {
+            "count": 106,
+            "tail": [
+              {
+                "time": 1794519300,
+                "value": 1.10457,
+                "available_at": 1794519600,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              },
+              {
+                "time": 1794519600,
+                "value": 1.10457,
+                "available_at": 1794519900,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              },
+              {
+                "time": 1794519900,
+                "value": 1.10457,
+                "available_at": 1794520200,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              },
+              {
+                "time": 1794520200,
+                "value": 1.10457,
+                "available_at": 1794520500,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "session_new_york",
+          "version": 1,
+          "render": "overlay",
+          "warmup_bars": null,
+          "analysis": {
+            "version": 1,
+            "indicator": "session_new_york",
+            "parameters": {
+              "session": {
+                "timezone": "America/New_York",
+                "start": "08:00",
+                "end": "17:00"
+              }
+            },
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "cutoff": 1794520500,
+            "frozen": true,
+            "algorithm_version": 1,
+            "identity_policy_version": 2,
+            "dependencies": [
+              "candles",
+              "reference_windows"
+            ],
+            "history": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "b0d10e1cc14af77fc8d484bc63034a608cec654b52ce15f9a351a19b3a5352d5",
+                  "sha256": "08a5fe051a312091688a780be5bcd3f72e1d97d61b862dcd5f5b1c3d5bf2f6fd"
+                }
+              ]
+            },
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "observation_authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "reference_authorities": [
+              "CLIENT_SUPPLIED_UNVERIFIED"
+            ],
+            "reference_windows": [
+              {
+                "reference_start": 1794488400,
+                "reference_end": 1794520800,
+                "status": "INCOMPLETE_RANGE_COVERAGE",
+                "expected_candles": 108,
+                "observed_candles": 106,
+                "candidate_high": 1.10985,
+                "candidate_low": 1.10457,
+                "available_at": 1794520500,
+                "reference_authority": "CLIENT_SUPPLIED_UNVERIFIED",
+                "bars_fingerprint": "41a09104541730fb53e8efb8665ddcf2ae1338082397dffda98b9aa3fc79d37c",
+                "evidence_fingerprint": "9fa439f81c4ad4efa62d16f7f8039b8a5358060c38f35a4bfdfa0f91a9b7bc46"
+              }
+            ],
+            "configuration_fingerprint": "2acaa7791381e2d325605f544195f6dfb90c091f313ed7461a2cd1ec5ab6d7b6",
+            "calculation_snapshot": "0d4076b7b3eedd26dba696180f96292bb596f27c42d68b43849f3199872e1633",
+            "calculation_id": "0d4076b7b3eedd26dba696180f96292bb596f27c42d68b43849f3199872e1633",
+            "level_observations": [],
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          },
+          "session": {
+            "timezone": "America/New_York",
+            "start": "08:00",
+            "end": "17:00"
+          },
+          "warnings": {
+            "count": 1,
+            "tail": [
+              "CANDLE_GAP"
+            ]
+          },
+          "unit": "price"
+        }
+      }
+    }
+  },
+  {
+    "topic": "session_new_york",
+    "value": {
+      "variant": "Thursday",
+      "cutoff": "2026-11-12T22:00:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 263,
+              "tail": [
+                {
+                  "open": 1.1055,
+                  "high": 1.1055,
+                  "low": 1.10537,
+                  "close": 1.1054,
+                  "time": 1794520200
+                },
+                {
+                  "open": 1.10542,
+                  "high": 1.10561,
+                  "low": 1.10538,
+                  "close": 1.10544,
+                  "time": 1794520500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "session new york High (developing)",
+              "n": 107,
+              "tail": [
+                {
+                  "value": 1.10985,
+                  "time": 1794520200
+                },
+                {
+                  "value": 1.10985,
+                  "time": 1794520500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "session new york Low (developing)",
+              "n": 107,
+              "tail": [
+                {
+                  "value": 1.10457,
+                  "time": 1794520200
+                },
+                {
+                  "value": 1.10457,
+                  "time": 1794520500
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n12 Nov 2026, 21:55 · UTC\nEURUSD\nO 1.10542\nH 1.10561\nL 1.10538\nC 1.10544"
+      },
+      "actualCutoff": "263 / 266 2026-11-12T22:00:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "session_new_york",
+          "session": {
+            "timezone": "America/New_York",
+            "start": "08:00",
+            "end": "17:00"
+          }
+        },
+        "series": {
+          "High": {
+            "count": 107,
+            "tail": [
+              {
+                "time": 1794519600,
+                "value": 1.10985,
+                "available_at": 1794519900,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              },
+              {
+                "time": 1794519900,
+                "value": 1.10985,
+                "available_at": 1794520200,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              },
+              {
+                "time": 1794520200,
+                "value": 1.10985,
+                "available_at": 1794520500,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              },
+              {
+                "time": 1794520500,
+                "value": 1.10985,
+                "available_at": 1794520800,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              }
+            ]
+          },
+          "Low": {
+            "count": 107,
+            "tail": [
+              {
+                "time": 1794519600,
+                "value": 1.10457,
+                "available_at": 1794519900,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              },
+              {
+                "time": 1794519900,
+                "value": 1.10457,
+                "available_at": 1794520200,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              },
+              {
+                "time": 1794520200,
+                "value": 1.10457,
+                "available_at": 1794520500,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              },
+              {
+                "time": 1794520500,
+                "value": 1.10457,
+                "available_at": 1794520800,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "session_new_york",
+          "version": 1,
+          "render": "overlay",
+          "warmup_bars": null,
+          "analysis": {
+            "version": 1,
+            "indicator": "session_new_york",
+            "parameters": {
+              "session": {
+                "timezone": "America/New_York",
+                "start": "08:00",
+                "end": "17:00"
+              }
+            },
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "cutoff": 1794520800,
+            "frozen": true,
+            "algorithm_version": 1,
+            "identity_policy_version": 2,
+            "dependencies": [
+              "candles",
+              "reference_windows"
+            ],
+            "history": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "b0d10e1cc14af77fc8d484bc63034a608cec654b52ce15f9a351a19b3a5352d5",
+                  "sha256": "08a5fe051a312091688a780be5bcd3f72e1d97d61b862dcd5f5b1c3d5bf2f6fd"
+                }
+              ]
+            },
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "observation_authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "reference_authorities": [
+              "CLIENT_SUPPLIED_UNVERIFIED"
+            ],
+            "reference_windows": [
+              {
+                "reference_start": 1794488400,
+                "reference_end": 1794520800,
+                "status": "INCOMPLETE_RANGE_COVERAGE",
+                "expected_candles": 108,
+                "observed_candles": 107,
+                "candidate_high": 1.10985,
+                "candidate_low": 1.10457,
+                "available_at": 1794520800,
+                "reference_authority": "CLIENT_SUPPLIED_UNVERIFIED",
+                "bars_fingerprint": "b5b5988dce39c13de76566534b85383de1767f2ab9d673806206d9be0fa65abb",
+                "evidence_fingerprint": "8a75f18f95ce119e491480434f18c08f9e74f7a2b8c1d594ae0f375e6639c497"
+              }
+            ],
+            "configuration_fingerprint": "2acaa7791381e2d325605f544195f6dfb90c091f313ed7461a2cd1ec5ab6d7b6",
+            "calculation_snapshot": "a87c35189c37fc086246585064549e31e15edd7038cf015b162dd93462e9e397",
+            "calculation_id": "a87c35189c37fc086246585064549e31e15edd7038cf015b162dd93462e9e397",
+            "level_observations": [],
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          },
+          "session": {
+            "timezone": "America/New_York",
+            "start": "08:00",
+            "end": "17:00"
+          },
+          "warnings": {
+            "count": 2,
+            "tail": [
+              "CANDLE_GAP",
+              "INCOMPLETE_RANGE_COVERAGE"
+            ]
+          },
+          "unit": "price"
+        }
+      }
+    }
+  },
+  {
+    "topic": "session_new_york",
+    "value": {
+      "variant": "Thursday",
+      "cutoff": "2026-11-12T22:05:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 264,
+              "tail": [
+                {
+                  "open": 1.10542,
+                  "high": 1.10561,
+                  "low": 1.10538,
+                  "close": 1.10544,
+                  "time": 1794520500
+                },
+                {
+                  "open": 1.10543,
+                  "high": 1.10543,
+                  "low": 1.10496,
+                  "close": 1.10511,
+                  "time": 1794520800
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "session new york High (developing)",
+              "n": 107,
+              "tail": [
+                {
+                  "value": 1.10985,
+                  "time": 1794520200
+                },
+                {
+                  "value": 1.10985,
+                  "time": 1794520500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "session new york Low (developing)",
+              "n": 107,
+              "tail": [
+                {
+                  "value": 1.10457,
+                  "time": 1794520200
+                },
+                {
+                  "value": 1.10457,
+                  "time": 1794520500
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 232.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 232.5,
+          "right": 1090,
+          "bottom": 647,
+          "left": 109
+        },
+        "legend": "M5\n12 Nov 2026, 22:00 · UTC\nEURUSD\nO 1.10543\nH 1.10543\nL 1.10496\nC 1.10511"
+      },
+      "actualCutoff": "264 / 266 2026-11-12T22:05:00.000Z",
+      "packet": {
+        "status": 200,
+        "input": {
+          "id": "session_new_york",
+          "session": {
+            "timezone": "America/New_York",
+            "start": "08:00",
+            "end": "17:00"
+          }
+        },
+        "series": {
+          "High": {
+            "count": 107,
+            "tail": [
+              {
+                "time": 1794519600,
+                "value": 1.10985,
+                "available_at": 1794519900,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              },
+              {
+                "time": 1794519900,
+                "value": 1.10985,
+                "available_at": 1794520200,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              },
+              {
+                "time": 1794520200,
+                "value": 1.10985,
+                "available_at": 1794520500,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              },
+              {
+                "time": 1794520500,
+                "value": 1.10985,
+                "available_at": 1794520800,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              }
+            ]
+          },
+          "Low": {
+            "count": 107,
+            "tail": [
+              {
+                "time": 1794519600,
+                "value": 1.10457,
+                "available_at": 1794519900,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              },
+              {
+                "time": 1794519900,
+                "value": 1.10457,
+                "available_at": 1794520200,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              },
+              {
+                "time": 1794520200,
+                "value": 1.10457,
+                "available_at": 1794520500,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              },
+              {
+                "time": 1794520500,
+                "value": 1.10457,
+                "available_at": 1794520800,
+                "status": "provisional",
+                "reference_start": 1794488400,
+                "reference_end": 1794520800
+              }
+            ]
+          }
+        },
+        "fields": {
+          "id": "session_new_york",
+          "version": 1,
+          "render": "overlay",
+          "warmup_bars": null,
+          "analysis": {
+            "version": 1,
+            "indicator": "session_new_york",
+            "parameters": {
+              "session": {
+                "timezone": "America/New_York",
+                "start": "08:00",
+                "end": "17:00"
+              }
+            },
+            "source_identity": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID"
+            },
+            "cutoff": 1794521100,
+            "frozen": true,
+            "algorithm_version": 1,
+            "identity_policy_version": 2,
+            "dependencies": [
+              "candles",
+              "reference_windows"
+            ],
+            "history": {
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M5",
+              "feed_id": "dukascopy-web-m1-v1",
+              "dataset_id": null,
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "b0d10e1cc14af77fc8d484bc63034a608cec654b52ce15f9a351a19b3a5352d5",
+                  "sha256": "08a5fe051a312091688a780be5bcd3f72e1d97d61b862dcd5f5b1c3d5bf2f6fd"
+                }
+              ]
+            },
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "observation_authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "reference_authorities": [
+              "CLIENT_SUPPLIED_UNVERIFIED"
+            ],
+            "reference_windows": [
+              {
+                "reference_start": 1794488400,
+                "reference_end": 1794520800,
+                "status": "INCOMPLETE_RANGE_COVERAGE",
+                "expected_candles": 108,
+                "observed_candles": 107,
+                "candidate_high": 1.10985,
+                "candidate_low": 1.10457,
+                "available_at": 1794520800,
+                "reference_authority": "CLIENT_SUPPLIED_UNVERIFIED",
+                "bars_fingerprint": "b5b5988dce39c13de76566534b85383de1767f2ab9d673806206d9be0fa65abb",
+                "evidence_fingerprint": "8a75f18f95ce119e491480434f18c08f9e74f7a2b8c1d594ae0f375e6639c497"
+              }
+            ],
+            "configuration_fingerprint": "2acaa7791381e2d325605f544195f6dfb90c091f313ed7461a2cd1ec5ab6d7b6",
+            "calculation_snapshot": "8ce1a3269269ce3a0e092baa5a25698020a2edc3b6f6fe890fe6e3301d6f513c",
+            "calculation_id": "8ce1a3269269ce3a0e092baa5a25698020a2edc3b6f6fe890fe6e3301d6f513c",
+            "level_observations": [],
+            "timing_policy": "LEGACY_RESEARCH",
+            "timing_policy_version": 1,
+            "strategy_eligibility": "RESEARCH_ONLY"
+          },
+          "session": {
+            "timezone": "America/New_York",
+            "start": "08:00",
+            "end": "17:00"
+          },
+          "warnings": {
+            "count": 2,
+            "tail": [
+              "CANDLE_GAP",
+              "INCOMPLETE_RANGE_COVERAGE"
+            ]
+          },
+          "unit": "price"
+        }
+      }
+    }
+  },
+  {
+    "topic": "completed",
+    "value": {
+      "at": "2026-12-02T14:45:15.196Z",
+      "browser": "159.0.8154.6"
+    }
+  }
+]

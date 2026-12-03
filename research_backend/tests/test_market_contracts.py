@@ -75,3 +75,40 @@ def test_demo_quote_is_never_declared_live(client):
     assert q['synthetic'] is True
     assert q['stale'] is True
     assert q['ask'] > q['bid']
+
+def test_depth_uses_broker_levels_and_releases_subscription(client, monkeypatch):
+    released = []
+    levels = [
+        SimpleNamespace(type=2, price=1.085, volume_dbl=0.25, volume=0),
+        SimpleNamespace(type=2, price=1.086, volume_dbl=1.25, volume=1),
+        SimpleNamespace(type=2, price=1.086, volume_dbl=0.5, volume=0),
+        SimpleNamespace(type=1, price=1.088, volume_dbl=0, volume=4),
+        SimpleNamespace(type=1, price=1.087, volume_dbl=2.5, volume=2),
+        SimpleNamespace(type=3, price=0, volume_dbl=10, volume=10),
+    ]
+    provider = SimpleNamespace(
+        BOOK_TYPE_BUY=2, BOOK_TYPE_SELL=1,
+        initialize=lambda **kwargs: True,
+        symbol_select=lambda symbol, selected: True,
+        symbol_info=lambda symbol: SimpleNamespace(ticks_bookdepth=10, digits=5),
+        market_book_add=lambda symbol: True,
+        market_book_get=lambda symbol: levels,
+        market_book_release=released.append,
+    )
+    monkeypatch.setitem(sys.modules, "MetaTrader5", provider)
+    response = client.get("/api/market/mt5/depth", params={"symbol": "EURUSD.a"})
+    assert response.status_code == 200
+    book = response.json()
+    assert book["symbol"] == "EURUSD.a" and book["source"] == "MT5" and book["supported"]
+    assert book["bids"] == [{"price": 1.086, "volume": 1.75}, {"price": 1.085, "volume": 0.25}]
+    assert book["asks"] == [{"price": 1.087, "volume": 2.5}, {"price": 1.088, "volume": 4}]
+    assert released == ["EURUSD.a"]
+
+    provider.market_book_get = lambda symbol: None
+    assert client.get("/api/market/mt5/depth?symbol=EURUSD.a").status_code == 503
+    assert released == ["EURUSD.a", "EURUSD.a"]
+
+    provider.symbol_info = lambda symbol: SimpleNamespace(ticks_bookdepth=0, digits=5)
+    unavailable = client.get("/api/market/mt5/depth?symbol=EURUSD.a").json()
+    assert not unavailable["supported"] and unavailable["asks"] == unavailable["bids"] == []
+    assert released == ["EURUSD.a", "EURUSD.a"]

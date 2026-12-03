@@ -171,14 +171,49 @@ def close_trade(uid:str,outcome:Outcome)->dict:
     return get_trade(uid)
 
 
-def list_trades():
-    trades=rows('SELECT * FROM trades ORDER BY created_at DESC LIMIT 200')
+PRE_TRADE_STATUSES = ("PLANNED", "REVIEWED")
+
+
+def list_trades(pre_trade_eligible: bool = False):
+    where = """WHERE status IN (?, ?) AND NOT EXISTS (
+        SELECT 1 FROM plan_paper_events WHERE trade_id=trades.id
+    )""" if pre_trade_eligible else ""
+    trades=rows(f'SELECT * FROM trades {where} ORDER BY created_at DESC, id DESC LIMIT 200',
+                PRE_TRADE_STATUSES if pre_trade_eligible else ())
     for t in trades:
         p=one('SELECT version,payload FROM plan_versions WHERE trade_id=? ORDER BY version DESC LIMIT 1',(t['id'],))
         t['version']=p['version'];t['plan']=json.loads(p['payload'])
         outcome=one('SELECT pnl_usd,result_r FROM trade_outcomes WHERE trade_id=?',(t['id'],))
         t['outcome']=outcome
     return trades
+
+
+def trade_journal_page(limit: int, before: str | None) -> dict:
+    if before is not None:
+        cursor = one("SELECT created_at, id FROM trades WHERE id=?", (before,))
+        if cursor is None:
+            raise HTTPException(404, "Trade journal cursor was not found")
+        where = "WHERE (trade.created_at, trade.id) < (?, ?)"
+        params = (cursor["created_at"], cursor["id"])
+    else:
+        where = ""
+        params = ()
+    records = rows(f"""
+        SELECT trade.id, trade.symbol, trade.direction, trade.status, trade.created_at, trade.updated_at,
+               plan.payload, outcome.pnl_usd, outcome.result_r, outcome.recorded_at
+        FROM trades AS trade
+        JOIN plan_versions AS plan ON plan.trade_id=trade.id AND plan.version=(
+            SELECT MAX(version) FROM plan_versions WHERE trade_id=trade.id)
+        LEFT JOIN trade_outcomes AS outcome ON outcome.trade_id=trade.id
+        {where}
+        ORDER BY trade.created_at DESC, trade.id DESC LIMIT ?
+    """, (*params, limit + 1))
+    page = records[:limit]
+    for record in page:
+        record["plan"] = json.loads(record.pop("payload"))
+        outcome = {key: record.pop(key) for key in ("pnl_usd", "result_r", "recorded_at")}
+        record["outcome"] = outcome if outcome["recorded_at"] is not None else None
+    return {"items": page, "next_cursor": page[-1]["id"] if len(records) > limit else None}
 
 
 def analytics():
@@ -266,7 +301,7 @@ def export_ai(uid:str, plan_version:int|None=None)->dict:
         cutoff=utc_now()
         if trade is None:
             raise HTTPException(404,"Trade not found")
-        if trade["status"] not in ("PLANNED","REVIEWED"):
+        if trade["status"] not in PRE_TRADE_STATUSES:
             raise HTTPException(422,"Pre-trade review packages require an open plan")
         if db.execute("SELECT 1 FROM plan_paper_events WHERE trade_id=? LIMIT 1", (uid,)).fetchone():
             raise HTTPException(422, "Pre-trade review requires a decision with no submitted paper fills")

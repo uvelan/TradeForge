@@ -1,4 +1,36 @@
+import { drawingLayer, selectedDrawing } from './drawing-layers.mjs';
 import { expect, test } from "@playwright/test";
+
+test("pre-trade export lists eligible plans and clears a selection closed in another session", async ({page,request})=>{
+  const plan={symbol:'EURUSD',direction:'BUY',strategy:'CRT candidate',session:'LONDON',timeframe:'M5',
+    context:'Higher timeframe trend is bullish',observation:'Prior session low was swept',
+    evidence:'An M5 bar closed back in range',hypothesis:'Price may reverse into range',
+    setup:'Sweep and range reclaim conditions',trigger:'Wait for M5 close above range',
+    invalidation:'Below the swept session low',management:'Do not move stop prematurely',
+    entry:'1.08500',stop:'1.08300',target:'1.08900',equity_usd:'10000',risk_percent:'0.5',pip_value_per_lot_usd:'10'};
+  async function createPlan(){
+    const response=await request.post('/research/api/trades',{data:plan});
+    expect(response.status()).toBe(201);
+    return (await response.json()).id as string;
+  }
+  async function closePlan(id:string){
+    expect((await request.post('/research/api/trades/'+id+'/close',{data:{pnl_usd:'1',result_r:'1'}})).ok()).toBe(true);
+  }
+  const closed=await createPlan(), open=await createPlan();
+  await closePlan(closed);
+  await page.goto('/');
+  await page.getByRole('button',{name:'AI Review Center',exact:true}).click();
+  const picker=page.getByRole('combobox',{name:'Trade decision',exact:true});
+  await picker.selectOption(open);
+  await expect(picker.locator(`option[value="${closed}"]`)).toHaveCount(0);
+  await closePlan(open);
+  const generate=page.getByRole('button',{name:'Generate & Download ZIP'});
+  await generate.click();
+  await expect(page.getByText('Pre-trade review packages require an open plan',{exact:true})).toBeVisible();
+  await expect(picker).toHaveValue('');
+  await expect(picker.locator(`option[value="${open}"]`)).toHaveCount(0);
+  await expect(generate).toBeDisabled();
+});
 
 test("opens the research dashboard, replays demo bars, and links to the preserved catalog", async ({ page }) => {
   const errors: string[] = [];
@@ -174,21 +206,20 @@ for(const stressed of [false,true])test(
   if(stressed){
     await saveReady.promise;
     await expect(page.getByRole("button",{name:"Draw",exact:true})).toBeDisabled();
-    expect(await page.getByLabel("Select drawing").evaluateAll(selects=>
-      selects.every(item=>(item as HTMLSelectElement).value===""))).toBeTruthy();
+    await expect(selectedDrawing(page)).toHaveCount(0);
     persisted.resolve();
   }
   const drawing=await drawingResponse;
   expect(drawing.ok()).toBeTruthy();
   await page.getByText(/^Drawing toolbox/).scrollIntoViewIfNeeded();
-  await expect(page.getByLabel("Select drawing")).toHaveValue(/^[a-f0-9-]{36}$/);
-  const id=await page.getByLabel("Select drawing").inputValue();
+  await expect(selectedDrawing(page)).toHaveAttribute("data-drawing-id", /^[a-f0-9-]{36}$/);
+  const id=await selectedDrawing(page).getAttribute("data-drawing-id");
   expect((await drawing.json()).items.some((item:{id:string})=>item.id===id)).toBe(true);
   await page.getByRole("button",{name:"Save chart evidence"}).click();
   await expect(page.getByText("Chart capture saved")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Drawing tool", {exact:true})).toBeVisible();
-  await expect(page.getByLabel("Select drawing").locator(`option[value="${id}"]`)).toHaveCount(1);
+  await expect(drawingLayer(page, id)).toHaveCount(1);
   const replayBuilt=Promise.withResolvers<void>();
   const publishReplay=Promise.withResolvers<void>();
   if(stressed){
@@ -266,16 +297,15 @@ test("a delayed drawing save cannot select a drawing in a different chart scope"
   await plot.click({position:{x:320,y:145}});
   const id=await completed.promise;
   await page.getByRole("button",{name:"M5",exact:true}).click();
-  const selected=page.getByLabel("Select drawing");
+
   await expect(page.locator(".primary-chart .pane-label")).toContainText("M5");
   const written=page.waitForResponse(res=>res.request().method()==="POST"&&res.url().includes("/drawings?"));
   release.resolve();
   expect((await written).ok()).toBeTruthy();
-  await expect(selected.locator(`option[value="${id}"]`)).toHaveCount(0);
-  expect(await selected.evaluateAll(selects=>
-    selects.every(item=>(item as HTMLSelectElement).value===""))).toBeTruthy();
+  await expect(drawingLayer(page, id)).toHaveCount(0);
+  await expect(selectedDrawing(page)).toHaveCount(0);
   await page.getByRole("button",{name:"M1",exact:true}).click();
-  await expect(selected.locator(`option[value="${id}"]`)).toHaveCount(1);
+  await expect(drawingLayer(page, id)).toHaveCount(1);
 });
 test("links four chart views and opens a saved simulation after reload",async ({page})=>{
   await page.setViewportSize({width:1920,height:1080});

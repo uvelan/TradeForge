@@ -1,0 +1,6117 @@
+[
+  {
+    "topic": "smt",
+    "value": {
+      "variant": "confirm-0",
+      "cutoff": "2026-11-13T09:00:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 108,
+              "tail": [
+                {
+                  "open": 1.10609,
+                  "high": 1.10616,
+                  "low": 1.10594,
+                  "close": 1.10599,
+                  "time": 1794559800
+                },
+                {
+                  "open": 1.10598,
+                  "high": 1.10609,
+                  "low": 1.10585,
+                  "close": 1.10592,
+                  "time": 1794560100
+                }
+              ]
+            },
+            {
+              "type": "Candlestick",
+              "title": "GBPUSD",
+              "n": 108,
+              "tail": [
+                {
+                  "open": 1.32355,
+                  "high": 1.32368,
+                  "low": 1.32345,
+                  "close": 1.32358,
+                  "time": 1794559800
+                },
+                {
+                  "open": 1.32355,
+                  "high": 1.32369,
+                  "low": 1.32337,
+                  "close": 1.32349,
+                  "time": 1794560100
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 265.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 265.5,
+          "right": 1090,
+          "bottom": 680,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 08:55 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10598\nH 1.10609\nL 1.10585\nC 1.10592\nGBPUSD\nO 1.32355\nH 1.32369\nL 1.32337\nC 1.32349"
+      },
+      "actualCutoff": "108 / 264 2026-11-13T09:00:00.000Z"
+    }
+  },
+  {
+    "topic": "smt",
+    "value": {
+      "variant": "confirm-0",
+      "cutoff": "2026-11-13T09:05:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 109,
+              "tail": [
+                {
+                  "open": 1.10598,
+                  "high": 1.10609,
+                  "low": 1.10585,
+                  "close": 1.10592,
+                  "time": 1794560100
+                },
+                {
+                  "open": 1.10594,
+                  "high": 1.1064,
+                  "low": 1.10582,
+                  "close": 1.10627,
+                  "time": 1794560400
+                }
+              ]
+            },
+            {
+              "type": "Candlestick",
+              "title": "GBPUSD",
+              "n": 109,
+              "tail": [
+                {
+                  "open": 1.32355,
+                  "high": 1.32369,
+                  "low": 1.32337,
+                  "close": 1.32349,
+                  "time": 1794560100
+                },
+                {
+                  "open": 1.32346,
+                  "high": 1.32416,
+                  "low": 1.32337,
+                  "close": 1.32405,
+                  "time": 1794560400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10564,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.10576,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32328,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.32313,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.1061,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.10637,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32379,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.32367,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10568,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.10557,
+                  "time": 1794559500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32277,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.32297,
+                  "time": 1794559500
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 265.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 265.5,
+          "right": 1090,
+          "bottom": 680,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:00 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10594\nH 1.10640\nL 1.10582\nC 1.10627\nGBPUSD\nO 1.32346\nH 1.32416\nL 1.32337\nC 1.32405\nSMT within chart range · 1 confirmed · 0 candidates · 2 invalidated"
+      },
+      "actualCutoff": "109 / 264 2026-11-13T09:05:00.000Z",
+      "packet": {
+        "status": 200,
+        "keys": [
+          "version",
+          "rules",
+          "events",
+          "alerts",
+          "authority"
+        ],
+        "rules": [
+          3,
+          0,
+          0.5,
+          0
+        ],
+        "events": [
+          {
+            "id": "bullish:1794537900:1794539100:1794537900:1794539100",
+            "direction": "bullish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.10564,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.10576,
+                "confirmed_at": 1794540300
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.32328,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.32313,
+                "confirmed_at": 1794540300
+              }
+            },
+            "confirmed_at": 1794540300,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794548700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794540300,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794540300,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794540300,
+            "confirmation_bar_time": 1794540000
+          },
+          {
+            "id": "bearish:1794538800:1794542400:1794538800:1794542400",
+            "direction": "bearish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.1061,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.10637,
+                "confirmed_at": 1794543600
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.32379,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.32367,
+                "confirmed_at": 1794543600
+              }
+            },
+            "confirmed_at": 1794543600,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794553500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794543600,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794543600,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794543600,
+            "confirmation_bar_time": 1794543300
+          },
+          {
+            "id": "bullish:1794556800:1794559500:1794556800:1794559500",
+            "direction": "bullish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.10568,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.10557,
+                "confirmed_at": 1794560700
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.32277,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.32297,
+                "confirmed_at": 1794560700
+              }
+            },
+            "confirmed_at": 1794560700,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794560700
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794560700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794560700,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794560700,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794560700,
+            "confirmation_bar_time": 1794560400
+          }
+        ]
+      }
+    }
+  },
+  {
+    "topic": "smt",
+    "value": {
+      "variant": "confirm-0",
+      "cutoff": "2026-11-13T09:10:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 110,
+              "tail": [
+                {
+                  "open": 1.10594,
+                  "high": 1.1064,
+                  "low": 1.10582,
+                  "close": 1.10627,
+                  "time": 1794560400
+                },
+                {
+                  "open": 1.10628,
+                  "high": 1.10647,
+                  "low": 1.10603,
+                  "close": 1.10644,
+                  "time": 1794560700
+                }
+              ]
+            },
+            {
+              "type": "Candlestick",
+              "title": "GBPUSD",
+              "n": 110,
+              "tail": [
+                {
+                  "open": 1.32346,
+                  "high": 1.32416,
+                  "low": 1.32337,
+                  "close": 1.32405,
+                  "time": 1794560400
+                },
+                {
+                  "open": 1.32406,
+                  "high": 1.32414,
+                  "low": 1.32363,
+                  "close": 1.32414,
+                  "time": 1794560700
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10564,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.10576,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32328,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.32313,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.1061,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.10637,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32379,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.32367,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10568,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.10557,
+                  "time": 1794559500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32277,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.32297,
+                  "time": 1794559500
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 265.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 265.5,
+          "right": 1090,
+          "bottom": 680,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:05 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10628\nH 1.10647\nL 1.10603\nC 1.10644\nGBPUSD\nO 1.32406\nH 1.32414\nL 1.32363\nC 1.32414\nSMT within chart range · 1 confirmed · 0 candidates · 2 invalidated"
+      },
+      "actualCutoff": "110 / 264 2026-11-13T09:10:00.000Z",
+      "packet": {
+        "status": 200,
+        "keys": [
+          "version",
+          "rules",
+          "events",
+          "alerts",
+          "authority"
+        ],
+        "rules": [
+          3,
+          0,
+          0.5,
+          0
+        ],
+        "events": [
+          {
+            "id": "bullish:1794537900:1794539100:1794537900:1794539100",
+            "direction": "bullish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.10564,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.10576,
+                "confirmed_at": 1794540300
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.32328,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.32313,
+                "confirmed_at": 1794540300
+              }
+            },
+            "confirmed_at": 1794540300,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794548700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794540300,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794540300,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794540300,
+            "confirmation_bar_time": 1794540000
+          },
+          {
+            "id": "bearish:1794538800:1794542400:1794538800:1794542400",
+            "direction": "bearish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.1061,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.10637,
+                "confirmed_at": 1794543600
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.32379,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.32367,
+                "confirmed_at": 1794543600
+              }
+            },
+            "confirmed_at": 1794543600,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794553500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794543600,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794543600,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794543600,
+            "confirmation_bar_time": 1794543300
+          },
+          {
+            "id": "bullish:1794556800:1794559500:1794556800:1794559500",
+            "direction": "bullish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.10568,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.10557,
+                "confirmed_at": 1794560700
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.32277,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.32297,
+                "confirmed_at": 1794560700
+              }
+            },
+            "confirmed_at": 1794560700,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794560700
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794560700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794560700,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794560700,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794560700,
+            "confirmation_bar_time": 1794560400
+          }
+        ]
+      }
+    }
+  },
+  {
+    "topic": "smt",
+    "value": {
+      "variant": "confirm-0",
+      "cutoff": "2026-11-13T09:15:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 111,
+              "tail": [
+                {
+                  "open": 1.10628,
+                  "high": 1.10647,
+                  "low": 1.10603,
+                  "close": 1.10644,
+                  "time": 1794560700
+                },
+                {
+                  "open": 1.10646,
+                  "high": 1.10648,
+                  "low": 1.1061,
+                  "close": 1.10619,
+                  "time": 1794561000
+                }
+              ]
+            },
+            {
+              "type": "Candlestick",
+              "title": "GBPUSD",
+              "n": 111,
+              "tail": [
+                {
+                  "open": 1.32406,
+                  "high": 1.32414,
+                  "low": 1.32363,
+                  "close": 1.32414,
+                  "time": 1794560700
+                },
+                {
+                  "open": 1.32413,
+                  "high": 1.32428,
+                  "low": 1.3239,
+                  "close": 1.32398,
+                  "time": 1794561000
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10564,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.10576,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32328,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.32313,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.1061,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.10637,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32379,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.32367,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10568,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.10557,
+                  "time": 1794559500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32277,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.32297,
+                  "time": 1794559500
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 265.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 265.5,
+          "right": 1090,
+          "bottom": 680,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:10 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10646\nH 1.10648\nL 1.10610\nC 1.10619\nGBPUSD\nO 1.32413\nH 1.32428\nL 1.32390\nC 1.32398\nSMT within chart range · 1 confirmed · 0 candidates · 2 invalidated"
+      },
+      "actualCutoff": "111 / 264 2026-11-13T09:15:00.000Z",
+      "packet": {
+        "status": 200,
+        "keys": [
+          "version",
+          "rules",
+          "events",
+          "alerts",
+          "authority"
+        ],
+        "rules": [
+          3,
+          0,
+          0.5,
+          0
+        ],
+        "events": [
+          {
+            "id": "bullish:1794537900:1794539100:1794537900:1794539100",
+            "direction": "bullish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.10564,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.10576,
+                "confirmed_at": 1794540300
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.32328,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.32313,
+                "confirmed_at": 1794540300
+              }
+            },
+            "confirmed_at": 1794540300,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794548700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794540300,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794540300,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794540300,
+            "confirmation_bar_time": 1794540000
+          },
+          {
+            "id": "bearish:1794538800:1794542400:1794538800:1794542400",
+            "direction": "bearish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.1061,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.10637,
+                "confirmed_at": 1794543600
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.32379,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.32367,
+                "confirmed_at": 1794543600
+              }
+            },
+            "confirmed_at": 1794543600,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794553500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794543600,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794543600,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794543600,
+            "confirmation_bar_time": 1794543300
+          },
+          {
+            "id": "bullish:1794556800:1794559500:1794556800:1794559500",
+            "direction": "bullish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.10568,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.10557,
+                "confirmed_at": 1794560700
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.32277,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.32297,
+                "confirmed_at": 1794560700
+              }
+            },
+            "confirmed_at": 1794560700,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794560700
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794560700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794560700,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794560700,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794560700,
+            "confirmation_bar_time": 1794560400
+          }
+        ]
+      }
+    }
+  },
+  {
+    "topic": "smt",
+    "value": {
+      "variant": "confirm-0",
+      "cutoff": "2026-11-13T09:20:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 112,
+              "tail": [
+                {
+                  "open": 1.10646,
+                  "high": 1.10648,
+                  "low": 1.1061,
+                  "close": 1.10619,
+                  "time": 1794561000
+                },
+                {
+                  "open": 1.1062,
+                  "high": 1.10632,
+                  "low": 1.10606,
+                  "close": 1.10608,
+                  "time": 1794561300
+                }
+              ]
+            },
+            {
+              "type": "Candlestick",
+              "title": "GBPUSD",
+              "n": 112,
+              "tail": [
+                {
+                  "open": 1.32413,
+                  "high": 1.32428,
+                  "low": 1.3239,
+                  "close": 1.32398,
+                  "time": 1794561000
+                },
+                {
+                  "open": 1.32399,
+                  "high": 1.32421,
+                  "low": 1.32387,
+                  "close": 1.3239,
+                  "time": 1794561300
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10564,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.10576,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32328,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.32313,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.1061,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.10637,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32379,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.32367,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10568,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.10557,
+                  "time": 1794559500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32277,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.32297,
+                  "time": 1794559500
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 265.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 265.5,
+          "right": 1090,
+          "bottom": 680,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:15 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10620\nH 1.10632\nL 1.10606\nC 1.10608\nGBPUSD\nO 1.32399\nH 1.32421\nL 1.32387\nC 1.32390\nSMT within chart range · 1 confirmed · 0 candidates · 2 invalidated"
+      },
+      "actualCutoff": "112 / 264 2026-11-13T09:20:00.000Z",
+      "packet": {
+        "status": 200,
+        "keys": [
+          "version",
+          "rules",
+          "events",
+          "alerts",
+          "authority"
+        ],
+        "rules": [
+          3,
+          0,
+          0.5,
+          0
+        ],
+        "events": [
+          {
+            "id": "bullish:1794537900:1794539100:1794537900:1794539100",
+            "direction": "bullish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.10564,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.10576,
+                "confirmed_at": 1794540300
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.32328,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.32313,
+                "confirmed_at": 1794540300
+              }
+            },
+            "confirmed_at": 1794540300,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794548700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794540300,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794540300,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794540300,
+            "confirmation_bar_time": 1794540000
+          },
+          {
+            "id": "bearish:1794538800:1794542400:1794538800:1794542400",
+            "direction": "bearish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.1061,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.10637,
+                "confirmed_at": 1794543600
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.32379,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.32367,
+                "confirmed_at": 1794543600
+              }
+            },
+            "confirmed_at": 1794543600,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794553500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794543600,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794543600,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794543600,
+            "confirmation_bar_time": 1794543300
+          },
+          {
+            "id": "bullish:1794556800:1794559500:1794556800:1794559500",
+            "direction": "bullish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.10568,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.10557,
+                "confirmed_at": 1794560700
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.32277,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.32297,
+                "confirmed_at": 1794560700
+              }
+            },
+            "confirmed_at": 1794560700,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794560700
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794560700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794560700,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794560700,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794560700,
+            "confirmation_bar_time": 1794560400
+          }
+        ]
+      }
+    }
+  },
+  {
+    "topic": "smt",
+    "value": {
+      "variant": "confirm-0",
+      "cutoff": "2026-11-13T09:25:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 113,
+              "tail": [
+                {
+                  "open": 1.1062,
+                  "high": 1.10632,
+                  "low": 1.10606,
+                  "close": 1.10608,
+                  "time": 1794561300
+                },
+                {
+                  "open": 1.10605,
+                  "high": 1.10619,
+                  "low": 1.10595,
+                  "close": 1.10605,
+                  "time": 1794561600
+                }
+              ]
+            },
+            {
+              "type": "Candlestick",
+              "title": "GBPUSD",
+              "n": 113,
+              "tail": [
+                {
+                  "open": 1.32399,
+                  "high": 1.32421,
+                  "low": 1.32387,
+                  "close": 1.3239,
+                  "time": 1794561300
+                },
+                {
+                  "open": 1.3239,
+                  "high": 1.32391,
+                  "low": 1.32362,
+                  "close": 1.32365,
+                  "time": 1794561600
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10564,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.10576,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32328,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.32313,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.1061,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.10637,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32379,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.32367,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10568,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.10557,
+                  "time": 1794559500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32277,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.32297,
+                  "time": 1794559500
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 265.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 265.5,
+          "right": 1090,
+          "bottom": 680,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:20 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10605\nH 1.10619\nL 1.10595\nC 1.10605\nGBPUSD\nO 1.32390\nH 1.32391\nL 1.32362\nC 1.32365\nSMT within chart range · 1 confirmed · 0 candidates · 2 invalidated"
+      },
+      "actualCutoff": "113 / 264 2026-11-13T09:25:00.000Z",
+      "packet": {
+        "status": 200,
+        "keys": [
+          "version",
+          "rules",
+          "events",
+          "alerts",
+          "authority"
+        ],
+        "rules": [
+          3,
+          0,
+          0.5,
+          0
+        ],
+        "events": [
+          {
+            "id": "bullish:1794537900:1794539100:1794537900:1794539100",
+            "direction": "bullish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.10564,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.10576,
+                "confirmed_at": 1794540300
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.32328,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.32313,
+                "confirmed_at": 1794540300
+              }
+            },
+            "confirmed_at": 1794540300,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794548700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794540300,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794540300,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794540300,
+            "confirmation_bar_time": 1794540000
+          },
+          {
+            "id": "bearish:1794538800:1794542400:1794538800:1794542400",
+            "direction": "bearish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.1061,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.10637,
+                "confirmed_at": 1794543600
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.32379,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.32367,
+                "confirmed_at": 1794543600
+              }
+            },
+            "confirmed_at": 1794543600,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794553500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794543600,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794543600,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794543600,
+            "confirmation_bar_time": 1794543300
+          },
+          {
+            "id": "bullish:1794556800:1794559500:1794556800:1794559500",
+            "direction": "bullish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.10568,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.10557,
+                "confirmed_at": 1794560700
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.32277,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.32297,
+                "confirmed_at": 1794560700
+              }
+            },
+            "confirmed_at": 1794560700,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794560700
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794560700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794560700,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794560700,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794560700,
+            "confirmation_bar_time": 1794560400
+          }
+        ]
+      }
+    }
+  },
+  {
+    "topic": "smt",
+    "value": {
+      "variant": "confirm-0",
+      "cutoff": "2026-11-13T09:30:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 114,
+              "tail": [
+                {
+                  "open": 1.10605,
+                  "high": 1.10619,
+                  "low": 1.10595,
+                  "close": 1.10605,
+                  "time": 1794561600
+                },
+                {
+                  "open": 1.10603,
+                  "high": 1.10607,
+                  "low": 1.10594,
+                  "close": 1.10599,
+                  "time": 1794561900
+                }
+              ]
+            },
+            {
+              "type": "Candlestick",
+              "title": "GBPUSD",
+              "n": 114,
+              "tail": [
+                {
+                  "open": 1.3239,
+                  "high": 1.32391,
+                  "low": 1.32362,
+                  "close": 1.32365,
+                  "time": 1794561600
+                },
+                {
+                  "open": 1.32364,
+                  "high": 1.32375,
+                  "low": 1.32356,
+                  "close": 1.32359,
+                  "time": 1794561900
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10564,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.10576,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32328,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.32313,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.1061,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.10637,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32379,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.32367,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10568,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.10557,
+                  "time": 1794559500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32277,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.32297,
+                  "time": 1794559500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10726,
+                  "time": 1794553200
+                },
+                {
+                  "value": 1.10648,
+                  "time": 1794561000
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.3242,
+                  "time": 1794553200
+                },
+                {
+                  "value": 1.32428,
+                  "time": 1794561000
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 265.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 265.5,
+          "right": 1090,
+          "bottom": 680,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:25 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10603\nH 1.10607\nL 1.10594\nC 1.10599\nGBPUSD\nO 1.32364\nH 1.32375\nL 1.32356\nC 1.32359\nSMT within chart range · 2 confirmed · 0 candidates · 2 invalidated"
+      },
+      "actualCutoff": "114 / 264 2026-11-13T09:30:00.000Z",
+      "packet": {
+        "status": 200,
+        "keys": [
+          "version",
+          "rules",
+          "events",
+          "alerts",
+          "authority"
+        ],
+        "rules": [
+          3,
+          0,
+          0.5,
+          0
+        ],
+        "events": [
+          {
+            "id": "bullish:1794537900:1794539100:1794537900:1794539100",
+            "direction": "bullish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.10564,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.10576,
+                "confirmed_at": 1794540300
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.32328,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.32313,
+                "confirmed_at": 1794540300
+              }
+            },
+            "confirmed_at": 1794540300,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794548700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794540300,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794540300,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794540300,
+            "confirmation_bar_time": 1794540000
+          },
+          {
+            "id": "bearish:1794538800:1794542400:1794538800:1794542400",
+            "direction": "bearish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.1061,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.10637,
+                "confirmed_at": 1794543600
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.32379,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.32367,
+                "confirmed_at": 1794543600
+              }
+            },
+            "confirmed_at": 1794543600,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794553500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794543600,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794543600,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794543600,
+            "confirmation_bar_time": 1794543300
+          },
+          {
+            "id": "bullish:1794556800:1794559500:1794556800:1794559500",
+            "direction": "bullish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.10568,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.10557,
+                "confirmed_at": 1794560700
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.32277,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.32297,
+                "confirmed_at": 1794560700
+              }
+            },
+            "confirmed_at": 1794560700,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794560700
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794560700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794560700,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794560700,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794560700,
+            "confirmation_bar_time": 1794560400
+          },
+          {
+            "id": "bearish:1794553200:1794561000:1794553200:1794561000",
+            "direction": "bearish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794553200,
+                "price": 1.10726,
+                "confirmed_at": 1794554400
+              },
+              "current": {
+                "time": 1794561000,
+                "price": 1.10648,
+                "confirmed_at": 1794562200
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794553200,
+                "price": 1.3242,
+                "confirmed_at": 1794554400
+              },
+              "current": {
+                "time": 1794561000,
+                "price": 1.32428,
+                "confirmed_at": 1794562200
+              }
+            },
+            "confirmed_at": 1794562200,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794562200
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794562200
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794562200,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794562200,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794562200,
+            "confirmation_bar_time": 1794561900
+          }
+        ]
+      }
+    }
+  },
+  {
+    "topic": "smt",
+    "value": {
+      "variant": "confirm-0",
+      "cutoff": "2026-11-13T09:35:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 115,
+              "tail": [
+                {
+                  "open": 1.10603,
+                  "high": 1.10607,
+                  "low": 1.10594,
+                  "close": 1.10599,
+                  "time": 1794561900
+                },
+                {
+                  "open": 1.106,
+                  "high": 1.10606,
+                  "low": 1.10551,
+                  "close": 1.10561,
+                  "time": 1794562200
+                }
+              ]
+            },
+            {
+              "type": "Candlestick",
+              "title": "GBPUSD",
+              "n": 115,
+              "tail": [
+                {
+                  "open": 1.32364,
+                  "high": 1.32375,
+                  "low": 1.32356,
+                  "close": 1.32359,
+                  "time": 1794561900
+                },
+                {
+                  "open": 1.32358,
+                  "high": 1.32366,
+                  "low": 1.32308,
+                  "close": 1.32315,
+                  "time": 1794562200
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10564,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.10576,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32328,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.32313,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.1061,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.10637,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32379,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.32367,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10568,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.10557,
+                  "time": 1794559500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32277,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.32297,
+                  "time": 1794559500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10726,
+                  "time": 1794553200
+                },
+                {
+                  "value": 1.10648,
+                  "time": 1794561000
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.3242,
+                  "time": 1794553200
+                },
+                {
+                  "value": 1.32428,
+                  "time": 1794561000
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 265.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 265.5,
+          "right": 1090,
+          "bottom": 680,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:30 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10600\nH 1.10606\nL 1.10551\nC 1.10561\nGBPUSD\nO 1.32358\nH 1.32366\nL 1.32308\nC 1.32315\nSMT within chart range · 2 confirmed · 0 candidates · 2 invalidated"
+      },
+      "actualCutoff": "115 / 264 2026-11-13T09:35:00.000Z",
+      "packet": {
+        "status": 200,
+        "keys": [
+          "version",
+          "rules",
+          "events",
+          "alerts",
+          "authority"
+        ],
+        "rules": [
+          3,
+          0,
+          0.5,
+          0
+        ],
+        "events": [
+          {
+            "id": "bullish:1794537900:1794539100:1794537900:1794539100",
+            "direction": "bullish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.10564,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.10576,
+                "confirmed_at": 1794540300
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.32328,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.32313,
+                "confirmed_at": 1794540300
+              }
+            },
+            "confirmed_at": 1794540300,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794548700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794540300,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794540300,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794540300,
+            "confirmation_bar_time": 1794540000
+          },
+          {
+            "id": "bearish:1794538800:1794542400:1794538800:1794542400",
+            "direction": "bearish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.1061,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.10637,
+                "confirmed_at": 1794543600
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.32379,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.32367,
+                "confirmed_at": 1794543600
+              }
+            },
+            "confirmed_at": 1794543600,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794553500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794543600,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794543600,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794543600,
+            "confirmation_bar_time": 1794543300
+          },
+          {
+            "id": "bullish:1794556800:1794559500:1794556800:1794559500",
+            "direction": "bullish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.10568,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.10557,
+                "confirmed_at": 1794560700
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.32277,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.32297,
+                "confirmed_at": 1794560700
+              }
+            },
+            "confirmed_at": 1794560700,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794560700
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794560700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794560700,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794560700,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794560700,
+            "confirmation_bar_time": 1794560400
+          },
+          {
+            "id": "bearish:1794553200:1794561000:1794553200:1794561000",
+            "direction": "bearish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794553200,
+                "price": 1.10726,
+                "confirmed_at": 1794554400
+              },
+              "current": {
+                "time": 1794561000,
+                "price": 1.10648,
+                "confirmed_at": 1794562200
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794553200,
+                "price": 1.3242,
+                "confirmed_at": 1794554400
+              },
+              "current": {
+                "time": 1794561000,
+                "price": 1.32428,
+                "confirmed_at": 1794562200
+              }
+            },
+            "confirmed_at": 1794562200,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794562200
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794562200
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794562200,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794562200,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794562200,
+            "confirmation_bar_time": 1794561900
+          }
+        ]
+      }
+    }
+  },
+  {
+    "topic": "smt",
+    "value": {
+      "variant": "confirm-0",
+      "cutoff": "2026-11-13T09:40:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 116,
+              "tail": [
+                {
+                  "open": 1.106,
+                  "high": 1.10606,
+                  "low": 1.10551,
+                  "close": 1.10561,
+                  "time": 1794562200
+                },
+                {
+                  "open": 1.10559,
+                  "high": 1.10582,
+                  "low": 1.10557,
+                  "close": 1.10566,
+                  "time": 1794562500
+                }
+              ]
+            },
+            {
+              "type": "Candlestick",
+              "title": "GBPUSD",
+              "n": 116,
+              "tail": [
+                {
+                  "open": 1.32358,
+                  "high": 1.32366,
+                  "low": 1.32308,
+                  "close": 1.32315,
+                  "time": 1794562200
+                },
+                {
+                  "open": 1.32312,
+                  "high": 1.32352,
+                  "low": 1.32306,
+                  "close": 1.32341,
+                  "time": 1794562500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10564,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.10576,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32328,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.32313,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.1061,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.10637,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32379,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.32367,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10568,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.10557,
+                  "time": 1794559500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32277,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.32297,
+                  "time": 1794559500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10726,
+                  "time": 1794553200
+                },
+                {
+                  "value": 1.10648,
+                  "time": 1794561000
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.3242,
+                  "time": 1794553200
+                },
+                {
+                  "value": 1.32428,
+                  "time": 1794561000
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 265.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 265.5,
+          "right": 1090,
+          "bottom": 680,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:35 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10559\nH 1.10582\nL 1.10557\nC 1.10566\nGBPUSD\nO 1.32312\nH 1.32352\nL 1.32306\nC 1.32341\nSMT within chart range · 2 confirmed · 0 candidates · 2 invalidated"
+      },
+      "actualCutoff": "116 / 264 2026-11-13T09:40:00.000Z",
+      "packet": {
+        "status": 200,
+        "keys": [
+          "version",
+          "rules",
+          "events",
+          "alerts",
+          "authority"
+        ],
+        "rules": [
+          3,
+          0,
+          0.5,
+          0
+        ],
+        "events": [
+          {
+            "id": "bullish:1794537900:1794539100:1794537900:1794539100",
+            "direction": "bullish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.10564,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.10576,
+                "confirmed_at": 1794540300
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.32328,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.32313,
+                "confirmed_at": 1794540300
+              }
+            },
+            "confirmed_at": 1794540300,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794548700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794540300,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794540300,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794540300,
+            "confirmation_bar_time": 1794540000
+          },
+          {
+            "id": "bearish:1794538800:1794542400:1794538800:1794542400",
+            "direction": "bearish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.1061,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.10637,
+                "confirmed_at": 1794543600
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.32379,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.32367,
+                "confirmed_at": 1794543600
+              }
+            },
+            "confirmed_at": 1794543600,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794553500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794543600,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794543600,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794543600,
+            "confirmation_bar_time": 1794543300
+          },
+          {
+            "id": "bullish:1794556800:1794559500:1794556800:1794559500",
+            "direction": "bullish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.10568,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.10557,
+                "confirmed_at": 1794560700
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.32277,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.32297,
+                "confirmed_at": 1794560700
+              }
+            },
+            "confirmed_at": 1794560700,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794560700
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794560700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794560700,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794560700,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794560700,
+            "confirmation_bar_time": 1794560400
+          },
+          {
+            "id": "bearish:1794553200:1794561000:1794553200:1794561000",
+            "direction": "bearish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794553200,
+                "price": 1.10726,
+                "confirmed_at": 1794554400
+              },
+              "current": {
+                "time": 1794561000,
+                "price": 1.10648,
+                "confirmed_at": 1794562200
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794553200,
+                "price": 1.3242,
+                "confirmed_at": 1794554400
+              },
+              "current": {
+                "time": 1794561000,
+                "price": 1.32428,
+                "confirmed_at": 1794562200
+              }
+            },
+            "confirmed_at": 1794562200,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794562200
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794562200
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794562200,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794562200,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 0,
+              "confirmation_wait_seconds": 0,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794562200,
+            "confirmation_bar_time": 1794561900
+          }
+        ]
+      }
+    }
+  },
+  {
+    "topic": "smt",
+    "value": {
+      "variant": "confirm-1",
+      "cutoff": "2026-11-13T09:00:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 108,
+              "tail": [
+                {
+                  "open": 1.10609,
+                  "high": 1.10616,
+                  "low": 1.10594,
+                  "close": 1.10599,
+                  "time": 1794559800
+                },
+                {
+                  "open": 1.10598,
+                  "high": 1.10609,
+                  "low": 1.10585,
+                  "close": 1.10592,
+                  "time": 1794560100
+                }
+              ]
+            },
+            {
+              "type": "Candlestick",
+              "title": "GBPUSD",
+              "n": 108,
+              "tail": [
+                {
+                  "open": 1.32355,
+                  "high": 1.32368,
+                  "low": 1.32345,
+                  "close": 1.32358,
+                  "time": 1794559800
+                },
+                {
+                  "open": 1.32355,
+                  "high": 1.32369,
+                  "low": 1.32337,
+                  "close": 1.32349,
+                  "time": 1794560100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10564,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.10576,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32328,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.32313,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.1061,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.10637,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32379,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.32367,
+                  "time": 1794542400
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 265.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 265.5,
+          "right": 1090,
+          "bottom": 680,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 08:55 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10598\nH 1.10609\nL 1.10585\nC 1.10592\nGBPUSD\nO 1.32355\nH 1.32369\nL 1.32337\nC 1.32349\nSMT within chart range · 0 confirmed · 0 candidates · 2 invalidated"
+      },
+      "actualCutoff": "108 / 264 2026-11-13T09:00:00.000Z",
+      "packet": {
+        "status": 200,
+        "keys": [
+          "version",
+          "rules",
+          "events",
+          "alerts",
+          "authority"
+        ],
+        "rules": [
+          3,
+          0,
+          0.5,
+          1
+        ],
+        "events": [
+          {
+            "id": "bullish:1794537900:1794539100:1794537900:1794539100",
+            "direction": "bullish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.10564,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.10576,
+                "confirmed_at": 1794540300
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.32328,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.32313,
+                "confirmed_at": 1794540300
+              }
+            },
+            "confirmed_at": 1794540600,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794540600
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794548700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794540300,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794540300,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794540600,
+            "confirmation_bar_time": 1794540300
+          },
+          {
+            "id": "bearish:1794538800:1794542400:1794538800:1794542400",
+            "direction": "bearish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.1061,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.10637,
+                "confirmed_at": 1794543600
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.32379,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.32367,
+                "confirmed_at": 1794543600
+              }
+            },
+            "confirmed_at": 1794543900,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794543900
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794553500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794543600,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794543600,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794543900,
+            "confirmation_bar_time": 1794543600
+          }
+        ]
+      }
+    }
+  },
+  {
+    "topic": "smt",
+    "value": {
+      "variant": "confirm-1",
+      "cutoff": "2026-11-13T09:05:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 109,
+              "tail": [
+                {
+                  "open": 1.10598,
+                  "high": 1.10609,
+                  "low": 1.10585,
+                  "close": 1.10592,
+                  "time": 1794560100
+                },
+                {
+                  "open": 1.10594,
+                  "high": 1.1064,
+                  "low": 1.10582,
+                  "close": 1.10627,
+                  "time": 1794560400
+                }
+              ]
+            },
+            {
+              "type": "Candlestick",
+              "title": "GBPUSD",
+              "n": 109,
+              "tail": [
+                {
+                  "open": 1.32355,
+                  "high": 1.32369,
+                  "low": 1.32337,
+                  "close": 1.32349,
+                  "time": 1794560100
+                },
+                {
+                  "open": 1.32346,
+                  "high": 1.32416,
+                  "low": 1.32337,
+                  "close": 1.32405,
+                  "time": 1794560400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10564,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.10576,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32328,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.32313,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.1061,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.10637,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32379,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.32367,
+                  "time": 1794542400
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 265.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 265.5,
+          "right": 1090,
+          "bottom": 680,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:00 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10594\nH 1.10640\nL 1.10582\nC 1.10627\nGBPUSD\nO 1.32346\nH 1.32416\nL 1.32337\nC 1.32405\nSMT within chart range · 0 confirmed · 0 candidates · 2 invalidated"
+      },
+      "actualCutoff": "109 / 264 2026-11-13T09:05:00.000Z",
+      "packet": {
+        "status": 200,
+        "keys": [
+          "version",
+          "rules",
+          "events",
+          "alerts",
+          "authority"
+        ],
+        "rules": [
+          3,
+          0,
+          0.5,
+          1
+        ],
+        "events": [
+          {
+            "id": "bullish:1794537900:1794539100:1794537900:1794539100",
+            "direction": "bullish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.10564,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.10576,
+                "confirmed_at": 1794540300
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.32328,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.32313,
+                "confirmed_at": 1794540300
+              }
+            },
+            "confirmed_at": 1794540600,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794540600
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794548700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794540300,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794540300,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794540600,
+            "confirmation_bar_time": 1794540300
+          },
+          {
+            "id": "bearish:1794538800:1794542400:1794538800:1794542400",
+            "direction": "bearish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.1061,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.10637,
+                "confirmed_at": 1794543600
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.32379,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.32367,
+                "confirmed_at": 1794543600
+              }
+            },
+            "confirmed_at": 1794543900,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794543900
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794553500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794543600,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794543600,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794543900,
+            "confirmation_bar_time": 1794543600
+          },
+          {
+            "id": "bullish:1794556800:1794559500:1794556800:1794559500",
+            "direction": "bullish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.10568,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.10557,
+                "confirmed_at": 1794560700
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.32277,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.32297,
+                "confirmed_at": 1794560700
+              }
+            },
+            "confirmed_at": null,
+            "status": "SMT_CANDIDATE",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794560700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794560700,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794560700,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": null,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": null,
+            "confirmation_bar_time": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "topic": "smt",
+    "value": {
+      "variant": "confirm-1",
+      "cutoff": "2026-11-13T09:10:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 110,
+              "tail": [
+                {
+                  "open": 1.10594,
+                  "high": 1.1064,
+                  "low": 1.10582,
+                  "close": 1.10627,
+                  "time": 1794560400
+                },
+                {
+                  "open": 1.10628,
+                  "high": 1.10647,
+                  "low": 1.10603,
+                  "close": 1.10644,
+                  "time": 1794560700
+                }
+              ]
+            },
+            {
+              "type": "Candlestick",
+              "title": "GBPUSD",
+              "n": 110,
+              "tail": [
+                {
+                  "open": 1.32346,
+                  "high": 1.32416,
+                  "low": 1.32337,
+                  "close": 1.32405,
+                  "time": 1794560400
+                },
+                {
+                  "open": 1.32406,
+                  "high": 1.32414,
+                  "low": 1.32363,
+                  "close": 1.32414,
+                  "time": 1794560700
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10564,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.10576,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32328,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.32313,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.1061,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.10637,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32379,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.32367,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10568,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.10557,
+                  "time": 1794559500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32277,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.32297,
+                  "time": 1794559500
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 265.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 265.5,
+          "right": 1090,
+          "bottom": 680,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:05 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10628\nH 1.10647\nL 1.10603\nC 1.10644\nGBPUSD\nO 1.32406\nH 1.32414\nL 1.32363\nC 1.32414\nSMT within chart range · 1 confirmed · 0 candidates · 2 invalidated"
+      },
+      "actualCutoff": "110 / 264 2026-11-13T09:10:00.000Z",
+      "packet": {
+        "status": 200,
+        "keys": [
+          "version",
+          "rules",
+          "events",
+          "alerts",
+          "authority"
+        ],
+        "rules": [
+          3,
+          0,
+          0.5,
+          1
+        ],
+        "events": [
+          {
+            "id": "bullish:1794537900:1794539100:1794537900:1794539100",
+            "direction": "bullish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.10564,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.10576,
+                "confirmed_at": 1794540300
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.32328,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.32313,
+                "confirmed_at": 1794540300
+              }
+            },
+            "confirmed_at": 1794540600,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794540600
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794548700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794540300,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794540300,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794540600,
+            "confirmation_bar_time": 1794540300
+          },
+          {
+            "id": "bearish:1794538800:1794542400:1794538800:1794542400",
+            "direction": "bearish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.1061,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.10637,
+                "confirmed_at": 1794543600
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.32379,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.32367,
+                "confirmed_at": 1794543600
+              }
+            },
+            "confirmed_at": 1794543900,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794543900
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794553500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794543600,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794543600,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794543900,
+            "confirmation_bar_time": 1794543600
+          },
+          {
+            "id": "bullish:1794556800:1794559500:1794556800:1794559500",
+            "direction": "bullish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.10568,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.10557,
+                "confirmed_at": 1794560700
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.32277,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.32297,
+                "confirmed_at": 1794560700
+              }
+            },
+            "confirmed_at": 1794561000,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794560700
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794561000
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794560700,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794560700,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794561000,
+            "confirmation_bar_time": 1794560700
+          }
+        ]
+      }
+    }
+  },
+  {
+    "topic": "smt",
+    "value": {
+      "variant": "confirm-1",
+      "cutoff": "2026-11-13T09:15:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 111,
+              "tail": [
+                {
+                  "open": 1.10628,
+                  "high": 1.10647,
+                  "low": 1.10603,
+                  "close": 1.10644,
+                  "time": 1794560700
+                },
+                {
+                  "open": 1.10646,
+                  "high": 1.10648,
+                  "low": 1.1061,
+                  "close": 1.10619,
+                  "time": 1794561000
+                }
+              ]
+            },
+            {
+              "type": "Candlestick",
+              "title": "GBPUSD",
+              "n": 111,
+              "tail": [
+                {
+                  "open": 1.32406,
+                  "high": 1.32414,
+                  "low": 1.32363,
+                  "close": 1.32414,
+                  "time": 1794560700
+                },
+                {
+                  "open": 1.32413,
+                  "high": 1.32428,
+                  "low": 1.3239,
+                  "close": 1.32398,
+                  "time": 1794561000
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10564,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.10576,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32328,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.32313,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.1061,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.10637,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32379,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.32367,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10568,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.10557,
+                  "time": 1794559500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32277,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.32297,
+                  "time": 1794559500
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 265.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 265.5,
+          "right": 1090,
+          "bottom": 680,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:10 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10646\nH 1.10648\nL 1.10610\nC 1.10619\nGBPUSD\nO 1.32413\nH 1.32428\nL 1.32390\nC 1.32398\nSMT within chart range · 1 confirmed · 0 candidates · 2 invalidated"
+      },
+      "actualCutoff": "111 / 264 2026-11-13T09:15:00.000Z",
+      "packet": {
+        "status": 200,
+        "keys": [
+          "version",
+          "rules",
+          "events",
+          "alerts",
+          "authority"
+        ],
+        "rules": [
+          3,
+          0,
+          0.5,
+          1
+        ],
+        "events": [
+          {
+            "id": "bullish:1794537900:1794539100:1794537900:1794539100",
+            "direction": "bullish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.10564,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.10576,
+                "confirmed_at": 1794540300
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.32328,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.32313,
+                "confirmed_at": 1794540300
+              }
+            },
+            "confirmed_at": 1794540600,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794540600
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794548700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794540300,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794540300,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794540600,
+            "confirmation_bar_time": 1794540300
+          },
+          {
+            "id": "bearish:1794538800:1794542400:1794538800:1794542400",
+            "direction": "bearish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.1061,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.10637,
+                "confirmed_at": 1794543600
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.32379,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.32367,
+                "confirmed_at": 1794543600
+              }
+            },
+            "confirmed_at": 1794543900,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794543900
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794553500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794543600,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794543600,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794543900,
+            "confirmation_bar_time": 1794543600
+          },
+          {
+            "id": "bullish:1794556800:1794559500:1794556800:1794559500",
+            "direction": "bullish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.10568,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.10557,
+                "confirmed_at": 1794560700
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.32277,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.32297,
+                "confirmed_at": 1794560700
+              }
+            },
+            "confirmed_at": 1794561000,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794560700
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794561000
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794560700,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794560700,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794561000,
+            "confirmation_bar_time": 1794560700
+          }
+        ]
+      }
+    }
+  },
+  {
+    "topic": "smt",
+    "value": {
+      "variant": "confirm-1",
+      "cutoff": "2026-11-13T09:20:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 112,
+              "tail": [
+                {
+                  "open": 1.10646,
+                  "high": 1.10648,
+                  "low": 1.1061,
+                  "close": 1.10619,
+                  "time": 1794561000
+                },
+                {
+                  "open": 1.1062,
+                  "high": 1.10632,
+                  "low": 1.10606,
+                  "close": 1.10608,
+                  "time": 1794561300
+                }
+              ]
+            },
+            {
+              "type": "Candlestick",
+              "title": "GBPUSD",
+              "n": 112,
+              "tail": [
+                {
+                  "open": 1.32413,
+                  "high": 1.32428,
+                  "low": 1.3239,
+                  "close": 1.32398,
+                  "time": 1794561000
+                },
+                {
+                  "open": 1.32399,
+                  "high": 1.32421,
+                  "low": 1.32387,
+                  "close": 1.3239,
+                  "time": 1794561300
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10564,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.10576,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32328,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.32313,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.1061,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.10637,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32379,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.32367,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10568,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.10557,
+                  "time": 1794559500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32277,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.32297,
+                  "time": 1794559500
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 265.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 265.5,
+          "right": 1090,
+          "bottom": 680,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:15 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10620\nH 1.10632\nL 1.10606\nC 1.10608\nGBPUSD\nO 1.32399\nH 1.32421\nL 1.32387\nC 1.32390\nSMT within chart range · 1 confirmed · 0 candidates · 2 invalidated"
+      },
+      "actualCutoff": "112 / 264 2026-11-13T09:20:00.000Z",
+      "packet": {
+        "status": 200,
+        "keys": [
+          "version",
+          "rules",
+          "events",
+          "alerts",
+          "authority"
+        ],
+        "rules": [
+          3,
+          0,
+          0.5,
+          1
+        ],
+        "events": [
+          {
+            "id": "bullish:1794537900:1794539100:1794537900:1794539100",
+            "direction": "bullish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.10564,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.10576,
+                "confirmed_at": 1794540300
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.32328,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.32313,
+                "confirmed_at": 1794540300
+              }
+            },
+            "confirmed_at": 1794540600,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794540600
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794548700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794540300,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794540300,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794540600,
+            "confirmation_bar_time": 1794540300
+          },
+          {
+            "id": "bearish:1794538800:1794542400:1794538800:1794542400",
+            "direction": "bearish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.1061,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.10637,
+                "confirmed_at": 1794543600
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.32379,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.32367,
+                "confirmed_at": 1794543600
+              }
+            },
+            "confirmed_at": 1794543900,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794543900
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794553500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794543600,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794543600,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794543900,
+            "confirmation_bar_time": 1794543600
+          },
+          {
+            "id": "bullish:1794556800:1794559500:1794556800:1794559500",
+            "direction": "bullish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.10568,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.10557,
+                "confirmed_at": 1794560700
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.32277,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.32297,
+                "confirmed_at": 1794560700
+              }
+            },
+            "confirmed_at": 1794561000,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794560700
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794561000
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794560700,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794560700,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794561000,
+            "confirmation_bar_time": 1794560700
+          }
+        ]
+      }
+    }
+  },
+  {
+    "topic": "smt",
+    "value": {
+      "variant": "confirm-1",
+      "cutoff": "2026-11-13T09:25:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 113,
+              "tail": [
+                {
+                  "open": 1.1062,
+                  "high": 1.10632,
+                  "low": 1.10606,
+                  "close": 1.10608,
+                  "time": 1794561300
+                },
+                {
+                  "open": 1.10605,
+                  "high": 1.10619,
+                  "low": 1.10595,
+                  "close": 1.10605,
+                  "time": 1794561600
+                }
+              ]
+            },
+            {
+              "type": "Candlestick",
+              "title": "GBPUSD",
+              "n": 113,
+              "tail": [
+                {
+                  "open": 1.32399,
+                  "high": 1.32421,
+                  "low": 1.32387,
+                  "close": 1.3239,
+                  "time": 1794561300
+                },
+                {
+                  "open": 1.3239,
+                  "high": 1.32391,
+                  "low": 1.32362,
+                  "close": 1.32365,
+                  "time": 1794561600
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10564,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.10576,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32328,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.32313,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.1061,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.10637,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32379,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.32367,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10568,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.10557,
+                  "time": 1794559500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32277,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.32297,
+                  "time": 1794559500
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 265.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 265.5,
+          "right": 1090,
+          "bottom": 680,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:20 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10605\nH 1.10619\nL 1.10595\nC 1.10605\nGBPUSD\nO 1.32390\nH 1.32391\nL 1.32362\nC 1.32365\nSMT within chart range · 1 confirmed · 0 candidates · 2 invalidated"
+      },
+      "actualCutoff": "113 / 264 2026-11-13T09:25:00.000Z",
+      "packet": {
+        "status": 200,
+        "keys": [
+          "version",
+          "rules",
+          "events",
+          "alerts",
+          "authority"
+        ],
+        "rules": [
+          3,
+          0,
+          0.5,
+          1
+        ],
+        "events": [
+          {
+            "id": "bullish:1794537900:1794539100:1794537900:1794539100",
+            "direction": "bullish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.10564,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.10576,
+                "confirmed_at": 1794540300
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.32328,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.32313,
+                "confirmed_at": 1794540300
+              }
+            },
+            "confirmed_at": 1794540600,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794540600
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794548700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794540300,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794540300,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794540600,
+            "confirmation_bar_time": 1794540300
+          },
+          {
+            "id": "bearish:1794538800:1794542400:1794538800:1794542400",
+            "direction": "bearish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.1061,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.10637,
+                "confirmed_at": 1794543600
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.32379,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.32367,
+                "confirmed_at": 1794543600
+              }
+            },
+            "confirmed_at": 1794543900,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794543900
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794553500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794543600,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794543600,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794543900,
+            "confirmation_bar_time": 1794543600
+          },
+          {
+            "id": "bullish:1794556800:1794559500:1794556800:1794559500",
+            "direction": "bullish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.10568,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.10557,
+                "confirmed_at": 1794560700
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.32277,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.32297,
+                "confirmed_at": 1794560700
+              }
+            },
+            "confirmed_at": 1794561000,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794560700
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794561000
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794560700,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794560700,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794561000,
+            "confirmation_bar_time": 1794560700
+          }
+        ]
+      }
+    }
+  },
+  {
+    "topic": "smt",
+    "value": {
+      "variant": "confirm-1",
+      "cutoff": "2026-11-13T09:30:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 114,
+              "tail": [
+                {
+                  "open": 1.10605,
+                  "high": 1.10619,
+                  "low": 1.10595,
+                  "close": 1.10605,
+                  "time": 1794561600
+                },
+                {
+                  "open": 1.10603,
+                  "high": 1.10607,
+                  "low": 1.10594,
+                  "close": 1.10599,
+                  "time": 1794561900
+                }
+              ]
+            },
+            {
+              "type": "Candlestick",
+              "title": "GBPUSD",
+              "n": 114,
+              "tail": [
+                {
+                  "open": 1.3239,
+                  "high": 1.32391,
+                  "low": 1.32362,
+                  "close": 1.32365,
+                  "time": 1794561600
+                },
+                {
+                  "open": 1.32364,
+                  "high": 1.32375,
+                  "low": 1.32356,
+                  "close": 1.32359,
+                  "time": 1794561900
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10564,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.10576,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32328,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.32313,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.1061,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.10637,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32379,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.32367,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10568,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.10557,
+                  "time": 1794559500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32277,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.32297,
+                  "time": 1794559500
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 265.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 265.5,
+          "right": 1090,
+          "bottom": 680,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:25 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10603\nH 1.10607\nL 1.10594\nC 1.10599\nGBPUSD\nO 1.32364\nH 1.32375\nL 1.32356\nC 1.32359\nSMT within chart range · 1 confirmed · 0 candidates · 2 invalidated"
+      },
+      "actualCutoff": "114 / 264 2026-11-13T09:30:00.000Z",
+      "packet": {
+        "status": 200,
+        "keys": [
+          "version",
+          "rules",
+          "events",
+          "alerts",
+          "authority"
+        ],
+        "rules": [
+          3,
+          0,
+          0.5,
+          1
+        ],
+        "events": [
+          {
+            "id": "bullish:1794537900:1794539100:1794537900:1794539100",
+            "direction": "bullish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.10564,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.10576,
+                "confirmed_at": 1794540300
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.32328,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.32313,
+                "confirmed_at": 1794540300
+              }
+            },
+            "confirmed_at": 1794540600,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794540600
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794548700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794540300,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794540300,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794540600,
+            "confirmation_bar_time": 1794540300
+          },
+          {
+            "id": "bearish:1794538800:1794542400:1794538800:1794542400",
+            "direction": "bearish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.1061,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.10637,
+                "confirmed_at": 1794543600
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.32379,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.32367,
+                "confirmed_at": 1794543600
+              }
+            },
+            "confirmed_at": 1794543900,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794543900
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794553500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794543600,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794543600,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794543900,
+            "confirmation_bar_time": 1794543600
+          },
+          {
+            "id": "bullish:1794556800:1794559500:1794556800:1794559500",
+            "direction": "bullish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.10568,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.10557,
+                "confirmed_at": 1794560700
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.32277,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.32297,
+                "confirmed_at": 1794560700
+              }
+            },
+            "confirmed_at": 1794561000,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794560700
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794561000
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794560700,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794560700,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794561000,
+            "confirmation_bar_time": 1794560700
+          },
+          {
+            "id": "bearish:1794553200:1794561000:1794553200:1794561000",
+            "direction": "bearish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794553200,
+                "price": 1.10726,
+                "confirmed_at": 1794554400
+              },
+              "current": {
+                "time": 1794561000,
+                "price": 1.10648,
+                "confirmed_at": 1794562200
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794553200,
+                "price": 1.3242,
+                "confirmed_at": 1794554400
+              },
+              "current": {
+                "time": 1794561000,
+                "price": 1.32428,
+                "confirmed_at": 1794562200
+              }
+            },
+            "confirmed_at": null,
+            "status": "SMT_CANDIDATE",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794562200
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794562200,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794562200,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": null,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": null,
+            "confirmation_bar_time": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "topic": "smt",
+    "value": {
+      "variant": "confirm-1",
+      "cutoff": "2026-11-13T09:35:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 115,
+              "tail": [
+                {
+                  "open": 1.10603,
+                  "high": 1.10607,
+                  "low": 1.10594,
+                  "close": 1.10599,
+                  "time": 1794561900
+                },
+                {
+                  "open": 1.106,
+                  "high": 1.10606,
+                  "low": 1.10551,
+                  "close": 1.10561,
+                  "time": 1794562200
+                }
+              ]
+            },
+            {
+              "type": "Candlestick",
+              "title": "GBPUSD",
+              "n": 115,
+              "tail": [
+                {
+                  "open": 1.32364,
+                  "high": 1.32375,
+                  "low": 1.32356,
+                  "close": 1.32359,
+                  "time": 1794561900
+                },
+                {
+                  "open": 1.32358,
+                  "high": 1.32366,
+                  "low": 1.32308,
+                  "close": 1.32315,
+                  "time": 1794562200
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10564,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.10576,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32328,
+                  "time": 1794537900
+                },
+                {
+                  "value": 1.32313,
+                  "time": 1794539100
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.1061,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.10637,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32379,
+                  "time": 1794538800
+                },
+                {
+                  "value": 1.32367,
+                  "time": 1794542400
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10568,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.10557,
+                  "time": 1794559500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.32277,
+                  "time": 1794556800
+                },
+                {
+                  "value": 1.32297,
+                  "time": 1794559500
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.10726,
+                  "time": 1794553200
+                },
+                {
+                  "value": 1.10648,
+                  "time": 1794561000
+                }
+              ]
+            },
+            {
+              "type": "Line",
+              "title": "",
+              "n": 2,
+              "tail": [
+                {
+                  "value": 1.3242,
+                  "time": 1794553200
+                },
+                {
+                  "value": 1.32428,
+                  "time": 1794561000
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 265.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 265.5,
+          "right": 1090,
+          "bottom": 680,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:30 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10600\nH 1.10606\nL 1.10551\nC 1.10561\nGBPUSD\nO 1.32358\nH 1.32366\nL 1.32308\nC 1.32315\nSMT within chart range · 2 confirmed · 0 candidates · 2 invalidated"
+      },
+      "actualCutoff": "115 / 264 2026-11-13T09:35:00.000Z",
+      "packet": {
+        "status": 200,
+        "keys": [
+          "version",
+          "rules",
+          "events",
+          "alerts",
+          "authority"
+        ],
+        "rules": [
+          3,
+          0,
+          0.5,
+          1
+        ],
+        "events": [
+          {
+            "id": "bullish:1794537900:1794539100:1794537900:1794539100",
+            "direction": "bullish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.10564,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.10576,
+                "confirmed_at": 1794540300
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.32328,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.32313,
+                "confirmed_at": 1794540300
+              }
+            },
+            "confirmed_at": 1794540600,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794540600
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794548700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794540300,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794540300,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794540600,
+            "confirmation_bar_time": 1794540300
+          },
+          {
+            "id": "bearish:1794538800:1794542400:1794538800:1794542400",
+            "direction": "bearish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.1061,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.10637,
+                "confirmed_at": 1794543600
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.32379,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.32367,
+                "confirmed_at": 1794543600
+              }
+            },
+            "confirmed_at": 1794543900,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794543900
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794553500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794543600,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794543600,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794543900,
+            "confirmation_bar_time": 1794543600
+          },
+          {
+            "id": "bullish:1794556800:1794559500:1794556800:1794559500",
+            "direction": "bullish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.10568,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.10557,
+                "confirmed_at": 1794560700
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.32277,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.32297,
+                "confirmed_at": 1794560700
+              }
+            },
+            "confirmed_at": 1794561000,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794560700
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794561000
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794560700,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794560700,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794561000,
+            "confirmation_bar_time": 1794560700
+          },
+          {
+            "id": "bearish:1794553200:1794561000:1794553200:1794561000",
+            "direction": "bearish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794553200,
+                "price": 1.10726,
+                "confirmed_at": 1794554400
+              },
+              "current": {
+                "time": 1794561000,
+                "price": 1.10648,
+                "confirmed_at": 1794562200
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794553200,
+                "price": 1.3242,
+                "confirmed_at": 1794554400
+              },
+              "current": {
+                "time": 1794561000,
+                "price": 1.32428,
+                "confirmed_at": 1794562200
+              }
+            },
+            "confirmed_at": 1794562500,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794562200
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794562500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794562200,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794562200,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794562500,
+            "confirmation_bar_time": 1794562200
+          }
+        ]
+      }
+    }
+  },
+  {
+    "topic": "smt",
+    "value": {
+      "variant": "confirm-1",
+      "cutoff": "2026-11-13T09:40:00.000Z",
+      "drawn": {
+        "chart": [
+          [
+            {
+              "type": "Candlestick",
+              "title": "",
+              "n": 116,
+              "tail": [
+                {
+                  "open": 1.106,
+                  "high": 1.10606,
+                  "low": 1.10551,
+                  "close": 1.10561,
+                  "time": 1794562200
+                },
+                {
+                  "open": 1.10559,
+                  "high": 1.10582,
+                  "low": 1.10557,
+                  "close": 1.10566,
+                  "time": 1794562500
+                }
+              ]
+            },
+            {
+              "type": "Candlestick",
+              "title": "GBPUSD",
+              "n": 116,
+              "tail": [
+                {
+                  "open": 1.32358,
+                  "high": 1.32366,
+                  "low": 1.32308,
+                  "close": 1.32315,
+                  "time": 1794562200
+                },
+                {
+                  "open": 1.32312,
+                  "high": 1.32352,
+                  "low": 1.32306,
+                  "close": 1.32341,
+                  "time": 1794562500
+                }
+              ]
+            }
+          ]
+        ],
+        "plot": {
+          "x": 109,
+          "y": 265.5,
+          "width": 981,
+          "height": 414.5,
+          "top": 265.5,
+          "right": 1090,
+          "bottom": 680,
+          "left": 109
+        },
+        "legend": "M5\n13 Nov 2026, 09:35 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10559\nH 1.10582\nL 1.10557\nC 1.10566\nGBPUSD\nO 1.32312\nH 1.32352\nL 1.32306\nC 1.32341"
+      },
+      "actualCutoff": "116 / 264 2026-11-13T09:40:00.000Z",
+      "packet": {
+        "status": 200,
+        "keys": [
+          "version",
+          "rules",
+          "events",
+          "alerts",
+          "authority"
+        ],
+        "rules": [
+          3,
+          0,
+          0.5,
+          1
+        ],
+        "events": [
+          {
+            "id": "bullish:1794537900:1794539100:1794537900:1794539100",
+            "direction": "bullish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.10564,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.10576,
+                "confirmed_at": 1794540300
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794537900,
+                "price": 1.32328,
+                "confirmed_at": 1794539100
+              },
+              "current": {
+                "time": 1794539100,
+                "price": 1.32313,
+                "confirmed_at": 1794540300
+              }
+            },
+            "confirmed_at": 1794540600,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794540300
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794540600
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794548700
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794540300,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794540300,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794540600,
+            "confirmation_bar_time": 1794540300
+          },
+          {
+            "id": "bearish:1794538800:1794542400:1794538800:1794542400",
+            "direction": "bearish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.1061,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.10637,
+                "confirmed_at": 1794543600
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794538800,
+                "price": 1.32379,
+                "confirmed_at": 1794540000
+              },
+              "current": {
+                "time": 1794542400,
+                "price": 1.32367,
+                "confirmed_at": 1794543600
+              }
+            },
+            "confirmed_at": 1794543900,
+            "status": "SMT_INVALIDATED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794543600
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794543900
+              },
+              {
+                "status": "SMT_INVALIDATED",
+                "time": 1794553500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794543600,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794543600,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794543900,
+            "confirmation_bar_time": 1794543600
+          },
+          {
+            "id": "bullish:1794556800:1794559500:1794556800:1794559500",
+            "direction": "bullish",
+            "leader": "primary",
+            "primary": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.10568,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.10557,
+                "confirmed_at": 1794560700
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794556800,
+                "price": 1.32277,
+                "confirmed_at": 1794558000
+              },
+              "current": {
+                "time": 1794559500,
+                "price": 1.32297,
+                "confirmed_at": 1794560700
+              }
+            },
+            "confirmed_at": 1794561000,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794560700
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794561000
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794560700,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794560700,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794561000,
+            "confirmation_bar_time": 1794560700
+          },
+          {
+            "id": "bearish:1794553200:1794561000:1794553200:1794561000",
+            "direction": "bearish",
+            "leader": "comparison",
+            "primary": {
+              "previous": {
+                "time": 1794553200,
+                "price": 1.10726,
+                "confirmed_at": 1794554400
+              },
+              "current": {
+                "time": 1794561000,
+                "price": 1.10648,
+                "confirmed_at": 1794562200
+              }
+            },
+            "comparison": {
+              "previous": {
+                "time": 1794553200,
+                "price": 1.3242,
+                "confirmed_at": 1794554400
+              },
+              "current": {
+                "time": 1794561000,
+                "price": 1.32428,
+                "confirmed_at": 1794562200
+              }
+            },
+            "confirmed_at": 1794562500,
+            "status": "SMT_CONFIRMED",
+            "transitions": [
+              {
+                "status": "SMT_CANDIDATE",
+                "time": 1794562200
+              },
+              {
+                "status": "SMT_CONFIRMED",
+                "time": 1794562500
+              }
+            ],
+            "timing": {
+              "pivot_right_bars": 3,
+              "all_pivots_confirmed_at": 1794562200,
+              "alignment_window_bars": 0,
+              "matching_closed_at": 1794562200,
+              "matching_wait_seconds": 0,
+              "required_shared_confirmation_bars": 1,
+              "confirmation_wait_seconds": 300,
+              "reason": "Confirm all four pivots, close the UTC matching window, then wait for the configured shared closed bars."
+            },
+            "available_at": 1794562500,
+            "confirmation_bar_time": 1794562200
+          }
+        ]
+      }
+    }
+  },
+  {
+    "topic": "completed",
+    "value": {
+      "at": "2026-12-02T14:40:56.712Z",
+      "browser": "159.0.8154.6"
+    }
+  }
+]

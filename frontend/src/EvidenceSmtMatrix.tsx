@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   CheckSquare,
@@ -9,12 +9,11 @@ import {
   RefreshCw,
   ShieldCheck,
   Square,
-  TrendingDown,
   TrendingUp,
   Zap,
 } from 'lucide-react';
 import { api } from './api';
-import { Badge, Empty, Notice, Spinner } from './components';
+import { Badge, Notice, Spinner } from './components';
 import {
   ConfluenceGauge,
   DataTable,
@@ -23,11 +22,11 @@ import {
   TimeframeChips,
 } from './ObsidianComponents';
 import type { SignalRecord } from './SignalExplorer';
-import type { Candle, ChartSource, Overview, Plan, SymbolName, Timeframe } from './types';
+import type { Candle, Overview, Plan, Timeframe } from './types';
 
 interface EvidenceSmtMatrixProps {
   onRecordDecision?: (seed?: Partial<Plan>) => void;
-  onOpenChart?: (location: { symbol: SymbolName; timeframe: Timeframe }) => void;
+  onOpenChart?: (location: { brokerSymbol: string; timeframe: Timeframe; source: 'MT5' }) => void;
   onOpenSignal?: (ref: { event_key: string; status: SignalRecord['status'] }) => void;
 }
 
@@ -46,7 +45,7 @@ function getActiveKillZone(now: Date): {
   active: boolean;
 } {
   const utcMins = now.getUTCHours() * 60 + now.getUTCMinutes();
-  if (utcMins >= 0 && utcMins < 300) {
+  if (now.getUTCDay() !== 0 && now.getUTCDay() !== 6 && utcMins < 300) {
     const e = utcMins;
     return {
       name: 'Asian Range',
@@ -55,7 +54,7 @@ function getActiveKillZone(now: Date): {
       active: true,
     };
   }
-  if (utcMins >= 480 && utcMins < 630) {
+  if (now.getUTCDay() !== 0 && now.getUTCDay() !== 6 && utcMins >= 480 && utcMins < 630) {
     const e = utcMins - 480;
     return {
       name: 'London Open',
@@ -64,7 +63,7 @@ function getActiveKillZone(now: Date): {
       active: true,
     };
   }
-  if (utcMins >= 780 && utcMins < 960) {
+  if (now.getUTCDay() !== 0 && now.getUTCDay() !== 6 && utcMins >= 780 && utcMins < 960) {
     const e = utcMins - 780;
     return {
       name: 'NY AM KillZone',
@@ -99,7 +98,31 @@ function pearsonCorrelation(a: number[], b: number[]): number | null {
     denY += dy * dy;
   }
   const denom = Math.sqrt(denX * denY);
-  return denom === 0 ? 0 : num / denom;
+  return denom === 0 ? null : num / denom;
+}
+
+function alignedReturnCorrelation(primary: Candle[], comparison: Candle[]): number | null {
+  const comparisonByTime = new Map(comparison.map(bar => [bar.time, bar.close]));
+  const pairs = primary.flatMap(bar => {
+    const peer = comparisonByTime.get(bar.time);
+    return peer && bar.close > 0 ? [[bar.close, peer]] : [];
+  });
+  return pearsonCorrelation(
+    pairs.slice(1).map(([a], index) => Math.log(a / pairs[index][0])),
+    pairs.slice(1).map(([, b], index) => Math.log(b / pairs[index][1])),
+  );
+}
+
+function priceChange(candles: Candle[]): number | null {
+  const first = candles[0];
+  const last = candles.at(-1);
+  return first && last && first.open > 0 ? (last.close / first.open - 1) * 100 : null;
+}
+
+function PriceDelta({value}: {value: number | null}) {
+  return <span className={value == null ? 'muted' : value < 0 ? 'negative' : 'positive'}>
+    {value == null ? '—' : `${value > 0 ? '+' : ''}${value.toFixed(2)}%`}
+  </span>;
 }
 
 function MiniCandlesSvg({
@@ -135,7 +158,7 @@ function MiniCandlesSvg({
       {slice.map((bar, idx) => {
         const cx = idx * step + step / 2;
         const bull = bar.close >= bar.open;
-        const color = bull ? accentColor : '#f87171';
+        const color = bull ? accentColor : 'var(--tf-bear)';
         const yHigh = toY(bar.high);
         const yLow = toY(bar.low);
         const yOpen = toY(bar.open);
@@ -159,13 +182,16 @@ export default function EvidenceSmtMatrix({
   onOpenSignal,
 }: EvidenceSmtMatrixProps) {
   const [timeframe, setTimeframe] = useState<Timeframe>('M5');
-  const [source, setSource] = useState<ChartSource>('MT5');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   const [overview, setOverview] = useState<Overview | null>(null);
   const [indicators, setIndicators] = useState<{ id: string; label: string }[]>([]);
   const [signals, setSignals] = useState<SignalRecord[]>([]);
+  const [brokerPrimary, setBrokerPrimary] = useState('EURUSD');
+  const [revision, setRevision] = useState(0);
+  const [marketWarning, setMarketWarning] = useState('');
+  const [now, setNow] = useState(() => new Date());
   const [eurCandles, setEurCandles] = useState<Candle[]>([]);
   const [gbpCandles, setGbpCandles] = useState<Candle[]>([]);
   const [usdjpyCandles, setUsdjpyCandles] = useState<Candle[]>([]);
@@ -176,28 +202,28 @@ export default function EvidenceSmtMatrix({
       label: 'HTF Bias Aligned',
       tag: 'Daily / H4',
       description: 'Higher-timeframe order block or structure direction verified.',
-      checked: true,
+      checked: false,
     },
     {
       id: 'smt-div',
       label: 'SMT Divergence Confirmed',
       tag: 'EUR / GBP',
       description: 'Correlated pair divergence detected on closed candles.',
-      checked: true,
+      checked: false,
     },
     {
       id: 'kill-zone',
       label: 'Kill Zone Timing Validated',
       tag: 'Session',
       description: 'Displacement initiated inside London or NY AM Kill Zone.',
-      checked: true,
+      checked: false,
     },
     {
       id: 'liq-sweep',
       label: 'Liquidity Sweep Completed',
       tag: 'SSL / BSL',
       description: 'Prior session extreme swept before displacement.',
-      checked: true,
+      checked: false,
     },
     {
       id: 'mss',
@@ -208,154 +234,74 @@ export default function EvidenceSmtMatrix({
     },
   ]);
 
-  const loadMatrix = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const [ovRes, indRes, sigRes] = await Promise.allSettled([
-        api.overview(),
-        api.get<{ id: string; label: string }[]>('/indicators'),
-        api.get<{ items: SignalRecord[]; total: number }>('/indicators/signals?limit=25'),
-      ]);
-
-      if (ovRes.status === 'fulfilled') setOverview(ovRes.value);
-      if (indRes.status === 'fulfilled') setIndicators(indRes.value);
-      if (sigRes.status === 'fulfilled') setSignals(sigRes.value.items ?? []);
-
-      // Try primary source, fallback to DEMO if MT5 unavailable
-      let activeSource: ChartSource = source;
-      let eurRes = await api.candles('EURUSD', timeframe, activeSource, 60).catch(() => null);
-      if (!eurRes && activeSource === 'MT5') {
-        activeSource = 'DEMO';
-        eurRes = await api.candles('EURUSD', timeframe, 'DEMO', 60).catch(() => null);
-        if (eurRes) setSource('DEMO');
-      }
-      const [gbpRes, jpyRes] = await Promise.all([
-        api.candles('GBPUSD', timeframe, activeSource, 60).catch(() => null),
-        api.candles('USDJPY', timeframe, activeSource, 60).catch(() => null),
-      ]);
-
-      setEurCandles(eurRes?.candles ?? []);
-      setGbpCandles(gbpRes?.candles ?? []);
-      setUsdjpyCandles(jpyRes?.candles ?? []);
-
-      if (
-        ovRes.status === 'rejected' &&
-        indRes.status === 'rejected' &&
-        !eurRes
-      ) {
-        setError('Unable to reach local TradeForge API. Start the API server to inspect live SMT evidence.');
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load SMT matrix');
-    } finally {
-      setLoading(false);
-    }
-  }, [timeframe, source]);
+  const loadMatrix = () => setRevision(value => value + 1);
 
   useEffect(() => {
-    void loadMatrix();
-  }, [loadMatrix]);
+    let active = true;
+    setLoading(true);
+    setError('');
+    setMarketWarning('');
+    async function load() {
+      const market = api.brokerSymbols().catch(() => []).then(async instruments => {
+        const names = ['EURUSD', 'GBPUSD', 'USDJPY'].map(name =>
+          instruments.find(item => item.name.toUpperCase() === name)?.name ??
+          instruments.find(item => item.name.toUpperCase().startsWith(name))?.name ?? name
+        );
+        const candles = await Promise.allSettled(names.map(name => api.candles(name, timeframe, 'MT5', 60)));
+        return {names, candles};
+      });
+      const [overviewResult, catalog, saved, {names, candles}] = await Promise.all([
+        api.overview().catch(() => null),
+        api.get<{id: string; label: string}[]>('/indicators').catch(() => []),
+        api.get<{items: SignalRecord[]}>(`/indicators/signals?limit=12&timeframe=${timeframe}&source=MT5`)
+          .catch((error: Error) => ({error: error.message, items: []})),
+        market,
+      ]);
+      if (!active) return;
+      const [eur, gbp, jpy] = candles.map(result => result.status === 'fulfilled' ? result.value.candles : []);
+      setOverview(overviewResult);
+      setIndicators(catalog);
+      setSignals(saved.items);
+      setError('error' in saved ? String(saved.error) : '');
+      setBrokerPrimary(names[0]);
+      setEurCandles(eur);
+      setGbpCandles(gbp);
+      setUsdjpyCandles(jpy);
+      setMarketWarning(candles.some((result, i) => result.status === 'rejected' || ![eur, gbp, jpy][i].length)
+        ? 'MT5 candles are unavailable for one or more instruments.' : '');
+      setLoading(false);
+    }
+    void load();
+    return () => {active = false;};
+  }, [timeframe, revision]);
 
-  const killZone = useMemo(() => getActiveKillZone(new Date()), []);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const killZone = getActiveKillZone(now);
 
-  const checkedCount = checklist.filter((c) => c.checked).length;
+  const checkedCount = checklist.filter(item => item.checked).length;
   const confluenceScore = Math.round((checkedCount / checklist.length) * 100);
 
-  const eurGbpCorr = useMemo(
-    () =>
-      pearsonCorrelation(
-        eurCandles.map((c) => c.close),
-        gbpCandles.map((c) => c.close)
-      ),
-    [eurCandles, gbpCandles]
-  );
+  const eurGbpCorr = useMemo(() => alignedReturnCorrelation(eurCandles, gbpCandles), [eurCandles, gbpCandles]);
+  const eurJpyCorr = useMemo(() => alignedReturnCorrelation(eurCandles, usdjpyCandles), [eurCandles, usdjpyCandles]);
+  const eurChange = priceChange(eurCandles);
+  const gbpChange = priceChange(gbpCandles);
+  const jpyChange = priceChange(usdjpyCandles);
+  const displaySignals = loading ? [] : signals;
+  const confirmed = displaySignals.find(signal => signal.status === 'SMT_CONFIRMED');
 
-  const eurJpyCorr = useMemo(
-    () =>
-      pearsonCorrelation(
-        eurCandles.map((c) => c.close),
-        usdjpyCandles.map((c) => c.close)
-      ),
-    [eurCandles, usdjpyCandles]
-  );
-
-  const eurChange = useMemo(() => {
-    const first = eurCandles[0];
-    const last = eurCandles.at(-1);
-    return first && last ? ((last.close - first.open) / first.open) * 100 : 0;
-  }, [eurCandles]);
-
-  const gbpChange = useMemo(() => {
-    const first = gbpCandles[0];
-    const last = gbpCandles.at(-1);
-    return first && last ? ((last.close - first.open) / first.open) * 100 : 0;
-  }, [gbpCandles]);
-
-  const jpyChange = useMemo(() => {
-    const first = usdjpyCandles[0];
-    const last = usdjpyCandles.at(-1);
-    return first && last ? ((last.close - first.open) / first.open) * 100 : 0;
-  }, [usdjpyCandles]);
-
-  const filteredSignals = useMemo(
-    () => signals.filter((s) => !timeframe || s.provenance.timeframe === timeframe),
-    [signals, timeframe]
-  );
-
-  const displaySignals = filteredSignals.length ? filteredSignals : signals;
-
-  const pairMatrixRows = useMemo(() => {
-    const rows: Record<string, React.ReactNode>[] = [
-      {
-        pairA: <strong>EURUSD</strong>,
-        pairB: <strong>GBPUSD</strong>,
-        corr: eurGbpCorr !== null ? `${(eurGbpCorr * 100).toFixed(1)}%` : '—',
-        divergence:
-          eurChange * gbpChange < 0 ? (
-            <StatusPill label="Diverging" tone="green" pulse />
-          ) : (
-            <StatusPill label="Aligned" tone="neutral" />
-          ),
-        deltaA: (
-          <span className={eurChange >= 0 ? 'positive' : 'negative'}>
-            {eurChange >= 0 ? '+' : ''}
-            {eurChange.toFixed(2)}%
-          </span>
-        ),
-        deltaB: (
-          <span className={gbpChange >= 0 ? 'positive' : 'negative'}>
-            {gbpChange >= 0 ? '+' : ''}
-            {gbpChange.toFixed(2)}%
-          </span>
-        ),
-      },
-      {
-        pairA: <strong>EURUSD</strong>,
-        pairB: <strong>USDJPY</strong>,
-        corr: eurJpyCorr !== null ? `${(eurJpyCorr * 100).toFixed(1)}%` : '—',
-        divergence:
-          eurChange * jpyChange > 0 ? (
-            <StatusPill label="Inverse Break" tone="amber" />
-          ) : (
-            <StatusPill label="Inverse Normal" tone="blue" />
-          ),
-        deltaA: (
-          <span className={eurChange >= 0 ? 'positive' : 'negative'}>
-            {eurChange >= 0 ? '+' : ''}
-            {eurChange.toFixed(2)}%
-          </span>
-        ),
-        deltaB: (
-          <span className={jpyChange >= 0 ? 'positive' : 'negative'}>
-            {jpyChange >= 0 ? '+' : ''}
-            {jpyChange.toFixed(2)}%
-          </span>
-        ),
-      },
-    ];
-    return rows;
-  }, [eurGbpCorr, eurJpyCorr, eurChange, gbpChange, jpyChange]);
+  const pairMatrixRows = [
+    {symbol: 'GBPUSD', correlation: eurGbpCorr, change: gbpChange},
+    {symbol: 'USDJPY', correlation: eurJpyCorr, change: jpyChange},
+  ].map(pair => ({
+    pairA: <strong>EURUSD</strong>,
+    pairB: <strong>{pair.symbol}</strong>,
+    corr: pair.correlation == null ? '—' : pair.correlation.toFixed(2),
+    deltaA: <PriceDelta value={eurChange}/>,
+    deltaB: <PriceDelta value={pair.change}/>,
+  }));
 
   const signalRows = useMemo(
     () =>
@@ -424,22 +370,21 @@ export default function EvidenceSmtMatrix({
   const lastJpy = usdjpyCandles.at(-1);
 
   return (
-    <div className="obsidian-page">
+    <div className="obsidian-page obsidian-evidence-page">
       {/* Context Strip & Actions */}
       <div className="obsidian-header-strip">
         <div className="obsidian-header-title-group">
           <div className="obsidian-header-badges">
             <Badge tone="green">SMT ENGINE · {indicators.length} INDICATORS</Badge>
             <StatusPill
-              label={source === 'DEMO' ? 'DEMO FALLBACK' : `${source} FEED`}
-              tone={source === 'DEMO' ? 'amber' : 'green'}
-              pulse
+              label={loading ? 'Loading MT5 candles' : marketWarning ? 'MT5 coverage incomplete' : 'MT5 closed candles'}
+              tone={loading || marketWarning ? 'amber' : 'green'}
             />
             <span className="mono muted">
               Correlated Asset Divergence &amp; Institutional Confluence
             </span>
           </div>
-          <h1>Institutional Evidence &amp; Smart Money Technique (SMT) Matrix</h1>
+          <h1>Institutional Evidence &amp; SMT Matrix</h1>
         </div>
         <div className="obsidian-header-actions">
           <TimeframeChips
@@ -470,7 +415,7 @@ export default function EvidenceSmtMatrix({
                   symbol: 'EURUSD',
                   timeframe,
                   strategy: 'SMT Divergence',
-                  entry: lastEur ? lastEur.close.toFixed(5) : '',
+                  entry: !loading && lastEur ? lastEur.close.toFixed(5) : '',
                 })
               }
             >
@@ -494,10 +439,9 @@ export default function EvidenceSmtMatrix({
       <div className="obsidian-kpi-grid">
         <ConfluenceGauge
           score={confluenceScore}
-          label="Confluence Score"
-          status={confluenceScore >= 75 ? 'HIGH PROBABILITY' : 'DEVELOPING'}
+          label="Checklist Completion"
+          status="MANUAL REVIEW"
           factors={`${checkedCount} of ${checklist.length} Factors`}
-          biasLabel={eurChange >= gbpChange ? 'Bullish Bias' : 'Bearish Bias'}
         />
         <KpiCard
           label="Active Kill Zone"
@@ -509,20 +453,14 @@ export default function EvidenceSmtMatrix({
         />
         <KpiCard
           label="EUR / GBP Correlation"
-          value={eurGbpCorr !== null ? `${(eurGbpCorr * 100).toFixed(1)}%` : '—'}
-          change={`${eurChange >= 0 ? '+' : ''}${eurChange.toFixed(2)}%`}
-          changeTone={eurChange >= 0 ? 'bull' : 'bear'}
-          detail={
-            eurChange * gbpChange < 0
-              ? 'SMT Divergence Active'
-              : 'Correlated Price Flow'
-          }
-          icon={eurChange >= 0 ? <TrendingUp size={16} /> : <TrendingDown size={16} />}
+          value={loading || eurGbpCorr == null ? '—' : eurGbpCorr.toFixed(2)}
+          detail="Returns from matching closed bars"
+          icon={<TrendingUp size={16} />}
         />
         <KpiCard
           label="Saved Trade Plans"
           value={String(overview?.analytics.active_plans ?? '—')}
-          change={`${overview?.analytics.trades ?? 0} Total`}
+          change={overview ? `${overview.analytics.trades} Total` : undefined}
           changeTone="neutral"
           detail={
             overview?.analytics.expectancy_r != null
@@ -541,14 +479,14 @@ export default function EvidenceSmtMatrix({
             <div className="obsidian-panel-head">
               <div className="obsidian-panel-title">
                 <Layers size={16} />
-                <span>Synchronized Tri-Asset Comparison ({timeframe})</span>
+                <span>Tri-Asset Comparison ({timeframe})</span>
               </div>
               <div className="obsidian-header-actions">
                 {onOpenChart && (
                   <button
                     type="button"
                     className="small-tool"
-                    onClick={() => onOpenChart({ symbol: 'EURUSD', timeframe })}
+                    onClick={() => onOpenChart({ brokerSymbol: brokerPrimary, timeframe, source: 'MT5' })}
                   >
                     Open in Chart
                   </button>
@@ -556,6 +494,13 @@ export default function EvidenceSmtMatrix({
               </div>
             </div>
 
+            {confirmed && <div className="obsidian-signal-banner">
+              <Zap size={15} aria-hidden="true"/>
+              <strong>{confirmed.direction === 'bullish' ? 'Bullish' : 'Bearish'} SMT confirmed - {confirmed.provenance.primary.symbol} / {confirmed.provenance.comparison.symbol}</strong>
+              {onOpenSignal && <button type="button" className="small-tool"
+                onClick={() => onOpenSignal({event_key: confirmed.event_key, status: confirmed.status})}>Inspect signal</button>}
+            </div>}
+            {marketWarning && <p role="status" className="obsidian-feed-message">{marketWarning}</p>}
             {loading ? (
               <div className="obsidian-table-state" role="status">
                 <Spinner />
@@ -566,34 +511,25 @@ export default function EvidenceSmtMatrix({
                 <div className="obsidian-mini-chart-card">
                   <div className="obsidian-panel-head">
                     <strong>EURUSD</strong>
-                    <span className={`mono ${eurChange >= 0 ? 'positive' : 'negative'}`}>
-                      {lastEur ? lastEur.close.toFixed(5) : '—'} ({eurChange >= 0 ? '+' : ''}
-                      {eurChange.toFixed(2)}%)
-                    </span>
+                    <span className="mono">{lastEur?.close.toFixed(5) ?? '—'} <PriceDelta value={eurChange}/></span>
                   </div>
-                  <MiniCandlesSvg candles={eurCandles} accentColor="#36d6ad" />
+                  <MiniCandlesSvg candles={eurCandles} accentColor="var(--tf-bull)" />
                 </div>
 
                 <div className="obsidian-mini-chart-card">
                   <div className="obsidian-panel-head">
                     <strong>GBPUSD</strong>
-                    <span className={`mono ${gbpChange >= 0 ? 'positive' : 'negative'}`}>
-                      {lastGbp ? lastGbp.close.toFixed(5) : '—'} ({gbpChange >= 0 ? '+' : ''}
-                      {gbpChange.toFixed(2)}%)
-                    </span>
+                    <span className="mono">{lastGbp?.close.toFixed(5) ?? '—'} <PriceDelta value={gbpChange}/></span>
                   </div>
-                  <MiniCandlesSvg candles={gbpCandles} accentColor="#60a5fa" />
+                  <MiniCandlesSvg candles={gbpCandles} accentColor="var(--tf-bull)" />
                 </div>
 
                 <div className="obsidian-mini-chart-card">
                   <div className="obsidian-panel-head">
                     <strong>USDJPY</strong>
-                    <span className={`mono ${jpyChange >= 0 ? 'positive' : 'negative'}`}>
-                      {lastJpy ? lastJpy.close.toFixed(3) : '—'} ({jpyChange >= 0 ? '+' : ''}
-                      {jpyChange.toFixed(2)}%)
-                    </span>
+                    <span className="mono">{lastJpy?.close.toFixed(3) ?? '—'} <PriceDelta value={jpyChange}/></span>
                   </div>
-                  <MiniCandlesSvg candles={usdjpyCandles} accentColor="#fbbf24" />
+                  <MiniCandlesSvg candles={usdjpyCandles} accentColor="var(--tf-bull)" />
                 </div>
               </div>
             )}
@@ -606,7 +542,7 @@ export default function EvidenceSmtMatrix({
                 <Activity size={16} />
                 <span>Correlated Pair Matrix</span>
               </div>
-              <span className="mono muted">60-bar Pearson window</span>
+              <span className="mono muted">Pearson return correlation · up to 60 bars</span>
             </div>
             <DataTable
               columns={[
@@ -615,7 +551,6 @@ export default function EvidenceSmtMatrix({
                 { key: 'corr', label: 'Correlation', align: 'right', mono: true },
                 { key: 'deltaA', label: 'Primary Δ', align: 'right', mono: true },
                 { key: 'deltaB', label: 'Comp Δ', align: 'right', mono: true },
-                { key: 'divergence', label: 'SMT State', align: 'center' },
               ]}
               rows={pairMatrixRows}
               loading={loading}
@@ -745,8 +680,8 @@ export default function EvidenceSmtMatrix({
                     symbol: 'EURUSD',
                     timeframe,
                     strategy: 'SMT Confluence',
-                    entry: lastEur ? lastEur.close.toFixed(5) : '',
-                    evidence: `Confluence ${confluenceScore}% (${checkedCount}/${checklist.length}); EUR/GBP corr ${eurGbpCorr !== null ? (eurGbpCorr * 100).toFixed(1) + '%' : 'N/A'}.`,
+                    entry: !loading && lastEur ? lastEur.close.toFixed(5) : '',
+                    evidence: `Checklist reviewed ${checkedCount}/${checklist.length}; EUR/GBP return correlation ${eurGbpCorr?.toFixed(2) ?? 'unavailable'}.`,
                   })
                 }
               >

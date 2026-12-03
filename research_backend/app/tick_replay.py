@@ -109,7 +109,7 @@ def replay_breakout(candles: list[dict], ticks: list[dict], step: int, target_r:
     gaps = coverage["gaps"] if coverage else []
     frontier = coverage["first_unverified_candle_s"] if coverage else None
     reopenings = {gap["end"] for gap in gaps if gap["status"] == "KNOWN_CLOSED"}
-    for index in range(2, len(candles) - 1):
+    for index in range(1, len(candles) - 1):
         signal = candles[index]
         if frontier is not None and signal["time"] >= frontier:
             break

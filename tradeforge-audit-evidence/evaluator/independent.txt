@@ -1,0 +1,12 @@
+Expiry: engine {'entry_time': '2026-11-16T01:34:00+00:00', 'exit_time': '2026-11-16T01:46:00+00:00', 'side': 'SELL', 'entry': 1.10195, 'stop': 1.1022, 'target': 1.10145, 'result_r': -1.0} first12 high 1.10214 12th close 1.10213 13th high 1.10224
+Opening breakout: prev high 1.10246 signal close 1.10251 entry 1.10251 engine {'entry_time': '2026-11-16T00:05:00+00:00', 'exit_time': '2026-11-16T00:17:00+00:00', 'side': 'BUY', 'entry': 1.10262, 'stop': 1.1024, 'target': 1.10306, 'result_r': -0.5}
+ENTRY 1000 116211
+REDUCE 400 116199
+CLOSE 600 116194
+Flat cash change USD -0.15
+SMT 09:00 [] current candidates 0 chart-filtered candidates 0
+SMT 09:05 [('bullish', 'SMT_CANDIDATE')] current candidates 1 chart-filtered candidates 0
+SMT 09:10 [('bullish', 'SMT_CONFIRMED')] current candidates 0 chart-filtered candidates 0
+SMT 09:25 [] current candidates 0 chart-filtered candidates 0
+SMT 09:30 [('bearish', 'SMT_CANDIDATE')] current candidates 1 chart-filtered candidates 0
+SMT 09:35 [('bearish', 'SMT_CONFIRMED')] current candidates 0 chart-filtered candidates 0

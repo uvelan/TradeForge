@@ -13,8 +13,8 @@ def breakout_signal(previous: dict, current: dict) -> tuple[str, float] | None:
 def breakout_backtest(candles:list[dict],target_r:float=2.0,max_bars:int=12):
     if not 1<=target_r<=5 or not 1<=max_bars<=100:raise ValueError('Invalid backtest parameters')
     if len(candles)<25: raise ValueError('At least 25 complete candles required')
-    outcomes=[]; ambiguity=0; i=2
-    while i < len(candles)-max_bars-1:
+    outcomes=[]; ambiguity=0; i=1
+    while i + max_bars < len(candles):
         previous=candles[i-1];signal=candles[i]
         # Signal is a completed candle. Entry uses the NEXT bar's open.
         setup=breakout_signal(previous,signal)
@@ -24,7 +24,7 @@ def breakout_backtest(candles:list[dict],target_r:float=2.0,max_bars:int=12):
         risk=abs(entry-stop)
         if risk<=0 or (side=='BUY' and stop>=entry) or (side=='SELL' and stop<=entry):i+=1;continue
         target=entry+(risk*target_r if side=='BUY' else -risk*target_r)
-        end=min(len(candles),i+max_bars+2)
+        end = i + max_bars + 1
         result=None;exit_i=end-1
         for j in range(i+1,end):
             bar=candles[j];low=float(bar['low']);high=float(bar['high'])

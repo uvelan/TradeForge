@@ -1,0 +1,22 @@
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const captures=require('./rolling-browser-receipts.json');
+const iso=n=>new Date(n*1000).toISOString();
+assert.equal(captures.length,27);
+const mapped=captures.map(x=>{
+ const packet=x.packet;
+ assert.equal(packet.status,200);
+ const rule=packet.indicators.find(y=>y.id==='candle_range_theory').crt;
+ assert.equal(rule.reference_frame,'H1');
+ assert.equal(rule.min_penetration,0.01);
+ assert.equal(rule.market_schedule.kind,'forex_weekly');
+ assert.equal(rule.max_ranges,x.variant.endsWith('-3')?3:2);
+ const current=packet.value.results[0].current_crt.items;
+ const result=current.map(z=>({start:z.reference_start,end:z.reference_end,available:z.reference_available_at,low:z.low,high:z.high,mid:z.midpoint}));
+ const plotted=x.rendered.ranges.flat().map(z=>[z.c_time,z.remaining_lower,z.remaining_upper,z.midpoint]);
+ assert.deepEqual(plotted,result.map(z=>[z.start,z.low,z.high,z.mid]));
+ assert.ok(result.every(z=>z.end<=packet.cutoff&&z.available<=packet.cutoff));
+ return {variant:x.variant,cutoff:iso(packet.cutoff),result,agreement:true};
+});
+fs.writeFileSync(require('node:path').join(__dirname,'verified-rendering.json'),JSON.stringify(mapped,null,2));
+console.log('Matched',mapped.length,'browser range projections.');

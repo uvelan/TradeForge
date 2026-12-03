@@ -1,0 +1,47 @@
+
+> e2e
+> playwright test --config playwright.t10-zones.config.ts --retries=0 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-bic0cvkx
+
+[WebServer] INFO:     Started server process [34616]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8375 (Press CTRL+C to quit)
+[WebServer] (node:35768) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:35184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 comparison-e2e\t10-zones-performance.spec.ts:147:1 › browser timing and row mounts on each evidence surface (1.3m)
+  -  2 comparison-e2e\t10-zones-performance.spec.ts:173:1 › cold browser contexts reopen the saved evidence after service restart
+  ok 3 comparison-e2e\t10-zones.spec.ts:214:1 › pinned zones, prefix visibility, pane and policy isolation, obsolete response, and saved cutoff (34.1s)
+  -  4 comparison-e2e\t10-zones.spec.ts:373:1 › restarts the normal Market Terminal with the saved pane, mode, and two terminal selections
+
+  2 skipped
+  2 passed (2.3m)
+Initial journey passed in 142.29s
+
+> e2e
+> playwright test --config playwright.t10-zones.config.ts --retries=0 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-bic0cvkx
+
+[WebServer] INFO:     Started server process [11372]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8375 (Press CTRL+C to quit)
+[WebServer] (node:25224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:17252) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -  1 comparison-e2e\t10-zones-performance.spec.ts:147:1 › browser timing and row mounts on each evidence surface
+  ok 2 comparison-e2e\t10-zones-performance.spec.ts:173:1 › cold browser contexts reopen the saved evidence after service restart (2.1m)
+  -  3 comparison-e2e\t10-zones.spec.ts:214:1 › pinned zones, prefix visibility, pane and policy isolation, obsolete response, and saved cutoff
+  ok 4 comparison-e2e\t10-zones.spec.ts:373:1 › restarts the normal Market Terminal with the saved pane, mode, and two terminal selections (13.0s)
+
+  2 skipped
+  2 passed (2.6m)
+Restart passed in 161.29s
+exit=0

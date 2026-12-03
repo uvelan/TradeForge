@@ -15,6 +15,8 @@ import './style.css';
 import './workspace.css';
 import './terminalWorkspace.css';
 import './terminalRail.css';
+import './drawingTools.css';
+import './obsidian.css';
 import {TerminalSurface, ChartJournal, ChartPassEditor, DecisionTags} from './TerminalSurface';
 import {useStableCandles} from './candleSeriesSync';
 import {TERMINAL_DRAWING_SHORTCUTS,TERMINAL_SHORTCUT_GUIDE,isEditableOrModalElement,resolveTerminalShortcut} from './terminalKeyboard';
@@ -40,20 +42,20 @@ import {WorkspacePresets} from './WorkspacePresets';
 import {SessionIntelligence} from './SessionIntelligence';
 import {SimulationEvidence} from './SimulationEvidence';
 import {ChartLink} from './ChartLink';
-import {DrawingToolbox,drawingChartProps,usePaneDrawingBooks,tools as drawingTools,type DrawingTool,type Drawing} from './Drawings';
+import {DrawingToolbox,DrawingToolIcon,drawingToolGroups,drawingChartProps,usePaneDrawingBooks,tools as drawingTools,type DrawingTool,type Drawing} from './Drawings';
 import {PlanHistory} from './PlanHistory';
 import {StrategyBuilder} from './StrategyBuilder';
 import type {EvidenceChartLocation} from './StrategyEvaluation';
 import {ForexCoverage} from './ForexCoverage';
 import {MonthReplay} from './MonthReplay';
 import {HistoricalResearch} from './HistoricalResearch';
-import {SubTabNav} from './ObsidianComponents';
+import {Sparkline, SubTabNav} from './ObsidianComponents';
 import EvidenceSmtMatrix from './EvidenceSmtMatrix';
 import WatchlistMarketDepth from './WatchlistMarketDepth';
 import TradeJournalAnalytics from './TradeJournalAnalytics';
-import TerminalChartView from './TerminalChartView';
+import {MarketDepth} from './MarketDepth';
 
-type ChartLocation = Partial<EvidenceChartLocation> & {indicator?:string;decision?:DecisionLocation['decision'];pairedCoverage?:boolean;sequence:number};
+type ChartLocation = Partial<EvidenceChartLocation> & {brokerSymbol?:string;indicator?:string;decision?:DecisionLocation['decision'];pairedCoverage?:boolean;sequence:number};
 
 type Section='overview'|'terminal'|'signals'|'plans'|'ai'|'lab'|'builder'|'journal'|'data'|'settings';
 const menu:{id:Section;name:string;icon:typeof Activity}[]=[
@@ -149,7 +151,7 @@ function App(){
     {sidebar&&<button className="mobile-shade" aria-label="Close navigation" onClick={()=>setSidebar(false)}/>}
     <main className="main" tabIndex={0}>
       <header className="topbar">
-        <div className="topbar-start"><button className="icon-btn mobile-menu" onClick={()=>setSidebar(true)} aria-label="Open navigation"><Menu size={21}/></button>{section==='terminal'&&<button className="terminal-nav-switch icon-btn" aria-label="Expand workspace navigation" aria-expanded={railOpen} onClick={()=>setRailOpen(value=>!value)}><Menu size={18}/></button>}<div className="breadcrumb">Workspace <ChevronRight size={15}/> <strong>{menu.find(m=>m.id===section)?.name}</strong></div></div>
+        <div className="topbar-start"><button className="icon-btn mobile-menu" onClick={()=>setSidebar(true)} aria-label="Open navigation"><Menu size={21}/></button>{section==='terminal'&&<button className="terminal-nav-switch icon-btn" aria-label={railOpen?'Collapse workspace navigation':'Expand workspace navigation'} aria-expanded={railOpen} onClick={()=>setRailOpen(value=>!value)}><Menu size={18}/></button>}<div className="breadcrumb">Workspace <ChevronRight size={15}/> <strong>{menu.find(m=>m.id===section)?.name}</strong></div></div>
         <div className="topbar-end">{section==='terminal'&&<div id="terminal-layout-slot"/>}<CommandPalette onTarget={openCommand} commands={[
           ...menu.map(item=>({id:item.id,label:item.name,run:()=>go(item.id)})),
           ...watchSymbols.map(symbol=>({id:'instrument:'+symbol,label:'Open '+symbol,run:()=>openChart({symbol})})),
@@ -170,39 +172,32 @@ function App(){
             ]}
             active={terminalTab}
             onChange={id=>setTerminalTab(id as typeof terminalTab)}
-            rightSlot={<span>UTC: {new Date().toISOString().slice(11,16)} · Read-only</span>}
+            rightSlot={<span>RESEARCH ONLY</span>}
           />
-          {terminalTab==='chart'&&(
-            <TerminalChartView
-              symbol={chartLocation?.symbol as SymbolName | undefined}
-              timeframe={chartLocation?.timeframe}
-              onPlan={seed=>planFromChart(seed??{})}
-              onOpenEvidence={()=>setTerminalTab('evidence')}
-              onOpenWatchlist={()=>setTerminalTab('watchlist')}
-              onOpenJournal={()=>setTerminalTab('journal')}
-            >
+          <div id="terminal-tab-content" role="tabpanel" aria-labelledby={`terminal-tab-${terminalTab}`}>
+            {terminalTab==='chart'&&(
               <Terminal expanded onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/>
-            </TerminalChartView>
-          )}
-          {terminalTab==='evidence'&&(
-            <EvidenceSmtMatrix
-              onRecordDecision={seed=>planFromChart(seed??{})}
-              onOpenChart={loc=>openChart(loc)}
-              onOpenSignal={ref=>void openSignal(ref)}
-            />
-          )}
-          {terminalTab==='watchlist'&&(
-            <WatchlistMarketDepth
-              onSelectSymbol={sym=>openChart({symbol:sym})}
-              onOpenChart={loc=>openChart(loc)}
-            />
-          )}
-          {terminalTab==='journal'&&(
-            <TradeJournalAnalytics
-              onPlan={seed=>{if(seed)planFromChart(seed);else go('plans');}}
-              onOpenChart={loc=>openChart(loc)}
-            />
-          )}
+            )}
+            {terminalTab==='evidence'&&(
+              <EvidenceSmtMatrix
+                onRecordDecision={seed=>planFromChart(seed??{})}
+                onOpenChart={loc=>openChart(loc)}
+                onOpenSignal={ref=>void openSignal(ref)}
+              />
+            )}
+            {terminalTab==='watchlist'&&(
+              <WatchlistMarketDepth
+                onOpenChart={({symbol,timeframe,source})=>openChart({brokerSymbol:symbol,timeframe,source})}
+              />
+            )}
+            {terminalTab==='journal'&&(
+              <TradeJournalAnalytics
+                dataRevision={reload}
+                onPlan={()=>planFromChart({})}
+                onOpenChart={loc=>openChart(loc)}
+              />
+            )}
+          </div>
         </>
       )}
       {section==='signals'&&<SignalExplorer onTerminal={openChart} selected={selectedSignal} onSelect={selectSignal} onOpenPlan={(id,version)=>{setPlanLocation({id,version});go("plans");}} onJournal={(signal,snapshot_id)=>journalFrom({snapshot_id},signal)} onPlan={(signal,snapshot_id)=>{
@@ -290,14 +285,15 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
   const exactEvidence=Boolean(initialLocation?.evidencePath&&initialLocation.symbol===forexSymbol&&
     initialLocation.timeframe===timeframe&&initialLocation.source===source&&initialLocation.range===range);
   useEffect(()=>{
-    if(!initialLocation?.symbol)return;
+    if(!initialLocation?.symbol&&!initialLocation?.brokerSymbol)return;
     if(initialLocation.source)setSource(initialLocation.source);
     else if(source==='BINANCE_SPOT')setSource('MT5');
     if(initialLocation.timeframe)setTimeframe(initialLocation.timeframe);
     if(initialLocation.range)setRange(initialLocation.range);
     if(initialLocation.pairedCoverage)setComparisonSymbol('GBPUSD');
-    setBrokerSymbol(initialLocation.symbol);
-    setSymbol(initialLocation.symbol);
+    const market = initialLocation.brokerSymbol ?? initialLocation.symbol;
+    if(market)setBrokerSymbol(market);
+    if(initialLocation.symbol)setSymbol(initialLocation.symbol);
   },[initialLocation]);
   const [instruments,setInstruments]=useState<BrokerSymbol[]>([]);
   const [symbolQuery,setSymbolQuery]=useState('');
@@ -615,6 +611,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
   useLayoutEffect(()=>{if(activeBook?.interaction.mode!=='navigate')setArmedTool(undefined);},[activeBook?.interaction.mode]);
   const [lastTool,setLastTool]=useState<DrawingTool>('trend');
   const railPicker=useRef<HTMLDetailsElement>(null);
+  const chartZone=useRef<HTMLDivElement>(null);
   function armTool(kind:DrawingTool){
     activeBook?.setEdit(undefined);setLastTool(kind);setArmedTool(kind);
     if(railPicker.current)railPicker.current.open=false;
@@ -816,6 +813,13 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
       {symbolError||(matchedSymbols.length===0?'No matching instruments':`${matchedSymbols.length.toLocaleString()} matches${matchedSymbols.length>100?' · showing first 100':''}`)}
     </small>}
   </div>;
+  const primaryOptions=source==='MT5'?brokerOptions:Array.from(new Set([symbol,...options]));
+  const watchTrend=(instrument:string)=>{
+    const candles=symbol.toUpperCase().startsWith(instrument)?visibleCandles:
+      compare&&compare.toUpperCase().startsWith(instrument)?comparison.candles:undefined;
+    const closes=candles?.slice(-16).map(bar=>bar.close)??[];
+    return closes.length>=2&&<Sparkline values={closes} positive={closes.at(-1)!>=closes[0]} width={46} height={16}/>;
+  };
   const latestNotice=!replayActive&&data?.latest_unconfirmed?(mt5Transport==='sse'?'Latest MT5 bar · close unconfirmed · live stream':mt5Transport==='polling'?'Latest MT5 bar · close unconfirmed · polling fallback':'Latest MT5 bar · close unconfirmed'):'';
   const resumeReplay=savedReplays.length>0&&<label>Resume saved replay <select value="" disabled={Boolean(replayBusy)}
     onChange={event=>{if(event.target.value)void loadReplay('resume',event.target.value);}}>
@@ -855,8 +859,27 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
   const closeSurface=()=>setSurface(undefined);
   function inspectSection(id:string){
     if(id==='terminal-journal'){setJournalVisible(true);setJournalRevision(value=>value+1);}
-    if(window.matchMedia('(max-width: 800px)').matches)setSurface('inspector');
-    requestAnimationFrame(()=>document.getElementById(id)?.focus({preventScroll:false}));
+    const section=document.getElementById(id);
+    if(!section)return;
+    if(window.matchMedia('(max-width: 800px)').matches||section.closest('.hide-inspector'))setSurface('inspector');
+    else if(surface==='layers')closeSurface();
+    requestAnimationFrame(()=>{
+      const toolbox=id==='terminal-drawings'?section.querySelector('details'):null;
+      if(toolbox){
+        toolbox.open=true;
+        toolbox.querySelector('summary')?.focus({preventScroll:true});
+        const dock=section.closest<HTMLElement>('.terminal-dock');
+        const dialog=dock?.closest('dialog');
+        const scrollPane=dialog?.matches(':modal')?dock:dialog;
+        const nav=dock?.querySelector('nav');
+        if(scrollPane&&nav)scrollPane.scrollTop+=section.getBoundingClientRect().top-
+          scrollPane.getBoundingClientRect().top-scrollPane.clientTop-nav.offsetHeight;
+      }else section.focus();
+    });
+  }
+  function placeFromToolbox(keyboard:boolean){
+    if(surface==='inspector')closeSurface();
+    if(keyboard)requestAnimationFrame(()=>chartZone.current?.querySelector<HTMLElement>('.chart-input[tabindex="0"]')?.focus());
   }
   const decisionActions=(onPlan&&watchSymbols.includes(decisionSymbol as SymbolName)&&<div className="research-controls">
           <button className="small-tool" disabled={!primaryDecision||!visibleCandles.length||!replayActive&&(busy||Boolean(error))} onClick={()=>{
@@ -879,7 +902,10 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
     <div className="terminal-suite-header"><h1>Market Terminal</h1><span className="terminal-hint"><ShieldCheck size={14}/> Local research</span></div>
     <WorkspacePanels><div className="terminal-layout">
       <section className="terminal-core" data-mobile-controls={mobileControls}>
-        <div className="terminal-identity"><div className="terminal-pair"><div className="pair-badge">{symbol.slice(0,3)}</div><div><select aria-label="Primary instrument" value={symbol} disabled={replayArchive||source==='MT5'} onChange={e=>setSymbol(e.target.value as SymbolName)}>{Array.from(new Set([symbol,...options])).map(value=><option key={value} value={value}>{value===symbol?pairText:value}</option>)}</select><span>{label}{replayArchive?' · Archive replay':source==='MT5'?' · Read-only feed':''}</span><small>{latestNotice} {pollError&&'Stale · '+pollError}</small></div></div><div className="terminal-head-price">{last?<><small>Latest visible close</small><strong>{last.close.toFixed(digits)}</strong><PriceChange value={change}/></>:<span>—</span>}</div></div>
+        <div className="terminal-identity"><div className="terminal-pair"><div className="pair-badge">{symbol.slice(0,3)}</div><div><select aria-label="Primary instrument" value={symbol} disabled={replayArchive||isBinance}
+          onChange={event=>source==='MT5'?setBrokerSymbol(event.target.value):setSymbol(event.target.value as SymbolName)}>
+          {primaryOptions.map(value=><option key={value} value={value}>{value===symbol?pairText:value}</option>)}
+        </select><span>{label}{replayArchive?' · Archive replay':source==='MT5'?' · Read-only feed':''}</span><small>{latestNotice} {pollError&&'Stale · '+pollError}</small></div></div><div className="terminal-head-price">{last?<><small>Latest visible close</small><strong>{last.close.toFixed(digits)}</strong><PriceChange value={change}/></>:<span>—</span>}</div></div>
         <button className="workspace-overflow" aria-expanded={mobileControls} onClick={()=>setMobileControls(!mobileControls)}>Chart settings · {timeframe}</button>
         <div className="terminal-controls"><div className="timeframe-buttons">{(['M1','M3','M5','M15','M30','H1','H4','D1'] as Timeframe[]).map(t=><button key={t} className={timeframe===t?'on':''} onClick={()=>setTimeframe(t)}>{t}</button>)}</div></div>
 
@@ -889,28 +915,41 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
           <button onClick={()=>inspectSection('terminal-evidence')}>Inspect evidence</button>
           <button className="decision-trigger" onClick={()=>setSurface('decision')}>Record decision</button>
         </div>
-        <div className="terminal-chart-zone"><div className="chart-tool-rail" role="toolbar" aria-label="Chart drawing tools">
+        <div className="terminal-chart-zone" ref={chartZone}><div className="chart-tool-rail" role="toolbar" aria-label="Chart drawing tools">
           <button className="rail-tool" title="Crosshair (Esc)" aria-label="Cursor" aria-pressed={!armedTool&&!activeBook?.edit} onClick={()=>{setArmedTool(undefined);activeBook?.setEdit(undefined);}}><Crosshair size={18}/></button>
           <details className="rail-picker" ref={railPicker} onKeyDown={event=>{
             if(event.key==='Escape'&&event.currentTarget.open){event.currentTarget.open=false;event.currentTarget.querySelector('summary')?.focus();}
-          }}><summary title={'Choose drawing tool · '+drawingTools[lastTool][0]} aria-label="Choose drawing tool"><TrendingUp size={18}/><span>{drawingTools[armedTool??lastTool][0]}</span><b>Draw</b></summary>
-            <div className="rail-menu">{(Object.keys(drawingTools) as DrawingTool[]).map(kind=><button type="button" key={kind} disabled={!activeBook?.current||activeBook.saving||activeBook.conflict||activeBook.current.items.length>=100} aria-label={'Draw '+drawingTools[kind][0]} aria-pressed={(armedTool??lastTool)===kind} onClick={event=>{
-              armTool(kind);
-              if(event.detail===0)railPicker.current?.querySelector('summary')?.focus();
-            }}>{drawingTools[kind][0]}</button>)}</div>
+          }}><summary title={'Choose drawing tool · '+drawingTools[lastTool][0]} aria-label="Choose drawing tool">
+              <DrawingToolIcon tool={armedTool??lastTool} size={18}/><span>{drawingTools[armedTool??lastTool][0]}</span><b>Draw</b>
+            </summary>
+            <div className="rail-menu" role="group" aria-label="Drawing tools">
+              <strong className="rail-menu-title">Drawing Tools</strong>
+              {drawingToolGroups.map(group=><div className="rail-menu-group" key={group.label} role="group" aria-label={group.label}>
+                <span>{group.label}</span>
+                {group.tools.map(kind=><button type="button" key={kind}
+                  disabled={!activeBook?.current||activeBook.saving||activeBook.conflict||activeBook.current.items.length>=100}
+                  aria-label={'Draw '+drawingTools[kind][0]} aria-pressed={(armedTool??lastTool)===kind} onClick={event=>{
+                    armTool(kind);
+                    if(event.detail===0)railPicker.current?.querySelector('summary')?.focus();
+                  }}><DrawingToolIcon tool={kind}/>{drawingTools[kind][0]}</button>)}
+              </div>)}
+            </div>
           </details>
           <button className="rail-tool" title="Snap to wick" aria-label="Toggle wick snapping" disabled={!activeBook} aria-pressed={activeBook?.snap??false} onClick={()=>activeBook?.setSnap(!activeBook.snap)}><Activity size={18}/></button>
           <button className="rail-tool" title="Undo drawing edit" aria-label="Undo" disabled={!activeBook?.canUndo||activeBook.saving} onClick={()=>activeBook&&void activeBook.save(activeBook.history.undo.at(-1)!,'undo')}>↶</button>
           <button className="rail-tool" title="Redo drawing edit" aria-label="Redo" disabled={!activeBook?.canRedo||activeBook.saving} onClick={()=>activeBook&&void activeBook.save(activeBook.history.redo.at(-1)!,'redo')}>↷</button>
           <button className="rail-tool" title="Place horizontal level (Alt+H)" disabled={levels.length>=50} onClick={toggleLevel}><Minus size={18}/></button>
           <button className="rail-tool" title="Remove all saved levels" disabled={!levels.length} onClick={clearLevels}><Eraser size={17}/></button>
-          {activeBook&&<div className="terminal-drawing-tools"><DrawingToolbox key={drawingView} book={activeBook} destination={drawingDestination}/></div>}
+          {activeBook&&<button type="button" className="rail-tool drawing-sidebar-trigger" title="Drawing options"
+            aria-label="Drawing options" aria-controls="terminal-drawings" onClick={()=>inspectSection('terminal-drawings')}>
+            <MoreHorizontal size={18}/>
+          </button>}
         </div>
         <div className={'terminal-chart-columns '+(chartViewCount>1?'multi-chart':'')}>
           <div className="primary-chart" role="region" aria-label="Primary chart" data-inspecting={inspectedPane?.view==='primary'||undefined}><div className="pane-label"><span className="dot green"/>{symbol} · {timeframe} <span className="muted">{replayActive?'REPLAY':exactEvidence?'FROZEN STRATEGY EVIDENCE':'PRICE'}</span></div>{!replayActive&&busy?<div className="chart-loading"><Spinner/> Loading candles</div>:!replayActive&&error?<div className="chart-loading error-text"><CloudOff/> {error}</div>:visibleCandles.length?<CandleChart key={`${symbol}-${timeframe}-${source}`} candles={visibleCandles} focus={exactEvidence&&!replayArchive&&initialLocation?.timestamp!==undefined?
             {epoch:initialLocation.timestamp,sequence:initialLocation.sequence}:undefined} link={link} linkId="primary" height={chartViewCount>1?360:510} onSetTimeframe={replayActive?undefined:setTimeframe}
             replayCandleTime={inspectedPane?.view==='primary'||inspectedPane?.view==='comparison'?selectedVisibleTime:undefined}
-            onReplayCandleSelect={replayArchive?time=>inspectPlot('primary',time):undefined} timeframe={timeframe} comparison={compare&&comparison.candles?.length?{symbol:compare,candles:comparison.candles,precision:precisionFor(compare),placement:displayedPlacement,fixedPlacement:Boolean(frozenPlacement),onPlacementChange:setPlacement,smt:replayActive?smt.events?.filter(event=>event.confirmed_at!==null):smt.events,smtWindowOnly:savedSource&&replayActive}:undefined} symbol={symbol} precision={digits} indicators={indicator.data} levels={levels} drawings={primaryDrawings}
+            onReplayCandleSelect={replayArchive?time=>inspectPlot('primary',time):undefined} timeframe={timeframe} comparison={compare&&comparison.candles?.length?{symbol:compare,candles:comparison.candles,precision:precisionFor(compare),placement:displayedPlacement,fixedPlacement:Boolean(frozenPlacement),onPlacementChange:setPlacement,smt:smt.events,hideUnconfirmedSmt:replayActive,smtWindowOnly:savedSource&&replayActive}:undefined} symbol={symbol} precision={digits} indicators={indicator.data} levels={levels} drawings={primaryDrawings}
             {...primaryProps} drawingPrompt={picking?`Select ${['entry','stop','target'][picked.length]}`:primaryProps.drawingPrompt}
             captureButtonRef={captureButton} onSaveSnapshot={canSaveCapture?saveChartEvidence:undefined} savingSnapshot={currentCapture?.saving??false} snapshotStatus={currentCapture?.status}
             onSmtSelect={!replayActive&&onSignal?event=>{
@@ -920,7 +959,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
               const prices=[...interaction.prices,price.toFixed(digits)];
               if(prices.length===3){setPlanPrices(prices);setInteraction({mode:'navigate'});}
               else setInteraction({mode:'plan',prices});
-            }:interaction.mode==='level'?addLevel:undefined} showSnapshot showDataLegend/>:<Empty title="Market data unavailable" body="Connect MetaTrader 5 or import saved MT5 / Dukascopy candles."/>}</div>
+            }:interaction.mode==='level'?addLevel:undefined} showSnapshot showDataLegend startLegendCollapsed={chartViewCount>1}/>:<Empty title="Market data unavailable" body="Connect MetaTrader 5 or import saved MT5 / Dukascopy candles."/>}</div>
           {archiveViewIds.slice(1,chartViewCount).map(view=>{
             const inspecting=inspectedPane?.view===view;
             return <ChartView key={view} number={Number(view)}
@@ -979,7 +1018,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
         <TerminalSurface title="Indicators & layers" active={surface==='layers'} close={closeSurface} inline>
           {surface==='layers'&&<section><label>Find a layer<input type="search" value={indicator.search} onChange={e=>indicator.searchLayers(e.target.value)}/></label>
             {activeBook?.items.filter(d=>(d.label+' '+d.kind+' drawing').toLowerCase().includes(indicator.search.toLowerCase())).map(d=><button key={d.id}
-              onClick={()=>{activeBook.setSelected(d.id);closeSurface();const dock=document.querySelector<HTMLDetailsElement>('.terminal-drawing-tools details');if(dock){dock.open=true;dock.querySelector('summary')?.focus();}}}>{d.label||d.kind} · {drawingDestination}</button>)}
+              onClick={()=>{activeBook.setSelected(d.id);inspectSection('terminal-drawings');}}>{d.label||d.kind} · {drawingDestination}</button>)}
             {'evidence provenance'.includes(indicator.search.toLowerCase())&&<button onClick={()=>setSurface('inspector')}>Inspect candle evidence</button>}</section>}
           <h2>Indicator Library</h2>{indicator.controls??<p>Load supported candles to inspect indicators.</p>}
         </TerminalSurface>
@@ -987,14 +1026,20 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
         <h2>Sessions · Asia/Kolkata</h2>
         {last&&<div className="session-strip" aria-label="Session hours at chart time" ref={setStrip}/>}
         {last&&<SessionIntelligence rows={indicatorCandles} step={frameMinutes[timeframe]*60}
-          cutoff={cutoff??Math.min(Date.now()/1000,(indicatorCandles.at(-1)?.time??last.time)+frameMinutes[timeframe]*60)} digits={digits} onZone={updateZone} strip={strip}/>}
+          cutoff={cutoff??Math.min(Date.now()/1000,(indicatorCandles.at(-1)?.time??last.time)+frameMinutes[timeframe]*60)} digits={digits} onZone={updateZone} strip={strip} indicatorWindows={indicator.sessionWindows}/>}
         </TerminalSurface>
       </section>
       <WorkspaceSplitter />
       <TerminalSurface title="Inspector" active={surface==='inspector'} close={closeSurface} inline>
         <aside className="terminal-dock" aria-label="Chart workspace inspector">
-          <nav aria-label="Inspector views">{['Evidence','Watchlist','Provenance','Journal'].map(name=><button key={name}
+          <nav aria-label="Inspector views">{['Evidence','Watchlist',...(activeBook?['Drawings']:[]),...(!replayActive&&source==='MT5'?['Depth']:[]),'Provenance','Journal'].map(name=><button key={name} className={name==='Drawings'?'drawing-inspector-tab':undefined}
             onClick={()=>inspectSection('terminal-'+name.toLowerCase())}>{name}</button>)}</nav>
+          {!replayActive&&source==='MT5'&&<section id="terminal-depth" tabIndex={-1}>
+            <MarketDepth symbol={symbol}/>
+          </section>}
+          {activeBook&&<section id="terminal-drawings" className="terminal-drawing-tools" aria-label="Drawings" tabIndex={-1}>
+            <DrawingToolbox key={drawingView} book={activeBook} destination={drawingDestination} onPlacement={placeFromToolbox}/>
+          </section>}
           <section id="terminal-evidence" tabIndex={-1}><h2>Evidence</h2>
           {replayActive&&<div className="evidence-bookmark-bar"><button type="button" className="small-tool" onClick={bookmarkEvidence}>Bookmark candle (E)</button>{bookmarkStatus&&<small role="status">{bookmarkStatus}</small>}</div>}
           {!replayActive&&bookmarkStatus&&<small role="status">{bookmarkStatus}</small>}
@@ -1055,7 +1100,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
         {savedSource&&cutoff!=null&&firstFeed&&(!compare||secondFeed)&&
           <FrozenSmtReceipt cutoff={cutoff} timeframe={timeframe} primary={firstFeed} comparison={compare?secondFeed:undefined}/>}
           </section>
-          <section id="terminal-watchlist" tabIndex={-1}>      <aside className="market-watchlist"><div className="watch-head"><div><span className="eyebrow">INSTRUMENTS</span><h3>Watchlist</h3></div><ListFilter size={17}/></div><div className="watch-columns"><span>PAIR</span><span>{replayActive?'CLOSE':isBinance?'LAST':'BID'}</span></div>{isBinance&&<div className='watch-row current'><strong>BTCUSDT</strong><span>{last?.close.toFixed(2)??'—'}</span></div>}{(isBinance?[]:watchSymbols).map(w=><button key={w} className={'watch-row '+((source==='MT5'?symbol===w||symbol.toUpperCase().includes(w):symbol===w)?'current':'')} onClick={()=>source==='MT5'?setBrokerSymbol(instruments.find(item=>item.name.toUpperCase().includes(w))?.name ?? w):setSymbol(w)}><span className="watch-symbol"><strong>{w}</strong><small>{w==='XAUUSD'?'Spot gold':w.slice(0,3)+' / '+w.slice(3)}</small></span><span className="watch-price">{(replayActive?(w===symbol?visibleCandles.at(-1)?.close:w===compare?comparison.candles?.at(-1)?.close:undefined):quotes[w])?.toFixed(precisionFor(w))??'—'}</span></button>)}
+          <section id="terminal-watchlist" tabIndex={-1}>      <aside className="market-watchlist"><div className="watch-head"><div><span className="eyebrow">INSTRUMENTS</span><h3>Watchlist</h3></div><ListFilter size={17}/></div><div className="watch-columns"><span>PAIR</span><span>{replayActive?'CLOSE':isBinance?'LAST':'BID'}</span></div>{isBinance&&<div className='watch-row current'><strong>BTCUSDT</strong><span>{last?.close.toFixed(2)??'—'}</span></div>}{(isBinance?[]:watchSymbols).map(w=><button key={w} className={'watch-row '+((source==='MT5'?symbol===w||symbol.toUpperCase().includes(w):symbol===w)?'current':'')} onClick={()=>source==='MT5'?setBrokerSymbol(instruments.find(item=>item.name.toUpperCase().includes(w))?.name ?? w):setSymbol(w)}><span className="watch-symbol"><strong>{w}</strong><small>{w==='XAUUSD'?'Spot gold':w.slice(0,3)+' / '+w.slice(3)}</small></span>{watchTrend(w)}<span className="watch-price">{(replayActive?(w===symbol?visibleCandles.at(-1)?.close:w===compare?comparison.candles?.at(-1)?.close:undefined):quotes[w])?.toFixed(precisionFor(w))??'—'}</span></button>)}
         <div className="watch-detail"><span className="eyebrow">ACTIVE WORKSPACE</span><div><span>Feed</span><strong>{source}</strong></div><div><span>Instrument</span><strong>{symbol}</strong></div><div><span>Session clock</span><strong>{zone}</strong></div><p>{source==='DEMO'?'All displayed demo quotes are synthetic and are not suitable for market decisions.':'Broker/data availability is not guaranteed. Confirm quote freshness before use.'}</p></div>
         <div className="watch-shortcuts"><strong>Keyboard</strong>{TERMINAL_SHORTCUT_GUIDE.map(([binding,action])=><span key={binding}>{binding} <em>{action}</em></span>)}</div>
       </aside>
@@ -1245,14 +1290,31 @@ function Planner({refresh,incoming,onConsume,onReview,initialLocation,onLesson,o
 function AIPage({refresh,initialTrade}:{refresh:()=>void;initialTrade:string}){
   const formatDate=useTimestampFormat();
  const [trades,setTrades]=useState<Trade[]>([]);const [packages,setPackages]=useState<Package[]>([]);const [reviews,setReviews]=useState<Review[]>([]);const [chosen,setChosen]=useState(initialTrade);const [input,setInput]=useState('');const [busy,setBusy]=useState(false);const [result,setResult]=useState('');const [error,setError]=useState('');
- const load=useCallback(()=>Promise.all([api.trades(),api.packages(),api.reviews()]).then(([t,p,r])=>{setTrades(t);setPackages(p);setReviews(r);if(!chosen&&t.length)setChosen(t[0].id)}).catch(e=>setError(e.message)),[chosen]);useEffect(()=>{void load()},[load]);
- async function exportPackage(){if(!chosen)return;setBusy(true);setError('');try{const item=await api.createExport(chosen,trades.find(trade=>trade.id===chosen)?.version);setResult(`Package ${item.package_id} created. Ready for download.`);window.open(item.download_url,'_blank');await load();refresh()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
+ const selectedTrade=trades.find(trade=>trade.id===chosen);
+ const load=useCallback(async(selectFirst=false)=>{
+   const [eligible,history,assessments]=await Promise.all([api.preTradePlans(),api.packages(),api.reviews()]);
+   setTrades(eligible);setPackages(history);setReviews(assessments);
+   setChosen(previous=>eligible.some(trade=>trade.id===previous)?previous:selectFirst&&!previous?(eligible[0]?.id??''):'');
+ },[]);
+ useEffect(()=>{void load(true).catch(e=>setError(e.message))},[load]);
+ async function exportPackage(){
+   if(!selectedTrade)return;
+   setBusy(true);setError('');setResult('');
+   try{
+     const item=await api.createExport(selectedTrade.id,selectedTrade.version);
+     setResult(`Package ${item.package_id} created. Ready for download.`);
+     window.open(item.download_url,'_blank');await load();refresh();
+   }catch(e){
+     setError((e as Error).message);
+     try{await load()}catch{setTrades([]);setChosen('')}
+   }finally{setBusy(false)}
+ }
  async function importResponse(){setBusy(true);setError('');try{JSON.parse(input);const review=await api.importReview(input);setResult(`Imported ${review.id} — ${review.verification}`);setInput('');await load();refresh()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  const example=(p=packages[0],corrects?:string)=>{if(!p)return;setInput(JSON.stringify({schema_version:1,...(corrects?{corrects_review_id:corrects}:{}),package_id:p.id,trade_decision_id:p.trade_id,plan_version:p.plan_version,review_type:'PRE_TRADE',assessment:'INSUFFICIENT_DATA',findings:[{summary:'Sample observation only: verify spread and completed session structure.',evidence_refs:['PLAN','RISK'],metric_refs:[]}],evidence_refs:['PLAN','RISK'],missing_evidence:['Historical analog records'],contradictions:[],risk_concerns:[],suggested_actions:[],limitations:['Free-text claims require manual verification.']},null,2))};
  return <><PageHeading eyebrow="INTELLIGENCE / FRONTIER AI" title="AI Review Center" subtitle="Export complete evidence. Challenge your thesis in your preferred frontier chat AI. Bring the review back." action={<Badge tone="blue"><CloudOff size={13}/> NO API REQUIRED</Badge>}/>
   <div className="ai-feature"><div className="ai-feature-icon"><BrainCircuit size={28}/></div><div><span className="eyebrow">HUMAN-IN-THE-LOOP INTELLIGENCE</span><h2>Evidence goes out. Critical thinking comes back.</h2><p>Versioned Markdown and JSON packages preserve your plan, rationale, risk calculations and review cutoff.</p></div><div className="ai-feature-path"><span>01 EXPORT</span><ArrowRight size={15}/><span>02 REVIEW</span><ArrowRight size={15}/><span>03 IMPORT</span></div></div>
   {error&&<Notice tone="red">{error}</Notice>}{result&&<Success>{result}</Success>}
-  <div className="two-column"><Card><SectionTitle eyebrow="STEP 01" title="Generate review package"/><p className="muted">Choose a plan. The export is frozen at its current version and cutoff.</p><label className="field"><span>Trade decision</span><div className="select-wrap"><select value={chosen} onChange={e=>setChosen(e.target.value)}><option value="">Select trade plan</option>{trades.map(t=><option key={t.id} value={t.id}>{t.id} · {t.symbol} {t.direction} · v{t.version}</option>)}</select></div></label><div className="export-checks"><div><CheckCircle2 size={17}/> Immutable plan snapshot</div><div><CheckCircle2 size={17}/> Local risk calculation</div><div><CheckCircle2 size={17}/> Cutoff-filtered event timeline</div><div><CheckCircle2 size={17}/> Versioned response template</div></div><button className="btn btn-primary full" disabled={!chosen||busy} onClick={()=>void exportPackage()}><Download size={17}/> Generate & Download ZIP</button><Notice tone="blue">Current exports include local plans and risk evidence. Historical analogs are not invented or automatically attached.</Notice></Card>
+  <div className="two-column"><Card><SectionTitle eyebrow="STEP 01" title="Generate review package"/><p className="muted">Open plans without paper fills are eligible. Each export freezes the selected version.</p><label className="field"><span>Trade decision</span><div className="select-wrap"><select value={chosen} onChange={e=>setChosen(e.target.value)}><option value="">{trades.length?'Select trade plan':'No eligible trade plans'}</option>{trades.map(t=><option key={t.id} value={t.id}>{t.id} · {t.symbol} {t.direction} · v{t.version}</option>)}</select></div></label><div className="export-checks"><div><CheckCircle2 size={17}/> Immutable plan snapshot</div><div><CheckCircle2 size={17}/> Local risk calculation</div><div><CheckCircle2 size={17}/> Cutoff-filtered event timeline</div><div><CheckCircle2 size={17}/> Versioned response template</div></div><button className="btn btn-primary full" disabled={!selectedTrade||busy} onClick={()=>void exportPackage()}><Download size={17}/> Generate & Download ZIP</button><Notice tone="blue">Current exports include local plans and risk evidence. Historical analogs are not invented or automatically attached.</Notice></Card>
   <Card><SectionTitle eyebrow="STEP 02 + 03" title="Import frontier AI review"/><p className="muted">Upload the package manually to a chat AI. Paste its structured JSON response here.</p><label className="field"><span>AI response (JSON)</span><textarea className="json-area" value={input} onChange={e=>setInput(e.target.value)} placeholder={'{\n  "package_id": "PKG-...",\n  "assessment": "INSUFFICIENT_DATA",\n  "findings": []\n}'} rows={10}/></label><div className="split-buttons"><button className="btn btn-outline" disabled={!packages.length} onClick={()=>example()}>Load example template</button><button className="btn btn-primary" disabled={!input.trim()||busy} onClick={()=>void importResponse()}><Upload size={16}/> Validate & Import</button></div><small className="muted">The importer checks IDs, schema and evidence references, but cannot independently verify free-text claims.</small></Card></div>
   <Card><SectionTitle eyebrow="HISTORY" title="Review packages"/><div className="table-scroll"><table><thead><tr><th>PACKAGE</th><th>TRADE DECISION</th><th>PLAN</th><th>CREATED</th><th>ACTION</th></tr></thead><tbody>{packages.map(p=><tr key={p.id}><td className="mono">{p.id}</td><td className="mono">{p.trade_id}</td><td>v{p.plan_version}</td><td>{formatDate(p.created_at)}</td><td><a className="text-button" href={`/research/api/ai/packages/${p.id}/download`} target="_blank" rel="noreferrer"><Download size={14}/> Download</a></td></tr>)}</tbody></table>{!packages.length&&<Empty icon={<FolderOpen/>} title="No exported packages" body="Export your first trade plan to begin a versioned AI review thread."/>}</div></Card>
   {reviews.length>0&&<Card><SectionTitle eyebrow="REVIEW RESULTS" title="Imported assessments"/><div className="review-list">{reviews.map(r=><div className="review-item" key={r.id}><div><strong>{r.assessment}</strong><small>{r.id} · {formatDate(r.created_at)}</small></div><Badge tone="amber">CONTENT UNVERIFIED</Badge>{r.original_integrity==='DUPLICATE_JSON_KEY'&&<><strong>Ambiguous original · duplicate JSON key {r.duplicate_key}</strong><button className="small-tool" onClick={async()=>{if(r.recorded_package){try{const p=await api.get<{template:object}>('/ai/packages/'+r.package_id+'/recorded');setInput(JSON.stringify({...p.template,corrects_review_id:r.id},null,2))}catch(e){setError(String(e))}}else{const p=packages.find(p=>p.id===r.package_id);if(p)example(p,r.id)}}}>Prepare linked correction</button></>}{r.corrects_review_id&&<small>Corrects original {r.corrects_review_id}</small>}{!!r.recorded_package&&<a className="text-button" href={`/research/api/ai/packages/${r.package_id}/recorded`} target="_blank" rel="noreferrer">Frozen replay evidence</a>}{r.has_original&&<a className="text-button" href={`/research/api/ai/reviews/${encodeURIComponent(r.id)}/original`}><Download size={14}/> Original JSON</a>}</div>)}</div></Card>}

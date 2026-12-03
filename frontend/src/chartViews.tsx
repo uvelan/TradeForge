@@ -98,7 +98,7 @@ export function ChartView({number, mainSymbol, source, options, refresh, cutoff,
       symbol={symbol} timeframe={frame} indicators={indicators.data} precision={precision(symbol)} link={link} linkId={String(number)}
       onSetTimeframe={frozen||linkedFrame?undefined:value=>{onConfigurationChange?.();setFrame(value);}}
       {...(drawingBook?drawingChartProps(drawingBook,precision(symbol),Boolean(inspecting),armedDrawing):undefined)} drawings={drawingBook?.items}
-      replayCandleTime={selectedCandle} onReplayCandleSelect={onCandleSelect} showSnapshot showDataLegend/> :
+      replayCandleTime={selectedCandle} onReplayCandleSelect={onCandleSelect} showSnapshot showDataLegend startLegendCollapsed/> :
       <div className="chart-loading" role="status">{error ?? (candles ? "No completed candles at this time" : "Loading candles…")}</div>}
   </section>;
 }

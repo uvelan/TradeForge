@@ -1,0 +1,42 @@
+Reload comfortable UTC
+Preset {
+  'indicator-period': '',
+  'candles-up': '#2cd8ae',
+  'link-zoom': 'off',
+  'forex-symbol': 'EURUSD',
+  'broker-symbol': 'EURUSD',
+  source: 'MT5',
+  'smt-tolerance': '0.5',
+  'show-smt': 'on',
+  'comparison-placement': 'Overlay',
+  'link-replay': 'on',
+  'comparison-up': '#74a2ff',
+  'smt-confirmation': '1',
+  'chart-views': '1',
+  'drawing-color-4': '#55d9b5',
+  'smt-width': '3',
+  'link-timeframe': 'off',
+  'drawing-color-3': '#55d9b5',
+  'drawing-color-primary': '#55d9b5',
+  'indicators-v1': '[]',
+  'candles-down': '#ea6a80',
+  'comparison-down': '#c393f6',
+  'link-range': 'off',
+  'drawing-color-2': '#55d9b5',
+  'link-crosshair': 'off',
+  timezone: 'UTC',
+  'analytical-timing': 'LEGACY_RESEARCH',
+  timeframe: 'M5',
+  indicator: 'none',
+  'link-instrument': 'off',
+  'drawing-snap': 'off',
+  'smt-alignment': '0',
+  'chart-comparison': 'auto',
+  'command-shortcut': 'Ctrl+K',
+  'indicators-v1-view-2': '[]',
+  'indicators-v1-view-3': '[]',
+  'indicators-v1-view-4': '[]'
+}
+Reset comfortable Asia/Kolkata
+Dock left geometry { x: 420.25, y: -17.5, width: 96.21875, height: 36 }
+Alternate dock left

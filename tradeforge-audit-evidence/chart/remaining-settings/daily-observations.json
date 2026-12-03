@@ -1,0 +1,9 @@
+[
+  {
+    "topic": "error",
+    "value": {
+      "error": "TimeoutError: locator.waitFor: Timeout 18000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('region', { name: 'Historical replay' }).locator('output') to be visible\u001b[22m\n",
+      "body": "Skip to workspace content\nWorkspace\nMarket Terminal\nLayout\nCommands\nCtrl+K\nLOCAL MODE\n2 Dec 2026\nU\nTerminal (Chart & Orders)\nEvidence & SMT Matrix\nWatchlist & Order Book\nTrade Journal & Analytics\nRESEARCH ONLY\nMarket Terminal\nLocal research\nEUR\nEUR / USD\nGBPUSD\nUSDJPY\nXAUUSD\nDUKASCOPY SAVED · ARCHIVED\n—\nM1\nM3\nM5\nM15\nM30\nH1\nH4\nD1\nSelect plan levels\nCreate trade plan\nRecord chart lesson\nIndicators & layers\nSessions\nInspect evidence\nRecord decision\nTrendline\n↶\n↷\nEURUSD · M15\nPRICE\nNo saved candle partitions for this range\nBar Replay\nForex M5 workspace\nMT5\nMT5_SAVED\nDUKASCOPY_SAVED\nBinance Spot\nDEMO (synthetic)\n1\n2\n3\n4\nBar replay\nUTC · 0 bars · unverified\nFrom UTC\nFrom time (UTC)\nUntil UTC (exclusive)\nUntil time (UTC)\nLoad saved range\nFreeze range for replay\nUse recent archive\nNo saved candle partitions for this replay window\nIndicator Library\nSessions · Asia/Kolkata\nEvidence\nWatchlist\nDrawings\nProvenance\nJournal\nDrawing toolbox (0)\nEvidence\nSMT comparison\nnone\nGBPUSD\nUSDJPY\nXAUUSD\nBackground SMT\nCompare instruments on the same chart\nPAIR\nBID\nEURUSD\nEUR / USD\n—\nGBPUSD\nGBP / USD\n—\nUSDJPY\nUSD / JPY\n—\nXAUUSD\nSpot gold\n—\nProvenance\n\nCandle evidence · DUKASCOPY_SAVED. Executable bid/ask quote coverage is available in Data Library.\n\nData Trust · Unavailable\nJournal\nShow chart decisions\nTRADEFORGE • RESEARCH ENVIRONMENT • SINGLE USER\nCharts by TradingView · UTC storage · UTC"
+    }
+  }
+]

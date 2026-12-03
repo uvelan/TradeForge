@@ -1,0 +1,179 @@
+{
+  "inputs": [
+    {
+      "path": "storage/t06-input/13h_ticks.bi5",
+      "sha256": "2f47bcb14e0a2c4dcd6d65eb819b85f1b5168b656d1f5f67c3dcd2240569f014",
+      "rows": 3171,
+      "first_quote": [
+        1763038800089,
+        0,
+        116229,
+        116231
+      ],
+      "last_quote": [
+        1763042395096,
+        3170,
+        116204,
+        116206
+      ],
+      "tick_dataset": {
+        "id": "713b347197c528d5d92242630e3369924152e83e7e9728079ef22a39c32170e2",
+        "provider": "DUKASCOPY",
+        "symbol": "EURUSD",
+        "rows": 3171,
+        "relative_path": "dukascopy\\feed=dukascopy-bi5-v2\\symbol=EURUSD\\ticks\\year=2025\\month=11\\part-713b347197c528d5d92242630e3369924152e83e7e9728079ef22a39c32170e2.parquet",
+        "sha256": "ca71608096bb6ec870c2a621d761910f0d9a45d7d9ce7fe9e99569ef983e6276"
+      }
+    },
+    {
+      "path": "storage/t06-input/14h_ticks.bi5",
+      "sha256": "9d40aa3147d93e6daa2218933877adb9471dc02ff08b19fc0d272f1eb781688f",
+      "rows": 5465,
+      "first_quote": [
+        1763042400728,
+        0,
+        116207,
+        116208
+      ],
+      "last_quote": [
+        1763045999825,
+        5464,
+        116278,
+        116283
+      ],
+      "tick_dataset": {
+        "id": "8c201493b65ef8c53da08c0ba53cbb54b6d435d0ff33a38365e13fdbd42f5a02",
+        "provider": "DUKASCOPY",
+        "symbol": "EURUSD",
+        "rows": 5465,
+        "relative_path": "dukascopy\\feed=dukascopy-bi5-v2\\symbol=EURUSD\\ticks\\year=2025\\month=11\\part-8c201493b65ef8c53da08c0ba53cbb54b6d435d0ff33a38365e13fdbd42f5a02.parquet",
+        "sha256": "6944703b23da14f4727177baab237abc04c36cb502a2f95db97e4493dd11e5c8"
+      }
+    }
+  ],
+  "params": {
+    "symbol": "EURUSD",
+    "timeframe": "M1",
+    "source": "DUKASCOPY_SAVED",
+    "start": 1763038800,
+    "end": 1763046000,
+    "tick_archive_range": true,
+    "slippage_bps": "1",
+    "commission_bps": "1.5",
+    "target_r": 2
+  },
+  "id": "c4567749e40075669933eaed07ec81e267ec81d3b97d5aaf01529791850fddad",
+  "expected_first_trade": {
+    "signal": 1763038920,
+    "previous_bid_units": [
+      116223,
+      116231,
+      116213,
+      116213
+    ],
+    "signal_bid_units": [
+      116215,
+      116218,
+      116205,
+      116210
+    ],
+    "direction": -1,
+    "entry": "1.162003788",
+    "stop": "1.16231",
+    "target": "1.161391364",
+    "exit": "1.162176206",
+    "result_r": "-1.701582560774887986101132549",
+    "entry_quote": [
+      1763038980377,
+      342,
+      116212,
+      116216
+    ],
+    "exit_quote": [
+      1763039700126,
+      1011,
+      116204,
+      116206
+    ],
+    "reason": "TIME_LIMIT",
+    "path_length": 670
+  },
+  "observed_first_trade": {
+    "entry": 1.162003788,
+    "entry_source_order": 342,
+    "entry_time": 1763038980,
+    "entry_time_ms": 1763038980377,
+    "exit": 1.162176206,
+    "exit_reason": "TIME_LIMIT",
+    "exit_source_order": 1011,
+    "exit_time_ms": 1763039700126,
+    "result_r": -1.7016,
+    "side": "SELL",
+    "stop": 1.16231,
+    "target": 1.161391364
+  },
+  "observed_quote_pages": [
+    {
+      "offset": 0,
+      "limit": 16,
+      "returned": 16,
+      "total": 670,
+      "first": [
+        1763038980377,
+        342,
+        116212,
+        116216
+      ],
+      "last": [
+        1763038995184,
+        357,
+        116212,
+        116216
+      ]
+    },
+    {
+      "offset": 16,
+      "limit": 16,
+      "returned": 16,
+      "total": 670,
+      "first": [
+        1763038997315,
+        358,
+        116213,
+        116217
+      ],
+      "last": [
+        1763039009510,
+        373,
+        116216,
+        116217
+      ]
+    },
+    {
+      "offset": 670,
+      "limit": 16,
+      "returned": 0,
+      "total": 670,
+      "first": null,
+      "last": null
+    }
+  ],
+  "restart_snapshot_matches": true,
+  "trade_count": 14,
+  "observed_gaps": [],
+  "shifted_window_start": 1763038860,
+  "shifted_first_trade": {
+    "entry_time": 1763039102,
+    "entry_time_ms": 1763039102028,
+    "exit_time_ms": 1763039780929,
+    "entry_source_order": 506,
+    "exit_source_order": 1045,
+    "side": "SELL",
+    "entry": 1.161953793,
+    "stop": 1.16218,
+    "target": 1.161501379,
+    "exit": 1.162296218,
+    "result_r": -3.055,
+    "exit_reason": "STOP"
+  }
+}

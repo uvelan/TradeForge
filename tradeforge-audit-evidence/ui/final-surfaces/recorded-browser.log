@@ -1,0 +1,54 @@
+[WebServer] INFO:     Started server process [24480]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8294 (Press CTRL+C to quit)
+[WebServer] (node:23340) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:27612) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 recorded-e2e\recorded-backtest.spec.ts:5:1 › Strategy Lab checkpoints and reopens the recorded EURUSD historical session (5.4s)
+  x  2 recorded-e2e\recorded-workspace.spec.ts:28:1 › pinned recorded EURUSD ticks reach the chart, frozen replay and saved evidence (2.5s)
+
+
+  1) recorded-e2e\recorded-workspace.spec.ts:28:1 › pinned recorded EURUSD ticks reach the chart, frozen replay and saved evidence 
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 14
+    + Received  +  1
+
+      Object {
+    -   "feed_id": "dukascopy-bi5-v2",
+    -   "partitions": Array [
+    -     Object {
+    -       "id": "55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d",
+    -       "sha256": "a6a0d7ee85e62b4947e9b0735d31ed4985871d0cb90d2efb8c621f7d14b63e41",
+    -     },
+    -     Object {
+    -       "id": "42d67cb27e0d1b3554cd2f787b4d3268f8fdd9b022a520e2ce68477a2b1f6ca4",
+    -       "sha256": "e577e7e92bf826da9fdd2ba3ea791f20a858da732ba864d3984a21bf67a87626",
+    -     },
+    -   ],
+    -   "price_basis": "BID",
+    -   "source": "DUKASCOPY_SAVED",
+    -   "synthetic": false,
+    +   "detail": "No saved candle partitions for this symbol and timeframe",
+      }
+
+      101 |   const restored=page.waitForResponse(r=>r.url().includes('/market/candles?')&&r.url().includes(source));
+      102 |   await selector.selectOption(source);
+    > 103 |   expect(await (await restored).json()).toMatchObject({source,synthetic:false,price_basis:'BID',feed_id:feed,partitions});
+          |                                         ^
+      104 |   for(let cycle=0;cycle<100;cycle++){
+      105 |     const count=[1,2,4][cycle%3];
+      106 |     await page.getByLabel('Chart layout').selectOption(String(count));
+        at K:\Projects\TradeForge\frontend\recorded-e2e\recorded-workspace.spec.ts:103:41
+
+    Error Context: C:\Users\Uday\AppData\Local\Temp\tf-final-recorded-b4cb2b7d-708b-4346-8f03-202d23dda3f2\recorded-workspace-pinned--b8cb7-n-replay-and-saved-evidence\error-context.md
+
+  1 failed
+    recorded-e2e\recorded-workspace.spec.ts:28:1 › pinned recorded EURUSD ticks reach the chart, frozen replay and saved evidence 
+  1 passed (12.9s)

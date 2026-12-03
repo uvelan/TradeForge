@@ -1,0 +1,1435 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "function": "health_api_health_get",
+      "summary": "Health"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mt5",
+      "function": "mt5_status_api_mt5_get",
+      "summary": "Mt5 Status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/datasets",
+      "function": "datasets_api_datasets_get",
+      "summary": "Datasets"
+    },
+    {
+      "method": "POST",
+      "path": "/api/datasets/simulation",
+      "function": "simulate_api_datasets_simulation_post",
+      "summary": "Simulate"
+    },
+    {
+      "method": "POST",
+      "path": "/api/datasets/mt5",
+      "function": "import_broker_api_datasets_mt5_post",
+      "summary": "Import Broker"
+    },
+    {
+      "method": "GET",
+      "path": "/api/datasets/{dataset_id}",
+      "function": "read_api_datasets__dataset_id__get",
+      "summary": "Read"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/paper/plans/{trade}",
+      "function": "review_api_paper_plans__trade__get",
+      "summary": "Review"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/paper/plans/{trade}/fills/{fill_id}",
+      "function": "fill_receipt_api_paper_plans__trade__fills__fill_id__get",
+      "summary": "Fill Receipt"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/paper/plans/{trade}/actions",
+      "function": "submit_api_paper_plans__trade__actions_post",
+      "summary": "Submit"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/indicators/smt/strict",
+      "function": "strict_smt_api_indicators_smt_strict_post",
+      "summary": "Strict Smt"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/indicators/smt/live",
+      "function": "live_smt_api_indicators_smt_live_post",
+      "summary": "Live Smt"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/indicators/smt/monitor",
+      "function": "monitor_status_api_indicators_smt_monitor_get",
+      "summary": "Monitor Status"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/indicators/smt/monitor",
+      "function": "configure_monitor_api_indicators_smt_monitor_post",
+      "summary": "Configure Monitor"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/indicators/smt/monitor/archive",
+      "function": "configure_archive_watch_api_indicators_smt_monitor_archive_post",
+      "summary": "Configure Archive Watch"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/indicators/smt/alerts",
+      "function": "smt_alerts_api_indicators_smt_alerts_get",
+      "summary": "Smt Alerts"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/indicators/smt",
+      "function": "smt_api_indicators_smt_post",
+      "summary": "Smt"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/indicators/smt/history",
+      "function": "smt_history_api_indicators_smt_history_get",
+      "summary": "Smt History"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/indicators/signals",
+      "function": "signals_api_indicators_signals_get",
+      "summary": "Signals"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/indicators/signals/{event_key}",
+      "function": "signal_revision_api_indicators_signals__event_key__get",
+      "summary": "Signal Revision"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/indicators/signals/{event_key}/plans",
+      "function": "signal_plans_api_indicators_signals__event_key__plans_get",
+      "summary": "Signal Plans"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/indicators/signals/{event_key}/candles",
+      "function": "signal_candles_api_indicators_signals__event_key__candles_get",
+      "summary": "Signal Candles"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/indicators",
+      "function": "definitions_api_indicators_get",
+      "summary": "Definitions"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/indicators/evaluate",
+      "function": "evaluate_indicators_api_indicators_evaluate_post",
+      "summary": "Evaluate Indicators"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/indicators/calculate",
+      "function": "indicator_api_indicators_calculate_post",
+      "summary": "Indicator"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/market/arrival/capture",
+      "function": "capture_status_api_market_arrival_capture_get",
+      "summary": "Capture Status"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/market/arrival/capture/start",
+      "function": "capture_start_api_market_arrival_capture_start_post",
+      "summary": "Capture Start"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/market/arrival/capture/stop",
+      "function": "capture_stop_api_market_arrival_capture_stop_post",
+      "summary": "Capture Stop"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/market/arrival/manifests",
+      "function": "freeze_capture_api_market_arrival_manifests_post",
+      "summary": "Freeze Capture"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/market/arrival/manifests",
+      "function": "manifests_api_market_arrival_manifests_get",
+      "summary": "Manifests"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/market/arrival/manifests/{manifest_id}",
+      "function": "manifest_detail_api_market_arrival_manifests__manifest_id__get",
+      "summary": "Manifest Detail"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/market/arrival/manifests/{manifest_id}/aggregate-m5",
+      "function": "aggregate_manifest_api_market_arrival_manifests__manifest_id__aggregate_m5_post",
+      "summary": "Aggregate Manifest"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/market/arrival/readiness",
+      "function": "readiness_api_market_arrival_readiness_post",
+      "summary": "Readiness"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/ai/reviews/{review_id}/decisions",
+      "function": "decision_history_api_ai_reviews__review_id__decisions_get",
+      "summary": "Decision History"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/ai/reviews/{review_id}/decisions",
+      "function": "append_decision_api_ai_reviews__review_id__decisions_post",
+      "summary": "Append Decision"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/drawings",
+      "function": "get_drawings_api_drawings_get",
+      "summary": "Get Drawings"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/drawings",
+      "function": "save_drawings_api_drawings_post",
+      "summary": "Save Drawings"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/workspace/search",
+      "function": "search_workspace_api_workspace_search_get",
+      "summary": "Search Workspace"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/journal/entries/{entry_id}",
+      "function": "find_journal_entry_api_journal_entries__entry_id__get",
+      "summary": "Find Journal Entry"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/datasets/{dataset_id}",
+      "function": "dataset_detail_api_datasets__dataset_id__get",
+      "summary": "Dataset Detail"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/chart-snapshots",
+      "function": "create_snapshot_api_chart_snapshots_post",
+      "summary": "Create Snapshot"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/chart-snapshots",
+      "function": "list_snapshots_api_chart_snapshots_get",
+      "summary": "List Snapshots"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/chart-snapshots/{snapshot_id}",
+      "function": "snapshot_metadata_api_chart_snapshots__snapshot_id__get",
+      "summary": "Snapshot Metadata"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/chart-snapshots/{snapshot_id}/image",
+      "function": "snapshot_image_api_chart_snapshots__snapshot_id__image_get",
+      "summary": "Snapshot Image"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/journal/choices",
+      "function": "journal_choices_api_journal_choices_get",
+      "summary": "Journal Choices"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/journal/page",
+      "function": "journal_page_api_journal_page_get",
+      "summary": "Journal Page"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/learning/lessons/{lesson_id}",
+      "function": "lesson_api_learning_lessons__lesson_id__get",
+      "summary": "Lesson"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/learning/lessons/{lesson_id}/hypothesis",
+      "function": "submit_api_learning_lessons__lesson_id__hypothesis_post",
+      "summary": "Submit"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/learning/reviews",
+      "function": "choices_api_learning_reviews_get",
+      "summary": "Choices"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/learning/reviews/{trade}/{version}",
+      "function": "inspect_api_learning_reviews__trade___version__get",
+      "summary": "Inspect"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/learning/reviews/{trade}/{version}/assess",
+      "function": "assess_api_learning_reviews__trade___version__assess_post",
+      "summary": "Assess"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/learning/reviews/{trade}/{version}/reveal",
+      "function": "reveal_api_learning_reviews__trade___version__reveal_post",
+      "summary": "Reveal"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/learning/reviews/{trade}/{version}/practice",
+      "function": "schedule_api_learning_reviews__trade___version__practice_post",
+      "summary": "Schedule"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/learning/reviews/{trade}/{version}/complete",
+      "function": "complete_api_learning_reviews__trade___version__complete_post",
+      "summary": "Complete"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/statements",
+      "function": "versions_api_statements_get",
+      "summary": "Versions"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/statements",
+      "function": "register_api_statements_post",
+      "summary": "Register"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/statements/{identity}",
+      "function": "detail_api_statements__identity__get",
+      "summary": "Detail"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/statements/{identity}/advance",
+      "function": "advance_api_statements__identity__advance_post",
+      "summary": "Advance"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/statements/{identity}/rows",
+      "function": "traces_api_statements__identity__rows_get",
+      "summary": "Traces"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/statements/{identity}/evidence",
+      "function": "evidence_api_statements__identity__evidence_get",
+      "summary": "Evidence"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/month-replay/{month}",
+      "function": "inspect_api_month_replay__month__get",
+      "summary": "Inspect"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/month-replay/{month}/{session}/advance",
+      "function": "advance_api_month_replay__month___session__advance_post",
+      "summary": "Advance"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/month-replay/{month}/{session}/steps",
+      "function": "receipts_api_month_replay__month___session__steps_get",
+      "summary": "Receipts"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/month-replay/{month}/{session}/quote",
+      "function": "source_quote_api_month_replay__month___session__quote_get",
+      "summary": "Source Quote"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/forex/chart",
+      "function": "preview_api_forex_chart_get",
+      "summary": "Preview"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/forex/coverage",
+      "function": "coverage_api_forex_coverage_get",
+      "summary": "Coverage"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/forex/retry",
+      "function": "retry_api_forex_retry_post",
+      "summary": "Retry"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/forex/candles",
+      "function": "csv_import_api_forex_candles_post",
+      "summary": "Csv Import"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/forex/bi5",
+      "function": "local_hour_api_forex_bi5_post",
+      "summary": "Local Hour"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/month-replay/{month}/{session}/packages",
+      "function": "export_api_month_replay__month___session__packages_post",
+      "summary": "Export"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/month-replay/{month}/{session}/packages",
+      "function": "package_history_api_month_replay__month___session__packages_get",
+      "summary": "Package History"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/ai/packages/{package_id}/recorded",
+      "function": "contents_api_ai_packages__package_id__recorded_get",
+      "summary": "Contents"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/strategies/v1/capabilities",
+      "function": "capabilities_api_strategies_v1_capabilities_get",
+      "summary": "Capabilities"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/strategies/v1/templates",
+      "function": "templates_api_strategies_v1_templates_get",
+      "summary": "Templates"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/strategies/v1/validate",
+      "function": "validate_api_strategies_v1_validate_post",
+      "summary": "Validate"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/strategies/v1",
+      "function": "create_api_strategies_v1_post",
+      "summary": "Create"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/strategies/v1",
+      "function": "strategy_list_api_strategies_v1_get",
+      "summary": "Strategy List"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/strategies/v1/{strategy_id}",
+      "function": "read_strategy_api_strategies_v1__strategy_id__get",
+      "summary": "Read Strategy"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/strategies/v1/{strategy_id}/history",
+      "function": "history_api_strategies_v1__strategy_id__history_get",
+      "summary": "History"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/strategies/v1/{strategy_id}/revisions",
+      "function": "revise_api_strategies_v1__strategy_id__revisions_post",
+      "summary": "Revise"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/strategies/v1/{strategy_id}/archive",
+      "function": "archive_api_strategies_v1__strategy_id__archive_post",
+      "summary": "Archive"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/strategies/v1/{strategy_id}/duplicate",
+      "function": "duplicate_api_strategies_v1__strategy_id__duplicate_post",
+      "summary": "Duplicate"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/strategies/v1/{strategy_id}/compare",
+      "function": "compare_api_strategies_v1__strategy_id__compare_get",
+      "summary": "Compare"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/strategy-evaluations/v1/selections",
+      "function": "selections_api_strategy_evaluations_v1_selections_get",
+      "summary": "Selections"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/strategy-evaluations/v1/validate",
+      "function": "validate_evaluation_api_strategy_evaluations_v1_validate_post",
+      "summary": "Validate Evaluation"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/strategy-evaluations/v1",
+      "function": "start_evaluation_api_strategy_evaluations_v1_post",
+      "summary": "Start Evaluation"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/strategy-evaluations/v1/runs",
+      "function": "evaluation_runs_api_strategy_evaluations_v1_runs_get",
+      "summary": "Evaluation Runs"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/strategy-evaluations/v1/{run_id}",
+      "function": "get_evaluation_api_strategy_evaluations_v1__run_id__get",
+      "summary": "Get Evaluation"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/strategy-evaluations/v1/{run_id}/advance",
+      "function": "advance_api_strategy_evaluations_v1__run_id__advance_post",
+      "summary": "Advance"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/strategy-evaluations/v1/{run_id}/reconstruct",
+      "function": "reconstruct_api_strategy_evaluations_v1__run_id__reconstruct_post",
+      "summary": "Reconstruct"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/strategy-evaluations/v1/{run_id}/decisions",
+      "function": "decisions_api_strategy_evaluations_v1__run_id__decisions_get",
+      "summary": "Decisions"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/strategy-evaluations/v1/{run_id}/decisions/{cutoff}",
+      "function": "get_decision_api_strategy_evaluations_v1__run_id__decisions__cutoff__get",
+      "summary": "Get Decision"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/strategy-evaluations/v1/{run_id}/attempts/{attempt_id}",
+      "function": "get_attempt_api_strategy_evaluations_v1__run_id__attempts__attempt_id__get",
+      "summary": "Get Attempt"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/strategy-evaluations/v1/{run_id}/decisions/{cutoff}/evidence/{snapshot}/{event_id}",
+      "function": "get_evidence_api_strategy_evaluations_v1__run_id__decisions__cutoff__evidence__snapshot___event_id__get",
+      "summary": "Get Evidence"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/strategy-evaluations/v1/{run_id}/decisions/{cutoff}/evidence/{snapshot}/{event_id}/chart",
+      "function": "evidence_chart_api_strategy_evaluations_v1__run_id__decisions__cutoff__evidence__snapshot___event_id__chart_get",
+      "summary": "Evidence Chart"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/historical-strategy-runs/v1/selections",
+      "function": "selections_api_historical_strategy_runs_v1_selections_get",
+      "summary": "Selections"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/historical-strategy-runs/v1/partitions",
+      "function": "partitions_api_historical_strategy_runs_v1_partitions_get",
+      "summary": "Partitions"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/historical-strategy-runs/v1/validate",
+      "function": "validate_run_api_historical_strategy_runs_v1_validate_post",
+      "summary": "Validate Run"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/historical-strategy-runs/v1",
+      "function": "create_run_api_historical_strategy_runs_v1_post",
+      "summary": "Create Run"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/historical-strategy-runs/v1",
+      "function": "list_runs_api_historical_strategy_runs_v1_get",
+      "summary": "List Runs"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/historical-strategy-runs/v1/{run_id}",
+      "function": "get_run_api_historical_strategy_runs_v1__run_id__get",
+      "summary": "Get Run"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/historical-strategy-runs/v1/{run_id}/cancel",
+      "function": "cancel_run_api_historical_strategy_runs_v1__run_id__cancel_post",
+      "summary": "Cancel Run"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/historical-strategy-runs/v1/{run_id}/resume",
+      "function": "resume_run_api_historical_strategy_runs_v1__run_id__resume_post",
+      "summary": "Resume Run"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/historical-strategy-runs/v1/{run_id}/checkpoint",
+      "function": "checkpoint_api_historical_strategy_runs_v1__run_id__checkpoint_get",
+      "summary": "Checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/historical-strategy-runs/v1/{run_id}/decisions",
+      "function": "decisions_api_historical_strategy_runs_v1__run_id__decisions_get",
+      "summary": "Decisions"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/historical-strategy-runs/v1/{run_id}/attempts",
+      "function": "attempts_api_historical_strategy_runs_v1__run_id__attempts_get",
+      "summary": "Attempts"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/historical-strategy-runs/v1/{run_id}/opportunities",
+      "function": "opportunities_api_historical_strategy_runs_v1__run_id__opportunities_get",
+      "summary": "Opportunities"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/historical-strategy-runs/v1/{run_id}/intents",
+      "function": "intents_api_historical_strategy_runs_v1__run_id__intents_get",
+      "summary": "Intents"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/historical-strategy-runs/v1/{run_id}/decisions/{cutoff}",
+      "function": "decision_api_historical_strategy_runs_v1__run_id__decisions__cutoff__get",
+      "summary": "Decision"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/historical-strategy-runs/v1/{run_id}/decisions/{cutoff}/evidence/{snapshot}/{event_id}",
+      "function": "evidence_api_historical_strategy_runs_v1__run_id__decisions__cutoff__evidence__snapshot___event_id__get",
+      "summary": "Evidence"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/historical-strategy-runs/v1/{run_id}/decisions/{cutoff}/evidence/{snapshot}/{event_id}/chart",
+      "function": "chart_api_historical_strategy_runs_v1__run_id__decisions__cutoff__evidence__snapshot___event_id__chart_get",
+      "summary": "Chart"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/historical-strategy-runs/v1/{run_id}/recorded-replay",
+      "function": "recorded_replay_api_historical_strategy_runs_v1__run_id__recorded_replay_post",
+      "summary": "Recorded Replay"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/historical-strategy-runs/v1/{run_id}/recorded-replay",
+      "function": "latest_recorded_replay_api_historical_strategy_runs_v1__run_id__recorded_replay_get",
+      "summary": "Latest Recorded Replay"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/historical-strategy-runs/v1/{run_id}/recorded-sessions",
+      "function": "recorded_sessions_api_historical_strategy_runs_v1__run_id__recorded_sessions_get",
+      "summary": "Recorded Sessions"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/health",
+      "function": "health_api_health_get",
+      "summary": "Health"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/overview",
+      "function": "overview_api_overview_get",
+      "summary": "Overview"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/market/status",
+      "function": "market_status_api_market_status_get",
+      "summary": "Market Status"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/market/candles",
+      "function": "market_candles_api_market_candles_get",
+      "summary": "Market Candles"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/market/quote",
+      "function": "quote_api_market_quote_get",
+      "summary": "Quote"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/market/mt5/depth",
+      "function": "broker_depth_api_market_mt5_depth_get",
+      "summary": "Broker Depth"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/market/mt5/symbols",
+      "function": "broker_symbols_api_market_mt5_symbols_get",
+      "summary": "Broker Symbols"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/market/mt5/stream",
+      "function": "stream_mt5_market_api_market_mt5_stream_get",
+      "summary": "Stream Mt5 Market"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/trades",
+      "function": "trades_api_trades_get",
+      "summary": "Trades"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/trades",
+      "function": "create_api_trades_post",
+      "summary": "Create"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/trades/{uid}",
+      "function": "detail_api_trades__uid__get",
+      "summary": "Detail"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/trades/{uid}/revisions",
+      "function": "update_plan_api_trades__uid__revisions_post",
+      "summary": "Update Plan"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/trades/{uid}/decline",
+      "function": "no_trade_api_trades__uid__decline_post",
+      "summary": "No Trade"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/trades/{uid}/close",
+      "function": "record_outcome_api_trades__uid__close_post",
+      "summary": "Record Outcome"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/risk/evaluate",
+      "function": "risk_api_risk_evaluate_post",
+      "summary": "Risk"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/analytics",
+      "function": "stats_api_analytics_get",
+      "summary": "Stats"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/ai/exports/{uid}",
+      "function": "create_export_api_ai_exports__uid__post",
+      "summary": "Create Export"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/ai/packages",
+      "function": "list_packages_api_ai_packages_get",
+      "summary": "List Packages"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/ai/packages/{pkg}/download",
+      "function": "download_ai_api_ai_packages__pkg__download_get",
+      "summary": "Download Ai"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/ai/reviews",
+      "function": "reviews_api_ai_reviews_get",
+      "summary": "Reviews"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/ai/reviews",
+      "function": "import_review_api_ai_reviews_post",
+      "summary": "Import Review"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/ai/reviews/{review_id}/original",
+      "function": "download_review_original_api_ai_reviews__review_id__original_get",
+      "summary": "Download Review Original"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/journal",
+      "function": "journal_api_journal_get",
+      "summary": "Journal"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/journal",
+      "function": "new_journal_api_journal_post",
+      "summary": "New Journal"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/journal/trade-decisions",
+      "function": "journal_trade_decisions_api_journal_trade_decisions_get",
+      "summary": "Journal Trade Decisions"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/journal/download",
+      "function": "journal_download_api_journal_download_get",
+      "summary": "Journal Download"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/datasets",
+      "function": "datasets_api_datasets_get",
+      "summary": "Datasets"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/datasets/{dataset_id}/coverage",
+      "function": "dataset_coverage_api_datasets__dataset_id__coverage_get",
+      "summary": "Dataset Coverage"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/market/import/mt5",
+      "function": "import_mt5_api_market_import_mt5_post",
+      "summary": "Import Mt5"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/market/import/bi5",
+      "function": "import_dukascopy_bi5_api_market_import_bi5_post",
+      "summary": "Import Dukascopy Bi5"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/market/import/reviewed",
+      "function": "import_reviewed_archive_api_market_import_reviewed_post",
+      "summary": "Import Reviewed Archive"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/market/import/mt5-deals",
+      "function": "import_deals_api_market_import_mt5_deals_post",
+      "summary": "Import Deals"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/market/imported-deals",
+      "function": "imported_deals_api_market_imported_deals_get",
+      "summary": "Imported Deals"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/backtest",
+      "function": "backtest_api_backtest_get",
+      "summary": "Backtest"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/backtest/runs",
+      "function": "save_backtest_api_backtest_runs_post",
+      "summary": "Save Backtest"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/backtest/runs",
+      "function": "backtest_runs_api_backtest_runs_get",
+      "summary": "Backtest Runs"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/backtest/runs/{run_id}",
+      "function": "load_backtest_api_backtest_runs__run_id__get",
+      "summary": "Load Backtest"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/backtest/runs/{run_id}/trades/{trade_index}/quotes",
+      "function": "run_quotes_api_backtest_runs__run_id__trades__trade_index__quotes_get",
+      "summary": "Run Quotes"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/replay/sessions",
+      "function": "create_replay_api_replay_sessions_post",
+      "summary": "Create Replay"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/replay/sessions",
+      "function": "list_replays_api_replay_sessions_get",
+      "summary": "List Replays"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/replay/last-checkpoint",
+      "function": "last_forex_checkpoint_api_replay_last_checkpoint_get",
+      "summary": "Last Forex Checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/replay/sessions/{session_id}",
+      "function": "replay_session_api_replay_sessions__session_id__get",
+      "summary": "Replay Session"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/replay/sessions/{session_id}/london-workspace",
+      "function": "open_london_workspace_api_replay_sessions__session_id__london_workspace_post",
+      "summary": "Open London Workspace"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/replay/sessions/{session_id}/london-setup",
+      "function": "replay_london_setup_api_replay_sessions__session_id__london_setup_get",
+      "summary": "Replay London Setup"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/replay/sessions/{session_id}/london-range",
+      "function": "london_range_api_replay_sessions__session_id__london_range_get",
+      "summary": "London Range"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/replay/sessions/{session_id}/higher-timeframe",
+      "function": "replay_higher_timeframe_api_replay_sessions__session_id__higher_timeframe_get",
+      "summary": "Replay Higher Timeframe"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/replay/sessions/{session_id}/structure-liquidity",
+      "function": "replay_structure_liquidity_api_replay_sessions__session_id__structure_liquidity_get",
+      "summary": "Replay Structure Liquidity"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/replay/sessions/{session_id}/crt",
+      "function": "replay_crt_api_replay_sessions__session_id__crt_get",
+      "summary": "Replay Crt"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/replay/sessions/{session_id}/confluence",
+      "function": "replay_confluence_api_replay_sessions__session_id__confluence_get",
+      "summary": "Replay Confluence"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/replay/sessions/{session_id}/confluence",
+      "function": "pin_replay_confluence_api_replay_sessions__session_id__confluence_post",
+      "summary": "Pin Replay Confluence"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/replay/sessions/{session_id}/confluence/receipts",
+      "function": "saved_replay_confluence_api_replay_sessions__session_id__confluence_receipts_get",
+      "summary": "Saved Replay Confluence"
+    },
+    {
+      "method": "GET",
+      "path": "/research/api/replay/sessions/{session_id}/zones",
+      "function": "replay_zones_api_replay_sessions__session_id__zones_get",
+      "summary": "Replay Zones"
+    },
+    {
+      "method": "POST",
+      "path": "/research/api/replay/sessions/{session_id}/checkpoint",
+      "function": "checkpoint_replay_api_replay_sessions__session_id__checkpoint_post",
+      "summary": "Checkpoint Replay"
+    }
+  ],
+  "checks": [
+    {
+      "label": "mounted startup",
+      "method": "GET",
+      "route": "/api/health",
+      "expected": 200,
+      "actual": 200,
+      "pass_": true,
+      "body": null
+    },
+    {
+      "label": "mounted research startup",
+      "method": "GET",
+      "route": "/research/api/health",
+      "expected": 200,
+      "actual": 200,
+      "pass_": true,
+      "body": null
+    },
+    {
+      "label": "empty catalog",
+      "method": "GET",
+      "route": "/api/datasets",
+      "expected": 200,
+      "actual": 200,
+      "pass_": true,
+      "body": null
+    },
+    {
+      "label": "missing dataset",
+      "method": "GET",
+      "route": "/api/datasets/missing",
+      "expected": 404,
+      "actual": 404,
+      "pass_": true,
+      "body": "{\"detail\":\"Dataset not found\"}"
+    },
+    {
+      "label": "catalog publication",
+      "method": "POST",
+      "route": "/api/datasets/simulation",
+      "expected": 200,
+      "actual": 200,
+      "pass_": true,
+      "body": null
+    },
+    {
+      "label": "catalog duplicate publication",
+      "method": "POST",
+      "route": "/api/datasets/simulation",
+      "expected": 200,
+      "actual": 200,
+      "pass_": true,
+      "body": null
+    },
+    {
+      "label": "published candle cutoff",
+      "method": "GET",
+      "route": "/api/datasets/92db39fb8f7e3142cb6c3d2dc86a294a79394954f829444b5529566dda75320a",
+      "expected": 200,
+      "actual": 200,
+      "pass_": true,
+      "body": null
+    },
+    {
+      "label": "missing research candle history",
+      "method": "GET",
+      "route": "/research/api/market/candles",
+      "expected": 404,
+      "actual": 404,
+      "pass_": true,
+      "body": "{\"detail\":\"No saved candle partitions for this symbol and timeframe\"}"
+    },
+    {
+      "label": "blank broker depth symbol",
+      "method": "GET",
+      "route": "/research/api/market/mt5/depth",
+      "expected": 422,
+      "actual": 422,
+      "pass_": true,
+      "body": "{\"detail\":\"Provide a broker instrument\"}"
+    },
+    {
+      "label": "missing cursor",
+      "method": "GET",
+      "route": "/research/api/journal/trade-decisions",
+      "expected": 404,
+      "actual": 404,
+      "pass_": true,
+      "body": "{\"detail\":\"Trade journal cursor was not found\"}"
+    },
+    {
+      "label": "journal page bound",
+      "method": "GET",
+      "route": "/research/api/journal/trade-decisions",
+      "expected": 422,
+      "actual": 422,
+      "pass_": true,
+      "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be less than or equal to 200\",\"input\":\"201\",\"ctx\":{\"le\":200}}]}"
+    },
+    {
+      "label": "idle capture",
+      "method": "GET",
+      "route": "/research/api/market/arrival/capture",
+      "expected": 200,
+      "actual": 200,
+      "pass_": true,
+      "body": null
+    },
+    {
+      "label": "empty frozen manifests",
+      "method": "GET",
+      "route": "/research/api/market/arrival/manifests",
+      "expected": 200,
+      "actual": 200,
+      "pass_": true,
+      "body": null
+    },
+    {
+      "label": "indicator registry",
+      "method": "GET",
+      "route": "/research/api/indicators",
+      "expected": 200,
+      "actual": 200,
+      "pass_": true,
+      "body": null
+    },
+    {
+      "label": "invalid backtest parameters",
+      "method": "GET",
+      "route": "/research/api/backtest",
+      "expected": 422,
+      "actual": 422,
+      "pass_": true,
+      "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"target_r\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1.0}}]}"
+    },
+    {
+      "label": "reviewed provider CSV import",
+      "method": "POST",
+      "route": "/research/api/forex/candles",
+      "expected": 200,
+      "actual": 200,
+      "pass_": true,
+      "body": null
+    },
+    {
+      "label": "repeat immutable CSV import",
+      "method": "POST",
+      "route": "/research/api/forex/candles",
+      "expected": 200,
+      "actual": 200,
+      "pass_": true,
+      "body": null
+    },
+    {
+      "label": "coverage receipt",
+      "method": "GET",
+      "route": "/research/api/datasets/5c9f312ac2a3e600df0ed7a766c3d8ec126789d26acc4bf39c601c08f948d0bc/coverage",
+      "expected": 200,
+      "actual": 200,
+      "pass_": true,
+      "body": null
+    },
+    {
+      "label": "genuine OHLC backtest",
+      "method": "GET",
+      "route": "/research/api/backtest",
+      "expected": 200,
+      "actual": 200,
+      "pass_": true,
+      "body": null
+    },
+    {
+      "label": "save OHLC replay",
+      "method": "POST",
+      "route": "/research/api/backtest/runs",
+      "expected": 201,
+      "actual": 201,
+      "pass_": true,
+      "body": null
+    },
+    {
+      "label": "reopen OHLC replay",
+      "method": "GET",
+      "route": "/research/api/backtest/runs/b69fc6a8c790d4c6711c7d4251bc41297bc36970183157d7cad21a01bd9722b0",
+      "expected": 200,
+      "actual": 200,
+      "pass_": true,
+      "body": null
+    },
+    {
+      "label": "OHLC has no quote evidence",
+      "method": "GET",
+      "route": "/research/api/backtest/runs/b69fc6a8c790d4c6711c7d4251bc41297bc36970183157d7cad21a01bd9722b0/trades/0/quotes",
+      "expected": 409,
+      "actual": 409,
+      "pass_": true,
+      "body": "{\"detail\":\"This OHLC run has no recorded quote path\"}"
+    },
+    {
+      "label": "genuine opening-boundary backtest",
+      "method": "GET",
+      "route": "/research/api/backtest",
+      "expected": 200,
+      "actual": 200,
+      "pass_": true,
+      "body": null
+    }
+  ],
+  "real_case": {
+    "params": {
+      "symbol": "EURUSD",
+      "timeframe": "M1",
+      "source": "DUKASCOPY_SAVED",
+      "start": 1794792660,
+      "end": 1794794160
+    },
+    "run": "b69fc6a8c790d4c6711c7d4251bc41297bc36970183157d7cad21a01bd9722b0",
+    "outcome": {
+      "entry_time": 1794792840,
+      "exit_time": 1794793560,
+      "side": "SELL",
+      "entry": 1.10195,
+      "stop": 1.1022,
+      "target": 1.10145,
+      "result_r": -1.0
+    },
+    "snapshot_result_matches": true,
+    "expected_exit_bar": {
+      "time": 1794793500,
+      "open": "1.10207",
+      "high": "1.10213",
+      "low": "1.10204",
+      "close": "1.10213"
+    },
+    "unexpected_extra_bar": {
+      "time": 1794793560,
+      "open": "1.10213",
+      "high": "1.10224",
+      "low": "1.10212",
+      "close": "1.10223"
+    },
+    "target": "1.10145",
+    "expected_twelve_bar_result": "-0.72",
+    "source_rows": [
+      {
+        "time": 1794792660,
+        "open": "1.10212",
+        "high": "1.10218",
+        "low": "1.10211",
+        "close": "1.10214"
+      },
+      {
+        "time": 1794792720,
+        "open": "1.10212",
+        "high": "1.10218",
+        "low": "1.10211",
+        "close": "1.10217"
+      },
+      {
+        "time": 1794792780,
+        "open": "1.10218",
+        "high": "1.1022",
+        "low": "1.10195",
+        "close": "1.10195"
+      },
+      {
+        "time": 1794792840,
+        "open": "1.10195",
+        "high": "1.10199",
+        "low": "1.10192",
+        "close": "1.10199"
+      },
+      {
+        "time": 1794792900,
+        "open": "1.10198",
+        "high": "1.10214",
+        "low": "1.10198",
+        "close": "1.10206"
+      },
+      {
+        "time": 1794792960,
+        "open": "1.10205",
+        "high": "1.10206",
+        "low": "1.10196",
+        "close": "1.10201"
+      },
+      {
+        "time": 1794793020,
+        "open": "1.10201",
+        "high": "1.10204",
+        "low": "1.10195",
+        "close": "1.10198"
+      },
+      {
+        "time": 1794793080,
+        "open": "1.102",
+        "high": "1.10212",
+        "low": "1.10196",
+        "close": "1.10203"
+      },
+      {
+        "time": 1794793140,
+        "open": "1.10202",
+        "high": "1.10208",
+        "low": "1.10202",
+        "close": "1.10203"
+      },
+      {
+        "time": 1794793200,
+        "open": "1.10204",
+        "high": "1.10204",
+        "low": "1.10193",
+        "close": "1.10193"
+      },
+      {
+        "time": 1794793260,
+        "open": "1.10192",
+        "high": "1.10206",
+        "low": "1.10188",
+        "close": "1.10204"
+      },
+      {
+        "time": 1794793320,
+        "open": "1.10202",
+        "high": "1.10211",
+        "low": "1.10199",
+        "close": "1.10211"
+      },
+      {
+        "time": 1794793380,
+        "open": "1.1021",
+        "high": "1.1021",
+        "low": "1.10199",
+        "close": "1.10202"
+      },
+      {
+        "time": 1794793440,
+        "open": "1.10202",
+        "high": "1.10205",
+        "low": "1.10196",
+        "close": "1.10205"
+      },
+      {
+        "time": 1794793500,
+        "open": "1.10207",
+        "high": "1.10213",
+        "low": "1.10204",
+        "close": "1.10213"
+      },
+      {
+        "time": 1794793560,
+        "open": "1.10213",
+        "high": "1.10224",
+        "low": "1.10212",
+        "close": "1.10223"
+      }
+    ]
+  },
+  "opening_boundary": {
+    "params": {
+      "symbol": "EURUSD",
+      "timeframe": "M1",
+      "source": "DUKASCOPY_SAVED",
+      "start": 1794787320,
+      "end": 1794788820
+    },
+    "expected": {
+      "entry": "1.10251",
+      "stop": "1.10239",
+      "target": "1.10275",
+      "result_r": 2,
+      "signal": {
+        "time": 1794787380,
+        "open": "1.10245",
+        "high": "1.10252",
+        "low": "1.1024",
+        "close": "1.10251"
+      },
+      "previous": {
+        "time": 1794787320,
+        "open": "1.10246",
+        "high": "1.10246",
+        "low": "1.10239",
+        "close": "1.10246"
+      },
+      "entry_bar": {
+        "time": 1794787440,
+        "open": "1.10251",
+        "high": "1.10267",
+        "low": "1.10249",
+        "close": "1.10264"
+      },
+      "exact_exit_bar": {
+        "time": 1794787800,
+        "open": "1.10266",
+        "high": "1.10276",
+        "low": "1.10266",
+        "close": "1.10268"
+      }
+    },
+    "observed_trades": [
+      {
+        "entry_time": 1794787500,
+        "exit_time": 1794788220,
+        "side": "BUY",
+        "entry": 1.10262,
+        "stop": 1.1024,
+        "target": 1.10306,
+        "result_r": -0.5
+      }
+    ]
+  },
+  "source": {
+    "path": "storage/tf-i08e-source/EURUSD_2026-11-16_M1_BID.csv",
+    "rows": 1439,
+    "sha256": "28d7be87a1a5642741ac9c526f13caf49fbfb5aae8c5ab8aec076ee7d31190b7",
+    "receipt": {
+      "provider": "DUKASCOPY",
+      "symbol": "EURUSD",
+      "start": 1794787200,
+      "end": 1794873600,
+      "day": "2026-11-16",
+      "sha256": "28d7be87a1a5642741ac9c526f13caf49fbfb5aae8c5ab8aec076ee7d31190b7",
+      "format": "WEB_M1_CSV",
+      "price_basis": "BID",
+      "original_name": "EUR-USD_1Minute_BID_2026-11-16_00_00-23_59_Etc_UTC.csv",
+      "scale": 100000,
+      "first_imported_at": "2026-12-02T14:29:59.615Z"
+    }
+  },
+  "route_counts": {
+    "catalog": 6,
+    "research": 160
+  }
+}

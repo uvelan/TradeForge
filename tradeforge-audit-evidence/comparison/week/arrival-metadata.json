@@ -1,0 +1,561 @@
+[
+  {
+    "catalog": "storage\\combined-london\\native-replay-58s72P\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\drawing-corrections-owner\\browser\\native-replay-xa1vPx\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\drawing-corrections-owner\\capacity-store\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\drawing-corrections-owner\\cutoff-store\\native-replay-BUGvMC\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\drawing-corrections-owner\\genuine\\native-replay-0FLotW\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\drawing-corrections-owner\\keyboard-store\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\drawing-owner\\browser\\native-replay-GqE9iz\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\drawing-owner\\genuine\\native-replay-0dMzY5\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\drawing-review42\\cutoff\\native-replay-Q90Yqd\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\drawing-review42\\store\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\drawing-stale42\\genuine\\native-replay-CsSt2d\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\drawing-stale42\\store\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\forex-43-independent\\native-replay-KdBD3a\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\forex-acceptance\\native-replay-fkV9dE\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\forex-acceptance\\native-replay-JddeAM\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\forex-acceptance\\native-replay-l2mPUR\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\forex-acceptance\\native-replay-MXABxV\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\forex-acceptance\\native-replay-OVY3bX\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\forex-acceptance\\native-replay-PzfpKv\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\forex-acceptance\\native-replay-V50gX4\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\forex-acceptance\\native-replay-WBuveD\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\journal-filter-restore\\native-replay-ANeS3u\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\london-v1\\native-replay-fpKp2M\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\london-v1\\native-replay-iZssHg\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\london-v1\\native-replay-KcoyGG\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\london-v1\\native-replay-Q6oN8G\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\malformed-owner\\browser\\native-replay-6PjwP1\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\month-replay-acceptance\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\native-accept\\baseline-delay-store\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\native-accept\\baseline-store\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\native-accept\\browser\\native-replay-bVg8tp\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\native-accept\\candidate-api-store\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\native-accept\\final-browser\\native-replay-HWbpZY\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\native-owner\\controlled-store\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\offline-reopen\\native-replay-omzAf5\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\paired-forex-acceptance\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\pane46\\native-replay-m0Z5XO\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\pane46\\native-replay-pjU0u4\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\pane46\\native-replay-Sv0UNS\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\pane46\\native-replay-tZbMxK\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\pane46\\native-replay-VhFkHv\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\pane46\\native-replay-vMaiKb\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\pane46-native-store\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\pr38-correction\\owner-repro\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\pr44-mixed-fixed-20261127221657\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\pr44-mixed-review-20261127221243\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\pr44-mixed-scope-20261127221915\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\pr56-base-probe\\native-replay-oagL4G\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\pr56-base-probe\\native-replay-xHjd66\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\pr56-final-local\\native-replay-DT8pb4\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\pr56-revision-after\\native-replay-RuFeKG\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\pr56-revision-before\\native-replay-h0Ujen\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\pr56-revision-final\\native-replay-MUOb0y\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\pr56-verified\\native-replay-qJXenf\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\recent-owner\\browser\\native-replay-Quaase\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\research\\tradeforge.sqlite3",
+    "metadata_rows": 6,
+    "matched_window_observations": 0,
+    "manifests": [
+      {
+        "id": "5846f022c64aa47b1d0d146f60dee0f61ac7568ba67524a6436898bd652abca7",
+        "provider": "DUKASCOPY",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "start": 0,
+        "end": 1740
+      },
+      {
+        "id": "6c0d8ebd6136ae8025cefa01acd175ada3ddfcfcb9f6e54a3e26ccef9f793a31",
+        "provider": "DUKASCOPY",
+        "symbol": "GBPUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "start": 0,
+        "end": 1740
+      },
+      {
+        "id": "8f08def5a49fa5f72e6417dc38fb65f99900b8f1c078bc704b27d6157da2ee34",
+        "provider": "DUKASCOPY",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "start": 0,
+        "end": 1740
+      },
+      {
+        "id": "3ec59ed32c7e082340039618c025cdc5c204b6f79369f6ffd5d5c4165c30e9b1",
+        "provider": "DUKASCOPY",
+        "symbol": "GBPUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "start": 0,
+        "end": 1740
+      },
+      {
+        "id": "c6f63f8ef45654ec86be77bbfe5dce889376e969f1c999933c2ddb6b862a2bbb",
+        "provider": "DUKASCOPY",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "start": 0,
+        "end": 1740
+      },
+      {
+        "id": "b9580929ec2f29cabf3c56e32828b7168d971568c4ebc8e3d3334e661881ad73",
+        "provider": "DUKASCOPY",
+        "symbol": "GBPUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "start": 0,
+        "end": 1740
+      }
+    ]
+  },
+  {
+    "catalog": "storage\\review46-drawing-store\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\review46-integration\\native-replay-6CiOn1\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\review46-integration\\native-replay-arr4Ii\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\review46-integration\\native-replay-GrbWhE\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\review46-integration\\native-replay-r3S35R\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\review46-integration\\native-replay-VuHCkz\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\review46-real\\native-replay-2Dz3cD\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\review46-real\\native-replay-oR7nyZ\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\review46-real\\native-replay-ow6Xik\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\stitch-acceptance\\native-replay-lEjWkX\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\stitch-baseline\\native-replay-vzjdBN\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\stitch-candidate\\native-replay-9a4L2o\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\stitch-control\\native-replay-fhwPIi\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\stitch-control2\\native-replay-gotZsq\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\stitch-drawing-final\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\stitch-final\\native-replay-z8cADo\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\stitch-genuine-confirm\\native-replay-YOWZrH\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\stitch-native-drawing\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\stitch-native-head\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\stitch-native-release\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\stitch-original-actions\\native-replay-HcEz8h\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\stitch-receipt-check\\native-replay-TJGu9p\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\stitch-reopen-final\\native-replay-MamI25\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\stitch-sizes\\native-replay-a1KwnF\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\stitch-verify\\native-replay-yyMlII\\research\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\tmpsilcbz4n\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\tmpujsb8erw\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  },
+  {
+    "catalog": "storage\\weekend-v1-sample\\tradeforge.sqlite3",
+    "metadata_rows": 0,
+    "matched_window_observations": 0,
+    "manifests": []
+  }
+]

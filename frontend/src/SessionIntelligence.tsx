@@ -4,12 +4,13 @@ import {useEffect,useMemo,useState} from 'react';
 import {useTimestampFormat,useTimezone} from './timezone';
 import {useWorkspacePreference} from './useWorkspacePreference';
 import type {Candle} from './types';
+import type {IndicatorSessionWindow} from './indicators';
 import type {Drawing} from './Drawings';
 
 const sessions=[
-  {id:'asia',name:'Asia',zone:'Asia/Tokyo',hours:'09:00-17:00',kill:'09:00-11:00',color:'#658dba'},
-  {id:'london',name:'London',zone:'Europe/London',hours:'08:00-16:00',kill:'08:00-10:00',color:'#74bcb3'},
-  {id:'new-york',name:'New York',zone:'America/New_York',hours:'08:00-16:00',kill:'08:00-10:00',color:'#a383b9'},
+  {id:'asia',name:'Asia',zone:'Asia/Tokyo',hours:'09:00-18:00',kill:'09:00-11:00',color:'#658dba'},
+  {id:'london',name:'London',zone:'Europe/London',hours:'08:00-17:00',kill:'08:00-10:00',color:'#74bcb3'},
+  {id:'new-york',name:'New York',zone:'America/New_York',hours:'08:00-17:00',kill:'08:00-10:00',color:'#a383b9'},
 ];
 const wallFormats=new Map<string,Intl.DateTimeFormat>();
 function wallTime(epoch:number,zone:string) {
@@ -25,7 +26,9 @@ function wallTime(epoch:number,zone:string) {
 
 export function sessionBounds(epoch:number,zone:string,hours:string,dayOffset=0):[number,number]|undefined {
   if(!/^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/.test(hours))return;
-  const day=(Math.floor(wallTime(epoch,zone)/86400)+dayOffset)*86400;
+  let local: number;
+  try { local=wallTime(epoch,zone); } catch { return; }
+  const day=(Math.floor(local/86400)+dayOffset)*86400;
   const targets=hours.split('-').map(value=>{
     const [hour,minute]=value.split(':').map(Number);return day+hour*3600+minute*60;
   });
@@ -51,7 +54,8 @@ function rangeText(rows:Candle[],digits:number){
   return `${high.toFixed(digits)} / ${low.toFixed(digits)} · ${rows.length} bars`;
 }
 
-function SessionRow({session,rows,step,cutoff,digits,onZone,strip}: {
+function SessionRow({session,rows,step,cutoff,digits,onZone,strip,indicatorWindow}: {
+  indicatorWindow?:IndicatorSessionWindow;
   session:typeof sessions[number];rows:Candle[];step:number;cutoff:number;digits:number;
   onZone:(id:string,drawing?:Drawing)=>void; strip?:HTMLElement|null;
 }) {
@@ -61,6 +65,8 @@ function SessionRow({session,rows,step,cutoff,digits,onZone,strip}: {
   const format=useTimestampFormat();
   const bounds=sessionBounds(cutoff,session.zone,hours);
   const zone=sessionBounds(cutoff,session.zone,kill);
+  const indicatorBounds=indicatorWindow&&sessionBounds(cutoff,indicatorWindow.timezone,indicatorWindow.start+'-'+indicatorWindow.end);
+  const hasDifferentIndicatorWindow=Boolean(indicatorWindow&&(!bounds||!indicatorBounds||bounds[0]!==indicatorBounds[0]||bounds[1]!==indicatorBounds[1]));
   const observed=eligible(rows,step,cutoff,bounds);
   const killBars=eligible(rows,step,cutoff,zone);
   let previous:Candle[]=[];
@@ -102,9 +108,10 @@ function SessionRow({session,rows,step,cutoff,digits,onZone,strip}: {
   const active=Boolean(bounds&&cutoff>=bounds[0]&&cutoff<bounds[1]);
   const istClock=(at:number)=>new Date((at+19800)*1000).toISOString().slice(11,16);
   const offset=bounds?((bounds[0]+19800)%86400)/864:0;
-  return <section>{strip&&createPortal(<span data-active={active} title={session.zone+' '+hours} style={{backgroundImage:bounds?`linear-gradient(90deg,transparent ${offset}%,#21735e55 ${offset}%,#21735e55 ${Math.min(100,offset+(bounds[1]-bounds[0])/864)}%,transparent 0)`:undefined}}>{session.name} <small>{bounds?istClock(bounds[0])+'–'+istClock(bounds[1])+' IST':'Hours unavailable'}</small> <b>{!bounds?'Invalid hours':active?'In session':cutoff<bounds[0]?'Upcoming':'Ended'}</b></span>,strip)}<h3>{session.name}</h3>
+  return <section>{strip&&createPortal(<span data-active={active} title={session.zone+' '+hours} style={{backgroundImage:bounds?`linear-gradient(90deg,transparent ${offset}%,#21735e55 ${offset}%,#21735e55 ${Math.min(100,offset+(bounds[1]-bounds[0])/864)}%,transparent 0)`:undefined}}>{session.name} <small>{bounds?istClock(bounds[0])+'–'+istClock(bounds[1])+' IST':'Hours unavailable'}</small> <b>{!bounds?'Invalid hours':active?'In session':cutoff<bounds[0]?'Upcoming':'Ended'}</b>{hasDifferentIndicatorWindow&&<small className="session-indicator-window">Range indicator · {indicatorBounds?istClock(indicatorBounds[0])+'–'+istClock(indicatorBounds[1])+' IST':'Hours unavailable'}</small>}</span>,strip)}<h3>{session.name}</h3>
     <label>{session.zone} hours <input value={hours} maxLength={11} onChange={event=>save(event.target.value)}/></label>
     <p>{bounds?`${format(bounds[0]*1000)} to ${format(bounds[1]*1000)} · ${duration}`:'Use same-day HH:MM-HH:MM hours outside DST ambiguity.'}</p>
+    {hasDifferentIndicatorWindow&&<p>Chart range indicator · {indicatorBounds?format(indicatorBounds[0]*1000)+" to "+format(indicatorBounds[1]*1000):"Hours unavailable"}</p>}
     <p>Observed high / low · {rangeText(observed,digits)}</p>
     <p>Previous observed window{previous.length&&previousBounds?` (${format(previousBounds[0]*1000)})`:''} · {rangeText(previous,digits)}</p>
     <label><input type="checkbox" checked={showLevels==='on'} onChange={e=>setShowLevels(e.target.checked?'on':'off')}/> Track completed session high and low</label>
@@ -118,8 +125,9 @@ function SessionRow({session,rows,step,cutoff,digits,onZone,strip}: {
   </section>;
 }
 
-export function SessionIntelligence({rows,step,cutoff,digits,onZone,strip}: {
+export function SessionIntelligence({rows,step,cutoff,digits,onZone,strip,indicatorWindows=[]}: {
   rows:Candle[];step:number;cutoff:number;digits:number;onZone:(id:string,drawing?:Drawing)=>void; strip?:HTMLElement|null;
+  indicatorWindows?:Array<{id:string;window:IndicatorSessionWindow;enabled:boolean}>;
 }) {
   const {zone}=useTimezone();
   const bounds=useMemo(()=>{
@@ -134,6 +142,7 @@ export function SessionIntelligence({rows,step,cutoff,digits,onZone,strip}: {
     <summary>Sessions · {zone}</summary>
     {opened&&<p>00:00 UTC open {daily?.open.toFixed(digits)??'Unavailable'} · Monday UTC open {weekly?.open.toFixed(digits)??'Unavailable'}</p>}
     <div className="evidence-pairs">{sessions.map(session=><SessionRow key={session.id} session={session}
-      rows={rows} step={step} cutoff={cutoff} digits={digits} onZone={onZone} strip={strip}/>)}</div>
+      rows={rows} step={step} cutoff={cutoff} digits={digits} onZone={onZone} strip={strip}
+      indicatorWindow={indicatorWindows.find(item=>item.enabled&&item.id==='session_'+session.id.replace('-','_'))?.window}/>)}</div>
   </details>;
 }

@@ -1,0 +1,18 @@
+{
+  "initial": {
+    "exit_code": 0,
+    "elapsed_seconds": 43.52
+  },
+  "restart": {
+    "exit_code": 0,
+    "elapsed_seconds": 26.42
+  },
+  "legacy": {
+    "exit_code": 0,
+    "elapsed_seconds": 25.67
+  },
+  "legacy-restart": {
+    "exit_code": 0,
+    "elapsed_seconds": 10.05
+  }
+}

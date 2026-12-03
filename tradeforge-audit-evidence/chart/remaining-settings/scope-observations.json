@@ -1,0 +1,1216 @@
+[
+  {
+    "topic": "schedule-scope",
+    "value": {
+      "values": [
+        {
+          "symbol": "EURUSD",
+          "configured": {
+            "value": "forex_weekly"
+          },
+          "metrics": {
+            "status": 200,
+            "indicators": [
+              {
+                "id": "fair_value_gap",
+                "fvg": {
+                  "min_price": 0,
+                  "min_bps": 0,
+                  "min_ticks": 0,
+                  "atr_multiple": 0,
+                  "atr_period": 14,
+                  "displacement": "none",
+                  "min_body_bps": 0,
+                  "mitigation": "wick",
+                  "max_age_bars": 250,
+                  "market_schedule": {
+                    "kind": "forex_weekly"
+                  },
+                  "history_bars": 2000,
+                  "history_start": null
+                }
+              }
+            ],
+            "cutoff": 1794607200,
+            "timing_policy": "LEGACY_RESEARCH",
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "results": [
+              {
+                "id": "fair_value_gap",
+                "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+                "timing": "LEGACY_RESEARCH",
+                "parameters": {
+                  "parameters": {
+                    "atr_multiple": 0,
+                    "atr_period": 14,
+                    "displacement": "none",
+                    "history_bars": 2000,
+                    "history_start": null,
+                    "market_schedule": {
+                      "friday_close": "17:00",
+                      "kind": "forex_weekly",
+                      "sunday_open": "17:00",
+                      "timezone": "America/New_York"
+                    },
+                    "max_age_bars": 250,
+                    "min_body_bps": 0,
+                    "min_bps": 0,
+                    "min_price": 0,
+                    "min_ticks": 0,
+                    "mitigation": "wick",
+                    "tick_size": null,
+                    "tick_size_reference": null
+                  }
+                },
+                "fields": {
+                  "formations": {
+                    "count": 40,
+                    "tail": [
+                      {
+                        "id": "fecd239b70844d8d14c0f56b4859c347724f1f26dc347bc782fde9ada2b41951",
+                        "fvg_id": "d685f4adad0a51dc93f6b79b98bee2c74198588056889c49f10393e8ead513b6",
+                        "algorithm_version": 1,
+                        "identity_policy_version": 2,
+                        "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                        "input_fingerprint": "81dd498eace418348f10e6c6c1087124bdbf385076d9d4644a920e98a365c6b0",
+                        "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                        "direction": "BEARISH",
+                        "state": "ACTIVE",
+                        "reason": "THREE_CLOSED_CANDLES",
+                        "revision": 1,
+                        "a_time": 1794604800,
+                        "b_time": 1794605100,
+                        "c_time": 1794605400,
+                        "formation_ohlc": [
+                          [
+                            1.10245,
+                            1.10267,
+                            1.10243,
+                            1.10244
+                          ],
+                          [
+                            1.10243,
+                            1.10243,
+                            1.1022,
+                            1.10227
+                          ],
+                          [
+                            1.10226,
+                            1.10232,
+                            1.10218,
+                            1.1023
+                          ]
+                        ],
+                        "lower": 1.10232,
+                        "upper": 1.10243,
+                        "width": 0.00011,
+                        "remaining_lower": 1.10232,
+                        "remaining_upper": 1.10243,
+                        "mitigation_pct": 0,
+                        "formation_confirmation_time": 1794605700,
+                        "formation_available_at": 1794605700,
+                        "observation_time": 1794605400,
+                        "confirmation_time": 1794605700,
+                        "available_at": 1794605700,
+                        "evidence_cutoff": 1794605700,
+                        "observed_price": null,
+                        "warnings": [],
+                        "overlaps": [],
+                        "overlaps_truncated": false,
+                        "atr_at_formation": null
+                      },
+                      {
+                        "id": "7ff310116feb3d9d7f60b27bd172bc5c8caa3b4f49c3bcddd75574adb8353fd6",
+                        "fvg_id": "83586c88c87a91ba2164e74a39af917592287bb5c9da73b8b9789aa0df0d15aa",
+                        "algorithm_version": 1,
+                        "identity_policy_version": 2,
+                        "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                        "input_fingerprint": "e9c0ba80319f5e810408821f3acf7c4db54e89f117ad12a1e4db57309e4f26bb",
+                        "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                        "direction": "BEARISH",
+                        "state": "ACTIVE",
+                        "reason": "THREE_CLOSED_CANDLES",
+                        "revision": 1,
+                        "a_time": 1794605400,
+                        "b_time": 1794605700,
+                        "c_time": 1794606000,
+                        "formation_ohlc": [
+                          [
+                            1.10226,
+                            1.10232,
+                            1.10218,
+                            1.1023
+                          ],
+                          [
+                            1.10231,
+                            1.10231,
+                            1.1021,
+                            1.10211
+                          ],
+                          [
+                            1.10211,
+                            1.10212,
+                            1.10198,
+                            1.102
+                          ]
+                        ],
+                        "lower": 1.10212,
+                        "upper": 1.10218,
+                        "width": 0.00006,
+                        "remaining_lower": 1.10212,
+                        "remaining_upper": 1.10218,
+                        "mitigation_pct": 0,
+                        "formation_confirmation_time": 1794606300,
+                        "formation_available_at": 1794606300,
+                        "observation_time": 1794606000,
+                        "confirmation_time": 1794606300,
+                        "available_at": 1794606300,
+                        "evidence_cutoff": 1794606300,
+                        "observed_price": null,
+                        "warnings": [],
+                        "overlaps": [],
+                        "overlaps_truncated": false,
+                        "atr_at_formation": null
+                      }
+                    ]
+                  },
+                  "revisions": {
+                    "count": 60,
+                    "tail": [
+                      {
+                        "id": "a51a2391b3a50954488bd5152c38444c07d150ef7f19eb4879bb4b9bc3e36887",
+                        "fvg_id": "83586c88c87a91ba2164e74a39af917592287bb5c9da73b8b9789aa0df0d15aa",
+                        "algorithm_version": 1,
+                        "identity_policy_version": 2,
+                        "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                        "input_fingerprint": "20e19fb94fe5ad4739183d4fa34016454da5f38ca441db34053cfc61a34bb819",
+                        "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                        "direction": "BEARISH",
+                        "state": "INVALIDATED",
+                        "reason": "CLOSE_BEYOND_OPPOSITE_BOUNDARY",
+                        "revision": 3,
+                        "a_time": 1794605400,
+                        "b_time": 1794605700,
+                        "c_time": 1794606000,
+                        "formation_ohlc": [
+                          [
+                            1.10226,
+                            1.10232,
+                            1.10218,
+                            1.1023
+                          ],
+                          [
+                            1.10231,
+                            1.10231,
+                            1.1021,
+                            1.10211
+                          ],
+                          [
+                            1.10211,
+                            1.10212,
+                            1.10198,
+                            1.102
+                          ]
+                        ],
+                        "lower": 1.10212,
+                        "upper": 1.10218,
+                        "width": 0.00006,
+                        "remaining_lower": 1.10218,
+                        "remaining_upper": 1.10218,
+                        "mitigation_pct": 100,
+                        "formation_confirmation_time": 1794606300,
+                        "formation_available_at": 1794606300,
+                        "observation_time": 1794606900,
+                        "confirmation_time": 1794607200,
+                        "available_at": 1794607200,
+                        "evidence_cutoff": 1794607200,
+                        "observed_price": 1.10239,
+                        "warnings": []
+                      },
+                      {
+                        "id": "6307dfa85fbfb5cc7e7de29e90702f96891b68cf8e0340aa3a38a17a21450582",
+                        "fvg_id": "d685f4adad0a51dc93f6b79b98bee2c74198588056889c49f10393e8ead513b6",
+                        "algorithm_version": 1,
+                        "identity_policy_version": 2,
+                        "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                        "input_fingerprint": "18aadbcbb47e712a58cf0c0c7954b46772f13254d164d48d937cc71652997932",
+                        "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                        "direction": "BEARISH",
+                        "state": "PARTIALLY_MITIGATED",
+                        "reason": "OBSERVED_DEPTH",
+                        "revision": 2,
+                        "a_time": 1794604800,
+                        "b_time": 1794605100,
+                        "c_time": 1794605400,
+                        "formation_ohlc": [
+                          [
+                            1.10245,
+                            1.10267,
+                            1.10243,
+                            1.10244
+                          ],
+                          [
+                            1.10243,
+                            1.10243,
+                            1.1022,
+                            1.10227
+                          ],
+                          [
+                            1.10226,
+                            1.10232,
+                            1.10218,
+                            1.1023
+                          ]
+                        ],
+                        "lower": 1.10232,
+                        "upper": 1.10243,
+                        "width": 0.00011,
+                        "remaining_lower": 1.10239,
+                        "remaining_upper": 1.10243,
+                        "mitigation_pct": 63.63636363636363,
+                        "formation_confirmation_time": 1794605700,
+                        "formation_available_at": 1794605700,
+                        "observation_time": 1794606900,
+                        "confirmation_time": 1794607200,
+                        "available_at": 1794607200,
+                        "evidence_cutoff": 1794607200,
+                        "observed_price": 1.10239,
+                        "warnings": []
+                      }
+                    ]
+                  },
+                  "current_fvgs": {
+                    "total": 4,
+                    "items": [
+                      {
+                        "id": "5a0896bfd026b327ce70b46fe82dbf6d813da70c03a25a5b892bfe4ad52747e9",
+                        "fvg_id": "7dbdc1f20effc3ba554cb73c821f29aa21c5872206c096977483288b758ef1bd",
+                        "algorithm_version": 1,
+                        "identity_policy_version": 2,
+                        "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                        "input_fingerprint": "bf65bce8ad80df2df4bc9558b1940103a81b0b47e59750fc4ed2425700f9f491",
+                        "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                        "direction": "BEARISH",
+                        "state": "ACTIVE",
+                        "reason": "THREE_CLOSED_CANDLES",
+                        "revision": 1,
+                        "a_time": 1794583200,
+                        "b_time": 1794583500,
+                        "c_time": 1794583800,
+                        "formation_ohlc": [
+                          [
+                            1.105,
+                            1.10519,
+                            1.1047,
+                            1.10478
+                          ],
+                          [
+                            1.10477,
+                            1.10485,
+                            1.10349,
+                            1.10353
+                          ],
+                          [
+                            1.10354,
+                            1.10429,
+                            1.10353,
+                            1.10395
+                          ]
+                        ],
+                        "lower": 1.10429,
+                        "upper": 1.1047,
+                        "width": 0.00041,
+                        "remaining_lower": 1.10429,
+                        "remaining_upper": 1.1047,
+                        "mitigation_pct": 0,
+                        "formation_confirmation_time": 1794584100,
+                        "formation_available_at": 1794584100,
+                        "observation_time": 1794583800,
+                        "confirmation_time": 1794584100,
+                        "available_at": 1794584100,
+                        "evidence_cutoff": 1794584100,
+                        "observed_price": null,
+                        "warnings": [],
+                        "overlaps": [],
+                        "overlaps_truncated": false,
+                        "atr_at_formation": null
+                      },
+                      {
+                        "id": "cc5761c50e2e4ccbde7d78fa05e26c6d890a0d79bfdd8716a65080f0d484897d",
+                        "fvg_id": "188f39b92c8b0154f94a49b03224c65ded0591cf5d663e85d6b65621b172fb78",
+                        "algorithm_version": 1,
+                        "identity_policy_version": 2,
+                        "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                        "input_fingerprint": "b9ae32ce62610f973d961d17fef84204660e43a5f4e433e0eef999a015408d58",
+                        "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                        "direction": "BEARISH",
+                        "state": "ACTIVE",
+                        "reason": "THREE_CLOSED_CANDLES",
+                        "revision": 1,
+                        "a_time": 1794576900,
+                        "b_time": 1794577200,
+                        "c_time": 1794577500,
+                        "formation_ohlc": [
+                          [
+                            1.1068,
+                            1.1068,
+                            1.1062,
+                            1.10622
+                          ],
+                          [
+                            1.10623,
+                            1.10636,
+                            1.10591,
+                            1.10602
+                          ],
+                          [
+                            1.10604,
+                            1.10612,
+                            1.10547,
+                            1.1057
+                          ]
+                        ],
+                        "lower": 1.10612,
+                        "upper": 1.1062,
+                        "width": 0.00008,
+                        "remaining_lower": 1.10612,
+                        "remaining_upper": 1.1062,
+                        "mitigation_pct": 0,
+                        "formation_confirmation_time": 1794577800,
+                        "formation_available_at": 1794577800,
+                        "observation_time": 1794577500,
+                        "confirmation_time": 1794577800,
+                        "available_at": 1794577800,
+                        "evidence_cutoff": 1794577800,
+                        "observed_price": null,
+                        "warnings": [],
+                        "overlaps": [],
+                        "overlaps_truncated": false,
+                        "atr_at_formation": null
+                      }
+                    ]
+                  },
+                  "warnings": {
+                    "count": 0,
+                    "tail": []
+                  }
+                },
+                "series": {},
+                "warnings": []
+              }
+            ]
+          },
+          "persisted": {
+            "tradeforge.workspace.indicators-v1": "[{\"id\":\"fair_value_gap\",\"schedules\":{\"[\\\"DUKASCOPY_SAVED\\\",\\\"EURUSD\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\"]\":{\"kind\":\"forex_weekly\"}}}]"
+          }
+        },
+        {
+          "symbol": "GBPUSD",
+          "configured": {
+            "value": "unknown"
+          },
+          "metrics": {
+            "status": 200,
+            "indicators": [
+              {
+                "id": "fair_value_gap",
+                "fvg": {
+                  "min_price": 0,
+                  "min_bps": 0,
+                  "min_ticks": 0,
+                  "atr_multiple": 0,
+                  "atr_period": 14,
+                  "displacement": "none",
+                  "min_body_bps": 0,
+                  "mitigation": "wick",
+                  "max_age_bars": 250,
+                  "market_schedule": {
+                    "kind": "unknown"
+                  },
+                  "history_bars": 2000,
+                  "history_start": null
+                }
+              }
+            ],
+            "cutoff": 1794607200,
+            "timing_policy": "LEGACY_RESEARCH",
+            "symbol": "GBPUSD",
+            "timeframe": "M5",
+            "results": [
+              {
+                "id": "fair_value_gap",
+                "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+                "timing": "LEGACY_RESEARCH",
+                "parameters": {
+                  "parameters": {
+                    "atr_multiple": 0,
+                    "atr_period": 14,
+                    "displacement": "none",
+                    "history_bars": 2000,
+                    "history_start": null,
+                    "market_schedule": {
+                      "friday_close": "17:00",
+                      "kind": "unknown",
+                      "sunday_open": "17:00",
+                      "timezone": "America/New_York"
+                    },
+                    "max_age_bars": 250,
+                    "min_body_bps": 0,
+                    "min_bps": 0,
+                    "min_price": 0,
+                    "min_ticks": 0,
+                    "mitigation": "wick",
+                    "tick_size": null,
+                    "tick_size_reference": null
+                  }
+                },
+                "fields": {
+                  "formations": {
+                    "count": 40,
+                    "tail": [
+                      {
+                        "id": "5b45d3969b822bb60daf02a69c51cd3be276a85df4174e8cb28a6a5ab8c30ea1",
+                        "fvg_id": "fee2e12e11d2a173a16c165e7a272bc8c0f7510df5d98dba9d9afb79214e7ac9",
+                        "algorithm_version": 1,
+                        "identity_policy_version": 2,
+                        "configuration_fingerprint": "28a1fd90763b1c3aeab18ec05287250ad3b5fce5509d6feb613d9bdf5494f725",
+                        "input_fingerprint": "68c6c18f690eaf6bd729d693183d48eec3056984a2010e884a4bbf23435e06e0",
+                        "provenance_id": "ab475c79cf17b56cc95fe66265f4974e9fd6ee09fcdf4f9cb6a4a228e5fcc325",
+                        "direction": "BEARISH",
+                        "state": "ACTIVE",
+                        "reason": "THREE_CLOSED_CANDLES",
+                        "revision": 1,
+                        "a_time": 1794605100,
+                        "b_time": 1794605400,
+                        "c_time": 1794605700,
+                        "formation_ohlc": [
+                          [
+                            1.32161,
+                            1.32161,
+                            1.32132,
+                            1.32138
+                          ],
+                          [
+                            1.32141,
+                            1.32141,
+                            1.32113,
+                            1.32118
+                          ],
+                          [
+                            1.32118,
+                            1.32119,
+                            1.32096,
+                            1.32097
+                          ]
+                        ],
+                        "lower": 1.32119,
+                        "upper": 1.32132,
+                        "width": 0.00013,
+                        "remaining_lower": 1.32119,
+                        "remaining_upper": 1.32132,
+                        "mitigation_pct": 0,
+                        "formation_confirmation_time": 1794606000,
+                        "formation_available_at": 1794606000,
+                        "observation_time": 1794605700,
+                        "confirmation_time": 1794606000,
+                        "available_at": 1794606000,
+                        "evidence_cutoff": 1794606000,
+                        "observed_price": null,
+                        "warnings": [],
+                        "overlaps": [],
+                        "overlaps_truncated": false,
+                        "atr_at_formation": null
+                      },
+                      {
+                        "id": "cd6a0ff523511bb9a83fe2a057c3d3a52b8bf6704d5c5bc21cc083bb16d1e24a",
+                        "fvg_id": "17d3ae165c7315d3ddbba26f73486a81fd42d47936c90c77c52048db269d1479",
+                        "algorithm_version": 1,
+                        "identity_policy_version": 2,
+                        "configuration_fingerprint": "28a1fd90763b1c3aeab18ec05287250ad3b5fce5509d6feb613d9bdf5494f725",
+                        "input_fingerprint": "9d4d075d4d74024d40ab936528ba3eb215af2b3374a0f4e7698841fb0be2d3e2",
+                        "provenance_id": "ab475c79cf17b56cc95fe66265f4974e9fd6ee09fcdf4f9cb6a4a228e5fcc325",
+                        "direction": "BEARISH",
+                        "state": "ACTIVE",
+                        "reason": "THREE_CLOSED_CANDLES",
+                        "revision": 1,
+                        "a_time": 1794605400,
+                        "b_time": 1794605700,
+                        "c_time": 1794606000,
+                        "formation_ohlc": [
+                          [
+                            1.32141,
+                            1.32141,
+                            1.32113,
+                            1.32118
+                          ],
+                          [
+                            1.32118,
+                            1.32119,
+                            1.32096,
+                            1.32097
+                          ],
+                          [
+                            1.32097,
+                            1.32108,
+                            1.32089,
+                            1.32096
+                          ]
+                        ],
+                        "lower": 1.32108,
+                        "upper": 1.32113,
+                        "width": 0.00005,
+                        "remaining_lower": 1.32108,
+                        "remaining_upper": 1.32113,
+                        "mitigation_pct": 0,
+                        "formation_confirmation_time": 1794606300,
+                        "formation_available_at": 1794606300,
+                        "observation_time": 1794606000,
+                        "confirmation_time": 1794606300,
+                        "available_at": 1794606300,
+                        "evidence_cutoff": 1794606300,
+                        "observed_price": null,
+                        "warnings": [],
+                        "overlaps": [],
+                        "overlaps_truncated": false,
+                        "atr_at_formation": null
+                      }
+                    ]
+                  },
+                  "revisions": {
+                    "count": 60,
+                    "tail": [
+                      {
+                        "id": "ef6b15404416ca91faf5bda5e2fc8831b3eacae04e51aad0097b1d46af8cb081",
+                        "fvg_id": "17d3ae165c7315d3ddbba26f73486a81fd42d47936c90c77c52048db269d1479",
+                        "algorithm_version": 1,
+                        "identity_policy_version": 2,
+                        "configuration_fingerprint": "28a1fd90763b1c3aeab18ec05287250ad3b5fce5509d6feb613d9bdf5494f725",
+                        "input_fingerprint": "3d46a8b3a5acc95682714db47dbbe40757bd507ebfdef1f4cfe903f78aecfb3d",
+                        "provenance_id": "ab475c79cf17b56cc95fe66265f4974e9fd6ee09fcdf4f9cb6a4a228e5fcc325",
+                        "direction": "BEARISH",
+                        "state": "FULLY_MITIGATED",
+                        "reason": "OBSERVED_FULL_DEPTH",
+                        "revision": 4,
+                        "a_time": 1794605400,
+                        "b_time": 1794605700,
+                        "c_time": 1794606000,
+                        "formation_ohlc": [
+                          [
+                            1.32141,
+                            1.32141,
+                            1.32113,
+                            1.32118
+                          ],
+                          [
+                            1.32118,
+                            1.32119,
+                            1.32096,
+                            1.32097
+                          ],
+                          [
+                            1.32097,
+                            1.32108,
+                            1.32089,
+                            1.32096
+                          ]
+                        ],
+                        "lower": 1.32108,
+                        "upper": 1.32113,
+                        "width": 0.00005,
+                        "remaining_lower": 1.32113,
+                        "remaining_upper": 1.32113,
+                        "mitigation_pct": 100,
+                        "formation_confirmation_time": 1794606300,
+                        "formation_available_at": 1794606300,
+                        "observation_time": 1794606900,
+                        "confirmation_time": 1794607200,
+                        "available_at": 1794607200,
+                        "evidence_cutoff": 1794607200,
+                        "observed_price": 1.32136,
+                        "warnings": []
+                      },
+                      {
+                        "id": "5709e1ab4ed5aa670fb6114c81d868a70ab46753704c66b622faa5f854012892",
+                        "fvg_id": "fee2e12e11d2a173a16c165e7a272bc8c0f7510df5d98dba9d9afb79214e7ac9",
+                        "algorithm_version": 1,
+                        "identity_policy_version": 2,
+                        "configuration_fingerprint": "28a1fd90763b1c3aeab18ec05287250ad3b5fce5509d6feb613d9bdf5494f725",
+                        "input_fingerprint": "3eae8bc8b0a897cd6baece228761a505fc436935f74009cac25aa17446d5b43e",
+                        "provenance_id": "ab475c79cf17b56cc95fe66265f4974e9fd6ee09fcdf4f9cb6a4a228e5fcc325",
+                        "direction": "BEARISH",
+                        "state": "FULLY_MITIGATED",
+                        "reason": "OBSERVED_FULL_DEPTH",
+                        "revision": 2,
+                        "a_time": 1794605100,
+                        "b_time": 1794605400,
+                        "c_time": 1794605700,
+                        "formation_ohlc": [
+                          [
+                            1.32161,
+                            1.32161,
+                            1.32132,
+                            1.32138
+                          ],
+                          [
+                            1.32141,
+                            1.32141,
+                            1.32113,
+                            1.32118
+                          ],
+                          [
+                            1.32118,
+                            1.32119,
+                            1.32096,
+                            1.32097
+                          ]
+                        ],
+                        "lower": 1.32119,
+                        "upper": 1.32132,
+                        "width": 0.00013,
+                        "remaining_lower": 1.32132,
+                        "remaining_upper": 1.32132,
+                        "mitigation_pct": 100,
+                        "formation_confirmation_time": 1794606000,
+                        "formation_available_at": 1794606000,
+                        "observation_time": 1794606900,
+                        "confirmation_time": 1794607200,
+                        "available_at": 1794607200,
+                        "evidence_cutoff": 1794607200,
+                        "observed_price": 1.32136,
+                        "warnings": []
+                      }
+                    ]
+                  },
+                  "current_fvgs": {
+                    "total": 5,
+                    "items": [
+                      {
+                        "id": "b15361ccf3d5187ddeda3e583ed7ac094388923977b60a801dbbf4cc499f06e8",
+                        "fvg_id": "0b6c3a6f1a18f09cdd632e8e240a139db19339387bc4e76369212c32b9587338",
+                        "algorithm_version": 1,
+                        "identity_policy_version": 2,
+                        "configuration_fingerprint": "28a1fd90763b1c3aeab18ec05287250ad3b5fce5509d6feb613d9bdf5494f725",
+                        "input_fingerprint": "7e67b4da54234a8202a570e62980808cc5e6ea32ce7b541ddbde93150413a363",
+                        "provenance_id": "ab475c79cf17b56cc95fe66265f4974e9fd6ee09fcdf4f9cb6a4a228e5fcc325",
+                        "direction": "BEARISH",
+                        "state": "PARTIALLY_MITIGATED",
+                        "reason": "OBSERVED_DEPTH",
+                        "revision": 2,
+                        "a_time": 1794583200,
+                        "b_time": 1794583500,
+                        "c_time": 1794583800,
+                        "formation_ohlc": [
+                          [
+                            1.32376,
+                            1.32401,
+                            1.32347,
+                            1.32361
+                          ],
+                          [
+                            1.32358,
+                            1.32367,
+                            1.32253,
+                            1.32257
+                          ],
+                          [
+                            1.32257,
+                            1.32333,
+                            1.32255,
+                            1.32317
+                          ]
+                        ],
+                        "lower": 1.32333,
+                        "upper": 1.32347,
+                        "width": 0.00014,
+                        "remaining_lower": 1.32339,
+                        "remaining_upper": 1.32347,
+                        "mitigation_pct": 42.857142857142854,
+                        "formation_confirmation_time": 1794584100,
+                        "formation_available_at": 1794584100,
+                        "observation_time": 1794584100,
+                        "confirmation_time": 1794584400,
+                        "available_at": 1794584400,
+                        "evidence_cutoff": 1794584400,
+                        "observed_price": 1.32339,
+                        "warnings": []
+                      },
+                      {
+                        "id": "f97705c40c3597fcdea44ccdc5d664bc407f9037486d6d5fa83450360e55b5e0",
+                        "fvg_id": "c9fb137900e1d890e62d5f2f93801840e3d3c4106bbdf64d4311c80c40d91be2",
+                        "algorithm_version": 1,
+                        "identity_policy_version": 2,
+                        "configuration_fingerprint": "28a1fd90763b1c3aeab18ec05287250ad3b5fce5509d6feb613d9bdf5494f725",
+                        "input_fingerprint": "85fc1af261b3bffebb2362de0b25a96c7010df95c4bd1eb120609f9c9038b377",
+                        "provenance_id": "ab475c79cf17b56cc95fe66265f4974e9fd6ee09fcdf4f9cb6a4a228e5fcc325",
+                        "direction": "BEARISH",
+                        "state": "PARTIALLY_MITIGATED",
+                        "reason": "OBSERVED_DEPTH",
+                        "revision": 2,
+                        "a_time": 1794581700,
+                        "b_time": 1794582000,
+                        "c_time": 1794582300,
+                        "formation_ohlc": [
+                          [
+                            1.32448,
+                            1.32488,
+                            1.32447,
+                            1.32456
+                          ],
+                          [
+                            1.32455,
+                            1.32465,
+                            1.32421,
+                            1.32428
+                          ],
+                          [
+                            1.32427,
+                            1.32434,
+                            1.32357,
+                            1.32371
+                          ]
+                        ],
+                        "lower": 1.32434,
+                        "upper": 1.32447,
+                        "width": 0.00013,
+                        "remaining_lower": 1.3244,
+                        "remaining_upper": 1.32447,
+                        "mitigation_pct": 46.15384615384615,
+                        "formation_confirmation_time": 1794582600,
+                        "formation_available_at": 1794582600,
+                        "observation_time": 1794582600,
+                        "confirmation_time": 1794582900,
+                        "available_at": 1794582900,
+                        "evidence_cutoff": 1794582900,
+                        "observed_price": 1.3244,
+                        "warnings": []
+                      }
+                    ]
+                  },
+                  "warnings": {
+                    "count": 0,
+                    "tail": []
+                  }
+                },
+                "series": {},
+                "warnings": []
+              }
+            ]
+          },
+          "persisted": {
+            "tradeforge.workspace.indicators-v1": "[{\"id\":\"fair_value_gap\",\"schedules\":{\"[\\\"DUKASCOPY_SAVED\\\",\\\"EURUSD\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\"]\":{\"kind\":\"forex_weekly\"}}}]"
+          }
+        },
+        {
+          "symbol": "EURUSD",
+          "configured": {
+            "value": "forex_weekly"
+          },
+          "metrics": {
+            "status": 200,
+            "indicators": [
+              {
+                "id": "fair_value_gap",
+                "fvg": {
+                  "min_price": 0,
+                  "min_bps": 0,
+                  "min_ticks": 0,
+                  "atr_multiple": 0,
+                  "atr_period": 14,
+                  "displacement": "none",
+                  "min_body_bps": 0,
+                  "mitigation": "wick",
+                  "max_age_bars": 250,
+                  "market_schedule": {
+                    "kind": "forex_weekly"
+                  },
+                  "history_bars": 2000,
+                  "history_start": null
+                }
+              }
+            ],
+            "cutoff": 1794607200,
+            "timing_policy": "LEGACY_RESEARCH",
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "results": [
+              {
+                "id": "fair_value_gap",
+                "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+                "timing": "LEGACY_RESEARCH",
+                "parameters": {
+                  "parameters": {
+                    "atr_multiple": 0,
+                    "atr_period": 14,
+                    "displacement": "none",
+                    "history_bars": 2000,
+                    "history_start": null,
+                    "market_schedule": {
+                      "friday_close": "17:00",
+                      "kind": "forex_weekly",
+                      "sunday_open": "17:00",
+                      "timezone": "America/New_York"
+                    },
+                    "max_age_bars": 250,
+                    "min_body_bps": 0,
+                    "min_bps": 0,
+                    "min_price": 0,
+                    "min_ticks": 0,
+                    "mitigation": "wick",
+                    "tick_size": null,
+                    "tick_size_reference": null
+                  }
+                },
+                "fields": {
+                  "formations": {
+                    "count": 40,
+                    "tail": [
+                      {
+                        "id": "fecd239b70844d8d14c0f56b4859c347724f1f26dc347bc782fde9ada2b41951",
+                        "fvg_id": "d685f4adad0a51dc93f6b79b98bee2c74198588056889c49f10393e8ead513b6",
+                        "algorithm_version": 1,
+                        "identity_policy_version": 2,
+                        "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                        "input_fingerprint": "81dd498eace418348f10e6c6c1087124bdbf385076d9d4644a920e98a365c6b0",
+                        "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                        "direction": "BEARISH",
+                        "state": "ACTIVE",
+                        "reason": "THREE_CLOSED_CANDLES",
+                        "revision": 1,
+                        "a_time": 1794604800,
+                        "b_time": 1794605100,
+                        "c_time": 1794605400,
+                        "formation_ohlc": [
+                          [
+                            1.10245,
+                            1.10267,
+                            1.10243,
+                            1.10244
+                          ],
+                          [
+                            1.10243,
+                            1.10243,
+                            1.1022,
+                            1.10227
+                          ],
+                          [
+                            1.10226,
+                            1.10232,
+                            1.10218,
+                            1.1023
+                          ]
+                        ],
+                        "lower": 1.10232,
+                        "upper": 1.10243,
+                        "width": 0.00011,
+                        "remaining_lower": 1.10232,
+                        "remaining_upper": 1.10243,
+                        "mitigation_pct": 0,
+                        "formation_confirmation_time": 1794605700,
+                        "formation_available_at": 1794605700,
+                        "observation_time": 1794605400,
+                        "confirmation_time": 1794605700,
+                        "available_at": 1794605700,
+                        "evidence_cutoff": 1794605700,
+                        "observed_price": null,
+                        "warnings": [],
+                        "overlaps": [],
+                        "overlaps_truncated": false,
+                        "atr_at_formation": null
+                      },
+                      {
+                        "id": "7ff310116feb3d9d7f60b27bd172bc5c8caa3b4f49c3bcddd75574adb8353fd6",
+                        "fvg_id": "83586c88c87a91ba2164e74a39af917592287bb5c9da73b8b9789aa0df0d15aa",
+                        "algorithm_version": 1,
+                        "identity_policy_version": 2,
+                        "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                        "input_fingerprint": "e9c0ba80319f5e810408821f3acf7c4db54e89f117ad12a1e4db57309e4f26bb",
+                        "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                        "direction": "BEARISH",
+                        "state": "ACTIVE",
+                        "reason": "THREE_CLOSED_CANDLES",
+                        "revision": 1,
+                        "a_time": 1794605400,
+                        "b_time": 1794605700,
+                        "c_time": 1794606000,
+                        "formation_ohlc": [
+                          [
+                            1.10226,
+                            1.10232,
+                            1.10218,
+                            1.1023
+                          ],
+                          [
+                            1.10231,
+                            1.10231,
+                            1.1021,
+                            1.10211
+                          ],
+                          [
+                            1.10211,
+                            1.10212,
+                            1.10198,
+                            1.102
+                          ]
+                        ],
+                        "lower": 1.10212,
+                        "upper": 1.10218,
+                        "width": 0.00006,
+                        "remaining_lower": 1.10212,
+                        "remaining_upper": 1.10218,
+                        "mitigation_pct": 0,
+                        "formation_confirmation_time": 1794606300,
+                        "formation_available_at": 1794606300,
+                        "observation_time": 1794606000,
+                        "confirmation_time": 1794606300,
+                        "available_at": 1794606300,
+                        "evidence_cutoff": 1794606300,
+                        "observed_price": null,
+                        "warnings": [],
+                        "overlaps": [],
+                        "overlaps_truncated": false,
+                        "atr_at_formation": null
+                      }
+                    ]
+                  },
+                  "revisions": {
+                    "count": 60,
+                    "tail": [
+                      {
+                        "id": "a51a2391b3a50954488bd5152c38444c07d150ef7f19eb4879bb4b9bc3e36887",
+                        "fvg_id": "83586c88c87a91ba2164e74a39af917592287bb5c9da73b8b9789aa0df0d15aa",
+                        "algorithm_version": 1,
+                        "identity_policy_version": 2,
+                        "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                        "input_fingerprint": "20e19fb94fe5ad4739183d4fa34016454da5f38ca441db34053cfc61a34bb819",
+                        "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                        "direction": "BEARISH",
+                        "state": "INVALIDATED",
+                        "reason": "CLOSE_BEYOND_OPPOSITE_BOUNDARY",
+                        "revision": 3,
+                        "a_time": 1794605400,
+                        "b_time": 1794605700,
+                        "c_time": 1794606000,
+                        "formation_ohlc": [
+                          [
+                            1.10226,
+                            1.10232,
+                            1.10218,
+                            1.1023
+                          ],
+                          [
+                            1.10231,
+                            1.10231,
+                            1.1021,
+                            1.10211
+                          ],
+                          [
+                            1.10211,
+                            1.10212,
+                            1.10198,
+                            1.102
+                          ]
+                        ],
+                        "lower": 1.10212,
+                        "upper": 1.10218,
+                        "width": 0.00006,
+                        "remaining_lower": 1.10218,
+                        "remaining_upper": 1.10218,
+                        "mitigation_pct": 100,
+                        "formation_confirmation_time": 1794606300,
+                        "formation_available_at": 1794606300,
+                        "observation_time": 1794606900,
+                        "confirmation_time": 1794607200,
+                        "available_at": 1794607200,
+                        "evidence_cutoff": 1794607200,
+                        "observed_price": 1.10239,
+                        "warnings": []
+                      },
+                      {
+                        "id": "6307dfa85fbfb5cc7e7de29e90702f96891b68cf8e0340aa3a38a17a21450582",
+                        "fvg_id": "d685f4adad0a51dc93f6b79b98bee2c74198588056889c49f10393e8ead513b6",
+                        "algorithm_version": 1,
+                        "identity_policy_version": 2,
+                        "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                        "input_fingerprint": "18aadbcbb47e712a58cf0c0c7954b46772f13254d164d48d937cc71652997932",
+                        "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                        "direction": "BEARISH",
+                        "state": "PARTIALLY_MITIGATED",
+                        "reason": "OBSERVED_DEPTH",
+                        "revision": 2,
+                        "a_time": 1794604800,
+                        "b_time": 1794605100,
+                        "c_time": 1794605400,
+                        "formation_ohlc": [
+                          [
+                            1.10245,
+                            1.10267,
+                            1.10243,
+                            1.10244
+                          ],
+                          [
+                            1.10243,
+                            1.10243,
+                            1.1022,
+                            1.10227
+                          ],
+                          [
+                            1.10226,
+                            1.10232,
+                            1.10218,
+                            1.1023
+                          ]
+                        ],
+                        "lower": 1.10232,
+                        "upper": 1.10243,
+                        "width": 0.00011,
+                        "remaining_lower": 1.10239,
+                        "remaining_upper": 1.10243,
+                        "mitigation_pct": 63.63636363636363,
+                        "formation_confirmation_time": 1794605700,
+                        "formation_available_at": 1794605700,
+                        "observation_time": 1794606900,
+                        "confirmation_time": 1794607200,
+                        "available_at": 1794607200,
+                        "evidence_cutoff": 1794607200,
+                        "observed_price": 1.10239,
+                        "warnings": []
+                      }
+                    ]
+                  },
+                  "current_fvgs": {
+                    "total": 4,
+                    "items": [
+                      {
+                        "id": "5a0896bfd026b327ce70b46fe82dbf6d813da70c03a25a5b892bfe4ad52747e9",
+                        "fvg_id": "7dbdc1f20effc3ba554cb73c821f29aa21c5872206c096977483288b758ef1bd",
+                        "algorithm_version": 1,
+                        "identity_policy_version": 2,
+                        "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                        "input_fingerprint": "bf65bce8ad80df2df4bc9558b1940103a81b0b47e59750fc4ed2425700f9f491",
+                        "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                        "direction": "BEARISH",
+                        "state": "ACTIVE",
+                        "reason": "THREE_CLOSED_CANDLES",
+                        "revision": 1,
+                        "a_time": 1794583200,
+                        "b_time": 1794583500,
+                        "c_time": 1794583800,
+                        "formation_ohlc": [
+                          [
+                            1.105,
+                            1.10519,
+                            1.1047,
+                            1.10478
+                          ],
+                          [
+                            1.10477,
+                            1.10485,
+                            1.10349,
+                            1.10353
+                          ],
+                          [
+                            1.10354,
+                            1.10429,
+                            1.10353,
+                            1.10395
+                          ]
+                        ],
+                        "lower": 1.10429,
+                        "upper": 1.1047,
+                        "width": 0.00041,
+                        "remaining_lower": 1.10429,
+                        "remaining_upper": 1.1047,
+                        "mitigation_pct": 0,
+                        "formation_confirmation_time": 1794584100,
+                        "formation_available_at": 1794584100,
+                        "observation_time": 1794583800,
+                        "confirmation_time": 1794584100,
+                        "available_at": 1794584100,
+                        "evidence_cutoff": 1794584100,
+                        "observed_price": null,
+                        "warnings": [],
+                        "overlaps": [],
+                        "overlaps_truncated": false,
+                        "atr_at_formation": null
+                      },
+                      {
+                        "id": "cc5761c50e2e4ccbde7d78fa05e26c6d890a0d79bfdd8716a65080f0d484897d",
+                        "fvg_id": "188f39b92c8b0154f94a49b03224c65ded0591cf5d663e85d6b65621b172fb78",
+                        "algorithm_version": 1,
+                        "identity_policy_version": 2,
+                        "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                        "input_fingerprint": "b9ae32ce62610f973d961d17fef84204660e43a5f4e433e0eef999a015408d58",
+                        "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                        "direction": "BEARISH",
+                        "state": "ACTIVE",
+                        "reason": "THREE_CLOSED_CANDLES",
+                        "revision": 1,
+                        "a_time": 1794576900,
+                        "b_time": 1794577200,
+                        "c_time": 1794577500,
+                        "formation_ohlc": [
+                          [
+                            1.1068,
+                            1.1068,
+                            1.1062,
+                            1.10622
+                          ],
+                          [
+                            1.10623,
+                            1.10636,
+                            1.10591,
+                            1.10602
+                          ],
+                          [
+                            1.10604,
+                            1.10612,
+                            1.10547,
+                            1.1057
+                          ]
+                        ],
+                        "lower": 1.10612,
+                        "upper": 1.1062,
+                        "width": 0.00008,
+                        "remaining_lower": 1.10612,
+                        "remaining_upper": 1.1062,
+                        "mitigation_pct": 0,
+                        "formation_confirmation_time": 1794577800,
+                        "formation_available_at": 1794577800,
+                        "observation_time": 1794577500,
+                        "confirmation_time": 1794577800,
+                        "available_at": 1794577800,
+                        "evidence_cutoff": 1794577800,
+                        "observed_price": null,
+                        "warnings": [],
+                        "overlaps": [],
+                        "overlaps_truncated": false,
+                        "atr_at_formation": null
+                      }
+                    ]
+                  },
+                  "warnings": {
+                    "count": 0,
+                    "tail": []
+                  }
+                },
+                "series": {},
+                "warnings": []
+              }
+            ]
+          },
+          "persisted": {
+            "tradeforge.workspace.indicators-v1": "[{\"id\":\"fair_value_gap\",\"schedules\":{\"[\\\"DUKASCOPY_SAVED\\\",\\\"EURUSD\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\"]\":{\"kind\":\"forex_weekly\"}}}]"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "topic": "completed",
+    "value": {
+      "events": 5,
+      "browser": "159.0.8154.6"
+    }
+  }
+]

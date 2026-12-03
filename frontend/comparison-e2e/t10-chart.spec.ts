@@ -114,7 +114,12 @@ async function verifyChart(page:Page,scope:string,symbol:SymbolName,cutoff:strin
     lastBar:expected.at(-1),oscillators:result};
 }
 
-async function hover(page:Page,scope:string,hm:string) {
+async function hover(page:Page,scope:string,hm:string,linkedScopes:string[] = []) {
+  for(const pane of [scope,...linkedScopes]){
+    const toggle=button(page.locator(pane),'Chart legend');
+    if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
+    await expect(row(page,pane)).toBeVisible();
+  }
   const selector=scope+' .chart-input';
   await page.locator(selector).scrollIntoViewIfNeeded();
   const t=at(hm);
@@ -214,6 +219,7 @@ test('freezes, advances and rewinds genuine M5 charts and saves a swapped paired
   await watchPair(page);
   await button(page,'Market Terminal').click();
   await choose(page,'Market data source').selectOption('DUKASCOPY_SAVED');
+  await choose(page,'SMT comparison').selectOption('none');
   await page.getByLabel('From UTC',{exact:true}).fill(day);
   await page.getByLabel('From time (UTC)',{exact:true}).fill('13:00');
   await page.getByLabel('Until UTC (exclusive)',{exact:true}).fill(day);
@@ -260,7 +266,7 @@ test('freezes, advances and rewinds genuine M5 charts and saves a swapped paired
   await button(replayBar(page),'Next candle').click();
   await replayAt(page,'15:00');
   oscillatorChecks.push(await verifyChart(page,price,EUR,'15:00'),await verifyChart(page,peer,GBP,'15:00'));
-  await hover(page,price,'14:50');
+  await hover(page,price,'14:50',[peer]);
   cursors.push(await verifyLegend(page,price,'14:50',[EUR]),await verifyLegend(page,peer,'14:50',[GBP]));
   await chartImage(page,'linked-eurusd-gbpusd');
 
@@ -272,7 +278,7 @@ test('freezes, advances and rewinds genuine M5 charts and saves a swapped paired
   expect(reversed.views['2'].partitions).toEqual([refs[EUR].partition]);
   await seek(page,'15:00');
   oscillatorChecks.push(await verifyChart(page,price,GBP,'15:00'),await verifyChart(page,peer,EUR,'15:00'));
-  await hover(page,price,'14:50');
+  await hover(page,price,'14:50',[peer]);
   cursors.push(await verifyLegend(page,price,'14:50',[GBP]),await verifyLegend(page,peer,'14:50',[EUR]));
   await chartImage(page,'linked-gbpusd-eurusd');
 

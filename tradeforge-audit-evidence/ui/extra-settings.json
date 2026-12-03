@@ -1,0 +1,52 @@
+{
+  "candle-colors": {
+    "before": {
+      "#2cd8ae": 3639,
+      "#ea6a80": 1218,
+      "#74a2ff": 3273,
+      "#c393f6": 693,
+      "#ffd300": 0,
+      "#fc8218": 0,
+      "#11dd44": 0,
+      "#7733fe": 0
+    },
+    "after": {
+      "#2cd8ae": 0,
+      "#ea6a80": 0,
+      "#74a2ff": 0,
+      "#c393f6": 0,
+      "#ffd300": 3639,
+      "#fc8218": 1218,
+      "#11dd44": 3273,
+      "#7733fe": 693
+    },
+    "afterRefresh": [
+      "#ffd300",
+      "#fc8218",
+      "#11dd44",
+      "#7733fe"
+    ],
+    "reset": [
+      "#2cd8ae",
+      "#ea6a80",
+      "#74a2ff",
+      "#c393f6"
+    ]
+  },
+  "shortcut": {
+    "old": 0,
+    "afterEscape": 0,
+    "afterRefresh": "Alt+K"
+  },
+  "session-hours": {
+    "initial": "09:00-17:00",
+    "invalid": "Asia\nHours unavailable\nInvalid hours\nLondon\n13:30–21:30 IST\nEnded\nNew York\n18:30–02:30 IST\nIn session",
+    "changed": "Asia\n06:30–08:30 IST\nUpcoming\nLondon\n13:30–21:30 IST\nEnded\nNew York\n18:30–02:30 IST\nIn session",
+    "reloaded": "Asia\n06:30–08:30 IST\nUpcoming\nLondon\n13:30–21:30 IST\nEnded\nNew York\n18:30–02:30 IST\nIn session"
+  },
+  "command-back": {
+    "before": "Signal Explorer",
+    "history": 2,
+    "url": "http://127.0.0.1:4298/"
+  }
+}

@@ -1,0 +1,2388 @@
+[
+  {
+    "id": "SET-12.chart-comparison",
+    "default": "GBPUSD",
+    "applied": "USDJPY",
+    "evidence": "smt-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Paired chart effect or pinned rule verified in the standard UI."
+  },
+  {
+    "id": "SET-12.show-smt",
+    "default": true,
+    "evidence": "smt-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Paired chart effect or pinned rule verified in the standard UI."
+  },
+  {
+    "id": "SET-13.smt-alignment",
+    "default": "0",
+    "applied": "2",
+    "evidence": "smt-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Paired chart effect or pinned rule verified in the standard UI."
+  },
+  {
+    "id": "SET-16.indicators-v1",
+    "evidence": "fvg-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Paired chart effect or pinned rule verified in the standard UI."
+  },
+  {
+    "id": "SET-17.adx.period",
+    "default": 14,
+    "applied": 5,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "settledCutoffs": 18,
+    "evidence": "../observer/numerical-observations.json",
+    "reason": "Previous browser evidence exercised the Indicator Library period. Checked selected period, number of plotted values and last plotted values; for swings verified marker count and sampled geometry."
+  },
+  {
+    "id": "SET-17.atr.period",
+    "default": 14,
+    "applied": 5,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "settledCutoffs": 18,
+    "evidence": "../observer/numerical-observations.json",
+    "reason": "Previous browser evidence exercised the Indicator Library period. Checked selected period, number of plotted values and last plotted values; for swings verified marker count and sampled geometry."
+  },
+  {
+    "id": "SET-17.bollinger.period",
+    "default": 20,
+    "applied": 5,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "settledCutoffs": 18,
+    "evidence": "../observer/numerical-observations.json",
+    "reason": "Previous browser evidence exercised the Indicator Library period. Checked selected period, number of plotted values and last plotted values; for swings verified marker count and sampled geometry."
+  },
+  {
+    "id": "SET-17.candle_range_theory.crt.daily_boundary",
+    "default": "00:00",
+    "applied": "01:00",
+    "status": 200,
+    "evidence": "daily-demo-observations.json | daily-observations.json",
+    "coverage": "partial",
+    "behavior": "indeterminate",
+    "reason": "DEMO M15 control and receiving payload verified. Genuine isolated Dukascopy M15 freeze had no saved partitions; no genuine daily reference could be validated."
+  },
+  {
+    "id": "SET-17.candle_range_theory.crt.daily_timezone",
+    "default": "UTC",
+    "applied": "America/New_York",
+    "status": 200,
+    "evidence": "daily-demo-observations.json | daily-observations.json",
+    "coverage": "partial",
+    "behavior": "indeterminate",
+    "reason": "DEMO M15 control and receiving payload verified. Genuine isolated Dukascopy M15 freeze had no saved partitions; no genuine daily reference could be validated."
+  },
+  {
+    "id": "SET-17.candle_range_theory.crt.market_schedule.friday_close",
+    "default": "17:00",
+    "applied": "18:00",
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "crt_formations": 4,
+      "crt_sweeps": 3,
+      "crt_revisions": 5,
+      "current_crt": 1,
+      "warnings": 3
+    },
+    "after": {
+      "crt_formations": 4,
+      "crt_sweeps": 2,
+      "crt_revisions": 3,
+      "current_crt": 1,
+      "warnings": 2
+    },
+    "markerCounts": [
+      8,
+      5
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "weekend-candle_range_theory-observations.json"
+  },
+  {
+    "id": "SET-17.candle_range_theory.crt.market_schedule.kind",
+    "default": "unknown",
+    "applied": "forex_weekly",
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "crt_formations": 4,
+      "crt_sweeps": 2,
+      "crt_revisions": 3,
+      "current_crt": 1,
+      "warnings": 3
+    },
+    "after": {
+      "crt_formations": 4,
+      "crt_sweeps": 2,
+      "crt_revisions": 3,
+      "current_crt": 1,
+      "warnings": 2
+    },
+    "markerCounts": [
+      5,
+      5
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "weekend-candle_range_theory-observations.json"
+  },
+  {
+    "id": "SET-17.candle_range_theory.crt.market_schedule.sunday_open",
+    "default": "19:00",
+    "applied": "17:00",
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "crt_formations": 4,
+      "crt_sweeps": 3,
+      "crt_revisions": 5,
+      "current_crt": 1,
+      "warnings": 3
+    },
+    "after": {
+      "crt_formations": 4,
+      "crt_sweeps": 2,
+      "crt_revisions": 3,
+      "current_crt": 1,
+      "warnings": 2
+    },
+    "markerCounts": [
+      8,
+      5
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "weekend-candle_range_theory-observations.json"
+  },
+  {
+    "id": "SET-17.candle_range_theory.crt.market_schedule.timezone",
+    "default": "America/New_York",
+    "applied": "UTC",
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "crt_formations": 4,
+      "crt_sweeps": 3,
+      "crt_revisions": 5,
+      "current_crt": 1,
+      "warnings": 3
+    },
+    "after": {
+      "crt_formations": 2,
+      "crt_sweeps": 1,
+      "crt_revisions": 1,
+      "current_crt": 1,
+      "warnings": 3
+    },
+    "markerCounts": [
+      8,
+      2
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "weekend-candle_range_theory-observations.json"
+  },
+  {
+    "id": "SET-17.candle_range_theory.crt.max_ranges",
+    "default": "2",
+    "applied": "1",
+    "status": 200,
+    "cutoff": 1794571800,
+    "before": {
+      "crt_formations": 12,
+      "crt_sweeps": 9,
+      "crt_revisions": 15,
+      "current_crt": 2,
+      "warnings": 2
+    },
+    "after": {
+      "crt_formations": 12,
+      "crt_sweeps": 8,
+      "crt_revisions": 14,
+      "current_crt": 1,
+      "warnings": 2
+    },
+    "markerCounts": [
+      23,
+      17
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "crt-observations.json"
+  },
+  {
+    "id": "SET-17.candle_range_theory.crt.reference_frame",
+    "default": "",
+    "applied": "D1",
+    "status": 200,
+    "evidence": "daily-demo-observations.json | daily-observations.json",
+    "coverage": "partial",
+    "behavior": "indeterminate",
+    "reason": "DEMO M15 control and receiving payload verified. Genuine isolated Dukascopy M15 freeze had no saved partitions; no genuine daily reference could be validated."
+  },
+  {
+    "id": "SET-17.candle_range_theory.crt.reference_start",
+    "default": "",
+    "applied": "2026-11-13T08:00",
+    "status": 200,
+    "cutoff": 1794571800,
+    "before": {
+      "crt_formations": 12,
+      "crt_sweeps": 9,
+      "crt_revisions": 15,
+      "current_crt": 2,
+      "warnings": 2
+    },
+    "after": {
+      "crt_formations": 1,
+      "crt_sweeps": 1,
+      "crt_revisions": 1,
+      "current_crt": 0,
+      "warnings": 1
+    },
+    "markerCounts": [
+      23,
+      2
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "crt-observations.json"
+  },
+  {
+    "id": "SET-17.candle_range_theory.crtVisibility.ambiguous",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794571800,
+    "before": {
+      "crt_formations": 12,
+      "crt_sweeps": 9,
+      "crt_revisions": 15,
+      "current_crt": 2,
+      "warnings": 2
+    },
+    "after": {
+      "crt_formations": 12,
+      "crt_sweeps": 9,
+      "crt_revisions": 15,
+      "current_crt": 2,
+      "warnings": 2
+    },
+    "markerCounts": [
+      23,
+      23
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": false,
+    "responseChange": false,
+    "coverage": "partial",
+    "behavior": "indeterminate",
+    "reason": "The selected window did not supply an independently distinguishable plotted item of this state.",
+    "evidence": "crt-observations.json"
+  },
+  {
+    "id": "SET-17.candle_range_theory.crtVisibility.expansion",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794571800,
+    "before": {
+      "crt_formations": 12,
+      "crt_sweeps": 9,
+      "crt_revisions": 15,
+      "current_crt": 2,
+      "warnings": 2
+    },
+    "after": {
+      "crt_formations": 12,
+      "crt_sweeps": 9,
+      "crt_revisions": 15,
+      "current_crt": 2,
+      "warnings": 2
+    },
+    "markerCounts": [
+      23,
+      15
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "crt-observations.json"
+  },
+  {
+    "id": "SET-17.candle_range_theory.crtVisibility.high",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794571800,
+    "before": {
+      "crt_formations": 12,
+      "crt_sweeps": 9,
+      "crt_revisions": 15,
+      "current_crt": 2,
+      "warnings": 2
+    },
+    "after": {
+      "crt_formations": 12,
+      "crt_sweeps": 9,
+      "crt_revisions": 15,
+      "current_crt": 2,
+      "warnings": 2
+    },
+    "markerCounts": [
+      23,
+      19
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "crt-observations.json"
+  },
+  {
+    "id": "SET-17.candle_range_theory.crtVisibility.midpoint",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794571800,
+    "before": {
+      "crt_formations": 12,
+      "crt_sweeps": 9,
+      "crt_revisions": 15,
+      "current_crt": 2,
+      "warnings": 2
+    },
+    "after": {
+      "crt_formations": 12,
+      "crt_sweeps": 9,
+      "crt_revisions": 15,
+      "current_crt": 2,
+      "warnings": 2
+    },
+    "markerCounts": [
+      23,
+      23
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "crt-observations.json"
+  },
+  {
+    "id": "SET-17.candle_range_theory.crtVisibility.ranges",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794571800,
+    "before": {
+      "crt_formations": 12,
+      "crt_sweeps": 9,
+      "crt_revisions": 15,
+      "current_crt": 2,
+      "warnings": 2
+    },
+    "after": {
+      "crt_formations": 12,
+      "crt_sweeps": 9,
+      "crt_revisions": 15,
+      "current_crt": 2,
+      "warnings": 2
+    },
+    "markerCounts": [
+      23,
+      23
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "crt-observations.json"
+  },
+  {
+    "id": "SET-17.candle_range_theory.crtVisibility.terminal",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794571800,
+    "before": {
+      "crt_formations": 12,
+      "crt_sweeps": 9,
+      "crt_revisions": 15,
+      "current_crt": 2,
+      "warnings": 2
+    },
+    "after": {
+      "crt_formations": 12,
+      "crt_sweeps": 9,
+      "crt_revisions": 15,
+      "current_crt": 2,
+      "warnings": 2
+    },
+    "markerCounts": [
+      23,
+      17
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "crt-observations.json"
+  },
+  {
+    "id": "SET-17.cci.period",
+    "default": 20,
+    "applied": 5,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "settledCutoffs": 18,
+    "evidence": "../observer/numerical-observations.json",
+    "reason": "Previous browser evidence exercised the Indicator Library period. Checked selected period, number of plotted values and last plotted values; for swings verified marker count and sampled geometry."
+  },
+  {
+    "id": "SET-17.donchian.period",
+    "default": 20,
+    "applied": 5,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "settledCutoffs": 18,
+    "evidence": "../observer/numerical-observations.json",
+    "reason": "Previous browser evidence exercised the Indicator Library period. Checked selected period, number of plotted values and last plotted values; for swings verified marker count and sampled geometry."
+  },
+  {
+    "id": "SET-17.ema.period",
+    "default": 20,
+    "applied": 5,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "settledCutoffs": 18,
+    "evidence": "../observer/numerical-observations.json",
+    "reason": "Previous browser evidence exercised the Indicator Library period. Checked selected period, number of plotted values and last plotted values; for swings verified marker count and sampled geometry."
+  },
+  {
+    "id": "SET-17.fair_value_gap.fvg.mitigation",
+    "default": "wick",
+    "applied": "close",
+    "status": 200,
+    "cutoff": 1794571800,
+    "before": {
+      "formations": 31,
+      "revisions": 46,
+      "current_fvgs": 4,
+      "warnings": 0
+    },
+    "after": {
+      "formations": 31,
+      "revisions": 46,
+      "current_fvgs": 6,
+      "warnings": 0
+    },
+    "markerCounts": [
+      12,
+      12
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "fvg-observations.json"
+  },
+  {
+    "id": "SET-17.fair_value_gap.fvgVisibility.active",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794571800,
+    "before": {
+      "formations": 31,
+      "revisions": 46,
+      "current_fvgs": 4,
+      "warnings": 0
+    },
+    "after": {
+      "formations": 31,
+      "revisions": 46,
+      "current_fvgs": 4,
+      "warnings": 0
+    },
+    "markerCounts": [
+      12,
+      12
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "fvg-observations.json"
+  },
+  {
+    "id": "SET-17.fair_value_gap.fvgVisibility.bullish",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794571800,
+    "before": {
+      "formations": 31,
+      "revisions": 46,
+      "current_fvgs": 4,
+      "warnings": 0
+    },
+    "after": {
+      "formations": 31,
+      "revisions": 46,
+      "current_fvgs": 4,
+      "warnings": 0
+    },
+    "markerCounts": [
+      12,
+      12
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "fvg-observations.json"
+  },
+  {
+    "id": "SET-17.fair_value_gap.fvgVisibility.expired",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794571800,
+    "before": {
+      "formations": 31,
+      "revisions": 35,
+      "current_fvgs": 1,
+      "warnings": 0
+    },
+    "after": {
+      "formations": 31,
+      "revisions": 35,
+      "current_fvgs": 1,
+      "warnings": 0
+    },
+    "markerCounts": [
+      12,
+      8
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "fvg-observations.json"
+  },
+  {
+    "id": "SET-17.fair_value_gap.fvgVisibility.full",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794571800,
+    "before": {
+      "formations": 31,
+      "revisions": 46,
+      "current_fvgs": 4,
+      "warnings": 0
+    },
+    "after": {
+      "formations": 31,
+      "revisions": 46,
+      "current_fvgs": 4,
+      "warnings": 0
+    },
+    "markerCounts": [
+      12,
+      12
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "fvg-observations.json"
+  },
+  {
+    "id": "SET-17.fair_value_gap.fvgVisibility.partial",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794571800,
+    "before": {
+      "formations": 31,
+      "revisions": 46,
+      "current_fvgs": 4,
+      "warnings": 0
+    },
+    "after": {
+      "formations": 31,
+      "revisions": 46,
+      "current_fvgs": 4,
+      "warnings": 0
+    },
+    "markerCounts": [
+      12,
+      12
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "fvg-observations.json"
+  },
+  {
+    "id": "SET-17.fair_value_gap.schedules.{source-symbol-feed-basis}.friday_close",
+    "default": "17:00",
+    "applied": "18:00",
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "formations": 10,
+      "revisions": 18,
+      "current_fvgs": 1,
+      "warnings": 0
+    },
+    "after": {
+      "formations": 10,
+      "revisions": 18,
+      "current_fvgs": 1,
+      "warnings": 1
+    },
+    "markerCounts": [
+      9,
+      9
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "weekend-fair_value_gap-observations.json"
+  },
+  {
+    "id": "SET-17.fair_value_gap.schedules.{source-symbol-feed-basis}.kind",
+    "default": "unknown",
+    "applied": "forex_weekly",
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "formations": 10,
+      "revisions": 18,
+      "current_fvgs": 1,
+      "warnings": 1
+    },
+    "after": {
+      "formations": 10,
+      "revisions": 18,
+      "current_fvgs": 1,
+      "warnings": 1
+    },
+    "markerCounts": [
+      9,
+      9
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "weekend-fair_value_gap-observations.json"
+  },
+  {
+    "id": "SET-17.fair_value_gap.schedules.{source-symbol-feed-basis}.sunday_open",
+    "default": "19:00",
+    "applied": "17:00",
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "formations": 10,
+      "revisions": 18,
+      "current_fvgs": 1,
+      "warnings": 0
+    },
+    "after": {
+      "formations": 10,
+      "revisions": 18,
+      "current_fvgs": 1,
+      "warnings": 1
+    },
+    "markerCounts": [
+      9,
+      9
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "weekend-fair_value_gap-observations.json"
+  },
+  {
+    "id": "SET-17.fair_value_gap.schedules.{source-symbol-feed-basis}.timezone",
+    "default": "America/New_York",
+    "applied": "UTC",
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "formations": 10,
+      "revisions": 18,
+      "current_fvgs": 1,
+      "warnings": 0
+    },
+    "after": {
+      "formations": 10,
+      "revisions": 18,
+      "current_fvgs": 1,
+      "warnings": 1
+    },
+    "markerCounts": [
+      9,
+      9
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "weekend-fair_value_gap-observations.json"
+  },
+  {
+    "id": "SET-17.keltner.period",
+    "default": 20,
+    "applied": 5,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "settledCutoffs": 18,
+    "evidence": "../observer/numerical-observations.json | ../observer/evaluator-observations.json",
+    "reason": "Previous browser evidence exercised the Indicator Library period. Checked selected period, number of plotted values and last plotted values; for swings verified marker count and sampled geometry."
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.liquidity.equality_bps",
+    "default": "5",
+    "applied": "1",
+    "status": 200,
+    "cutoff": 1794563100,
+    "before": {
+      "pools": 23,
+      "sweeps": 5,
+      "current_pools": 3,
+      "warnings": 0
+    },
+    "after": {
+      "pools": 25,
+      "sweeps": 7,
+      "current_pools": 7,
+      "warnings": 0
+    },
+    "markerCounts": [
+      7,
+      7
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "liquidity-observations.json"
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.liquidityVisibility.candidates",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794563100,
+    "before": {
+      "pools": 23,
+      "sweeps": 5,
+      "current_pools": 3,
+      "warnings": 0
+    },
+    "after": {
+      "pools": 23,
+      "sweeps": 5,
+      "current_pools": 3,
+      "warnings": 0
+    },
+    "markerCounts": [
+      7,
+      6
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "liquidity-observations.json"
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.liquidityVisibility.terminal",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794563100,
+    "before": {
+      "pools": 23,
+      "sweeps": 5,
+      "current_pools": 3,
+      "warnings": 0
+    },
+    "after": {
+      "pools": 23,
+      "sweeps": 5,
+      "current_pools": 3,
+      "warnings": 0
+    },
+    "markerCounts": [
+      7,
+      4
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "liquidity-observations.json"
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.schedules.{source-symbol-feed-basis}.friday_close",
+    "default": "17:00",
+    "applied": "18:00",
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "pools": 14,
+      "sweeps": 3,
+      "current_pools": 2,
+      "warnings": 0
+    },
+    "after": {
+      "pools": 12,
+      "sweeps": 2,
+      "current_pools": 2,
+      "warnings": 1
+    },
+    "markerCounts": [
+      4,
+      5
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "weekend-liquidity_sweeps-observations.json"
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.schedules.{source-symbol-feed-basis}.kind",
+    "default": "unknown",
+    "applied": "forex_weekly",
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "pools": 12,
+      "sweeps": 2,
+      "current_pools": 2,
+      "warnings": 1
+    },
+    "after": {
+      "pools": 12,
+      "sweeps": 2,
+      "current_pools": 2,
+      "warnings": 1
+    },
+    "markerCounts": [
+      5,
+      5
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": false,
+    "coverage": "partial",
+    "behavior": "indeterminate",
+    "reason": "The browser accepted and submitted the setting, but the selected window did not distinguish its calculated or rendered effect.",
+    "evidence": "weekend-liquidity_sweeps-observations.json"
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.schedules.{source-symbol-feed-basis}.sunday_open",
+    "default": "19:00",
+    "applied": "17:00",
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "pools": 14,
+      "sweeps": 3,
+      "current_pools": 2,
+      "warnings": 0
+    },
+    "after": {
+      "pools": 12,
+      "sweeps": 2,
+      "current_pools": 2,
+      "warnings": 1
+    },
+    "markerCounts": [
+      4,
+      5
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "weekend-liquidity_sweeps-observations.json"
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.schedules.{source-symbol-feed-basis}.timezone",
+    "default": "America/New_York",
+    "applied": "UTC",
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "pools": 14,
+      "sweeps": 3,
+      "current_pools": 2,
+      "warnings": 0
+    },
+    "after": {
+      "pools": 12,
+      "sweeps": 2,
+      "current_pools": 2,
+      "warnings": 1
+    },
+    "markerCounts": [
+      4,
+      5
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "weekend-liquidity_sweeps-observations.json"
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.structure.algorithm_version",
+    "default": "1",
+    "applied": "2",
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "pools": 12,
+      "sweeps": 2,
+      "current_pools": 2,
+      "warnings": 2
+    },
+    "after": {
+      "pools": 12,
+      "sweeps": 2,
+      "current_pools": 2,
+      "warnings": 1
+    },
+    "markerCounts": [
+      5,
+      5
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "weekend-liquidity_sweeps-observations.json"
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.structure.break_bps",
+    "default": "0",
+    "applied": "5",
+    "status": 200,
+    "cutoff": 1794563100,
+    "before": {
+      "pools": 23,
+      "sweeps": 5,
+      "current_pools": 3,
+      "warnings": 0
+    },
+    "after": {
+      "pools": 26,
+      "sweeps": 5,
+      "current_pools": 3,
+      "warnings": 0
+    },
+    "markerCounts": [
+      7,
+      7
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "liquidity-observations.json"
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.structure.left",
+    "default": "3",
+    "applied": "8",
+    "status": 200,
+    "cutoff": 1794563100,
+    "before": {
+      "pools": 23,
+      "sweeps": 5,
+      "current_pools": 3,
+      "warnings": 0
+    },
+    "after": {
+      "pools": 17,
+      "sweeps": 4,
+      "current_pools": 2,
+      "warnings": 0
+    },
+    "markerCounts": [
+      7,
+      4
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "liquidity-observations.json"
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.structure.price_source",
+    "default": "wick",
+    "applied": "close",
+    "status": 200,
+    "cutoff": 1794563100,
+    "before": {
+      "pools": 23,
+      "sweeps": 5,
+      "current_pools": 3,
+      "warnings": 0
+    },
+    "after": {
+      "pools": 22,
+      "sweeps": 5,
+      "current_pools": 2,
+      "warnings": 0
+    },
+    "markerCounts": [
+      7,
+      6
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "liquidity-observations.json"
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.structure.right",
+    "default": "3",
+    "applied": "8",
+    "status": 200,
+    "cutoff": 1794563100,
+    "before": {
+      "pools": 23,
+      "sweeps": 5,
+      "current_pools": 3,
+      "warnings": 0
+    },
+    "after": {
+      "pools": 17,
+      "sweeps": 5,
+      "current_pools": 2,
+      "warnings": 0
+    },
+    "markerCounts": [
+      7,
+      7
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "liquidity-observations.json"
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.structure.ties",
+    "default": "strict",
+    "applied": "earliest",
+    "status": 200,
+    "cutoff": 1794563100,
+    "before": {
+      "pools": 23,
+      "sweeps": 5,
+      "current_pools": 3,
+      "warnings": 0
+    },
+    "after": {
+      "pools": 24,
+      "sweeps": 5,
+      "current_pools": 4,
+      "warnings": 0
+    },
+    "markerCounts": [
+      7,
+      7
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "liquidity-observations.json"
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.structure.tolerance_bps",
+    "default": "0",
+    "applied": "5",
+    "status": 200,
+    "cutoff": 1794563100,
+    "before": {
+      "pools": 23,
+      "sweeps": 5,
+      "current_pools": 3,
+      "warnings": 0
+    },
+    "after": {
+      "pools": 0,
+      "sweeps": 0,
+      "current_pools": 0,
+      "warnings": 0
+    },
+    "markerCounts": [
+      7,
+      0
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "liquidity-observations.json"
+  },
+  {
+    "id": "SET-17.macd.period",
+    "default": 26,
+    "applied": 5,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "settledCutoffs": 18,
+    "evidence": "../observer/numerical-observations.json | ../observer/evaluator-observations.json",
+    "reason": "Previous browser evidence exercised the Indicator Library period. Checked selected period, number of plotted values and last plotted values; for swings verified marker count and sampled geometry."
+  },
+  {
+    "id": "SET-17.market_structure.structure.price_source",
+    "default": "wick",
+    "applied": "close",
+    "status": 200,
+    "cutoff": 1794562500,
+    "before": {
+      "pivots": 18,
+      "breaks": 12,
+      "warnings": 0
+    },
+    "after": {
+      "pivots": 17,
+      "breaks": 10,
+      "warnings": 0
+    },
+    "markerCounts": [
+      30,
+      27
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "liquidity-observations.json"
+  },
+  {
+    "id": "SET-17.market_structure.visibility.candidates",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794562500,
+    "before": {
+      "pivots": 18,
+      "breaks": 12,
+      "warnings": 0
+    },
+    "after": {
+      "pivots": 18,
+      "breaks": 12,
+      "warnings": 0
+    },
+    "markerCounts": [
+      30,
+      24
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "liquidity-observations.json"
+  },
+  {
+    "id": "SET-17.natr.period",
+    "default": 14,
+    "applied": 5,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "settledCutoffs": 18,
+    "evidence": "../observer/numerical-observations.json",
+    "reason": "Previous browser evidence exercised the Indicator Library period. Checked selected period, number of plotted values and last plotted values; for swings verified marker count and sampled geometry."
+  },
+  {
+    "id": "SET-17.order_blocks.ob.geometry",
+    "default": "wick",
+    "applied": "body",
+    "status": 200,
+    "cutoff": 1794568500,
+    "before": {
+      "ob_formations": 6,
+      "ob_revisions": 12,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "after": {
+      "ob_formations": 6,
+      "ob_revisions": 8,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "markerCounts": [
+      6,
+      6
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "ob-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.obVisibility.active",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794568500,
+    "before": {
+      "ob_formations": 6,
+      "ob_revisions": 12,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "after": {
+      "ob_formations": 6,
+      "ob_revisions": 12,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "markerCounts": [
+      6,
+      5
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "ob-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.obVisibility.bearish",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794568500,
+    "before": {
+      "ob_formations": 6,
+      "ob_revisions": 12,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "after": {
+      "ob_formations": 6,
+      "ob_revisions": 12,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "markerCounts": [
+      6,
+      2
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "ob-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.obVisibility.bullish",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794568500,
+    "before": {
+      "ob_formations": 6,
+      "ob_revisions": 12,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "after": {
+      "ob_formations": 6,
+      "ob_revisions": 12,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "markerCounts": [
+      6,
+      4
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "ob-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.obVisibility.expired",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794568500,
+    "before": {
+      "ob_formations": 6,
+      "ob_revisions": 6,
+      "current_obs": 0,
+      "warnings": 0
+    },
+    "after": {
+      "ob_formations": 6,
+      "ob_revisions": 6,
+      "current_obs": 0,
+      "warnings": 0
+    },
+    "markerCounts": [
+      6,
+      0
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "ob-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.obVisibility.invalidated",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794568500,
+    "before": {
+      "ob_formations": 6,
+      "ob_revisions": 12,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "after": {
+      "ob_formations": 6,
+      "ob_revisions": 12,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "markerCounts": [
+      6,
+      1
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "ob-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.obVisibility.partial",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794569100,
+    "before": {
+      "ob_formations": 6,
+      "ob_revisions": 13,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "after": {
+      "ob_formations": 6,
+      "ob_revisions": 13,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "markerCounts": [
+      6,
+      5
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "ob-states-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.obVisibility.touched",
+    "default": true,
+    "applied": false,
+    "status": 200,
+    "cutoff": 1794569100,
+    "before": {
+      "ob_formations": 6,
+      "ob_revisions": 10,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "after": {
+      "ob_formations": 6,
+      "ob_revisions": 10,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "markerCounts": [
+      6,
+      5
+    ],
+    "sent": 0,
+    "inputChange": false,
+    "visualChange": true,
+    "responseChange": false,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Renderer or attached marker collection changed without recalculation.",
+    "evidence": "ob-states-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.schedules.{source-symbol-feed-basis}.friday_close",
+    "default": "17:00",
+    "applied": "18:00",
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "ob_formations": 4,
+      "ob_revisions": 7,
+      "current_obs": 0,
+      "warnings": 1
+    },
+    "after": {
+      "ob_formations": 4,
+      "ob_revisions": 7,
+      "current_obs": 0,
+      "warnings": 2
+    },
+    "markerCounts": [
+      4,
+      4
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "weekend-order_blocks-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.schedules.{source-symbol-feed-basis}.kind",
+    "default": "unknown",
+    "applied": "forex_weekly",
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "ob_formations": 4,
+      "ob_revisions": 7,
+      "current_obs": 0,
+      "warnings": 2
+    },
+    "after": {
+      "ob_formations": 4,
+      "ob_revisions": 7,
+      "current_obs": 0,
+      "warnings": 2
+    },
+    "markerCounts": [
+      4,
+      4
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": false,
+    "coverage": "partial",
+    "behavior": "indeterminate",
+    "reason": "The browser accepted and submitted the setting, but the selected window did not distinguish its calculated or rendered effect.",
+    "evidence": "weekend-order_blocks-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.schedules.{source-symbol-feed-basis}.sunday_open",
+    "default": "19:00",
+    "applied": "17:00",
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "ob_formations": 4,
+      "ob_revisions": 7,
+      "current_obs": 0,
+      "warnings": 1
+    },
+    "after": {
+      "ob_formations": 4,
+      "ob_revisions": 7,
+      "current_obs": 0,
+      "warnings": 2
+    },
+    "markerCounts": [
+      4,
+      4
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "weekend-order_blocks-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.schedules.{source-symbol-feed-basis}.timezone",
+    "default": "America/New_York",
+    "applied": "UTC",
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "ob_formations": 4,
+      "ob_revisions": 7,
+      "current_obs": 0,
+      "warnings": 1
+    },
+    "after": {
+      "ob_formations": 4,
+      "ob_revisions": 7,
+      "current_obs": 0,
+      "warnings": 2
+    },
+    "markerCounts": [
+      4,
+      4
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "weekend-order_blocks-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.structure.algorithm_version",
+    "default": "2",
+    "applied": "1",
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "ob_formations": 4,
+      "ob_revisions": 7,
+      "current_obs": 0,
+      "warnings": 2
+    },
+    "after": {
+      "ob_formations": 4,
+      "ob_revisions": 7,
+      "current_obs": 0,
+      "warnings": 2
+    },
+    "markerCounts": [
+      4,
+      4
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": false,
+    "coverage": "partial",
+    "behavior": "indeterminate",
+    "reason": "The browser accepted and submitted the setting, but the selected window did not distinguish its calculated or rendered effect.",
+    "evidence": "weekend-order_blocks-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.structure.break_bps",
+    "default": "0",
+    "applied": "5",
+    "status": 200,
+    "cutoff": 1794568500,
+    "before": {
+      "ob_formations": 6,
+      "ob_revisions": 12,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "after": {
+      "ob_formations": 1,
+      "ob_revisions": 4,
+      "current_obs": 0,
+      "warnings": 0
+    },
+    "markerCounts": [
+      6,
+      1
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "ob-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.structure.left",
+    "default": "3",
+    "applied": "8",
+    "status": 200,
+    "cutoff": 1794568500,
+    "before": {
+      "ob_formations": 6,
+      "ob_revisions": 12,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "after": {
+      "ob_formations": 5,
+      "ob_revisions": 10,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "markerCounts": [
+      6,
+      5
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "ob-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.structure.price_source",
+    "default": "wick",
+    "applied": "close",
+    "status": 200,
+    "cutoff": 1794568500,
+    "before": {
+      "ob_formations": 6,
+      "ob_revisions": 12,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "after": {
+      "ob_formations": 5,
+      "ob_revisions": 12,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "markerCounts": [
+      6,
+      5
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "ob-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.structure.right",
+    "default": "3",
+    "applied": "8",
+    "status": 200,
+    "cutoff": 1794568500,
+    "before": {
+      "ob_formations": 6,
+      "ob_revisions": 12,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "after": {
+      "ob_formations": 3,
+      "ob_revisions": 7,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "markerCounts": [
+      6,
+      3
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "ob-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.structure.ties",
+    "default": "strict",
+    "applied": "earliest",
+    "status": 200,
+    "cutoff": 1794568500,
+    "before": {
+      "ob_formations": 6,
+      "ob_revisions": 12,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "after": {
+      "ob_formations": 7,
+      "ob_revisions": 15,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "markerCounts": [
+      6,
+      7
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "ob-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.structure.tolerance_bps",
+    "default": "0",
+    "applied": "5",
+    "status": 200,
+    "cutoff": 1794568500,
+    "before": {
+      "ob_formations": 6,
+      "ob_revisions": 12,
+      "current_obs": 1,
+      "warnings": 0
+    },
+    "after": {
+      "ob_formations": 0,
+      "ob_revisions": 0,
+      "current_obs": 0,
+      "warnings": 0
+    },
+    "markerCounts": [
+      6,
+      0
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "ob-observations.json"
+  },
+  {
+    "id": "SET-17.order_blocks.structure.wick_candidates",
+    "default": false,
+    "applied": true,
+    "status": 200,
+    "cutoff": 1794794400,
+    "before": {
+      "ob_formations": 4,
+      "ob_revisions": 7,
+      "current_obs": 0,
+      "warnings": 2
+    },
+    "after": {
+      "ob_formations": 4,
+      "ob_revisions": 7,
+      "current_obs": 0,
+      "warnings": 2
+    },
+    "markerCounts": [
+      4,
+      4
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": false,
+    "coverage": "partial",
+    "behavior": "indeterminate",
+    "reason": "The browser accepted and submitted the setting, but the selected window did not distinguish its calculated or rendered effect.",
+    "evidence": "weekend-order_blocks-observations.json"
+  },
+  {
+    "id": "SET-17.previous_day.schedules.{source-symbol-feed-basis}.friday_close",
+    "default": "17:00",
+    "applied": "16:00",
+    "status": 200,
+    "cutoff": 1794960300,
+    "before": {
+      "warnings": 0
+    },
+    "after": {
+      "warnings": 0
+    },
+    "markerCounts": [
+      0,
+      0
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": false,
+    "coverage": "partial",
+    "behavior": "indeterminate",
+    "reason": "The browser accepted and submitted the setting, but the selected window did not distinguish its calculated or rendered effect.",
+    "evidence": "calendars-observations.json"
+  },
+  {
+    "id": "SET-17.previous_day.schedules.{source-symbol-feed-basis}.kind",
+    "default": "unknown",
+    "applied": "forex_weekly",
+    "status": 200,
+    "cutoff": 1794960300,
+    "before": {
+      "warnings": 2
+    },
+    "after": {
+      "warnings": 0
+    },
+    "markerCounts": [
+      0,
+      0
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": true,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "calendars-observations.json"
+  },
+  {
+    "id": "SET-17.previous_day.schedules.{source-symbol-feed-basis}.sunday_open",
+    "default": "17:00",
+    "applied": "18:00",
+    "status": 200,
+    "cutoff": 1794960300,
+    "before": {
+      "warnings": 0
+    },
+    "after": {
+      "warnings": 0
+    },
+    "markerCounts": [
+      0,
+      0
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": false,
+    "coverage": "partial",
+    "behavior": "indeterminate",
+    "reason": "The browser accepted and submitted the setting, but the selected window did not distinguish its calculated or rendered effect.",
+    "evidence": "calendars-observations.json"
+  },
+  {
+    "id": "SET-17.previous_day.schedules.{source-symbol-feed-basis}.timezone",
+    "default": "America/New_York",
+    "applied": "UTC",
+    "status": 200,
+    "cutoff": 1794960300,
+    "before": {
+      "warnings": 0
+    },
+    "after": {
+      "warnings": 0
+    },
+    "markerCounts": [
+      0,
+      0
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": false,
+    "coverage": "partial",
+    "behavior": "indeterminate",
+    "reason": "The browser accepted and submitted the setting, but the selected window did not distinguish its calculated or rendered effect.",
+    "evidence": "calendars-observations.json"
+  },
+  {
+    "id": "SET-17.previous_week.schedules.{source-symbol-feed-basis}.friday_close",
+    "default": "17:00",
+    "applied": "18:00",
+    "status": 200,
+    "cutoff": 1794787500,
+    "before": {
+      "warnings": 2
+    },
+    "after": {
+      "warnings": 2
+    },
+    "markerCounts": [
+      0,
+      0
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "week-observations.json"
+  },
+  {
+    "id": "SET-17.previous_week.schedules.{source-symbol-feed-basis}.kind",
+    "default": "unknown",
+    "applied": "forex_weekly",
+    "status": 200,
+    "cutoff": 1794787500,
+    "before": {
+      "warnings": 2
+    },
+    "after": {
+      "warnings": 2
+    },
+    "markerCounts": [
+      0,
+      0
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "week-observations.json"
+  },
+  {
+    "id": "SET-17.previous_week.schedules.{source-symbol-feed-basis}.sunday_open",
+    "default": "19:00",
+    "applied": "17:00",
+    "status": 200,
+    "cutoff": 1794787500,
+    "before": {
+      "warnings": 2
+    },
+    "after": {
+      "warnings": 2
+    },
+    "markerCounts": [
+      0,
+      0
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "week-observations.json"
+  },
+  {
+    "id": "SET-17.previous_week.schedules.{source-symbol-feed-basis}.timezone",
+    "default": "America/New_York",
+    "applied": "UTC",
+    "status": 200,
+    "cutoff": 1794787500,
+    "before": {
+      "warnings": 2
+    },
+    "after": {
+      "warnings": 2
+    },
+    "markerCounts": [
+      0,
+      0
+    ],
+    "sent": 1,
+    "inputChange": true,
+    "visualChange": false,
+    "responseChange": true,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Effective request and engine state or rendered plot changed.",
+    "evidence": "week-observations.json"
+  },
+  {
+    "id": "SET-17.roc.period",
+    "default": 12,
+    "applied": 5,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "settledCutoffs": 18,
+    "evidence": "../observer/numerical-observations.json",
+    "reason": "Previous browser evidence exercised the Indicator Library period. Checked selected period, number of plotted values and last plotted values; for swings verified marker count and sampled geometry."
+  },
+  {
+    "id": "SET-17.rsi.period",
+    "default": 14,
+    "applied": 5,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "settledCutoffs": 18,
+    "evidence": "../observer/targeted-observations.json",
+    "reason": "Previous browser evidence exercised the Indicator Library period. Checked selected period, number of plotted values and last plotted values; for swings verified marker count and sampled geometry."
+  },
+  {
+    "id": "SET-17.sma.period",
+    "default": 20,
+    "applied": 5,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "settledCutoffs": 18,
+    "evidence": "../observer/numerical-observations.json",
+    "reason": "Previous browser evidence exercised the Indicator Library period. Checked selected period, number of plotted values and last plotted values; for swings verified marker count and sampled geometry."
+  },
+  {
+    "id": "SET-17.stochastic.period",
+    "default": 14,
+    "applied": 5,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "settledCutoffs": 18,
+    "evidence": "../observer/numerical-observations.json",
+    "reason": "Previous browser evidence exercised the Indicator Library period. Checked selected period, number of plotted values and last plotted values; for swings verified marker count and sampled geometry."
+  },
+  {
+    "id": "SET-17.stochrsi.period",
+    "default": 14,
+    "applied": 5,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "settledCutoffs": 18,
+    "evidence": "../observer/numerical-observations.json",
+    "reason": "Previous browser evidence exercised the Indicator Library period. Checked selected period, number of plotted values and last plotted values; for swings verified marker count and sampled geometry."
+  },
+  {
+    "id": "SET-17.supertrend.period",
+    "default": 10,
+    "applied": 5,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "settledCutoffs": 18,
+    "evidence": "../observer/numerical-observations.json",
+    "reason": "Previous browser evidence exercised the Indicator Library period. Checked selected period, number of plotted values and last plotted values; for swings verified marker count and sampled geometry."
+  },
+  {
+    "id": "SET-17.swings.period",
+    "default": 3,
+    "applied": 5,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "settledCutoffs": 18,
+    "evidence": "../observer/evaluator-observations.json",
+    "reason": "Previous browser evidence exercised the Indicator Library period. Checked selected period, number of plotted values and last plotted values; for swings verified marker count and sampled geometry."
+  },
+  {
+    "id": "SET-17.wma.period",
+    "default": 20,
+    "applied": 5,
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "settledCutoffs": 18,
+    "evidence": "../observer/numerical-observations.json",
+    "reason": "Previous browser evidence exercised the Indicator Library period. Checked selected period, number of plotted values and last plotted values; for swings verified marker count and sampled geometry."
+  },
+  {
+    "id": "SET-18.recorded-smt-family.{scope}",
+    "default": "",
+    "applied": "2e589090e24f3f8ed74b93c194d22771bf5e792c55e93303a924f614a6770d41",
+    "evidence": "recorded-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Genuine archive watch produced a family, which remained selected after exact replay reload."
+  },
+  {
+    "id": "SET-18.replay-confluence-open.{session}",
+    "default": "off",
+    "applied": "on",
+    "evidence": "panels-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Normal selection/disclosure changed and was retained in the frozen replay scope after reload."
+  },
+  {
+    "id": "SET-18.replay-confluence-selected.{session}",
+    "default": "current",
+    "applied": "370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d",
+    "evidence": "panels-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Normal selection/disclosure changed and was retained in the frozen replay scope after reload."
+  },
+  {
+    "id": "SET-18.replay-crt-cutoff.{session}",
+    "default": "2026-11-13T12:10",
+    "applied": "2026-11-13T11:30",
+    "evidence": "panels-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Normal selection/disclosure changed and was retained in the frozen replay scope after reload."
+  },
+  {
+    "id": "SET-18.replay-crt-open.{session}",
+    "default": "off",
+    "applied": "on",
+    "evidence": "panels-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Normal selection/disclosure changed and was retained in the frozen replay scope after reload."
+  },
+  {
+    "id": "SET-18.replay-crt-pane.{session}",
+    "default": "primary",
+    "applied": "comparison",
+    "evidence": "panels-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Normal selection/disclosure changed and was retained in the frozen replay scope after reload."
+  },
+  {
+    "id": "SET-18.replay-crt-selected.{session}.{pane}",
+    "default": "",
+    "applied": "97cb3032811a9ea885912b5e5404efea7a42fe4d06d5daf72ebfa209b3df9bc7",
+    "evidence": "panels-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Normal selection/disclosure changed and was retained in the frozen replay scope after reload."
+  },
+  {
+    "id": "SET-18.replay-h1-view",
+    "default": "primary",
+    "applied": "comparison",
+    "evidence": "panels-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Normal selection/disclosure changed and was retained in the frozen replay scope after reload."
+  },
+  {
+    "id": "SET-18.replay-structure-event.{session}.{pane}",
+    "default": "",
+    "applied": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+    "evidence": "panels-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Normal selection/disclosure changed and was retained in the frozen replay scope after reload."
+  },
+  {
+    "id": "SET-18.replay-structure-open.{session}",
+    "default": "off",
+    "applied": "on",
+    "evidence": "panels-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Normal selection/disclosure changed and was retained in the frozen replay scope after reload."
+  },
+  {
+    "id": "SET-18.replay-structure-pane.{session}",
+    "default": "primary",
+    "applied": "comparison",
+    "evidence": "panels-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Normal selection/disclosure changed and was retained in the frozen replay scope after reload."
+  },
+  {
+    "id": "SET-18.replay-zones-mitigation.{session}",
+    "default": "wick",
+    "applied": "close",
+    "evidence": "panels-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Normal selection/disclosure changed and was retained in the frozen replay scope after reload."
+  },
+  {
+    "id": "SET-18.replay-zones-open.{session}",
+    "default": "off",
+    "applied": "on",
+    "evidence": "panels-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Normal selection/disclosure changed and was retained in the frozen replay scope after reload."
+  },
+  {
+    "id": "SET-18.replay-zones-pane.{session}",
+    "default": "primary",
+    "applied": "comparison",
+    "evidence": "panels-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Normal selection/disclosure changed and was retained in the frozen replay scope after reload."
+  },
+  {
+    "id": "SET-18.replay-zones-selected.{session}.{pane}.{mitigation}",
+    "default": "",
+    "applied": "ffbd880bd45525ea941bbac045bd62f3f63604c11ba6f76abad6a04f17a21373",
+    "evidence": "panels-observations.json",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Normal selection/disclosure changed and was retained in the frozen replay scope after reload."
+  }
+]

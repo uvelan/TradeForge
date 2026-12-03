@@ -1,0 +1,36 @@
+{
+  "FVG": {
+    "matched": 194
+  },
+  "STRUCT": {
+    "matched": 256
+  },
+  "OB": {
+    "matched": 56
+  },
+  "LIQ": {
+    "matched": 48
+  },
+  "CRT": {
+    "matched": 20
+  },
+  "SESSION_ASIA": {
+    "matched": 6
+  },
+  "SESSION_LONDON": {
+    "matched": 6
+  },
+  "SESSION_NEW_YORK": {
+    "matched": 4
+  },
+  "previous_day": {
+    "matched": 129
+  },
+  "previous_week": {
+    "matched": 72
+  },
+  "SMT": {
+    "indeterminate": 28,
+    "matched": 28
+  }
+}

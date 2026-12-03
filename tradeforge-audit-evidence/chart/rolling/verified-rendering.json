@@ -1,0 +1,516 @@
+[
+  {
+    "variant": "rolling-2",
+    "cutoff": "2026-11-13T00:55:00.000Z",
+    "result": [],
+    "agreement": true
+  },
+  {
+    "variant": "rolling-2",
+    "cutoff": "2026-11-13T01:00:00.000Z",
+    "result": [
+      {
+        "start": 1794528000,
+        "end": 1794531600,
+        "available": 1794531600,
+        "low": 1.10475,
+        "high": 1.10541,
+        "mid": 1.10508
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "rolling-2",
+    "cutoff": "2026-11-13T01:05:00.000Z",
+    "result": [
+      {
+        "start": 1794528000,
+        "end": 1794531600,
+        "available": 1794531600,
+        "low": 1.10475,
+        "high": 1.10541,
+        "mid": 1.10508
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "rolling-2",
+    "cutoff": "2026-11-13T02:55:00.000Z",
+    "result": [
+      {
+        "start": 1794531600,
+        "end": 1794535200,
+        "available": 1794535200,
+        "low": 1.10519,
+        "high": 1.10636,
+        "mid": 1.105775
+      },
+      {
+        "start": 1794528000,
+        "end": 1794531600,
+        "available": 1794531600,
+        "low": 1.10475,
+        "high": 1.10541,
+        "mid": 1.10508
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "rolling-2",
+    "cutoff": "2026-11-13T03:00:00.000Z",
+    "result": [
+      {
+        "start": 1794535200,
+        "end": 1794538800,
+        "available": 1794538800,
+        "low": 1.10564,
+        "high": 1.10622,
+        "mid": 1.10593
+      },
+      {
+        "start": 1794531600,
+        "end": 1794535200,
+        "available": 1794535200,
+        "low": 1.10519,
+        "high": 1.10636,
+        "mid": 1.105775
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "rolling-2",
+    "cutoff": "2026-11-13T03:05:00.000Z",
+    "result": [
+      {
+        "start": 1794535200,
+        "end": 1794538800,
+        "available": 1794538800,
+        "low": 1.10564,
+        "high": 1.10622,
+        "mid": 1.10593
+      },
+      {
+        "start": 1794531600,
+        "end": 1794535200,
+        "available": 1794535200,
+        "low": 1.10519,
+        "high": 1.10636,
+        "mid": 1.105775
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "rolling-2",
+    "cutoff": "2026-11-13T03:55:00.000Z",
+    "result": [
+      {
+        "start": 1794535200,
+        "end": 1794538800,
+        "available": 1794538800,
+        "low": 1.10564,
+        "high": 1.10622,
+        "mid": 1.10593
+      },
+      {
+        "start": 1794531600,
+        "end": 1794535200,
+        "available": 1794535200,
+        "low": 1.10519,
+        "high": 1.10636,
+        "mid": 1.105775
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "rolling-2",
+    "cutoff": "2026-11-13T04:00:00.000Z",
+    "result": [
+      {
+        "start": 1794538800,
+        "end": 1794542400,
+        "available": 1794542400,
+        "low": 1.10576,
+        "high": 1.10634,
+        "mid": 1.10605
+      },
+      {
+        "start": 1794535200,
+        "end": 1794538800,
+        "available": 1794538800,
+        "low": 1.10564,
+        "high": 1.10622,
+        "mid": 1.10593
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "rolling-2",
+    "cutoff": "2026-11-13T04:05:00.000Z",
+    "result": [
+      {
+        "start": 1794538800,
+        "end": 1794542400,
+        "available": 1794542400,
+        "low": 1.10576,
+        "high": 1.10634,
+        "mid": 1.10605
+      },
+      {
+        "start": 1794535200,
+        "end": 1794538800,
+        "available": 1794538800,
+        "low": 1.10564,
+        "high": 1.10622,
+        "mid": 1.10593
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "rolling-3",
+    "cutoff": "2026-11-13T00:55:00.000Z",
+    "result": [],
+    "agreement": true
+  },
+  {
+    "variant": "rolling-3",
+    "cutoff": "2026-11-13T01:00:00.000Z",
+    "result": [
+      {
+        "start": 1794528000,
+        "end": 1794531600,
+        "available": 1794531600,
+        "low": 1.10475,
+        "high": 1.10541,
+        "mid": 1.10508
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "rolling-3",
+    "cutoff": "2026-11-13T01:05:00.000Z",
+    "result": [
+      {
+        "start": 1794528000,
+        "end": 1794531600,
+        "available": 1794531600,
+        "low": 1.10475,
+        "high": 1.10541,
+        "mid": 1.10508
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "rolling-3",
+    "cutoff": "2026-11-13T02:55:00.000Z",
+    "result": [
+      {
+        "start": 1794531600,
+        "end": 1794535200,
+        "available": 1794535200,
+        "low": 1.10519,
+        "high": 1.10636,
+        "mid": 1.105775
+      },
+      {
+        "start": 1794528000,
+        "end": 1794531600,
+        "available": 1794531600,
+        "low": 1.10475,
+        "high": 1.10541,
+        "mid": 1.10508
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "rolling-3",
+    "cutoff": "2026-11-13T03:00:00.000Z",
+    "result": [
+      {
+        "start": 1794535200,
+        "end": 1794538800,
+        "available": 1794538800,
+        "low": 1.10564,
+        "high": 1.10622,
+        "mid": 1.10593
+      },
+      {
+        "start": 1794531600,
+        "end": 1794535200,
+        "available": 1794535200,
+        "low": 1.10519,
+        "high": 1.10636,
+        "mid": 1.105775
+      },
+      {
+        "start": 1794528000,
+        "end": 1794531600,
+        "available": 1794531600,
+        "low": 1.10475,
+        "high": 1.10541,
+        "mid": 1.10508
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "rolling-3",
+    "cutoff": "2026-11-13T03:05:00.000Z",
+    "result": [
+      {
+        "start": 1794535200,
+        "end": 1794538800,
+        "available": 1794538800,
+        "low": 1.10564,
+        "high": 1.10622,
+        "mid": 1.10593
+      },
+      {
+        "start": 1794531600,
+        "end": 1794535200,
+        "available": 1794535200,
+        "low": 1.10519,
+        "high": 1.10636,
+        "mid": 1.105775
+      },
+      {
+        "start": 1794528000,
+        "end": 1794531600,
+        "available": 1794531600,
+        "low": 1.10475,
+        "high": 1.10541,
+        "mid": 1.10508
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "rolling-3",
+    "cutoff": "2026-11-13T03:55:00.000Z",
+    "result": [
+      {
+        "start": 1794535200,
+        "end": 1794538800,
+        "available": 1794538800,
+        "low": 1.10564,
+        "high": 1.10622,
+        "mid": 1.10593
+      },
+      {
+        "start": 1794531600,
+        "end": 1794535200,
+        "available": 1794535200,
+        "low": 1.10519,
+        "high": 1.10636,
+        "mid": 1.105775
+      },
+      {
+        "start": 1794528000,
+        "end": 1794531600,
+        "available": 1794531600,
+        "low": 1.10475,
+        "high": 1.10541,
+        "mid": 1.10508
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "rolling-3",
+    "cutoff": "2026-11-13T04:00:00.000Z",
+    "result": [
+      {
+        "start": 1794538800,
+        "end": 1794542400,
+        "available": 1794542400,
+        "low": 1.10576,
+        "high": 1.10634,
+        "mid": 1.10605
+      },
+      {
+        "start": 1794535200,
+        "end": 1794538800,
+        "available": 1794538800,
+        "low": 1.10564,
+        "high": 1.10622,
+        "mid": 1.10593
+      },
+      {
+        "start": 1794531600,
+        "end": 1794535200,
+        "available": 1794535200,
+        "low": 1.10519,
+        "high": 1.10636,
+        "mid": 1.105775
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "rolling-3",
+    "cutoff": "2026-11-13T04:05:00.000Z",
+    "result": [
+      {
+        "start": 1794538800,
+        "end": 1794542400,
+        "available": 1794542400,
+        "low": 1.10576,
+        "high": 1.10634,
+        "mid": 1.10605
+      },
+      {
+        "start": 1794535200,
+        "end": 1794538800,
+        "available": 1794538800,
+        "low": 1.10564,
+        "high": 1.10622,
+        "mid": 1.10593
+      },
+      {
+        "start": 1794531600,
+        "end": 1794535200,
+        "available": 1794535200,
+        "low": 1.10519,
+        "high": 1.10636,
+        "mid": 1.105775
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "anchored-2",
+    "cutoff": "2026-11-13T00:55:00.000Z",
+    "result": [],
+    "agreement": true
+  },
+  {
+    "variant": "anchored-2",
+    "cutoff": "2026-11-13T01:00:00.000Z",
+    "result": [
+      {
+        "start": 1794528000,
+        "end": 1794531600,
+        "available": 1794531600,
+        "low": 1.10475,
+        "high": 1.10541,
+        "mid": 1.10508
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "anchored-2",
+    "cutoff": "2026-11-13T01:05:00.000Z",
+    "result": [
+      {
+        "start": 1794528000,
+        "end": 1794531600,
+        "available": 1794531600,
+        "low": 1.10475,
+        "high": 1.10541,
+        "mid": 1.10508
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "anchored-2",
+    "cutoff": "2026-11-13T02:55:00.000Z",
+    "result": [
+      {
+        "start": 1794528000,
+        "end": 1794531600,
+        "available": 1794531600,
+        "low": 1.10475,
+        "high": 1.10541,
+        "mid": 1.10508
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "anchored-2",
+    "cutoff": "2026-11-13T03:00:00.000Z",
+    "result": [
+      {
+        "start": 1794528000,
+        "end": 1794531600,
+        "available": 1794531600,
+        "low": 1.10475,
+        "high": 1.10541,
+        "mid": 1.10508
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "anchored-2",
+    "cutoff": "2026-11-13T03:05:00.000Z",
+    "result": [
+      {
+        "start": 1794528000,
+        "end": 1794531600,
+        "available": 1794531600,
+        "low": 1.10475,
+        "high": 1.10541,
+        "mid": 1.10508
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "anchored-2",
+    "cutoff": "2026-11-13T03:55:00.000Z",
+    "result": [
+      {
+        "start": 1794528000,
+        "end": 1794531600,
+        "available": 1794531600,
+        "low": 1.10475,
+        "high": 1.10541,
+        "mid": 1.10508
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "anchored-2",
+    "cutoff": "2026-11-13T04:00:00.000Z",
+    "result": [
+      {
+        "start": 1794528000,
+        "end": 1794531600,
+        "available": 1794531600,
+        "low": 1.10475,
+        "high": 1.10541,
+        "mid": 1.10508
+      }
+    ],
+    "agreement": true
+  },
+  {
+    "variant": "anchored-2",
+    "cutoff": "2026-11-13T04:05:00.000Z",
+    "result": [
+      {
+        "start": 1794528000,
+        "end": 1794531600,
+        "available": 1794531600,
+        "low": 1.10475,
+        "high": 1.10541,
+        "mid": 1.10508
+      }
+    ],
+    "agreement": true
+  }
+]

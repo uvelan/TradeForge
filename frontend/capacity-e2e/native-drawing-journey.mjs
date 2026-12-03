@@ -1,3 +1,4 @@
+import { drawingLayer, selectedDrawing, selectDrawing } from '../e2e/drawing-layers.mjs';
 import assert from 'node:assert/strict';
 import {expect} from '@playwright/test';
 
@@ -63,7 +64,7 @@ export async function place(page, details, view, kind, fractions, sourceBar) {
   const item = after.items.at(-1);
   assert.equal(item.kind, kind);
   assert.deepEqual(item.anchors, expected);
-  await expect(page.getByLabel('Select drawing')).toHaveValue(item.id);
+  await expect(selectedDrawing(page)).toHaveAttribute("data-drawing-id", item.id);
   return {view,scope,kind,id:item.id,anchors:expected,revision:after.revision};
 }
 export async function drawingJourney(page, details, verifySelection) {
@@ -88,8 +89,8 @@ export async function drawingJourney(page, details, verifySelection) {
   const trend = await place(page,details,view,'trend',[[.33,.43],[.68,.61]]);
   creations.push(trend);
   const beforeEdit = await scene(page,scope);
-  await page.getByLabel('Select drawing').selectOption('');
-  await page.getByLabel('Select drawing').selectOption(trend.id);
+  await selectedDrawing(page).click();
+  await selectDrawing(page, trend.id);
   await page.getByRole('button',{name:'Set anchor 2',exact:true}).click();
   const newPoint = await point(page,view,.59,.34);
   const edited = await save(page,scope,() => page.mouse.click(newPoint.x,newPoint.y));
@@ -133,18 +134,17 @@ export async function drawingJourney(page, details, verifySelection) {
     assert.equal(late.revision,beforeLate.revision+1);
     assert.deepEqual(item.anchors,[anchor(at)]);
     await selectPane(page,view);
-    await expect(page.getByLabel('Select drawing').locator('option[value="'+trend.id+'"]')).toHaveCount(1);
+    await expect(drawingLayer(page, trend.id)).toHaveCount(1);
     const retainedCandle=details.panes[view].candles.at(-1);
-    const picker=page.getByLabel('Select drawing');
-    await expect(picker).toHaveValue(trend.id);
+    await expect(selectedDrawing(page)).toHaveAttribute('data-drawing-id', trend.id);
     await verifySelection(page,details.panes[view],retainedCandle);
     const applied=page.waitForResponse(isWrite);
     release();
     await applied;
     await expect(page.getByLabel('Inspection pane')).toHaveValue(view);
-    await expect(picker).toHaveValue(trend.id);
+    await expect(selectedDrawing(page)).toHaveAttribute('data-drawing-id', trend.id);
     await verifySelection(page,details.panes[view],retainedCandle);
-    await expect(page.getByLabel('Select drawing').locator('option[value="'+item.id+'"]')).toHaveCount(0);
+    await expect(drawingLayer(page, item.id)).toHaveCount(0);
     assert.deepEqual(await scene(page,scope),undone);
     creations.push({view:lateView,scope:lateScope,kind:item.kind,id:item.id,anchors:item.anchors,revision:late.revision});
   } finally {
@@ -166,9 +166,8 @@ export async function verifyReopenedDrawings(page,details,journey) {
     await selectPane(page,view);
     assert.equal(scope,scopeOf(details,view));
     assert.deepEqual(await scene(page,scope),journey.scenes[view]);
-    const picker = page.getByLabel('Select drawing');
-    await expect(picker.locator('option[value="'+id+'"]')).toHaveCount(1);
-    await picker.selectOption(id);
-    await expect(picker).toHaveValue(id);
+    await expect(drawingLayer(page, id)).toHaveCount(1);
+    await selectDrawing(page, id);
+    await expect(selectedDrawing(page)).toHaveAttribute('data-drawing-id', id);
   }
 }

@@ -1,0 +1,39 @@
+
+> e2e
+> playwright test --config playwright.paper.config.ts --retries=0
+
+[WebServer] INFO:     Started server process [15060]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8564 (Press CTRL+C to quit)
+[WebServer] (node:22400) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:27468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 paper-e2e\historical-package.spec.ts:10:1 › trace a reviewed replay price change to the recorded executable sides (3.2s)
+
+  1 passed (8.0s)
+
+> e2e
+> playwright test --config playwright.paper.config.ts --retries=0
+
+[WebServer] INFO:     Started server process [22624]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8564 (Press CTRL+C to quit)
+[WebServer] (node:31860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:32208) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 paper-e2e\historical-package.spec.ts:10:1 › trace a reviewed replay price change to the recorded executable sides (1.4s)
+
+  1 passed (5.2s)
+K:\Projects\TradeForge\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+Verified -0.00100 USD per EUR at 1763040698103 from ordinals 6 1564

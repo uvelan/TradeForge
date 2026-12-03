@@ -1,0 +1,12 @@
+[
+  {
+    "catalog": "storage\\native-accept\\browser\\native-replay-JNTv3W\\research\\tradeforge.sqlite3",
+    "table": "arrival_manifests",
+    "result": []
+  },
+  {
+    "catalog": "storage\\native-accept\\browser\\native-replay-JNTv3W\\research\\tradeforge.sqlite3",
+    "table": "arrival_observations",
+    "result": 0
+  }
+]

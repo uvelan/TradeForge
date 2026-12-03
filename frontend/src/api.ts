@@ -24,8 +24,10 @@ export const api={
       symbol,timeframe,source,limit:String(limit),include_latest:String(includeLatest),
       ...(range?{start:String(range.start),end:String(range.end)}:{}),
     })),
-  quote:(symbol:SymbolName,source:'MT5'|'DEMO')=>request<{symbol:string;bid:number;ask:number;stale:boolean;source:string}>(`/market/quote?symbol=${symbol}&source=${source}`),
+  quote:(symbol:string,source:'MT5'|'DEMO')=>request<import('./types').MarketQuote>(`/market/quote?symbol=${encodeURIComponent(symbol)}&source=${source}`),
+  marketDepth:(symbol:string)=>request<import('./types').MarketDepth>(`/market/mt5/depth?symbol=${encodeURIComponent(symbol)}`),
   trades:()=>request<import('./types').Trade[]>('/trades'),
+  preTradePlans:()=>request<import('./types').Trade[]>('/trades?pre_trade_eligible=true'),
   createPlan:(plan:Plan)=>post<import('./types').Trade>('/trades',plan),
   trade:(id:string)=>request<import('./types').Trade>('/trades/'+encodeURIComponent(id)),
   revisePlan:(id:string,version:number,plan:Plan)=>post<import('./types').Trade>(
@@ -37,6 +39,8 @@ export const api={
   packages:()=>request<import('./types').Package[]>('/ai/packages'),
   reviews:()=>request<import('./types').Review[]>('/ai/reviews'),
   importReview:(input:string|File)=>request<{id:string;assessment:string;verification:string}>('/ai/reviews',{method:'POST',body:input}),
+  tradeJournalPage:(before?:string)=>request<{items:import('./types').Trade[];next_cursor:string|null}>(
+    '/journal/trade-decisions'+(before?'?before='+encodeURIComponent(before):'')),
   journal:()=>request<import('./types').JournalEntry[]>('/journal'),
   addJournal:(kind:string,title:string,content:string,signal_reference?:import('./types').SignalReference,context?:import('./types').JournalContext)=>post<{id:string}>('/journal',{kind,title,content,signal_reference,...context}),
   datasets:()=>request<import('./types').Dataset[]>('/datasets'),

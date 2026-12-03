@@ -3,10 +3,12 @@ import {resolve} from "node:path";
 import {defineConfig} from "vite";
 
 const apiPort = Number(process.env.TRADEFORGE_E2E_API_PORT ?? "8000");
-const testUI = new URL(`http://127.0.0.1:${Number(process.env.TRADEFORGE_E2E_UI_PORT ?? "4180")}`).origin;
+const uiPort = Number(process.env.TRADEFORGE_E2E_UI_PORT ?? "4180");
+const testUI = new URL(`http://127.0.0.1:${uiPort}`).origin;
 const target = `http://127.0.0.1:${apiPort}`;
 
 export default defineConfig({
+  cacheDir: resolve("node_modules/.vite", "e2e-"+uiPort),
   plugins:[{name:"workspace-lifecycle-probe",enforce:"pre",transform(code,id){
     if(id.endsWith("/src/components.tsx"))return code.replace("const chart=createChart(",
       "const chart=(window.workspaceProbe?.chart(createChart) ?? createChart)(");

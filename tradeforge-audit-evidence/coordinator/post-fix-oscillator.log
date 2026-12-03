@@ -1,0 +1,42 @@
+
+> e2e
+> playwright test --config playwright.t10-indicators.config.ts --retries=0 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-1bhc2ea5
+
+[WebServer] INFO:     Started server process [6820]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8463 (Press CTRL+C to quit)
+[WebServer] (node:11736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:18348) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 comparison-e2e\t10-indicators-checkpoint.spec.ts:124:1 › saves both genuine oscillator charts at the final 15:00 UTC checkpoint (11.5s)
+  -  2 comparison-e2e\t10-indicators-checkpoint.spec.ts:173:1 › restores all plotted points after restart and recovers them after rewinding before warm-up
+
+  1 skipped
+  1 passed (22.5s)
+Initial journey passed in 25.17s
+
+> e2e
+> playwright test --config playwright.t10-indicators.config.ts --retries=0 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-1bhc2ea5
+
+[WebServer] INFO:     Started server process [32524]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8463 (Press CTRL+C to quit)
+[WebServer] (node:2752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:30272) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -  1 comparison-e2e\t10-indicators-checkpoint.spec.ts:124:1 › saves both genuine oscillator charts at the final 15:00 UTC checkpoint
+  ok 2 comparison-e2e\t10-indicators-checkpoint.spec.ts:173:1 › restores all plotted points after restart and recovers them after rewinding before warm-up (10.6s)
+
+  1 skipped
+  1 passed (23.3s)
+Restart passed in 26.46s

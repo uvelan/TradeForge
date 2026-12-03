@@ -1,0 +1,1379 @@
+{
+  "browser": "159.0.8154.6",
+  "fields": [
+    {
+      "id": "STRAT-SET.CRT.reference_frame",
+      "def": "H1",
+      "planned": "H4",
+      "hasAlternative": true,
+      "actual": "H4",
+      "submittedType": "CRT",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.CRT.reference_mode",
+      "def": "aggregated",
+      "planned": "native",
+      "hasAlternative": true,
+      "actual": "native",
+      "submittedType": "CRT",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.CRT.daily_timezone",
+      "def": "UTC",
+      "planned": "Etc/UTC",
+      "hasAlternative": true,
+      "actual": "Etc/UTC",
+      "submittedType": "CRT",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.CRT.daily_boundary",
+      "def": "00:00",
+      "planned": "12:00",
+      "hasAlternative": true,
+      "actual": "12:00",
+      "submittedType": "CRT",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.CRT.history_bars",
+      "def": 2000,
+      "planned": "10000",
+      "hasAlternative": true,
+      "actual": "10000",
+      "submittedType": "CRT",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.CRT.max_ranges",
+      "def": 2,
+      "planned": 3,
+      "hasAlternative": true,
+      "actual": 3,
+      "submittedType": "CRT",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.CRT.max_age",
+      "def": 96,
+      "planned": 97,
+      "hasAlternative": true,
+      "actual": 97,
+      "submittedType": "CRT",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.CRT.candidate_age",
+      "def": 3,
+      "planned": 4,
+      "hasAlternative": true,
+      "actual": 4,
+      "submittedType": "CRT",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.CRT.min_penetration",
+      "def": 0,
+      "planned": 0.25,
+      "hasAlternative": true,
+      "actual": 0.25,
+      "submittedType": "CRT",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.CRT.min_reclaim",
+      "def": 0,
+      "planned": 0.25,
+      "hasAlternative": true,
+      "actual": 0.25,
+      "submittedType": "CRT",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.CRT.invalidate",
+      "def": "sweep_extreme",
+      "planned": "reference_boundary",
+      "hasAlternative": true,
+      "actual": "reference_boundary",
+      "submittedType": "CRT",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.CRT.include_context",
+      "def": false,
+      "planned": true,
+      "hasAlternative": true,
+      "actual": true,
+      "submittedType": "CRT",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.SMT.relationship",
+      "def": "POSITIVE",
+      "planned": "audit",
+      "hasAlternative": true,
+      "actual": "audit",
+      "submittedType": "SMT",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.relationship",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 'POSITIVE'",
+          "actual": "audit"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.SMT.period",
+      "def": 3,
+      "planned": 4,
+      "hasAlternative": true,
+      "actual": 4,
+      "submittedType": "SMT",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.relationship",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 'POSITIVE'",
+          "actual": "audit"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.SMT.alignment_bars",
+      "def": 2,
+      "planned": 3,
+      "hasAlternative": true,
+      "actual": 3,
+      "submittedType": "SMT",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.relationship",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 'POSITIVE'",
+          "actual": "audit"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.SMT.tolerance_bps",
+      "def": 0.5,
+      "planned": 0.75,
+      "hasAlternative": true,
+      "actual": 0.75,
+      "submittedType": "SMT",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.relationship",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 'POSITIVE'",
+          "actual": "audit"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.SMT.confirmation_bars",
+      "def": 1,
+      "planned": 2,
+      "hasAlternative": true,
+      "actual": 2,
+      "submittedType": "SMT",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.relationship",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 'POSITIVE'",
+          "actual": "audit"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.SMT.expiry_bars",
+      "def": 64,
+      "planned": 65,
+      "hasAlternative": true,
+      "actual": 65,
+      "submittedType": "SMT",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.relationship",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 'POSITIVE'",
+          "actual": "audit"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.STRUCTURE.algorithm_version",
+      "def": 2,
+      "planned": "1",
+      "hasAlternative": true,
+      "actual": "1",
+      "submittedType": "STRUCTURE",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.algorithm_version",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 1 or 2",
+          "actual": "1"
+        },
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.STRUCTURE.left",
+      "def": 3,
+      "planned": 4,
+      "hasAlternative": true,
+      "actual": 4,
+      "submittedType": "STRUCTURE",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.algorithm_version",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 1 or 2",
+          "actual": "1"
+        },
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.STRUCTURE.right",
+      "def": 3,
+      "planned": 4,
+      "hasAlternative": true,
+      "actual": 4,
+      "submittedType": "STRUCTURE",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.algorithm_version",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 1 or 2",
+          "actual": "1"
+        },
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.STRUCTURE.price_source",
+      "def": "wick",
+      "planned": "close",
+      "hasAlternative": true,
+      "actual": "close",
+      "submittedType": "STRUCTURE",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.algorithm_version",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 1 or 2",
+          "actual": "1"
+        },
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.STRUCTURE.ties",
+      "def": "strict",
+      "planned": "earliest",
+      "hasAlternative": true,
+      "actual": "earliest",
+      "submittedType": "STRUCTURE",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.algorithm_version",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 1 or 2",
+          "actual": "1"
+        },
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.STRUCTURE.tolerance_bps",
+      "def": 0,
+      "planned": 0.25,
+      "hasAlternative": true,
+      "actual": 0.25,
+      "submittedType": "STRUCTURE",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.algorithm_version",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 1 or 2",
+          "actual": "1"
+        },
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.STRUCTURE.break_bps",
+      "def": 0,
+      "planned": 0.25,
+      "hasAlternative": true,
+      "actual": 0.25,
+      "submittedType": "STRUCTURE",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.algorithm_version",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 1 or 2",
+          "actual": "1"
+        },
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.STRUCTURE.wick_candidates",
+      "def": false,
+      "planned": true,
+      "hasAlternative": true,
+      "actual": true,
+      "submittedType": "STRUCTURE",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.algorithm_version",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 1 or 2",
+          "actual": "1"
+        },
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.STRUCTURE.history_bars",
+      "def": 2000,
+      "planned": "10000",
+      "hasAlternative": true,
+      "actual": "10000",
+      "submittedType": "STRUCTURE",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.algorithm_version",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 1 or 2",
+          "actual": "1"
+        },
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.LIQUIDITY.equality_bps",
+      "def": 5,
+      "planned": 5.25,
+      "hasAlternative": true,
+      "actual": 5.25,
+      "submittedType": "LIQUIDITY",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.producers",
+          "condition_id": null,
+          "code": "INVALID_PRODUCER_BINDING",
+          "expected": "Exact same-role, same-frame dependencies: STRUCTURE",
+          "actual": []
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.LIQUIDITY.penetration_bps",
+      "def": 0,
+      "planned": 0.25,
+      "hasAlternative": true,
+      "actual": 0.25,
+      "submittedType": "LIQUIDITY",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.producers",
+          "condition_id": null,
+          "code": "INVALID_PRODUCER_BINDING",
+          "expected": "Exact same-role, same-frame dependencies: STRUCTURE",
+          "actual": []
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.LIQUIDITY.reclaim_bps",
+      "def": 0,
+      "planned": 0.25,
+      "hasAlternative": true,
+      "actual": 0.25,
+      "submittedType": "LIQUIDITY",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.producers",
+          "condition_id": null,
+          "code": "INVALID_PRODUCER_BINDING",
+          "expected": "Exact same-role, same-frame dependencies: STRUCTURE",
+          "actual": []
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.LIQUIDITY.min_touches",
+      "def": 2,
+      "planned": 3,
+      "hasAlternative": true,
+      "actual": 3,
+      "submittedType": "LIQUIDITY",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.producers",
+          "condition_id": null,
+          "code": "INVALID_PRODUCER_BINDING",
+          "expected": "Exact same-role, same-frame dependencies: STRUCTURE",
+          "actual": []
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.LIQUIDITY.max_touches",
+      "def": 16,
+      "planned": 17,
+      "hasAlternative": true,
+      "actual": 17,
+      "submittedType": "LIQUIDITY",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.producers",
+          "condition_id": null,
+          "code": "INVALID_PRODUCER_BINDING",
+          "expected": "Exact same-role, same-frame dependencies: STRUCTURE",
+          "actual": []
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.LIQUIDITY.min_separation_bars",
+      "def": 2,
+      "planned": 3,
+      "hasAlternative": true,
+      "actual": 3,
+      "submittedType": "LIQUIDITY",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.producers",
+          "condition_id": null,
+          "code": "INVALID_PRODUCER_BINDING",
+          "expected": "Exact same-role, same-frame dependencies: STRUCTURE",
+          "actual": []
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.LIQUIDITY.max_age_bars",
+      "def": 250,
+      "planned": 251,
+      "hasAlternative": true,
+      "actual": 251,
+      "submittedType": "LIQUIDITY",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.producers",
+          "condition_id": null,
+          "code": "INVALID_PRODUCER_BINDING",
+          "expected": "Exact same-role, same-frame dependencies: STRUCTURE",
+          "actual": []
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.FVG.min_price",
+      "def": 0,
+      "planned": 0.25,
+      "hasAlternative": true,
+      "actual": 0.25,
+      "submittedType": "FVG",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.FVG.min_bps",
+      "def": 0,
+      "planned": 0.25,
+      "hasAlternative": true,
+      "actual": 0.25,
+      "submittedType": "FVG",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.FVG.min_ticks",
+      "def": 0,
+      "planned": 1,
+      "hasAlternative": true,
+      "actual": 1,
+      "submittedType": "FVG",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.FVG.tick_size",
+      "def": null,
+      "planned": 0.25,
+      "hasAlternative": true,
+      "actual": 0.25,
+      "submittedType": "FVG",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.FVG.tick_size_reference",
+      "def": null,
+      "planned": "audit",
+      "hasAlternative": true,
+      "actual": "audit",
+      "submittedType": "FVG",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.FVG.atr_multiple",
+      "def": 0,
+      "planned": 0.25,
+      "hasAlternative": true,
+      "actual": 0.25,
+      "submittedType": "FVG",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.FVG.atr_period",
+      "def": 14,
+      "planned": 15,
+      "hasAlternative": true,
+      "actual": 15,
+      "submittedType": "FVG",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.FVG.displacement",
+      "def": "none",
+      "planned": "directional_body_bps_v1",
+      "hasAlternative": true,
+      "actual": "directional_body_bps_v1",
+      "submittedType": "FVG",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.FVG.min_body_bps",
+      "def": 0,
+      "planned": 0.25,
+      "hasAlternative": true,
+      "actual": 0.25,
+      "submittedType": "FVG",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.FVG.mitigation",
+      "def": "wick",
+      "planned": "close",
+      "hasAlternative": true,
+      "actual": "close",
+      "submittedType": "FVG",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.FVG.max_age_bars",
+      "def": 250,
+      "planned": 251,
+      "hasAlternative": true,
+      "actual": 251,
+      "submittedType": "FVG",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.FVG.history_bars",
+      "def": 2000,
+      "planned": "10000",
+      "hasAlternative": true,
+      "actual": "10000",
+      "submittedType": "FVG",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.settings.history_bars",
+          "condition_id": null,
+          "code": "INVALID_INDICATOR_PARAMETER",
+          "expected": "Input should be 2000 or 10000",
+          "actual": "10000"
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.lookback",
+      "def": 20,
+      "planned": 21,
+      "hasAlternative": true,
+      "actual": 21,
+      "submittedType": "ORDER_BLOCK",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.producers",
+          "condition_id": null,
+          "code": "INVALID_PRODUCER_BINDING",
+          "expected": "Exact same-role, same-frame dependencies: STRUCTURE",
+          "actual": []
+        },
+        {
+          "path": "indicators.2.settings",
+          "condition_id": null,
+          "code": "UNSUPPORTED_INDICATOR_PARAMETER",
+          "expected": "Declare context as independent strategy conditions",
+          "actual": {
+            "lookback": 21,
+            "candidate_age": 21,
+            "min_body": 0.25,
+            "min_break": 0.25,
+            "min_displacement": 0.25,
+            "geometry": "body",
+            "allow_choch": true,
+            "include_context": true,
+            "mitigation": "close",
+            "min_penetration_pct": 0.25,
+            "max_age_bars": 251
+          }
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.candidate_age",
+      "def": 20,
+      "planned": 21,
+      "hasAlternative": true,
+      "actual": 21,
+      "submittedType": "ORDER_BLOCK",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.producers",
+          "condition_id": null,
+          "code": "INVALID_PRODUCER_BINDING",
+          "expected": "Exact same-role, same-frame dependencies: STRUCTURE",
+          "actual": []
+        },
+        {
+          "path": "indicators.2.settings",
+          "condition_id": null,
+          "code": "UNSUPPORTED_INDICATOR_PARAMETER",
+          "expected": "Declare context as independent strategy conditions",
+          "actual": {
+            "lookback": 21,
+            "candidate_age": 21,
+            "min_body": 0.25,
+            "min_break": 0.25,
+            "min_displacement": 0.25,
+            "geometry": "body",
+            "allow_choch": true,
+            "include_context": true,
+            "mitigation": "close",
+            "min_penetration_pct": 0.25,
+            "max_age_bars": 251
+          }
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.min_body",
+      "def": 0,
+      "planned": 0.25,
+      "hasAlternative": true,
+      "actual": 0.25,
+      "submittedType": "ORDER_BLOCK",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.producers",
+          "condition_id": null,
+          "code": "INVALID_PRODUCER_BINDING",
+          "expected": "Exact same-role, same-frame dependencies: STRUCTURE",
+          "actual": []
+        },
+        {
+          "path": "indicators.2.settings",
+          "condition_id": null,
+          "code": "UNSUPPORTED_INDICATOR_PARAMETER",
+          "expected": "Declare context as independent strategy conditions",
+          "actual": {
+            "lookback": 21,
+            "candidate_age": 21,
+            "min_body": 0.25,
+            "min_break": 0.25,
+            "min_displacement": 0.25,
+            "geometry": "body",
+            "allow_choch": true,
+            "include_context": true,
+            "mitigation": "close",
+            "min_penetration_pct": 0.25,
+            "max_age_bars": 251
+          }
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.min_break",
+      "def": 0,
+      "planned": 0.25,
+      "hasAlternative": true,
+      "actual": 0.25,
+      "submittedType": "ORDER_BLOCK",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.producers",
+          "condition_id": null,
+          "code": "INVALID_PRODUCER_BINDING",
+          "expected": "Exact same-role, same-frame dependencies: STRUCTURE",
+          "actual": []
+        },
+        {
+          "path": "indicators.2.settings",
+          "condition_id": null,
+          "code": "UNSUPPORTED_INDICATOR_PARAMETER",
+          "expected": "Declare context as independent strategy conditions",
+          "actual": {
+            "lookback": 21,
+            "candidate_age": 21,
+            "min_body": 0.25,
+            "min_break": 0.25,
+            "min_displacement": 0.25,
+            "geometry": "body",
+            "allow_choch": true,
+            "include_context": true,
+            "mitigation": "close",
+            "min_penetration_pct": 0.25,
+            "max_age_bars": 251
+          }
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.min_displacement",
+      "def": 0,
+      "planned": 0.25,
+      "hasAlternative": true,
+      "actual": 0.25,
+      "submittedType": "ORDER_BLOCK",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.producers",
+          "condition_id": null,
+          "code": "INVALID_PRODUCER_BINDING",
+          "expected": "Exact same-role, same-frame dependencies: STRUCTURE",
+          "actual": []
+        },
+        {
+          "path": "indicators.2.settings",
+          "condition_id": null,
+          "code": "UNSUPPORTED_INDICATOR_PARAMETER",
+          "expected": "Declare context as independent strategy conditions",
+          "actual": {
+            "lookback": 21,
+            "candidate_age": 21,
+            "min_body": 0.25,
+            "min_break": 0.25,
+            "min_displacement": 0.25,
+            "geometry": "body",
+            "allow_choch": true,
+            "include_context": true,
+            "mitigation": "close",
+            "min_penetration_pct": 0.25,
+            "max_age_bars": 251
+          }
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.geometry",
+      "def": "wick",
+      "planned": "body",
+      "hasAlternative": true,
+      "actual": "body",
+      "submittedType": "ORDER_BLOCK",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.producers",
+          "condition_id": null,
+          "code": "INVALID_PRODUCER_BINDING",
+          "expected": "Exact same-role, same-frame dependencies: STRUCTURE",
+          "actual": []
+        },
+        {
+          "path": "indicators.2.settings",
+          "condition_id": null,
+          "code": "UNSUPPORTED_INDICATOR_PARAMETER",
+          "expected": "Declare context as independent strategy conditions",
+          "actual": {
+            "lookback": 21,
+            "candidate_age": 21,
+            "min_body": 0.25,
+            "min_break": 0.25,
+            "min_displacement": 0.25,
+            "geometry": "body",
+            "allow_choch": true,
+            "include_context": true,
+            "mitigation": "close",
+            "min_penetration_pct": 0.25,
+            "max_age_bars": 251
+          }
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.allow_choch",
+      "def": false,
+      "planned": true,
+      "hasAlternative": true,
+      "actual": true,
+      "submittedType": "ORDER_BLOCK",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.producers",
+          "condition_id": null,
+          "code": "INVALID_PRODUCER_BINDING",
+          "expected": "Exact same-role, same-frame dependencies: STRUCTURE",
+          "actual": []
+        },
+        {
+          "path": "indicators.2.settings",
+          "condition_id": null,
+          "code": "UNSUPPORTED_INDICATOR_PARAMETER",
+          "expected": "Declare context as independent strategy conditions",
+          "actual": {
+            "lookback": 21,
+            "candidate_age": 21,
+            "min_body": 0.25,
+            "min_break": 0.25,
+            "min_displacement": 0.25,
+            "geometry": "body",
+            "allow_choch": true,
+            "include_context": true,
+            "mitigation": "close",
+            "min_penetration_pct": 0.25,
+            "max_age_bars": 251
+          }
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.include_context",
+      "def": false,
+      "planned": true,
+      "hasAlternative": true,
+      "actual": true,
+      "submittedType": "ORDER_BLOCK",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.producers",
+          "condition_id": null,
+          "code": "INVALID_PRODUCER_BINDING",
+          "expected": "Exact same-role, same-frame dependencies: STRUCTURE",
+          "actual": []
+        },
+        {
+          "path": "indicators.2.settings",
+          "condition_id": null,
+          "code": "UNSUPPORTED_INDICATOR_PARAMETER",
+          "expected": "Declare context as independent strategy conditions",
+          "actual": {
+            "lookback": 21,
+            "candidate_age": 21,
+            "min_body": 0.25,
+            "min_break": 0.25,
+            "min_displacement": 0.25,
+            "geometry": "body",
+            "allow_choch": true,
+            "include_context": true,
+            "mitigation": "close",
+            "min_penetration_pct": 0.25,
+            "max_age_bars": 251
+          }
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.mitigation",
+      "def": "wick",
+      "planned": "close",
+      "hasAlternative": true,
+      "actual": "close",
+      "submittedType": "ORDER_BLOCK",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.producers",
+          "condition_id": null,
+          "code": "INVALID_PRODUCER_BINDING",
+          "expected": "Exact same-role, same-frame dependencies: STRUCTURE",
+          "actual": []
+        },
+        {
+          "path": "indicators.2.settings",
+          "condition_id": null,
+          "code": "UNSUPPORTED_INDICATOR_PARAMETER",
+          "expected": "Declare context as independent strategy conditions",
+          "actual": {
+            "lookback": 21,
+            "candidate_age": 21,
+            "min_body": 0.25,
+            "min_break": 0.25,
+            "min_displacement": 0.25,
+            "geometry": "body",
+            "allow_choch": true,
+            "include_context": true,
+            "mitigation": "close",
+            "min_penetration_pct": 0.25,
+            "max_age_bars": 251
+          }
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.min_penetration_pct",
+      "def": 0,
+      "planned": 0.25,
+      "hasAlternative": true,
+      "actual": 0.25,
+      "submittedType": "ORDER_BLOCK",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.producers",
+          "condition_id": null,
+          "code": "INVALID_PRODUCER_BINDING",
+          "expected": "Exact same-role, same-frame dependencies: STRUCTURE",
+          "actual": []
+        },
+        {
+          "path": "indicators.2.settings",
+          "condition_id": null,
+          "code": "UNSUPPORTED_INDICATOR_PARAMETER",
+          "expected": "Declare context as independent strategy conditions",
+          "actual": {
+            "lookback": 21,
+            "candidate_age": 21,
+            "min_body": 0.25,
+            "min_break": 0.25,
+            "min_displacement": 0.25,
+            "geometry": "body",
+            "allow_choch": true,
+            "include_context": true,
+            "mitigation": "close",
+            "min_penetration_pct": 0.25,
+            "max_age_bars": 251
+          }
+        }
+      ]
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.max_age_bars",
+      "def": 250,
+      "planned": 251,
+      "hasAlternative": true,
+      "actual": 251,
+      "submittedType": "ORDER_BLOCK",
+      "http": 200,
+      "validation": [
+        {
+          "path": "indicators.2.producers",
+          "condition_id": null,
+          "code": "INVALID_PRODUCER_BINDING",
+          "expected": "Exact same-role, same-frame dependencies: STRUCTURE",
+          "actual": []
+        },
+        {
+          "path": "indicators.2.settings",
+          "condition_id": null,
+          "code": "UNSUPPORTED_INDICATOR_PARAMETER",
+          "expected": "Declare context as independent strategy conditions",
+          "actual": {
+            "lookback": 21,
+            "candidate_age": 21,
+            "min_body": 0.25,
+            "min_break": 0.25,
+            "min_displacement": 0.25,
+            "geometry": "body",
+            "allow_choch": true,
+            "include_context": true,
+            "mitigation": "close",
+            "min_penetration_pct": 0.25,
+            "max_age_bars": 251
+          }
+        }
+      ]
+    }
+  ],
+  "draft": {
+    "capability-fields": {
+      "families": [
+        "CRT",
+        "SMT",
+        "STRUCTURE",
+        "LIQUIDITY",
+        "FVG",
+        "ORDER_BLOCK"
+      ],
+      "fields": 57
+    },
+    "draft-revision": {
+      "first": {
+        "id": "ST-f635421cefe94c2896f39d98ada1901c",
+        "version": 1,
+        "settings": {
+          "alignment_bars": 2,
+          "confirmation_bars": 1,
+          "expiry_bars": 64,
+          "period": 4,
+          "relationship": "POSITIVE",
+          "tolerance_bps": 0.5
+        }
+      },
+      "second": {
+        "id": "ST-f635421cefe94c2896f39d98ada1901c",
+        "version": 2,
+        "description": "Audit revision makes the rule document explicit."
+      },
+      "initialPeriod": "3",
+      "invalid": {
+        "valid": false,
+        "status": "INVALID_STRATEGY_DEFINITION",
+        "errors": [
+          {
+            "path": "context.children.1.GROUP.children.0.RULE.evidence.max_age_seconds",
+            "condition_id": "rule-42ccd1bf",
+            "code": "SCHEMA_GREATER_THAN_EQUAL",
+            "expected": "Input should be greater than or equal to 1",
+            "actual": 0
+          }
+        ],
+        "unresolved": []
+      },
+      "reloadDiscardsUnsaved": true
+    },
+    "numeric-enum-repro": {
+      "before": "2000",
+      "forbidden": {
+        "actual": "10000",
+        "errors": [
+          {
+            "path": "indicators.0.settings.history_bars",
+            "condition_id": null,
+            "code": "INVALID_INDICATOR_PARAMETER",
+            "expected": "Input should be 2000 or 10000",
+            "actual": "10000"
+          }
+        ]
+      },
+      "allowed": {
+        "actual": "2000",
+        "errors": [
+          {
+            "path": "indicators.0.settings.history_bars",
+            "condition_id": null,
+            "code": "INVALID_INDICATOR_PARAMETER",
+            "expected": "Input should be 2000 or 10000",
+            "actual": "2000"
+          }
+        ]
+      }
+    }
+  },
+  "errors": []
+}

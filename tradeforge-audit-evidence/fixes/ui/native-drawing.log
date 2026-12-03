@@ -1,0 +1,116 @@
+K:\Projects\TradeForge\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{"request": {"symbol": "EURUSD", "timeframe": "M5", "source": "DUKASCOPY_SAVED", "start": 1794472500, "end": 1794952800, "window_bars": 5000, "views": [{"view": "2", "symbol": "GBPUSD", "timeframe": "M1"}, {"view": "3", "symbol": "GBPUSD", "timeframe": "M5"}, {"view": "4", "symbol": "EURUSD", "timeframe": "M1"}]}, "session_id": "b14f327cde82936e3775049f349d8183e2e9d683613d7cc0c1e35459566513be", "checkpoint": {"position": 996, "bookmarks": [0], "selected": {"view": "3", "time": 1794952200}}, "sources": [{"symbol": "EURUSD", "day": "2026-11-09", "sha256": "0560cf18711672c26fc4747018cc566fca095d1abf5a6b64efd82c65dfaae3dc", "m1": 1437, "complete_m5": 286}, {"symbol": "EURUSD", "day": "2026-11-10", "sha256": "4db5776c7d7dd309daac2d01783c6dad69d34a06c5f5127a1693f602c6afe969", "m1": 1433, "complete_m5": 282}, {"symbol": "EURUSD", "day": "2026-11-11", "sha256": "a07849dcdb4585f782859f9878b7a6c93c34b6f2959ceffa150102c7e4627e9a", "m1": 1438, "complete_m5": 286}, {"symbol": "EURUSD", "day": "2026-11-12", "sha256": "4c1c30716245d43f68f1ad415c72d3f64d542aa129f93fda43917df53c67239e", "m1": 1436, "complete_m5": 285}, {"symbol": "EURUSD", "day": "2026-11-13", "sha256": "4c1e415ee7bb1c8a7cfe473364afb5d00f82d11ea9e3b48d8960b476f53f0a6d", "m1": 1320, "complete_m5": 264}, {"symbol": "EURUSD", "day": "2026-11-16", "sha256": "28d7be87a1a5642741ac9c526f13caf49fbfb5aae8c5ab8aec076ee7d31190b7", "m1": 1439, "complete_m5": 287}, {"symbol": "EURUSD", "day": "2026-11-17", "sha256": "b10f5f39e04815bb22a3aae14015002af8d4d55013f7b250913b8330c0d07a7d", "m1": 1440, "complete_m5": 288}, {"symbol": "EURUSD", "day": "2026-11-18", "sha256": "b672895c5866519b68dc25ea5dc55c0ab2fbaec7de240af4c4087dd981f46dba", "m1": 1440, "complete_m5": 288}, {"symbol": "GBPUSD", "day": "2026-11-09", "sha256": "bfd85b96494e39080026e1406939dfbb3e2866eae1c3cb10b8414d6211dd1356", "m1": 1435, "complete_m5": 284}, {"symbol": "GBPUSD", "day": "2026-11-10", "sha256": "ab0ef93bd47aa36b1238873e08efe3b2410d9cbdd0fe898b599a98c17a7b78f4", "m1": 1435, "complete_m5": 285}, {"symbol": "GBPUSD", "day": "2026-11-11", "sha256": "14003bf93e64aecd14a7c0898e1abbaa53cb7cd8fce9fc20123c09db3a91a804", "m1": 1435, "complete_m5": 285}, {"symbol": "GBPUSD", "day": "2026-11-12", "sha256": "3bbcd8915b623a30fb9b85ea722063a081bec4601791e93b05a9d75e9be77da1", "m1": 1436, "complete_m5": 286}, {"symbol": "GBPUSD", "day": "2026-11-13", "sha256": "25b5f24e0973f993b721fa06bc3e1cff1870d1eef4d943db0fa97604ea4f0e75", "m1": 1320, "complete_m5": 264}, {"symbol": "GBPUSD", "day": "2026-11-16", "sha256": "425cb8d421ea51b1d4ca1dc97217532da3f3ab83f7be1ca5983d409eb484e715", "m1": 1439, "complete_m5": 287}, {"symbol": "GBPUSD", "day": "2026-11-17", "sha256": "656a8302fee4dd40b32d410a4d452a4384b0f8fa5f408feba71a30a72fd77f85", "m1": 1437, "complete_m5": 286}, {"symbol": "GBPUSD", "day": "2026-11-18", "sha256": "dfbf707b636434d35c2dcf35e9974c13d971f8e05a42207e289feb94ff5bc7b6", "m1": 1435, "complete_m5": 285}], "source_kind": "GENUINE_DUKASCOPY_WEB_CSV", "source_inventory": {"primary": 2266, "2": 11372, "3": 2262, "4": 11383}}
+
+> e2e
+> playwright test --config playwright.native-drawing.config.ts --output C:\Users\Uday\AppData\Local\Temp\tradeforge-e2e-native-audit-u3gjgaig\results --reporter=list
+
+[WebServer] INFO:     Started server process [24276]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8373 (Press CTRL+C to quit)
+[WebServer] (node:33104) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+(node:27532) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 native-drawing-e2e\native-drawing-operator.spec.ts:67:1 › first pointer placement, selection, edit and undo on a four-pane archive (1.0m)
+(node:8740) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 native-drawing-e2e\native-drawing-operator.spec.ts:122:1 › keyboard placement, edit, undo and cancel keep focus visible on the archive plot (27.1s)
+  ok 3 native-drawing-e2e\native-drawing-operator.spec.ts:166:1 › first pointer placement after switching the active archive pane belongs to that pane (20.9s)
+  ok 4 native-drawing-e2e\native-drawing-operator.spec.ts:184:1 › keyboard target announces the exact persisted archive anchor with wick snap on and off (26.0s)
+  ok 5 native-drawing-e2e\native-drawing-operator.spec.ts:257:1 › focused plot after zoom previews the first Enter and commits only the second (15.3s)
+  ok 6 native-drawing-e2e\native-drawing-operator.spec.ts:294:1 › out-of-window trendline move keeps its editor open for an earlier origin (15.4s)
+  x  7 native-drawing-e2e\native-drawing-operator.spec.ts:338:3 › stale drawing edit after lock move (48.5s)
+(node:34336) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 8 native-drawing-e2e\native-drawing-operator.spec.ts:338:3 › stale drawing edit after restyle companion anchor (27.9s)
+  ok 9 native-drawing-e2e\native-drawing-operator.spec.ts:416:1 › one rail claims the first point on the fourth pane and ignores a different plot mid-trend (27.6s)
+
+
+  1) native-drawing-e2e\native-drawing-operator.spec.ts:67:1 › first pointer placement, selection, edit and undo on a four-pane archive 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: apiRequestContext.get: Test timeout of 30000ms exceeded.
+
+      19 |   const lane=pane==='primary'?request:request.views.find(lane=>lane.view===pane)!;
+      20 |   const scope=[request.source,lane.symbol,lane.timeframe].join(':');
+    > 21 |   const response=await page.request.get('/research/api/drawings?'+new URLSearchParams({scope}));
+         |                                     ^
+      22 |   expect(response.ok()).toBeTruthy();
+      23 |   return response.json();
+      24 | };
+        at scene (K:\Projects\TradeForge\frontend\native-drawing-e2e\native-drawing-operator.spec.ts:21:37)
+        at K:\Projects\TradeForge\frontend\native-drawing-e2e\native-drawing-operator.spec.ts:76:37
+        at K:\Projects\TradeForge\frontend\native-drawing-e2e\native-drawing-operator.spec.ts:76:3
+
+    Tearing down "context" exceeded the test timeout of 30000ms.
+
+    Error: browserContext.close: Target page, context or browser has been closed
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-e2e-native-audit-u3gjgaig\results\native-drawing-operator-fi-08840-undo-on-a-four-pane-archive\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: C:\Users\Uday\AppData\Local\Temp\tradeforge-e2e-native-audit-u3gjgaig\results\native-drawing-operator-fi-08840-undo-on-a-four-pane-archive\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-e2e-native-audit-u3gjgaig\results\native-drawing-operator-fi-08840-undo-on-a-four-pane-archive\trace.zip
+    Usage:
+
+        npx playwright show-trace C:\Users\Uday\AppData\Local\Temp\tradeforge-e2e-native-audit-u3gjgaig\results\native-drawing-operator-fi-08840-undo-on-a-four-pane-archive\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) native-drawing-e2e\native-drawing-operator.spec.ts:338:3 › stale drawing edit after lock move ─
+
+    Test timeout of 30000ms exceeded.
+
+    Error: apiRequestContext.get: Test timeout of 30000ms exceeded.
+
+      19 |   const lane=pane==='primary'?request:request.views.find(lane=>lane.view===pane)!;
+      20 |   const scope=[request.source,lane.symbol,lane.timeframe].join(':');
+    > 21 |   const response=await page.request.get('/research/api/drawings?'+new URLSearchParams({scope}));
+         |                                     ^
+      22 |   expect(response.ok()).toBeTruthy();
+      23 |   return response.json();
+      24 | };
+        at scene (K:\Projects\TradeForge\frontend\native-drawing-e2e\native-drawing-operator.spec.ts:21:37)
+        at K:\Projects\TradeForge\frontend\native-drawing-e2e\native-drawing-operator.spec.ts:389:18
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-e2e-native-audit-u3gjgaig\results\native-drawing-operator-stale-drawing-edit-after-lock-move\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-e2e-native-audit-u3gjgaig\results\native-drawing-operator-stale-drawing-edit-after-lock-move\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: C:\Users\Uday\AppData\Local\Temp\tradeforge-e2e-native-audit-u3gjgaig\results\native-drawing-operator-stale-drawing-edit-after-lock-move\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-e2e-native-audit-u3gjgaig\results\native-drawing-operator-stale-drawing-edit-after-lock-move\trace.zip
+    Usage:
+
+        npx playwright show-trace C:\Users\Uday\AppData\Local\Temp\tradeforge-e2e-native-audit-u3gjgaig\results\native-drawing-operator-stale-drawing-edit-after-lock-move\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    native-drawing-e2e\native-drawing-operator.spec.ts:67:1 › first pointer placement, selection, edit and undo on a four-pane archive 
+    native-drawing-e2e\native-drawing-operator.spec.ts:338:3 › stale drawing edit after lock move ──
+  7 passed (5.9m)
+Traceback (most recent call last):
+  File "K:\Projects\TradeForge\tradeforge-audit-evidence\coordinator\native.py", line 26, in <module>
+    subprocess.run([shutil.which("npm.cmd"),"run","e2e","--","--config","playwright.native-drawing.config.ts",
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    "--output",str(base/"results"),"--reporter=list"],cwd=root/"frontend",check=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Program Files\\nodejs\\npm.cmd', 'run', 'e2e', '--', '--config', 'playwright.native-drawing.config.ts', '--output', 'C:\\Users\\Uday\\AppData\\Local\\Temp\\tradeforge-e2e-native-audit-u3gjgaig\\results', '--reporter=list']' returned non-zero exit status 1.

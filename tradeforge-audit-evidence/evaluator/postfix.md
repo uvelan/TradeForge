@@ -1,0 +1,18 @@
+# Independent post-repair adjudication, 3 December 2026
+
+The ten original findings are resolved in their reproduced scopes. Both P1s passed independent genuine-data retests. This supplements the original blind reading and audit ledgers.
+
+| Finding | Post-fix result |
+|---|---|
+| BE-F01, P1 | Fresh engine invocation on genuine EURUSD M1 returned a SELL expiry at the 01:45 close, −0.72R. The maximum high of the 12 holding candles was 1.10214; the next candle's stop-crossing high of 1.10224 no longer affects this trade. [Evaluator run](postfix-ohlc.txt) |
+| BE-F02 | Fresh EURUSD OHLC run enters at 00:04 and exits at 00:10 for +2R. The worker's separate executable tick reconstruction enters at 13:03:00.377 and returns −1.7016R. [Evaluator run](postfix-ohlc.txt) · [Tick receipt](../backend/backtest-fix-tick.json) |
+| CHART-03, P1 | Fresh disposable browser, local port 4377, original paired EURUSD/GBPUSD M5 BID. At 09:05 and 09:30 both the POST and visible chart legend reported one candidate; the legend disclosed that unconfirmed markers are hidden. Each confirmed on the next candle, and rewinding from 09:35 to 09:30 restored one candidate. [Fresh browser receipt](postfix-smt.txt) · [Reproducer](postfix-smt.mjs) |
+| CHART-01 | Inspected the dense 1366 image and 1440 inspector. Candles and numeric panes remain readable with the legend closed. Overlay evidence identifies owner, bounds, state, and source candles. Example bearish FVG 1.10529–1.10531 formed at the 12:05 origin, first available 12:10. Exact ownership still takes inspection when dots overlap. [Inspector](../chart-fixes/inspection-1440x900.png) · [Dense view](../chart-fixes/dense-1366x768.png) |
+| CHART-02 | Primary screenshots show corrected default closes 14:30, 22:30 and 03:30 IST. Independent London indicator override remains visibly differentiated from strip hours. [Override](../chart-fixes/session-override.png) |
+| UI-F01 | Fresh 1366 browser run measured Dock left y=419.25, height 36. The alternate side selector moved the inspector. [Fresh receipt](postfix-ui.txt) |
+| UI-F02 | Fresh browser preserved Comfortable/UTC across reload, included density in the preset, then reset to Compact/Asia-Kolkata. [Fresh receipt](postfix-ui.txt) |
+| UI-F03 | Rejected the first repair because toolbar and legend content obscured secondary plots. The corrected 1366 screenshot shows all four candle plots and their axes with the dock open. At 100% zoom the plot heights are 184 CSS px at 1440×900, 128 at 1366×768 and 108 at 1280×720. The final 1280×720 Chrome 125% retest reports 68 CSS px for each of the four price plots, up from 36. The zoom screenshot shows the upper pair clearly and ends at the lower toolbar, so the lower pair's height is established by the geometry receipt. [1366 view](../fixes/ui/four-panes-1366-zoom-1.png) · [125% view](../fixes/ui/four-panes-1280-zoom-1.25.png) · [Geometry](../fixes/ui/geometry.json) |
+| UI-F04 | Traced typed enum handling and supported strategy constraints. The targeted browser test corrects a legacy string value, validates, saves, reloads and saves another revision. [Catalog regressions](../backend/post-fix-catalog-tests.txt) · [Browser tests](../coordinator/post-fix-strategy-ai.log) |
+| UI-F05 | The eligible-plan selector and stale-selection handling passed the recorded browser check. Closing a selected plan in another session clears the selection and disables export after the guard rejects the stale request. [Browser tests](../coordinator/post-fix-strategy-ai.log) |
+
+No residual P0/P1 was found in these cases. The original provider-native and recorded-arrival data limitations still apply. This repair adjudication does not extend the auditor's verified scope to other broker clocks or untested order paths.
