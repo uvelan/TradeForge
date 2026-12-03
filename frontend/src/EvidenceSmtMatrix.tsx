@@ -82,17 +82,20 @@ function pairedObservation(result:MatrixLoad,timeframe:Timeframe){
 
 const iso=(time:number)=>new Date(time*1000).toISOString();
 
-function recordedAvailability(bar: Candle): number | undefined {
-  return Number.isFinite(bar.available_at) && bar.availability_basis !== 'MODELED_NOMINAL_CLOSE'
-    ? bar.available_at
+function recordedAvailability(bar: Candle, frameSeconds: number): number | undefined {
+  const available = bar.available_at;
+  return available !== undefined && Number.isFinite(available)
+    && bar.availability_basis !== 'MODELED_NOMINAL_CLOSE' && available >= bar.time + frameSeconds
+    ? available
     : undefined;
 }
 
 function decisionWindow(timeframe: Timeframe, primary: Candle[], comparison?: Candle[]) {
   const open = primary.at(-1)!.time;
-  const close = open + frameMinutes[timeframe] * 60;
+  const frameSeconds = frameMinutes[timeframe] * 60;
+  const close = open + frameSeconds;
   const cutoff = [...primary, ...(comparison ?? [])].reduce(
-    (latest, bar) => Math.max(latest, recordedAvailability(bar) ?? close), close,
+    (latest, bar) => Math.max(latest, recordedAvailability(bar, frameSeconds) ?? bar.time + frameSeconds), close,
   );
   return {
     close: iso(close),
@@ -102,8 +105,8 @@ function decisionWindow(timeframe: Timeframe, primary: Candle[], comparison?: Ca
   };
 }
 
-function closeAvailability(symbol: string, bar: Candle): string {
-  const available = recordedAvailability(bar);
+function closeAvailability(symbol: string, bar: Candle, timeframe: Timeframe): string {
+  const available = recordedAvailability(bar, frameMinutes[timeframe] * 60);
   return available === undefined
     ? `${symbol} close availability unknown.`
     : `${symbol} recorded close availability ${iso(available)}.`;
@@ -123,7 +126,7 @@ function MiniCandlesSvg({
   accentColor: string;
 }) {
   const slice = candles.slice(-18);
-  if (slice.length < 2) {
+  if (slice.length === 0) {
     return (
       <div className="obsidian-mini-chart-card" style={{ minHeight: 140, justifyContent: 'center', alignItems: 'center' }}>
         <span className="mono muted">No candle data</span>
@@ -276,11 +279,10 @@ export default function EvidenceSmtMatrix({
   const eurGbp=useMemo(()=>current&&pairedObservation(current,timeframe),[current,timeframe]);
   const observation=eurGbp&&eurGbp.eur.length>=2?eurGbp:undefined;
   const [primarySymbol,comparisonSymbol,jpySymbol]=current?.names??['EURUSD','GBPUSD','USDJPY'];
-  const eurClosedCandles=closedCandles(current?.feeds[0]);
-  const eurCandles=observation?.eur??eurClosedCandles;
-  const gbpCandles=observation?.gbp??closedCandles(current?.feeds[1]);
+  const eurCandles=closedCandles(current?.feeds[0]);
+  const gbpCandles=closedCandles(current?.feeds[1]);
   const usdjpyCandles=closedCandles(current?.feeds[2]);
-  const eurJpy=matchClosedCandles(eurClosedCandles,usdjpyCandles);
+  const eurJpy=matchClosedCandles(eurCandles,usdjpyCandles);
   const overview=current?.overview;
   const error=current?.error;
   const marketWarning=loading?'':!observation?'Matching MT5 candles are unavailable for EURUSD and GBPUSD. Refresh to retry.'
@@ -290,9 +292,6 @@ export default function EvidenceSmtMatrix({
   const confluenceScore = Math.round((checkedCount / checklist.length) * 100);
 
   const eurGbpCorr = eurGbp?.correlation ?? null;
-  const eurChange = priceChange(eurCandles);
-  const gbpChange = priceChange(gbpCandles);
-  const jpyChange = priceChange(usdjpyCandles);
   const displaySignals = current?.signals ?? [];
   const confirmed = displaySignals.find(signal => signal.status === 'SMT_CONFIRMED');
 
@@ -371,9 +370,6 @@ export default function EvidenceSmtMatrix({
     });
   }
 
-  const lastEur = eurCandles.at(-1);
-  const lastGbp = gbpCandles.at(-1);
-  const lastJpy = usdjpyCandles.at(-1);
   const pairedWindow=observation&&decisionWindow(timeframe,observation.eur,observation.gbp);
   function recordPrimary(){
     if(!primary?.feed.price_basis||!primaryClose)return;
@@ -382,7 +378,7 @@ export default function EvidenceSmtMatrix({
       symbol:'EURUSD',timeframe,strategy:'SMT Divergence',entry:primaryClose.close.toFixed(5),
       knowledge_cutoff_utc:window.cutoff,
       context:`MT5 · ${primary.symbol} · ${timeframe} · ${primary.feed.price_basis} · ${window.text}`,
-      evidence:`Primary close at ${window.close}: ${primary.symbol} ${primaryClose.close.toFixed(5)}. ${window.timing} ${closeAvailability(primary.symbol,primaryClose)}`,
+      evidence:`Primary close at ${window.close}: ${primary.symbol} ${primaryClose.close.toFixed(5)}. ${window.timing} ${closeAvailability(primary.symbol,primaryClose,timeframe)}`,
     });
   }
 
@@ -393,7 +389,7 @@ export default function EvidenceSmtMatrix({
       symbol:'EURUSD',timeframe,strategy:'SMT Confluence',entry:observation.last.primary.close.toFixed(5),
       knowledge_cutoff_utc:pairedWindow.cutoff,
       context:`MT5 · ${observation.primarySymbol} / ${observation.comparisonSymbol} · ${timeframe} · ${observation.basis} · ${pairedWindow.text}`,
-      evidence:`Matched closes at ${pairedWindow.close}: ${observation.primarySymbol} ${observation.last.primary.close.toFixed(5)}, ${observation.comparisonSymbol} ${observation.last.comparison.close.toFixed(5)}. ${pairedWindow.timing} ${closeAvailability(observation.primarySymbol,observation.last.primary)} ${closeAvailability(observation.comparisonSymbol,observation.last.comparison)} Return correlation ${observation.correlation?.toFixed(2)??'unavailable'}. Checklist reviewed ${checkedCount}/${checklist.length}${labels.length?': '+labels.join(', '):''}.`,
+      evidence:`Matched closes at ${pairedWindow.close}: ${observation.primarySymbol} ${observation.last.primary.close.toFixed(5)}, ${observation.comparisonSymbol} ${observation.last.comparison.close.toFixed(5)}. ${pairedWindow.timing} ${closeAvailability(observation.primarySymbol,observation.last.primary,timeframe)} ${closeAvailability(observation.comparisonSymbol,observation.last.comparison,timeframe)} Return correlation ${observation.correlation?.toFixed(2)??'unavailable'}. Checklist reviewed ${checkedCount}/${checklist.length}${labels.length?': '+labels.join(', '):''}.`,
     });
   }
 
@@ -531,29 +527,26 @@ export default function EvidenceSmtMatrix({
               </div>
             ) : (
               <div className="obsidian-tri-grid">
-                <div className="obsidian-mini-chart-card">
-                  <div className="obsidian-panel-head">
-                    <strong>{primarySymbol}</strong>
-                    <span className="mono">{lastEur?.close.toFixed(5) ?? '—'} <PriceDelta value={eurChange}/></span>
-                  </div>
-                  <MiniCandlesSvg candles={eurCandles} accentColor="var(--tf-bull)" />
-                </div>
-
-                <div className="obsidian-mini-chart-card">
-                  <div className="obsidian-panel-head">
-                    <strong>{comparisonSymbol}</strong>
-                    <span className="mono">{lastGbp?.close.toFixed(5) ?? '—'} <PriceDelta value={gbpChange}/></span>
-                  </div>
-                  <MiniCandlesSvg candles={gbpCandles} accentColor="var(--tf-bull)" />
-                </div>
-
-                <div className="obsidian-mini-chart-card">
-                  <div className="obsidian-panel-head">
-                    <strong>{jpySymbol}</strong>
-                    <span className="mono">{lastJpy?.close.toFixed(3) ?? '—'} <PriceDelta value={jpyChange}/></span>
-                  </div>
-                  <MiniCandlesSvg candles={usdjpyCandles} accentColor="var(--tf-bull)" />
-                </div>
+                {[
+                  { symbol: primarySymbol, candles: eurCandles, decimals: 5 },
+                  { symbol: comparisonSymbol, candles: gbpCandles, decimals: 5 },
+                  { symbol: jpySymbol, candles: usdjpyCandles, decimals: 3 },
+                ].map(({ symbol, candles, decimals }) => {
+                  const last = candles.at(-1);
+                  const barOpen = last && iso(last.time);
+                  return (
+                    <div key={symbol} className="obsidian-mini-chart-card">
+                      <div className="obsidian-panel-head">
+                        <strong>{symbol}</strong>
+                        <span className="mono">{last?.close.toFixed(decimals) ?? '—'} <PriceDelta value={priceChange(candles)}/></span>
+                      </div>
+                      {barOpen && <time className="mono muted" dateTime={barOpen}>
+                        Bar open · {barOpen.slice(0, 16).replace('T', ' ')} UTC
+                      </time>}
+                      <MiniCandlesSvg candles={candles} accentColor="var(--tf-bull)" />
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
