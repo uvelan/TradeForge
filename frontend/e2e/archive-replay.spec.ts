@@ -1,3 +1,4 @@
+import { drawingLayer, selectedDrawing, selectDrawing } from './drawing-layers.mjs';
 import {installProbe} from './workspace-probe';
 import {expect, test, type Page} from '@playwright/test';
 import type {Candle, ReplaySession, Timeframe} from '../src/types';
@@ -136,7 +137,9 @@ test('inspects and restores the selected frozen candle without exposing out-of-c
   await expect(picker).toHaveValue('4');
   await expect(selected).toContainText('The selected candle is beyond the replay cutoff.');
   await expect(selected.getByLabel('Selected candle OHLC')).toHaveCount(0);
-  await expect(page.getByRole('region',{name:'Primary chart',exact:true}).getByLabel('Chart data')).toContainText('1.14010');
+  const primary=page.getByRole('region',{name:'Primary chart',exact:true});
+  await primary.getByRole('button',{name:'Chart legend',expanded:false}).click();
+  await expect(primary.getByLabel('Chart data')).toContainText('1.14010');
   await controls.getByRole('button',{name:'Save replay position'}).press('Enter');
   await expect(controls.getByText('Replay position saved')).toBeVisible();
 
@@ -263,26 +266,25 @@ test('duplicate frozen markets share revisions while selection, undo and late ca
   const inspected=page.getByLabel('Inspection pane');
   await expect(inspected).toHaveValue('primary');
   await page.getByText(/^Drawing toolbox/).click();
-  const picker=page.getByLabel('Select drawing');
-  await picker.selectOption(seed.id);
+  await selectDrawing(page, seed.id);
   const undo=page.getByRole('button',{name:'Undo drawing edit'});
   try {
     await page.getByRole('button',{name:'Duplicate drawing'}).click();
     await pending.promise;
     await inspected.selectOption('2');
-    await expect(picker).toHaveValue('');
-    await picker.selectOption(seed.id);
+    await expect(selectedDrawing(page)).toHaveCount(0);
+    await selectDrawing(page, seed.id);
   }finally{release.resolve();}
   const copy=scene.items[1].id;
-  await expect(picker.locator('option[value="'+copy+'"]')).toHaveCount(1);
-  await expect(picker).toHaveValue(seed.id);
+  await expect(drawingLayer(page, copy)).toHaveCount(1);
+  await expect(selectedDrawing(page)).toHaveAttribute('data-drawing-id', seed.id);
   await expect(undo).toBeDisabled();
   await inspected.selectOption('primary');
-  await expect(picker).toHaveValue(copy);
+  await expect(selectedDrawing(page)).toHaveAttribute('data-drawing-id', copy);
   await undo.click();
-  await expect(picker.locator('option[value="'+copy+'"]')).toHaveCount(0);
+  await expect(drawingLayer(page, copy)).toHaveCount(0);
   await inspected.selectOption('2');
-  await expect(picker).toHaveValue(seed.id);
+  await expect(selectedDrawing(page)).toHaveAttribute('data-drawing-id', seed.id);
 
   const painted=async (region:string)=>page.getByRole('region',{name:region,exact:true}).locator('canvas').evaluateAll(canvases=>
     canvases.some(node=>{
@@ -478,9 +480,9 @@ for(const width of [390,1280]){
       return route.fulfill({json:{schema_version:1,revision:3,items:[drawing]}});
     });
     await reviewReplay(page);
-    if(width===390)await page.getByLabel("Choose drawing tool").click();
-    await page.getByText(/^Drawing toolbox/).click();
-    const picker=page.getByLabel('Select drawing');await picker.selectOption(drawing.id);
+    await page.getByRole('button',{name:'Drawing options',exact:true}).click();
+    await selectDrawing(page, drawing.id);
+    if(width===390)await page.getByRole('button',{name:'Close Inspector'}).click();
 
     const plot=page.locator('.primary-chart .chart-input');
     const size=()=>plot.evaluate(host=>{
@@ -494,7 +496,7 @@ for(const width of [390,1280]){
     const point=await page.evaluate(({selector,time,price})=>window.workspaceProbe.candlePoint(selector,time,price),
       {selector:'.primary-chart .chart-input',time:start+600,price:1.1501});
     expect(point.x).toBeGreaterThan(0);expect(point.x).toBeLessThan((await size()).axis-(await size()).scale);
-    await expect(picker).toHaveValue(drawing.id);
+    await expect(selectedDrawing(page)).toHaveAttribute('data-drawing-id', drawing.id);
     console.log('Phone plot settled',width,await size(),point);
     await page.getByRole('button',{name:'Inspect evidence'}).press('Enter');await page.keyboard.press('Escape');
     await expect(page.getByRole('button',{name:'Inspect evidence'})).toBeFocused();await expect(page.getByLabel('Replay timeline')).toHaveValue(cutoff!);

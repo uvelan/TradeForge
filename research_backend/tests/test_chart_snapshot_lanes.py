@@ -221,6 +221,62 @@ def test_large_decision_retains_early_candle_and_ordinary_upload_bound(client, n
         assert item["bar_times"] == [start+i*300 for i in range(n)]
     assert saved["decision_replay"] == capture["decision_replay"]
 
+def test_trade_journal_distinguishes_legacy_capture_from_unavailable_evidence(client, plan):
+    png = base64.b64encode(png_bytes()).decode()
+
+    def save(source, cutoff):
+        response = client.post(URL, json=dict(symbol=plan["symbol"], timeframe=plan["timeframe"],
+                                              source=source, cutoff=cutoff, png=png))
+        assert response.status_code == 201, response.text
+        snapshot_id = response.json()["id"]
+        trade = client.post("/api/trades", json={**plan, "snapshot_id": snapshot_id})
+        assert trade.status_code == 201, trade.text
+        return snapshot_id, trade.json()["id"]
+
+    _, legacy = save("DEMO", None)
+    damaged_id, damaged = save("MT5", None)
+    missing_id, missing = save("DUKASCOPY_SAVED", 600)
+    plain = client.post("/api/trades", json=plan).json()["id"]
+    with transaction() as db:
+        db.execute("DROP TRIGGER protect_chart_snapshots_update")
+        db.execute("DROP TRIGGER protect_chart_snapshots_delete")
+        db.execute("UPDATE chart_snapshots SET png=? WHERE id=?", (b"damaged", damaged_id))
+        db.execute("DELETE FROM chart_snapshots WHERE id=?", (missing_id,))
+
+    choices = {}
+    cursor = None
+    while True:
+        params = {"limit": 1, **({"before": cursor} if cursor else {})}
+        page = client.get("/api/journal/trade-decisions", params=params).json()
+        row, = page["items"]
+        choices[row["id"]] = row["chart_action"]
+        cursor = page["next_cursor"]
+        if cursor is None:
+            break
+    assert choices == {legacy: "INSTRUMENT", plain: "INSTRUMENT", damaged: "REPLAY", missing: "REPLAY"}
+    assert client.get(f"{URL}/{damaged_id}", params={"verify_replay": True}).status_code == 409
+    assert client.get(f"{URL}/{missing_id}", params={"verify_replay": True}).status_code == 422
+
+
+def test_snapshot_metadata_can_require_a_verified_replay(client):
+    _, session, capture, _ = _decision_window(client, 2, "COVERED")
+    response = client.post(URL, json={**capture, "cutoff": session["market"]["replay_cutoffs"][0],
+                                     "replay_lanes": ["primary", "comparison"]})
+    assert response.status_code == 201, response.text
+    saved = response.json()
+    path = f"{URL}/{saved['id']}"
+    assert client.get(path, params={"verify_replay": True}).json() == saved
+
+    with transaction() as db:
+        db.execute("DROP TRIGGER protect_replay_sessions_update")
+        db.execute("UPDATE replay_sessions SET payload = '{}' WHERE id = ?", (session["id"],))
+
+    assert client.get(path).json() == saved
+    rejected = client.get(path, params={"verify_replay": True})
+    assert rejected.status_code == 409
+    assert rejected.json()["detail"] == "Decision replay unavailable or changed"
+
+
 def test_replay_lane_reference_requires_pins_and_exclusive_input(client):
     from research_backend.app import storage
 

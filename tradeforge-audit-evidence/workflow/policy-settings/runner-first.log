@@ -1,0 +1,60 @@
+
+  VITE v8.3.8  ready in 163 ms
+
+  ➜  Local:   http://127.0.0.1:4397/
+9:39:13 pm [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8397
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+INFO:     Started server process [3600]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8397 (Press CTRL+C to quit)
+INFO:     127.0.0.1:4870 - "GET /research/api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4885 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4890 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4888 - "GET /research/api/market/mt5/symbols HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4889 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=MT5&limit=200&include_latest=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4898 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4899 - "GET /research/api/strategies/v1/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4895 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4901 - "GET /research/api/strategies/v1/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4905 - "GET /research/api/market/mt5/symbols HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4907 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=MT5&limit=200&include_latest=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4886 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4909 - "GET /research/api/strategies/v1/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4887 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4904 - "GET /research/api/strategies/v1?limit=40 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4894 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4911 - "GET /research/api/strategies/v1/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4917 - "GET /research/api/strategies/v1?limit=40 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4919 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4916 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4913 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.evaluate: Timeout 7000ms exceeded.
+Call log:
+  - waiting for getByLabel('Context activation', { exact: true })
+
+    at interact (K:\Projects\TradeForge\tradeforge-audit-evidence\workflow\policy-settings\settings.mjs:23:18)
+    at fields (K:\Projects\TradeForge\tradeforge-audit-evidence\workflow\policy-settings\settings.mjs:95:44)
+    at async run (K:\Projects\TradeForge\tradeforge-audit-evidence\workflow\policy-settings\settings.mjs:103:19)
+    at async file:///K:/Projects/TradeForge/tradeforge-audit-evidence/workflow/policy-settings/settings.mjs:135:3 {
+  log: [
+    "  - waiting for getByLabel('Context activation', { exact: true })"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.14.0
+Traceback (most recent call last):
+  File "K:\Projects\TradeForge\tradeforge-audit-evidence\workflow\policy-settings\run.py", line 33, in <module>
+    subprocess.run([shutil.which("node"), str(out/"settings.mjs")],cwd=root,check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Program Files\\nodejs\\node.EXE', 'K:\\Projects\\TradeForge\\tradeforge-audit-evidence\\workflow\\policy-settings\\settings.mjs']' returned non-zero exit status 1.
+exit=1

@@ -64,4 +64,5 @@ def test_export_pins_one_snapshot_during_concurrent_trade_change(client, plan, m
         assert client.post(f"/api/ai/exports/{uid}",params={"plan_version":1}).status_code==409
     else:
         assert actual["status"]==("CLOSED" if action=="close" else "CANCELLED")
+        assert uid not in [row["id"] for row in client.get("/api/trades?pre_trade_eligible=true").json()]
         assert client.post(f"/api/ai/exports/{uid}").status_code==422

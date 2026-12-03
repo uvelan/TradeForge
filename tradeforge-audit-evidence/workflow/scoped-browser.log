@@ -1,0 +1,38 @@
+
+> e2e
+> playwright test scan-export.spec.ts journal-filters.spec.ts journal-replay-selection.spec.ts saved-scans.spec.ts london-range-coverage.spec.ts --output C:\Users\Uday\AppData\Local\Temp\ecf3f766-5538-43e8-8942-1ad1abfb3a0a
+
+[WebServer] INFO:     Started server process [25428]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8380 (Press CTRL+C to quit)
+[WebServer] (node:35260) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 20 tests using 1 worker
+
+(node:13256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 e2e\journal-filters.spec.ts:3:1 › journal filters a tagged question without classifying it as a pass (5.0s)
+  ok  2 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=false, release A, outcome=open (2.7s)
+  ok  3 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=false, release A, outcome=reject (1.9s)
+  ok  4 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=false, release A, outcome=leave (2.1s)
+  ok  5 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=false, release B, outcome=open (2.1s)
+  ok  6 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=false, release B, outcome=reject (1.5s)
+  ok  7 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=false, release B, outcome=leave (1.8s)
+  ok  8 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=true, release A, outcome=open (1.7s)
+  ok  9 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=true, release A, outcome=reject (1.5s)
+  ok 10 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=true, release A, outcome=leave (1.6s)
+  ok 11 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=true, release B, outcome=open (1.7s)
+  ok 12 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=true, release B, outcome=reject (1.2s)
+  ok 13 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=true, release B, outcome=leave (1.4s)
+  ok 14 e2e\london-range-coverage.spec.ts:8:3 › London date report shows paired gap opens without changing the verdict (GMT) (1.8s)
+  ok 15 e2e\london-range-coverage.spec.ts:8:3 › London date report shows paired gap opens without changing the verdict (BST) (1.8s)
+  ok 16 e2e\saved-scans.spec.ts:5:3 › SMT scan keyboard evidence and unavailable exact replay at 320 (1.3s)
+  ok 17 e2e\saved-scans.spec.ts:5:3 › SMT scan keyboard evidence and unavailable exact replay at 375 (1.4s)
+  ok 18 e2e\saved-scans.spec.ts:5:3 › SMT scan keyboard evidence and unavailable exact replay at 768 (1.2s)
+  ok 19 e2e\saved-scans.spec.ts:5:3 › SMT scan keyboard evidence and unavailable exact replay at 1440 (2.0s)
+  ok 20 e2e\scan-export.spec.ts:4:1 › page two exports the inspected rows and provenance; pending and failed pages cannot export (3.6s)
+
+  20 passed (51.1s)
+exit=0

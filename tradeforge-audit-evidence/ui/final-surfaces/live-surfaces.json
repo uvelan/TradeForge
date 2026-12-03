@@ -1,0 +1,203 @@
+{
+  "browser": "159.0.8154.6",
+  "runs": {
+    "documentation": [
+      {
+        "width": 1440,
+        "height": 900,
+        "href": "http://127.0.0.1:8000/research/docs",
+        "title": "",
+        "openapi": false,
+        "error": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8000/research/docs\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:8000/research/docs\", waiting until \"domcontentloaded\"\u001b[22m\n",
+        "isolatedBackendStatus": 200
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "href": "http://127.0.0.1:8000/research/docs",
+        "title": "",
+        "openapi": false,
+        "error": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8000/research/docs\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:8000/research/docs\", waiting until \"domcontentloaded\"\u001b[22m\n",
+        "isolatedBackendStatus": 200
+      }
+    ],
+    "watchlist-csv": [
+      {
+        "width": 1440,
+        "height": 900,
+        "quoteStatus": "MT5 quotes stale",
+        "all": [
+          "EURUSD",
+          "GBPUSD",
+          "USDJPY",
+          "XAUUSD"
+        ],
+        "metals": [
+          "XAUUSD"
+        ],
+        "confirmed": [
+          {
+            "id": "XAUUSD",
+            "bid": "3647.94",
+            "ask": "3648.09",
+            "spread": "1.5",
+            "time": "2026-12-02T18:01:57+00:00",
+            "matches": true
+          }
+        ],
+        "allQuotes": 4
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "quoteStatus": "MT5 quotes stale",
+        "all": [
+          "EURUSD",
+          "GBPUSD",
+          "USDJPY",
+          "XAUUSD"
+        ],
+        "metals": [
+          "XAUUSD"
+        ],
+        "confirmed": [
+          {
+            "id": "XAUUSD",
+            "bid": "3647.94",
+            "ask": "3648.09",
+            "spread": "1.5",
+            "time": "2026-12-02T18:01:57+00:00",
+            "matches": true
+          }
+        ],
+        "allQuotes": 4
+      }
+    ],
+    "mt5-symbol-search": [
+      {
+        "width": 1440,
+        "height": 900,
+        "values": [
+          "EURUSD",
+          "GBPAUD",
+          "GBPCAD",
+          "GBPCHF",
+          "GBPCZK",
+          "GBPDKK",
+          "GBPHKD",
+          "GBPHUF",
+          "GBPJPY",
+          "GBPMXN",
+          "GBPNOK",
+          "GBPNZD",
+          "GBPPLN",
+          "GBPSEK",
+          "GBPSGD",
+          "GBPTRY",
+          "GBPUSD",
+          "GBPZAR",
+          "EURGBP",
+          "XAUGBP"
+        ],
+        "invalid": [
+          "EURUSD"
+        ]
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "values": [
+          "EURUSD",
+          "GBPAUD",
+          "GBPCAD",
+          "GBPCHF",
+          "GBPCZK",
+          "GBPDKK",
+          "GBPHKD",
+          "GBPHUF",
+          "GBPJPY",
+          "GBPMXN",
+          "GBPNOK",
+          "GBPNZD",
+          "GBPPLN",
+          "GBPSEK",
+          "GBPSGD",
+          "GBPTRY",
+          "GBPUSD",
+          "GBPZAR",
+          "EURGBP",
+          "XAUGBP"
+        ],
+        "invalid": [
+          "EURUSD"
+        ]
+      }
+    ],
+    "trade-csv": {
+      "seeds": [
+        {
+          "id": "TD-FEDEBB861824",
+          "name": "Audit 23448  \"quoted\", win",
+          "symbol": "EURUSD",
+          "session": "LONDON",
+          "outcome": {
+            "pnl": "100",
+            "r": "2"
+          }
+        },
+        {
+          "id": "TD-EF4BE555BD84",
+          "name": "Audit 23448 loss",
+          "symbol": "GBPUSD",
+          "session": "NEW_YORK",
+          "outcome": {
+            "pnl": "-50",
+            "r": "-1"
+          }
+        },
+        {
+          "id": "TD-04514BE61FE3",
+          "name": "Audit 23448 planned",
+          "symbol": "EURUSD",
+          "session": "LONDON",
+          "outcome": null
+        }
+      ],
+      "runs": [
+        {
+          "width": 1440,
+          "height": 900,
+          "allIds": [
+            "TD-04514BE61FE3",
+            "TD-EF4BE555BD84",
+            "TD-FEDEBB861824"
+          ],
+          "winId": "TD-FEDEBB861824",
+          "lossId": "TD-EF4BE555BD84",
+          "names": [
+            "Audit 23448 planned",
+            "Audit 23448 loss",
+            "Audit 23448  \"quoted\", win"
+          ]
+        },
+        {
+          "width": 1366,
+          "height": 768,
+          "allIds": [
+            "TD-04514BE61FE3",
+            "TD-EF4BE555BD84",
+            "TD-FEDEBB861824"
+          ],
+          "winId": "TD-FEDEBB861824",
+          "lossId": "TD-EF4BE555BD84",
+          "names": [
+            "Audit 23448 planned",
+            "Audit 23448 loss",
+            "Audit 23448  \"quoted\", win"
+          ]
+        }
+      ]
+    }
+  },
+  "errors": []
+}

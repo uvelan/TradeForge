@@ -1,0 +1,190 @@
+.rail-menu {
+  position: absolute;
+  z-index: 7;
+  top: 0;
+  left: 100%;
+  width: min(232px, calc(100vw - 72px));
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 6px;
+  border: 1px solid var(--tf-border-default);
+  border-radius: 6px;
+  background: var(--tf-bg-surface-elevated);
+  color: var(--tf-text-primary);
+  box-shadow: 0 8px 24px #0008;
+}
+
+.rail-menu-title {
+  display: block;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--tf-border-subtle);
+  font-size: 13px;
+}
+
+.rail-menu-group {
+  display: grid;
+  gap: 1px;
+  padding: 6px 6px 0;
+}
+
+.rail-menu-group > span {
+  padding: 6px;
+  color: var(--tf-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rail-menu-group button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 30px;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+
+.rail-menu-group button:hover:not(:disabled) {background: var(--tf-bg-surface-hover)}
+.rail-menu-group button[aria-pressed=true] {background: var(--tf-accent-soft); color: var(--tf-accent)}
+.rail-menu-group button:focus-visible {outline-offset: -2px}
+.rail-menu-group button:disabled {opacity: .5}
+.drawing-tool-icon {flex: none; color: var(--tf-info)}
+:is(.drawing-tool-icon-text,.drawing-tool-icon-target,.drawing-tool-icon-smt) {color: #c496ef}
+:is(.drawing-tool-icon-entry,.drawing-tool-icon-risk-reward) {color: var(--tf-accent)}
+.drawing-tool-icon-stop {color: var(--tf-bear)}
+.drawing-tool-icon-liquidity {color: var(--tf-warn)}
+
+.terminal-dock:has(.drawing-toolbox[open]) nav .drawing-inspector-tab {
+  border-color: var(--tf-accent-border);
+  color: var(--tf-accent);
+  background: var(--tf-accent-soft);
+}
+
+.terminal-dock .drawing-toolbox {
+  margin: 0;
+  padding: 0;
+  color: var(--tf-text-secondary);
+}
+
+.drawing-toolbox summary {
+  color: var(--tf-text-primary);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.drawing-toolbox summary small {
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.drawing-toolbox .drawing-tool-controls {
+  display: grid;
+  gap: 10px;
+  margin-top: 9px;
+  padding: 9px;
+  border: 1px solid var(--tf-border-default);
+  border-radius: 6px;
+  background: var(--tf-bg-shell);
+}
+
+.drawing-tool-selector, .drawing-style-controls {display: grid; gap: 6px; min-width: 0}
+.drawing-select-control {position: relative; display: grid; min-width: 0}
+.drawing-select-control > svg {position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none}
+.drawing-select-control > svg:first-child {left: 10px}
+.drawing-select-control > svg:last-child {right: 10px; color: var(--tf-text-secondary)}
+.drawing-select-control select {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 30px 6px 36px;
+  appearance: none;
+  border: 1px solid var(--tf-border-default);
+  border-radius: 5px;
+  color: var(--tf-text-primary);
+  background: var(--tf-bg-surface);
+  text-overflow: ellipsis;
+}
+
+.drawing-style-controls > div {display: flex; align-items: center; flex-wrap: wrap; gap: 10px}
+.drawing-color {
+  width: 34px;
+  height: 34px;
+  padding: 5px;
+  border: 1px solid var(--tf-border-default);
+  border-radius: 6px;
+  background: var(--tf-bg-surface);
+  cursor: pointer;
+}
+.drawing-color::-webkit-color-swatch-wrapper {padding: 2px}
+.drawing-color::-webkit-color-swatch {border-radius: 50%; border: 1px solid var(--tf-border-default)}
+.drawing-color::-moz-color-swatch {border-radius: 50%; border: 1px solid var(--tf-border-default)}
+
+.drawing-snap {display: inline-flex; align-items: center; gap: 7px; cursor: pointer}
+.drawing-snap input {
+  display: grid;
+  align-items: center;
+  appearance: none;
+  width: 32px;
+  height: 18px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--tf-border-default);
+  border-radius: 12px;
+  background: var(--tf-bg-surface-elevated);
+  cursor: pointer;
+}
+.drawing-snap input::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--tf-text-muted);
+}
+.drawing-snap input:checked::before {justify-self: end; background: var(--tf-accent)}
+.drawing-toolbox .drawing-start {justify-content: center}
+
+.drawing-layers {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--tf-border-subtle);
+}
+.drawing-layers h3 {margin: 0 0 7px; color: var(--tf-text-primary); font-size: 14px}
+.drawing-layers-empty {margin-block: 8px; color: var(--tf-text-muted)}
+.drawing-layer-list {
+  max-height: 205px;
+  margin: 0;
+  padding: 4px;
+  overflow: auto;
+  list-style: none;
+  border: 1px solid var(--tf-border-default);
+  border-radius: 6px;
+  background: var(--tf-bg-shell);
+}
+.drawing-layer-list li {display: grid; grid-template-columns: minmax(0,1fr) repeat(2,30px); gap: 1px; border-radius: 4px}
+.drawing-layer-list li.selected {background: color-mix(in srgb, var(--tf-accent) 10%, var(--tf-bg-surface-elevated))}
+.drawing-layer-list button {min-height: 30px; padding: 4px; border: 0; border-radius: 4px; background: transparent}
+.drawing-layer-list button:hover:not(:disabled) {background: var(--tf-bg-surface-hover)}
+.drawing-layer-list button:focus-visible {outline-offset: -2px}
+.drawing-layer-name {display: flex; align-items: center; gap: 5px; min-width: 0; color: var(--tf-text-primary); text-align: left}
+.drawing-layer-name span {overflow: hidden; text-overflow: ellipsis; white-space: nowrap}
+.drawing-layer-action {display: grid; place-items: center; color: var(--tf-text-secondary)}
+.drawing-layer-action:disabled {opacity: .5}
+
+.drawing-history {display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; margin-top: 7px}
+.drawing-history button {justify-content: center}
+.drawing-manage {display: grid; gap: 6px; margin-top: 9px}
+.drawing-toolbox :is(.field, .research-controls label, select, input) {min-width: 0; max-width: 100%}
+.drawing-toolbox .research-controls {gap: 8px}
+
+@media (max-width: 800px) {
+  .rail-menu-group button, .drawing-layer-list button, .drawing-toolbox .small-tool, .drawing-select-control select {min-height: 44px}
+  .drawing-layer-list li {grid-template-columns: minmax(0,1fr) repeat(2,44px)}
+  .drawing-color {width: 44px; height: 44px}
+  .drawing-snap {min-height: 44px}
+}

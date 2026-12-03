@@ -1,0 +1,4218 @@
+[
+  {
+    "topic": "SET-17.order_blocks.structure.algorithm_version",
+    "value": {
+      "label": "Structure algorithm",
+      "before": {
+        "value": "2"
+      },
+      "after": {
+        "value": "1"
+      },
+      "applied": "1",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "order_blocks",
+            "ob": {
+              "lookback": 20,
+              "candidate_age": 20,
+              "min_body": 0,
+              "min_break": 0,
+              "min_displacement": 0,
+              "geometry": "wick",
+              "allow_choch": false,
+              "include_context": false,
+              "mitigation": "wick",
+              "min_penetration_pct": 0,
+              "max_age_bars": 250
+            },
+            "structure": {
+              "algorithm_version": 2,
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "order_blocks",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "allow_choch": false,
+                "candidate_age": 20,
+                "geometry": "wick",
+                "include_context": false,
+                "lookback": 20,
+                "max_age_bars": 250,
+                "min_body": 0,
+                "min_break": 0,
+                "min_displacement": 0,
+                "min_penetration_pct": 0,
+                "mitigation": "wick"
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "ob_formations": {
+                "count": 4,
+                "tail": [
+                  {
+                    "ob_id": "9830f05e7dc2e434f2444d42fcfaa5ca4d314ab8bc58091d266d7c97a1304ae8",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "04e0262c15b0f8f3957f3f8e234aa17d2f3331dd0f85efaa895bed087fbcc7da",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "49af928970f488643a2d78e074412e9acf9df055418c8c37b59cd4e6b1e65590",
+                    "broken_pivot_id": "a3fa3f8ee9dcec812b94ddcd5b984dcef70b2c74190d520cc2d79dfaf5e4d734",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "198d003c97177668df5d4a5b3db7bf8d4f83a4e7f20b879a14c3cd527febce4b",
+                    "evidence_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.10218,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "79b8545fd7afe8ef8bfc0b9849194b3382a30726a25ad62293603d06f8447ebd",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "04e0262c15b0f8f3957f3f8e234aa17d2f3331dd0f85efaa895bed087fbcc7da",
+                    "formation_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "41420bfdee60fc74a87913656e085debc02f28ad5b1bd19c447f34025062b78e",
+                    "broken_pivot_id": "3a608b680378205a05bae4c4d1e21c01b9b5914af39b3442bd109ae8453b7d46",
+                    "structure_witness_id": "ad9a21295af0bb2215b363b3b505bac1fb5135eb9340accc1814d174a016ffd2",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "5fcb1bb1af0676321ca49de101f60d27f748e47c535043b1125bd6cda665e6b2",
+                    "evidence_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794792000,
+                    "confirmation_time": 1794792300,
+                    "available_at": 1794792300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.1021,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "ob_revisions": {
+                "count": 7,
+                "tail": [
+                  {
+                    "ob_id": "9830f05e7dc2e434f2444d42fcfaa5ca4d314ab8bc58091d266d7c97a1304ae8",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "04e0262c15b0f8f3957f3f8e234aa17d2f3331dd0f85efaa895bed087fbcc7da",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "49af928970f488643a2d78e074412e9acf9df055418c8c37b59cd4e6b1e65590",
+                    "broken_pivot_id": "a3fa3f8ee9dcec812b94ddcd5b984dcef70b2c74190d520cc2d79dfaf5e4d734",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "ba9294b15f729ffc04178154cb544c9c2be8762e1a75c34295c81aecb720ce35",
+                    "evidence_fingerprint": "db489a4d033b7c9e73e6ad8efa8ba7224b93e79fffa75d1c89920dcae9589449",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794606900,
+                    "confirmation_time": 1794607200,
+                    "available_at": 1794607200,
+                    "observed_price": 1.10239,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10232,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "79b8545fd7afe8ef8bfc0b9849194b3382a30726a25ad62293603d06f8447ebd",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "04e0262c15b0f8f3957f3f8e234aa17d2f3331dd0f85efaa895bed087fbcc7da",
+                    "formation_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "41420bfdee60fc74a87913656e085debc02f28ad5b1bd19c447f34025062b78e",
+                    "broken_pivot_id": "3a608b680378205a05bae4c4d1e21c01b9b5914af39b3442bd109ae8453b7d46",
+                    "structure_witness_id": "ad9a21295af0bb2215b363b3b505bac1fb5135eb9340accc1814d174a016ffd2",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "f93a1284dfbf581f25bb9c143d584eb3107c4e177ad0dffd3cb9fb46958ea83d",
+                    "evidence_fingerprint": "34d8f2461cd401e7c533b2f1df5dd57113f89897508842ac3d94a7ddfc7e51ad",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794792300,
+                    "confirmation_time": 1794792600,
+                    "available_at": 1794792600,
+                    "observed_price": 1.1025,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10231,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "current_obs": {
+                "total": 0,
+                "items": []
+              },
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "CANDLE_GAP",
+                  "STRUCTURE_RESET_AT_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "CANDLE_GAP",
+              "STRUCTURE_RESET_AT_GAP"
+            ],
+            "rejections": {}
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "order_blocks",
+            "ob": {
+              "lookback": 20,
+              "candidate_age": 20,
+              "min_body": 0,
+              "min_break": 0,
+              "min_displacement": 0,
+              "geometry": "wick",
+              "allow_choch": false,
+              "include_context": false,
+              "mitigation": "wick",
+              "min_penetration_pct": 0,
+              "max_age_bars": 250
+            },
+            "structure": {
+              "algorithm_version": 1,
+              "market_schedule": null,
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "order_blocks",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "allow_choch": false,
+                "candidate_age": 20,
+                "geometry": "wick",
+                "include_context": false,
+                "lookback": 20,
+                "max_age_bars": 250,
+                "min_body": 0,
+                "min_break": 0,
+                "min_displacement": 0,
+                "min_penetration_pct": 0,
+                "mitigation": "wick"
+              },
+              "structure_parameters": {
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "ob_formations": {
+                "count": 4,
+                "tail": [
+                  {
+                    "ob_id": "c7bc00403bf21047d5b6bf48f2d9651fc368ed0b920544179e010226e001d2db",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 1,
+                    "configuration_fingerprint": "9259d4a55f874b778e6acbc844bc841c16a7ceba638246f6ef2a355c1cb3969b",
+                    "formation_fingerprint": "a6e7a05d3134816eacbe7f7823e07432742f834b67059bd465c0d7e2d0b61196",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "98f8a6851796f5d30588a2a16b3ad71dabacdbce653e0f2b3252ed93946534f5",
+                    "broken_pivot_id": "04dc3bfb6ab003f7eb4d8f9c8e1285beab0359348298e3f17fa2ba3004a1064e",
+                    "structure_witness_id": "58946aea82bda047ca27f51eb1f07a7b76f1c5e87e402bd2ef454054eeeaebeb",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "07a296bddae2d5ee22fc4b645df102b10398f32dc21528fcb3923612744678fe",
+                    "evidence_fingerprint": "a6e7a05d3134816eacbe7f7823e07432742f834b67059bd465c0d7e2d0b61196",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.10218,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "15e8a1e3aa7c7fbe4d0a1a7d2804484124d751b72ab5703815a3561c93701f23",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 1,
+                    "configuration_fingerprint": "9259d4a55f874b778e6acbc844bc841c16a7ceba638246f6ef2a355c1cb3969b",
+                    "formation_fingerprint": "91696c8dcac5d54702826ebc5d4e852ca5cddcd1693304ec8f0244e795ef50db",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "47c7a3ef400414b34e37f357f3ec154036f9eb94b6f9c518460c8795ad0a523f",
+                    "broken_pivot_id": "5fb9d17514330635612be1edd03d1a988555c7fcd352cd0885e0585b6b6cc3e0",
+                    "structure_witness_id": "9a821ac230a252098ff1f2f9bac9335d10a90d32e1a702037b72f302d6a6468d",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "68f38cda3525cbf886a34a372d9f3bf5bebe0ee48604186af821d74967c1810d",
+                    "evidence_fingerprint": "91696c8dcac5d54702826ebc5d4e852ca5cddcd1693304ec8f0244e795ef50db",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794792000,
+                    "confirmation_time": 1794792300,
+                    "available_at": 1794792300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.1021,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "ob_revisions": {
+                "count": 7,
+                "tail": [
+                  {
+                    "ob_id": "c7bc00403bf21047d5b6bf48f2d9651fc368ed0b920544179e010226e001d2db",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 1,
+                    "configuration_fingerprint": "9259d4a55f874b778e6acbc844bc841c16a7ceba638246f6ef2a355c1cb3969b",
+                    "formation_fingerprint": "a6e7a05d3134816eacbe7f7823e07432742f834b67059bd465c0d7e2d0b61196",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "98f8a6851796f5d30588a2a16b3ad71dabacdbce653e0f2b3252ed93946534f5",
+                    "broken_pivot_id": "04dc3bfb6ab003f7eb4d8f9c8e1285beab0359348298e3f17fa2ba3004a1064e",
+                    "structure_witness_id": "58946aea82bda047ca27f51eb1f07a7b76f1c5e87e402bd2ef454054eeeaebeb",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "db023f5f6a58aeb436da818144869c569daa6d9e19630f9a9642a6478b7d5d2b",
+                    "evidence_fingerprint": "9a63d831f2c1b5493e7449c3884028d09d261f693cf6ad19940fa1f92c91a57b",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794606900,
+                    "confirmation_time": 1794607200,
+                    "available_at": 1794607200,
+                    "observed_price": 1.10239,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10232,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "15e8a1e3aa7c7fbe4d0a1a7d2804484124d751b72ab5703815a3561c93701f23",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 1,
+                    "configuration_fingerprint": "9259d4a55f874b778e6acbc844bc841c16a7ceba638246f6ef2a355c1cb3969b",
+                    "formation_fingerprint": "91696c8dcac5d54702826ebc5d4e852ca5cddcd1693304ec8f0244e795ef50db",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "47c7a3ef400414b34e37f357f3ec154036f9eb94b6f9c518460c8795ad0a523f",
+                    "broken_pivot_id": "5fb9d17514330635612be1edd03d1a988555c7fcd352cd0885e0585b6b6cc3e0",
+                    "structure_witness_id": "9a821ac230a252098ff1f2f9bac9335d10a90d32e1a702037b72f302d6a6468d",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "93fe1651c471231be745215d083f6ae46f920abda45e98e902b5ae7a6b6f6865",
+                    "evidence_fingerprint": "c588ae5db97999526061f9ccf8b725d370a17a9ac06521129f8c1e9b58652984",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794792300,
+                    "confirmation_time": 1794792600,
+                    "available_at": 1794792600,
+                    "observed_price": 1.1025,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10231,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "current_obs": {
+                "total": 0,
+                "items": []
+              },
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "CANDLE_GAP",
+                  "STRUCTURE_RESET_AT_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "CANDLE_GAP",
+              "STRUCTURE_RESET_AT_GAP"
+            ],
+            "rejections": {}
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [
+          [
+            "OB invalidated",
+            1794603600,
+            null
+          ],
+          [
+            "OB invalidated",
+            1794606000,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794606900,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794792300,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "101fdc168dfcec34c279f6ff223e3ff7de6fc61a908bc754bd3484f9f0fd70a1"
+      },
+      "renderAfter": {
+        "markers": [
+          [
+            "OB invalidated",
+            1794603600,
+            null
+          ],
+          [
+            "OB invalidated",
+            1794606000,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794606900,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794792300,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "101fdc168dfcec34c279f6ff223e3ff7de6fc61a908bc754bd3484f9f0fd70a1"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.order_blocks.structure.wick_candidates",
+    "value": {
+      "label": "Calculate wick candidates",
+      "before": {
+        "value": false,
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": true,
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": true,
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "order_blocks",
+            "ob": {
+              "lookback": 20,
+              "candidate_age": 20,
+              "min_body": 0,
+              "min_break": 0,
+              "min_displacement": 0,
+              "geometry": "wick",
+              "allow_choch": false,
+              "include_context": false,
+              "mitigation": "wick",
+              "min_penetration_pct": 0,
+              "max_age_bars": 250
+            },
+            "structure": {
+              "algorithm_version": 2,
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "order_blocks",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "allow_choch": false,
+                "candidate_age": 20,
+                "geometry": "wick",
+                "include_context": false,
+                "lookback": 20,
+                "max_age_bars": 250,
+                "min_body": 0,
+                "min_break": 0,
+                "min_displacement": 0,
+                "min_penetration_pct": 0,
+                "mitigation": "wick"
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "ob_formations": {
+                "count": 4,
+                "tail": [
+                  {
+                    "ob_id": "9830f05e7dc2e434f2444d42fcfaa5ca4d314ab8bc58091d266d7c97a1304ae8",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "04e0262c15b0f8f3957f3f8e234aa17d2f3331dd0f85efaa895bed087fbcc7da",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "49af928970f488643a2d78e074412e9acf9df055418c8c37b59cd4e6b1e65590",
+                    "broken_pivot_id": "a3fa3f8ee9dcec812b94ddcd5b984dcef70b2c74190d520cc2d79dfaf5e4d734",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "198d003c97177668df5d4a5b3db7bf8d4f83a4e7f20b879a14c3cd527febce4b",
+                    "evidence_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.10218,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "79b8545fd7afe8ef8bfc0b9849194b3382a30726a25ad62293603d06f8447ebd",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "04e0262c15b0f8f3957f3f8e234aa17d2f3331dd0f85efaa895bed087fbcc7da",
+                    "formation_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "41420bfdee60fc74a87913656e085debc02f28ad5b1bd19c447f34025062b78e",
+                    "broken_pivot_id": "3a608b680378205a05bae4c4d1e21c01b9b5914af39b3442bd109ae8453b7d46",
+                    "structure_witness_id": "ad9a21295af0bb2215b363b3b505bac1fb5135eb9340accc1814d174a016ffd2",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "5fcb1bb1af0676321ca49de101f60d27f748e47c535043b1125bd6cda665e6b2",
+                    "evidence_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794792000,
+                    "confirmation_time": 1794792300,
+                    "available_at": 1794792300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.1021,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "ob_revisions": {
+                "count": 7,
+                "tail": [
+                  {
+                    "ob_id": "9830f05e7dc2e434f2444d42fcfaa5ca4d314ab8bc58091d266d7c97a1304ae8",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "04e0262c15b0f8f3957f3f8e234aa17d2f3331dd0f85efaa895bed087fbcc7da",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "49af928970f488643a2d78e074412e9acf9df055418c8c37b59cd4e6b1e65590",
+                    "broken_pivot_id": "a3fa3f8ee9dcec812b94ddcd5b984dcef70b2c74190d520cc2d79dfaf5e4d734",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "ba9294b15f729ffc04178154cb544c9c2be8762e1a75c34295c81aecb720ce35",
+                    "evidence_fingerprint": "db489a4d033b7c9e73e6ad8efa8ba7224b93e79fffa75d1c89920dcae9589449",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794606900,
+                    "confirmation_time": 1794607200,
+                    "available_at": 1794607200,
+                    "observed_price": 1.10239,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10232,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "79b8545fd7afe8ef8bfc0b9849194b3382a30726a25ad62293603d06f8447ebd",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "04e0262c15b0f8f3957f3f8e234aa17d2f3331dd0f85efaa895bed087fbcc7da",
+                    "formation_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "41420bfdee60fc74a87913656e085debc02f28ad5b1bd19c447f34025062b78e",
+                    "broken_pivot_id": "3a608b680378205a05bae4c4d1e21c01b9b5914af39b3442bd109ae8453b7d46",
+                    "structure_witness_id": "ad9a21295af0bb2215b363b3b505bac1fb5135eb9340accc1814d174a016ffd2",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "f93a1284dfbf581f25bb9c143d584eb3107c4e177ad0dffd3cb9fb46958ea83d",
+                    "evidence_fingerprint": "34d8f2461cd401e7c533b2f1df5dd57113f89897508842ac3d94a7ddfc7e51ad",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794792300,
+                    "confirmation_time": 1794792600,
+                    "available_at": 1794792600,
+                    "observed_price": 1.1025,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10231,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "current_obs": {
+                "total": 0,
+                "items": []
+              },
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "CANDLE_GAP",
+                  "STRUCTURE_RESET_AT_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "CANDLE_GAP",
+              "STRUCTURE_RESET_AT_GAP"
+            ],
+            "rejections": {}
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "order_blocks",
+            "ob": {
+              "lookback": 20,
+              "candidate_age": 20,
+              "min_body": 0,
+              "min_break": 0,
+              "min_displacement": 0,
+              "geometry": "wick",
+              "allow_choch": false,
+              "include_context": false,
+              "mitigation": "wick",
+              "min_penetration_pct": 0,
+              "max_age_bars": 250
+            },
+            "structure": {
+              "algorithm_version": 2,
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": true,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "order_blocks",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "allow_choch": false,
+                "candidate_age": 20,
+                "geometry": "wick",
+                "include_context": false,
+                "lookback": 20,
+                "max_age_bars": 250,
+                "min_body": 0,
+                "min_break": 0,
+                "min_displacement": 0,
+                "min_penetration_pct": 0,
+                "mitigation": "wick"
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": true
+              }
+            },
+            "fields": {
+              "ob_formations": {
+                "count": 4,
+                "tail": [
+                  {
+                    "ob_id": "3df348d887111e57cd5a19c72e740e19fe08ba5d0b4471d9a35f6037db55a0b9",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "a0d7231a49c83f1de273ddef33dc8124714de73576c2c39fdd9b141a938745a2",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "d37c8b0ce1a48c54d3eb77c4a58fd23d1756abe7bc054aa85a342f4d42df3926",
+                    "broken_pivot_id": "a961ab448ac94f7691d61e82a93af843608d9a3366008fb003c1e3a2a30cfab6",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "66eaa0fc6de7c10688841f4f5dfb8460d032e54b63420e4aa7dff3710ce60112",
+                    "evidence_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.10218,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "3ab037fdd3e538d2352b856f972747631ab2080a2535e3b86564fdc9ceed9e66",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "a0d7231a49c83f1de273ddef33dc8124714de73576c2c39fdd9b141a938745a2",
+                    "formation_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "3db520ee2af3852e70f7b9dc5a4245f2747947a6d2520095f1b2f48cf73fccce",
+                    "broken_pivot_id": "8c6df211ae7bc3aaa0e34313c81344be1ee4b594aa3cbc976a33eceee5ff16b2",
+                    "structure_witness_id": "ad9a21295af0bb2215b363b3b505bac1fb5135eb9340accc1814d174a016ffd2",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "6b8f67ef837ac063e6d928aa99d759ad34372fa23f650a34d4cc0914f6974207",
+                    "evidence_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794792000,
+                    "confirmation_time": 1794792300,
+                    "available_at": 1794792300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.1021,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "ob_revisions": {
+                "count": 7,
+                "tail": [
+                  {
+                    "ob_id": "3df348d887111e57cd5a19c72e740e19fe08ba5d0b4471d9a35f6037db55a0b9",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "a0d7231a49c83f1de273ddef33dc8124714de73576c2c39fdd9b141a938745a2",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "d37c8b0ce1a48c54d3eb77c4a58fd23d1756abe7bc054aa85a342f4d42df3926",
+                    "broken_pivot_id": "a961ab448ac94f7691d61e82a93af843608d9a3366008fb003c1e3a2a30cfab6",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "568396fca74bbb3b8723ec03d186848a14cb96a9e1b8093f0f0c96a65f829830",
+                    "evidence_fingerprint": "5fe3a3be8dda0aa1fae3cb3fd3e8b50889e692eaccca88cad43b3f9ec4647ef1",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794606900,
+                    "confirmation_time": 1794607200,
+                    "available_at": 1794607200,
+                    "observed_price": 1.10239,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10232,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "3ab037fdd3e538d2352b856f972747631ab2080a2535e3b86564fdc9ceed9e66",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "a0d7231a49c83f1de273ddef33dc8124714de73576c2c39fdd9b141a938745a2",
+                    "formation_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "3db520ee2af3852e70f7b9dc5a4245f2747947a6d2520095f1b2f48cf73fccce",
+                    "broken_pivot_id": "8c6df211ae7bc3aaa0e34313c81344be1ee4b594aa3cbc976a33eceee5ff16b2",
+                    "structure_witness_id": "ad9a21295af0bb2215b363b3b505bac1fb5135eb9340accc1814d174a016ffd2",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "e1f11713e7d3dec9231d648d401617e19399146a57b7e12154981b2af3c1abb0",
+                    "evidence_fingerprint": "47d177e28e15dfadcae7af3a7fdd16f2022b3663079362a36a2c675894bd1c19",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794792300,
+                    "confirmation_time": 1794792600,
+                    "available_at": 1794792600,
+                    "observed_price": 1.1025,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10231,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "current_obs": {
+                "total": 0,
+                "items": []
+              },
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "CANDLE_GAP",
+                  "STRUCTURE_RESET_AT_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "CANDLE_GAP",
+              "STRUCTURE_RESET_AT_GAP"
+            ],
+            "rejections": {}
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [
+          [
+            "OB invalidated",
+            1794603600,
+            null
+          ],
+          [
+            "OB invalidated",
+            1794606000,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794606900,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794792300,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "101fdc168dfcec34c279f6ff223e3ff7de6fc61a908bc754bd3484f9f0fd70a1"
+      },
+      "renderAfter": {
+        "markers": [
+          [
+            "OB invalidated",
+            1794603600,
+            null
+          ],
+          [
+            "OB invalidated",
+            1794606000,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794606900,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794792300,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "101fdc168dfcec34c279f6ff223e3ff7de6fc61a908bc754bd3484f9f0fd70a1"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.order_blocks.schedules.{source-symbol-feed-basis}.kind",
+    "value": {
+      "label": "Structure market schedule",
+      "before": {
+        "value": "unknown"
+      },
+      "after": {
+        "value": "forex_weekly"
+      },
+      "applied": "forex_weekly",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "order_blocks",
+            "ob": {
+              "lookback": 20,
+              "candidate_age": 20,
+              "min_body": 0,
+              "min_break": 0,
+              "min_displacement": 0,
+              "geometry": "wick",
+              "allow_choch": false,
+              "include_context": false,
+              "mitigation": "wick",
+              "min_penetration_pct": 0,
+              "max_age_bars": 250
+            },
+            "structure": {
+              "algorithm_version": 2,
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "order_blocks",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "allow_choch": false,
+                "candidate_age": 20,
+                "geometry": "wick",
+                "include_context": false,
+                "lookback": 20,
+                "max_age_bars": 250,
+                "min_body": 0,
+                "min_break": 0,
+                "min_displacement": 0,
+                "min_penetration_pct": 0,
+                "mitigation": "wick"
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "ob_formations": {
+                "count": 4,
+                "tail": [
+                  {
+                    "ob_id": "9830f05e7dc2e434f2444d42fcfaa5ca4d314ab8bc58091d266d7c97a1304ae8",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "04e0262c15b0f8f3957f3f8e234aa17d2f3331dd0f85efaa895bed087fbcc7da",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "49af928970f488643a2d78e074412e9acf9df055418c8c37b59cd4e6b1e65590",
+                    "broken_pivot_id": "a3fa3f8ee9dcec812b94ddcd5b984dcef70b2c74190d520cc2d79dfaf5e4d734",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "198d003c97177668df5d4a5b3db7bf8d4f83a4e7f20b879a14c3cd527febce4b",
+                    "evidence_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.10218,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "79b8545fd7afe8ef8bfc0b9849194b3382a30726a25ad62293603d06f8447ebd",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "04e0262c15b0f8f3957f3f8e234aa17d2f3331dd0f85efaa895bed087fbcc7da",
+                    "formation_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "41420bfdee60fc74a87913656e085debc02f28ad5b1bd19c447f34025062b78e",
+                    "broken_pivot_id": "3a608b680378205a05bae4c4d1e21c01b9b5914af39b3442bd109ae8453b7d46",
+                    "structure_witness_id": "ad9a21295af0bb2215b363b3b505bac1fb5135eb9340accc1814d174a016ffd2",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "5fcb1bb1af0676321ca49de101f60d27f748e47c535043b1125bd6cda665e6b2",
+                    "evidence_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794792000,
+                    "confirmation_time": 1794792300,
+                    "available_at": 1794792300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.1021,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "ob_revisions": {
+                "count": 7,
+                "tail": [
+                  {
+                    "ob_id": "9830f05e7dc2e434f2444d42fcfaa5ca4d314ab8bc58091d266d7c97a1304ae8",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "04e0262c15b0f8f3957f3f8e234aa17d2f3331dd0f85efaa895bed087fbcc7da",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "49af928970f488643a2d78e074412e9acf9df055418c8c37b59cd4e6b1e65590",
+                    "broken_pivot_id": "a3fa3f8ee9dcec812b94ddcd5b984dcef70b2c74190d520cc2d79dfaf5e4d734",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "ba9294b15f729ffc04178154cb544c9c2be8762e1a75c34295c81aecb720ce35",
+                    "evidence_fingerprint": "db489a4d033b7c9e73e6ad8efa8ba7224b93e79fffa75d1c89920dcae9589449",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794606900,
+                    "confirmation_time": 1794607200,
+                    "available_at": 1794607200,
+                    "observed_price": 1.10239,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10232,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "79b8545fd7afe8ef8bfc0b9849194b3382a30726a25ad62293603d06f8447ebd",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "04e0262c15b0f8f3957f3f8e234aa17d2f3331dd0f85efaa895bed087fbcc7da",
+                    "formation_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "41420bfdee60fc74a87913656e085debc02f28ad5b1bd19c447f34025062b78e",
+                    "broken_pivot_id": "3a608b680378205a05bae4c4d1e21c01b9b5914af39b3442bd109ae8453b7d46",
+                    "structure_witness_id": "ad9a21295af0bb2215b363b3b505bac1fb5135eb9340accc1814d174a016ffd2",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "f93a1284dfbf581f25bb9c143d584eb3107c4e177ad0dffd3cb9fb46958ea83d",
+                    "evidence_fingerprint": "34d8f2461cd401e7c533b2f1df5dd57113f89897508842ac3d94a7ddfc7e51ad",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794792300,
+                    "confirmation_time": 1794792600,
+                    "available_at": 1794792600,
+                    "observed_price": 1.1025,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10231,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "current_obs": {
+                "total": 0,
+                "items": []
+              },
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "CANDLE_GAP",
+                  "STRUCTURE_RESET_AT_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "CANDLE_GAP",
+              "STRUCTURE_RESET_AT_GAP"
+            ],
+            "rejections": {}
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "order_blocks",
+            "ob": {
+              "lookback": 20,
+              "candidate_age": 20,
+              "min_body": 0,
+              "min_break": 0,
+              "min_displacement": 0,
+              "geometry": "wick",
+              "allow_choch": false,
+              "include_context": false,
+              "mitigation": "wick",
+              "min_penetration_pct": 0,
+              "max_age_bars": 250
+            },
+            "structure": {
+              "algorithm_version": 2,
+              "market_schedule": {
+                "kind": "forex_weekly"
+              },
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "order_blocks",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "allow_choch": false,
+                "candidate_age": 20,
+                "geometry": "wick",
+                "include_context": false,
+                "lookback": 20,
+                "max_age_bars": 250,
+                "min_body": 0,
+                "min_break": 0,
+                "min_displacement": 0,
+                "min_penetration_pct": 0,
+                "mitigation": "wick"
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "ob_formations": {
+                "count": 4,
+                "tail": [
+                  {
+                    "ob_id": "4debcb80fd72cb028bbd5fe88c7160eefb2cbc2efce243030f34331736eceeff",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "fb486024364404574f2324b69623b536f08c983631bbfc61dd278ee4db82ccd7",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "998b8b32254dd5edb31c83fb58499c549f462b6e18a32996ea9f354f095d13c3",
+                    "broken_pivot_id": "c3b95fb48085b5b6ddb0fa6c2f1b792ebd817f1a5228fce45aaf5cd2173dc7d7",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "90ab286da543e31aeab44b099f9a8db502270b57b5eaa9abb354a9e2ed1f6bc8",
+                    "evidence_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.10218,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "9dfe2f92cd03697e566b3ffe98b51a0c0fde33b24f636bf71498d688d2877a01",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "fb486024364404574f2324b69623b536f08c983631bbfc61dd278ee4db82ccd7",
+                    "formation_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "72b8fdef8f8ac2f6885082562187eddbc6d2ed560d3f3177442058a758ff4513",
+                    "broken_pivot_id": "2fe484570f602568ec0a7a9c5e990762de8e55db61ffa709fb875f0b24021b63",
+                    "structure_witness_id": "ad9a21295af0bb2215b363b3b505bac1fb5135eb9340accc1814d174a016ffd2",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "67b5c76d88c8919389941685998b009679df05df0976c174f7b735cafe766e90",
+                    "evidence_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794792000,
+                    "confirmation_time": 1794792300,
+                    "available_at": 1794792300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.1021,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "ob_revisions": {
+                "count": 7,
+                "tail": [
+                  {
+                    "ob_id": "4debcb80fd72cb028bbd5fe88c7160eefb2cbc2efce243030f34331736eceeff",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "fb486024364404574f2324b69623b536f08c983631bbfc61dd278ee4db82ccd7",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "998b8b32254dd5edb31c83fb58499c549f462b6e18a32996ea9f354f095d13c3",
+                    "broken_pivot_id": "c3b95fb48085b5b6ddb0fa6c2f1b792ebd817f1a5228fce45aaf5cd2173dc7d7",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "3ee5ce4d3bd82cc7143a15c62fcfe82dd1ad196c287942d633c8de82e70ab969",
+                    "evidence_fingerprint": "c2c18af6a51f3531f88e6d42dfb6f0cd21c071b5f862fc86d1d7a769a4dfb698",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794606900,
+                    "confirmation_time": 1794607200,
+                    "available_at": 1794607200,
+                    "observed_price": 1.10239,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10232,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "9dfe2f92cd03697e566b3ffe98b51a0c0fde33b24f636bf71498d688d2877a01",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "fb486024364404574f2324b69623b536f08c983631bbfc61dd278ee4db82ccd7",
+                    "formation_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "72b8fdef8f8ac2f6885082562187eddbc6d2ed560d3f3177442058a758ff4513",
+                    "broken_pivot_id": "2fe484570f602568ec0a7a9c5e990762de8e55db61ffa709fb875f0b24021b63",
+                    "structure_witness_id": "ad9a21295af0bb2215b363b3b505bac1fb5135eb9340accc1814d174a016ffd2",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "887b23b11ee3306b066e2b232eece45c12cf34557aa9bdd325f978899716230a",
+                    "evidence_fingerprint": "8c68734777ed9be12c03a397925bd6ca2254eeb99600257b30f57a2968ba60fe",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794792300,
+                    "confirmation_time": 1794792600,
+                    "available_at": 1794792600,
+                    "observed_price": 1.1025,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10231,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "current_obs": {
+                "total": 0,
+                "items": []
+              },
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "CANDLE_GAP",
+                  "STRUCTURE_RESET_AT_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "CANDLE_GAP",
+              "STRUCTURE_RESET_AT_GAP"
+            ],
+            "rejections": {}
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [
+          [
+            "OB invalidated",
+            1794603600,
+            null
+          ],
+          [
+            "OB invalidated",
+            1794606000,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794606900,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794792300,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "101fdc168dfcec34c279f6ff223e3ff7de6fc61a908bc754bd3484f9f0fd70a1"
+      },
+      "renderAfter": {
+        "markers": [
+          [
+            "OB invalidated",
+            1794603600,
+            null
+          ],
+          [
+            "OB invalidated",
+            1794606000,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794606900,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794792300,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "101fdc168dfcec34c279f6ff223e3ff7de6fc61a908bc754bd3484f9f0fd70a1"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.order_blocks.schedules.{source-symbol-feed-basis}.timezone",
+    "value": {
+      "label": "Structure timezone",
+      "before": {
+        "value": "America/New_York",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "UTC",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "UTC",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "order_blocks",
+            "ob": {
+              "lookback": 20,
+              "candidate_age": 20,
+              "min_body": 0,
+              "min_break": 0,
+              "min_displacement": 0,
+              "geometry": "wick",
+              "allow_choch": false,
+              "include_context": false,
+              "mitigation": "wick",
+              "min_penetration_pct": 0,
+              "max_age_bars": 250
+            },
+            "structure": {
+              "algorithm_version": 2,
+              "market_schedule": {
+                "kind": "forex_weekly",
+                "sunday_open": "19:00"
+              },
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "order_blocks",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "allow_choch": false,
+                "candidate_age": 20,
+                "geometry": "wick",
+                "include_context": false,
+                "lookback": 20,
+                "max_age_bars": 250,
+                "min_body": 0,
+                "min_break": 0,
+                "min_displacement": 0,
+                "min_penetration_pct": 0,
+                "mitigation": "wick"
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "19:00",
+                  "timezone": "America/New_York"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "ob_formations": {
+                "count": 4,
+                "tail": [
+                  {
+                    "ob_id": "d1018d1a166ee8fec3247052bee0e561133ffbf1a194ae5e1bfb69b98bc5be30",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "4053d89297e3d734756cab1e774643d7a68ec62b8662fc6b188c30d9b66b20b2",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "38721784082da4168586575ce38d77c533ac62dca394c0c51a93226d19aae705",
+                    "broken_pivot_id": "bd60c38e7bb04923ea7d91aef279a4c07e018cd4bbaba1d916bdf729c95b46a1",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "0ad6350a2a3c809e38b229f4562956a7d9a770a426bf84fe1e590b3ec0548539",
+                    "evidence_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.10218,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "e7aa796c812bf24729eb5b66ce3caa41529d452ffabc371e37b9bd8264b55222",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "4053d89297e3d734756cab1e774643d7a68ec62b8662fc6b188c30d9b66b20b2",
+                    "formation_fingerprint": "8c3173d9d70beeb9992722713abfb8c748bc6251d667501ef2b2b1bdf4481555",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "23addbe8416cf14f6356194dc7e6c4a59209b32ee4e965b52e906f934d4f2e95",
+                    "broken_pivot_id": "18955c17d5708e9ef9079121daf33c90d98d0ef1978c228132e9ef7edfcd1e52",
+                    "structure_witness_id": "073d0265b02813e9ed834209df8b6a0958079c8047a3b831649e5891e9659651",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "bbe08255f5d90c2717720eaf55baa03a1c88f79d65d2111acb22a7e8346bab03",
+                    "evidence_fingerprint": "8c3173d9d70beeb9992722713abfb8c748bc6251d667501ef2b2b1bdf4481555",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794792000,
+                    "confirmation_time": 1794792300,
+                    "available_at": 1794792300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.1021,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "ob_revisions": {
+                "count": 7,
+                "tail": [
+                  {
+                    "ob_id": "d1018d1a166ee8fec3247052bee0e561133ffbf1a194ae5e1bfb69b98bc5be30",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "4053d89297e3d734756cab1e774643d7a68ec62b8662fc6b188c30d9b66b20b2",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "38721784082da4168586575ce38d77c533ac62dca394c0c51a93226d19aae705",
+                    "broken_pivot_id": "bd60c38e7bb04923ea7d91aef279a4c07e018cd4bbaba1d916bdf729c95b46a1",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "5af2741688c62c7adc1a568acaea373b28c71d4424f62d2490e0ea41b02a98fd",
+                    "evidence_fingerprint": "c3dcf9b508bd28c85d858bd985a2d2b4bbd0e56f43f45d67781835ba56f64993",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794606900,
+                    "confirmation_time": 1794607200,
+                    "available_at": 1794607200,
+                    "observed_price": 1.10239,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10232,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "e7aa796c812bf24729eb5b66ce3caa41529d452ffabc371e37b9bd8264b55222",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "4053d89297e3d734756cab1e774643d7a68ec62b8662fc6b188c30d9b66b20b2",
+                    "formation_fingerprint": "8c3173d9d70beeb9992722713abfb8c748bc6251d667501ef2b2b1bdf4481555",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "23addbe8416cf14f6356194dc7e6c4a59209b32ee4e965b52e906f934d4f2e95",
+                    "broken_pivot_id": "18955c17d5708e9ef9079121daf33c90d98d0ef1978c228132e9ef7edfcd1e52",
+                    "structure_witness_id": "073d0265b02813e9ed834209df8b6a0958079c8047a3b831649e5891e9659651",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "8fb0348f2856240e716d004a2c50fd8190f00e0f7e51b55fb901b393602f0d3a",
+                    "evidence_fingerprint": "adbca3f8b89be6bc40df92af4bb4dceaf4caa1ac7fb9705484d8149fcbaebe45",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794792300,
+                    "confirmation_time": 1794792600,
+                    "available_at": 1794792600,
+                    "observed_price": 1.1025,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10231,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "current_obs": {
+                "total": 0,
+                "items": []
+              },
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "CANDLE_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "CANDLE_GAP"
+            ],
+            "rejections": {}
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "order_blocks",
+            "ob": {
+              "lookback": 20,
+              "candidate_age": 20,
+              "min_body": 0,
+              "min_break": 0,
+              "min_displacement": 0,
+              "geometry": "wick",
+              "allow_choch": false,
+              "include_context": false,
+              "mitigation": "wick",
+              "min_penetration_pct": 0,
+              "max_age_bars": 250
+            },
+            "structure": {
+              "algorithm_version": 2,
+              "market_schedule": {
+                "kind": "forex_weekly",
+                "sunday_open": "19:00",
+                "timezone": "UTC"
+              },
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "order_blocks",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "allow_choch": false,
+                "candidate_age": 20,
+                "geometry": "wick",
+                "include_context": false,
+                "lookback": 20,
+                "max_age_bars": 250,
+                "min_body": 0,
+                "min_break": 0,
+                "min_displacement": 0,
+                "min_penetration_pct": 0,
+                "mitigation": "wick"
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "19:00",
+                  "timezone": "UTC"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "ob_formations": {
+                "count": 4,
+                "tail": [
+                  {
+                    "ob_id": "2f83f5c075e9cccd579911a50ee5280334ac4f686d133796dbac6bdab80fff73",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "fa0ce1d2c4731199a816b8053b99717cc9c63bad752b5c89326ec951748d5c1f",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "225ff2704c0da8a6c6feccb6e475af3c7cf0cf29f29bc37f8a8e19a1943d7b12",
+                    "broken_pivot_id": "60499d9543780923c881c6ed5db2a824d76eee6e60b8c0666f227f9849a8826a",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "238a6f0d00787145cfca39ee84d5c056dfadb33fe080effe6ee8c0ba10dc8be6",
+                    "evidence_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.10218,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "59a65dffb44c23c485cdb80cba6ac1df0fb3700c1f2ea5ed2616661f7b883a3a",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "fa0ce1d2c4731199a816b8053b99717cc9c63bad752b5c89326ec951748d5c1f",
+                    "formation_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "67f8ad2e7a2a7bc34a271ccd55e73e46b545e9f5c62808b4f109ae2b8ba5c212",
+                    "broken_pivot_id": "23013e086223c7f55751838f80c78bdf5aa55d99aa91a3c447030d149691578d",
+                    "structure_witness_id": "ad9a21295af0bb2215b363b3b505bac1fb5135eb9340accc1814d174a016ffd2",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "0f447535c9f8f685d17b50ff1ecb3e45ed6e0aee13c208d2101d12f78e1b4ae4",
+                    "evidence_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794792000,
+                    "confirmation_time": 1794792300,
+                    "available_at": 1794792300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.1021,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "ob_revisions": {
+                "count": 7,
+                "tail": [
+                  {
+                    "ob_id": "2f83f5c075e9cccd579911a50ee5280334ac4f686d133796dbac6bdab80fff73",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "fa0ce1d2c4731199a816b8053b99717cc9c63bad752b5c89326ec951748d5c1f",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "225ff2704c0da8a6c6feccb6e475af3c7cf0cf29f29bc37f8a8e19a1943d7b12",
+                    "broken_pivot_id": "60499d9543780923c881c6ed5db2a824d76eee6e60b8c0666f227f9849a8826a",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "f585ac58939d4566e0ed5ba842f58d6df9f12aee433367dc981c0872a533a65e",
+                    "evidence_fingerprint": "4988a95f4f1ea717aca0b8710b78cd7656392281ef0da0cc72ce4b96fffcce6e",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794606900,
+                    "confirmation_time": 1794607200,
+                    "available_at": 1794607200,
+                    "observed_price": 1.10239,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10232,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "59a65dffb44c23c485cdb80cba6ac1df0fb3700c1f2ea5ed2616661f7b883a3a",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "fa0ce1d2c4731199a816b8053b99717cc9c63bad752b5c89326ec951748d5c1f",
+                    "formation_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "67f8ad2e7a2a7bc34a271ccd55e73e46b545e9f5c62808b4f109ae2b8ba5c212",
+                    "broken_pivot_id": "23013e086223c7f55751838f80c78bdf5aa55d99aa91a3c447030d149691578d",
+                    "structure_witness_id": "ad9a21295af0bb2215b363b3b505bac1fb5135eb9340accc1814d174a016ffd2",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "5211f134065f29a2bf26fc8456e7af98d7719d90765c4793e48dc1e9b0b62e7a",
+                    "evidence_fingerprint": "ce136ef2a6b20a19811a76d0f88deb0032b1caa6ef26dd09ebf251b80c267ad2",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794792300,
+                    "confirmation_time": 1794792600,
+                    "available_at": 1794792600,
+                    "observed_price": 1.1025,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10231,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "current_obs": {
+                "total": 0,
+                "items": []
+              },
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "CANDLE_GAP",
+                  "STRUCTURE_RESET_AT_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "CANDLE_GAP",
+              "STRUCTURE_RESET_AT_GAP"
+            ],
+            "rejections": {}
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [
+          [
+            "OB invalidated",
+            1794603600,
+            null
+          ],
+          [
+            "OB invalidated",
+            1794606000,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794606900,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794792300,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "101fdc168dfcec34c279f6ff223e3ff7de6fc61a908bc754bd3484f9f0fd70a1"
+      },
+      "renderAfter": {
+        "markers": [
+          [
+            "OB invalidated",
+            1794603600,
+            null
+          ],
+          [
+            "OB invalidated",
+            1794606000,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794606900,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794792300,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "101fdc168dfcec34c279f6ff223e3ff7de6fc61a908bc754bd3484f9f0fd70a1"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.order_blocks.schedules.{source-symbol-feed-basis}.sunday_open",
+    "value": {
+      "label": "Structure Sunday open",
+      "before": {
+        "value": "19:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "17:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "17:00",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "order_blocks",
+            "ob": {
+              "lookback": 20,
+              "candidate_age": 20,
+              "min_body": 0,
+              "min_break": 0,
+              "min_displacement": 0,
+              "geometry": "wick",
+              "allow_choch": false,
+              "include_context": false,
+              "mitigation": "wick",
+              "min_penetration_pct": 0,
+              "max_age_bars": 250
+            },
+            "structure": {
+              "algorithm_version": 2,
+              "market_schedule": {
+                "kind": "forex_weekly",
+                "sunday_open": "19:00",
+                "timezone": "America/New_York"
+              },
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "order_blocks",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "allow_choch": false,
+                "candidate_age": 20,
+                "geometry": "wick",
+                "include_context": false,
+                "lookback": 20,
+                "max_age_bars": 250,
+                "min_body": 0,
+                "min_break": 0,
+                "min_displacement": 0,
+                "min_penetration_pct": 0,
+                "mitigation": "wick"
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "19:00",
+                  "timezone": "America/New_York"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "ob_formations": {
+                "count": 4,
+                "tail": [
+                  {
+                    "ob_id": "d1018d1a166ee8fec3247052bee0e561133ffbf1a194ae5e1bfb69b98bc5be30",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "4053d89297e3d734756cab1e774643d7a68ec62b8662fc6b188c30d9b66b20b2",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "38721784082da4168586575ce38d77c533ac62dca394c0c51a93226d19aae705",
+                    "broken_pivot_id": "bd60c38e7bb04923ea7d91aef279a4c07e018cd4bbaba1d916bdf729c95b46a1",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "0ad6350a2a3c809e38b229f4562956a7d9a770a426bf84fe1e590b3ec0548539",
+                    "evidence_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.10218,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "e7aa796c812bf24729eb5b66ce3caa41529d452ffabc371e37b9bd8264b55222",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "4053d89297e3d734756cab1e774643d7a68ec62b8662fc6b188c30d9b66b20b2",
+                    "formation_fingerprint": "8c3173d9d70beeb9992722713abfb8c748bc6251d667501ef2b2b1bdf4481555",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "23addbe8416cf14f6356194dc7e6c4a59209b32ee4e965b52e906f934d4f2e95",
+                    "broken_pivot_id": "18955c17d5708e9ef9079121daf33c90d98d0ef1978c228132e9ef7edfcd1e52",
+                    "structure_witness_id": "073d0265b02813e9ed834209df8b6a0958079c8047a3b831649e5891e9659651",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "bbe08255f5d90c2717720eaf55baa03a1c88f79d65d2111acb22a7e8346bab03",
+                    "evidence_fingerprint": "8c3173d9d70beeb9992722713abfb8c748bc6251d667501ef2b2b1bdf4481555",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794792000,
+                    "confirmation_time": 1794792300,
+                    "available_at": 1794792300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.1021,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "ob_revisions": {
+                "count": 7,
+                "tail": [
+                  {
+                    "ob_id": "d1018d1a166ee8fec3247052bee0e561133ffbf1a194ae5e1bfb69b98bc5be30",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "4053d89297e3d734756cab1e774643d7a68ec62b8662fc6b188c30d9b66b20b2",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "38721784082da4168586575ce38d77c533ac62dca394c0c51a93226d19aae705",
+                    "broken_pivot_id": "bd60c38e7bb04923ea7d91aef279a4c07e018cd4bbaba1d916bdf729c95b46a1",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "5af2741688c62c7adc1a568acaea373b28c71d4424f62d2490e0ea41b02a98fd",
+                    "evidence_fingerprint": "c3dcf9b508bd28c85d858bd985a2d2b4bbd0e56f43f45d67781835ba56f64993",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794606900,
+                    "confirmation_time": 1794607200,
+                    "available_at": 1794607200,
+                    "observed_price": 1.10239,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10232,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "e7aa796c812bf24729eb5b66ce3caa41529d452ffabc371e37b9bd8264b55222",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "4053d89297e3d734756cab1e774643d7a68ec62b8662fc6b188c30d9b66b20b2",
+                    "formation_fingerprint": "8c3173d9d70beeb9992722713abfb8c748bc6251d667501ef2b2b1bdf4481555",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "23addbe8416cf14f6356194dc7e6c4a59209b32ee4e965b52e906f934d4f2e95",
+                    "broken_pivot_id": "18955c17d5708e9ef9079121daf33c90d98d0ef1978c228132e9ef7edfcd1e52",
+                    "structure_witness_id": "073d0265b02813e9ed834209df8b6a0958079c8047a3b831649e5891e9659651",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "8fb0348f2856240e716d004a2c50fd8190f00e0f7e51b55fb901b393602f0d3a",
+                    "evidence_fingerprint": "adbca3f8b89be6bc40df92af4bb4dceaf4caa1ac7fb9705484d8149fcbaebe45",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794792300,
+                    "confirmation_time": 1794792600,
+                    "available_at": 1794792600,
+                    "observed_price": 1.1025,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10231,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "current_obs": {
+                "total": 0,
+                "items": []
+              },
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "CANDLE_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "CANDLE_GAP"
+            ],
+            "rejections": {}
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "order_blocks",
+            "ob": {
+              "lookback": 20,
+              "candidate_age": 20,
+              "min_body": 0,
+              "min_break": 0,
+              "min_displacement": 0,
+              "geometry": "wick",
+              "allow_choch": false,
+              "include_context": false,
+              "mitigation": "wick",
+              "min_penetration_pct": 0,
+              "max_age_bars": 250
+            },
+            "structure": {
+              "algorithm_version": 2,
+              "market_schedule": {
+                "kind": "forex_weekly",
+                "sunday_open": "17:00",
+                "timezone": "America/New_York"
+              },
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "order_blocks",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "allow_choch": false,
+                "candidate_age": 20,
+                "geometry": "wick",
+                "include_context": false,
+                "lookback": 20,
+                "max_age_bars": 250,
+                "min_body": 0,
+                "min_break": 0,
+                "min_displacement": 0,
+                "min_penetration_pct": 0,
+                "mitigation": "wick"
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "ob_formations": {
+                "count": 4,
+                "tail": [
+                  {
+                    "ob_id": "4debcb80fd72cb028bbd5fe88c7160eefb2cbc2efce243030f34331736eceeff",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "fb486024364404574f2324b69623b536f08c983631bbfc61dd278ee4db82ccd7",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "998b8b32254dd5edb31c83fb58499c549f462b6e18a32996ea9f354f095d13c3",
+                    "broken_pivot_id": "c3b95fb48085b5b6ddb0fa6c2f1b792ebd817f1a5228fce45aaf5cd2173dc7d7",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "90ab286da543e31aeab44b099f9a8db502270b57b5eaa9abb354a9e2ed1f6bc8",
+                    "evidence_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.10218,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "9dfe2f92cd03697e566b3ffe98b51a0c0fde33b24f636bf71498d688d2877a01",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "fb486024364404574f2324b69623b536f08c983631bbfc61dd278ee4db82ccd7",
+                    "formation_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "72b8fdef8f8ac2f6885082562187eddbc6d2ed560d3f3177442058a758ff4513",
+                    "broken_pivot_id": "2fe484570f602568ec0a7a9c5e990762de8e55db61ffa709fb875f0b24021b63",
+                    "structure_witness_id": "ad9a21295af0bb2215b363b3b505bac1fb5135eb9340accc1814d174a016ffd2",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "67b5c76d88c8919389941685998b009679df05df0976c174f7b735cafe766e90",
+                    "evidence_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794792000,
+                    "confirmation_time": 1794792300,
+                    "available_at": 1794792300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.1021,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "ob_revisions": {
+                "count": 7,
+                "tail": [
+                  {
+                    "ob_id": "4debcb80fd72cb028bbd5fe88c7160eefb2cbc2efce243030f34331736eceeff",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "fb486024364404574f2324b69623b536f08c983631bbfc61dd278ee4db82ccd7",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "998b8b32254dd5edb31c83fb58499c549f462b6e18a32996ea9f354f095d13c3",
+                    "broken_pivot_id": "c3b95fb48085b5b6ddb0fa6c2f1b792ebd817f1a5228fce45aaf5cd2173dc7d7",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "3ee5ce4d3bd82cc7143a15c62fcfe82dd1ad196c287942d633c8de82e70ab969",
+                    "evidence_fingerprint": "c2c18af6a51f3531f88e6d42dfb6f0cd21c071b5f862fc86d1d7a769a4dfb698",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794606900,
+                    "confirmation_time": 1794607200,
+                    "available_at": 1794607200,
+                    "observed_price": 1.10239,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10232,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "9dfe2f92cd03697e566b3ffe98b51a0c0fde33b24f636bf71498d688d2877a01",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "fb486024364404574f2324b69623b536f08c983631bbfc61dd278ee4db82ccd7",
+                    "formation_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "72b8fdef8f8ac2f6885082562187eddbc6d2ed560d3f3177442058a758ff4513",
+                    "broken_pivot_id": "2fe484570f602568ec0a7a9c5e990762de8e55db61ffa709fb875f0b24021b63",
+                    "structure_witness_id": "ad9a21295af0bb2215b363b3b505bac1fb5135eb9340accc1814d174a016ffd2",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "887b23b11ee3306b066e2b232eece45c12cf34557aa9bdd325f978899716230a",
+                    "evidence_fingerprint": "8c68734777ed9be12c03a397925bd6ca2254eeb99600257b30f57a2968ba60fe",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794792300,
+                    "confirmation_time": 1794792600,
+                    "available_at": 1794792600,
+                    "observed_price": 1.1025,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10231,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "current_obs": {
+                "total": 0,
+                "items": []
+              },
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "CANDLE_GAP",
+                  "STRUCTURE_RESET_AT_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "CANDLE_GAP",
+              "STRUCTURE_RESET_AT_GAP"
+            ],
+            "rejections": {}
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [
+          [
+            "OB invalidated",
+            1794603600,
+            null
+          ],
+          [
+            "OB invalidated",
+            1794606000,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794606900,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794792300,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "101fdc168dfcec34c279f6ff223e3ff7de6fc61a908bc754bd3484f9f0fd70a1"
+      },
+      "renderAfter": {
+        "markers": [
+          [
+            "OB invalidated",
+            1794603600,
+            null
+          ],
+          [
+            "OB invalidated",
+            1794606000,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794606900,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794792300,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "101fdc168dfcec34c279f6ff223e3ff7de6fc61a908bc754bd3484f9f0fd70a1"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.order_blocks.schedules.{source-symbol-feed-basis}.friday_close",
+    "value": {
+      "label": "Structure Friday close",
+      "before": {
+        "value": "17:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "18:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "18:00",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "order_blocks",
+            "ob": {
+              "lookback": 20,
+              "candidate_age": 20,
+              "min_body": 0,
+              "min_break": 0,
+              "min_displacement": 0,
+              "geometry": "wick",
+              "allow_choch": false,
+              "include_context": false,
+              "mitigation": "wick",
+              "min_penetration_pct": 0,
+              "max_age_bars": 250
+            },
+            "structure": {
+              "algorithm_version": 2,
+              "market_schedule": {
+                "kind": "forex_weekly",
+                "sunday_open": "19:00",
+                "timezone": "America/New_York"
+              },
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "order_blocks",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "allow_choch": false,
+                "candidate_age": 20,
+                "geometry": "wick",
+                "include_context": false,
+                "lookback": 20,
+                "max_age_bars": 250,
+                "min_body": 0,
+                "min_break": 0,
+                "min_displacement": 0,
+                "min_penetration_pct": 0,
+                "mitigation": "wick"
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "19:00",
+                  "timezone": "America/New_York"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "ob_formations": {
+                "count": 4,
+                "tail": [
+                  {
+                    "ob_id": "d1018d1a166ee8fec3247052bee0e561133ffbf1a194ae5e1bfb69b98bc5be30",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "4053d89297e3d734756cab1e774643d7a68ec62b8662fc6b188c30d9b66b20b2",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "38721784082da4168586575ce38d77c533ac62dca394c0c51a93226d19aae705",
+                    "broken_pivot_id": "bd60c38e7bb04923ea7d91aef279a4c07e018cd4bbaba1d916bdf729c95b46a1",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "0ad6350a2a3c809e38b229f4562956a7d9a770a426bf84fe1e590b3ec0548539",
+                    "evidence_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.10218,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "e7aa796c812bf24729eb5b66ce3caa41529d452ffabc371e37b9bd8264b55222",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "4053d89297e3d734756cab1e774643d7a68ec62b8662fc6b188c30d9b66b20b2",
+                    "formation_fingerprint": "8c3173d9d70beeb9992722713abfb8c748bc6251d667501ef2b2b1bdf4481555",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "23addbe8416cf14f6356194dc7e6c4a59209b32ee4e965b52e906f934d4f2e95",
+                    "broken_pivot_id": "18955c17d5708e9ef9079121daf33c90d98d0ef1978c228132e9ef7edfcd1e52",
+                    "structure_witness_id": "073d0265b02813e9ed834209df8b6a0958079c8047a3b831649e5891e9659651",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "bbe08255f5d90c2717720eaf55baa03a1c88f79d65d2111acb22a7e8346bab03",
+                    "evidence_fingerprint": "8c3173d9d70beeb9992722713abfb8c748bc6251d667501ef2b2b1bdf4481555",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794792000,
+                    "confirmation_time": 1794792300,
+                    "available_at": 1794792300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.1021,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "ob_revisions": {
+                "count": 7,
+                "tail": [
+                  {
+                    "ob_id": "d1018d1a166ee8fec3247052bee0e561133ffbf1a194ae5e1bfb69b98bc5be30",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "4053d89297e3d734756cab1e774643d7a68ec62b8662fc6b188c30d9b66b20b2",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "38721784082da4168586575ce38d77c533ac62dca394c0c51a93226d19aae705",
+                    "broken_pivot_id": "bd60c38e7bb04923ea7d91aef279a4c07e018cd4bbaba1d916bdf729c95b46a1",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "5af2741688c62c7adc1a568acaea373b28c71d4424f62d2490e0ea41b02a98fd",
+                    "evidence_fingerprint": "c3dcf9b508bd28c85d858bd985a2d2b4bbd0e56f43f45d67781835ba56f64993",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794606900,
+                    "confirmation_time": 1794607200,
+                    "available_at": 1794607200,
+                    "observed_price": 1.10239,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10232,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "e7aa796c812bf24729eb5b66ce3caa41529d452ffabc371e37b9bd8264b55222",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "4053d89297e3d734756cab1e774643d7a68ec62b8662fc6b188c30d9b66b20b2",
+                    "formation_fingerprint": "8c3173d9d70beeb9992722713abfb8c748bc6251d667501ef2b2b1bdf4481555",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "23addbe8416cf14f6356194dc7e6c4a59209b32ee4e965b52e906f934d4f2e95",
+                    "broken_pivot_id": "18955c17d5708e9ef9079121daf33c90d98d0ef1978c228132e9ef7edfcd1e52",
+                    "structure_witness_id": "073d0265b02813e9ed834209df8b6a0958079c8047a3b831649e5891e9659651",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "8fb0348f2856240e716d004a2c50fd8190f00e0f7e51b55fb901b393602f0d3a",
+                    "evidence_fingerprint": "adbca3f8b89be6bc40df92af4bb4dceaf4caa1ac7fb9705484d8149fcbaebe45",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794792300,
+                    "confirmation_time": 1794792600,
+                    "available_at": 1794792600,
+                    "observed_price": 1.1025,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10231,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "current_obs": {
+                "total": 0,
+                "items": []
+              },
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "CANDLE_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "CANDLE_GAP"
+            ],
+            "rejections": {}
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "order_blocks",
+            "ob": {
+              "lookback": 20,
+              "candidate_age": 20,
+              "min_body": 0,
+              "min_break": 0,
+              "min_displacement": 0,
+              "geometry": "wick",
+              "allow_choch": false,
+              "include_context": false,
+              "mitigation": "wick",
+              "min_penetration_pct": 0,
+              "max_age_bars": 250
+            },
+            "structure": {
+              "algorithm_version": 2,
+              "market_schedule": {
+                "kind": "forex_weekly",
+                "sunday_open": "19:00",
+                "timezone": "America/New_York",
+                "friday_close": "18:00"
+              },
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "order_blocks",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "allow_choch": false,
+                "candidate_age": 20,
+                "geometry": "wick",
+                "include_context": false,
+                "lookback": 20,
+                "max_age_bars": 250,
+                "min_body": 0,
+                "min_break": 0,
+                "min_displacement": 0,
+                "min_penetration_pct": 0,
+                "mitigation": "wick"
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "18:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "19:00",
+                  "timezone": "America/New_York"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "ob_formations": {
+                "count": 4,
+                "tail": [
+                  {
+                    "ob_id": "bc5fe4ee1aa6e064a593bc92ea2e665b4dd052c0a5fd87ae045d3a7d2f259359",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "803da0a924fc19560a5f4f2f10f62c6a52ba7c93e3c7ee348ec00ee75f4a8da6",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "843474f8671775e1a0705db22a4b3f70d2585e61b4522db0bb92b99478bd1c66",
+                    "broken_pivot_id": "b6f2d0c1299856d2e7f63003609b0c21db59d29ade624714eac372e1d997465c",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "6f10b5c4192b8647d3acc1c8744a85b56c9f135e43354b2241a17f7a99a1da7c",
+                    "evidence_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.10218,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "ce04a822765567d6a25646c6f0442d972132594f258555f907c500b507f0a74d",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "803da0a924fc19560a5f4f2f10f62c6a52ba7c93e3c7ee348ec00ee75f4a8da6",
+                    "formation_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "c4a62f61f868a67ce801b7e325a88526699edd27d7750e245319c085d9df98e3",
+                    "broken_pivot_id": "82495f39fbc39860fac950c519422aa7c6e03f8d61e6a3f7c077c26fa9230e2f",
+                    "structure_witness_id": "ad9a21295af0bb2215b363b3b505bac1fb5135eb9340accc1814d174a016ffd2",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "58198822cbbde965f14ed74943da6c6481780d49fb41b10fb3d31c14fdd2aaf6",
+                    "evidence_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_BOS",
+                    "revision": 1,
+                    "observation_time": 1794792000,
+                    "confirmation_time": 1794792300,
+                    "available_at": 1794792300,
+                    "observed_price": null,
+                    "mitigation_pct": 0,
+                    "remaining_lower": 1.1021,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "ob_revisions": {
+                "count": 7,
+                "tail": [
+                  {
+                    "ob_id": "bc5fe4ee1aa6e064a593bc92ea2e665b4dd052c0a5fd87ae045d3a7d2f259359",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "803da0a924fc19560a5f4f2f10f62c6a52ba7c93e3c7ee348ec00ee75f4a8da6",
+                    "formation_fingerprint": "6f4489f61846fbfaabc389a77a4ee1feb1e075183b35f75b986ef0085d4434b9",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "eb5a890ffaca8a2327e1bc7dc788da28ca253a6b87ae7c292dff32c6b7c9193e",
+                    "candidate_time": 1794605400,
+                    "candidate_available_at": 1794605700,
+                    "candidate_ohlc": [
+                      1.10226,
+                      1.10232,
+                      1.10218,
+                      1.1023
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.10218,
+                    "upper": 1.10232,
+                    "bos_id": "843474f8671775e1a0705db22a4b3f70d2585e61b4522db0bb92b99478bd1c66",
+                    "broken_pivot_id": "b6f2d0c1299856d2e7f63003609b0c21db59d29ade624714eac372e1d997465c",
+                    "structure_witness_id": "95cef7007319ddd8625755c92c0e6394c6ca851ac521192fbd15375ae9e966d0",
+                    "break_type": "BOS",
+                    "break_time": 1794606000,
+                    "break_price": 1.102,
+                    "level_price": 1.10202,
+                    "bos_confirmation_time": 1794606300,
+                    "bos_available_at": 1794606300,
+                    "first_visibility_time": 1794606300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "c52c422d6c9be52b19d9b7ea1fb9a6fda2ff8d9d5832418532c771fc4c6164e8",
+                    "evidence_fingerprint": "fbd23ec60dd361254922037f5c223cd5ad91792f92b1433569809b465b9c53f0",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794606900,
+                    "confirmation_time": 1794607200,
+                    "available_at": 1794607200,
+                    "observed_price": 1.10239,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10232,
+                    "remaining_upper": 1.10232
+                  },
+                  {
+                    "ob_id": "ce04a822765567d6a25646c6f0442d972132594f258555f907c500b507f0a74d",
+                    "direction": "BEARISH",
+                    "break_direction": "BEARISH",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 1,
+                    "structure_version": 2,
+                    "configuration_fingerprint": "803da0a924fc19560a5f4f2f10f62c6a52ba7c93e3c7ee348ec00ee75f4a8da6",
+                    "formation_fingerprint": "dd3e399659def97fa6635e0e8c8fea5ac78eb3457b9e4374dbc358bd8e597a13",
+                    "provenance_id": "eda29ee6e82b4830579057cfa4a7218d7a0e308f2a52e16f93dd05465f1e0c51",
+                    "candidate_id": "b0a58cdf0226893f66130df95a82ac4176e28517123e7007ee89eb2b385b9cb3",
+                    "candidate_time": 1794790800,
+                    "candidate_available_at": 1794791100,
+                    "candidate_ohlc": [
+                      1.10227,
+                      1.10231,
+                      1.1021,
+                      1.10231
+                    ],
+                    "geometry": "wick",
+                    "lower": 1.1021,
+                    "upper": 1.10231,
+                    "bos_id": "c4a62f61f868a67ce801b7e325a88526699edd27d7750e245319c085d9df98e3",
+                    "broken_pivot_id": "82495f39fbc39860fac950c519422aa7c6e03f8d61e6a3f7c077c26fa9230e2f",
+                    "structure_witness_id": "ad9a21295af0bb2215b363b3b505bac1fb5135eb9340accc1814d174a016ffd2",
+                    "break_type": "BOS",
+                    "break_time": 1794792000,
+                    "break_price": 1.10186,
+                    "level_price": 1.10198,
+                    "bos_confirmation_time": 1794792300,
+                    "bos_available_at": 1794792300,
+                    "first_visibility_time": 1794792300,
+                    "context": {
+                      "fvg": null,
+                      "liquidity_sweep": null,
+                      "status": "NOT_REQUESTED"
+                    },
+                    "id": "df15345e448e5d321c1a5a23ab6900a84ec189d229a0a4213ae0a5e1c8fd4263",
+                    "evidence_fingerprint": "e9151e303d6e5e207929dd3562e75abf74e3e5798884a8001bf2b95bd33129a8",
+                    "state": "FULLY_MITIGATED",
+                    "reason": "OBSERVED_FULL_DEPTH",
+                    "revision": 2,
+                    "observation_time": 1794792300,
+                    "confirmation_time": 1794792600,
+                    "available_at": 1794792600,
+                    "observed_price": 1.1025,
+                    "mitigation_pct": 100,
+                    "remaining_lower": 1.10231,
+                    "remaining_upper": 1.10231
+                  }
+                ]
+              },
+              "current_obs": {
+                "total": 0,
+                "items": []
+              },
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "CANDLE_GAP",
+                  "STRUCTURE_RESET_AT_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "CANDLE_GAP",
+              "STRUCTURE_RESET_AT_GAP"
+            ],
+            "rejections": {}
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [
+          [
+            "OB invalidated",
+            1794603600,
+            null
+          ],
+          [
+            "OB invalidated",
+            1794606000,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794606900,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794792300,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "101fdc168dfcec34c279f6ff223e3ff7de6fc61a908bc754bd3484f9f0fd70a1"
+      },
+      "renderAfter": {
+        "markers": [
+          [
+            "OB invalidated",
+            1794603600,
+            null
+          ],
+          [
+            "OB invalidated",
+            1794606000,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794606900,
+            null
+          ],
+          [
+            "OB fully mitigated",
+            1794792300,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "101fdc168dfcec34c279f6ff223e3ff7de6fc61a908bc754bd3484f9f0fd70a1"
+      }
+    }
+  },
+  {
+    "topic": "completed",
+    "value": {
+      "events": 13,
+      "browser": "159.0.8154.6"
+    }
+  }
+]

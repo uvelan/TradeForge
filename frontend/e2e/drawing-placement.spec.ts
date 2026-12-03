@@ -1,3 +1,4 @@
+import { drawingLayer, selectedDrawing, selectDrawing } from './drawing-layers.mjs';
 import {expect,test,type Locator,type Page} from "@playwright/test";
 
 test.use({trace:"on"});
@@ -58,12 +59,12 @@ test("touch places a horizontal drawing and its persisted anchor can be edited",
     await page.touchscreen.tap(a.x,a.y);
     await expect(page.getByText('Drawing toolbox ('+(prior+1)+')',{exact:true})).toBeVisible();
     await expect.poll(()=>coloredPixels(canvas,[85,217,181])).toBeGreaterThan(0);
-    const id=await page.getByLabel("Select drawing").inputValue();
-    await page.getByLabel("Select drawing").selectOption("");
+    const id=await selectedDrawing(page).getAttribute("data-drawing-id");
+    await selectedDrawing(page).click();
     await canvas.evaluate(element=>element.scrollIntoView({block:"center",inline:"center"}));
     const hit=(await canvas.boundingBox())!;
     await page.mouse.click(hit.x+hit.width*.48,hit.y+hit.height*.50);
-    await expect(page.getByLabel("Select drawing")).toHaveValue(id);
+    await expect(selectedDrawing(page)).toHaveAttribute("data-drawing-id", id);
     await page.getByRole("button",{name:"Set anchor 1",exact:true}).click();
     await canvas.evaluate(element=>element.scrollIntoView({block:"center",inline:"center"}));
     const box=(await canvas.boundingBox())!;
@@ -73,7 +74,7 @@ test("touch places a horizontal drawing and its persisted anchor can be edited",
     const edited=saved.items.find((item:{id:string})=>item.id===id);
     await page.reload();
     await expect(page.getByLabel("Drawing tool", {exact:true})).toBeVisible();
-    await expect(page.getByLabel("Select drawing").locator('option[value="'+id+'"]')).toContainText(edited.anchors[0].price);
+    await expect(drawingLayer(page, id)).toHaveAttribute("title", new RegExp(edited.anchors[0].price));
   }finally{await context.close();}
 });
 
@@ -150,7 +151,7 @@ test("a stale drawing save reports 409 and reload preserves the competing scene"
   await expect(page.getByRole("button",{name:"Reload drawings"})).toBeVisible();
   await page.getByRole("button",{name:"Reload drawings"}).click();
   await expect(page.getByText('Drawing toolbox ('+(prior+1)+')',{exact:true})).toBeVisible();
-  await expect(page.getByLabel("Select drawing").locator('option[value="'+other.id+'"]')).toHaveCount(1);
+  await expect(drawingLayer(page, other.id)).toHaveCount(1);
 });
 
 test("blank chart space and a secondary plot cannot save into the primary scope",async ({page})=>{
@@ -227,11 +228,11 @@ for(const {kind,points} of placementCases){
     const item=placed.items.at(-1)!;
     expect(item.kind).toBe(kind);
     expect(item.anchors).toHaveLength(points.length);
-    await expect(page.getByLabel("Select drawing")).toHaveValue(item.id);
-    await page.getByLabel("Select drawing").selectOption("");
+    await expect(selectedDrawing(page)).toHaveAttribute("data-drawing-id", item.id);
+    await selectedDrawing(page).click();
     // The corner/endpoint is on the primitive stroke. Click the visible shape, then use the existing edit control.
     await clickPlot(page,...points[0] as [number,number]);
-    await expect(page.getByLabel("Select drawing")).toHaveValue(item.id);
+    await expect(selectedDrawing(page)).toHaveAttribute("data-drawing-id", item.id);
     let previous=placed;
     for(const [index,[x,y]] of points.entries()){
       await page.getByRole("button",{name:"Set anchor "+(index+1),exact:true}).click();
@@ -253,7 +254,7 @@ for(const {kind,points} of placementCases){
     await page.reload();
     expect(await (await reloaded).json()).toEqual(previous);
     await expect(page.getByLabel("Drawing tool", {exact:true})).toBeVisible();
-    await expect(page.getByLabel("Select drawing").locator('option[value="'+item.id+'"]')).toHaveCount(1);
+    await expect(drawingLayer(page, item.id)).toHaveCount(1);
   });
 }
 
@@ -316,7 +317,7 @@ test("previews and saves both position directions and rejects an invalid edit",a
   expect(await (await reloaded).json()).toEqual(expectedScene);
   await expect(page.getByLabel("Drawing tool", {exact:true})).toBeVisible();
   for(const id of createdIds)
-    await expect(page.getByLabel("Select drawing").locator('option[value="'+id+'"]')).toHaveCount(1);
+    await expect(drawingLayer(page, id)).toHaveCount(1);
 });
 
 test("releases pointer ownership on candle refresh and scope remount",async ({page},info)=>{
@@ -531,6 +532,7 @@ test("a horizontal drawing drag uses the release candle and price after zoom and
   await expect(page.getByLabel("Comparison placement")).toHaveValue("Overlay");
   await page.getByLabel("Chart layout",{exact:true}).selectOption("2");
   await page.setViewportSize({width:1536,height:900});
+  await page.locator(".primary-chart").getByRole("button",{name:"Chart legend",expanded:false}).click();
   expect((await primaryPlot(page)).leftWidth).toBeGreaterThan(0);
   const middle=await plotPoint(page,.55,.48);
   await page.mouse.move(middle.x,middle.y);
@@ -635,9 +637,9 @@ test("Escape cancels all armed modes and an active drag cannot complete in a rep
     async()=>{await page.getByRole("button",{name:"Draw",exact:true}).click();await clickPlot(page,.43,.4);},
     async()=>{
       // The preceding empty chart click now deliberately deselects the drawing.
-      const select=page.getByLabel("Select drawing");
-      await expect(select).toHaveValue("");
-      await select.selectOption(saved.items.at(-1)!.id);
+
+      await expect(selectedDrawing(page)).toHaveCount(0);
+      await selectDrawing(page, saved.items.at(-1)!.id);
       await page.getByRole("button",{name:"Set anchor 2",exact:true}).click();
     },
     async()=>{await page.getByRole("button",{name:"Select plan levels",exact:true}).click();await clickPlot(page,.5,.41);},

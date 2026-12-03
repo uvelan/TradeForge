@@ -1,3 +1,4 @@
+import { drawingLayer } from './drawing-layers.mjs';
 import { expect, test } from "@playwright/test";
 
 test("desktop panels resize via drag and keyboard, dock left/right, collapse/restore/reset, clamp to viewport, and preserve chart on phone", async ({ page }) => {
@@ -95,7 +96,7 @@ test("desktop panels resize via drag and keyboard, dock left/right, collapse/res
   await expect(splitter).toBeVisible();
   await expect(page.locator(".cutoff-readout time")).toHaveAttribute("datetime", cutoffIso);
   await expect(page.locator(".archive-replay-readout time").first()).toHaveAttribute("datetime", inspectedIso);
-  await expect(page.getByLabel("Select drawing").locator('option[value="00000000-0000-4000-8000-000000000123"]')).toHaveCount(1);
+  await expect(drawingLayer(page, '00000000-0000-4000-8000-000000000123')).toHaveCount(1);
 
   const initialCore = (await core.boundingBox())!;
   const initialDock = (await dock.boundingBox())!;
@@ -179,7 +180,7 @@ test("desktop panels resize via drag and keyboard, dock left/right, collapse/res
   const phoneChart = await page.getByRole("region", { name: "Primary chart" }).boundingBox();
   expect(phoneChart!.width).toBeGreaterThan(220);
   expect(phoneChart!.x + phoneChart!.width).toBeLessThanOrEqual(390);
-  await expect(page.getByLabel("Select drawing").locator('option[value="00000000-0000-4000-8000-000000000123"]')).toHaveCount(1);
+  await expect(drawingLayer(page, '00000000-0000-4000-8000-000000000123')).toHaveCount(1);
 
   await page.getByRole("button", { name: "Inspect evidence" }).click();
   await expect(page.locator(".cutoff-readout time")).toHaveAttribute("datetime", cutoffIso);

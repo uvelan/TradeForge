@@ -1,0 +1,14 @@
+# Final evaluator closeout, 2 December 2026
+
+The final inventory contains 771 unique IDs. Every row had evidence or a gap reason and every referenced evidence file resolved. Coverage is 490 runtime exercised, 241 partial and 40 source only. Behavior is 596 pass, 19 fail and 156 indeterminate. These counts supersede the interim inventory snapshot in the initial blind-evaluation ledger. [Canonical inventory](../coordinator/inventory/inventory.csv)
+
+| Category | Coverage | Behavior |
+|---|---|---|
+| 166 API operations | 144 runtime exercised, 22 partial | 81 pass, 3 fail, 82 indeterminate |
+| 341 distinct settings | 306 runtime exercised, 35 partial | 314 pass, 7 fail, 20 indeterminate |
+
+An HTTP response alone does not establish successful domain behavior. In the final cross-feature settings sample, independently inspecting the strategy policy receipt confirmed the weekly calendar timezone Europe/London, Sunday open 22:15 and Friday close 21:45 in both submitted and persisted definitions. The separate continuous-calendar draft persisted kind continuous. These outcomes establish draft configuration and persistence; they do not prove an execution outcome under that calendar. [Saved setting receipts](../workflow/policy-settings/receipt.json)
+
+**Rolling CRT passed within the tested scope.** Independently compared the 36 expected and observed projections; each was equal with HTTP 200. The browser verification retained 27 matching chart projections. Stepping backward from 04:05 to 04:00 showed the 02:00 and 03:00 origins, then 03:55 restored 01:00 and 02:00. Advancing to 04:00 restored 02:00 and 03:00, unchanged at 04:05. This demonstrates reversible cap-two replacement without stale projected zones in this case. Capacities two and three, fixed anchor and clipped-history control are covered in the API study. The high penetration threshold holds sweeps constant and confines the finding to reference formation, geometry and replacement. [HTTP results](../comparison/rolling/observed.json) · [Chart projections](../chart/rolling/verified-rendering.json) · [Actual backward/forward operations](../chart/rolling/boundary-step-observations.json)
+
+**No additional P0 or P1.** The two independently reproduced P1 findings remain the extra OHLC holding candle and false-zero provisional SMT legend in replay. Genuine recorded arrival timing, provider-native higher-timeframe CRT calculations, positive prior-week drawing through ordinary raw MT5 import and unreadable dense annotation ownership remain material limits. The positive weekly calculation is established only on externally normalized inputs. Setting-specific evidence varies between saved values, validation and demonstrated resulting behavior. Exhaustive adverse states, field combinations and populated navigation are outside the verified scope. [Original decisions](decisions.md) · [Supplement](supplement.md) · [Weekly and pane adjudication](week.md)

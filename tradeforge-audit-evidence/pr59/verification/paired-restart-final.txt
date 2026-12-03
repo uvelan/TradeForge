@@ -1,0 +1,39 @@
+
+> e2e
+> playwright test --config playwright.comparison.config.ts --retries=0 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-ab45ttsc
+
+[WebServer] INFO:     Started server process [12744]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8524 (Press CTRL+C to quit)
+[WebServer] (node:26636) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:19220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 comparison-e2e\recorded-pair.spec.ts:14:1 › verified local M5 comparison follows the selected instruments and frozen cutoff (18.0s)
+
+  1 passed (26.8s)
+
+> e2e
+> playwright test --config playwright.comparison.config.ts --retries=0 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-ab45ttsc
+
+[WebServer] INFO:     Started server process [31536]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8524 (Press CTRL+C to quit)
+[WebServer] (node:31184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:27496) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 comparison-e2e\reopen.spec.ts:5:1 › saved lessons reopen with the same ordered archives and image after API restart (2.3s)
+
+  1 passed (9.0s)
+Retrospective 7c34a70f68161c9313c8402eb8e198c5497495a747e8c80e3922806e98a8cd27 1794548700 1794607200 fbbe875830e8ac2f2cd740908fcfb3aaa2a5ef0d4e37bac4217cca6b305b0fd0
+d0c833f511c1ba0ee23737fa13af0a6eba39c1f36f41fe99c37c1ef2719caf2f 1129306d61fe501ae4465c559b179494fe60305c420f87084f7ecdd1acbe412e 1794578700 [('primary', 'EURUSD', 1.10527), ('comparison', 'GBPUSD', 1.32318)]
+76e6c377181f5ddf939ea15fdc4a6085458c47be5a12fd88ab469fac9c5f2757 c1e5cd353635d0cfb36dadc93ee583a30a870fef291af0a0f6ede29c0e541bb1 1794578700 [('primary', 'GBPUSD', 1.32318), ('comparison', 'EURUSD', 1.10527)]

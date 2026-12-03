@@ -17,7 +17,7 @@ from pydantic import BaseModel,Field, model_validator
 import httpx
 from . import binance
 from .db import initialize, rows, one, transaction, utc_now
-from .market import mt5_connection, mt5_rates, mt5_recent_deals,mt5_quote,mt5_symbols,demo_candles,BASE,FRAME_MIN
+from .market import mt5_connection, mt5_rates, mt5_recent_deals,mt5_quote,mt5_depth,mt5_symbols,demo_candles,BASE,FRAME_MIN
 from .mt5_stream import mt5_stream_hub
 from .storage import write_partition, read_partition
 from .historical_import import import_bi5
@@ -159,6 +159,16 @@ def quote(symbol:str='EURUSD',source:str='DEMO'):
     except (RuntimeError,ValueError) as ex:raise HTTPException(503,str(ex)) from ex
 
 
+@app.get('/api/market/mt5/depth')
+def broker_depth(symbol: str = Query(min_length=1, max_length=64)):
+    if not symbol.strip():
+        raise HTTPException(422, "Provide a broker instrument")
+    try:
+        return mt5_depth(symbol)
+    except RuntimeError as error:
+        raise HTTPException(503, str(error)) from error
+
+
 @app.get('/api/market/mt5/symbols')
 def broker_symbols():
     try:
@@ -198,7 +208,7 @@ async def stream_mt5_market(
 
 
 @app.get('/api/trades')
-def trades():return list_trades()
+def trades(pre_trade_eligible: bool = False):return list_trades(pre_trade_eligible)
 
 
 @app.post('/api/trades',status_code=201)
@@ -293,6 +303,12 @@ def journal():return journal_list()
 
 @app.post('/api/journal',status_code=201)
 def new_journal(entry:JournalInput):return journal_add(entry)
+
+
+@app.get('/api/journal/trade-decisions')
+def journal_trade_decisions(limit: int = Query(200, ge=1, le=200),
+                            before: str | None = Query(None, min_length=1, max_length=80)):
+    return domain.trade_journal_page(limit, before)
 
 
 @app.get('/api/journal/download')
@@ -488,7 +504,7 @@ def calculate_backtest(request: BacktestRequest):
     except (ValueError, RuntimeError, OSError, KeyError) as error:
         raise HTTPException(422, str(error)) from error
     result.update({'source':source,'synthetic':m['synthetic'],'symbol':symbol,'timeframe':timeframe})
-    return {"schema_version":1,"engine_version":1,"parameters":request.model_dump(mode="json"),
+    return {"schema_version":1,"engine_version":2,"parameters":request.model_dump(mode="json"),
             "market":m,"result":result}
 
 

@@ -1,0 +1,58 @@
+[
+  {
+    "name": "summer before",
+    "iso": "2026-07-06T06:59:20Z",
+    "chartBefore": "Kill zone · 08:00–10:00 Europe/London · Upcoming",
+    "matrixText": "ACTIVE KILL ZONE\nInter-Session\nSTANDBY\nWall clock 06:59 UTC · 12:29 IST",
+    "replay": "1 / 1 2026-07-06T06:59:20.000Z"
+  },
+  {
+    "name": "summer open",
+    "iso": "2026-07-06T07:00:00Z",
+    "chartBefore": "Kill zone · 08:00–10:00 Europe/London · Active",
+    "matrixText": "ACTIVE KILL ZONE\nLondon\nACTIVE\n08:00 London · 08:00–10:00 Europe/London · Wall clock 07:00 UTC · 12:30 IST",
+    "replay": "1 / 1 2026-07-06T07:00:00.000Z"
+  },
+  {
+    "name": "summer close",
+    "iso": "2026-07-06T09:00:00Z",
+    "chartBefore": "Kill zone · 08:00–10:00 Europe/London · Ended",
+    "matrixText": "ACTIVE KILL ZONE\nInter-Session\nSTANDBY\nWall clock 09:00 UTC · 14:30 IST",
+    "replay": "1 / 1 2026-07-06T09:00:00.000Z"
+  },
+  {
+    "name": "winter open",
+    "iso": "2026-11-13T08:00:00Z",
+    "chartBefore": "Kill zone · 08:00–10:00 Europe/London · Active",
+    "matrixText": "ACTIVE KILL ZONE\nLondon\nACTIVE\n08:00 London · 08:00–10:00 Europe/London · Wall clock 08:00 UTC · 13:30 IST",
+    "replay": "1 / 1 2026-11-13T08:00:00.000Z"
+  },
+  {
+    "name": "DST mismatch New York",
+    "iso": "2026-03-16T12:00:00Z",
+    "chartBefore": "Kill zone · 08:00–10:00 America/New_York · Active",
+    "matrixText": "ACTIVE KILL ZONE\nNew York\nACTIVE\n08:00 New York · 08:00–10:00 America/New_York · Wall clock 12:00 UTC · 17:30 IST",
+    "replay": "1 / 1 2026-03-16T12:00:00.000Z"
+  },
+  {
+    "name": "DST mismatch London",
+    "iso": "2026-03-16T09:00:00Z",
+    "chartBefore": "Kill zone · 08:00–10:00 Europe/London · Active",
+    "matrixText": "ACTIVE KILL ZONE\nLondon\nACTIVE\n09:00 London · 08:00–10:00 Europe/London · Wall clock 09:00 UTC · 14:30 IST",
+    "replay": "1 / 1 2026-03-16T09:00:00.000Z"
+  },
+  {
+    "name": "Saturday",
+    "iso": "2026-07-11T07:30:00Z",
+    "chartBefore": "Kill zone · Closed",
+    "matrixText": "ACTIVE KILL ZONE\nInter-Session\nSTANDBY\nWall clock 07:30 UTC · 13:00 IST",
+    "replay": "1 / 1 2026-07-11T07:30:00.000Z"
+  },
+  {
+    "name": "custom London",
+    "iso": "2026-07-06T08:00:00Z",
+    "chartBefore": "Kill zone · 09:00–11:00 Europe/London · Active",
+    "matrixText": "ACTIVE KILL ZONE\nLondon\nACTIVE\n09:00 London · 09:00–11:00 Europe/London · Wall clock 08:00 UTC · 13:30 IST",
+    "replay": "1 / 1 2026-07-06T08:00:00.000Z"
+  }
+]

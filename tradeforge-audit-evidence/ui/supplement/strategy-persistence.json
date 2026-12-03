@@ -1,0 +1,480 @@
+{
+  "browser": "159.0.8154.6",
+  "checks": [
+    {
+      "id": "STRAT-SET.CRT.daily_timezone",
+      "key": "daily_timezone",
+      "before": "UTC",
+      "expected": "Etc/UTC",
+      "after": "Etc/UTC",
+      "persisted": "Etc/UTC",
+      "producerId": "indicator-4604e4ee"
+    },
+    {
+      "id": "STRAT-SET.CRT.daily_boundary",
+      "key": "daily_boundary",
+      "before": "00:00",
+      "expected": "12:00",
+      "after": "12:00",
+      "persisted": "12:00",
+      "producerId": "indicator-4604e4ee"
+    },
+    {
+      "id": "STRAT-SET.CRT.max_ranges",
+      "key": "max_ranges",
+      "before": 2,
+      "expected": 3,
+      "after": "3",
+      "persisted": 3,
+      "producerId": "indicator-4604e4ee"
+    },
+    {
+      "id": "STRAT-SET.CRT.max_age",
+      "key": "max_age",
+      "before": 96,
+      "expected": 97,
+      "after": "97",
+      "persisted": 97,
+      "producerId": "indicator-4604e4ee"
+    },
+    {
+      "id": "STRAT-SET.CRT.candidate_age",
+      "key": "candidate_age",
+      "before": 3,
+      "expected": 4,
+      "after": "4",
+      "persisted": 4,
+      "producerId": "indicator-4604e4ee"
+    },
+    {
+      "id": "STRAT-SET.CRT.min_penetration",
+      "key": "min_penetration",
+      "before": 0,
+      "expected": 0.25,
+      "after": "0.25",
+      "persisted": 0.25,
+      "producerId": "indicator-4604e4ee"
+    },
+    {
+      "id": "STRAT-SET.CRT.min_reclaim",
+      "key": "min_reclaim",
+      "before": 0,
+      "expected": 0.25,
+      "after": "0.25",
+      "persisted": 0.25,
+      "producerId": "indicator-4604e4ee"
+    },
+    {
+      "id": "STRAT-SET.CRT.invalidate",
+      "key": "invalidate",
+      "before": "sweep_extreme",
+      "expected": "reference_boundary",
+      "after": "reference_boundary",
+      "persisted": "reference_boundary",
+      "producerId": "indicator-4604e4ee"
+    },
+    {
+      "id": "STRAT-SET.SMT.period",
+      "key": "period",
+      "before": 3,
+      "expected": 4,
+      "after": "4",
+      "persisted": 4,
+      "producerId": "indicator-810db51a"
+    },
+    {
+      "id": "STRAT-SET.SMT.alignment_bars",
+      "key": "alignment_bars",
+      "before": 2,
+      "expected": 3,
+      "after": "3",
+      "persisted": 3,
+      "producerId": "indicator-810db51a"
+    },
+    {
+      "id": "STRAT-SET.SMT.tolerance_bps",
+      "key": "tolerance_bps",
+      "before": 0.5,
+      "expected": 0.75,
+      "after": "0.75",
+      "persisted": 0.75,
+      "producerId": "indicator-810db51a"
+    },
+    {
+      "id": "STRAT-SET.SMT.confirmation_bars",
+      "key": "confirmation_bars",
+      "before": 1,
+      "expected": 2,
+      "after": "2",
+      "persisted": 2,
+      "producerId": "indicator-810db51a"
+    },
+    {
+      "id": "STRAT-SET.SMT.expiry_bars",
+      "key": "expiry_bars",
+      "before": 64,
+      "expected": 65,
+      "after": "65",
+      "persisted": 65,
+      "producerId": "indicator-810db51a"
+    },
+    {
+      "id": "STRAT-SET.STRUCTURE.left",
+      "key": "left",
+      "before": 3,
+      "expected": 4,
+      "after": "4",
+      "persisted": 4,
+      "producerId": "indicator-5b2e12d1"
+    },
+    {
+      "id": "STRAT-SET.STRUCTURE.right",
+      "key": "right",
+      "before": 3,
+      "expected": 4,
+      "after": "4",
+      "persisted": 4,
+      "producerId": "indicator-5b2e12d1"
+    },
+    {
+      "id": "STRAT-SET.STRUCTURE.price_source",
+      "key": "price_source",
+      "before": "wick",
+      "expected": "close",
+      "after": "close",
+      "persisted": "close",
+      "producerId": "indicator-5b2e12d1"
+    },
+    {
+      "id": "STRAT-SET.STRUCTURE.ties",
+      "key": "ties",
+      "before": "strict",
+      "expected": "earliest",
+      "after": "earliest",
+      "persisted": "earliest",
+      "producerId": "indicator-5b2e12d1"
+    },
+    {
+      "id": "STRAT-SET.STRUCTURE.tolerance_bps",
+      "key": "tolerance_bps",
+      "before": 0,
+      "expected": 0.25,
+      "after": "0.25",
+      "persisted": 0.25,
+      "producerId": "indicator-5b2e12d1"
+    },
+    {
+      "id": "STRAT-SET.STRUCTURE.break_bps",
+      "key": "break_bps",
+      "before": 0,
+      "expected": 0.25,
+      "after": "0.25",
+      "persisted": 0.25,
+      "producerId": "indicator-5b2e12d1"
+    },
+    {
+      "id": "STRAT-SET.STRUCTURE.wick_candidates",
+      "key": "wick_candidates",
+      "before": false,
+      "expected": true,
+      "after": true,
+      "persisted": true,
+      "producerId": "indicator-5b2e12d1"
+    },
+    {
+      "id": "STRAT-SET.LIQUIDITY.equality_bps",
+      "key": "equality_bps",
+      "before": 5,
+      "expected": 5.25,
+      "after": "5.25",
+      "persisted": 5.25,
+      "producerId": "indicator-af498ae1"
+    },
+    {
+      "id": "STRAT-SET.LIQUIDITY.penetration_bps",
+      "key": "penetration_bps",
+      "before": 0,
+      "expected": 0.25,
+      "after": "0.25",
+      "persisted": 0.25,
+      "producerId": "indicator-af498ae1"
+    },
+    {
+      "id": "STRAT-SET.LIQUIDITY.reclaim_bps",
+      "key": "reclaim_bps",
+      "before": 0,
+      "expected": 0.25,
+      "after": "0.25",
+      "persisted": 0.25,
+      "producerId": "indicator-af498ae1"
+    },
+    {
+      "id": "STRAT-SET.LIQUIDITY.min_touches",
+      "key": "min_touches",
+      "before": 2,
+      "expected": 3,
+      "after": "3",
+      "persisted": 3,
+      "producerId": "indicator-af498ae1"
+    },
+    {
+      "id": "STRAT-SET.LIQUIDITY.max_touches",
+      "key": "max_touches",
+      "before": 16,
+      "expected": 17,
+      "after": "17",
+      "persisted": 17,
+      "producerId": "indicator-af498ae1"
+    },
+    {
+      "id": "STRAT-SET.LIQUIDITY.min_separation_bars",
+      "key": "min_separation_bars",
+      "before": 2,
+      "expected": 3,
+      "after": "3",
+      "persisted": 3,
+      "producerId": "indicator-af498ae1"
+    },
+    {
+      "id": "STRAT-SET.LIQUIDITY.max_age_bars",
+      "key": "max_age_bars",
+      "before": 250,
+      "expected": 251,
+      "after": "251",
+      "persisted": 251,
+      "producerId": "indicator-af498ae1"
+    },
+    {
+      "id": "STRAT-SET.FVG.min_price",
+      "key": "min_price",
+      "before": 0,
+      "expected": 0.25,
+      "after": "0.25",
+      "persisted": 0.25,
+      "producerId": "indicator-448519fb"
+    },
+    {
+      "id": "STRAT-SET.FVG.min_bps",
+      "key": "min_bps",
+      "before": 0,
+      "expected": 0.25,
+      "after": "0.25",
+      "persisted": 0.25,
+      "producerId": "indicator-448519fb"
+    },
+    {
+      "id": "STRAT-SET.FVG.min_ticks",
+      "key": "min_ticks",
+      "before": 0,
+      "expected": 1,
+      "after": "1",
+      "persisted": 1,
+      "producerId": "indicator-448519fb"
+    },
+    {
+      "id": "STRAT-SET.FVG.tick_size",
+      "key": "tick_size",
+      "before": null,
+      "expected": 0.00001,
+      "after": "0.00001",
+      "persisted": 0.00001,
+      "producerId": "indicator-448519fb"
+    },
+    {
+      "id": "STRAT-SET.FVG.atr_period",
+      "key": "atr_period",
+      "before": 14,
+      "expected": 15,
+      "after": "15",
+      "persisted": 15,
+      "producerId": "indicator-448519fb"
+    },
+    {
+      "id": "STRAT-SET.FVG.displacement",
+      "key": "displacement",
+      "before": "none",
+      "expected": "directional_body_bps_v1",
+      "after": "directional_body_bps_v1",
+      "persisted": "directional_body_bps_v1",
+      "producerId": "indicator-448519fb"
+    },
+    {
+      "id": "STRAT-SET.FVG.min_body_bps",
+      "key": "min_body_bps",
+      "before": 0,
+      "expected": 0.25,
+      "after": "0.25",
+      "persisted": 0.25,
+      "producerId": "indicator-448519fb"
+    },
+    {
+      "id": "STRAT-SET.FVG.mitigation",
+      "key": "mitigation",
+      "before": "wick",
+      "expected": "close",
+      "after": "close",
+      "persisted": "close",
+      "producerId": "indicator-448519fb"
+    },
+    {
+      "id": "STRAT-SET.FVG.max_age_bars",
+      "key": "max_age_bars",
+      "before": 250,
+      "expected": 251,
+      "after": "251",
+      "persisted": 251,
+      "producerId": "indicator-448519fb"
+    },
+    {
+      "id": "STRAT-SET.FVG.tick_size_reference",
+      "key": "tick_size_reference",
+      "before": null,
+      "expected": "Audit fixture tick-size declaration",
+      "after": "Audit fixture tick-size declaration",
+      "persisted": "Audit fixture tick-size declaration",
+      "producerId": "indicator-448519fb"
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.lookback",
+      "key": "lookback",
+      "before": 20,
+      "expected": 21,
+      "after": "21",
+      "persisted": 21,
+      "producerId": "indicator-b09b09d7"
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.candidate_age",
+      "key": "candidate_age",
+      "before": 20,
+      "expected": 21,
+      "after": "21",
+      "persisted": 21,
+      "producerId": "indicator-b09b09d7"
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.min_body",
+      "key": "min_body",
+      "before": 0,
+      "expected": 0.25,
+      "after": "0.25",
+      "persisted": 0.25,
+      "producerId": "indicator-b09b09d7"
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.min_break",
+      "key": "min_break",
+      "before": 0,
+      "expected": 0.25,
+      "after": "0.25",
+      "persisted": 0.25,
+      "producerId": "indicator-b09b09d7"
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.min_displacement",
+      "key": "min_displacement",
+      "before": 0,
+      "expected": 0.25,
+      "after": "0.25",
+      "persisted": 0.25,
+      "producerId": "indicator-b09b09d7"
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.geometry",
+      "key": "geometry",
+      "before": "wick",
+      "expected": "body",
+      "after": "body",
+      "persisted": "body",
+      "producerId": "indicator-b09b09d7"
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.allow_choch",
+      "key": "allow_choch",
+      "before": false,
+      "expected": true,
+      "after": true,
+      "persisted": true,
+      "producerId": "indicator-b09b09d7"
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.mitigation",
+      "key": "mitigation",
+      "before": "wick",
+      "expected": "close",
+      "after": "close",
+      "persisted": "close",
+      "producerId": "indicator-b09b09d7"
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.min_penetration_pct",
+      "key": "min_penetration_pct",
+      "before": 0,
+      "expected": 0.25,
+      "after": "0.25",
+      "persisted": 0.25,
+      "producerId": "indicator-b09b09d7"
+    },
+    {
+      "id": "STRAT-SET.ORDER_BLOCK.max_age_bars",
+      "key": "max_age_bars",
+      "before": 250,
+      "expected": 251,
+      "after": "251",
+      "persisted": 251,
+      "producerId": "indicator-b09b09d7"
+    }
+  ],
+  "families": [
+    {
+      "family": "CRT",
+      "version": 1,
+      "strategyId": "ST-89d7a0d794c149aba93e02801f2e8121",
+      "persisted": 8,
+      "structureId": ""
+    },
+    {
+      "family": "SMT",
+      "version": 1,
+      "strategyId": "ST-3644b912f3e340b69b3915fb4a82e852",
+      "persisted": 5,
+      "structureId": ""
+    },
+    {
+      "family": "STRUCTURE",
+      "version": 1,
+      "strategyId": "ST-f1817b04e1104c568045ba51b29f376b",
+      "persisted": 7,
+      "structureId": ""
+    },
+    {
+      "family": "LIQUIDITY",
+      "version": 1,
+      "strategyId": "ST-6aae4095bceb4e0f8cfefc2631172395",
+      "persisted": 7,
+      "structureId": "indicator-cc47ff07"
+    },
+    {
+      "family": "FVG",
+      "version": 1,
+      "strategyId": "ST-5c095db87c5e4efcab849a094694d95b",
+      "persisted": 10,
+      "structureId": ""
+    },
+    {
+      "family": "ORDER_BLOCK",
+      "version": 1,
+      "strategyId": "ST-59cdde362e474210a955d884c2235ec9",
+      "persisted": 10,
+      "structureId": "indicator-f766b8c7"
+    }
+  ],
+  "errors": [],
+  "fvgMissingTickReference": {
+    "path": "indicators.2.settings.",
+    "condition_id": null,
+    "code": "INVALID_INDICATOR_PARAMETER",
+    "expected": "Value error, Tick size and its declared reference must be supplied together",
+    "actual": null
+  }
+}

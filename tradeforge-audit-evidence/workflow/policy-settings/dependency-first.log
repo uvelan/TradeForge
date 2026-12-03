@@ -1,0 +1,125 @@
+
+  VITE v8.3.8  ready in 198 ms
+
+  ➜  Local:   http://127.0.0.1:4397/
+9:40:03 pm [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8397
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+9:40:04 pm [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8397
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+INFO:     Started server process [7324]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8397 (Press CTRL+C to quit)
+INFO:     127.0.0.1:5636 - "GET /research/api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5662 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5667 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5665 - "GET /research/api/market/mt5/symbols HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5666 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=MT5&limit=200&include_latest=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5677 - "GET /research/api/strategies/v1/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5663 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5674 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5678 - "GET /research/api/strategies/v1/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5669 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5664 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5687 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5688 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=MT5&limit=200&include_latest=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5690 - "GET /research/api/strategies/v1/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5686 - "GET /research/api/strategies/v1?limit=40 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5689 - "GET /research/api/market/mt5/symbols HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5693 - "GET /research/api/strategies/v1/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5701 - "GET /research/api/strategies/v1?limit=40 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5691 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5697 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5699 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5727 - "POST /research/api/strategies/v1/validate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5731 - "POST /research/api/strategies/v1/validate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5743 - "GET /research/api/strategies/v1/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5745 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5749 - "GET /research/api/strategies/v1/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5742 - "GET /research/api/strategies/v1/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5750 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5744 - "GET /research/api/strategies/v1?limit=40 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5753 - "GET /research/api/strategies/v1/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5754 - "GET /research/api/strategies/v1?limit=40 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5746 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5756 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5764 - "POST /research/api/strategies/v1/validate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5767 - "POST /research/api/strategies/v1/validate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5774 - "GET /research/api/strategies/v1/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5775 - "GET /research/api/strategies/v1/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5777 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5776 - "GET /research/api/strategies/v1?limit=40 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5780 - "GET /research/api/strategies/v1/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5782 - "GET /research/api/strategies/v1/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5784 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5786 - "GET /research/api/strategies/v1?limit=40 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5778 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5788 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5791 - "POST /research/api/strategies/v1/validate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5793 - "POST /research/api/strategies/v1 HTTP/1.1" 201 Created
+INFO:     127.0.0.1:5796 - "GET /research/api/strategies/v1/ST-c89383858fb2445fb4152c4f2124ee3e/history?limit=40&before=2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5797 - "GET /research/api/strategies/v1?limit=40&offset=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5808 - "GET /research/api/strategies/v1/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5809 - "GET /research/api/strategies/v1/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5811 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5818 - "GET /research/api/strategies/v1/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5820 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5819 - "GET /research/api/strategies/v1/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5810 - "GET /research/api/strategies/v1?limit=40 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5812 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5823 - "GET /research/api/strategies/v1?limit=40 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5824 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5830 - "GET /research/api/strategies/v1/ST-c89383858fb2445fb4152c4f2124ee3e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5832 - "GET /research/api/strategies/v1/ST-c89383858fb2445fb4152c4f2124ee3e/history?limit=40&before=2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5844 - "GET /research/api/strategies/v1/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5845 - "GET /research/api/strategies/v1/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5850 - "GET /research/api/strategies/v1/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5851 - "GET /research/api/strategies/v1/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5847 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5846 - "GET /research/api/strategies/v1?limit=40 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5853 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5855 - "GET /research/api/strategies/v1?limit=40 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5848 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:5857 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7469 - "POST /research/api/strategies/v1/validate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7473 - "POST /research/api/strategies/v1 HTTP/1.1" 201 Created
+INFO:     127.0.0.1:7477 - "GET /research/api/strategies/v1?limit=40&offset=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7476 - "GET /research/api/strategies/v1/ST-5cb1a2d140c74165906eb470e4258e92/history?limit=40&before=2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7489 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7487 - "GET /research/api/strategies/v1/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7486 - "GET /research/api/strategies/v1/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7488 - "GET /research/api/strategies/v1?limit=40 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7492 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7490 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7498 - "GET /research/api/strategies/v1/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7500 - "GET /research/api/strategies/v1?limit=40 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7496 - "GET /research/api/strategies/v1/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7505 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7507 - "GET /research/api/strategies/v1/ST-5cb1a2d140c74165906eb470e4258e92 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7521 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7518 - "GET /research/api/strategies/v1/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7519 - "GET /research/api/strategies/v1/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7520 - "GET /research/api/strategies/v1?limit=40 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7526 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7527 - "GET /research/api/strategies/v1/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7528 - "GET /research/api/strategies/v1/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7530 - "GET /research/api/strategies/v1?limit=40 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7522 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7533 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7644 - "POST /research/api/strategies/v1/validate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7646 - "POST /research/api/strategies/v1/validate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7653 - "GET /research/api/strategies/v1/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7654 - "GET /research/api/strategies/v1/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7657 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7661 - "GET /research/api/strategies/v1/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7655 - "GET /research/api/strategies/v1?limit=40 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7662 - "GET /research/api/strategies/v1/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7664 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7666 - "GET /research/api/strategies/v1?limit=40 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7658 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7668 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7671 - "POST /research/api/strategies/v1/validate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7673 - "POST /research/api/strategies/v1/validate HTTP/1.1" 200 OK
+exit=0

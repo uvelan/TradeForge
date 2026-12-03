@@ -1,0 +1,244 @@
+
+> e2e
+> playwright test --output C:\Users\Uday\AppData\Local\Temp/TradeForge-audit-browser-31812 --reporter=list
+
+[WebServer] INFO:     Started server process [6924]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8351 (Press CTRL+C to quit)
+[WebServer] (node:32640) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 152 tests using 1 worker
+
+(node:32568) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok   1 e2e\archive-replay.spec.ts:64:1 › completed London range rewinds its high to the original unswept price (4.2s)
+  ok   2 e2e\archive-replay.spec.ts:78:1 › inspects and restores the selected frozen candle without exposing out-of-cutoff bars (8.6s)
+  ok   3 e2e\archive-replay.spec.ts:160:1 › discards an old capture after the operator leaves and returns to the same scope (4.2s)
+  ok   4 e2e\archive-replay.spec.ts:194:1 › reports existing analysis limits without submitting out-of-bounds overlays (4.8s)
+  ok   5 e2e\archive-replay.spec.ts:240:1 › duplicate frozen markets share revisions while selection, undo and late candle visibility stay with the pane (7.1s)
+  ok   6 e2e\archive-replay.spec.ts:310:1 › inspects the comparison candle without targeting another pane’s drawing book (4.0s)
+  ok   7 e2e\archive-replay.spec.ts:328:1 › workspace surfaces preserve the cutoff and never publish a drawing or decision on inspection (5.4s)
+  ok   8 e2e\archive-replay.spec.ts:386:3 › decision response belongs to its submitted draft: other decision (6.0s)
+  ok   9 e2e\archive-replay.spec.ts:386:3 › decision response belongs to its submitted draft: late rejection (7.0s)
+  ok  10 e2e\archive-replay.spec.ts:386:3 › decision response belongs to its submitted draft: same draft edit (5.4s)
+  ok  11 e2e\archive-replay.spec.ts:427:1 › numbered H1 decision keeps its own feed and basis (3.9s)
+  ok  12 e2e\archive-replay.spec.ts:444:3 › journal read recovers in place with entries (3.3s)
+  ok  13 e2e\archive-replay.spec.ts:444:3 › journal read recovers in place empty (4.2s)
+Phone plot settled 390 { host: 381, axis: 381, scale: 64, viewport: 390 } { x: 173.84615384615387, y: 436.1574545454536 }
+  ok  14 e2e\archive-replay.spec.ts:470:3 › phone chart bounds from 390 (5.5s)
+Phone plot settled 1280 { host: 381, axis: 381, scale: 64, viewport: 390 } { x: 173.84615384615384, y: 640.1574545454537 }
+  ok  15 e2e\archive-replay.spec.ts:470:3 › phone chart bounds from 1280 (4.8s)
+  ok  16 e2e\archive-replay.spec.ts:506:1 › primary decision levels cancel without writes and seed all three graphical prices (9.1s)
+  ok  17 e2e\archive-replay.spec.ts:541:1 › elapsed market clock waits through closures and releases coincident cutoffs together (3.6s)
+  ok  18 e2e\arrival-capture.spec.ts:3:1 › data library controls capture and labels frozen recorded readiness (3.3s)
+  ok  19 e2e\chart-capture-context.spec.ts:4:3 › chart evidence ignores a pending response after a timeframe change (3.9s)
+  ok  20 e2e\chart-capture-context.spec.ts:4:3 › chart evidence ignores a pending response after a same-key return change (4.4s)
+  ok  21 e2e\chart-capture-context.spec.ts:4:3 › chart evidence ignores a pending response after a source change (4.8s)
+  ok  22 e2e\chart-capture-context.spec.ts:4:3 › chart evidence ignores a pending response after a comparison error change (5.5s)
+  ok  23 e2e\chart-capture-context.spec.ts:4:3 › chart evidence ignores a pending response after a out-of-order change (5.3s)
+  ok  24 e2e\chart-capture-context.spec.ts:4:3 › chart evidence ignores a pending response after a replay cutoff change (5.5s)
+  ok  25 e2e\chart-capture-context.spec.ts:126:1 › returning to a pending comparison cannot save the older loaded pane (5.0s)
+U01 soak {"completed":100,"baseline":{"1":{"charts":1,"subscriptions":3,"observers":9,"listeners":14,"timers":0,"frames":0},"2":{"charts":2,"subscriptions":6,"observers":18,"listeners":27,"timers":0,"frames":0},"4":{"charts":4,"subscriptions":12,"observers":36,"listeners":53,"timers":0,"frames":0}},"away":{"charts":0,"subscriptions":0,"observers":0,"listeners":0,"timers":0,"frames":0},"final":{"charts":1,"subscriptions":3,"observers":9,"listeners":14,"timers":0,"frames":0},"created":688,"disposed":687,"errors":[]}
+  ok  26 e2e\chart-workspace.spec.ts:29:1 › 100 StrictMode chart navigation cycles (3.4m)
+  ok  27 e2e\chart-workspace.spec.ts:98:1 › resource oracle detects a deliberately retained chart subscription (5.0s)
+  ok  28 e2e\chart-workspace.spec.ts:105:1 › panel preferences, drawing geometry and linked charts (20.5s)
+  ok  29 e2e\chart-workspace.spec.ts:188:1 › invalid stored arrangement recovers (5.6s)
+  ok  30 e2e\fib-and-ray.spec.ts:52:1 › completes ray and Fibonacci retracement workflows with labels, drag, lock, undo/redo, persistence, and zero stale writes (16.6s)
+  ok  31 e2e\forex-workspace.spec.ts:3:1 › Forex workspace compares UTC M5 pivot opens and reports missing peer evidence (13.3s)
+  ok  32 e2e\h1-range.spec.ts:21:1 › navigates sparse H1 capture dates and clears out-of-range pane choices on rewind (12.3s)
+  ok  33 e2e\indicator-engine.spec.ts:31:1 › multiple canonical indicators persist, update panes and clean up on remount (16.8s)
+  ok  34 e2e\indicator-engine.spec.ts:73:1 › replay submits only closed evidence within the visible cutoff (6.6s)
+  ok  35 e2e\indicator-engine.spec.ts:96:1 › a session overlay exposes provisional and completed backend values (5.4s)
+  ok  36 e2e\indicator-engine.spec.ts:112:1 › previous week requests a bounded M5 reference beyond chart history (4.9s)
+  ok  37 e2e\indicator-engine.spec.ts:128:1 › the terminal distinguishes a complete forex week from missing open-market coverage (6.4s)
+  ok  38 e2e\indicator-engine.spec.ts:163:1 › structure replay paints CHOCH at the confirming step and removes it on rewind (8.6s)
+  ok  39 e2e\indicator-engine.spec.ts:228:1 › a pending market structure result stays tied to the original chart scope (3.9s)
+  ok  40 e2e\indicator-engine.spec.ts:258:1 › older structure pages are bounded and leave the latest chart and state intact (4.4s)
+  ok  41 e2e\indicator-engine.spec.ts:302:1 › calendar structure confirms a real reopening BOS and removes it on replay rewind (5.8s)
+  ok  42 e2e\indicator-engine.spec.ts:339:1 › liquidity replay exposes the sweep only after its closed evidence and keeps it inspectable (5.6s)
+  ok  43 e2e\indicator-engine.spec.ts:380:1 › a pending Liquidity request cannot replace another instrument or timeframe (5.7s)
+  ok  44 e2e\indicator-engine.spec.ts:380:1 › a pending FVG request cannot replace another instrument or timeframe (5.5s)
+  ok  45 e2e\indicator-engine.spec.ts:380:1 › a pending Order block request cannot replace another instrument or timeframe (4.7s)
+  ok  46 e2e\indicator-engine.spec.ts:380:1 › a pending CRT request cannot replace another instrument or timeframe (4.0s)
+  ok  47 e2e\indicator-engine.spec.ts:408:1 › FVG paints a causal zone and updates its remaining depth during replay (5.7s)
+  ok  48 e2e\indicator-engine.spec.ts:453:1 › FVG selection survives a rolling MT5 refresh and drops corrected evidence (12.2s)
+  ok  49 e2e\indicator-engine.spec.ts:501:1 › order block appears at BOS availability and rewinds independently of FVG and liquidity (6.8s)
+  ok  50 e2e\indicator-engine.spec.ts:554:1 › CRT delays the H1 range, excludes a straddling sweep and rewinds cleanly (9.0s)
+  ok  51 e2e\indicator-engine.spec.ts:612:1 › shared context follows chart structure settings and visibility changes send no request (4.8s)
+  ok  52 e2e\indicator-engine.spec.ts:669:1 › strict FVG timing exposes a straddling replay observation and rewinds (6.2s)
+  ok  53 e2e\indicator-engine.spec.ts:711:1 › flat M5 CCI renders exact zero on the real indicator response (3.3s)
+  ok  54 e2e\journal-filters.spec.ts:3:1 › journal filters a tagged question without classifying it as a pass (1.6s)
+  ok  55 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=false, release A, outcome=open (2.4s)
+  ok  56 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=false, release A, outcome=reject (1.8s)
+  ok  57 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=false, release A, outcome=leave (1.9s)
+  ok  58 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=false, release B, outcome=open (1.9s)
+  ok  59 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=false, release B, outcome=reject (1.3s)
+  ok  60 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=false, release B, outcome=leave (1.4s)
+  ok  61 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=true, release A, outcome=open (1.8s)
+  ok  62 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=true, release A, outcome=reject (1.3s)
+  ok  63 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=true, release A, outcome=leave (1.5s)
+  ok  64 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=true, release B, outcome=open (1.8s)
+  ok  65 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=true, release B, outcome=reject (1.4s)
+  ok  66 e2e\journal-replay-selection.spec.ts:5:3 › latest journal selection: detail first=true, release B, outcome=leave (1.6s)
+  ok  67 e2e\learning-drill.spec.ts:3:1 › a blind SMT answer is revealed after reasoning is saved and linked to the journal (2.2s)
+  ok  68 e2e\liquidity-active.spec.ts:3:1 › unchanged live liquidity remains on chart beyond the revision page (3.7s)
+  ok  69 e2e\london-range-coverage.spec.ts:8:3 › London date report shows paired gap opens without changing the verdict (GMT) (2.0s)
+  ok  70 e2e\london-range-coverage.spec.ts:8:3 › London date report shows paired gap opens without changing the verdict (BST) (2.1s)
+[WebServer] 8:05:41 pm [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading '0')
+[WebServer]  > DepthPanel src/MarketDepth.tsx:42:29
+[WebServer]     40 |  
+[WebServer]     41 |    const book = state?.book;
+[WebServer]     42 |    const bestBid = book?.bids[0]?.price;
+[WebServer]        |                               ^
+[WebServer]     43 |    const bestAsk = book?.asks[0]?.price;
+[WebServer]     44 |    const spread = bestBid != null && bestAsk != null && book
+[WebServer]  > Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:28571:19
+[WebServer]  > renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:8030:21
+[WebServer]  > updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10569:18
+[WebServer]  > beginWork node_modules/react-dom/cjs/react-dom-client.development.js:12205:17
+[WebServer]  > runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:1045:29
+[WebServer]  > performUnitOfWork node_modules/react-dom/cjs/react-dom-client.development.js:19176:21
+[WebServer]  > workLoopSync node_modules/react-dom/cjs/react-dom-client.development.js:19004:40
+[WebServer]  > renderRootSync node_modules/react-dom/cjs/react-dom-client.development.js:18985:10
+[WebServer]  > performWorkOnRoot node_modules/react-dom/cjs/react-dom-client.development.js:18094:34
+[WebServer] 
+[WebServer] 8:05:41 pm [vite] (client) [console.warn] An error occurred in the <DepthPanel> component.
+[WebServer] 
+[WebServer] Consider adding an error boundary to your tree to customize error handling behavior.
+[WebServer] Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+[WebServer] 
+  x   71 e2e\mt5-stream.spec.ts:3:1 › MT5 live SSE pushes same-bar revisions, new bars, and quotes, falls back without overlap, and isolates late events on replay or source switch (6.3s)
+(node:30772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  72 e2e\named-layout.spec.ts:3:1 › a restored four-pane layout keeps independent studies, colours and linking (3.5s)
+  ok  73 e2e\offline-shell.spec.ts:4:3 › local fonts and keyboard navigation at 320px (4.2s)
+  ok  74 e2e\offline-shell.spec.ts:4:3 › local fonts and keyboard navigation at 375px (4.0s)
+  ok  75 e2e\offline-shell.spec.ts:4:3 › local fonts and keyboard navigation at 768px (4.3s)
+  ok  76 e2e\offline-shell.spec.ts:4:3 › local fonts and keyboard navigation at 1440px (3.1s)
+  ok  77 e2e\panel-resize.spec.ts:4:1 › desktop panels resize via drag and keyboard, dock left/right, collapse/restore/reset, clamp to viewport, and preserve chart on phone (7.0s)
+  ok  78 e2e\recorded-review-identity.spec.ts:47:1 › a checksum failure cannot leave the previous package review on screen (1.9s)
+  ok  79 e2e\replay-incremental.spec.ts:3:1 › incremental replay matches full rebuild across gaps, static H1 pane, rewind, large seek, pan/zoom, and drawings (4.6s)
+  ok  80 e2e\research.spec.ts:4:1 › opens the research dashboard, replays demo bars, and links to the preserved catalog (3.5s)
+  ok  81 e2e\research.spec.ts:23:1 › shows a saved background SMT watch and stops it from Market Terminal (1.6s)
+  ok  82 e2e\research.spec.ts:46:1 › navigates by keyboard and moves recorded signal evidence into a persisted draft (3.2s)
+  ok  83 e2e\research.spec.ts:110:36 › persists a trendline and resumes a frozen replay checkpoint (6.8s)
+  ok  84 e2e\research.spec.ts:110:36 › persists a trendline and resumes replay during delayed analytical and persistence responses (12.6s)
+  ok  85 e2e\research.spec.ts:244:1 › a delayed drawing save cannot select a drawing in a different chart scope (4.0s)
+  ok  86 e2e\research.spec.ts:279:1 › links four chart views and opens a saved simulation after reload (5.0s)
+  ok  87 e2e\saved-scans.spec.ts:5:3 › SMT scan keyboard evidence and unavailable exact replay at 320 (2.0s)
+  ok  88 e2e\saved-scans.spec.ts:5:3 › SMT scan keyboard evidence and unavailable exact replay at 375 (1.8s)
+  ok  89 e2e\saved-scans.spec.ts:5:3 › SMT scan keyboard evidence and unavailable exact replay at 768 (1.8s)
+  ok  90 e2e\saved-scans.spec.ts:5:3 › SMT scan keyboard evidence and unavailable exact replay at 1440 (2.9s)
+  ok  91 e2e\scan-export.spec.ts:4:1 › page two exports the inspected rows and provenance; pending and failed pages cannot export (4.4s)
+  ok  92 e2e\smt-causal.spec.ts:3:1 › strict SMT ignores stale pair responses and rewinds a frozen pair (7.3s)
+  ok  93 e2e\smt-causal.spec.ts:92:1 › background SMT labels degraded coverage and ignores a stale poll (12.0s)
+  ok  94 e2e\statement-reconciliation.spec.ts:4:1 › inspect a redacted period, its reversal and corrected source rows after reload (2.9s)
+  ok  95 e2e\strategy-builder.spec.ts:5:1 › validates nested rules and saves immutable strategy revisions (4.0s)
+  ok  96 e2e\strategy-builder.spec.ts:44:1 › requires reloading before a stale editor can overwrite a concurrent revision (2.3s)
+  ok  97 e2e\strategy-builder.spec.ts:66:1 › requires an explicit fixed price and preserves CRT family binding (3.5s)
+  ok  98 e2e\strategy-builder.spec.ts:112:1 › requires the tracked CRT and confirmed SMT aliases for dependent triggers (3.7s)
+  ok  99 e2e\strategy-builder.spec.ts:146:1 › acknowledges committed create and revision despite failed refreshes (3.0s)
+  ok 100 e2e\strategy-builder.spec.ts:211:1 › retains contiguous history after a save and restores paging at a stale reload gap (3.4s)
+  ok 101 e2e\strategy-builder.spec.ts:255:1 › retries an unavailable strategy library after reopening (1.8s)
+  ok 102 e2e\strategy-evaluator.spec.ts:3:1 › saves a canonical strategy decision, reconstructs, and opens exact chart evidence (10.2s)
+  ok 103 e2e\terminal-rail.spec.ts:5:2 › terminal working area at 1376 (1.7s)
+  ok 104 e2e\terminal-rail.spec.ts:5:2 › terminal working area at 320 (1.7s)
+  ok 105 e2e\terminal-rail.spec.ts:5:2 › terminal working area at 375 (1.8s)
+  ok 106 e2e\terminal-rail.spec.ts:5:2 › terminal working area at 768 (1.8s)
+  ok 107 e2e\terminal-rail.spec.ts:5:2 › terminal working area at 1440 (1.6s)
+  ok 108 e2e\terminal-rail.spec.ts:31:3 › keyboard drawing selection keeps focus at 320 (2.3s)
+  ok 109 e2e\terminal-rail.spec.ts:31:3 › keyboard drawing selection keeps focus at 1440 (2.5s)
+  ok 110 e2e\terminal-rail.spec.ts:74:3 › drawing controls open in the chart inspector at 390 (2.2s)
+  ok 111 e2e\terminal-rail.spec.ts:74:3 › drawing controls open in the chart inspector at 1440 (2.2s)
+  ok 112 e2e\terminal-rail.spec.ts:112:1 › grouped drawing tools and layer actions use the current drawing book (3.9s)
+  ok 113 e2e\terminal-shortcuts.spec.ts:3:1 › terminal keyboard shortcuts fit focused pane, bookmark inspected candle across restart, switch tools and timeframes safely (10.4s)
+  ok 114 e2e\terminal.spec.ts:3:1 › generates a simulated dataset and reopens it after reload (1.9s)
+  ok 115 e2e\ui-review-findings.spec.ts:3:1 › Forex coverage verifies unequal per-label totals and all five hourly status badge tones (1.9s)
+  ok 116 e2e\ui-review-findings.spec.ts:118:1 › Decision review exposes one keyboard-reachable queue link on mobile and desktop (2.2s)
+  ok 117 e2e\ui-review-findings.spec.ts:183:1 › Catalog returns to workspace preserving Data Library preference and clean-profile Overview (4.7s)
+(node:8660) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 118 e2e\drawing-edit.spec.ts:130:1 › select, move and resize a trendline; reload and undo/redo exact revisions (13.1s)
+  ok 119 e2e\drawing-edit.spec.ts:181:1 › all four rectangle handles edit only their corresponding boundaries (9.1s)
+  ok 120 e2e\drawing-edit.spec.ts:201:3 › long position rejects crossed handles and preserves direction on a valid resize (7.6s)
+  ok 121 e2e\drawing-edit.spec.ts:201:3 › short position rejects crossed handles and preserves direction on a valid resize (6.6s)
+  ok 122 e2e\drawing-edit.spec.ts:227:1 › vertical horizontal edit works after zoom, resize and fullscreen with left scale and comparison pane (7.3s)
+  ok 123 e2e\drawing-edit.spec.ts:254:1 › overlapping strokes prefer the later item; locked and hidden drawings cannot drag (6.4s)
+  ok 124 e2e\drawing-edit.spec.ts:279:1 › Escape and pointer cancellation discard edits; a scope change cannot save an obsolete gesture (7.1s)
+  ok 125 e2e\drawing-edit.spec.ts:310:1 › a native touchscreen cancel releases the selected drawing without writing (5.3s)
+  ok 126 e2e\drawing-edit.spec.ts:325:1 › a real 409 blocks further edits and reload preserves the competing drawing (6.1s)
+  ok 127 e2e\drawing-edit.spec.ts:350:1 › a canonical EMA overlay leaves creating and editing a drawing functional (5.2s)
+  ok 128 e2e\drawing-edit.spec.ts:362:1 › market structure overlays preserve ownership of a saved drawing handle (5.2s)
+  ok 129 e2e\drawing-edit.spec.ts:384:1 › Liquidity overlays preserve a saved drawing handle gesture (5.3s)
+  ok 130 e2e\drawing-edit.spec.ts:384:1 › FVG overlays preserve a saved drawing handle gesture (6.1s)
+  ok 131 e2e\drawing-edit.spec.ts:384:1 › Order block overlays preserve a saved drawing handle gesture (10.6s)
+  ok 132 e2e\drawing-edit.spec.ts:384:1 › CRT overlays preserve a saved drawing handle gesture (9.0s)
+  ok 133 e2e\drawing-placement.spec.ts:34:3 › drag places one trendline at 1366x768 (7.0s)
+  ok 134 e2e\drawing-placement.spec.ts:34:3 › drag places one trendline at 1920x1080 (6.1s)
+  ok 135 e2e\drawing-placement.spec.ts:52:1 › touch places a horizontal drawing and its persisted anchor can be edited (7.7s)
+  ok 136 e2e\drawing-placement.spec.ts:81:1 › rejects outside release and Escape then saves a rectangle with two clicks (6.5s)
+  ok 137 e2e\drawing-placement.spec.ts:102:1 › risk/reward commits valid prices after zoom and excludes the comparison axis (7.0s)
+  ok 138 e2e\drawing-placement.spec.ts:137:1 › a stale drawing save reports 409 and reload preserves the competing scene (4.0s)
+  ok 139 e2e\drawing-placement.spec.ts:157:1 › blank chart space and a secondary plot cannot save into the primary scope (4.3s)
+  ok 140 e2e\drawing-placement.spec.ts:218:3 › persists in-place edits of every trend anchor (7.6s)
+  ok 141 e2e\drawing-placement.spec.ts:218:3 › persists in-place edits of every rectangle anchor (8.0s)
+  ok 142 e2e\drawing-placement.spec.ts:218:3 › persists in-place edits of every risk-reward anchor (8.3s)
+  ok 143 e2e\drawing-placement.spec.ts:261:1 › previews and saves both position directions and rejects an invalid edit (9.0s)
+  ok 144 e2e\drawing-placement.spec.ts:323:1 › releases pointer ownership on candle refresh and scope remount (7.4s)
+  ok 145 e2e\drawing-placement.spec.ts:421:1 › maps anchors across fullscreen and resized plots with a left comparison scale (7.2s)
+  ok 146 e2e\drawing-placement.spec.ts:508:1 › the horizontal rail takes precedence over an unfinished trendline (5.4s)
+  ok 147 e2e\drawing-placement.spec.ts:521:1 › a horizontal drawing drag uses the release candle and price after zoom and resize (9.8s)
+  ok 148 e2e\drawing-placement.spec.ts:570:1 › Alt+H and the rail discard rectangle and risk/reward draft anchors (5.8s)
+  ok 149 e2e\drawing-placement.spec.ts:591:1 › toolbox activation clears other modes and repeated switches save only the final intended drawing (6.8s)
+  ok 150 e2e\drawing-placement.spec.ts:627:1 › Escape cancels all armed modes and an active drag cannot complete in a replacement mode (10.2s)
+  ok 151 e2e\drawing-placement.spec.ts:671:1 › horizontal drags reject outside, missing candle and pointer cancellation (6.2s)
+  ok 152 e2e\drawing-placement.spec.ts:706:1 › negative chart prices are rejected and navigation still pans and zooms (10.8s)
+
+
+  1) e2e\mt5-stream.spec.ts:3:1 › MT5 live SSE pushes same-bar revisions, new bars, and quotes, falls back without overlap, and isolates late events on replay or source switch 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.market-watchlist')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.market-watchlist') with timeout 5000ms
+      - waiting for locator('.market-watchlist')
+
+
+      119 |
+      120 |   await page.goto("/");
+    > 121 |   await expect(page.locator(".market-watchlist")).toBeVisible();
+          |                                                   ^
+      122 |   await expect.poll(() => page.evaluate(() => (window as any).__mockMt5Sse.instances.length)).toBeGreaterThanOrEqual(1);
+      123 |   const candleRequestsAtConnect = candlePollRequests;
+      124 |   const quotesBeforePush = quotePollRequests;
+        at K:\Projects\TradeForge\frontend\e2e\mt5-stream.spec.ts:121:51
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\TradeForge-audit-browser-31812\mt5-stream-MT5-live-SSE-pu-8b29e--on-replay-or-source-switch\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\TradeForge-audit-browser-31812\mt5-stream-MT5-live-SSE-pu-8b29e--on-replay-or-source-switch\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: C:\Users\Uday\AppData\Local\Temp\TradeForge-audit-browser-31812\mt5-stream-MT5-live-SSE-pu-8b29e--on-replay-or-source-switch\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\TradeForge-audit-browser-31812\mt5-stream-MT5-live-SSE-pu-8b29e--on-replay-or-source-switch\trace.zip
+    Usage:
+
+        npx playwright show-trace C:\Users\Uday\AppData\Local\Temp\TradeForge-audit-browser-31812\mt5-stream-MT5-live-SSE-pu-8b29e--on-replay-or-source-switch\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    e2e\mt5-stream.spec.ts:3:1 › MT5 live SSE pushes same-bar revisions, new bars, and quotes, falls back without overlap, and isolates late events on replay or source switch 
+  151 passed (17.7m)
+exit=1

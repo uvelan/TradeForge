@@ -1,0 +1,197 @@
+
+> e2e
+> playwright test --config playwright.paper.config.ts --retries=0 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-yxyzxl62
+
+[WebServer] INFO:     Started server process [12392]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8558 (Press CTRL+C to quit)
+[WebServer] (node:27276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:29688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 paper-e2e\plan-paper.spec.ts:5:1 › plan-linked local paper position across fresh application processes (6.3s)
+
+  1 passed (15.7s)
+
+> e2e
+> playwright test --config playwright.paper.config.ts --retries=0 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-yxyzxl62
+
+[WebServer] INFO:     Started server process [17568]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8558 (Press CTRL+C to quit)
+[WebServer] (node:30148) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:27304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 paper-e2e\plan-paper.spec.ts:5:1 › plan-linked local paper position across fresh application processes (2.7s)
+
+  1 passed (12.0s)
+
+> e2e
+> playwright test --config playwright.paper.config.ts --retries=0 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-yxyzxl62
+
+[WebServer] INFO:     Started server process [24800]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8558 (Press CTRL+C to quit)
+[WebServer] (node:32876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:31268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 paper-e2e\plan-paper.spec.ts:5:1 › plan-linked local paper position across fresh application processes (7.0s)
+
+  1 passed (15.2s)
+K:\Projects\TradeForge\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{
+  "event_key": "7e9485b627eb7c327f80ae78f4e524920c33ef6ffe6802ecdd76397c53985e43",
+  "verified_through": 1794577200,
+  "pins": {
+    "primary": {
+      "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+      "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+    },
+    "comparison": {
+      "id": "1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0",
+      "sha256": "aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02"
+    }
+  },
+  "checks": [
+    [
+      "13:19:59",
+      null,
+      null
+    ],
+    [
+      "13:20",
+      "SMT_CANDIDATE",
+      "2283b00d97e3c216c0c142f48303f315cb89fce5f6407a4b6e8135e33f357318"
+    ],
+    [
+      "13:24:59",
+      "SMT_CANDIDATE",
+      "2283b00d97e3c216c0c142f48303f315cb89fce5f6407a4b6e8135e33f357318"
+    ],
+    [
+      "13:25",
+      "SMT_CONFIRMED",
+      "c04e4d87c513f365988fa35d9e81f4c67eb80afb603623b550b7d82e012c9ff0"
+    ],
+    [
+      "13:29:59",
+      "SMT_CONFIRMED",
+      "c04e4d87c513f365988fa35d9e81f4c67eb80afb603623b550b7d82e012c9ff0"
+    ],
+    [
+      "13:30",
+      "SMT_INVALIDATED",
+      "2d8c348da578ee8e3d7335c9d674c215d67798f007b37404b6ab9d821d7738df"
+    ]
+  ],
+  "alerts_for_family": 1,
+  "poll_observed_at": 1796221680,
+  "watch_published_at": 1796221680
+}
+
+> e2e
+> playwright test --config playwright.paper.config.ts --retries=0 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-yxyzxl62
+
+[WebServer] INFO:     Started server process [20252]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8558 (Press CTRL+C to quit)
+[WebServer] (node:32528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:32672) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 paper-e2e\plan-paper.spec.ts:5:1 › plan-linked local paper position across fresh application processes (3.1s)
+
+  1 passed (13.2s)
+
+> e2e
+> playwright test --config playwright.paper.config.ts --retries=0 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-yxyzxl62
+
+[WebServer] INFO:     Started server process [27528]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8558 (Press CTRL+C to quit)
+[WebServer] (node:33864) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:34404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 paper-e2e\plan-paper.spec.ts:5:1 › plan-linked local paper position across fresh application processes (5.3s)
+
+  1 passed (38.8s)
+
+> e2e
+> playwright test --config playwright.paper.config.ts --retries=0 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-yxyzxl62
+
+[WebServer] INFO:     Started server process [23508]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8558 (Press CTRL+C to quit)
+[WebServer] (node:27160) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:21168) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 paper-e2e\decision-reviews.spec.ts:4:1 › review original paper and signal decisions across API restarts (7.9s)
+
+  1 passed (47.3s)
+
+> e2e
+> playwright test --config playwright.paper.config.ts --retries=0 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-yxyzxl62
+
+[WebServer] INFO:     Started server process [7280]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8558 (Press CTRL+C to quit)
+[WebServer] (node:2268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:33772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 paper-e2e\decision-reviews.spec.ts:4:1 › review original paper and signal decisions across API restarts (6.3s)
+
+  1 passed (25.8s)
+
+> e2e
+> playwright test --config playwright.paper.config.ts --retries=0 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-yxyzxl62
+
+[WebServer] INFO:     Started server process [22088]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8558 (Press CTRL+C to quit)
+[WebServer] (node:28088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:23160) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 paper-e2e\decision-reviews.spec.ts:4:1 › review original paper and signal decisions across API restarts (3.6s)
+
+  1 passed (16.3s)
+Verified three economic events, both restarts, journal, no-trade and separate SMT plan. {'entry': 18.19, 'partial': 13.57, 'close': 16.8, 'signal': 16.47, 'signal-reopen': 43.67, 'review-blind': 58.87, 'review-reveal': 31.93, 'review-reopen': 21.82}
+exit=0

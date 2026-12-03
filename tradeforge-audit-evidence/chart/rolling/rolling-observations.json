@@ -1,0 +1,78 @@
+[
+  {
+    "topic": "back-to-0400",
+    "value": {
+      "cutoff": "48 / 264 2026-11-13T04:00:00.000Z",
+      "visible": {
+        "ranges": [
+          [],
+          [],
+          [],
+          [
+            {
+              "kind": "crt",
+              "direction": "BULLISH",
+              "c_time": 1794538800,
+              "remaining_lower": 1.10576,
+              "remaining_upper": 1.10634,
+              "fill": true,
+              "midpoint": 1.10605
+            },
+            {
+              "kind": "crt",
+              "direction": "BULLISH",
+              "c_time": 1794535200,
+              "remaining_lower": 1.10564,
+              "remaining_upper": 1.10622,
+              "fill": true,
+              "midpoint": 1.10593
+            }
+          ]
+        ],
+        "markers": []
+      }
+    }
+  },
+  {
+    "topic": "next-to-0405",
+    "value": {
+      "cutoff": "49 / 264 2026-11-13T04:05:00.000Z",
+      "visible": {
+        "ranges": [
+          [],
+          [],
+          [],
+          [
+            {
+              "kind": "crt",
+              "direction": "BULLISH",
+              "c_time": 1794538800,
+              "remaining_lower": 1.10576,
+              "remaining_upper": 1.10634,
+              "fill": true,
+              "midpoint": 1.10605
+            },
+            {
+              "kind": "crt",
+              "direction": "BULLISH",
+              "c_time": 1794535200,
+              "remaining_lower": 1.10564,
+              "remaining_upper": 1.10622,
+              "fill": true,
+              "midpoint": 1.10593
+            }
+          ]
+        ],
+        "markers": []
+      }
+    }
+  },
+  {
+    "topic": "completed",
+    "value": {
+      "at": "2026-12-02T16:38:13.610Z",
+      "browser": "159.0.8154.6",
+      "source": "DUKASCOPY_SAVED"
+    }
+  }
+]

@@ -6,6 +6,13 @@ export const MAX_DOCK_WIDTH = 640;
 export const MIN_CORE_WIDTH = 360;
 export const SPLITTER_WIDTH = 10;
 
+export const workspacePanels = {
+  watchlist: {label:'Watchlist', sizes:['160','220','280','340']},
+  toolbar: {label:'Toolbar', sizes:['72','112','152','192']},
+  inspector: {label:'Evidence Inspector', sizes:['180','280','380','480']},
+  tools: {label:'Chart tools', sizes:['44','56','68','80']},
+};
+
 export interface DockBounds {
   min: number;
   max: number;

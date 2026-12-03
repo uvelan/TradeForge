@@ -1,0 +1,225 @@
+numerical completed  
+sma default 9 receipts 9
+  08:00 SMA 77:1.106236 SMA 77 | 08:05 SMA 78:1.106237 SMA 78 | 08:10 SMA 79:1.10626 SMA 79 | 12:00 SMA 125:1.1051845 SMA 125 | 12:05 SMA 126:1.1051790000000001 SMA 126 | 12:10 SMA 127:1.105163 SMA 127 | 15:00 SMA 161:1.1054305 SMA 161 | 15:05 SMA 162:1.105458 SMA 162 | 15:10 SMA 163:1.1054385 SMA 163
+sma P5 9 receipts 9
+  08:00 SMA 92:1.1061239999999999 SMA 92 | 08:05 SMA 93:1.106066 SMA 93 | 08:10 SMA 94:1.106062 SMA 94 | 12:00 SMA 140:1.105292 SMA 140 | 12:05 SMA 141:1.1053039999999998 SMA 141 | 12:10 SMA 142:1.105272 SMA 142 | 15:00 SMA 176:1.105494 SMA 176 | 15:05 SMA 177:1.105672 SMA 177 | 15:10 SMA 178:1.105608 SMA 178
+ema default 9 receipts 9
+  08:00 EMA 77:1.1061889956329263 EMA 77 | 08:05 EMA 78:1.1061671865250284 EMA 78 | 08:10 EMA 79:1.106170311617883 EMA 79 | 12:00 EMA 125:1.1052981696692419 EMA 125 | 12:05 EMA 126:1.1052973916055047 EMA 126 | 12:10 EMA 127:1.1052709733573614 EMA 127 | 15:00 EMA 161:1.105339550229732 EMA 161 | 15:05 EMA 162:1.1053719740173766 EMA 162 | 15:10 EMA 163:1.1053489288728646 EMA 163
+ema P5 9 receipts 9
+  08:00 EMA 92:1.1060942520402157 EMA 92 | 08:05 EMA 93:1.106049501360144 EMA 93 | 08:10 EMA 94:1.1060996675734294 EMA 94 | 12:00 EMA 140:1.10531445453382 EMA 140 | 12:05 EMA 141:1.1053063030225467 EMA 141 | 12:10 EMA 142:1.1052108686816977 EMA 142 | 15:00 EMA 176:1.1055281277539273 EMA 176 | 15:05 EMA 177:1.1055787518359514 EMA 177 | 15:10 EMA 178:1.1054291678906343 EMA 178
+wma default 9 receipts 9
+  08:00 WMA 77:1.1062665714285713 WMA 77 | 08:05 WMA 78:1.1062402857142857 WMA 78 | 08:10 WMA 79:1.106236761904762 WMA 79 | 12:00 WMA 125:1.1052036666666667 WMA 125 | 12:05 WMA 126:1.1052137142857141 WMA 126 | 12:10 WMA 127:1.1051985714285715 WMA 127 | 15:00 WMA 161:1.105339238095238 WMA 161 | 15:05 WMA 162:1.1053629999999999 WMA 162 | 15:10 WMA 163:1.1053317619047618 WMA 163
+wma P5 9 receipts 9
+  08:00 WMA 92:1.1060693333333333 WMA 92 | 08:05 WMA 93:1.1060146666666666 WMA 93 | 08:10 WMA 94:1.1060593333333335 WMA 94 | 12:00 WMA 140:1.1053220000000001 WMA 140 | 12:05 WMA 141:1.1053213333333334 WMA 141 | 12:10 WMA 142:1.1052266666666666 WMA 142 | 15:00 WMA 176:1.1056293333333334 WMA 176 | 15:05 WMA 177:1.1056913333333334 WMA 177 | 15:10 WMA 178:1.1055106666666668 WMA 178
+bollinger default 9 receipts 9
+  08:00 Upper 77:1.1068969205701142/Basis 77:1.106236/Lower 77:1.1055750794298858 Upper 77/Basis 77/Lower 77 | 08:05 Upper 78:1.1068961843444742/Basis 78:1.106237/Lower 78:1.1055778156555256 Upper 78/Basis 78/Lower 78 | 08:10 Upper 79:1.1068790961153165/Basis 79:1.10626/Lower 79:1.1056409038846835 Upper 79/Basis 79/Lower 79 | 12:00 Upper 125:1.1056228366286316/Basis 125:1.1051845/Lower 125:1.1047461633713684 Upper 125/Basis 125/Lower 125 | 12:05 Upper 126:1.1056090651113495/Basis 126:1.1051790000000001/Lower 126:1.1047489348886508 Upper 126/Basis 126/Lower 126 | 12:10 Upper 127:1.1055917236872392/Basis 127:1.105163/Lower 127:1.1047342763127606 Upper 127/Basis 127/Lower 127 | 15:00 Upper 161:1.1064538958178534/Basis 161:1.1054305/Lower 161:1.1044071041821466 Upper 161/Basis 161/Lower 161 | 15:05 Upper 162:1.1064771682883607/Basis 162:1.105458/Lower 162:1.1044388317116394 Upper 162/Basis 162/Lower 162 | 15:10 Upper 163:1.1064670577280833/Basis 163:1.1054385/Lower 163:1.1044099422719167 Upper 163/Basis 163/Lower 163
+bollinger P5 9 receipts 9
+  08:00 Upper 92:1.106377171878375/Basis 92:1.1061239999999999/Lower 92:1.1058708281216247 Upper 92/Basis 92/Lower 92 | 08:05 Upper 93:1.106309836010466/Basis 93:1.106066/Lower 93:1.105822163989534 Upper 93/Basis 93/Lower 93 | 08:10 Upper 94:1.1062960598214133/Basis 94:1.106062/Lower 94:1.1058279401785869 Upper 94/Basis 94/Lower 94 | 12:00 Upper 140:1.1054637672844285/Basis 140:1.105292/Lower 140:1.1051202327155714 Upper 140/Basis 140/Lower 140 | 12:05 Upper 141:1.1054647980099377/Basis 141:1.1053039999999998/Lower 141:1.105143201990062 Upper 141/Basis 141/Lower 141 | 12:10 Upper 142:1.105544/Basis 142:1.105272/Lower 142:1.105 Upper 142/Basis 142/Lower 142 | 15:00 Upper 176:1.106243036714721/Basis 176:1.105494/Lower 176:1.104744963285279 Upper 176/Basis 176/Lower 176 | 15:05 Upper 177:1.1059279374923687/Basis 177:1.105672/Lower 177:1.1054160625076312 Upper 177/Basis 177/Lower 177 | 15:10 Upper 178:1.106102675651311/Basis 178:1.105608/Lower 178:1.1051133243486888 Upper 178/Basis 178/Lower 178
+donchian default 9 receipts 9
+  08:00 Upper 77:1.10726/Lower 77:1.10543 Upper 77/Lower 77 | 08:05 Upper 78:1.10726/Lower 78:1.10543 Upper 78/Lower 78 | 08:10 Upper 79:1.10726/Lower 79:1.10543 Upper 79/Lower 79 | 12:00 Upper 125:1.10559/Lower 125:1.10462 Upper 125/Lower 125 | 12:05 Upper 126:1.10551/Lower 126:1.10462 Upper 126/Lower 126 | 12:10 Upper 127:1.10551/Lower 127:1.10462 Upper 127/Lower 127 | 15:00 Upper 161:1.10693/Lower 161:1.10429 Upper 161/Lower 161 | 15:05 Upper 162:1.10693/Lower 162:1.10429 Upper 162/Lower 162 | 15:10 Upper 163:1.10693/Lower 163:1.10429 Upper 163/Lower 163
+donchian P5 9 receipts 9
+  08:00 Upper 92:1.10631/Lower 92:1.1058 Upper 92/Lower 92 | 08:05 Upper 93:1.10631/Lower 93:1.10568 Upper 93/Lower 93 | 08:10 Upper 94:1.10627/Lower 94:1.10568 Upper 94/Lower 94 | 12:00 Upper 140:1.10551/Lower 140:1.10507 Upper 140/Lower 140 | 12:05 Upper 141:1.10551/Lower 141:1.10507 Upper 141/Lower 141 | 12:10 Upper 142:1.10551/Lower 142:1.10502 Upper 142/Lower 142 | 15:00 Upper 176:1.10598/Lower 176:1.10465 Upper 176/Lower 176 | 15:05 Upper 177:1.10598/Lower 177:1.10475 Upper 177/Lower 177 | 15:10 Upper 178:1.10598/Lower 178:1.10493 Upper 178/Lower 178
+rsi default 9 receipts 6
+  08:00 RSI 82:42.3597684048306 RSI 82 | 08:05 RSI 83:44.53189315533112 RSI 83 | 08:10 RSI 84:51.307100193817575 RSI 84 | 12:00 RSI 130:49.18347909836804 RSI 130 | 12:05   | 12:10 RSI 132:41.37761864844228 RSI 132 | 15:00   | 15:05   | 15:10 RSI 168:46.81622711226702 
+rsi P5 9 receipts 6
+  08:00 RSI 82:42.3597684048306  | 08:05 RSI 83:44.53189315533112  | 08:10 RSI 84:51.307100193817575  | 12:00 RSI 130:49.18347909836804  | 12:05   | 12:10 RSI 132:41.37761864844228  | 15:00   | 15:05   | 15:10 RSI 168:46.81622711226702 
+atr default 9 receipts 9
+  08:00 ATR 83:0.0002978981905651913 ATR 83 | 08:05 ATR 84:0.0002980483198105324 ATR 84 | 08:10 ATR 85:0.000304616296966931 ATR 85 | 12:00 ATR 131:0.0002651410177892457 ATR 131 | 12:05 ATR 132:0.00026905951651857643 ATR 132 | 12:10 ATR 133:0.00026912669391012203 ATR 133 | 15:00 ATR 167:0.0004582324533831617 ATR 167 | 15:05 ATR 168:0.00045621584957007374 ATR 168 | 15:10 ATR 169:0.00048077186031507803 ATR 169
+atr P5 9 receipts 9
+  08:00 ATR 92:0.00028714585973918245 ATR 92 | 08:05 ATR 93:0.0002897166877913394 ATR 93 | 08:10 ATR 94:0.000309773350233094 ATR 94 | 12:00 ATR 140:0.0002468796510634729 ATR 140 | 12:05 ATR 141:0.0002615037208507535 ATR 141 | 12:10 ATR 142:0.0002632029766806457 ATR 142 | 15:00 ATR 176:0.00045308010812921713 ATR 176 | 15:05 ATR 177:0.0004484640865033598 ATR 177 | 15:10 ATR 178:0.0005187712692027146 ATR 178
+macd default 9 receipts 9
+  08:00 MACD 71:0.000027601361403561953/Signal 63:0.00008801441265449681/Histogram 63:-0.00006041305125093486 MACD 71/Signal 63/Histogram 63 | 08:05 MACD 72:0.000006833730306743391/Signal 64:0.00007177827618494613/Histogram 64:-0.00006494454587820274 MACD 72/Signal 64/Histogram 64 | 08:10 MACD 73:0.000009630216139200343/Signal 65:0.00005934866417579698/Histogram 65:-0.000049718448036596634 MACD 73/Signal 65/Histogram 65 | 12:00 MACD 119:-0.00008480640011909735/Signal 111:-0.00014838387114478007/Histogram 111:0.00006357747102568272 MACD 119/Signal 111/Histogram 111 | 12:05 MACD 120:-0.00007650543552628619/Signal 112:-0.0001340081840210813/Histogram 112:0.00005750274849479511 MACD 120/Signal 112/Histogram 112 | 12:10 MACD 121:-0.0000906684355115317/Signal 113:-0.00012534023431917137/Histogram 113:0.00003467179880763967 MACD 121/Signal 113/Histogram 113 | 15:00 MACD 155:0.00004474739840709674/Signal 147:-0.000010086530659511983/Histogram 147:0.00005483392906660872 MACD 155/Signal 147/Histogram 147 | 15:05 MACD 156:0.00006579077782054021/Signal 148:0.000005088931036498458/Histogram 148:0.00006070184678404176 MACD 156/Signal 148/Histogram 148 | 15:10 MACD 157:0.00003765335966510186/Signal 149:0.000011601816762219138/Histogram 149:0.000026051542902882723 MACD 157/Signal 149/Histogram 149
+macd P5 9 receipts 9
+  08:00 MACD 92:-0.00012194278189014973/Signal 84:-0.0000501741314032665/Histogram 84:-0.00007176865048688324 MACD 92/Signal 84/Histogram 84 | 08:05 MACD 72:0.000006833730306743391/Signal 64:0.00007177827618494613/Histogram 64:-0.00006494454587820274  | 08:10 MACD 94:0.000021700121940249062/Signal 86:-0.00004143514355570791/Histogram 86:0.00006313526549595698 MACD 94/Signal 86/Histogram 86 | 12:00 MACD 140:0.000030321585097414783/Signal 132:0.000029085429509600432/Histogram 132:0.0000012361555878143502 MACD 140/Signal 132/Histogram 132 | 12:05 MACD 141:0.000001955683759158333/Signal 133:0.000023659480359512013/Histogram 133:-0.00002170379660035368 MACD 141/Signal 133/Histogram 133 | 12:10 MACD 142:-0.00009478244626248689/Signal 134:-2.8904964887769787e-8/Histogram 134:-0.00009475354129759912 MACD 142/Signal 134/Histogram 134 | 15:00 MACD 176:0.00015213271854963573/Signal 168:0.00008019385622641825/Histogram 168:0.00007193886232321747 MACD 176/Signal 168/Histogram 168 | 15:05 MACD 177:0.00010133498820752429/Signal 169:0.00008442208262263946/Histogram 169:0.000016912905584884835 MACD 177/Signal 169/Histogram 169 | 15:10 MACD 178:-0.00011580561591473248/Signal 170:0.000044376542915165065/Histogram 170:-0.00016018215882989756 MACD 178/Signal 170/Histogram 170
+swings default 9 receipts 9
+  08:00 Swing high 7:1.10726/Swing low 10:1.10594  | 08:05 Swing high 7:1.10726/Swing low 10:1.10594  | 08:10 Swing high 7:1.10726/Swing low 10:1.10594  | 12:00 Swing high 10:1.10596/Swing low 15:1.10462  | 12:05 Swing high 10:1.10596/Swing low 16:1.10507  | 12:10 Swing high 10:1.10596/Swing low 16:1.10507  | 15:00 Swing high 14:1.10693/Swing low 20:1.10429  | 15:05 Swing high 14:1.10693/Swing low 20:1.10429  | 15:10 Swing high 15:1.10598/Swing low 20:1.10429 
+swings P5 9 receipts 9
+  08:00 Swing high 5:1.10726/Swing low 4:1.10543  | 08:05 Swing high 5:1.10726/Swing low 4:1.10543  | 08:10 Swing high 5:1.10726/Swing low 4:1.10543  | 12:00 Swing high 8:1.10596/Swing low 8:1.10462  | 12:05 Swing high 8:1.10596/Swing low 8:1.10462  | 12:10 Swing high 8:1.10596/Swing low 8:1.10462  | 15:00 Swing high 10:1.10693/Swing low 10:1.10429  | 15:05 Swing high 10:1.10693/Swing low 10:1.10429  | 15:10 Swing high 10:1.10693/Swing low 10:1.10429 
+roc default 9 receipts 9
+  08:00 ROC 84:-0.0777049920939521 ROC 84 | 08:05 ROC 85:-0.08311650766117396 ROC 85 | 08:10 ROC 86:-0.06775373774786653 ROC 86 | 12:00 ROC 132:0.03348537503620186 ROC 132 | 12:05 ROC 133:0.04525746974539668 ROC 133 | 12:10 ROC 134:0.0045250097287619084 ROC 134 | 15:00 ROC 168:0.06244400401813621 ROC 168 | 15:05 ROC 169:0.037095008459475665 ROC 169 | 15:10 ROC 170:-0.026234372455724575 ROC 170
+roc P5 9 receipts 9
+  08:00 ROC 91:-0.033446025346661745 ROC 91 | 08:05 ROC 92:-0.026214689265524616 ROC 92 | 08:10 ROC 93:-0.0018079586339037057 ROC 93 | 12:00 ROC 139:-0.0009046990066430283 ROC 139 | 12:05 ROC 140:0.005428734290613413 ROC 140 | 12:10 ROC 141:-0.014477279719160574 ROC 141 | 15:00 ROC 175:0.08689984792527028 ROC 175 | 15:05 ROC 176:0.08055829614679322 ROC 176 | 15:10 ROC 177:-0.028947487448560683 ROC 177
+natr default 9 receipts 9
+  08:00 NATR 83:0.02693741606897533 NATR 83 | 08:05 NATR 84:0.026949285671320156 NATR 84 | 08:10 NATR 85:0.027537181067341435 NATR 85 | 12:00 NATR 131:0.02398749855601908 NATR 131 | 12:05 NATR 132:0.02434288888152217 NATR 132 | 12:10 NATR 133:0.02435491610198205 NATR 133 | 15:00 NATR 167:0.04144349661594328 NATR 167 | 15:05 NATR 168:0.04126111077075408 NATR 168 | 15:10 NATR 169:0.043503647563189675 NATR 169
+natr P5 9 receipts 9
+  08:00 NATR 92:0.025965137557911043 NATR 92 | 08:05 NATR 93:0.026195946308305847 NATR 93 | 08:10 NATR 94:0.02800337644486476 NATR 94 | 12:00 NATR 140:0.022335379575644642 NATR 140 | 12:05 NATR 141:0.023659285875268346 NATR 141 | 12:10 NATR 142:0.023818842797473865 NATR 142 | 15:00 NATR 176:0.040977507789705624 NATR 176 | 15:05 NATR 177:0.040560025188423394 NATR 177 | 15:10 NATR 178:0.04694210357177116 NATR 178
+adx default 9 receipts 9
+  08:00 ADX 69:15.31054659277731/+DI 82:21.088385798358615/-DI 82:28.16449641478714 ADX 69/+DI 82/-DI 82 | 08:05 ADX 70:15.605177635791007/+DI 83:19.572223779136895/-DI 83:29.015416972946415 ADX 70/+DI 83/-DI 83 | 08:10 ADX 71:14.774214547431468/+DI 84:24.347939317279707/-DI 84:26.36198243930008 ADX 71/+DI 84/-DI 84 | 12:00 ADX 117:23.535958148215638/+DI 130:17.585590906498034/-DI 130:20.833460781592112 ADX 117/+DI 130/-DI 130 | 12:05 ADX 118:23.163561651055744/+DI 131:16.091660329211596/-DI 131:23.311215723332687 ADX 118/+DI 131/-DI 131 | 12:10 ADX 119:23.320631093470443/+DI 132:14.938526578053047/-DI 132:25.091038592346546 ADX 119/+DI 132/-DI 132 | 15:00 ADX 153:15.519834558459515/+DI 166:26.63427703920101/-DI 166:18.424742306733492 ADX 153/+DI 166/-DI 166 | 15:05 ADX 154:15.127111536950794/+DI 167:24.84115041908092/-DI 167:20.31566437576289 ADX 154/+DI 167/-DI 167 | 15:10 ADX 155:14.439697171581404/+DI 168:21.888618436770372/-DI 168:24.438122816216758 ADX 155/+DI 168/-DI 168
+adx P5 9 receipts 9
+  08:00 ADX 87:36.88478547309364/+DI 91:9.260285396375211/-DI 91:38.79030366379107 ADX 87/+DI 91/-DI 91 | 08:05 ADX 88:43.17581891135157/+DI 92:7.3424907121251/-DI 92:39.04083041364584 ADX 88/+DI 92/-DI 92 | 08:10 ADX 89:36.67739612007626/+DI 93:23.571406855777024/-DI 93:29.21046647180449 ADX 89/+DI 93/-DI 93 | 12:00 ADX 135:23.10763424883178/+DI 139:19.306589034491626/-DI 139:13.167555358151915 ADX 135/+DI 139/-DI 139 | 12:05 ADX 136:22.62084158714019/+DI 140:14.581525489746944/-DI 140:22.181868613077718 ADX 136/+DI 140/-DI 140 | 12:10 ADX 137:26.239729787856284/+DI 141:11.589908957224418/-DI 141:27.50923653489982 ADX 137/+DI 141/-DI 141 | 15:00 ADX 171:42.7770929154899/+DI 175:30.752189099761548/-DI 175:10.0004934873315 ADX 171/+DI 175/-DI 175 | 15:05 ADX 172:37.97392234841854/+DI 176:24.85497605155629/-DI 176:17.002074337586865 ADX 172/+DI 176/-DI 176 | 15:10 ADX 173:35.402925580361135/+DI 177:17.18917726057563/-DI 177:28.721435965552963 ADX 173/+DI 177/-DI 177
+stochastic default 9 receipts 9
+  08:00 %K 83:6.1643835616537315/%D 81:21.93057091806503 %K 83/%D 81 | 08:05 %K 84:17.721518987346396/%D 82:17.692816377617078 %K 84/%D 82 | 08:10 %K 85:32.911392405069876/%D 83:18.93243165135667 %K 85/%D 83 | 12:00 %K 131:79.77528089886995/%D 129:82.94407656573426 %K 131/%D 129 | 12:05 %K 132:70.66666666668286/%D 130:80.82913403700188 %K 132/%D 130 | 12:10 %K 133:34.666666666655615/%D 131:61.702871410736144 %K 133/%D 131 | 15:00 %K 167:82.2485207100608/%D 165:78.22000662616809 %K 167/%D 165 | 15:05 %K 168:82.2485207100608/%D 166:80.51540724932856 %K 168/%D 166 | 15:10 %K 169:49.704142011832374/%D 167:71.40039447731799 %K 169/%D 167
+stochastic P5 9 receipts 9
+  08:00 %K 92:17.647058823557582/%D 90:34.087481146312236 %K 92/%D 90 | 08:05 %K 93:44.44444444446011/%D 91:36.08178314062274 %K 93/%D 91 | 08:10 %K 94:88.13559322033835/%D 92:50.075698829452016 %K 94/%D 92 | 12:00 %K 140:59.090909090893035/%D 138:65.06426390147088 %K 140/%D 138 | 12:05 %K 141:50.00000000002523/%D 139:64.27061310782346 %K 141/%D 139 | 12:10 %K 142:0/%D 140:36.36363636363942 %K 142/%D 140 | 15:00 %K 176:77.44360902255978/%D 174:85.71791798336363 %K 176/%D 174 | 15:05 %K 177:75.60975609756494/%D 175:77.58783668255194 %K 177/%D 175 | 15:10 %K 178:19.047619047617033/%D 176:57.366994722580586 %K 178/%D 176
+stochrsi default 9 receipts 9
+  08:00 %K 69:0/%D 67:0 %K 69/%D 67 | 08:05 %K 70:8.217787970018037/%D 68:2.739262656672679 %K 70/%D 68 | 08:10 %K 71:33.85039258097597/%D 69:14.022726850331336 %K 71/%D 69 | 12:00 %K 117:86.5657695100259/%D 115:91.2254694866903 %K 117/%D 115 | 12:05 %K 118:79.8819397203983/%D 116:88.81590307680807 %K 118/%D 116 | 12:10 %K 119:44.80155468679132/%D 117:70.4164213057385 %K 119/%D 117 | 15:00 %K 153:83.59672921902907/%D 151:89.7231120529828 %K 153/%D 151 | 15:05 %K 154:83.59672921902907/%D 152:84.2553551259925 %K 154/%D 152 | 15:10 %K 155:30.729735085506977/%D 153:65.97439784118838 %K 155/%D 153
+stochrsi P5 9 receipts 9
+  08:00 %K 87:0/%D 85:0 %K 87/%D 85 | 08:05 %K 88:52.533799682439984/%D 86:17.51126656081333 %K 88/%D 86 | 08:10 %K 89:100/%D 87:50.84459989414666 %K 89/%D 87 | 12:00 %K 135:41.55255290527848/%D 133:60.71387481115553 %K 135/%D 133 | 12:05 %K 136:19.143522697961973/%D 134:53.565358534413484 %K 136/%D 134 | 12:10 %K 137:0/%D 135:20.232025201080152 %K 137/%D 135 | 15:00 %K 171:76.85281789738268/%D 169:86.397369633287 %K 171/%D 169 | 15:05 %K 172:0/%D 170:53.06403629995368 %K 172/%D 170 | 15:10 %K 173:0/%D 171:25.617605965794226 %K 173/%D 171
+cci default 9 receipts 9
+  08:00 CCI 77:-73.39255499153977 CCI 77 | 08:05 CCI 78:-86.875 CCI 78 | 08:10 CCI 79:-33.12357979374235 CCI 79 | 12:00 CCI 125:70.25617425985581 CCI 125 | 12:05 CCI 126:44.77282056139686 CCI 126 | 12:10 CCI 127:-23.62509682416731 CCI 127 | 15:00 CCI 161:55.176431424766974 CCI 161 | 15:05 CCI 162:31.27606338615513 CCI 162 | 15:10 CCI 163:-26.27244276066546 CCI 163
+cci P5 9 receipts 9
+  08:00 CCI 92:-166.66666666666666 CCI 92 | 08:05 CCI 93:-100.73260073260073 CCI 93 | 08:10 CCI 94:47.07379134860051 CCI 94 | 12:00 CCI 140:75.82582582582583 CCI 140 | 12:05 CCI 141:-14.264264264264265 CCI 141 | 12:10 CCI 142:-130.17751479289942 CCI 142 | 15:00 CCI 176:58.13353957205465 CCI 176 | 15:05 CCI 177:7.615700058582308 CCI 177 | 15:10 CCI 178:-166.66666666666666 CCI 178
+keltner default 9 receipts 9
+  08:00 Upper 77:1.1067607158028536/Basis 77:1.1061889956329263/Lower 77:1.105617275462999 Upper 77/Basis 77/Lower 77 | 08:05 Upper 78:1.1067403206864594/Basis 78:1.1061671865250284/Lower 78:1.1055940523635974 Upper 78/Basis 78/Lower 78 | 08:10 Upper 79:1.1067537890712424/Basis 79:1.106170311617883/Lower 79:1.1055868341645234 Upper 79/Basis 79/Lower 79 | 12:00 Upper 125:1.1058457178015089/Basis 125:1.1052981696692419/Lower 125:1.104750621536975 Upper 125/Basis 125/Lower 125 | 12:05 Upper 126:1.1058495623311582/Basis 126:1.1052973916055047/Lower 126:1.1047452208798512 Upper 126/Basis 126/Lower 126 | 12:10 Upper 127:1.1058225355467322/Basis 127:1.1052709733573614/Lower 127:1.1047194111679906 Upper 127/Basis 127/Lower 127 | 15:00 Upper 161:1.1062197370531615/Basis 161:1.105339550229732/Lower 161:1.1044593634063027 Upper 161/Basis 161/Lower 161 | 15:05 Upper 162:1.1062511514996347/Basis 162:1.1053719740173766/Lower 162:1.1044927965351186 Upper 162/Basis 162/Lower 162 | 15:10 Upper 163:1.1062641474810098/Basis 163:1.1053489288728646/Lower 163:1.1044337102647195 Upper 163/Basis 163/Lower 163
+keltner P5 9 receipts 9
+  08:00 Upper 92:1.1066685437596941/Basis 92:1.1060942520402157/Lower 92:1.1055199603207373 Upper 92/Basis 92/Lower 92 | 08:05 Upper 93:1.1066289347357265/Basis 93:1.106049501360144/Lower 93:1.1054700679845613 Upper 93/Basis 93/Lower 93 | 08:10 Upper 94:1.1067192142738955/Basis 94:1.1060996675734294/Lower 94:1.1054801208729632 Upper 94/Basis 94/Lower 94 | 12:00 Upper 140:1.105808213835947/Basis 140:1.10531445453382/Lower 140:1.104820695231693 Upper 140/Basis 140/Lower 140 | 12:05 Upper 141:1.1058293104642483/Basis 141:1.1053063030225467/Lower 141:1.1047832955808452 Upper 141/Basis 141/Lower 141 | 12:10 Upper 127:1.1058225355467322/Basis 127:1.1052709733573614/Lower 127:1.1047194111679906  | 15:00 Upper 176:1.1064342879701856/Basis 176:1.1055281277539273/Lower 176:1.104621967537669 Upper 176/Basis 176/Lower 176 | 15:05 Upper 177:1.1064756800089581/Basis 177:1.1055787518359514/Lower 177:1.1046818236629448 Upper 177/Basis 177/Lower 177 | 15:10 Upper 178:1.1064667104290398/Basis 178:1.1054291678906343/Lower 178:1.1043916253522288 
+supertrend default 9 receipts 9
+  08:00 SuperTrend 87:1.1058746333541005 SuperTrend 87 | 08:05 SuperTrend 88:1.1058746333541005 SuperTrend 88 | 08:10 SuperTrend 89:1.1058746333541005 SuperTrend 89 | 12:00 SuperTrend 135:1.1056222175942143 SuperTrend 135 | 12:05 SuperTrend 136:1.1056222175942143 SuperTrend 136 | 12:10 SuperTrend 137:1.1056222175942143 SuperTrend 137 | 15:00 SuperTrend 171:1.1061356338846577 SuperTrend 171 | 15:05 SuperTrend 172:1.1061356338846577 SuperTrend 172 | 15:10 SuperTrend 173:1.1061356338846577 SuperTrend 173
+supertrend P5 9 receipts 9
+  08:00 SuperTrend 92:1.1056375276569894 SuperTrend 92 | 08:05 SuperTrend 93:1.1056375276569894 SuperTrend 93 | 08:10 SuperTrend 94:1.1056375276569894 SuperTrend 94 | 12:00 SuperTrend 140:1.1056122123655105 SuperTrend 140 | 12:05 SuperTrend 141:1.1056122123655105 SuperTrend 141 | 12:10 SuperTrend 142:1.1056122123655105 SuperTrend 142 | 15:00 SuperTrend 176:1.1045786795723653 SuperTrend 176 | 15:05 SuperTrend 177:1.1045786795723653 SuperTrend 177 | 15:10 SuperTrend 178:1.1045786795723653 SuperTrend 178
+events run-error  TimeoutError: locator.waitFor: Timeout 7000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('region', { name: 'Historical replay' }).locator('output').getByText('2026-11-13T22:05') to be visible[22m
+
+fair_value_gap wick 6 receipts 6
+  08:00 formations:19 revisions:26 current_fvgs:3 warnings:0     C 1.10589
+  08:05 formations:20 revisions:26 current_fvgs:4 warnings:0     C 1.10596
+  08:10 formations:20 revisions:27 current_fvgs:3 warnings:0     C 1.10620
+  08:15 formations:21 revisions:27 current_fvgs:4 warnings:0     C 1.10646
+  08:20 formations:22 revisions:29 current_fvgs:4 warnings:0     C 1.10661
+  08:25 formations:22 revisions:31 current_fvgs:3 warnings:0     C 1.10665
+fair_value_gap close 6 receipts 6
+  08:00 formations:19 revisions:27 current_fvgs:4 warnings:0     C 1.10589
+  08:05 formations:20 revisions:27 current_fvgs:5 warnings:0     C 1.10596
+  08:10 formations:20 revisions:28 current_fvgs:4 warnings:0     C 1.10620
+  08:15 formations:21 revisions:28 current_fvgs:5 warnings:0     C 1.10646
+  08:20 formations:22 revisions:30 current_fvgs:5 warnings:0     C 1.10661
+  08:25 formations:22 revisions:31 current_fvgs:5 warnings:0     C 1.10665
+candle_range_theory H1 10 receipts 8
+  08:55 crt_formations:0 crt_sweeps:0 crt_revisions:0 current_crt:0 warnings:2     C 1.10599
+  09:00 crt_formations:1 crt_sweeps:0 crt_revisions:0 current_crt:1 warnings:1     C 1.10592
+  09:05      C 1.10627
+  09:10 crt_formations:1 crt_sweeps:0 crt_revisions:0 current_crt:1 warnings:1     C 1.10644
+  09:15      C 1.10619
+  09:20 crt_formations:1 crt_sweeps:0 crt_revisions:0 current_crt:1 warnings:1     C 1.10608
+  09:25 crt_formations:1 crt_sweeps:0 crt_revisions:0 current_crt:1 warnings:1     C 1.10605
+  09:30 crt_formations:1 crt_sweeps:0 crt_revisions:0 current_crt:1 warnings:1     C 1.10599
+  09:35 crt_formations:1 crt_sweeps:1 crt_revisions:0 current_crt:1 warnings:1     C 1.10561
+  09:40 crt_formations:1 crt_sweeps:1 crt_revisions:0 current_crt:1 warnings:1     C 1.10566
+market_structure wick 14 receipts 14
+  08:45 pivots:16 breaks:9 warnings:0   2/ 2/ 2/ 2/ 2/ 2   C 1.10585
+  08:50 pivots:16 breaks:10 warnings:0   2/ 2/ 2/ 2/ 2/ 2   C 1.10609
+  08:55 pivots:16 breaks:11 warnings:0   2/ 2/ 2/ 2/ 2/ 2   C 1.10599
+  09:00 pivots:16 breaks:11 warnings:0   2/ 2/ 2/ 2/ 2/ 2   C 1.10592
+  09:05 pivots:17 breaks:11 warnings:0   2/ 2/ 2/ 2/ 2/ 2   C 1.10627
+  09:10 pivots:17 breaks:11 warnings:0   2/ 2/ 2/ 2/ 2/ 2   C 1.10644
+  09:15 pivots:17 breaks:11 warnings:0   2/ 2/ 2/ 2/ 2/ 2   C 1.10619
+  09:20 pivots:17 breaks:11 warnings:0   2/ 2/ 2/ 2/ 2/ 2   C 1.10608
+  09:25 pivots:17 breaks:11 warnings:0   2/ 2/ 2/ 2/ 2/ 2   C 1.10605
+  09:30 pivots:18 breaks:11 warnings:0   2/ 2/ 2/ 2/ 2/ 2   C 1.10599
+  09:35 pivots:18 breaks:12 warnings:0   2/ 2/ 2/ 2/ 2/ 2   C 1.10561
+  09:40 pivots:18 breaks:13 warnings:0   2/ 2/ 2/ 2/ 2/ 2   C 1.10566
+  09:45 pivots:18 breaks:14 warnings:0   2/ 2/ 2/ 2/ 2/ 2/ 2   C 1.10549
+  09:50 pivots:18 breaks:14 warnings:0   2/ 2/ 2/ 2/ 2/ 2/ 2   C 1.10537
+market_structure close 14 receipts 14
+  08:45 pivots:16 breaks:10 warnings:0   2/ 2/ 2/ 2/ 2/ 2/ 2   C 1.10585
+  08:50 pivots:16 breaks:10 warnings:0   2/ 2/ 2/ 2/ 2/ 2/ 2   C 1.10609
+  08:55 pivots:16 breaks:10 warnings:0   2/ 2/ 2/ 2/ 2/ 2/ 2   C 1.10599
+  09:00 pivots:16 breaks:10 warnings:0   2/ 2/ 2/ 2/ 2/ 2/ 2   C 1.10592
+  09:05 pivots:16 breaks:10 warnings:0   2/ 2/ 2/ 2/ 2/ 2/ 2   C 1.10627
+  09:10 pivots:16 breaks:10 warnings:0   2/ 2/ 2/ 2/ 2/ 2/ 2   C 1.10644
+  09:15 pivots:16 breaks:10 warnings:0   2/ 2/ 2/ 2/ 2/ 2/ 2   C 1.10619
+  09:20 pivots:16 breaks:10 warnings:0   2/ 2/ 2/ 2/ 2/ 2/ 2   C 1.10608
+  09:25 pivots:17 breaks:10 warnings:0   2/ 2/ 2/ 2/ 2/ 2/ 2   C 1.10605
+  09:30 pivots:17 breaks:10 warnings:0   2/ 2/ 2/ 2/ 2/ 2/ 2   C 1.10599
+  09:35 pivots:17 breaks:10 warnings:0   2/ 2/ 2/ 2/ 2/ 2/ 2   C 1.10561
+  09:40 pivots:17 breaks:10 warnings:0   2/ 2/ 2/ 2/ 2/ 2/ 2   C 1.10566
+  09:45 pivots:17 breaks:10 warnings:0   2/ 2/ 2/ 2/ 2/ 2/ 2   C 1.10549
+  09:50 pivots:17 breaks:10 warnings:0   2/ 2/ 2/ 2/ 2/ 2/ 2   C 1.10537
+liquidity_sweeps 5 9 receipts 9
+  08:15 pools:18 sweeps:4 current_pools:3 warnings:0   2/ 2   C 1.10646
+  08:20 pools:19 sweeps:4 current_pools:3 warnings:0   2/ 2   C 1.10661
+  08:25 pools:19 sweeps:4 current_pools:3 warnings:0   2/ 2/ 2/ 2   C 1.10665
+  08:30 pools:19 sweeps:4 current_pools:3 warnings:0   2/ 2/ 2/ 2   C 1.10660
+  08:35 pools:19 sweeps:4 current_pools:3 warnings:0   2/ 2/ 2/ 2   C 1.10664
+  08:40 pools:19 sweeps:4 current_pools:3 warnings:0   2/ 2/ 2/ 2   C 1.10620
+  08:45 pools:20 sweeps:4 current_pools:3 warnings:0   2/ 2/ 2/ 2   C 1.10585
+  08:50 pools:21 sweeps:5 current_pools:2 warnings:0   2/ 2/ 2/ 2   C 1.10609
+  08:55 pools:21 sweeps:5 current_pools:2 warnings:0   2/ 2/ 2/ 2   C 1.10599
+liquidity_sweeps 1 9 receipts 9
+  08:15 pools:19 sweeps:5 current_pools:5 warnings:0     C 1.10646
+  08:20 pools:20 sweeps:5 current_pools:6 warnings:0     C 1.10661
+  08:25 pools:20 sweeps:5 current_pools:6 warnings:0     C 1.10665
+  08:30 pools:20 sweeps:5 current_pools:6 warnings:0     C 1.10660
+  08:35 pools:20 sweeps:5 current_pools:6 warnings:0     C 1.10664
+  08:40 pools:20 sweeps:5 current_pools:6 warnings:0     C 1.10620
+  08:45 pools:21 sweeps:5 current_pools:7 warnings:0     C 1.10585
+  08:50 pools:21 sweeps:5 current_pools:7 warnings:0     C 1.10609
+  08:55 pools:21 sweeps:5 current_pools:7 warnings:0     C 1.10599
+order_blocks wick 11 receipts 11
+  10:45 ob_formations:5 ob_revisions:12 current_obs:0 warnings:0     C 1.10531
+  10:50 ob_formations:6 ob_revisions:12 current_obs:1 warnings:0     C 1.10470
+  10:55 ob_formations:6 ob_revisions:12 current_obs:1 warnings:0     C 1.10483
+  11:00 ob_formations:6 ob_revisions:12 current_obs:1 warnings:0     C 1.10496
+  11:05 ob_formations:6 ob_revisions:12 current_obs:1 warnings:0     C 1.10479
+  11:10 ob_formations:6 ob_revisions:12 current_obs:1 warnings:0     C 1.10497
+  11:15 ob_formations:6 ob_revisions:12 current_obs:1 warnings:0     C 1.10508
+  11:20 ob_formations:6 ob_revisions:12 current_obs:1 warnings:0     C 1.10519
+  11:25 ob_formations:6 ob_revisions:13 current_obs:1 warnings:0     C 1.10515
+  11:30 ob_formations:6 ob_revisions:14 current_obs:1 warnings:0     C 1.10544
+  11:35 ob_formations:6 ob_revisions:15 current_obs:0 warnings:0     C 1.10534
+order_blocks body 11 receipts 11
+  10:45 ob_formations:5 ob_revisions:8 current_obs:0 warnings:0     C 1.10531
+  10:50 ob_formations:6 ob_revisions:8 current_obs:1 warnings:0     C 1.10470
+  10:55 ob_formations:6 ob_revisions:8 current_obs:1 warnings:0     C 1.10483
+  11:00 ob_formations:6 ob_revisions:8 current_obs:1 warnings:0     C 1.10496
+  11:05 ob_formations:6 ob_revisions:8 current_obs:1 warnings:0     C 1.10479
+  11:10 ob_formations:6 ob_revisions:8 current_obs:1 warnings:0     C 1.10497
+  11:15 ob_formations:6 ob_revisions:8 current_obs:1 warnings:0     C 1.10508
+  11:20 ob_formations:6 ob_revisions:8 current_obs:1 warnings:0     C 1.10519
+  11:25 ob_formations:6 ob_revisions:8 current_obs:1 warnings:0     C 1.10515
+  11:30 ob_formations:6 ob_revisions:9 current_obs:0 warnings:0     C 1.10544
+  11:35 ob_formations:6 ob_revisions:9 current_obs:0 warnings:0     C 1.10534
+session_asia default 3 receipts 3
+  08:55 warnings:0 High 107:1.10726/provisional/Low 107:1.10475/provisional session asia High (developing) 107/session asia Low (developing) 107   C 1.10599
+  09:00 warnings:0 High 108:1.10726/confirmed/Low 108:1.10475/confirmed session asia High (developing) 107/session asia High 1/session asia Low (developing) 107/session asia Low 1   C 1.10592
+  09:05 warnings:0 High 108:1.10726/confirmed/Low 108:1.10475/confirmed session asia High (developing) 107/session asia High 1/session asia Low (developing) 107/session asia Low 1   C 1.10627
+session_london default 3 receipts 3
+  16:55 warnings:0 High 107:1.10693/provisional/Low 107:1.10257/provisional session london High (developing) 107/session london Low (developing) 107   C 1.10303
+  17:00 warnings:0 High 108:1.10693/confirmed/Low 108:1.10257/confirmed session london High (developing) 107/session london High 1/session london Low (developing) 107/session london Low 1   C 1.10331
+  17:05 warnings:0 High 108:1.10693/confirmed/Low 108:1.10257/confirmed session london High (developing) 107/session london High 1/session london Low (developing) 107/session london Low 1   C 1.10348
+session_new_york default 2 receipts 2
+  21:55 warnings:0 High 107:1.10693/provisional/Low 107:1.10196/provisional session new york High (developing) 107/session new york Low (developing) 107   C 1.10214
+  22:00 warnings:0 High 108:1.10693/confirmed/Low 108:1.10196/confirmed session new york High (developing) 107/session new york High 1/session new york Low (developing) 107/session new york Low 1   C 1.10222
+prior completed  
+previous_day forex_weekly 4 receipts 0
+  23:55      C 1.09946
+  00:00      C 1.09925
+  00:05      C 1.09844
+  00:10      C 1.09879
+previous_day continuous 4 receipts 4
+  23:55 warnings:2 High 0:undefined/undefined/Low 0:undefined/undefined    C 1.09946
+  00:00 warnings:0 High 0:undefined/undefined/Low 0:undefined/undefined    C 1.09925
+  00:05 warnings:0 High 1:1.10235/confirmed/Low 1:1.09679/confirmed previous day High 1/previous day Low 1   C 1.09844
+  00:10 warnings:0 High 2:1.10235/confirmed/Low 2:1.09679/confirmed previous day High 2/previous day Low 2   C 1.09879
+previous_week forex_weekly 4 receipts 4
+  23:55 warnings:2 High 0:undefined/undefined/Low 0:undefined/undefined    C 1.09946
+  00:00 warnings:2 High 0:undefined/undefined/Low 0:undefined/undefined    C 1.09925
+  00:05 warnings:2 High 0:undefined/undefined/Low 0:undefined/undefined    C 1.09844
+  00:10 warnings:2 High 0:undefined/undefined/Low 0:undefined/undefined    C 1.09879
+previous_week continuous 4 receipts 4
+  23:55 warnings:2 High 0:undefined/undefined/Low 0:undefined/undefined    C 1.09946
+  00:00 warnings:2 High 0:undefined/undefined/Low 0:undefined/undefined    C 1.09925
+  00:05 warnings:2 High 0:undefined/undefined/Low 0:undefined/undefined    C 1.09844
+  00:10 warnings:2 High 0:undefined/undefined/Low 0:undefined/undefined    C 1.09879
+smt completed  
+smt confirm-0 9 receipts 8
+  09:00      C 1.32349
+  09:05    2/ 2/ 2/ 2/ 2/ 2 3 [ 3, 0, 0.5, 0 ] SMT within chart range · 1 confirmed · 0 candidates · 2 invalidated
+  09:10    2/ 2/ 2/ 2/ 2/ 2 3 [ 3, 0, 0.5, 0 ] SMT within chart range · 1 confirmed · 0 candidates · 2 invalidated
+  09:15    2/ 2/ 2/ 2/ 2/ 2 3 [ 3, 0, 0.5, 0 ] SMT within chart range · 1 confirmed · 0 candidates · 2 invalidated
+  09:20    2/ 2/ 2/ 2/ 2/ 2 3 [ 3, 0, 0.5, 0 ] SMT within chart range · 1 confirmed · 0 candidates · 2 invalidated
+  09:25    2/ 2/ 2/ 2/ 2/ 2 3 [ 3, 0, 0.5, 0 ] SMT within chart range · 1 confirmed · 0 candidates · 2 invalidated
+  09:30    2/ 2/ 2/ 2/ 2/ 2/ 2/ 2 4 [ 3, 0, 0.5, 0 ] SMT within chart range · 2 confirmed · 0 candidates · 2 invalidated
+  09:35    2/ 2/ 2/ 2/ 2/ 2/ 2/ 2 4 [ 3, 0, 0.5, 0 ] SMT within chart range · 2 confirmed · 0 candidates · 2 invalidated
+  09:40    2/ 2/ 2/ 2/ 2/ 2/ 2/ 2 4 [ 3, 0, 0.5, 0 ] SMT within chart range · 2 confirmed · 0 candidates · 2 invalidated
+smt confirm-1 9 receipts 9
+  09:00    2/ 2/ 2/ 2 2 [ 3, 0, 0.5, 1 ] SMT within chart range · 0 confirmed · 0 candidates · 2 invalidated
+  09:05    2/ 2/ 2/ 2 3 [ 3, 0, 0.5, 1 ] SMT within chart range · 0 confirmed · 0 candidates · 2 invalidated
+  09:10    2/ 2/ 2/ 2/ 2/ 2 3 [ 3, 0, 0.5, 1 ] SMT within chart range · 1 confirmed · 0 candidates · 2 invalidated
+  09:15    2/ 2/ 2/ 2/ 2/ 2 3 [ 3, 0, 0.5, 1 ] SMT within chart range · 1 confirmed · 0 candidates · 2 invalidated
+  09:20    2/ 2/ 2/ 2/ 2/ 2 3 [ 3, 0, 0.5, 1 ] SMT within chart range · 1 confirmed · 0 candidates · 2 invalidated
+  09:25    2/ 2/ 2/ 2/ 2/ 2 3 [ 3, 0, 0.5, 1 ] SMT within chart range · 1 confirmed · 0 candidates · 2 invalidated
+  09:30    2/ 2/ 2/ 2/ 2/ 2 4 [ 3, 0, 0.5, 1 ] SMT within chart range · 1 confirmed · 0 candidates · 2 invalidated
+  09:35    2/ 2/ 2/ 2/ 2/ 2/ 2/ 2 4 [ 3, 0, 0.5, 1 ] SMT within chart range · 2 confirmed · 0 candidates · 2 invalidated
+  09:40    4 [ 3, 0, 0.5, 1 ] C 1.32341

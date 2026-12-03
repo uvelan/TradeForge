@@ -1,0 +1,317 @@
+[
+  {
+    "name": "Evidence & SMT Matrix",
+    "session": "01b3aac25fff45aeebed6b47dea7cd280f7a56e6bbba1d12a7fba817d5a9e2e4",
+    "before": {
+      "chart": {
+        "mounts": [
+          8,
+          6
+        ],
+        "charts": [
+          {
+            "range": {
+              "from": 7,
+              "to": 16
+            },
+            "candles": [
+              [
+                "",
+                17,
+                1794576000
+              ],
+              [
+                "GBPUSD",
+                17,
+                1794576000
+              ]
+            ]
+          },
+          {
+            "range": {
+              "from": 7,
+              "to": 16
+            },
+            "candles": [
+              [
+                "",
+                17,
+                1794576000
+              ]
+            ]
+          }
+        ]
+      },
+      "replay": "17 / 36 2026-11-13T13:25:00.000Z",
+      "pane": "2",
+      "candle": "2026-11-13T13:15:00.000Z",
+      "draft": false
+    },
+    "after": {
+      "chart": {
+        "mounts": [
+          8,
+          6
+        ],
+        "charts": [
+          {
+            "range": {
+              "from": 7,
+              "to": 16
+            },
+            "candles": [
+              [
+                "",
+                17,
+                1794576000
+              ],
+              [
+                "GBPUSD",
+                17,
+                1794576000
+              ]
+            ]
+          },
+          {
+            "range": {
+              "from": 7,
+              "to": 16
+            },
+            "candles": [
+              [
+                "",
+                17,
+                1794576000
+              ]
+            ]
+          }
+        ]
+      },
+      "replay": "17 / 36 2026-11-13T13:25:00.000Z",
+      "pane": "2",
+      "candle": "2026-11-13T13:15:00.000Z",
+      "draft": false
+    },
+    "chartHidden": true,
+    "hiddenSizes": [
+      0,
+      0
+    ],
+    "replayLoads": []
+  },
+  {
+    "name": "Watchlist & Order Book",
+    "session": "01b3aac25fff45aeebed6b47dea7cd280f7a56e6bbba1d12a7fba817d5a9e2e4",
+    "before": {
+      "chart": {
+        "mounts": [
+          8,
+          6
+        ],
+        "charts": [
+          {
+            "range": {
+              "from": 7,
+              "to": 16
+            },
+            "candles": [
+              [
+                "",
+                17,
+                1794576000
+              ],
+              [
+                "GBPUSD",
+                17,
+                1794576000
+              ]
+            ]
+          },
+          {
+            "range": {
+              "from": 7,
+              "to": 16
+            },
+            "candles": [
+              [
+                "",
+                17,
+                1794576000
+              ]
+            ]
+          }
+        ]
+      },
+      "replay": "17 / 36 2026-11-13T13:25:00.000Z",
+      "pane": "2",
+      "candle": "2026-11-13T13:15:00.000Z",
+      "draft": false
+    },
+    "after": {
+      "chart": {
+        "mounts": [
+          8,
+          6
+        ],
+        "charts": [
+          {
+            "range": {
+              "from": 7,
+              "to": 16
+            },
+            "candles": [
+              [
+                "",
+                17,
+                1794576000
+              ],
+              [
+                "GBPUSD",
+                17,
+                1794576000
+              ]
+            ]
+          },
+          {
+            "range": {
+              "from": 7,
+              "to": 16
+            },
+            "candles": [
+              [
+                "",
+                17,
+                1794576000
+              ]
+            ]
+          }
+        ]
+      },
+      "replay": "17 / 36 2026-11-13T13:25:00.000Z",
+      "pane": "2",
+      "candle": "2026-11-13T13:15:00.000Z",
+      "draft": false
+    },
+    "chartHidden": true,
+    "hiddenSizes": [
+      0,
+      0
+    ],
+    "replayLoads": []
+  },
+  {
+    "name": "Trade Journal & Analytics",
+    "session": "01b3aac25fff45aeebed6b47dea7cd280f7a56e6bbba1d12a7fba817d5a9e2e4",
+    "before": {
+      "chart": {
+        "mounts": [
+          8,
+          6
+        ],
+        "charts": [
+          {
+            "range": {
+              "from": 7,
+              "to": 16
+            },
+            "candles": [
+              [
+                "",
+                17,
+                1794576000
+              ],
+              [
+                "GBPUSD",
+                17,
+                1794576000
+              ]
+            ]
+          },
+          {
+            "range": {
+              "from": 7,
+              "to": 16
+            },
+            "candles": [
+              [
+                "",
+                17,
+                1794576000
+              ]
+            ]
+          }
+        ]
+      },
+      "replay": "17 / 36 2026-11-13T13:25:00.000Z",
+      "pane": "2",
+      "candle": "2026-11-13T13:15:00.000Z",
+      "draft": false
+    },
+    "after": {
+      "chart": {
+        "mounts": [
+          8,
+          6
+        ],
+        "charts": [
+          {
+            "range": {
+              "from": 7,
+              "to": 16
+            },
+            "candles": [
+              [
+                "",
+                17,
+                1794576000
+              ],
+              [
+                "GBPUSD",
+                17,
+                1794576000
+              ]
+            ]
+          },
+          {
+            "range": {
+              "from": 7,
+              "to": 16
+            },
+            "candles": [
+              [
+                "",
+                17,
+                1794576000
+              ]
+            ]
+          }
+        ]
+      },
+      "replay": "17 / 36 2026-11-13T13:25:00.000Z",
+      "pane": "2",
+      "candle": "2026-11-13T13:15:00.000Z",
+      "draft": false
+    },
+    "chartHidden": true,
+    "hiddenSizes": [
+      0,
+      0
+    ],
+    "replayLoads": []
+  },
+  {
+    "name": "step",
+    "prior": "17 / 36 2026-11-13T13:25:00.000Z",
+    "after": "17 / 36 2026-11-13T13:25:00.000Z"
+  },
+  {
+    "name": "active playback pauses off-tab",
+    "cutoff": "17 / 36 2026-11-13T13:25:00.000Z",
+    "draft": true
+  },
+  {
+    "name": "explicit Open chart",
+    "source": "MT5",
+    "replay": 0
+  }
+]

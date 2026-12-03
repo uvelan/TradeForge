@@ -1,0 +1,2153 @@
+[
+  {
+    "topic": "SET-17.session_asia.session.timezone",
+    "value": {
+      "label": "Timezone",
+      "before": {
+        "value": "Asia/Tokyo",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "UTC",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "UTC",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "session_asia",
+            "session": {
+              "timezone": "Asia/Tokyo",
+              "start": "09:00",
+              "end": "18:00"
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "session_asia",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "session": {
+                "timezone": "Asia/Tokyo",
+                "start": "09:00",
+                "end": "18:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 108,
+                "tail": [
+                  {
+                    "time": 1794559800,
+                    "value": 1.10726,
+                    "available_at": 1794560100,
+                    "status": "provisional",
+                    "reference_start": 1794528000,
+                    "reference_end": 1794560400
+                  },
+                  {
+                    "time": 1794560100,
+                    "value": 1.10726,
+                    "available_at": 1794560400,
+                    "status": "confirmed",
+                    "reference_start": 1794528000,
+                    "reference_end": 1794560400
+                  }
+                ]
+              },
+              "Low": {
+                "count": 108,
+                "tail": [
+                  {
+                    "time": 1794559800,
+                    "value": 1.10475,
+                    "available_at": 1794560100,
+                    "status": "provisional",
+                    "reference_start": 1794528000,
+                    "reference_end": 1794560400
+                  },
+                  {
+                    "time": 1794560100,
+                    "value": 1.10475,
+                    "available_at": 1794560400,
+                    "status": "confirmed",
+                    "reference_start": 1794528000,
+                    "reference_end": 1794560400
+                  }
+                ]
+              }
+            },
+            "warnings": []
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "session_asia",
+            "session": {
+              "timezone": "UTC",
+              "start": "09:00",
+              "end": "18:00"
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "session_asia",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "session": {
+                "timezone": "UTC",
+                "start": "09:00",
+                "end": "18:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 90,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10693,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794560400,
+                    "reference_end": 1794592800
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10693,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794560400,
+                    "reference_end": 1794592800
+                  }
+                ]
+              },
+              "Low": {
+                "count": 90,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10257,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794560400,
+                    "reference_end": 1794592800
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10257,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794560400,
+                    "reference_end": 1794592800
+                  }
+                ]
+              }
+            },
+            "warnings": []
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ],
+            [
+              "session asia High (developing)",
+              107,
+              1.10726
+            ],
+            [
+              "session asia High",
+              1,
+              1.10726
+            ],
+            [
+              "session asia Low (developing)",
+              107,
+              1.10475
+            ],
+            [
+              "session asia Low",
+              1,
+              1.10475
+            ]
+          ]
+        ],
+        "sha256": "f8f05f23360ef5a657493c7049d24fcaffcb149e6d033f775b9b5222602bb2a3"
+      },
+      "renderAfter": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ],
+            [
+              "session asia High (developing)",
+              90,
+              1.10693
+            ],
+            [
+              "session asia Low (developing)",
+              90,
+              1.10257
+            ]
+          ]
+        ],
+        "sha256": "1a0817221929e60c49c8982cfce59c2a161e19fb63abad09c880449e486640cf"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.session_asia.session.start",
+    "value": {
+      "label": "Start",
+      "before": {
+        "value": "09:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "11:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "11:00",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "session_asia",
+            "session": {
+              "timezone": "Asia/Tokyo",
+              "start": "09:00",
+              "end": "18:00"
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "session_asia",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "session": {
+                "timezone": "Asia/Tokyo",
+                "start": "09:00",
+                "end": "18:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 108,
+                "tail": [
+                  {
+                    "time": 1794559800,
+                    "value": 1.10726,
+                    "available_at": 1794560100,
+                    "status": "provisional",
+                    "reference_start": 1794528000,
+                    "reference_end": 1794560400
+                  },
+                  {
+                    "time": 1794560100,
+                    "value": 1.10726,
+                    "available_at": 1794560400,
+                    "status": "confirmed",
+                    "reference_start": 1794528000,
+                    "reference_end": 1794560400
+                  }
+                ]
+              },
+              "Low": {
+                "count": 108,
+                "tail": [
+                  {
+                    "time": 1794559800,
+                    "value": 1.10475,
+                    "available_at": 1794560100,
+                    "status": "provisional",
+                    "reference_start": 1794528000,
+                    "reference_end": 1794560400
+                  },
+                  {
+                    "time": 1794560100,
+                    "value": 1.10475,
+                    "available_at": 1794560400,
+                    "status": "confirmed",
+                    "reference_start": 1794528000,
+                    "reference_end": 1794560400
+                  }
+                ]
+              }
+            },
+            "warnings": []
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "session_asia",
+            "session": {
+              "timezone": "Asia/Tokyo",
+              "start": "11:00",
+              "end": "18:00"
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "session_asia",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "session": {
+                "timezone": "Asia/Tokyo",
+                "start": "11:00",
+                "end": "18:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 84,
+                "tail": [
+                  {
+                    "time": 1794559800,
+                    "value": 1.10726,
+                    "available_at": 1794560100,
+                    "status": "provisional",
+                    "reference_start": 1794535200,
+                    "reference_end": 1794560400
+                  },
+                  {
+                    "time": 1794560100,
+                    "value": 1.10726,
+                    "available_at": 1794560400,
+                    "status": "confirmed",
+                    "reference_start": 1794535200,
+                    "reference_end": 1794560400
+                  }
+                ]
+              },
+              "Low": {
+                "count": 84,
+                "tail": [
+                  {
+                    "time": 1794559800,
+                    "value": 1.10543,
+                    "available_at": 1794560100,
+                    "status": "provisional",
+                    "reference_start": 1794535200,
+                    "reference_end": 1794560400
+                  },
+                  {
+                    "time": 1794560100,
+                    "value": 1.10543,
+                    "available_at": 1794560400,
+                    "status": "confirmed",
+                    "reference_start": 1794535200,
+                    "reference_end": 1794560400
+                  }
+                ]
+              }
+            },
+            "warnings": []
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ],
+            [
+              "session asia High (developing)",
+              107,
+              1.10726
+            ],
+            [
+              "session asia High",
+              1,
+              1.10726
+            ],
+            [
+              "session asia Low (developing)",
+              107,
+              1.10475
+            ],
+            [
+              "session asia Low",
+              1,
+              1.10475
+            ]
+          ]
+        ],
+        "sha256": "f8f05f23360ef5a657493c7049d24fcaffcb149e6d033f775b9b5222602bb2a3"
+      },
+      "renderAfter": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ],
+            [
+              "session asia High (developing)",
+              83,
+              1.10726
+            ],
+            [
+              "session asia High",
+              1,
+              1.10726
+            ],
+            [
+              "session asia Low (developing)",
+              83,
+              1.10543
+            ],
+            [
+              "session asia Low",
+              1,
+              1.10543
+            ]
+          ]
+        ],
+        "sha256": "f8f05f23360ef5a657493c7049d24fcaffcb149e6d033f775b9b5222602bb2a3"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.session_asia.session.end",
+    "value": {
+      "label": "End",
+      "before": {
+        "value": "18:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "17:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "17:00",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "session_asia",
+            "session": {
+              "timezone": "Asia/Tokyo",
+              "start": "09:00",
+              "end": "18:00"
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "session_asia",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "session": {
+                "timezone": "Asia/Tokyo",
+                "start": "09:00",
+                "end": "18:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 108,
+                "tail": [
+                  {
+                    "time": 1794559800,
+                    "value": 1.10726,
+                    "available_at": 1794560100,
+                    "status": "provisional",
+                    "reference_start": 1794528000,
+                    "reference_end": 1794560400
+                  },
+                  {
+                    "time": 1794560100,
+                    "value": 1.10726,
+                    "available_at": 1794560400,
+                    "status": "confirmed",
+                    "reference_start": 1794528000,
+                    "reference_end": 1794560400
+                  }
+                ]
+              },
+              "Low": {
+                "count": 108,
+                "tail": [
+                  {
+                    "time": 1794559800,
+                    "value": 1.10475,
+                    "available_at": 1794560100,
+                    "status": "provisional",
+                    "reference_start": 1794528000,
+                    "reference_end": 1794560400
+                  },
+                  {
+                    "time": 1794560100,
+                    "value": 1.10475,
+                    "available_at": 1794560400,
+                    "status": "confirmed",
+                    "reference_start": 1794528000,
+                    "reference_end": 1794560400
+                  }
+                ]
+              }
+            },
+            "warnings": []
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "session_asia",
+            "session": {
+              "timezone": "Asia/Tokyo",
+              "start": "09:00",
+              "end": "17:00"
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "session_asia",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "session": {
+                "timezone": "Asia/Tokyo",
+                "start": "09:00",
+                "end": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 96,
+                "tail": [
+                  {
+                    "time": 1794556200,
+                    "value": 1.10726,
+                    "available_at": 1794556500,
+                    "status": "provisional",
+                    "reference_start": 1794528000,
+                    "reference_end": 1794556800
+                  },
+                  {
+                    "time": 1794556500,
+                    "value": 1.10726,
+                    "available_at": 1794556800,
+                    "status": "confirmed",
+                    "reference_start": 1794528000,
+                    "reference_end": 1794556800
+                  }
+                ]
+              },
+              "Low": {
+                "count": 96,
+                "tail": [
+                  {
+                    "time": 1794556200,
+                    "value": 1.10475,
+                    "available_at": 1794556500,
+                    "status": "provisional",
+                    "reference_start": 1794528000,
+                    "reference_end": 1794556800
+                  },
+                  {
+                    "time": 1794556500,
+                    "value": 1.10475,
+                    "available_at": 1794556800,
+                    "status": "confirmed",
+                    "reference_start": 1794528000,
+                    "reference_end": 1794556800
+                  }
+                ]
+              }
+            },
+            "warnings": []
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ],
+            [
+              "session asia High (developing)",
+              107,
+              1.10726
+            ],
+            [
+              "session asia High",
+              1,
+              1.10726
+            ],
+            [
+              "session asia Low (developing)",
+              107,
+              1.10475
+            ],
+            [
+              "session asia Low",
+              1,
+              1.10475
+            ]
+          ]
+        ],
+        "sha256": "f8f05f23360ef5a657493c7049d24fcaffcb149e6d033f775b9b5222602bb2a3"
+      },
+      "renderAfter": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ],
+            [
+              "session asia High (developing)",
+              95,
+              1.10726
+            ],
+            [
+              "session asia High",
+              1,
+              1.10726
+            ],
+            [
+              "session asia Low (developing)",
+              95,
+              1.10475
+            ],
+            [
+              "session asia Low",
+              1,
+              1.10475
+            ]
+          ]
+        ],
+        "sha256": "f8f05f23360ef5a657493c7049d24fcaffcb149e6d033f775b9b5222602bb2a3"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.session_london.session.timezone",
+    "value": {
+      "label": "Timezone",
+      "before": {
+        "value": "Europe/London",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "Asia/Tokyo",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "Asia/Tokyo",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "session_london",
+            "session": {
+              "timezone": "Europe/London",
+              "start": "08:00",
+              "end": "17:00"
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "session_london",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "session": {
+                "timezone": "Europe/London",
+                "start": "08:00",
+                "end": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 102,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10693,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794589200
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10693,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794589200
+                  }
+                ]
+              },
+              "Low": {
+                "count": 102,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10257,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794589200
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10257,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794589200
+                  }
+                ]
+              }
+            },
+            "warnings": []
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "session_london",
+            "session": {
+              "timezone": "Asia/Tokyo",
+              "start": "08:00",
+              "end": "17:00"
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "session_london",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "session": {
+                "timezone": "Asia/Tokyo",
+                "start": "08:00",
+                "end": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "INCOMPLETE_RANGE_COVERAGE"
+                ]
+              }
+            },
+            "series": {
+              "High": {
+                "count": 96,
+                "tail": [
+                  {
+                    "time": 1794556200,
+                    "value": 1.10726,
+                    "available_at": 1794556500,
+                    "status": "provisional",
+                    "reference_start": 1794524400,
+                    "reference_end": 1794556800
+                  },
+                  {
+                    "time": 1794556500,
+                    "value": 1.10726,
+                    "available_at": 1794556800,
+                    "status": "provisional",
+                    "reference_start": 1794524400,
+                    "reference_end": 1794556800
+                  }
+                ]
+              },
+              "Low": {
+                "count": 96,
+                "tail": [
+                  {
+                    "time": 1794556200,
+                    "value": 1.10475,
+                    "available_at": 1794556500,
+                    "status": "provisional",
+                    "reference_start": 1794524400,
+                    "reference_end": 1794556800
+                  },
+                  {
+                    "time": 1794556500,
+                    "value": 1.10475,
+                    "available_at": 1794556800,
+                    "status": "provisional",
+                    "reference_start": 1794524400,
+                    "reference_end": 1794556800
+                  }
+                ]
+              }
+            },
+            "warnings": [
+              "INCOMPLETE_RANGE_COVERAGE"
+            ]
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ],
+            [
+              "session london High (developing)",
+              102,
+              1.10693
+            ],
+            [
+              "session london Low (developing)",
+              102,
+              1.10257
+            ]
+          ]
+        ],
+        "sha256": "d631a0af261fdd822ebdbee7d7c65c97edc89107c2d39c03b52192a50f2c27eb"
+      },
+      "renderAfter": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ],
+            [
+              "session london High (developing)",
+              96,
+              1.10726
+            ],
+            [
+              "session london Low (developing)",
+              96,
+              1.10475
+            ]
+          ]
+        ],
+        "sha256": "aaa60c5171e4b5bc084632ae40c61eb19929155dbde5f4fa19fbe4eb998099b1"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.session_london.session.start",
+    "value": {
+      "label": "Start",
+      "before": {
+        "value": "08:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "10:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "10:00",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "session_london",
+            "session": {
+              "timezone": "Europe/London",
+              "start": "08:00",
+              "end": "17:00"
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "session_london",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "session": {
+                "timezone": "Europe/London",
+                "start": "08:00",
+                "end": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 102,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10693,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794589200
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10693,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794589200
+                  }
+                ]
+              },
+              "Low": {
+                "count": 102,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10257,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794589200
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10257,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794589200
+                  }
+                ]
+              }
+            },
+            "warnings": []
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "session_london",
+            "session": {
+              "timezone": "Europe/London",
+              "start": "10:00",
+              "end": "17:00"
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "session_london",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "session": {
+                "timezone": "Europe/London",
+                "start": "10:00",
+                "end": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 78,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10693,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794564000,
+                    "reference_end": 1794589200
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10693,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794564000,
+                    "reference_end": 1794589200
+                  }
+                ]
+              },
+              "Low": {
+                "count": 78,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10257,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794564000,
+                    "reference_end": 1794589200
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10257,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794564000,
+                    "reference_end": 1794589200
+                  }
+                ]
+              }
+            },
+            "warnings": []
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ],
+            [
+              "session london High (developing)",
+              102,
+              1.10693
+            ],
+            [
+              "session london Low (developing)",
+              102,
+              1.10257
+            ]
+          ]
+        ],
+        "sha256": "d631a0af261fdd822ebdbee7d7c65c97edc89107c2d39c03b52192a50f2c27eb"
+      },
+      "renderAfter": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ],
+            [
+              "session london High (developing)",
+              78,
+              1.10693
+            ],
+            [
+              "session london Low (developing)",
+              78,
+              1.10257
+            ]
+          ]
+        ],
+        "sha256": "211dd8ece04dda75c2599ed90cdb1a3b64fbcb6c614eee3432e410cb49f3cfc3"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.session_london.session.end",
+    "value": {
+      "label": "End",
+      "before": {
+        "value": "17:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "15:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "15:00",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "session_london",
+            "session": {
+              "timezone": "Europe/London",
+              "start": "08:00",
+              "end": "17:00"
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "session_london",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "session": {
+                "timezone": "Europe/London",
+                "start": "08:00",
+                "end": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 102,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10693,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794589200
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10693,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794589200
+                  }
+                ]
+              },
+              "Low": {
+                "count": 102,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10257,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794589200
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10257,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794589200
+                  }
+                ]
+              }
+            },
+            "warnings": []
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "session_london",
+            "session": {
+              "timezone": "Europe/London",
+              "start": "08:00",
+              "end": "15:00"
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "session_london",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "session": {
+                "timezone": "Europe/London",
+                "start": "08:00",
+                "end": "15:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 84,
+                "tail": [
+                  {
+                    "time": 1794581400,
+                    "value": 1.10693,
+                    "available_at": 1794581700,
+                    "status": "provisional",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794582000
+                  },
+                  {
+                    "time": 1794581700,
+                    "value": 1.10693,
+                    "available_at": 1794582000,
+                    "status": "confirmed",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794582000
+                  }
+                ]
+              },
+              "Low": {
+                "count": 84,
+                "tail": [
+                  {
+                    "time": 1794581400,
+                    "value": 1.10429,
+                    "available_at": 1794581700,
+                    "status": "provisional",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794582000
+                  },
+                  {
+                    "time": 1794581700,
+                    "value": 1.10429,
+                    "available_at": 1794582000,
+                    "status": "confirmed",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794582000
+                  }
+                ]
+              }
+            },
+            "warnings": []
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ],
+            [
+              "session london High (developing)",
+              102,
+              1.10693
+            ],
+            [
+              "session london Low (developing)",
+              102,
+              1.10257
+            ]
+          ]
+        ],
+        "sha256": "d631a0af261fdd822ebdbee7d7c65c97edc89107c2d39c03b52192a50f2c27eb"
+      },
+      "renderAfter": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ],
+            [
+              "session london High (developing)",
+              83,
+              1.10693
+            ],
+            [
+              "session london High",
+              1,
+              1.10693
+            ],
+            [
+              "session london Low (developing)",
+              83,
+              1.10429
+            ],
+            [
+              "session london Low",
+              1,
+              1.10429
+            ]
+          ]
+        ],
+        "sha256": "32881eb72ead949e7be291b88e447ec541a4d8aca4a9e576e040ab11c858e85e"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.session_new_york.session.timezone",
+    "value": {
+      "label": "Timezone",
+      "before": {
+        "value": "America/New_York",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "UTC",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "UTC",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "session_new_york",
+            "session": {
+              "timezone": "America/New_York",
+              "start": "08:00",
+              "end": "17:00"
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "session_new_york",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "session": {
+                "timezone": "America/New_York",
+                "start": "08:00",
+                "end": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 42,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10693,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794574800,
+                    "reference_end": 1794607200
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10693,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794574800,
+                    "reference_end": 1794607200
+                  }
+                ]
+              },
+              "Low": {
+                "count": 42,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10257,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794574800,
+                    "reference_end": 1794607200
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10257,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794574800,
+                    "reference_end": 1794607200
+                  }
+                ]
+              }
+            },
+            "warnings": []
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "session_new_york",
+            "session": {
+              "timezone": "UTC",
+              "start": "08:00",
+              "end": "17:00"
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "session_new_york",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "session": {
+                "timezone": "UTC",
+                "start": "08:00",
+                "end": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 102,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10693,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794589200
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10693,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794589200
+                  }
+                ]
+              },
+              "Low": {
+                "count": 102,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10257,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794589200
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10257,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794556800,
+                    "reference_end": 1794589200
+                  }
+                ]
+              }
+            },
+            "warnings": []
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ],
+            [
+              "session new york High (developing)",
+              42,
+              1.10693
+            ],
+            [
+              "session new york Low (developing)",
+              42,
+              1.10257
+            ]
+          ]
+        ],
+        "sha256": "86997f3f87a758a6ecc6ff4ba5581b0ea76e844b361447b118581931f80911f2"
+      },
+      "renderAfter": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ],
+            [
+              "session new york High (developing)",
+              102,
+              1.10693
+            ],
+            [
+              "session new york Low (developing)",
+              102,
+              1.10257
+            ]
+          ]
+        ],
+        "sha256": "44e64b3016e264191bccf203d848ee2e3673d8a4d2e04f472c0c15a0f9bec76a"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.session_new_york.session.start",
+    "value": {
+      "label": "Start",
+      "before": {
+        "value": "08:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "10:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "10:00",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "session_new_york",
+            "session": {
+              "timezone": "America/New_York",
+              "start": "08:00",
+              "end": "17:00"
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "session_new_york",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "session": {
+                "timezone": "America/New_York",
+                "start": "08:00",
+                "end": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 42,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10693,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794574800,
+                    "reference_end": 1794607200
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10693,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794574800,
+                    "reference_end": 1794607200
+                  }
+                ]
+              },
+              "Low": {
+                "count": 42,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10257,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794574800,
+                    "reference_end": 1794607200
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10257,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794574800,
+                    "reference_end": 1794607200
+                  }
+                ]
+              }
+            },
+            "warnings": []
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "session_new_york",
+            "session": {
+              "timezone": "America/New_York",
+              "start": "10:00",
+              "end": "17:00"
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "session_new_york",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "session": {
+                "timezone": "America/New_York",
+                "start": "10:00",
+                "end": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 18,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.1058,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794582000,
+                    "reference_end": 1794607200
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.1058,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794582000,
+                    "reference_end": 1794607200
+                  }
+                ]
+              },
+              "Low": {
+                "count": 18,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10257,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794582000,
+                    "reference_end": 1794607200
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10257,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794582000,
+                    "reference_end": 1794607200
+                  }
+                ]
+              }
+            },
+            "warnings": []
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ],
+            [
+              "session new york High (developing)",
+              42,
+              1.10693
+            ],
+            [
+              "session new york Low (developing)",
+              42,
+              1.10257
+            ]
+          ]
+        ],
+        "sha256": "86997f3f87a758a6ecc6ff4ba5581b0ea76e844b361447b118581931f80911f2"
+      },
+      "renderAfter": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ],
+            [
+              "session new york High (developing)",
+              18,
+              1.1058
+            ],
+            [
+              "session new york Low (developing)",
+              18,
+              1.10257
+            ]
+          ]
+        ],
+        "sha256": "361dd4ca566bcd8d909f85d36a96fae6caf268ad8993062e742d787307a0640d"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.session_new_york.session.end",
+    "value": {
+      "label": "End",
+      "before": {
+        "value": "17:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "11:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "11:00",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "session_new_york",
+            "session": {
+              "timezone": "America/New_York",
+              "start": "08:00",
+              "end": "17:00"
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "session_new_york",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "session": {
+                "timezone": "America/New_York",
+                "start": "08:00",
+                "end": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 42,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10693,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794574800,
+                    "reference_end": 1794607200
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10693,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794574800,
+                    "reference_end": 1794607200
+                  }
+                ]
+              },
+              "Low": {
+                "count": 42,
+                "tail": [
+                  {
+                    "time": 1794586800,
+                    "value": 1.10257,
+                    "available_at": 1794587100,
+                    "status": "provisional",
+                    "reference_start": 1794574800,
+                    "reference_end": 1794607200
+                  },
+                  {
+                    "time": 1794587100,
+                    "value": 1.10257,
+                    "available_at": 1794587400,
+                    "status": "provisional",
+                    "reference_start": 1794574800,
+                    "reference_end": 1794607200
+                  }
+                ]
+              }
+            },
+            "warnings": []
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "session_new_york",
+            "session": {
+              "timezone": "America/New_York",
+              "start": "08:00",
+              "end": "11:00"
+            }
+          }
+        ],
+        "cutoff": 1794587400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "session_new_york",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "session": {
+                "timezone": "America/New_York",
+                "start": "08:00",
+                "end": "11:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 36,
+                "tail": [
+                  {
+                    "time": 1794585000,
+                    "value": 1.10693,
+                    "available_at": 1794585300,
+                    "status": "provisional",
+                    "reference_start": 1794574800,
+                    "reference_end": 1794585600
+                  },
+                  {
+                    "time": 1794585300,
+                    "value": 1.10693,
+                    "available_at": 1794585600,
+                    "status": "confirmed",
+                    "reference_start": 1794574800,
+                    "reference_end": 1794585600
+                  }
+                ]
+              },
+              "Low": {
+                "count": 36,
+                "tail": [
+                  {
+                    "time": 1794585000,
+                    "value": 1.10276,
+                    "available_at": 1794585300,
+                    "status": "provisional",
+                    "reference_start": 1794574800,
+                    "reference_end": 1794585600
+                  },
+                  {
+                    "time": 1794585300,
+                    "value": 1.10257,
+                    "available_at": 1794585600,
+                    "status": "confirmed",
+                    "reference_start": 1794574800,
+                    "reference_end": 1794585600
+                  }
+                ]
+              }
+            },
+            "warnings": []
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ],
+            [
+              "session new york High (developing)",
+              42,
+              1.10693
+            ],
+            [
+              "session new york Low (developing)",
+              42,
+              1.10257
+            ]
+          ]
+        ],
+        "sha256": "86997f3f87a758a6ecc6ff4ba5581b0ea76e844b361447b118581931f80911f2"
+      },
+      "renderAfter": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              198,
+              null
+            ],
+            [
+              "session new york High (developing)",
+              35,
+              1.10693
+            ],
+            [
+              "session new york High",
+              1,
+              1.10693
+            ],
+            [
+              "session new york Low (developing)",
+              35,
+              1.10276
+            ],
+            [
+              "session new york Low",
+              1,
+              1.10257
+            ]
+          ]
+        ],
+        "sha256": "1a62325e308e6db3c11e830e83e47d8466a1e927db2ee53e56011d4b8755189c"
+      }
+    }
+  },
+  {
+    "topic": "completed",
+    "value": {
+      "events": 21,
+      "browser": "159.0.8154.6"
+    }
+  }
+]

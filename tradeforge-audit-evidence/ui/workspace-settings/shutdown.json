@@ -1,0 +1,12 @@
+[
+  {
+    "port": 8295,
+    "processId": 4236,
+    "result": "Stopped confirmed temporary process"
+  },
+  {
+    "port": 4295,
+    "processId": 17984,
+    "result": "Stopped confirmed temporary process"
+  }
+]

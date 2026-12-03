@@ -1,3 +1,4 @@
+import { selectedDrawing, selectDrawing } from '../e2e/drawing-layers.mjs';
 import {expect,test,type Page,type Locator} from '@playwright/test';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {installProbe} from '../e2e/workspace-probe';
@@ -22,7 +23,6 @@ const scene=async(page:Page,pane:'primary'|'4'='primary'):Promise<Scene>=>{
   return response.json();
 };
 const control=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
-const selected=(page:Page)=>page.getByRole('combobox',{name:/^Select drawing/});
 
 async function openReplay(page:Page,url='/',archive=fixture){
   await installProbe(page);
@@ -70,9 +70,9 @@ test('first pointer placement, selection, edit and undo on a four-pane archive',
   const initial=await scene(page);
   await control(page,'Draw').click();
   await click(page,primary,.49,.61);
-  const select=selected(page);
-  await expect(select).toHaveValue(/^[a-f0-9-]{36}$/);
-  const id=await select.inputValue();
+  const select=selectedDrawing(page);
+  await expect(select).toHaveAttribute('data-drawing-id',/^[a-f0-9-]{36}$/);
+  const id=await select.getAttribute('data-drawing-id');
   await expect.poll(async()=>(await scene(page)).revision).toBe(initial.revision+1);
   const created=await scene(page);
   const beforeRange=await page.evaluate(()=>window.workspaceProbe.range());
@@ -84,7 +84,7 @@ test('first pointer placement, selection, edit and undo on a four-pane archive',
   await page.mouse.wheel(0,-180);
   await expect.poll(()=>page.evaluate(()=>window.workspaceProbe.range())).not.toEqual(beforeRange);
   await click(page,primary,.38,.79);
-  await expect(select).toHaveValue('');
+  await expect(selectedDrawing(page)).toHaveCount(0);
   // Pan and zoom can change the autoscale on genuine history. Hit the saved price
   // in the current viewport, as an operator clicking the visible line would.
   const price=Number(created.items.find(item=>item.id===id)!.anchors[0].price);
@@ -96,7 +96,7 @@ test('first pointer placement, selection, edit and undo on a four-pane archive',
   };
   const line=await linePoint(.49);
   await page.mouse.click(line.x,line.y);
-  await expect(select).toHaveValue(id);
+  await expect(selectedDrawing(page)).toHaveAttribute('data-drawing-id',id);
   await page.screenshot({path:info.outputPath('pointer-selected.png')});
   const handle=await linePoint(.5);
   await page.mouse.move(handle.x,handle.y);
@@ -136,8 +136,8 @@ test('keyboard placement, edit, undo and cancel keep focus visible on the archiv
   await page.screenshot({path:info.outputPath('keyboard-target.png')});
   await page.keyboard.press('Enter');
   await expect.poll(async()=>(await scene(page)).revision).toBe(before.revision+1);
-  await expect(selected(page)).toHaveValue(/^[a-f0-9-]{36}$/);
-  const id=await selected(page).inputValue();
+  await expect(selectedDrawing(page)).toHaveAttribute('data-drawing-id', /^[a-f0-9-]{36}$/);
+  const id=await selectedDrawing(page).getAttribute('data-drawing-id');
   const created=await scene(page);
   await control(page,'Set anchor 1').press('Enter');
   await tabToPlot(page,primary);
@@ -241,8 +241,8 @@ test('keyboard target announces the exact persisted archive anchor with wick sna
     const revision=before.revision+step+1;
     await expect.poll(async()=>(await scene(page)).revision).toBe(revision);
     if(create){
-      await expect(selected(page)).not.toHaveValue(id);
-      id=await selected(page).inputValue();
+      await expect(selectedDrawing(page)).not.toHaveAttribute('data-drawing-id', id);
+      id=await selectedDrawing(page).getAttribute('data-drawing-id');
     }
     const saved=(await scene(page)).items.find(item=>item.id===id)!.anchors[0];
     receipt.push({wick,revision,action:create?'create':'edit',utc:new Date(bar.time*1000).toISOString(),
@@ -326,8 +326,8 @@ async function drawTrend(page:Page,pane:Locator,selector='.primary-chart .chart-
   await control(page,'Draw').click();
   await point(bars[0]);
   await point(bars[1]);
-  await expect(selected(page)).toHaveValue(/^[a-f0-9-]{36}$/);
-  const id=await selected(page).inputValue();
+  await expect(selectedDrawing(page)).toHaveAttribute('data-drawing-id', /^[a-f0-9-]{36}$/);
+  const id=await selectedDrawing(page).getAttribute('data-drawing-id');
   const initial=await scene(page);
   const original=initial.items.find(i=>i.id===id)!;
   expect(original.anchors.map(a=>a.time)).toEqual([bars[0].time,bars[1].time]);
@@ -387,11 +387,11 @@ for(const action of ['lock move','restyle companion anchor'] as const){
     await expect(plot(pane)).not.toHaveAttribute('tabindex','0');
     await openReplay(page,'/?timezone=UTC',archive);
     expect(await scene(page)).toEqual(changed);
-    await selected(page).selectOption(id);
+    await selectDrawing(page, id);
     if(companion){
       await expect(page.getByLabel('Label',{exact:true})).toHaveValue('Saved companion label');
       await page.getByRole('combobox',{name:'Inspection pane',exact:true}).selectOption('2');
-      await selected(page).selectOption(id);
+      await selectDrawing(page, id);
     }else{
       await control(page,'Unlock').click();
       await expect(control(page,'Move drawing')).toBeEnabled();

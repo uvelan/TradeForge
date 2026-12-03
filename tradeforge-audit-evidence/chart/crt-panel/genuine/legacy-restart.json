@@ -1,0 +1,15 @@
+{
+  "git_revision": "5ac4394d5b873acaa3a70474c6d7e8ec61093903",
+  "worker_pid": 5732,
+  "case": "genuine",
+  "auto_restored_selection": false,
+  "measurements": {
+    "cold_resume": {
+      "ms": 984.2,
+      "page_nodes": 1330,
+      "scope_nodes": 132,
+      "source_rows": 0,
+      "bytes": 186014
+    }
+  }
+}

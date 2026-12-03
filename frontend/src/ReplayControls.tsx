@@ -83,12 +83,12 @@ export function visibleAt(candles: Candle[], cutoff: number, step: number): Cand
   return markNormalizedCandles(index.normalized.filter(bar => (bar.available_at ?? bar.time + step) <= cutoff));
 }
 
-export function ReplayControls({candles,cutoffs,index,onSeek,onExit,step,initialBookmarks,onCheckpoint,jumps=[],pauseRequested=false}: {
-  pauseRequested?:boolean; candles:Candle[]; cutoffs?:number[]; index:number; onSeek:(index:number)=>void; onExit?:()=>void; step:number; initialBookmarks?:number[]; onCheckpoint?:(index:number,bookmarks:number[])=>Promise<void>;
+export function ReplayControls({candles,cutoffs,index,onSeek,onExit,step,initialBookmarks,onCheckpoint,jumps=[],pauseRequested=false,active=true}: {
+  active?:boolean; pauseRequested?:boolean; candles:Candle[]; cutoffs?:number[]; index:number; onSeek:(index:number)=>void; onExit?:()=>void; step:number; initialBookmarks?:number[]; onCheckpoint?:(index:number,bookmarks:number[])=>Promise<void>;
   jumps?:{label:string;time:number}[];
 }) {
   const [playing,setPlaying] = useState(false);
-  useEffect(()=>{if(pauseRequested)setPlaying(false);},[pauseRequested]);
+
   const [clock,setClock]=useState<'bars'|'elapsed'>('bars');
   const anchor=useRef<{wall:number;market:number}|null>(null);
   const [speed,setSpeed] = useState(1);
@@ -101,7 +101,7 @@ export function ReplayControls({candles,cutoffs,index,onSeek,onExit,step,initial
   const last = count - 1;
   const seek = (next:number) => {setPlaying(false);onSeek(Math.max(0,Math.min(last,next)));};
   useEffect(()=>{
-    if (!playing || index>=last) {
+    if (!active || pauseRequested || !playing || index>=last) {
       anchor.current=null;
       if(playing)setPlaying(false);
       return;
@@ -123,8 +123,9 @@ export function ReplayControls({candles,cutoffs,index,onSeek,onExit,step,initial
     }
     schedule();
     return ()=>window.clearTimeout(timer);
-  },[playing,index,last,speed,onSeek,clock,cutoffs,candles,step]);
+  },[active,pauseRequested,playing,index,last,speed,onSeek,clock,cutoffs,candles,step]);
   useEffect(()=>{
+    if(!active)return;
     function shortcut(event:KeyboardEvent) {
       if (event.repeat || event.defaultPrevented || (event.target instanceof Element &&
         event.target.closest('input,textarea,select,button,summary,[contenteditable],dialog,[role="dialog"],[role="separator"]'))) return;
@@ -137,7 +138,7 @@ export function ReplayControls({candles,cutoffs,index,onSeek,onExit,step,initial
     }
     window.addEventListener('keydown',shortcut);
     return ()=>window.removeEventListener('keydown',shortcut);
-  },[index,last,onSeek]);
+  },[active,index,last,onSeek]);
   const canBookmark = Number.isInteger(index)&&index>=0&&index<=last;
   const cutoff = cutoffs ? cutoffs[index] : candles[index] && (candles[index].available_at ?? candles[index].time+step);
   function positionAt(time:number){

@@ -1,0 +1,21 @@
+
+> e2e
+> playwright test --grep horizontal drawing drag uses the release candle|terminal working area at 320 --timeout=75000 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-compact-drawing-4485 --reporter=list
+
+[WebServer] INFO:     Started server process [18696]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8485 (Press CTRL+C to quit)
+[WebServer] (node:21780) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:8340) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 e2e\drawing-placement.spec.ts:521:1 › a horizontal drawing drag uses the release candle and price after zoom and resize (11.8s)
+(node:15644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 e2e\terminal-rail.spec.ts:5:2 › terminal working area at 320 (3.8s)
+
+  2 passed (30.3s)

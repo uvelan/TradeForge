@@ -90,4 +90,31 @@
   --workspace-accent: var(--tf-accent);
   --text-secondary: var(--tf-text-secondary);
   --line: var(--tf-border-default);
+
+  /* Obsidian Market Terminal tokens (compact density, sub-tabs, sessions, depth) */
+  --tf-bg-surface-compact: #121920;
+  --tf-bg-surface-interactive: #18222c;
+  --tf-bg-surface-lowest: #080f16;
+  --tf-bg-surface-low: #151c23;
+  --tf-bg-surface-container: #192027;
+  --tf-bg-surface-high: #242b32;
+  --tf-bg-surface-highest: #2e353d;
+  --tf-border-panel: #22313f;
+  --tf-border-micro: #1b2836;
+  --tf-outline: #84958a;
+  --tf-outline-variant: #3b4a41;
+
+  /* Session timeline colors */
+  --tf-session-asia: rgba(251, 191, 36, 0.12);
+  --tf-session-london: rgba(52, 211, 153, 0.12);
+  --tf-session-newyork: rgba(96, 165, 250, 0.12);
+
+  /* Terminal semantic glows */
+  --tf-bull-glow: rgba(52, 211, 153, 0.22);
+  --tf-bear-glow: rgba(248, 113, 113, 0.22);
+  --tf-accent-glow: 0 0 8px -2px rgba(54, 214, 173, 0.3);
+
+  /* Sub-tab navigation */
+  --tf-tab-active-border: var(--tf-accent);
+  --tf-tab-active-bg: rgba(54, 214, 173, 0.08);
 }

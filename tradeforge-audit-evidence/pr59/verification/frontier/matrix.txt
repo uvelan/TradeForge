@@ -1,0 +1,10 @@
+
+Running 3 tests using 1 worker
+
+(node:28664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 frontend\e2e\evidence-matrix-scope.spec.ts:19:64 › Record Decision opens only the current matched observation (20.9s)
+  ok 2 frontend\e2e\evidence-matrix-scope.spec.ts:19:64 › Commit to Trade Plan opens only the current matched observation (12.8s)
+  ok 3 frontend\e2e\evidence-matrix-scope.spec.ts:109:1 › matrix market-zone clock follows configured wall time while chart stays at replay cutoff (7.3s)
+
+  3 passed (46.2s)

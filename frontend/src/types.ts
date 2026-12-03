@@ -21,7 +21,7 @@ export interface Plan {
  context:string;observation:string;evidence:string;hypothesis:string;setup:string;trigger:string;invalidation:string;management:string;
  entry:string;stop:string;target:string;equity_usd:string;risk_percent:string;pip_value_per_lot_usd:string;
 }
-export interface Trade {id:string;symbol:SymbolName;direction:'BUY'|'SELL';status:string;created_at:string;updated_at:string;version?:number;versions?:{id:string;version:number;plan:Plan;created_at:string}[];plan:Plan;outcome?:{pnl_usd:string;result_r:string}|null}
+export interface Trade {id:string;symbol:SymbolName;direction:'BUY'|'SELL';status:string;created_at:string;updated_at:string;version?:number;versions?:{id:string;version:number;plan:Plan;created_at:string}[];plan:Plan;outcome?:{pnl_usd:string;result_r:string;recorded_at?:string}|null;chart_action?:'REPLAY'|'INSTRUMENT'}
 export interface Risk {stop_pips:string;maximum_planned_loss_usd:string;theoretical_lots:string;illustrative_lots:string;reward_risk:string;limitations:string[]}
 export interface Analytics {trades:number;active_plans:number;closed:number;win_rate:number|null;expectancy_r:number|null;net_pnl_usd:string;profit_factor:number|null;note:string}
 export interface Dataset {id:string;sha256?:string;provider:string;symbol:string;kind:string;timeframe:string|null;rows_count:number;created_at:string;relative_path:string;price_basis:string}
@@ -45,3 +45,23 @@ export interface ReplayViewRequest {view:string;symbol:string;timeframe:Timefram
 
 export type PlanReference={trade_id:string;version:number};
 export type JournalContext={origin?:"CHART_PASS";snapshot_id?:string;plan_reference?:PlanReference;supersedes?:string;tags?:string[]};
+
+export interface MarketQuote {
+  source: 'MT5' | 'DEMO';
+  symbol: string;
+  bid: number;
+  ask: number;
+  as_of: string;
+  stale: boolean;
+  synthetic: boolean;
+}
+
+export interface MarketDepth {
+  source: 'MT5';
+  symbol: string;
+  supported: boolean;
+  digits: number;
+  as_of: string;
+  bids: {price: number; volume: number}[];
+  asks: {price: number; volume: number}[];
+}

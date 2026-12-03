@@ -1,0 +1,64 @@
+Original spec SHA-256 3efd1ac0be05830895ccc9e84e7e221392e625924f62dd33c2f40e1b562bdeca
+Starting new API and browser processes, TRADEFORGE_PAIR_REOPEN=0
+
+> e2e
+> playwright test --retries=0 --reporter=list --output C:\Users\Uday\AppData\Local\Temp\tradeforge-diagnostic-indicators-butgtga2\results --config playwright.t10-indicators.config.ts
+
+[WebServer] Traceback (most recent call last):
+[WebServer]   File "<frozen runpy>", line 203, in _run_module_as_main
+[WebServer]   File "<frozen runpy>", line 88, in _run_code
+[WebServer]   File "K:\Projects\TradeForge\.venv\Lib\site-packages\uvicorn\__main__.py", line 4, in <module>
+[WebServer]     uvicorn.main()
+[WebServer]     ~~~~~~~~~~~~^^
+[WebServer]   File "K:\Projects\TradeForge\.venv\Lib\site-packages\click\core.py", line 1653, in __call__
+[WebServer]     return self.main(*args, **kwargs)
+[WebServer]            ~~~~~~~~~^^^^^^^^^^^^^^^^^
+[WebServer]   File "K:\Projects\TradeForge\.venv\Lib\site-packages\click\core.py", line 1560, in main
+[WebServer]     rv = self.invoke(ctx)
+[WebServer]   File "K:\Projects\TradeForge\.venv\Lib\site-packages\click\core.py", line 1414, in invoke
+[WebServer]     return ctx.invoke(self.callback, **ctx.params)
+[WebServer]            ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[WebServer]   File "K:\Projects\TradeForge\.venv\Lib\site-packages\click\core.py", line 911, in invoke
+[WebServer]     return callback(*args, **kwargs)
+[WebServer]   File "K:\Projects\TradeForge\.venv\Lib\site-packages\uvicorn\main.py", line 448, in main
+[WebServer]     run(
+[WebServer]     ~~~^
+[WebServer]         app,
+[WebServer]         ^^^^
+[WebServer]     ...<49 lines>...
+[WebServer]         reset_contextvars=reset_contextvars,
+[WebServer]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[WebServer]     )
+[WebServer]     ^
+[WebServer]   File "K:\Projects\TradeForge\.venv\Lib\site-packages\uvicorn\main.py", line 620, in run
+[WebServer]     config.load_app()
+[WebServer]     ~~~~~~~~~~~~~~~^^
+[WebServer]   File "K:\Projects\TradeForge\.venv\Lib\site-packages\uvicorn\config.py", line 434, in load_app
+[WebServer]     return import_from_string(self.app)
+[WebServer]   File "K:\Projects\TradeForge\.venv\Lib\site-packages\uvicorn\importer.py", line 19, in import_from_string
+[WebServer]     module = importlib.import_module(module_str)
+[WebServer]   File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py", line 88, in import_module
+[WebServer]     return _bootstrap._gcd_import(name[level:], package, level)
+[WebServer]            ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[WebServer]   File "<frozen importlib._bootstrap>", line 1395, in _gcd_import
+[WebServer]   File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+[WebServer]   File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+[WebServer]   File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+[WebServer]   File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+[WebServer]   File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+[WebServer]   File "K:\Projects\TradeForge\research_backend\tests\comparison_browser_app.py", line 12, in <module>
+[WebServer]     raise RuntimeError("Expected an isolated Playwright workspace")
+[WebServer] RuntimeError: Expected an isolated Playwright workspace
+Error: Process from config.webServer was not able to start. Exit code: 1
+
+Traceback (most recent call last):
+  File "K:\Projects\TradeForge\tradeforge-audit-evidence\workflow\retests\retest.py", line 80, in <module>
+    subprocess.run([*common,"--config","playwright.t10-indicators.config.ts"],cwd=frontend,
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        env={**env,"TRADEFORGE_PAIR_REOPEN":reopen},check=True)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Program Files\\nodejs\\npm.cmd', 'run', 'e2e', '--', '--retries=0', '--reporter=list', '--output', 'C:\\Users\\Uday\\AppData\\Local\\Temp\\tradeforge-diagnostic-indicators-butgtga2\\results', '--config', 'playwright.t10-indicators.config.ts']' returned non-zero exit status 1.
+exit=1

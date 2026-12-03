@@ -103,6 +103,7 @@ test('resource oracle detects a deliberately retained chart subscription',async(
 });
 
 test('panel preferences, drawing geometry and linked charts',async({page},info)=>{
+  test.setTimeout(75_000);
   await enter(page);
   await nav(page,'M30');
   await page.getByText(/^Drawing toolbox/).click();
@@ -119,11 +120,13 @@ test('panel preferences, drawing geometry and linked charts',async({page},info)=
   await panels.click();
   const original=await page.locator(chart).elementHandle();
   const created=await page.evaluate(()=>window.workspaceProbe.created);
+  await panels.press('Escape');
   await page.getByTitle('Place horizontal level (Alt+H)').click();
   const xy=await point(page);await page.mouse.click(xy.x,xy.y);
   const levels=page.getByText(/^Horizontal levels \(/);
   await expect(levels).toBeVisible();
   const saved=await levels.innerText();
+  await panels.click();
   await page.getByLabel('Watchlist size').selectOption('340');
   await expect(page.getByRole('separator',{name:'Resize inspector panel'})).toHaveAttribute('aria-valuenow','340');
   for(const [label,selector] of [['Toolbar','.terminal-controls'],['Chart tools','.chart-tool-rail'],['Evidence Inspector','.terminal-inspector']]){

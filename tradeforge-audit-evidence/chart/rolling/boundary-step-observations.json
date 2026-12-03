@@ -1,0 +1,146 @@
+[
+  {
+    "topic": "step",
+    "value": {
+      "name": "Previous candle",
+      "hm": "04:00",
+      "cut": "48 / 264 2026-11-13T04:00:00.000Z",
+      "result": {
+        "ranges": [
+          [],
+          [],
+          [],
+          [
+            {
+              "kind": "crt",
+              "direction": "BULLISH",
+              "c_time": 1794538800,
+              "remaining_lower": 1.10576,
+              "remaining_upper": 1.10634,
+              "fill": true,
+              "midpoint": 1.10605
+            },
+            {
+              "kind": "crt",
+              "direction": "BULLISH",
+              "c_time": 1794535200,
+              "remaining_lower": 1.10564,
+              "remaining_upper": 1.10622,
+              "fill": true,
+              "midpoint": 1.10593
+            }
+          ]
+        ],
+        "markers": []
+      }
+    }
+  },
+  {
+    "topic": "step",
+    "value": {
+      "name": "Previous candle",
+      "hm": "03:55",
+      "cut": "47 / 264 2026-11-13T03:55:00.000Z",
+      "result": {
+        "ranges": [
+          [],
+          [],
+          [],
+          [
+            {
+              "kind": "crt",
+              "direction": "BULLISH",
+              "c_time": 1794535200,
+              "remaining_lower": 1.10564,
+              "remaining_upper": 1.10622,
+              "fill": true,
+              "midpoint": 1.10593
+            },
+            {
+              "kind": "crt",
+              "direction": "BULLISH",
+              "c_time": 1794531600,
+              "remaining_lower": 1.10519,
+              "remaining_upper": 1.10636,
+              "fill": true,
+              "midpoint": 1.105775
+            }
+          ]
+        ],
+        "markers": []
+      }
+    }
+  },
+  {
+    "topic": "step",
+    "value": {
+      "name": "Next candle",
+      "hm": "04:00",
+      "cut": "48 / 264 2026-11-13T04:00:00.000Z",
+      "result": {
+        "ranges": [
+          [],
+          [],
+          [],
+          [
+            {
+              "kind": "crt",
+              "direction": "BULLISH",
+              "c_time": 1794538800,
+              "remaining_lower": 1.10576,
+              "remaining_upper": 1.10634,
+              "fill": true,
+              "midpoint": 1.10605
+            },
+            {
+              "kind": "crt",
+              "direction": "BULLISH",
+              "c_time": 1794535200,
+              "remaining_lower": 1.10564,
+              "remaining_upper": 1.10622,
+              "fill": true,
+              "midpoint": 1.10593
+            }
+          ]
+        ],
+        "markers": []
+      }
+    }
+  },
+  {
+    "topic": "step",
+    "value": {
+      "name": "Next candle",
+      "hm": "04:05",
+      "cut": "49 / 264 2026-11-13T04:05:00.000Z",
+      "result": {
+        "ranges": [
+          [],
+          [],
+          [],
+          [
+            {
+              "kind": "crt",
+              "direction": "BULLISH",
+              "c_time": 1794538800,
+              "remaining_lower": 1.10576,
+              "remaining_upper": 1.10634,
+              "fill": true,
+              "midpoint": 1.10605
+            },
+            {
+              "kind": "crt",
+              "direction": "BULLISH",
+              "c_time": 1794535200,
+              "remaining_lower": 1.10564,
+              "remaining_upper": 1.10622,
+              "fill": true,
+              "midpoint": 1.10593
+            }
+          ]
+        ],
+        "markers": []
+      }
+    }
+  }
+]

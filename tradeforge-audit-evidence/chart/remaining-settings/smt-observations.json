@@ -1,0 +1,1572 @@
+[
+  {
+    "topic": "SET-13.smt-alignment",
+    "value": {
+      "before": "0",
+      "after": "2",
+      "chart": "M5\n13 Nov 2026, 09:30 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10600\nH 1.10606\nL 1.10551\nC 1.10561\nGBPUSD\nO 1.32358\nH 1.32366\nL 1.32308\nC 1.32315\nSMT within chart range · 2 confirmed · 0 candidates · 2 invalidated",
+      "wire": [
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "MT5"
+          },
+          "result": {}
+        },
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "DUKASCOPY_SAVED"
+          },
+          "result": {}
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 0,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": false
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794910800:1794916500:1794910800:1794916500",
+                "SMT_INVALIDATED",
+                1794918000
+              ],
+              [
+                "bullish:1794916500:1794918600:1794916500:1794918600",
+                "SMT_INVALIDATED",
+                1794920100
+              ],
+              [
+                "bearish:1794920400:1794925800:1794920400:1794925800",
+                "SMT_INVALIDATED",
+                1794927300
+              ],
+              [
+                "bullish:1794996900:1794999900:1794996900:1794999900",
+                "SMT_INVALIDATED",
+                null
+              ],
+              [
+                "bearish:1795009800:1795013100:1795009800:1795013100",
+                "SMT_CONFIRMED",
+                1795014600
+              ],
+              [
+                "bullish:1795005900:1795018800:1795005900:1795018800",
+                "SMT_CONFIRMED",
+                1795020300
+              ],
+              [
+                "bearish:1795022700:1795035300:1795022700:1795035300",
+                "SMT_CONFIRMED",
+                1795036800
+              ]
+            ]
+          }
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 2,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": false
+          },
+          "result": {
+            "events": [
+              [
+                "bearish:1794538800:1794540600:1794538800:1794540300",
+                "SMT_INVALIDATED",
+                1794542700
+              ],
+              [
+                "bearish:1794553200:1794558300:1794553200:1794558000",
+                "SMT_CONFIRMED",
+                1794560400
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_INVALIDATED",
+                1794561600
+              ],
+              [
+                "bullish:1794573900:1794579600:1794573900:1794579600",
+                "SMT_INVALIDATED",
+                1794581700
+              ],
+              [
+                "bullish:1794585300:1794588600:1794585000:1794588900",
+                "SMT_INVALIDATED",
+                1794590700
+              ],
+              [
+                "bearish:1794589500:1794594000:1794589800:1794594000",
+                "SMT_CONFIRMED",
+                1794596100
+              ],
+              [
+                "bullish:1794596400:1794603300:1794596400:1794602700",
+                "SMT_CONFIRMED",
+                1794605400
+              ]
+            ]
+          }
+        },
+        {
+          "route": "sessions",
+          "method": "POST",
+          "status": 201,
+          "query": {},
+          "scope": {
+            "rules": {
+              "period": 3,
+              "alignment_bars": 2,
+              "tolerance_bps": 0.5,
+              "confirmation_bars": 1
+            }
+          },
+          "result": {
+            "id": "fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4"
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794575400",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 12
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794575400",
+            "hour_start": "1794571200"
+          },
+          "result": {
+            "cutoff": 1794575400,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794575400",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 12
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794575400",
+            "hour_start": "1794571200"
+          },
+          "result": {
+            "cutoff": 1794575400,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 2,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": true
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794537900:1794539100:1794537900:1794539100",
+                "SMT_INVALIDATED",
+                1794541200
+              ],
+              [
+                "bearish:1794538800:1794540600:1794538800:1794540300",
+                "SMT_INVALIDATED",
+                1794542700
+              ],
+              [
+                "bearish:1794553200:1794558300:1794553200:1794558000",
+                "SMT_CONFIRMED",
+                1794560400
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_INVALIDATED",
+                1794561600
+              ]
+            ]
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794562500",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 12
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794562500",
+            "hour_start": "1794556800"
+          },
+          "result": {
+            "cutoff": 1794562500,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794562500",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 12
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794562500",
+            "hour_start": "1794556800"
+          },
+          "result": {
+            "cutoff": 1794562500,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 2,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": true
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794537900:1794539100:1794537900:1794539100",
+                "SMT_INVALIDATED",
+                1794541200
+              ],
+              [
+                "bearish:1794538800:1794540600:1794538800:1794540300",
+                "SMT_INVALIDATED",
+                1794542700
+              ],
+              [
+                "bearish:1794553200:1794558300:1794553200:1794558000",
+                "SMT_CONFIRMED",
+                1794560400
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_CONFIRMED",
+                1794561600
+              ]
+            ]
+          }
+        }
+      ],
+      "storage": {
+        "tradeforge.workspace.replay-crt-open.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "off",
+        "tradeforge.workspace.replay-zones-pane.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "primary",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-zones-mitigation.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "wick",
+        "tradeforge.workspace.replay-h1-view": "primary",
+        "tradeforge.workspace.replay-structure-open.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "off",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-structure-pane.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "primary",
+        "tradeforge.workspace.replay-zones-open.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "off",
+        "tradeforge.workspace.replay-crt-pane.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "primary",
+        "tradeforge.workspace.replay-confluence-open.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "off",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "2",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-crt-cutoff.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": ""
+      }
+    }
+  },
+  {
+    "topic": "SET-12.show-smt",
+    "value": {
+      "before": true,
+      "off": "M5\n13 Nov 2026, 09:30 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10600\nH 1.10606\nL 1.10551\nC 1.10561\nGBPUSD\nO 1.32358\nH 1.32366\nL 1.32308\nC 1.32315",
+      "on": "M5\n13 Nov 2026, 09:30 · UTC\nOverlay\nNew pane\nEURUSD\nO 1.10600\nH 1.10606\nL 1.10551\nC 1.10561\nGBPUSD\nO 1.32358\nH 1.32366\nL 1.32308\nC 1.32315\nSMT within chart range · 2 confirmed · 0 candidates · 2 invalidated",
+      "storage": {
+        "tradeforge.workspace.replay-crt-open.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "off",
+        "tradeforge.workspace.replay-zones-pane.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "primary",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-zones-mitigation.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "wick",
+        "tradeforge.workspace.replay-h1-view": "primary",
+        "tradeforge.workspace.replay-structure-open.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "off",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-structure-pane.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "primary",
+        "tradeforge.workspace.replay-zones-open.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "off",
+        "tradeforge.workspace.replay-crt-pane.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "primary",
+        "tradeforge.workspace.replay-confluence-open.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "off",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "2",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-crt-cutoff.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": ""
+      },
+      "wire": [
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794575400",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 12
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794575400",
+            "hour_start": "1794571200"
+          },
+          "result": {
+            "cutoff": 1794575400,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794575400",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 12
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794575400",
+            "hour_start": "1794571200"
+          },
+          "result": {
+            "cutoff": 1794575400,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 2,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": true
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794537900:1794539100:1794537900:1794539100",
+                "SMT_INVALIDATED",
+                1794541200
+              ],
+              [
+                "bearish:1794538800:1794540600:1794538800:1794540300",
+                "SMT_INVALIDATED",
+                1794542700
+              ],
+              [
+                "bearish:1794553200:1794558300:1794553200:1794558000",
+                "SMT_CONFIRMED",
+                1794560400
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_INVALIDATED",
+                1794561600
+              ]
+            ]
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794562500",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 12
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794562500",
+            "hour_start": "1794556800"
+          },
+          "result": {
+            "cutoff": 1794562500,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794562500",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 12
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794562500",
+            "hour_start": "1794556800"
+          },
+          "result": {
+            "cutoff": 1794562500,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 2,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": true
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794537900:1794539100:1794537900:1794539100",
+                "SMT_INVALIDATED",
+                1794541200
+              ],
+              [
+                "bearish:1794538800:1794540600:1794538800:1794540300",
+                "SMT_INVALIDATED",
+                1794542700
+              ],
+              [
+                "bearish:1794553200:1794558300:1794553200:1794558000",
+                "SMT_CONFIRMED",
+                1794560400
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_CONFIRMED",
+                1794561600
+              ]
+            ]
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 2,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": true
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794537900:1794539100:1794537900:1794539100",
+                "SMT_INVALIDATED",
+                1794541200
+              ],
+              [
+                "bearish:1794538800:1794540600:1794538800:1794540300",
+                "SMT_INVALIDATED",
+                1794542700
+              ],
+              [
+                "bearish:1794553200:1794558300:1794553200:1794558000",
+                "SMT_CONFIRMED",
+                1794560400
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_CONFIRMED",
+                1794561600
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "topic": "strict-smt-calendar",
+    "value": {
+      "initial": "unknown",
+      "forex": "Positive relationship · M5 · cutoff 2026-11-13T09:35:00.000Z\nShared SMT market hours\nSelect market hours\nForex · Sunday to Friday, 17:00 New York\nContinuous · 24 hours\nPARTIAL · UNVERIFIED_AVAILABILITY\nMatching · INCOMPLETE\nprimary · EURUSD · DUKASCOPY_SAVED · dukascopy-web-m1-v1 · BID · CHECKSUM_VERIFIED_UNRECORDED_ARCHIVE · UNVERIFIED_AVAILABILITY\ncomparison · GBPUSD · DUKASCOPY_SAVED · dukascopy-web-m1-v1 · BID · CHECKSUM_VERIFIED_UNRECORDED_ARCHIVE · UNVERIFIED_AVAILABILITY\nCurrent SMT state\nNo active evidence\nHistorical SMT evidence",
+      "continuous": "Positive relationship · M5 · cutoff 2026-11-13T09:35:00.000Z\nShared SMT market hours\nSelect market hours\nForex · Sunday to Friday, 17:00 New York\nContinuous · 24 hours\nPARTIAL · UNVERIFIED_AVAILABILITY\nMatching · INCOMPLETE\nprimary · EURUSD · DUKASCOPY_SAVED · dukascopy-web-m1-v1 · BID · CHECKSUM_VERIFIED_UNRECORDED_ARCHIVE · UNVERIFIED_AVAILABILITY\ncomparison · GBPUSD · DUKASCOPY_SAVED · dukascopy-web-m1-v1 · BID · CHECKSUM_VERIFIED_UNRECORDED_ARCHIVE · UNVERIFIED_AVAILABILITY\nCurrent SMT state\nNo active evidence\nHistorical SMT evidence",
+      "wire": [
+        {
+          "route": "strict",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 2,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "calendar": {
+              "kind": "forex_weekly"
+            },
+            "cutoff": 1794562500
+          },
+          "result": {
+            "cutoff": 1794562500,
+            "reason": "UNVERIFIED_AVAILABILITY",
+            "status": "PARTIAL",
+            "events": []
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "strict",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 2,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "calendar": {
+              "kind": "continuous"
+            },
+            "cutoff": 1794562500
+          },
+          "result": {
+            "cutoff": 1794562500,
+            "reason": "UNVERIFIED_AVAILABILITY",
+            "status": "PARTIAL",
+            "events": []
+          }
+        }
+      ],
+      "storage": {
+        "tradeforge.workspace.replay-crt-open.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "off",
+        "tradeforge.workspace.replay-zones-pane.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "primary",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-zones-mitigation.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "wick",
+        "tradeforge.workspace.replay-h1-view": "primary",
+        "tradeforge.workspace.replay-structure-open.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "off",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-structure-pane.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "primary",
+        "tradeforge.workspace.replay-zones-open.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "off",
+        "tradeforge.workspace.replay-crt-pane.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "primary",
+        "tradeforge.workspace.replay-confluence-open.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": "off",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "2",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-crt-cutoff.fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4": ""
+      }
+    }
+  },
+  {
+    "topic": "SET-12.chart-comparison",
+    "value": {
+      "before": "GBPUSD",
+      "after": "USDJPY",
+      "evidence": "Evidence\nBookmark candle (E)\n\nReplay cutoff 13 Nov, 09:35 · UTC\n\nSMT comparison\nnone\nGBPUSD\nUSDJPY\nXAUUSD\nMark SMT\nSMT rules\nRefresh SMT data\nSMT monitor\nSMT evidence mode\nLegacy research SMT\nStrict causal SMT\nPositive relationship · M5 · cutoff 2026-11-13T09:35:00.000Z\nSelect two compatible saved archives. Replay requires both frozen instruments.\nNo saved candle partitions for this range\nH1 replay evidence\n\nM5 replay cutoff 2026-11-13 09:35:00 UTC\n\nH1 interval\nLatest elapsed hour or current forming hour\n2026-11-13 00:00:00 UTC – 2026-11-13 01:00:00 UTC\n2026-11-13 01:00:00 UTC – 2026-11-13 02:00:00 UTC\n2026-11-13 02:00:00 UTC – 2026-11-13 03:00:00 UTC\n2026-11-13 03:00:00 UTC – 2026-11-13 04:00:00 UTC\n2026-11-13 04:00:00 UTC – 2026-11-13 05:00:00 UTC\n2026-11-13 05:00:00 UTC – 2026-11-13 06:00:00 UTC\n2026-11-13 06:00:00 UTC – 2026-11-13 07:00:00 UTC\n2026-11-13 07:00:00 UTC – 2026-11-13 08:00:00 UTC\n2026-11-13 08:00:00 UTC – 2026-11-13 09:00:00 UTC\n2026-11-13 09:00:00 UTC – 2026-11-13 10:00:00 UTC\n\nEURUSD H1 · BID · dukascopy-web-m1-v1\n\nFrom 2026-11-13 08:00:00 UTC to 2026-11-13 09:00:00 UTC exclusive\n\nComplete\n\nModeled availability 2026-11-13 09:00:00 UTC\n\nOPEN\n1.10589\nHIGH\n1.10683\nLOW\n1.10557\nCLOSE\n1.10592\n12 source candles\nReplay structure and liquidity\nReplay FVG and order blocks\nReplay Candle Range Theory\nReplay CRT and SMT confluence",
+      "wire": [
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794562500",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 12
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794562500",
+            "hour_start": "1794556800"
+          },
+          "result": {
+            "cutoff": 1794562500,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 2,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": true
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794537900:1794539100:1794537900:1794539100",
+                "SMT_INVALIDATED",
+                1794541200
+              ],
+              [
+                "bearish:1794538800:1794540600:1794538800:1794540300",
+                "SMT_INVALIDATED",
+                1794542700
+              ],
+              [
+                "bearish:1794553200:1794558300:1794553200:1794558000",
+                "SMT_CONFIRMED",
+                1794560400
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_CONFIRMED",
+                1794561600
+              ]
+            ]
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 2,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": true
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794537900:1794539100:1794537900:1794539100",
+                "SMT_INVALIDATED",
+                1794541200
+              ],
+              [
+                "bearish:1794538800:1794540600:1794538800:1794540300",
+                "SMT_INVALIDATED",
+                1794542700
+              ],
+              [
+                "bearish:1794553200:1794558300:1794553200:1794558000",
+                "SMT_CONFIRMED",
+                1794560400
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_CONFIRMED",
+                1794561600
+              ]
+            ]
+          }
+        },
+        {
+          "route": "strict",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 2,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "calendar": {
+              "kind": "forex_weekly"
+            },
+            "cutoff": 1794562500
+          },
+          "result": {
+            "cutoff": 1794562500,
+            "reason": "UNVERIFIED_AVAILABILITY",
+            "status": "PARTIAL",
+            "events": []
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "strict",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 2,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "calendar": {
+              "kind": "continuous"
+            },
+            "cutoff": 1794562500
+          },
+          "result": {
+            "cutoff": 1794562500,
+            "reason": "UNVERIFIED_AVAILABILITY",
+            "status": "PARTIAL",
+            "events": []
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "sessions",
+          "method": "POST",
+          "status": 201,
+          "query": {},
+          "scope": {
+            "rules": {
+              "period": 3,
+              "alignment_bars": 2,
+              "tolerance_bps": 0.5,
+              "confirmation_bars": 1
+            }
+          },
+          "result": {
+            "id": "f1baf3f15bf7f35d2217ed98235644b080749cdef4400f733d3e2717bfdc5c36"
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794575400",
+            "hour_start": "1794571200"
+          },
+          "result": {
+            "cutoff": 1794575400,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794575400",
+            "hour_start": "1794571200"
+          },
+          "result": {
+            "cutoff": 1794575400,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794562500",
+            "hour_start": "1794556800"
+          },
+          "result": {
+            "cutoff": 1794562500,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794562500",
+            "hour_start": "1794556800"
+          },
+          "result": {
+            "cutoff": 1794562500,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "topic": "completed",
+    "value": {
+      "sessionId": "f1baf3f15bf7f35d2217ed98235644b080749cdef4400f733d3e2717bfdc5c36",
+      "wire": [
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "MT5"
+          },
+          "result": {}
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "MT5"
+          },
+          "result": {}
+        },
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "DUKASCOPY_SAVED"
+          },
+          "result": {}
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 0,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": false
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794910800:1794916500:1794910800:1794916500",
+                "SMT_INVALIDATED",
+                1794918000
+              ],
+              [
+                "bullish:1794916500:1794918600:1794916500:1794918600",
+                "SMT_INVALIDATED",
+                1794920100
+              ],
+              [
+                "bearish:1794920400:1794925800:1794920400:1794925800",
+                "SMT_INVALIDATED",
+                1794927300
+              ],
+              [
+                "bullish:1794996900:1794999900:1794996900:1794999900",
+                "SMT_INVALIDATED",
+                null
+              ],
+              [
+                "bearish:1795009800:1795013100:1795009800:1795013100",
+                "SMT_CONFIRMED",
+                1795014600
+              ],
+              [
+                "bullish:1795005900:1795018800:1795005900:1795018800",
+                "SMT_CONFIRMED",
+                1795020300
+              ],
+              [
+                "bearish:1795022700:1795035300:1795022700:1795035300",
+                "SMT_CONFIRMED",
+                1795036800
+              ]
+            ]
+          }
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 2,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": false
+          },
+          "result": {
+            "events": [
+              [
+                "bearish:1794538800:1794540600:1794538800:1794540300",
+                "SMT_INVALIDATED",
+                1794542700
+              ],
+              [
+                "bearish:1794553200:1794558300:1794553200:1794558000",
+                "SMT_CONFIRMED",
+                1794560400
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_INVALIDATED",
+                1794561600
+              ],
+              [
+                "bullish:1794573900:1794579600:1794573900:1794579600",
+                "SMT_INVALIDATED",
+                1794581700
+              ],
+              [
+                "bullish:1794585300:1794588600:1794585000:1794588900",
+                "SMT_INVALIDATED",
+                1794590700
+              ],
+              [
+                "bearish:1794589500:1794594000:1794589800:1794594000",
+                "SMT_CONFIRMED",
+                1794596100
+              ],
+              [
+                "bullish:1794596400:1794603300:1794596400:1794602700",
+                "SMT_CONFIRMED",
+                1794605400
+              ]
+            ]
+          }
+        },
+        {
+          "route": "sessions",
+          "method": "POST",
+          "status": 201,
+          "query": {},
+          "scope": {
+            "rules": {
+              "period": 3,
+              "alignment_bars": 2,
+              "tolerance_bps": 0.5,
+              "confirmation_bars": 1
+            }
+          },
+          "result": {
+            "id": "fcaa1ff56482dd2cfedc9fd45aed5359263bfd74aeb11998932b1d9d56995af4"
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794575400",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 12
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794575400",
+            "hour_start": "1794571200"
+          },
+          "result": {
+            "cutoff": 1794575400,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794575400",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 12
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794575400",
+            "hour_start": "1794571200"
+          },
+          "result": {
+            "cutoff": 1794575400,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 2,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": true
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794537900:1794539100:1794537900:1794539100",
+                "SMT_INVALIDATED",
+                1794541200
+              ],
+              [
+                "bearish:1794538800:1794540600:1794538800:1794540300",
+                "SMT_INVALIDATED",
+                1794542700
+              ],
+              [
+                "bearish:1794553200:1794558300:1794553200:1794558000",
+                "SMT_CONFIRMED",
+                1794560400
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_INVALIDATED",
+                1794561600
+              ]
+            ]
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794562500",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 12
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794562500",
+            "hour_start": "1794556800"
+          },
+          "result": {
+            "cutoff": 1794562500,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794562500",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 12
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794562500",
+            "hour_start": "1794556800"
+          },
+          "result": {
+            "cutoff": 1794562500,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 2,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": true
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794537900:1794539100:1794537900:1794539100",
+                "SMT_INVALIDATED",
+                1794541200
+              ],
+              [
+                "bearish:1794538800:1794540600:1794538800:1794540300",
+                "SMT_INVALIDATED",
+                1794542700
+              ],
+              [
+                "bearish:1794553200:1794558300:1794553200:1794558000",
+                "SMT_CONFIRMED",
+                1794560400
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_CONFIRMED",
+                1794561600
+              ]
+            ]
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 2,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": true
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794537900:1794539100:1794537900:1794539100",
+                "SMT_INVALIDATED",
+                1794541200
+              ],
+              [
+                "bearish:1794538800:1794540600:1794538800:1794540300",
+                "SMT_INVALIDATED",
+                1794542700
+              ],
+              [
+                "bearish:1794553200:1794558300:1794553200:1794558000",
+                "SMT_CONFIRMED",
+                1794560400
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_CONFIRMED",
+                1794561600
+              ]
+            ]
+          }
+        },
+        {
+          "route": "strict",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 2,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "calendar": {
+              "kind": "forex_weekly"
+            },
+            "cutoff": 1794562500
+          },
+          "result": {
+            "cutoff": 1794562500,
+            "reason": "UNVERIFIED_AVAILABILITY",
+            "status": "PARTIAL",
+            "events": []
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "strict",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 2,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "calendar": {
+              "kind": "continuous"
+            },
+            "cutoff": 1794562500
+          },
+          "result": {
+            "cutoff": 1794562500,
+            "reason": "UNVERIFIED_AVAILABILITY",
+            "status": "PARTIAL",
+            "events": []
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "sessions",
+          "method": "POST",
+          "status": 201,
+          "query": {},
+          "scope": {
+            "rules": {
+              "period": 3,
+              "alignment_bars": 2,
+              "tolerance_bps": 0.5,
+              "confirmation_bars": 1
+            }
+          },
+          "result": {
+            "id": "f1baf3f15bf7f35d2217ed98235644b080749cdef4400f733d3e2717bfdc5c36"
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794575400",
+            "hour_start": "1794571200"
+          },
+          "result": {
+            "cutoff": 1794575400,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794575400",
+            "hour_start": "1794571200"
+          },
+          "result": {
+            "cutoff": 1794575400,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794562500",
+            "hour_start": "1794556800"
+          },
+          "result": {
+            "cutoff": 1794562500,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794562500",
+            "hour_start": "1794556800"
+          },
+          "result": {
+            "cutoff": 1794562500,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        }
+      ]
+    }
+  }
+]

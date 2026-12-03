@@ -1,0 +1,944 @@
+[
+  {
+    "id": "sma",
+    "label": "Simple moving average",
+    "version": 1,
+    "render": "overlay",
+    "period": 20,
+    "warmup_bars": 20,
+    "parameters": {
+      "period": {
+        "min": 2,
+        "max": 200
+      }
+    },
+    "price_source": "close",
+    "required_fields": [
+      "close"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "ema",
+    "label": "Exponential moving average",
+    "version": 1,
+    "render": "overlay",
+    "period": 20,
+    "warmup_bars": 20,
+    "parameters": {
+      "period": {
+        "min": 2,
+        "max": 200
+      }
+    },
+    "price_source": "close",
+    "required_fields": [
+      "close"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "wma",
+    "label": "Weighted moving average",
+    "version": 1,
+    "render": "overlay",
+    "period": 20,
+    "warmup_bars": 20,
+    "parameters": {
+      "period": {
+        "min": 2,
+        "max": 200
+      }
+    },
+    "price_source": "close",
+    "required_fields": [
+      "close"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "bollinger",
+    "label": "Bollinger Bands",
+    "version": 1,
+    "render": "overlay",
+    "period": 20,
+    "warmup_bars": 20,
+    "parameters": {
+      "period": {
+        "min": 2,
+        "max": 200
+      }
+    },
+    "price_source": "close",
+    "required_fields": [
+      "close"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "donchian",
+    "label": "Donchian Channels",
+    "version": 1,
+    "render": "overlay",
+    "period": 20,
+    "warmup_bars": 20,
+    "parameters": {
+      "period": {
+        "min": 2,
+        "max": 200
+      }
+    },
+    "price_source": "wick",
+    "required_fields": [
+      "high",
+      "low"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "rsi",
+    "label": "Relative Strength Index",
+    "version": 1,
+    "render": "pane",
+    "period": 14,
+    "warmup_bars": 15,
+    "parameters": {
+      "period": {
+        "min": 2,
+        "max": 200
+      }
+    },
+    "price_source": "close",
+    "required_fields": [
+      "close"
+    ],
+    "unit": "percent",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "atr",
+    "label": "Average True Range",
+    "version": 1,
+    "render": "pane",
+    "period": 14,
+    "warmup_bars": 14,
+    "parameters": {
+      "period": {
+        "min": 2,
+        "max": 200
+      }
+    },
+    "price_source": "wick_and_close",
+    "required_fields": [
+      "high",
+      "low",
+      "close"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "macd",
+    "label": "MACD",
+    "version": 1,
+    "render": "pane",
+    "period": 26,
+    "warmup_bars": 34,
+    "parameters": {
+      "period": {
+        "min": 2,
+        "max": 200
+      }
+    },
+    "price_source": "close",
+    "required_fields": [
+      "close"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "swings",
+    "label": "Confirmed swing levels",
+    "version": 1,
+    "render": "markers",
+    "period": 3,
+    "warmup_bars": 7,
+    "parameters": {
+      "period": {
+        "min": 2,
+        "max": 200
+      }
+    },
+    "price_source": "wick",
+    "required_fields": [
+      "high",
+      "low"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "roc",
+    "label": "Rate of change",
+    "version": 1,
+    "render": "pane",
+    "period": 12,
+    "warmup_bars": 13,
+    "parameters": {
+      "period": {
+        "min": 2,
+        "max": 200
+      }
+    },
+    "price_source": "close",
+    "required_fields": [
+      "close"
+    ],
+    "unit": "percent",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "natr",
+    "label": "Normalized ATR",
+    "version": 1,
+    "render": "pane",
+    "period": 14,
+    "warmup_bars": 14,
+    "parameters": {
+      "period": {
+        "min": 2,
+        "max": 200
+      }
+    },
+    "price_source": "wick_and_close",
+    "required_fields": [
+      "high",
+      "low",
+      "close"
+    ],
+    "unit": "percent",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "adx",
+    "label": "ADX / Directional Movement",
+    "version": 1,
+    "render": "pane",
+    "period": 14,
+    "warmup_bars": 28,
+    "parameters": {
+      "period": {
+        "min": 2,
+        "max": 200
+      }
+    },
+    "price_source": "wick_and_close",
+    "required_fields": [
+      "high",
+      "low",
+      "close"
+    ],
+    "unit": "percent",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "stochastic",
+    "label": "Stochastic",
+    "version": 1,
+    "render": "pane",
+    "period": 14,
+    "warmup_bars": 16,
+    "parameters": {
+      "period": {
+        "min": 2,
+        "max": 200
+      }
+    },
+    "price_source": "wick_and_close",
+    "required_fields": [
+      "high",
+      "low",
+      "close"
+    ],
+    "unit": "percent",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "stochrsi",
+    "label": "Stochastic RSI",
+    "version": 1,
+    "render": "pane",
+    "period": 14,
+    "warmup_bars": 30,
+    "parameters": {
+      "period": {
+        "min": 2,
+        "max": 200
+      }
+    },
+    "price_source": "close",
+    "required_fields": [
+      "close"
+    ],
+    "unit": "percent",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "cci",
+    "label": "Commodity Channel Index",
+    "version": 1,
+    "render": "pane",
+    "period": 20,
+    "warmup_bars": 20,
+    "parameters": {
+      "period": {
+        "min": 2,
+        "max": 200
+      }
+    },
+    "price_source": "wick_and_close",
+    "required_fields": [
+      "high",
+      "low",
+      "close"
+    ],
+    "unit": "index",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "keltner",
+    "label": "Keltner Channels",
+    "version": 1,
+    "render": "overlay",
+    "period": 20,
+    "warmup_bars": 20,
+    "parameters": {
+      "period": {
+        "min": 2,
+        "max": 200
+      }
+    },
+    "price_source": "wick_and_close",
+    "required_fields": [
+      "high",
+      "low",
+      "close"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "supertrend",
+    "label": "SuperTrend",
+    "version": 1,
+    "render": "overlay",
+    "period": 10,
+    "warmup_bars": 10,
+    "parameters": {
+      "period": {
+        "min": 2,
+        "max": 200
+      }
+    },
+    "price_source": "wick_and_close",
+    "required_fields": [
+      "high",
+      "low",
+      "close"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "previous_day",
+    "label": "Previous UTC day",
+    "version": 2,
+    "render": "overlay",
+    "period": null,
+    "warmup_bars": null,
+    "price_source": "wick",
+    "required_fields": [
+      "high",
+      "low"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc",
+    "parameters": {
+      "schedule": [
+        "continuous",
+        "forex_weekly",
+        "unknown"
+      ]
+    }
+  },
+  {
+    "id": "previous_week",
+    "label": "Previous UTC week",
+    "version": 2,
+    "render": "overlay",
+    "period": null,
+    "warmup_bars": null,
+    "price_source": "wick",
+    "required_fields": [
+      "high",
+      "low"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc",
+    "parameters": {
+      "schedule": [
+        "continuous",
+        "forex_weekly",
+        "unknown"
+      ]
+    }
+  },
+  {
+    "id": "session_asia",
+    "label": "Asia session range",
+    "version": 1,
+    "render": "overlay",
+    "period": null,
+    "warmup_bars": null,
+    "price_source": "wick",
+    "required_fields": [
+      "high",
+      "low"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4"
+    ],
+    "instruments": "any_valid_ohlc",
+    "parameters": {
+      "session": {
+        "timezone": "Asia/Tokyo",
+        "start": "09:00",
+        "end": "18:00"
+      }
+    }
+  },
+  {
+    "id": "session_london",
+    "label": "London session range",
+    "version": 1,
+    "render": "overlay",
+    "period": null,
+    "warmup_bars": null,
+    "price_source": "wick",
+    "required_fields": [
+      "high",
+      "low"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4"
+    ],
+    "instruments": "any_valid_ohlc",
+    "parameters": {
+      "session": {
+        "timezone": "Europe/London",
+        "start": "08:00",
+        "end": "17:00"
+      }
+    }
+  },
+  {
+    "id": "session_new_york",
+    "label": "New York session range",
+    "version": 1,
+    "render": "overlay",
+    "period": null,
+    "warmup_bars": null,
+    "price_source": "wick",
+    "required_fields": [
+      "high",
+      "low"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4"
+    ],
+    "instruments": "any_valid_ohlc",
+    "parameters": {
+      "session": {
+        "timezone": "America/New_York",
+        "start": "08:00",
+        "end": "17:00"
+      }
+    }
+  },
+  {
+    "id": "market_structure",
+    "label": "Confirmed market structure",
+    "version": 2,
+    "render": "markers",
+    "period": null,
+    "warmup_bars": 7,
+    "parameters": {
+      "structure": {
+        "algorithm_version": 1,
+        "market_schedule": null,
+        "left": 3,
+        "right": 3,
+        "price_source": "wick",
+        "ties": "strict",
+        "tolerance_bps": 0,
+        "break_bps": 0,
+        "wick_candidates": false,
+        "history_bars": 2000,
+        "history_start": null
+      },
+      "algorithm_versions": [
+        1,
+        2
+      ]
+    },
+    "price_source": "wick_or_close",
+    "required_fields": [
+      "high",
+      "low",
+      "close"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "liquidity_sweeps",
+    "label": "Liquidity pools and sweeps",
+    "version": 1,
+    "render": "markers",
+    "period": null,
+    "warmup_bars": 7,
+    "parameters": {
+      "structure": {
+        "algorithm_version": 1,
+        "market_schedule": null,
+        "left": 3,
+        "right": 3,
+        "price_source": "wick",
+        "ties": "strict",
+        "tolerance_bps": 0,
+        "break_bps": 0,
+        "wick_candidates": false,
+        "history_bars": 2000,
+        "history_start": null
+      },
+      "liquidity": {
+        "equality_bps": 5.0,
+        "penetration_bps": 0.0,
+        "reclaim_bps": 0.0,
+        "min_touches": 2,
+        "max_touches": 16,
+        "min_separation_bars": 2,
+        "max_age_bars": 250
+      }
+    },
+    "price_source": "wick_or_close",
+    "required_fields": [
+      "open",
+      "high",
+      "low",
+      "close"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "fair_value_gap",
+    "label": "Fair Value Gaps (FVG)",
+    "version": 1,
+    "render": "markers",
+    "period": null,
+    "warmup_bars": 3,
+    "parameters": {
+      "fvg": {
+        "min_price": 0.0,
+        "min_bps": 0.0,
+        "min_ticks": 0,
+        "tick_size": null,
+        "tick_size_reference": null,
+        "atr_multiple": 0.0,
+        "atr_period": 14,
+        "displacement": "none",
+        "min_body_bps": 0.0,
+        "mitigation": "wick",
+        "max_age_bars": 250,
+        "market_schedule": {
+          "kind": "unknown",
+          "timezone": "America/New_York",
+          "sunday_open": "17:00",
+          "friday_close": "17:00"
+        },
+        "history_bars": 2000,
+        "history_start": null
+      }
+    },
+    "price_source": "wick",
+    "required_fields": [
+      "open",
+      "high",
+      "low",
+      "close"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "order_blocks",
+    "label": "Confirmed Order Blocks (OB)",
+    "version": 1,
+    "render": "markers",
+    "period": null,
+    "warmup_bars": 7,
+    "parameters": {
+      "ob": {
+        "lookback": 20,
+        "candidate_age": 20,
+        "min_body": 0,
+        "min_break": 0,
+        "min_displacement": 0,
+        "geometry": "wick",
+        "allow_choch": false,
+        "include_context": false,
+        "mitigation": "wick",
+        "min_penetration_pct": 0,
+        "max_age_bars": 250
+      },
+      "structure": {
+        "algorithm_version": 2,
+        "market_schedule": null,
+        "left": 3,
+        "right": 3,
+        "price_source": "wick",
+        "ties": "strict",
+        "tolerance_bps": 0,
+        "break_bps": 0,
+        "wick_candidates": false,
+        "history_bars": 2000,
+        "history_start": null
+      }
+    },
+    "price_source": "wick_or_close",
+    "required_fields": [
+      "open",
+      "high",
+      "low",
+      "close"
+    ],
+    "unit": "price",
+    "timeframes": [
+      "M1",
+      "M3",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "instruments": "any_valid_ohlc"
+  },
+  {
+    "id": "candle_range_theory",
+    "label": "Candle Range Theory (CRT) \u00c2\u00b7 Baseline",
+    "version": 1,
+    "render": "markers",
+    "period": null,
+    "warmup_bars": null,
+    "timeframes": [
+      "M5",
+      "M15",
+      "H1"
+    ],
+    "price_source": "wick_and_close",
+    "required_fields": [
+      "open",
+      "high",
+      "low",
+      "close"
+    ],
+    "unit": "price",
+    "instruments": "any_valid_ohlc",
+    "parameters": {
+      "crt": {
+        "reference_frame": null,
+        "reference_mode": "aggregated",
+        "daily_timezone": "UTC",
+        "daily_boundary": "00:00",
+        "market_schedule": {
+          "kind": "unknown",
+          "timezone": "America/New_York",
+          "sunday_open": "17:00",
+          "friday_close": "17:00"
+        },
+        "reference_start": null,
+        "history_bars": 2000,
+        "history_start": null,
+        "max_ranges": 2,
+        "max_age": 96,
+        "candidate_age": 3,
+        "min_penetration": 0,
+        "min_reclaim": 0,
+        "invalidate": "sweep_extreme",
+        "include_context": false
+      },
+      "crt_frames": {
+        "M5": [
+          "H1"
+        ],
+        "M15": [
+          "H4",
+          "D1"
+        ],
+        "H1": [
+          "D1"
+        ]
+      }
+    }
+  }
+]

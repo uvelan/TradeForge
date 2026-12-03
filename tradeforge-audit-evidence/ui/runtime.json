@@ -1,0 +1,5741 @@
+{
+  "browser": "159.0.8154.6",
+  "url": "http://127.0.0.1:4298",
+  "cases": {
+    "1440-overview": {
+      "headings": [
+        "Overview",
+        "Forex session",
+        "Market overview",
+        "Loading candles",
+        "System readiness",
+        "Recent trade plans",
+        "Learning checkpoint"
+      ],
+      "viewport": [
+        1440,
+        900,
+        1
+      ],
+      "bodyWidth": 1440,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Market data source",
+          "val": "MT5",
+          "options": 5,
+          "rect": [
+            861,
+            610,
+            161,
+            38
+          ]
+        },
+        {
+          "label": "Search broker symbols",
+          "val": "",
+          "rect": [
+            335,
+            661,
+            327,
+            38
+          ]
+        },
+        {
+          "label": "Broker instrument",
+          "val": "EURUSD",
+          "options": 1,
+          "rect": [
+            683,
+            661,
+            178,
+            38
+          ]
+        }
+      ]
+    },
+    "1440-market-terminal": {
+      "headings": [
+        "Market Terminal",
+        "Loading candles",
+        "Bar Replay",
+        "Indicator Library",
+        "Sessions · Asia/Kolkata",
+        "Level 2 Depth Ladder EURUSD",
+        "Evidence",
+        "Provenance",
+        "Journal"
+      ],
+      "viewport": [
+        1440,
+        900,
+        1
+      ],
+      "bodyWidth": 1440,
+      "chart": [
+        [
+          "terminal-chart-zone",
+          [
+            60,
+            196,
+            1031,
+            486
+          ]
+        ],
+        [
+          "primary-chart",
+          [
+            109,
+            197,
+            981,
+            484
+          ]
+        ],
+        [
+          "terminal-dock",
+          [
+            1109,
+            88,
+            318,
+            990
+          ]
+        ]
+      ],
+      "controls": [
+        {
+          "label": "Primary instrument",
+          "val": "EURUSD",
+          "options": 1,
+          "rect": [
+            120,
+            94,
+            99,
+            23
+          ]
+        },
+        {
+          "label": "Choose drawing tool",
+          "rect": [
+            68,
+            259,
+            34,
+            43
+          ]
+        },
+        {
+          "label": "Market data source",
+          "val": "MT5",
+          "options": 5,
+          "rect": [
+            827,
+            730,
+            140,
+            44
+          ]
+        },
+        {
+          "label": "Chart layout",
+          "val": "1",
+          "options": 4,
+          "rect": [
+            971,
+            730,
+            54,
+            44
+          ]
+        },
+        {
+          "label": "Search broker symbols",
+          "val": "",
+          "rect": [
+            720,
+            777,
+            213,
+            38
+          ]
+        },
+        {
+          "label": "Broker instrument",
+          "val": "EURUSD",
+          "options": 1,
+          "rect": [
+            954,
+            774,
+            124,
+            44
+          ]
+        },
+        {
+          "label": "Drawing toolbox",
+          "rect": [
+            1124,
+            360,
+            288,
+            28
+          ]
+        },
+        {
+          "label": "SMT comparison",
+          "val": "GBPUSD",
+          "options": 4,
+          "rect": [
+            1236,
+            454,
+            70,
+            34
+          ]
+        },
+        {
+          "label": "Mark SMT",
+          "val": "on",
+          "rect": [
+            1143,
+            501,
+            13,
+            34
+          ]
+        },
+        {
+          "label": "SMT rules",
+          "rect": [
+            1246,
+            519,
+            58,
+            28
+          ]
+        },
+        {
+          "label": "Background SMT",
+          "rect": [
+            1154,
+            645,
+            100,
+            28
+          ]
+        },
+        {
+          "label": "Data Trust · Unavailable",
+          "rect": [
+            1138,
+            818,
+            260,
+            28
+          ]
+        }
+      ]
+    },
+    "1440-evidence-smt-matrix": {
+      "headings": [
+        "Institutional Evidence & SMT Matrix"
+      ],
+      "viewport": [
+        1440,
+        900,
+        1
+      ],
+      "bodyWidth": 1440,
+      "chart": [],
+      "controls": []
+    },
+    "1440-watchlist-order-book": {
+      "headings": [
+        "Watchlist & Order Book",
+        "Institutional Watchlist & Tickers"
+      ],
+      "viewport": [
+        1440,
+        900,
+        1
+      ],
+      "bodyWidth": 1440,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Filter instruments",
+          "val": "",
+          "rect": [
+            876,
+            97,
+            215,
+            36
+          ]
+        },
+        {
+          "label": "Sort watchlist",
+          "val": "change",
+          "options": 3,
+          "rect": [
+            1099,
+            101,
+            131,
+            28
+          ]
+        }
+      ]
+    },
+    "1440-trade-journal-analytics": {
+      "headings": [
+        "Trade Journal & Analytics"
+      ],
+      "viewport": [
+        1440,
+        900,
+        1
+      ],
+      "bodyWidth": 1440,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Filter by session",
+          "val": "ALL",
+          "options": 5,
+          "rect": [
+            843,
+            412,
+            111,
+            31
+          ]
+        },
+        {
+          "label": "Filter by instrument",
+          "val": "ALL",
+          "options": 5,
+          "rect": [
+            962,
+            412,
+            93,
+            31
+          ]
+        },
+        {
+          "label": "Filter by outcome",
+          "val": "ALL",
+          "options": 4,
+          "rect": [
+            1063,
+            412,
+            130,
+            31
+          ]
+        },
+        {
+          "label": "Search decision logs",
+          "val": "",
+          "rect": [
+            1201,
+            409,
+            215,
+            36
+          ]
+        }
+      ]
+    },
+    "1440-signal-explorer": {
+      "headings": [
+        "Signal Explorer",
+        "Recorded signals"
+      ],
+      "viewport": [
+        1440,
+        900,
+        1
+      ],
+      "bodyWidth": 1440,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Saved scans\nOpen saved scan",
+          "val": "",
+          "options": 1,
+          "rect": [
+            636,
+            271,
+            162,
+            44
+          ]
+        },
+        {
+          "label": "More filters",
+          "rect": [
+            297,
+            417,
+            1102,
+            28
+          ]
+        },
+        {
+          "label": "Signal, dataset or trade ID",
+          "val": "",
+          "rect": [
+            297,
+            478,
+            211,
+            44
+          ]
+        },
+        {
+          "label": "Instrument",
+          "val": "",
+          "rect": [
+            520,
+            478,
+            211,
+            44
+          ]
+        },
+        {
+          "label": "Direction\nAll\nBullish\nBearish",
+          "val": "",
+          "options": 3,
+          "rect": [
+            743,
+            478,
+            211,
+            44
+          ]
+        },
+        {
+          "label": "Current state\nAll\nCandidate\nConfirmed\nInvalidated\nSource corrected",
+          "val": "",
+          "options": 5,
+          "rect": [
+            965,
+            478,
+            211,
+            44
+          ]
+        },
+        {
+          "label": "Timeframe\nAll\nM1\nM3\nM5\nM15\nM30\nH1\nH4\nD1",
+          "val": "",
+          "options": 9,
+          "rect": [
+            1188,
+            478,
+            211,
+            44
+          ]
+        },
+        {
+          "label": "Source\nAll\nMT5\nMT5 archive\nDukascopy archive",
+          "val": "",
+          "options": 4,
+          "rect": [
+            297,
+            558,
+            211,
+            44
+          ]
+        },
+        {
+          "label": "From UTC",
+          "val": "",
+          "rect": [
+            520,
+            557,
+            211,
+            45
+          ]
+        },
+        {
+          "label": "Until UTC",
+          "val": "",
+          "rect": [
+            743,
+            557,
+            211,
+            45
+          ]
+        },
+        {
+          "label": "Transition order\nNewest first\nOldest first",
+          "val": "newest",
+          "options": 2,
+          "rect": [
+            296,
+            667,
+            127,
+            44
+          ]
+        },
+        {
+          "label": "Columns\nSetup\nMarket\nData",
+          "val": "Setup",
+          "options": 3,
+          "rect": [
+            435,
+            667,
+            94,
+            44
+          ]
+        },
+        {
+          "label": "Scan name",
+          "val": "",
+          "rect": [
+            541,
+            667,
+            193,
+            44
+          ]
+        },
+        {
+          "label": "Panel settings",
+          "rect": [
+            299,
+            742,
+            88,
+            28
+          ]
+        }
+      ]
+    },
+    "1440-trade-planner": {
+      "headings": [
+        "Trade planner",
+        "Your trade log"
+      ],
+      "viewport": [
+        1440,
+        900,
+        1
+      ],
+      "bodyWidth": 1440,
+      "chart": [],
+      "controls": []
+    },
+    "1440-ai-review-center": {
+      "headings": [
+        "AI Review Center",
+        "Evidence goes out. Critical thinking comes back.",
+        "Generate review package",
+        "Import frontier AI review",
+        "Review packages"
+      ],
+      "viewport": [
+        1440,
+        900,
+        1
+      ],
+      "bodyWidth": 1440,
+      "chart": [],
+      "controls": [
+        {
+          "label": "TRADE DECISION\nSelect trade plan",
+          "val": "",
+          "options": 1,
+          "rect": [
+            305,
+            521,
+            512,
+            44
+          ]
+        }
+      ]
+    },
+    "1440-strategy-lab": {
+      "headings": [
+        "Monthly EURUSD replay",
+        "Historical strategy evaluation",
+        "Strategy laboratory",
+        "Research parameters",
+        "Simulation summary",
+        "Saved simulation runs"
+      ],
+      "viewport": [
+        1440,
+        900,
+        1
+      ],
+      "bodyWidth": 1440,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Archive month (UTC)",
+          "val": "2025-11",
+          "rect": [
+            305,
+            257,
+            180,
+            45
+          ]
+        },
+        {
+          "label": "Strategy version",
+          "val": "",
+          "options": 0,
+          "rect": [
+            305,
+            551,
+            263,
+            44
+          ]
+        },
+        {
+          "label": "Frozen source\nDUKASCOPY_BID_2026_11_13_V1\nVerified workspace partitions",
+          "val": "DUKASCOPY_BID_2026_11_13_V1",
+          "options": 2,
+          "rect": [
+            580,
+            551,
+            263,
+            44
+          ]
+        },
+        {
+          "label": "Warm-up start (UTC)",
+          "val": "2026-11-13T00:00",
+          "rect": [
+            854,
+            550,
+            263,
+            45
+          ]
+        },
+        {
+          "label": "Evaluation start (UTC)",
+          "val": "2026-11-13T02:00",
+          "rect": [
+            1129,
+            550,
+            263,
+            45
+          ]
+        },
+        {
+          "label": "Evaluation end (UTC)",
+          "val": "2026-11-13T22:00",
+          "rect": [
+            305,
+            631,
+            263,
+            45
+          ]
+        },
+        {
+          "label": "Rearm policy\nSingle attempt\nNew context family",
+          "val": "SINGLE_ATTEMPT",
+          "options": 2,
+          "rect": [
+            580,
+            632,
+            263,
+            44
+          ]
+        },
+        {
+          "label": "INSTRUMENT\nEURUSD\nGBPUSD\nUSDJPY\nXAUUSD",
+          "val": "EURUSD",
+          "options": 4,
+          "rect": [
+            305,
+            1147,
+            429,
+            44
+          ]
+        },
+        {
+          "label": "TIMEFRAME\nM1\nM3\nM5\nM15\nM30\nH1\nH4\nD1",
+          "val": "M5",
+          "options": 8,
+          "rect": [
+            305,
+            1227,
+            429,
+            44
+          ]
+        },
+        {
+          "label": "DATA SOURCE\nDEMO (synthetic)\nMT5\nMT5_SAVED\nDUKASCOPY_SAVED",
+          "val": "MT5",
+          "options": 4,
+          "rect": [
+            305,
+            1308,
+            429,
+            44
+          ]
+        }
+      ]
+    },
+    "1440-strategy-builder": {
+      "headings": [
+        "Strategy Builder",
+        "Strategy library"
+      ],
+      "viewport": [
+        1440,
+        900,
+        1
+      ],
+      "bodyWidth": 1440,
+      "chart": [],
+      "controls": []
+    },
+    "1440-learning-journal": {
+      "headings": [
+        "Master Learning Journal",
+        "Blind SMT drill: when is the divergence known?",
+        "New journal entry",
+        "Learning history"
+      ],
+      "viewport": [
+        1440,
+        900,
+        1
+      ],
+      "bodyWidth": 1440,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Yes, this is confirmed SMT.",
+          "val": "confirmed",
+          "rect": [
+            338,
+            657,
+            17,
+            44
+          ]
+        },
+        {
+          "label": "No, wait for the next closed candle.",
+          "val": "not_yet",
+          "rect": [
+            871,
+            657,
+            17,
+            44
+          ]
+        },
+        {
+          "label": "ENTRY CATEGORY\nT\nQ\nCHART\nRM\nM\nR",
+          "val": "T",
+          "options": 6,
+          "rect": [
+            305,
+            1061,
+            429,
+            44
+          ]
+        },
+        {
+          "label": "TITLE",
+          "val": "",
+          "rect": [
+            305,
+            1142,
+            429,
+            44
+          ]
+        },
+        {
+          "label": "TAGS (COMMA SEPARATED)",
+          "val": "",
+          "rect": [
+            305,
+            1222,
+            429,
+            44
+          ]
+        },
+        {
+          "label": "Decision tags and checklist",
+          "rect": [
+            320,
+            1291,
+            399,
+            28
+          ]
+        },
+        {
+          "label": "Pair",
+          "val": "",
+          "options": 1,
+          "rect": [
+            796,
+            1003,
+            63,
+            44
+          ]
+        },
+        {
+          "label": "Session",
+          "val": "",
+          "options": 1,
+          "rect": [
+            871,
+            1003,
+            63,
+            44
+          ]
+        },
+        {
+          "label": "Setup",
+          "val": "",
+          "options": 1,
+          "rect": [
+            946,
+            1003,
+            63,
+            44
+          ]
+        },
+        {
+          "label": "Decision",
+          "val": "",
+          "options": 1,
+          "rect": [
+            1021,
+            1003,
+            63,
+            44
+          ]
+        },
+        {
+          "label": "Filter by category",
+          "val": "",
+          "options": 1,
+          "rect": [
+            1096,
+            1003,
+            101,
+            44
+          ]
+        },
+        {
+          "label": "Search journal",
+          "val": "",
+          "rect": [
+            796,
+            1080,
+            193,
+            44
+          ]
+        }
+      ]
+    },
+    "1440-data-library": {
+      "headings": [
+        "Market data library",
+        "Forex history",
+        "Register a reviewed local archive",
+        "Historical SMT watch",
+        "Recorded candle capture and readiness",
+        "Inspect archived candle coverage",
+        "Import from MetaTrader 5",
+        "Import Dukascopy .bi5",
+        "Verified dataset catalog",
+        "Broker statement reconciliation"
+      ],
+      "viewport": [
+        1440,
+        900,
+        1
+      ],
+      "bodyWidth": 1440,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Start date (UTC)",
+          "val": "2026-12-01",
+          "rect": [
+            307,
+            372,
+            157,
+            45
+          ]
+        },
+        {
+          "label": "Exclusive end date (UTC)",
+          "val": "2026-12-02",
+          "rect": [
+            476,
+            372,
+            142,
+            45
+          ]
+        },
+        {
+          "label": "Reviewed archive file",
+          "val": "",
+          "rect": [
+            305,
+            595,
+            1086,
+            44
+          ]
+        },
+        {
+          "label": "EURUSD M5 BID partition\nChoose partition",
+          "val": "",
+          "options": 1,
+          "rect": [
+            305,
+            841,
+            160,
+            44
+          ]
+        },
+        {
+          "label": "GBPUSD M5 BID partition\nChoose partition",
+          "val": "",
+          "options": 1,
+          "rect": [
+            477,
+            841,
+            160,
+            44
+          ]
+        },
+        {
+          "label": "Start UTC",
+          "val": "",
+          "rect": [
+            649,
+            840,
+            204,
+            45
+          ]
+        },
+        {
+          "label": "End UTC",
+          "val": "",
+          "rect": [
+            865,
+            840,
+            204,
+            45
+          ]
+        },
+        {
+          "label": "MT5 symbols",
+          "val": "EURUSD, GBPUSD",
+          "rect": [
+            305,
+            1099,
+            533,
+            44
+          ]
+        },
+        {
+          "label": "Capture timeframe\nM1\nM5",
+          "val": "M5",
+          "options": 2,
+          "rect": [
+            305,
+            1187,
+            533,
+            44
+          ]
+        },
+        {
+          "label": "Market hours\nForex weekly · New York\nContinuous\nUnknown",
+          "val": "forex_weekly",
+          "options": 3,
+          "rect": [
+            305,
+            1275,
+            533,
+            44
+          ]
+        },
+        {
+          "label": "Availability mode\nLegacy research\nStrict recorded\nHistorical simulation · assumed availability",
+          "val": "LEGACY_RESEARCH",
+          "options": 3,
+          "rect": [
+            858,
+            1099,
+            533,
+            44
+          ]
+        },
+        {
+          "label": "Primary frozen evidence\nChoose evidence",
+          "val": "",
+          "options": 1,
+          "rect": [
+            858,
+            1187,
+            533,
+            44
+          ]
+        },
+        {
+          "label": "As-of cutoff (UTC epoch seconds)",
+          "val": "",
+          "rect": [
+            858,
+            1275,
+            533,
+            44
+          ]
+        },
+        {
+          "label": "CANDLE PARTITION\nChoose a candle partition",
+          "val": "",
+          "options": 1,
+          "rect": [
+            305,
+            1530,
+            1086,
+            44
+          ]
+        },
+        {
+          "label": "INSTRUMENT\nEURUSD\nGBPUSD\nUSDJPY\nXAUUSD",
+          "val": "EURUSD",
+          "options": 4,
+          "rect": [
+            305,
+            1778,
+            512,
+            44
+          ]
+        },
+        {
+          "label": "TIMEFRAME\nM1\nM3\nM5\nM15\nM30\nH1\nH4\nD1",
+          "val": "M5",
+          "options": 8,
+          "rect": [
+            305,
+            1858,
+            512,
+            44
+          ]
+        },
+        {
+          "label": "SOURCE DATE (UTC)",
+          "val": "2026-11-12",
+          "rect": [
+            879,
+            1799,
+            512,
+            45
+          ]
+        },
+        {
+          "label": "LEGACY HOURLY FILE? HOUR 0–23 (LEAVE BLANK FOR DAILY)",
+          "val": "",
+          "rect": [
+            879,
+            1880,
+            512,
+            44
+          ]
+        },
+        {
+          "label": "COMPRESSED .BI5 FILE",
+          "val": "",
+          "rect": [
+            879,
+            1961,
+            512,
+            44
+          ]
+        },
+        {
+          "label": "Redacted statement",
+          "val": "",
+          "rect": [
+            305,
+            2629,
+            359,
+            44
+          ]
+        },
+        {
+          "label": "Reporting period and revision\nSelect a statement",
+          "val": "",
+          "options": 1,
+          "rect": [
+            676,
+            2629,
+            174,
+            44
+          ]
+        }
+      ]
+    },
+    "1440-settings": {
+      "headings": [
+        "Platform settings",
+        "Application configuration",
+        "Workspace presets",
+        "Keyboard shortcuts",
+        "Important operational notes"
+      ],
+      "viewport": [
+        1440,
+        900,
+        1
+      ],
+      "bodyWidth": 1440,
+      "chart": [],
+      "controls": [
+        {
+          "label": "SEARCH TIMEZONES",
+          "val": "",
+          "rect": [
+            305,
+            338,
+            512,
+            44
+          ]
+        },
+        {
+          "label": "DISPLAY TIMEZONE\nSystem timezone\nAfrica/Abidjan\nAfrica/Accra\nAfrica/Addis Ababa\nAfrica/Algiers\nAfrica/Asmera\nAfrica/Bamako\nAfrica/Bangui\nAfrica/Banjul\nAfrica/Bissau\nAfrica/Blantyre\nAfrica/Brazzaville\nAfrica/Bujumbura\nAfrica/Cairo\nAfrica/Casablanca\nAfrica/Ceuta\nAfrica/Conakry\nAfrica/Dakar\nAfrica/Dar es Salaam\nAfrica/Djibouti\nAfrica/Douala\nAfrica/El Aaiun\nAfrica/Freetown\nAfrica/Gaborone\nAfrica/Harare\nAfrica/Johannesburg\nAfrica/Juba\nAfrica/Kampala\nAfrica/Khartoum\nAfrica/Kigali\nAfrica/Kinshasa\nAfrica/Lagos\nAfrica/Libreville\nAfrica/Lome\nAfrica/Luanda\nAfrica/Lubumbashi\nAfrica/Lusaka\nAfrica/Malabo\nAfrica/Maputo\nAfrica/Maseru\nAfrica/Mbabane\nAfrica/Mogadishu\nAfrica/Monrovia\nAfrica/Nairobi\nAfrica/Ndjamena\nAfrica/Niamey\nAfrica/Nouakchott\nAfrica/Ouagadougou\nAfrica/Porto-Novo\nAfrica/Sao Tome\nAfrica/Tripoli\nAfrica/Tunis\nAfrica/Windhoek\nAmerica/Adak\nAmerica/Anchorage\nAmerica/Anguilla\nAmerica/Antigua\nAmerica/Araguaina\nAmerica/Argentina/La Rioja\nAmerica/Argentina/Rio Gallegos\nAmerica/Argentina/Salta\nAmerica/Argentina/San Juan\nAmerica/Argentina/San Luis\nAmerica/Argentina/Tucuman\nAmerica/Argentina/Ushuaia\nAmerica/Aruba\nAmerica/Asuncion\nAmerica/Bahia\nAmerica/Bahia Banderas\nAmerica/Barbados\nAmerica/Belem\nAmerica/Belize\nAmerica/Blanc-Sablon\nAmerica/Boa Vista\nAmerica/Bogota\nAmerica/Boise\nAmerica/Buenos Aires\nAmerica/Cambridge Bay\nAmerica/Campo Grande\nAmerica/Cancun\nAmerica/Caracas\nAmerica/Catamarca\nAmerica/Cayenne\nAmerica/Cayman\nAmerica/Chicago\nAmerica/Chihuahua\nAmerica/Ciudad Juarez\nAmerica/Coral Harbour\nAmerica/Cordoba\nAmerica/Costa Rica\nAmerica/Coyhaique\nAmerica/Creston\nAmerica/Cuiaba\nAmerica/Curacao\nAmerica/Danmarkshavn\nAmerica/Dawson\nAmerica/Dawson Creek\nAmerica/Denver\nAmerica/Detroit\nAmerica/Dominica\nAmerica/Edmonton\nAmerica/Eirunepe\nAmerica/El Salvador\nAmerica/Fort Nelson\nAmerica/Fortaleza\nAmerica/Glace Bay\nAmerica/Godthab\nAmerica/Goose Bay\nAmerica/Grand Turk\nAmerica/Grenada\nAmerica/Guadeloupe\nAmerica/Guatemala\nAmerica/Guayaquil\nAmerica/Guyana\nAmerica/Halifax\nAmerica/Havana\nAmerica/Hermosillo\nAmerica/Indiana/Knox\nAmerica/Indiana/Marengo\nAmerica/Indiana/Petersburg\nAmerica/Indiana/Tell City\nAmerica/Indiana/Vevay\nAmerica/Indiana/Vincennes\nAmerica/Indiana/Winamac\nAmerica/Indianapolis\nAmerica/Inuvik\nAmerica/Iqaluit\nAmerica/Jamaica\nAmerica/Jujuy\nAmerica/Juneau\nAmerica/Kentucky/Monticello\nAmerica/Kralendijk\nAmerica/La Paz\nAmerica/Lima\nAmerica/Los Angeles\nAmerica/Louisville\nAmerica/Lower Princes\nAmerica/Maceio\nAmerica/Managua\nAmerica/Manaus\nAmerica/Marigot\nAmerica/Martinique\nAmerica/Matamoros\nAmerica/Mazatlan\nAmerica/Mendoza\nAmerica/Menominee\nAmerica/Merida\nAmerica/Metlakatla\nAmerica/Mexico City\nAmerica/Miquelon\nAmerica/Moncton\nAmerica/Monterrey\nAmerica/Montevideo\nAmerica/Montserrat\nAmerica/Nassau\nAmerica/New York\nAmerica/Nome\nAmerica/Noronha\nAmerica/North Dakota/Beulah\nAmerica/North Dakota/Center\nAmerica/North Dakota/New Salem\nAmerica/Ojinaga\nAmerica/Panama\nAmerica/Paramaribo\nAmerica/Phoenix\nAmerica/Port-au-Prince\nAmerica/Port of Spain\nAmerica/Porto Velho\nAmerica/Puerto Rico\nAmerica/Punta Arenas\nAmerica/Rankin Inlet\nAmerica/Recife\nAmerica/Regina\nAmerica/Resolute\nAmerica/Rio Branco\nAmerica/Santarem\nAmerica/Santiago\nAmerica/Santo Domingo\nAmerica/Sao Paulo\nAmerica/Scoresbysund\nAmerica/Sitka\nAmerica/St Barthelemy\nAmerica/St Johns\nAmerica/St Kitts\nAmerica/St Lucia\nAmerica/St Thomas\nAmerica/St Vincent\nAmerica/Swift Current\nAmerica/Tegucigalpa\nAmerica/Thule\nAmerica/Tijuana\nAmerica/Toronto\nAmerica/Tortola\nAmerica/Vancouver\nAmerica/Whitehorse\nAmerica/Winnipeg\nAmerica/Yakutat\nAntarctica/Casey\nAntarctica/Davis\nAntarctica/DumontDUrville\nAntarctica/Macquarie\nAntarctica/Mawson\nAntarctica/McMurdo\nAntarctica/Palmer\nAntarctica/Rothera\nAntarctica/Syowa\nAntarctica/Troll\nAntarctica/Vostok\nArctic/Longyearbyen\nAsia/Aden\nAsia/Almaty\nAsia/Amman\nAsia/Anadyr\nAsia/Aqtau\nAsia/Aqtobe\nAsia/Ashgabat\nAsia/Atyrau\nAsia/Baghdad\nAsia/Bahrain\nAsia/Baku\nAsia/Bangkok\nAsia/Barnaul\nAsia/Beirut\nAsia/Bishkek\nAsia/Brunei\nAsia/Calcutta\nAsia/Chita\nAsia/Colombo\nAsia/Damascus\nAsia/Dhaka\nAsia/Dili\nAsia/Dubai\nAsia/Dushanbe\nAsia/Famagusta\nAsia/Gaza\nAsia/Hebron\nAsia/Hong Kong\nAsia/Hovd\nAsia/Irkutsk\nAsia/Jakarta\nAsia/Jayapura\nAsia/Jerusalem\nAsia/Kabul\nAsia/Kamchatka\nAsia/Karachi\nAsia/Katmandu\nAsia/Khandyga\nAsia/Kolkata\nAsia/Krasnoyarsk\nAsia/Kuala Lumpur\nAsia/Kuching\nAsia/Kuwait\nAsia/Macau\nAsia/Magadan\nAsia/Makassar\nAsia/Manila\nAsia/Muscat\nAsia/Nicosia\nAsia/Novokuznetsk\nAsia/Novosibirsk\nAsia/Omsk\nAsia/Oral\nAsia/Phnom Penh\nAsia/Pontianak\nAsia/Pyongyang\nAsia/Qatar\nAsia/Qostanay\nAsia/Qyzylorda\nAsia/Rangoon\nAsia/Riyadh\nAsia/Saigon\nAsia/Sakhalin\nAsia/Samarkand\nAsia/Seoul\nAsia/Shanghai\nAsia/Singapore\nAsia/Srednekolymsk\nAsia/Taipei\nAsia/Tashkent\nAsia/Tbilisi\nAsia/Tehran\nAsia/Thimphu\nAsia/Tokyo\nAsia/Tomsk\nAsia/Ulaanbaatar\nAsia/Urumqi\nAsia/Ust-Nera\nAsia/Vientiane\nAsia/Vladivostok\nAsia/Yakutsk\nAsia/Yekaterinburg\nAsia/Yerevan\nAtlantic/Azores\nAtlantic/Bermuda\nAtlantic/Canary\nAtlantic/Cape Verde\nAtlantic/Faeroe\nAtlantic/Madeira\nAtlantic/Reykjavik\nAtlantic/South Georgia\nAtlantic/St Helena\nAtlantic/Stanley\nAustralia/Adelaide\nAustralia/Brisbane\nAustralia/Broken Hill\nAustralia/Darwin\nAustralia/Eucla\nAustralia/Hobart\nAustralia/Lindeman\nAustralia/Lord Howe\nAustralia/Melbourne\nAustralia/Perth\nAustralia/Sydney\nEurope/Amsterdam\nEurope/Andorra\nEurope/Astrakhan\nEurope/Athens\nEurope/Belgrade\nEurope/Berlin\nEurope/Bratislava\nEurope/Brussels\nEurope/Bucharest\nEurope/Budapest\nEurope/Busingen\nEurope/Chisinau\nEurope/Copenhagen\nEurope/Dublin\nEurope/Gibraltar\nEurope/Guernsey\nEurope/Helsinki\nEurope/Isle of Man\nEurope/Istanbul\nEurope/Jersey\nEurope/Kaliningrad\nEurope/Kiev\nEurope/Kirov\nEurope/Lisbon\nEurope/Ljubljana\nEurope/London\nEurope/Luxembourg\nEurope/Madrid\nEurope/Malta\nEurope/Mariehamn\nEurope/Minsk\nEurope/Monaco\nEurope/Moscow\nEurope/Oslo\nEurope/Paris\nEurope/Podgorica\nEurope/Prague\nEurope/Riga\nEurope/Rome\nEurope/Samara\nEurope/San Marino\nEurope/Sarajevo\nEurope/Saratov\nEurope/Simferopol\nEurope/Skopje\nEurope/Sofia\nEurope/Stockholm\nEurope/Tallinn\nEurope/Tirane\nEurope/Ulyanovsk\nEurope/Vaduz\nEurope/Vatican\nEurope/Vienna\nEurope/Vilnius\nEurope/Volgograd\nEurope/Warsaw\nEurope/Zagreb\nEurope/Zurich\nIndian/Antananarivo\nIndian/Chagos\nIndian/Christmas\nIndian/Cocos\nIndian/Comoro\nIndian/Kerguelen\nIndian/Mahe\nIndian/Maldives\nIndian/Mauritius\nIndian/Mayotte\nIndian/Reunion\nPacific/Apia\nPacific/Auckland\nPacific/Bougainville\nPacific/Chatham\nPacific/Easter\nPacific/Efate\nPacific/Enderbury\nPacific/Fakaofo\nPacific/Fiji\nPacific/Funafuti\nPacific/Galapagos\nPacific/Gambier\nPacific/Guadalcanal\nPacific/Guam\nPacific/Honolulu\nPacific/Kiritimati\nPacific/Kosrae\nPacific/Kwajalein\nPacific/Majuro\nPacific/Marquesas\nPacific/Midway\nPacific/Nauru\nPacific/Niue\nPacific/Norfolk\nPacific/Noumea\nPacific/Pago Pago\nPacific/Palau\nPacific/Pitcairn\nPacific/Ponape\nPacific/Port Moresby\nPacific/Rarotonga\nPacific/Saipan\nPacific/Tahiti\nPacific/Tarawa\nPacific/Tongatapu\nPacific/Truk\nPacific/Wake\nPacific/Wallis\nUTC",
+          "val": "Asia/Kolkata",
+          "options": 421,
+          "rect": [
+            305,
+            429,
+            512,
+            44
+          ]
+        },
+        {
+          "label": "Workspace density \nCompact\nComfortable",
+          "val": "compact",
+          "options": 2,
+          "rect": [
+            305,
+            557,
+            512,
+            44
+          ]
+        },
+        {
+          "label": "Rising candle",
+          "val": "#2cd8ae",
+          "rect": [
+            702,
+            631,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Falling candle",
+          "val": "#ea6a80",
+          "rect": [
+            702,
+            673,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Rising comparison candle",
+          "val": "#74a2ff",
+          "rect": [
+            702,
+            715,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Falling comparison candle",
+          "val": "#c393f6",
+          "rect": [
+            702,
+            757,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Preset name",
+          "val": "",
+          "rect": [
+            320,
+            950,
+            193,
+            44
+          ]
+        },
+        {
+          "label": "Import preset JSON",
+          "val": "",
+          "rect": [
+            320,
+            1027,
+            359,
+            44
+          ]
+        },
+        {
+          "label": "Command palette\nCtrl+K\nCtrl+Shift+K\nAlt+K",
+          "val": "Ctrl+K",
+          "options": 3,
+          "rect": [
+            320,
+            1193,
+            482,
+            44
+          ]
+        }
+      ]
+    },
+    "1440-practice": {
+      "headings": [
+        "Decision reviews",
+        "Choose a decision"
+      ],
+      "viewport": [
+        1440,
+        900,
+        1
+      ],
+      "bodyWidth": 1440,
+      "chart": [],
+      "controls": []
+    },
+    "1440-practice-invalid": {
+      "headings": [
+        "Review TF-AUDIT-MISSING · v1",
+        "Completed decision revision unavailable"
+      ],
+      "viewport": [
+        1440,
+        900,
+        1
+      ],
+      "bodyWidth": 1440,
+      "chart": [],
+      "controls": []
+    },
+    "1440-catalog": {
+      "headings": [
+        "Market terminal"
+      ],
+      "viewport": [
+        1440,
+        900,
+        1
+      ],
+      "bodyWidth": 1440,
+      "chart": [],
+      "controls": []
+    },
+    "1366-overview": {
+      "headings": [
+        "Overview",
+        "Forex session",
+        "Market overview",
+        "System readiness",
+        "Recent trade plans",
+        "Learning checkpoint"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Market data source",
+          "val": "MT5",
+          "options": 5,
+          "rect": [
+            810,
+            615,
+            161,
+            38
+          ]
+        },
+        {
+          "label": "Search broker symbols",
+          "val": "",
+          "rect": [
+            335,
+            666,
+            327,
+            38
+          ]
+        },
+        {
+          "label": "Broker instrument",
+          "val": "EURUSD",
+          "options": 1,
+          "rect": [
+            683,
+            666,
+            178,
+            38
+          ]
+        }
+      ]
+    },
+    "1366-market-terminal": {
+      "headings": [
+        "Market Terminal",
+        "Loading candles",
+        "Bar Replay",
+        "Indicator Library",
+        "Sessions · Asia/Kolkata",
+        "Level 2 Depth Ladder EURUSD",
+        "Evidence",
+        "Provenance",
+        "Journal"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [
+        [
+          "terminal-chart-zone",
+          [
+            60,
+            196,
+            957,
+            387
+          ]
+        ],
+        [
+          "primary-chart",
+          [
+            109,
+            197,
+            907,
+            385
+          ]
+        ],
+        [
+          "terminal-dock",
+          [
+            1035,
+            88,
+            318,
+            1015
+          ]
+        ]
+      ],
+      "controls": [
+        {
+          "label": "Primary instrument",
+          "val": "EURUSD",
+          "options": 1,
+          "rect": [
+            120,
+            95,
+            101,
+            22
+          ]
+        },
+        {
+          "label": "Choose drawing tool",
+          "rect": [
+            68,
+            259,
+            34,
+            43
+          ]
+        },
+        {
+          "label": "Market data source",
+          "val": "MT5",
+          "options": 5,
+          "rect": [
+            793,
+            631,
+            140,
+            44
+          ]
+        },
+        {
+          "label": "Chart layout",
+          "val": "1",
+          "options": 4,
+          "rect": [
+            937,
+            631,
+            55,
+            44
+          ]
+        },
+        {
+          "label": "Search broker symbols",
+          "val": "",
+          "rect": [
+            676,
+            718,
+            187,
+            38
+          ]
+        },
+        {
+          "label": "Broker instrument",
+          "val": "EURUSD",
+          "options": 1,
+          "rect": [
+            884,
+            715,
+            120,
+            44
+          ]
+        },
+        {
+          "label": "Drawing toolbox",
+          "rect": [
+            1050,
+            360,
+            288,
+            28
+          ]
+        },
+        {
+          "label": "SMT comparison",
+          "val": "GBPUSD",
+          "options": 4,
+          "rect": [
+            1169,
+            454,
+            74,
+            34
+          ]
+        },
+        {
+          "label": "Mark SMT",
+          "val": "on",
+          "rect": [
+            1069,
+            501,
+            13,
+            34
+          ]
+        },
+        {
+          "label": "SMT rules",
+          "rect": [
+            1176,
+            519,
+            64,
+            28
+          ]
+        },
+        {
+          "label": "Background SMT",
+          "rect": [
+            1080,
+            645,
+            108,
+            28
+          ]
+        },
+        {
+          "label": "Data Trust · Unavailable",
+          "rect": [
+            1064,
+            843,
+            260,
+            28
+          ]
+        }
+      ]
+    },
+    "1366-evidence-smt-matrix": {
+      "headings": [
+        "Institutional Evidence & SMT Matrix"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [],
+      "controls": []
+    },
+    "1366-watchlist-order-book": {
+      "headings": [
+        "Watchlist & Order Book",
+        "Institutional Watchlist & Tickers"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Filter instruments",
+          "val": "",
+          "rect": [
+            802,
+            97,
+            215,
+            36
+          ]
+        },
+        {
+          "label": "Sort watchlist",
+          "val": "change",
+          "options": 3,
+          "rect": [
+            1025,
+            101,
+            131,
+            28
+          ]
+        }
+      ]
+    },
+    "1366-trade-journal-analytics": {
+      "headings": [
+        "Trade Journal & Analytics"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Filter by session",
+          "val": "ALL",
+          "options": 5,
+          "rect": [
+            769,
+            412,
+            111,
+            31
+          ]
+        },
+        {
+          "label": "Filter by instrument",
+          "val": "ALL",
+          "options": 5,
+          "rect": [
+            888,
+            412,
+            93,
+            31
+          ]
+        },
+        {
+          "label": "Filter by outcome",
+          "val": "ALL",
+          "options": 4,
+          "rect": [
+            989,
+            412,
+            130,
+            31
+          ]
+        },
+        {
+          "label": "Search decision logs",
+          "val": "",
+          "rect": [
+            1127,
+            409,
+            215,
+            36
+          ]
+        }
+      ]
+    },
+    "1366-signal-explorer": {
+      "headings": [
+        "Signal Explorer",
+        "Recorded signals"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Saved scans\nOpen saved scan",
+          "val": "",
+          "options": 1,
+          "rect": [
+            636,
+            271,
+            162,
+            44
+          ]
+        },
+        {
+          "label": "More filters",
+          "rect": [
+            297,
+            417,
+            1028,
+            28
+          ]
+        },
+        {
+          "label": "Signal, dataset or trade ID",
+          "val": "",
+          "rect": [
+            297,
+            478,
+            196,
+            44
+          ]
+        },
+        {
+          "label": "Instrument",
+          "val": "",
+          "rect": [
+            505,
+            478,
+            196,
+            44
+          ]
+        },
+        {
+          "label": "Direction\nAll\nBullish\nBearish",
+          "val": "",
+          "options": 3,
+          "rect": [
+            713,
+            478,
+            196,
+            44
+          ]
+        },
+        {
+          "label": "Current state\nAll\nCandidate\nConfirmed\nInvalidated\nSource corrected",
+          "val": "",
+          "options": 5,
+          "rect": [
+            921,
+            478,
+            196,
+            44
+          ]
+        },
+        {
+          "label": "Timeframe\nAll\nM1\nM3\nM5\nM15\nM30\nH1\nH4\nD1",
+          "val": "",
+          "options": 9,
+          "rect": [
+            1129,
+            478,
+            196,
+            44
+          ]
+        },
+        {
+          "label": "Source\nAll\nMT5\nMT5 archive\nDukascopy archive",
+          "val": "",
+          "options": 4,
+          "rect": [
+            297,
+            558,
+            196,
+            44
+          ]
+        },
+        {
+          "label": "From UTC",
+          "val": "",
+          "rect": [
+            505,
+            557,
+            196,
+            45
+          ]
+        },
+        {
+          "label": "Until UTC",
+          "val": "",
+          "rect": [
+            713,
+            557,
+            196,
+            45
+          ]
+        },
+        {
+          "label": "Transition order\nNewest first\nOldest first",
+          "val": "newest",
+          "options": 2,
+          "rect": [
+            296,
+            667,
+            127,
+            44
+          ]
+        },
+        {
+          "label": "Columns\nSetup\nMarket\nData",
+          "val": "Setup",
+          "options": 3,
+          "rect": [
+            435,
+            667,
+            94,
+            44
+          ]
+        },
+        {
+          "label": "Scan name",
+          "val": "",
+          "rect": [
+            541,
+            667,
+            193,
+            44
+          ]
+        },
+        {
+          "label": "Panel settings",
+          "rect": [
+            299,
+            742,
+            88,
+            28
+          ]
+        }
+      ]
+    },
+    "1366-trade-planner": {
+      "headings": [
+        "Trade planner",
+        "Your trade log"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [],
+      "controls": []
+    },
+    "1366-ai-review-center": {
+      "headings": [
+        "AI Review Center",
+        "Evidence goes out. Critical thinking comes back.",
+        "Generate review package",
+        "Import frontier AI review",
+        "Review packages"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [],
+      "controls": [
+        {
+          "label": "TRADE DECISION\nSelect trade plan",
+          "val": "",
+          "options": 1,
+          "rect": [
+            305,
+            521,
+            475,
+            44
+          ]
+        }
+      ]
+    },
+    "1366-strategy-lab": {
+      "headings": [
+        "Monthly EURUSD replay",
+        "Historical strategy evaluation",
+        "Strategy laboratory",
+        "Research parameters",
+        "Simulation summary",
+        "Saved simulation runs"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Archive month (UTC)",
+          "val": "2025-11",
+          "rect": [
+            305,
+            257,
+            180,
+            45
+          ]
+        },
+        {
+          "label": "Strategy version",
+          "val": "",
+          "options": 0,
+          "rect": [
+            305,
+            551,
+            244,
+            44
+          ]
+        },
+        {
+          "label": "Frozen source\nVerified workspace partitions",
+          "val": "WORKSPACE",
+          "options": 1,
+          "rect": [
+            561,
+            551,
+            244,
+            44
+          ]
+        },
+        {
+          "label": "Warm-up start (UTC)",
+          "val": "",
+          "rect": [
+            817,
+            550,
+            244,
+            45
+          ]
+        },
+        {
+          "label": "Evaluation start (UTC)",
+          "val": "",
+          "rect": [
+            1073,
+            550,
+            244,
+            45
+          ]
+        },
+        {
+          "label": "Evaluation end (UTC)",
+          "val": "",
+          "rect": [
+            305,
+            631,
+            244,
+            45
+          ]
+        },
+        {
+          "label": "Rearm policy\nSingle attempt\nNew context family",
+          "val": "SINGLE_ATTEMPT",
+          "options": 2,
+          "rect": [
+            561,
+            632,
+            244,
+            44
+          ]
+        },
+        {
+          "label": "INSTRUMENT\nEURUSD\nGBPUSD\nUSDJPY\nXAUUSD",
+          "val": "EURUSD",
+          "options": 4,
+          "rect": [
+            305,
+            1147,
+            397,
+            44
+          ]
+        },
+        {
+          "label": "TIMEFRAME\nM1\nM3\nM5\nM15\nM30\nH1\nH4\nD1",
+          "val": "M5",
+          "options": 8,
+          "rect": [
+            305,
+            1227,
+            397,
+            44
+          ]
+        },
+        {
+          "label": "DATA SOURCE\nDEMO (synthetic)\nMT5\nMT5_SAVED\nDUKASCOPY_SAVED",
+          "val": "MT5",
+          "options": 4,
+          "rect": [
+            305,
+            1308,
+            397,
+            44
+          ]
+        }
+      ]
+    },
+    "1366-strategy-builder": {
+      "headings": [
+        "Strategy Builder",
+        "Strategy library"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [],
+      "controls": []
+    },
+    "1366-learning-journal": {
+      "headings": [
+        "Master Learning Journal",
+        "Blind SMT drill: when is the divergence known?",
+        "New journal entry",
+        "Learning history"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Yes, this is confirmed SMT.",
+          "val": "confirmed",
+          "rect": [
+            338,
+            657,
+            17,
+            44
+          ]
+        },
+        {
+          "label": "No, wait for the next closed candle.",
+          "val": "not_yet",
+          "rect": [
+            834,
+            657,
+            17,
+            44
+          ]
+        },
+        {
+          "label": "ENTRY CATEGORY\nT\nQ\nCHART\nRM\nM\nR",
+          "val": "T",
+          "options": 6,
+          "rect": [
+            305,
+            1061,
+            397,
+            44
+          ]
+        },
+        {
+          "label": "TITLE",
+          "val": "",
+          "rect": [
+            305,
+            1142,
+            397,
+            44
+          ]
+        },
+        {
+          "label": "TAGS (COMMA SEPARATED)",
+          "val": "",
+          "rect": [
+            305,
+            1222,
+            397,
+            44
+          ]
+        },
+        {
+          "label": "Decision tags and checklist",
+          "rect": [
+            320,
+            1291,
+            367,
+            28
+          ]
+        },
+        {
+          "label": "Pair",
+          "val": "",
+          "options": 1,
+          "rect": [
+            764,
+            1003,
+            63,
+            44
+          ]
+        },
+        {
+          "label": "Session",
+          "val": "",
+          "options": 1,
+          "rect": [
+            839,
+            1003,
+            63,
+            44
+          ]
+        },
+        {
+          "label": "Setup",
+          "val": "",
+          "options": 1,
+          "rect": [
+            914,
+            1003,
+            63,
+            44
+          ]
+        },
+        {
+          "label": "Decision",
+          "val": "",
+          "options": 1,
+          "rect": [
+            989,
+            1003,
+            63,
+            44
+          ]
+        },
+        {
+          "label": "Filter by category",
+          "val": "",
+          "options": 1,
+          "rect": [
+            1064,
+            1003,
+            101,
+            44
+          ]
+        },
+        {
+          "label": "Search journal",
+          "val": "",
+          "rect": [
+            764,
+            1080,
+            193,
+            44
+          ]
+        }
+      ]
+    },
+    "1366-data-library": {
+      "headings": [
+        "Market data library",
+        "Forex history",
+        "Register a reviewed local archive",
+        "Historical SMT watch",
+        "Recorded candle capture and readiness",
+        "Inspect archived candle coverage",
+        "Import from MetaTrader 5",
+        "Import Dukascopy .bi5",
+        "Verified dataset catalog",
+        "Broker statement reconciliation"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Start date (UTC)",
+          "val": "2026-12-01",
+          "rect": [
+            307,
+            372,
+            157,
+            45
+          ]
+        },
+        {
+          "label": "Exclusive end date (UTC)",
+          "val": "2026-12-02",
+          "rect": [
+            476,
+            372,
+            142,
+            45
+          ]
+        },
+        {
+          "label": "Reviewed archive file",
+          "val": "",
+          "rect": [
+            305,
+            595,
+            1012,
+            44
+          ]
+        },
+        {
+          "label": "EURUSD M5 BID partition\nChoose partition",
+          "val": "",
+          "options": 1,
+          "rect": [
+            305,
+            841,
+            160,
+            44
+          ]
+        },
+        {
+          "label": "GBPUSD M5 BID partition\nChoose partition",
+          "val": "",
+          "options": 1,
+          "rect": [
+            477,
+            841,
+            160,
+            44
+          ]
+        },
+        {
+          "label": "Start UTC",
+          "val": "",
+          "rect": [
+            649,
+            840,
+            204,
+            45
+          ]
+        },
+        {
+          "label": "End UTC",
+          "val": "",
+          "rect": [
+            865,
+            840,
+            204,
+            45
+          ]
+        },
+        {
+          "label": "MT5 symbols",
+          "val": "EURUSD, GBPUSD",
+          "rect": [
+            305,
+            1099,
+            496,
+            44
+          ]
+        },
+        {
+          "label": "Capture timeframe\nM1\nM5",
+          "val": "M5",
+          "options": 2,
+          "rect": [
+            305,
+            1187,
+            496,
+            44
+          ]
+        },
+        {
+          "label": "Market hours\nForex weekly · New York\nContinuous\nUnknown",
+          "val": "forex_weekly",
+          "options": 3,
+          "rect": [
+            305,
+            1275,
+            496,
+            44
+          ]
+        },
+        {
+          "label": "Availability mode\nLegacy research\nStrict recorded\nHistorical simulation · assumed availability",
+          "val": "LEGACY_RESEARCH",
+          "options": 3,
+          "rect": [
+            821,
+            1099,
+            496,
+            44
+          ]
+        },
+        {
+          "label": "Primary frozen evidence\nChoose evidence",
+          "val": "",
+          "options": 1,
+          "rect": [
+            821,
+            1187,
+            496,
+            44
+          ]
+        },
+        {
+          "label": "As-of cutoff (UTC epoch seconds)",
+          "val": "",
+          "rect": [
+            821,
+            1275,
+            496,
+            44
+          ]
+        },
+        {
+          "label": "CANDLE PARTITION\nChoose a candle partition",
+          "val": "",
+          "options": 1,
+          "rect": [
+            305,
+            1530,
+            1012,
+            44
+          ]
+        },
+        {
+          "label": "INSTRUMENT\nEURUSD\nGBPUSD\nUSDJPY\nXAUUSD",
+          "val": "EURUSD",
+          "options": 4,
+          "rect": [
+            305,
+            1799,
+            475,
+            44
+          ]
+        },
+        {
+          "label": "TIMEFRAME\nM1\nM3\nM5\nM15\nM30\nH1\nH4\nD1",
+          "val": "M5",
+          "options": 8,
+          "rect": [
+            305,
+            1879,
+            475,
+            44
+          ]
+        },
+        {
+          "label": "SOURCE DATE (UTC)",
+          "val": "2026-11-12",
+          "rect": [
+            842,
+            1799,
+            475,
+            45
+          ]
+        },
+        {
+          "label": "LEGACY HOURLY FILE? HOUR 0–23 (LEAVE BLANK FOR DAILY)",
+          "val": "",
+          "rect": [
+            842,
+            1880,
+            475,
+            44
+          ]
+        },
+        {
+          "label": "COMPRESSED .BI5 FILE",
+          "val": "",
+          "rect": [
+            842,
+            1961,
+            475,
+            44
+          ]
+        },
+        {
+          "label": "Redacted statement",
+          "val": "",
+          "rect": [
+            305,
+            2629,
+            359,
+            44
+          ]
+        },
+        {
+          "label": "Reporting period and revision\nSelect a statement",
+          "val": "",
+          "options": 1,
+          "rect": [
+            676,
+            2629,
+            174,
+            44
+          ]
+        }
+      ]
+    },
+    "1366-settings": {
+      "headings": [
+        "Platform settings",
+        "Application configuration",
+        "Workspace presets",
+        "Keyboard shortcuts",
+        "Important operational notes"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [],
+      "controls": [
+        {
+          "label": "SEARCH TIMEZONES",
+          "val": "",
+          "rect": [
+            305,
+            338,
+            475,
+            44
+          ]
+        },
+        {
+          "label": "DISPLAY TIMEZONE\nSystem timezone\nAfrica/Abidjan\nAfrica/Accra\nAfrica/Addis Ababa\nAfrica/Algiers\nAfrica/Asmera\nAfrica/Bamako\nAfrica/Bangui\nAfrica/Banjul\nAfrica/Bissau\nAfrica/Blantyre\nAfrica/Brazzaville\nAfrica/Bujumbura\nAfrica/Cairo\nAfrica/Casablanca\nAfrica/Ceuta\nAfrica/Conakry\nAfrica/Dakar\nAfrica/Dar es Salaam\nAfrica/Djibouti\nAfrica/Douala\nAfrica/El Aaiun\nAfrica/Freetown\nAfrica/Gaborone\nAfrica/Harare\nAfrica/Johannesburg\nAfrica/Juba\nAfrica/Kampala\nAfrica/Khartoum\nAfrica/Kigali\nAfrica/Kinshasa\nAfrica/Lagos\nAfrica/Libreville\nAfrica/Lome\nAfrica/Luanda\nAfrica/Lubumbashi\nAfrica/Lusaka\nAfrica/Malabo\nAfrica/Maputo\nAfrica/Maseru\nAfrica/Mbabane\nAfrica/Mogadishu\nAfrica/Monrovia\nAfrica/Nairobi\nAfrica/Ndjamena\nAfrica/Niamey\nAfrica/Nouakchott\nAfrica/Ouagadougou\nAfrica/Porto-Novo\nAfrica/Sao Tome\nAfrica/Tripoli\nAfrica/Tunis\nAfrica/Windhoek\nAmerica/Adak\nAmerica/Anchorage\nAmerica/Anguilla\nAmerica/Antigua\nAmerica/Araguaina\nAmerica/Argentina/La Rioja\nAmerica/Argentina/Rio Gallegos\nAmerica/Argentina/Salta\nAmerica/Argentina/San Juan\nAmerica/Argentina/San Luis\nAmerica/Argentina/Tucuman\nAmerica/Argentina/Ushuaia\nAmerica/Aruba\nAmerica/Asuncion\nAmerica/Bahia\nAmerica/Bahia Banderas\nAmerica/Barbados\nAmerica/Belem\nAmerica/Belize\nAmerica/Blanc-Sablon\nAmerica/Boa Vista\nAmerica/Bogota\nAmerica/Boise\nAmerica/Buenos Aires\nAmerica/Cambridge Bay\nAmerica/Campo Grande\nAmerica/Cancun\nAmerica/Caracas\nAmerica/Catamarca\nAmerica/Cayenne\nAmerica/Cayman\nAmerica/Chicago\nAmerica/Chihuahua\nAmerica/Ciudad Juarez\nAmerica/Coral Harbour\nAmerica/Cordoba\nAmerica/Costa Rica\nAmerica/Coyhaique\nAmerica/Creston\nAmerica/Cuiaba\nAmerica/Curacao\nAmerica/Danmarkshavn\nAmerica/Dawson\nAmerica/Dawson Creek\nAmerica/Denver\nAmerica/Detroit\nAmerica/Dominica\nAmerica/Edmonton\nAmerica/Eirunepe\nAmerica/El Salvador\nAmerica/Fort Nelson\nAmerica/Fortaleza\nAmerica/Glace Bay\nAmerica/Godthab\nAmerica/Goose Bay\nAmerica/Grand Turk\nAmerica/Grenada\nAmerica/Guadeloupe\nAmerica/Guatemala\nAmerica/Guayaquil\nAmerica/Guyana\nAmerica/Halifax\nAmerica/Havana\nAmerica/Hermosillo\nAmerica/Indiana/Knox\nAmerica/Indiana/Marengo\nAmerica/Indiana/Petersburg\nAmerica/Indiana/Tell City\nAmerica/Indiana/Vevay\nAmerica/Indiana/Vincennes\nAmerica/Indiana/Winamac\nAmerica/Indianapolis\nAmerica/Inuvik\nAmerica/Iqaluit\nAmerica/Jamaica\nAmerica/Jujuy\nAmerica/Juneau\nAmerica/Kentucky/Monticello\nAmerica/Kralendijk\nAmerica/La Paz\nAmerica/Lima\nAmerica/Los Angeles\nAmerica/Louisville\nAmerica/Lower Princes\nAmerica/Maceio\nAmerica/Managua\nAmerica/Manaus\nAmerica/Marigot\nAmerica/Martinique\nAmerica/Matamoros\nAmerica/Mazatlan\nAmerica/Mendoza\nAmerica/Menominee\nAmerica/Merida\nAmerica/Metlakatla\nAmerica/Mexico City\nAmerica/Miquelon\nAmerica/Moncton\nAmerica/Monterrey\nAmerica/Montevideo\nAmerica/Montserrat\nAmerica/Nassau\nAmerica/New York\nAmerica/Nome\nAmerica/Noronha\nAmerica/North Dakota/Beulah\nAmerica/North Dakota/Center\nAmerica/North Dakota/New Salem\nAmerica/Ojinaga\nAmerica/Panama\nAmerica/Paramaribo\nAmerica/Phoenix\nAmerica/Port-au-Prince\nAmerica/Port of Spain\nAmerica/Porto Velho\nAmerica/Puerto Rico\nAmerica/Punta Arenas\nAmerica/Rankin Inlet\nAmerica/Recife\nAmerica/Regina\nAmerica/Resolute\nAmerica/Rio Branco\nAmerica/Santarem\nAmerica/Santiago\nAmerica/Santo Domingo\nAmerica/Sao Paulo\nAmerica/Scoresbysund\nAmerica/Sitka\nAmerica/St Barthelemy\nAmerica/St Johns\nAmerica/St Kitts\nAmerica/St Lucia\nAmerica/St Thomas\nAmerica/St Vincent\nAmerica/Swift Current\nAmerica/Tegucigalpa\nAmerica/Thule\nAmerica/Tijuana\nAmerica/Toronto\nAmerica/Tortola\nAmerica/Vancouver\nAmerica/Whitehorse\nAmerica/Winnipeg\nAmerica/Yakutat\nAntarctica/Casey\nAntarctica/Davis\nAntarctica/DumontDUrville\nAntarctica/Macquarie\nAntarctica/Mawson\nAntarctica/McMurdo\nAntarctica/Palmer\nAntarctica/Rothera\nAntarctica/Syowa\nAntarctica/Troll\nAntarctica/Vostok\nArctic/Longyearbyen\nAsia/Aden\nAsia/Almaty\nAsia/Amman\nAsia/Anadyr\nAsia/Aqtau\nAsia/Aqtobe\nAsia/Ashgabat\nAsia/Atyrau\nAsia/Baghdad\nAsia/Bahrain\nAsia/Baku\nAsia/Bangkok\nAsia/Barnaul\nAsia/Beirut\nAsia/Bishkek\nAsia/Brunei\nAsia/Calcutta\nAsia/Chita\nAsia/Colombo\nAsia/Damascus\nAsia/Dhaka\nAsia/Dili\nAsia/Dubai\nAsia/Dushanbe\nAsia/Famagusta\nAsia/Gaza\nAsia/Hebron\nAsia/Hong Kong\nAsia/Hovd\nAsia/Irkutsk\nAsia/Jakarta\nAsia/Jayapura\nAsia/Jerusalem\nAsia/Kabul\nAsia/Kamchatka\nAsia/Karachi\nAsia/Katmandu\nAsia/Khandyga\nAsia/Kolkata\nAsia/Krasnoyarsk\nAsia/Kuala Lumpur\nAsia/Kuching\nAsia/Kuwait\nAsia/Macau\nAsia/Magadan\nAsia/Makassar\nAsia/Manila\nAsia/Muscat\nAsia/Nicosia\nAsia/Novokuznetsk\nAsia/Novosibirsk\nAsia/Omsk\nAsia/Oral\nAsia/Phnom Penh\nAsia/Pontianak\nAsia/Pyongyang\nAsia/Qatar\nAsia/Qostanay\nAsia/Qyzylorda\nAsia/Rangoon\nAsia/Riyadh\nAsia/Saigon\nAsia/Sakhalin\nAsia/Samarkand\nAsia/Seoul\nAsia/Shanghai\nAsia/Singapore\nAsia/Srednekolymsk\nAsia/Taipei\nAsia/Tashkent\nAsia/Tbilisi\nAsia/Tehran\nAsia/Thimphu\nAsia/Tokyo\nAsia/Tomsk\nAsia/Ulaanbaatar\nAsia/Urumqi\nAsia/Ust-Nera\nAsia/Vientiane\nAsia/Vladivostok\nAsia/Yakutsk\nAsia/Yekaterinburg\nAsia/Yerevan\nAtlantic/Azores\nAtlantic/Bermuda\nAtlantic/Canary\nAtlantic/Cape Verde\nAtlantic/Faeroe\nAtlantic/Madeira\nAtlantic/Reykjavik\nAtlantic/South Georgia\nAtlantic/St Helena\nAtlantic/Stanley\nAustralia/Adelaide\nAustralia/Brisbane\nAustralia/Broken Hill\nAustralia/Darwin\nAustralia/Eucla\nAustralia/Hobart\nAustralia/Lindeman\nAustralia/Lord Howe\nAustralia/Melbourne\nAustralia/Perth\nAustralia/Sydney\nEurope/Amsterdam\nEurope/Andorra\nEurope/Astrakhan\nEurope/Athens\nEurope/Belgrade\nEurope/Berlin\nEurope/Bratislava\nEurope/Brussels\nEurope/Bucharest\nEurope/Budapest\nEurope/Busingen\nEurope/Chisinau\nEurope/Copenhagen\nEurope/Dublin\nEurope/Gibraltar\nEurope/Guernsey\nEurope/Helsinki\nEurope/Isle of Man\nEurope/Istanbul\nEurope/Jersey\nEurope/Kaliningrad\nEurope/Kiev\nEurope/Kirov\nEurope/Lisbon\nEurope/Ljubljana\nEurope/London\nEurope/Luxembourg\nEurope/Madrid\nEurope/Malta\nEurope/Mariehamn\nEurope/Minsk\nEurope/Monaco\nEurope/Moscow\nEurope/Oslo\nEurope/Paris\nEurope/Podgorica\nEurope/Prague\nEurope/Riga\nEurope/Rome\nEurope/Samara\nEurope/San Marino\nEurope/Sarajevo\nEurope/Saratov\nEurope/Simferopol\nEurope/Skopje\nEurope/Sofia\nEurope/Stockholm\nEurope/Tallinn\nEurope/Tirane\nEurope/Ulyanovsk\nEurope/Vaduz\nEurope/Vatican\nEurope/Vienna\nEurope/Vilnius\nEurope/Volgograd\nEurope/Warsaw\nEurope/Zagreb\nEurope/Zurich\nIndian/Antananarivo\nIndian/Chagos\nIndian/Christmas\nIndian/Cocos\nIndian/Comoro\nIndian/Kerguelen\nIndian/Mahe\nIndian/Maldives\nIndian/Mauritius\nIndian/Mayotte\nIndian/Reunion\nPacific/Apia\nPacific/Auckland\nPacific/Bougainville\nPacific/Chatham\nPacific/Easter\nPacific/Efate\nPacific/Enderbury\nPacific/Fakaofo\nPacific/Fiji\nPacific/Funafuti\nPacific/Galapagos\nPacific/Gambier\nPacific/Guadalcanal\nPacific/Guam\nPacific/Honolulu\nPacific/Kiritimati\nPacific/Kosrae\nPacific/Kwajalein\nPacific/Majuro\nPacific/Marquesas\nPacific/Midway\nPacific/Nauru\nPacific/Niue\nPacific/Norfolk\nPacific/Noumea\nPacific/Pago Pago\nPacific/Palau\nPacific/Pitcairn\nPacific/Ponape\nPacific/Port Moresby\nPacific/Rarotonga\nPacific/Saipan\nPacific/Tahiti\nPacific/Tarawa\nPacific/Tongatapu\nPacific/Truk\nPacific/Wake\nPacific/Wallis\nUTC",
+          "val": "Asia/Kolkata",
+          "options": 421,
+          "rect": [
+            305,
+            429,
+            475,
+            44
+          ]
+        },
+        {
+          "label": "Workspace density \nCompact\nComfortable",
+          "val": "compact",
+          "options": 2,
+          "rect": [
+            305,
+            557,
+            475,
+            44
+          ]
+        },
+        {
+          "label": "Rising candle",
+          "val": "#2cd8ae",
+          "rect": [
+            665,
+            631,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Falling candle",
+          "val": "#ea6a80",
+          "rect": [
+            665,
+            673,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Rising comparison candle",
+          "val": "#74a2ff",
+          "rect": [
+            665,
+            715,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Falling comparison candle",
+          "val": "#c393f6",
+          "rect": [
+            665,
+            757,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Preset name",
+          "val": "",
+          "rect": [
+            320,
+            950,
+            193,
+            44
+          ]
+        },
+        {
+          "label": "Import preset JSON",
+          "val": "",
+          "rect": [
+            320,
+            1027,
+            359,
+            44
+          ]
+        },
+        {
+          "label": "Command palette\nCtrl+K\nCtrl+Shift+K\nAlt+K",
+          "val": "Ctrl+K",
+          "options": 3,
+          "rect": [
+            320,
+            1193,
+            445,
+            44
+          ]
+        }
+      ]
+    },
+    "1280-overview": {
+      "headings": [
+        "Overview",
+        "Forex session",
+        "Market overview",
+        "Loading candles",
+        "System readiness",
+        "Recent trade plans",
+        "Learning checkpoint"
+      ],
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "bodyWidth": 1280,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Market data source",
+          "val": "MT5",
+          "options": 5,
+          "rect": [
+            691,
+            606,
+            161,
+            38
+          ]
+        },
+        {
+          "label": "Search broker symbols",
+          "val": "",
+          "rect": [
+            295,
+            657,
+            327,
+            38
+          ]
+        },
+        {
+          "label": "Broker instrument",
+          "val": "EURUSD",
+          "options": 1,
+          "rect": [
+            643,
+            657,
+            178,
+            38
+          ]
+        }
+      ]
+    },
+    "1280-market-terminal": {
+      "headings": [
+        "Market Terminal",
+        "Loading candles",
+        "Bar Replay",
+        "Indicator Library",
+        "Sessions · Asia/Kolkata",
+        "Level 2 Depth Ladder EURUSD",
+        "Evidence",
+        "Provenance",
+        "Journal"
+      ],
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "bodyWidth": 1280,
+      "chart": [
+        [
+          "terminal-chart-zone",
+          [
+            60,
+            196,
+            871,
+            351
+          ]
+        ],
+        [
+          "primary-chart",
+          [
+            109,
+            197,
+            821,
+            349
+          ]
+        ],
+        [
+          "terminal-dock",
+          [
+            949,
+            88,
+            318,
+            1015
+          ]
+        ]
+      ],
+      "controls": [
+        {
+          "label": "Primary instrument",
+          "val": "EURUSD",
+          "options": 1,
+          "rect": [
+            120,
+            95,
+            101,
+            22
+          ]
+        },
+        {
+          "label": "Choose drawing tool",
+          "rect": [
+            68,
+            257,
+            34,
+            43
+          ]
+        },
+        {
+          "label": "Market data source",
+          "val": "MT5",
+          "options": 5,
+          "rect": [
+            743,
+            595,
+            140,
+            44
+          ]
+        },
+        {
+          "label": "Chart layout",
+          "val": "1",
+          "options": 4,
+          "rect": [
+            591,
+            643,
+            55,
+            44
+          ]
+        },
+        {
+          "label": "Search broker symbols",
+          "val": "",
+          "rect": [
+            625,
+            690,
+            152,
+            38
+          ]
+        },
+        {
+          "label": "Broker instrument",
+          "val": "EURUSD",
+          "options": 1,
+          "rect": [
+            798,
+            687,
+            120,
+            44
+          ]
+        },
+        {
+          "label": "Drawing toolbox",
+          "rect": [
+            964,
+            360,
+            288,
+            28
+          ]
+        },
+        {
+          "label": "SMT comparison",
+          "val": "GBPUSD",
+          "options": 4,
+          "rect": [
+            1083,
+            454,
+            74,
+            34
+          ]
+        },
+        {
+          "label": "Mark SMT",
+          "val": "on",
+          "rect": [
+            983,
+            501,
+            13,
+            34
+          ]
+        },
+        {
+          "label": "SMT rules",
+          "rect": [
+            1090,
+            519,
+            64,
+            28
+          ]
+        },
+        {
+          "label": "Background SMT",
+          "rect": [
+            994,
+            645,
+            108,
+            28
+          ]
+        },
+        {
+          "label": "Data Trust · Unavailable",
+          "rect": [
+            978,
+            843,
+            260,
+            28
+          ]
+        }
+      ]
+    },
+    "1280-evidence-smt-matrix": {
+      "headings": [
+        "Institutional Evidence & SMT Matrix"
+      ],
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "bodyWidth": 1280,
+      "chart": [],
+      "controls": []
+    },
+    "1280-watchlist-order-book": {
+      "headings": [
+        "Watchlist & Order Book",
+        "Institutional Watchlist & Tickers"
+      ],
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "bodyWidth": 1280,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Filter instruments",
+          "val": "",
+          "rect": [
+            716,
+            97,
+            215,
+            36
+          ]
+        },
+        {
+          "label": "Sort watchlist",
+          "val": "change",
+          "options": 3,
+          "rect": [
+            939,
+            101,
+            131,
+            28
+          ]
+        }
+      ]
+    },
+    "1280-trade-journal-analytics": {
+      "headings": [
+        "Trade Journal & Analytics"
+      ],
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "bodyWidth": 1280,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Filter by session",
+          "val": "ALL",
+          "options": 5,
+          "rect": [
+            683,
+            412,
+            111,
+            31
+          ]
+        },
+        {
+          "label": "Filter by instrument",
+          "val": "ALL",
+          "options": 5,
+          "rect": [
+            802,
+            412,
+            93,
+            31
+          ]
+        },
+        {
+          "label": "Filter by outcome",
+          "val": "ALL",
+          "options": 4,
+          "rect": [
+            903,
+            412,
+            130,
+            31
+          ]
+        },
+        {
+          "label": "Search decision logs",
+          "val": "",
+          "rect": [
+            1041,
+            409,
+            215,
+            36
+          ]
+        }
+      ]
+    },
+    "1280-signal-explorer": {
+      "headings": [
+        "Signal Explorer",
+        "Recorded signals"
+      ],
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "bodyWidth": 1280,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Saved scans\nOpen saved scan",
+          "val": "",
+          "options": 1,
+          "rect": [
+            596,
+            267,
+            162,
+            44
+          ]
+        },
+        {
+          "label": "More filters",
+          "rect": [
+            257,
+            413,
+            990,
+            28
+          ]
+        },
+        {
+          "label": "Signal, dataset or trade ID",
+          "val": "",
+          "rect": [
+            257,
+            474,
+            188,
+            44
+          ]
+        },
+        {
+          "label": "Instrument",
+          "val": "",
+          "rect": [
+            457,
+            474,
+            188,
+            44
+          ]
+        },
+        {
+          "label": "Direction\nAll\nBullish\nBearish",
+          "val": "",
+          "options": 3,
+          "rect": [
+            658,
+            474,
+            188,
+            44
+          ]
+        },
+        {
+          "label": "Current state\nAll\nCandidate\nConfirmed\nInvalidated\nSource corrected",
+          "val": "",
+          "options": 5,
+          "rect": [
+            858,
+            474,
+            188,
+            44
+          ]
+        },
+        {
+          "label": "Timeframe\nAll\nM1\nM3\nM5\nM15\nM30\nH1\nH4\nD1",
+          "val": "",
+          "options": 9,
+          "rect": [
+            1059,
+            474,
+            188,
+            44
+          ]
+        },
+        {
+          "label": "Source\nAll\nMT5\nMT5 archive\nDukascopy archive",
+          "val": "",
+          "options": 4,
+          "rect": [
+            257,
+            554,
+            188,
+            44
+          ]
+        },
+        {
+          "label": "From UTC",
+          "val": "",
+          "rect": [
+            457,
+            553,
+            188,
+            45
+          ]
+        },
+        {
+          "label": "Until UTC",
+          "val": "",
+          "rect": [
+            658,
+            553,
+            188,
+            45
+          ]
+        },
+        {
+          "label": "Transition order\nNewest first\nOldest first",
+          "val": "newest",
+          "options": 2,
+          "rect": [
+            256,
+            663,
+            127,
+            44
+          ]
+        },
+        {
+          "label": "Columns\nSetup\nMarket\nData",
+          "val": "Setup",
+          "options": 3,
+          "rect": [
+            395,
+            663,
+            94,
+            44
+          ]
+        },
+        {
+          "label": "Scan name",
+          "val": "",
+          "rect": [
+            501,
+            663,
+            193,
+            44
+          ]
+        },
+        {
+          "label": "Panel settings",
+          "rect": [
+            259,
+            738,
+            88,
+            28
+          ]
+        }
+      ]
+    },
+    "1280-trade-planner": {
+      "headings": [
+        "Trade planner",
+        "Your trade log"
+      ],
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "bodyWidth": 1280,
+      "chart": [],
+      "controls": []
+    },
+    "1280-ai-review-center": {
+      "headings": [
+        "AI Review Center",
+        "Evidence goes out. Critical thinking comes back.",
+        "Generate review package",
+        "Import frontier AI review",
+        "Review packages"
+      ],
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "bodyWidth": 1280,
+      "chart": [],
+      "controls": [
+        {
+          "label": "TRADE DECISION\nSelect trade plan",
+          "val": "",
+          "options": 1,
+          "rect": [
+            265,
+            517,
+            456,
+            44
+          ]
+        }
+      ]
+    },
+    "1280-strategy-lab": {
+      "headings": [
+        "Monthly EURUSD replay",
+        "Historical strategy evaluation",
+        "Strategy laboratory",
+        "Research parameters",
+        "Simulation summary",
+        "Saved simulation runs"
+      ],
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "bodyWidth": 1280,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Archive month (UTC)",
+          "val": "2025-11",
+          "rect": [
+            265,
+            253,
+            180,
+            45
+          ]
+        },
+        {
+          "label": "Strategy version",
+          "val": "",
+          "options": 0,
+          "rect": [
+            265,
+            547,
+            235,
+            44
+          ]
+        },
+        {
+          "label": "Frozen source\nDUKASCOPY_BID_2026_11_13_V1\nVerified workspace partitions",
+          "val": "DUKASCOPY_BID_2026_11_13_V1",
+          "options": 2,
+          "rect": [
+            512,
+            547,
+            235,
+            44
+          ]
+        },
+        {
+          "label": "Warm-up start (UTC)",
+          "val": "2026-11-13T00:00",
+          "rect": [
+            758,
+            546,
+            235,
+            45
+          ]
+        },
+        {
+          "label": "Evaluation start (UTC)",
+          "val": "2026-11-13T02:00",
+          "rect": [
+            1005,
+            546,
+            235,
+            45
+          ]
+        },
+        {
+          "label": "Evaluation end (UTC)",
+          "val": "2026-11-13T22:00",
+          "rect": [
+            265,
+            627,
+            235,
+            45
+          ]
+        },
+        {
+          "label": "Rearm policy\nSingle attempt\nNew context family",
+          "val": "SINGLE_ATTEMPT",
+          "options": 2,
+          "rect": [
+            512,
+            628,
+            235,
+            44
+          ]
+        },
+        {
+          "label": "INSTRUMENT\nEURUSD\nGBPUSD\nUSDJPY\nXAUUSD",
+          "val": "EURUSD",
+          "options": 4,
+          "rect": [
+            265,
+            1143,
+            381,
+            44
+          ]
+        },
+        {
+          "label": "TIMEFRAME\nM1\nM3\nM5\nM15\nM30\nH1\nH4\nD1",
+          "val": "M5",
+          "options": 8,
+          "rect": [
+            265,
+            1223,
+            381,
+            44
+          ]
+        },
+        {
+          "label": "DATA SOURCE\nDEMO (synthetic)\nMT5\nMT5_SAVED\nDUKASCOPY_SAVED",
+          "val": "MT5",
+          "options": 4,
+          "rect": [
+            265,
+            1304,
+            381,
+            44
+          ]
+        }
+      ]
+    },
+    "1280-strategy-builder": {
+      "headings": [
+        "Strategy Builder",
+        "Strategy library"
+      ],
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "bodyWidth": 1280,
+      "chart": [],
+      "controls": []
+    },
+    "1280-learning-journal": {
+      "headings": [
+        "Master Learning Journal",
+        "Blind SMT drill: when is the divergence known?",
+        "New journal entry",
+        "Learning history"
+      ],
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "bodyWidth": 1280,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Yes, this is confirmed SMT.",
+          "val": "confirmed",
+          "rect": [
+            298,
+            653,
+            17,
+            44
+          ]
+        },
+        {
+          "label": "No, wait for the next closed candle.",
+          "val": "not_yet",
+          "rect": [
+            775,
+            653,
+            17,
+            44
+          ]
+        },
+        {
+          "label": "ENTRY CATEGORY\nT\nQ\nCHART\nRM\nM\nR",
+          "val": "T",
+          "options": 6,
+          "rect": [
+            265,
+            1057,
+            381,
+            44
+          ]
+        },
+        {
+          "label": "TITLE",
+          "val": "",
+          "rect": [
+            265,
+            1138,
+            381,
+            44
+          ]
+        },
+        {
+          "label": "TAGS (COMMA SEPARATED)",
+          "val": "",
+          "rect": [
+            265,
+            1218,
+            381,
+            44
+          ]
+        },
+        {
+          "label": "Decision tags and checklist",
+          "rect": [
+            280,
+            1287,
+            351,
+            28
+          ]
+        },
+        {
+          "label": "Pair",
+          "val": "",
+          "options": 1,
+          "rect": [
+            708,
+            999,
+            63,
+            44
+          ]
+        },
+        {
+          "label": "Session",
+          "val": "",
+          "options": 1,
+          "rect": [
+            783,
+            999,
+            63,
+            44
+          ]
+        },
+        {
+          "label": "Setup",
+          "val": "",
+          "options": 1,
+          "rect": [
+            858,
+            999,
+            63,
+            44
+          ]
+        },
+        {
+          "label": "Decision",
+          "val": "",
+          "options": 1,
+          "rect": [
+            933,
+            999,
+            63,
+            44
+          ]
+        },
+        {
+          "label": "Filter by category",
+          "val": "",
+          "options": 1,
+          "rect": [
+            1008,
+            999,
+            101,
+            44
+          ]
+        },
+        {
+          "label": "Search journal",
+          "val": "",
+          "rect": [
+            708,
+            1076,
+            193,
+            44
+          ]
+        }
+      ]
+    },
+    "1280-data-library": {
+      "headings": [
+        "Market data library",
+        "Forex history",
+        "Register a reviewed local archive",
+        "Historical SMT watch",
+        "Recorded candle capture and readiness",
+        "Inspect archived candle coverage",
+        "Import from MetaTrader 5",
+        "Import Dukascopy .bi5",
+        "Verified dataset catalog",
+        "Broker statement reconciliation"
+      ],
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "bodyWidth": 1280,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Start date (UTC)",
+          "val": "2026-12-01",
+          "rect": [
+            267,
+            368,
+            157,
+            45
+          ]
+        },
+        {
+          "label": "Exclusive end date (UTC)",
+          "val": "2026-12-02",
+          "rect": [
+            436,
+            368,
+            142,
+            45
+          ]
+        },
+        {
+          "label": "Reviewed archive file",
+          "val": "",
+          "rect": [
+            265,
+            591,
+            974,
+            44
+          ]
+        },
+        {
+          "label": "EURUSD M5 BID partition\nChoose partition",
+          "val": "",
+          "options": 1,
+          "rect": [
+            265,
+            837,
+            160,
+            44
+          ]
+        },
+        {
+          "label": "GBPUSD M5 BID partition\nChoose partition",
+          "val": "",
+          "options": 1,
+          "rect": [
+            437,
+            837,
+            160,
+            44
+          ]
+        },
+        {
+          "label": "Start UTC",
+          "val": "",
+          "rect": [
+            609,
+            836,
+            204,
+            45
+          ]
+        },
+        {
+          "label": "End UTC",
+          "val": "",
+          "rect": [
+            825,
+            836,
+            204,
+            45
+          ]
+        },
+        {
+          "label": "MT5 symbols",
+          "val": "EURUSD, GBPUSD",
+          "rect": [
+            265,
+            1095,
+            477,
+            44
+          ]
+        },
+        {
+          "label": "Capture timeframe\nM1\nM5",
+          "val": "M5",
+          "options": 2,
+          "rect": [
+            265,
+            1183,
+            477,
+            44
+          ]
+        },
+        {
+          "label": "Market hours\nForex weekly · New York\nContinuous\nUnknown",
+          "val": "forex_weekly",
+          "options": 3,
+          "rect": [
+            265,
+            1271,
+            477,
+            44
+          ]
+        },
+        {
+          "label": "Availability mode\nLegacy research\nStrict recorded\nHistorical simulation · assumed availability",
+          "val": "LEGACY_RESEARCH",
+          "options": 3,
+          "rect": [
+            762,
+            1095,
+            477,
+            44
+          ]
+        },
+        {
+          "label": "Primary frozen evidence\nChoose evidence",
+          "val": "",
+          "options": 1,
+          "rect": [
+            762,
+            1183,
+            477,
+            44
+          ]
+        },
+        {
+          "label": "As-of cutoff (UTC epoch seconds)",
+          "val": "",
+          "rect": [
+            762,
+            1271,
+            477,
+            44
+          ]
+        },
+        {
+          "label": "CANDLE PARTITION\nChoose a candle partition",
+          "val": "",
+          "options": 1,
+          "rect": [
+            265,
+            1526,
+            974,
+            44
+          ]
+        },
+        {
+          "label": "INSTRUMENT\nEURUSD\nGBPUSD\nUSDJPY\nXAUUSD",
+          "val": "EURUSD",
+          "options": 4,
+          "rect": [
+            265,
+            1795,
+            456,
+            44
+          ]
+        },
+        {
+          "label": "TIMEFRAME\nM1\nM3\nM5\nM15\nM30\nH1\nH4\nD1",
+          "val": "M5",
+          "options": 8,
+          "rect": [
+            265,
+            1875,
+            456,
+            44
+          ]
+        },
+        {
+          "label": "SOURCE DATE (UTC)",
+          "val": "2026-11-12",
+          "rect": [
+            783,
+            1795,
+            456,
+            45
+          ]
+        },
+        {
+          "label": "LEGACY HOURLY FILE? HOUR 0–23 (LEAVE BLANK FOR DAILY)",
+          "val": "",
+          "rect": [
+            783,
+            1876,
+            456,
+            44
+          ]
+        },
+        {
+          "label": "COMPRESSED .BI5 FILE",
+          "val": "",
+          "rect": [
+            783,
+            1957,
+            456,
+            44
+          ]
+        },
+        {
+          "label": "Redacted statement",
+          "val": "",
+          "rect": [
+            265,
+            2625,
+            359,
+            44
+          ]
+        },
+        {
+          "label": "Reporting period and revision\nSelect a statement",
+          "val": "",
+          "options": 1,
+          "rect": [
+            636,
+            2625,
+            174,
+            44
+          ]
+        }
+      ]
+    },
+    "1280-settings": {
+      "headings": [
+        "Platform settings",
+        "Application configuration",
+        "Workspace presets",
+        "Keyboard shortcuts",
+        "Important operational notes"
+      ],
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "bodyWidth": 1280,
+      "chart": [],
+      "controls": [
+        {
+          "label": "SEARCH TIMEZONES",
+          "val": "",
+          "rect": [
+            265,
+            334,
+            456,
+            44
+          ]
+        },
+        {
+          "label": "DISPLAY TIMEZONE\nSystem timezone\nAfrica/Abidjan\nAfrica/Accra\nAfrica/Addis Ababa\nAfrica/Algiers\nAfrica/Asmera\nAfrica/Bamako\nAfrica/Bangui\nAfrica/Banjul\nAfrica/Bissau\nAfrica/Blantyre\nAfrica/Brazzaville\nAfrica/Bujumbura\nAfrica/Cairo\nAfrica/Casablanca\nAfrica/Ceuta\nAfrica/Conakry\nAfrica/Dakar\nAfrica/Dar es Salaam\nAfrica/Djibouti\nAfrica/Douala\nAfrica/El Aaiun\nAfrica/Freetown\nAfrica/Gaborone\nAfrica/Harare\nAfrica/Johannesburg\nAfrica/Juba\nAfrica/Kampala\nAfrica/Khartoum\nAfrica/Kigali\nAfrica/Kinshasa\nAfrica/Lagos\nAfrica/Libreville\nAfrica/Lome\nAfrica/Luanda\nAfrica/Lubumbashi\nAfrica/Lusaka\nAfrica/Malabo\nAfrica/Maputo\nAfrica/Maseru\nAfrica/Mbabane\nAfrica/Mogadishu\nAfrica/Monrovia\nAfrica/Nairobi\nAfrica/Ndjamena\nAfrica/Niamey\nAfrica/Nouakchott\nAfrica/Ouagadougou\nAfrica/Porto-Novo\nAfrica/Sao Tome\nAfrica/Tripoli\nAfrica/Tunis\nAfrica/Windhoek\nAmerica/Adak\nAmerica/Anchorage\nAmerica/Anguilla\nAmerica/Antigua\nAmerica/Araguaina\nAmerica/Argentina/La Rioja\nAmerica/Argentina/Rio Gallegos\nAmerica/Argentina/Salta\nAmerica/Argentina/San Juan\nAmerica/Argentina/San Luis\nAmerica/Argentina/Tucuman\nAmerica/Argentina/Ushuaia\nAmerica/Aruba\nAmerica/Asuncion\nAmerica/Bahia\nAmerica/Bahia Banderas\nAmerica/Barbados\nAmerica/Belem\nAmerica/Belize\nAmerica/Blanc-Sablon\nAmerica/Boa Vista\nAmerica/Bogota\nAmerica/Boise\nAmerica/Buenos Aires\nAmerica/Cambridge Bay\nAmerica/Campo Grande\nAmerica/Cancun\nAmerica/Caracas\nAmerica/Catamarca\nAmerica/Cayenne\nAmerica/Cayman\nAmerica/Chicago\nAmerica/Chihuahua\nAmerica/Ciudad Juarez\nAmerica/Coral Harbour\nAmerica/Cordoba\nAmerica/Costa Rica\nAmerica/Coyhaique\nAmerica/Creston\nAmerica/Cuiaba\nAmerica/Curacao\nAmerica/Danmarkshavn\nAmerica/Dawson\nAmerica/Dawson Creek\nAmerica/Denver\nAmerica/Detroit\nAmerica/Dominica\nAmerica/Edmonton\nAmerica/Eirunepe\nAmerica/El Salvador\nAmerica/Fort Nelson\nAmerica/Fortaleza\nAmerica/Glace Bay\nAmerica/Godthab\nAmerica/Goose Bay\nAmerica/Grand Turk\nAmerica/Grenada\nAmerica/Guadeloupe\nAmerica/Guatemala\nAmerica/Guayaquil\nAmerica/Guyana\nAmerica/Halifax\nAmerica/Havana\nAmerica/Hermosillo\nAmerica/Indiana/Knox\nAmerica/Indiana/Marengo\nAmerica/Indiana/Petersburg\nAmerica/Indiana/Tell City\nAmerica/Indiana/Vevay\nAmerica/Indiana/Vincennes\nAmerica/Indiana/Winamac\nAmerica/Indianapolis\nAmerica/Inuvik\nAmerica/Iqaluit\nAmerica/Jamaica\nAmerica/Jujuy\nAmerica/Juneau\nAmerica/Kentucky/Monticello\nAmerica/Kralendijk\nAmerica/La Paz\nAmerica/Lima\nAmerica/Los Angeles\nAmerica/Louisville\nAmerica/Lower Princes\nAmerica/Maceio\nAmerica/Managua\nAmerica/Manaus\nAmerica/Marigot\nAmerica/Martinique\nAmerica/Matamoros\nAmerica/Mazatlan\nAmerica/Mendoza\nAmerica/Menominee\nAmerica/Merida\nAmerica/Metlakatla\nAmerica/Mexico City\nAmerica/Miquelon\nAmerica/Moncton\nAmerica/Monterrey\nAmerica/Montevideo\nAmerica/Montserrat\nAmerica/Nassau\nAmerica/New York\nAmerica/Nome\nAmerica/Noronha\nAmerica/North Dakota/Beulah\nAmerica/North Dakota/Center\nAmerica/North Dakota/New Salem\nAmerica/Ojinaga\nAmerica/Panama\nAmerica/Paramaribo\nAmerica/Phoenix\nAmerica/Port-au-Prince\nAmerica/Port of Spain\nAmerica/Porto Velho\nAmerica/Puerto Rico\nAmerica/Punta Arenas\nAmerica/Rankin Inlet\nAmerica/Recife\nAmerica/Regina\nAmerica/Resolute\nAmerica/Rio Branco\nAmerica/Santarem\nAmerica/Santiago\nAmerica/Santo Domingo\nAmerica/Sao Paulo\nAmerica/Scoresbysund\nAmerica/Sitka\nAmerica/St Barthelemy\nAmerica/St Johns\nAmerica/St Kitts\nAmerica/St Lucia\nAmerica/St Thomas\nAmerica/St Vincent\nAmerica/Swift Current\nAmerica/Tegucigalpa\nAmerica/Thule\nAmerica/Tijuana\nAmerica/Toronto\nAmerica/Tortola\nAmerica/Vancouver\nAmerica/Whitehorse\nAmerica/Winnipeg\nAmerica/Yakutat\nAntarctica/Casey\nAntarctica/Davis\nAntarctica/DumontDUrville\nAntarctica/Macquarie\nAntarctica/Mawson\nAntarctica/McMurdo\nAntarctica/Palmer\nAntarctica/Rothera\nAntarctica/Syowa\nAntarctica/Troll\nAntarctica/Vostok\nArctic/Longyearbyen\nAsia/Aden\nAsia/Almaty\nAsia/Amman\nAsia/Anadyr\nAsia/Aqtau\nAsia/Aqtobe\nAsia/Ashgabat\nAsia/Atyrau\nAsia/Baghdad\nAsia/Bahrain\nAsia/Baku\nAsia/Bangkok\nAsia/Barnaul\nAsia/Beirut\nAsia/Bishkek\nAsia/Brunei\nAsia/Calcutta\nAsia/Chita\nAsia/Colombo\nAsia/Damascus\nAsia/Dhaka\nAsia/Dili\nAsia/Dubai\nAsia/Dushanbe\nAsia/Famagusta\nAsia/Gaza\nAsia/Hebron\nAsia/Hong Kong\nAsia/Hovd\nAsia/Irkutsk\nAsia/Jakarta\nAsia/Jayapura\nAsia/Jerusalem\nAsia/Kabul\nAsia/Kamchatka\nAsia/Karachi\nAsia/Katmandu\nAsia/Khandyga\nAsia/Kolkata\nAsia/Krasnoyarsk\nAsia/Kuala Lumpur\nAsia/Kuching\nAsia/Kuwait\nAsia/Macau\nAsia/Magadan\nAsia/Makassar\nAsia/Manila\nAsia/Muscat\nAsia/Nicosia\nAsia/Novokuznetsk\nAsia/Novosibirsk\nAsia/Omsk\nAsia/Oral\nAsia/Phnom Penh\nAsia/Pontianak\nAsia/Pyongyang\nAsia/Qatar\nAsia/Qostanay\nAsia/Qyzylorda\nAsia/Rangoon\nAsia/Riyadh\nAsia/Saigon\nAsia/Sakhalin\nAsia/Samarkand\nAsia/Seoul\nAsia/Shanghai\nAsia/Singapore\nAsia/Srednekolymsk\nAsia/Taipei\nAsia/Tashkent\nAsia/Tbilisi\nAsia/Tehran\nAsia/Thimphu\nAsia/Tokyo\nAsia/Tomsk\nAsia/Ulaanbaatar\nAsia/Urumqi\nAsia/Ust-Nera\nAsia/Vientiane\nAsia/Vladivostok\nAsia/Yakutsk\nAsia/Yekaterinburg\nAsia/Yerevan\nAtlantic/Azores\nAtlantic/Bermuda\nAtlantic/Canary\nAtlantic/Cape Verde\nAtlantic/Faeroe\nAtlantic/Madeira\nAtlantic/Reykjavik\nAtlantic/South Georgia\nAtlantic/St Helena\nAtlantic/Stanley\nAustralia/Adelaide\nAustralia/Brisbane\nAustralia/Broken Hill\nAustralia/Darwin\nAustralia/Eucla\nAustralia/Hobart\nAustralia/Lindeman\nAustralia/Lord Howe\nAustralia/Melbourne\nAustralia/Perth\nAustralia/Sydney\nEurope/Amsterdam\nEurope/Andorra\nEurope/Astrakhan\nEurope/Athens\nEurope/Belgrade\nEurope/Berlin\nEurope/Bratislava\nEurope/Brussels\nEurope/Bucharest\nEurope/Budapest\nEurope/Busingen\nEurope/Chisinau\nEurope/Copenhagen\nEurope/Dublin\nEurope/Gibraltar\nEurope/Guernsey\nEurope/Helsinki\nEurope/Isle of Man\nEurope/Istanbul\nEurope/Jersey\nEurope/Kaliningrad\nEurope/Kiev\nEurope/Kirov\nEurope/Lisbon\nEurope/Ljubljana\nEurope/London\nEurope/Luxembourg\nEurope/Madrid\nEurope/Malta\nEurope/Mariehamn\nEurope/Minsk\nEurope/Monaco\nEurope/Moscow\nEurope/Oslo\nEurope/Paris\nEurope/Podgorica\nEurope/Prague\nEurope/Riga\nEurope/Rome\nEurope/Samara\nEurope/San Marino\nEurope/Sarajevo\nEurope/Saratov\nEurope/Simferopol\nEurope/Skopje\nEurope/Sofia\nEurope/Stockholm\nEurope/Tallinn\nEurope/Tirane\nEurope/Ulyanovsk\nEurope/Vaduz\nEurope/Vatican\nEurope/Vienna\nEurope/Vilnius\nEurope/Volgograd\nEurope/Warsaw\nEurope/Zagreb\nEurope/Zurich\nIndian/Antananarivo\nIndian/Chagos\nIndian/Christmas\nIndian/Cocos\nIndian/Comoro\nIndian/Kerguelen\nIndian/Mahe\nIndian/Maldives\nIndian/Mauritius\nIndian/Mayotte\nIndian/Reunion\nPacific/Apia\nPacific/Auckland\nPacific/Bougainville\nPacific/Chatham\nPacific/Easter\nPacific/Efate\nPacific/Enderbury\nPacific/Fakaofo\nPacific/Fiji\nPacific/Funafuti\nPacific/Galapagos\nPacific/Gambier\nPacific/Guadalcanal\nPacific/Guam\nPacific/Honolulu\nPacific/Kiritimati\nPacific/Kosrae\nPacific/Kwajalein\nPacific/Majuro\nPacific/Marquesas\nPacific/Midway\nPacific/Nauru\nPacific/Niue\nPacific/Norfolk\nPacific/Noumea\nPacific/Pago Pago\nPacific/Palau\nPacific/Pitcairn\nPacific/Ponape\nPacific/Port Moresby\nPacific/Rarotonga\nPacific/Saipan\nPacific/Tahiti\nPacific/Tarawa\nPacific/Tongatapu\nPacific/Truk\nPacific/Wake\nPacific/Wallis\nUTC",
+          "val": "Asia/Kolkata",
+          "options": 421,
+          "rect": [
+            265,
+            425,
+            456,
+            44
+          ]
+        },
+        {
+          "label": "Workspace density \nCompact\nComfortable",
+          "val": "compact",
+          "options": 2,
+          "rect": [
+            265,
+            553,
+            456,
+            44
+          ]
+        },
+        {
+          "label": "Rising candle",
+          "val": "#2cd8ae",
+          "rect": [
+            606,
+            627,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Falling candle",
+          "val": "#ea6a80",
+          "rect": [
+            606,
+            669,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Rising comparison candle",
+          "val": "#74a2ff",
+          "rect": [
+            606,
+            711,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Falling comparison candle",
+          "val": "#c393f6",
+          "rect": [
+            606,
+            753,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Preset name",
+          "val": "",
+          "rect": [
+            280,
+            946,
+            193,
+            44
+          ]
+        },
+        {
+          "label": "Import preset JSON",
+          "val": "",
+          "rect": [
+            280,
+            1023,
+            359,
+            44
+          ]
+        },
+        {
+          "label": "Command palette\nCtrl+K\nCtrl+Shift+K\nAlt+K",
+          "val": "Ctrl+K",
+          "options": 3,
+          "rect": [
+            280,
+            1189,
+            426,
+            44
+          ]
+        }
+      ]
+    },
+    "mobile-overview": {
+      "headings": [
+        "Overview",
+        "Forex session",
+        "Market overview",
+        "Loading candles",
+        "Recent trade plans",
+        "Learning checkpoint"
+      ],
+      "viewport": [
+        390,
+        844,
+        1
+      ],
+      "bodyWidth": 390,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Market data source",
+          "val": "MT5",
+          "options": 5,
+          "rect": [
+            47,
+            833,
+            161,
+            38
+          ]
+        },
+        {
+          "label": "Search broker symbols",
+          "val": "",
+          "rect": [
+            81,
+            882,
+            121,
+            38
+          ]
+        },
+        {
+          "label": "Broker instrument",
+          "val": "EURUSD",
+          "options": 1,
+          "rect": [
+            223,
+            882,
+            120,
+            38
+          ]
+        }
+      ]
+    },
+    "mobile-market-terminal": {
+      "headings": [
+        "Market Terminal",
+        "Loading candles",
+        "Bar Replay",
+        "Indicator Library",
+        "Sessions · Asia/Kolkata"
+      ],
+      "viewport": [
+        390,
+        844,
+        1
+      ],
+      "bodyWidth": 390,
+      "chart": [
+        [
+          "terminal-chart-zone",
+          [
+            9,
+            438,
+            372,
+            445
+          ]
+        ],
+        [
+          "primary-chart",
+          [
+            53,
+            438,
+            328,
+            445
+          ]
+        ],
+        [
+          "terminal-dock",
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      ],
+      "controls": [
+        {
+          "label": "Primary instrument",
+          "val": "EURUSD",
+          "options": 1,
+          "rect": [
+            73,
+            114,
+            103,
+            24
+          ]
+        },
+        {
+          "label": "Choose drawing tool",
+          "rect": [
+            9,
+            461,
+            44,
+            45
+          ]
+        },
+        {
+          "label": "Market data source",
+          "val": "MT5",
+          "options": 5,
+          "rect": [
+            175,
+            922,
+            179,
+            44
+          ]
+        },
+        {
+          "label": "Chart layout",
+          "val": "1",
+          "options": 4,
+          "rect": [
+            19,
+            974,
+            55,
+            44
+          ]
+        },
+        {
+          "label": "Search broker symbols",
+          "val": "",
+          "rect": [
+            53,
+            1021,
+            177,
+            38
+          ]
+        },
+        {
+          "label": "Broker instrument",
+          "val": "EURUSD",
+          "options": 1,
+          "rect": [
+            251,
+            1018,
+            120,
+            44
+          ]
+        }
+      ]
+    },
+    "mobile-evidence-smt-matrix": {
+      "headings": [
+        "Institutional Evidence & SMT Matrix"
+      ],
+      "viewport": [
+        390,
+        844,
+        1
+      ],
+      "bodyWidth": 390,
+      "chart": [],
+      "controls": []
+    },
+    "mobile-watchlist-order-book": {
+      "headings": [
+        "Watchlist & Order Book",
+        "Institutional Watchlist & Tickers"
+      ],
+      "viewport": [
+        390,
+        844,
+        1
+      ],
+      "bodyWidth": 390,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Filter instruments",
+          "val": "",
+          "rect": [
+            20,
+            161,
+            350,
+            44
+          ]
+        },
+        {
+          "label": "Sort watchlist",
+          "val": "change",
+          "options": 3,
+          "rect": [
+            20,
+            213,
+            131,
+            40
+          ]
+        }
+      ]
+    },
+    "mobile-trade-journal-analytics": {
+      "headings": [
+        "Trade Journal & Analytics"
+      ],
+      "viewport": [
+        390,
+        844,
+        1
+      ],
+      "bodyWidth": 390,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Filter by session",
+          "val": "ALL",
+          "options": 5,
+          "rect": [
+            20,
+            850,
+            111,
+            40
+          ]
+        },
+        {
+          "label": "Filter by instrument",
+          "val": "ALL",
+          "options": 5,
+          "rect": [
+            139,
+            850,
+            93,
+            40
+          ]
+        },
+        {
+          "label": "Filter by outcome",
+          "val": "ALL",
+          "options": 4,
+          "rect": [
+            240,
+            850,
+            130,
+            40
+          ]
+        },
+        {
+          "label": "Search decision logs",
+          "val": "",
+          "rect": [
+            20,
+            898,
+            350,
+            44
+          ]
+        }
+      ]
+    },
+    "mobile-signal-explorer": {
+      "headings": [
+        "Signal Explorer",
+        "Recorded signals"
+      ],
+      "viewport": [
+        390,
+        844,
+        1
+      ],
+      "bodyWidth": 390,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Saved scans\nOpen saved scan",
+          "val": "",
+          "options": 1,
+          "rect": [
+            27,
+            305,
+            162,
+            44
+          ]
+        },
+        {
+          "label": "More filters",
+          "rect": [
+            27,
+            459,
+            336,
+            44
+          ]
+        },
+        {
+          "label": "Signal, dataset or trade ID",
+          "val": "",
+          "rect": [
+            27,
+            536,
+            336,
+            44
+          ]
+        },
+        {
+          "label": "Instrument",
+          "val": "",
+          "rect": [
+            27,
+            615,
+            336,
+            44
+          ]
+        },
+        {
+          "label": "Direction\nAll\nBullish\nBearish",
+          "val": "",
+          "options": 3,
+          "rect": [
+            27,
+            694,
+            336,
+            44
+          ]
+        },
+        {
+          "label": "Current state\nAll\nCandidate\nConfirmed\nInvalidated\nSource corrected",
+          "val": "",
+          "options": 5,
+          "rect": [
+            27,
+            773,
+            336,
+            44
+          ]
+        },
+        {
+          "label": "Timeframe\nAll\nM1\nM3\nM5\nM15\nM30\nH1\nH4\nD1",
+          "val": "",
+          "options": 9,
+          "rect": [
+            27,
+            852,
+            336,
+            44
+          ]
+        },
+        {
+          "label": "Source\nAll\nMT5\nMT5 archive\nDukascopy archive",
+          "val": "",
+          "options": 4,
+          "rect": [
+            27,
+            931,
+            336,
+            44
+          ]
+        },
+        {
+          "label": "From UTC",
+          "val": "",
+          "rect": [
+            27,
+            1010,
+            336,
+            45
+          ]
+        },
+        {
+          "label": "Until UTC",
+          "val": "",
+          "rect": [
+            27,
+            1090,
+            336,
+            45
+          ]
+        },
+        {
+          "label": "Transition order\nNewest first\nOldest first",
+          "val": "newest",
+          "options": 2,
+          "rect": [
+            26,
+            1256,
+            127,
+            44
+          ]
+        },
+        {
+          "label": "Columns\nSetup\nMarket\nData",
+          "val": "Setup",
+          "options": 3,
+          "rect": [
+            165,
+            1256,
+            94,
+            44
+          ]
+        },
+        {
+          "label": "Scan name",
+          "val": "",
+          "rect": [
+            26,
+            1332,
+            193,
+            44
+          ]
+        },
+        {
+          "label": "Panel settings",
+          "rect": [
+            29,
+            1407,
+            88,
+            44
+          ]
+        }
+      ]
+    },
+    "mobile-trade-planner": {
+      "headings": [
+        "Trade planner",
+        "Your trade log"
+      ],
+      "viewport": [
+        390,
+        844,
+        1
+      ],
+      "bodyWidth": 390,
+      "chart": [],
+      "controls": []
+    },
+    "mobile-ai-review-center": {
+      "headings": [
+        "AI Review Center",
+        "Evidence goes out. Critical thinking comes back.",
+        "Generate review package",
+        "Import frontier AI review",
+        "Review packages"
+      ],
+      "viewport": [
+        390,
+        844,
+        1
+      ],
+      "bodyWidth": 390,
+      "chart": [],
+      "controls": [
+        {
+          "label": "TRADE DECISION\nSelect trade plan",
+          "val": "",
+          "options": 1,
+          "rect": [
+            31,
+            642,
+            328,
+            44
+          ]
+        }
+      ]
+    },
+    "mobile-strategy-lab": {
+      "headings": [
+        "Monthly EURUSD replay",
+        "Historical strategy evaluation",
+        "Strategy laboratory",
+        "Research parameters",
+        "Simulation summary",
+        "Saved simulation runs"
+      ],
+      "viewport": [
+        390,
+        844,
+        1
+      ],
+      "bodyWidth": 390,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Archive month (UTC)",
+          "val": "2025-11",
+          "rect": [
+            31,
+            279,
+            180,
+            45
+          ]
+        },
+        {
+          "label": "Strategy version",
+          "val": "",
+          "options": 0,
+          "rect": [
+            29,
+            662,
+            332,
+            44
+          ]
+        },
+        {
+          "label": "Frozen source\nDUKASCOPY_BID_2026_11_13_V1\nVerified workspace partitions",
+          "val": "DUKASCOPY_BID_2026_11_13_V1",
+          "options": 2,
+          "rect": [
+            29,
+            742,
+            332,
+            44
+          ]
+        },
+        {
+          "label": "Warm-up start (UTC)",
+          "val": "2026-11-13T00:00",
+          "rect": [
+            29,
+            822,
+            332,
+            45
+          ]
+        },
+        {
+          "label": "Evaluation start (UTC)",
+          "val": "2026-11-13T02:00",
+          "rect": [
+            29,
+            903,
+            332,
+            45
+          ]
+        },
+        {
+          "label": "Evaluation end (UTC)",
+          "val": "2026-11-13T22:00",
+          "rect": [
+            29,
+            984,
+            332,
+            45
+          ]
+        },
+        {
+          "label": "Rearm policy\nSingle attempt\nNew context family",
+          "val": "SINGLE_ATTEMPT",
+          "options": 2,
+          "rect": [
+            29,
+            1065,
+            332,
+            44
+          ]
+        },
+        {
+          "label": "INSTRUMENT\nEURUSD\nGBPUSD\nUSDJPY\nXAUUSD",
+          "val": "EURUSD",
+          "options": 4,
+          "rect": [
+            31,
+            1681,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "TIMEFRAME\nM1\nM3\nM5\nM15\nM30\nH1\nH4\nD1",
+          "val": "M5",
+          "options": 8,
+          "rect": [
+            31,
+            1761,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "DATA SOURCE\nDEMO (synthetic)\nMT5\nMT5_SAVED\nDUKASCOPY_SAVED",
+          "val": "MT5",
+          "options": 4,
+          "rect": [
+            31,
+            1842,
+            328,
+            44
+          ]
+        }
+      ]
+    },
+    "mobile-strategy-builder": {
+      "headings": [
+        "Strategy Builder",
+        "Strategy library"
+      ],
+      "viewport": [
+        390,
+        844,
+        1
+      ],
+      "bodyWidth": 390,
+      "chart": [],
+      "controls": []
+    },
+    "mobile-learning-journal": {
+      "headings": [
+        "Master Learning Journal",
+        "Blind SMT drill: when is the divergence known?",
+        "New journal entry",
+        "Learning history"
+      ],
+      "viewport": [
+        390,
+        844,
+        1
+      ],
+      "bodyWidth": 390,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Yes, this is confirmed SMT.",
+          "val": "confirmed",
+          "rect": [
+            64,
+            967,
+            17,
+            44
+          ]
+        },
+        {
+          "label": "No, wait for the next closed candle.",
+          "val": "not_yet",
+          "rect": [
+            64,
+            1050,
+            17,
+            44
+          ]
+        },
+        {
+          "label": "ENTRY CATEGORY\nT\nQ\nCHART\nRM\nM\nR",
+          "val": "T",
+          "options": 6,
+          "rect": [
+            31,
+            1446,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "TITLE",
+          "val": "",
+          "rect": [
+            31,
+            1527,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "TAGS (COMMA SEPARATED)",
+          "val": "",
+          "rect": [
+            31,
+            1607,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "Decision tags and checklist",
+          "rect": [
+            46,
+            1676,
+            298,
+            28
+          ]
+        },
+        {
+          "label": "Pair",
+          "val": "",
+          "options": 1,
+          "rect": [
+            31,
+            2062,
+            63,
+            44
+          ]
+        },
+        {
+          "label": "Session",
+          "val": "",
+          "options": 1,
+          "rect": [
+            106,
+            2062,
+            63,
+            44
+          ]
+        },
+        {
+          "label": "Setup",
+          "val": "",
+          "options": 1,
+          "rect": [
+            181,
+            2062,
+            63,
+            44
+          ]
+        },
+        {
+          "label": "Decision",
+          "val": "",
+          "options": 1,
+          "rect": [
+            256,
+            2062,
+            63,
+            44
+          ]
+        },
+        {
+          "label": "Filter by category",
+          "val": "",
+          "options": 1,
+          "rect": [
+            31,
+            2139,
+            101,
+            44
+          ]
+        },
+        {
+          "label": "Search journal",
+          "val": "",
+          "rect": [
+            144,
+            2139,
+            193,
+            44
+          ]
+        }
+      ]
+    },
+    "mobile-data-library": {
+      "headings": [
+        "Market data library",
+        "Forex history",
+        "Register a reviewed local archive",
+        "Historical SMT watch",
+        "Recorded candle capture and readiness",
+        "Inspect archived candle coverage",
+        "Import from MetaTrader 5",
+        "Import Dukascopy .bi5",
+        "Verified dataset catalog",
+        "Broker statement reconciliation"
+      ],
+      "viewport": [
+        390,
+        844,
+        1
+      ],
+      "bodyWidth": 390,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Start date (UTC)",
+          "val": "2026-12-01",
+          "rect": [
+            33,
+            471,
+            157,
+            45
+          ]
+        },
+        {
+          "label": "Exclusive end date (UTC)",
+          "val": "2026-12-02",
+          "rect": [
+            202,
+            471,
+            142,
+            45
+          ]
+        },
+        {
+          "label": "Reviewed archive file",
+          "val": "",
+          "rect": [
+            31,
+            870,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "EURUSD M5 BID partition\nChoose partition",
+          "val": "",
+          "options": 1,
+          "rect": [
+            31,
+            1108,
+            160,
+            44
+          ]
+        },
+        {
+          "label": "GBPUSD M5 BID partition\nChoose partition",
+          "val": "",
+          "options": 1,
+          "rect": [
+            31,
+            1185,
+            160,
+            44
+          ]
+        },
+        {
+          "label": "Start UTC",
+          "val": "",
+          "rect": [
+            31,
+            1262,
+            204,
+            45
+          ]
+        },
+        {
+          "label": "End UTC",
+          "val": "",
+          "rect": [
+            31,
+            1340,
+            204,
+            45
+          ]
+        },
+        {
+          "label": "MT5 symbols",
+          "val": "EURUSD, GBPUSD",
+          "rect": [
+            31,
+            1750,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "Capture timeframe\nM1\nM5",
+          "val": "M5",
+          "options": 2,
+          "rect": [
+            31,
+            1838,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "Market hours\nForex weekly · New York\nContinuous\nUnknown",
+          "val": "forex_weekly",
+          "options": 3,
+          "rect": [
+            31,
+            1926,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "Availability mode\nLegacy research\nStrict recorded\nHistorical simulation · assumed availability",
+          "val": "LEGACY_RESEARCH",
+          "options": 3,
+          "rect": [
+            31,
+            2078,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "Primary frozen evidence\nChoose evidence",
+          "val": "",
+          "options": 1,
+          "rect": [
+            31,
+            2166,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "As-of cutoff (UTC epoch seconds)",
+          "val": "",
+          "rect": [
+            31,
+            2254,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "CANDLE PARTITION\nChoose a candle partition",
+          "val": "",
+          "options": 1,
+          "rect": [
+            31,
+            2501,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "INSTRUMENT\nEURUSD\nGBPUSD\nUSDJPY\nXAUUSD",
+          "val": "EURUSD",
+          "options": 4,
+          "rect": [
+            31,
+            2762,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "TIMEFRAME\nM1\nM3\nM5\nM15\nM30\nH1\nH4\nD1",
+          "val": "M5",
+          "options": 8,
+          "rect": [
+            31,
+            2842,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "SOURCE DATE (UTC)",
+          "val": "2026-11-12",
+          "rect": [
+            31,
+            3195,
+            328,
+            45
+          ]
+        },
+        {
+          "label": "LEGACY HOURLY FILE? HOUR 0–23 (LEAVE BLANK FOR DAILY)",
+          "val": "",
+          "rect": [
+            31,
+            3293,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "COMPRESSED .BI5 FILE",
+          "val": "",
+          "rect": [
+            31,
+            3373,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "Redacted statement",
+          "val": "",
+          "rect": [
+            31,
+            4128,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "Reporting period and revision\nSelect a statement",
+          "val": "",
+          "options": 1,
+          "rect": [
+            31,
+            4205,
+            174,
+            44
+          ]
+        }
+      ]
+    },
+    "mobile-settings": {
+      "headings": [
+        "Platform settings",
+        "Application configuration",
+        "Workspace presets",
+        "Keyboard shortcuts",
+        "Important operational notes"
+      ],
+      "viewport": [
+        390,
+        844,
+        1
+      ],
+      "bodyWidth": 390,
+      "chart": [],
+      "controls": [
+        {
+          "label": "SEARCH TIMEZONES",
+          "val": "",
+          "rect": [
+            31,
+            336,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "DISPLAY TIMEZONE\nSystem timezone\nAfrica/Abidjan\nAfrica/Accra\nAfrica/Addis Ababa\nAfrica/Algiers\nAfrica/Asmera\nAfrica/Bamako\nAfrica/Bangui\nAfrica/Banjul\nAfrica/Bissau\nAfrica/Blantyre\nAfrica/Brazzaville\nAfrica/Bujumbura\nAfrica/Cairo\nAfrica/Casablanca\nAfrica/Ceuta\nAfrica/Conakry\nAfrica/Dakar\nAfrica/Dar es Salaam\nAfrica/Djibouti\nAfrica/Douala\nAfrica/El Aaiun\nAfrica/Freetown\nAfrica/Gaborone\nAfrica/Harare\nAfrica/Johannesburg\nAfrica/Juba\nAfrica/Kampala\nAfrica/Khartoum\nAfrica/Kigali\nAfrica/Kinshasa\nAfrica/Lagos\nAfrica/Libreville\nAfrica/Lome\nAfrica/Luanda\nAfrica/Lubumbashi\nAfrica/Lusaka\nAfrica/Malabo\nAfrica/Maputo\nAfrica/Maseru\nAfrica/Mbabane\nAfrica/Mogadishu\nAfrica/Monrovia\nAfrica/Nairobi\nAfrica/Ndjamena\nAfrica/Niamey\nAfrica/Nouakchott\nAfrica/Ouagadougou\nAfrica/Porto-Novo\nAfrica/Sao Tome\nAfrica/Tripoli\nAfrica/Tunis\nAfrica/Windhoek\nAmerica/Adak\nAmerica/Anchorage\nAmerica/Anguilla\nAmerica/Antigua\nAmerica/Araguaina\nAmerica/Argentina/La Rioja\nAmerica/Argentina/Rio Gallegos\nAmerica/Argentina/Salta\nAmerica/Argentina/San Juan\nAmerica/Argentina/San Luis\nAmerica/Argentina/Tucuman\nAmerica/Argentina/Ushuaia\nAmerica/Aruba\nAmerica/Asuncion\nAmerica/Bahia\nAmerica/Bahia Banderas\nAmerica/Barbados\nAmerica/Belem\nAmerica/Belize\nAmerica/Blanc-Sablon\nAmerica/Boa Vista\nAmerica/Bogota\nAmerica/Boise\nAmerica/Buenos Aires\nAmerica/Cambridge Bay\nAmerica/Campo Grande\nAmerica/Cancun\nAmerica/Caracas\nAmerica/Catamarca\nAmerica/Cayenne\nAmerica/Cayman\nAmerica/Chicago\nAmerica/Chihuahua\nAmerica/Ciudad Juarez\nAmerica/Coral Harbour\nAmerica/Cordoba\nAmerica/Costa Rica\nAmerica/Coyhaique\nAmerica/Creston\nAmerica/Cuiaba\nAmerica/Curacao\nAmerica/Danmarkshavn\nAmerica/Dawson\nAmerica/Dawson Creek\nAmerica/Denver\nAmerica/Detroit\nAmerica/Dominica\nAmerica/Edmonton\nAmerica/Eirunepe\nAmerica/El Salvador\nAmerica/Fort Nelson\nAmerica/Fortaleza\nAmerica/Glace Bay\nAmerica/Godthab\nAmerica/Goose Bay\nAmerica/Grand Turk\nAmerica/Grenada\nAmerica/Guadeloupe\nAmerica/Guatemala\nAmerica/Guayaquil\nAmerica/Guyana\nAmerica/Halifax\nAmerica/Havana\nAmerica/Hermosillo\nAmerica/Indiana/Knox\nAmerica/Indiana/Marengo\nAmerica/Indiana/Petersburg\nAmerica/Indiana/Tell City\nAmerica/Indiana/Vevay\nAmerica/Indiana/Vincennes\nAmerica/Indiana/Winamac\nAmerica/Indianapolis\nAmerica/Inuvik\nAmerica/Iqaluit\nAmerica/Jamaica\nAmerica/Jujuy\nAmerica/Juneau\nAmerica/Kentucky/Monticello\nAmerica/Kralendijk\nAmerica/La Paz\nAmerica/Lima\nAmerica/Los Angeles\nAmerica/Louisville\nAmerica/Lower Princes\nAmerica/Maceio\nAmerica/Managua\nAmerica/Manaus\nAmerica/Marigot\nAmerica/Martinique\nAmerica/Matamoros\nAmerica/Mazatlan\nAmerica/Mendoza\nAmerica/Menominee\nAmerica/Merida\nAmerica/Metlakatla\nAmerica/Mexico City\nAmerica/Miquelon\nAmerica/Moncton\nAmerica/Monterrey\nAmerica/Montevideo\nAmerica/Montserrat\nAmerica/Nassau\nAmerica/New York\nAmerica/Nome\nAmerica/Noronha\nAmerica/North Dakota/Beulah\nAmerica/North Dakota/Center\nAmerica/North Dakota/New Salem\nAmerica/Ojinaga\nAmerica/Panama\nAmerica/Paramaribo\nAmerica/Phoenix\nAmerica/Port-au-Prince\nAmerica/Port of Spain\nAmerica/Porto Velho\nAmerica/Puerto Rico\nAmerica/Punta Arenas\nAmerica/Rankin Inlet\nAmerica/Recife\nAmerica/Regina\nAmerica/Resolute\nAmerica/Rio Branco\nAmerica/Santarem\nAmerica/Santiago\nAmerica/Santo Domingo\nAmerica/Sao Paulo\nAmerica/Scoresbysund\nAmerica/Sitka\nAmerica/St Barthelemy\nAmerica/St Johns\nAmerica/St Kitts\nAmerica/St Lucia\nAmerica/St Thomas\nAmerica/St Vincent\nAmerica/Swift Current\nAmerica/Tegucigalpa\nAmerica/Thule\nAmerica/Tijuana\nAmerica/Toronto\nAmerica/Tortola\nAmerica/Vancouver\nAmerica/Whitehorse\nAmerica/Winnipeg\nAmerica/Yakutat\nAntarctica/Casey\nAntarctica/Davis\nAntarctica/DumontDUrville\nAntarctica/Macquarie\nAntarctica/Mawson\nAntarctica/McMurdo\nAntarctica/Palmer\nAntarctica/Rothera\nAntarctica/Syowa\nAntarctica/Troll\nAntarctica/Vostok\nArctic/Longyearbyen\nAsia/Aden\nAsia/Almaty\nAsia/Amman\nAsia/Anadyr\nAsia/Aqtau\nAsia/Aqtobe\nAsia/Ashgabat\nAsia/Atyrau\nAsia/Baghdad\nAsia/Bahrain\nAsia/Baku\nAsia/Bangkok\nAsia/Barnaul\nAsia/Beirut\nAsia/Bishkek\nAsia/Brunei\nAsia/Calcutta\nAsia/Chita\nAsia/Colombo\nAsia/Damascus\nAsia/Dhaka\nAsia/Dili\nAsia/Dubai\nAsia/Dushanbe\nAsia/Famagusta\nAsia/Gaza\nAsia/Hebron\nAsia/Hong Kong\nAsia/Hovd\nAsia/Irkutsk\nAsia/Jakarta\nAsia/Jayapura\nAsia/Jerusalem\nAsia/Kabul\nAsia/Kamchatka\nAsia/Karachi\nAsia/Katmandu\nAsia/Khandyga\nAsia/Kolkata\nAsia/Krasnoyarsk\nAsia/Kuala Lumpur\nAsia/Kuching\nAsia/Kuwait\nAsia/Macau\nAsia/Magadan\nAsia/Makassar\nAsia/Manila\nAsia/Muscat\nAsia/Nicosia\nAsia/Novokuznetsk\nAsia/Novosibirsk\nAsia/Omsk\nAsia/Oral\nAsia/Phnom Penh\nAsia/Pontianak\nAsia/Pyongyang\nAsia/Qatar\nAsia/Qostanay\nAsia/Qyzylorda\nAsia/Rangoon\nAsia/Riyadh\nAsia/Saigon\nAsia/Sakhalin\nAsia/Samarkand\nAsia/Seoul\nAsia/Shanghai\nAsia/Singapore\nAsia/Srednekolymsk\nAsia/Taipei\nAsia/Tashkent\nAsia/Tbilisi\nAsia/Tehran\nAsia/Thimphu\nAsia/Tokyo\nAsia/Tomsk\nAsia/Ulaanbaatar\nAsia/Urumqi\nAsia/Ust-Nera\nAsia/Vientiane\nAsia/Vladivostok\nAsia/Yakutsk\nAsia/Yekaterinburg\nAsia/Yerevan\nAtlantic/Azores\nAtlantic/Bermuda\nAtlantic/Canary\nAtlantic/Cape Verde\nAtlantic/Faeroe\nAtlantic/Madeira\nAtlantic/Reykjavik\nAtlantic/South Georgia\nAtlantic/St Helena\nAtlantic/Stanley\nAustralia/Adelaide\nAustralia/Brisbane\nAustralia/Broken Hill\nAustralia/Darwin\nAustralia/Eucla\nAustralia/Hobart\nAustralia/Lindeman\nAustralia/Lord Howe\nAustralia/Melbourne\nAustralia/Perth\nAustralia/Sydney\nEurope/Amsterdam\nEurope/Andorra\nEurope/Astrakhan\nEurope/Athens\nEurope/Belgrade\nEurope/Berlin\nEurope/Bratislava\nEurope/Brussels\nEurope/Bucharest\nEurope/Budapest\nEurope/Busingen\nEurope/Chisinau\nEurope/Copenhagen\nEurope/Dublin\nEurope/Gibraltar\nEurope/Guernsey\nEurope/Helsinki\nEurope/Isle of Man\nEurope/Istanbul\nEurope/Jersey\nEurope/Kaliningrad\nEurope/Kiev\nEurope/Kirov\nEurope/Lisbon\nEurope/Ljubljana\nEurope/London\nEurope/Luxembourg\nEurope/Madrid\nEurope/Malta\nEurope/Mariehamn\nEurope/Minsk\nEurope/Monaco\nEurope/Moscow\nEurope/Oslo\nEurope/Paris\nEurope/Podgorica\nEurope/Prague\nEurope/Riga\nEurope/Rome\nEurope/Samara\nEurope/San Marino\nEurope/Sarajevo\nEurope/Saratov\nEurope/Simferopol\nEurope/Skopje\nEurope/Sofia\nEurope/Stockholm\nEurope/Tallinn\nEurope/Tirane\nEurope/Ulyanovsk\nEurope/Vaduz\nEurope/Vatican\nEurope/Vienna\nEurope/Vilnius\nEurope/Volgograd\nEurope/Warsaw\nEurope/Zagreb\nEurope/Zurich\nIndian/Antananarivo\nIndian/Chagos\nIndian/Christmas\nIndian/Cocos\nIndian/Comoro\nIndian/Kerguelen\nIndian/Mahe\nIndian/Maldives\nIndian/Mauritius\nIndian/Mayotte\nIndian/Reunion\nPacific/Apia\nPacific/Auckland\nPacific/Bougainville\nPacific/Chatham\nPacific/Easter\nPacific/Efate\nPacific/Enderbury\nPacific/Fakaofo\nPacific/Fiji\nPacific/Funafuti\nPacific/Galapagos\nPacific/Gambier\nPacific/Guadalcanal\nPacific/Guam\nPacific/Honolulu\nPacific/Kiritimati\nPacific/Kosrae\nPacific/Kwajalein\nPacific/Majuro\nPacific/Marquesas\nPacific/Midway\nPacific/Nauru\nPacific/Niue\nPacific/Norfolk\nPacific/Noumea\nPacific/Pago Pago\nPacific/Palau\nPacific/Pitcairn\nPacific/Ponape\nPacific/Port Moresby\nPacific/Rarotonga\nPacific/Saipan\nPacific/Tahiti\nPacific/Tarawa\nPacific/Tongatapu\nPacific/Truk\nPacific/Wake\nPacific/Wallis\nUTC",
+          "val": "Asia/Kolkata",
+          "options": 421,
+          "rect": [
+            31,
+            427,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "Workspace density \nCompact\nComfortable",
+          "val": "compact",
+          "options": 2,
+          "rect": [
+            31,
+            555,
+            328,
+            44
+          ]
+        },
+        {
+          "label": "Rising candle",
+          "val": "#2cd8ae",
+          "rect": [
+            236,
+            629,
+            48,
+            44
+          ]
+        },
+        {
+          "label": "Falling candle",
+          "val": "#ea6a80",
+          "rect": [
+            236,
+            683,
+            48,
+            44
+          ]
+        },
+        {
+          "label": "Rising comparison candle",
+          "val": "#74a2ff",
+          "rect": [
+            236,
+            737,
+            48,
+            44
+          ]
+        },
+        {
+          "label": "Falling comparison candle",
+          "val": "#c393f6",
+          "rect": [
+            236,
+            791,
+            48,
+            44
+          ]
+        },
+        {
+          "label": "Preset name",
+          "val": "",
+          "rect": [
+            46,
+            995,
+            193,
+            44
+          ]
+        },
+        {
+          "label": "Import preset JSON",
+          "val": "",
+          "rect": [
+            46,
+            1126,
+            298,
+            44
+          ]
+        },
+        {
+          "label": "Command palette\nCtrl+K\nCtrl+Shift+K\nAlt+K",
+          "val": "Ctrl+K",
+          "options": 3,
+          "rect": [
+            46,
+            1301,
+            298,
+            44
+          ]
+        }
+      ]
+    },
+    "settings-invalid-preset": {
+      "headings": [
+        "Platform settings",
+        "Application configuration",
+        "Workspace presets",
+        "Preset contains unsupported settings",
+        "Keyboard shortcuts",
+        "Important operational notes"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [],
+      "controls": [
+        {
+          "label": "SEARCH TIMEZONES",
+          "val": "",
+          "rect": [
+            305,
+            338,
+            475,
+            44
+          ]
+        },
+        {
+          "label": "DISPLAY TIMEZONE\nSystem timezone\nAfrica/Abidjan\nAfrica/Accra\nAfrica/Addis Ababa\nAfrica/Algiers\nAfrica/Asmera\nAfrica/Bamako\nAfrica/Bangui\nAfrica/Banjul\nAfrica/Bissau\nAfrica/Blantyre\nAfrica/Brazzaville\nAfrica/Bujumbura\nAfrica/Cairo\nAfrica/Casablanca\nAfrica/Ceuta\nAfrica/Conakry\nAfrica/Dakar\nAfrica/Dar es Salaam\nAfrica/Djibouti\nAfrica/Douala\nAfrica/El Aaiun\nAfrica/Freetown\nAfrica/Gaborone\nAfrica/Harare\nAfrica/Johannesburg\nAfrica/Juba\nAfrica/Kampala\nAfrica/Khartoum\nAfrica/Kigali\nAfrica/Kinshasa\nAfrica/Lagos\nAfrica/Libreville\nAfrica/Lome\nAfrica/Luanda\nAfrica/Lubumbashi\nAfrica/Lusaka\nAfrica/Malabo\nAfrica/Maputo\nAfrica/Maseru\nAfrica/Mbabane\nAfrica/Mogadishu\nAfrica/Monrovia\nAfrica/Nairobi\nAfrica/Ndjamena\nAfrica/Niamey\nAfrica/Nouakchott\nAfrica/Ouagadougou\nAfrica/Porto-Novo\nAfrica/Sao Tome\nAfrica/Tripoli\nAfrica/Tunis\nAfrica/Windhoek\nAmerica/Adak\nAmerica/Anchorage\nAmerica/Anguilla\nAmerica/Antigua\nAmerica/Araguaina\nAmerica/Argentina/La Rioja\nAmerica/Argentina/Rio Gallegos\nAmerica/Argentina/Salta\nAmerica/Argentina/San Juan\nAmerica/Argentina/San Luis\nAmerica/Argentina/Tucuman\nAmerica/Argentina/Ushuaia\nAmerica/Aruba\nAmerica/Asuncion\nAmerica/Bahia\nAmerica/Bahia Banderas\nAmerica/Barbados\nAmerica/Belem\nAmerica/Belize\nAmerica/Blanc-Sablon\nAmerica/Boa Vista\nAmerica/Bogota\nAmerica/Boise\nAmerica/Buenos Aires\nAmerica/Cambridge Bay\nAmerica/Campo Grande\nAmerica/Cancun\nAmerica/Caracas\nAmerica/Catamarca\nAmerica/Cayenne\nAmerica/Cayman\nAmerica/Chicago\nAmerica/Chihuahua\nAmerica/Ciudad Juarez\nAmerica/Coral Harbour\nAmerica/Cordoba\nAmerica/Costa Rica\nAmerica/Coyhaique\nAmerica/Creston\nAmerica/Cuiaba\nAmerica/Curacao\nAmerica/Danmarkshavn\nAmerica/Dawson\nAmerica/Dawson Creek\nAmerica/Denver\nAmerica/Detroit\nAmerica/Dominica\nAmerica/Edmonton\nAmerica/Eirunepe\nAmerica/El Salvador\nAmerica/Fort Nelson\nAmerica/Fortaleza\nAmerica/Glace Bay\nAmerica/Godthab\nAmerica/Goose Bay\nAmerica/Grand Turk\nAmerica/Grenada\nAmerica/Guadeloupe\nAmerica/Guatemala\nAmerica/Guayaquil\nAmerica/Guyana\nAmerica/Halifax\nAmerica/Havana\nAmerica/Hermosillo\nAmerica/Indiana/Knox\nAmerica/Indiana/Marengo\nAmerica/Indiana/Petersburg\nAmerica/Indiana/Tell City\nAmerica/Indiana/Vevay\nAmerica/Indiana/Vincennes\nAmerica/Indiana/Winamac\nAmerica/Indianapolis\nAmerica/Inuvik\nAmerica/Iqaluit\nAmerica/Jamaica\nAmerica/Jujuy\nAmerica/Juneau\nAmerica/Kentucky/Monticello\nAmerica/Kralendijk\nAmerica/La Paz\nAmerica/Lima\nAmerica/Los Angeles\nAmerica/Louisville\nAmerica/Lower Princes\nAmerica/Maceio\nAmerica/Managua\nAmerica/Manaus\nAmerica/Marigot\nAmerica/Martinique\nAmerica/Matamoros\nAmerica/Mazatlan\nAmerica/Mendoza\nAmerica/Menominee\nAmerica/Merida\nAmerica/Metlakatla\nAmerica/Mexico City\nAmerica/Miquelon\nAmerica/Moncton\nAmerica/Monterrey\nAmerica/Montevideo\nAmerica/Montserrat\nAmerica/Nassau\nAmerica/New York\nAmerica/Nome\nAmerica/Noronha\nAmerica/North Dakota/Beulah\nAmerica/North Dakota/Center\nAmerica/North Dakota/New Salem\nAmerica/Ojinaga\nAmerica/Panama\nAmerica/Paramaribo\nAmerica/Phoenix\nAmerica/Port-au-Prince\nAmerica/Port of Spain\nAmerica/Porto Velho\nAmerica/Puerto Rico\nAmerica/Punta Arenas\nAmerica/Rankin Inlet\nAmerica/Recife\nAmerica/Regina\nAmerica/Resolute\nAmerica/Rio Branco\nAmerica/Santarem\nAmerica/Santiago\nAmerica/Santo Domingo\nAmerica/Sao Paulo\nAmerica/Scoresbysund\nAmerica/Sitka\nAmerica/St Barthelemy\nAmerica/St Johns\nAmerica/St Kitts\nAmerica/St Lucia\nAmerica/St Thomas\nAmerica/St Vincent\nAmerica/Swift Current\nAmerica/Tegucigalpa\nAmerica/Thule\nAmerica/Tijuana\nAmerica/Toronto\nAmerica/Tortola\nAmerica/Vancouver\nAmerica/Whitehorse\nAmerica/Winnipeg\nAmerica/Yakutat\nAntarctica/Casey\nAntarctica/Davis\nAntarctica/DumontDUrville\nAntarctica/Macquarie\nAntarctica/Mawson\nAntarctica/McMurdo\nAntarctica/Palmer\nAntarctica/Rothera\nAntarctica/Syowa\nAntarctica/Troll\nAntarctica/Vostok\nArctic/Longyearbyen\nAsia/Aden\nAsia/Almaty\nAsia/Amman\nAsia/Anadyr\nAsia/Aqtau\nAsia/Aqtobe\nAsia/Ashgabat\nAsia/Atyrau\nAsia/Baghdad\nAsia/Bahrain\nAsia/Baku\nAsia/Bangkok\nAsia/Barnaul\nAsia/Beirut\nAsia/Bishkek\nAsia/Brunei\nAsia/Calcutta\nAsia/Chita\nAsia/Colombo\nAsia/Damascus\nAsia/Dhaka\nAsia/Dili\nAsia/Dubai\nAsia/Dushanbe\nAsia/Famagusta\nAsia/Gaza\nAsia/Hebron\nAsia/Hong Kong\nAsia/Hovd\nAsia/Irkutsk\nAsia/Jakarta\nAsia/Jayapura\nAsia/Jerusalem\nAsia/Kabul\nAsia/Kamchatka\nAsia/Karachi\nAsia/Katmandu\nAsia/Khandyga\nAsia/Kolkata\nAsia/Krasnoyarsk\nAsia/Kuala Lumpur\nAsia/Kuching\nAsia/Kuwait\nAsia/Macau\nAsia/Magadan\nAsia/Makassar\nAsia/Manila\nAsia/Muscat\nAsia/Nicosia\nAsia/Novokuznetsk\nAsia/Novosibirsk\nAsia/Omsk\nAsia/Oral\nAsia/Phnom Penh\nAsia/Pontianak\nAsia/Pyongyang\nAsia/Qatar\nAsia/Qostanay\nAsia/Qyzylorda\nAsia/Rangoon\nAsia/Riyadh\nAsia/Saigon\nAsia/Sakhalin\nAsia/Samarkand\nAsia/Seoul\nAsia/Shanghai\nAsia/Singapore\nAsia/Srednekolymsk\nAsia/Taipei\nAsia/Tashkent\nAsia/Tbilisi\nAsia/Tehran\nAsia/Thimphu\nAsia/Tokyo\nAsia/Tomsk\nAsia/Ulaanbaatar\nAsia/Urumqi\nAsia/Ust-Nera\nAsia/Vientiane\nAsia/Vladivostok\nAsia/Yakutsk\nAsia/Yekaterinburg\nAsia/Yerevan\nAtlantic/Azores\nAtlantic/Bermuda\nAtlantic/Canary\nAtlantic/Cape Verde\nAtlantic/Faeroe\nAtlantic/Madeira\nAtlantic/Reykjavik\nAtlantic/South Georgia\nAtlantic/St Helena\nAtlantic/Stanley\nAustralia/Adelaide\nAustralia/Brisbane\nAustralia/Broken Hill\nAustralia/Darwin\nAustralia/Eucla\nAustralia/Hobart\nAustralia/Lindeman\nAustralia/Lord Howe\nAustralia/Melbourne\nAustralia/Perth\nAustralia/Sydney\nEurope/Amsterdam\nEurope/Andorra\nEurope/Astrakhan\nEurope/Athens\nEurope/Belgrade\nEurope/Berlin\nEurope/Bratislava\nEurope/Brussels\nEurope/Bucharest\nEurope/Budapest\nEurope/Busingen\nEurope/Chisinau\nEurope/Copenhagen\nEurope/Dublin\nEurope/Gibraltar\nEurope/Guernsey\nEurope/Helsinki\nEurope/Isle of Man\nEurope/Istanbul\nEurope/Jersey\nEurope/Kaliningrad\nEurope/Kiev\nEurope/Kirov\nEurope/Lisbon\nEurope/Ljubljana\nEurope/London\nEurope/Luxembourg\nEurope/Madrid\nEurope/Malta\nEurope/Mariehamn\nEurope/Minsk\nEurope/Monaco\nEurope/Moscow\nEurope/Oslo\nEurope/Paris\nEurope/Podgorica\nEurope/Prague\nEurope/Riga\nEurope/Rome\nEurope/Samara\nEurope/San Marino\nEurope/Sarajevo\nEurope/Saratov\nEurope/Simferopol\nEurope/Skopje\nEurope/Sofia\nEurope/Stockholm\nEurope/Tallinn\nEurope/Tirane\nEurope/Ulyanovsk\nEurope/Vaduz\nEurope/Vatican\nEurope/Vienna\nEurope/Vilnius\nEurope/Volgograd\nEurope/Warsaw\nEurope/Zagreb\nEurope/Zurich\nIndian/Antananarivo\nIndian/Chagos\nIndian/Christmas\nIndian/Cocos\nIndian/Comoro\nIndian/Kerguelen\nIndian/Mahe\nIndian/Maldives\nIndian/Mauritius\nIndian/Mayotte\nIndian/Reunion\nPacific/Apia\nPacific/Auckland\nPacific/Bougainville\nPacific/Chatham\nPacific/Easter\nPacific/Efate\nPacific/Enderbury\nPacific/Fakaofo\nPacific/Fiji\nPacific/Funafuti\nPacific/Galapagos\nPacific/Gambier\nPacific/Guadalcanal\nPacific/Guam\nPacific/Honolulu\nPacific/Kiritimati\nPacific/Kosrae\nPacific/Kwajalein\nPacific/Majuro\nPacific/Marquesas\nPacific/Midway\nPacific/Nauru\nPacific/Niue\nPacific/Norfolk\nPacific/Noumea\nPacific/Pago Pago\nPacific/Palau\nPacific/Pitcairn\nPacific/Ponape\nPacific/Port Moresby\nPacific/Rarotonga\nPacific/Saipan\nPacific/Tahiti\nPacific/Tarawa\nPacific/Tongatapu\nPacific/Truk\nPacific/Wake\nPacific/Wallis\nUTC",
+          "val": "Asia/Kolkata",
+          "options": 421,
+          "rect": [
+            305,
+            429,
+            475,
+            44
+          ]
+        },
+        {
+          "label": "Workspace density \nCompact\nComfortable",
+          "val": "compact",
+          "options": 2,
+          "rect": [
+            305,
+            557,
+            475,
+            44
+          ]
+        },
+        {
+          "label": "Rising candle",
+          "val": "#2cd8ae",
+          "rect": [
+            665,
+            631,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Falling candle",
+          "val": "#ea6a80",
+          "rect": [
+            665,
+            673,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Rising comparison candle",
+          "val": "#74a2ff",
+          "rect": [
+            665,
+            715,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Falling comparison candle",
+          "val": "#c393f6",
+          "rect": [
+            665,
+            757,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Preset name",
+          "val": "",
+          "rect": [
+            320,
+            950,
+            193,
+            44
+          ]
+        },
+        {
+          "label": "Import preset JSON",
+          "val": "",
+          "rect": [
+            320,
+            1027,
+            359,
+            44
+          ]
+        },
+        {
+          "label": "Command palette\nCtrl+K\nCtrl+Shift+K\nAlt+K",
+          "val": "Ctrl+K",
+          "options": 3,
+          "rect": [
+            320,
+            1316,
+            445,
+            44
+          ]
+        }
+      ]
+    },
+    "settings-command": {
+      "headings": [
+        "Platform settings",
+        "Application configuration",
+        "Workspace presets",
+        "Preset contains unsupported settings",
+        "Keyboard shortcuts",
+        "Important operational notes"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [],
+      "controls": [
+        {
+          "label": "SEARCH TIMEZONES",
+          "val": "",
+          "rect": [
+            305,
+            338,
+            475,
+            44
+          ]
+        },
+        {
+          "label": "DISPLAY TIMEZONE\nSystem timezone\nAfrica/Abidjan\nAfrica/Accra\nAfrica/Addis Ababa\nAfrica/Algiers\nAfrica/Asmera\nAfrica/Bamako\nAfrica/Bangui\nAfrica/Banjul\nAfrica/Bissau\nAfrica/Blantyre\nAfrica/Brazzaville\nAfrica/Bujumbura\nAfrica/Cairo\nAfrica/Casablanca\nAfrica/Ceuta\nAfrica/Conakry\nAfrica/Dakar\nAfrica/Dar es Salaam\nAfrica/Djibouti\nAfrica/Douala\nAfrica/El Aaiun\nAfrica/Freetown\nAfrica/Gaborone\nAfrica/Harare\nAfrica/Johannesburg\nAfrica/Juba\nAfrica/Kampala\nAfrica/Khartoum\nAfrica/Kigali\nAfrica/Kinshasa\nAfrica/Lagos\nAfrica/Libreville\nAfrica/Lome\nAfrica/Luanda\nAfrica/Lubumbashi\nAfrica/Lusaka\nAfrica/Malabo\nAfrica/Maputo\nAfrica/Maseru\nAfrica/Mbabane\nAfrica/Mogadishu\nAfrica/Monrovia\nAfrica/Nairobi\nAfrica/Ndjamena\nAfrica/Niamey\nAfrica/Nouakchott\nAfrica/Ouagadougou\nAfrica/Porto-Novo\nAfrica/Sao Tome\nAfrica/Tripoli\nAfrica/Tunis\nAfrica/Windhoek\nAmerica/Adak\nAmerica/Anchorage\nAmerica/Anguilla\nAmerica/Antigua\nAmerica/Araguaina\nAmerica/Argentina/La Rioja\nAmerica/Argentina/Rio Gallegos\nAmerica/Argentina/Salta\nAmerica/Argentina/San Juan\nAmerica/Argentina/San Luis\nAmerica/Argentina/Tucuman\nAmerica/Argentina/Ushuaia\nAmerica/Aruba\nAmerica/Asuncion\nAmerica/Bahia\nAmerica/Bahia Banderas\nAmerica/Barbados\nAmerica/Belem\nAmerica/Belize\nAmerica/Blanc-Sablon\nAmerica/Boa Vista\nAmerica/Bogota\nAmerica/Boise\nAmerica/Buenos Aires\nAmerica/Cambridge Bay\nAmerica/Campo Grande\nAmerica/Cancun\nAmerica/Caracas\nAmerica/Catamarca\nAmerica/Cayenne\nAmerica/Cayman\nAmerica/Chicago\nAmerica/Chihuahua\nAmerica/Ciudad Juarez\nAmerica/Coral Harbour\nAmerica/Cordoba\nAmerica/Costa Rica\nAmerica/Coyhaique\nAmerica/Creston\nAmerica/Cuiaba\nAmerica/Curacao\nAmerica/Danmarkshavn\nAmerica/Dawson\nAmerica/Dawson Creek\nAmerica/Denver\nAmerica/Detroit\nAmerica/Dominica\nAmerica/Edmonton\nAmerica/Eirunepe\nAmerica/El Salvador\nAmerica/Fort Nelson\nAmerica/Fortaleza\nAmerica/Glace Bay\nAmerica/Godthab\nAmerica/Goose Bay\nAmerica/Grand Turk\nAmerica/Grenada\nAmerica/Guadeloupe\nAmerica/Guatemala\nAmerica/Guayaquil\nAmerica/Guyana\nAmerica/Halifax\nAmerica/Havana\nAmerica/Hermosillo\nAmerica/Indiana/Knox\nAmerica/Indiana/Marengo\nAmerica/Indiana/Petersburg\nAmerica/Indiana/Tell City\nAmerica/Indiana/Vevay\nAmerica/Indiana/Vincennes\nAmerica/Indiana/Winamac\nAmerica/Indianapolis\nAmerica/Inuvik\nAmerica/Iqaluit\nAmerica/Jamaica\nAmerica/Jujuy\nAmerica/Juneau\nAmerica/Kentucky/Monticello\nAmerica/Kralendijk\nAmerica/La Paz\nAmerica/Lima\nAmerica/Los Angeles\nAmerica/Louisville\nAmerica/Lower Princes\nAmerica/Maceio\nAmerica/Managua\nAmerica/Manaus\nAmerica/Marigot\nAmerica/Martinique\nAmerica/Matamoros\nAmerica/Mazatlan\nAmerica/Mendoza\nAmerica/Menominee\nAmerica/Merida\nAmerica/Metlakatla\nAmerica/Mexico City\nAmerica/Miquelon\nAmerica/Moncton\nAmerica/Monterrey\nAmerica/Montevideo\nAmerica/Montserrat\nAmerica/Nassau\nAmerica/New York\nAmerica/Nome\nAmerica/Noronha\nAmerica/North Dakota/Beulah\nAmerica/North Dakota/Center\nAmerica/North Dakota/New Salem\nAmerica/Ojinaga\nAmerica/Panama\nAmerica/Paramaribo\nAmerica/Phoenix\nAmerica/Port-au-Prince\nAmerica/Port of Spain\nAmerica/Porto Velho\nAmerica/Puerto Rico\nAmerica/Punta Arenas\nAmerica/Rankin Inlet\nAmerica/Recife\nAmerica/Regina\nAmerica/Resolute\nAmerica/Rio Branco\nAmerica/Santarem\nAmerica/Santiago\nAmerica/Santo Domingo\nAmerica/Sao Paulo\nAmerica/Scoresbysund\nAmerica/Sitka\nAmerica/St Barthelemy\nAmerica/St Johns\nAmerica/St Kitts\nAmerica/St Lucia\nAmerica/St Thomas\nAmerica/St Vincent\nAmerica/Swift Current\nAmerica/Tegucigalpa\nAmerica/Thule\nAmerica/Tijuana\nAmerica/Toronto\nAmerica/Tortola\nAmerica/Vancouver\nAmerica/Whitehorse\nAmerica/Winnipeg\nAmerica/Yakutat\nAntarctica/Casey\nAntarctica/Davis\nAntarctica/DumontDUrville\nAntarctica/Macquarie\nAntarctica/Mawson\nAntarctica/McMurdo\nAntarctica/Palmer\nAntarctica/Rothera\nAntarctica/Syowa\nAntarctica/Troll\nAntarctica/Vostok\nArctic/Longyearbyen\nAsia/Aden\nAsia/Almaty\nAsia/Amman\nAsia/Anadyr\nAsia/Aqtau\nAsia/Aqtobe\nAsia/Ashgabat\nAsia/Atyrau\nAsia/Baghdad\nAsia/Bahrain\nAsia/Baku\nAsia/Bangkok\nAsia/Barnaul\nAsia/Beirut\nAsia/Bishkek\nAsia/Brunei\nAsia/Calcutta\nAsia/Chita\nAsia/Colombo\nAsia/Damascus\nAsia/Dhaka\nAsia/Dili\nAsia/Dubai\nAsia/Dushanbe\nAsia/Famagusta\nAsia/Gaza\nAsia/Hebron\nAsia/Hong Kong\nAsia/Hovd\nAsia/Irkutsk\nAsia/Jakarta\nAsia/Jayapura\nAsia/Jerusalem\nAsia/Kabul\nAsia/Kamchatka\nAsia/Karachi\nAsia/Katmandu\nAsia/Khandyga\nAsia/Kolkata\nAsia/Krasnoyarsk\nAsia/Kuala Lumpur\nAsia/Kuching\nAsia/Kuwait\nAsia/Macau\nAsia/Magadan\nAsia/Makassar\nAsia/Manila\nAsia/Muscat\nAsia/Nicosia\nAsia/Novokuznetsk\nAsia/Novosibirsk\nAsia/Omsk\nAsia/Oral\nAsia/Phnom Penh\nAsia/Pontianak\nAsia/Pyongyang\nAsia/Qatar\nAsia/Qostanay\nAsia/Qyzylorda\nAsia/Rangoon\nAsia/Riyadh\nAsia/Saigon\nAsia/Sakhalin\nAsia/Samarkand\nAsia/Seoul\nAsia/Shanghai\nAsia/Singapore\nAsia/Srednekolymsk\nAsia/Taipei\nAsia/Tashkent\nAsia/Tbilisi\nAsia/Tehran\nAsia/Thimphu\nAsia/Tokyo\nAsia/Tomsk\nAsia/Ulaanbaatar\nAsia/Urumqi\nAsia/Ust-Nera\nAsia/Vientiane\nAsia/Vladivostok\nAsia/Yakutsk\nAsia/Yekaterinburg\nAsia/Yerevan\nAtlantic/Azores\nAtlantic/Bermuda\nAtlantic/Canary\nAtlantic/Cape Verde\nAtlantic/Faeroe\nAtlantic/Madeira\nAtlantic/Reykjavik\nAtlantic/South Georgia\nAtlantic/St Helena\nAtlantic/Stanley\nAustralia/Adelaide\nAustralia/Brisbane\nAustralia/Broken Hill\nAustralia/Darwin\nAustralia/Eucla\nAustralia/Hobart\nAustralia/Lindeman\nAustralia/Lord Howe\nAustralia/Melbourne\nAustralia/Perth\nAustralia/Sydney\nEurope/Amsterdam\nEurope/Andorra\nEurope/Astrakhan\nEurope/Athens\nEurope/Belgrade\nEurope/Berlin\nEurope/Bratislava\nEurope/Brussels\nEurope/Bucharest\nEurope/Budapest\nEurope/Busingen\nEurope/Chisinau\nEurope/Copenhagen\nEurope/Dublin\nEurope/Gibraltar\nEurope/Guernsey\nEurope/Helsinki\nEurope/Isle of Man\nEurope/Istanbul\nEurope/Jersey\nEurope/Kaliningrad\nEurope/Kiev\nEurope/Kirov\nEurope/Lisbon\nEurope/Ljubljana\nEurope/London\nEurope/Luxembourg\nEurope/Madrid\nEurope/Malta\nEurope/Mariehamn\nEurope/Minsk\nEurope/Monaco\nEurope/Moscow\nEurope/Oslo\nEurope/Paris\nEurope/Podgorica\nEurope/Prague\nEurope/Riga\nEurope/Rome\nEurope/Samara\nEurope/San Marino\nEurope/Sarajevo\nEurope/Saratov\nEurope/Simferopol\nEurope/Skopje\nEurope/Sofia\nEurope/Stockholm\nEurope/Tallinn\nEurope/Tirane\nEurope/Ulyanovsk\nEurope/Vaduz\nEurope/Vatican\nEurope/Vienna\nEurope/Vilnius\nEurope/Volgograd\nEurope/Warsaw\nEurope/Zagreb\nEurope/Zurich\nIndian/Antananarivo\nIndian/Chagos\nIndian/Christmas\nIndian/Cocos\nIndian/Comoro\nIndian/Kerguelen\nIndian/Mahe\nIndian/Maldives\nIndian/Mauritius\nIndian/Mayotte\nIndian/Reunion\nPacific/Apia\nPacific/Auckland\nPacific/Bougainville\nPacific/Chatham\nPacific/Easter\nPacific/Efate\nPacific/Enderbury\nPacific/Fakaofo\nPacific/Fiji\nPacific/Funafuti\nPacific/Galapagos\nPacific/Gambier\nPacific/Guadalcanal\nPacific/Guam\nPacific/Honolulu\nPacific/Kiritimati\nPacific/Kosrae\nPacific/Kwajalein\nPacific/Majuro\nPacific/Marquesas\nPacific/Midway\nPacific/Nauru\nPacific/Niue\nPacific/Norfolk\nPacific/Noumea\nPacific/Pago Pago\nPacific/Palau\nPacific/Pitcairn\nPacific/Ponape\nPacific/Port Moresby\nPacific/Rarotonga\nPacific/Saipan\nPacific/Tahiti\nPacific/Tarawa\nPacific/Tongatapu\nPacific/Truk\nPacific/Wake\nPacific/Wallis\nUTC",
+          "val": "Asia/Kolkata",
+          "options": 421,
+          "rect": [
+            305,
+            429,
+            475,
+            44
+          ]
+        },
+        {
+          "label": "Workspace density \nCompact\nComfortable",
+          "val": "compact",
+          "options": 2,
+          "rect": [
+            305,
+            557,
+            475,
+            44
+          ]
+        },
+        {
+          "label": "Rising candle",
+          "val": "#2cd8ae",
+          "rect": [
+            665,
+            631,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Falling candle",
+          "val": "#ea6a80",
+          "rect": [
+            665,
+            673,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Rising comparison candle",
+          "val": "#74a2ff",
+          "rect": [
+            665,
+            715,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Falling comparison candle",
+          "val": "#c393f6",
+          "rect": [
+            665,
+            757,
+            40,
+            32
+          ]
+        },
+        {
+          "label": "Preset name",
+          "val": "",
+          "rect": [
+            320,
+            950,
+            193,
+            44
+          ]
+        },
+        {
+          "label": "Import preset JSON",
+          "val": "",
+          "rect": [
+            320,
+            1027,
+            359,
+            44
+          ]
+        },
+        {
+          "label": "Command palette\nCtrl+K\nCtrl+Shift+K\nAlt+K",
+          "val": "Ctrl+K",
+          "options": 3,
+          "rect": [
+            320,
+            1316,
+            445,
+            44
+          ]
+        }
+      ]
+    },
+    "chart-layout-menu": {
+      "headings": [
+        "Market Terminal",
+        "Loading candles",
+        "Bar Replay",
+        "Indicator Library",
+        "Sessions · Asia/Kolkata",
+        "Level 2 Depth Ladder EURUSD",
+        "Evidence",
+        "Provenance",
+        "Journal"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [
+        [
+          "",
+          [
+            478,
+            69,
+            380,
+            353
+          ]
+        ],
+        [
+          "terminal-chart-zone",
+          [
+            60,
+            196,
+            957,
+            387
+          ]
+        ],
+        [
+          "primary-chart",
+          [
+            109,
+            197,
+            907,
+            385
+          ]
+        ],
+        [
+          "terminal-dock",
+          [
+            1035,
+            88,
+            318,
+            990
+          ]
+        ]
+      ],
+      "controls": [
+        {
+          "label": "Primary instrument",
+          "val": "EURUSD",
+          "options": 1,
+          "rect": [
+            120,
+            94,
+            99,
+            23
+          ]
+        },
+        {
+          "label": "Choose drawing tool",
+          "rect": [
+            68,
+            259,
+            34,
+            43
+          ]
+        },
+        {
+          "label": "Market data source",
+          "val": "MT5",
+          "options": 5,
+          "rect": [
+            784,
+            631,
+            140,
+            44
+          ]
+        },
+        {
+          "label": "Chart layout",
+          "val": "1",
+          "options": 4,
+          "rect": [
+            928,
+            631,
+            54,
+            44
+          ]
+        },
+        {
+          "label": "Search broker symbols",
+          "val": "",
+          "rect": [
+            676,
+            718,
+            187,
+            38
+          ]
+        },
+        {
+          "label": "Broker instrument",
+          "val": "EURUSD",
+          "options": 1,
+          "rect": [
+            884,
+            715,
+            120,
+            44
+          ]
+        },
+        {
+          "label": "Drawing toolbox",
+          "rect": [
+            1050,
+            360,
+            288,
+            28
+          ]
+        },
+        {
+          "label": "SMT comparison",
+          "val": "GBPUSD",
+          "options": 4,
+          "rect": [
+            1162,
+            454,
+            70,
+            34
+          ]
+        },
+        {
+          "label": "Mark SMT",
+          "val": "on",
+          "rect": [
+            1069,
+            501,
+            13,
+            34
+          ]
+        },
+        {
+          "label": "SMT rules",
+          "rect": [
+            1172,
+            519,
+            58,
+            28
+          ]
+        },
+        {
+          "label": "Background SMT",
+          "rect": [
+            1080,
+            645,
+            100,
+            28
+          ]
+        },
+        {
+          "label": "Data Trust · Unavailable",
+          "rect": [
+            1064,
+            818,
+            260,
+            28
+          ]
+        }
+      ]
+    },
+    "chart-splitter": {
+      "headings": [
+        "Market Terminal",
+        "Bar Replay",
+        "Indicator Library",
+        "Sessions · Asia/Kolkata",
+        "Level 2 Depth Ladder EURUSD",
+        "Evidence",
+        "Provenance",
+        "Journal"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [
+        [
+          "terminal-chart-zone",
+          [
+            60,
+            212,
+            973,
+            370
+          ]
+        ],
+        [
+          "primary-chart",
+          [
+            109,
+            213,
+            923,
+            368
+          ]
+        ],
+        [
+          "terminal-dock",
+          [
+            1051,
+            88,
+            302,
+            1063
+          ]
+        ]
+      ],
+      "controls": [
+        {
+          "label": "Primary instrument",
+          "val": "EURUSD",
+          "options": 101,
+          "rect": [
+            120,
+            95,
+            133,
+            22
+          ]
+        },
+        {
+          "label": "Choose drawing tool",
+          "rect": [
+            68,
+            275,
+            34,
+            43
+          ]
+        },
+        {
+          "label": "Comparison placement",
+          "val": "Overlay",
+          "options": 2,
+          "rect": [
+            427,
+            295,
+            109,
+            28
+          ]
+        },
+        {
+          "label": "Market data source",
+          "val": "MT5",
+          "options": 5,
+          "rect": [
+            803,
+            631,
+            140,
+            44
+          ]
+        },
+        {
+          "label": "Chart layout",
+          "val": "1",
+          "options": 4,
+          "rect": [
+            947,
+            631,
+            55,
+            44
+          ]
+        },
+        {
+          "label": "Search broker symbols",
+          "val": "",
+          "rect": [
+            685,
+            718,
+            194,
+            38
+          ]
+        },
+        {
+          "label": "Broker instrument",
+          "val": "EURUSD",
+          "options": 101,
+          "rect": [
+            900,
+            715,
+            120,
+            44
+          ]
+        },
+        {
+          "label": "Indicator",
+          "val": "none",
+          "options": 18,
+          "rect": [
+            1137,
+            641,
+            198,
+            34
+          ]
+        },
+        {
+          "label": "Indicator library",
+          "rect": [
+            1094,
+            706,
+            100,
+            28
+          ]
+        },
+        {
+          "label": "Sessions · Asia/Kolkata",
+          "rect": [
+            88,
+            743,
+            516,
+            28
+          ]
+        },
+        {
+          "label": "Drawing toolbox (0)",
+          "rect": [
+            1066,
+            360,
+            272,
+            28
+          ]
+        },
+        {
+          "label": "SMT comparison",
+          "val": "GBPUSD",
+          "options": 136,
+          "rect": [
+            1185,
+            454,
+            109,
+            34
+          ]
+        },
+        {
+          "label": "Mark SMT",
+          "val": "on",
+          "rect": [
+            1085,
+            501,
+            13,
+            34
+          ]
+        },
+        {
+          "label": "SMT rules",
+          "rect": [
+            1192,
+            519,
+            64,
+            28
+          ]
+        },
+        {
+          "label": "Background SMT",
+          "rect": [
+            1096,
+            645,
+            108,
+            28
+          ]
+        },
+        {
+          "label": "Data Trust · Unverified coverage",
+          "rect": [
+            1080,
+            868,
+            244,
+            28
+          ]
+        }
+      ]
+    },
+    "chart-drawing-menu": {
+      "headings": [
+        "Market Terminal",
+        "Bar Replay",
+        "Indicator Library",
+        "Sessions · Asia/Kolkata",
+        "Level 2 Depth Ladder EURUSD",
+        "Evidence",
+        "Provenance",
+        "Journal"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [
+        [
+          "terminal-chart-zone",
+          [
+            60,
+            212,
+            973,
+            370
+          ]
+        ],
+        [
+          "primary-chart",
+          [
+            109,
+            213,
+            923,
+            368
+          ]
+        ],
+        [
+          "terminal-dock",
+          [
+            1051,
+            88,
+            302,
+            1063
+          ]
+        ]
+      ],
+      "controls": [
+        {
+          "label": "Primary instrument",
+          "val": "EURUSD",
+          "options": 101,
+          "rect": [
+            120,
+            95,
+            133,
+            22
+          ]
+        },
+        {
+          "label": "Choose drawing tool",
+          "rect": [
+            68,
+            275,
+            34,
+            43
+          ]
+        },
+        {
+          "label": "Comparison placement",
+          "val": "Overlay",
+          "options": 2,
+          "rect": [
+            427,
+            295,
+            109,
+            28
+          ]
+        },
+        {
+          "label": "Market data source",
+          "val": "MT5",
+          "options": 5,
+          "rect": [
+            803,
+            631,
+            140,
+            44
+          ]
+        },
+        {
+          "label": "Chart layout",
+          "val": "1",
+          "options": 4,
+          "rect": [
+            947,
+            631,
+            55,
+            44
+          ]
+        },
+        {
+          "label": "Search broker symbols",
+          "val": "",
+          "rect": [
+            685,
+            718,
+            194,
+            38
+          ]
+        },
+        {
+          "label": "Broker instrument",
+          "val": "EURUSD",
+          "options": 101,
+          "rect": [
+            900,
+            715,
+            120,
+            44
+          ]
+        },
+        {
+          "label": "Indicator",
+          "val": "none",
+          "options": 18,
+          "rect": [
+            1137,
+            641,
+            198,
+            34
+          ]
+        },
+        {
+          "label": "Indicator library",
+          "rect": [
+            1094,
+            706,
+            100,
+            28
+          ]
+        },
+        {
+          "label": "Sessions · Asia/Kolkata",
+          "rect": [
+            88,
+            743,
+            516,
+            28
+          ]
+        },
+        {
+          "label": "Drawing toolbox (0)",
+          "rect": [
+            1066,
+            360,
+            272,
+            28
+          ]
+        },
+        {
+          "label": "SMT comparison",
+          "val": "GBPUSD",
+          "options": 136,
+          "rect": [
+            1185,
+            454,
+            109,
+            34
+          ]
+        },
+        {
+          "label": "Mark SMT",
+          "val": "on",
+          "rect": [
+            1085,
+            501,
+            13,
+            34
+          ]
+        },
+        {
+          "label": "SMT rules",
+          "rect": [
+            1192,
+            519,
+            64,
+            28
+          ]
+        },
+        {
+          "label": "Background SMT",
+          "rect": [
+            1096,
+            645,
+            108,
+            28
+          ]
+        },
+        {
+          "label": "Data Trust · Unverified coverage",
+          "rect": [
+            1080,
+            868,
+            244,
+            28
+          ]
+        }
+      ]
+    },
+    "plan-builder": {
+      "headings": [
+        "Trade planner",
+        "Your trade log",
+        "New trade hypothesis"
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "bodyWidth": 1366,
+      "chart": [],
+      "controls": [
+        {
+          "label": "Guided planner",
+          "val": "on",
+          "rect": [
+            717,
+            167,
+            17,
+            17
+          ]
+        },
+        {
+          "label": "INSTRUMENT\nEURUSD\nGBPUSD\nUSDJPY\nXAUUSD",
+          "val": "EURUSD",
+          "options": 4,
+          "rect": [
+            713,
+            287,
+            200,
+            44
+          ]
+        },
+        {
+          "label": "DIRECTION\nBUY\nSELL",
+          "val": "BUY",
+          "options": 2,
+          "rect": [
+            927,
+            287,
+            200,
+            44
+          ]
+        },
+        {
+          "label": "TIMEFRAME\nM1\nM3\nM5\nM15\nM30\nH1\nH4\nD1",
+          "val": "M5",
+          "options": 8,
+          "rect": [
+            1140,
+            287,
+            200,
+            44
+          ]
+        },
+        {
+          "label": "STRATEGY / MODEL",
+          "val": "CRT / Market Structure",
+          "rect": [
+            713,
+            368,
+            307,
+            44
+          ]
+        },
+        {
+          "label": "SESSION\nASIA\nLONDON\nNEW_YORK\nOTHER",
+          "val": "LONDON",
+          "options": 4,
+          "rect": [
+            1034,
+            368,
+            307,
+            44
+          ]
+        },
+        {
+          "label": "ENTRY",
+          "val": "",
+          "rect": [
+            713,
+            1372,
+            200,
+            44
+          ]
+        },
+        {
+          "label": "STOP",
+          "val": "",
+          "rect": [
+            927,
+            1372,
+            200,
+            44
+          ]
+        },
+        {
+          "label": "TARGET",
+          "val": "",
+          "rect": [
+            1140,
+            1372,
+            200,
+            44
+          ]
+        },
+        {
+          "label": "EQUITY USD",
+          "val": "10000",
+          "rect": [
+            713,
+            1452,
+            200,
+            44
+          ]
+        },
+        {
+          "label": "RISK % (MAX 2)",
+          "val": "0.5",
+          "rect": [
+            927,
+            1452,
+            200,
+            44
+          ]
+        },
+        {
+          "label": "PIP VALUE / LOT USD",
+          "val": "10",
+          "rect": [
+            1140,
+            1452,
+            200,
+            44
+          ]
+        }
+      ]
+    }
+  },
+  "errors": [
+    [
+      "settings-apply",
+      "TimeoutError: locator.inputValue: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Workspace density', { exact: true })\u001b[22m\n"
+    ],
+    [
+      "settings-preset-reset",
+      "TimeoutError: locator.inputValue: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Workspace density', { exact: true })\u001b[22m\n"
+    ],
+    [
+      "chart-dock-left",
+      "TimeoutError: locator.click: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Dock inspector left', exact: true })\u001b[22m\n"
+    ],
+    [
+      "chart-collapse",
+      "TimeoutError: locator.click: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Collapse inspector', exact: true })\u001b[22m\n"
+    ],
+    [
+      "chart-restore",
+      "TimeoutError: locator.click: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Restore inspector', exact: true })\u001b[22m\n"
+    ]
+  ],
+  "settings": {
+    "preset": [
+      {
+        "version": 1,
+        "name": "UI audit test",
+        "preferences": {
+          "indicator-period": "",
+          "candles-up": "#2cd8ae",
+          "link-zoom": "off",
+          "forex-symbol": "EURUSD",
+          "broker-symbol": "EURUSD",
+          "source": "MT5",
+          "smt-tolerance": "0.5",
+          "show-smt": "on",
+          "comparison-placement": "Overlay",
+          "link-replay": "on",
+          "comparison-up": "#74a2ff",
+          "smt-confirmation": "1",
+          "chart-views": "1",
+          "drawing-color-4": "#55d9b5",
+          "smt-width": "3",
+          "link-timeframe": "off",
+          "drawing-color-3": "#55d9b5",
+          "drawing-color-primary": "#55d9b5",
+          "indicators-v1": "[]",
+          "candles-down": "#ea6a80",
+          "comparison-down": "#c393f6",
+          "link-range": "off",
+          "drawing-color-2": "#55d9b5",
+          "link-crosshair": "off",
+          "timezone": "Asia/Kolkata",
+          "analytical-timing": "LEGACY_RESEARCH",
+          "timeframe": "M5",
+          "indicator": "none",
+          "link-instrument": "off",
+          "drawing-snap": "off",
+          "smt-alignment": "0",
+          "chart-comparison": "auto",
+          "command-shortcut": "Ctrl+K",
+          "indicators-v1-view-2": "[]",
+          "indicators-v1-view-3": "[]",
+          "indicators-v1-view-4": "[]"
+        }
+      }
+    ],
+    "invalid": "Preset contains unsupported settings",
+    "commandAfterEscape": 0,
+    "dockBefore": "320",
+    "dockAfter": "304"
+  }
+}

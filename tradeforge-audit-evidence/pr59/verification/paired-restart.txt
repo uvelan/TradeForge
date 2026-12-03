@@ -1,0 +1,58 @@
+
+> e2e
+> playwright test --config playwright.comparison.config.ts --retries=0 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-u_nxyqu6
+
+[WebServer] INFO:     Started server process [32552]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8514 (Press CTRL+C to quit)
+[WebServer] (node:29120) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:28184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 comparison-e2e\recorded-pair.spec.ts:14:1 › verified local M5 comparison follows the selected instruments and frozen cutoff (1.5m)
+
+
+  1) comparison-e2e\recorded-pair.spec.ts:14:1 › verified local M5 comparison follows the selected instruments and frozen cutoff 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: page.waitForResponse: Test timeout of 90000ms exceeded.
+
+      66 |   }
+      67 |   function nextArchive(symbol:SymbolName){
+    > 68 |     return page.waitForResponse(r=>{
+         |                 ^
+      69 |       const url=new URL(r.url());
+      70 |       return url.pathname.endsWith('/market/candles') && url.searchParams.get('symbol')===symbol
+      71 |         && url.searchParams.get('source')===source && url.searchParams.get('timeframe')==='M5' && url.searchParams.get('limit')==='600';
+        at nextArchive (K:\Projects\TradeForge\frontend\comparison-e2e\recorded-pair.spec.ts:68:17)
+        at K:\Projects\TradeForge\frontend\comparison-e2e\recorded-pair.spec.ts:82:20
+
+    Error Context: C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-u_nxyqu6\recorded-pair-verified-loc-7b04b-struments-and-frozen-cutoff\error-context.md
+
+  1 failed
+    comparison-e2e\recorded-pair.spec.ts:14:1 › verified local M5 comparison follows the selected instruments and frozen cutoff 
+Traceback (most recent call last):
+  File "K:\Projects\TradeForge\tradeforge-audit-evidence\coordinator\run_journey.py", line 22, in <module>
+    runpy.run_module(module, run_name="__main__")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 234, in run_module
+  File "<frozen runpy>", line 88, in _run_code
+  File "K:\Projects\TradeForge\scripts\verify_paired_snapshot_restart.py", line 34, in <module>
+    main()
+    ~~~~^^
+  File "K:\Projects\TradeForge\scripts\verify_paired_snapshot_restart.py", line 22, in main
+    subprocess.run([npm, "run", "e2e", "--", "--config", "playwright.comparison.config.ts", "--retries=0"],
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   cwd=frontend, env={**env, "TRADEFORGE_PAIR_REOPEN": phase}, check=True)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\Projects\TradeForge\tradeforge-audit-evidence\coordinator\run_journey.py", line 18, in isolated_run
+    return original_run(args, *pos, **kw)
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Program Files\\nodejs\\npm.cmd', 'run', 'e2e', '--', '--config', 'playwright.comparison.config.ts', '--retries=0', '--output', 'C:\\Users\\Uday\\AppData\\Local\\Temp\\tradeforge-audit-browser-results-u_nxyqu6']' returned non-zero exit status 1.

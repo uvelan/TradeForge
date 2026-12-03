@@ -33,8 +33,14 @@ export function BoundFields({label,value,onChange,frame}:{label:string;value:Bou
 
 function setting(name:string,schema:SchemaField,value:Scalar,onChange:(value:Scalar)=>void){
   const field=schema.anyOf?.find(option=>option.type!=='null')??schema;
-  if(field.enum)return <Choice label={name} value={typeof value==='string'?value:''} options={field.enum}
-    blank={schema.anyOf?'Unspecified':undefined} onChange={next=>onChange(next||null)}/>;
+  const options=field.const!==undefined?[field.const]:field.enum;
+  const unsupported=options&&!options.some(option=>option===value)&&!(value==null&&schema.anyOf);
+  if(options)return <label>{name}<select value={unsupported?'__unsupported__':String(value??'')} disabled={field.const!==undefined&&value===field.const}
+    onChange={event=>onChange(options.find(option=>String(option)===event.target.value)??null)}>
+    {unsupported&&<option value="__unsupported__" disabled>{String(value)} (unsupported)</option>}
+    {schema.anyOf&&<option value="">Unspecified</option>}
+    {options.map(option=><option key={String(option)} value={String(option)}>{String(option)}</option>)}
+  </select></label>;
   if(field.type==='boolean')return <label>{name}<input type="checkbox" checked={value===true} onChange={event=>onChange(event.target.checked)}/></label>;
   if(field.type==='integer'||field.type==='number')return <NumberField label={name} value={typeof value==='number'?value:null}
     min={field.minimum??field.exclusiveMinimum} max={field.maximum} step={field.type==='integer'?1:'any'} onChange={onChange}/>;

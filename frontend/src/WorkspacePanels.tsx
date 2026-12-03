@@ -2,15 +2,9 @@ import {createContext,useCallback,useContext,useEffect,useMemo,useRef,useState,t
 import {createPortal} from 'react-dom';
 import {PanelLeft,PanelRight,RotateCcw} from 'lucide-react';
 import {useWorkspacePreference} from './useWorkspacePreference';
-import {clampDockWidth,getDockBounds,normalizeDockSide,stepDockWidthForKey,type DockSide} from './workspaceLayout';
+import {clampDockWidth,getDockBounds,normalizeDockSide,stepDockWidthForKey,workspacePanels,type DockSide} from './workspaceLayout';
 
-type Panel = 'watchlist' | 'toolbar' | 'inspector' | 'tools';
-const panels = {
-  watchlist: {label:'Watchlist', sizes:['160','220','280','340']},
-  toolbar: {label:'Toolbar', sizes:['72','112','152','192']},
-  inspector: {label:'Evidence Inspector', sizes:['180','280','380','480']},
-  tools: {label:'Chart tools', sizes:['44','56','68','80']},
-};
+type Panel = keyof typeof workspacePanels;
 
 const DOCK_WIDTH_KEY = 'tradeforge.workspace.dock-width';
 
@@ -44,7 +38,7 @@ type WorkspaceDockContextValue = {
 const WorkspaceDockContext = createContext<WorkspaceDockContextValue | null>(null);
 
 function usePanel(id:Panel) {
-  const {label,sizes} = panels[id];
+  const {label,sizes} = workspacePanels[id];
   const [size,setSize] = useWorkspacePreference('panel-'+id+'-size','auto',['auto', ...sizes]);
   const [state,setState] = useWorkspacePreference('panel-'+id,'shown',['shown','collapsed']);
   return {id,label,sizes,size,setSize,state,setState};
@@ -81,7 +75,6 @@ function PanelControls({items,dockControls}:{
             <option value="left">Left</option>
           </select></label>
         </fieldset>}
-      </div></details>
     {dockControls&&<div className="workspace-dock-controls" role="group" aria-label="Desktop panel controls">
       <button type="button" className="small-tool" aria-label="Dock inspector left"
         aria-pressed={dockControls.dockSide==='left'}
@@ -93,6 +86,7 @@ function PanelControls({items,dockControls}:{
         onClick={dockControls.toggleCollapsed}>{dockControls.collapsed?'Restore inspector':'Collapse inspector'}</button>
       <button type="button" className="small-tool" onClick={dockControls.resetLayout}><RotateCcw size={13}/> Reset layout</button>
     </div>}
+      </div></details>
   </div>;
   return host?createPortal(controls,host):controls;
 }
@@ -163,7 +157,7 @@ export function WorkspacePanels({children,inspectorOnly=false}:{children:ReactNo
 
   useEffect(() => {
     const measure = () => {
-      const w = rootRef.current?.clientWidth || window.innerWidth;
+      const w = rootRef.current?.clientWidth ?? window.innerWidth;
       if (w > 0) setContainerWidth(w);
     };
     measure();

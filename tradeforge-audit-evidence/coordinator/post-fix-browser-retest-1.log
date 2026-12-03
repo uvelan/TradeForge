@@ -1,0 +1,21 @@
+
+> e2e
+> playwright test --grep inspects and restores the selected frozen candle|100 StrictMode chart navigation cycles|structure replay paints CHOCH --timeout=75000 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-confirmed-regressions-4484 --reporter=list
+
+[WebServer] INFO:     Started server process [34216]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8484 (Press CTRL+C to quit)
+[WebServer] (node:34728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:27532) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 e2e\archive-replay.spec.ts:78:1 › inspects and restores the selected frozen candle without exposing out-of-cutoff bars (7.7s)
+U01 soak {"completed":100,"baseline":{"1":{"charts":1,"subscriptions":3,"observers":9,"listeners":14,"timers":0,"frames":0},"2":{"charts":2,"subscriptions":6,"observers":18,"listeners":27,"timers":0,"frames":0},"4":{"charts":4,"subscriptions":12,"observers":36,"listeners":53,"timers":0,"frames":0}},"away":{"charts":0,"subscriptions":0,"observers":0,"listeners":0,"timers":0,"frames":0},"final":{"charts":1,"subscriptions":3,"observers":9,"listeners":14,"timers":0,"frames":0},"created":688,"disposed":687,"errors":[]}
+  ok 2 e2e\chart-workspace.spec.ts:29:1 › 100 StrictMode chart navigation cycles (2.4m)
+  ok 3 e2e\indicator-engine.spec.ts:163:1 › structure replay paints CHOCH at the confirming step and removes it on rewind (6.0s)
+
+  3 passed (2.8m)

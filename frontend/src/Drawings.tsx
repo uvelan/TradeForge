@@ -1,4 +1,9 @@
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {
+  ArrowDownRight, ArrowUpRight, ChevronDown, Circle, Clock3, Eye, EyeOff, GitBranch,
+  Layers, Lock, Minus, MoveHorizontal, MoveVertical, PencilLine, Redo2, Ruler,
+  ScanLine, Square, SquareDashed, Target, Trash2, TrendingUp, Undo2,
+} from 'lucide-react';
 import type {IChartApi,IPrimitivePaneRenderer,PrimitiveHoveredItem,ISeriesApi,ISeriesPrimitive,Time,UTCTimestamp} from 'lightweight-charts';
 import {useWorkspacePreference} from './useWorkspacePreference';
 import {api,ApiError} from './api';
@@ -12,6 +17,25 @@ export const tools={
   session:['Session high/low',2],liquidity:['Liquidity zone',2],fvg:['Manual FVG zone',2],smt:['Manual SMT connector',2],measure:['Measurement',2],
 } as const;
 export type DrawingTool=keyof typeof tools;
+export const drawingToolGroups = [
+  {label:'Annotate', tools:['text','measure']},
+  {label:'Trade levels', tools:['entry','stop','target','risk-reward']},
+  {label:'Zones', tools:['liquidity','smt','rectangle','fvg','session']},
+  {label:'Lines and ranges', tools:['horizontal','vertical','trend','ray','fib','price-range','time-range']},
+] as const satisfies readonly {label:string;tools:readonly DrawingTool[]}[];
+
+const drawingToolIcons = {
+  text:PencilLine,measure:Ruler,entry:ScanLine,stop:Circle,target:Target,'risk-reward':ArrowUpRight,
+  liquidity:SquareDashed,smt:GitBranch,rectangle:Square,fvg:Layers,session:Clock3,
+  horizontal:Minus,vertical:MoveVertical,trend:TrendingUp,ray:ArrowDownRight,fib:Layers,
+  'price-range':MoveVertical,'time-range':MoveHorizontal,
+} satisfies Record<DrawingTool,typeof Square>;
+
+export function DrawingToolIcon({tool,size=16}:{tool:DrawingTool;size?:number}) {
+  const Icon=drawingToolIcons[tool];
+  return <Icon aria-hidden="true" className={`drawing-tool-icon drawing-tool-icon-${tool}`} size={size}/>;
+}
+
 export type Anchor={time:number;price:string};
 export type Drawing={
   id:string;kind:DrawingTool;anchors:Anchor[];label:string;color:string;visible:boolean;locked:boolean;created_at:number;updated_at:number;
@@ -254,62 +278,102 @@ export function drawingChartProps(book:DrawingBook,digits:number,active:boolean,
   };
 }
 
-export function DrawingToolbox({book,destination}: {book:DrawingBook;destination?:string}) {
+export function DrawingToolbox({book,destination,onPlacement}: {
+  book:DrawingBook;destination?:string;onPlacement:(keyboard:boolean)=>void
+}) {
   const [tool,setTool]=useWorkspacePreference<DrawingTool>('drawing-tool','trend',Object.keys(tools) as DrawingTool[]);
   const [expanded,setExpanded]=useWorkspacePreference("drawing-toolbox","closed",["open","closed"]);
   const item=book.items.find(drawing=>drawing.id===book.selected);
   const [draft,setDraft]=useState<{id:string;label:string;color:string}>();
   const options=draft?.id===item?.id?draft:undefined;
   const blocked=book.saving||book.conflict||!book.current;
-  const update=(changes:Partial<Drawing>)=>{
-    if(item&&book.current)void book.save(book.current.items.map(drawing=>drawing.id===item.id?
-      {...drawing,...changes,updated_at:now()}:drawing));
+  const update=(drawing:Drawing,changes:Partial<Drawing>)=>{
+    if(book.current)void book.save(book.current.items.map(current=>current.id===drawing.id?
+      {...current,...changes,updated_at:now()}:current));
   };
-  return <details className="data-trust" open={expanded==="open"} onToggle={e=>setExpanded(e.currentTarget.open?"open":"closed")}><summary>Drawing toolbox {book.current?`(${book.items.length})`:''}{destination&&<small className="muted"> · {destination}</small>}</summary>
+  const remove=(drawing:Drawing)=>{
+    if(!book.current||drawing.locked)return;
+    void book.save(book.current.items.filter(current=>current.id!==drawing.id));
+    if(drawing.id===book.selected)book.setSelected('');
+  };
+  const select=(id:string)=>{book.setSelected(id);setDraft(undefined);};
+  return <details className="data-trust drawing-toolbox" open={expanded==="open"} onToggle={e=>setExpanded(e.currentTarget.open?"open":"closed")}>
+    <summary>Drawing toolbox{book.current?` (${book.items.length})`:''}{destination&&<small className="muted"> · {destination}</small>}</summary>
     {book.error&&<p role="alert">{book.error} <button className="small-tool" disabled={book.saving} onClick={book.reload}>Reload drawings</button></p>}
     {book.interaction.mode==='navigate'&&book.interaction.notice&&<p role="status">{book.interaction.notice}</p>}
     {!book.current&&!book.error&&<p role="status">Loading drawings</p>}
-    <div className="research-controls">
-      <label>Drawing tool<select aria-label="Drawing tool" value={tool} onChange={event=>setTool(event.target.value as DrawingTool)}>
-        {Object.entries(tools).map(([value,[label]])=><option key={value} value={value}>{label}</option>)}
-      </select></label>
-      <button className="small-tool" disabled={blocked||book.current?.items.length===100} onClick={()=>book.begin(tool)}>Draw</button>
-      <label>New drawing color <input type="color" value={book.color} onChange={e=>book.setColor(e.target.value)}/></label>
-      <label><input type="checkbox" checked={book.snap} onChange={event=>book.setSnap(event.target.checked)}/> Snap to wick</label>
+    <div className="drawing-tool-controls">
+      <label className="drawing-tool-selector">
+        <span>Drawing tool selector</span>
+        <span className="drawing-select-control">
+          <DrawingToolIcon tool={tool} size={19}/>
+          <select aria-label="Drawing tool" value={tool} onChange={event=>setTool(event.target.value as DrawingTool)}>
+            {drawingToolGroups.map(group=><optgroup key={group.label} label={group.label}>
+              {group.tools.map(value=><option key={value} value={value}>{tools[value][0]}</option>)}
+            </optgroup>)}
+          </select>
+          <ChevronDown size={14} aria-hidden="true"/>
+        </span>
+      </label>
+      <div className="drawing-style-controls" role="group" aria-label="Styling">
+        <span>Styling</span>
+        <div>
+          <input className="drawing-color" aria-label="New drawing color" type="color" value={book.color} onChange={e=>book.setColor(e.target.value)}/>
+          <label className="drawing-snap"><input type="checkbox" checked={book.snap} onChange={event=>book.setSnap(event.target.checked)}/> Snap to wick</label>
+        </div>
+      </div>
+      <button className="small-tool drawing-start" disabled={blocked||book.current?.items.length===100}
+        onClick={event=>{book.begin(tool);onPlacement(event.detail===0);}}>Draw</button>
       {book.edit&&<button className="small-tool" onClick={()=>book.setEdit(undefined)}>Cancel drawing</button>}
-      <button className="small-tool" disabled={blocked||!book.canUndo}
-        onClick={()=>void book.save(book.history.undo.at(-1)!,'undo')}>Undo drawing edit</button>
-      <button className="small-tool" disabled={blocked||!book.canRedo}
-        onClick={()=>void book.save(book.history.redo.at(-1)!,'redo')}>Redo drawing edit</button>
+    </div>
+    <div className="drawing-layers">
+      <h3>Active Layers</h3>
+      {book.items.length>0?<ul className="drawing-layer-list">
+        {book.items.map(drawing=>{
+          const name=drawing.label||tools[drawing.kind][0];
+          const selected=drawing.id===book.selected;
+          const Visibility=drawing.visible?Eye:EyeOff;
+          return <li key={drawing.id} className={selected?'selected':undefined}>
+            <button type="button" className="drawing-layer-name" data-drawing-id={drawing.id} title={`${name} · ${drawing.anchors[0].price}`}
+              aria-pressed={selected} onClick={()=>select(selected?'':drawing.id)}>
+              {drawing.locked&&<Lock size={13} aria-hidden="true"/>}<span>{name}</span>
+            </button>
+            <button type="button" className="drawing-layer-action" disabled={blocked} aria-label={`${drawing.visible?'Hide':'Show'} layer ${name}`}
+              onClick={()=>update(drawing,{visible:!drawing.visible})}><Visibility size={16} aria-hidden="true"/></button>
+            <button type="button" className="drawing-layer-action" disabled={blocked||drawing.locked} aria-label={`Delete layer ${name}`}
+              onClick={()=>remove(drawing)}><Trash2 size={16} aria-hidden="true"/></button>
+          </li>;
+        })}
+      </ul>:book.current&&<p className="drawing-layers-empty">No drawings on this pane</p>}
+      <div className="drawing-history">
+        <button type="button" className="small-tool" aria-label="Undo drawing edit" disabled={blocked||!book.canUndo}
+          onClick={()=>void book.save(book.history.undo.at(-1)!,'undo')}><Undo2 size={16} aria-hidden="true"/> Undo</button>
+        <button type="button" className="small-tool" aria-label="Redo drawing edit" disabled={blocked||!book.canRedo}
+          onClick={()=>void book.save(book.history.redo.at(-1)!,'redo')}><Redo2 size={16} aria-hidden="true"/> Redo</button>
+      </div>
+    </div>
+    {book.items.length>0&&<div className="drawing-manage">
       <button className="small-tool" disabled={blocked||!book.items.some(drawing=>!drawing.locked)} onClick={()=>{
         if(book.current&&window.confirm('Remove all available unlocked drawings?'))void book.save(book.current.items.filter(drawing=>drawing.locked||!book.eligible(drawing.anchors)));
       }}>Clear drawings</button>
-    </div>
-    {Boolean(book.items.length)&&<label className="field">Select drawing<select value={book.selected}
-      onChange={event=>{book.setSelected(event.target.value);setDraft(undefined);}}>
-      <option value="">Choose drawing</option>{book.items.map(drawing=>
-        <option key={drawing.id} value={drawing.id}>{drawing.label||tools[drawing.kind][0]} · {drawing.anchors[0].price}{drawing.locked?' · locked':''}</option>)}
-    </select></label>}
+    </div>}
     {item&&<div className="research-controls">
       <label>Label<input value={options?.label??item.label} maxLength={120} disabled={item.locked}
         onChange={event=>setDraft({id:item.id,color:options?.color??item.color,label:event.target.value})}/></label>
       <label>Color<input type="color" value={options?.color??item.color} disabled={item.locked}
         onChange={event=>setDraft({id:item.id,color:event.target.value,label:options?.label??item.label})}/></label>
-      <button className="small-tool" disabled={blocked||item.locked||!options} onClick={()=>{update({label:options?.label,color:options?.color});setDraft(undefined);}}>Save style</button>
-      <button className="small-tool" disabled={blocked} onClick={()=>update({visible:!item.visible})}>{item.visible?'Hide':'Show'}</button>
-      <button className="small-tool" disabled={blocked} onClick={()=>update({locked:!item.locked})}>{item.locked?'Unlock':'Lock'}</button>
-      <button className="small-tool" disabled={blocked||item.locked} onClick={()=>book.setEdit({kind:item.kind,anchors:[],item,mode:'move'})}>Move drawing</button>
+      <button className="small-tool" disabled={blocked||item.locked||!options} onClick={()=>{update(item,{label:options?.label,color:options?.color});setDraft(undefined);}}>Save style</button>
+      <button className="small-tool" disabled={blocked} onClick={()=>update(item,{visible:!item.visible})}>{item.visible?'Hide':'Show'}</button>
+      <button className="small-tool" disabled={blocked} onClick={()=>update(item,{locked:!item.locked})}>{item.locked?'Unlock':'Lock'}</button>
+      <button className="small-tool" disabled={blocked||item.locked} onClick={event=>{book.setEdit({kind:item.kind,anchors:[],item,mode:'move'});onPlacement(event.detail===0);}}>Move drawing</button>
       {item.anchors.map((_,index)=><button key={index} className="small-tool" disabled={blocked||item.locked}
-        onClick={()=>book.setEdit({kind:item.kind,anchors:[],item,mode:index})}>Set anchor {index+1}</button>)}
+        onClick={event=>{book.setEdit({kind:item.kind,anchors:[],item,mode:index});onPlacement(event.detail===0);}}>Set anchor {index+1}</button>)}
       <button className="small-tool" disabled={blocked||book.current?.items.length===100} onClick={()=>{
         if(!book.current)return;
         const copy={...item,id:crypto.randomUUID(),locked:false,created_at:now(),updated_at:now()};
         void book.save([...book.current.items,copy],'edit',copy.id);
       }}>Duplicate drawing</button>
-      <button className="small-tool" disabled={blocked||item.locked} onClick={()=>{
-        if(book.current)void book.save(book.current.items.filter(drawing=>drawing.id!==item.id));
-        book.setSelected('');
-      }}>Delete drawing</button>
+      <button className="small-tool" disabled={blocked||item.locked} onClick={()=>remove(item)}>Delete drawing</button>
     </div>}
   </details>;
 }

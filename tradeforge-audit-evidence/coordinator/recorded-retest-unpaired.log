@@ -1,0 +1,19 @@
+
+> e2e
+> playwright test --config playwright.recorded.config.ts recorded-e2e/recorded-workspace.spec.ts --output C:\Users\Uday\AppData\Local\Temp\tradeforge-recorded-retest-9xwweupc\results --reporter=list
+
+[WebServer] INFO:     Started server process [4372]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8395 (Press CTRL+C to quit)
+[WebServer] (node:26308) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:8412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 recorded-e2e\recorded-workspace.spec.ts:28:1 › pinned recorded EURUSD ticks reach the chart, frozen replay and saved evidence (1.3m)
+
+  1 passed (1.4m)
+exit=0

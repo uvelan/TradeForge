@@ -2,7 +2,7 @@
 from __future__ import annotations
 from datetime import datetime, timezone, timedelta
 from hashlib import sha256
-from math import sin, cos
+from math import isfinite, sin, cos
 from tradeforge.market import MT5_LOCK as _LOCK
 from .arrival_policy import UNKNOWN_TIMESTAMP_DOMAIN
 from .schemas import Symbol
@@ -171,3 +171,56 @@ def mt5_quote(symbol: str) -> dict:
         age = (datetime.now(timezone.utc) - as_of).total_seconds()
         return {'source':'MT5','synthetic':False,'symbol':symbol,'bid':bid,'ask':ask,
             'as_of':as_of.isoformat(),'stale':age > 30 or age < -5}
+
+
+def mt5_depth(symbol: str) -> dict:
+    """Read a single broker book snapshot and release its subscription."""
+    try:
+        import MetaTrader5 as mt5
+    except ImportError as exc:
+        raise RuntimeError("MT5 Python package is unavailable") from exc
+
+    with _LOCK:
+        if not mt5.initialize(timeout=2500):
+            raise RuntimeError("MT5 terminal unavailable")
+        if not mt5.symbol_select(symbol, True):
+            raise RuntimeError("Symbol unavailable in MT5 terminal")
+        instrument = mt5.symbol_info(symbol)
+        if instrument is None:
+            raise RuntimeError("MT5 instrument details unavailable")
+        book = ()
+        if instrument.ticks_bookdepth > 0:
+            if not mt5.market_book_add(symbol):
+                raise RuntimeError("MT5 order book subscription failed")
+            try:
+                book = mt5.market_book_get(symbol)
+                if book is None:
+                    raise RuntimeError("MT5 order book snapshot unavailable")
+            finally:
+                mt5.market_book_release(symbol)
+
+        sides = {mt5.BOOK_TYPE_BUY: {}, mt5.BOOK_TYPE_SELL: {}}
+        for level in book:
+            prices = sides.get(level.type)
+            if prices is None:
+                continue
+            price = float(level.price)
+            volume = float(level.volume_dbl or level.volume)
+            if isfinite(price) and price > 0 and isfinite(volume) and volume > 0:
+                prices[price] = prices.get(price, 0) + volume
+
+        def levels(side, *, descending):
+            return [
+                {"price": price, "volume": volume}
+                for price, volume in sorted(sides[side].items(), reverse=descending)[:12]
+            ]
+
+        return {
+            "symbol": symbol,
+            "source": "MT5",
+            "supported": instrument.ticks_bookdepth > 0,
+            "digits": instrument.digits,
+            "as_of": datetime.now(timezone.utc).isoformat(),
+            "bids": levels(mt5.BOOK_TYPE_BUY, descending=True),
+            "asks": levels(mt5.BOOK_TYPE_SELL, descending=False),
+        }

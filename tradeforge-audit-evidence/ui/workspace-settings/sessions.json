@@ -1,0 +1,81 @@
+{
+  "browser": "159.0.8154.6",
+  "checks": {
+    "SET-15.session-v1-asia": {
+      "current": "22:00-22:20",
+      "strip": "Asia\n18:30–18:50 IST\nEnded",
+      "description": "Observed high / low · 1.16249 / 1.16166 · 4 bars",
+      "storedAfterRefresh": "22:00-22:20"
+    },
+    "SET-15.overlay-v1-asia": {
+      "before": "008ec7ab1de9bb7f605462052fb081c70be3f888cac40d92e45437065a8bf7c9",
+      "after": "ee824fe346a91c1be1f4dc1c748f1c213b5e01e6b62b77c54e3888fd92bfd174",
+      "changed": true,
+      "storedAfterRefresh": "on"
+    },
+    "SET-15.kill-v1-asia": {
+      "initialKill": "22:05-22:20",
+      "changedKill": "22:10-22:25",
+      "before": "ee824fe346a91c1be1f4dc1c748f1c213b5e01e6b62b77c54e3888fd92bfd174",
+      "after": "b67d196aa62edfdc5bfaf1f0a5189d58b82381db69ff471f38669c9197a63e34",
+      "changed": true,
+      "storedAfterRefresh": "22:10-22:25"
+    },
+    "SET-15.levels-v1-asia": {
+      "high": "Asia high · 1.16249 · Active · anchor 13 Nov, 18:30",
+      "low": "Asia low · 1.16166 · Pierced without reclaim · anchor 13 Nov, 18:40 · first known 13 Nov, 19:00",
+      "storedAfterRefresh": "on"
+    },
+    "SET-15.session-v1-london": {
+      "current": "13:00-13:20",
+      "strip": "London\n18:30–18:50 IST\nEnded",
+      "description": "Observed high / low · 1.16249 / 1.16166 · 4 bars",
+      "storedAfterRefresh": "13:00-13:20"
+    },
+    "SET-15.overlay-v1-london": {
+      "before": "8fa6723956993fec5a8dc4abb48f6b00480376c3e08fc8b92ca1fefe865cee51",
+      "after": "ad68bad923a5c5fa0f87e2fc393aad7ddd9fa995479b1213d0e19134330f1274",
+      "changed": true,
+      "storedAfterRefresh": "on"
+    },
+    "SET-15.kill-v1-london": {
+      "initialKill": "13:05-13:20",
+      "changedKill": "13:10-13:25",
+      "before": "ad68bad923a5c5fa0f87e2fc393aad7ddd9fa995479b1213d0e19134330f1274",
+      "after": "435adca460b8cd362d63674ba558371b03740fa642fab5a3cc05f844fd3969af",
+      "changed": true,
+      "storedAfterRefresh": "13:10-13:25"
+    },
+    "SET-15.levels-v1-london": {
+      "high": "London high · 1.16249 · Active · anchor 13 Nov, 18:30",
+      "low": "London low · 1.16166 · Pierced without reclaim · anchor 13 Nov, 18:40 · first known 13 Nov, 19:00",
+      "storedAfterRefresh": "on"
+    },
+    "SET-15.session-v1-new-york": {
+      "current": "08:00-08:20",
+      "strip": "New York\n18:30–18:50 IST\nEnded",
+      "description": "Observed high / low · 1.16249 / 1.16166 · 4 bars",
+      "storedAfterRefresh": "08:00-08:20"
+    },
+    "SET-15.overlay-v1-new-york": {
+      "before": "f146ebfda1e5926f394dc27aa51a3cb3e29dfb976739b69004cd7ed0ba438adf",
+      "after": "a01f6890ba0d29ff0fe63e9b89a866bb32a975f1e3a0957ba1f8102927a48ef8",
+      "changed": true,
+      "storedAfterRefresh": "on"
+    },
+    "SET-15.kill-v1-new-york": {
+      "initialKill": "08:05-08:20",
+      "changedKill": "08:10-08:25",
+      "before": "a01f6890ba0d29ff0fe63e9b89a866bb32a975f1e3a0957ba1f8102927a48ef8",
+      "after": "4ae057c9ce9a82d484e3596a8a38983ddf776911fca851c428b46730f3f65304",
+      "changed": true,
+      "storedAfterRefresh": "08:10-08:25"
+    },
+    "SET-15.levels-v1-new-york": {
+      "high": "New York high · 1.16249 · Active · anchor 13 Nov, 18:30",
+      "low": "New York low · 1.16166 · Pierced without reclaim · anchor 13 Nov, 18:40 · first known 13 Nov, 19:00",
+      "storedAfterRefresh": "on"
+    }
+  },
+  "errors": []
+}

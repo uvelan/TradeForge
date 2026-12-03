@@ -1,0 +1,966 @@
+{
+  "trade": "TD-6E520BBED3AE",
+  "snapshot": "bd9b0548400b57d2ed2c763287ce82fb8f6bece28143f36aa7b505f12686babc",
+  "events": [
+    {
+      "policy": "PLAN_EURUSD_CASH_MARKET_V1",
+      "trade_id": "TD-6E520BBED3AE",
+      "plan_version_id": "PLAN-A6AEF9E0A0DC",
+      "plan_sha256": "0366e35ed4c745faa6e7ade75f3d9546b688195cce9c63fe56b60f71ad91f9f5",
+      "plan_cutoff_ms": 1763039100000,
+      "snapshot_id": "bd9b0548400b57d2ed2c763287ce82fb8f6bece28143f36aa7b505f12686babc",
+      "signal_reference": null,
+      "request": {
+        "version": 1,
+        "sequence": 1,
+        "kind": "ENTRY",
+        "quantity_eur": 1000,
+        "decision_ms": 1763039100000
+      },
+      "event": {
+        "order": {
+          "id": "3b4ac3ed7c9acf1d45e0af4f79664b574f56056cd6c75cec2d3fd55fd80a350e",
+          "symbol": "EURUSD",
+          "side": "BUY",
+          "quantity_units": 1000
+        },
+        "quote": {
+          "id": "8ac6eef4a21232687968426c7a06414cbb7cdca916160c212a929942156840e8",
+          "symbol": "EURUSD",
+          "observed_at_ms": 1763039102028,
+          "bid_units": 116207,
+          "ask_units": 116211
+        },
+        "decision_at_ms": 1763039102028,
+        "status": "PAPER_FILLED",
+        "reason": null,
+        "price_units": 116211,
+        "cash_units": 883789000,
+        "position_units": 1000,
+        "mode": "PAPER",
+        "schema_version": 1
+      },
+      "fill_id": "d6e89f197fd743f561efe9e5cdbe07c207fdf79f3a4fb7499b9b91cb27b71a64",
+      "quote": {
+        "time_ms": 1763039102028,
+        "source_order": 506,
+        "source_sha256": "2f47bcb14e0a2c4dcd6d65eb819b85f1b5168b656d1f5f67c3dcd2240569f014",
+        "bid_units": 116207,
+        "ask_units": 116211
+      },
+      "sources": [
+        {
+          "partition": {
+            "id": "713b347197c528d5d92242630e3369924152e83e7e9728079ef22a39c32170e2",
+            "sha256": "ca71608096bb6ec870c2a621d761910f0d9a45d7d9ce7fe9e99569ef983e6276"
+          },
+          "source_sha256": "2f47bcb14e0a2c4dcd6d65eb819b85f1b5168b656d1f5f67c3dcd2240569f014",
+          "start": 1763038800,
+          "end": 1763042400
+        }
+      ],
+      "feed_id": "dukascopy-bi5-v2",
+      "side": "ASK",
+      "fee_units": 0,
+      "scale": 100000,
+      "delivery_delay_ms": 0,
+      "realized_usd_units": 0,
+      "planned": {
+        "entry": "1.16210",
+        "stop": "1.16110",
+        "target": "1.16410",
+        "management": "No automatic execution. Manual exit at planned levels.",
+        "risk_percent": "0.5",
+        "equity_usd": "10000"
+      }
+    },
+    {
+      "policy": "PLAN_EURUSD_CASH_MARKET_V1",
+      "trade_id": "TD-6E520BBED3AE",
+      "plan_version_id": "PLAN-A6AEF9E0A0DC",
+      "plan_sha256": "0366e35ed4c745faa6e7ade75f3d9546b688195cce9c63fe56b60f71ad91f9f5",
+      "plan_cutoff_ms": 1763039100000,
+      "snapshot_id": "bd9b0548400b57d2ed2c763287ce82fb8f6bece28143f36aa7b505f12686babc",
+      "signal_reference": null,
+      "request": {
+        "version": 1,
+        "sequence": 2,
+        "kind": "REDUCE",
+        "quantity_eur": 400,
+        "decision_ms": 1763039160000
+      },
+      "event": {
+        "order": {
+          "id": "476f3e83b930b1400f9e87664e54ac4210091a70eb935247059b1247d457973d",
+          "symbol": "EURUSD",
+          "side": "SELL",
+          "quantity_units": 400
+        },
+        "quote": {
+          "id": "cbe4c6d19f59a9ba11f93f9bb33141a37bea7eb08ab0b99fd57d8c32252558f8",
+          "symbol": "EURUSD",
+          "observed_at_ms": 1763039160038,
+          "bid_units": 116199,
+          "ask_units": 116205
+        },
+        "decision_at_ms": 1763039160038,
+        "status": "PAPER_FILLED",
+        "reason": null,
+        "price_units": 116199,
+        "cash_units": 930268600,
+        "position_units": 600,
+        "mode": "PAPER",
+        "schema_version": 1
+      },
+      "fill_id": "4c8b3e1be249cc1bd860c31989d5ae834437daf4160b5080a0f9a3553708b890",
+      "quote": {
+        "time_ms": 1763039160038,
+        "source_order": 558,
+        "source_sha256": "2f47bcb14e0a2c4dcd6d65eb819b85f1b5168b656d1f5f67c3dcd2240569f014",
+        "bid_units": 116199,
+        "ask_units": 116205
+      },
+      "sources": [
+        {
+          "partition": {
+            "id": "713b347197c528d5d92242630e3369924152e83e7e9728079ef22a39c32170e2",
+            "sha256": "ca71608096bb6ec870c2a621d761910f0d9a45d7d9ce7fe9e99569ef983e6276"
+          },
+          "source_sha256": "2f47bcb14e0a2c4dcd6d65eb819b85f1b5168b656d1f5f67c3dcd2240569f014",
+          "start": 1763038800,
+          "end": 1763042400
+        }
+      ],
+      "feed_id": "dukascopy-bi5-v2",
+      "side": "BID",
+      "fee_units": 0,
+      "scale": 100000,
+      "delivery_delay_ms": 0,
+      "realized_usd_units": -4800,
+      "planned": {
+        "entry": "1.16210",
+        "stop": "1.16110",
+        "target": "1.16410",
+        "management": "No automatic execution. Manual exit at planned levels.",
+        "risk_percent": "0.5",
+        "equity_usd": "10000"
+      }
+    },
+    {
+      "policy": "PLAN_EURUSD_CASH_MARKET_V1",
+      "trade_id": "TD-6E520BBED3AE",
+      "plan_version_id": "PLAN-A6AEF9E0A0DC",
+      "plan_sha256": "0366e35ed4c745faa6e7ade75f3d9546b688195cce9c63fe56b60f71ad91f9f5",
+      "plan_cutoff_ms": 1763039100000,
+      "snapshot_id": "bd9b0548400b57d2ed2c763287ce82fb8f6bece28143f36aa7b505f12686babc",
+      "signal_reference": null,
+      "request": {
+        "version": 1,
+        "sequence": 3,
+        "kind": "CLOSE",
+        "quantity_eur": 600,
+        "decision_ms": 1763039220000
+      },
+      "event": {
+        "order": {
+          "id": "c537a3370e872ff2afbb8db2f814d975de52ac7ffbc39b4c5dbabd92e0c0de4d",
+          "symbol": "EURUSD",
+          "side": "SELL",
+          "quantity_units": 600
+        },
+        "quote": {
+          "id": "255714d1c34564939701a3ad3f4c4659fb180a03e1011763e8f97206e2ab8c5c",
+          "symbol": "EURUSD",
+          "observed_at_ms": 1763039225141,
+          "bid_units": 116194,
+          "ask_units": 116197
+        },
+        "decision_at_ms": 1763039225141,
+        "status": "PAPER_FILLED",
+        "reason": null,
+        "price_units": 116194,
+        "cash_units": 999985000,
+        "position_units": 0,
+        "mode": "PAPER",
+        "schema_version": 1
+      },
+      "fill_id": "4ef37e9919f8f0e99dea86f46bb78996cdbf69ceb0957247c2c23230bc4ab153",
+      "quote": {
+        "time_ms": 1763039225141,
+        "source_order": 595,
+        "source_sha256": "2f47bcb14e0a2c4dcd6d65eb819b85f1b5168b656d1f5f67c3dcd2240569f014",
+        "bid_units": 116194,
+        "ask_units": 116197
+      },
+      "sources": [
+        {
+          "partition": {
+            "id": "713b347197c528d5d92242630e3369924152e83e7e9728079ef22a39c32170e2",
+            "sha256": "ca71608096bb6ec870c2a621d761910f0d9a45d7d9ce7fe9e99569ef983e6276"
+          },
+          "source_sha256": "2f47bcb14e0a2c4dcd6d65eb819b85f1b5168b656d1f5f67c3dcd2240569f014",
+          "start": 1763038800,
+          "end": 1763042400
+        }
+      ],
+      "feed_id": "dukascopy-bi5-v2",
+      "side": "BID",
+      "fee_units": 0,
+      "scale": 100000,
+      "delivery_delay_ms": 0,
+      "realized_usd_units": -15000,
+      "planned": {
+        "entry": "1.16210",
+        "stop": "1.16110",
+        "target": "1.16410",
+        "management": "No automatic execution. Manual exit at planned levels.",
+        "risk_percent": "0.5",
+        "equity_usd": "10000"
+      }
+    }
+  ],
+  "no_trade": {
+    "id": "TD-6AA365FB3EE4",
+    "reason": "Required setup was absent.",
+    "orders": 0
+  },
+  "review": {
+    "id": "CHART-00001",
+    "content": "Reduced 400 EUR and closed the remaining 600 EUR below the planned entry.",
+    "plan_reference": {
+      "trade_id": "TD-6E520BBED3AE",
+      "version": 1
+    }
+  },
+  "signal": "TD-EBD5C664C19D",
+  "signal_pins": [
+    [
+      {
+        "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+        "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+      }
+    ],
+    [
+      {
+        "id": "1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0",
+        "sha256": "aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02"
+      }
+    ]
+  ],
+  "practice": {
+    "TD-6E520BBED3AE": {
+      "prompt": {
+        "plan_version_id": "PLAN-A6AEF9E0A0DC",
+        "plan": {
+          "symbol": "EURUSD",
+          "direction": "BUY",
+          "strategy": "CRT / Market Structure",
+          "context": "H1 structure and session trend; verify higher timeframe bias.",
+          "observation": "M5 price swept a prior session extreme and re-entered the range.",
+          "evidence": "Document exact candle times and levels; no historical edge established.",
+          "hypothesis": "If reclaim holds, next impulse may reach opposite range liquidity.",
+          "setup": "Candidate range and sweep: unconfirmed until close.",
+          "trigger": "Wait for M5 close back inside the reference range.",
+          "invalidation": "Structure breaks beyond the sweep with a completed candle.",
+          "entry": "1.16210",
+          "stop": "1.16110",
+          "target": "1.16410",
+          "equity_usd": "10000",
+          "risk_percent": "0.5",
+          "management": "No automatic execution. Manual exit at planned levels."
+        },
+        "cutoff": 1763039100,
+        "lanes": [
+          {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "feed_id": "dukascopy-bi5-v2",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d",
+                "sha256": "a6a0d7ee85e62b4947e9b0735d31ed4985871d0cb90d2efb8c621f7d14b63e41"
+              },
+              {
+                "id": "42d67cb27e0d1b3554cd2f787b4d3268f8fdd9b022a520e2ce68477a2b1f6ca4",
+                "sha256": "e577e7e92bf826da9fdd2ba3ea791f20a858da732ba864d3984a21bf67a87626"
+              }
+            ],
+            "bars": [
+              {
+                "time": 1763038800,
+                "open": 1.16229,
+                "high": 1.16249,
+                "low": 1.16205,
+                "close": 1.16206,
+                "available_at": 1763039100
+              }
+            ]
+          }
+        ],
+        "snapshot_id": "bd9b0548400b57d2ed2c763287ce82fb8f6bece28143f36aa7b505f12686babc",
+        "signal_reference": null
+      },
+      "hash": "7bb257610ac96b44fb83aec8c7dcdac334282852da5aa05ea8ecabc6a990be44",
+      "text": "Follow the frozen risk budget.",
+      "outcome": {
+        "kind": "PAPER_CLOSED",
+        "receipts": [
+          {
+            "delivery_delay_ms": 0,
+            "event": {
+              "cash_units": 883789000,
+              "decision_at_ms": 1763039102028,
+              "mode": "PAPER",
+              "order": {
+                "id": "3b4ac3ed7c9acf1d45e0af4f79664b574f56056cd6c75cec2d3fd55fd80a350e",
+                "quantity_units": 1000,
+                "side": "BUY",
+                "symbol": "EURUSD"
+              },
+              "position_units": 1000,
+              "price_units": 116211,
+              "quote": {
+                "ask_units": 116211,
+                "bid_units": 116207,
+                "id": "8ac6eef4a21232687968426c7a06414cbb7cdca916160c212a929942156840e8",
+                "observed_at_ms": 1763039102028,
+                "symbol": "EURUSD"
+              },
+              "reason": null,
+              "schema_version": 1,
+              "status": "PAPER_FILLED"
+            },
+            "fee_units": 0,
+            "feed_id": "dukascopy-bi5-v2",
+            "fill_id": "d6e89f197fd743f561efe9e5cdbe07c207fdf79f3a4fb7499b9b91cb27b71a64",
+            "plan_cutoff_ms": 1763039100000,
+            "plan_sha256": "0366e35ed4c745faa6e7ade75f3d9546b688195cce9c63fe56b60f71ad91f9f5",
+            "plan_version_id": "PLAN-A6AEF9E0A0DC",
+            "planned": {
+              "entry": "1.16210",
+              "equity_usd": "10000",
+              "management": "No automatic execution. Manual exit at planned levels.",
+              "risk_percent": "0.5",
+              "stop": "1.16110",
+              "target": "1.16410"
+            },
+            "policy": "PLAN_EURUSD_CASH_MARKET_V1",
+            "quote": {
+              "ask_units": 116211,
+              "bid_units": 116207,
+              "source_order": 506,
+              "source_sha256": "2f47bcb14e0a2c4dcd6d65eb819b85f1b5168b656d1f5f67c3dcd2240569f014",
+              "time_ms": 1763039102028
+            },
+            "realized_usd_units": 0,
+            "request": {
+              "decision_ms": 1763039100000,
+              "kind": "ENTRY",
+              "quantity_eur": 1000,
+              "sequence": 1,
+              "version": 1
+            },
+            "scale": 100000,
+            "side": "ASK",
+            "signal_reference": null,
+            "snapshot_id": "bd9b0548400b57d2ed2c763287ce82fb8f6bece28143f36aa7b505f12686babc",
+            "sources": [
+              {
+                "end": 1763042400,
+                "partition": {
+                  "id": "713b347197c528d5d92242630e3369924152e83e7e9728079ef22a39c32170e2",
+                  "sha256": "ca71608096bb6ec870c2a621d761910f0d9a45d7d9ce7fe9e99569ef983e6276"
+                },
+                "source_sha256": "2f47bcb14e0a2c4dcd6d65eb819b85f1b5168b656d1f5f67c3dcd2240569f014",
+                "start": 1763038800
+              }
+            ],
+            "trade_id": "TD-6E520BBED3AE"
+          },
+          {
+            "delivery_delay_ms": 0,
+            "event": {
+              "cash_units": 930268600,
+              "decision_at_ms": 1763039160038,
+              "mode": "PAPER",
+              "order": {
+                "id": "476f3e83b930b1400f9e87664e54ac4210091a70eb935247059b1247d457973d",
+                "quantity_units": 400,
+                "side": "SELL",
+                "symbol": "EURUSD"
+              },
+              "position_units": 600,
+              "price_units": 116199,
+              "quote": {
+                "ask_units": 116205,
+                "bid_units": 116199,
+                "id": "cbe4c6d19f59a9ba11f93f9bb33141a37bea7eb08ab0b99fd57d8c32252558f8",
+                "observed_at_ms": 1763039160038,
+                "symbol": "EURUSD"
+              },
+              "reason": null,
+              "schema_version": 1,
+              "status": "PAPER_FILLED"
+            },
+            "fee_units": 0,
+            "feed_id": "dukascopy-bi5-v2",
+            "fill_id": "4c8b3e1be249cc1bd860c31989d5ae834437daf4160b5080a0f9a3553708b890",
+            "plan_cutoff_ms": 1763039100000,
+            "plan_sha256": "0366e35ed4c745faa6e7ade75f3d9546b688195cce9c63fe56b60f71ad91f9f5",
+            "plan_version_id": "PLAN-A6AEF9E0A0DC",
+            "planned": {
+              "entry": "1.16210",
+              "equity_usd": "10000",
+              "management": "No automatic execution. Manual exit at planned levels.",
+              "risk_percent": "0.5",
+              "stop": "1.16110",
+              "target": "1.16410"
+            },
+            "policy": "PLAN_EURUSD_CASH_MARKET_V1",
+            "quote": {
+              "ask_units": 116205,
+              "bid_units": 116199,
+              "source_order": 558,
+              "source_sha256": "2f47bcb14e0a2c4dcd6d65eb819b85f1b5168b656d1f5f67c3dcd2240569f014",
+              "time_ms": 1763039160038
+            },
+            "realized_usd_units": -4800,
+            "request": {
+              "decision_ms": 1763039160000,
+              "kind": "REDUCE",
+              "quantity_eur": 400,
+              "sequence": 2,
+              "version": 1
+            },
+            "scale": 100000,
+            "side": "BID",
+            "signal_reference": null,
+            "snapshot_id": "bd9b0548400b57d2ed2c763287ce82fb8f6bece28143f36aa7b505f12686babc",
+            "sources": [
+              {
+                "end": 1763042400,
+                "partition": {
+                  "id": "713b347197c528d5d92242630e3369924152e83e7e9728079ef22a39c32170e2",
+                  "sha256": "ca71608096bb6ec870c2a621d761910f0d9a45d7d9ce7fe9e99569ef983e6276"
+                },
+                "source_sha256": "2f47bcb14e0a2c4dcd6d65eb819b85f1b5168b656d1f5f67c3dcd2240569f014",
+                "start": 1763038800
+              }
+            ],
+            "trade_id": "TD-6E520BBED3AE"
+          },
+          {
+            "delivery_delay_ms": 0,
+            "event": {
+              "cash_units": 999985000,
+              "decision_at_ms": 1763039225141,
+              "mode": "PAPER",
+              "order": {
+                "id": "c537a3370e872ff2afbb8db2f814d975de52ac7ffbc39b4c5dbabd92e0c0de4d",
+                "quantity_units": 600,
+                "side": "SELL",
+                "symbol": "EURUSD"
+              },
+              "position_units": 0,
+              "price_units": 116194,
+              "quote": {
+                "ask_units": 116197,
+                "bid_units": 116194,
+                "id": "255714d1c34564939701a3ad3f4c4659fb180a03e1011763e8f97206e2ab8c5c",
+                "observed_at_ms": 1763039225141,
+                "symbol": "EURUSD"
+              },
+              "reason": null,
+              "schema_version": 1,
+              "status": "PAPER_FILLED"
+            },
+            "fee_units": 0,
+            "feed_id": "dukascopy-bi5-v2",
+            "fill_id": "4ef37e9919f8f0e99dea86f46bb78996cdbf69ceb0957247c2c23230bc4ab153",
+            "plan_cutoff_ms": 1763039100000,
+            "plan_sha256": "0366e35ed4c745faa6e7ade75f3d9546b688195cce9c63fe56b60f71ad91f9f5",
+            "plan_version_id": "PLAN-A6AEF9E0A0DC",
+            "planned": {
+              "entry": "1.16210",
+              "equity_usd": "10000",
+              "management": "No automatic execution. Manual exit at planned levels.",
+              "risk_percent": "0.5",
+              "stop": "1.16110",
+              "target": "1.16410"
+            },
+            "policy": "PLAN_EURUSD_CASH_MARKET_V1",
+            "quote": {
+              "ask_units": 116197,
+              "bid_units": 116194,
+              "source_order": 595,
+              "source_sha256": "2f47bcb14e0a2c4dcd6d65eb819b85f1b5168b656d1f5f67c3dcd2240569f014",
+              "time_ms": 1763039225141
+            },
+            "realized_usd_units": -15000,
+            "request": {
+              "decision_ms": 1763039220000,
+              "kind": "CLOSE",
+              "quantity_eur": 600,
+              "sequence": 3,
+              "version": 1
+            },
+            "scale": 100000,
+            "side": "BID",
+            "signal_reference": null,
+            "snapshot_id": "bd9b0548400b57d2ed2c763287ce82fb8f6bece28143f36aa7b505f12686babc",
+            "sources": [
+              {
+                "end": 1763042400,
+                "partition": {
+                  "id": "713b347197c528d5d92242630e3369924152e83e7e9728079ef22a39c32170e2",
+                  "sha256": "ca71608096bb6ec870c2a621d761910f0d9a45d7d9ce7fe9e99569ef983e6276"
+                },
+                "source_sha256": "2f47bcb14e0a2c4dcd6d65eb819b85f1b5168b656d1f5f67c3dcd2240569f014",
+                "start": 1763038800
+              }
+            ],
+            "trade_id": "TD-6E520BBED3AE"
+          }
+        ]
+      }
+    },
+    "TD-EBD5C664C19D": {
+      "prompt": {
+        "plan_version_id": "PLAN-F1E9AB3159E7",
+        "plan": {
+          "symbol": "EURUSD",
+          "direction": "BUY",
+          "strategy": "SMT research",
+          "context": "H1 structure and session trend; verify higher timeframe bias.",
+          "observation": "M5 price swept a prior session extreme and re-entered the range.",
+          "evidence": "Document exact candle times and levels; no historical edge established.",
+          "hypothesis": "If reclaim holds, next impulse may reach opposite range liquidity.",
+          "setup": "Candidate range and sweep: unconfirmed until close.",
+          "trigger": "Wait for M5 close back inside the reference range.",
+          "invalidation": "Structure breaks beyond the sweep with a completed candle.",
+          "entry": "1.16210",
+          "stop": "1.16110",
+          "target": "1.16410",
+          "equity_usd": "10000",
+          "risk_percent": "0.5",
+          "management": "No automatic execution. Manual exit at planned levels."
+        },
+        "cutoff": 1794576300,
+        "lanes": [
+          {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "feed_id": "dukascopy-web-m1-v1",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+                "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+              }
+            ],
+            "bars": [
+              {
+                "time": 1794572100,
+                "open": 1.10502,
+                "high": 1.10517,
+                "low": 1.10488,
+                "close": 1.1049,
+                "available_at": 1794572400
+              },
+              {
+                "time": 1794572400,
+                "open": 1.10488,
+                "high": 1.10495,
+                "low": 1.10469,
+                "close": 1.10479,
+                "available_at": 1794572700
+              },
+              {
+                "time": 1794572700,
+                "open": 1.10479,
+                "high": 1.10514,
+                "low": 1.10479,
+                "close": 1.10509,
+                "available_at": 1794573000
+              },
+              {
+                "time": 1794573000,
+                "open": 1.1051,
+                "high": 1.10519,
+                "low": 1.10503,
+                "close": 1.10518,
+                "available_at": 1794573300
+              },
+              {
+                "time": 1794573300,
+                "open": 1.10518,
+                "high": 1.10549,
+                "low": 1.10518,
+                "close": 1.10544,
+                "available_at": 1794573600
+              },
+              {
+                "time": 1794573600,
+                "open": 1.10544,
+                "high": 1.10547,
+                "low": 1.10504,
+                "close": 1.10511,
+                "available_at": 1794573900
+              },
+              {
+                "time": 1794573900,
+                "open": 1.10511,
+                "high": 1.10511,
+                "low": 1.10442,
+                "close": 1.10465,
+                "available_at": 1794574200
+              },
+              {
+                "time": 1794574200,
+                "open": 1.10465,
+                "high": 1.10483,
+                "low": 1.10443,
+                "close": 1.10471,
+                "available_at": 1794574500
+              },
+              {
+                "time": 1794574500,
+                "open": 1.10472,
+                "high": 1.10507,
+                "low": 1.10467,
+                "close": 1.10505,
+                "available_at": 1794574800
+              },
+              {
+                "time": 1794574800,
+                "open": 1.10503,
+                "high": 1.1055,
+                "low": 1.10494,
+                "close": 1.10545,
+                "available_at": 1794575100
+              },
+              {
+                "time": 1794575100,
+                "open": 1.10545,
+                "high": 1.10557,
+                "low": 1.10511,
+                "close": 1.1052,
+                "available_at": 1794575400
+              },
+              {
+                "time": 1794575400,
+                "open": 1.10521,
+                "high": 1.10533,
+                "low": 1.10503,
+                "close": 1.10514,
+                "available_at": 1794575700
+              },
+              {
+                "time": 1794575700,
+                "open": 1.10512,
+                "high": 1.10527,
+                "low": 1.10486,
+                "close": 1.1049,
+                "available_at": 1794576000
+              },
+              {
+                "time": 1794576000,
+                "open": 1.10489,
+                "high": 1.10519,
+                "low": 1.10489,
+                "close": 1.10513,
+                "available_at": 1794576300
+              }
+            ]
+          },
+          {
+            "symbol": "GBPUSD",
+            "timeframe": "M5",
+            "feed_id": "dukascopy-web-m1-v1",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0",
+                "sha256": "aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02"
+              }
+            ],
+            "bars": [
+              {
+                "time": 1794572100,
+                "open": 1.3227,
+                "high": 1.32287,
+                "low": 1.3225,
+                "close": 1.32253,
+                "available_at": 1794572400
+              },
+              {
+                "time": 1794572400,
+                "open": 1.32255,
+                "high": 1.32257,
+                "low": 1.32223,
+                "close": 1.3223,
+                "available_at": 1794572700
+              },
+              {
+                "time": 1794572700,
+                "open": 1.32231,
+                "high": 1.32275,
+                "low": 1.32228,
+                "close": 1.32275,
+                "available_at": 1794573000
+              },
+              {
+                "time": 1794573000,
+                "open": 1.32274,
+                "high": 1.32288,
+                "low": 1.32268,
+                "close": 1.32286,
+                "available_at": 1794573300
+              },
+              {
+                "time": 1794573300,
+                "open": 1.32287,
+                "high": 1.32316,
+                "low": 1.32286,
+                "close": 1.32306,
+                "available_at": 1794573600
+              },
+              {
+                "time": 1794573600,
+                "open": 1.32305,
+                "high": 1.32311,
+                "low": 1.32243,
+                "close": 1.32255,
+                "available_at": 1794573900
+              },
+              {
+                "time": 1794573900,
+                "open": 1.32256,
+                "high": 1.32258,
+                "low": 1.3218,
+                "close": 1.32218,
+                "available_at": 1794574200
+              },
+              {
+                "time": 1794574200,
+                "open": 1.32219,
+                "high": 1.32228,
+                "low": 1.32186,
+                "close": 1.32216,
+                "available_at": 1794574500
+              },
+              {
+                "time": 1794574500,
+                "open": 1.32215,
+                "high": 1.32262,
+                "low": 1.32215,
+                "close": 1.32255,
+                "available_at": 1794574800
+              },
+              {
+                "time": 1794574800,
+                "open": 1.32256,
+                "high": 1.32287,
+                "low": 1.32238,
+                "close": 1.32283,
+                "available_at": 1794575100
+              },
+              {
+                "time": 1794575100,
+                "open": 1.32284,
+                "high": 1.32306,
+                "low": 1.32256,
+                "close": 1.32267,
+                "available_at": 1794575400
+              },
+              {
+                "time": 1794575400,
+                "open": 1.32268,
+                "high": 1.32292,
+                "low": 1.32267,
+                "close": 1.32289,
+                "available_at": 1794575700
+              },
+              {
+                "time": 1794575700,
+                "open": 1.32288,
+                "high": 1.32295,
+                "low": 1.32253,
+                "close": 1.32256,
+                "available_at": 1794576000
+              },
+              {
+                "time": 1794576000,
+                "open": 1.32257,
+                "high": 1.32297,
+                "low": 1.32257,
+                "close": 1.32289,
+                "available_at": 1794576300
+              }
+            ]
+          }
+        ],
+        "snapshot_id": null,
+        "signal_reference": {
+          "event_key": "7e9485b627eb7c327f80ae78f4e524920c33ef6ffe6802ecdd76397c53985e43",
+          "status": "SMT_CONFIRMED"
+        }
+      },
+      "hash": "aa2733b83bab49e2377a89ef11f2750e906c63e7ffc7c9146277212368f49bdb",
+      "text": "Wait for the planned entry conditions.",
+      "outcome": {
+        "kind": "NO_TRADE",
+        "event_id": "EVENT-8D941C28D22A",
+        "reason": "Passed because the independent entry condition was absent.",
+        "signal_history": [
+          {
+            "status": "SMT_CANDIDATE",
+            "event_time": 1794576000
+          },
+          {
+            "status": "SMT_CONFIRMED",
+            "event_time": 1794576300
+          },
+          {
+            "status": "SMT_INVALIDATED",
+            "event_time": 1794576600
+          }
+        ]
+      }
+    }
+  },
+  "seconds": {
+    "entry": 18.19,
+    "partial": 13.57,
+    "close": 16.8,
+    "signal": 16.47,
+    "signal-reopen": 43.67,
+    "review-blind": 58.87,
+    "review-reveal": 31.93,
+    "review-reopen": 21.82
+  },
+  "checkpoints": [
+    {
+      "phase": "entry",
+      "orders": 1,
+      "fills": [
+        "d6e89f197fd743f561efe9e5cdbe07c207fdf79f3a4fb7499b9b91cb27b71a64"
+      ],
+      "position_eur": 1000,
+      "cash_units": 883789000
+    },
+    {
+      "phase": "partial",
+      "orders": 2,
+      "fills": [
+        "d6e89f197fd743f561efe9e5cdbe07c207fdf79f3a4fb7499b9b91cb27b71a64",
+        "4c8b3e1be249cc1bd860c31989d5ae834437daf4160b5080a0f9a3553708b890"
+      ],
+      "position_eur": 600,
+      "cash_units": 930268600
+    },
+    {
+      "phase": "close",
+      "orders": 3,
+      "fills": [
+        "d6e89f197fd743f561efe9e5cdbe07c207fdf79f3a4fb7499b9b91cb27b71a64",
+        "4c8b3e1be249cc1bd860c31989d5ae834437daf4160b5080a0f9a3553708b890",
+        "4ef37e9919f8f0e99dea86f46bb78996cdbf69ceb0957247c2c23230bc4ab153"
+      ],
+      "position_eur": 0,
+      "cash_units": 999985000
+    },
+    {
+      "phase": "signal",
+      "orders": 3,
+      "fills": [
+        "d6e89f197fd743f561efe9e5cdbe07c207fdf79f3a4fb7499b9b91cb27b71a64",
+        "4c8b3e1be249cc1bd860c31989d5ae834437daf4160b5080a0f9a3553708b890",
+        "4ef37e9919f8f0e99dea86f46bb78996cdbf69ceb0957247c2c23230bc4ab153"
+      ],
+      "position_eur": 0,
+      "cash_units": 999985000
+    },
+    {
+      "phase": "signal-reopen",
+      "orders": 3,
+      "fills": [
+        "d6e89f197fd743f561efe9e5cdbe07c207fdf79f3a4fb7499b9b91cb27b71a64",
+        "4c8b3e1be249cc1bd860c31989d5ae834437daf4160b5080a0f9a3553708b890",
+        "4ef37e9919f8f0e99dea86f46bb78996cdbf69ceb0957247c2c23230bc4ab153"
+      ],
+      "position_eur": 0,
+      "cash_units": 999985000
+    },
+    {
+      "phase": "review-blind",
+      "orders": 3,
+      "fills": [
+        "d6e89f197fd743f561efe9e5cdbe07c207fdf79f3a4fb7499b9b91cb27b71a64",
+        "4c8b3e1be249cc1bd860c31989d5ae834437daf4160b5080a0f9a3553708b890",
+        "4ef37e9919f8f0e99dea86f46bb78996cdbf69ceb0957247c2c23230bc4ab153"
+      ],
+      "position_eur": 0,
+      "cash_units": 999985000
+    },
+    {
+      "phase": "review-reveal",
+      "orders": 3,
+      "fills": [
+        "d6e89f197fd743f561efe9e5cdbe07c207fdf79f3a4fb7499b9b91cb27b71a64",
+        "4c8b3e1be249cc1bd860c31989d5ae834437daf4160b5080a0f9a3553708b890",
+        "4ef37e9919f8f0e99dea86f46bb78996cdbf69ceb0957247c2c23230bc4ab153"
+      ],
+      "position_eur": 0,
+      "cash_units": 999985000
+    },
+    {
+      "phase": "review-reopen",
+      "orders": 3,
+      "fills": [
+        "d6e89f197fd743f561efe9e5cdbe07c207fdf79f3a4fb7499b9b91cb27b71a64",
+        "4c8b3e1be249cc1bd860c31989d5ae834437daf4160b5080a0f9a3553708b890",
+        "4ef37e9919f8f0e99dea86f46bb78996cdbf69ceb0957247c2c23230bc4ab153"
+      ],
+      "position_eur": 0,
+      "cash_units": 999985000
+    }
+  ],
+  "original_evidence": {
+    "plan_version_id": "PLAN-A6AEF9E0A0DC",
+    "plan_bytes_sha256": "ab274297672523a9fc30dfe6a385fab570fd41947cd29174f005bcb96b68c31b",
+    "snapshot_id": "bd9b0548400b57d2ed2c763287ce82fb8f6bece28143f36aa7b505f12686babc",
+    "png_sha256": "6f7d4082eb0c4371fce63e09172cc6d7892aa4931acb89b17435f0022ffe5624",
+    "lanes": [
+      {
+        "bar_times": [
+          1763038800
+        ],
+        "feed_id": "dukascopy-bi5-v2",
+        "last_bar": {
+          "close": 1.16206,
+          "high": 1.16249,
+          "low": 1.16205,
+          "open": 1.16229,
+          "time": 1763038800
+        },
+        "ohlc_sha256": "d2015b60e542e107f4f264603e81398247efe2be20f7a1e23b60f818c35f4da3",
+        "partitions": [
+          {
+            "id": "55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d",
+            "sha256": "a6a0d7ee85e62b4947e9b0735d31ed4985871d0cb90d2efb8c621f7d14b63e41"
+          },
+          {
+            "id": "42d67cb27e0d1b3554cd2f787b4d3268f8fdd9b022a520e2ce68477a2b1f6ca4",
+            "sha256": "e577e7e92bf826da9fdd2ba3ea791f20a858da732ba864d3984a21bf67a87626"
+          }
+        ],
+        "price_basis": "BID",
+        "role": "primary",
+        "symbol": "EURUSD",
+        "timeframe": "M5"
+      }
+    ]
+  }
+}

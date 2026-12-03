@@ -1,0 +1,3357 @@
+[
+  {
+    "topic": "SET-17.fair_value_gap.schedules.{source-symbol-feed-basis}.kind",
+    "value": {
+      "label": "FVG market schedule",
+      "before": {
+        "value": "unknown"
+      },
+      "after": {
+        "value": "forex_weekly"
+      },
+      "applied": "forex_weekly",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "fair_value_gap",
+            "fvg": {
+              "min_price": 0,
+              "min_bps": 0,
+              "min_ticks": 0,
+              "atr_multiple": 0,
+              "atr_period": 14,
+              "displacement": "none",
+              "min_body_bps": 0,
+              "mitigation": "wick",
+              "max_age_bars": 250,
+              "market_schedule": {
+                "kind": "unknown"
+              },
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "fair_value_gap",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "atr_multiple": 0,
+                "atr_period": 14,
+                "displacement": "none",
+                "history_bars": 2000,
+                "history_start": null,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age_bars": 250,
+                "min_body_bps": 0,
+                "min_bps": 0,
+                "min_price": 0,
+                "min_ticks": 0,
+                "mitigation": "wick",
+                "tick_size": null,
+                "tick_size_reference": null
+              }
+            },
+            "fields": {
+              "formations": {
+                "count": 10,
+                "tail": [
+                  {
+                    "id": "30fa4487abc92a122661a96b4b6b99a4dc04cc4e2fd15d0e525a85b71f4ac65b",
+                    "fvg_id": "6323c9018ecfaf3adb94d66f9601c9f6a0becc141933a137736264777b056b7a",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "28a1fd90763b1c3aeab18ec05287250ad3b5fce5509d6feb613d9bdf5494f725",
+                    "input_fingerprint": "79f2adbc5549608ce9a2ee537c5147fea48d28b0e6d5f28bca7eabe7488e19fd",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.10213,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794790200,
+                    "confirmation_time": 1794790500,
+                    "available_at": 1794790500,
+                    "evidence_cutoff": 1794790500,
+                    "observed_price": null,
+                    "warnings": [
+                      "FVG_CONTINUITY_UNKNOWN_SCHEDULE"
+                    ],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  },
+                  {
+                    "id": "7e5795f94e614e8008b14fbd881e8b829959b634720e9b180f7fa24bbc8e817d",
+                    "fvg_id": "69f7e16293a6cbe69d1898738393936b2f5f3260fbe3a793437615088f8c54a6",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "28a1fd90763b1c3aeab18ec05287250ad3b5fce5509d6feb613d9bdf5494f725",
+                    "input_fingerprint": "06947119634f98d15d0c3658ec970e22afb0238b09a628a7ecdf5352c20e2259",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794793200,
+                    "b_time": 1794793500,
+                    "c_time": 1794793800,
+                    "formation_ohlc": [
+                      [
+                        1.10204,
+                        1.10211,
+                        1.10188,
+                        1.10205
+                      ],
+                      [
+                        1.10207,
+                        1.10232,
+                        1.10204,
+                        1.1022
+                      ],
+                      [
+                        1.10222,
+                        1.10244,
+                        1.10218,
+                        1.10232
+                      ]
+                    ],
+                    "lower": 1.10211,
+                    "upper": 1.10218,
+                    "width": 0.00007,
+                    "remaining_lower": 1.10211,
+                    "remaining_upper": 1.10218,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794794100,
+                    "formation_available_at": 1794794100,
+                    "observation_time": 1794793800,
+                    "confirmation_time": 1794794100,
+                    "available_at": 1794794100,
+                    "evidence_cutoff": 1794794100,
+                    "observed_price": null,
+                    "warnings": [
+                      "FVG_CONTINUITY_UNKNOWN_SCHEDULE"
+                    ],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "revisions": {
+                "count": 18,
+                "tail": [
+                  {
+                    "id": "c4176265ac2928599259a028ad9f2461986d0422e4b3f0a7990d440a79c241c5",
+                    "fvg_id": "6323c9018ecfaf3adb94d66f9601c9f6a0becc141933a137736264777b056b7a",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "28a1fd90763b1c3aeab18ec05287250ad3b5fce5509d6feb613d9bdf5494f725",
+                    "input_fingerprint": "8d8b8a889fcb009d7278490438a5cc1a4d67ab133df37adb86afa7d6cfeafbdd",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "PARTIALLY_MITIGATED",
+                    "reason": "OBSERVED_DEPTH",
+                    "revision": 2,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.1021,
+                    "mitigation_pct": 75,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794790800,
+                    "confirmation_time": 1794791100,
+                    "available_at": 1794791100,
+                    "evidence_cutoff": 1794791100,
+                    "observed_price": 1.1021,
+                    "warnings": [
+                      "FVG_CONTINUITY_UNKNOWN_SCHEDULE"
+                    ]
+                  },
+                  {
+                    "id": "10431130b67ffe6b2c36d49f3e9872026e0f9176aad76dd21038ced91a270769",
+                    "fvg_id": "6323c9018ecfaf3adb94d66f9601c9f6a0becc141933a137736264777b056b7a",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "28a1fd90763b1c3aeab18ec05287250ad3b5fce5509d6feb613d9bdf5494f725",
+                    "input_fingerprint": "1666b503756e6fe7e2bf0e1349b862d3c583308848ef0f01b9e1c777888081b2",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "INVALIDATED",
+                    "reason": "CLOSE_BEYOND_OPPOSITE_BOUNDARY",
+                    "revision": 3,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.10209,
+                    "mitigation_pct": 100,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794791400,
+                    "confirmation_time": 1794791700,
+                    "available_at": 1794791700,
+                    "evidence_cutoff": 1794791700,
+                    "observed_price": 1.10205,
+                    "warnings": [
+                      "FVG_CONTINUITY_UNKNOWN_SCHEDULE"
+                    ]
+                  }
+                ]
+              },
+              "current_fvgs": {
+                "total": 1,
+                "items": [
+                  {
+                    "id": "7e5795f94e614e8008b14fbd881e8b829959b634720e9b180f7fa24bbc8e817d",
+                    "fvg_id": "69f7e16293a6cbe69d1898738393936b2f5f3260fbe3a793437615088f8c54a6",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "28a1fd90763b1c3aeab18ec05287250ad3b5fce5509d6feb613d9bdf5494f725",
+                    "input_fingerprint": "06947119634f98d15d0c3658ec970e22afb0238b09a628a7ecdf5352c20e2259",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794793200,
+                    "b_time": 1794793500,
+                    "c_time": 1794793800,
+                    "formation_ohlc": [
+                      [
+                        1.10204,
+                        1.10211,
+                        1.10188,
+                        1.10205
+                      ],
+                      [
+                        1.10207,
+                        1.10232,
+                        1.10204,
+                        1.1022
+                      ],
+                      [
+                        1.10222,
+                        1.10244,
+                        1.10218,
+                        1.10232
+                      ]
+                    ],
+                    "lower": 1.10211,
+                    "upper": 1.10218,
+                    "width": 0.00007,
+                    "remaining_lower": 1.10211,
+                    "remaining_upper": 1.10218,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794794100,
+                    "formation_available_at": 1794794100,
+                    "observation_time": 1794793800,
+                    "confirmation_time": 1794794100,
+                    "available_at": 1794794100,
+                    "evidence_cutoff": 1794794100,
+                    "observed_price": null,
+                    "warnings": [
+                      "FVG_CONTINUITY_UNKNOWN_SCHEDULE"
+                    ],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "FVG_CONTINUITY_UNKNOWN_SCHEDULE"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "FVG_CONTINUITY_UNKNOWN_SCHEDULE"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "fair_value_gap",
+            "fvg": {
+              "min_price": 0,
+              "min_bps": 0,
+              "min_ticks": 0,
+              "atr_multiple": 0,
+              "atr_period": 14,
+              "displacement": "none",
+              "min_body_bps": 0,
+              "mitigation": "wick",
+              "max_age_bars": 250,
+              "market_schedule": {
+                "kind": "forex_weekly"
+              },
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "fair_value_gap",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "atr_multiple": 0,
+                "atr_period": 14,
+                "displacement": "none",
+                "history_bars": 2000,
+                "history_start": null,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age_bars": 250,
+                "min_body_bps": 0,
+                "min_bps": 0,
+                "min_price": 0,
+                "min_ticks": 0,
+                "mitigation": "wick",
+                "tick_size": null,
+                "tick_size_reference": null
+              }
+            },
+            "fields": {
+              "formations": {
+                "count": 10,
+                "tail": [
+                  {
+                    "id": "4b613b4cd1dcac2e952bf83101f9cbd535e70da9d152bbe4f6fff4ad1dff7708",
+                    "fvg_id": "c6437715121bd706b205a7681c2627f21b8e2b3a404b5038de6f90be1f524c9d",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                    "input_fingerprint": "79f2adbc5549608ce9a2ee537c5147fea48d28b0e6d5f28bca7eabe7488e19fd",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.10213,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794790200,
+                    "confirmation_time": 1794790500,
+                    "available_at": 1794790500,
+                    "evidence_cutoff": 1794790500,
+                    "observed_price": null,
+                    "warnings": [
+                      "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+                    ],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  },
+                  {
+                    "id": "5025b8795016d7111e4aebf2389182db24f41baacac3bae7493c784ce41b27eb",
+                    "fvg_id": "c6ec9abed53877eb7262a68c083a7b917446409c7ac359ccf1a3d5b8fdad1777",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                    "input_fingerprint": "06947119634f98d15d0c3658ec970e22afb0238b09a628a7ecdf5352c20e2259",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794793200,
+                    "b_time": 1794793500,
+                    "c_time": 1794793800,
+                    "formation_ohlc": [
+                      [
+                        1.10204,
+                        1.10211,
+                        1.10188,
+                        1.10205
+                      ],
+                      [
+                        1.10207,
+                        1.10232,
+                        1.10204,
+                        1.1022
+                      ],
+                      [
+                        1.10222,
+                        1.10244,
+                        1.10218,
+                        1.10232
+                      ]
+                    ],
+                    "lower": 1.10211,
+                    "upper": 1.10218,
+                    "width": 0.00007,
+                    "remaining_lower": 1.10211,
+                    "remaining_upper": 1.10218,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794794100,
+                    "formation_available_at": 1794794100,
+                    "observation_time": 1794793800,
+                    "confirmation_time": 1794794100,
+                    "available_at": 1794794100,
+                    "evidence_cutoff": 1794794100,
+                    "observed_price": null,
+                    "warnings": [
+                      "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+                    ],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "revisions": {
+                "count": 18,
+                "tail": [
+                  {
+                    "id": "8eb6d2e77dc255e1e47bcbfe80b5091343277f24c36358fff3d858426cec8b7a",
+                    "fvg_id": "c6437715121bd706b205a7681c2627f21b8e2b3a404b5038de6f90be1f524c9d",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                    "input_fingerprint": "82d6c0a8250df87aab56e1ec80bbccb377d5139242d6e636173a98de6489c354",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "PARTIALLY_MITIGATED",
+                    "reason": "OBSERVED_DEPTH",
+                    "revision": 2,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.1021,
+                    "mitigation_pct": 75,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794790800,
+                    "confirmation_time": 1794791100,
+                    "available_at": 1794791100,
+                    "evidence_cutoff": 1794791100,
+                    "observed_price": 1.1021,
+                    "warnings": [
+                      "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+                    ]
+                  },
+                  {
+                    "id": "bec1a42915e1aeb6f6c542b79acb5d5caf02b4c5c5575b2e690cbafedaec117f",
+                    "fvg_id": "c6437715121bd706b205a7681c2627f21b8e2b3a404b5038de6f90be1f524c9d",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                    "input_fingerprint": "cf3a5d392944ea9c03d3f0141d195dcc155b53d0a97471a0e5b056f2ae04c736",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "INVALIDATED",
+                    "reason": "CLOSE_BEYOND_OPPOSITE_BOUNDARY",
+                    "revision": 3,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.10209,
+                    "mitigation_pct": 100,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794791400,
+                    "confirmation_time": 1794791700,
+                    "available_at": 1794791700,
+                    "evidence_cutoff": 1794791700,
+                    "observed_price": 1.10205,
+                    "warnings": [
+                      "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+                    ]
+                  }
+                ]
+              },
+              "current_fvgs": {
+                "total": 1,
+                "items": [
+                  {
+                    "id": "5025b8795016d7111e4aebf2389182db24f41baacac3bae7493c784ce41b27eb",
+                    "fvg_id": "c6ec9abed53877eb7262a68c083a7b917446409c7ac359ccf1a3d5b8fdad1777",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                    "input_fingerprint": "06947119634f98d15d0c3658ec970e22afb0238b09a628a7ecdf5352c20e2259",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794793200,
+                    "b_time": 1794793500,
+                    "c_time": 1794793800,
+                    "formation_ohlc": [
+                      [
+                        1.10204,
+                        1.10211,
+                        1.10188,
+                        1.10205
+                      ],
+                      [
+                        1.10207,
+                        1.10232,
+                        1.10204,
+                        1.1022
+                      ],
+                      [
+                        1.10222,
+                        1.10244,
+                        1.10218,
+                        1.10232
+                      ]
+                    ],
+                    "lower": 1.10211,
+                    "upper": 1.10218,
+                    "width": 0.00007,
+                    "remaining_lower": 1.10211,
+                    "remaining_upper": 1.10218,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794794100,
+                    "formation_available_at": 1794794100,
+                    "observation_time": 1794793800,
+                    "confirmation_time": 1794794100,
+                    "available_at": 1794794100,
+                    "evidence_cutoff": 1794794100,
+                    "observed_price": null,
+                    "warnings": [
+                      "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+                    ],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+            ]
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [
+          [
+            "FVG fully mitigated",
+            1794601800,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794603300,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794603900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794605700,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794606900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794787200,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794789900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794789900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794791400,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "d89ccc0cd59ba6732a44823925ea4b030bbc414d04b8ece5ef2cfe91f0e26814"
+      },
+      "renderAfter": {
+        "markers": [
+          [
+            "FVG fully mitigated",
+            1794601800,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794603300,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794603900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794605700,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794606900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794787200,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794789900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794789900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794791400,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "d89ccc0cd59ba6732a44823925ea4b030bbc414d04b8ece5ef2cfe91f0e26814"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.fair_value_gap.schedules.{source-symbol-feed-basis}.timezone",
+    "value": {
+      "label": "FVG schedule timezone",
+      "before": {
+        "value": "America/New_York",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "UTC",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "UTC",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "fair_value_gap",
+            "fvg": {
+              "min_price": 0,
+              "min_bps": 0,
+              "min_ticks": 0,
+              "atr_multiple": 0,
+              "atr_period": 14,
+              "displacement": "none",
+              "min_body_bps": 0,
+              "mitigation": "wick",
+              "max_age_bars": 250,
+              "market_schedule": {
+                "kind": "forex_weekly",
+                "sunday_open": "19:00"
+              },
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "fair_value_gap",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "atr_multiple": 0,
+                "atr_period": 14,
+                "displacement": "none",
+                "history_bars": 2000,
+                "history_start": null,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "19:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age_bars": 250,
+                "min_body_bps": 0,
+                "min_bps": 0,
+                "min_price": 0,
+                "min_ticks": 0,
+                "mitigation": "wick",
+                "tick_size": null,
+                "tick_size_reference": null
+              }
+            },
+            "fields": {
+              "formations": {
+                "count": 10,
+                "tail": [
+                  {
+                    "id": "6c2d859526ad450f2fd6e07cba34332077341bc572e7da5a100864f0a0a73276",
+                    "fvg_id": "f2f04ac9da049c78e54f22314acbe4399b443b96584d909cb9b17084b351ddbf",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "a52d99c0362cdbd7dbfcfb912140cf4ee1340e2cf8570dc6edb07773fc6760fd",
+                    "input_fingerprint": "79f2adbc5549608ce9a2ee537c5147fea48d28b0e6d5f28bca7eabe7488e19fd",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.10213,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794790200,
+                    "confirmation_time": 1794790500,
+                    "available_at": 1794790500,
+                    "evidence_cutoff": 1794790500,
+                    "observed_price": null,
+                    "warnings": [],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  },
+                  {
+                    "id": "29d2a356afd9fd99da30517eb2c673a492bd3271908f1abd03f58d3f8be03ed8",
+                    "fvg_id": "57fa6b7c7986449a6123897709743efd6dcb1fe437a1f49e7cb67bb3ed98cd37",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "a52d99c0362cdbd7dbfcfb912140cf4ee1340e2cf8570dc6edb07773fc6760fd",
+                    "input_fingerprint": "06947119634f98d15d0c3658ec970e22afb0238b09a628a7ecdf5352c20e2259",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794793200,
+                    "b_time": 1794793500,
+                    "c_time": 1794793800,
+                    "formation_ohlc": [
+                      [
+                        1.10204,
+                        1.10211,
+                        1.10188,
+                        1.10205
+                      ],
+                      [
+                        1.10207,
+                        1.10232,
+                        1.10204,
+                        1.1022
+                      ],
+                      [
+                        1.10222,
+                        1.10244,
+                        1.10218,
+                        1.10232
+                      ]
+                    ],
+                    "lower": 1.10211,
+                    "upper": 1.10218,
+                    "width": 0.00007,
+                    "remaining_lower": 1.10211,
+                    "remaining_upper": 1.10218,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794794100,
+                    "formation_available_at": 1794794100,
+                    "observation_time": 1794793800,
+                    "confirmation_time": 1794794100,
+                    "available_at": 1794794100,
+                    "evidence_cutoff": 1794794100,
+                    "observed_price": null,
+                    "warnings": [],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "revisions": {
+                "count": 18,
+                "tail": [
+                  {
+                    "id": "1c588e50a665230bfbdfbd0f17543dbd12ed82b18d29e9c2fd7872bd4c8d6b50",
+                    "fvg_id": "f2f04ac9da049c78e54f22314acbe4399b443b96584d909cb9b17084b351ddbf",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "a52d99c0362cdbd7dbfcfb912140cf4ee1340e2cf8570dc6edb07773fc6760fd",
+                    "input_fingerprint": "f05a59f83e6acc6a5d267b3503f8dddf9f268541a377d58d83e36e1528fdbeb0",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "PARTIALLY_MITIGATED",
+                    "reason": "OBSERVED_DEPTH",
+                    "revision": 2,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.1021,
+                    "mitigation_pct": 75,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794790800,
+                    "confirmation_time": 1794791100,
+                    "available_at": 1794791100,
+                    "evidence_cutoff": 1794791100,
+                    "observed_price": 1.1021,
+                    "warnings": []
+                  },
+                  {
+                    "id": "ebfc396ee27195f0037cfd2db6d92cfca6f8651ece9f2d21bb2d3f24c7db7b74",
+                    "fvg_id": "f2f04ac9da049c78e54f22314acbe4399b443b96584d909cb9b17084b351ddbf",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "a52d99c0362cdbd7dbfcfb912140cf4ee1340e2cf8570dc6edb07773fc6760fd",
+                    "input_fingerprint": "7a8d2fef7152623492fb264ebfe11ab1f537f7886f6fd72906419d4b396342ba",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "INVALIDATED",
+                    "reason": "CLOSE_BEYOND_OPPOSITE_BOUNDARY",
+                    "revision": 3,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.10209,
+                    "mitigation_pct": 100,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794791400,
+                    "confirmation_time": 1794791700,
+                    "available_at": 1794791700,
+                    "evidence_cutoff": 1794791700,
+                    "observed_price": 1.10205,
+                    "warnings": []
+                  }
+                ]
+              },
+              "current_fvgs": {
+                "total": 1,
+                "items": [
+                  {
+                    "id": "29d2a356afd9fd99da30517eb2c673a492bd3271908f1abd03f58d3f8be03ed8",
+                    "fvg_id": "57fa6b7c7986449a6123897709743efd6dcb1fe437a1f49e7cb67bb3ed98cd37",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "a52d99c0362cdbd7dbfcfb912140cf4ee1340e2cf8570dc6edb07773fc6760fd",
+                    "input_fingerprint": "06947119634f98d15d0c3658ec970e22afb0238b09a628a7ecdf5352c20e2259",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794793200,
+                    "b_time": 1794793500,
+                    "c_time": 1794793800,
+                    "formation_ohlc": [
+                      [
+                        1.10204,
+                        1.10211,
+                        1.10188,
+                        1.10205
+                      ],
+                      [
+                        1.10207,
+                        1.10232,
+                        1.10204,
+                        1.1022
+                      ],
+                      [
+                        1.10222,
+                        1.10244,
+                        1.10218,
+                        1.10232
+                      ]
+                    ],
+                    "lower": 1.10211,
+                    "upper": 1.10218,
+                    "width": 0.00007,
+                    "remaining_lower": 1.10211,
+                    "remaining_upper": 1.10218,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794794100,
+                    "formation_available_at": 1794794100,
+                    "observation_time": 1794793800,
+                    "confirmation_time": 1794794100,
+                    "available_at": 1794794100,
+                    "evidence_cutoff": 1794794100,
+                    "observed_price": null,
+                    "warnings": [],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {},
+            "warnings": []
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "fair_value_gap",
+            "fvg": {
+              "min_price": 0,
+              "min_bps": 0,
+              "min_ticks": 0,
+              "atr_multiple": 0,
+              "atr_period": 14,
+              "displacement": "none",
+              "min_body_bps": 0,
+              "mitigation": "wick",
+              "max_age_bars": 250,
+              "market_schedule": {
+                "kind": "forex_weekly",
+                "sunday_open": "19:00",
+                "timezone": "UTC"
+              },
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "fair_value_gap",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "atr_multiple": 0,
+                "atr_period": 14,
+                "displacement": "none",
+                "history_bars": 2000,
+                "history_start": null,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "19:00",
+                  "timezone": "UTC"
+                },
+                "max_age_bars": 250,
+                "min_body_bps": 0,
+                "min_bps": 0,
+                "min_price": 0,
+                "min_ticks": 0,
+                "mitigation": "wick",
+                "tick_size": null,
+                "tick_size_reference": null
+              }
+            },
+            "fields": {
+              "formations": {
+                "count": 10,
+                "tail": [
+                  {
+                    "id": "cfc444b5b342d002968e00710aa85f2bb5ae54268f2bd25f6ffecf43f678ecb1",
+                    "fvg_id": "5b9266d0341dbb92d996676344437135a0a0fc88e048b812147b992f094a9071",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "b1fac913ca86a8c9c1287dc28cfb3808c022a846a017e0a0dd398b102c4f3056",
+                    "input_fingerprint": "79f2adbc5549608ce9a2ee537c5147fea48d28b0e6d5f28bca7eabe7488e19fd",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.10213,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794790200,
+                    "confirmation_time": 1794790500,
+                    "available_at": 1794790500,
+                    "evidence_cutoff": 1794790500,
+                    "observed_price": null,
+                    "warnings": [
+                      "FVG_CONTINUITY_UNVERIFIABLE_CLOSURE"
+                    ],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  },
+                  {
+                    "id": "abdfee46458f61514861a784b64fe9c59ebcd8c819e4f2c7b5dcbb6adc2588cc",
+                    "fvg_id": "8c0e31fb56ec196ab0612b84bc90f32e6ad04341803eefc444c4af0d9322576e",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "b1fac913ca86a8c9c1287dc28cfb3808c022a846a017e0a0dd398b102c4f3056",
+                    "input_fingerprint": "06947119634f98d15d0c3658ec970e22afb0238b09a628a7ecdf5352c20e2259",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794793200,
+                    "b_time": 1794793500,
+                    "c_time": 1794793800,
+                    "formation_ohlc": [
+                      [
+                        1.10204,
+                        1.10211,
+                        1.10188,
+                        1.10205
+                      ],
+                      [
+                        1.10207,
+                        1.10232,
+                        1.10204,
+                        1.1022
+                      ],
+                      [
+                        1.10222,
+                        1.10244,
+                        1.10218,
+                        1.10232
+                      ]
+                    ],
+                    "lower": 1.10211,
+                    "upper": 1.10218,
+                    "width": 0.00007,
+                    "remaining_lower": 1.10211,
+                    "remaining_upper": 1.10218,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794794100,
+                    "formation_available_at": 1794794100,
+                    "observation_time": 1794793800,
+                    "confirmation_time": 1794794100,
+                    "available_at": 1794794100,
+                    "evidence_cutoff": 1794794100,
+                    "observed_price": null,
+                    "warnings": [
+                      "FVG_CONTINUITY_UNVERIFIABLE_CLOSURE"
+                    ],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "revisions": {
+                "count": 18,
+                "tail": [
+                  {
+                    "id": "502cf1fa8afa502562cc3aa030580a96a177b79d3620df82b1e01b572200d518",
+                    "fvg_id": "5b9266d0341dbb92d996676344437135a0a0fc88e048b812147b992f094a9071",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "b1fac913ca86a8c9c1287dc28cfb3808c022a846a017e0a0dd398b102c4f3056",
+                    "input_fingerprint": "2ae0e9f0e03e7254e023c2e03b94250afcce59b0402e0b2b29d43f0de712c8bc",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "PARTIALLY_MITIGATED",
+                    "reason": "OBSERVED_DEPTH",
+                    "revision": 2,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.1021,
+                    "mitigation_pct": 75,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794790800,
+                    "confirmation_time": 1794791100,
+                    "available_at": 1794791100,
+                    "evidence_cutoff": 1794791100,
+                    "observed_price": 1.1021,
+                    "warnings": [
+                      "FVG_CONTINUITY_UNVERIFIABLE_CLOSURE"
+                    ]
+                  },
+                  {
+                    "id": "0990892d745022485b109c6627902b34d373f31ff0e3cb011c40f7c9e9395cf4",
+                    "fvg_id": "5b9266d0341dbb92d996676344437135a0a0fc88e048b812147b992f094a9071",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "b1fac913ca86a8c9c1287dc28cfb3808c022a846a017e0a0dd398b102c4f3056",
+                    "input_fingerprint": "34c87fdefdf8743d6cfdbdf0a5ef91576c3139ee6581a9fc83b0a0999687b5c1",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "INVALIDATED",
+                    "reason": "CLOSE_BEYOND_OPPOSITE_BOUNDARY",
+                    "revision": 3,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.10209,
+                    "mitigation_pct": 100,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794791400,
+                    "confirmation_time": 1794791700,
+                    "available_at": 1794791700,
+                    "evidence_cutoff": 1794791700,
+                    "observed_price": 1.10205,
+                    "warnings": [
+                      "FVG_CONTINUITY_UNVERIFIABLE_CLOSURE"
+                    ]
+                  }
+                ]
+              },
+              "current_fvgs": {
+                "total": 1,
+                "items": [
+                  {
+                    "id": "abdfee46458f61514861a784b64fe9c59ebcd8c819e4f2c7b5dcbb6adc2588cc",
+                    "fvg_id": "8c0e31fb56ec196ab0612b84bc90f32e6ad04341803eefc444c4af0d9322576e",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "b1fac913ca86a8c9c1287dc28cfb3808c022a846a017e0a0dd398b102c4f3056",
+                    "input_fingerprint": "06947119634f98d15d0c3658ec970e22afb0238b09a628a7ecdf5352c20e2259",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794793200,
+                    "b_time": 1794793500,
+                    "c_time": 1794793800,
+                    "formation_ohlc": [
+                      [
+                        1.10204,
+                        1.10211,
+                        1.10188,
+                        1.10205
+                      ],
+                      [
+                        1.10207,
+                        1.10232,
+                        1.10204,
+                        1.1022
+                      ],
+                      [
+                        1.10222,
+                        1.10244,
+                        1.10218,
+                        1.10232
+                      ]
+                    ],
+                    "lower": 1.10211,
+                    "upper": 1.10218,
+                    "width": 0.00007,
+                    "remaining_lower": 1.10211,
+                    "remaining_upper": 1.10218,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794794100,
+                    "formation_available_at": 1794794100,
+                    "observation_time": 1794793800,
+                    "confirmation_time": 1794794100,
+                    "available_at": 1794794100,
+                    "evidence_cutoff": 1794794100,
+                    "observed_price": null,
+                    "warnings": [
+                      "FVG_CONTINUITY_UNVERIFIABLE_CLOSURE"
+                    ],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "FVG_CONTINUITY_UNVERIFIABLE_CLOSURE"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "FVG_CONTINUITY_UNVERIFIABLE_CLOSURE"
+            ]
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [
+          [
+            "FVG fully mitigated",
+            1794601800,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794603300,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794603900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794605700,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794606900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794787200,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794789900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794789900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794791400,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "d89ccc0cd59ba6732a44823925ea4b030bbc414d04b8ece5ef2cfe91f0e26814"
+      },
+      "renderAfter": {
+        "markers": [
+          [
+            "FVG fully mitigated",
+            1794601800,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794603300,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794603900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794605700,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794606900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794787200,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794789900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794789900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794791400,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "d89ccc0cd59ba6732a44823925ea4b030bbc414d04b8ece5ef2cfe91f0e26814"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.fair_value_gap.schedules.{source-symbol-feed-basis}.sunday_open",
+    "value": {
+      "label": "FVG Sunday open",
+      "before": {
+        "value": "19:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "17:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "17:00",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "fair_value_gap",
+            "fvg": {
+              "min_price": 0,
+              "min_bps": 0,
+              "min_ticks": 0,
+              "atr_multiple": 0,
+              "atr_period": 14,
+              "displacement": "none",
+              "min_body_bps": 0,
+              "mitigation": "wick",
+              "max_age_bars": 250,
+              "market_schedule": {
+                "kind": "forex_weekly",
+                "sunday_open": "19:00",
+                "timezone": "America/New_York"
+              },
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "fair_value_gap",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "atr_multiple": 0,
+                "atr_period": 14,
+                "displacement": "none",
+                "history_bars": 2000,
+                "history_start": null,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "19:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age_bars": 250,
+                "min_body_bps": 0,
+                "min_bps": 0,
+                "min_price": 0,
+                "min_ticks": 0,
+                "mitigation": "wick",
+                "tick_size": null,
+                "tick_size_reference": null
+              }
+            },
+            "fields": {
+              "formations": {
+                "count": 10,
+                "tail": [
+                  {
+                    "id": "6c2d859526ad450f2fd6e07cba34332077341bc572e7da5a100864f0a0a73276",
+                    "fvg_id": "f2f04ac9da049c78e54f22314acbe4399b443b96584d909cb9b17084b351ddbf",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "a52d99c0362cdbd7dbfcfb912140cf4ee1340e2cf8570dc6edb07773fc6760fd",
+                    "input_fingerprint": "79f2adbc5549608ce9a2ee537c5147fea48d28b0e6d5f28bca7eabe7488e19fd",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.10213,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794790200,
+                    "confirmation_time": 1794790500,
+                    "available_at": 1794790500,
+                    "evidence_cutoff": 1794790500,
+                    "observed_price": null,
+                    "warnings": [],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  },
+                  {
+                    "id": "29d2a356afd9fd99da30517eb2c673a492bd3271908f1abd03f58d3f8be03ed8",
+                    "fvg_id": "57fa6b7c7986449a6123897709743efd6dcb1fe437a1f49e7cb67bb3ed98cd37",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "a52d99c0362cdbd7dbfcfb912140cf4ee1340e2cf8570dc6edb07773fc6760fd",
+                    "input_fingerprint": "06947119634f98d15d0c3658ec970e22afb0238b09a628a7ecdf5352c20e2259",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794793200,
+                    "b_time": 1794793500,
+                    "c_time": 1794793800,
+                    "formation_ohlc": [
+                      [
+                        1.10204,
+                        1.10211,
+                        1.10188,
+                        1.10205
+                      ],
+                      [
+                        1.10207,
+                        1.10232,
+                        1.10204,
+                        1.1022
+                      ],
+                      [
+                        1.10222,
+                        1.10244,
+                        1.10218,
+                        1.10232
+                      ]
+                    ],
+                    "lower": 1.10211,
+                    "upper": 1.10218,
+                    "width": 0.00007,
+                    "remaining_lower": 1.10211,
+                    "remaining_upper": 1.10218,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794794100,
+                    "formation_available_at": 1794794100,
+                    "observation_time": 1794793800,
+                    "confirmation_time": 1794794100,
+                    "available_at": 1794794100,
+                    "evidence_cutoff": 1794794100,
+                    "observed_price": null,
+                    "warnings": [],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "revisions": {
+                "count": 18,
+                "tail": [
+                  {
+                    "id": "1c588e50a665230bfbdfbd0f17543dbd12ed82b18d29e9c2fd7872bd4c8d6b50",
+                    "fvg_id": "f2f04ac9da049c78e54f22314acbe4399b443b96584d909cb9b17084b351ddbf",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "a52d99c0362cdbd7dbfcfb912140cf4ee1340e2cf8570dc6edb07773fc6760fd",
+                    "input_fingerprint": "f05a59f83e6acc6a5d267b3503f8dddf9f268541a377d58d83e36e1528fdbeb0",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "PARTIALLY_MITIGATED",
+                    "reason": "OBSERVED_DEPTH",
+                    "revision": 2,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.1021,
+                    "mitigation_pct": 75,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794790800,
+                    "confirmation_time": 1794791100,
+                    "available_at": 1794791100,
+                    "evidence_cutoff": 1794791100,
+                    "observed_price": 1.1021,
+                    "warnings": []
+                  },
+                  {
+                    "id": "ebfc396ee27195f0037cfd2db6d92cfca6f8651ece9f2d21bb2d3f24c7db7b74",
+                    "fvg_id": "f2f04ac9da049c78e54f22314acbe4399b443b96584d909cb9b17084b351ddbf",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "a52d99c0362cdbd7dbfcfb912140cf4ee1340e2cf8570dc6edb07773fc6760fd",
+                    "input_fingerprint": "7a8d2fef7152623492fb264ebfe11ab1f537f7886f6fd72906419d4b396342ba",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "INVALIDATED",
+                    "reason": "CLOSE_BEYOND_OPPOSITE_BOUNDARY",
+                    "revision": 3,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.10209,
+                    "mitigation_pct": 100,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794791400,
+                    "confirmation_time": 1794791700,
+                    "available_at": 1794791700,
+                    "evidence_cutoff": 1794791700,
+                    "observed_price": 1.10205,
+                    "warnings": []
+                  }
+                ]
+              },
+              "current_fvgs": {
+                "total": 1,
+                "items": [
+                  {
+                    "id": "29d2a356afd9fd99da30517eb2c673a492bd3271908f1abd03f58d3f8be03ed8",
+                    "fvg_id": "57fa6b7c7986449a6123897709743efd6dcb1fe437a1f49e7cb67bb3ed98cd37",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "a52d99c0362cdbd7dbfcfb912140cf4ee1340e2cf8570dc6edb07773fc6760fd",
+                    "input_fingerprint": "06947119634f98d15d0c3658ec970e22afb0238b09a628a7ecdf5352c20e2259",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794793200,
+                    "b_time": 1794793500,
+                    "c_time": 1794793800,
+                    "formation_ohlc": [
+                      [
+                        1.10204,
+                        1.10211,
+                        1.10188,
+                        1.10205
+                      ],
+                      [
+                        1.10207,
+                        1.10232,
+                        1.10204,
+                        1.1022
+                      ],
+                      [
+                        1.10222,
+                        1.10244,
+                        1.10218,
+                        1.10232
+                      ]
+                    ],
+                    "lower": 1.10211,
+                    "upper": 1.10218,
+                    "width": 0.00007,
+                    "remaining_lower": 1.10211,
+                    "remaining_upper": 1.10218,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794794100,
+                    "formation_available_at": 1794794100,
+                    "observation_time": 1794793800,
+                    "confirmation_time": 1794794100,
+                    "available_at": 1794794100,
+                    "evidence_cutoff": 1794794100,
+                    "observed_price": null,
+                    "warnings": [],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {},
+            "warnings": []
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "fair_value_gap",
+            "fvg": {
+              "min_price": 0,
+              "min_bps": 0,
+              "min_ticks": 0,
+              "atr_multiple": 0,
+              "atr_period": 14,
+              "displacement": "none",
+              "min_body_bps": 0,
+              "mitigation": "wick",
+              "max_age_bars": 250,
+              "market_schedule": {
+                "kind": "forex_weekly",
+                "sunday_open": "17:00",
+                "timezone": "America/New_York"
+              },
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "fair_value_gap",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "atr_multiple": 0,
+                "atr_period": 14,
+                "displacement": "none",
+                "history_bars": 2000,
+                "history_start": null,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age_bars": 250,
+                "min_body_bps": 0,
+                "min_bps": 0,
+                "min_price": 0,
+                "min_ticks": 0,
+                "mitigation": "wick",
+                "tick_size": null,
+                "tick_size_reference": null
+              }
+            },
+            "fields": {
+              "formations": {
+                "count": 10,
+                "tail": [
+                  {
+                    "id": "4b613b4cd1dcac2e952bf83101f9cbd535e70da9d152bbe4f6fff4ad1dff7708",
+                    "fvg_id": "c6437715121bd706b205a7681c2627f21b8e2b3a404b5038de6f90be1f524c9d",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                    "input_fingerprint": "79f2adbc5549608ce9a2ee537c5147fea48d28b0e6d5f28bca7eabe7488e19fd",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.10213,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794790200,
+                    "confirmation_time": 1794790500,
+                    "available_at": 1794790500,
+                    "evidence_cutoff": 1794790500,
+                    "observed_price": null,
+                    "warnings": [
+                      "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+                    ],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  },
+                  {
+                    "id": "5025b8795016d7111e4aebf2389182db24f41baacac3bae7493c784ce41b27eb",
+                    "fvg_id": "c6ec9abed53877eb7262a68c083a7b917446409c7ac359ccf1a3d5b8fdad1777",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                    "input_fingerprint": "06947119634f98d15d0c3658ec970e22afb0238b09a628a7ecdf5352c20e2259",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794793200,
+                    "b_time": 1794793500,
+                    "c_time": 1794793800,
+                    "formation_ohlc": [
+                      [
+                        1.10204,
+                        1.10211,
+                        1.10188,
+                        1.10205
+                      ],
+                      [
+                        1.10207,
+                        1.10232,
+                        1.10204,
+                        1.1022
+                      ],
+                      [
+                        1.10222,
+                        1.10244,
+                        1.10218,
+                        1.10232
+                      ]
+                    ],
+                    "lower": 1.10211,
+                    "upper": 1.10218,
+                    "width": 0.00007,
+                    "remaining_lower": 1.10211,
+                    "remaining_upper": 1.10218,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794794100,
+                    "formation_available_at": 1794794100,
+                    "observation_time": 1794793800,
+                    "confirmation_time": 1794794100,
+                    "available_at": 1794794100,
+                    "evidence_cutoff": 1794794100,
+                    "observed_price": null,
+                    "warnings": [
+                      "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+                    ],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "revisions": {
+                "count": 18,
+                "tail": [
+                  {
+                    "id": "8eb6d2e77dc255e1e47bcbfe80b5091343277f24c36358fff3d858426cec8b7a",
+                    "fvg_id": "c6437715121bd706b205a7681c2627f21b8e2b3a404b5038de6f90be1f524c9d",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                    "input_fingerprint": "82d6c0a8250df87aab56e1ec80bbccb377d5139242d6e636173a98de6489c354",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "PARTIALLY_MITIGATED",
+                    "reason": "OBSERVED_DEPTH",
+                    "revision": 2,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.1021,
+                    "mitigation_pct": 75,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794790800,
+                    "confirmation_time": 1794791100,
+                    "available_at": 1794791100,
+                    "evidence_cutoff": 1794791100,
+                    "observed_price": 1.1021,
+                    "warnings": [
+                      "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+                    ]
+                  },
+                  {
+                    "id": "bec1a42915e1aeb6f6c542b79acb5d5caf02b4c5c5575b2e690cbafedaec117f",
+                    "fvg_id": "c6437715121bd706b205a7681c2627f21b8e2b3a404b5038de6f90be1f524c9d",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                    "input_fingerprint": "cf3a5d392944ea9c03d3f0141d195dcc155b53d0a97471a0e5b056f2ae04c736",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "INVALIDATED",
+                    "reason": "CLOSE_BEYOND_OPPOSITE_BOUNDARY",
+                    "revision": 3,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.10209,
+                    "mitigation_pct": 100,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794791400,
+                    "confirmation_time": 1794791700,
+                    "available_at": 1794791700,
+                    "evidence_cutoff": 1794791700,
+                    "observed_price": 1.10205,
+                    "warnings": [
+                      "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+                    ]
+                  }
+                ]
+              },
+              "current_fvgs": {
+                "total": 1,
+                "items": [
+                  {
+                    "id": "5025b8795016d7111e4aebf2389182db24f41baacac3bae7493c784ce41b27eb",
+                    "fvg_id": "c6ec9abed53877eb7262a68c083a7b917446409c7ac359ccf1a3d5b8fdad1777",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "8c87d76567e03c24f0abf9dc9f079c20f2c7c09ce25e10aeb7dbb6c6c05da30e",
+                    "input_fingerprint": "06947119634f98d15d0c3658ec970e22afb0238b09a628a7ecdf5352c20e2259",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794793200,
+                    "b_time": 1794793500,
+                    "c_time": 1794793800,
+                    "formation_ohlc": [
+                      [
+                        1.10204,
+                        1.10211,
+                        1.10188,
+                        1.10205
+                      ],
+                      [
+                        1.10207,
+                        1.10232,
+                        1.10204,
+                        1.1022
+                      ],
+                      [
+                        1.10222,
+                        1.10244,
+                        1.10218,
+                        1.10232
+                      ]
+                    ],
+                    "lower": 1.10211,
+                    "upper": 1.10218,
+                    "width": 0.00007,
+                    "remaining_lower": 1.10211,
+                    "remaining_upper": 1.10218,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794794100,
+                    "formation_available_at": 1794794100,
+                    "observation_time": 1794793800,
+                    "confirmation_time": 1794794100,
+                    "available_at": 1794794100,
+                    "evidence_cutoff": 1794794100,
+                    "observed_price": null,
+                    "warnings": [
+                      "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+                    ],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+            ]
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [
+          [
+            "FVG fully mitigated",
+            1794601800,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794603300,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794603900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794605700,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794606900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794787200,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794789900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794789900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794791400,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "d89ccc0cd59ba6732a44823925ea4b030bbc414d04b8ece5ef2cfe91f0e26814"
+      },
+      "renderAfter": {
+        "markers": [
+          [
+            "FVG fully mitigated",
+            1794601800,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794603300,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794603900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794605700,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794606900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794787200,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794789900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794789900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794791400,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "d89ccc0cd59ba6732a44823925ea4b030bbc414d04b8ece5ef2cfe91f0e26814"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.fair_value_gap.schedules.{source-symbol-feed-basis}.friday_close",
+    "value": {
+      "label": "FVG Friday close",
+      "before": {
+        "value": "17:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "18:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "18:00",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "fair_value_gap",
+            "fvg": {
+              "min_price": 0,
+              "min_bps": 0,
+              "min_ticks": 0,
+              "atr_multiple": 0,
+              "atr_period": 14,
+              "displacement": "none",
+              "min_body_bps": 0,
+              "mitigation": "wick",
+              "max_age_bars": 250,
+              "market_schedule": {
+                "kind": "forex_weekly",
+                "sunday_open": "19:00",
+                "timezone": "America/New_York"
+              },
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "fair_value_gap",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "atr_multiple": 0,
+                "atr_period": 14,
+                "displacement": "none",
+                "history_bars": 2000,
+                "history_start": null,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "19:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age_bars": 250,
+                "min_body_bps": 0,
+                "min_bps": 0,
+                "min_price": 0,
+                "min_ticks": 0,
+                "mitigation": "wick",
+                "tick_size": null,
+                "tick_size_reference": null
+              }
+            },
+            "fields": {
+              "formations": {
+                "count": 10,
+                "tail": [
+                  {
+                    "id": "6c2d859526ad450f2fd6e07cba34332077341bc572e7da5a100864f0a0a73276",
+                    "fvg_id": "f2f04ac9da049c78e54f22314acbe4399b443b96584d909cb9b17084b351ddbf",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "a52d99c0362cdbd7dbfcfb912140cf4ee1340e2cf8570dc6edb07773fc6760fd",
+                    "input_fingerprint": "79f2adbc5549608ce9a2ee537c5147fea48d28b0e6d5f28bca7eabe7488e19fd",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.10213,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794790200,
+                    "confirmation_time": 1794790500,
+                    "available_at": 1794790500,
+                    "evidence_cutoff": 1794790500,
+                    "observed_price": null,
+                    "warnings": [],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  },
+                  {
+                    "id": "29d2a356afd9fd99da30517eb2c673a492bd3271908f1abd03f58d3f8be03ed8",
+                    "fvg_id": "57fa6b7c7986449a6123897709743efd6dcb1fe437a1f49e7cb67bb3ed98cd37",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "a52d99c0362cdbd7dbfcfb912140cf4ee1340e2cf8570dc6edb07773fc6760fd",
+                    "input_fingerprint": "06947119634f98d15d0c3658ec970e22afb0238b09a628a7ecdf5352c20e2259",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794793200,
+                    "b_time": 1794793500,
+                    "c_time": 1794793800,
+                    "formation_ohlc": [
+                      [
+                        1.10204,
+                        1.10211,
+                        1.10188,
+                        1.10205
+                      ],
+                      [
+                        1.10207,
+                        1.10232,
+                        1.10204,
+                        1.1022
+                      ],
+                      [
+                        1.10222,
+                        1.10244,
+                        1.10218,
+                        1.10232
+                      ]
+                    ],
+                    "lower": 1.10211,
+                    "upper": 1.10218,
+                    "width": 0.00007,
+                    "remaining_lower": 1.10211,
+                    "remaining_upper": 1.10218,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794794100,
+                    "formation_available_at": 1794794100,
+                    "observation_time": 1794793800,
+                    "confirmation_time": 1794794100,
+                    "available_at": 1794794100,
+                    "evidence_cutoff": 1794794100,
+                    "observed_price": null,
+                    "warnings": [],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "revisions": {
+                "count": 18,
+                "tail": [
+                  {
+                    "id": "1c588e50a665230bfbdfbd0f17543dbd12ed82b18d29e9c2fd7872bd4c8d6b50",
+                    "fvg_id": "f2f04ac9da049c78e54f22314acbe4399b443b96584d909cb9b17084b351ddbf",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "a52d99c0362cdbd7dbfcfb912140cf4ee1340e2cf8570dc6edb07773fc6760fd",
+                    "input_fingerprint": "f05a59f83e6acc6a5d267b3503f8dddf9f268541a377d58d83e36e1528fdbeb0",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "PARTIALLY_MITIGATED",
+                    "reason": "OBSERVED_DEPTH",
+                    "revision": 2,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.1021,
+                    "mitigation_pct": 75,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794790800,
+                    "confirmation_time": 1794791100,
+                    "available_at": 1794791100,
+                    "evidence_cutoff": 1794791100,
+                    "observed_price": 1.1021,
+                    "warnings": []
+                  },
+                  {
+                    "id": "ebfc396ee27195f0037cfd2db6d92cfca6f8651ece9f2d21bb2d3f24c7db7b74",
+                    "fvg_id": "f2f04ac9da049c78e54f22314acbe4399b443b96584d909cb9b17084b351ddbf",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "a52d99c0362cdbd7dbfcfb912140cf4ee1340e2cf8570dc6edb07773fc6760fd",
+                    "input_fingerprint": "7a8d2fef7152623492fb264ebfe11ab1f537f7886f6fd72906419d4b396342ba",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "INVALIDATED",
+                    "reason": "CLOSE_BEYOND_OPPOSITE_BOUNDARY",
+                    "revision": 3,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.10209,
+                    "mitigation_pct": 100,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794791400,
+                    "confirmation_time": 1794791700,
+                    "available_at": 1794791700,
+                    "evidence_cutoff": 1794791700,
+                    "observed_price": 1.10205,
+                    "warnings": []
+                  }
+                ]
+              },
+              "current_fvgs": {
+                "total": 1,
+                "items": [
+                  {
+                    "id": "29d2a356afd9fd99da30517eb2c673a492bd3271908f1abd03f58d3f8be03ed8",
+                    "fvg_id": "57fa6b7c7986449a6123897709743efd6dcb1fe437a1f49e7cb67bb3ed98cd37",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "a52d99c0362cdbd7dbfcfb912140cf4ee1340e2cf8570dc6edb07773fc6760fd",
+                    "input_fingerprint": "06947119634f98d15d0c3658ec970e22afb0238b09a628a7ecdf5352c20e2259",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794793200,
+                    "b_time": 1794793500,
+                    "c_time": 1794793800,
+                    "formation_ohlc": [
+                      [
+                        1.10204,
+                        1.10211,
+                        1.10188,
+                        1.10205
+                      ],
+                      [
+                        1.10207,
+                        1.10232,
+                        1.10204,
+                        1.1022
+                      ],
+                      [
+                        1.10222,
+                        1.10244,
+                        1.10218,
+                        1.10232
+                      ]
+                    ],
+                    "lower": 1.10211,
+                    "upper": 1.10218,
+                    "width": 0.00007,
+                    "remaining_lower": 1.10211,
+                    "remaining_upper": 1.10218,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794794100,
+                    "formation_available_at": 1794794100,
+                    "observation_time": 1794793800,
+                    "confirmation_time": 1794794100,
+                    "available_at": 1794794100,
+                    "evidence_cutoff": 1794794100,
+                    "observed_price": null,
+                    "warnings": [],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {},
+            "warnings": []
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "fair_value_gap",
+            "fvg": {
+              "min_price": 0,
+              "min_bps": 0,
+              "min_ticks": 0,
+              "atr_multiple": 0,
+              "atr_period": 14,
+              "displacement": "none",
+              "min_body_bps": 0,
+              "mitigation": "wick",
+              "max_age_bars": 250,
+              "market_schedule": {
+                "kind": "forex_weekly",
+                "sunday_open": "19:00",
+                "timezone": "America/New_York",
+                "friday_close": "18:00"
+              },
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "fair_value_gap",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "atr_multiple": 0,
+                "atr_period": 14,
+                "displacement": "none",
+                "history_bars": 2000,
+                "history_start": null,
+                "market_schedule": {
+                  "friday_close": "18:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "19:00",
+                  "timezone": "America/New_York"
+                },
+                "max_age_bars": 250,
+                "min_body_bps": 0,
+                "min_bps": 0,
+                "min_price": 0,
+                "min_ticks": 0,
+                "mitigation": "wick",
+                "tick_size": null,
+                "tick_size_reference": null
+              }
+            },
+            "fields": {
+              "formations": {
+                "count": 10,
+                "tail": [
+                  {
+                    "id": "953923b2c010dba9329413d491961fce5a3f8332f416f3373d2ec6f617496e9f",
+                    "fvg_id": "159decff2fd33b5dfc9b18c636def13d89c9e5b549a5e31b1b8781813471d29c",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "6a9396cc44932df909a4298137eb63087b74751718b639c3a002f320636facc8",
+                    "input_fingerprint": "79f2adbc5549608ce9a2ee537c5147fea48d28b0e6d5f28bca7eabe7488e19fd",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.10213,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794790200,
+                    "confirmation_time": 1794790500,
+                    "available_at": 1794790500,
+                    "evidence_cutoff": 1794790500,
+                    "observed_price": null,
+                    "warnings": [
+                      "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+                    ],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  },
+                  {
+                    "id": "d3f9a0ee7a526e36847dc210e12c31d2f19e8201b33bf72ec0f4bef6e8cbcbfe",
+                    "fvg_id": "57d90a2d53f5d31f11aced919e2728400cbd5ec4100d382b1e17292cc411aaef",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "6a9396cc44932df909a4298137eb63087b74751718b639c3a002f320636facc8",
+                    "input_fingerprint": "06947119634f98d15d0c3658ec970e22afb0238b09a628a7ecdf5352c20e2259",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794793200,
+                    "b_time": 1794793500,
+                    "c_time": 1794793800,
+                    "formation_ohlc": [
+                      [
+                        1.10204,
+                        1.10211,
+                        1.10188,
+                        1.10205
+                      ],
+                      [
+                        1.10207,
+                        1.10232,
+                        1.10204,
+                        1.1022
+                      ],
+                      [
+                        1.10222,
+                        1.10244,
+                        1.10218,
+                        1.10232
+                      ]
+                    ],
+                    "lower": 1.10211,
+                    "upper": 1.10218,
+                    "width": 0.00007,
+                    "remaining_lower": 1.10211,
+                    "remaining_upper": 1.10218,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794794100,
+                    "formation_available_at": 1794794100,
+                    "observation_time": 1794793800,
+                    "confirmation_time": 1794794100,
+                    "available_at": 1794794100,
+                    "evidence_cutoff": 1794794100,
+                    "observed_price": null,
+                    "warnings": [
+                      "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+                    ],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "revisions": {
+                "count": 18,
+                "tail": [
+                  {
+                    "id": "dc065735a2ae5611af72c2c155938e3364f4579673213abf59d2c9b5b032226b",
+                    "fvg_id": "159decff2fd33b5dfc9b18c636def13d89c9e5b549a5e31b1b8781813471d29c",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "6a9396cc44932df909a4298137eb63087b74751718b639c3a002f320636facc8",
+                    "input_fingerprint": "1978fc21324e1a200cbe7fb68bc03e911d1d6dd3e99a9cf592e1c15545302ce3",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "PARTIALLY_MITIGATED",
+                    "reason": "OBSERVED_DEPTH",
+                    "revision": 2,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.1021,
+                    "mitigation_pct": 75,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794790800,
+                    "confirmation_time": 1794791100,
+                    "available_at": 1794791100,
+                    "evidence_cutoff": 1794791100,
+                    "observed_price": 1.1021,
+                    "warnings": [
+                      "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+                    ]
+                  },
+                  {
+                    "id": "1b089e33be11771bed83c5bf7645dd34952cd358caebe0da1829b8df14377274",
+                    "fvg_id": "159decff2fd33b5dfc9b18c636def13d89c9e5b549a5e31b1b8781813471d29c",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "6a9396cc44932df909a4298137eb63087b74751718b639c3a002f320636facc8",
+                    "input_fingerprint": "a465c52e648383a14f7ce5145a05abdb750c18b15e4370f5d99c88185d9d4f79",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "INVALIDATED",
+                    "reason": "CLOSE_BEYOND_OPPOSITE_BOUNDARY",
+                    "revision": 3,
+                    "a_time": 1794789600,
+                    "b_time": 1794789900,
+                    "c_time": 1794790200,
+                    "formation_ohlc": [
+                      [
+                        1.10203,
+                        1.10209,
+                        1.10198,
+                        1.10206
+                      ],
+                      [
+                        1.10205,
+                        1.10237,
+                        1.10204,
+                        1.10233
+                      ],
+                      [
+                        1.10234,
+                        1.10235,
+                        1.10213,
+                        1.1022
+                      ]
+                    ],
+                    "lower": 1.10209,
+                    "upper": 1.10213,
+                    "width": 0.00004,
+                    "remaining_lower": 1.10209,
+                    "remaining_upper": 1.10209,
+                    "mitigation_pct": 100,
+                    "formation_confirmation_time": 1794790500,
+                    "formation_available_at": 1794790500,
+                    "observation_time": 1794791400,
+                    "confirmation_time": 1794791700,
+                    "available_at": 1794791700,
+                    "evidence_cutoff": 1794791700,
+                    "observed_price": 1.10205,
+                    "warnings": [
+                      "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+                    ]
+                  }
+                ]
+              },
+              "current_fvgs": {
+                "total": 1,
+                "items": [
+                  {
+                    "id": "d3f9a0ee7a526e36847dc210e12c31d2f19e8201b33bf72ec0f4bef6e8cbcbfe",
+                    "fvg_id": "57d90a2d53f5d31f11aced919e2728400cbd5ec4100d382b1e17292cc411aaef",
+                    "algorithm_version": 1,
+                    "identity_policy_version": 2,
+                    "configuration_fingerprint": "6a9396cc44932df909a4298137eb63087b74751718b639c3a002f320636facc8",
+                    "input_fingerprint": "06947119634f98d15d0c3658ec970e22afb0238b09a628a7ecdf5352c20e2259",
+                    "provenance_id": "1e3fd30267777a6c516b4111cfd35fca83517f10bfa09c54a75daac7099b0177",
+                    "direction": "BULLISH",
+                    "state": "ACTIVE",
+                    "reason": "THREE_CLOSED_CANDLES",
+                    "revision": 1,
+                    "a_time": 1794793200,
+                    "b_time": 1794793500,
+                    "c_time": 1794793800,
+                    "formation_ohlc": [
+                      [
+                        1.10204,
+                        1.10211,
+                        1.10188,
+                        1.10205
+                      ],
+                      [
+                        1.10207,
+                        1.10232,
+                        1.10204,
+                        1.1022
+                      ],
+                      [
+                        1.10222,
+                        1.10244,
+                        1.10218,
+                        1.10232
+                      ]
+                    ],
+                    "lower": 1.10211,
+                    "upper": 1.10218,
+                    "width": 0.00007,
+                    "remaining_lower": 1.10211,
+                    "remaining_upper": 1.10218,
+                    "mitigation_pct": 0,
+                    "formation_confirmation_time": 1794794100,
+                    "formation_available_at": 1794794100,
+                    "observation_time": 1794793800,
+                    "confirmation_time": 1794794100,
+                    "available_at": 1794794100,
+                    "evidence_cutoff": 1794794100,
+                    "observed_price": null,
+                    "warnings": [
+                      "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+                    ],
+                    "overlaps": [],
+                    "overlaps_truncated": false,
+                    "atr_at_formation": null
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "FVG_CONTINUITY_MISSING_OPEN_CANDLES"
+            ]
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [
+          [
+            "FVG fully mitigated",
+            1794601800,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794603300,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794603900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794605700,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794606900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794787200,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794789900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794789900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794791400,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "d89ccc0cd59ba6732a44823925ea4b030bbc414d04b8ece5ef2cfe91f0e26814"
+      },
+      "renderAfter": {
+        "markers": [
+          [
+            "FVG fully mitigated",
+            1794601800,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794603300,
+            null
+          ],
+          [
+            "FVG fully mitigated",
+            1794603900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794605700,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794606900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794787200,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794789900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794789900,
+            null
+          ],
+          [
+            "FVG invalidated",
+            1794791400,
+            null
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ]
+          ]
+        ],
+        "sha256": "d89ccc0cd59ba6732a44823925ea4b030bbc414d04b8ece5ef2cfe91f0e26814"
+      }
+    }
+  },
+  {
+    "topic": "completed",
+    "value": {
+      "events": 9,
+      "browser": "159.0.8154.6"
+    }
+  }
+]

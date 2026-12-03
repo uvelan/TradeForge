@@ -1,0 +1,2408 @@
+[
+  {
+    "topic": "SET-18.replay-h1-view",
+    "value": {
+      "before": "primary",
+      "after": "comparison",
+      "options": [
+        [
+          "primary",
+          "Primary · EURUSD"
+        ],
+        [
+          "comparison",
+          "Comparison · GBPUSD"
+        ]
+      ],
+      "receipt": "GBPUSD H1 · BID · dukascopy-web-m1-v1\n\nFrom 2026-11-13 11:00:00 UTC to 2026-11-13 12:00:00 UTC exclusive\n\nComplete\n\nModeled availability 2026-11-13 12:00:00 UTC\n\nOPEN\n1.32248\nHIGH\n1.3235\nLOW\n1.32214\nCLOSE\n1.32326\n12 source candles",
+      "wire": [
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800",
+            "hour_start": "1794567600"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800",
+            "hour_start": "1794567600"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        }
+      ],
+      "storage": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "wick",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-h1-view": "comparison",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off"
+      }
+    }
+  },
+  {
+    "topic": "SET-18.replay-structure-open.{session}",
+    "value": {
+      "before": "off",
+      "after": "on",
+      "visible": true,
+      "storage": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "wick",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-h1-view": "comparison",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off"
+      }
+    }
+  },
+  {
+    "topic": "SET-18.replay-structure-pane.{session}",
+    "value": {
+      "before": "primary",
+      "after": "comparison",
+      "options": [
+        [
+          "primary",
+          "Primary · EURUSD"
+        ],
+        [
+          "comparison",
+          "Comparison · GBPUSD"
+        ]
+      ],
+      "receipt": null,
+      "wire": [
+        {
+          "route": "structure-liquidity",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 51,
+            "events": [
+              [
+                "7dd3497cf32057f2a743908268b8721931ea5aedbee9eaaaf74ec6890f0b0182",
+                "invalidated",
+                null
+              ],
+              [
+                "b914c19321c4613f15d654d738cd59c682da68feaf64b4a626fbf0510c483b10",
+                "provisional",
+                null
+              ],
+              [
+                "2b11eb6f3cef022f92b19fee79cbde2802d8d671b938df877372f9fc9199b1d6",
+                "invalidated",
+                null
+              ],
+              [
+                "a40c53532ea6e14f1c9062eb7f4a864948b5c7233e108ff88faec9cd4db52ba9",
+                "confirmed",
+                null
+              ],
+              [
+                "4103cbece239f06566a799c3dde466a8cc4af91758255aaf7c872d6d828e54c7",
+                "confirmed",
+                null
+              ],
+              [
+                "91c75e237e28956cc948fee0d770cc32b1fc502d82ce9ebeecd23bb4306d8385",
+                "confirmed",
+                null
+              ],
+              [
+                "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+                "confirmed",
+                null
+              ]
+            ]
+          }
+        }
+      ],
+      "storage": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "wick",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-h1-view": "comparison",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off"
+      }
+    }
+  },
+  {
+    "topic": "SET-18.replay-structure-event.{session}.{pane}",
+    "value": {
+      "before": "",
+      "after": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+      "options": [
+        [
+          "",
+          "Choose event"
+        ],
+        [
+          "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+          "BOS · LOW · 2026-11-13 12:05:00 UTC"
+        ],
+        [
+          "91c75e237e28956cc948fee0d770cc32b1fc502d82ce9ebeecd23bb4306d8385",
+          "EQH · BSL · 2026-11-13 11:55:00 UTC"
+        ],
+        [
+          "4103cbece239f06566a799c3dde466a8cc4af91758255aaf7c872d6d828e54c7",
+          "BROKEN · SSL · 2026-11-13 10:50:00 UTC"
+        ],
+        [
+          "a40c53532ea6e14f1c9062eb7f4a864948b5c7233e108ff88faec9cd4db52ba9",
+          "COUNTERTREND BREAK · LOW · 2026-11-13 10:25:00 UTC"
+        ],
+        [
+          "2b11eb6f3cef022f92b19fee79cbde2802d8d671b938df877372f9fc9199b1d6",
+          "WICK INVALIDATED · LOW · 2026-11-13 10:15:00 UTC"
+        ],
+        [
+          "b914c19321c4613f15d654d738cd59c682da68feaf64b4a626fbf0510c483b10",
+          "COUNTERTREND CANDIDATE · LOW · 2026-11-13 10:10:00 UTC"
+        ],
+        [
+          "7dd3497cf32057f2a743908268b8721931ea5aedbee9eaaaf74ec6890f0b0182",
+          "WICK INVALIDATED · LOW · 2026-11-13 09:55:00 UTC"
+        ],
+        [
+          "063d02cc51e8fec484019f38058208c1e075655009f25075a6bf18463cfb7770",
+          "COUNTERTREND CANDIDATE · LOW · 2026-11-13 09:50:00 UTC"
+        ],
+        [
+          "0f28c9ba05695aa0a1ec295065cfa135c16a693be69631bfcc98206ee45d04e3",
+          "EQH · BSL · 2026-11-13 09:25:00 UTC"
+        ],
+        [
+          "d344e91ec50ebf104c234aec22970da2d9149cab828f11353a03844dc8bbd145",
+          "BROKEN · BSL · 2026-11-13 08:15:00 UTC"
+        ],
+        [
+          "66971e95ae67ab8f3f971c8b0d41122b19a9f98d64783cd134ca11eee006c21d",
+          "BOS · HIGH · 2026-11-13 08:15:00 UTC"
+        ],
+        [
+          "848bd2c51997c09c4cf8fb50321d8d2f4a67be1e9134b002e67ebfa6999ca80d",
+          "WICK CANDIDATE · HIGH · 2026-11-13 08:10:00 UTC"
+        ],
+        [
+          "de2008d0a757a87f450b910566397fb9e215278e63b2cb124a9f6d2cb5e0ce67",
+          "SWEEP CANDIDATE · BSL · 2026-11-13 08:10:00 UTC"
+        ],
+        [
+          "6cc1de7115f3d59677ae26511fc7e5b196e8ad85aa3edbeeb08f87a934dd8177",
+          "EQH · BSL · 2026-11-13 08:00:00 UTC"
+        ],
+        [
+          "64715d3665be389ab23b4b37a86c5b2abb6f9e442c89590c0ed3189d481035b3",
+          "BOS · LOW · 2026-11-13 08:00:00 UTC"
+        ],
+        [
+          "9250a9e43e884db590cfac223d3efe5552eba7568b727d5ecb9f4c93aafbd279",
+          "WICK CANDIDATE · LOW · 2026-11-13 07:35:00 UTC"
+        ],
+        [
+          "bae9b38578ed3861f950f3bf26ed91841ab3ca0de7dc2ad472e071b9b3667999",
+          "SWEPT · BSL · 2026-11-13 07:15:00 UTC"
+        ],
+        [
+          "c27f58aac83f454e274591a52218a4428e718a5ad2c371e6fb211dd06470463d",
+          "SWEEP CANDIDATE · BSL · 2026-11-13 07:05:00 UTC"
+        ],
+        [
+          "8b54503fcc7000ff8faab3d1a639ff6f659e4ef131a9839ee4f214cd237aba87",
+          "COUNTERTREND BREAK · HIGH · 2026-11-13 07:00:00 UTC"
+        ],
+        [
+          "b39a0c201350b4b8e80ceab82ee25e6dc391ca4e65fa806679da21d0d49acde8",
+          "WICK INVALIDATED · LOW · 2026-11-13 06:40:00 UTC"
+        ],
+        [
+          "ef7d713cde4546878f6d73010e4e8a20e9b692ea11c4069c5f6717da218770b8",
+          "BROKEN · BSL · 2026-11-13 06:40:00 UTC"
+        ],
+        [
+          "7c33b258672e9be68a0a7a6d371ca5dbf1cd61016233d2558878a5a04644dc1b",
+          "BOS · HIGH · 2026-11-13 06:40:00 UTC"
+        ],
+        [
+          "5dbaab32fd8e359e05adee7b940ee8b2ca4737089b11e14e1f01ebc2743900e8",
+          "WICK CANDIDATE · LOW · 2026-11-13 06:35:00 UTC"
+        ],
+        [
+          "a612d363334965a93fea569ffee6736271214bcd1cf04fb5ef4342ea58d52609",
+          "SWEEP CANDIDATE · SSL · 2026-11-13 06:35:00 UTC"
+        ],
+        [
+          "74987377030eca1105093501076e2202c54d369d0ceb116e66456b2c440ed2b4",
+          "EQH · BSL · 2026-11-13 06:35:00 UTC"
+        ],
+        [
+          "2df545562fdb15deb99ea30217b8418fdc36d34dde66a2d81b4a9b8fe92f9c89",
+          "EQL · SSL · 2026-11-13 06:30:00 UTC"
+        ],
+        [
+          "68eb762d5b9a98d63563ff422a306b7c23459dc927874aa2dff61894a86e7192",
+          "EQH · BSL · 2026-11-13 06:15:00 UTC"
+        ],
+        [
+          "e828a4a4fed0644d464bd3d9689077fff7da9cb8ead05c05ed9500f453d00ca7",
+          "EQL · SSL · 2026-11-13 05:55:00 UTC"
+        ],
+        [
+          "30fdf9e44d2320dd769d8dfbc6cf7c81d8cf03671c9e5b88f24b6fa1136a50a5",
+          "CHOCH · HIGH · 2026-11-13 05:00:00 UTC"
+        ],
+        [
+          "31a347c37d277140c065e0c0ebd3a38997494eb6418d304137df87f71d898a61",
+          "BROKEN · SSL · 2026-11-13 04:20:00 UTC"
+        ],
+        [
+          "90032a673b8b2067e44d74e66d26e19f17ffe20c3cd368659cb62af9c6979c21",
+          "EQH · BSL · 2026-11-13 04:15:00 UTC"
+        ],
+        [
+          "d254cb9b2b68a1c2f48e7d0ebb7df89d9355484791698e9c5f04f4f3a4ca3891",
+          "BOS · LOW · 2026-11-13 04:15:00 UTC"
+        ],
+        [
+          "965e5cc5887788a0d0e99e6c91570eca4ddacb08064005a0110316d8fc457e76",
+          "WICK INVALIDATED · HIGH · 2026-11-13 04:10:00 UTC"
+        ],
+        [
+          "441a24cf7237e74ccf033e7254c6fc9b6df62e98efca459a2958a89ea2699389",
+          "COUNTERTREND CANDIDATE · HIGH · 2026-11-13 04:00:00 UTC"
+        ],
+        [
+          "d8615b93faa18dc1addcb71f775d858022630d2450665cdfc0eddb6de7df3119",
+          "EQH · BSL · 2026-11-13 03:40:00 UTC"
+        ],
+        [
+          "2d26ab7f5c5ab0f3cc9e407d76c99021eefef055ae40cfdb576b6cc5492e2be1",
+          "EQL · SSL · 2026-11-13 03:20:00 UTC"
+        ],
+        [
+          "44a4619e261655542b9341641e2338baf6f55ab852422c2af16a65b0a4fccceb",
+          "EQH · BSL · 2026-11-13 03:15:00 UTC"
+        ],
+        [
+          "40ffd9906fbb228e8587f071db782ed09f351932819e91b40da8984a64ed8340",
+          "BROKEN · SSL · 2026-11-13 03:10:00 UTC"
+        ],
+        [
+          "db4479579810a7368e1934f90f7e46699fb6e3c1ecbca68c057718c56a612137",
+          "BOS · LOW · 2026-11-13 03:10:00 UTC"
+        ],
+        [
+          "5b3b7584083ee88ec87c68bb2c64f20bfe996b0d5b55053ae2155d1d1eaa87cb",
+          "EQL · SSL · 2026-11-13 03:00:00 UTC"
+        ],
+        [
+          "0c338d688961065599bdd13cdeca2e78d74016817af30ee60885f05559b95a34",
+          "CHOCH · LOW · 2026-11-13 02:35:00 UTC"
+        ],
+        [
+          "62fd52d3a7bfaa198c10aee55b68d4b06b9a88455b712128151061ca6f8974bb",
+          "COUNTERTREND CANDIDATE · LOW · 2026-11-13 02:30:00 UTC"
+        ],
+        [
+          "49334b8836b1339e375fd6f6a93d9f666993067d0dcc0ccbb65f3f2963b8848d",
+          "EQL · SSL · 2026-11-13 01:10:00 UTC"
+        ],
+        [
+          "ee3e7e995766ae5ae84971c7fc415651a385b8c0948937ab677565584a84f2db",
+          "BROKEN · BSL · 2026-11-13 01:05:00 UTC"
+        ],
+        [
+          "88a3c6d624c3e99b3a4c98139f644e8818669b122801d18671e68b4a5c30fa10",
+          "BOS · HIGH · 2026-11-13 01:05:00 UTC"
+        ],
+        [
+          "d3dcb438eecdca04ffd181364788333d053c68e9a82dfd8004ef1bc609b9744c",
+          "WICK INVALIDATED · HIGH · 2026-11-13 00:55:00 UTC"
+        ],
+        [
+          "99335107f4ee6f5415e5e3893ba38ab1d117a8f423a571852eaa0fe0dab87d96",
+          "WICK CANDIDATE · HIGH · 2026-11-13 00:45:00 UTC"
+        ],
+        [
+          "b9bc1347b1a6ccaee97f014021b43eda2d603b0a6ffbfca22103a579e327f930",
+          "SWEEP CANDIDATE · BSL · 2026-11-13 00:45:00 UTC"
+        ],
+        [
+          "2eb3003f185c8409c8caee64e7e0bdadcdeec96dff8168cd6eda01366b93718c",
+          "EQL · SSL · 2026-11-13 00:45:00 UTC"
+        ],
+        [
+          "59c063db32c14c12e3c051e77ddc76d262e8043d99bcd69ad0ba44274756dca1",
+          "EQH · BSL · 2026-11-13 00:40:00 UTC"
+        ]
+      ],
+      "receipt": "EVENT\nBOS\nSIDE\nLOW\nDIRECTION\nBEARISH\nSTATUS\nconfirmed\nLEVEL\n1.32308\nANCHOR\n2026-11-13 11:45:00 UTC\nOBSERVATION\n2026-11-13 12:00:00 UTC\nCONFIRMATION\n2026-11-13 12:05:00 UTC\nFIRST AVAILABLE\n2026-11-13 12:05:00 UTC\nRULE VERSION\n1\nLEVEL FIRST AVAILABLE\n2026-11-13 12:00:00 UTC\nCROSSING PRICE\n1.32307\nSTATE CHANGE\nNEUTRAL → NEUTRAL\nEVENT ID\na57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986\nSUPPORTING EVENTS\nd597789bb90777c7c736537ec8e024887b13f26df3dbd55114cb6117760b9e39\n6 direct source candles\n139 calculation context candles",
+      "wire": [
+        {
+          "route": "structure-liquidity",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800",
+            "event_id": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 51,
+            "selected": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+            "events": [
+              [
+                "7dd3497cf32057f2a743908268b8721931ea5aedbee9eaaaf74ec6890f0b0182",
+                "invalidated",
+                null
+              ],
+              [
+                "b914c19321c4613f15d654d738cd59c682da68feaf64b4a626fbf0510c483b10",
+                "provisional",
+                null
+              ],
+              [
+                "2b11eb6f3cef022f92b19fee79cbde2802d8d671b938df877372f9fc9199b1d6",
+                "invalidated",
+                null
+              ],
+              [
+                "a40c53532ea6e14f1c9062eb7f4a864948b5c7233e108ff88faec9cd4db52ba9",
+                "confirmed",
+                null
+              ],
+              [
+                "4103cbece239f06566a799c3dde466a8cc4af91758255aaf7c872d6d828e54c7",
+                "confirmed",
+                null
+              ],
+              [
+                "91c75e237e28956cc948fee0d770cc32b1fc502d82ce9ebeecd23bb4306d8385",
+                "confirmed",
+                null
+              ],
+              [
+                "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+                "confirmed",
+                null
+              ]
+            ]
+          }
+        }
+      ],
+      "storage": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "wick",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-h1-view": "comparison",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off"
+      }
+    }
+  },
+  {
+    "topic": "SET-18.replay-zones-open.{session}",
+    "value": {
+      "before": "off",
+      "after": "on",
+      "visible": true,
+      "storage": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "wick",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-h1-view": "comparison",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.wick": "",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.wick": ""
+      }
+    }
+  },
+  {
+    "topic": "SET-18.replay-zones-pane.{session}",
+    "value": {
+      "before": "primary",
+      "after": "comparison",
+      "options": [
+        [
+          "primary",
+          "Primary · EURUSD"
+        ],
+        [
+          "comparison",
+          "Comparison · GBPUSD"
+        ]
+      ],
+      "receipt": null,
+      "wire": [
+        {
+          "route": "zones",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800",
+            "mitigation": "wick"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 37
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        }
+      ],
+      "storage": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "wick",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-h1-view": "comparison",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.wick": "",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.wick": ""
+      }
+    }
+  },
+  {
+    "topic": "SET-18.replay-zones-mitigation.{session}",
+    "value": {
+      "before": "wick",
+      "after": "close",
+      "options": [
+        [
+          "wick",
+          "Wick"
+        ],
+        [
+          "close",
+          "Close"
+        ]
+      ],
+      "receipt": null,
+      "wire": [
+        {
+          "route": "zones",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800",
+            "mitigation": "close"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 37
+          }
+        }
+      ],
+      "storage": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "close",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-h1-view": "comparison",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.wick": "",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.close": "",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.close": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.wick": ""
+      }
+    }
+  },
+  {
+    "topic": "SET-18.replay-zones-selected.{session}.{pane}.{mitigation}",
+    "value": {
+      "before": "",
+      "after": "ffbd880bd45525ea941bbac045bd62f3f63604c11ba6f76abad6a04f17a21373",
+      "options": [
+        [
+          "",
+          "Choose FVG or order block"
+        ],
+        [
+          "ffbd880bd45525ea941bbac045bd62f3f63604c11ba6f76abad6a04f17a21373",
+          "FVG · BULLISH · INVALIDATED · 2026-11-13 11:35:00 UTC"
+        ],
+        [
+          "088a18e3e4626ee441e99b237c5928c1bece9fd67193b9903ebf6b8e4455d82d",
+          "Order block · BEARISH · ACTIVE · 2026-11-13 12:05:00 UTC"
+        ],
+        [
+          "b2dc9f45ff3ba18b1c53bb38290c32ecfec41513e9cac9513939470e4e2dc3b9",
+          "FVG · BULLISH · ACTIVE · 2026-11-13 11:20:00 UTC"
+        ],
+        [
+          "9c49f310f923429e56c2325d0c3156f4cddf1af88b54652d4b24f860d75786dd",
+          "FVG · BEARISH · INVALIDATED · 2026-11-13 10:30:00 UTC"
+        ],
+        [
+          "07ad3c946cb4308c1bb6782707c2da7ef0297c32c8d8685c99f4ec8a05aaccb9",
+          "FVG · BEARISH · INVALIDATED · 2026-11-13 10:40:00 UTC"
+        ],
+        [
+          "157a29dc0a261b11e41e301e1de0dc346096d1473b568fa84838bac81af54040",
+          "FVG · BULLISH · PARTIALLY MITIGATED · 2026-11-13 11:05:00 UTC"
+        ],
+        [
+          "dbbcd05c239f9840be938289c23d34c14a55c1da7c7ad3943e1b9b4a528c0439",
+          "FVG · BEARISH · INVALIDATED · 2026-11-13 10:55:00 UTC"
+        ],
+        [
+          "c086f2f3bc8211d769d825c85eb7455d5cdfb6d4760ed0efb6da4db126132a9f",
+          "Order block · BULLISH · INVALIDATED · 2026-11-13 06:40:00 UTC"
+        ],
+        [
+          "b34ee3fc9380acc39f5e5da9fead1334592496fee4fd4fa4bf0c71fb2a8d3c86",
+          "Order block · BULLISH · INVALIDATED · 2026-11-13 08:15:00 UTC"
+        ],
+        [
+          "9ba460217c9fcde6cb20f70f49459129db26d844adff0aff861dfef72f2ab25d",
+          "FVG · BULLISH · INVALIDATED · 2026-11-13 07:00:00 UTC"
+        ],
+        [
+          "b5dcebf5321a4e5df8aa2ec14d83b4033c3e64e87cc2ba29afc55eabc622be32",
+          "FVG · BEARISH · ACTIVE · 2026-11-13 09:40:00 UTC"
+        ],
+        [
+          "cef80521935f8bd30a86b59219eebcf93cf62971914118794f351a7939cc509f",
+          "FVG · BEARISH · ACTIVE · 2026-11-13 09:30:00 UTC"
+        ],
+        [
+          "5ba59cfc50253aba6a1ee709bc69ca5f30bc6dfc79bfcf448a793c203f4a3546",
+          "FVG · BEARISH · INVALIDATED · 2026-11-13 08:45:00 UTC"
+        ],
+        [
+          "f79c6a42f37216811ab76a60f3a88af0408666f7ac18a56c37bce7905fde984e",
+          "FVG · BULLISH · INVALIDATED · 2026-11-13 08:15:00 UTC"
+        ],
+        [
+          "e1ddd46da0bbebdb97f783fdea14039890e742274bc756343fbac38fe57dbf4f",
+          "FVG · BULLISH · INVALIDATED · 2026-11-13 08:20:00 UTC"
+        ],
+        [
+          "f6886b73d2f1f5eefcb00458890db34c306b28b0642ad772578e22165bf18ed2",
+          "FVG · BEARISH · INVALIDATED · 2026-11-13 07:20:00 UTC"
+        ],
+        [
+          "6cdfb6271aafcbf43efe38c98f373060e0c247ee6efdfabbfcc8ee5822e902c0",
+          "Order block · BEARISH · FULLY MITIGATED · 2026-11-13 08:00:00 UTC"
+        ],
+        [
+          "702ab54b6f02f565eb4a0cc8e20fdec7f6218d021b1940057afe479662444e01",
+          "FVG · BULLISH · INVALIDATED · 2026-11-13 07:05:00 UTC"
+        ],
+        [
+          "66319238cc2c1eda8adf3170bdfd639ec9857ccdd57096e0da16a9eb07b1a6b1",
+          "FVG · BULLISH · INVALIDATED · 2026-11-13 07:10:00 UTC"
+        ],
+        [
+          "24a03452130f1cb9fc383f9cd73e7be49c8a27d48b157011ca509e80ec2fa42b",
+          "FVG · BEARISH · INVALIDATED · 2026-11-13 02:05:00 UTC"
+        ],
+        [
+          "45e9b9335c9ce8aa570dd5b4351e3348864c15f2d17d513aed7d69ee3972224b",
+          "Order block · BEARISH · INVALIDATED · 2026-11-13 04:15:00 UTC"
+        ],
+        [
+          "0a8720c0844c549265971ff4a7ffad39238913cf19d40c2ecb57135cb7ba1a45",
+          "Order block · BEARISH · INVALIDATED · 2026-11-13 03:10:00 UTC"
+        ],
+        [
+          "9d69d54983b052bca52ed705a5b5de39b4d4327c2c667f7feac28fabb50c6977",
+          "FVG · BEARISH · INVALIDATED · 2026-11-13 04:15:00 UTC"
+        ],
+        [
+          "8ccfabc55b5f0213d6f079abfcd244af9c40e7f7de11f7c1e2f8d6bf6cf847b7",
+          "FVG · BEARISH · INVALIDATED · 2026-11-13 04:20:00 UTC"
+        ],
+        [
+          "52ac55bcef57b327da66726fbd57006bdc5a6acbfddafe568ec3443281cdfb94",
+          "FVG · BEARISH · INVALIDATED · 2026-11-13 05:15:00 UTC"
+        ],
+        [
+          "4002db69d3bae49ca326f7b7b7c9962062e4f71f220a07b6a62fd568ac41c3f0",
+          "FVG · BEARISH · INVALIDATED · 2026-11-13 05:20:00 UTC"
+        ],
+        [
+          "10e672579049dace2bf4e633fae5ae826628abfe657bcf1335170fa7b50d2195",
+          "FVG · BEARISH · INVALIDATED · 2026-11-13 05:45:00 UTC"
+        ],
+        [
+          "52619f5beef76cbf21904661f7a747abcc661535e56a45626a20792f05292251",
+          "FVG · BULLISH · INVALIDATED · 2026-11-13 04:40:00 UTC"
+        ],
+        [
+          "5287f784560aa400f6a2775ec9b4b024a7f98bda7caae34097c09141e72a3563",
+          "FVG · BULLISH · INVALIDATED · 2026-11-13 05:00:00 UTC"
+        ],
+        [
+          "e0fc6963c8e7fa5f3ba0e36ed247d334927c3f532fa8517fe1610a76bca3f42b",
+          "FVG · BEARISH · INVALIDATED · 2026-11-13 04:25:00 UTC"
+        ],
+        [
+          "9f4825bd66dab6acf6afb4a98e77108bb8bb55dab0186a1b7b5a262fbc336346",
+          "Order block · BULLISH · INVALIDATED · 2026-11-13 01:05:00 UTC"
+        ],
+        [
+          "6039abd10f5469b74d489366b46e1b5154107976ffd43d72c2892333e5a88c52",
+          "Order block · BULLISH · INVALIDATED · 2026-11-13 00:30:00 UTC"
+        ],
+        [
+          "9f8617664a501b6bd2f0129a27f5f65ec10489c8b3fe375e76462e5a1a59aaec",
+          "FVG · BULLISH · INVALIDATED · 2026-11-13 01:10:00 UTC"
+        ],
+        [
+          "94e1a7584b6d6b1b08ea6e1aeef219ec7d1271a1b97cdf861dd09c9d5fea9783",
+          "FVG · BULLISH · INVALIDATED · 2026-11-13 03:30:00 UTC"
+        ],
+        [
+          "e4059d30c7d9cb62ca51fdb7e981fb796f042d1c2c2625fe8ae6a61bb2a36a4a",
+          "FVG · BEARISH · INVALIDATED · 2026-11-13 03:15:00 UTC"
+        ],
+        [
+          "c81cb63d5a424ec4eedd98e8da84808d6bb5934d08d71f6f44ea42ded0f5f908",
+          "FVG · BEARISH · INVALIDATED · 2026-11-13 02:35:00 UTC"
+        ],
+        [
+          "40fdd768b7b1c4c8ce3c4fe62f472c57d405f17a88c885883267d7c62a8b70d7",
+          "FVG · BULLISH · INVALIDATED · 2026-11-13 00:30:00 UTC"
+        ]
+      ],
+      "receipt": "ZONE\nFVG\nDIRECTION\nBULLISH\nBOUNDS\n1.32305 – 1.32308\nREMAINING BOUNDS\n1.32305 – 1.32305\nSTATE\nINVALIDATED\nREASON\nCLOSE BEYOND OPPOSITE BOUNDARY\nMITIGATION\n100% · close\nREVISION\n3\nANCHOR CANDLE\n2026-11-13 11:20:00 UTC\nFORMATION CANDLE\n2026-11-13 11:30:00 UTC\nFORMATION CONFIRMED\n2026-11-13 11:35:00 UTC\nFIRST AVAILABLE\n2026-11-13 11:35:00 UTC\nREVISION OBSERVED\n2026-11-13 12:05:00 UTC\nREVISION CONFIRMED\n2026-11-13 12:10:00 UTC\nREVISION AVAILABLE\n2026-11-13 12:10:00 UTC\nOBSERVED PRICE\n1.32279\nALGORITHM VERSION\n1\nIDENTITY POLICY VERSION\n2\nZONE ID\nffbd880bd45525ea941bbac045bd62f3f63604c11ba6f76abad6a04f17a21373\nREVISION EVENT ID\n27675226f4a7eff034c3c135e0a81b3e86938b2f1c7d78a2a3235356382c0dd5\n3 lifecycle revisions\n5 direct source candles",
+      "wire": [
+        {
+          "route": "zones",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800",
+            "mitigation": "close",
+            "zone_id": "ffbd880bd45525ea941bbac045bd62f3f63604c11ba6f76abad6a04f17a21373"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 37,
+            "selected": "27675226f4a7eff034c3c135e0a81b3e86938b2f1c7d78a2a3235356382c0dd5"
+          }
+        }
+      ],
+      "storage": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "close",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-h1-view": "comparison",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.wick": "",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.close": "ffbd880bd45525ea941bbac045bd62f3f63604c11ba6f76abad6a04f17a21373",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.close": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.wick": ""
+      }
+    }
+  },
+  {
+    "topic": "SET-18.replay-crt-open.{session}",
+    "value": {
+      "before": "off",
+      "after": "on",
+      "visible": true,
+      "storage": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "close",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-h1-view": "comparison",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.wick": "",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.close": "ffbd880bd45525ea941bbac045bd62f3f63604c11ba6f76abad6a04f17a21373",
+        "tradeforge.workspace.replay-crt-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.close": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.wick": ""
+      }
+    }
+  },
+  {
+    "topic": "SET-18.replay-crt-pane.{session}",
+    "value": {
+      "before": "primary",
+      "after": "comparison",
+      "options": [
+        [
+          "primary",
+          "Primary · EURUSD"
+        ],
+        [
+          "comparison",
+          "Comparison · GBPUSD"
+        ]
+      ],
+      "receipt": null,
+      "wire": [
+        {
+          "route": "crt",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 12
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        }
+      ],
+      "storage": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "close",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-h1-view": "comparison",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.wick": "",
+        "tradeforge.workspace.replay-crt-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.close": "ffbd880bd45525ea941bbac045bd62f3f63604c11ba6f76abad6a04f17a21373",
+        "tradeforge.workspace.replay-crt-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.close": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.wick": ""
+      }
+    }
+  },
+  {
+    "topic": "SET-18.replay-crt-cutoff.{session}",
+    "value": {
+      "before": "2026-11-13T12:10",
+      "after": "2026-11-13T11:30",
+      "storage": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "close",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-h1-view": "comparison",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.wick": "",
+        "tradeforge.workspace.replay-crt-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "1794571800:1794569400",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.close": "ffbd880bd45525ea941bbac045bd62f3f63604c11ba6f76abad6a04f17a21373",
+        "tradeforge.workspace.replay-crt-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.close": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.wick": ""
+      },
+      "wire": [
+        {
+          "route": "crt",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794569400"
+          },
+          "result": {
+            "cutoff": 1794569400,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 11
+          }
+        }
+      ]
+    }
+  },
+  {
+    "topic": "SET-18.replay-crt-selected.{session}.{pane}",
+    "value": {
+      "before": "",
+      "after": "97cb3032811a9ea885912b5e5404efea7a42fe4d06d5daf72ebfa209b3df9bc7",
+      "options": [
+        [
+          "",
+          "Choose a completed H1 reference"
+        ],
+        [
+          "97cb3032811a9ea885912b5e5404efea7a42fe4d06d5daf72ebfa209b3df9bc7",
+          "2026-11-13 10:00:00 UTC · H1 · HIGH SWEEP CANDIDATE"
+        ],
+        [
+          "face66d429ffb0da056c8ef549b944c16c4832ca3b817d25121ea175059b66d9",
+          "2026-11-13 08:00:00 UTC · H1 · EXPIRED"
+        ],
+        [
+          "f10896c2cc714fa82d8e8f9f1aea85d10377b0642877df1fa51edf3d32d65722",
+          "2026-11-13 09:00:00 UTC · H1 · INVALIDATED"
+        ],
+        [
+          "71ab48403f5bc98ffe85bf888a793718b7c2311ebb34ef47d7b61b915cc7ec1c",
+          "2026-11-13 07:00:00 UTC · H1 · OPPOSITE BOUNDARY REACHED"
+        ],
+        [
+          "829f430e5d3c0a53a85617626633c8220aa520c1a0e373b57bc212325ba6ca43",
+          "2026-11-13 06:00:00 UTC · H1 · EXPIRED"
+        ],
+        [
+          "2780a1a59fd83850b9fc7af365624895c1f6bb3f7cf8f34578d3aca90a748337",
+          "2026-11-13 05:00:00 UTC · H1 · OPPOSITE BOUNDARY REACHED"
+        ],
+        [
+          "db6cc26c087c48ae32b1f5d06ed5d6d7a37e6c76527d8cd124333654e2138012",
+          "2026-11-13 04:00:00 UTC · H1 · EXPIRED"
+        ],
+        [
+          "458672de3ca4170ddcad3c4408521567c85ee104dbd145c260eb894f8a31e271",
+          "2026-11-13 01:00:00 UTC · H1 · EXPIRED"
+        ],
+        [
+          "87642c2912ea37033b11ff8e0f8c244fd8c9dfbb673427c724fd3f8222f9645d",
+          "2026-11-13 03:00:00 UTC · H1 · EXPIRED"
+        ],
+        [
+          "2832a915e37853952be45bd380299cbd5aa80a810730844b2743f57fd7bedbf6",
+          "2026-11-13 02:00:00 UTC · H1 · EXPIRED"
+        ],
+        [
+          "de1bf42ef13201acc84f5a6485f56eb1bbe390ef95fafcde244ae19399040d45",
+          "2026-11-13 00:00:00 UTC · H1 · EXPIRED"
+        ]
+      ],
+      "receipt": "STATE\nHIGH SWEEP CANDIDATE\nREASON\nNO SAME CANDLE RECLAIM\nREVISION\n2\nREFERENCE OPENED\n2026-11-13 10:00:00 UTC\nREFERENCE CLOSED\n2026-11-13 11:00:00 UTC\nREFERENCE FIRST AVAILABLE\n2026-11-13 11:00:00 UTC\nREFERENCE OHLC\n1.32332 / 1.32341 / 1.32193 / 1.3225\nREFERENCE LOW / MIDPOINT / HIGH\n1.32193 / 1.32267 / 1.32341\nREVISION OBSERVED\n2026-11-13 11:25:00 UTC\nREVISION CONFIRMED\n2026-11-13 11:30:00 UTC\nREVISION AVAILABLE\n2026-11-13 11:30:00 UTC\nRANGE ID\n97cb3032811a9ea885912b5e5404efea7a42fe4d06d5daf72ebfa209b3df9bc7\nREFERENCE ID\ne30db8bf49a89736de0fdc67ad15b42a2f2e8beb10360244a2d7494031a7ebf3\nREVISION EVENT ID\n20d994ebfba8c49ea83bb1eb70c3b0ba07e0a1cc7a98e119d0681d5ebb794d7d\nALGORITHM VERSION\n1\nIDENTITY POLICY VERSION\n1\nSWEEP SIDE\nHIGH\nSWEPT BOUNDARY\n1.32341\nSWEEP EXTREME\n1.32349\nPENETRATION\n0.00008\nSWEEP ID\n173d9627d2a9cb28eea689b4c03ebd7b0aa96776259434d9994c697bf6a3e1cd\nRECLAIM CLOSE\nUnconfirmed\n12 H1 source candles\n2 CRT lifecycle revisions\nCRT lifecycle source candles",
+      "wire": [
+        {
+          "route": "crt",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794569400",
+            "range_id": "97cb3032811a9ea885912b5e5404efea7a42fe4d06d5daf72ebfa209b3df9bc7"
+          },
+          "result": {
+            "cutoff": 1794569400,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 11,
+            "selected": "20d994ebfba8c49ea83bb1eb70c3b0ba07e0a1cc7a98e119d0681d5ebb794d7d"
+          }
+        }
+      ],
+      "storage": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "close",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-h1-view": "comparison",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.wick": "",
+        "tradeforge.workspace.replay-crt-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "97cb3032811a9ea885912b5e5404efea7a42fe4d06d5daf72ebfa209b3df9bc7",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "1794571800:1794569400",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.close": "ffbd880bd45525ea941bbac045bd62f3f63604c11ba6f76abad6a04f17a21373",
+        "tradeforge.workspace.replay-crt-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.close": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.wick": ""
+      }
+    }
+  },
+  {
+    "topic": "SET-18.replay-confluence-open.{session}",
+    "value": {
+      "before": "off",
+      "after": "on",
+      "storage": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "close",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-confluence-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "",
+        "tradeforge.workspace.replay-h1-view": "comparison",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.wick": "",
+        "tradeforge.workspace.replay-crt-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "97cb3032811a9ea885912b5e5404efea7a42fe4d06d5daf72ebfa209b3df9bc7",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "1794571800:1794569400",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.close": "ffbd880bd45525ea941bbac045bd62f3f63604c11ba6f76abad6a04f17a21373",
+        "tradeforge.workspace.replay-crt-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.close": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.wick": ""
+      }
+    }
+  },
+  {
+    "topic": "SET-18.replay-confluence-selected.{session}",
+    "value": {
+      "before": "",
+      "after": "current",
+      "options": [
+        [
+          "",
+          "Choose a confluence receipt"
+        ],
+        [
+          "current",
+          "Current · 2026-11-13 12:10:00 UTC · NOT ALIGNED"
+        ]
+      ],
+      "receipt": "VERDICT\nNOT ALIGNED\nREASON\nCRT NOT RECLAIMED\nDIRECTION\nUnavailable\nRECEIPT CUTOFF\n2026-11-13 12:10:00 UTC\nFIRST AVAILABLE\n2026-11-13 12:00:00 UTC\nRULE VERSION\n2\nRECEIPT ID\n370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d\nSave exact receipt\nCRT · EURUSD H1 from M5\nCONDITION\nNOT SATISFIED\nSTATE\nACTIVE\nREASON\nCLOSED REFERENCE\nDIRECTION\nUnavailable\nREVISION FIRST AVAILABLE\n2026-11-13 12:00:00 UTC\nOBSERVED\n2026-11-13 11:00:00 UTC\nCONFIRMED\n2026-11-13 12:00:00 UTC\nFAMILY ID\na12cae39c34606347adf09703a2e29a79331ab328ccd95991f7ba55cd03d0c8c\nREVISION\n1\nREVISION ID\naa3df1311975aecc3b32612c75ec2a73057ec67b48a619a7748dbfdd68ca0f93\nCRT pinned input archives\nCRT source candles (12)\nSMT · EURUSD and GBPUSD M5\nCONDITION\nSATISFIED\nSTATE\nSMT CONFIRMED\nREASON\nSMT CONFIRMED\nDIRECTION\nBEARISH\nREVISION FIRST AVAILABLE\n2026-11-13 09:30:00 UTC\nOBSERVED\n2026-11-13 09:25:00 UTC\nCONFIRMED\n2026-11-13 09:30:00 UTC\nFAMILY ID\n5c4491f393a748ca9d662dd5297b26b66cad8421d0a60383202ddd0d7878bd46\nREVISION\n2\nREVISION ID\n3d2aa4f818720da5c8f194b8845866a87bd18ad585b73fafe07c4ed1b52685e8\nSMT pinned input archives\nSMT source candles (260)",
+      "wire": [],
+      "storage": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "close",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-confluence-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "current",
+        "tradeforge.workspace.replay-h1-view": "comparison",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.wick": "",
+        "tradeforge.workspace.replay-crt-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "97cb3032811a9ea885912b5e5404efea7a42fe4d06d5daf72ebfa209b3df9bc7",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "1794571800:1794569400",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.close": "ffbd880bd45525ea941bbac045bd62f3f63604c11ba6f76abad6a04f17a21373",
+        "tradeforge.workspace.replay-crt-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.close": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.wick": ""
+      }
+    }
+  },
+  {
+    "topic": "SET-18.replay-confluence-selected.{session}",
+    "value": {
+      "before": "current",
+      "after": "370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d",
+      "options": [
+        [
+          "",
+          "Choose a confluence receipt"
+        ],
+        [
+          "current",
+          "Current · 2026-11-13 12:10:00 UTC · NOT ALIGNED"
+        ],
+        [
+          "370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d",
+          "Saved · 2026-11-13 12:10:00 UTC · v2 · 370f1cf15e66"
+        ]
+      ],
+      "receipt": "VERDICT\nNOT ALIGNED\nREASON\nCRT NOT RECLAIMED\nDIRECTION\nUnavailable\nRECEIPT CUTOFF\n2026-11-13 12:10:00 UTC\nFIRST AVAILABLE\n2026-11-13 12:00:00 UTC\nRULE VERSION\n2\nRECEIPT ID\n370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d\nCRT · EURUSD H1 from M5\nCONDITION\nNOT SATISFIED\nSTATE\nACTIVE\nREASON\nCLOSED REFERENCE\nDIRECTION\nUnavailable\nREVISION FIRST AVAILABLE\n2026-11-13 12:00:00 UTC\nOBSERVED\n2026-11-13 11:00:00 UTC\nCONFIRMED\n2026-11-13 12:00:00 UTC\nFAMILY ID\na12cae39c34606347adf09703a2e29a79331ab328ccd95991f7ba55cd03d0c8c\nREVISION\n1\nREVISION ID\naa3df1311975aecc3b32612c75ec2a73057ec67b48a619a7748dbfdd68ca0f93\nCRT pinned input archives\nCRT source candles (12)\nSMT · EURUSD and GBPUSD M5\nCONDITION\nSATISFIED\nSTATE\nSMT CONFIRMED\nREASON\nSMT CONFIRMED\nDIRECTION\nBEARISH\nREVISION FIRST AVAILABLE\n2026-11-13 09:30:00 UTC\nOBSERVED\n2026-11-13 09:25:00 UTC\nCONFIRMED\n2026-11-13 09:30:00 UTC\nFAMILY ID\n5c4491f393a748ca9d662dd5297b26b66cad8421d0a60383202ddd0d7878bd46\nREVISION\n2\nREVISION ID\n3d2aa4f818720da5c8f194b8845866a87bd18ad585b73fafe07c4ed1b52685e8\nSMT pinned input archives\nSMT source candles (260)",
+      "wire": [
+        {
+          "route": "confluence",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "cutoff": "1794571800",
+            "profile": "CRT_SMT_M5_V1",
+            "receipt_id": "370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d"
+          },
+          "result": {
+            "id": "370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d",
+            "cutoff": 1794571800,
+            "reason": "CRT_NOT_RECLAIMED",
+            "status": "NOT_ALIGNED"
+          }
+        }
+      ],
+      "storage": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "close",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-confluence-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d",
+        "tradeforge.workspace.replay-h1-view": "comparison",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.wick": "",
+        "tradeforge.workspace.replay-crt-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "97cb3032811a9ea885912b5e5404efea7a42fe4d06d5daf72ebfa209b3df9bc7",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "1794571800:1794569400",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.close": "ffbd880bd45525ea941bbac045bd62f3f63604c11ba6f76abad6a04f17a21373",
+        "tradeforge.workspace.replay-crt-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.close": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.wick": ""
+      }
+    }
+  },
+  {
+    "topic": "SET-18.recorded-smt-family.{scope}",
+    "value": {
+      "prerequisite": "Recorded SMT at chart cutoff\n\nChart cutoff 2026-11-13 12:10:00 UTC\n\nNo recorded SMT revision on this page matches the frozen archive pins.",
+      "error": "TimeoutError: locator.waitFor: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('combobox', { name: /^Recorded SMT family/ }).locator('option:not([value=\"\"]):not([disabled])').first()\u001b[22m\n"
+    }
+  },
+  {
+    "topic": "reload",
+    "value": {
+      "cutoff": "146 / 264 2026-11-13T12:10:00.000Z",
+      "before": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "close",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-confluence-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d",
+        "tradeforge.workspace.replay-h1-view": "comparison",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.wick": "",
+        "tradeforge.workspace.replay-crt-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "97cb3032811a9ea885912b5e5404efea7a42fe4d06d5daf72ebfa209b3df9bc7",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "1794571800:1794569400",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.close": "ffbd880bd45525ea941bbac045bd62f3f63604c11ba6f76abad6a04f17a21373",
+        "tradeforge.workspace.replay-crt-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.close": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.wick": ""
+      },
+      "after": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "close",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-confluence-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d",
+        "tradeforge.workspace.replay-h1-view": "comparison",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-event.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.wick": "",
+        "tradeforge.workspace.replay-crt-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison": "97cb3032811a9ea885912b5e5404efea7a42fe4d06d5daf72ebfa209b3df9bc7",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "1794571800:1794569400",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.comparison.close": "ffbd880bd45525ea941bbac045bd62f3f63604c11ba6f76abad6a04f17a21373",
+        "tradeforge.workspace.replay-crt-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary": "",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "comparison",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "on",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.close": "",
+        "tradeforge.workspace.replay-zones-selected.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b.primary.wick": ""
+      },
+      "inputs": [
+        [
+          "SMT comparisonnoneGBPUSDUSDJPYXAUUSD",
+          "GBPUSD"
+        ],
+        [
+          "SMT evidence mode Legacy research SMTStrict causal SMT",
+          "legacy"
+        ],
+        [
+          "H1 chart pane Primary · EURUSDComparison · GBPUSD",
+          "comparison"
+        ],
+        [
+          "H1 interval Latest elapsed hour or current forming hour",
+          ""
+        ],
+        [
+          "Event chart pane Primary · EURUSDComparison · GBPUSD",
+          "comparison"
+        ],
+        [
+          "Replay event Choose eventBOS · LOW · 2026-11-13 12:05:0",
+          "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986"
+        ],
+        [
+          "Zone chart pane Primary · EURUSDComparison · GBPUSD",
+          "comparison"
+        ],
+        [
+          "Zone mitigation WickClose",
+          "close"
+        ],
+        [
+          "Replay zone Choose FVG or order blockFVG · BULLISH · IN",
+          "ffbd880bd45525ea941bbac045bd62f3f63604c11ba6f76abad6a04f17a21373"
+        ],
+        [
+          "CRT chart pane Primary · EURUSDComparison · GBPUSD",
+          "comparison"
+        ],
+        [
+          "CRT H1 reference Choose a completed H1 reference2026-11",
+          "97cb3032811a9ea885912b5e5404efea7a42fe4d06d5daf72ebfa209b3df9bc7"
+        ],
+        [
+          "Confluence receipt Choose a confluence receiptCurrent ·",
+          "370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d"
+        ]
+      ]
+    }
+  },
+  {
+    "topic": "completed",
+    "value": {
+      "sessionId": "20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b",
+      "wire": [
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "MT5"
+          },
+          "result": {}
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "MT5"
+          },
+          "result": {}
+        },
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "DUKASCOPY_SAVED"
+          },
+          "result": {}
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 0,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": false
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794537900:1794539100:1794537900:1794539100",
+                "SMT_INVALIDATED",
+                1794540600
+              ],
+              [
+                "bearish:1794538800:1794542400:1794538800:1794542400",
+                "SMT_INVALIDATED",
+                1794543900
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_INVALIDATED",
+                1794561000
+              ],
+              [
+                "bearish:1794553200:1794561000:1794553200:1794561000",
+                "SMT_CONFIRMED",
+                1794562500
+              ],
+              [
+                "bearish:1794573300:1794575100:1794573300:1794575100",
+                "SMT_INVALIDATED",
+                null
+              ],
+              [
+                "bullish:1794573900:1794579600:1794573900:1794579600",
+                "SMT_INVALIDATED",
+                1794581100
+              ]
+            ]
+          }
+        },
+        {
+          "route": "sessions",
+          "method": "POST",
+          "status": 201,
+          "query": {},
+          "scope": {
+            "rules": {
+              "period": 3,
+              "alignment_bars": 0,
+              "tolerance_bps": 0.5,
+              "confirmation_bars": 1
+            }
+          },
+          "result": {
+            "id": "20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b"
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794575400",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 8
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794575400",
+            "hour_start": "1794571200"
+          },
+          "result": {
+            "cutoff": 1794575400,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794575400",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 8
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794575400",
+            "hour_start": "1794571200"
+          },
+          "result": {
+            "cutoff": 1794575400,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 0,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": true
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794537900:1794539100:1794537900:1794539100",
+                "SMT_INVALIDATED",
+                1794540600
+              ],
+              [
+                "bearish:1794538800:1794542400:1794538800:1794542400",
+                "SMT_INVALIDATED",
+                1794543900
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_INVALIDATED",
+                1794561000
+              ],
+              [
+                "bearish:1794553200:1794561000:1794553200:1794561000",
+                "SMT_CONFIRMED",
+                1794562500
+              ]
+            ]
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794571800",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 12
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794571800",
+            "hour_start": "1794567600"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794571800",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 12
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794571800",
+            "hour_start": "1794567600"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 0,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": true
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794537900:1794539100:1794537900:1794539100",
+                "SMT_INVALIDATED",
+                1794540600
+              ],
+              [
+                "bearish:1794538800:1794542400:1794538800:1794542400",
+                "SMT_INVALIDATED",
+                1794543900
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_INVALIDATED",
+                1794561000
+              ],
+              [
+                "bearish:1794553200:1794561000:1794553200:1794561000",
+                "SMT_CONFIRMED",
+                1794562500
+              ]
+            ]
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800",
+            "hour_start": "1794567600"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800",
+            "hour_start": "1794567600"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "structure-liquidity",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794571800"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "total": 39,
+            "events": [
+              [
+                "e42ed2ff04c02898b9c275ea2c069593a67ec59c93bd5ed0ef973b114549f2db",
+                "confirmed",
+                null
+              ],
+              [
+                "7745d4bedf1a26ffd139f9fcb4d9266b8af86aba11121226ce46720a9fab458a",
+                "confirmed",
+                null
+              ],
+              [
+                "0a346e899fe145ce79f8e9af6e17457f3c3084b8364a288b95ee45259d8735b1",
+                "provisional",
+                null
+              ],
+              [
+                "6871bab8f97adc4169982490fabd324a1cf1a1ef7799d9278d5dadafa1842ae3",
+                "confirmed",
+                null
+              ],
+              [
+                "af59e388331f0e3088868a2bd811fefea77760b98171ca77e4723ceb9e1c07d8",
+                "invalidated",
+                null
+              ],
+              [
+                "edfad4c6f27e65e0217335e4eac8b2d4347491c40ab8f58ee6553b8201406fc7",
+                "confirmed",
+                null
+              ],
+              [
+                "895a142baa03e4d485096344cc5e631e364bd1ab231e8438de65d0c231296efd",
+                "confirmed",
+                null
+              ]
+            ]
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "structure-liquidity",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 51,
+            "events": [
+              [
+                "7dd3497cf32057f2a743908268b8721931ea5aedbee9eaaaf74ec6890f0b0182",
+                "invalidated",
+                null
+              ],
+              [
+                "b914c19321c4613f15d654d738cd59c682da68feaf64b4a626fbf0510c483b10",
+                "provisional",
+                null
+              ],
+              [
+                "2b11eb6f3cef022f92b19fee79cbde2802d8d671b938df877372f9fc9199b1d6",
+                "invalidated",
+                null
+              ],
+              [
+                "a40c53532ea6e14f1c9062eb7f4a864948b5c7233e108ff88faec9cd4db52ba9",
+                "confirmed",
+                null
+              ],
+              [
+                "4103cbece239f06566a799c3dde466a8cc4af91758255aaf7c872d6d828e54c7",
+                "confirmed",
+                null
+              ],
+              [
+                "91c75e237e28956cc948fee0d770cc32b1fc502d82ce9ebeecd23bb4306d8385",
+                "confirmed",
+                null
+              ],
+              [
+                "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+                "confirmed",
+                null
+              ]
+            ]
+          }
+        },
+        {
+          "route": "structure-liquidity",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800",
+            "event_id": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 51,
+            "selected": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+            "events": [
+              [
+                "7dd3497cf32057f2a743908268b8721931ea5aedbee9eaaaf74ec6890f0b0182",
+                "invalidated",
+                null
+              ],
+              [
+                "b914c19321c4613f15d654d738cd59c682da68feaf64b4a626fbf0510c483b10",
+                "provisional",
+                null
+              ],
+              [
+                "2b11eb6f3cef022f92b19fee79cbde2802d8d671b938df877372f9fc9199b1d6",
+                "invalidated",
+                null
+              ],
+              [
+                "a40c53532ea6e14f1c9062eb7f4a864948b5c7233e108ff88faec9cd4db52ba9",
+                "confirmed",
+                null
+              ],
+              [
+                "4103cbece239f06566a799c3dde466a8cc4af91758255aaf7c872d6d828e54c7",
+                "confirmed",
+                null
+              ],
+              [
+                "91c75e237e28956cc948fee0d770cc32b1fc502d82ce9ebeecd23bb4306d8385",
+                "confirmed",
+                null
+              ],
+              [
+                "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+                "confirmed",
+                null
+              ]
+            ]
+          }
+        },
+        {
+          "route": "zones",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794571800",
+            "mitigation": "wick"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "total": 40
+          }
+        },
+        {
+          "route": "zones",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800",
+            "mitigation": "wick"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 37
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "zones",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800",
+            "mitigation": "close"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 37
+          }
+        },
+        {
+          "route": "zones",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800",
+            "mitigation": "close",
+            "zone_id": "ffbd880bd45525ea941bbac045bd62f3f63604c11ba6f76abad6a04f17a21373"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 37,
+            "selected": "27675226f4a7eff034c3c135e0a81b3e86938b2f1c7d78a2a3235356382c0dd5"
+          }
+        },
+        {
+          "route": "crt",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794571800"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "total": 12
+          }
+        },
+        {
+          "route": "crt",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 12
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "crt",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794569400"
+          },
+          "result": {
+            "cutoff": 1794569400,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 11
+          }
+        },
+        {
+          "route": "crt",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794569400",
+            "range_id": "97cb3032811a9ea885912b5e5404efea7a42fe4d06d5daf72ebfa209b3df9bc7"
+          },
+          "result": {
+            "cutoff": 1794569400,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 11,
+            "selected": "20d994ebfba8c49ea83bb1eb70c3b0ba07e0a1cc7a98e119d0681d5ebb794d7d"
+          }
+        },
+        {
+          "route": "receipts",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "cutoff": "1794571800",
+            "profile": "CRT_SMT_M5_V1"
+          },
+          "result": {}
+        },
+        {
+          "route": "receipts",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "cutoff": "1794571800",
+            "profile": "CRT_SMT_M5_V1"
+          },
+          "result": {}
+        },
+        {
+          "route": "confluence",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "cutoff": "1794571800",
+            "profile": "CRT_SMT_M5_V1"
+          },
+          "result": {
+            "id": "370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d",
+            "cutoff": 1794571800,
+            "reason": "CRT_NOT_RECLAIMED",
+            "status": "NOT_ALIGNED"
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "confluence",
+          "method": "POST",
+          "status": 200,
+          "query": {
+            "cutoff": "1794571800",
+            "profile": "CRT_SMT_M5_V1",
+            "receipt_id": "370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d"
+          },
+          "scope": {},
+          "result": {
+            "id": "370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d",
+            "cutoff": 1794571800,
+            "reason": "CRT_NOT_RECLAIMED",
+            "status": "NOT_ALIGNED"
+          }
+        },
+        {
+          "route": "receipts",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "cutoff": "1794571800",
+            "profile": "CRT_SMT_M5_V1"
+          },
+          "result": {}
+        },
+        {
+          "route": "confluence",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "cutoff": "1794571800",
+            "profile": "CRT_SMT_M5_V1",
+            "receipt_id": "370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d"
+          },
+          "result": {
+            "id": "370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d",
+            "cutoff": 1794571800,
+            "reason": "CRT_NOT_RECLAIMED",
+            "status": "NOT_ALIGNED"
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "checkpoint",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {},
+          "result": {}
+        },
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "DUKASCOPY_SAVED"
+          },
+          "result": {}
+        },
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "DUKASCOPY_SAVED"
+          },
+          "result": {}
+        },
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "DUKASCOPY_SAVED"
+          },
+          "result": {}
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {
+            "id": "20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b"
+          }
+        },
+        {
+          "route": "receipts",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "cutoff": "1794571800",
+            "profile": "CRT_SMT_M5_V1",
+            "selected_id": "370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d"
+          },
+          "result": {}
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794571800",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 12
+          }
+        },
+        {
+          "route": "crt",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794569400",
+            "range_id": "97cb3032811a9ea885912b5e5404efea7a42fe4d06d5daf72ebfa209b3df9bc7"
+          },
+          "result": {
+            "cutoff": 1794569400,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 11,
+            "selected": "20d994ebfba8c49ea83bb1eb70c3b0ba07e0a1cc7a98e119d0681d5ebb794d7d"
+          }
+        },
+        {
+          "route": "structure-liquidity",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800",
+            "event_id": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 51,
+            "selected": "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+            "events": [
+              [
+                "7dd3497cf32057f2a743908268b8721931ea5aedbee9eaaaf74ec6890f0b0182",
+                "invalidated",
+                null
+              ],
+              [
+                "b914c19321c4613f15d654d738cd59c682da68feaf64b4a626fbf0510c483b10",
+                "provisional",
+                null
+              ],
+              [
+                "2b11eb6f3cef022f92b19fee79cbde2802d8d671b938df877372f9fc9199b1d6",
+                "invalidated",
+                null
+              ],
+              [
+                "a40c53532ea6e14f1c9062eb7f4a864948b5c7233e108ff88faec9cd4db52ba9",
+                "confirmed",
+                null
+              ],
+              [
+                "4103cbece239f06566a799c3dde466a8cc4af91758255aaf7c872d6d828e54c7",
+                "confirmed",
+                null
+              ],
+              [
+                "91c75e237e28956cc948fee0d770cc32b1fc502d82ce9ebeecd23bb4306d8385",
+                "confirmed",
+                null
+              ],
+              [
+                "a57ab3e4321ed2ba48536f299ab8b1756ae218323708854276a9144990c68986",
+                "confirmed",
+                null
+              ]
+            ]
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800",
+            "hour_start": "1794567600"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "receipts",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "cutoff": "1794571800",
+            "profile": "CRT_SMT_M5_V1",
+            "selected_id": "370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d"
+          },
+          "result": {}
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794571800",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 12
+          }
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 0,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": true
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794537900:1794539100:1794537900:1794539100",
+                "SMT_INVALIDATED",
+                1794540600
+              ],
+              [
+                "bearish:1794538800:1794542400:1794538800:1794542400",
+                "SMT_INVALIDATED",
+                1794543900
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_INVALIDATED",
+                1794561000
+              ],
+              [
+                "bearish:1794553200:1794561000:1794553200:1794561000",
+                "SMT_CONFIRMED",
+                1794562500
+              ]
+            ]
+          }
+        },
+        {
+          "route": "zones",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800",
+            "mitigation": "close",
+            "zone_id": "ffbd880bd45525ea941bbac045bd62f3f63604c11ba6f76abad6a04f17a21373"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "total": 37,
+            "selected": "27675226f4a7eff034c3c135e0a81b3e86938b2f1c7d78a2a3235356382c0dd5"
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "comparison",
+            "cutoff": "1794571800",
+            "hour_start": "1794567600"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "comparison",
+            "symbol": "GBPUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "confluence",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "cutoff": "1794571800",
+            "profile": "CRT_SMT_M5_V1",
+            "receipt_id": "370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d"
+          },
+          "result": {
+            "id": "370f1cf15e667d90d49a31b531986b8b5ab775e12011133e3ddfb81c2d840f2d",
+            "cutoff": 1794571800,
+            "reason": "CRT_NOT_RECLAIMED",
+            "status": "NOT_ALIGNED"
+          }
+        }
+      ]
+    }
+  }
+]

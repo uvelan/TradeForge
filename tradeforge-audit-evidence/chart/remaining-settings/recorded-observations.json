@@ -1,0 +1,817 @@
+[
+  {
+    "topic": "watch",
+    "value": {
+      "panel": "PAIRED ARCHIVE WATCH\nHistorical SMT watch\nEURUSD M5 BID partition\nChoose partition\ndb03af5b54618526652f0b8bac3b473d39bde1985318ba2ca37f9e9a1b0917c4\ned2c6ccdce7de1355a21e10d0bd715f6673e454b2899b46d7c69e117cffbc951\n74da2b5a1df3f3c595d09c031e071b2a0e7a6484bb886b410423d2cb120f5997\nca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\nb0d10e1cc14af77fc8d484bc63034a608cec654b52ce15f9a351a19b3a5352d5\neb3af24738e240057b7f1496b7c957c96fb826ba1b2505a2dc55d05a7c0403d1\na49eb413dde18237282d271d0634db5393ea3654fc1cb2c6699bc073510c43a5\n690dd9a65118d99848cd7083e808b7f7cde4eee5635522961217705d71f3a958\nGBPUSD M5 BID partition\nChoose partition\n257d868228b2fc313ab1e53aa2d9e47077b4eec89f8fdbf93296b18ad181741b\n15b31cd0a5769f401394cda4d39f39ed86779359f120c667b68fb8a3e57c98aa\nf7f42baae5304ee21f5a11cfd2d6233338c877fa6d6b69674ff51c201d238515\n1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\nc0d69de19ec548402036521818a5d51bdd2cf9e3e1787d06ed21a1d9869133ea\n664754fe64aeb4c3da58c980671dc58ba28fb9d8d5628047f2e435ead83acad5\n9fc9a9e89822ef69df0f232c54234710dfa8d6e090bbaa6ce3b1de83fcdae7d6\ncfb19c19152cc55bc463d75a7eacf0a9f4dcd13904e3bee8fba23fe5be1ffc36\nStart UTC\nEnd UTC\nWatch exact M5 pairs\n\nUp to 60 bars in one FX session. Both feeds use modeled candle-close availability. Starting a watch replaces the active monitor.\n\nEURUSD / GBPUSD · COMPLETE · Verified through 2026-11-13T10:30:00.000Z",
+      "wire": [
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "archive",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {},
+          "result": {}
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {
+            "status": "CATCHING_UP"
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {
+            "status": "CATCHING_UP"
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {
+            "status": "CATCHING_UP"
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {
+            "status": "CATCHING_UP"
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {
+            "status": "CATCHING_UP"
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {
+            "status": "COMPLETE"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "topic": "SET-18.recorded-smt-family.{scope}",
+    "value": {
+      "before": "",
+      "after": "2e589090e24f3f8ed74b93c194d22771bf5e792c55e93303a924f614a6770d41",
+      "options": [
+        [
+          "",
+          "Automatic · first matching family on this page"
+        ],
+        [
+          "2e589090e24f3f8ed74b93c194d22771bf5e792c55e93303a924f614a6770d41",
+          "bullish · 2026-11-13 08:45:00 UTC · 2e589090e24f"
+        ]
+      ],
+      "receipt": null,
+      "wire": [],
+      "storage": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "wick",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-h1-view": "primary",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "2e589090e24f3f8ed74b93c194d22771bf5e792c55e93303a924f614a6770d41",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off"
+      }
+    }
+  },
+  {
+    "topic": "recorded-reload",
+    "value": {
+      "picked": "Recorded SMT at chart cutoff\n\nChart cutoff 2026-11-13 10:25:00 UTC\n\nRecorded SMT family \nAutomatic · first matching family on this page\nbullish · 2026-11-13 08:45:00 UTC · 2e589090e24f\n\nSMT_INVALIDATED · bullish · Modeled availability 2026-11-13 10:25:00 UTC\n\nRevision 99ba5ffe79212b99d640279515b0b9d77a278a16722575e2ab0c99254bd4d3dc\n\nWatch rules and publication\nInspect transition candles\nEURUSD · chart primary · BID\nGBPUSD · chart comparison · BID",
+      "after": "Recorded SMT at chart cutoff\n\nChart cutoff 2026-11-13 10:25:00 UTC\n\nRecorded SMT family \nAutomatic · first matching family on this page\nbullish · 2026-11-13 08:45:00 UTC · 2e589090e24f\n\nSMT_INVALIDATED · bullish · Modeled availability 2026-11-13 10:25:00 UTC\n\nRevision 99ba5ffe79212b99d640279515b0b9d77a278a16722575e2ab0c99254bd4d3dc\n\nWatch rules and publication\nInspect transition candles\nEURUSD · chart primary · BID\nGBPUSD · chart comparison · BID",
+      "selected": "2e589090e24f3f8ed74b93c194d22771bf5e792c55e93303a924f614a6770d41",
+      "storage": {
+        "tradeforge.workspace.replay-zones-mitigation.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "wick",
+        "tradeforge.workspace.replay-crt-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.smt-tolerance": "0.5",
+        "tradeforge.workspace.replay-h1-view": "primary",
+        "tradeforge.workspace.smt-confirmation": "1",
+        "tradeforge.workspace.smt-width": "3",
+        "tradeforge.workspace.replay-zones-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-zones-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.analytical-timing": "LEGACY_RESEARCH",
+        "tradeforge.workspace.smt-alignment": "0",
+        "tradeforge.workspace.replay-crt-cutoff.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "",
+        "tradeforge.workspace.recorded-smt-family.[\"[\\\"EURUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e\\\",\\\"fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d\\\"]]]\",\"[\\\"GBPUSD\\\",\\\"DUKASCOPY_SAVED\\\",\\\"dukascopy-web-m1-v1\\\",\\\"BID\\\",[[\\\"1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0\\\",\\\"aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02\\\"]]]\",\"M5\"]": "2e589090e24f3f8ed74b93c194d22771bf5e792c55e93303a924f614a6770d41",
+        "tradeforge.workspace.replay-structure-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-crt-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off",
+        "tradeforge.workspace.replay-structure-pane.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "primary",
+        "tradeforge.workspace.replay-confluence-open.20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b": "off"
+      }
+    }
+  },
+  {
+    "topic": "completed",
+    "value": {
+      "sessionId": "20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b",
+      "wire": [
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "MT5"
+          },
+          "result": {}
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "MT5"
+          },
+          "result": {}
+        },
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "DUKASCOPY_SAVED"
+          },
+          "result": {}
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "archive",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {},
+          "result": {}
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {}
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {
+            "status": "CATCHING_UP"
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {
+            "status": "CATCHING_UP"
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {
+            "status": "CATCHING_UP"
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {
+            "status": "CATCHING_UP"
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {
+            "status": "CATCHING_UP"
+          }
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "DUKASCOPY_SAVED"
+          },
+          "result": {}
+        },
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "DUKASCOPY_SAVED"
+          },
+          "result": {}
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 0,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": false
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794910800:1794916500:1794910800:1794916500",
+                "SMT_INVALIDATED",
+                1794918000
+              ],
+              [
+                "bullish:1794916500:1794918600:1794916500:1794918600",
+                "SMT_INVALIDATED",
+                1794920100
+              ],
+              [
+                "bearish:1794920400:1794925800:1794920400:1794925800",
+                "SMT_INVALIDATED",
+                1794927300
+              ],
+              [
+                "bullish:1794996900:1794999900:1794996900:1794999900",
+                "SMT_INVALIDATED",
+                null
+              ],
+              [
+                "bearish:1795009800:1795013100:1795009800:1795013100",
+                "SMT_CONFIRMED",
+                1795014600
+              ],
+              [
+                "bullish:1795005900:1795018800:1795005900:1795018800",
+                "SMT_CONFIRMED",
+                1795020300
+              ],
+              [
+                "bearish:1795022700:1795035300:1795022700:1795035300",
+                "SMT_CONFIRMED",
+                1795036800
+              ]
+            ]
+          }
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 0,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": false
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794537900:1794539100:1794537900:1794539100",
+                "SMT_INVALIDATED",
+                1794540600
+              ],
+              [
+                "bearish:1794538800:1794542400:1794538800:1794542400",
+                "SMT_INVALIDATED",
+                1794543900
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_INVALIDATED",
+                1794561000
+              ],
+              [
+                "bearish:1794553200:1794561000:1794553200:1794561000",
+                "SMT_CONFIRMED",
+                1794562500
+              ],
+              [
+                "bearish:1794573300:1794575100:1794573300:1794575100",
+                "SMT_INVALIDATED",
+                null
+              ],
+              [
+                "bullish:1794573900:1794579600:1794573900:1794579600",
+                "SMT_INVALIDATED",
+                1794581100
+              ]
+            ]
+          }
+        },
+        {
+          "route": "sessions",
+          "method": "POST",
+          "status": 201,
+          "query": {},
+          "scope": {
+            "rules": {
+              "period": 3,
+              "alignment_bars": 0,
+              "tolerance_bps": 0.5,
+              "confirmation_bars": 1
+            }
+          },
+          "result": {
+            "id": "20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b"
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794571800",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 13
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794571800",
+            "hour_start": "1794567600"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794571800",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 13
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794571800",
+            "hour_start": "1794567600"
+          },
+          "result": {
+            "cutoff": 1794571800,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794565500",
+            "hour_start": "1794560400"
+          },
+          "result": {
+            "cutoff": 1794565500,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794565500",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 13
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794565500",
+            "hour_start": "1794560400"
+          },
+          "result": {
+            "cutoff": 1794565500,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794565500",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 13
+          }
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 0,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": true
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794537900:1794539100:1794537900:1794539100",
+                "SMT_INVALIDATED",
+                1794540600
+              ],
+              [
+                "bearish:1794538800:1794542400:1794538800:1794542400",
+                "SMT_INVALIDATED",
+                1794543900
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_INVALIDATED",
+                1794561000
+              ],
+              [
+                "bearish:1794553200:1794561000:1794553200:1794561000",
+                "SMT_CONFIRMED",
+                1794562500
+              ]
+            ]
+          }
+        },
+        {
+          "route": "checkpoint",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {},
+          "result": {}
+        },
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "DUKASCOPY_SAVED"
+          },
+          "result": {}
+        },
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "DUKASCOPY_SAVED"
+          },
+          "result": {}
+        },
+        {
+          "route": "sessions",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "symbol": "EURUSD",
+            "timeframe": "M5",
+            "source": "DUKASCOPY_SAVED"
+          },
+          "result": {}
+        },
+        {
+          "route": "monitor",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 0,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": false
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794910800:1794916500:1794910800:1794916500",
+                "SMT_INVALIDATED",
+                1794918000
+              ],
+              [
+                "bullish:1794916500:1794918600:1794916500:1794918600",
+                "SMT_INVALIDATED",
+                1794920100
+              ],
+              [
+                "bearish:1794920400:1794925800:1794920400:1794925800",
+                "SMT_INVALIDATED",
+                1794927300
+              ],
+              [
+                "bullish:1794996900:1794999900:1794996900:1794999900",
+                "SMT_INVALIDATED",
+                null
+              ],
+              [
+                "bearish:1795009800:1795013100:1795009800:1795013100",
+                "SMT_CONFIRMED",
+                1795014600
+              ],
+              [
+                "bullish:1795005900:1795018800:1795005900:1795018800",
+                "SMT_CONFIRMED",
+                1795020300
+              ],
+              [
+                "bearish:1795022700:1795035300:1795022700:1795035300",
+                "SMT_CONFIRMED",
+                1795036800
+              ]
+            ]
+          }
+        },
+        {
+          "route": "20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b",
+          "method": "GET",
+          "status": 200,
+          "query": {},
+          "result": {
+            "id": "20758472245ac1bd77b574972f4bc12189f1903c8408220bf7853809d3e52c8b"
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794565500",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 13
+          }
+        },
+        {
+          "route": "signals",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "as_of": "1794565500",
+            "timeframe": "M5",
+            "instrument": "EURUSD",
+            "source": "DUKASCOPY_SAVED",
+            "q": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "limit": "100"
+          },
+          "result": {
+            "total": 13
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794565500",
+            "hour_start": "1794560400"
+          },
+          "result": {
+            "cutoff": 1794565500,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "higher-timeframe",
+          "method": "GET",
+          "status": 200,
+          "query": {
+            "view": "primary",
+            "cutoff": "1794565500",
+            "hour_start": "1794560400"
+          },
+          "result": {
+            "cutoff": 1794565500,
+            "view": "primary",
+            "symbol": "EURUSD",
+            "reason": null,
+            "status": "COMPLETE"
+          }
+        },
+        {
+          "route": "smt",
+          "method": "POST",
+          "status": 200,
+          "query": {},
+          "scope": {
+            "period": 3,
+            "alignment": 0,
+            "tolerance": 0.5,
+            "confirmation": 1,
+            "replay": true
+          },
+          "result": {
+            "events": [
+              [
+                "bullish:1794537900:1794539100:1794537900:1794539100",
+                "SMT_INVALIDATED",
+                1794540600
+              ],
+              [
+                "bearish:1794538800:1794542400:1794538800:1794542400",
+                "SMT_INVALIDATED",
+                1794543900
+              ],
+              [
+                "bullish:1794556800:1794559500:1794556800:1794559500",
+                "SMT_INVALIDATED",
+                1794561000
+              ],
+              [
+                "bearish:1794553200:1794561000:1794553200:1794561000",
+                "SMT_CONFIRMED",
+                1794562500
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,3892 @@
+[
+  {
+    "topic": "SET-17.liquidity_sweeps.structure.algorithm_version",
+    "value": {
+      "label": "Structure algorithm",
+      "before": {
+        "value": "1"
+      },
+      "after": {
+        "value": "2"
+      },
+      "applied": "2",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "liquidity_sweeps"
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "liquidity_sweeps",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "equality_bps": 5,
+                "max_age_bars": 250,
+                "max_touches": 16,
+                "min_separation_bars": 2,
+                "min_touches": 2,
+                "penetration_bps": 0,
+                "reclaim_bps": 0
+              },
+              "structure_parameters": {
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "pools": {
+                "count": 12,
+                "tail": [
+                  {
+                    "id": "35a6d36b85fd0d494319ba7d22617593521cac95ff188aea48e17d739c7bab04",
+                    "pool_id": "7eba82c6ed83f0255b020c0aad396ed660fe4eddc8140f7008a6207c190cb892",
+                    "revision": 2,
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10198,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "26895467fd249fef2fc613482f900f0fd476e393584e690ffbe920f92c40cd5b",
+                        "price": 1.10198,
+                        "time": 1794789600,
+                        "available_at": 1794790800
+                      },
+                      {
+                        "id": "cda3871f1cf5c617e8038658362c14d1af6daaef7b898137abc2bf4105c8e03a",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "activated_at": 1794793200,
+                    "activation_observation_time": 1794792900,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "evidence_cutoff": 1794793200,
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "confirmed"
+                  },
+                  {
+                    "id": "c015508ce36d7078cc4f97f99c832af79c16fabd9787e090191a6a11b6a3add0",
+                    "pool_id": "2d599c5b56a53f1d3575cad89b0de8061b9fad6b33a7149453b3144806198890",
+                    "revision": 2,
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.1025,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "9a22006d88d2b03ab7fbe6a72b44c880b5ca5d8cb94be7d0119082e39c5c0caa",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "85e399a9d2bb103b98d1afaafc308a73fe328cff0212da4271352fbe4fd5a99d",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "activated_at": 1794793500,
+                    "activation_observation_time": 1794793200,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "evidence_cutoff": 1794793500,
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "confirmed"
+                  }
+                ]
+              },
+              "sweeps": {
+                "count": 2,
+                "tail": [
+                  {
+                    "id": "1786bfb95995e370bc8af0d646e9c4f5fe999d2e0de82ccd96182c0bdbd49116",
+                    "pool_id": "3d15c21ce17da0a65e413fede6a3f65f78a1275109ba40ab17648ea77a9e01e3",
+                    "pool_revision_id": "3e7da969e6aea9c2c6a6ec9234a37b2ccbefbd3a0da1455b3ae7d7a4ab849f53",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10244,
+                    "upper": 1.10252,
+                    "activated_at": 1794603000,
+                    "constituents": [
+                      {
+                        "id": "f13d1df22e63a7409bea58b536b0ee54ef9f3890b8a28e11f4cbc61c34427521",
+                        "price": 1.10252,
+                        "time": 1794600300,
+                        "available_at": 1794601500
+                      },
+                      {
+                        "id": "17a08421d8ebea8e5b82c304d6ef529d67b3258fdee76ccc47af80cfb840ba59",
+                        "price": 1.10244,
+                        "time": 1794601800,
+                        "available_at": 1794603000
+                      }
+                    ],
+                    "observation_time": 1794603600,
+                    "confirmation_time": 1794603900,
+                    "available_at": 1794603900,
+                    "evidence_cutoff": 1794603900,
+                    "ohlc": {
+                      "open": 1.10231,
+                      "high": 1.1026,
+                      "low": 1.1022,
+                      "close": 1.10256
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10252,
+                    "reclaim_boundary": 1.10244,
+                    "related_structure_ids": [
+                      "c12f9abba45b4ca5a48a43c7ebbaf678762ce6766ec34c66899206795e5e1a10"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "d459e8f31323bb45fa6da6fb21020ee3f95bb4ffe8ad475c2813dd795e59678b"
+                  },
+                  {
+                    "id": "027f18e7502882a9fb8787585fce62f6d31586e29c6982379941e71206306089",
+                    "pool_id": "5373b1a50446015d90cf91caa51ef5116eab0d0226a419794bcdb447be611857",
+                    "pool_revision_id": "8aec4327077338ca238de03c2046cf9c74cb6b122958408ea74da316512aa3de",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10202,
+                    "upper": 1.10215,
+                    "activated_at": 1794604500,
+                    "constituents": [
+                      {
+                        "id": "65289b6687da1f53993a56eb95446278432928109ee49f00ede0558c033923bf",
+                        "price": 1.10215,
+                        "time": 1794600900,
+                        "available_at": 1794602100
+                      },
+                      {
+                        "id": "92c98005ff8b5fb57f98559ea05c3f51809a60ab853ff60c25870ddf18f84f17",
+                        "price": 1.10202,
+                        "time": 1794603300,
+                        "available_at": 1794604500
+                      }
+                    ],
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "evidence_cutoff": 1794606300,
+                    "ohlc": {
+                      "open": 1.10211,
+                      "high": 1.10212,
+                      "low": 1.10198,
+                      "close": 1.102
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10202,
+                    "reclaim_boundary": 1.10215,
+                    "related_structure_ids": [
+                      "bf07d26e38524fa9d782c92f23a7300ce7bd48d025f03dfc39fba0d0713092c2"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b6c8b1165ea3c9f2afe6eb89d3f328e91f09327b1d8e6789e3c51c77f534f7cf"
+                  }
+                ]
+              },
+              "current_pools": {
+                "total": 2,
+                "items": [
+                  {
+                    "pool_id": "2d599c5b56a53f1d3575cad89b0de8061b9fad6b33a7149453b3144806198890",
+                    "revision_id": "c015508ce36d7078cc4f97f99c832af79c16fabd9787e090191a6a11b6a3add0",
+                    "revision": 2,
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.1025,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "9a22006d88d2b03ab7fbe6a72b44c880b5ca5d8cb94be7d0119082e39c5c0caa",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "85e399a9d2bb103b98d1afaafc308a73fe328cff0212da4271352fbe4fd5a99d",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "first_observation_time": 1794791400,
+                    "activated_at": 1794793500,
+                    "activation_observation_time": 1794793200,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "state": "ACTIVE",
+                    "status": "confirmed",
+                    "expiry_in_bars": 241,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d"
+                  },
+                  {
+                    "pool_id": "7eba82c6ed83f0255b020c0aad396ed660fe4eddc8140f7008a6207c190cb892",
+                    "revision_id": "35a6d36b85fd0d494319ba7d22617593521cac95ff188aea48e17d739c7bab04",
+                    "revision": 2,
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10198,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "26895467fd249fef2fc613482f900f0fd476e393584e690ffbe920f92c40cd5b",
+                        "price": 1.10198,
+                        "time": 1794789600,
+                        "available_at": 1794790800
+                      },
+                      {
+                        "id": "cda3871f1cf5c617e8038658362c14d1af6daaef7b898137abc2bf4105c8e03a",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "first_observation_time": 1794790500,
+                    "activated_at": 1794793200,
+                    "activation_observation_time": 1794792900,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "state": "ACTIVE",
+                    "status": "confirmed",
+                    "expiry_in_bars": 238,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46"
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "CANDLE_GAP",
+                  "STRUCTURE_RESET_AT_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "CANDLE_GAP",
+              "STRUCTURE_RESET_AT_GAP"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "liquidity_sweeps",
+            "structure": {
+              "algorithm_version": 2,
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "liquidity_sweeps",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "equality_bps": 5,
+                "max_age_bars": 250,
+                "max_touches": 16,
+                "min_separation_bars": 2,
+                "min_touches": 2,
+                "penetration_bps": 0,
+                "reclaim_bps": 0
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "pools": {
+                "count": 12,
+                "tail": [
+                  {
+                    "id": "c66d400b2f0e3392913095e60cd782c65e93043dced4fdb3a11e609b5957cf42",
+                    "pool_id": "c30afd89ce8eb7d5c0fe40d5de1e3459e3d32cfe1288d9fdb08e54716badd5f3",
+                    "revision": 2,
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10198,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "3a608b680378205a05bae4c4d1e21c01b9b5914af39b3442bd109ae8453b7d46",
+                        "price": 1.10198,
+                        "time": 1794789600,
+                        "available_at": 1794790800
+                      },
+                      {
+                        "id": "3b512a8dfa703a426a8981b29f685c5c564579827c2ac8542c16a73ce960246a",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "activated_at": 1794793200,
+                    "activation_observation_time": 1794792900,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "evidence_cutoff": 1794793200,
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "confirmed"
+                  },
+                  {
+                    "id": "34c754e42d85afc82b71f8c7e1ceef26b5579b8f127ff68260f5f6c2dd79b5f4",
+                    "pool_id": "774e02e3120c5ad13324f5bd04208350b7501110ba893d931cb26ce490cb8399",
+                    "revision": 2,
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.1025,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "89661ee5ad5efdd5ac7962502b093877bb826e822a865dde80a438df5432cdea",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "7f2b5f989d14e5d304a81dfc32b7d0c531061dabfe0d94d7c88028fd7e585bb4",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "activated_at": 1794793500,
+                    "activation_observation_time": 1794793200,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "evidence_cutoff": 1794793500,
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "confirmed"
+                  }
+                ]
+              },
+              "sweeps": {
+                "count": 2,
+                "tail": [
+                  {
+                    "id": "e825e39ce0f347f0555a89114ef3b6cb2975aa65bcaa71d9eca029c831922162",
+                    "pool_id": "56faa81e8c0c663ff356ca305dfeec44a6312538a379f14e6922b4806571ca32",
+                    "pool_revision_id": "dd8c0fbb62ce64669884de8e8b14fc19bc5c3851a1f0e25cf7109223b3581bea",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10244,
+                    "upper": 1.10252,
+                    "activated_at": 1794603000,
+                    "constituents": [
+                      {
+                        "id": "4e685431c61b48e94eca362626df34a373b41986090a110658e5a9c9174b0876",
+                        "price": 1.10252,
+                        "time": 1794600300,
+                        "available_at": 1794601500
+                      },
+                      {
+                        "id": "90c6bab7bc2c0a120e361cbec64b30a74f782962761e5a142882496839d09fd1",
+                        "price": 1.10244,
+                        "time": 1794601800,
+                        "available_at": 1794603000
+                      }
+                    ],
+                    "observation_time": 1794603600,
+                    "confirmation_time": 1794603900,
+                    "available_at": 1794603900,
+                    "evidence_cutoff": 1794603900,
+                    "ohlc": {
+                      "open": 1.10231,
+                      "high": 1.1026,
+                      "low": 1.1022,
+                      "close": 1.10256
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10252,
+                    "reclaim_boundary": 1.10244,
+                    "related_structure_ids": [
+                      "28f4b011f96046e061c37572514274c53a3c0114d2267895b5995c010ddc6199"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "d459e8f31323bb45fa6da6fb21020ee3f95bb4ffe8ad475c2813dd795e59678b"
+                  },
+                  {
+                    "id": "11fb6e1af443d5cdda2065ab0f8e404e91b8cb5eebc0d22b02175a95c5035df8",
+                    "pool_id": "ee922b90221a6f7140094ed294cd628046df287a136e43bde6a8fa424ff7e6ce",
+                    "pool_revision_id": "a84d03c638b0dcedc5ee3ee71ff8e7fa5e2033e4552226b7c5bd56afc92cdaf7",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10202,
+                    "upper": 1.10215,
+                    "activated_at": 1794604500,
+                    "constituents": [
+                      {
+                        "id": "d034630d13741e9f9ceaf1c76ee0a92b91580d27f3ce6a81e0bf5382f275373b",
+                        "price": 1.10215,
+                        "time": 1794600900,
+                        "available_at": 1794602100
+                      },
+                      {
+                        "id": "a3fa3f8ee9dcec812b94ddcd5b984dcef70b2c74190d520cc2d79dfaf5e4d734",
+                        "price": 1.10202,
+                        "time": 1794603300,
+                        "available_at": 1794604500
+                      }
+                    ],
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "evidence_cutoff": 1794606300,
+                    "ohlc": {
+                      "open": 1.10211,
+                      "high": 1.10212,
+                      "low": 1.10198,
+                      "close": 1.102
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10202,
+                    "reclaim_boundary": 1.10215,
+                    "related_structure_ids": [
+                      "49af928970f488643a2d78e074412e9acf9df055418c8c37b59cd4e6b1e65590"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b6c8b1165ea3c9f2afe6eb89d3f328e91f09327b1d8e6789e3c51c77f534f7cf"
+                  }
+                ]
+              },
+              "current_pools": {
+                "total": 2,
+                "items": [
+                  {
+                    "pool_id": "774e02e3120c5ad13324f5bd04208350b7501110ba893d931cb26ce490cb8399",
+                    "revision_id": "34c754e42d85afc82b71f8c7e1ceef26b5579b8f127ff68260f5f6c2dd79b5f4",
+                    "revision": 2,
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.1025,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "89661ee5ad5efdd5ac7962502b093877bb826e822a865dde80a438df5432cdea",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "7f2b5f989d14e5d304a81dfc32b7d0c531061dabfe0d94d7c88028fd7e585bb4",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "first_observation_time": 1794791400,
+                    "activated_at": 1794793500,
+                    "activation_observation_time": 1794793200,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "state": "ACTIVE",
+                    "status": "confirmed",
+                    "expiry_in_bars": 241,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d"
+                  },
+                  {
+                    "pool_id": "c30afd89ce8eb7d5c0fe40d5de1e3459e3d32cfe1288d9fdb08e54716badd5f3",
+                    "revision_id": "c66d400b2f0e3392913095e60cd782c65e93043dced4fdb3a11e609b5957cf42",
+                    "revision": 2,
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10198,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "3a608b680378205a05bae4c4d1e21c01b9b5914af39b3442bd109ae8453b7d46",
+                        "price": 1.10198,
+                        "time": 1794789600,
+                        "available_at": 1794790800
+                      },
+                      {
+                        "id": "3b512a8dfa703a426a8981b29f685c5c564579827c2ac8542c16a73ce960246a",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "first_observation_time": 1794790500,
+                    "activated_at": 1794793200,
+                    "activation_observation_time": 1794792900,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "state": "ACTIVE",
+                    "status": "confirmed",
+                    "expiry_in_bars": 238,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46"
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "STRUCTURE_RESET_AT_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "STRUCTURE_RESET_AT_GAP"
+            ]
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [
+          [
+            "BROKEN",
+            1794603600,
+            1.10252
+          ],
+          [
+            "BROKEN",
+            1794606000,
+            1.10202
+          ],
+          [
+            "INVALIDATED",
+            1794787200,
+            1.1027
+          ],
+          [
+            "EQH · BSL",
+            1794794100,
+            1.1025
+          ],
+          [
+            "EQL · SSL",
+            1794794100,
+            1.10172
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ],
+            [
+              "",
+              2,
+              1.10239
+            ],
+            [
+              "",
+              2,
+              1.1025
+            ],
+            [
+              "",
+              2,
+              1.10172
+            ],
+            [
+              "",
+              2,
+              1.10198
+            ]
+          ]
+        ],
+        "sha256": "48cb9b2649bbc7175c7a3f5de7afafe4347b0df7b07fb31607a3d6113e5454ee"
+      },
+      "renderAfter": {
+        "markers": [
+          [
+            "BROKEN",
+            1794603600,
+            1.10252
+          ],
+          [
+            "BROKEN",
+            1794606000,
+            1.10202
+          ],
+          [
+            "INVALIDATED",
+            1794787200,
+            1.1027
+          ],
+          [
+            "EQH · BSL",
+            1794794100,
+            1.1025
+          ],
+          [
+            "EQL · SSL",
+            1794794100,
+            1.10172
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ],
+            [
+              "",
+              2,
+              1.10239
+            ],
+            [
+              "",
+              2,
+              1.1025
+            ],
+            [
+              "",
+              2,
+              1.10172
+            ],
+            [
+              "",
+              2,
+              1.10198
+            ]
+          ]
+        ],
+        "sha256": "48cb9b2649bbc7175c7a3f5de7afafe4347b0df7b07fb31607a3d6113e5454ee"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.liquidity_sweeps.schedules.{source-symbol-feed-basis}.kind",
+    "value": {
+      "label": "Structure market schedule",
+      "before": {
+        "value": "unknown"
+      },
+      "after": {
+        "value": "forex_weekly"
+      },
+      "applied": "forex_weekly",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "liquidity_sweeps",
+            "structure": {
+              "algorithm_version": 2,
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "liquidity_sweeps",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "equality_bps": 5,
+                "max_age_bars": 250,
+                "max_touches": 16,
+                "min_separation_bars": 2,
+                "min_touches": 2,
+                "penetration_bps": 0,
+                "reclaim_bps": 0
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "unknown",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "pools": {
+                "count": 12,
+                "tail": [
+                  {
+                    "id": "c66d400b2f0e3392913095e60cd782c65e93043dced4fdb3a11e609b5957cf42",
+                    "pool_id": "c30afd89ce8eb7d5c0fe40d5de1e3459e3d32cfe1288d9fdb08e54716badd5f3",
+                    "revision": 2,
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10198,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "3a608b680378205a05bae4c4d1e21c01b9b5914af39b3442bd109ae8453b7d46",
+                        "price": 1.10198,
+                        "time": 1794789600,
+                        "available_at": 1794790800
+                      },
+                      {
+                        "id": "3b512a8dfa703a426a8981b29f685c5c564579827c2ac8542c16a73ce960246a",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "activated_at": 1794793200,
+                    "activation_observation_time": 1794792900,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "evidence_cutoff": 1794793200,
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "confirmed"
+                  },
+                  {
+                    "id": "34c754e42d85afc82b71f8c7e1ceef26b5579b8f127ff68260f5f6c2dd79b5f4",
+                    "pool_id": "774e02e3120c5ad13324f5bd04208350b7501110ba893d931cb26ce490cb8399",
+                    "revision": 2,
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.1025,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "89661ee5ad5efdd5ac7962502b093877bb826e822a865dde80a438df5432cdea",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "7f2b5f989d14e5d304a81dfc32b7d0c531061dabfe0d94d7c88028fd7e585bb4",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "activated_at": 1794793500,
+                    "activation_observation_time": 1794793200,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "evidence_cutoff": 1794793500,
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "confirmed"
+                  }
+                ]
+              },
+              "sweeps": {
+                "count": 2,
+                "tail": [
+                  {
+                    "id": "e825e39ce0f347f0555a89114ef3b6cb2975aa65bcaa71d9eca029c831922162",
+                    "pool_id": "56faa81e8c0c663ff356ca305dfeec44a6312538a379f14e6922b4806571ca32",
+                    "pool_revision_id": "dd8c0fbb62ce64669884de8e8b14fc19bc5c3851a1f0e25cf7109223b3581bea",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10244,
+                    "upper": 1.10252,
+                    "activated_at": 1794603000,
+                    "constituents": [
+                      {
+                        "id": "4e685431c61b48e94eca362626df34a373b41986090a110658e5a9c9174b0876",
+                        "price": 1.10252,
+                        "time": 1794600300,
+                        "available_at": 1794601500
+                      },
+                      {
+                        "id": "90c6bab7bc2c0a120e361cbec64b30a74f782962761e5a142882496839d09fd1",
+                        "price": 1.10244,
+                        "time": 1794601800,
+                        "available_at": 1794603000
+                      }
+                    ],
+                    "observation_time": 1794603600,
+                    "confirmation_time": 1794603900,
+                    "available_at": 1794603900,
+                    "evidence_cutoff": 1794603900,
+                    "ohlc": {
+                      "open": 1.10231,
+                      "high": 1.1026,
+                      "low": 1.1022,
+                      "close": 1.10256
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10252,
+                    "reclaim_boundary": 1.10244,
+                    "related_structure_ids": [
+                      "28f4b011f96046e061c37572514274c53a3c0114d2267895b5995c010ddc6199"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "d459e8f31323bb45fa6da6fb21020ee3f95bb4ffe8ad475c2813dd795e59678b"
+                  },
+                  {
+                    "id": "11fb6e1af443d5cdda2065ab0f8e404e91b8cb5eebc0d22b02175a95c5035df8",
+                    "pool_id": "ee922b90221a6f7140094ed294cd628046df287a136e43bde6a8fa424ff7e6ce",
+                    "pool_revision_id": "a84d03c638b0dcedc5ee3ee71ff8e7fa5e2033e4552226b7c5bd56afc92cdaf7",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10202,
+                    "upper": 1.10215,
+                    "activated_at": 1794604500,
+                    "constituents": [
+                      {
+                        "id": "d034630d13741e9f9ceaf1c76ee0a92b91580d27f3ce6a81e0bf5382f275373b",
+                        "price": 1.10215,
+                        "time": 1794600900,
+                        "available_at": 1794602100
+                      },
+                      {
+                        "id": "a3fa3f8ee9dcec812b94ddcd5b984dcef70b2c74190d520cc2d79dfaf5e4d734",
+                        "price": 1.10202,
+                        "time": 1794603300,
+                        "available_at": 1794604500
+                      }
+                    ],
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "evidence_cutoff": 1794606300,
+                    "ohlc": {
+                      "open": 1.10211,
+                      "high": 1.10212,
+                      "low": 1.10198,
+                      "close": 1.102
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10202,
+                    "reclaim_boundary": 1.10215,
+                    "related_structure_ids": [
+                      "49af928970f488643a2d78e074412e9acf9df055418c8c37b59cd4e6b1e65590"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b6c8b1165ea3c9f2afe6eb89d3f328e91f09327b1d8e6789e3c51c77f534f7cf"
+                  }
+                ]
+              },
+              "current_pools": {
+                "total": 2,
+                "items": [
+                  {
+                    "pool_id": "774e02e3120c5ad13324f5bd04208350b7501110ba893d931cb26ce490cb8399",
+                    "revision_id": "34c754e42d85afc82b71f8c7e1ceef26b5579b8f127ff68260f5f6c2dd79b5f4",
+                    "revision": 2,
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.1025,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "89661ee5ad5efdd5ac7962502b093877bb826e822a865dde80a438df5432cdea",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "7f2b5f989d14e5d304a81dfc32b7d0c531061dabfe0d94d7c88028fd7e585bb4",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "first_observation_time": 1794791400,
+                    "activated_at": 1794793500,
+                    "activation_observation_time": 1794793200,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "state": "ACTIVE",
+                    "status": "confirmed",
+                    "expiry_in_bars": 241,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d"
+                  },
+                  {
+                    "pool_id": "c30afd89ce8eb7d5c0fe40d5de1e3459e3d32cfe1288d9fdb08e54716badd5f3",
+                    "revision_id": "c66d400b2f0e3392913095e60cd782c65e93043dced4fdb3a11e609b5957cf42",
+                    "revision": 2,
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10198,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "3a608b680378205a05bae4c4d1e21c01b9b5914af39b3442bd109ae8453b7d46",
+                        "price": 1.10198,
+                        "time": 1794789600,
+                        "available_at": 1794790800
+                      },
+                      {
+                        "id": "3b512a8dfa703a426a8981b29f685c5c564579827c2ac8542c16a73ce960246a",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "first_observation_time": 1794790500,
+                    "activated_at": 1794793200,
+                    "activation_observation_time": 1794792900,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "state": "ACTIVE",
+                    "status": "confirmed",
+                    "expiry_in_bars": 238,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46"
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "STRUCTURE_RESET_AT_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "STRUCTURE_RESET_AT_GAP"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "liquidity_sweeps",
+            "structure": {
+              "algorithm_version": 2,
+              "market_schedule": {
+                "kind": "forex_weekly"
+              },
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "liquidity_sweeps",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "equality_bps": 5,
+                "max_age_bars": 250,
+                "max_touches": 16,
+                "min_separation_bars": 2,
+                "min_touches": 2,
+                "penetration_bps": 0,
+                "reclaim_bps": 0
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "pools": {
+                "count": 12,
+                "tail": [
+                  {
+                    "id": "effb5d4511b8a5b0f319864a050a59c32259edc50134d6146313b8f75792516d",
+                    "pool_id": "93dd5750e688763bb60b9c5392ecce324f9fd7899b612c349493ff10d420dfd6",
+                    "revision": 2,
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10198,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "2fe484570f602568ec0a7a9c5e990762de8e55db61ffa709fb875f0b24021b63",
+                        "price": 1.10198,
+                        "time": 1794789600,
+                        "available_at": 1794790800
+                      },
+                      {
+                        "id": "4f9b7226ad25c2acce3a847f579923fa4f5526cdbcde728d0e21130e1b6ce4fd",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "activated_at": 1794793200,
+                    "activation_observation_time": 1794792900,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "evidence_cutoff": 1794793200,
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "confirmed"
+                  },
+                  {
+                    "id": "31167922dcb46db9e18af15b145ba534f070e34aed5c224f8ae07cb3af7c4d57",
+                    "pool_id": "fc194bc78e34c2d23af5e4eb4125745b751ab693f7e3017862f227a76434639d",
+                    "revision": 2,
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.1025,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "cd72086fe94df444b16269e777711d582d6bcbb51770a1895b34933c5f281884",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "c2e24f2a3d220a9e92b6ccdd74ac0ba6649b1b7539a6fca335b249b703359524",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "activated_at": 1794793500,
+                    "activation_observation_time": 1794793200,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "evidence_cutoff": 1794793500,
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "confirmed"
+                  }
+                ]
+              },
+              "sweeps": {
+                "count": 2,
+                "tail": [
+                  {
+                    "id": "90cf65d3c9ebffcb5036a52e7d41045c4f3ece2159edcdfe83b6e26d9280e8bc",
+                    "pool_id": "41fac68ef3d548d643fc698aede62fecc21f34631311f1e29f37cef0ce60bed9",
+                    "pool_revision_id": "d4ac872822b7f981939ffa5d46f60ec23d2a89139640c94070876701f892479d",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10244,
+                    "upper": 1.10252,
+                    "activated_at": 1794603000,
+                    "constituents": [
+                      {
+                        "id": "e96159b26b1a70d602fbba37fc6eb8e2d83c3255f4b217e2086da3d9f7900bf2",
+                        "price": 1.10252,
+                        "time": 1794600300,
+                        "available_at": 1794601500
+                      },
+                      {
+                        "id": "2ba5e01ae6e5f63167781a689f0740853bacf35575e33b0d20ad6ef3150e8204",
+                        "price": 1.10244,
+                        "time": 1794601800,
+                        "available_at": 1794603000
+                      }
+                    ],
+                    "observation_time": 1794603600,
+                    "confirmation_time": 1794603900,
+                    "available_at": 1794603900,
+                    "evidence_cutoff": 1794603900,
+                    "ohlc": {
+                      "open": 1.10231,
+                      "high": 1.1026,
+                      "low": 1.1022,
+                      "close": 1.10256
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10252,
+                    "reclaim_boundary": 1.10244,
+                    "related_structure_ids": [
+                      "eb1bb678841481698693dee2583c2c66b49adf87e95c624bc019b481ce340ea3"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "d459e8f31323bb45fa6da6fb21020ee3f95bb4ffe8ad475c2813dd795e59678b"
+                  },
+                  {
+                    "id": "a1024c9a2df6c909926bf469ad3c89091501436e83ca3920cf92285e4c64b75b",
+                    "pool_id": "19c775e38b44972cf38395394c90aad4d1edb05c903a159b737ee35116d78035",
+                    "pool_revision_id": "0e77ab2a947d04a6913931d684bd12a9c7f7f01668492de98eda5dc295608965",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10202,
+                    "upper": 1.10215,
+                    "activated_at": 1794604500,
+                    "constituents": [
+                      {
+                        "id": "7b8fa84c27a8798f5c1a567a9015c4113160212499ff38e05a6034475f3094b5",
+                        "price": 1.10215,
+                        "time": 1794600900,
+                        "available_at": 1794602100
+                      },
+                      {
+                        "id": "c3b95fb48085b5b6ddb0fa6c2f1b792ebd817f1a5228fce45aaf5cd2173dc7d7",
+                        "price": 1.10202,
+                        "time": 1794603300,
+                        "available_at": 1794604500
+                      }
+                    ],
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "evidence_cutoff": 1794606300,
+                    "ohlc": {
+                      "open": 1.10211,
+                      "high": 1.10212,
+                      "low": 1.10198,
+                      "close": 1.102
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10202,
+                    "reclaim_boundary": 1.10215,
+                    "related_structure_ids": [
+                      "998b8b32254dd5edb31c83fb58499c549f462b6e18a32996ea9f354f095d13c3"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b6c8b1165ea3c9f2afe6eb89d3f328e91f09327b1d8e6789e3c51c77f534f7cf"
+                  }
+                ]
+              },
+              "current_pools": {
+                "total": 2,
+                "items": [
+                  {
+                    "pool_id": "fc194bc78e34c2d23af5e4eb4125745b751ab693f7e3017862f227a76434639d",
+                    "revision_id": "31167922dcb46db9e18af15b145ba534f070e34aed5c224f8ae07cb3af7c4d57",
+                    "revision": 2,
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.1025,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "cd72086fe94df444b16269e777711d582d6bcbb51770a1895b34933c5f281884",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "c2e24f2a3d220a9e92b6ccdd74ac0ba6649b1b7539a6fca335b249b703359524",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "first_observation_time": 1794791400,
+                    "activated_at": 1794793500,
+                    "activation_observation_time": 1794793200,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "state": "ACTIVE",
+                    "status": "confirmed",
+                    "expiry_in_bars": 241,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d"
+                  },
+                  {
+                    "pool_id": "93dd5750e688763bb60b9c5392ecce324f9fd7899b612c349493ff10d420dfd6",
+                    "revision_id": "effb5d4511b8a5b0f319864a050a59c32259edc50134d6146313b8f75792516d",
+                    "revision": 2,
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10198,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "2fe484570f602568ec0a7a9c5e990762de8e55db61ffa709fb875f0b24021b63",
+                        "price": 1.10198,
+                        "time": 1794789600,
+                        "available_at": 1794790800
+                      },
+                      {
+                        "id": "4f9b7226ad25c2acce3a847f579923fa4f5526cdbcde728d0e21130e1b6ce4fd",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "first_observation_time": 1794790500,
+                    "activated_at": 1794793200,
+                    "activation_observation_time": 1794792900,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "state": "ACTIVE",
+                    "status": "confirmed",
+                    "expiry_in_bars": 238,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46"
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "STRUCTURE_RESET_AT_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "STRUCTURE_RESET_AT_GAP"
+            ]
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [
+          [
+            "BROKEN",
+            1794603600,
+            1.10252
+          ],
+          [
+            "BROKEN",
+            1794606000,
+            1.10202
+          ],
+          [
+            "INVALIDATED",
+            1794787200,
+            1.1027
+          ],
+          [
+            "EQH · BSL",
+            1794794100,
+            1.1025
+          ],
+          [
+            "EQL · SSL",
+            1794794100,
+            1.10172
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ],
+            [
+              "",
+              2,
+              1.10239
+            ],
+            [
+              "",
+              2,
+              1.1025
+            ],
+            [
+              "",
+              2,
+              1.10172
+            ],
+            [
+              "",
+              2,
+              1.10198
+            ]
+          ]
+        ],
+        "sha256": "48cb9b2649bbc7175c7a3f5de7afafe4347b0df7b07fb31607a3d6113e5454ee"
+      },
+      "renderAfter": {
+        "markers": [
+          [
+            "BROKEN",
+            1794603600,
+            1.10252
+          ],
+          [
+            "BROKEN",
+            1794606000,
+            1.10202
+          ],
+          [
+            "INVALIDATED",
+            1794787200,
+            1.1027
+          ],
+          [
+            "EQH · BSL",
+            1794794100,
+            1.1025
+          ],
+          [
+            "EQL · SSL",
+            1794794100,
+            1.10172
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ],
+            [
+              "",
+              2,
+              1.10239
+            ],
+            [
+              "",
+              2,
+              1.1025
+            ],
+            [
+              "",
+              2,
+              1.10172
+            ],
+            [
+              "",
+              2,
+              1.10198
+            ]
+          ]
+        ],
+        "sha256": "48cb9b2649bbc7175c7a3f5de7afafe4347b0df7b07fb31607a3d6113e5454ee"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.liquidity_sweeps.schedules.{source-symbol-feed-basis}.timezone",
+    "value": {
+      "label": "Structure timezone",
+      "before": {
+        "value": "America/New_York",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "UTC",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "UTC",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "liquidity_sweeps",
+            "structure": {
+              "algorithm_version": 2,
+              "market_schedule": {
+                "kind": "forex_weekly",
+                "sunday_open": "19:00"
+              },
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "liquidity_sweeps",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "equality_bps": 5,
+                "max_age_bars": 250,
+                "max_touches": 16,
+                "min_separation_bars": 2,
+                "min_touches": 2,
+                "penetration_bps": 0,
+                "reclaim_bps": 0
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "19:00",
+                  "timezone": "America/New_York"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "pools": {
+                "count": 14,
+                "tail": [
+                  {
+                    "id": "19c2d58324add7925151f2926ac40e373a5b741b62c4c8eac6ca055645ffb903",
+                    "pool_id": "078e46ade9e22eceb75418068fb5b0cfb518406e0096156390ff0f42a7b80e6a",
+                    "revision": 1,
+                    "state": "FORMING",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10172,
+                    "touches": 1,
+                    "constituents": [
+                      {
+                        "id": "bed88feb6c800bb026d2ce938f9a3e238ec1e35b23d32dcba906477f39086bcd",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "activated_at": null,
+                    "activation_observation_time": null,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "evidence_cutoff": 1794793200,
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "provisional"
+                  },
+                  {
+                    "id": "4619ee494c16e9ab142c7dab0e5a252c92738404b45db91711b8da40d75df144",
+                    "pool_id": "ce98da9a50780d06b9f2aa987fc832b626a7a9b06db208199f9761206f5a5e8a",
+                    "revision": 4,
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.10276,
+                    "touches": 4,
+                    "constituents": [
+                      {
+                        "id": "fa55c9ff839147ff69346f3ed24a0681ca448ffea5b1c419960eec0da2cfcde3",
+                        "price": 1.1027,
+                        "time": 1794603900,
+                        "available_at": 1794605100
+                      },
+                      {
+                        "id": "d16c9ec23b2a29661e9384ee1d1fffdbb1db785b0b2c9842b5c4dd3614454942",
+                        "price": 1.10276,
+                        "time": 1794787800,
+                        "available_at": 1794789000
+                      },
+                      {
+                        "id": "31c00fa6a94babc0c0f25580c0e3a36113f25cae45d259c4040671488f3c038e",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "dca958a1c404d84c8512ac332f6082553ac06a1c94cb6c52a88258da09d634a3",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "activated_at": 1794789000,
+                    "activation_observation_time": 1794788700,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "evidence_cutoff": 1794793500,
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "confirmed"
+                  }
+                ]
+              },
+              "sweeps": {
+                "count": 3,
+                "tail": [
+                  {
+                    "id": "fa91bf8b0996debef0bd11912fbb0f4aeb55c10103d4ced05abfb543f7e8571a",
+                    "pool_id": "e045d2ad27ece00a3a2392f6a76a39ad12475e75ba84af4bb1f8041e989b999d",
+                    "pool_revision_id": "28a333cdc491668fc5435a4bf2a89498c612e6fb602bf370f29e8d7025ac3426",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10202,
+                    "upper": 1.10215,
+                    "activated_at": 1794604500,
+                    "constituents": [
+                      {
+                        "id": "2a5356372366ac955aaa4cd3ac64fa24cdf180fd3c37dcab2cef98b27c302b57",
+                        "price": 1.10215,
+                        "time": 1794600900,
+                        "available_at": 1794602100
+                      },
+                      {
+                        "id": "bd60c38e7bb04923ea7d91aef279a4c07e018cd4bbaba1d916bdf729c95b46a1",
+                        "price": 1.10202,
+                        "time": 1794603300,
+                        "available_at": 1794604500
+                      }
+                    ],
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "evidence_cutoff": 1794606300,
+                    "ohlc": {
+                      "open": 1.10211,
+                      "high": 1.10212,
+                      "low": 1.10198,
+                      "close": 1.102
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10202,
+                    "reclaim_boundary": 1.10215,
+                    "related_structure_ids": [
+                      "38721784082da4168586575ce38d77c533ac62dca394c0c51a93226d19aae705"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b6c8b1165ea3c9f2afe6eb89d3f328e91f09327b1d8e6789e3c51c77f534f7cf"
+                  },
+                  {
+                    "id": "9db6841b58f810c24928fedaad54fbcdb3c2ce189ee4228e0c1209117b1da716",
+                    "pool_id": "3c731b6d0ce51b7a57f130ccd4cdb8a29fdd0abba19b35c25e90f54f77578ba5",
+                    "pool_revision_id": "7c28ba5ba9234b261f05f4f778039d8aa2af182e8d791439fb79edd2deac9ad6",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10196,
+                    "upper": 1.10198,
+                    "activated_at": 1794790800,
+                    "constituents": [
+                      {
+                        "id": "a569e34c6c0bdfc846d52fee5ef4006368f404076760aac22df4cdf9ef49dcd4",
+                        "price": 1.10196,
+                        "time": 1794606600,
+                        "available_at": 1794787800
+                      },
+                      {
+                        "id": "18955c17d5708e9ef9079121daf33c90d98d0ef1978c228132e9ef7edfcd1e52",
+                        "price": 1.10198,
+                        "time": 1794789600,
+                        "available_at": 1794790800
+                      }
+                    ],
+                    "observation_time": 1794792000,
+                    "confirmation_time": 1794792300,
+                    "available_at": 1794792300,
+                    "evidence_cutoff": 1794792300,
+                    "ohlc": {
+                      "open": 1.10204,
+                      "high": 1.10205,
+                      "low": 1.10172,
+                      "close": 1.10186
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10196,
+                    "reclaim_boundary": 1.10198,
+                    "related_structure_ids": [
+                      "23addbe8416cf14f6356194dc7e6c4a59209b32ee4e965b52e906f934d4f2e95"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "604820af5a26f7ef4515206ea358a0e3ad7cafe90ea97b237c35519b9150a7d8"
+                  }
+                ]
+              },
+              "current_pools": {
+                "total": 2,
+                "items": [
+                  {
+                    "pool_id": "ce98da9a50780d06b9f2aa987fc832b626a7a9b06db208199f9761206f5a5e8a",
+                    "revision_id": "4619ee494c16e9ab142c7dab0e5a252c92738404b45db91711b8da40d75df144",
+                    "revision": 4,
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.10276,
+                    "touches": 4,
+                    "constituents": [
+                      {
+                        "id": "fa55c9ff839147ff69346f3ed24a0681ca448ffea5b1c419960eec0da2cfcde3",
+                        "price": 1.1027,
+                        "time": 1794603900,
+                        "available_at": 1794605100
+                      },
+                      {
+                        "id": "d16c9ec23b2a29661e9384ee1d1fffdbb1db785b0b2c9842b5c4dd3614454942",
+                        "price": 1.10276,
+                        "time": 1794787800,
+                        "available_at": 1794789000
+                      },
+                      {
+                        "id": "31c00fa6a94babc0c0f25580c0e3a36113f25cae45d259c4040671488f3c038e",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "dca958a1c404d84c8512ac332f6082553ac06a1c94cb6c52a88258da09d634a3",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "first_observation_time": 1794604800,
+                    "activated_at": 1794789000,
+                    "activation_observation_time": 1794788700,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "state": "ACTIVE",
+                    "status": "confirmed",
+                    "expiry_in_bars": 219,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d"
+                  },
+                  {
+                    "pool_id": "078e46ade9e22eceb75418068fb5b0cfb518406e0096156390ff0f42a7b80e6a",
+                    "revision_id": "19c2d58324add7925151f2926ac40e373a5b741b62c4c8eac6ca055645ffb903",
+                    "revision": 1,
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10172,
+                    "touches": 1,
+                    "constituents": [
+                      {
+                        "id": "bed88feb6c800bb026d2ce938f9a3e238ec1e35b23d32dcba906477f39086bcd",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "first_observation_time": 1794792900,
+                    "activated_at": null,
+                    "activation_observation_time": null,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "state": "FORMING",
+                    "status": "provisional",
+                    "expiry_in_bars": 246,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46"
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {},
+            "warnings": []
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "liquidity_sweeps",
+            "structure": {
+              "algorithm_version": 2,
+              "market_schedule": {
+                "kind": "forex_weekly",
+                "sunday_open": "19:00",
+                "timezone": "UTC"
+              },
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "liquidity_sweeps",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "equality_bps": 5,
+                "max_age_bars": 250,
+                "max_touches": 16,
+                "min_separation_bars": 2,
+                "min_touches": 2,
+                "penetration_bps": 0,
+                "reclaim_bps": 0
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "19:00",
+                  "timezone": "UTC"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "pools": {
+                "count": 12,
+                "tail": [
+                  {
+                    "id": "4d17f02a25ed4d01335037aa88de5a91964f160989adf22455ad1adf418e3f7f",
+                    "pool_id": "3d16b0c47770a7164f3e0e22256f6caa3c9f751d68837a0d9aaab888ea77edec",
+                    "revision": 2,
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10198,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "23013e086223c7f55751838f80c78bdf5aa55d99aa91a3c447030d149691578d",
+                        "price": 1.10198,
+                        "time": 1794789600,
+                        "available_at": 1794790800
+                      },
+                      {
+                        "id": "c8d49835358a99badd7bd40170352fb3e04627efeed88f0a49617ab797149b19",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "activated_at": 1794793200,
+                    "activation_observation_time": 1794792900,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "evidence_cutoff": 1794793200,
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "confirmed"
+                  },
+                  {
+                    "id": "1227b92aed47bde86962ccba04c3b3ad25c4c0d90999acd4e9acb04470ad9dda",
+                    "pool_id": "c5d3ae6306daf950f0afb46e6019e42877c2d179a11b6a9bd79155632ee2022f",
+                    "revision": 2,
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.1025,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "4f3693a5a4118369b84d4d942c04c3d5a83bfea25d5f1f75e0ab7db73f46a6d9",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "8cc16dca1192da72545754671988fa8cd40fb25857291db9099ad0f88d72d903",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "activated_at": 1794793500,
+                    "activation_observation_time": 1794793200,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "evidence_cutoff": 1794793500,
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "confirmed"
+                  }
+                ]
+              },
+              "sweeps": {
+                "count": 2,
+                "tail": [
+                  {
+                    "id": "702407c0cba657092b9850de6f86cebe1ff1b32d9e1254acfa69b3bf6bfe22ef",
+                    "pool_id": "3b54f8620981d2c65fe2137ddbd746c84fd358c9d53537647ee4532beb80d4dd",
+                    "pool_revision_id": "d91b2400ddc7380e301628bf5b33ef3d0c9652348b92b87c30d4443bac445f98",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10244,
+                    "upper": 1.10252,
+                    "activated_at": 1794603000,
+                    "constituents": [
+                      {
+                        "id": "771e2c44e17209aa530d0b27ab283de9cb6e5d8c4574b14fff4a56937f56e662",
+                        "price": 1.10252,
+                        "time": 1794600300,
+                        "available_at": 1794601500
+                      },
+                      {
+                        "id": "b911594f485b44bc0b3c3c083c42693c95755e9f549828500471857a7bcfcb6a",
+                        "price": 1.10244,
+                        "time": 1794601800,
+                        "available_at": 1794603000
+                      }
+                    ],
+                    "observation_time": 1794603600,
+                    "confirmation_time": 1794603900,
+                    "available_at": 1794603900,
+                    "evidence_cutoff": 1794603900,
+                    "ohlc": {
+                      "open": 1.10231,
+                      "high": 1.1026,
+                      "low": 1.1022,
+                      "close": 1.10256
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10252,
+                    "reclaim_boundary": 1.10244,
+                    "related_structure_ids": [
+                      "a6d4615238ccef955e60a4d0c043f5a18456a6ea0615f829d47d273b566709db"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "d459e8f31323bb45fa6da6fb21020ee3f95bb4ffe8ad475c2813dd795e59678b"
+                  },
+                  {
+                    "id": "2320333688d37e57034edefcdaf8a5fee0575b6a3de6d36d13efaa2536ced624",
+                    "pool_id": "5cfbd1a29fb65df0478d2c00ab21106d7606b9c0f2a35aef8f8301dbd5c92e61",
+                    "pool_revision_id": "140f8f6350d0220bb45a818289820f616b98c6f55a95b9b96cb890a451477e49",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10202,
+                    "upper": 1.10215,
+                    "activated_at": 1794604500,
+                    "constituents": [
+                      {
+                        "id": "2f4dd52ff60072ac260810aa5bac309e8b001df68bab873f5bd56fec4e09c40d",
+                        "price": 1.10215,
+                        "time": 1794600900,
+                        "available_at": 1794602100
+                      },
+                      {
+                        "id": "60499d9543780923c881c6ed5db2a824d76eee6e60b8c0666f227f9849a8826a",
+                        "price": 1.10202,
+                        "time": 1794603300,
+                        "available_at": 1794604500
+                      }
+                    ],
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "evidence_cutoff": 1794606300,
+                    "ohlc": {
+                      "open": 1.10211,
+                      "high": 1.10212,
+                      "low": 1.10198,
+                      "close": 1.102
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10202,
+                    "reclaim_boundary": 1.10215,
+                    "related_structure_ids": [
+                      "225ff2704c0da8a6c6feccb6e475af3c7cf0cf29f29bc37f8a8e19a1943d7b12"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b6c8b1165ea3c9f2afe6eb89d3f328e91f09327b1d8e6789e3c51c77f534f7cf"
+                  }
+                ]
+              },
+              "current_pools": {
+                "total": 2,
+                "items": [
+                  {
+                    "pool_id": "c5d3ae6306daf950f0afb46e6019e42877c2d179a11b6a9bd79155632ee2022f",
+                    "revision_id": "1227b92aed47bde86962ccba04c3b3ad25c4c0d90999acd4e9acb04470ad9dda",
+                    "revision": 2,
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.1025,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "4f3693a5a4118369b84d4d942c04c3d5a83bfea25d5f1f75e0ab7db73f46a6d9",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "8cc16dca1192da72545754671988fa8cd40fb25857291db9099ad0f88d72d903",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "first_observation_time": 1794791400,
+                    "activated_at": 1794793500,
+                    "activation_observation_time": 1794793200,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "state": "ACTIVE",
+                    "status": "confirmed",
+                    "expiry_in_bars": 241,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d"
+                  },
+                  {
+                    "pool_id": "3d16b0c47770a7164f3e0e22256f6caa3c9f751d68837a0d9aaab888ea77edec",
+                    "revision_id": "4d17f02a25ed4d01335037aa88de5a91964f160989adf22455ad1adf418e3f7f",
+                    "revision": 2,
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10198,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "23013e086223c7f55751838f80c78bdf5aa55d99aa91a3c447030d149691578d",
+                        "price": 1.10198,
+                        "time": 1794789600,
+                        "available_at": 1794790800
+                      },
+                      {
+                        "id": "c8d49835358a99badd7bd40170352fb3e04627efeed88f0a49617ab797149b19",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "first_observation_time": 1794790500,
+                    "activated_at": 1794793200,
+                    "activation_observation_time": 1794792900,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "state": "ACTIVE",
+                    "status": "confirmed",
+                    "expiry_in_bars": 238,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46"
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "STRUCTURE_RESET_AT_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "STRUCTURE_RESET_AT_GAP"
+            ]
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [
+          [
+            "BROKEN",
+            1794603600,
+            1.10252
+          ],
+          [
+            "BROKEN",
+            1794606000,
+            1.10202
+          ],
+          [
+            "BROKEN",
+            1794792000,
+            1.10196
+          ],
+          [
+            "EQH · BSL",
+            1794794100,
+            1.10276
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ],
+            [
+              "",
+              2,
+              1.10239
+            ],
+            [
+              "",
+              2,
+              1.10276
+            ]
+          ]
+        ],
+        "sha256": "9c4b3f70f59715f78af31c8bfaa96b96a39663f06ec69f06385e399d480c3d62"
+      },
+      "renderAfter": {
+        "markers": [
+          [
+            "BROKEN",
+            1794603600,
+            1.10252
+          ],
+          [
+            "BROKEN",
+            1794606000,
+            1.10202
+          ],
+          [
+            "INVALIDATED",
+            1794787200,
+            1.1027
+          ],
+          [
+            "EQH · BSL",
+            1794794100,
+            1.1025
+          ],
+          [
+            "EQL · SSL",
+            1794794100,
+            1.10172
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ],
+            [
+              "",
+              2,
+              1.10239
+            ],
+            [
+              "",
+              2,
+              1.1025
+            ],
+            [
+              "",
+              2,
+              1.10172
+            ],
+            [
+              "",
+              2,
+              1.10198
+            ]
+          ]
+        ],
+        "sha256": "48cb9b2649bbc7175c7a3f5de7afafe4347b0df7b07fb31607a3d6113e5454ee"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.liquidity_sweeps.schedules.{source-symbol-feed-basis}.sunday_open",
+    "value": {
+      "label": "Structure Sunday open",
+      "before": {
+        "value": "19:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "17:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "17:00",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "liquidity_sweeps",
+            "structure": {
+              "algorithm_version": 2,
+              "market_schedule": {
+                "kind": "forex_weekly",
+                "sunday_open": "19:00",
+                "timezone": "America/New_York"
+              },
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "liquidity_sweeps",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "equality_bps": 5,
+                "max_age_bars": 250,
+                "max_touches": 16,
+                "min_separation_bars": 2,
+                "min_touches": 2,
+                "penetration_bps": 0,
+                "reclaim_bps": 0
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "19:00",
+                  "timezone": "America/New_York"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "pools": {
+                "count": 14,
+                "tail": [
+                  {
+                    "id": "19c2d58324add7925151f2926ac40e373a5b741b62c4c8eac6ca055645ffb903",
+                    "pool_id": "078e46ade9e22eceb75418068fb5b0cfb518406e0096156390ff0f42a7b80e6a",
+                    "revision": 1,
+                    "state": "FORMING",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10172,
+                    "touches": 1,
+                    "constituents": [
+                      {
+                        "id": "bed88feb6c800bb026d2ce938f9a3e238ec1e35b23d32dcba906477f39086bcd",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "activated_at": null,
+                    "activation_observation_time": null,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "evidence_cutoff": 1794793200,
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "provisional"
+                  },
+                  {
+                    "id": "4619ee494c16e9ab142c7dab0e5a252c92738404b45db91711b8da40d75df144",
+                    "pool_id": "ce98da9a50780d06b9f2aa987fc832b626a7a9b06db208199f9761206f5a5e8a",
+                    "revision": 4,
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.10276,
+                    "touches": 4,
+                    "constituents": [
+                      {
+                        "id": "fa55c9ff839147ff69346f3ed24a0681ca448ffea5b1c419960eec0da2cfcde3",
+                        "price": 1.1027,
+                        "time": 1794603900,
+                        "available_at": 1794605100
+                      },
+                      {
+                        "id": "d16c9ec23b2a29661e9384ee1d1fffdbb1db785b0b2c9842b5c4dd3614454942",
+                        "price": 1.10276,
+                        "time": 1794787800,
+                        "available_at": 1794789000
+                      },
+                      {
+                        "id": "31c00fa6a94babc0c0f25580c0e3a36113f25cae45d259c4040671488f3c038e",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "dca958a1c404d84c8512ac332f6082553ac06a1c94cb6c52a88258da09d634a3",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "activated_at": 1794789000,
+                    "activation_observation_time": 1794788700,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "evidence_cutoff": 1794793500,
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "confirmed"
+                  }
+                ]
+              },
+              "sweeps": {
+                "count": 3,
+                "tail": [
+                  {
+                    "id": "fa91bf8b0996debef0bd11912fbb0f4aeb55c10103d4ced05abfb543f7e8571a",
+                    "pool_id": "e045d2ad27ece00a3a2392f6a76a39ad12475e75ba84af4bb1f8041e989b999d",
+                    "pool_revision_id": "28a333cdc491668fc5435a4bf2a89498c612e6fb602bf370f29e8d7025ac3426",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10202,
+                    "upper": 1.10215,
+                    "activated_at": 1794604500,
+                    "constituents": [
+                      {
+                        "id": "2a5356372366ac955aaa4cd3ac64fa24cdf180fd3c37dcab2cef98b27c302b57",
+                        "price": 1.10215,
+                        "time": 1794600900,
+                        "available_at": 1794602100
+                      },
+                      {
+                        "id": "bd60c38e7bb04923ea7d91aef279a4c07e018cd4bbaba1d916bdf729c95b46a1",
+                        "price": 1.10202,
+                        "time": 1794603300,
+                        "available_at": 1794604500
+                      }
+                    ],
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "evidence_cutoff": 1794606300,
+                    "ohlc": {
+                      "open": 1.10211,
+                      "high": 1.10212,
+                      "low": 1.10198,
+                      "close": 1.102
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10202,
+                    "reclaim_boundary": 1.10215,
+                    "related_structure_ids": [
+                      "38721784082da4168586575ce38d77c533ac62dca394c0c51a93226d19aae705"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b6c8b1165ea3c9f2afe6eb89d3f328e91f09327b1d8e6789e3c51c77f534f7cf"
+                  },
+                  {
+                    "id": "9db6841b58f810c24928fedaad54fbcdb3c2ce189ee4228e0c1209117b1da716",
+                    "pool_id": "3c731b6d0ce51b7a57f130ccd4cdb8a29fdd0abba19b35c25e90f54f77578ba5",
+                    "pool_revision_id": "7c28ba5ba9234b261f05f4f778039d8aa2af182e8d791439fb79edd2deac9ad6",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10196,
+                    "upper": 1.10198,
+                    "activated_at": 1794790800,
+                    "constituents": [
+                      {
+                        "id": "a569e34c6c0bdfc846d52fee5ef4006368f404076760aac22df4cdf9ef49dcd4",
+                        "price": 1.10196,
+                        "time": 1794606600,
+                        "available_at": 1794787800
+                      },
+                      {
+                        "id": "18955c17d5708e9ef9079121daf33c90d98d0ef1978c228132e9ef7edfcd1e52",
+                        "price": 1.10198,
+                        "time": 1794789600,
+                        "available_at": 1794790800
+                      }
+                    ],
+                    "observation_time": 1794792000,
+                    "confirmation_time": 1794792300,
+                    "available_at": 1794792300,
+                    "evidence_cutoff": 1794792300,
+                    "ohlc": {
+                      "open": 1.10204,
+                      "high": 1.10205,
+                      "low": 1.10172,
+                      "close": 1.10186
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10196,
+                    "reclaim_boundary": 1.10198,
+                    "related_structure_ids": [
+                      "23addbe8416cf14f6356194dc7e6c4a59209b32ee4e965b52e906f934d4f2e95"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "604820af5a26f7ef4515206ea358a0e3ad7cafe90ea97b237c35519b9150a7d8"
+                  }
+                ]
+              },
+              "current_pools": {
+                "total": 2,
+                "items": [
+                  {
+                    "pool_id": "ce98da9a50780d06b9f2aa987fc832b626a7a9b06db208199f9761206f5a5e8a",
+                    "revision_id": "4619ee494c16e9ab142c7dab0e5a252c92738404b45db91711b8da40d75df144",
+                    "revision": 4,
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.10276,
+                    "touches": 4,
+                    "constituents": [
+                      {
+                        "id": "fa55c9ff839147ff69346f3ed24a0681ca448ffea5b1c419960eec0da2cfcde3",
+                        "price": 1.1027,
+                        "time": 1794603900,
+                        "available_at": 1794605100
+                      },
+                      {
+                        "id": "d16c9ec23b2a29661e9384ee1d1fffdbb1db785b0b2c9842b5c4dd3614454942",
+                        "price": 1.10276,
+                        "time": 1794787800,
+                        "available_at": 1794789000
+                      },
+                      {
+                        "id": "31c00fa6a94babc0c0f25580c0e3a36113f25cae45d259c4040671488f3c038e",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "dca958a1c404d84c8512ac332f6082553ac06a1c94cb6c52a88258da09d634a3",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "first_observation_time": 1794604800,
+                    "activated_at": 1794789000,
+                    "activation_observation_time": 1794788700,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "state": "ACTIVE",
+                    "status": "confirmed",
+                    "expiry_in_bars": 219,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d"
+                  },
+                  {
+                    "pool_id": "078e46ade9e22eceb75418068fb5b0cfb518406e0096156390ff0f42a7b80e6a",
+                    "revision_id": "19c2d58324add7925151f2926ac40e373a5b741b62c4c8eac6ca055645ffb903",
+                    "revision": 1,
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10172,
+                    "touches": 1,
+                    "constituents": [
+                      {
+                        "id": "bed88feb6c800bb026d2ce938f9a3e238ec1e35b23d32dcba906477f39086bcd",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "first_observation_time": 1794792900,
+                    "activated_at": null,
+                    "activation_observation_time": null,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "state": "FORMING",
+                    "status": "provisional",
+                    "expiry_in_bars": 246,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46"
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {},
+            "warnings": []
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "liquidity_sweeps",
+            "structure": {
+              "algorithm_version": 2,
+              "market_schedule": {
+                "kind": "forex_weekly",
+                "sunday_open": "17:00",
+                "timezone": "America/New_York"
+              },
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "liquidity_sweeps",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "equality_bps": 5,
+                "max_age_bars": 250,
+                "max_touches": 16,
+                "min_separation_bars": 2,
+                "min_touches": 2,
+                "penetration_bps": 0,
+                "reclaim_bps": 0
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "17:00",
+                  "timezone": "America/New_York"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "pools": {
+                "count": 12,
+                "tail": [
+                  {
+                    "id": "effb5d4511b8a5b0f319864a050a59c32259edc50134d6146313b8f75792516d",
+                    "pool_id": "93dd5750e688763bb60b9c5392ecce324f9fd7899b612c349493ff10d420dfd6",
+                    "revision": 2,
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10198,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "2fe484570f602568ec0a7a9c5e990762de8e55db61ffa709fb875f0b24021b63",
+                        "price": 1.10198,
+                        "time": 1794789600,
+                        "available_at": 1794790800
+                      },
+                      {
+                        "id": "4f9b7226ad25c2acce3a847f579923fa4f5526cdbcde728d0e21130e1b6ce4fd",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "activated_at": 1794793200,
+                    "activation_observation_time": 1794792900,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "evidence_cutoff": 1794793200,
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "confirmed"
+                  },
+                  {
+                    "id": "31167922dcb46db9e18af15b145ba534f070e34aed5c224f8ae07cb3af7c4d57",
+                    "pool_id": "fc194bc78e34c2d23af5e4eb4125745b751ab693f7e3017862f227a76434639d",
+                    "revision": 2,
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.1025,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "cd72086fe94df444b16269e777711d582d6bcbb51770a1895b34933c5f281884",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "c2e24f2a3d220a9e92b6ccdd74ac0ba6649b1b7539a6fca335b249b703359524",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "activated_at": 1794793500,
+                    "activation_observation_time": 1794793200,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "evidence_cutoff": 1794793500,
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "confirmed"
+                  }
+                ]
+              },
+              "sweeps": {
+                "count": 2,
+                "tail": [
+                  {
+                    "id": "90cf65d3c9ebffcb5036a52e7d41045c4f3ece2159edcdfe83b6e26d9280e8bc",
+                    "pool_id": "41fac68ef3d548d643fc698aede62fecc21f34631311f1e29f37cef0ce60bed9",
+                    "pool_revision_id": "d4ac872822b7f981939ffa5d46f60ec23d2a89139640c94070876701f892479d",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10244,
+                    "upper": 1.10252,
+                    "activated_at": 1794603000,
+                    "constituents": [
+                      {
+                        "id": "e96159b26b1a70d602fbba37fc6eb8e2d83c3255f4b217e2086da3d9f7900bf2",
+                        "price": 1.10252,
+                        "time": 1794600300,
+                        "available_at": 1794601500
+                      },
+                      {
+                        "id": "2ba5e01ae6e5f63167781a689f0740853bacf35575e33b0d20ad6ef3150e8204",
+                        "price": 1.10244,
+                        "time": 1794601800,
+                        "available_at": 1794603000
+                      }
+                    ],
+                    "observation_time": 1794603600,
+                    "confirmation_time": 1794603900,
+                    "available_at": 1794603900,
+                    "evidence_cutoff": 1794603900,
+                    "ohlc": {
+                      "open": 1.10231,
+                      "high": 1.1026,
+                      "low": 1.1022,
+                      "close": 1.10256
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10252,
+                    "reclaim_boundary": 1.10244,
+                    "related_structure_ids": [
+                      "eb1bb678841481698693dee2583c2c66b49adf87e95c624bc019b481ce340ea3"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "d459e8f31323bb45fa6da6fb21020ee3f95bb4ffe8ad475c2813dd795e59678b"
+                  },
+                  {
+                    "id": "a1024c9a2df6c909926bf469ad3c89091501436e83ca3920cf92285e4c64b75b",
+                    "pool_id": "19c775e38b44972cf38395394c90aad4d1edb05c903a159b737ee35116d78035",
+                    "pool_revision_id": "0e77ab2a947d04a6913931d684bd12a9c7f7f01668492de98eda5dc295608965",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10202,
+                    "upper": 1.10215,
+                    "activated_at": 1794604500,
+                    "constituents": [
+                      {
+                        "id": "7b8fa84c27a8798f5c1a567a9015c4113160212499ff38e05a6034475f3094b5",
+                        "price": 1.10215,
+                        "time": 1794600900,
+                        "available_at": 1794602100
+                      },
+                      {
+                        "id": "c3b95fb48085b5b6ddb0fa6c2f1b792ebd817f1a5228fce45aaf5cd2173dc7d7",
+                        "price": 1.10202,
+                        "time": 1794603300,
+                        "available_at": 1794604500
+                      }
+                    ],
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "evidence_cutoff": 1794606300,
+                    "ohlc": {
+                      "open": 1.10211,
+                      "high": 1.10212,
+                      "low": 1.10198,
+                      "close": 1.102
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10202,
+                    "reclaim_boundary": 1.10215,
+                    "related_structure_ids": [
+                      "998b8b32254dd5edb31c83fb58499c549f462b6e18a32996ea9f354f095d13c3"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b6c8b1165ea3c9f2afe6eb89d3f328e91f09327b1d8e6789e3c51c77f534f7cf"
+                  }
+                ]
+              },
+              "current_pools": {
+                "total": 2,
+                "items": [
+                  {
+                    "pool_id": "fc194bc78e34c2d23af5e4eb4125745b751ab693f7e3017862f227a76434639d",
+                    "revision_id": "31167922dcb46db9e18af15b145ba534f070e34aed5c224f8ae07cb3af7c4d57",
+                    "revision": 2,
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.1025,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "cd72086fe94df444b16269e777711d582d6bcbb51770a1895b34933c5f281884",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "c2e24f2a3d220a9e92b6ccdd74ac0ba6649b1b7539a6fca335b249b703359524",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "first_observation_time": 1794791400,
+                    "activated_at": 1794793500,
+                    "activation_observation_time": 1794793200,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "state": "ACTIVE",
+                    "status": "confirmed",
+                    "expiry_in_bars": 241,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d"
+                  },
+                  {
+                    "pool_id": "93dd5750e688763bb60b9c5392ecce324f9fd7899b612c349493ff10d420dfd6",
+                    "revision_id": "effb5d4511b8a5b0f319864a050a59c32259edc50134d6146313b8f75792516d",
+                    "revision": 2,
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10198,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "2fe484570f602568ec0a7a9c5e990762de8e55db61ffa709fb875f0b24021b63",
+                        "price": 1.10198,
+                        "time": 1794789600,
+                        "available_at": 1794790800
+                      },
+                      {
+                        "id": "4f9b7226ad25c2acce3a847f579923fa4f5526cdbcde728d0e21130e1b6ce4fd",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "first_observation_time": 1794790500,
+                    "activated_at": 1794793200,
+                    "activation_observation_time": 1794792900,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "state": "ACTIVE",
+                    "status": "confirmed",
+                    "expiry_in_bars": 238,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46"
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "STRUCTURE_RESET_AT_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "STRUCTURE_RESET_AT_GAP"
+            ]
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [
+          [
+            "BROKEN",
+            1794603600,
+            1.10252
+          ],
+          [
+            "BROKEN",
+            1794606000,
+            1.10202
+          ],
+          [
+            "BROKEN",
+            1794792000,
+            1.10196
+          ],
+          [
+            "EQH · BSL",
+            1794794100,
+            1.10276
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ],
+            [
+              "",
+              2,
+              1.10239
+            ],
+            [
+              "",
+              2,
+              1.10276
+            ]
+          ]
+        ],
+        "sha256": "9c4b3f70f59715f78af31c8bfaa96b96a39663f06ec69f06385e399d480c3d62"
+      },
+      "renderAfter": {
+        "markers": [
+          [
+            "BROKEN",
+            1794603600,
+            1.10252
+          ],
+          [
+            "BROKEN",
+            1794606000,
+            1.10202
+          ],
+          [
+            "INVALIDATED",
+            1794787200,
+            1.1027
+          ],
+          [
+            "EQH · BSL",
+            1794794100,
+            1.1025
+          ],
+          [
+            "EQL · SSL",
+            1794794100,
+            1.10172
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ],
+            [
+              "",
+              2,
+              1.10239
+            ],
+            [
+              "",
+              2,
+              1.1025
+            ],
+            [
+              "",
+              2,
+              1.10172
+            ],
+            [
+              "",
+              2,
+              1.10198
+            ]
+          ]
+        ],
+        "sha256": "48cb9b2649bbc7175c7a3f5de7afafe4347b0df7b07fb31607a3d6113e5454ee"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.liquidity_sweeps.schedules.{source-symbol-feed-basis}.friday_close",
+    "value": {
+      "label": "Structure Friday close",
+      "before": {
+        "value": "17:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "18:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "18:00",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "liquidity_sweeps",
+            "structure": {
+              "algorithm_version": 2,
+              "market_schedule": {
+                "kind": "forex_weekly",
+                "sunday_open": "19:00",
+                "timezone": "America/New_York"
+              },
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "liquidity_sweeps",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "equality_bps": 5,
+                "max_age_bars": 250,
+                "max_touches": 16,
+                "min_separation_bars": 2,
+                "min_touches": 2,
+                "penetration_bps": 0,
+                "reclaim_bps": 0
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "17:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "19:00",
+                  "timezone": "America/New_York"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "pools": {
+                "count": 14,
+                "tail": [
+                  {
+                    "id": "19c2d58324add7925151f2926ac40e373a5b741b62c4c8eac6ca055645ffb903",
+                    "pool_id": "078e46ade9e22eceb75418068fb5b0cfb518406e0096156390ff0f42a7b80e6a",
+                    "revision": 1,
+                    "state": "FORMING",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10172,
+                    "touches": 1,
+                    "constituents": [
+                      {
+                        "id": "bed88feb6c800bb026d2ce938f9a3e238ec1e35b23d32dcba906477f39086bcd",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "activated_at": null,
+                    "activation_observation_time": null,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "evidence_cutoff": 1794793200,
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "provisional"
+                  },
+                  {
+                    "id": "4619ee494c16e9ab142c7dab0e5a252c92738404b45db91711b8da40d75df144",
+                    "pool_id": "ce98da9a50780d06b9f2aa987fc832b626a7a9b06db208199f9761206f5a5e8a",
+                    "revision": 4,
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.10276,
+                    "touches": 4,
+                    "constituents": [
+                      {
+                        "id": "fa55c9ff839147ff69346f3ed24a0681ca448ffea5b1c419960eec0da2cfcde3",
+                        "price": 1.1027,
+                        "time": 1794603900,
+                        "available_at": 1794605100
+                      },
+                      {
+                        "id": "d16c9ec23b2a29661e9384ee1d1fffdbb1db785b0b2c9842b5c4dd3614454942",
+                        "price": 1.10276,
+                        "time": 1794787800,
+                        "available_at": 1794789000
+                      },
+                      {
+                        "id": "31c00fa6a94babc0c0f25580c0e3a36113f25cae45d259c4040671488f3c038e",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "dca958a1c404d84c8512ac332f6082553ac06a1c94cb6c52a88258da09d634a3",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "activated_at": 1794789000,
+                    "activation_observation_time": 1794788700,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "evidence_cutoff": 1794793500,
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "confirmed"
+                  }
+                ]
+              },
+              "sweeps": {
+                "count": 3,
+                "tail": [
+                  {
+                    "id": "fa91bf8b0996debef0bd11912fbb0f4aeb55c10103d4ced05abfb543f7e8571a",
+                    "pool_id": "e045d2ad27ece00a3a2392f6a76a39ad12475e75ba84af4bb1f8041e989b999d",
+                    "pool_revision_id": "28a333cdc491668fc5435a4bf2a89498c612e6fb602bf370f29e8d7025ac3426",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10202,
+                    "upper": 1.10215,
+                    "activated_at": 1794604500,
+                    "constituents": [
+                      {
+                        "id": "2a5356372366ac955aaa4cd3ac64fa24cdf180fd3c37dcab2cef98b27c302b57",
+                        "price": 1.10215,
+                        "time": 1794600900,
+                        "available_at": 1794602100
+                      },
+                      {
+                        "id": "bd60c38e7bb04923ea7d91aef279a4c07e018cd4bbaba1d916bdf729c95b46a1",
+                        "price": 1.10202,
+                        "time": 1794603300,
+                        "available_at": 1794604500
+                      }
+                    ],
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "evidence_cutoff": 1794606300,
+                    "ohlc": {
+                      "open": 1.10211,
+                      "high": 1.10212,
+                      "low": 1.10198,
+                      "close": 1.102
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10202,
+                    "reclaim_boundary": 1.10215,
+                    "related_structure_ids": [
+                      "38721784082da4168586575ce38d77c533ac62dca394c0c51a93226d19aae705"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b6c8b1165ea3c9f2afe6eb89d3f328e91f09327b1d8e6789e3c51c77f534f7cf"
+                  },
+                  {
+                    "id": "9db6841b58f810c24928fedaad54fbcdb3c2ce189ee4228e0c1209117b1da716",
+                    "pool_id": "3c731b6d0ce51b7a57f130ccd4cdb8a29fdd0abba19b35c25e90f54f77578ba5",
+                    "pool_revision_id": "7c28ba5ba9234b261f05f4f778039d8aa2af182e8d791439fb79edd2deac9ad6",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10196,
+                    "upper": 1.10198,
+                    "activated_at": 1794790800,
+                    "constituents": [
+                      {
+                        "id": "a569e34c6c0bdfc846d52fee5ef4006368f404076760aac22df4cdf9ef49dcd4",
+                        "price": 1.10196,
+                        "time": 1794606600,
+                        "available_at": 1794787800
+                      },
+                      {
+                        "id": "18955c17d5708e9ef9079121daf33c90d98d0ef1978c228132e9ef7edfcd1e52",
+                        "price": 1.10198,
+                        "time": 1794789600,
+                        "available_at": 1794790800
+                      }
+                    ],
+                    "observation_time": 1794792000,
+                    "confirmation_time": 1794792300,
+                    "available_at": 1794792300,
+                    "evidence_cutoff": 1794792300,
+                    "ohlc": {
+                      "open": 1.10204,
+                      "high": 1.10205,
+                      "low": 1.10172,
+                      "close": 1.10186
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10196,
+                    "reclaim_boundary": 1.10198,
+                    "related_structure_ids": [
+                      "23addbe8416cf14f6356194dc7e6c4a59209b32ee4e965b52e906f934d4f2e95"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "604820af5a26f7ef4515206ea358a0e3ad7cafe90ea97b237c35519b9150a7d8"
+                  }
+                ]
+              },
+              "current_pools": {
+                "total": 2,
+                "items": [
+                  {
+                    "pool_id": "ce98da9a50780d06b9f2aa987fc832b626a7a9b06db208199f9761206f5a5e8a",
+                    "revision_id": "4619ee494c16e9ab142c7dab0e5a252c92738404b45db91711b8da40d75df144",
+                    "revision": 4,
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.10276,
+                    "touches": 4,
+                    "constituents": [
+                      {
+                        "id": "fa55c9ff839147ff69346f3ed24a0681ca448ffea5b1c419960eec0da2cfcde3",
+                        "price": 1.1027,
+                        "time": 1794603900,
+                        "available_at": 1794605100
+                      },
+                      {
+                        "id": "d16c9ec23b2a29661e9384ee1d1fffdbb1db785b0b2c9842b5c4dd3614454942",
+                        "price": 1.10276,
+                        "time": 1794787800,
+                        "available_at": 1794789000
+                      },
+                      {
+                        "id": "31c00fa6a94babc0c0f25580c0e3a36113f25cae45d259c4040671488f3c038e",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "dca958a1c404d84c8512ac332f6082553ac06a1c94cb6c52a88258da09d634a3",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "first_observation_time": 1794604800,
+                    "activated_at": 1794789000,
+                    "activation_observation_time": 1794788700,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "state": "ACTIVE",
+                    "status": "confirmed",
+                    "expiry_in_bars": 219,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d"
+                  },
+                  {
+                    "pool_id": "078e46ade9e22eceb75418068fb5b0cfb518406e0096156390ff0f42a7b80e6a",
+                    "revision_id": "19c2d58324add7925151f2926ac40e373a5b741b62c4c8eac6ca055645ffb903",
+                    "revision": 1,
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10172,
+                    "touches": 1,
+                    "constituents": [
+                      {
+                        "id": "bed88feb6c800bb026d2ce938f9a3e238ec1e35b23d32dcba906477f39086bcd",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "first_observation_time": 1794792900,
+                    "activated_at": null,
+                    "activation_observation_time": null,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "state": "FORMING",
+                    "status": "provisional",
+                    "expiry_in_bars": 246,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46"
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {},
+            "warnings": []
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "liquidity_sweeps",
+            "structure": {
+              "algorithm_version": 2,
+              "market_schedule": {
+                "kind": "forex_weekly",
+                "sunday_open": "19:00",
+                "timezone": "America/New_York",
+                "friday_close": "18:00"
+              },
+              "left": 3,
+              "right": 3,
+              "price_source": "wick",
+              "ties": "strict",
+              "tolerance_bps": 0,
+              "break_bps": 0,
+              "wick_candidates": false,
+              "history_bars": 2000,
+              "history_start": null
+            }
+          }
+        ],
+        "cutoff": 1794794400,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "liquidity_sweeps",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "parameters": {
+                "equality_bps": 5,
+                "max_age_bars": 250,
+                "max_touches": 16,
+                "min_separation_bars": 2,
+                "min_touches": 2,
+                "penetration_bps": 0,
+                "reclaim_bps": 0
+              },
+              "structure_parameters": {
+                "algorithm_version": 2,
+                "break_bps": 0,
+                "history_bars": 2000,
+                "history_start": null,
+                "left": 3,
+                "market_schedule": {
+                  "friday_close": "18:00",
+                  "kind": "forex_weekly",
+                  "sunday_open": "19:00",
+                  "timezone": "America/New_York"
+                },
+                "price_source": "wick",
+                "right": 3,
+                "ties": "strict",
+                "tolerance_bps": 0,
+                "wick_candidates": false
+              }
+            },
+            "fields": {
+              "pools": {
+                "count": 12,
+                "tail": [
+                  {
+                    "id": "1559b20f677ffc88da97b4f27ccc8c024b23a709f46d30e82fb39643d0027a83",
+                    "pool_id": "37412091e5dc02440900bd7bd7d558234e4366e8c41bd1ae72ff5d76e9dae483",
+                    "revision": 2,
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10198,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "82495f39fbc39860fac950c519422aa7c6e03f8d61e6a3f7c077c26fa9230e2f",
+                        "price": 1.10198,
+                        "time": 1794789600,
+                        "available_at": 1794790800
+                      },
+                      {
+                        "id": "36ba6b430e65899d7c0d26d1a490294c9a5c690128e6713f6fe5f63c42b0caa0",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "activated_at": 1794793200,
+                    "activation_observation_time": 1794792900,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "evidence_cutoff": 1794793200,
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "confirmed"
+                  },
+                  {
+                    "id": "6209dc907dcd8973535d6544292787d0888279a1b5c6e21459ee9bf9ff940925",
+                    "pool_id": "44354f264fd5f5b9d92ee4fe6a589f0daaf28e13b961ad5d9bc8b19f06837958",
+                    "revision": 2,
+                    "state": "ACTIVE",
+                    "reason": "CONFIRMED_PIVOT",
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.1025,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "f85af68deefe2022235240b66ea0880dd10ec1f7c166e993631d6f5bf33276de",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "be9203d85b631fd8d84f55819ce0f02c03b52c1f22a93b46533fb8641b302c4e",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "activated_at": 1794793500,
+                    "activation_observation_time": 1794793200,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "evidence_cutoff": 1794793500,
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d",
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "status": "confirmed"
+                  }
+                ]
+              },
+              "sweeps": {
+                "count": 2,
+                "tail": [
+                  {
+                    "id": "9893fa28e654a34badbc1469ba278968d94f11ad5920ebda63414bf8c36d8aa3",
+                    "pool_id": "742d242e67174b79c1c991512d680c96ea2d4076b4cfbf1d830a66fe9d1f3607",
+                    "pool_revision_id": "5999ceb8e469d7b008126d34befef820f391714bcd14aac68d6ba6fe67ce1b42",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10244,
+                    "upper": 1.10252,
+                    "activated_at": 1794603000,
+                    "constituents": [
+                      {
+                        "id": "f9f0f68e30386c18226202ae2e7dd7c07e51fb8c548da1803a502ca74acb5aef",
+                        "price": 1.10252,
+                        "time": 1794600300,
+                        "available_at": 1794601500
+                      },
+                      {
+                        "id": "bd0a8f188bbffe42395b246aac14811d4dd35b9f283cdce3375412593181811e",
+                        "price": 1.10244,
+                        "time": 1794601800,
+                        "available_at": 1794603000
+                      }
+                    ],
+                    "observation_time": 1794603600,
+                    "confirmation_time": 1794603900,
+                    "available_at": 1794603900,
+                    "evidence_cutoff": 1794603900,
+                    "ohlc": {
+                      "open": 1.10231,
+                      "high": 1.1026,
+                      "low": 1.1022,
+                      "close": 1.10256
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10252,
+                    "reclaim_boundary": 1.10244,
+                    "related_structure_ids": [
+                      "e43baca1d97eb796681ebaa244a52c2778ccf62c43df66d357c681c4a748ab19"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "d459e8f31323bb45fa6da6fb21020ee3f95bb4ffe8ad475c2813dd795e59678b"
+                  },
+                  {
+                    "id": "36cd8e3bb89f35686e9fbfc104019092cab525f66597ac98547dc6fb258288d9",
+                    "pool_id": "b9ada9c7d3c1ea16695161230fae68a52d0e1d45b07e97bd81c14ccbc459c87a",
+                    "pool_revision_id": "5bf38a1f09fccb717e16a74d1b59d0125e8e2c7f9d6d42843dad3ff84fedea55",
+                    "state": "BROKEN",
+                    "status": "confirmed",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10202,
+                    "upper": 1.10215,
+                    "activated_at": 1794604500,
+                    "constituents": [
+                      {
+                        "id": "1adff2a02588f858de9de00869332c7756eb222a07e9c3ba679737c6409b2d12",
+                        "price": 1.10215,
+                        "time": 1794600900,
+                        "available_at": 1794602100
+                      },
+                      {
+                        "id": "b6f2d0c1299856d2e7f63003609b0c21db59d29ade624714eac372e1d997465c",
+                        "price": 1.10202,
+                        "time": 1794603300,
+                        "available_at": 1794604500
+                      }
+                    ],
+                    "observation_time": 1794606000,
+                    "confirmation_time": 1794606300,
+                    "available_at": 1794606300,
+                    "evidence_cutoff": 1794606300,
+                    "ohlc": {
+                      "open": 1.10211,
+                      "high": 1.10212,
+                      "low": 1.10198,
+                      "close": 1.102
+                    },
+                    "opening_crossed": false,
+                    "penetration_threshold": 1.10202,
+                    "reclaim_boundary": 1.10215,
+                    "related_structure_ids": [
+                      "843474f8671775e1a0705db22a4b3f70d2585e61b4522db0bb92b99478bd1c66"
+                    ],
+                    "candidate_id": null,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b6c8b1165ea3c9f2afe6eb89d3f328e91f09327b1d8e6789e3c51c77f534f7cf"
+                  }
+                ]
+              },
+              "current_pools": {
+                "total": 2,
+                "items": [
+                  {
+                    "pool_id": "44354f264fd5f5b9d92ee4fe6a589f0daaf28e13b961ad5d9bc8b19f06837958",
+                    "revision_id": "6209dc907dcd8973535d6544292787d0888279a1b5c6e21459ee9bf9ff940925",
+                    "revision": 2,
+                    "classification": "EQH",
+                    "liquidity_side": "BSL",
+                    "lower": 1.10239,
+                    "upper": 1.1025,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "f85af68deefe2022235240b66ea0880dd10ec1f7c166e993631d6f5bf33276de",
+                        "price": 1.10239,
+                        "time": 1794790500,
+                        "available_at": 1794791700
+                      },
+                      {
+                        "id": "be9203d85b631fd8d84f55819ce0f02c03b52c1f22a93b46533fb8641b302c4e",
+                        "price": 1.1025,
+                        "time": 1794792300,
+                        "available_at": 1794793500
+                      }
+                    ],
+                    "first_observation_time": 1794791400,
+                    "activated_at": 1794793500,
+                    "activation_observation_time": 1794793200,
+                    "observation_time": 1794793200,
+                    "confirmation_time": 1794793500,
+                    "available_at": 1794793500,
+                    "state": "ACTIVE",
+                    "status": "confirmed",
+                    "expiry_in_bars": 241,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "b1dcc90f0f645e59864a0dc1c4e331177bd543295d973e36e49e7971725ac91d"
+                  },
+                  {
+                    "pool_id": "37412091e5dc02440900bd7bd7d558234e4366e8c41bd1ae72ff5d76e9dae483",
+                    "revision_id": "1559b20f677ffc88da97b4f27ccc8c024b23a709f46d30e82fb39643d0027a83",
+                    "revision": 2,
+                    "classification": "EQL",
+                    "liquidity_side": "SSL",
+                    "lower": 1.10172,
+                    "upper": 1.10198,
+                    "touches": 2,
+                    "constituents": [
+                      {
+                        "id": "82495f39fbc39860fac950c519422aa7c6e03f8d61e6a3f7c077c26fa9230e2f",
+                        "price": 1.10198,
+                        "time": 1794789600,
+                        "available_at": 1794790800
+                      },
+                      {
+                        "id": "36ba6b430e65899d7c0d26d1a490294c9a5c690128e6713f6fe5f63c42b0caa0",
+                        "price": 1.10172,
+                        "time": 1794792000,
+                        "available_at": 1794793200
+                      }
+                    ],
+                    "first_observation_time": 1794790500,
+                    "activated_at": 1794793200,
+                    "activation_observation_time": 1794792900,
+                    "observation_time": 1794792900,
+                    "confirmation_time": 1794793200,
+                    "available_at": 1794793200,
+                    "state": "ACTIVE",
+                    "status": "confirmed",
+                    "expiry_in_bars": 238,
+                    "algorithm_version": 1,
+                    "provenance_id": "d2d04fdaf28743500a91834519a6a85d431099f781c17e0c52a131f2da962900",
+                    "input_fingerprint": "da0273e06bc668263fb21f660aa9eb831021dc129aefb9dc97cfd9275a820c46"
+                  }
+                ]
+              },
+              "warnings": {
+                "count": 1,
+                "tail": [
+                  "STRUCTURE_RESET_AT_GAP"
+                ]
+              }
+            },
+            "series": {},
+            "warnings": [
+              "STRUCTURE_RESET_AT_GAP"
+            ]
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [
+          [
+            "BROKEN",
+            1794603600,
+            1.10252
+          ],
+          [
+            "BROKEN",
+            1794606000,
+            1.10202
+          ],
+          [
+            "BROKEN",
+            1794792000,
+            1.10196
+          ],
+          [
+            "EQH · BSL",
+            1794794100,
+            1.10276
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ],
+            [
+              "",
+              2,
+              1.10239
+            ],
+            [
+              "",
+              2,
+              1.10276
+            ]
+          ]
+        ],
+        "sha256": "9c4b3f70f59715f78af31c8bfaa96b96a39663f06ec69f06385e399d480c3d62"
+      },
+      "renderAfter": {
+        "markers": [
+          [
+            "BROKEN",
+            1794603600,
+            1.10252
+          ],
+          [
+            "BROKEN",
+            1794606000,
+            1.10202
+          ],
+          [
+            "INVALIDATED",
+            1794787200,
+            1.1027
+          ],
+          [
+            "EQH · BSL",
+            1794794100,
+            1.1025
+          ],
+          [
+            "EQL · SSL",
+            1794794100,
+            1.10172
+          ]
+        ],
+        "series": [
+          [
+            [
+              "",
+              54,
+              null
+            ],
+            [
+              "",
+              2,
+              1.10239
+            ],
+            [
+              "",
+              2,
+              1.1025
+            ],
+            [
+              "",
+              2,
+              1.10172
+            ],
+            [
+              "",
+              2,
+              1.10198
+            ]
+          ]
+        ],
+        "sha256": "48cb9b2649bbc7175c7a3f5de7afafe4347b0df7b07fb31607a3d6113e5454ee"
+      }
+    }
+  },
+  {
+    "topic": "completed",
+    "value": {
+      "events": 10,
+      "browser": "159.0.8154.6"
+    }
+  }
+]

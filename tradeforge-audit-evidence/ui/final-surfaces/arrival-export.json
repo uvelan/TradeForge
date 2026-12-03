@@ -1,0 +1,123 @@
+{
+  "browser": "159.0.8154.6",
+  "input": {
+    "pin": {
+      "id": "55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d",
+      "provider": "DUKASCOPY",
+      "symbol": "EURUSD",
+      "rows": 12,
+      "relative_path": "dukascopy\\feed=dukascopy-bi5-v2\\symbol=EURUSD\\candles\\year=2025\\month=11\\timeframe=M5\\part-55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d.parquet",
+      "sha256": "a6a0d7ee85e62b4947e9b0735d31ed4985871d0cb90d2efb8c621f7d14b63e41",
+      "timeframe": "M5",
+      "price_basis": "BID"
+    },
+    "checksum": "2f47bcb14e0a2c4dcd6d65eb819b85f1b5168b656d1f5f67c3dcd2240569f014"
+  },
+  "checks": [
+    {
+      "width": 1440,
+      "height": 900,
+      "filename": "tradeforge-frozen-evidence.json",
+      "ready": "READY_SIMULATION",
+      "payload": {
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "source": "DUKASCOPY_SAVED",
+        "feed_id": "dukascopy-bi5-v2",
+        "price_basis": "BID",
+        "partitions": [
+          {
+            "id": "55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d",
+            "sha256": "a6a0d7ee85e62b4947e9b0735d31ed4985871d0cb90d2efb8c621f7d14b63e41"
+          }
+        ],
+        "calendar": {
+          "kind": "forex_weekly"
+        },
+        "delay_seconds": 0,
+        "cutoff": 1763042400,
+        "availability_start": 1763038800,
+        "availability_mode": "HISTORICAL_SIMULATION",
+        "frozen": true,
+        "candles": [],
+        "indicators": [
+          {
+            "id": "market_structure",
+            "structure": {
+              "algorithm_version": 2,
+              "market_schedule": {
+                "kind": "forex_weekly"
+              },
+              "history_bars": 10000,
+              "history_start": 1763038800
+            }
+          },
+          {
+            "id": "fair_value_gap",
+            "fvg": {
+              "history_bars": 10000,
+              "history_start": 1763038800,
+              "market_schedule": {
+                "kind": "forex_weekly"
+              }
+            }
+          }
+        ]
+      },
+      "exactExportMatch": true
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "filename": "tradeforge-frozen-evidence.json",
+      "ready": "READY_SIMULATION",
+      "payload": {
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "source": "DUKASCOPY_SAVED",
+        "feed_id": "dukascopy-bi5-v2",
+        "price_basis": "BID",
+        "partitions": [
+          {
+            "id": "55e8bd216f5d2b9e2b130ddedd0579dce0aa54fd561cfb6e86a633228a127b0d",
+            "sha256": "a6a0d7ee85e62b4947e9b0735d31ed4985871d0cb90d2efb8c621f7d14b63e41"
+          }
+        ],
+        "calendar": {
+          "kind": "forex_weekly"
+        },
+        "delay_seconds": 0,
+        "cutoff": 1763042400,
+        "availability_start": 1763038800,
+        "availability_mode": "HISTORICAL_SIMULATION",
+        "frozen": true,
+        "candles": [],
+        "indicators": [
+          {
+            "id": "market_structure",
+            "structure": {
+              "algorithm_version": 2,
+              "market_schedule": {
+                "kind": "forex_weekly"
+              },
+              "history_bars": 10000,
+              "history_start": 1763038800
+            }
+          },
+          {
+            "id": "fair_value_gap",
+            "fvg": {
+              "history_bars": 10000,
+              "history_start": 1763038800,
+              "market_schedule": {
+                "kind": "forex_weekly"
+              }
+            }
+          }
+        ]
+      },
+      "exactExportMatch": true
+    }
+  ],
+  "errors": []
+}

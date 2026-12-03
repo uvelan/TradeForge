@@ -37,7 +37,7 @@ export type Template = {id:string;definition:Definition;unresolved:string[]};
 export type FieldError = {path:string;condition_id:string|null;code:string;expected:string|number|string[];actual:unknown};
 export type Validation = {valid:boolean;status:string;errors:FieldError[];unresolved:string[];configuration_fingerprint?:string;
   restrictions?:{purpose:Purpose;recorded_operational:boolean}};
-export type SchemaField = {type?:string;enum?:string[];minimum?:number;maximum?:number;exclusiveMinimum?:number;exclusiveMaximum?:number;anyOf?:SchemaField[]};
+export type SchemaField = {type?:string;enum?:Exclude<Scalar,null>[];const?:Exclude<Scalar,null>;minimum?:number;maximum?:number;exclusiveMinimum?:number;exclusiveMaximum?:number;anyOf?:SchemaField[]};
 export type Producer = {algorithm_version:number;timeframes:Frame[];roles:Role[];parameters:Record<string,SchemaField>;
   defaults:Record<string,Scalar>;observations:string[];required_producers:string[];required_canonical_producers:string[]};
 export type Observation = {label:string;indicator:string;category:string;field:string;values:string[];value_type:'enum'|'number';

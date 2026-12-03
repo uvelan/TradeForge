@@ -1,0 +1,19 @@
+
+> e2e
+> playwright test chart-workspace.spec.ts --grep 100 StrictMode chart navigation cycles --output C:\Users\Uday\AppData\Local\Temp\tf-pr59-lifecycle-retest-27576 --reporter=list
+
+[WebServer] INFO:     Started server process [23808]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8526 (Press CTRL+C to quit)
+[WebServer] (node:15928) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:4752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+U01 soak {"completed":100,"baseline":{"1":{"charts":1,"subscriptions":3,"observers":8,"listeners":14,"timers":0,"frames":0},"2":{"charts":2,"subscriptions":6,"observers":16,"listeners":27,"timers":0,"frames":0},"4":{"charts":4,"subscriptions":12,"observers":32,"listeners":53,"timers":0,"frames":0}},"away":{"charts":0,"subscriptions":0,"observers":0,"listeners":0,"timers":0,"frames":0},"final":{"charts":1,"subscriptions":3,"observers":8,"listeners":14,"timers":0,"frames":0},"created":688,"disposed":687,"errors":[]}
+  ok 1 e2e\chart-workspace.spec.ts:29:1 › 100 StrictMode chart navigation cycles (2.4m)
+
+  1 passed (2.5m)

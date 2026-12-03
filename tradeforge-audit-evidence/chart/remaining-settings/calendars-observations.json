@@ -1,0 +1,1711 @@
+[
+  {
+    "topic": "SET-17.previous_day.schedules.{source-symbol-feed-basis}.kind",
+    "value": {
+      "label": "Market schedule",
+      "before": {
+        "value": "unknown"
+      },
+      "after": {
+        "value": "forex_weekly"
+      },
+      "applied": "forex_weekly",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "previous_day"
+          }
+        ],
+        "cutoff": 1794960300,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "previous_day",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "schedule": {
+                "kind": "unknown",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "PREVIOUS_PERIOD_UNAVAILABLE",
+                  "UNKNOWN_SCHEDULE"
+                ]
+              }
+            },
+            "series": {
+              "High": {
+                "count": 0,
+                "tail": []
+              },
+              "Low": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "warnings": [
+              "PREVIOUS_PERIOD_UNAVAILABLE",
+              "UNKNOWN_SCHEDULE"
+            ],
+            "coverage": {
+              "status": "UNKNOWN_SCHEDULE",
+              "reference_start": 1794873600,
+              "reference_end": 1794960000,
+              "expected_candles": null,
+              "observed_candles": 288,
+              "available_at": null,
+              "scheduled_closed_seconds": null,
+              "candidate_high": 1.10235,
+              "candidate_low": 1.09679,
+              "confirmation_status": "provisional"
+            }
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "previous_day",
+            "schedule": {
+              "kind": "forex_weekly"
+            }
+          }
+        ],
+        "cutoff": 1794960300,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "previous_day",
+            "authority": "MIXED_OBSERVATION_AND_REFERENCE",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "schedule": {
+                "kind": "forex_weekly",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 1,
+                "tail": [
+                  {
+                    "time": 1794960000,
+                    "value": 1.10235,
+                    "available_at": 1794960300,
+                    "status": "confirmed",
+                    "reference_start": 1794873600,
+                    "reference_end": 1794960000
+                  }
+                ]
+              },
+              "Low": {
+                "count": 1,
+                "tail": [
+                  {
+                    "time": 1794960000,
+                    "value": 1.09679,
+                    "available_at": 1794960300,
+                    "status": "confirmed",
+                    "reference_start": 1794873600,
+                    "reference_end": 1794960000
+                  }
+                ]
+              }
+            },
+            "warnings": [],
+            "coverage": {
+              "status": "COMPLETE",
+              "reference_start": 1794873600,
+              "reference_end": 1794960000,
+              "expected_candles": 288,
+              "observed_candles": 288,
+              "available_at": 1794960000,
+              "scheduled_closed_seconds": 0,
+              "candidate_high": 1.10235,
+              "candidate_low": 1.09679,
+              "context_authority": "CHECKSUM_VERIFIED_ARCHIVE",
+              "context_partitions": [
+                {
+                  "id": "ed2c6ccdce7de1355a21e10d0bd715f6673e454b2899b46d7c69e117cffbc951",
+                  "sha256": "7f42f6d0d43fd87066aabc4470d52e6fe70a6c6cac14b3032eb9a1e25e0477f7"
+                }
+              ],
+              "retrieval": {
+                "requested_candles": 288,
+                "decoded_candles": 288,
+                "partitions_examined": 1
+              },
+              "confirmation_status": "confirmed"
+            }
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              300,
+              null
+            ]
+          ]
+        ],
+        "sha256": "c519c463ad60fefaf69b9aee21909553efcd5f224e48edad9d3a777dcffe00ad"
+      },
+      "renderAfter": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              300,
+              null
+            ],
+            [
+              "previous day High",
+              1,
+              1.10235
+            ],
+            [
+              "previous day Low",
+              1,
+              1.09679
+            ]
+          ]
+        ],
+        "sha256": "006b21e94fb3e5fe149e92a93fb56032d7fd43271937ffb26edb5922d8a3063b"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.previous_day.schedules.{source-symbol-feed-basis}.timezone",
+    "value": {
+      "label": "Market timezone",
+      "before": {
+        "value": "America/New_York",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "UTC",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "UTC",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "previous_day",
+            "schedule": {
+              "kind": "forex_weekly"
+            }
+          }
+        ],
+        "cutoff": 1794960300,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "previous_day",
+            "authority": "MIXED_OBSERVATION_AND_REFERENCE",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "schedule": {
+                "kind": "forex_weekly",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 1,
+                "tail": [
+                  {
+                    "time": 1794960000,
+                    "value": 1.10235,
+                    "available_at": 1794960300,
+                    "status": "confirmed",
+                    "reference_start": 1794873600,
+                    "reference_end": 1794960000
+                  }
+                ]
+              },
+              "Low": {
+                "count": 1,
+                "tail": [
+                  {
+                    "time": 1794960000,
+                    "value": 1.09679,
+                    "available_at": 1794960300,
+                    "status": "confirmed",
+                    "reference_start": 1794873600,
+                    "reference_end": 1794960000
+                  }
+                ]
+              }
+            },
+            "warnings": [],
+            "coverage": {
+              "status": "COMPLETE",
+              "reference_start": 1794873600,
+              "reference_end": 1794960000,
+              "expected_candles": 288,
+              "observed_candles": 288,
+              "available_at": 1794960000,
+              "scheduled_closed_seconds": 0,
+              "candidate_high": 1.10235,
+              "candidate_low": 1.09679,
+              "context_authority": "CHECKSUM_VERIFIED_ARCHIVE",
+              "context_partitions": [
+                {
+                  "id": "ed2c6ccdce7de1355a21e10d0bd715f6673e454b2899b46d7c69e117cffbc951",
+                  "sha256": "7f42f6d0d43fd87066aabc4470d52e6fe70a6c6cac14b3032eb9a1e25e0477f7"
+                }
+              ],
+              "retrieval": {
+                "requested_candles": 288,
+                "decoded_candles": 288,
+                "partitions_examined": 1
+              },
+              "confirmation_status": "confirmed"
+            }
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "previous_day",
+            "schedule": {
+              "kind": "forex_weekly",
+              "timezone": "UTC"
+            }
+          }
+        ],
+        "cutoff": 1794960300,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "previous_day",
+            "authority": "MIXED_OBSERVATION_AND_REFERENCE",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "schedule": {
+                "kind": "forex_weekly",
+                "timezone": "UTC",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 1,
+                "tail": [
+                  {
+                    "time": 1794960000,
+                    "value": 1.10235,
+                    "available_at": 1794960300,
+                    "status": "confirmed",
+                    "reference_start": 1794873600,
+                    "reference_end": 1794960000
+                  }
+                ]
+              },
+              "Low": {
+                "count": 1,
+                "tail": [
+                  {
+                    "time": 1794960000,
+                    "value": 1.09679,
+                    "available_at": 1794960300,
+                    "status": "confirmed",
+                    "reference_start": 1794873600,
+                    "reference_end": 1794960000
+                  }
+                ]
+              }
+            },
+            "warnings": [],
+            "coverage": {
+              "status": "COMPLETE",
+              "reference_start": 1794873600,
+              "reference_end": 1794960000,
+              "expected_candles": 288,
+              "observed_candles": 288,
+              "available_at": 1794960000,
+              "scheduled_closed_seconds": 0,
+              "candidate_high": 1.10235,
+              "candidate_low": 1.09679,
+              "context_authority": "CHECKSUM_VERIFIED_ARCHIVE",
+              "context_partitions": [
+                {
+                  "id": "ed2c6ccdce7de1355a21e10d0bd715f6673e454b2899b46d7c69e117cffbc951",
+                  "sha256": "7f42f6d0d43fd87066aabc4470d52e6fe70a6c6cac14b3032eb9a1e25e0477f7"
+                }
+              ],
+              "retrieval": {
+                "requested_candles": 288,
+                "decoded_candles": 288,
+                "partitions_examined": 1
+              },
+              "confirmation_status": "confirmed"
+            }
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              300,
+              null
+            ],
+            [
+              "previous day High",
+              1,
+              1.10235
+            ],
+            [
+              "previous day Low",
+              1,
+              1.09679
+            ]
+          ]
+        ],
+        "sha256": "006b21e94fb3e5fe149e92a93fb56032d7fd43271937ffb26edb5922d8a3063b"
+      },
+      "renderAfter": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              300,
+              null
+            ],
+            [
+              "previous day High",
+              1,
+              1.10235
+            ],
+            [
+              "previous day Low",
+              1,
+              1.09679
+            ]
+          ]
+        ],
+        "sha256": "006b21e94fb3e5fe149e92a93fb56032d7fd43271937ffb26edb5922d8a3063b"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.previous_day.schedules.{source-symbol-feed-basis}.sunday_open",
+    "value": {
+      "label": "Sunday open",
+      "before": {
+        "value": "17:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "18:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "18:00",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "previous_day",
+            "schedule": {
+              "kind": "forex_weekly",
+              "timezone": "America/New_York"
+            }
+          }
+        ],
+        "cutoff": 1794960300,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "previous_day",
+            "authority": "MIXED_OBSERVATION_AND_REFERENCE",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "schedule": {
+                "kind": "forex_weekly",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 1,
+                "tail": [
+                  {
+                    "time": 1794960000,
+                    "value": 1.10235,
+                    "available_at": 1794960300,
+                    "status": "confirmed",
+                    "reference_start": 1794873600,
+                    "reference_end": 1794960000
+                  }
+                ]
+              },
+              "Low": {
+                "count": 1,
+                "tail": [
+                  {
+                    "time": 1794960000,
+                    "value": 1.09679,
+                    "available_at": 1794960300,
+                    "status": "confirmed",
+                    "reference_start": 1794873600,
+                    "reference_end": 1794960000
+                  }
+                ]
+              }
+            },
+            "warnings": [],
+            "coverage": {
+              "status": "COMPLETE",
+              "reference_start": 1794873600,
+              "reference_end": 1794960000,
+              "expected_candles": 288,
+              "observed_candles": 288,
+              "available_at": 1794960000,
+              "scheduled_closed_seconds": 0,
+              "candidate_high": 1.10235,
+              "candidate_low": 1.09679,
+              "context_authority": "CHECKSUM_VERIFIED_ARCHIVE",
+              "context_partitions": [
+                {
+                  "id": "ed2c6ccdce7de1355a21e10d0bd715f6673e454b2899b46d7c69e117cffbc951",
+                  "sha256": "7f42f6d0d43fd87066aabc4470d52e6fe70a6c6cac14b3032eb9a1e25e0477f7"
+                }
+              ],
+              "retrieval": {
+                "requested_candles": 288,
+                "decoded_candles": 288,
+                "partitions_examined": 1
+              },
+              "confirmation_status": "confirmed"
+            }
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "previous_day",
+            "schedule": {
+              "kind": "forex_weekly",
+              "timezone": "America/New_York",
+              "sunday_open": "18:00"
+            }
+          }
+        ],
+        "cutoff": 1794960300,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "previous_day",
+            "authority": "MIXED_OBSERVATION_AND_REFERENCE",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "schedule": {
+                "kind": "forex_weekly",
+                "timezone": "America/New_York",
+                "sunday_open": "18:00",
+                "friday_close": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 1,
+                "tail": [
+                  {
+                    "time": 1794960000,
+                    "value": 1.10235,
+                    "available_at": 1794960300,
+                    "status": "confirmed",
+                    "reference_start": 1794873600,
+                    "reference_end": 1794960000
+                  }
+                ]
+              },
+              "Low": {
+                "count": 1,
+                "tail": [
+                  {
+                    "time": 1794960000,
+                    "value": 1.09679,
+                    "available_at": 1794960300,
+                    "status": "confirmed",
+                    "reference_start": 1794873600,
+                    "reference_end": 1794960000
+                  }
+                ]
+              }
+            },
+            "warnings": [],
+            "coverage": {
+              "status": "COMPLETE",
+              "reference_start": 1794873600,
+              "reference_end": 1794960000,
+              "expected_candles": 288,
+              "observed_candles": 288,
+              "available_at": 1794960000,
+              "scheduled_closed_seconds": 0,
+              "candidate_high": 1.10235,
+              "candidate_low": 1.09679,
+              "context_authority": "CHECKSUM_VERIFIED_ARCHIVE",
+              "context_partitions": [
+                {
+                  "id": "ed2c6ccdce7de1355a21e10d0bd715f6673e454b2899b46d7c69e117cffbc951",
+                  "sha256": "7f42f6d0d43fd87066aabc4470d52e6fe70a6c6cac14b3032eb9a1e25e0477f7"
+                }
+              ],
+              "retrieval": {
+                "requested_candles": 288,
+                "decoded_candles": 288,
+                "partitions_examined": 1
+              },
+              "confirmation_status": "confirmed"
+            }
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              300,
+              null
+            ],
+            [
+              "previous day High",
+              1,
+              1.10235
+            ],
+            [
+              "previous day Low",
+              1,
+              1.09679
+            ]
+          ]
+        ],
+        "sha256": "006b21e94fb3e5fe149e92a93fb56032d7fd43271937ffb26edb5922d8a3063b"
+      },
+      "renderAfter": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              300,
+              null
+            ],
+            [
+              "previous day High",
+              1,
+              1.10235
+            ],
+            [
+              "previous day Low",
+              1,
+              1.09679
+            ]
+          ]
+        ],
+        "sha256": "006b21e94fb3e5fe149e92a93fb56032d7fd43271937ffb26edb5922d8a3063b"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.previous_day.schedules.{source-symbol-feed-basis}.friday_close",
+    "value": {
+      "label": "Friday close",
+      "before": {
+        "value": "17:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "16:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "16:00",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "previous_day",
+            "schedule": {
+              "kind": "forex_weekly",
+              "timezone": "America/New_York",
+              "sunday_open": "17:00"
+            }
+          }
+        ],
+        "cutoff": 1794960300,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "previous_day",
+            "authority": "MIXED_OBSERVATION_AND_REFERENCE",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "schedule": {
+                "kind": "forex_weekly",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 1,
+                "tail": [
+                  {
+                    "time": 1794960000,
+                    "value": 1.10235,
+                    "available_at": 1794960300,
+                    "status": "confirmed",
+                    "reference_start": 1794873600,
+                    "reference_end": 1794960000
+                  }
+                ]
+              },
+              "Low": {
+                "count": 1,
+                "tail": [
+                  {
+                    "time": 1794960000,
+                    "value": 1.09679,
+                    "available_at": 1794960300,
+                    "status": "confirmed",
+                    "reference_start": 1794873600,
+                    "reference_end": 1794960000
+                  }
+                ]
+              }
+            },
+            "warnings": [],
+            "coverage": {
+              "status": "COMPLETE",
+              "reference_start": 1794873600,
+              "reference_end": 1794960000,
+              "expected_candles": 288,
+              "observed_candles": 288,
+              "available_at": 1794960000,
+              "scheduled_closed_seconds": 0,
+              "candidate_high": 1.10235,
+              "candidate_low": 1.09679,
+              "context_authority": "CHECKSUM_VERIFIED_ARCHIVE",
+              "context_partitions": [
+                {
+                  "id": "ed2c6ccdce7de1355a21e10d0bd715f6673e454b2899b46d7c69e117cffbc951",
+                  "sha256": "7f42f6d0d43fd87066aabc4470d52e6fe70a6c6cac14b3032eb9a1e25e0477f7"
+                }
+              ],
+              "retrieval": {
+                "requested_candles": 288,
+                "decoded_candles": 288,
+                "partitions_examined": 1
+              },
+              "confirmation_status": "confirmed"
+            }
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "previous_day",
+            "schedule": {
+              "kind": "forex_weekly",
+              "timezone": "America/New_York",
+              "sunday_open": "17:00",
+              "friday_close": "16:00"
+            }
+          }
+        ],
+        "cutoff": 1794960300,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "previous_day",
+            "authority": "MIXED_OBSERVATION_AND_REFERENCE",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "schedule": {
+                "kind": "forex_weekly",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "16:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "series": {
+              "High": {
+                "count": 1,
+                "tail": [
+                  {
+                    "time": 1794960000,
+                    "value": 1.10235,
+                    "available_at": 1794960300,
+                    "status": "confirmed",
+                    "reference_start": 1794873600,
+                    "reference_end": 1794960000
+                  }
+                ]
+              },
+              "Low": {
+                "count": 1,
+                "tail": [
+                  {
+                    "time": 1794960000,
+                    "value": 1.09679,
+                    "available_at": 1794960300,
+                    "status": "confirmed",
+                    "reference_start": 1794873600,
+                    "reference_end": 1794960000
+                  }
+                ]
+              }
+            },
+            "warnings": [],
+            "coverage": {
+              "status": "COMPLETE",
+              "reference_start": 1794873600,
+              "reference_end": 1794960000,
+              "expected_candles": 288,
+              "observed_candles": 288,
+              "available_at": 1794960000,
+              "scheduled_closed_seconds": 0,
+              "candidate_high": 1.10235,
+              "candidate_low": 1.09679,
+              "context_authority": "CHECKSUM_VERIFIED_ARCHIVE",
+              "context_partitions": [
+                {
+                  "id": "ed2c6ccdce7de1355a21e10d0bd715f6673e454b2899b46d7c69e117cffbc951",
+                  "sha256": "7f42f6d0d43fd87066aabc4470d52e6fe70a6c6cac14b3032eb9a1e25e0477f7"
+                }
+              ],
+              "retrieval": {
+                "requested_candles": 288,
+                "decoded_candles": 288,
+                "partitions_examined": 1
+              },
+              "confirmation_status": "confirmed"
+            }
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              300,
+              null
+            ],
+            [
+              "previous day High",
+              1,
+              1.10235
+            ],
+            [
+              "previous day Low",
+              1,
+              1.09679
+            ]
+          ]
+        ],
+        "sha256": "006b21e94fb3e5fe149e92a93fb56032d7fd43271937ffb26edb5922d8a3063b"
+      },
+      "renderAfter": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              300,
+              null
+            ],
+            [
+              "previous day High",
+              1,
+              1.10235
+            ],
+            [
+              "previous day Low",
+              1,
+              1.09679
+            ]
+          ]
+        ],
+        "sha256": "006b21e94fb3e5fe149e92a93fb56032d7fd43271937ffb26edb5922d8a3063b"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.previous_week.schedules.{source-symbol-feed-basis}.kind",
+    "value": {
+      "label": "Market schedule",
+      "before": {
+        "value": "unknown"
+      },
+      "after": {
+        "value": "forex_weekly"
+      },
+      "applied": "forex_weekly",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "previous_week"
+          }
+        ],
+        "cutoff": 1794960300,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "previous_week",
+            "authority": "CLIENT_SUPPLIED_UNVERIFIED",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "schedule": {
+                "kind": "unknown",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "PREVIOUS_PERIOD_UNAVAILABLE",
+                  "UNKNOWN_SCHEDULE"
+                ]
+              }
+            },
+            "series": {
+              "High": {
+                "count": 0,
+                "tail": []
+              },
+              "Low": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "warnings": [
+              "PREVIOUS_PERIOD_UNAVAILABLE",
+              "UNKNOWN_SCHEDULE"
+            ],
+            "coverage": {
+              "status": "UNKNOWN_SCHEDULE",
+              "reference_start": 1794182400,
+              "reference_end": 1794787200,
+              "expected_candles": null,
+              "observed_candles": 0,
+              "available_at": null,
+              "scheduled_closed_seconds": null,
+              "candidate_high": null,
+              "candidate_low": null,
+              "confirmation_status": "unavailable"
+            }
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "previous_week",
+            "schedule": {
+              "kind": "forex_weekly"
+            }
+          }
+        ],
+        "cutoff": 1794960300,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "previous_week",
+            "authority": "MIXED_OBSERVATION_AND_REFERENCE",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "schedule": {
+                "kind": "forex_weekly",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "PREVIOUS_PERIOD_UNAVAILABLE",
+                  "REFERENCE_ABSENT"
+                ]
+              }
+            },
+            "series": {
+              "High": {
+                "count": 0,
+                "tail": []
+              },
+              "Low": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "warnings": [
+              "PREVIOUS_PERIOD_UNAVAILABLE",
+              "REFERENCE_ABSENT"
+            ],
+            "coverage": {
+              "status": "REFERENCE_ABSENT",
+              "reference_start": 1794182400,
+              "reference_end": 1794787200,
+              "expected_candles": 1440,
+              "observed_candles": 0,
+              "available_at": null,
+              "scheduled_closed_seconds": 172800,
+              "candidate_high": null,
+              "candidate_low": null,
+              "context_authority": "UNAVAILABLE",
+              "context_partitions": [],
+              "retrieval": {
+                "requested_candles": 2016,
+                "decoded_candles": 0,
+                "partitions_examined": 0
+              },
+              "reason": "NO_MATCHING_ARCHIVE_PARTITIONS",
+              "confirmation_status": "unavailable"
+            }
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              300,
+              null
+            ]
+          ]
+        ],
+        "sha256": "c519c463ad60fefaf69b9aee21909553efcd5f224e48edad9d3a777dcffe00ad"
+      },
+      "renderAfter": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              300,
+              null
+            ]
+          ]
+        ],
+        "sha256": "c519c463ad60fefaf69b9aee21909553efcd5f224e48edad9d3a777dcffe00ad"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.previous_week.schedules.{source-symbol-feed-basis}.timezone",
+    "value": {
+      "label": "Market timezone",
+      "before": {
+        "value": "America/New_York",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "UTC",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "UTC",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "previous_week",
+            "schedule": {
+              "kind": "forex_weekly"
+            }
+          }
+        ],
+        "cutoff": 1794960300,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "previous_week",
+            "authority": "MIXED_OBSERVATION_AND_REFERENCE",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "schedule": {
+                "kind": "forex_weekly",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "PREVIOUS_PERIOD_UNAVAILABLE",
+                  "REFERENCE_ABSENT"
+                ]
+              }
+            },
+            "series": {
+              "High": {
+                "count": 0,
+                "tail": []
+              },
+              "Low": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "warnings": [
+              "PREVIOUS_PERIOD_UNAVAILABLE",
+              "REFERENCE_ABSENT"
+            ],
+            "coverage": {
+              "status": "REFERENCE_ABSENT",
+              "reference_start": 1794182400,
+              "reference_end": 1794787200,
+              "expected_candles": 1440,
+              "observed_candles": 0,
+              "available_at": null,
+              "scheduled_closed_seconds": 172800,
+              "candidate_high": null,
+              "candidate_low": null,
+              "context_authority": "UNAVAILABLE",
+              "context_partitions": [],
+              "retrieval": {
+                "requested_candles": 2016,
+                "decoded_candles": 0,
+                "partitions_examined": 0
+              },
+              "reason": "NO_MATCHING_ARCHIVE_PARTITIONS",
+              "confirmation_status": "unavailable"
+            }
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "previous_week",
+            "schedule": {
+              "kind": "forex_weekly",
+              "timezone": "UTC"
+            }
+          }
+        ],
+        "cutoff": 1794960300,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "previous_week",
+            "authority": "MIXED_OBSERVATION_AND_REFERENCE",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "schedule": {
+                "kind": "forex_weekly",
+                "timezone": "UTC",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "PREVIOUS_PERIOD_UNAVAILABLE",
+                  "REFERENCE_ABSENT"
+                ]
+              }
+            },
+            "series": {
+              "High": {
+                "count": 0,
+                "tail": []
+              },
+              "Low": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "warnings": [
+              "PREVIOUS_PERIOD_UNAVAILABLE",
+              "REFERENCE_ABSENT"
+            ],
+            "coverage": {
+              "status": "REFERENCE_ABSENT",
+              "reference_start": 1794182400,
+              "reference_end": 1794787200,
+              "expected_candles": 1440,
+              "observed_candles": 0,
+              "available_at": null,
+              "scheduled_closed_seconds": 172800,
+              "candidate_high": null,
+              "candidate_low": null,
+              "context_authority": "UNAVAILABLE",
+              "context_partitions": [],
+              "retrieval": {
+                "requested_candles": 2016,
+                "decoded_candles": 0,
+                "partitions_examined": 0
+              },
+              "reason": "NO_MATCHING_ARCHIVE_PARTITIONS",
+              "confirmation_status": "unavailable"
+            }
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              300,
+              null
+            ]
+          ]
+        ],
+        "sha256": "c519c463ad60fefaf69b9aee21909553efcd5f224e48edad9d3a777dcffe00ad"
+      },
+      "renderAfter": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              300,
+              null
+            ]
+          ]
+        ],
+        "sha256": "c519c463ad60fefaf69b9aee21909553efcd5f224e48edad9d3a777dcffe00ad"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.previous_week.schedules.{source-symbol-feed-basis}.sunday_open",
+    "value": {
+      "label": "Sunday open",
+      "before": {
+        "value": "17:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "18:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "18:00",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "previous_week",
+            "schedule": {
+              "kind": "forex_weekly",
+              "timezone": "America/New_York"
+            }
+          }
+        ],
+        "cutoff": 1794960300,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "previous_week",
+            "authority": "MIXED_OBSERVATION_AND_REFERENCE",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "schedule": {
+                "kind": "forex_weekly",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "PREVIOUS_PERIOD_UNAVAILABLE",
+                  "REFERENCE_ABSENT"
+                ]
+              }
+            },
+            "series": {
+              "High": {
+                "count": 0,
+                "tail": []
+              },
+              "Low": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "warnings": [
+              "PREVIOUS_PERIOD_UNAVAILABLE",
+              "REFERENCE_ABSENT"
+            ],
+            "coverage": {
+              "status": "REFERENCE_ABSENT",
+              "reference_start": 1794182400,
+              "reference_end": 1794787200,
+              "expected_candles": 1440,
+              "observed_candles": 0,
+              "available_at": null,
+              "scheduled_closed_seconds": 172800,
+              "candidate_high": null,
+              "candidate_low": null,
+              "context_authority": "UNAVAILABLE",
+              "context_partitions": [],
+              "retrieval": {
+                "requested_candles": 2016,
+                "decoded_candles": 0,
+                "partitions_examined": 0
+              },
+              "reason": "NO_MATCHING_ARCHIVE_PARTITIONS",
+              "confirmation_status": "unavailable"
+            }
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "previous_week",
+            "schedule": {
+              "kind": "forex_weekly",
+              "timezone": "America/New_York",
+              "sunday_open": "18:00"
+            }
+          }
+        ],
+        "cutoff": 1794960300,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "previous_week",
+            "authority": "MIXED_OBSERVATION_AND_REFERENCE",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "schedule": {
+                "kind": "forex_weekly",
+                "timezone": "America/New_York",
+                "sunday_open": "18:00",
+                "friday_close": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "PREVIOUS_PERIOD_UNAVAILABLE",
+                  "REFERENCE_ABSENT"
+                ]
+              }
+            },
+            "series": {
+              "High": {
+                "count": 0,
+                "tail": []
+              },
+              "Low": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "warnings": [
+              "PREVIOUS_PERIOD_UNAVAILABLE",
+              "REFERENCE_ABSENT"
+            ],
+            "coverage": {
+              "status": "REFERENCE_ABSENT",
+              "reference_start": 1794182400,
+              "reference_end": 1794787200,
+              "expected_candles": 1428,
+              "observed_candles": 0,
+              "available_at": null,
+              "scheduled_closed_seconds": 176400,
+              "candidate_high": null,
+              "candidate_low": null,
+              "context_authority": "UNAVAILABLE",
+              "context_partitions": [],
+              "retrieval": {
+                "requested_candles": 2016,
+                "decoded_candles": 0,
+                "partitions_examined": 0
+              },
+              "reason": "NO_MATCHING_ARCHIVE_PARTITIONS",
+              "confirmation_status": "unavailable"
+            }
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              300,
+              null
+            ]
+          ]
+        ],
+        "sha256": "c519c463ad60fefaf69b9aee21909553efcd5f224e48edad9d3a777dcffe00ad"
+      },
+      "renderAfter": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              300,
+              null
+            ]
+          ]
+        ],
+        "sha256": "c519c463ad60fefaf69b9aee21909553efcd5f224e48edad9d3a777dcffe00ad"
+      }
+    }
+  },
+  {
+    "topic": "SET-17.previous_week.schedules.{source-symbol-feed-basis}.friday_close",
+    "value": {
+      "label": "Friday close",
+      "before": {
+        "value": "17:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "after": {
+        "value": "16:00",
+        "placeholder": "",
+        "min": "",
+        "max": ""
+      },
+      "applied": "16:00",
+      "base": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "previous_week",
+            "schedule": {
+              "kind": "forex_weekly",
+              "timezone": "America/New_York",
+              "sunday_open": "17:00"
+            }
+          }
+        ],
+        "cutoff": 1794960300,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "previous_week",
+            "authority": "MIXED_OBSERVATION_AND_REFERENCE",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "schedule": {
+                "kind": "forex_weekly",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "17:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "PREVIOUS_PERIOD_UNAVAILABLE",
+                  "REFERENCE_ABSENT"
+                ]
+              }
+            },
+            "series": {
+              "High": {
+                "count": 0,
+                "tail": []
+              },
+              "Low": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "warnings": [
+              "PREVIOUS_PERIOD_UNAVAILABLE",
+              "REFERENCE_ABSENT"
+            ],
+            "coverage": {
+              "status": "REFERENCE_ABSENT",
+              "reference_start": 1794182400,
+              "reference_end": 1794787200,
+              "expected_candles": 1440,
+              "observed_candles": 0,
+              "available_at": null,
+              "scheduled_closed_seconds": 172800,
+              "candidate_high": null,
+              "candidate_low": null,
+              "context_authority": "UNAVAILABLE",
+              "context_partitions": [],
+              "retrieval": {
+                "requested_candles": 2016,
+                "decoded_candles": 0,
+                "partitions_examined": 0
+              },
+              "reason": "NO_MATCHING_ARCHIVE_PARTITIONS",
+              "confirmation_status": "unavailable"
+            }
+          }
+        ]
+      },
+      "result": {
+        "status": 200,
+        "indicators": [
+          {
+            "id": "previous_week",
+            "schedule": {
+              "kind": "forex_weekly",
+              "timezone": "America/New_York",
+              "sunday_open": "17:00",
+              "friday_close": "16:00"
+            }
+          }
+        ],
+        "cutoff": 1794960300,
+        "timing_policy": "LEGACY_RESEARCH",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "results": [
+          {
+            "id": "previous_week",
+            "authority": "MIXED_OBSERVATION_AND_REFERENCE",
+            "timing": "LEGACY_RESEARCH",
+            "parameters": {
+              "schedule": {
+                "kind": "forex_weekly",
+                "timezone": "America/New_York",
+                "sunday_open": "17:00",
+                "friday_close": "16:00"
+              }
+            },
+            "fields": {
+              "warnings": {
+                "count": 2,
+                "tail": [
+                  "PREVIOUS_PERIOD_UNAVAILABLE",
+                  "REFERENCE_ABSENT"
+                ]
+              }
+            },
+            "series": {
+              "High": {
+                "count": 0,
+                "tail": []
+              },
+              "Low": {
+                "count": 0,
+                "tail": []
+              }
+            },
+            "warnings": [
+              "PREVIOUS_PERIOD_UNAVAILABLE",
+              "REFERENCE_ABSENT"
+            ],
+            "coverage": {
+              "status": "REFERENCE_ABSENT",
+              "reference_start": 1794182400,
+              "reference_end": 1794787200,
+              "expected_candles": 1428,
+              "observed_candles": 0,
+              "available_at": null,
+              "scheduled_closed_seconds": 176400,
+              "candidate_high": null,
+              "candidate_low": null,
+              "context_authority": "UNAVAILABLE",
+              "context_partitions": [],
+              "retrieval": {
+                "requested_candles": 2016,
+                "decoded_candles": 0,
+                "partitions_examined": 0
+              },
+              "reason": "NO_MATCHING_ARCHIVE_PARTITIONS",
+              "confirmation_status": "unavailable"
+            }
+          }
+        ]
+      },
+      "sent": 1,
+      "renderBefore": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              300,
+              null
+            ]
+          ]
+        ],
+        "sha256": "c519c463ad60fefaf69b9aee21909553efcd5f224e48edad9d3a777dcffe00ad"
+      },
+      "renderAfter": {
+        "markers": [],
+        "series": [
+          [
+            [
+              "",
+              300,
+              null
+            ]
+          ]
+        ],
+        "sha256": "c519c463ad60fefaf69b9aee21909553efcd5f224e48edad9d3a777dcffe00ad"
+      }
+    }
+  },
+  {
+    "topic": "completed",
+    "value": {
+      "events": 16,
+      "browser": "159.0.8154.6"
+    }
+  }
+]

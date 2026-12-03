@@ -1,0 +1,75 @@
+09:05 1 M5
+13 Nov 2026, 09:00 · UTC
+Overlay
+New pane
+EURUSD
+O 1.10594
+H 1.10640
+L 1.10582
+C 1.10627
+GBPUSD
+O 1.32346
+H 1.32416
+L 1.32337
+C 1.32405
+SMT within chart range · 0 confirmed · 1 candidate · 2 invalidated · unconfirmed markers hidden
+09:10 0 M5
+13 Nov 2026, 09:05 · UTC
+Overlay
+New pane
+EURUSD
+O 1.10628
+H 1.10647
+L 1.10603
+C 1.10644
+GBPUSD
+O 1.32406
+H 1.32414
+L 1.32363
+C 1.32414
+SMT within chart range · 1 confirmed · 0 candidates · 2 invalidated
+09:30 1 M5
+13 Nov 2026, 09:25 · UTC
+Overlay
+New pane
+EURUSD
+O 1.10603
+H 1.10607
+L 1.10594
+C 1.10599
+GBPUSD
+O 1.32364
+H 1.32375
+L 1.32356
+C 1.32359
+SMT within chart range · 1 confirmed · 1 candidate · 2 invalidated · unconfirmed markers hidden
+09:35 0 M5
+13 Nov 2026, 09:30 · UTC
+Overlay
+New pane
+EURUSD
+O 1.10600
+H 1.10606
+L 1.10551
+C 1.10561
+GBPUSD
+O 1.32358
+H 1.32366
+L 1.32308
+C 1.32315
+SMT within chart range · 2 confirmed · 0 candidates · 2 invalidated
+09:30 1 M5
+13 Nov 2026, 09:25 · UTC
+Overlay
+New pane
+EURUSD
+O 1.10603
+H 1.10607
+L 1.10594
+C 1.10599
+GBPUSD
+O 1.32364
+H 1.32375
+L 1.32356
+C 1.32359
+SMT within chart range · 1 confirmed · 1 candidate · 2 invalidated · unconfirmed markers hidden

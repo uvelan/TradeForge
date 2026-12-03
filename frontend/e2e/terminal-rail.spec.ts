@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {resolve} from 'node:path';
+import {randomUUID} from 'node:crypto';
 for(const width of [1376,320,375,768,1440]){
  test('terminal working area at '+width,async({page},info)=>{
   await page.setViewportSize({width,height:768});
@@ -68,3 +69,105 @@ for (const width of [320, 1440]) {
     expect(writes).toBe(0);
   });
 }
+
+for (const width of [390, 1440]) {
+  test('drawing controls open in the chart inspector at '+width, async ({page}, info)=>{
+    await page.setViewportSize({width,height:850});
+    await page.addInitScript(()=>{
+      localStorage.setItem('tradeforge.workspace.page','terminal');
+      localStorage.setItem('tradeforge.workspace.source','DEMO');
+    });
+    await page.goto('/');
+    const plot=page.locator('.primary-chart .chart-input');
+    await expect(plot).toBeVisible();
+    await page.getByRole('button',{name:'Drawing options',exact:true}).click();
+    const toolbox=page.getByRole('complementary',{name:'Chart workspace inspector'}).getByRole('region',{name:'Drawings'});
+    const summary=toolbox.getByText(/^Drawing toolbox/);
+    await expect(toolbox.getByRole('combobox',{name:'Select drawing'})).toHaveCount(0);
+    const scrollPane=width<801?page.getByRole('complementary',{name:'Chart workspace inspector'}):page.getByRole('region',{name:'Inspector',exact:true});
+    await expect(scrollPane).toHaveCSS('scrollbar-width','none');
+    await expect(summary).toBeFocused();
+    await expect(toolbox.getByLabel('Drawing tool',{exact:true})).toBeVisible();
+    await expect(page.locator('.terminal-chart-zone .terminal-drawing-tools')).toHaveCount(0);
+    if(width<801)await expect(page.getByRole('dialog',{name:'Inspector'})).toBeVisible();
+    else await expect(page.getByRole('dialog',{name:'Inspector'})).toHaveCount(0);
+    expect(await toolbox.evaluate(node=>node.scrollWidth)).toBeLessThanOrEqual(await toolbox.evaluate(node=>node.clientWidth));
+    const nav=page.getByRole('navigation',{name:'Inspector views'});
+    const navBounds=await nav.boundingBox();
+    const summaryBounds=await summary.boundingBox();
+    expect(summaryBounds!.y).toBeGreaterThanOrEqual(navBounds!.y+navBounds!.height);
+    await page.screenshot({path:info.outputPath('drawing-sidebar.png')});
+
+    const draw=toolbox.getByRole('button',{name:'Draw',exact:true});
+    await expect(draw).toBeEnabled();
+    await draw.press('Enter');
+    await expect(plot).toBeFocused();
+    await expect(page.getByRole('dialog',{name:'Inspector'})).toHaveCount(0);
+    await expect(page.locator('.primary-chart .drawing-prompt')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.primary-chart .drawing-prompt')).toHaveCount(0);
+  });
+}
+
+test('grouped drawing tools and layer actions use the current drawing book', async ({page, request}, info)=>{
+  const endpoint='/research/api/drawings?scope=DEMO%3AGBPUSD%3AM5';
+  const version=await (await request.get(endpoint)).json();
+  const bars=(await (await request.get('/research/api/market/candles?source=DEMO&symbol=GBPUSD&limit=600')).json()).candles;
+  const timestamp=Math.floor(Date.now()/1000);
+  const layers=[
+    {kind:'rectangle',label:'Rectangle 1',offset:-24,count:2,color:'#bc90e4'},
+    {kind:'entry',label:'Entry Line',offset:-20,count:1,color:'#55d9b5'},
+    {kind:'stop',label:'Stop Line',offset:-16,count:1,color:'#ff5c6a'},
+  ].map(({kind,label,offset,count,color})=>({
+    id:randomUUID(),kind,label,color,visible:true,locked:false,created_at:timestamp,updated_at:timestamp,
+    anchors:bars.slice(offset,offset+count).map((bar:{time:number;close:number})=>({time:bar.time,price:bar.close.toFixed(5)})),
+  }));
+  expect((await request.post(endpoint,{data:{...version,items:layers}})).ok()).toBeTruthy();
+  await page.setViewportSize({width:1440,height:900});
+  await page.addInitScript(()=>{
+    for(const [key,value] of Object.entries({page:'terminal',source:'DEMO','forex-symbol':'GBPUSD','drawing-tool':'rectangle'}))
+      localStorage.setItem('tradeforge.workspace.'+key,value);
+  });
+  await page.goto('/');
+  await expect(page.locator('.primary-chart .chart-input')).toBeVisible();
+  await page.getByRole('button',{name:'Drawing options',exact:true}).click();
+  const toolbox=page.getByRole('region',{name:'Drawings'});
+  const selectRectangle=toolbox.getByRole('button',{name:'Rectangle 1',exact:true});
+  const hideEntry=toolbox.getByRole('button',{name:'Hide layer Entry Line',exact:true});
+  const stopLine=toolbox.getByRole('button',{name:'Stop Line',exact:true});
+  const undo=toolbox.getByRole('button',{name:'Undo drawing edit',exact:true});
+  await selectRectangle.click();
+  await expect(selectRectangle).toHaveAttribute('aria-pressed','true');
+  await selectRectangle.press('Space');
+  await expect(selectRectangle).toHaveAttribute('aria-pressed','false');
+  await selectRectangle.press('Enter');
+  await expect(selectRectangle).toHaveAttribute('aria-pressed','true');
+  await expect(toolbox.getByRole('list')).toHaveCSS('scrollbar-width','none');
+  await hideEntry.click();
+  await expect(toolbox.getByRole('button',{name:'Show layer Entry Line',exact:true})).toBeVisible();
+  await undo.click();
+  await expect(hideEntry).toBeVisible();
+  await toolbox.getByRole('button',{name:'Delete layer Stop Line',exact:true}).click();
+  await expect(stopLine).toHaveCount(0);
+  await undo.click();
+  await expect(stopLine).toBeVisible();
+
+  const picker=page.getByLabel('Choose drawing tool');
+  await picker.click();
+  await page.getByRole('group',{name:'Trade levels'}).getByRole('button',{name:'Draw Entry line',exact:true}).click();
+  await picker.click();
+  const menu=page.getByRole('group',{name:'Drawing tools',exact:true});
+  await expect(menu.getByRole('group',{name:'Annotate'})).toBeVisible();
+  await expect(menu.getByRole('group',{name:'Zones'})).toBeVisible();
+  const annotation=menu.getByRole('button',{name:'Draw Text',exact:true});
+  expect(await annotation.evaluate(node=>{
+    const {left,top,width,height}=node.getBoundingClientRect();
+    return node.contains(document.elementFromPoint(left+width/2,top+height/2));
+  })).toBeTruthy();
+  await expect(menu.getByRole('button',{name:'Draw Entry line',exact:true})).toHaveAttribute('aria-pressed','true');
+  await page.screenshot({path:info.outputPath('drawing-tools-and-layers.png')});
+  await expect(menu).toHaveCSS('scrollbar-width','none');
+  await menu.hover();
+  await page.mouse.wheel(0,400);
+  await expect.poll(()=>menu.evaluate(element=>element.scrollTop)).toBeGreaterThan(0);
+});

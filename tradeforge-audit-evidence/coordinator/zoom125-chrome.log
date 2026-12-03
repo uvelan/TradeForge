@@ -1,0 +1,11 @@
+locator.evaluate: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Dock left', exact: true })
+
+    at K:\Projects\TradeForge\tradeforge-audit-evidence\coordinator\zoom.cjs:28:78 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Dock left', exact: true })"
+  ],
+  name: 'TimeoutError'
+}
+exit=1

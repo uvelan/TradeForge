@@ -1,3 +1,4 @@
+import { drawingLayers, drawingLayer, selectDrawing } from './drawing-layers.mjs';
 import { expect, test, type Page } from "@playwright/test";
 
 type Drawing = { id: string; kind: string; anchors: { time: number; price: string }[]; locked: boolean };
@@ -96,7 +97,7 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
   await expect(page.getByRole("region", { name: "Primary chart" }).locator("canvas").first()).toBeVisible();
   await page.getByText(/^Drawing toolbox/).click();
   // Existing book reopened
-  await expect(page.getByLabel("Select drawing").locator('option[value="00000000-0000-4000-8000-000000000099"]')).toHaveCount(1);
+  await expect(drawingLayer(page, '00000000-0000-4000-8000-000000000099')).toHaveCount(1);
 
   await page.getByLabel("Choose drawing tool").click();
   // Discover Ray & Fibonacci directly on the chart toolbar
@@ -136,7 +137,7 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
   expect(renderedTexts.some(t => t.includes(`50% (${((p100 + p0) / 2).toFixed(5)})`))).toBe(true);
 
   // Direct handle drag on selected Fibonacci retracement
-  await page.getByLabel("Select drawing").selectOption(createdFib.id);
+  await selectDrawing(page, createdFib.id);
   await expect.poll(async () => (await page.evaluate(() => (window as any).drawingHandleProbe())).length).toBe(2);
   const fibHandles = await page.evaluate(() => (window as any).drawingHandleProbe() as { x: number; y: number }[]);
   const beforeAnchor2 = createdFib.anchors[1];
@@ -218,11 +219,11 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
   // Reopen after reload preserves existing book + Ray + both Fibs (toolbox remains open via workspace preference)
   await page.reload();
   await expect(page.getByRole("region", { name: "Primary chart" }).locator("canvas").first()).toBeVisible();
-  await expect(page.getByLabel("Select drawing").locator("option")).toHaveCount(5);
+  await expect(drawingLayers(page)).toHaveCount(4);
 
   // Stale revision returns 409 and blocks further writes
   force409 = true;
-  await page.getByLabel("Select drawing").selectOption(descFib.id);
+  await selectDrawing(page, descFib.id);
   await page.getByRole("button", { name: "Hide", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("Drawings changed");
   await page.getByLabel("Choose drawing tool").click();

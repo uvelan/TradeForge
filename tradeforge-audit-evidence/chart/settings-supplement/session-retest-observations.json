@@ -1,0 +1,81 @@
+[
+  {
+    "topic": "SET-17.session_asia.session.timezone",
+    "value": {
+      "label": "Timezone",
+      "applied": "UTC",
+      "error": "TimeoutError: locator.evaluate: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Indicators & layers', exact: true }).locator('.indicator-library').locator('label').filter({ hasText: /^Timezone$/ }).locator('input, select')\u001b[22m\n"
+    }
+  },
+  {
+    "topic": "SET-17.session_asia.session.start",
+    "value": {
+      "label": "Start",
+      "applied": "11:00",
+      "error": "TimeoutError: locator.evaluate: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Indicators & layers', exact: true }).locator('.indicator-library').locator('label').filter({ hasText: /^Start$/ }).locator('input, select')\u001b[22m\n"
+    }
+  },
+  {
+    "topic": "SET-17.session_asia.session.end",
+    "value": {
+      "label": "End",
+      "applied": "17:00",
+      "error": "TimeoutError: locator.evaluate: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Indicators & layers', exact: true }).locator('.indicator-library').locator('label').filter({ hasText: /^End$/ }).locator('input, select')\u001b[22m\n"
+    }
+  },
+  {
+    "topic": "SET-17.session_london.session.timezone",
+    "value": {
+      "label": "Timezone",
+      "applied": "Asia/Tokyo",
+      "error": "TimeoutError: locator.evaluate: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Indicators & layers', exact: true }).locator('.indicator-library').locator('label').filter({ hasText: /^Timezone$/ }).locator('input, select')\u001b[22m\n"
+    }
+  },
+  {
+    "topic": "SET-17.session_london.session.start",
+    "value": {
+      "label": "Start",
+      "applied": "10:00",
+      "error": "TimeoutError: locator.evaluate: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Indicators & layers', exact: true }).locator('.indicator-library').locator('label').filter({ hasText: /^Start$/ }).locator('input, select')\u001b[22m\n"
+    }
+  },
+  {
+    "topic": "SET-17.session_london.session.end",
+    "value": {
+      "label": "End",
+      "applied": "15:00",
+      "error": "TimeoutError: locator.evaluate: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Indicators & layers', exact: true }).locator('.indicator-library').locator('label').filter({ hasText: /^End$/ }).locator('input, select')\u001b[22m\n"
+    }
+  },
+  {
+    "topic": "SET-17.session_new_york.session.timezone",
+    "value": {
+      "label": "Timezone",
+      "applied": "UTC",
+      "error": "TimeoutError: locator.evaluate: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Indicators & layers', exact: true }).locator('.indicator-library').locator('label').filter({ hasText: /^Timezone$/ }).locator('input, select')\u001b[22m\n"
+    }
+  },
+  {
+    "topic": "SET-17.session_new_york.session.start",
+    "value": {
+      "label": "Start",
+      "applied": "10:00",
+      "error": "TimeoutError: locator.evaluate: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Indicators & layers', exact: true }).locator('.indicator-library').locator('label').filter({ hasText: /^Start$/ }).locator('input, select')\u001b[22m\n"
+    }
+  },
+  {
+    "topic": "SET-17.session_new_york.session.end",
+    "value": {
+      "label": "End",
+      "applied": "11:00",
+      "error": "TimeoutError: locator.evaluate: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'Indicators & layers', exact: true }).locator('.indicator-library').locator('label').filter({ hasText: /^End$/ }).locator('input, select')\u001b[22m\n"
+    }
+  },
+  {
+    "topic": "completed",
+    "value": {
+      "events": 3,
+      "browser": "159.0.8154.6"
+    }
+  }
+]

@@ -191,7 +191,6 @@
   min-width: 0;
   max-height: calc(100dvh - 110px);
   overflow: auto;
-  scrollbar-width: thin;
   font-size: 12px;
   overflow-wrap: anywhere;
   border-left: 1px solid var(--tf-border-subtle);
@@ -455,11 +454,6 @@
 
 .session-strip span[data-active='true'] b {
   color: var(--tf-accent);
-}
-
-.terminal-suite .terminal-drawing-tools .data-trust {
-  margin: 0;
-  padding: 6px 12px;
 }
 
 .workspace-overflow {

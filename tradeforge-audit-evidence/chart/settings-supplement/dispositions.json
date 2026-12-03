@@ -1,0 +1,2534 @@
+[
+  {
+    "id": "SET-16.analytical-timing",
+    "evidence": "fvg-observations.json",
+    "default": "LEGACY_RESEARCH",
+    "applied": "STRICT_CAUSAL",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T12:10:00.000Z",
+    "shape": {},
+    "visualChanged": false,
+    "markers": [
+      12,
+      12
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Strict request added per-event unknown-coverage eligibility, the existing geometry stayed visible. No recorded arrival evidence."
+  },
+  {
+    "id": "SET-17.fair_value_gap.fvg.min_price",
+    "evidence": "fvg-observations.json",
+    "default": "0",
+    "applied": "0.001",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T12:10:00.000Z",
+    "shape": {
+      "formations": [
+        [
+          31,
+          "ACTIVE"
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "revisions": [
+        [
+          46,
+          "INVALIDATED"
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "current_fvgs": [
+        [
+          4,
+          null
+        ],
+        [
+          0,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      12,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.fair_value_gap.fvg.min_bps",
+    "evidence": "fvg-observations.json",
+    "default": "0",
+    "applied": "10",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T12:10:00.000Z",
+    "shape": {
+      "formations": [
+        [
+          31,
+          "ACTIVE"
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "revisions": [
+        [
+          46,
+          "INVALIDATED"
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "current_fvgs": [
+        [
+          4,
+          null
+        ],
+        [
+          0,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      12,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.fair_value_gap.fvg.atr_multiple",
+    "evidence": "fvg-observations.json",
+    "default": "0",
+    "applied": "3",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T12:10:00.000Z",
+    "shape": {
+      "formations": [
+        [
+          31,
+          "ACTIVE"
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "revisions": [
+        [
+          46,
+          "INVALIDATED"
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "current_fvgs": [
+        [
+          4,
+          null
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "warnings": [
+        [
+          0,
+          null
+        ],
+        [
+          1,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      12,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [
+      "FVG_ATR_WARMUP"
+    ],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.fair_value_gap.fvg.atr_period",
+    "evidence": "fvg-observations.json",
+    "default": "14",
+    "applied": "5",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T12:10:00.000Z",
+    "shape": {
+      "warnings": [
+        [
+          1,
+          null
+        ],
+        [
+          0,
+          null
+        ]
+      ]
+    },
+    "visualChanged": false,
+    "markers": [
+      0,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.fair_value_gap.fvg.displacement",
+    "evidence": "displacement-observations.json",
+    "default": "none",
+    "applied": "directional_body_bps_v1",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-10T03:25:00.000Z",
+    "shape": {
+      "formations": [
+        [
+          17,
+          "ACTIVE"
+        ],
+        [
+          16,
+          "ACTIVE"
+        ]
+      ],
+      "current_fvgs": [
+        [
+          6,
+          null
+        ],
+        [
+          5,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      11,
+      11
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.fair_value_gap.fvg.min_body_bps",
+    "evidence": "fvg-observations.json",
+    "default": "0",
+    "applied": "10",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T12:10:00.000Z",
+    "shape": {
+      "formations": [
+        [
+          31,
+          "ACTIVE"
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "revisions": [
+        [
+          46,
+          "INVALIDATED"
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "current_fvgs": [
+        [
+          4,
+          null
+        ],
+        [
+          0,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      12,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.fair_value_gap.fvg.max_age_bars",
+    "evidence": "fvg-observations.json",
+    "default": "250",
+    "applied": "2",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T12:10:00.000Z",
+    "shape": {
+      "revisions": [
+        [
+          46,
+          "INVALIDATED"
+        ],
+        [
+          35,
+          "EXPIRED"
+        ]
+      ],
+      "current_fvgs": [
+        [
+          4,
+          null
+        ],
+        [
+          1,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      12,
+      12
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.fair_value_gap.fvg.history_start",
+    "evidence": "fvg-observations.json",
+    "default": "",
+    "applied": "2026-11-13T04:00",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T12:10:00.000Z",
+    "shape": {
+      "formations": [
+        [
+          31,
+          "ACTIVE"
+        ],
+        [
+          22,
+          "ACTIVE"
+        ]
+      ],
+      "revisions": [
+        [
+          46,
+          "INVALIDATED"
+        ],
+        [
+          33,
+          "INVALIDATED"
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      12,
+      12
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.fair_value_gap.fvgVisibility.invalidated",
+    "evidence": "fvg-observations.json",
+    "default": true,
+    "applied": false,
+    "requests": 0,
+    "status": 200,
+    "cutoff": "2026-11-13T12:10:00.000Z",
+    "shape": {},
+    "visualChanged": true,
+    "markers": [
+      12,
+      12
+    ],
+    "inputChanged": false,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "renderer-only, no new request",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Rendered chart changed without recalculation."
+  },
+  {
+    "id": "SET-17.fair_value_gap.fvgVisibility.bearish",
+    "evidence": "fvg-observations.json",
+    "default": true,
+    "applied": false,
+    "requests": 0,
+    "status": 200,
+    "cutoff": "2026-11-13T12:10:00.000Z",
+    "shape": {},
+    "visualChanged": true,
+    "markers": [
+      12,
+      12
+    ],
+    "inputChanged": false,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "renderer-only, no new request",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Rendered chart changed without recalculation."
+  },
+  {
+    "id": "SET-17.fair_value_gap.fvg.min_ticks",
+    "evidence": "fvg-observations.json",
+    "default": "0",
+    "applied": "5",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T12:10:00.000Z",
+    "shape": {
+      "formations": [
+        [
+          31,
+          "ACTIVE"
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "revisions": [
+        [
+          46,
+          "INVALIDATED"
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "current_fvgs": [
+        [
+          4,
+          null
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "warnings": [
+        [
+          0,
+          null
+        ],
+        [
+          1,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      12,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [
+      "FVG_TICK_SIZE_UNAVAILABLE"
+    ],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.fair_value_gap.tickSize.{source-symbol-feed-basis}.size",
+    "evidence": "fvg-observations.json",
+    "default": "",
+    "applied": "0.00001",
+    "requests": 0,
+    "status": 200,
+    "cutoff": "2026-11-13T12:10:00.000Z",
+    "shape": {},
+    "visualChanged": false,
+    "markers": [
+      0,
+      0
+    ],
+    "inputChanged": false,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [
+      "FVG_TICK_SIZE_UNAVAILABLE"
+    ],
+    "settingFlow": "renderer-only, no new request",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Changing tick size alone leaves the request incomplete; supplying the companion source reference carried both fields and restored formations. See the adjacent tickSize.reference record."
+  },
+  {
+    "id": "SET-17.fair_value_gap.tickSize.{source-symbol-feed-basis}.reference",
+    "evidence": "fvg-observations.json",
+    "default": "",
+    "applied": "Dukascopy EURUSD audit increment",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T12:10:00.000Z",
+    "shape": {
+      "formations": [
+        [
+          0,
+          null
+        ],
+        [
+          19,
+          "ACTIVE"
+        ]
+      ],
+      "revisions": [
+        [
+          0,
+          null
+        ],
+        [
+          37,
+          "INVALIDATED"
+        ]
+      ],
+      "current_fvgs": [
+        [
+          0,
+          null
+        ],
+        [
+          1,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      0,
+      12
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [
+      "FVG_TICK_SIZE_DECLARED"
+    ],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.market_structure.structure.left",
+    "evidence": "structure-observations.json",
+    "default": "3",
+    "applied": "8",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {
+      "pivots": [
+        [
+          18,
+          "confirmed"
+        ],
+        [
+          13,
+          "confirmed"
+        ]
+      ],
+      "breaks": [
+        [
+          7,
+          "confirmed"
+        ],
+        [
+          5,
+          "confirmed"
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      25,
+      18
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.market_structure.structure.right",
+    "evidence": "structure-observations.json",
+    "default": "3",
+    "applied": "8",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {
+      "pivots": [
+        [
+          18,
+          "confirmed"
+        ],
+        [
+          12,
+          "confirmed"
+        ]
+      ],
+      "breaks": [
+        [
+          7,
+          "confirmed"
+        ],
+        [
+          3,
+          "confirmed"
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      25,
+      15
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.market_structure.structure.tolerance_bps",
+    "evidence": "structure-observations.json",
+    "default": "0",
+    "applied": "5",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {
+      "pivots": [
+        [
+          18,
+          "confirmed"
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "breaks": [
+        [
+          7,
+          "confirmed"
+        ],
+        [
+          0,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      25,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.market_structure.structure.break_bps",
+    "evidence": "structure-observations.json",
+    "default": "0",
+    "applied": "5",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {
+      "pivots": [
+        [
+          18,
+          "confirmed"
+        ],
+        [
+          21,
+          "confirmed"
+        ]
+      ],
+      "breaks": [
+        [
+          7,
+          "confirmed"
+        ],
+        [
+          1,
+          "confirmed"
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      25,
+      22
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.market_structure.structure.ties",
+    "evidence": "structure-observations.json",
+    "default": "strict",
+    "applied": "earliest",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {
+      "pivots": [
+        [
+          18,
+          "confirmed"
+        ],
+        [
+          19,
+          "confirmed"
+        ]
+      ],
+      "breaks": [
+        [
+          7,
+          "confirmed"
+        ],
+        [
+          8,
+          "confirmed"
+        ]
+      ]
+    },
+    "visualChanged": false,
+    "markers": [
+      25,
+      27
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.market_structure.structure.wick_candidates",
+    "evidence": "structure-observations.json",
+    "default": false,
+    "applied": true,
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {
+      "breaks": [
+        [
+          7,
+          "confirmed"
+        ],
+        [
+          14,
+          "confirmed"
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      25,
+      32
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.market_structure.structure.algorithm_version",
+    "evidence": "structure-observations.json",
+    "default": "1",
+    "applied": "2",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {},
+    "visualChanged": false,
+    "markers": [
+      25,
+      25
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": true,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.market_structure.schedules.{source-symbol-feed-basis}.kind",
+    "evidence": "structure-observations.json",
+    "default": "unknown",
+    "applied": "forex_weekly",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {},
+    "visualChanged": false,
+    "markers": [
+      25,
+      25
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": true,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.market_structure.schedules.{source-symbol-feed-basis}.timezone",
+    "evidence": "structure-observations.json",
+    "default": "America/New_York",
+    "applied": "UTC",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {},
+    "visualChanged": false,
+    "markers": [
+      25,
+      25
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": true,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.market_structure.schedules.{source-symbol-feed-basis}.sunday_open",
+    "evidence": "structure-observations.json",
+    "default": "17:00",
+    "applied": "18:00",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {},
+    "visualChanged": false,
+    "markers": [
+      25,
+      25
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": true,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.market_structure.schedules.{source-symbol-feed-basis}.friday_close",
+    "evidence": "structure-observations.json",
+    "default": "17:00",
+    "applied": "16:00",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {},
+    "visualChanged": false,
+    "markers": [
+      25,
+      25
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": true,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.market_structure.visibility.swings",
+    "evidence": "structure-observations.json",
+    "default": true,
+    "applied": false,
+    "requests": 0,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {},
+    "visualChanged": true,
+    "markers": [
+      25,
+      7
+    ],
+    "inputChanged": false,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "renderer-only, no new request",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Rendered chart changed without recalculation."
+  },
+  {
+    "id": "SET-17.market_structure.visibility.breaks",
+    "evidence": "structure-observations.json",
+    "default": true,
+    "applied": false,
+    "requests": 0,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {},
+    "visualChanged": true,
+    "markers": [
+      25,
+      18
+    ],
+    "inputChanged": false,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "renderer-only, no new request",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Rendered chart changed without recalculation."
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.liquidity.penetration_bps",
+    "evidence": "liquidity-observations.json",
+    "default": "0",
+    "applied": "15",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {
+      "pools": [
+        [
+          23,
+          "FORMING"
+        ],
+        [
+          22,
+          "BROKEN"
+        ]
+      ],
+      "sweeps": [
+        [
+          5,
+          "SWEPT"
+        ],
+        [
+          4,
+          "BROKEN"
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      7,
+      6
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.liquidity.reclaim_bps",
+    "evidence": "liquidity-observations.json",
+    "default": "0",
+    "applied": "15",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {
+      "pools": [
+        [
+          23,
+          "FORMING"
+        ],
+        [
+          24,
+          "BROKEN"
+        ]
+      ],
+      "sweeps": [
+        [
+          5,
+          "SWEPT"
+        ],
+        [
+          6,
+          "BROKEN"
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      7,
+      8
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.liquidity.min_touches",
+    "evidence": "liquidity-observations.json",
+    "default": "2",
+    "applied": "5",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {
+      "pools": [
+        [
+          23,
+          "FORMING"
+        ],
+        [
+          21,
+          "FORMING"
+        ]
+      ],
+      "sweeps": [
+        [
+          5,
+          "SWEPT"
+        ],
+        [
+          3,
+          "SWEPT"
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      7,
+      3
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.liquidity.max_touches",
+    "evidence": "liquidity-observations.json",
+    "default": "16",
+    "applied": "2",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {
+      "pools": [
+        [
+          23,
+          "FORMING"
+        ],
+        [
+          18,
+          "FORMING"
+        ]
+      ]
+    },
+    "visualChanged": false,
+    "markers": [
+      7,
+      7
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.liquidity.min_separation_bars",
+    "evidence": "liquidity-observations.json",
+    "default": "2",
+    "applied": "20",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {
+      "pools": [
+        [
+          23,
+          "FORMING"
+        ],
+        [
+          13,
+          "ACTIVE"
+        ]
+      ],
+      "sweeps": [
+        [
+          5,
+          "SWEPT"
+        ],
+        [
+          2,
+          "BROKEN"
+        ]
+      ],
+      "current_pools": [
+        [
+          3,
+          null
+        ],
+        [
+          4,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      7,
+      4
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.liquidity.max_age_bars",
+    "evidence": "liquidity-observations.json",
+    "default": "250",
+    "applied": "2",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {
+      "pools": [
+        [
+          23,
+          "FORMING"
+        ],
+        [
+          36,
+          "EXPIRED"
+        ]
+      ],
+      "sweeps": [
+        [
+          5,
+          "SWEPT"
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "current_pools": [
+        [
+          3,
+          null
+        ],
+        [
+          0,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      7,
+      12
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.liquidityVisibility.zones",
+    "evidence": "liquidity-observations.json",
+    "default": true,
+    "applied": false,
+    "requests": 0,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {},
+    "visualChanged": true,
+    "markers": [
+      7,
+      5
+    ],
+    "inputChanged": false,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "renderer-only, no new request",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Rendered chart changed without recalculation."
+  },
+  {
+    "id": "SET-17.liquidity_sweeps.liquidityVisibility.sweeps",
+    "evidence": "liquidity-observations.json",
+    "default": true,
+    "applied": false,
+    "requests": 0,
+    "status": 200,
+    "cutoff": "2026-11-13T09:45:00.000Z",
+    "shape": {},
+    "visualChanged": true,
+    "markers": [
+      7,
+      6
+    ],
+    "inputChanged": false,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "renderer-only, no new request",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Rendered chart changed without recalculation."
+  },
+  {
+    "id": "SET-17.order_blocks.ob.lookback",
+    "evidence": "events-observations.json",
+    "default": "20",
+    "applied": "2",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T11:35:00.000Z",
+    "shape": {
+      "ob_formations": [
+        [
+          6,
+          "ACTIVE"
+        ],
+        [
+          1,
+          "ACTIVE"
+        ]
+      ],
+      "ob_revisions": [
+        [
+          15,
+          "FULLY_MITIGATED"
+        ],
+        [
+          2,
+          "INVALIDATED"
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      6,
+      1
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.order_blocks.ob.candidate_age",
+    "evidence": "events-observations.json",
+    "default": "20",
+    "applied": "2",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T11:35:00.000Z",
+    "shape": {
+      "ob_formations": [
+        [
+          6,
+          "ACTIVE"
+        ],
+        [
+          1,
+          "ACTIVE"
+        ]
+      ],
+      "ob_revisions": [
+        [
+          15,
+          "FULLY_MITIGATED"
+        ],
+        [
+          2,
+          "INVALIDATED"
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      6,
+      1
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.order_blocks.ob.min_body",
+    "evidence": "events-observations.json",
+    "default": "0",
+    "applied": "0.001",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T11:35:00.000Z",
+    "shape": {
+      "ob_formations": [
+        [
+          6,
+          "ACTIVE"
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "ob_revisions": [
+        [
+          15,
+          "FULLY_MITIGATED"
+        ],
+        [
+          0,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      6,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.order_blocks.ob.min_break",
+    "evidence": "events-observations.json",
+    "default": "0",
+    "applied": "0.001",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T11:35:00.000Z",
+    "shape": {
+      "ob_formations": [
+        [
+          6,
+          "ACTIVE"
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "ob_revisions": [
+        [
+          15,
+          "FULLY_MITIGATED"
+        ],
+        [
+          0,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      6,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.order_blocks.ob.min_displacement",
+    "evidence": "events-observations.json",
+    "default": "0",
+    "applied": "0.001",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T11:35:00.000Z",
+    "shape": {
+      "ob_formations": [
+        [
+          6,
+          "ACTIVE"
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "ob_revisions": [
+        [
+          15,
+          "FULLY_MITIGATED"
+        ],
+        [
+          0,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      6,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.order_blocks.ob.min_penetration_pct",
+    "evidence": "events-observations.json",
+    "default": "0",
+    "applied": "90",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T11:35:00.000Z",
+    "shape": {
+      "ob_revisions": [
+        [
+          15,
+          "FULLY_MITIGATED"
+        ],
+        [
+          12,
+          "FULLY_MITIGATED"
+        ]
+      ]
+    },
+    "visualChanged": false,
+    "markers": [
+      6,
+      6
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.order_blocks.ob.max_age_bars",
+    "evidence": "events-observations.json",
+    "default": "250",
+    "applied": "2",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T11:35:00.000Z",
+    "shape": {
+      "ob_revisions": [
+        [
+          15,
+          "FULLY_MITIGATED"
+        ],
+        [
+          6,
+          "EXPIRED"
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      6,
+      6
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.order_blocks.ob.allow_choch",
+    "evidence": "events-observations.json",
+    "default": false,
+    "applied": true,
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T11:35:00.000Z",
+    "shape": {
+      "ob_formations": [
+        [
+          6,
+          "ACTIVE"
+        ],
+        [
+          8,
+          "ACTIVE"
+        ]
+      ],
+      "ob_revisions": [
+        [
+          15,
+          "FULLY_MITIGATED"
+        ],
+        [
+          26,
+          "FULLY_MITIGATED"
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      6,
+      8
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.order_blocks.ob.mitigation",
+    "evidence": "events-observations.json",
+    "default": "wick",
+    "applied": "close",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T11:35:00.000Z",
+    "shape": {
+      "ob_revisions": [
+        [
+          15,
+          "FULLY_MITIGATED"
+        ],
+        [
+          10,
+          "PARTIALLY_MITIGATED"
+        ]
+      ],
+      "current_obs": [
+        [
+          0,
+          null
+        ],
+        [
+          1,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      6,
+      6
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.order_blocks.ob.include_context",
+    "evidence": "events-observations.json",
+    "default": false,
+    "applied": true,
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T11:35:00.000Z",
+    "shape": {},
+    "visualChanged": false,
+    "markers": [
+      6,
+      6
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "context": "EVALUATED",
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.order_blocks.contextPolicy",
+    "evidence": "events-observations.json",
+    "default": "independent",
+    "applied": "shared",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T11:35:00.000Z",
+    "shape": {},
+    "visualChanged": false,
+    "markers": [
+      6,
+      6
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "context": "EVALUATED",
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.order_blocks.obVisibility.full",
+    "evidence": "events-observations.json",
+    "default": true,
+    "applied": false,
+    "requests": 0,
+    "status": 200,
+    "cutoff": "2026-11-13T11:35:00.000Z",
+    "shape": {},
+    "visualChanged": true,
+    "markers": [
+      6,
+      5
+    ],
+    "inputChanged": false,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "context": "EVALUATED",
+    "settingFlow": "renderer-only, no new request",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Rendered chart changed without recalculation."
+  },
+  {
+    "id": "SET-17.order_blocks.structure.history_start",
+    "evidence": "events-observations.json",
+    "default": "",
+    "applied": "2026-11-13T04:00",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T11:35:00.000Z",
+    "shape": {
+      "ob_formations": [
+        [
+          6,
+          "ACTIVE"
+        ],
+        [
+          4,
+          "ACTIVE"
+        ]
+      ],
+      "ob_revisions": [
+        [
+          15,
+          "FULLY_MITIGATED"
+        ],
+        [
+          10,
+          "FULLY_MITIGATED"
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      6,
+      4
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [],
+    "context": "EVALUATED",
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.candle_range_theory.crt.max_age",
+    "evidence": "crt-observations.json",
+    "default": "96",
+    "applied": "1",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:40:00.000Z",
+    "shape": {
+      "crt_sweeps": [
+        [
+          1,
+          "LOW_SWEPT_RECLAIMED"
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "crt_revisions": [
+        [
+          0,
+          null
+        ],
+        [
+          1,
+          "EXPIRED"
+        ]
+      ],
+      "current_crt": [
+        [
+          1,
+          null
+        ],
+        [
+          0,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      1,
+      1
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [
+      "UNVERIFIED_MARKET_SCHEDULE"
+    ],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.candle_range_theory.crt.candidate_age",
+    "evidence": "transitions-observations.json",
+    "default": "3",
+    "applied": "1",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:40:00.000Z",
+    "shape": {
+      "crt_revisions": [
+        [
+          0,
+          null
+        ],
+        [
+          1,
+          "EXPIRED"
+        ]
+      ],
+      "current_crt": [
+        [
+          1,
+          null
+        ],
+        [
+          0,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      1,
+      2
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [
+      "UNVERIFIED_MARKET_SCHEDULE"
+    ],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.candle_range_theory.crt.min_penetration",
+    "evidence": "crt-observations.json",
+    "default": "0",
+    "applied": "0.001",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:40:00.000Z",
+    "shape": {
+      "crt_sweeps": [
+        [
+          1,
+          "LOW_SWEPT_RECLAIMED"
+        ],
+        [
+          0,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      1,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [
+      "UNVERIFIED_MARKET_SCHEDULE"
+    ],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.candle_range_theory.crt.min_reclaim",
+    "evidence": "crt-observations.json",
+    "default": "0",
+    "applied": "0.001",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:40:00.000Z",
+    "shape": {
+      "crt_sweeps": [
+        [
+          1,
+          "LOW_SWEPT_RECLAIMED"
+        ],
+        [
+          1,
+          "LOW_SWEEP_CANDIDATE"
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      1,
+      1
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [
+      "UNVERIFIED_MARKET_SCHEDULE"
+    ],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.candle_range_theory.crt.invalidate",
+    "evidence": "transitions-observations.json",
+    "default": "sweep_extreme",
+    "applied": "none",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T10:45:00.000Z",
+    "shape": {
+      "crt_revisions": [
+        [
+          1,
+          "INVALIDATED"
+        ],
+        [
+          1,
+          "LOW_SWEPT_RECLAIMED"
+        ]
+      ],
+      "current_crt": [
+        [
+          0,
+          null
+        ],
+        [
+          1,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      2,
+      2
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [
+      "UNVERIFIED_MARKET_SCHEDULE"
+    ],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.candle_range_theory.crt.include_context",
+    "evidence": "crt-observations.json",
+    "default": false,
+    "applied": true,
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:40:00.000Z",
+    "shape": {},
+    "visualChanged": false,
+    "markers": [
+      1,
+      1
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [
+      "UNVERIFIED_MARKET_SCHEDULE"
+    ],
+    "context": "DEPENDENCY_UNAVAILABLE",
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.candle_range_theory.contextPolicy",
+    "evidence": "crt-observations.json",
+    "default": "independent",
+    "applied": "shared",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:40:00.000Z",
+    "shape": {},
+    "visualChanged": false,
+    "markers": [
+      1,
+      1
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [
+      "UNVERIFIED_MARKET_SCHEDULE"
+    ],
+    "context": "DEPENDENCY_UNAVAILABLE",
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.candle_range_theory.crtVisibility.low",
+    "evidence": "crt-observations.json",
+    "default": true,
+    "applied": false,
+    "requests": 0,
+    "status": 200,
+    "cutoff": "2026-11-13T09:40:00.000Z",
+    "shape": {},
+    "visualChanged": true,
+    "markers": [
+      1,
+      0
+    ],
+    "inputChanged": false,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [
+      "UNVERIFIED_MARKET_SCHEDULE"
+    ],
+    "context": "DEPENDENCY_UNAVAILABLE",
+    "settingFlow": "renderer-only, no new request",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Rendered chart changed without recalculation."
+  },
+  {
+    "id": "SET-17.candle_range_theory.crt.history_start",
+    "evidence": "crt-observations.json",
+    "default": "",
+    "applied": "2026-11-13T00:00",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:40:00.000Z",
+    "shape": {},
+    "visualChanged": false,
+    "markers": [
+      1,
+      1
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [
+      "UNVERIFIED_MARKET_SCHEDULE"
+    ],
+    "context": "DEPENDENCY_UNAVAILABLE",
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.candle_range_theory.crt.reference_mode",
+    "evidence": "crt-observations.json",
+    "default": "aggregated",
+    "applied": "native",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T09:40:00.000Z",
+    "shape": {
+      "crt_formations": [
+        [
+          1,
+          "ACTIVE"
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "crt_sweeps": [
+        [
+          1,
+          "LOW_SWEPT_RECLAIMED"
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "current_crt": [
+        [
+          1,
+          null
+        ],
+        [
+          0,
+          null
+        ]
+      ],
+      "warnings": [
+        [
+          1,
+          null
+        ],
+        [
+          2,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      1,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": false,
+    "continuityChanged": false,
+    "warnings": [
+      "REFERENCE_ABSENT",
+      "UNVERIFIED_MARKET_SCHEDULE"
+    ],
+    "context": "DEPENDENCY_UNAVAILABLE",
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.session_asia.session.timezone",
+    "evidence": "session-final-observations.json",
+    "default": "Asia/Tokyo",
+    "applied": "UTC",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T16:30:00.000Z",
+    "shape": {},
+    "visualChanged": true,
+    "markers": [
+      0,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": true,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.session_asia.session.start",
+    "evidence": "session-final-observations.json",
+    "default": "09:00",
+    "applied": "11:00",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T16:30:00.000Z",
+    "shape": {},
+    "visualChanged": false,
+    "markers": [
+      0,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": true,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.session_asia.session.end",
+    "evidence": "session-final-observations.json",
+    "default": "18:00",
+    "applied": "17:00",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T16:30:00.000Z",
+    "shape": {},
+    "visualChanged": false,
+    "markers": [
+      0,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": true,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.session_london.session.timezone",
+    "evidence": "session-final-observations.json",
+    "default": "Europe/London",
+    "applied": "Asia/Tokyo",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T16:30:00.000Z",
+    "shape": {
+      "warnings": [
+        [
+          0,
+          null
+        ],
+        [
+          1,
+          null
+        ]
+      ]
+    },
+    "visualChanged": true,
+    "markers": [
+      0,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": true,
+    "continuityChanged": false,
+    "warnings": [
+      "INCOMPLETE_RANGE_COVERAGE"
+    ],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.session_london.session.start",
+    "evidence": "session-final-observations.json",
+    "default": "08:00",
+    "applied": "10:00",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T16:30:00.000Z",
+    "shape": {},
+    "visualChanged": true,
+    "markers": [
+      0,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": true,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.session_london.session.end",
+    "evidence": "session-final-observations.json",
+    "default": "17:00",
+    "applied": "15:00",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T16:30:00.000Z",
+    "shape": {},
+    "visualChanged": true,
+    "markers": [
+      0,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": true,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.session_new_york.session.timezone",
+    "evidence": "session-final-observations.json",
+    "default": "America/New_York",
+    "applied": "UTC",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T16:30:00.000Z",
+    "shape": {},
+    "visualChanged": true,
+    "markers": [
+      0,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": true,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.session_new_york.session.start",
+    "evidence": "session-final-observations.json",
+    "default": "08:00",
+    "applied": "10:00",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T16:30:00.000Z",
+    "shape": {},
+    "visualChanged": true,
+    "markers": [
+      0,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": true,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-17.session_new_york.session.end",
+    "evidence": "session-final-observations.json",
+    "default": "17:00",
+    "applied": "11:00",
+    "requests": 1,
+    "status": 200,
+    "cutoff": "2026-11-13T16:30:00.000Z",
+    "shape": {},
+    "visualChanged": true,
+    "markers": [
+      0,
+      0
+    ],
+    "inputChanged": true,
+    "levelSeriesChanged": true,
+    "continuityChanged": false,
+    "warnings": [],
+    "settingFlow": "request updated",
+    "coverage": "runtime exercised",
+    "behavior": "pass",
+    "reason": "Live parameter and downstream observation changed. Samples do not establish the full rule."
+  },
+  {
+    "id": "SET-16.indicator",
+    "evidence": "scoping-retest-observations.json",
+    "default": "none",
+    "applied": "EMA and SMA",
+    "coverage": "runtime exercised",
+    "initial": [
+      [
+        [
+          "EMA",
+          594,
+          1.0972531372668237
+        ]
+      ],
+      [
+        [
+          "SMA",
+          592,
+          1.3146766666666667
+        ]
+      ]
+    ],
+    "reopened": [
+      [
+        [
+          "EMA",
+          594,
+          1.0972531372668237
+        ]
+      ],
+      [
+        [
+          "SMA",
+          592,
+          1.3146766666666667
+        ]
+      ]
+    ],
+    "behavior": "pass",
+    "reason": "Independent browser preferences and settled plots were checked during and after reload."
+  },
+  {
+    "id": "SET-16.indicator-period",
+    "evidence": "scoping-retest-observations.json",
+    "default": "Blank (catalog default)",
+    "applied": "7 and 9",
+    "coverage": "runtime exercised",
+    "initial": [
+      [
+        [
+          "EMA",
+          594,
+          1.0972531372668237
+        ]
+      ],
+      [
+        [
+          "SMA",
+          592,
+          1.3146766666666667
+        ]
+      ]
+    ],
+    "reopened": [
+      [
+        [
+          "EMA",
+          594,
+          1.0972531372668237
+        ]
+      ],
+      [
+        [
+          "SMA",
+          592,
+          1.3146766666666667
+        ]
+      ]
+    ],
+    "behavior": "pass",
+    "reason": "Independent browser preferences and settled plots were checked during and after reload."
+  }
+]

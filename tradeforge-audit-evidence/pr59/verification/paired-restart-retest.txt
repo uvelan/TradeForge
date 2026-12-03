@@ -1,0 +1,67 @@
+
+> e2e
+> playwright test --config playwright.comparison.config.ts --retries=0 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-uo4nqcpy
+
+[WebServer] INFO:     Started server process [19480]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8515 (Press CTRL+C to quit)
+[WebServer] (node:28440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:8864) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 comparison-e2e\recorded-pair.spec.ts:14:1 › verified local M5 comparison follows the selected instruments and frozen cutoff (28.4s)
+
+
+  1) comparison-e2e\recorded-pair.spec.ts:14:1 › verified local M5 comparison follows the selected instruments and frozen cutoff 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('button', { name: 'Record chart lesson' })
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('button', { name: 'Record chart lesson' }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Record chart lesson' })
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      165 |   const originalPng=Buffer.from(response.request().postDataJSON().png,'base64');
+      166 |   expect(await (await request.get('/research/api/chart-snapshots/'+captured.id+'/image')).body()).toEqual(originalPng);
+    > 167 |   await expect(page.getByRole('button',{name:'Record chart lesson'})).toHaveCount(0);
+          |                                                                       ^
+      168 |   await click('Signal Explorer');
+      169 |   const feedFor=(symbol:SymbolName)=>({source,symbol,feed_id:feed,price_basis:'BID',dataset_id:refs[symbol].partition.id});
+      170 |   const detected=await request.post('/research/api/indicators/smt',{data:{timeframe:'M5',primary:refs.EURUSD.bars,
+        at K:\Projects\TradeForge\frontend\comparison-e2e\recorded-pair.spec.ts:167:71
+
+    Error Context: C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-uo4nqcpy\recorded-pair-verified-loc-7b04b-struments-and-frozen-cutoff\error-context.md
+
+  1 failed
+    comparison-e2e\recorded-pair.spec.ts:14:1 › verified local M5 comparison follows the selected instruments and frozen cutoff 
+Traceback (most recent call last):
+  File "K:\Projects\TradeForge\tradeforge-audit-evidence\coordinator\run_journey.py", line 22, in <module>
+    runpy.run_module(module, run_name="__main__")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 234, in run_module
+  File "<frozen runpy>", line 88, in _run_code
+  File "K:\Projects\TradeForge\scripts\verify_paired_snapshot_restart.py", line 34, in <module>
+    main()
+    ~~~~^^
+  File "K:\Projects\TradeForge\scripts\verify_paired_snapshot_restart.py", line 22, in main
+    subprocess.run([npm, "run", "e2e", "--", "--config", "playwright.comparison.config.ts", "--retries=0"],
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   cwd=frontend, env={**env, "TRADEFORGE_PAIR_REOPEN": phase}, check=True)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\Projects\TradeForge\tradeforge-audit-evidence\coordinator\run_journey.py", line 18, in isolated_run
+    return original_run(args, *pos, **kw)
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Program Files\\nodejs\\npm.cmd', 'run', 'e2e', '--', '--config', 'playwright.comparison.config.ts', '--retries=0', '--output', 'C:\\Users\\Uday\\AppData\\Local\\Temp\\tradeforge-audit-browser-results-uo4nqcpy']' returned non-zero exit status 1.

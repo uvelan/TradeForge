@@ -1,0 +1,208 @@
+
+> e2e
+> playwright test --shard=1/3 --timeout=75000 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-1-4481 --reporter=list
+
+[WebServer] INFO:     Started server process [12724]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8481 (Press CTRL+C to quit)
+[WebServer] (node:3036) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 53 tests using 1 worker, shard 1 of 3
+
+(node:19776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 e2e\archive-replay.spec.ts:64:1 › completed London range rewinds its high to the original unswept price (27.8s)
+  x   2 e2e\archive-replay.spec.ts:78:1 › inspects and restores the selected frozen candle without exposing out-of-cutoff bars (19.7s)
+(node:13208) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  3 e2e\archive-replay.spec.ts:160:1 › discards an old capture after the operator leaves and returns to the same scope (11.0s)
+  ok  4 e2e\archive-replay.spec.ts:194:1 › reports existing analysis limits without submitting out-of-bounds overlays (9.7s)
+  ok  5 e2e\archive-replay.spec.ts:240:1 › duplicate frozen markets share revisions while selection, undo and late candle visibility stay with the pane (16.0s)
+  ok  6 e2e\archive-replay.spec.ts:310:1 › inspects the comparison candle without targeting another pane’s drawing book (10.7s)
+  ok  7 e2e\archive-replay.spec.ts:328:1 › workspace surfaces preserve the cutoff and never publish a drawing or decision on inspection (9.8s)
+  ok  8 e2e\archive-replay.spec.ts:386:3 › decision response belongs to its submitted draft: other decision (16.6s)
+  ok  9 e2e\archive-replay.spec.ts:386:3 › decision response belongs to its submitted draft: late rejection (17.5s)
+  ok 10 e2e\archive-replay.spec.ts:386:3 › decision response belongs to its submitted draft: same draft edit (14.8s)
+  ok 11 e2e\archive-replay.spec.ts:427:1 › numbered H1 decision keeps its own feed and basis (23.2s)
+  ok 12 e2e\archive-replay.spec.ts:444:3 › journal read recovers in place with entries (16.0s)
+  ok 13 e2e\archive-replay.spec.ts:444:3 › journal read recovers in place empty (10.1s)
+Phone plot settled 390 { host: 381, axis: 381, scale: 64, viewport: 390 } { x: 173.84615384615387, y: 475.3534545454538 }
+  ok 14 e2e\archive-replay.spec.ts:470:3 › phone chart bounds from 390 (13.4s)
+Phone plot settled 1280 { host: 381, axis: 381, scale: 64, viewport: 390 } { x: 173.84615384615384, y: 679.3534545454538 }
+  ok 15 e2e\archive-replay.spec.ts:470:3 › phone chart bounds from 1280 (10.7s)
+  ok 16 e2e\archive-replay.spec.ts:506:1 › primary decision levels cancel without writes and seed all three graphical prices (18.6s)
+  ok 17 e2e\archive-replay.spec.ts:541:1 › elapsed market clock waits through closures and releases coincident cutoffs together (8.8s)
+  ok 18 e2e\arrival-capture.spec.ts:3:1 › data library controls capture and labels frozen recorded readiness (8.4s)
+  ok 19 e2e\chart-capture-context.spec.ts:4:3 › chart evidence ignores a pending response after a timeframe change (10.5s)
+  ok 20 e2e\chart-capture-context.spec.ts:4:3 › chart evidence ignores a pending response after a same-key return change (11.5s)
+  ok 21 e2e\chart-capture-context.spec.ts:4:3 › chart evidence ignores a pending response after a source change (5.7s)
+  ok 22 e2e\chart-capture-context.spec.ts:4:3 › chart evidence ignores a pending response after a comparison error change (10.0s)
+  ok 23 e2e\chart-capture-context.spec.ts:4:3 › chart evidence ignores a pending response after a out-of-order change (8.3s)
+  ok 24 e2e\chart-capture-context.spec.ts:4:3 › chart evidence ignores a pending response after a replay cutoff change (16.6s)
+  ok 25 e2e\chart-capture-context.spec.ts:126:1 › returning to a pending comparison cannot save the older loaded pane (14.8s)
+  x  26 e2e\chart-workspace.spec.ts:29:1 › 100 StrictMode chart navigation cycles (59.7s)
+(node:13492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 27 e2e\chart-workspace.spec.ts:98:1 › resource oracle detects a deliberately retained chart subscription (15.0s)
+  ok 28 e2e\chart-workspace.spec.ts:105:1 › panel preferences, drawing geometry and linked charts (41.2s)
+  ok 29 e2e\chart-workspace.spec.ts:190:1 › invalid stored arrangement recovers (8.8s)
+  ok 30 e2e\fib-and-ray.spec.ts:52:1 › completes ray and Fibonacci retracement workflows with labels, drag, lock, undo/redo, persistence, and zero stale writes (36.7s)
+  ok 31 e2e\forex-workspace.spec.ts:3:1 › Forex workspace compares UTC M5 pivot opens and reports missing peer evidence (20.0s)
+  ok 32 e2e\h1-range.spec.ts:21:1 › navigates sparse H1 capture dates and clears out-of-range pane choices on rewind (12.7s)
+  ok 33 e2e\indicator-engine.spec.ts:31:1 › multiple canonical indicators persist, update panes and clean up on remount (20.4s)
+  ok 34 e2e\indicator-engine.spec.ts:73:1 › replay submits only closed evidence within the visible cutoff (8.4s)
+  ok 35 e2e\indicator-engine.spec.ts:96:1 › a session overlay exposes provisional and completed backend values (14.2s)
+  ok 36 e2e\indicator-engine.spec.ts:112:1 › previous week requests a bounded M5 reference beyond chart history (9.3s)
+  ok 37 e2e\indicator-engine.spec.ts:128:1 › the terminal distinguishes a complete forex week from missing open-market coverage (10.0s)
+  x  38 e2e\indicator-engine.spec.ts:163:1 › structure replay paints CHOCH at the confirming step and removes it on rewind (15.8s)
+(node:3288) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 39 e2e\indicator-engine.spec.ts:228:1 › a pending market structure result stays tied to the original chart scope (8.5s)
+  ok 40 e2e\indicator-engine.spec.ts:258:1 › older structure pages are bounded and leave the latest chart and state intact (9.5s)
+  ok 41 e2e\indicator-engine.spec.ts:302:1 › calendar structure confirms a real reopening BOS and removes it on replay rewind (9.2s)
+  ok 42 e2e\indicator-engine.spec.ts:339:1 › liquidity replay exposes the sweep only after its closed evidence and keeps it inspectable (7.2s)
+  ok 43 e2e\indicator-engine.spec.ts:380:1 › a pending Liquidity request cannot replace another instrument or timeframe (6.9s)
+  ok 44 e2e\indicator-engine.spec.ts:380:1 › a pending FVG request cannot replace another instrument or timeframe (8.2s)
+  ok 45 e2e\indicator-engine.spec.ts:380:1 › a pending Order block request cannot replace another instrument or timeframe (8.6s)
+  ok 46 e2e\indicator-engine.spec.ts:380:1 › a pending CRT request cannot replace another instrument or timeframe (6.6s)
+  ok 47 e2e\indicator-engine.spec.ts:408:1 › FVG paints a causal zone and updates its remaining depth during replay (8.6s)
+  ok 48 e2e\indicator-engine.spec.ts:453:1 › FVG selection survives a rolling MT5 refresh and drops corrected evidence (12.9s)
+  ok 49 e2e\indicator-engine.spec.ts:501:1 › order block appears at BOS availability and rewinds independently of FVG and liquidity (8.6s)
+  ok 50 e2e\indicator-engine.spec.ts:554:1 › CRT delays the H1 range, excludes a straddling sweep and rewinds cleanly (9.4s)
+  ok 51 e2e\indicator-engine.spec.ts:612:1 › shared context follows chart structure settings and visibility changes send no request (5.6s)
+  ok 52 e2e\indicator-engine.spec.ts:669:1 › strict FVG timing exposes a straddling replay observation and rewinds (7.8s)
+  ok 53 e2e\indicator-engine.spec.ts:711:1 › flat M5 CCI renders exact zero on the real indicator response (3.9s)
+
+
+  1) e2e\archive-replay.spec.ts:78:1 › inspects and restores the selected frozen candle without exposing out-of-cutoff bars 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('region', { name: 'Primary chart', exact: true }).getByLabel('Chart data')
+    Expected substring: "1.14010"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('region', { name: 'Primary chart', exact: true }).getByLabel('Chart data') with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Primary chart', exact: true }).getByLabel('Chart data')
+
+
+      138 |   await expect(selected).toContainText('The selected candle is beyond the replay cutoff.');
+      139 |   await expect(selected.getByLabel('Selected candle OHLC')).toHaveCount(0);
+    > 140 |   await expect(page.getByRole('region',{name:'Primary chart',exact:true}).getByLabel('Chart data')).toContainText('1.14010');
+          |                                                                                                     ^
+      141 |   await controls.getByRole('button',{name:'Save replay position'}).press('Enter');
+      142 |   await expect(controls.getByText('Replay position saved')).toBeVisible();
+      143 |
+        at K:\Projects\TradeForge\frontend\e2e\archive-replay.spec.ts:140:101
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-1-4481\archive-replay-inspects-an-b0b6c-exposing-out-of-cutoff-bars\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-1-4481\archive-replay-inspects-an-b0b6c-exposing-out-of-cutoff-bars\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-1-4481\archive-replay-inspects-an-b0b6c-exposing-out-of-cutoff-bars\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-1-4481\archive-replay-inspects-an-b0b6c-exposing-out-of-cutoff-bars\trace.zip
+    Usage:
+
+        npx playwright show-trace C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-1-4481\archive-replay-inspects-an-b0b6c-exposing-out-of-cutoff-bars\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e\chart-workspace.spec.ts:29:1 › 100 StrictMode chart navigation cycles ─────────────────────
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('.terminal-chart-columns .chart-input')
+    Expected: 4
+    Received: 3
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('.terminal-chart-columns .chart-input') with timeout 5000ms
+      - waiting for locator('.terminal-chart-columns .chart-input')
+        6 × locator resolved to 0 elements
+          - unexpected value "0"
+        - locator resolved to 1 element
+        - unexpected value "1"
+        - locator resolved to 3 elements
+        - unexpected value "3"
+
+
+      77 |     await expect.poll(()=>counts(page)).toEqual(empty);
+      78 |     await nav(page,'Market Terminal');
+    > 79 |     await expect(page.locator('.terminal-chart-columns .chart-input')).toHaveCount(n);
+         |                                                                        ^
+      80 |     await expect.poll(()=>counts(page)).toEqual(baseline[n]);
+      81 |     if(cycle===4){
+      82 |       release.resolve();await delivered.promise;
+        at K:\Projects\TradeForge\frontend\e2e\chart-workspace.spec.ts:79:72
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-1-4481\chart-workspace-100-StrictMode-chart-navigation-cycles\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-1-4481\chart-workspace-100-StrictMode-chart-navigation-cycles\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-1-4481\chart-workspace-100-StrictMode-chart-navigation-cycles\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-1-4481\chart-workspace-100-StrictMode-chart-navigation-cycles\trace.zip
+    Usage:
+
+        npx playwright show-trace C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-1-4481\chart-workspace-100-StrictMode-chart-navigation-cycles\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) e2e\indicator-engine.spec.ts:163:1 › structure replay paints CHOCH at the confirming step and removes it on rewind 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected value: "BOS"
+    Received array: []
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      201 |   const rendered=()=>page.locator(primary+" canvas").evaluateAll(canvases=>canvases.flatMap(canvas=>
+      202 |     (window as unknown as {readStructure:(node:HTMLCanvasElement)=>string[]}).readStructure(canvas as HTMLCanvasElement)));
+    > 203 |   await expect.poll(rendered).toContain("BOS");
+          |                               ^
+      204 |   expect(await rendered()).not.toContain("CHOCH");
+      205 |   await page.locator(primary).scrollIntoViewIfNeeded();
+      206 |   await page.screenshot({path:info.outputPath("structure-before-choch.png")});
+        at K:\Projects\TradeForge\frontend\e2e\indicator-engine.spec.ts:203:31
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-1-4481\indicator-engine-structure-f585c-ep-and-removes-it-on-rewind\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-1-4481\indicator-engine-structure-f585c-ep-and-removes-it-on-rewind\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-1-4481\indicator-engine-structure-f585c-ep-and-removes-it-on-rewind\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-1-4481\indicator-engine-structure-f585c-ep-and-removes-it-on-rewind\trace.zip
+    Usage:
+
+        npx playwright show-trace C:\Users\Uday\AppData\Local\Temp\tradeforge-fix-final-1-4481\indicator-engine-structure-f585c-ep-and-removes-it-on-rewind\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    e2e\archive-replay.spec.ts:78:1 › inspects and restores the selected frozen candle without exposing out-of-cutoff bars 
+    e2e\chart-workspace.spec.ts:29:1 › 100 StrictMode chart navigation cycles ──────────────────────
+    e2e\indicator-engine.spec.ts:163:1 › structure replay paints CHOCH at the confirming step and removes it on rewind 
+  50 passed (14.0m)

@@ -1,0 +1,9 @@
+
+ RUN  v5.1.0 K:/Projects/TradeForge/frontend
+
+
+ Test Files  2 passed (2)
+      Tests  19 passed (19)
+   Start at  11:51:01
+   Duration  1.79s (import 55%, transform 32%, tests 10%, worker 2%, environment 1%)
+

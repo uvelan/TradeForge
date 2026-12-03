@@ -1,3 +1,4 @@
+import { drawingLayer, selectedDrawing } from './drawing-layers.mjs';
 import {writeFile} from "node:fs/promises";
 import {expect,test,type Page} from "@playwright/test";
 
@@ -116,7 +117,7 @@ async function setup(page:Page,kind:string,points:number[][],withEma=false,frame
   await clickAt(page,x,y);
   const created=await saved(response);
   const item=created.items.at(-1)!;
-  await expect(page.getByLabel("Select drawing")).toHaveValue(item.id);
+  await expect(selectedDrawing(page)).toHaveAttribute("data-drawing-id", item.id);
   return {created,item};
 }
 function itemAt(version:Scene,id:string){return version.items.find(item=>item.id===id)!;}
@@ -129,9 +130,9 @@ function immutableFields(drawing:Drawing){
 test("select, move and resize a trendline; reload and undo/redo exact revisions",async ({page},info)=>{
   const {created,item}=await setup(page,"trend",[[.39,.37],[.64,.58]]);
   await clickAt(page,.75,.81);
-  await expect(page.getByLabel("Select drawing")).toHaveValue("");
+  await expect(selectedDrawing(page)).toHaveCount(0);
   await clickStroke(page);
-  await expect(page.getByLabel("Select drawing")).toHaveValue(item.id);
+  await expect(selectedDrawing(page)).toHaveAttribute("data-drawing-id", item.id);
   let position=await handles(page,2);
   const start=midpoint(...position as [Point,Point]);
   await page.mouse.move(start.x,start.y);await page.mouse.down();
@@ -173,7 +174,7 @@ test("select, move and resize a trendline; reload and undo/redo exact revisions"
   await writeFile(info.outputPath("persisted-trendline.json"),JSON.stringify({before:created,after:previous},null,2)+"\n");
   await page.reload();
   await expect(page.getByLabel("Drawing tool", {exact:true})).toBeVisible();
-  await expect(page.getByLabel("Select drawing").locator('option[value="'+item.id+'"]')).toHaveCount(1);
+  await expect(drawingLayer(page, item.id)).toHaveCount(1);
   expect(await scene(page)).toEqual(previous);
 });
 
@@ -257,7 +258,7 @@ test("overlapping strokes prefer the later item; locked and hidden drawings cann
   const doubled=await saved(duplicate),top=doubled.items.at(-1)!;
   await clickAt(page,.77,.15);
   await clickStroke(page);
-  await expect(page.getByLabel("Select drawing")).toHaveValue(top.id);
+  await expect(selectedDrawing(page)).toHaveAttribute("data-drawing-id", top.id);
 
   const lock=posted(page);
   await page.getByRole("button",{name:"Lock",exact:true}).click();
@@ -271,7 +272,7 @@ test("overlapping strokes prefer the later item; locked and hidden drawings cann
   expect(itemAt(hidden,top.id).visible).toBe(false);
   await clickAt(page,.77,.15);
   await clickStroke(page);
-  await expect(page.getByLabel("Select drawing")).toHaveValue(item.id);
+  await expect(selectedDrawing(page)).toHaveAttribute("data-drawing-id", item.id);
   expect(await scene(page)).toEqual(hidden);
 });
 
@@ -342,7 +343,7 @@ test("a real 409 blocks further edits and reload preserves the competing drawing
   await page.screenshot({path:info.outputPath("conflict.png")});
   await page.getByRole("button",{name:"Reload drawings"}).click();
   await expect(page.getByRole("button",{name:"Draw",exact:true})).toBeEnabled();
-  await expect(page.getByLabel("Select drawing").locator('option[value="'+item.id+'"]')).toContainText("Competing edit");
+  await expect(drawingLayer(page, item.id)).toContainText("Competing edit");
   expect(await scene(page)).toEqual(remote);
 });
 

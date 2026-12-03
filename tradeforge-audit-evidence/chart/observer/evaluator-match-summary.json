@@ -1,0 +1,26 @@
+{
+  "macd-P5": {
+    "cutoffs": 1,
+    "markers": 0,
+    "comparedTails": 0,
+    "lineCounts": 3
+  },
+  "keltner-P5": {
+    "cutoffs": 2,
+    "markers": 0,
+    "comparedTails": 0,
+    "lineCounts": 6
+  },
+  "swings-P5": {
+    "cutoffs": 9,
+    "markers": 135,
+    "comparedTails": 72,
+    "lineCounts": 0
+  },
+  "swings-default": {
+    "cutoffs": 9,
+    "markers": 231,
+    "comparedTails": 72,
+    "lineCounts": 0
+  }
+}

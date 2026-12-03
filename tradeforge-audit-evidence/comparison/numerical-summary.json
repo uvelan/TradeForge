@@ -1,0 +1,175 @@
+{
+  "cases": {
+    "IND-SMA-P20": {
+      "pass": 14,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-SMA-P5": {
+      "pass": 14,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-EMA-P20": {
+      "pass": 14,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-EMA-P5": {
+      "pass": 14,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-WMA-P20": {
+      "pass": 14,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-WMA-P5": {
+      "pass": 14,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-BOLLINGER-P20": {
+      "pass": 42,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-BOLLINGER-P5": {
+      "pass": 42,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-DONCHIAN-P20": {
+      "pass": 28,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-DONCHIAN-P5": {
+      "pass": 28,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-RSI-P5": {
+      "pass": 14,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-RSI-P14": {
+      "pass": 14,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-ATR-P5": {
+      "pass": 14,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-ATR-P14": {
+      "pass": 14,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-MACD-P26": {
+      "pass": 42,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-MACD-P5": {
+      "pass": 42,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-SWINGS-P3": {
+      "pass": 32,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-SWINGS-P5": {
+      "pass": 32,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-ROC-P12": {
+      "pass": 14,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-ROC-P5": {
+      "pass": 14,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-NATR-P5": {
+      "pass": 14,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-NATR-P14": {
+      "pass": 14,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-ADX-P5": {
+      "pass": 42,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-ADX-P14": {
+      "pass": 42,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-STOCHASTIC-P5": {
+      "pass": 28,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-STOCHASTIC-P14": {
+      "pass": 28,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-STOCHRSI-P5": {
+      "pass": 28,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-STOCHRSI-P14": {
+      "pass": 28,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-CCI-P20": {
+      "pass": 14,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-CCI-P5": {
+      "pass": 14,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-KELTNER-P20": {
+      "pass": 42,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-KELTNER-P5": {
+      "pass": 42,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-SUPERTREND-P10": {
+      "pass": 14,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    },
+    "IND-SUPERTREND-P5": {
+      "pass": 14,
+      "fail": 0,
+      "missing_exact_cutoff": 0
+    }
+  },
+  "differences": []
+}

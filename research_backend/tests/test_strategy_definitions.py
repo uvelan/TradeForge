@@ -67,6 +67,23 @@ def ready_definition_v2(direction="bullish"):
     return data
 
 
+@pytest.mark.parametrize("version", [1, 2])
+def test_catalog_exposes_only_supported_strategy_literals(client, version):
+    producers = client.get(ROUTE+f"/capabilities?schema_version={version}").json()["indicators"]
+    fixed = {
+        "CRT": {"reference_frame": "H1", "reference_mode": "aggregated", "include_context": False, "history_bars": 2000},
+        "STRUCTURE": {"algorithm_version": 2, "history_bars": 2000},
+        "FVG": {"atr_multiple": 0.0, "history_bars": 2000},
+        "ORDER_BLOCK": {"include_context": False},
+        "SMT": {"relationship": "POSITIVE"},
+    }
+    for producer, fields in fixed.items():
+        for name, expected in fields.items():
+            field = producers[producer]["parameters"][name]
+            assert field["const"] == producers[producer]["defaults"][name] == expected
+            assert type(field["const"]) is type(expected)
+
+
 @pytest.mark.parametrize("direction,expected",[("bearish","HIGH_SWEPT_RECLAIMED"),("bullish","LOW_SWEPT_RECLAIMED")])
 def test_mirrored_template_resolves_pinned_scope_and_preserves_pending_settings(client,direction,expected):
     catalog = client.get(ROUTE+"/capabilities?schema_version=1").json()

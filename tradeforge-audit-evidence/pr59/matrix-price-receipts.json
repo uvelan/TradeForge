@@ -1,0 +1,446 @@
+{
+  "before": [
+    {
+      "fixture": "broker digits \u00b7 aligned closes",
+      "action": "Record Decision",
+      "quotes": {
+        "EURUSD.r": "1.12346",
+        "GBPUSD.r": "1.25120",
+        "USDJPY.r": "151.240"
+      },
+      "reference": "1.12346",
+      "entry": "1.12346",
+      "id": "TD-9CE0FF903D2F",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Primary close at 2026-07-06T09:10:00.000Z: EURUSD.r 1.12346. Closing bar opened at 2026-07-06T09:05:00.000Z. Knowledge cutoff 2026-07-06T09:10:00.000Z. EURUSD.r close availability unknown.",
+      "cutoffAtEveryStage": "2026-07-06T09:10:00.000Z",
+      "entries": {
+        "draft": "1.12346",
+        "posted": "1.12346",
+        "saved": "1.12346",
+        "restored": "1.12346"
+      }
+    },
+    {
+      "fixture": "broker digits \u00b7 aligned closes",
+      "action": "Commit to Trade Plan",
+      "quotes": {
+        "EURUSD.r": "1.12346",
+        "GBPUSD.r": "1.25120",
+        "USDJPY.r": "151.240"
+      },
+      "reference": "1.12346",
+      "entry": "1.12346",
+      "id": "TD-9DB60CADCE68",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Matched closes at 2026-07-06T09:10:00.000Z: EURUSD.r 1.12346, GBPUSD.r 1.25120. Closing bar opened at 2026-07-06T09:05:00.000Z. Knowledge cutoff 2026-07-06T09:10:00.000Z. EURUSD.r close availability unknown. GBPUSD.r close availability unknown. Return correlation unavailable. Checklist reviewed 0/5.",
+      "cutoffAtEveryStage": "2026-07-06T09:10:00.000Z",
+      "entries": {
+        "draft": "1.12346",
+        "posted": "1.12346",
+        "saved": "1.12346",
+        "restored": "1.12346"
+      }
+    },
+    {
+      "fixture": "broker digits",
+      "action": "Record Decision",
+      "quotes": {
+        "EURUSD.r": "1.12346",
+        "GBPUSD.r": "1.25120",
+        "USDJPY.r": "151.240"
+      },
+      "reference": "1.12346",
+      "entry": "1.12346",
+      "id": "TD-5AD6D19A38B1",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Primary close at 2026-07-06T09:15:00.000Z: EURUSD.r 1.12346. Closing bar opened at 2026-07-06T09:10:00.000Z. Knowledge cutoff 2026-07-06T09:15:00.000Z. EURUSD.r close availability unknown.",
+      "cutoffAtEveryStage": "2026-07-06T09:15:00.000Z",
+      "entries": {
+        "draft": "1.12346",
+        "posted": "1.12346",
+        "saved": "1.12346",
+        "restored": "1.12346"
+      }
+    },
+    {
+      "fixture": "broker digits",
+      "action": "Commit to Trade Plan",
+      "quotes": {
+        "EURUSD.r": "1.12346",
+        "GBPUSD.r": "1.25120",
+        "USDJPY.r": "151.240"
+      },
+      "reference": "1.12346",
+      "entry": "1.12346",
+      "id": "TD-F76F1402826B",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Matched closes at 2026-07-06T09:10:00.000Z: EURUSD.r 1.12346, GBPUSD.r 1.25120. Closing bar opened at 2026-07-06T09:05:00.000Z. Knowledge cutoff 2026-07-06T09:10:00.000Z. EURUSD.r close availability unknown. GBPUSD.r close availability unknown. Return correlation unavailable. Checklist reviewed 0/5.",
+      "cutoffAtEveryStage": "2026-07-06T09:10:00.000Z",
+      "entries": {
+        "draft": "1.12346",
+        "posted": "1.12346",
+        "saved": "1.12346",
+        "restored": "1.12346"
+      }
+    },
+    {
+      "fixture": "conventional digits",
+      "action": "Record Decision",
+      "quotes": {
+        "EURUSD": "1.12350",
+        "GBPUSD": "1.25120",
+        "USDJPY": "151.240"
+      },
+      "reference": "1.12340",
+      "entry": "1.12350",
+      "id": "TD-C296584CF6FB",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Primary close at 2026-07-06T09:15:00.000Z: EURUSD 1.12350. Closing bar opened at 2026-07-06T09:10:00.000Z. Knowledge cutoff 2026-07-06T09:15:00.000Z. EURUSD close availability unknown.",
+      "cutoffAtEveryStage": "2026-07-06T09:15:00.000Z",
+      "entries": {
+        "draft": "1.12350",
+        "posted": "1.12350",
+        "saved": "1.12350",
+        "restored": "1.12350"
+      }
+    },
+    {
+      "fixture": "conventional digits",
+      "action": "Commit to Trade Plan",
+      "quotes": {
+        "EURUSD": "1.12350",
+        "GBPUSD": "1.25120",
+        "USDJPY": "151.240"
+      },
+      "reference": "1.12340",
+      "entry": "1.12340",
+      "id": "TD-F1635F5D7162",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Matched closes at 2026-07-06T09:10:00.000Z: EURUSD 1.12340, GBPUSD 1.25120. Closing bar opened at 2026-07-06T09:05:00.000Z. Knowledge cutoff 2026-07-06T09:10:00.000Z. EURUSD close availability unknown. GBPUSD close availability unknown. Return correlation unavailable. Checklist reviewed 0/5.",
+      "cutoffAtEveryStage": "2026-07-06T09:10:00.000Z",
+      "entries": {
+        "draft": "1.12340",
+        "posted": "1.12340",
+        "saved": "1.12340",
+        "restored": "1.12340"
+      }
+    },
+    {
+      "fixture": "failed symbol discovery",
+      "action": "Record Decision",
+      "quotes": {
+        "EURUSD": "1.12346",
+        "GBPUSD": "1.25120",
+        "USDJPY": "151.240"
+      },
+      "reference": "1.12346",
+      "entry": "1.12346",
+      "id": "TD-7F761BB06644",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Primary close at 2026-07-06T09:15:00.000Z: EURUSD 1.12346. Closing bar opened at 2026-07-06T09:10:00.000Z. Knowledge cutoff 2026-07-06T09:15:00.000Z. EURUSD close availability unknown.",
+      "cutoffAtEveryStage": "2026-07-06T09:15:00.000Z",
+      "entries": {
+        "draft": "1.12346",
+        "posted": "1.12346",
+        "saved": "1.12346",
+        "restored": "1.12346"
+      }
+    },
+    {
+      "fixture": "failed symbol discovery",
+      "action": "Commit to Trade Plan",
+      "quotes": {
+        "EURUSD": "1.12346",
+        "GBPUSD": "1.25120",
+        "USDJPY": "151.240"
+      },
+      "reference": "1.12346",
+      "entry": "1.12346",
+      "id": "TD-787C17A0F760",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Matched closes at 2026-07-06T09:10:00.000Z: EURUSD 1.12346, GBPUSD 1.25120. Closing bar opened at 2026-07-06T09:05:00.000Z. Knowledge cutoff 2026-07-06T09:10:00.000Z. EURUSD close availability unknown. GBPUSD close availability unknown. Return correlation unavailable. Checklist reviewed 0/5.",
+      "cutoffAtEveryStage": "2026-07-06T09:10:00.000Z",
+      "entries": {
+        "draft": "1.12346",
+        "posted": "1.12346",
+        "saved": "1.12346",
+        "restored": "1.12346"
+      }
+    },
+    {
+      "fixture": "inconsistent broker digits",
+      "action": "Record Decision",
+      "quotes": {
+        "EURUSD.r": "1.12346",
+        "GBPUSD.r": "1.25120",
+        "USDJPY.r": "151.240"
+      },
+      "reference": "1.12346",
+      "entry": "1.12346",
+      "id": "TD-F3EDBE0E4176",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Primary close at 2026-07-06T09:15:00.000Z: EURUSD.r 1.12346. Closing bar opened at 2026-07-06T09:10:00.000Z. Knowledge cutoff 2026-07-06T09:15:00.000Z. EURUSD.r close availability unknown.",
+      "cutoffAtEveryStage": "2026-07-06T09:15:00.000Z",
+      "entries": {
+        "draft": "1.12346",
+        "posted": "1.12346",
+        "saved": "1.12346",
+        "restored": "1.12346"
+      }
+    },
+    {
+      "fixture": "inconsistent broker digits",
+      "action": "Commit to Trade Plan",
+      "quotes": {
+        "EURUSD.r": "1.12346",
+        "GBPUSD.r": "1.25120",
+        "USDJPY.r": "151.240"
+      },
+      "reference": "1.12346",
+      "entry": "1.12346",
+      "id": "TD-C871995A5981",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Matched closes at 2026-07-06T09:10:00.000Z: EURUSD.r 1.12346, GBPUSD.r 1.25120. Closing bar opened at 2026-07-06T09:05:00.000Z. Knowledge cutoff 2026-07-06T09:10:00.000Z. EURUSD.r close availability unknown. GBPUSD.r close availability unknown. Return correlation unavailable. Checklist reviewed 0/5.",
+      "cutoffAtEveryStage": "2026-07-06T09:10:00.000Z",
+      "entries": {
+        "draft": "1.12346",
+        "posted": "1.12346",
+        "saved": "1.12346",
+        "restored": "1.12346"
+      }
+    }
+  ],
+  "after": [
+    {
+      "fixture": "broker digits \u00b7 aligned closes",
+      "action": "Record Decision",
+      "quotes": {
+        "EURUSD.r": "1.123456",
+        "GBPUSD.r": "1.2512",
+        "USDJPY.r": "151.24"
+      },
+      "reference": "1.123456",
+      "entry": "1.123456",
+      "id": "TD-1A80F9C4E363",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Primary close at 2026-07-06T09:10:00.000Z: EURUSD.r 1.123456. Closing bar opened at 2026-07-06T09:05:00.000Z. Knowledge cutoff 2026-07-06T09:10:00.000Z. EURUSD.r close availability unknown.",
+      "cutoffAtEveryStage": "2026-07-06T09:10:00.000Z",
+      "entries": {
+        "draft": "1.123456",
+        "posted": "1.123456",
+        "saved": "1.123456",
+        "restored": "1.123456"
+      }
+    },
+    {
+      "fixture": "broker digits \u00b7 aligned closes",
+      "action": "Commit to Trade Plan",
+      "quotes": {
+        "EURUSD.r": "1.123456",
+        "GBPUSD.r": "1.2512",
+        "USDJPY.r": "151.24"
+      },
+      "reference": "1.123456",
+      "entry": "1.123456",
+      "id": "TD-4176C191AD98",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Matched closes at 2026-07-06T09:10:00.000Z: EURUSD.r 1.123456, GBPUSD.r 1.2512. Closing bar opened at 2026-07-06T09:05:00.000Z. Knowledge cutoff 2026-07-06T09:10:00.000Z. EURUSD.r close availability unknown. GBPUSD.r close availability unknown. Return correlation unavailable. Checklist reviewed 0/5.",
+      "cutoffAtEveryStage": "2026-07-06T09:10:00.000Z",
+      "entries": {
+        "draft": "1.123456",
+        "posted": "1.123456",
+        "saved": "1.123456",
+        "restored": "1.123456"
+      }
+    },
+    {
+      "fixture": "broker digits",
+      "action": "Record Decision",
+      "quotes": {
+        "EURUSD.r": "1.123457",
+        "GBPUSD.r": "1.2512",
+        "USDJPY.r": "151.24"
+      },
+      "reference": "1.123456",
+      "entry": "1.123457",
+      "id": "TD-23876E933FF7",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Primary close at 2026-07-06T09:15:00.000Z: EURUSD.r 1.123457. Closing bar opened at 2026-07-06T09:10:00.000Z. Knowledge cutoff 2026-07-06T09:15:00.000Z. EURUSD.r close availability unknown.",
+      "cutoffAtEveryStage": "2026-07-06T09:15:00.000Z",
+      "entries": {
+        "draft": "1.123457",
+        "posted": "1.123457",
+        "saved": "1.123457",
+        "restored": "1.123457"
+      }
+    },
+    {
+      "fixture": "broker digits",
+      "action": "Commit to Trade Plan",
+      "quotes": {
+        "EURUSD.r": "1.123457",
+        "GBPUSD.r": "1.2512",
+        "USDJPY.r": "151.24"
+      },
+      "reference": "1.123456",
+      "entry": "1.123456",
+      "id": "TD-19E1566956FD",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Matched closes at 2026-07-06T09:10:00.000Z: EURUSD.r 1.123456, GBPUSD.r 1.2512. Closing bar opened at 2026-07-06T09:05:00.000Z. Knowledge cutoff 2026-07-06T09:10:00.000Z. EURUSD.r close availability unknown. GBPUSD.r close availability unknown. Return correlation unavailable. Checklist reviewed 0/5.",
+      "cutoffAtEveryStage": "2026-07-06T09:10:00.000Z",
+      "entries": {
+        "draft": "1.123456",
+        "posted": "1.123456",
+        "saved": "1.123456",
+        "restored": "1.123456"
+      }
+    },
+    {
+      "fixture": "conventional digits",
+      "action": "Record Decision",
+      "quotes": {
+        "EURUSD": "1.12350",
+        "GBPUSD": "1.25120",
+        "USDJPY": "151.240"
+      },
+      "reference": "1.12340",
+      "entry": "1.12350",
+      "id": "TD-0018B8702477",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Primary close at 2026-07-06T09:15:00.000Z: EURUSD 1.12350. Closing bar opened at 2026-07-06T09:10:00.000Z. Knowledge cutoff 2026-07-06T09:15:00.000Z. EURUSD close availability unknown.",
+      "cutoffAtEveryStage": "2026-07-06T09:15:00.000Z",
+      "entries": {
+        "draft": "1.12350",
+        "posted": "1.12350",
+        "saved": "1.12350",
+        "restored": "1.12350"
+      }
+    },
+    {
+      "fixture": "conventional digits",
+      "action": "Commit to Trade Plan",
+      "quotes": {
+        "EURUSD": "1.12350",
+        "GBPUSD": "1.25120",
+        "USDJPY": "151.240"
+      },
+      "reference": "1.12340",
+      "entry": "1.12340",
+      "id": "TD-5C5F29B854F7",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Matched closes at 2026-07-06T09:10:00.000Z: EURUSD 1.12340, GBPUSD 1.25120. Closing bar opened at 2026-07-06T09:05:00.000Z. Knowledge cutoff 2026-07-06T09:10:00.000Z. EURUSD close availability unknown. GBPUSD close availability unknown. Return correlation unavailable. Checklist reviewed 0/5.",
+      "cutoffAtEveryStage": "2026-07-06T09:10:00.000Z",
+      "entries": {
+        "draft": "1.12340",
+        "posted": "1.12340",
+        "saved": "1.12340",
+        "restored": "1.12340"
+      }
+    },
+    {
+      "fixture": "failed symbol discovery",
+      "action": "Record Decision",
+      "quotes": {
+        "EURUSD": "1.123457",
+        "GBPUSD": "1.2512",
+        "USDJPY": "151.24"
+      },
+      "reference": "1.123456",
+      "entry": "1.123457",
+      "id": "TD-8326EE8FC459",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Primary close at 2026-07-06T09:15:00.000Z: EURUSD 1.123457. Closing bar opened at 2026-07-06T09:10:00.000Z. Knowledge cutoff 2026-07-06T09:15:00.000Z. EURUSD close availability unknown.",
+      "cutoffAtEveryStage": "2026-07-06T09:15:00.000Z",
+      "entries": {
+        "draft": "1.123457",
+        "posted": "1.123457",
+        "saved": "1.123457",
+        "restored": "1.123457"
+      }
+    },
+    {
+      "fixture": "failed symbol discovery",
+      "action": "Commit to Trade Plan",
+      "quotes": {
+        "EURUSD": "1.123457",
+        "GBPUSD": "1.2512",
+        "USDJPY": "151.24"
+      },
+      "reference": "1.123456",
+      "entry": "1.123456",
+      "id": "TD-4F5C692A5DE2",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Matched closes at 2026-07-06T09:10:00.000Z: EURUSD 1.123456, GBPUSD 1.2512. Closing bar opened at 2026-07-06T09:05:00.000Z. Knowledge cutoff 2026-07-06T09:10:00.000Z. EURUSD close availability unknown. GBPUSD close availability unknown. Return correlation unavailable. Checklist reviewed 0/5.",
+      "cutoffAtEveryStage": "2026-07-06T09:10:00.000Z",
+      "entries": {
+        "draft": "1.123456",
+        "posted": "1.123456",
+        "saved": "1.123456",
+        "restored": "1.123456"
+      }
+    },
+    {
+      "fixture": "inconsistent broker digits",
+      "action": "Record Decision",
+      "quotes": {
+        "EURUSD.r": "1.12346",
+        "GBPUSD.r": "1.2512",
+        "USDJPY.r": "151.24"
+      },
+      "reference": "1.12346",
+      "entry": "1.123457",
+      "id": "TD-295EDEED38B4",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Primary close at 2026-07-06T09:15:00.000Z: EURUSD.r 1.12346. Closing bar opened at 2026-07-06T09:10:00.000Z. Knowledge cutoff 2026-07-06T09:15:00.000Z. EURUSD.r close availability unknown.",
+      "cutoffAtEveryStage": "2026-07-06T09:15:00.000Z",
+      "entries": {
+        "draft": "1.123457",
+        "posted": "1.123457",
+        "saved": "1.123457",
+        "restored": "1.123457"
+      }
+    },
+    {
+      "fixture": "inconsistent broker digits",
+      "action": "Commit to Trade Plan",
+      "quotes": {
+        "EURUSD.r": "1.12346",
+        "GBPUSD.r": "1.2512",
+        "USDJPY.r": "151.24"
+      },
+      "reference": "1.12346",
+      "entry": "1.123456",
+      "id": "TD-4C5F69ECAAD5",
+      "postStatus": 201,
+      "getStatus": 200,
+      "evidenceAtEveryStage": "Matched closes at 2026-07-06T09:10:00.000Z: EURUSD.r 1.12346, GBPUSD.r 1.2512. Closing bar opened at 2026-07-06T09:05:00.000Z. Knowledge cutoff 2026-07-06T09:10:00.000Z. EURUSD.r close availability unknown. GBPUSD.r close availability unknown. Return correlation unavailable. Checklist reviewed 0/5.",
+      "cutoffAtEveryStage": "2026-07-06T09:10:00.000Z",
+      "entries": {
+        "draft": "1.123456",
+        "posted": "1.123456",
+        "saved": "1.123456",
+        "restored": "1.123456"
+      }
+    }
+  ]
+}

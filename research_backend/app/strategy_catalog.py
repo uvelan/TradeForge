@@ -180,6 +180,18 @@ UNSUPPORTED = {
 }
 
 
+_CRT_CONTEXT = "Use aggregated H1 CRT with independent strategy context conditions"
+_FIXED_SETTINGS = {
+    "CRT": dict.fromkeys(("reference_frame", "reference_mode", "include_context"), _CRT_CONTEXT),
+    "STRUCTURE": {"algorithm_version": "Structure requires algorithm version 2"},
+    "FVG": {"atr_multiple": "ATR-derived FVG cannot satisfy an evidence condition"},
+    "ORDER_BLOCK": {"include_context": "Declare context as independent strategy conditions"},
+}
+for _indicator, _defaults in DEFAULTS.items():
+    if "history_bars" in _defaults:
+        _FIXED_SETTINGS.setdefault(_indicator, {})["history_bars"] = "Extended archive windows are bound by the future evaluator"
+
+
 def effective_settings(indicator, supplied, calendar):
     model = MODELS[indicator]
     allowed = set(DEFAULTS[indicator])
@@ -190,17 +202,9 @@ def effective_settings(indicator, supplied, calendar):
     if "market_schedule" in model.model_fields:
         normalized["market_schedule"] = calendar
     result = model.model_validate(normalized,strict=True).model_dump(mode="json")
-    if indicator == "CRT" and (result["reference_frame"] != "H1" or result["reference_mode"] != "aggregated"
-                               or result["include_context"]):
-        raise ValueError("Use aggregated H1 CRT with independent strategy context conditions")
-    if indicator == "STRUCTURE" and result["algorithm_version"] != 2:
-        raise ValueError("Structure requires algorithm version 2")
-    if indicator == "FVG" and result["atr_multiple"] != 0:
-        raise ValueError("ATR-derived FVG cannot satisfy an evidence condition")
-    if indicator == "ORDER_BLOCK" and result["include_context"]:
-        raise ValueError("Declare context as independent strategy conditions")
-    if "history_bars" in result and result["history_bars"] != 2000:
-        raise ValueError("Extended archive windows are bound by the future evaluator")
+    for name, message in _FIXED_SETTINGS.get(indicator, {}).items():
+        if result[name] != DEFAULTS[indicator][name]:
+            raise ValueError(message)
     effective = {key:value for key,value in result.items() if key not in BOUND_PARAMS}
     if set(effective) != allowed:
         raise ValueError("Producer parameter shape has changed since this default policy was pinned")
@@ -212,6 +216,12 @@ def capability_catalog(version=1):
     indicators = {}
     for key, model in MODELS.items():
         settings = model.model_json_schema()["properties"]
+        for name in _FIXED_SETTINGS.get(key, {}):
+            value = DEFAULTS[key][name]
+            spec = settings[name]
+            spec.pop("enum", None)
+            spec.pop("anyOf", None)
+            spec.update(const=value, default=value)
         indicators[key] = {
             "algorithm_version":VERSIONS[key][0],"identity_policy_version":VERSIONS[key][1],
             "timing_policy_version":TIMING_VERSION,"evidence_reference_version":REFERENCE_VERSION,

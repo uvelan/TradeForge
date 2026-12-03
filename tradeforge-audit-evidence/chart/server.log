@@ -1,0 +1,9 @@
+Audit chart application ready on 4367
+error when starting dev server:
+Error: Port 4367 is already in use
+    at httpServerStart (file:///K:/Projects/TradeForge/frontend/node_modules/vite/dist/node/chunks/node.js:14673:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async startServer (file:///K:/Projects/TradeForge/frontend/node_modules/vite/dist/node/chunks/node.js:25081:30)
+    at async Object.listen (file:///K:/Projects/TradeForge/frontend/node_modules/vite/dist/node/chunks/node.js:24887:4)
+    at async CAC.<anonymous> (file:///K:/Projects/TradeForge/frontend/node_modules/vite/dist/node/cli.js:734:3)
+exit=0

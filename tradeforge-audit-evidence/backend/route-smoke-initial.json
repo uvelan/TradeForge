@@ -1,0 +1,558 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/mt5",
+    "status": 200,
+    "expected": 200,
+    "label": "MT5 status with disconnected broker double",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/overview",
+    "status": 200,
+    "expected": 200,
+    "label": "Overview on empty store",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/market/status",
+    "status": 200,
+    "expected": 200,
+    "label": "Provider status with disconnected broker double",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": null
+  },
+  {
+    "method": "POST",
+    "path": "/research/api/market/import/mt5",
+    "status": 503,
+    "expected": 503,
+    "label": "Broker candle import unavailable",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "Audit: terminal unavailable"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/research/api/market/import/mt5-deals",
+    "status": 503,
+    "expected": 503,
+    "label": "Broker deals import unavailable",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "Audit: terminal unavailable"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/datasets/mt5",
+    "status": 422,
+    "expected": 422,
+    "label": "MT5 catalog rejects unsupported D1 before broker access",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "MT5 import supports M1 through M30 until broker session boundaries are modeled"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/market/mt5/stream",
+    "status": 422,
+    "expected": 422,
+    "label": "MT5 stream rejects invalid timeframe before broker access",
+    "contract_verified": true,
+    "assertion": "status",
+    "body": {
+      "detail": "Unsupported instrument or timeframe"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/trades",
+    "status": 200,
+    "expected": 200,
+    "label": "Empty collection",
+    "contract_verified": true,
+    "assertion": "status",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/ai/packages",
+    "status": 200,
+    "expected": 200,
+    "label": "Empty collection",
+    "contract_verified": true,
+    "assertion": "status",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/ai/reviews",
+    "status": 200,
+    "expected": 200,
+    "label": "Empty collection",
+    "contract_verified": true,
+    "assertion": "status",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/datasets",
+    "status": 200,
+    "expected": 200,
+    "label": "Empty collection",
+    "contract_verified": true,
+    "assertion": "status",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/market/imported-deals",
+    "status": 200,
+    "expected": 200,
+    "label": "Empty collection",
+    "contract_verified": true,
+    "assertion": "status",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/backtest/runs",
+    "status": 200,
+    "expected": 200,
+    "label": "Empty collection",
+    "contract_verified": true,
+    "assertion": "status",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/historical-strategy-runs/v1/partitions",
+    "status": 200,
+    "expected": 200,
+    "label": "Empty collection",
+    "contract_verified": true,
+    "assertion": "status",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/historical-strategy-runs/v1",
+    "status": 200,
+    "expected": 200,
+    "label": "Empty collection",
+    "contract_verified": true,
+    "assertion": "status",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/strategy-evaluations/v1/runs",
+    "status": 200,
+    "expected": 200,
+    "label": "Empty collection",
+    "contract_verified": true,
+    "assertion": "status",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/indicators/smt/history",
+    "status": 200,
+    "expected": 200,
+    "label": "Empty collection",
+    "contract_verified": true,
+    "assertion": "status",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/indicators/smt/alerts",
+    "status": 200,
+    "expected": 200,
+    "label": "Empty collection",
+    "contract_verified": true,
+    "assertion": "status",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/chart-snapshots/0000000000000000000000000000000000000000000000000000000000000000",
+    "status": 422,
+    "expected": 404,
+    "label": "Unknown artifact returned explicit failure",
+    "contract_verified": false,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "Linked chart snapshot unavailable"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/datasets/0000000000000000000000000000000000000000000000000000000000000000",
+    "status": 404,
+    "expected": 404,
+    "label": "Unknown artifact returned explicit failure",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "Candle dataset unavailable"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/indicators/signals/0000000000000000000000000000000000000000000000000000000000000000",
+    "status": 422,
+    "expected": 404,
+    "label": "Unknown artifact returned explicit failure",
+    "contract_verified": false,
+    "assertion": "status and response field",
+    "body": {
+      "detail": [
+        {
+          "type": "missing",
+          "loc": [
+            "query",
+            "status"
+          ],
+          "msg": "Field required",
+          "input": null
+        }
+      ]
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/indicators/signals/0000000000000000000000000000000000000000000000000000000000000000/plans",
+    "status": 200,
+    "expected": 404,
+    "label": "Unknown artifact returned explicit failure",
+    "contract_verified": false,
+    "assertion": "status and response field",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/indicators/signals/0000000000000000000000000000000000000000000000000000000000000000/candles",
+    "status": 422,
+    "expected": 404,
+    "label": "Unknown artifact returned explicit failure",
+    "contract_verified": false,
+    "assertion": "status and response field",
+    "body": {
+      "detail": [
+        {
+          "type": "missing",
+          "loc": [
+            "query",
+            "status"
+          ],
+          "msg": "Field required",
+          "input": null
+        }
+      ]
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/historical-strategy-runs/v1/selections",
+    "status": 200,
+    "expected": 200,
+    "label": "Registered historical selections",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/historical-strategy-runs/v1/0000000000000000000000000000000000000000000000000000000000000000",
+    "status": 404,
+    "expected": 404,
+    "label": "Unknown historical run",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "Historical run not found"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/historical-strategy-runs/v1/0000000000000000000000000000000000000000000000000000000000000000/checkpoint",
+    "status": 404,
+    "expected": 404,
+    "label": "Unknown historical run",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "Historical run not found"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/historical-strategy-runs/v1/0000000000000000000000000000000000000000000000000000000000000000/decisions",
+    "status": 404,
+    "expected": 404,
+    "label": "Unknown historical run",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "Historical run not found"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/historical-strategy-runs/v1/0000000000000000000000000000000000000000000000000000000000000000/attempts",
+    "status": 404,
+    "expected": 404,
+    "label": "Unknown historical run",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "Historical run not found"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/historical-strategy-runs/v1/0000000000000000000000000000000000000000000000000000000000000000/opportunities",
+    "status": 404,
+    "expected": 404,
+    "label": "Unknown historical run",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "Historical run not found"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/historical-strategy-runs/v1/0000000000000000000000000000000000000000000000000000000000000000/intents",
+    "status": 404,
+    "expected": 404,
+    "label": "Unknown historical run",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "Historical run not found"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/historical-strategy-runs/v1/0000000000000000000000000000000000000000000000000000000000000000/recorded-sessions",
+    "status": 404,
+    "expected": 404,
+    "label": "Unknown historical run",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "Historical run not found"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/historical-strategy-runs/v1/0000000000000000000000000000000000000000000000000000000000000000/decisions/1794528000",
+    "status": 404,
+    "expected": 404,
+    "label": "Unknown historical run",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "Historical run not found"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/historical-strategy-runs/v1/0000000000000000000000000000000000000000000000000000000000000000/decisions/1794528000/evidence/0000000000000000000000000000000000000000000000000000000000000000/0000000000000000000000000000000000000000000000000000000000000000",
+    "status": 404,
+    "expected": 404,
+    "label": "Unknown historical run",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "Historical run not found"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/historical-strategy-runs/v1/0000000000000000000000000000000000000000000000000000000000000000/decisions/1794528000/evidence/0000000000000000000000000000000000000000000000000000000000000000/0000000000000000000000000000000000000000000000000000000000000000/chart",
+    "status": 404,
+    "expected": 404,
+    "label": "Unknown historical run",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "Historical run not found"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/research/api/historical-strategy-runs/v1/0000000000000000000000000000000000000000000000000000000000000000/cancel",
+    "status": 404,
+    "expected": 404,
+    "label": "Unknown historical run transition",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "Historical run not found"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/research/api/historical-strategy-runs/v1/0000000000000000000000000000000000000000000000000000000000000000/resume",
+    "status": 404,
+    "expected": 404,
+    "label": "Unknown historical run transition",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "Historical run not found"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/research/api/forex/retry",
+    "status": 422,
+    "expected": 422,
+    "label": "Misaligned retry hour rejected before acquisition",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "Select a completed UTC hour"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/research/api/forex/bi5",
+    "status": 422,
+    "expected": 422,
+    "label": "Wrong BI5 filename rejected",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "Hourly BI5 filename must match the selected UTC hour"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/research/api/market/import/reviewed",
+    "status": 422,
+    "expected": 422,
+    "label": "Unrecognized reviewed archive rejected",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": {
+      "detail": "File checksum does not match a reviewed local archive"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/strategies/v1/capabilities",
+    "status": 200,
+    "expected": 200,
+    "label": "Versioned strategy capability contract",
+    "contract_verified": true,
+    "assertion": "status",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/strategies/v1/templates",
+    "status": 200,
+    "expected": 200,
+    "label": "Both strategy templates present",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": null
+  },
+  {
+    "method": "POST",
+    "path": "/research/api/strategies/v1/validate",
+    "status": 200,
+    "expected": 200,
+    "label": "Draft template validates",
+    "contract_verified": true,
+    "assertion": "status",
+    "body": null
+  },
+  {
+    "method": "POST",
+    "path": "/research/api/strategies/v1",
+    "status": 201,
+    "expected": 201,
+    "label": "Create draft",
+    "contract_verified": true,
+    "assertion": "status",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/strategies/v1",
+    "status": 200,
+    "expected": 200,
+    "label": "Draft returned in authoring list",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/strategies/v1/ST-d4b5f965d68b4f9d85a3974b3068b656",
+    "status": 200,
+    "expected": 200,
+    "label": "Draft reopens with same version ID",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/strategies/v1/ST-d4b5f965d68b4f9d85a3974b3068b656/history",
+    "status": 200,
+    "expected": 200,
+    "label": "Draft has one immutable version",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": null
+  },
+  {
+    "method": "POST",
+    "path": "/research/api/strategies/v1/ST-d4b5f965d68b4f9d85a3974b3068b656/duplicate",
+    "status": 201,
+    "expected": 201,
+    "label": "Duplicate produces a new draft identity",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": null
+  },
+  {
+    "method": "POST",
+    "path": "/research/api/strategies/v1/ST-d4b5f965d68b4f9d85a3974b3068b656/revisions",
+    "status": 201,
+    "expected": 201,
+    "label": "Append a named revision",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/research/api/strategies/v1/ST-d4b5f965d68b4f9d85a3974b3068b656/compare",
+    "status": 200,
+    "expected": 200,
+    "label": "Compare returns exact changed name",
+    "contract_verified": true,
+    "assertion": "status and response field",
+    "body": null
+  }
+]

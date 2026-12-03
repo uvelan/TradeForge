@@ -1,0 +1,2204 @@
+{
+  "selection": {
+    "id": "DUKASCOPY_BID_2026_11_13_V1",
+    "series": [
+      {
+        "source": "DUKASCOPY_SAVED",
+        "feed_id": "dukascopy-web-m1-v1",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "calendar": {
+          "kind": "forex_weekly"
+        },
+        "partitions": [
+          {
+            "id": "6d36dccb1163bec3a3a41dce9667109b139d5c31b8f1f319e207baedee3431ee",
+            "sha256": "31ff002aed2e30215513334e8ca322cd53d7fb4f399dd37c489b09737ca7a015"
+          }
+        ]
+      },
+      {
+        "source": "DUKASCOPY_SAVED",
+        "feed_id": "dukascopy-web-m1-v1",
+        "symbol": "EURUSD",
+        "timeframe": "M5",
+        "price_basis": "BID",
+        "calendar": {
+          "kind": "forex_weekly"
+        },
+        "partitions": [
+          {
+            "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+            "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d"
+          }
+        ]
+      },
+      {
+        "source": "DUKASCOPY_SAVED",
+        "feed_id": "dukascopy-web-m1-v1",
+        "symbol": "GBPUSD",
+        "timeframe": "M1",
+        "price_basis": "BID",
+        "calendar": {
+          "kind": "forex_weekly"
+        },
+        "partitions": [
+          {
+            "id": "5573dc1388325a1a09d053c0b9a5f01cd625e10de7e0581d8a606cf430000733",
+            "sha256": "c78281a20c9f23703061a2edb4f70e5288fab22c09d473ab385b1a724ea64aff"
+          }
+        ]
+      },
+      {
+        "source": "DUKASCOPY_SAVED",
+        "feed_id": "dukascopy-web-m1-v1",
+        "symbol": "GBPUSD",
+        "timeframe": "M5",
+        "price_basis": "BID",
+        "calendar": {
+          "kind": "forex_weekly"
+        },
+        "partitions": [
+          {
+            "id": "1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0",
+            "sha256": "aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02"
+          }
+        ]
+      }
+    ],
+    "start": 1794528000,
+    "end": 1794607200
+  },
+  "cases": [
+    {
+      "fixture": {
+        "evaluator_version": 1,
+        "purpose": "HISTORICAL_SIMULATION",
+        "strategy_id": "ST-d1842dde4811496b8c5739f8b81c38fc",
+        "strategy_version_id": "SV-bd7c12fec10145668ce4d7d3bedb4e22",
+        "configuration_fingerprint": "07e72e26d0a1f6e348a666bec9465b2bf0a1a8158e5f28752bfe1439bcf5f484",
+        "selection_id": "DUKASCOPY_BID_2026_11_13_V1",
+        "selection_fingerprint": "cdd3678ceaf2d950af43dd462da6aaf6270702fb68f16966e9a45eb859814524",
+        "warmup_start": 1794528000,
+        "evaluation_start": 1794535200,
+        "cutoff": 1794607200
+      },
+      "direction": "bullish",
+      "delays": [
+        0,
+        0
+      ],
+      "independent_reference_checks": [
+        {
+          "evidence_id": "6f35b4ca03c41d8f5afdcce4b0f0e77886253437e6e3e55ed5d8c915cbae5e25",
+          "checked_constituents": 12,
+          "complete_ohlc_match": true,
+          "availability_match": true,
+          "expected_available_at": 1794535200,
+          "actual_activation": 1794535500
+        }
+      ],
+      "same_cutoff_reconstruction": true,
+      "decision": {
+        "state": "EXPIRED",
+        "reason": "BOUND_REFERENCE_TERMINAL",
+        "attempt_id": "ATT-18b55ddbf4a03ba2f949dda51f0c4f53fd1f5000e37b7ac22f6a4350ae472ae0",
+        "terminal": true,
+        "cutoff": 1794607200,
+        "direction": "LONG",
+        "context_activated_at": 1794535500,
+        "setup_activated_at": null,
+        "trigger_activated_at": null,
+        "transitions": [
+          [
+            1794535200,
+            "INSUFFICIENT_EVIDENCE",
+            "CONTEXT_OR_REFERENCE_UNAVAILABLE"
+          ],
+          [
+            1794535500,
+            "WAITING_FOR_SETUP",
+            "CONTEXT_ACTIVATED"
+          ],
+          [
+            1794535500,
+            "WAITING_FOR_SETUP",
+            "SETUP_NOT_ESTABLISHED"
+          ],
+          [
+            1794542400,
+            "EXPIRED",
+            "BOUND_REFERENCE_TERMINAL"
+          ]
+        ],
+        "invalidation": "NOT_SATISFIED",
+        "expiry": "NOT_SATISFIED",
+        "phase_results": {
+          "context": "SATISFIED",
+          "setup": "NOT_SATISFIED",
+          "invalidation": "NOT_SATISFIED"
+        },
+        "rules": [
+          {
+            "id": "completed",
+            "phase": "invalidation",
+            "observation": "CRT_STATE",
+            "dependency": "crt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "NO_MATCH_COMPLETE_COVERAGE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "divergence",
+            "phase": "setup",
+            "observation": "SMT_CONFIRMED",
+            "dependency": "smt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "TEMPORAL_PREDECESSOR_FALSE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "reclaim",
+            "phase": "setup",
+            "observation": "CRT_RECLAIM",
+            "dependency": "crt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "NO_MATCH_COMPLETE_COVERAGE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "reference",
+            "phase": "context",
+            "observation": "CRT_REFERENCE",
+            "dependency": "crt",
+            "outcome": "SATISFIED",
+            "reason": "CANONICAL_EVIDENCE",
+            "evidence_reference": {
+              "version": 1,
+              "category": "crt",
+              "event_id": "6f35b4ca03c41d8f5afdcce4b0f0e77886253437e6e3e55ed5d8c915cbae5e25",
+              "calculation_id": "fe012ed3eade0a291ab97a355e2c02b60728b5383b6ba244222f8336e0e85a50",
+              "calculation_snapshot": "c94d60baa6aa926830986bd752f32b5505784552351377d173b0c82de551ae6f",
+              "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-web-m1-v1",
+                "BID",
+                "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+              ],
+              "available_at": 1794535200,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION"
+            },
+            "family": "22498f92de8e8c78dd49536ceeb8d2f4dad2a928b50f5784bb16558e4206fa65",
+            "observed_at": 1794531600,
+            "available_at": 1794535200,
+            "selected_at": 1794535500
+          }
+        ],
+        "binding_policy_version": 2,
+        "bound_crt": {
+          "attempt_id": "18b55ddbf4a03ba2f949dda51f0c4f53fd1f5000e37b7ac22f6a4350ae472ae0",
+          "strategy_version_id": "SV-bd7c12fec10145668ce4d7d3bedb4e22",
+          "alias": "crt_reference",
+          "evidence": {
+            "reference": {
+              "version": 1,
+              "category": "crt",
+              "event_id": "6f35b4ca03c41d8f5afdcce4b0f0e77886253437e6e3e55ed5d8c915cbae5e25",
+              "calculation_id": "fe012ed3eade0a291ab97a355e2c02b60728b5383b6ba244222f8336e0e85a50",
+              "calculation_snapshot": "c94d60baa6aa926830986bd752f32b5505784552351377d173b0c82de551ae6f",
+              "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-web-m1-v1",
+                "BID",
+                "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+              ],
+              "available_at": 1794535200,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION",
+              "participants": null
+            },
+            "family": "22498f92de8e8c78dd49536ceeb8d2f4dad2a928b50f5784bb16558e4206fa65",
+            "market_event_id": "22498f92de8e8c78dd49536ceeb8d2f4dad2a928b50f5784bb16558e4206fa65",
+            "observed_at": 1794531600
+          },
+          "activated_at": 1794535500
+        },
+        "crt_latest_reference": {
+          "version": 1,
+          "category": "crt",
+          "event_id": "da77420fc81e03ec347b892f5e1292406f9fac6250ae0a7be22b85073064f77d",
+          "calculation_id": "fe012ed3eade0a291ab97a355e2c02b60728b5383b6ba244222f8336e0e85a50",
+          "calculation_snapshot": "c94d60baa6aa926830986bd752f32b5505784552351377d173b0c82de551ae6f",
+          "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+          "source": [
+            "DUKASCOPY_SAVED",
+            "EURUSD",
+            "M5",
+            "dukascopy-web-m1-v1",
+            "BID",
+            "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+          ],
+          "available_at": 1794542400,
+          "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+          "availability_mode": "HISTORICAL_SIMULATION"
+        },
+        "producers": [
+          {
+            "dependency": "crt",
+            "calculation_id": "fe012ed3eade0a291ab97a355e2c02b60728b5383b6ba244222f8336e0e85a50",
+            "snapshot": "c94d60baa6aa926830986bd752f32b5505784552351377d173b0c82de551ae6f"
+          },
+          {
+            "dependency": "smt",
+            "calculation_id": "67fd964aad38376c5c3860b973fb3bb7f76a0b40c5aeaa7b273ca02bee31bc12",
+            "snapshot": "6629a9e0cdcce18c95dfeb5dfea225a6197927695f6dabeb9222515b875ff4ed"
+          }
+        ],
+        "coverage": [
+          {
+            "series": "COMPARISON:M5",
+            "status": "COMPLETE",
+            "expected": 264,
+            "observed": 264,
+            "missing": 0,
+            "first_due": 1794528300,
+            "last_observed": 1794607200
+          },
+          {
+            "series": "PRIMARY:M5",
+            "status": "COMPLETE",
+            "expected": 264,
+            "observed": 264,
+            "missing": 0,
+            "first_due": 1794528300,
+            "last_observed": 1794607200
+          }
+        ],
+        "temporal": [
+          {
+            "before": "reclaim",
+            "after": "divergence",
+            "relation": "SEQUENCE",
+            "outcome": "NOT_SATISFIED",
+            "reason": "TEMPORAL_PREDECESSOR_FALSE"
+          }
+        ],
+        "entry_intent": null,
+        "resource_counts": {
+          "unique_producers": 2,
+          "registry_publications": 195,
+          "archive": {
+            "checksum_attempts": 2,
+            "partition_decodes": 2,
+            "decoded_records": 528,
+            "partition_reuses": 2
+          },
+          "analytical_work": 1524,
+          "estimated_retained_bytes": 2291166,
+          "candidate_scans": 31,
+          "exact_lookups": 3
+        },
+        "evaluation": {
+          "evaluator_version": 1,
+          "strategy_id": "ST-d1842dde4811496b8c5739f8b81c38fc",
+          "strategy_version_id": "SV-bd7c12fec10145668ce4d7d3bedb4e22",
+          "configuration_fingerprint": "07e72e26d0a1f6e348a666bec9465b2bf0a1a8158e5f28752bfe1439bcf5f484",
+          "purpose": "HISTORICAL_SIMULATION",
+          "selection_id": "DUKASCOPY_BID_2026_11_13_V1",
+          "selection_fingerprint": "cdd3678ceaf2d950af43dd462da6aaf6270702fb68f16966e9a45eb859814524",
+          "warmup_start": 1794528000,
+          "evaluation_start": 1794535200,
+          "binding_policy_version": 2,
+          "frozen_selection_fingerprint": "3d84b162cb4c6412a40fa50573d14f56d9307747d4e942ce22b3982d3c33c501",
+          "evaluation_id": "EV-fc45360d746ce498046e5213190a2d6ea2e6afa265d00fc06e6ea530a3de6d69",
+          "cutoff_utc": 1794607200
+        },
+        "decision_id": "2c90183f868cfc5b00392da4c8315f836339dbc07715d571659486a63263c71d",
+        "previous_decision_id": null
+      }
+    },
+    {
+      "fixture": {
+        "evaluator_version": 1,
+        "purpose": "HISTORICAL_SIMULATION",
+        "strategy_id": "ST-aae5c354f93c482d9286c107b01d835e",
+        "strategy_version_id": "SV-1f7c3f985fb348f381d26e5b24d5b1c0",
+        "configuration_fingerprint": "53555f8a1f8e0ad2cb25e2dc95803674e4432cf7282025c5de25310dee348727",
+        "selection_id": "DUKASCOPY_BID_2026_11_13_V1",
+        "selection_fingerprint": "cdd3678ceaf2d950af43dd462da6aaf6270702fb68f16966e9a45eb859814524",
+        "warmup_start": 1794528000,
+        "evaluation_start": 1794535200,
+        "cutoff": 1794607200
+      },
+      "direction": "bullish",
+      "delays": [
+        2,
+        2
+      ],
+      "independent_reference_checks": [
+        {
+          "evidence_id": "4be695ccc0ddf83b18781ab75c40213c475d9d983d2e8d49ec029839c1735195",
+          "checked_constituents": 12,
+          "complete_ohlc_match": true,
+          "availability_match": true,
+          "expected_available_at": 1794535202,
+          "actual_activation": 1794535502
+        }
+      ],
+      "same_cutoff_reconstruction": true,
+      "decision": {
+        "state": "EXPIRED",
+        "reason": "BOUND_REFERENCE_TERMINAL",
+        "attempt_id": "ATT-d34664d1c567ca5b56dff41924902d8c8f0095532940b7bc8a8d1afbdcfd7ebb",
+        "terminal": true,
+        "cutoff": 1794607200,
+        "direction": "LONG",
+        "context_activated_at": 1794535502,
+        "setup_activated_at": null,
+        "trigger_activated_at": null,
+        "transitions": [
+          [
+            1794535200,
+            "INSUFFICIENT_EVIDENCE",
+            "CONTEXT_OR_REFERENCE_UNAVAILABLE"
+          ],
+          [
+            1794535502,
+            "WAITING_FOR_SETUP",
+            "CONTEXT_ACTIVATED"
+          ],
+          [
+            1794535502,
+            "WAITING_FOR_SETUP",
+            "SETUP_NOT_ESTABLISHED"
+          ],
+          [
+            1794542402,
+            "EXPIRED",
+            "BOUND_REFERENCE_TERMINAL"
+          ]
+        ],
+        "invalidation": "NOT_SATISFIED",
+        "expiry": "NOT_SATISFIED",
+        "phase_results": {
+          "context": "SATISFIED",
+          "setup": "NOT_SATISFIED",
+          "invalidation": "NOT_SATISFIED"
+        },
+        "rules": [
+          {
+            "id": "completed",
+            "phase": "invalidation",
+            "observation": "CRT_STATE",
+            "dependency": "crt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "NO_MATCH_COMPLETE_COVERAGE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "divergence",
+            "phase": "setup",
+            "observation": "SMT_CONFIRMED",
+            "dependency": "smt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "TEMPORAL_PREDECESSOR_FALSE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "reclaim",
+            "phase": "setup",
+            "observation": "CRT_RECLAIM",
+            "dependency": "crt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "NO_MATCH_COMPLETE_COVERAGE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "reference",
+            "phase": "context",
+            "observation": "CRT_REFERENCE",
+            "dependency": "crt",
+            "outcome": "SATISFIED",
+            "reason": "CANONICAL_EVIDENCE",
+            "evidence_reference": {
+              "version": 1,
+              "category": "crt",
+              "event_id": "4be695ccc0ddf83b18781ab75c40213c475d9d983d2e8d49ec029839c1735195",
+              "calculation_id": "5e3c00e94eff734ef19015eb8645146f0ad5649d4b2dc5680ba1db22661e46d9",
+              "calculation_snapshot": "c051cb83081aaf2af4c29fc0e641c0bb920848bb513c240aa522539d7e3710f4",
+              "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-web-m1-v1",
+                "BID",
+                "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+              ],
+              "available_at": 1794535202,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION"
+            },
+            "family": "c690f9e1560ec09acc27baa012024ed6661d54df63cf7c613cbca38eb783191b",
+            "observed_at": 1794531600,
+            "available_at": 1794535202,
+            "selected_at": 1794535502
+          }
+        ],
+        "binding_policy_version": 2,
+        "bound_crt": {
+          "attempt_id": "d34664d1c567ca5b56dff41924902d8c8f0095532940b7bc8a8d1afbdcfd7ebb",
+          "strategy_version_id": "SV-1f7c3f985fb348f381d26e5b24d5b1c0",
+          "alias": "crt_reference",
+          "evidence": {
+            "reference": {
+              "version": 1,
+              "category": "crt",
+              "event_id": "4be695ccc0ddf83b18781ab75c40213c475d9d983d2e8d49ec029839c1735195",
+              "calculation_id": "5e3c00e94eff734ef19015eb8645146f0ad5649d4b2dc5680ba1db22661e46d9",
+              "calculation_snapshot": "c051cb83081aaf2af4c29fc0e641c0bb920848bb513c240aa522539d7e3710f4",
+              "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-web-m1-v1",
+                "BID",
+                "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+              ],
+              "available_at": 1794535202,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION",
+              "participants": null
+            },
+            "family": "c690f9e1560ec09acc27baa012024ed6661d54df63cf7c613cbca38eb783191b",
+            "market_event_id": "c690f9e1560ec09acc27baa012024ed6661d54df63cf7c613cbca38eb783191b",
+            "observed_at": 1794531600
+          },
+          "activated_at": 1794535502
+        },
+        "crt_latest_reference": {
+          "version": 1,
+          "category": "crt",
+          "event_id": "2f55fc3045f1a0721ac3e8a14b0e1c750123afb4f3911a135c761b60f23c4d93",
+          "calculation_id": "5e3c00e94eff734ef19015eb8645146f0ad5649d4b2dc5680ba1db22661e46d9",
+          "calculation_snapshot": "c051cb83081aaf2af4c29fc0e641c0bb920848bb513c240aa522539d7e3710f4",
+          "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+          "source": [
+            "DUKASCOPY_SAVED",
+            "EURUSD",
+            "M5",
+            "dukascopy-web-m1-v1",
+            "BID",
+            "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+          ],
+          "available_at": 1794542402,
+          "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+          "availability_mode": "HISTORICAL_SIMULATION"
+        },
+        "producers": [
+          {
+            "dependency": "crt",
+            "calculation_id": "5e3c00e94eff734ef19015eb8645146f0ad5649d4b2dc5680ba1db22661e46d9",
+            "snapshot": "c051cb83081aaf2af4c29fc0e641c0bb920848bb513c240aa522539d7e3710f4"
+          },
+          {
+            "dependency": "smt",
+            "calculation_id": "55d211b486eb9da4423cd820ef96b9d006ebaaea66a69940f04a614293e516fb",
+            "snapshot": "14a76e6b16c1f5608af5fecebdd2bb011cd12b9771bb04c64a42a56e5173e7bb"
+          }
+        ],
+        "coverage": [
+          {
+            "series": "COMPARISON:M5",
+            "status": "COMPLETE",
+            "expected": 263,
+            "observed": 263,
+            "missing": 0,
+            "first_due": 1794528302,
+            "last_observed": 1794606902
+          },
+          {
+            "series": "PRIMARY:M5",
+            "status": "COMPLETE",
+            "expected": 263,
+            "observed": 263,
+            "missing": 0,
+            "first_due": 1794528302,
+            "last_observed": 1794606902
+          }
+        ],
+        "temporal": [
+          {
+            "before": "reclaim",
+            "after": "divergence",
+            "relation": "SEQUENCE",
+            "outcome": "NOT_SATISFIED",
+            "reason": "TEMPORAL_PREDECESSOR_FALSE"
+          }
+        ],
+        "entry_intent": null,
+        "resource_counts": {
+          "unique_producers": 2,
+          "registry_publications": 178,
+          "archive": {
+            "checksum_attempts": 2,
+            "partition_decodes": 2,
+            "decoded_records": 528,
+            "partition_reuses": 2
+          },
+          "analytical_work": 1517,
+          "estimated_retained_bytes": 2188938,
+          "candidate_scans": 31,
+          "exact_lookups": 4
+        },
+        "evaluation": {
+          "evaluator_version": 1,
+          "strategy_id": "ST-aae5c354f93c482d9286c107b01d835e",
+          "strategy_version_id": "SV-1f7c3f985fb348f381d26e5b24d5b1c0",
+          "configuration_fingerprint": "53555f8a1f8e0ad2cb25e2dc95803674e4432cf7282025c5de25310dee348727",
+          "purpose": "HISTORICAL_SIMULATION",
+          "selection_id": "DUKASCOPY_BID_2026_11_13_V1",
+          "selection_fingerprint": "cdd3678ceaf2d950af43dd462da6aaf6270702fb68f16966e9a45eb859814524",
+          "warmup_start": 1794528000,
+          "evaluation_start": 1794535200,
+          "binding_policy_version": 2,
+          "frozen_selection_fingerprint": "d404f55246083baa464850d5382a6861ab7cd56c108f197f0ffa4920a06c96f9",
+          "evaluation_id": "EV-64efc495211199f91223593928ff4f16a6277c3000ed6831cdb1e32bf780dacd",
+          "cutoff_utc": 1794607200
+        },
+        "decision_id": "58146b35e573dc70f6f823ed2544ad60b98b41fc78c10137b94c7d3a344496ea",
+        "previous_decision_id": null
+      }
+    },
+    {
+      "fixture": {
+        "evaluator_version": 1,
+        "purpose": "HISTORICAL_SIMULATION",
+        "strategy_id": "ST-5d78d6b920824ffdae55aa563fbf4866",
+        "strategy_version_id": "SV-04d35f223bb5438381595b8e078f3d6f",
+        "configuration_fingerprint": "c47049a60b9427528e1723eac2ca08db3980ad6ba95b3789298ba80c6fbb9a07",
+        "selection_id": "DUKASCOPY_BID_2026_11_13_V1",
+        "selection_fingerprint": "cdd3678ceaf2d950af43dd462da6aaf6270702fb68f16966e9a45eb859814524",
+        "warmup_start": 1794528000,
+        "evaluation_start": 1794535200,
+        "cutoff": 1794607200
+      },
+      "direction": "bullish",
+      "delays": [
+        2,
+        15
+      ],
+      "independent_reference_checks": [
+        {
+          "evidence_id": "4be695ccc0ddf83b18781ab75c40213c475d9d983d2e8d49ec029839c1735195",
+          "checked_constituents": 12,
+          "complete_ohlc_match": true,
+          "availability_match": true,
+          "expected_available_at": 1794535202,
+          "actual_activation": 1794535215
+        }
+      ],
+      "same_cutoff_reconstruction": true,
+      "decision": {
+        "state": "EXPIRED",
+        "reason": "BOUND_REFERENCE_TERMINAL",
+        "attempt_id": "ATT-ddb25eba6db9b2b88a751b62be0828bffa409e075463930150efd6648cb21eca",
+        "terminal": true,
+        "cutoff": 1794607200,
+        "direction": "LONG",
+        "context_activated_at": 1794535215,
+        "setup_activated_at": null,
+        "trigger_activated_at": null,
+        "transitions": [
+          [
+            1794535200,
+            "INSUFFICIENT_EVIDENCE",
+            "CONTEXT_OR_REFERENCE_UNAVAILABLE"
+          ],
+          [
+            1794535215,
+            "WAITING_FOR_SETUP",
+            "CONTEXT_ACTIVATED"
+          ],
+          [
+            1794535215,
+            "WAITING_FOR_SETUP",
+            "SETUP_NOT_ESTABLISHED"
+          ],
+          [
+            1794542402,
+            "EXPIRED",
+            "BOUND_REFERENCE_TERMINAL"
+          ]
+        ],
+        "invalidation": "NOT_SATISFIED",
+        "expiry": "NOT_SATISFIED",
+        "phase_results": {
+          "context": "SATISFIED",
+          "setup": "NOT_SATISFIED",
+          "invalidation": "NOT_SATISFIED"
+        },
+        "rules": [
+          {
+            "id": "completed",
+            "phase": "invalidation",
+            "observation": "CRT_STATE",
+            "dependency": "crt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "NO_MATCH_COMPLETE_COVERAGE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "divergence",
+            "phase": "setup",
+            "observation": "SMT_CONFIRMED",
+            "dependency": "smt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "TEMPORAL_PREDECESSOR_FALSE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "reclaim",
+            "phase": "setup",
+            "observation": "CRT_RECLAIM",
+            "dependency": "crt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "NO_MATCH_COMPLETE_COVERAGE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "reference",
+            "phase": "context",
+            "observation": "CRT_REFERENCE",
+            "dependency": "crt",
+            "outcome": "SATISFIED",
+            "reason": "CANONICAL_EVIDENCE",
+            "evidence_reference": {
+              "version": 1,
+              "category": "crt",
+              "event_id": "4be695ccc0ddf83b18781ab75c40213c475d9d983d2e8d49ec029839c1735195",
+              "calculation_id": "5e3c00e94eff734ef19015eb8645146f0ad5649d4b2dc5680ba1db22661e46d9",
+              "calculation_snapshot": "c051cb83081aaf2af4c29fc0e641c0bb920848bb513c240aa522539d7e3710f4",
+              "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-web-m1-v1",
+                "BID",
+                "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+              ],
+              "available_at": 1794535202,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION"
+            },
+            "family": "c690f9e1560ec09acc27baa012024ed6661d54df63cf7c613cbca38eb783191b",
+            "observed_at": 1794531600,
+            "available_at": 1794535202,
+            "selected_at": 1794535215
+          }
+        ],
+        "binding_policy_version": 2,
+        "bound_crt": {
+          "attempt_id": "ddb25eba6db9b2b88a751b62be0828bffa409e075463930150efd6648cb21eca",
+          "strategy_version_id": "SV-04d35f223bb5438381595b8e078f3d6f",
+          "alias": "crt_reference",
+          "evidence": {
+            "reference": {
+              "version": 1,
+              "category": "crt",
+              "event_id": "4be695ccc0ddf83b18781ab75c40213c475d9d983d2e8d49ec029839c1735195",
+              "calculation_id": "5e3c00e94eff734ef19015eb8645146f0ad5649d4b2dc5680ba1db22661e46d9",
+              "calculation_snapshot": "c051cb83081aaf2af4c29fc0e641c0bb920848bb513c240aa522539d7e3710f4",
+              "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-web-m1-v1",
+                "BID",
+                "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+              ],
+              "available_at": 1794535202,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION",
+              "participants": null
+            },
+            "family": "c690f9e1560ec09acc27baa012024ed6661d54df63cf7c613cbca38eb783191b",
+            "market_event_id": "c690f9e1560ec09acc27baa012024ed6661d54df63cf7c613cbca38eb783191b",
+            "observed_at": 1794531600
+          },
+          "activated_at": 1794535215
+        },
+        "crt_latest_reference": {
+          "version": 1,
+          "category": "crt",
+          "event_id": "2f55fc3045f1a0721ac3e8a14b0e1c750123afb4f3911a135c761b60f23c4d93",
+          "calculation_id": "5e3c00e94eff734ef19015eb8645146f0ad5649d4b2dc5680ba1db22661e46d9",
+          "calculation_snapshot": "c051cb83081aaf2af4c29fc0e641c0bb920848bb513c240aa522539d7e3710f4",
+          "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+          "source": [
+            "DUKASCOPY_SAVED",
+            "EURUSD",
+            "M5",
+            "dukascopy-web-m1-v1",
+            "BID",
+            "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+          ],
+          "available_at": 1794542402,
+          "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+          "availability_mode": "HISTORICAL_SIMULATION"
+        },
+        "producers": [
+          {
+            "dependency": "crt",
+            "calculation_id": "5e3c00e94eff734ef19015eb8645146f0ad5649d4b2dc5680ba1db22661e46d9",
+            "snapshot": "c051cb83081aaf2af4c29fc0e641c0bb920848bb513c240aa522539d7e3710f4"
+          },
+          {
+            "dependency": "smt",
+            "calculation_id": "df68e7076cc79dc017e2289b19bcaa9e984e99e171999f1d22f8fb0104763ca8",
+            "snapshot": "5c29e8d796d939021fd46603c877205feea0707db390590a605bcd2d28663996"
+          }
+        ],
+        "coverage": [
+          {
+            "series": "COMPARISON:M5",
+            "status": "COMPLETE",
+            "expected": 263,
+            "observed": 263,
+            "missing": 0,
+            "first_due": 1794528315,
+            "last_observed": 1794606915
+          },
+          {
+            "series": "PRIMARY:M5",
+            "status": "COMPLETE",
+            "expected": 263,
+            "observed": 263,
+            "missing": 0,
+            "first_due": 1794528302,
+            "last_observed": 1794606902
+          }
+        ],
+        "temporal": [
+          {
+            "before": "reclaim",
+            "after": "divergence",
+            "relation": "SEQUENCE",
+            "outcome": "NOT_SATISFIED",
+            "reason": "TEMPORAL_PREDECESSOR_FALSE"
+          }
+        ],
+        "entry_intent": null,
+        "resource_counts": {
+          "unique_producers": 2,
+          "registry_publications": 178,
+          "archive": {
+            "checksum_attempts": 2,
+            "partition_decodes": 2,
+            "decoded_records": 528,
+            "partition_reuses": 2
+          },
+          "analytical_work": 1517,
+          "estimated_retained_bytes": 2188938,
+          "candidate_scans": 55,
+          "exact_lookups": 4
+        },
+        "evaluation": {
+          "evaluator_version": 1,
+          "strategy_id": "ST-5d78d6b920824ffdae55aa563fbf4866",
+          "strategy_version_id": "SV-04d35f223bb5438381595b8e078f3d6f",
+          "configuration_fingerprint": "c47049a60b9427528e1723eac2ca08db3980ad6ba95b3789298ba80c6fbb9a07",
+          "purpose": "HISTORICAL_SIMULATION",
+          "selection_id": "DUKASCOPY_BID_2026_11_13_V1",
+          "selection_fingerprint": "cdd3678ceaf2d950af43dd462da6aaf6270702fb68f16966e9a45eb859814524",
+          "warmup_start": 1794528000,
+          "evaluation_start": 1794535200,
+          "binding_policy_version": 2,
+          "frozen_selection_fingerprint": "b79491665ed15cbc0e52ae15e2314d397a3903cb375ab2d5ca3115f14257a108",
+          "evaluation_id": "EV-bd60ea5e720d77001528f74f31d7d22528f32efb0fca4154fd7a1d7c568a75da",
+          "cutoff_utc": 1794607200
+        },
+        "decision_id": "0308696c080ccc18f701d70a7799f8f5773d83ad3819e93e767fe80fd4e40477",
+        "previous_decision_id": null
+      }
+    },
+    {
+      "fixture": {
+        "evaluator_version": 1,
+        "purpose": "HISTORICAL_SIMULATION",
+        "strategy_id": "ST-6c21e9c5340a4bda99010e89c1ab13bf",
+        "strategy_version_id": "SV-1911d86ae35843dc94711445fa563284",
+        "configuration_fingerprint": "badfbc715a1871dddf61e908c8292c0c4427e63eba6b4269e25fd50d3eef2415",
+        "selection_id": "DUKASCOPY_BID_2026_11_13_V1",
+        "selection_fingerprint": "cdd3678ceaf2d950af43dd462da6aaf6270702fb68f16966e9a45eb859814524",
+        "warmup_start": 1794528000,
+        "evaluation_start": 1794535200,
+        "cutoff": 1794607200
+      },
+      "direction": "bullish",
+      "delays": [
+        15,
+        30
+      ],
+      "independent_reference_checks": [
+        {
+          "evidence_id": "534219cae6c4ecab4c7b7557ffd037d99f47f0ece3996816c3e8d4c9817b4c67",
+          "checked_constituents": 12,
+          "complete_ohlc_match": true,
+          "availability_match": true,
+          "expected_available_at": 1794535215,
+          "actual_activation": 1794535230
+        }
+      ],
+      "same_cutoff_reconstruction": true,
+      "decision": {
+        "state": "EXPIRED",
+        "reason": "BOUND_REFERENCE_TERMINAL",
+        "attempt_id": "ATT-1e3416a0d8013e786369dcad676943ecc16c18d5c73126a51ac180401076eb0f",
+        "terminal": true,
+        "cutoff": 1794607200,
+        "direction": "LONG",
+        "context_activated_at": 1794535230,
+        "setup_activated_at": null,
+        "trigger_activated_at": null,
+        "transitions": [
+          [
+            1794535200,
+            "INSUFFICIENT_EVIDENCE",
+            "CONTEXT_OR_REFERENCE_UNAVAILABLE"
+          ],
+          [
+            1794535230,
+            "WAITING_FOR_SETUP",
+            "CONTEXT_ACTIVATED"
+          ],
+          [
+            1794535230,
+            "WAITING_FOR_SETUP",
+            "SETUP_NOT_ESTABLISHED"
+          ],
+          [
+            1794542415,
+            "EXPIRED",
+            "BOUND_REFERENCE_TERMINAL"
+          ]
+        ],
+        "invalidation": "NOT_SATISFIED",
+        "expiry": "NOT_SATISFIED",
+        "phase_results": {
+          "context": "SATISFIED",
+          "setup": "NOT_SATISFIED",
+          "invalidation": "NOT_SATISFIED"
+        },
+        "rules": [
+          {
+            "id": "completed",
+            "phase": "invalidation",
+            "observation": "CRT_STATE",
+            "dependency": "crt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "NO_MATCH_COMPLETE_COVERAGE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "divergence",
+            "phase": "setup",
+            "observation": "SMT_CONFIRMED",
+            "dependency": "smt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "TEMPORAL_PREDECESSOR_FALSE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "reclaim",
+            "phase": "setup",
+            "observation": "CRT_RECLAIM",
+            "dependency": "crt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "NO_MATCH_COMPLETE_COVERAGE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "reference",
+            "phase": "context",
+            "observation": "CRT_REFERENCE",
+            "dependency": "crt",
+            "outcome": "SATISFIED",
+            "reason": "CANONICAL_EVIDENCE",
+            "evidence_reference": {
+              "version": 1,
+              "category": "crt",
+              "event_id": "534219cae6c4ecab4c7b7557ffd037d99f47f0ece3996816c3e8d4c9817b4c67",
+              "calculation_id": "94650940e045678b51ac35a5742edcb0ab6d9e13597d6e61d1aa3299f3c1016c",
+              "calculation_snapshot": "997567a4f1c775aaf57c67c0e64e59501283fd408b773596c30fee33c65af96e",
+              "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-web-m1-v1",
+                "BID",
+                "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+              ],
+              "available_at": 1794535215,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION"
+            },
+            "family": "656355e4e86f8dc94611e9705471ba40128b15993355006b24ac5b170077c8e0",
+            "observed_at": 1794531600,
+            "available_at": 1794535215,
+            "selected_at": 1794535230
+          }
+        ],
+        "binding_policy_version": 2,
+        "bound_crt": {
+          "attempt_id": "1e3416a0d8013e786369dcad676943ecc16c18d5c73126a51ac180401076eb0f",
+          "strategy_version_id": "SV-1911d86ae35843dc94711445fa563284",
+          "alias": "crt_reference",
+          "evidence": {
+            "reference": {
+              "version": 1,
+              "category": "crt",
+              "event_id": "534219cae6c4ecab4c7b7557ffd037d99f47f0ece3996816c3e8d4c9817b4c67",
+              "calculation_id": "94650940e045678b51ac35a5742edcb0ab6d9e13597d6e61d1aa3299f3c1016c",
+              "calculation_snapshot": "997567a4f1c775aaf57c67c0e64e59501283fd408b773596c30fee33c65af96e",
+              "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-web-m1-v1",
+                "BID",
+                "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+              ],
+              "available_at": 1794535215,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION",
+              "participants": null
+            },
+            "family": "656355e4e86f8dc94611e9705471ba40128b15993355006b24ac5b170077c8e0",
+            "market_event_id": "656355e4e86f8dc94611e9705471ba40128b15993355006b24ac5b170077c8e0",
+            "observed_at": 1794531600
+          },
+          "activated_at": 1794535230
+        },
+        "crt_latest_reference": {
+          "version": 1,
+          "category": "crt",
+          "event_id": "b77c57ad07d72472a65e10ed1967bb317a741023f27503523b13d08f1d83c9c9",
+          "calculation_id": "94650940e045678b51ac35a5742edcb0ab6d9e13597d6e61d1aa3299f3c1016c",
+          "calculation_snapshot": "997567a4f1c775aaf57c67c0e64e59501283fd408b773596c30fee33c65af96e",
+          "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+          "source": [
+            "DUKASCOPY_SAVED",
+            "EURUSD",
+            "M5",
+            "dukascopy-web-m1-v1",
+            "BID",
+            "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+          ],
+          "available_at": 1794542415,
+          "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+          "availability_mode": "HISTORICAL_SIMULATION"
+        },
+        "producers": [
+          {
+            "dependency": "crt",
+            "calculation_id": "94650940e045678b51ac35a5742edcb0ab6d9e13597d6e61d1aa3299f3c1016c",
+            "snapshot": "997567a4f1c775aaf57c67c0e64e59501283fd408b773596c30fee33c65af96e"
+          },
+          {
+            "dependency": "smt",
+            "calculation_id": "b3eae0bec2389b7c39f1f486719f8a8fee36792b6730da62472ef3daf45fd5d1",
+            "snapshot": "f9b67c3a303f18c93dbbb50291f948626b267f601ef19658256d74797a4fad06"
+          }
+        ],
+        "coverage": [
+          {
+            "series": "COMPARISON:M5",
+            "status": "COMPLETE",
+            "expected": 263,
+            "observed": 263,
+            "missing": 0,
+            "first_due": 1794528330,
+            "last_observed": 1794606930
+          },
+          {
+            "series": "PRIMARY:M5",
+            "status": "COMPLETE",
+            "expected": 263,
+            "observed": 263,
+            "missing": 0,
+            "first_due": 1794528315,
+            "last_observed": 1794606915
+          }
+        ],
+        "temporal": [
+          {
+            "before": "reclaim",
+            "after": "divergence",
+            "relation": "SEQUENCE",
+            "outcome": "NOT_SATISFIED",
+            "reason": "TEMPORAL_PREDECESSOR_FALSE"
+          }
+        ],
+        "entry_intent": null,
+        "resource_counts": {
+          "unique_producers": 2,
+          "registry_publications": 178,
+          "archive": {
+            "checksum_attempts": 2,
+            "partition_decodes": 2,
+            "decoded_records": 528,
+            "partition_reuses": 2
+          },
+          "analytical_work": 1517,
+          "estimated_retained_bytes": 2188938,
+          "candidate_scans": 55,
+          "exact_lookups": 4
+        },
+        "evaluation": {
+          "evaluator_version": 1,
+          "strategy_id": "ST-6c21e9c5340a4bda99010e89c1ab13bf",
+          "strategy_version_id": "SV-1911d86ae35843dc94711445fa563284",
+          "configuration_fingerprint": "badfbc715a1871dddf61e908c8292c0c4427e63eba6b4269e25fd50d3eef2415",
+          "purpose": "HISTORICAL_SIMULATION",
+          "selection_id": "DUKASCOPY_BID_2026_11_13_V1",
+          "selection_fingerprint": "cdd3678ceaf2d950af43dd462da6aaf6270702fb68f16966e9a45eb859814524",
+          "warmup_start": 1794528000,
+          "evaluation_start": 1794535200,
+          "binding_policy_version": 2,
+          "frozen_selection_fingerprint": "4dc22560005b739d6958a86a0c392168d759451c0a06a334d4e910d393c91f13",
+          "evaluation_id": "EV-125c5d8e81c4be5d1ddca3bbf1c85810f34adb4b545d3bb6ec466654a5222104",
+          "cutoff_utc": 1794607200
+        },
+        "decision_id": "8b933e981338fd40563faea7d526dd6abe4615e1d7dfb74300264fab4b5dd00c",
+        "previous_decision_id": null
+      }
+    },
+    {
+      "fixture": {
+        "evaluator_version": 1,
+        "purpose": "HISTORICAL_SIMULATION",
+        "strategy_id": "ST-7aa0bae416434f59b1d4f61ab6338489",
+        "strategy_version_id": "SV-a36dfe78c53d49f1a3152e6537e7e60f",
+        "configuration_fingerprint": "537c2a12595fe258ea60e2c25db9b64c28d4dc39727ff358eb0972329ece4152",
+        "selection_id": "DUKASCOPY_BID_2026_11_13_V1",
+        "selection_fingerprint": "cdd3678ceaf2d950af43dd462da6aaf6270702fb68f16966e9a45eb859814524",
+        "warmup_start": 1794528000,
+        "evaluation_start": 1794535200,
+        "cutoff": 1794607200
+      },
+      "direction": "bearish",
+      "delays": [
+        0,
+        0
+      ],
+      "independent_reference_checks": [
+        {
+          "evidence_id": "6f35b4ca03c41d8f5afdcce4b0f0e77886253437e6e3e55ed5d8c915cbae5e25",
+          "checked_constituents": 12,
+          "complete_ohlc_match": true,
+          "availability_match": true,
+          "expected_available_at": 1794535200,
+          "actual_activation": 1794535500
+        }
+      ],
+      "same_cutoff_reconstruction": true,
+      "decision": {
+        "state": "EXPIRED",
+        "reason": "BOUND_REFERENCE_TERMINAL",
+        "attempt_id": "ATT-d96ce4d81396f3056c7a47fe95ea3f7735b871be821f61c58daa9b934a677de4",
+        "terminal": true,
+        "cutoff": 1794607200,
+        "direction": "SHORT",
+        "context_activated_at": 1794535500,
+        "setup_activated_at": null,
+        "trigger_activated_at": null,
+        "transitions": [
+          [
+            1794535200,
+            "INSUFFICIENT_EVIDENCE",
+            "CONTEXT_OR_REFERENCE_UNAVAILABLE"
+          ],
+          [
+            1794535500,
+            "WAITING_FOR_SETUP",
+            "CONTEXT_ACTIVATED"
+          ],
+          [
+            1794535500,
+            "WAITING_FOR_SETUP",
+            "SETUP_NOT_ESTABLISHED"
+          ],
+          [
+            1794542400,
+            "EXPIRED",
+            "BOUND_REFERENCE_TERMINAL"
+          ]
+        ],
+        "invalidation": "NOT_SATISFIED",
+        "expiry": "NOT_SATISFIED",
+        "phase_results": {
+          "context": "SATISFIED",
+          "setup": "NOT_SATISFIED",
+          "invalidation": "NOT_SATISFIED"
+        },
+        "rules": [
+          {
+            "id": "completed",
+            "phase": "invalidation",
+            "observation": "CRT_STATE",
+            "dependency": "crt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "NO_MATCH_COMPLETE_COVERAGE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "divergence",
+            "phase": "setup",
+            "observation": "SMT_CONFIRMED",
+            "dependency": "smt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "TEMPORAL_PREDECESSOR_FALSE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "reclaim",
+            "phase": "setup",
+            "observation": "CRT_RECLAIM",
+            "dependency": "crt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "NO_MATCH_COMPLETE_COVERAGE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "reference",
+            "phase": "context",
+            "observation": "CRT_REFERENCE",
+            "dependency": "crt",
+            "outcome": "SATISFIED",
+            "reason": "CANONICAL_EVIDENCE",
+            "evidence_reference": {
+              "version": 1,
+              "category": "crt",
+              "event_id": "6f35b4ca03c41d8f5afdcce4b0f0e77886253437e6e3e55ed5d8c915cbae5e25",
+              "calculation_id": "fe012ed3eade0a291ab97a355e2c02b60728b5383b6ba244222f8336e0e85a50",
+              "calculation_snapshot": "c94d60baa6aa926830986bd752f32b5505784552351377d173b0c82de551ae6f",
+              "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-web-m1-v1",
+                "BID",
+                "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+              ],
+              "available_at": 1794535200,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION"
+            },
+            "family": "22498f92de8e8c78dd49536ceeb8d2f4dad2a928b50f5784bb16558e4206fa65",
+            "observed_at": 1794531600,
+            "available_at": 1794535200,
+            "selected_at": 1794535500
+          }
+        ],
+        "binding_policy_version": 2,
+        "bound_crt": {
+          "attempt_id": "d96ce4d81396f3056c7a47fe95ea3f7735b871be821f61c58daa9b934a677de4",
+          "strategy_version_id": "SV-a36dfe78c53d49f1a3152e6537e7e60f",
+          "alias": "crt_reference",
+          "evidence": {
+            "reference": {
+              "version": 1,
+              "category": "crt",
+              "event_id": "6f35b4ca03c41d8f5afdcce4b0f0e77886253437e6e3e55ed5d8c915cbae5e25",
+              "calculation_id": "fe012ed3eade0a291ab97a355e2c02b60728b5383b6ba244222f8336e0e85a50",
+              "calculation_snapshot": "c94d60baa6aa926830986bd752f32b5505784552351377d173b0c82de551ae6f",
+              "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-web-m1-v1",
+                "BID",
+                "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+              ],
+              "available_at": 1794535200,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION",
+              "participants": null
+            },
+            "family": "22498f92de8e8c78dd49536ceeb8d2f4dad2a928b50f5784bb16558e4206fa65",
+            "market_event_id": "22498f92de8e8c78dd49536ceeb8d2f4dad2a928b50f5784bb16558e4206fa65",
+            "observed_at": 1794531600
+          },
+          "activated_at": 1794535500
+        },
+        "crt_latest_reference": {
+          "version": 1,
+          "category": "crt",
+          "event_id": "da77420fc81e03ec347b892f5e1292406f9fac6250ae0a7be22b85073064f77d",
+          "calculation_id": "fe012ed3eade0a291ab97a355e2c02b60728b5383b6ba244222f8336e0e85a50",
+          "calculation_snapshot": "c94d60baa6aa926830986bd752f32b5505784552351377d173b0c82de551ae6f",
+          "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+          "source": [
+            "DUKASCOPY_SAVED",
+            "EURUSD",
+            "M5",
+            "dukascopy-web-m1-v1",
+            "BID",
+            "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+          ],
+          "available_at": 1794542400,
+          "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+          "availability_mode": "HISTORICAL_SIMULATION"
+        },
+        "producers": [
+          {
+            "dependency": "crt",
+            "calculation_id": "fe012ed3eade0a291ab97a355e2c02b60728b5383b6ba244222f8336e0e85a50",
+            "snapshot": "c94d60baa6aa926830986bd752f32b5505784552351377d173b0c82de551ae6f"
+          },
+          {
+            "dependency": "smt",
+            "calculation_id": "67fd964aad38376c5c3860b973fb3bb7f76a0b40c5aeaa7b273ca02bee31bc12",
+            "snapshot": "6629a9e0cdcce18c95dfeb5dfea225a6197927695f6dabeb9222515b875ff4ed"
+          }
+        ],
+        "coverage": [
+          {
+            "series": "COMPARISON:M5",
+            "status": "COMPLETE",
+            "expected": 264,
+            "observed": 264,
+            "missing": 0,
+            "first_due": 1794528300,
+            "last_observed": 1794607200
+          },
+          {
+            "series": "PRIMARY:M5",
+            "status": "COMPLETE",
+            "expected": 264,
+            "observed": 264,
+            "missing": 0,
+            "first_due": 1794528300,
+            "last_observed": 1794607200
+          }
+        ],
+        "temporal": [
+          {
+            "before": "reclaim",
+            "after": "divergence",
+            "relation": "SEQUENCE",
+            "outcome": "NOT_SATISFIED",
+            "reason": "TEMPORAL_PREDECESSOR_FALSE"
+          }
+        ],
+        "entry_intent": null,
+        "resource_counts": {
+          "unique_producers": 2,
+          "registry_publications": 195,
+          "archive": {
+            "checksum_attempts": 2,
+            "partition_decodes": 2,
+            "decoded_records": 528,
+            "partition_reuses": 2
+          },
+          "analytical_work": 1524,
+          "estimated_retained_bytes": 2291166,
+          "candidate_scans": 31,
+          "exact_lookups": 3
+        },
+        "evaluation": {
+          "evaluator_version": 1,
+          "strategy_id": "ST-7aa0bae416434f59b1d4f61ab6338489",
+          "strategy_version_id": "SV-a36dfe78c53d49f1a3152e6537e7e60f",
+          "configuration_fingerprint": "537c2a12595fe258ea60e2c25db9b64c28d4dc39727ff358eb0972329ece4152",
+          "purpose": "HISTORICAL_SIMULATION",
+          "selection_id": "DUKASCOPY_BID_2026_11_13_V1",
+          "selection_fingerprint": "cdd3678ceaf2d950af43dd462da6aaf6270702fb68f16966e9a45eb859814524",
+          "warmup_start": 1794528000,
+          "evaluation_start": 1794535200,
+          "binding_policy_version": 2,
+          "frozen_selection_fingerprint": "3d84b162cb4c6412a40fa50573d14f56d9307747d4e942ce22b3982d3c33c501",
+          "evaluation_id": "EV-3d890239877201fb697d262dd7754908766ff96573acfd8a56999efdcbcd5742",
+          "cutoff_utc": 1794607200
+        },
+        "decision_id": "6cfb026d815c4a27f74992f6822147553df8307124aee373e8503aca1007ce31",
+        "previous_decision_id": null
+      }
+    },
+    {
+      "fixture": {
+        "evaluator_version": 1,
+        "purpose": "HISTORICAL_SIMULATION",
+        "strategy_id": "ST-46b9b344e89645f6bdb77b07fe4c1d79",
+        "strategy_version_id": "SV-73921bb5fe6047dd964e6a1f8ccaf9c9",
+        "configuration_fingerprint": "5a958c3c1a50c6d1d2b87d9f2e838a80f2a2351728d589c300400b4dad609cb8",
+        "selection_id": "DUKASCOPY_BID_2026_11_13_V1",
+        "selection_fingerprint": "cdd3678ceaf2d950af43dd462da6aaf6270702fb68f16966e9a45eb859814524",
+        "warmup_start": 1794528000,
+        "evaluation_start": 1794535200,
+        "cutoff": 1794607200
+      },
+      "direction": "bearish",
+      "delays": [
+        2,
+        2
+      ],
+      "independent_reference_checks": [
+        {
+          "evidence_id": "4be695ccc0ddf83b18781ab75c40213c475d9d983d2e8d49ec029839c1735195",
+          "checked_constituents": 12,
+          "complete_ohlc_match": true,
+          "availability_match": true,
+          "expected_available_at": 1794535202,
+          "actual_activation": 1794535502
+        }
+      ],
+      "same_cutoff_reconstruction": true,
+      "decision": {
+        "state": "EXPIRED",
+        "reason": "BOUND_REFERENCE_TERMINAL",
+        "attempt_id": "ATT-529ea4f281a87cf3f4847ae83ec0a86c7d4f6c88240e22b65cda6ec0930ff548",
+        "terminal": true,
+        "cutoff": 1794607200,
+        "direction": "SHORT",
+        "context_activated_at": 1794535502,
+        "setup_activated_at": null,
+        "trigger_activated_at": null,
+        "transitions": [
+          [
+            1794535200,
+            "INSUFFICIENT_EVIDENCE",
+            "CONTEXT_OR_REFERENCE_UNAVAILABLE"
+          ],
+          [
+            1794535502,
+            "WAITING_FOR_SETUP",
+            "CONTEXT_ACTIVATED"
+          ],
+          [
+            1794535502,
+            "WAITING_FOR_SETUP",
+            "SETUP_NOT_ESTABLISHED"
+          ],
+          [
+            1794542402,
+            "EXPIRED",
+            "BOUND_REFERENCE_TERMINAL"
+          ]
+        ],
+        "invalidation": "NOT_SATISFIED",
+        "expiry": "NOT_SATISFIED",
+        "phase_results": {
+          "context": "SATISFIED",
+          "setup": "NOT_SATISFIED",
+          "invalidation": "NOT_SATISFIED"
+        },
+        "rules": [
+          {
+            "id": "completed",
+            "phase": "invalidation",
+            "observation": "CRT_STATE",
+            "dependency": "crt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "NO_MATCH_COMPLETE_COVERAGE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "divergence",
+            "phase": "setup",
+            "observation": "SMT_CONFIRMED",
+            "dependency": "smt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "TEMPORAL_PREDECESSOR_FALSE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "reclaim",
+            "phase": "setup",
+            "observation": "CRT_RECLAIM",
+            "dependency": "crt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "NO_MATCH_COMPLETE_COVERAGE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "reference",
+            "phase": "context",
+            "observation": "CRT_REFERENCE",
+            "dependency": "crt",
+            "outcome": "SATISFIED",
+            "reason": "CANONICAL_EVIDENCE",
+            "evidence_reference": {
+              "version": 1,
+              "category": "crt",
+              "event_id": "4be695ccc0ddf83b18781ab75c40213c475d9d983d2e8d49ec029839c1735195",
+              "calculation_id": "5e3c00e94eff734ef19015eb8645146f0ad5649d4b2dc5680ba1db22661e46d9",
+              "calculation_snapshot": "c051cb83081aaf2af4c29fc0e641c0bb920848bb513c240aa522539d7e3710f4",
+              "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-web-m1-v1",
+                "BID",
+                "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+              ],
+              "available_at": 1794535202,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION"
+            },
+            "family": "c690f9e1560ec09acc27baa012024ed6661d54df63cf7c613cbca38eb783191b",
+            "observed_at": 1794531600,
+            "available_at": 1794535202,
+            "selected_at": 1794535502
+          }
+        ],
+        "binding_policy_version": 2,
+        "bound_crt": {
+          "attempt_id": "529ea4f281a87cf3f4847ae83ec0a86c7d4f6c88240e22b65cda6ec0930ff548",
+          "strategy_version_id": "SV-73921bb5fe6047dd964e6a1f8ccaf9c9",
+          "alias": "crt_reference",
+          "evidence": {
+            "reference": {
+              "version": 1,
+              "category": "crt",
+              "event_id": "4be695ccc0ddf83b18781ab75c40213c475d9d983d2e8d49ec029839c1735195",
+              "calculation_id": "5e3c00e94eff734ef19015eb8645146f0ad5649d4b2dc5680ba1db22661e46d9",
+              "calculation_snapshot": "c051cb83081aaf2af4c29fc0e641c0bb920848bb513c240aa522539d7e3710f4",
+              "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-web-m1-v1",
+                "BID",
+                "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+              ],
+              "available_at": 1794535202,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION",
+              "participants": null
+            },
+            "family": "c690f9e1560ec09acc27baa012024ed6661d54df63cf7c613cbca38eb783191b",
+            "market_event_id": "c690f9e1560ec09acc27baa012024ed6661d54df63cf7c613cbca38eb783191b",
+            "observed_at": 1794531600
+          },
+          "activated_at": 1794535502
+        },
+        "crt_latest_reference": {
+          "version": 1,
+          "category": "crt",
+          "event_id": "2f55fc3045f1a0721ac3e8a14b0e1c750123afb4f3911a135c761b60f23c4d93",
+          "calculation_id": "5e3c00e94eff734ef19015eb8645146f0ad5649d4b2dc5680ba1db22661e46d9",
+          "calculation_snapshot": "c051cb83081aaf2af4c29fc0e641c0bb920848bb513c240aa522539d7e3710f4",
+          "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+          "source": [
+            "DUKASCOPY_SAVED",
+            "EURUSD",
+            "M5",
+            "dukascopy-web-m1-v1",
+            "BID",
+            "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+          ],
+          "available_at": 1794542402,
+          "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+          "availability_mode": "HISTORICAL_SIMULATION"
+        },
+        "producers": [
+          {
+            "dependency": "crt",
+            "calculation_id": "5e3c00e94eff734ef19015eb8645146f0ad5649d4b2dc5680ba1db22661e46d9",
+            "snapshot": "c051cb83081aaf2af4c29fc0e641c0bb920848bb513c240aa522539d7e3710f4"
+          },
+          {
+            "dependency": "smt",
+            "calculation_id": "55d211b486eb9da4423cd820ef96b9d006ebaaea66a69940f04a614293e516fb",
+            "snapshot": "14a76e6b16c1f5608af5fecebdd2bb011cd12b9771bb04c64a42a56e5173e7bb"
+          }
+        ],
+        "coverage": [
+          {
+            "series": "COMPARISON:M5",
+            "status": "COMPLETE",
+            "expected": 263,
+            "observed": 263,
+            "missing": 0,
+            "first_due": 1794528302,
+            "last_observed": 1794606902
+          },
+          {
+            "series": "PRIMARY:M5",
+            "status": "COMPLETE",
+            "expected": 263,
+            "observed": 263,
+            "missing": 0,
+            "first_due": 1794528302,
+            "last_observed": 1794606902
+          }
+        ],
+        "temporal": [
+          {
+            "before": "reclaim",
+            "after": "divergence",
+            "relation": "SEQUENCE",
+            "outcome": "NOT_SATISFIED",
+            "reason": "TEMPORAL_PREDECESSOR_FALSE"
+          }
+        ],
+        "entry_intent": null,
+        "resource_counts": {
+          "unique_producers": 2,
+          "registry_publications": 178,
+          "archive": {
+            "checksum_attempts": 2,
+            "partition_decodes": 2,
+            "decoded_records": 528,
+            "partition_reuses": 2
+          },
+          "analytical_work": 1517,
+          "estimated_retained_bytes": 2188938,
+          "candidate_scans": 31,
+          "exact_lookups": 4
+        },
+        "evaluation": {
+          "evaluator_version": 1,
+          "strategy_id": "ST-46b9b344e89645f6bdb77b07fe4c1d79",
+          "strategy_version_id": "SV-73921bb5fe6047dd964e6a1f8ccaf9c9",
+          "configuration_fingerprint": "5a958c3c1a50c6d1d2b87d9f2e838a80f2a2351728d589c300400b4dad609cb8",
+          "purpose": "HISTORICAL_SIMULATION",
+          "selection_id": "DUKASCOPY_BID_2026_11_13_V1",
+          "selection_fingerprint": "cdd3678ceaf2d950af43dd462da6aaf6270702fb68f16966e9a45eb859814524",
+          "warmup_start": 1794528000,
+          "evaluation_start": 1794535200,
+          "binding_policy_version": 2,
+          "frozen_selection_fingerprint": "d404f55246083baa464850d5382a6861ab7cd56c108f197f0ffa4920a06c96f9",
+          "evaluation_id": "EV-60acb1059eca6cb0731a18c05e6eb8bba4da9723db9c6012079c6589e6fd9076",
+          "cutoff_utc": 1794607200
+        },
+        "decision_id": "9a3177566bdef896a124caabb3f245613b4e8c38bba8bc21fad7e53273cccca5",
+        "previous_decision_id": null
+      }
+    },
+    {
+      "fixture": {
+        "evaluator_version": 1,
+        "purpose": "HISTORICAL_SIMULATION",
+        "strategy_id": "ST-cfd360634af240359ac3ee8c50e60a01",
+        "strategy_version_id": "SV-059a5cdb799f44c3b8c49a7cb74e5ebb",
+        "configuration_fingerprint": "5042a7d7eb1b2ff15ac3513e0cfa1c479a105e28eecfcbe1dc16a996cc40bd76",
+        "selection_id": "DUKASCOPY_BID_2026_11_13_V1",
+        "selection_fingerprint": "cdd3678ceaf2d950af43dd462da6aaf6270702fb68f16966e9a45eb859814524",
+        "warmup_start": 1794528000,
+        "evaluation_start": 1794535200,
+        "cutoff": 1794607200
+      },
+      "direction": "bearish",
+      "delays": [
+        2,
+        15
+      ],
+      "independent_reference_checks": [
+        {
+          "evidence_id": "4be695ccc0ddf83b18781ab75c40213c475d9d983d2e8d49ec029839c1735195",
+          "checked_constituents": 12,
+          "complete_ohlc_match": true,
+          "availability_match": true,
+          "expected_available_at": 1794535202,
+          "actual_activation": 1794535215
+        }
+      ],
+      "same_cutoff_reconstruction": true,
+      "decision": {
+        "state": "EXPIRED",
+        "reason": "BOUND_REFERENCE_TERMINAL",
+        "attempt_id": "ATT-32cb9624248966f08e2b3c88aa5e0c007b83c9a8c99752ced9e30b7ee177dda2",
+        "terminal": true,
+        "cutoff": 1794607200,
+        "direction": "SHORT",
+        "context_activated_at": 1794535215,
+        "setup_activated_at": null,
+        "trigger_activated_at": null,
+        "transitions": [
+          [
+            1794535200,
+            "INSUFFICIENT_EVIDENCE",
+            "CONTEXT_OR_REFERENCE_UNAVAILABLE"
+          ],
+          [
+            1794535215,
+            "WAITING_FOR_SETUP",
+            "CONTEXT_ACTIVATED"
+          ],
+          [
+            1794535215,
+            "WAITING_FOR_SETUP",
+            "SETUP_NOT_ESTABLISHED"
+          ],
+          [
+            1794542402,
+            "EXPIRED",
+            "BOUND_REFERENCE_TERMINAL"
+          ]
+        ],
+        "invalidation": "NOT_SATISFIED",
+        "expiry": "NOT_SATISFIED",
+        "phase_results": {
+          "context": "SATISFIED",
+          "setup": "NOT_SATISFIED",
+          "invalidation": "NOT_SATISFIED"
+        },
+        "rules": [
+          {
+            "id": "completed",
+            "phase": "invalidation",
+            "observation": "CRT_STATE",
+            "dependency": "crt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "NO_MATCH_COMPLETE_COVERAGE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "divergence",
+            "phase": "setup",
+            "observation": "SMT_CONFIRMED",
+            "dependency": "smt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "TEMPORAL_PREDECESSOR_FALSE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "reclaim",
+            "phase": "setup",
+            "observation": "CRT_RECLAIM",
+            "dependency": "crt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "NO_MATCH_COMPLETE_COVERAGE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "reference",
+            "phase": "context",
+            "observation": "CRT_REFERENCE",
+            "dependency": "crt",
+            "outcome": "SATISFIED",
+            "reason": "CANONICAL_EVIDENCE",
+            "evidence_reference": {
+              "version": 1,
+              "category": "crt",
+              "event_id": "4be695ccc0ddf83b18781ab75c40213c475d9d983d2e8d49ec029839c1735195",
+              "calculation_id": "5e3c00e94eff734ef19015eb8645146f0ad5649d4b2dc5680ba1db22661e46d9",
+              "calculation_snapshot": "c051cb83081aaf2af4c29fc0e641c0bb920848bb513c240aa522539d7e3710f4",
+              "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-web-m1-v1",
+                "BID",
+                "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+              ],
+              "available_at": 1794535202,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION"
+            },
+            "family": "c690f9e1560ec09acc27baa012024ed6661d54df63cf7c613cbca38eb783191b",
+            "observed_at": 1794531600,
+            "available_at": 1794535202,
+            "selected_at": 1794535215
+          }
+        ],
+        "binding_policy_version": 2,
+        "bound_crt": {
+          "attempt_id": "32cb9624248966f08e2b3c88aa5e0c007b83c9a8c99752ced9e30b7ee177dda2",
+          "strategy_version_id": "SV-059a5cdb799f44c3b8c49a7cb74e5ebb",
+          "alias": "crt_reference",
+          "evidence": {
+            "reference": {
+              "version": 1,
+              "category": "crt",
+              "event_id": "4be695ccc0ddf83b18781ab75c40213c475d9d983d2e8d49ec029839c1735195",
+              "calculation_id": "5e3c00e94eff734ef19015eb8645146f0ad5649d4b2dc5680ba1db22661e46d9",
+              "calculation_snapshot": "c051cb83081aaf2af4c29fc0e641c0bb920848bb513c240aa522539d7e3710f4",
+              "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-web-m1-v1",
+                "BID",
+                "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+              ],
+              "available_at": 1794535202,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION",
+              "participants": null
+            },
+            "family": "c690f9e1560ec09acc27baa012024ed6661d54df63cf7c613cbca38eb783191b",
+            "market_event_id": "c690f9e1560ec09acc27baa012024ed6661d54df63cf7c613cbca38eb783191b",
+            "observed_at": 1794531600
+          },
+          "activated_at": 1794535215
+        },
+        "crt_latest_reference": {
+          "version": 1,
+          "category": "crt",
+          "event_id": "2f55fc3045f1a0721ac3e8a14b0e1c750123afb4f3911a135c761b60f23c4d93",
+          "calculation_id": "5e3c00e94eff734ef19015eb8645146f0ad5649d4b2dc5680ba1db22661e46d9",
+          "calculation_snapshot": "c051cb83081aaf2af4c29fc0e641c0bb920848bb513c240aa522539d7e3710f4",
+          "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+          "source": [
+            "DUKASCOPY_SAVED",
+            "EURUSD",
+            "M5",
+            "dukascopy-web-m1-v1",
+            "BID",
+            "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+          ],
+          "available_at": 1794542402,
+          "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+          "availability_mode": "HISTORICAL_SIMULATION"
+        },
+        "producers": [
+          {
+            "dependency": "crt",
+            "calculation_id": "5e3c00e94eff734ef19015eb8645146f0ad5649d4b2dc5680ba1db22661e46d9",
+            "snapshot": "c051cb83081aaf2af4c29fc0e641c0bb920848bb513c240aa522539d7e3710f4"
+          },
+          {
+            "dependency": "smt",
+            "calculation_id": "df68e7076cc79dc017e2289b19bcaa9e984e99e171999f1d22f8fb0104763ca8",
+            "snapshot": "5c29e8d796d939021fd46603c877205feea0707db390590a605bcd2d28663996"
+          }
+        ],
+        "coverage": [
+          {
+            "series": "COMPARISON:M5",
+            "status": "COMPLETE",
+            "expected": 263,
+            "observed": 263,
+            "missing": 0,
+            "first_due": 1794528315,
+            "last_observed": 1794606915
+          },
+          {
+            "series": "PRIMARY:M5",
+            "status": "COMPLETE",
+            "expected": 263,
+            "observed": 263,
+            "missing": 0,
+            "first_due": 1794528302,
+            "last_observed": 1794606902
+          }
+        ],
+        "temporal": [
+          {
+            "before": "reclaim",
+            "after": "divergence",
+            "relation": "SEQUENCE",
+            "outcome": "NOT_SATISFIED",
+            "reason": "TEMPORAL_PREDECESSOR_FALSE"
+          }
+        ],
+        "entry_intent": null,
+        "resource_counts": {
+          "unique_producers": 2,
+          "registry_publications": 178,
+          "archive": {
+            "checksum_attempts": 2,
+            "partition_decodes": 2,
+            "decoded_records": 528,
+            "partition_reuses": 2
+          },
+          "analytical_work": 1517,
+          "estimated_retained_bytes": 2188938,
+          "candidate_scans": 55,
+          "exact_lookups": 4
+        },
+        "evaluation": {
+          "evaluator_version": 1,
+          "strategy_id": "ST-cfd360634af240359ac3ee8c50e60a01",
+          "strategy_version_id": "SV-059a5cdb799f44c3b8c49a7cb74e5ebb",
+          "configuration_fingerprint": "5042a7d7eb1b2ff15ac3513e0cfa1c479a105e28eecfcbe1dc16a996cc40bd76",
+          "purpose": "HISTORICAL_SIMULATION",
+          "selection_id": "DUKASCOPY_BID_2026_11_13_V1",
+          "selection_fingerprint": "cdd3678ceaf2d950af43dd462da6aaf6270702fb68f16966e9a45eb859814524",
+          "warmup_start": 1794528000,
+          "evaluation_start": 1794535200,
+          "binding_policy_version": 2,
+          "frozen_selection_fingerprint": "b79491665ed15cbc0e52ae15e2314d397a3903cb375ab2d5ca3115f14257a108",
+          "evaluation_id": "EV-373df5ae33215f8eb56101909734c60e7247ed0bd128c578bba4cf8379357320",
+          "cutoff_utc": 1794607200
+        },
+        "decision_id": "d478bba2536c6c2f6ecf65a899e038548a44b3bbf081b04a274dd90b862d61db",
+        "previous_decision_id": null
+      }
+    },
+    {
+      "fixture": {
+        "evaluator_version": 1,
+        "purpose": "HISTORICAL_SIMULATION",
+        "strategy_id": "ST-8d6174b432fd42e5bfc98615790af0c7",
+        "strategy_version_id": "SV-c9a8201aa2e646c18a1686cd53015aff",
+        "configuration_fingerprint": "8952a99ef83a97b536b857e14ae587b53f45d89112103b3d92c729e837e4e6af",
+        "selection_id": "DUKASCOPY_BID_2026_11_13_V1",
+        "selection_fingerprint": "cdd3678ceaf2d950af43dd462da6aaf6270702fb68f16966e9a45eb859814524",
+        "warmup_start": 1794528000,
+        "evaluation_start": 1794535200,
+        "cutoff": 1794607200
+      },
+      "direction": "bearish",
+      "delays": [
+        15,
+        30
+      ],
+      "independent_reference_checks": [
+        {
+          "evidence_id": "534219cae6c4ecab4c7b7557ffd037d99f47f0ece3996816c3e8d4c9817b4c67",
+          "checked_constituents": 12,
+          "complete_ohlc_match": true,
+          "availability_match": true,
+          "expected_available_at": 1794535215,
+          "actual_activation": 1794535230
+        }
+      ],
+      "same_cutoff_reconstruction": true,
+      "decision": {
+        "state": "EXPIRED",
+        "reason": "BOUND_REFERENCE_TERMINAL",
+        "attempt_id": "ATT-c86fb114b3d9919591b570a1e05f6d9b4e5d120fbaeab9a937c6cc5faa6f9cf1",
+        "terminal": true,
+        "cutoff": 1794607200,
+        "direction": "SHORT",
+        "context_activated_at": 1794535230,
+        "setup_activated_at": null,
+        "trigger_activated_at": null,
+        "transitions": [
+          [
+            1794535200,
+            "INSUFFICIENT_EVIDENCE",
+            "CONTEXT_OR_REFERENCE_UNAVAILABLE"
+          ],
+          [
+            1794535230,
+            "WAITING_FOR_SETUP",
+            "CONTEXT_ACTIVATED"
+          ],
+          [
+            1794535230,
+            "WAITING_FOR_SETUP",
+            "SETUP_NOT_ESTABLISHED"
+          ],
+          [
+            1794542415,
+            "EXPIRED",
+            "BOUND_REFERENCE_TERMINAL"
+          ]
+        ],
+        "invalidation": "NOT_SATISFIED",
+        "expiry": "NOT_SATISFIED",
+        "phase_results": {
+          "context": "SATISFIED",
+          "setup": "NOT_SATISFIED",
+          "invalidation": "NOT_SATISFIED"
+        },
+        "rules": [
+          {
+            "id": "completed",
+            "phase": "invalidation",
+            "observation": "CRT_STATE",
+            "dependency": "crt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "NO_MATCH_COMPLETE_COVERAGE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "divergence",
+            "phase": "setup",
+            "observation": "SMT_CONFIRMED",
+            "dependency": "smt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "TEMPORAL_PREDECESSOR_FALSE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "reclaim",
+            "phase": "setup",
+            "observation": "CRT_RECLAIM",
+            "dependency": "crt",
+            "outcome": "NOT_SATISFIED",
+            "reason": "NO_MATCH_COMPLETE_COVERAGE",
+            "evidence_reference": null,
+            "family": null,
+            "observed_at": null,
+            "available_at": null,
+            "selected_at": null
+          },
+          {
+            "id": "reference",
+            "phase": "context",
+            "observation": "CRT_REFERENCE",
+            "dependency": "crt",
+            "outcome": "SATISFIED",
+            "reason": "CANONICAL_EVIDENCE",
+            "evidence_reference": {
+              "version": 1,
+              "category": "crt",
+              "event_id": "534219cae6c4ecab4c7b7557ffd037d99f47f0ece3996816c3e8d4c9817b4c67",
+              "calculation_id": "94650940e045678b51ac35a5742edcb0ab6d9e13597d6e61d1aa3299f3c1016c",
+              "calculation_snapshot": "997567a4f1c775aaf57c67c0e64e59501283fd408b773596c30fee33c65af96e",
+              "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-web-m1-v1",
+                "BID",
+                "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+              ],
+              "available_at": 1794535215,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION"
+            },
+            "family": "656355e4e86f8dc94611e9705471ba40128b15993355006b24ac5b170077c8e0",
+            "observed_at": 1794531600,
+            "available_at": 1794535215,
+            "selected_at": 1794535230
+          }
+        ],
+        "binding_policy_version": 2,
+        "bound_crt": {
+          "attempt_id": "c86fb114b3d9919591b570a1e05f6d9b4e5d120fbaeab9a937c6cc5faa6f9cf1",
+          "strategy_version_id": "SV-c9a8201aa2e646c18a1686cd53015aff",
+          "alias": "crt_reference",
+          "evidence": {
+            "reference": {
+              "version": 1,
+              "category": "crt",
+              "event_id": "534219cae6c4ecab4c7b7557ffd037d99f47f0ece3996816c3e8d4c9817b4c67",
+              "calculation_id": "94650940e045678b51ac35a5742edcb0ab6d9e13597d6e61d1aa3299f3c1016c",
+              "calculation_snapshot": "997567a4f1c775aaf57c67c0e64e59501283fd408b773596c30fee33c65af96e",
+              "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+              "source": [
+                "DUKASCOPY_SAVED",
+                "EURUSD",
+                "M5",
+                "dukascopy-web-m1-v1",
+                "BID",
+                "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+              ],
+              "available_at": 1794535215,
+              "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+              "availability_mode": "HISTORICAL_SIMULATION",
+              "participants": null
+            },
+            "family": "656355e4e86f8dc94611e9705471ba40128b15993355006b24ac5b170077c8e0",
+            "market_event_id": "656355e4e86f8dc94611e9705471ba40128b15993355006b24ac5b170077c8e0",
+            "observed_at": 1794531600
+          },
+          "activated_at": 1794535230
+        },
+        "crt_latest_reference": {
+          "version": 1,
+          "category": "crt",
+          "event_id": "b77c57ad07d72472a65e10ed1967bb317a741023f27503523b13d08f1d83c9c9",
+          "calculation_id": "94650940e045678b51ac35a5742edcb0ab6d9e13597d6e61d1aa3299f3c1016c",
+          "calculation_snapshot": "997567a4f1c775aaf57c67c0e64e59501283fd408b773596c30fee33c65af96e",
+          "configuration": "1bd743b1cafbb7ead91ce662a79171ca4172cda807b664de70245b423383e69a",
+          "source": [
+            "DUKASCOPY_SAVED",
+            "EURUSD",
+            "M5",
+            "dukascopy-web-m1-v1",
+            "BID",
+            "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e"
+          ],
+          "available_at": 1794542415,
+          "source_authority": "VERIFIED_ARCHIVE_SIMULATED_AVAILABILITY",
+          "availability_mode": "HISTORICAL_SIMULATION"
+        },
+        "producers": [
+          {
+            "dependency": "crt",
+            "calculation_id": "94650940e045678b51ac35a5742edcb0ab6d9e13597d6e61d1aa3299f3c1016c",
+            "snapshot": "997567a4f1c775aaf57c67c0e64e59501283fd408b773596c30fee33c65af96e"
+          },
+          {
+            "dependency": "smt",
+            "calculation_id": "b3eae0bec2389b7c39f1f486719f8a8fee36792b6730da62472ef3daf45fd5d1",
+            "snapshot": "f9b67c3a303f18c93dbbb50291f948626b267f601ef19658256d74797a4fad06"
+          }
+        ],
+        "coverage": [
+          {
+            "series": "COMPARISON:M5",
+            "status": "COMPLETE",
+            "expected": 263,
+            "observed": 263,
+            "missing": 0,
+            "first_due": 1794528330,
+            "last_observed": 1794606930
+          },
+          {
+            "series": "PRIMARY:M5",
+            "status": "COMPLETE",
+            "expected": 263,
+            "observed": 263,
+            "missing": 0,
+            "first_due": 1794528315,
+            "last_observed": 1794606915
+          }
+        ],
+        "temporal": [
+          {
+            "before": "reclaim",
+            "after": "divergence",
+            "relation": "SEQUENCE",
+            "outcome": "NOT_SATISFIED",
+            "reason": "TEMPORAL_PREDECESSOR_FALSE"
+          }
+        ],
+        "entry_intent": null,
+        "resource_counts": {
+          "unique_producers": 2,
+          "registry_publications": 178,
+          "archive": {
+            "checksum_attempts": 2,
+            "partition_decodes": 2,
+            "decoded_records": 528,
+            "partition_reuses": 2
+          },
+          "analytical_work": 1517,
+          "estimated_retained_bytes": 2188938,
+          "candidate_scans": 55,
+          "exact_lookups": 4
+        },
+        "evaluation": {
+          "evaluator_version": 1,
+          "strategy_id": "ST-8d6174b432fd42e5bfc98615790af0c7",
+          "strategy_version_id": "SV-c9a8201aa2e646c18a1686cd53015aff",
+          "configuration_fingerprint": "8952a99ef83a97b536b857e14ae587b53f45d89112103b3d92c729e837e4e6af",
+          "purpose": "HISTORICAL_SIMULATION",
+          "selection_id": "DUKASCOPY_BID_2026_11_13_V1",
+          "selection_fingerprint": "cdd3678ceaf2d950af43dd462da6aaf6270702fb68f16966e9a45eb859814524",
+          "warmup_start": 1794528000,
+          "evaluation_start": 1794535200,
+          "binding_policy_version": 2,
+          "frozen_selection_fingerprint": "4dc22560005b739d6958a86a0c392168d759451c0a06a334d4e910d393c91f13",
+          "evaluation_id": "EV-ce09341d78b15f90bc129fb8cf215ee66d7e5980b9394395471b1507a0ecc901",
+          "cutoff_utc": 1794607200
+        },
+        "decision_id": "35c66408388f425f1235a78b02acdb799333a2542f202207a428fc5c7e1ae1e0",
+        "previous_decision_id": null
+      }
+    }
+  ],
+  "benchmarks": {}
+}

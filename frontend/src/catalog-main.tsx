@@ -1,4 +1,5 @@
 import './local-fonts.css';
+import './scrollbars.css';
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Alert, Box, Button, Chip, CssBaseline, FormControl, InputLabel, MenuItem, Paper, Select, Stack, TextField, ThemeProvider, Typography, createTheme } from "@mui/material";

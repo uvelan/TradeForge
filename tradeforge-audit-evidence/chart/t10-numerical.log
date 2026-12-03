@@ -1,0 +1,97 @@
+
+> e2e
+> playwright test --config playwright.t10-indicators.config.ts --retries=0 --output C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-cgpokdnc
+
+[WebServer] INFO:     Started server process [34308]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8374 (Press CTRL+C to quit)
+[WebServer] (node:35776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:35304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 comparison-e2e\t10-indicators-checkpoint.spec.ts:124:1 › saves both genuine oscillator charts at the final 15:00 UTC checkpoint (16.0s)
+(node:31212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -  2 comparison-e2e\t10-indicators-checkpoint.spec.ts:172:1 › restores all plotted points after restart and recovers them after rewinding before warm-up
+
+
+  1) comparison-e2e\t10-indicators-checkpoint.spec.ts:124:1 › saves both genuine oscillator charts at the final 15:00 UTC checkpoint 
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 0
+    + Received  + 5
+
+    @@ -7,10 +7,15 @@
+          "timeframe": "M5",
+          "views": Array [
+            Object {
+              "symbol": "GBPUSD",
+              "timeframe": "M5",
+    +         "view": "comparison",
+    +       },
+    +       Object {
+    +         "symbol": "GBPUSD",
+    +         "timeframe": "M5",
+              "view": "2",
+            },
+          ],
+        },
+      }
+
+      50 | function assertSession(session: ReplaySession) {
+      51 |   expect(session.id).toMatch(/^[0-9a-f]{64}$/);
+    > 52 |   expect(session).toMatchObject({
+         |                   ^
+      53 |     request: {
+      54 |       symbol: 'EURUSD', timeframe: 'M5', source: 'DUKASCOPY_SAVED', start: oracle.start, end: oracle.end,
+      55 |       views: [{view: '2', symbol: 'GBPUSD', timeframe: 'M5'}],
+        at assertSession (K:\Projects\TradeForge\frontend\comparison-e2e\t10-indicators-checkpoint.spec.ts:52:19)
+        at K:\Projects\TradeForge\frontend\comparison-e2e\t10-indicators-checkpoint.spec.ts:152:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-cgpokdnc\t10-indicators-checkpoint--03e77--final-15-00-UTC-checkpoint\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-cgpokdnc\t10-indicators-checkpoint--03e77--final-15-00-UTC-checkpoint\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-cgpokdnc\t10-indicators-checkpoint--03e77--final-15-00-UTC-checkpoint\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-cgpokdnc\t10-indicators-checkpoint--03e77--final-15-00-UTC-checkpoint\trace.zip
+    Usage:
+
+        npx playwright show-trace C:\Users\Uday\AppData\Local\Temp\tradeforge-audit-browser-results-cgpokdnc\t10-indicators-checkpoint--03e77--final-15-00-UTC-checkpoint\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    comparison-e2e\t10-indicators-checkpoint.spec.ts:124:1 › saves both genuine oscillator charts at the final 15:00 UTC checkpoint 
+  1 skipped
+Traceback (most recent call last):
+  File "K:\Projects\TradeForge\tradeforge-audit-evidence\coordinator\run_journey.py", line 22, in <module>
+    runpy.run_module(module, run_name="__main__")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 234, in run_module
+  File "<frozen runpy>", line 88, in _run_code
+  File "K:\Projects\TradeForge\scripts\verify_t10_chart.py", line 110, in <module>
+    main()
+    ~~~~^^
+  File "K:\Projects\TradeForge\scripts\verify_t10_chart.py", line 103, in main
+    subprocess.run([npm, "run", "e2e", "--", "--config", config, "--retries=0"],
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   cwd=root / "frontend", check=True, env={**env, "TRADEFORGE_PAIR_REOPEN": reopen})
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\Projects\TradeForge\tradeforge-audit-evidence\coordinator\run_journey.py", line 18, in isolated_run
+    return original_run(args, *pos, **kw)
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Program Files\\nodejs\\npm.cmd', 'run', 'e2e', '--', '--config', 'playwright.t10-indicators.config.ts', '--retries=0', '--output', 'C:\\Users\\Uday\\AppData\\Local\\Temp\\tradeforge-audit-browser-results-cgpokdnc']' returned non-zero exit status 1.
+exit=1
