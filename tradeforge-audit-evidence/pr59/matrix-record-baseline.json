@@ -1,0 +1,13 @@
+{
+  "sha": "367556dd",
+  "controlled": true,
+  "utc": "2026-07-06T07:30:00Z",
+  "expectedLondonLocal": "08:30",
+  "expectedIST": "13:00",
+  "zone": "ACTIVE KILL ZONE\nInter-Session\nSTANDBY\nOff KillZone (07:30 UTC)",
+  "h1Enabled": true,
+  "action": "Record Decision",
+  "actionEnabled": true,
+  "displayed": "Quick Trade Plan Formulation\nResearch Only\nPRIMARY PAIR\nEURUSD (H1)\nREFERENCE CLOSE\n1.18720\nCONFLUENCE\n20%\nKILL ZONE\nInter-Session\nCommit to Trade Plan",
+  "evidence": ""
+}

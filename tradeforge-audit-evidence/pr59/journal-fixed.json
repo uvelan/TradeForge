@@ -1,0 +1,235 @@
+{
+  "decision": {
+    "session_id": "b80e8e5c1437f5abb63b9aef9929c1b1ad6a40dd30ac710efd8305defa90a1a6",
+    "position": 35,
+    "view": "comparison",
+    "time": 1794565020,
+    "comparison_placement": "New pane"
+  },
+  "cutoff": 1794566160,
+  "verifiedSource": "DUKASCOPY_SAVED",
+  "selected": "2026-11-13T10:17:00.000Z",
+  "requests": [
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/replay/last-checkpoint"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/journal/page?limit=3&decision=Plan"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/journal/page?limit=3&decision=Pass"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=200&include_latest=false"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/indicators"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/overview"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/replay/last-checkpoint"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/journal/page?limit=3&decision=Plan"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/journal/page?limit=3&decision=Pass"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=200&include_latest=false"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/indicators"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/overview"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/replay/sessions?symbol=EURUSD&timeframe=M5&source=DEMO"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/indicators/smt/monitor"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/drawings?scope=DEMO%3AEURUSD%3AM5"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=600&include_latest=false"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/market/quote?symbol=EURUSD&source=DEMO"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/market/quote?symbol=GBPUSD&source=DEMO"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/market/quote?symbol=USDJPY&source=DEMO"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/market/quote?symbol=XAUUSD&source=DEMO"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/replay/sessions?symbol=EURUSD&timeframe=M5&source=DEMO"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/indicators/smt/monitor"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/drawings?scope=DEMO%3AEURUSD%3AM5"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=600&include_latest=false"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/market/quote?symbol=EURUSD&source=DEMO"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/market/quote?symbol=GBPUSD&source=DEMO"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/market/quote?symbol=USDJPY&source=DEMO"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/market/quote?symbol=XAUUSD&source=DEMO"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/indicators"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/journal/trade-decisions"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/journal/trade-decisions"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/chart-snapshots/ca1635e3918f50652333dcc6a60e10e3484fc3a8b222ef42f716b59f9ca226d6?verify_replay=true"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=600&include_latest=false"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/replay/sessions?symbol=EURUSD&timeframe=M1&source=DUKASCOPY_SAVED"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/drawings?scope=DUKASCOPY_SAVED%3AEURUSD%3AM1"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/replay/sessions/b80e8e5c1437f5abb63b9aef9929c1b1ad6a40dd30ac710efd8305defa90a1a6"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/indicators/signals?as_of=1794566160&timeframe=M1&instrument=EURUSD&source=DUKASCOPY_SAVED&q=6d36dccb1163bec3a3a41dce9667109b139d5c31b8f1f319e207baedee3431ee&limit=100"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/indicators/signals?as_of=1794566160&timeframe=M1&instrument=EURUSD&source=DUKASCOPY_SAVED&q=6d36dccb1163bec3a3a41dce9667109b139d5c31b8f1f319e207baedee3431ee&limit=100"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:4503/research/api/indicators/smt"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/journal/trade-decisions"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/journal/trade-decisions"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/market/candles?symbol=EURUSD&timeframe=M1&source=DUKASCOPY_SAVED&limit=600&include_latest=false"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/journal/trade-decisions"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/journal/trade-decisions"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/chart-snapshots/ff27ea28f8237646a41f8018824db3e1b0b76bac97038a62e73d080a785d6f1a?verify_replay=true"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/market/candles?symbol=EURUSD&timeframe=M1&source=DUKASCOPY_SAVED&limit=600&include_latest=false"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/replay/sessions?symbol=GBPUSD&timeframe=M1&source=DUKASCOPY_SAVED"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/drawings?scope=DUKASCOPY_SAVED%3AGBPUSD%3AM1"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/market/candles?symbol=GBPUSD&timeframe=M1&source=DUKASCOPY_SAVED&limit=600&include_latest=false"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/journal/trade-decisions"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/journal/trade-decisions"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/market/candles?symbol=GBPUSD&timeframe=M1&source=DUKASCOPY_SAVED&limit=600&include_latest=false"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/replay/sessions?symbol=USDJPY&timeframe=M15&source=DUKASCOPY_SAVED"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/drawings?scope=DUKASCOPY_SAVED%3AUSDJPY%3AM15"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4503/research/api/market/candles?symbol=USDJPY&timeframe=M15&source=DUKASCOPY_SAVED&limit=600&include_latest=false"
+    }
+  ],
+  "writes": []
+}

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { api } from './api';
 import { Badge, Notice, Spinner } from './components';
+import { type DecisionLocation, ReopenCapture, useCaptureSelection } from './SnapshotDetails';
 import {
   DataTable,
   EquityCurve,
@@ -24,6 +25,7 @@ interface TradeJournalAnalyticsProps {
   dataRevision: number;
   onPlan?: (seed?: Partial<Plan>) => void;
   onOpenChart?: (location: { symbol: SymbolName; timeframe: Timeframe }) => void;
+  onReturnToDecision?: (location: DecisionLocation) => void;
 }
 
 type PeriodFilter = 'MTD' | 'QTD' | 'YTD' | 'All';
@@ -39,7 +41,9 @@ export default function TradeJournalAnalytics({
   dataRevision,
   onPlan,
   onOpenChart,
+  onReturnToDecision,
 }: TradeJournalAnalyticsProps) {
+  const replaySelection = useCaptureSelection(onReturnToDecision, true);
   const [period, setPeriod] = useState<PeriodFilter>('All');
   const [sessionFilter, setSessionFilter] = useState('ALL');
   const [pairFilter, setPairFilter] = useState('ALL');
@@ -218,9 +222,22 @@ export default function TradeJournalAnalytics({
               {t.plan.setup || t.plan.hypothesis || '—'}
             </span>
           ),
+          chart: (
+            <div key={t.id}>
+              {t.chart_action === 'REPLAY' && t.plan.snapshot_id && onReturnToDecision && (
+                <ReopenCapture id={t.plan.snapshot_id} selection={replaySelection} label="Return to decision candle" />
+              )}
+              {onOpenChart && (
+                <button type="button" className="text-button"
+                  onClick={() => onOpenChart({ symbol: t.symbol, timeframe: t.plan.timeframe })}>
+                  Open instrument chart
+                </button>
+              )}
+            </div>
+          ),
         };
       }),
-    [filteredTrades]
+    [filteredTrades, onOpenChart, onReturnToDecision, replaySelection]
   );
 
   function exportCsv() {
@@ -515,21 +532,12 @@ export default function TradeJournalAnalytics({
             { key: 'strategy', label: 'Strategy' },
             { key: 'result', label: 'Result', mono: true },
             { key: 'notes', label: 'Hypothesis / Setup' },
+            { key: 'chart', label: 'Chart' },
           ]}
           rows={tableRows}
           loading={loading}
           emptyTitle="No matching trade decisions"
           emptyBody="Record a trade plan or adjust your session/outcome filters."
-          onRowClick={
-            onOpenChart
-              ? (idx) => {
-                  const row = filteredTrades[idx];
-                  if (row) {
-                    onOpenChart({ symbol: row.symbol, timeframe: row.plan.timeframe });
-                  }
-                }
-              : undefined
-          }
           ariaLabel="Trade decision logs"
         />
       </div>

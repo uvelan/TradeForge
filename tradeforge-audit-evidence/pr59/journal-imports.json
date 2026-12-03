@@ -1,0 +1,98 @@
+[
+  {
+    "feed_id": "dukascopy-web-m1-v1",
+    "aggregation_policy": "DUKASCOPY_WEB_M1_COMPLETE_M5_V1",
+    "timestamp_domain": "UTC_EPOCH_SECONDS",
+    "source": {
+      "provider": "DUKASCOPY",
+      "symbol": "EURUSD",
+      "start": 1794528000,
+      "end": 1794614400,
+      "day": "2026-11-13",
+      "sha256": "4c1e415ee7bb1c8a7cfe473364afb5d00f82d11ea9e3b48d8960b476f53f0a6d",
+      "format": "WEB_M1_CSV",
+      "price_basis": "BID",
+      "original_name": "EUR-USD_1Minute_BID_2026-11-13_00_00-23_59_Etc_UTC.csv",
+      "scale": 100000,
+      "first_imported_at": "2026-12-03T06:23:32.527Z"
+    },
+    "candle_datasets": [
+      {
+        "id": "6d36dccb1163bec3a3a41dce9667109b139d5c31b8f1f319e207baedee3431ee",
+        "provider": "DUKASCOPY",
+        "symbol": "EURUSD",
+        "rows": 1320,
+        "relative_path": "dukascopy\\feed=dukascopy-web-m1-v1\\symbol=EURUSD\\candles\\year=2026\\month=11\\timeframe=M1\\part-6d36dccb1163bec3a3a41dce9667109b139d5c31b8f1f319e207baedee3431ee.parquet",
+        "sha256": "31ff002aed2e30215513334e8ca322cd53d7fb4f399dd37c489b09737ca7a015",
+        "timeframe": "M1",
+        "price_basis": "BID"
+      },
+      {
+        "id": "ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e",
+        "provider": "DUKASCOPY",
+        "symbol": "EURUSD",
+        "rows": 264,
+        "relative_path": "dukascopy\\feed=dukascopy-web-m1-v1\\symbol=EURUSD\\candles\\year=2026\\month=11\\timeframe=M5\\part-ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e.parquet",
+        "sha256": "fa2af192aa86dc41bb20df51dffe95c29bc48cdf2fe38b643f699985c6b0e09d",
+        "timeframe": "M5",
+        "price_basis": "BID"
+      }
+    ],
+    "quality": {
+      "source_records": 1320,
+      "valid_m1": 1320,
+      "duplicates": 0,
+      "rejected_rows": 0,
+      "first": 1794528000,
+      "last": 1794607140
+    }
+  },
+  {
+    "feed_id": "dukascopy-web-m1-v1",
+    "aggregation_policy": "DUKASCOPY_WEB_M1_COMPLETE_M5_V1",
+    "timestamp_domain": "UTC_EPOCH_SECONDS",
+    "source": {
+      "provider": "DUKASCOPY",
+      "symbol": "GBPUSD",
+      "start": 1794528000,
+      "end": 1794614400,
+      "day": "2026-11-13",
+      "sha256": "25b5f24e0973f993b721fa06bc3e1cff1870d1eef4d943db0fa97604ea4f0e75",
+      "format": "WEB_M1_CSV",
+      "price_basis": "BID",
+      "original_name": "GBP-USD_1Minute_BID_2026-11-13_00_00-23_59_Etc_UTC.csv",
+      "scale": 100000,
+      "first_imported_at": "2026-12-03T06:23:33.476Z"
+    },
+    "candle_datasets": [
+      {
+        "id": "5573dc1388325a1a09d053c0b9a5f01cd625e10de7e0581d8a606cf430000733",
+        "provider": "DUKASCOPY",
+        "symbol": "GBPUSD",
+        "rows": 1320,
+        "relative_path": "dukascopy\\feed=dukascopy-web-m1-v1\\symbol=GBPUSD\\candles\\year=2026\\month=11\\timeframe=M1\\part-5573dc1388325a1a09d053c0b9a5f01cd625e10de7e0581d8a606cf430000733.parquet",
+        "sha256": "c78281a20c9f23703061a2edb4f70e5288fab22c09d473ab385b1a724ea64aff",
+        "timeframe": "M1",
+        "price_basis": "BID"
+      },
+      {
+        "id": "1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0",
+        "provider": "DUKASCOPY",
+        "symbol": "GBPUSD",
+        "rows": 264,
+        "relative_path": "dukascopy\\feed=dukascopy-web-m1-v1\\symbol=GBPUSD\\candles\\year=2026\\month=11\\timeframe=M5\\part-1cc6acc1b358b3b043438badc69f72413827a8cd5dad379de8e41dd9aaaecfd0.parquet",
+        "sha256": "aed73f09d78bb3df29d3678e0ace1f00949a673a920ed22dcd6d23cb7a173d02",
+        "timeframe": "M5",
+        "price_basis": "BID"
+      }
+    ],
+    "quality": {
+      "source_records": 1320,
+      "valid_m1": 1320,
+      "duplicates": 0,
+      "rejected_rows": 0,
+      "first": 1794528000,
+      "last": 1794607140
+    }
+  }
+]

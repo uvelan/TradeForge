@@ -1,0 +1,156 @@
+
+  VITE v8.3.8  ready in 167 ms
+
+  ➜  Local:   http://127.0.0.1:4503/
+11:44:48 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8503
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+11:44:48 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8503
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+11:44:48 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8503
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+INFO:     Started server process [3012]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8503 (Press CTRL+C to quit)
+INFO:     127.0.0.1:4633 - "GET /research/api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4650 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4653 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=200&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4655 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4661 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=200&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4662 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4660 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4649 - "POST /research/api/replay/sessions HTTP/1.1" 201 Created
+INFO:     127.0.0.1:4656 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4651 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4652 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4671 - "POST /research/api/chart-snapshots HTTP/1.1" 201 Created
+INFO:     127.0.0.1:4666 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4667 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4669 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4674 - "POST /research/api/chart-snapshots HTTP/1.1" 201 Created
+INFO:     127.0.0.1:4676 - "POST /research/api/trades HTTP/1.1" 201 Created
+INFO:     127.0.0.1:4681 - "POST /research/api/trades HTTP/1.1" 201 Created
+INFO:     127.0.0.1:4683 - "POST /research/api/trades HTTP/1.1" 201 Created
+11:44:50 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8503
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+11:44:50 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8503
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+11:44:51 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8503
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+11:44:51 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8503
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+11:44:51 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8503
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+INFO:     Started server process [27548]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8503 (Press CTRL+C to quit)
+INFO:     127.0.0.1:4706 - "GET /research/api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4725 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4728 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=200&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4729 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4737 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=200&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4738 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4736 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4726 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4727 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4730 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4740 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4742 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4744 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4749 - "GET /research/api/replay/sessions?symbol=EURUSD&timeframe=M5&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4751 - "GET /research/api/indicators/smt/monitor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4766 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=600&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4757 - "GET /research/api/drawings?scope=DEMO%3AEURUSD%3AM5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4778 - "GET /research/api/market/quote?symbol=EURUSD&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4784 - "GET /research/api/market/quote?symbol=GBPUSD&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4786 - "GET /research/api/market/quote?symbol=USDJPY&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4791 - "GET /research/api/market/quote?symbol=XAUUSD&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4811 - "GET /research/api/market/quote?symbol=GBPUSD&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4808 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=600&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4810 - "GET /research/api/market/quote?symbol=EURUSD&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4803 - "GET /research/api/indicators/smt/monitor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4802 - "GET /research/api/replay/sessions?symbol=EURUSD&timeframe=M5&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4809 - "GET /research/api/drawings?scope=DEMO%3AEURUSD%3AM5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4814 - "GET /research/api/market/quote?symbol=USDJPY&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4815 - "GET /research/api/market/quote?symbol=XAUUSD&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4819 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4821 - "GET /research/api/journal/trade-decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4823 - "GET /research/api/journal/trade-decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4825 - "GET /research/api/chart-snapshots/ca1635e3918f50652333dcc6a60e10e3484fc3a8b222ef42f716b59f9ca226d6?verify_replay=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4829 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=600&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4831 - "GET /research/api/replay/sessions?symbol=EURUSD&timeframe=M1&source=DUKASCOPY_SAVED HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4834 - "GET /research/api/drawings?scope=DUKASCOPY_SAVED%3AEURUSD%3AM1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4835 - "GET /research/api/replay/sessions/b80e8e5c1437f5abb63b9aef9929c1b1ad6a40dd30ac710efd8305defa90a1a6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4837 - "GET /research/api/indicators/signals?as_of=1794566160&timeframe=M1&instrument=EURUSD&source=DUKASCOPY_SAVED&q=6d36dccb1163bec3a3a41dce9667109b139d5c31b8f1f319e207baedee3431ee&limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4839 - "GET /research/api/indicators/signals?as_of=1794566160&timeframe=M1&instrument=EURUSD&source=DUKASCOPY_SAVED&q=6d36dccb1163bec3a3a41dce9667109b139d5c31b8f1f319e207baedee3431ee&limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4841 - "POST /research/api/indicators/smt HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4856 - "GET /research/api/indicators/smt/monitor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:4862 - "GET /research/api/indicators/smt/monitor HTTP/1.1" 200 OK
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+  - waiting for getByRole('region', { name: 'Comparison chart' }) to be visible
+
+    at K:\Projects\TradeForge\tradeforge-audit-evidence\pr59\journal-browser.mjs:96:20 {
+  log: [
+    "  - waiting for getByRole('region', { name: 'Comparison chart' }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.14.0
+Traceback (most recent call last):
+  File "K:\Projects\TradeForge\tradeforge-audit-evidence\pr59\journal-server.py", line 48, in <module>
+    subprocess.run([node,str(out/"journal-browser.mjs"),phase,mode],cwd=root,check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Program Files\\nodejs\\node.EXE', 'K:\\Projects\\TradeForge\\tradeforge-audit-evidence\\pr59\\journal-browser.mjs', 'fixed', 'fixed']' returned non-zero exit status 1.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\shutil.py", line 625, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\Uday\\AppData\\Local\\Temp\\tradeforge-pr59-journal-esthpkfa\\database\\trading.sqlite3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "K:\Projects\TradeForge\tradeforge-audit-evidence\pr59\journal-server.py", line 17, in <module>
+    with tempfile.TemporaryDirectory(prefix="tradeforge-pr59-journal-") as work:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\tempfile.py", line 951, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\tempfile.py", line 955, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\tempfile.py", line 935, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\shutil.py", line 629, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\tempfile.py", line 910, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\Uday\\AppData\\Local\\Temp\\tradeforge-pr59-journal-esthpkfa\\database\\trading.sqlite3'

@@ -1,0 +1,288 @@
+
+  VITE v8.3.8  ready in 1764 ms
+
+  ➜  Local:   http://127.0.0.1:4508/
+11:54:44 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8508
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+11:54:45 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8508
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+11:54:46 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8508
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+11:54:47 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8508
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+11:54:48 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8508
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+INFO:     Started server process [16572]
+INFO:     Waiting for application startup.
+11:54:49 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8508
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8508 (Press CTRL+C to quit)
+INFO:     127.0.0.1:13995 - "GET /research/api/health HTTP/1.1" 200 OK
+Audit chart application ready on 4508
+INFO:     127.0.0.1:14254 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14255 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14256 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14258 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14260 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14259 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14262 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14263 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14265 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14330 - "GET /research/api/replay/sessions?symbol=EURUSD&timeframe=M5&source=DUKASCOPY_SAVED HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14264 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14261 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14257 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DUKASCOPY_SAVED&limit=200&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14379 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14382 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14375 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DUKASCOPY_SAVED&limit=600&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14381 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14384 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14376 - "GET /research/api/market/candles?symbol=GBPUSD&timeframe=M5&source=DUKASCOPY_SAVED&limit=600&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14389 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14393 - "GET /research/api/market/mt5/depth?symbol=EURUSD.r HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:14331 - "GET /research/api/drawings?scope=DUKASCOPY_SAVED%3AEURUSD%3AM5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14391 - "GET /research/api/replay/sessions?symbol=EURUSD.r&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14403 - "GET /research/api/market/mt5/depth?symbol=EURUSD.r HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:14401 - "GET /research/api/replay/sessions?symbol=EURUSD.r&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14407 - "GET /research/api/indicators/smt/monitor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14410 - "GET /research/api/indicators/smt/monitor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14405 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14408 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=H1&source=DUKASCOPY_SAVED&limit=600&include_latest=false HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:14399 - "GET /research/api/drawings?scope=MT5%3AEURUSD.r%3AM5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14416 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14418 - "GET /research/api/market/mt5/stream?symbol=EURUSD.r&timeframe=M5&limit=10&include_latest=true&quote_symbols=EURUSD%2CGBPUSD%2CUSDJPY%2CXAUUSD HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:14423 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14430 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14411 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14424 - "GET /research/api/market/candles?symbol=GBPUSD&timeframe=H1&source=DUKASCOPY_SAVED&limit=600&include_latest=false HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:14414 - "GET /research/api/drawings?scope=MT5%3AEURUSD.r%3AM5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14420 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14425 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14436 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14435 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14434 - "GET /research/api/indicators/signals?limit=12&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14438 - "GET /research/api/indicators/signals?limit=12&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14444 - "GET /research/api/replay/sessions?symbol=EURUSD&timeframe=M5&source=DUKASCOPY_SAVED HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14445 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DUKASCOPY_SAVED&limit=200&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14446 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DUKASCOPY_SAVED&limit=600&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14453 - "GET /research/api/market/quote?symbol=EURUSD&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14447 - "GET /research/api/market/candles?symbol=GBPUSD&timeframe=M5&source=DUKASCOPY_SAVED&limit=600&include_latest=false&start=1794571200&end=1794582000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14454 - "GET /research/api/market/quote?symbol=GBPUSD&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14457 - "GET /research/api/market/quote?symbol=USDJPY&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14459 - "GET /research/api/market/quote?symbol=XAUUSD&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14448 - "GET /research/api/market/candles?symbol=GBPUSD&timeframe=M5&source=DUKASCOPY_SAVED&limit=600&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14464 - "GET /research/api/drawings?scope=DUKASCOPY_SAVED%3AEURUSD%3AM5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14466 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=H1&source=DUKASCOPY_SAVED&limit=600&include_latest=false HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:14463 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DUKASCOPY_SAVED&limit=600&include_latest=false&start=1794571200&end=1794582000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14474 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14472 - "GET /research/api/market/candles?symbol=GBPUSD&timeframe=M5&source=DUKASCOPY_SAVED&limit=600&include_latest=false&start=1794571200&end=1794582000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14465 - "POST /research/api/replay/sessions HTTP/1.1" 201 Created
+INFO:     127.0.0.1:14476 - "GET /research/api/market/candles?symbol=GBPUSD&timeframe=M5&source=DUKASCOPY_SAVED&limit=600&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14492 - "GET /research/api/indicators/signals?as_of=1794582000&timeframe=M5&instrument=EURUSD&source=DUKASCOPY_SAVED&q=ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e&limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14493 - "GET /research/api/drawings?scope=DUKASCOPY_SAVED%3AGBPUSD%3AM5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14495 - "GET /research/api/indicators/signals?as_of=1794582000&timeframe=M5&instrument=EURUSD&source=DUKASCOPY_SAVED&q=ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e&limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14491 - "GET /research/api/replay/sessions/01b3aac25fff45aeebed6b47dea7cd280f7a56e6bbba1d12a7fba817d5a9e2e4/higher-timeframe?view=primary&cutoff=1794582000&hour_start=1794578400 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14497 - "GET /research/api/replay/sessions/01b3aac25fff45aeebed6b47dea7cd280f7a56e6bbba1d12a7fba817d5a9e2e4/higher-timeframe?view=primary&cutoff=1794582000&hour_start=1794578400 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14499 - "POST /research/api/indicators/smt HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14513 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14515 - "GET /research/api/indicators/signals?limit=12&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14512 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14520 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14521 - "GET /research/api/indicators/signals?limit=12&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14531 - "GET /research/api/indicators/signals?as_of=1794576300&timeframe=M5&instrument=EURUSD&source=DUKASCOPY_SAVED&q=ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e&limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14517 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14541 - "GET /research/api/indicators/signals?as_of=1794576300&timeframe=M5&instrument=EURUSD&source=DUKASCOPY_SAVED&q=ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e&limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14535 - "POST /research/api/indicators/smt HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14529 - "GET /research/api/replay/sessions/01b3aac25fff45aeebed6b47dea7cd280f7a56e6bbba1d12a7fba817d5a9e2e4/higher-timeframe?view=primary&cutoff=1794576300&hour_start=1794571200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14549 - "GET /research/api/replay/sessions/01b3aac25fff45aeebed6b47dea7cd280f7a56e6bbba1d12a7fba817d5a9e2e4/higher-timeframe?view=primary&cutoff=1794576300&hour_start=1794571200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14548 - "GET /research/api/indicators/smt/monitor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14552 - "GET /research/api/indicators/smt/monitor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14558 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14559 - "GET /research/api/indicators/signals?limit=12&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14556 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14564 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14566 - "GET /research/api/indicators/signals?limit=12&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14562 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14571 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14572 - "GET /research/api/indicators/signals?limit=12&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14570 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14579 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14581 - "GET /research/api/indicators/signals?limit=12&timeframe=H1&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14578 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14583 - "GET /research/api/market/mt5/depth?symbol=EURUSD.r HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:14589 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14590 - "GET /research/api/indicators/signals?limit=12&timeframe=M15&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14586 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14607 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14609 - "GET /research/api/indicators/signals?limit=12&timeframe=H1&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14608 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14614 - "GET /research/api/market/mt5/symbols HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14619 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14623 - "GET /research/api/trades HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14617 - "GET /research/api/indicators/signals?limit=12&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14629 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=MT5&limit=60&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14626 - "GET /research/api/market/mt5/symbols HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14632 - "GET /research/api/market/candles?symbol=USDJPY&timeframe=M5&source=MT5&limit=60&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14618 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14630 - "GET /research/api/market/candles?symbol=GBPUSD&timeframe=M5&source=MT5&limit=60&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14646 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14647 - "GET /research/api/indicators/signals?limit=12&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14654 - "GET /research/api/market/candles?symbol=GBPUSD&timeframe=M5&source=MT5&limit=60&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14652 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=MT5&limit=60&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14655 - "GET /research/api/market/candles?symbol=USDJPY&timeframe=M5&source=MT5&limit=60&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14649 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14683 - "GET /research/api/market/mt5/symbols HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14751 - "GET /research/api/journal/trade-decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14685 - "GET /research/api/indicators/smt/monitor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14779 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14757 - "GET /research/api/journal/trade-decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14775 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14756 - "GET /research/api/market/mt5/symbols HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14782 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14780 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14799 - "GET /research/api/indicators/signals?as_of=1794576300&timeframe=M5&instrument=EURUSD&source=DUKASCOPY_SAVED&q=ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e&limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14783 - "GET /research/api/replay/sessions/01b3aac25fff45aeebed6b47dea7cd280f7a56e6bbba1d12a7fba817d5a9e2e4/higher-timeframe?view=primary&cutoff=1794576600&hour_start=1794571200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14784 - "GET /research/api/indicators/signals?as_of=1794576600&timeframe=M5&instrument=EURUSD&source=DUKASCOPY_SAVED&q=ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e&limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14776 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14777 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14791 - "GET /research/api/replay/sessions/01b3aac25fff45aeebed6b47dea7cd280f7a56e6bbba1d12a7fba817d5a9e2e4/higher-timeframe?view=primary&cutoff=1794576300&hour_start=1794571200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14812 - "GET /research/api/indicators/signals?as_of=1794576300&timeframe=M5&instrument=EURUSD&source=DUKASCOPY_SAVED&q=ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e&limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14805 - "POST /research/api/indicators/smt HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14802 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14920 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14916 - "GET /research/api/replay/sessions/01b3aac25fff45aeebed6b47dea7cd280f7a56e6bbba1d12a7fba817d5a9e2e4/higher-timeframe?view=primary&cutoff=1794576300&hour_start=1794571200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14814 - "GET /research/api/indicators/signals?as_of=1794576600&timeframe=M5&instrument=EURUSD&source=DUKASCOPY_SAVED&q=ca01e9ac45346d7c9fdfdf4263085831a07735bc16158901c9a14187f77aaf4e&limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14804 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14813 - "GET /research/api/replay/sessions/01b3aac25fff45aeebed6b47dea7cd280f7a56e6bbba1d12a7fba817d5a9e2e4/higher-timeframe?view=primary&cutoff=1794576600&hour_start=1794571200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14922 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14926 - "GET /research/api/market/mt5/stream?symbol=EURUSD.r&timeframe=M5&limit=10&include_latest=true HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:14938 - "GET /research/api/market/mt5/depth?symbol=EURUSD.r HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:14944 - "GET /research/api/market/mt5/depth?symbol=EURUSD.r HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:14941 - "GET /research/api/drawings?scope=MT5%3AEURUSD.r%3AM5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14945 - "GET /research/api/indicators/smt/monitor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14947 - "GET /research/api/drawings?scope=MT5%3AEURUSD.r%3AM5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14949 - "GET /research/api/journal/trade-decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14951 - "GET /research/api/journal/trade-decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14943 - "GET /research/api/replay/sessions?symbol=EURUSD.r&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14953 - "GET /research/api/indicators/smt/monitor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14937 - "GET /research/api/replay/sessions?symbol=EURUSD.r&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14955 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14957 - "GET /research/api/market/mt5/stream?symbol=EURUSD.r&timeframe=M5&limit=10&include_latest=true&quote_symbols=EURUSD%2CGBPUSD%2CUSDJPY%2CXAUUSD HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:14963 - "GET /research/api/market/quote?symbol=GBPUSD&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14961 - "GET /research/api/market/quote?symbol=EURUSD&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14966 - "GET /research/api/market/quote?symbol=XAUUSD&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14965 - "GET /research/api/market/quote?symbol=USDJPY&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14981 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14987 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14988 - "GET /research/api/indicators/signals?limit=12&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14984 - "GET /research/api/indicators/signals?limit=12&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14980 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14985 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:1040 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:1041 - "GET /research/api/indicators/signals?limit=12&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:1039 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:1051 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:1052 - "GET /research/api/indicators/signals?limit=12&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:1047 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:1676 - "GET /research/api/market/mt5/symbols HTTP/1.1" 200 OK
+INFO:     127.0.0.1:1699 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2282 - "GET /research/api/market/mt5/symbols HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2497 - "GET /research/api/market/mt5/depth?symbol=EURUSD.r HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:1700 - "GET /research/api/indicators/signals?limit=12&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2280 - "GET /research/api/indicators/smt/monitor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2165 - "GET /research/api/indicators/smt/monitor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2505 - "GET /research/api/market/quote?symbol=EURUSD&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2509 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=MT5&limit=24&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2511 - "GET /research/api/market/candles?symbol=GBPUSD&timeframe=M5&source=MT5&limit=24&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2510 - "GET /research/api/market/quote?symbol=GBPUSD&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2512 - "GET /research/api/market/quote?symbol=USDJPY&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2514 - "GET /research/api/market/candles?symbol=USDJPY&timeframe=M5&source=MT5&limit=24&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:1698 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2530 - "GET /research/api/market/candles?symbol=XAUUSD&timeframe=M5&source=MT5&limit=24&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2529 - "GET /research/api/market/quote?symbol=XAUUSD&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2533 - "GET /research/api/market/mt5/depth?symbol=EURUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2535 - "GET /research/api/market/mt5/depth?symbol=EURUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2539 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2541 - "GET /research/api/indicators/signals?limit=12&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2537 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2546 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2547 - "GET /research/api/indicators/signals?limit=12&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2566 - "GET /research/api/market/candles?symbol=GBPUSD&timeframe=M5&source=MT5&limit=600&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2569 - "GET /research/api/market/mt5/depth?symbol=EURUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2544 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2560 - "GET /research/api/replay/sessions?symbol=EURUSD&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2565 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DUKASCOPY_SAVED&limit=600&include_latest=false&start=1794571200&end=1794582000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2559 - "GET /research/api/market/candles?symbol=GBPUSD&timeframe=M5&source=DUKASCOPY_SAVED&limit=600&include_latest=false&start=1794571200&end=1794582000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2591 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2599 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2600 - "GET /research/api/indicators/signals?limit=12&timeframe=M15&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2598 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2592 - "GET /research/api/indicators/signals?limit=12&timeframe=H1&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2622 - "GET /research/api/market/quote?symbol=GBPUSD&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2620 - "GET /research/api/market/quote?symbol=EURUSD&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2624 - "GET /research/api/market/quote?symbol=USDJPY&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2628 - "GET /research/api/market/quote?symbol=XAUUSD&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2590 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2618 - "GET /research/api/indicators/smt/monitor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2638 - "GET /research/api/market/mt5/depth?symbol=EURUSD.r HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:2645 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2646 - "GET /research/api/indicators/signals?limit=12&timeframe=H1&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2644 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2674 - "GET /research/api/trades HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2673 - "GET /research/api/trades HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2824 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2823 - "GET /research/api/market/mt5/symbols HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2841 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2820 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2822 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2821 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2853 - "GET /research/api/market/mt5/symbols HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2849 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2851 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2855 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2933 - "GET /research/api/market/mt5/depth?symbol=EURUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2931 - "GET /research/api/replay/sessions?symbol=EURUSD&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2935 - "GET /research/api/drawings?scope=MT5%3AEURUSD%3AM5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2937 - "GET /research/api/market/mt5/symbols HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2939 - "GET /research/api/replay/sessions?symbol=EURUSD&timeframe=M5&source=MT5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2857 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2825 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2959 - "GET /research/api/market/mt5/depth?symbol=EURUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2961 - "GET /research/api/indicators/smt/monitor HTTP/1.1" 200 OK
+Traceback (most recent call last):
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\shutil.py", line 625, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\Uday\\AppData\\Local\\Temp\\tradeforge-chart-audit-6_30m87u\\database\\trading.sqlite3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "K:\Projects\TradeForge\tradeforge-audit-evidence\pr59\independent\server.py", line 16, in <module>
+    with tempfile.TemporaryDirectory(prefix="tradeforge-chart-audit-") as work:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\tempfile.py", line 951, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\tempfile.py", line 955, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\tempfile.py", line 935, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\shutil.py", line 629, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\tempfile.py", line 910, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\Uday\\AppData\\Local\\Temp\\tradeforge-chart-audit-6_30m87u\\database\\trading.sqlite3'

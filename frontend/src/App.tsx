@@ -82,6 +82,13 @@ function loadDraft():Plan|null {
   return null;
 }
 const snippets={context:'H1 structure and session trend; verify higher timeframe bias.',observation:'M5 price swept a prior session extreme and re-entered the range.',evidence:'Document exact candle times and levels; no historical edge established.',hypothesis:'If reclaim holds, next impulse may reach opposite range liquidity.',setup:'Candidate range and sweep: unconfirmed until close.',trigger:'Wait for M5 close back inside the reference range.',invalidation:'Structure breaks beyond the sweep with a completed candle.'};
+function ChartTabPanel({active,children}:{active:boolean;children:React.ReactNode}){
+  const [visited,setVisited]=useState(active);
+  useEffect(()=>{if(active)setVisited(true);},[active]);
+  if(!active&&!visited)return null;
+  return <div hidden={!active} inert={!active}>{children}</div>;
+}
+
 function App(){
   const {zone}=useTimezone();
   const [section,setSection]=useWorkspacePreference<Section>('page','overview',menu.map(item=>item.id));const [terminalTab,setTerminalTab]=useWorkspacePreference<'chart'|'evidence'|'watchlist'|'journal'>('terminal-tab','chart',['chart','evidence','watchlist','journal']);const [sidebar,setSidebar]=useState(false);const [reload,setReload]=useState(0);
@@ -152,7 +159,7 @@ function App(){
     <main className="main" tabIndex={0}>
       <header className="topbar">
         <div className="topbar-start"><button className="icon-btn mobile-menu" onClick={()=>setSidebar(true)} aria-label="Open navigation"><Menu size={21}/></button>{section==='terminal'&&<button className="terminal-nav-switch icon-btn" aria-label={railOpen?'Collapse workspace navigation':'Expand workspace navigation'} aria-expanded={railOpen} onClick={()=>setRailOpen(value=>!value)}><Menu size={18}/></button>}<div className="breadcrumb">Workspace <ChevronRight size={15}/> <strong>{menu.find(m=>m.id===section)?.name}</strong></div></div>
-        <div className="topbar-end">{section==='terminal'&&<div id="terminal-layout-slot"/>}<CommandPalette onTarget={openCommand} commands={[
+        <div className="topbar-end">{section==='terminal'&&<div id="terminal-layout-slot" hidden={terminalTab!=='chart'} inert={terminalTab!=='chart'}/>}<CommandPalette onTarget={openCommand} commands={[
           ...menu.map(item=>({id:item.id,label:item.name,run:()=>go(item.id)})),
           ...watchSymbols.map(symbol=>({id:'instrument:'+symbol,label:'Open '+symbol,run:()=>openChart({symbol})})),
           ...indicatorCommands.map(item=>({id:'indicator:'+item.id,label:'Add '+item.label,run:()=>openChart({indicator:item.id})})),
@@ -175,9 +182,9 @@ function App(){
             rightSlot={<span>RESEARCH ONLY</span>}
           />
           <div id="terminal-tab-content" role="tabpanel" aria-labelledby={`terminal-tab-${terminalTab}`}>
-            {terminalTab==='chart'&&(
-              <Terminal expanded onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/>
-            )}
+            <ChartTabPanel active={terminalTab==='chart'}>
+              <Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/>
+            </ChartTabPanel>
             {terminalTab==='evidence'&&(
               <EvidenceSmtMatrix
                 onRecordDecision={seed=>planFromChart(seed??{})}
@@ -194,6 +201,7 @@ function App(){
               <TradeJournalAnalytics
                 dataRevision={reload}
                 onPlan={()=>planFromChart({})}
+                onReturnToDecision={openChart}
                 onOpenChart={loc=>openChart(loc)}
               />
             )}
@@ -247,11 +255,12 @@ function loadEvidenceBookmarks():EvidenceBookmark[]{
   }catch{}
   return [];
 }
-function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,onLeaveDecision,onJournalReturn}:{onJournalReturn?:(location:DecisionLocation)=>void;onLeaveDecision?:()=>void;expanded?:boolean;onPlan?:(seed:Partial<Plan>)=>void;
+function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,onChartLesson,onLeaveDecision,onJournalReturn}:{onJournalReturn?:(location:DecisionLocation)=>void;onLeaveDecision?:()=>void;expanded?:boolean;active?:boolean;onPlan?:(seed:Partial<Plan>)=>void;
   onSignal?:(reference:import('./types').SignalReference)=>Promise<void>; initialLocation?:ChartLocation;onChartLesson?:(snapshot:string)=>void}){
   const [strip,setStrip]=useState<HTMLDivElement|null>(null);
   const [mobileControls,setMobileControls]=useState(false);
   const [surface,setSurface]=useState<'layers'|'sessions'|'decision'|'inspector'>();
+  useLayoutEffect(()=>{if(!active)setSurface(undefined);},[active]);
   const [journalVisible,setJournalVisible]=useState(false);
   const [journalRevision,setJournalRevision]=useState(0);
   const captureButton=useRef<HTMLButtonElement>(null);
@@ -289,7 +298,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
     if(initialLocation.source)setSource(initialLocation.source);
     else if(source==='BINANCE_SPOT')setSource('MT5');
     if(initialLocation.timeframe)setTimeframe(initialLocation.timeframe);
-    if(initialLocation.range)setRange(initialLocation.range);
+    setRange(initialLocation.range);
     if(initialLocation.pairedCoverage)setComparisonSymbol('GBPUSD');
     const market = initialLocation.brokerSymbol ?? initialLocation.symbol;
     if(market)setBrokerSymbol(market);
@@ -719,7 +728,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
     setBookmarkStatus(`Bookmarked ${targetInstrument} ${targetFrame} (${replayPaneName(targetView)}) · candle ${terminalClock(targetTime*1000)} · cutoff ${terminalClock(targetCutoff*1000)}`);
   }
   useEffect(()=>{
-    if(!expanded)return;
+    if(!expanded||!active)return;
     const onKey=(e:KeyboardEvent)=>{
       const {insideModal,insideEditable,hasOpenModalDialog}=isEditableOrModalElement(e.target);
       const focusedView=link.focused(drawingView)??'primary';
@@ -747,7 +756,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
       }
     };
     window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);
-  },[expanded,activeBook,drawingView,link,linkTimeframe,replayActive,toggleLevel,bookmarkEvidence,setTimeframe]);
+  },[expanded,active,activeBook,drawingView,link,linkTimeframe,replayActive,toggleLevel,bookmarkEvidence,setTimeframe]);
   const pinnedRules=replaySession?.request?.smt_rules??replaySession?.signal_rules;
   const rules=pinnedRules??{period:Number(smtWidth),alignment_bars:Number(smtAlignment),
     tolerance_bps:Number(smtTolerance),confirmation_bars:Number(smtConfirmation)};
@@ -832,7 +841,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
     {replayError?.kind==='resume'&&<span role="alert">{replayError.message}</span>}
   </>;
   const replayControls=replayActive&&replayData&&replaySession&&<ReplayControls key={replaySession.id}
-    pauseRequested={Boolean(surface)} candles={replayData.candles} cutoffs={replayData.replay_cutoffs} index={replayIndex!} onSeek={setReplayIndex}
+    active={active} pauseRequested={Boolean(surface)} candles={replayData.candles} cutoffs={replayData.replay_cutoffs} index={replayIndex!} onSeek={setReplayIndex}
     onExit={()=>{if(initialLocation?.decision)onLeaveDecision?.();setReplayIndex(null);setLoadedReplay(undefined);setReplaySelection(undefined);}}
     onCheckpoint={async(position,bookmarks)=>{
       const selection = replaySelection && selectedVisibleTime === undefined ? null : replaySelection;
@@ -946,7 +955,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
           </button>}
         </div>
         <div className={'terminal-chart-columns '+(chartViewCount>1?'multi-chart':'')}>
-          <div className="primary-chart" role="region" aria-label="Primary chart" data-inspecting={inspectedPane?.view==='primary'||undefined}><div className="pane-label"><span className="dot green"/>{symbol} · {timeframe} <span className="muted">{replayActive?'REPLAY':exactEvidence?'FROZEN STRATEGY EVIDENCE':'PRICE'}</span></div>{!replayActive&&busy?<div className="chart-loading"><Spinner/> Loading candles</div>:!replayActive&&error?<div className="chart-loading error-text"><CloudOff/> {error}</div>:visibleCandles.length?<CandleChart key={`${symbol}-${timeframe}-${source}`} candles={visibleCandles} focus={exactEvidence&&!replayArchive&&initialLocation?.timestamp!==undefined?
+          <div className="primary-chart" role="region" aria-label="Primary chart" data-inspecting={inspectedPane?.view==='primary'||undefined}><div className="pane-label"><span className="dot green"/>{symbol} · {timeframe} <span className="muted">{replayActive?'REPLAY':exactEvidence?'FROZEN STRATEGY EVIDENCE':'PRICE'}</span></div>{!replayActive&&busy?<div className="chart-loading"><Spinner/> Loading candles</div>:!replayActive&&error?<div className="chart-loading error-text"><CloudOff/> {error}</div>:visibleCandles.length?<CandleChart key={`${symbol}-${timeframe}-${source}`} active={active} candles={visibleCandles} focus={exactEvidence&&!replayArchive&&initialLocation?.timestamp!==undefined?
             {epoch:initialLocation.timestamp,sequence:initialLocation.sequence}:undefined} link={link} linkId="primary" height={chartViewCount>1?360:510} onSetTimeframe={replayActive?undefined:setTimeframe}
             replayCandleTime={inspectedPane?.view==='primary'||inspectedPane?.view==='comparison'?selectedVisibleTime:undefined}
             onReplayCandleSelect={replayArchive?time=>inspectPlot('primary',time):undefined} timeframe={timeframe} comparison={compare&&comparison.candles?.length?{symbol:compare,candles:comparison.candles,precision:precisionFor(compare),placement:displayedPlacement,fixedPlacement:Boolean(frozenPlacement),onPlacementChange:setPlacement,smt:smt.events,hideUnconfirmedSmt:replayActive,smtWindowOnly:savedSource&&replayActive}:undefined} symbol={symbol} precision={digits} indicators={indicator.data} levels={levels} drawings={primaryDrawings}
@@ -962,7 +971,7 @@ function Terminal({expanded=false,onPlan,onSignal,initialLocation,onChartLesson,
             }:interaction.mode==='level'?addLevel:undefined} showSnapshot showDataLegend startLegendCollapsed={chartViewCount>1}/>:<Empty title="Market data unavailable" body="Connect MetaTrader 5 or import saved MT5 / Dukascopy candles."/>}</div>
           {archiveViewIds.slice(1,chartViewCount).map(view=>{
             const inspecting=inspectedPane?.view===view;
-            return <ChartView key={view} number={Number(view)}
+            return <ChartView key={view} active={active} number={Number(view)}
               mainSymbol={symbol} source={source} options={options} refresh={refreshCount} cutoff={replayLinked?cutoff:undefined} precision={precisionFor} range={range}
               frozen={replayActive&&replayLinked?(replaySession?.views[view]??
                 {symbol,timeframe,error:'This pane was not captured in the replay snapshot'}):undefined}

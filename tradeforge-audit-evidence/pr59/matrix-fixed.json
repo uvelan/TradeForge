@@ -1,0 +1,6 @@
+{
+  "controlled": true,
+  "clock": "ACTIVE KILL ZONE\nLondon\nACTIVE\n08:30 London · 08:00–10:00 Europe/London · Wall clock 07:30 UTC · 13:00 IST",
+  "waiting": "Quick Trade Plan Formulation\nResearch Only\nPRIMARY PAIR\nEURUSD (H1)\nREFERENCE CLOSE\n—\nCONFLUENCE\n0%\nKILL ZONE\nLondon\nCommit to Trade Plan",
+  "plan": "Matched closes at 2026-07-06T06:45:00.000Z: EURUSD.r 1.10510, GBPUSD.r 1.30510. Return correlation 1.00. Checklist reviewed 1/5: HTF Bias Aligned."
+}

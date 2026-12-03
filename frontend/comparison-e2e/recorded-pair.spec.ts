@@ -30,7 +30,7 @@ test('verified local M5 comparison follows the selected instruments and frozen c
   await installProbe(page);
   await page.addInitScript(()=>{
     if(!localStorage.getItem('tradeforge.workspace.source')){
-      for(const [key,value] of Object.entries({source:'DUKASCOPY_SAVED',timezone:'UTC',timeframe:'M5'}))
+      for(const [key,value] of Object.entries({source:'DUKASCOPY_SAVED',timezone:'UTC',timeframe:'M5','chart-comparison':'none'}))
         localStorage.setItem('tradeforge.workspace.'+key,value);
     }
   });

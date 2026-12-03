@@ -1,0 +1,112 @@
+
+  VITE v8.3.8  ready in 168 ms
+
+  ➜  Local:   http://127.0.0.1:4503/
+11:46:51 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8503
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+11:46:51 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8503
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+11:46:51 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8503
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+INFO:     Started server process [4124]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8503 (Press CTRL+C to quit)
+INFO:     127.0.0.1:12936 - "GET /research/api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:12947 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:12950 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=200&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:12951 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:12949 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:12948 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:12956 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:12957 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=200&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:12958 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:12946 - "POST /research/api/replay/sessions HTTP/1.1" 201 Created
+INFO:     127.0.0.1:12952 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:12961 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:12964 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:12962 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:12966 - "POST /research/api/chart-snapshots HTTP/1.1" 201 Created
+INFO:     127.0.0.1:12968 - "POST /research/api/chart-snapshots HTTP/1.1" 201 Created
+INFO:     127.0.0.1:12970 - "POST /research/api/trades HTTP/1.1" 201 Created
+INFO:     127.0.0.1:12972 - "POST /research/api/trades HTTP/1.1" 201 Created
+INFO:     127.0.0.1:12974 - "POST /research/api/trades HTTP/1.1" 201 Created
+INFO:     127.0.0.1:12976 - "POST /research/api/trades HTTP/1.1" 201 Created
+11:46:54 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8503
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+11:46:54 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8503
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+11:46:54 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8503
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+11:46:55 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8503
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+11:46:55 am [vite] http proxy error: /research/api/health
+Error: connect ECONNREFUSED 127.0.0.1:8503
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)
+INFO:     Started server process [24096]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8503 (Press CTRL+C to quit)
+INFO:     127.0.0.1:12991 - "GET /research/api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13006 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13009 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=200&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13010 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13016 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=200&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13017 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13015 - "GET /research/api/replay/last-checkpoint HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13007 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13008 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13019 - "GET /research/api/journal/page?limit=3&decision=Plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13011 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13021 - "GET /research/api/journal/page?limit=3&decision=Pass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13023 - "GET /research/api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13026 - "GET /research/api/replay/sessions?symbol=EURUSD&timeframe=M5&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13028 - "GET /research/api/indicators/smt/monitor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13033 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=600&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13031 - "GET /research/api/drawings?scope=DEMO%3AEURUSD%3AM5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13036 - "GET /research/api/market/quote?symbol=EURUSD&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13038 - "GET /research/api/market/quote?symbol=GBPUSD&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13039 - "GET /research/api/market/quote?symbol=USDJPY&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13040 - "GET /research/api/market/quote?symbol=XAUUSD&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13042 - "GET /research/api/replay/sessions?symbol=EURUSD&timeframe=M5&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13044 - "GET /research/api/indicators/smt/monitor HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13049 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=600&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13051 - "GET /research/api/market/quote?symbol=EURUSD&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13052 - "GET /research/api/market/quote?symbol=GBPUSD&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13050 - "GET /research/api/drawings?scope=DEMO%3AEURUSD%3AM5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13054 - "GET /research/api/market/quote?symbol=USDJPY&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13056 - "GET /research/api/market/quote?symbol=XAUUSD&source=DEMO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13058 - "GET /research/api/indicators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13061 - "GET /research/api/journal/trade-decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13063 - "GET /research/api/journal/trade-decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13067 - "GET /research/api/chart-snapshots/ca1635e3918f50652333dcc6a60e10e3484fc3a8b222ef42f716b59f9ca226d6?verify_replay=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13069 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M5&source=DEMO&limit=600&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13071 - "GET /research/api/replay/sessions?symbol=EURUSD&timeframe=M1&source=DUKASCOPY_SAVED HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13075 - "GET /research/api/replay/sessions/b80e8e5c1437f5abb63b9aef9929c1b1ad6a40dd30ac710efd8305defa90a1a6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13074 - "GET /research/api/drawings?scope=DUKASCOPY_SAVED%3AEURUSD%3AM1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13078 - "GET /research/api/indicators/signals?as_of=1794566160&timeframe=M1&instrument=EURUSD&source=DUKASCOPY_SAVED&q=6d36dccb1163bec3a3a41dce9667109b139d5c31b8f1f319e207baedee3431ee&limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13080 - "GET /research/api/indicators/signals?as_of=1794566160&timeframe=M1&instrument=EURUSD&source=DUKASCOPY_SAVED&q=6d36dccb1163bec3a3a41dce9667109b139d5c31b8f1f319e207baedee3431ee&limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13082 - "POST /research/api/indicators/smt HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13085 - "GET /research/api/journal/trade-decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13087 - "GET /research/api/journal/trade-decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13090 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M1&source=DUKASCOPY_SAVED&limit=600&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13096 - "GET /research/api/journal/trade-decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13098 - "GET /research/api/journal/trade-decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13100 - "GET /research/api/chart-snapshots/ff27ea28f8237646a41f8018824db3e1b0b76bac97038a62e73d080a785d6f1a?verify_replay=true HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:13102 - "GET /research/api/market/candles?symbol=EURUSD&timeframe=M1&source=DUKASCOPY_SAVED&limit=600&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13104 - "GET /research/api/replay/sessions?symbol=GBPUSD&timeframe=M1&source=DUKASCOPY_SAVED HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13107 - "GET /research/api/drawings?scope=DUKASCOPY_SAVED%3AGBPUSD%3AM1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13108 - "GET /research/api/market/candles?symbol=GBPUSD&timeframe=M1&source=DUKASCOPY_SAVED&limit=600&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13110 - "GET /research/api/journal/trade-decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13112 - "GET /research/api/journal/trade-decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13114 - "GET /research/api/market/candles?symbol=GBPUSD&timeframe=M1&source=DUKASCOPY_SAVED&limit=600&include_latest=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13116 - "GET /research/api/replay/sessions?symbol=USDJPY&timeframe=M15&source=DUKASCOPY_SAVED HTTP/1.1" 200 OK
+INFO:     127.0.0.1:13120 - "GET /research/api/market/candles?symbol=USDJPY&timeframe=M15&source=DUKASCOPY_SAVED&limit=600&include_latest=false HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:13119 - "GET /research/api/drawings?scope=DUKASCOPY_SAVED%3AUSDJPY%3AM15 HTTP/1.1" 200 OK

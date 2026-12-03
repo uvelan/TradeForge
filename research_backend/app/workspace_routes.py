@@ -218,9 +218,11 @@ def list_snapshots(event_key:str=Query(pattern=r"^[0-9a-f]{64}$"),
 
 
 @router.get('/api/chart-snapshots/{snapshot_id}')
-def snapshot_metadata(snapshot_id:str):
+def snapshot_metadata(snapshot_id:str, verify_replay:bool=False):
     with transaction() as db:
         metadata, _, _ = resolve_snapshot(db, snapshot_id)
+        if verify_replay and metadata.get("decision_replay"):
+            verified_decision_session(db, metadata["decision_replay"]["session_id"])
     return {"id":snapshot_id, **metadata}
 
 

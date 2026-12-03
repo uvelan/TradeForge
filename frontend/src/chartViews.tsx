@@ -60,9 +60,9 @@ export function useViewCandles(symbol: string, frame: Timeframe, source: ChartSo
   };
 }
 
-export function ChartView({number, mainSymbol, source, options, refresh, cutoff, precision,range,link,linkedFrame,linkedSymbol,frozen,
+export function ChartView({number, active=true, mainSymbol, source, options, refresh, cutoff, precision,range,link,linkedFrame,linkedSymbol,frozen,
   drawingBook, armedDrawing, inspecting, selectedCandle, onCandleSelect, onConfigurationChange}: {
-  number: number; mainSymbol: string; source: ChartSource; options: string[]; refresh: number;
+  number: number; active?:boolean; mainSymbol: string; source: ChartSource; options: string[]; refresh: number;
   cutoff?: number; precision: (symbol: string) => number;
   range?:CandleRange; link?:ChartLink; linkedFrame?:Timeframe; linkedSymbol?:string; frozen?:ReplayPane;
   armedDrawing?:import('./Drawings').ArmedDrawing; drawingBook?:DrawingBook; inspecting?:boolean; selectedCandle?:number; onCandleSelect?:(time:number)=>void; onConfigurationChange?:()=>void;
@@ -94,7 +94,7 @@ export function ChartView({number, mainSymbol, source, options, refresh, cutoff,
     </div>
     <details onToggle={e=>setShowIndicators(e.currentTarget.open)}><summary>View {number} indicators</summary>
       {showIndicators&&indicators.controls}</details>
-    {candles?.length ? <CandleChart key={`${symbol}-${frame}-${source}`} candles={candles} height={360}
+    {candles?.length ? <CandleChart key={`${symbol}-${frame}-${source}`} active={active} candles={candles} height={360}
       symbol={symbol} timeframe={frame} indicators={indicators.data} precision={precision(symbol)} link={link} linkId={String(number)}
       onSetTimeframe={frozen||linkedFrame?undefined:value=>{onConfigurationChange?.();setFrame(value);}}
       {...(drawingBook?drawingChartProps(drawingBook,precision(symbol),Boolean(inspecting),armedDrawing):undefined)} drawings={drawingBook?.items}

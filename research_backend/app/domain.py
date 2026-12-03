@@ -40,13 +40,18 @@ def resolve_signal(db, reference: SignalReference | None) -> dict | None:
     return signal
 
 
+def _snapshot_matches_id(snapshot_id, metadata, png):
+    return (isinstance(metadata, str) and isinstance(png, bytes)
+            and hashlib.sha256(metadata.encode()+png).hexdigest()==snapshot_id)
+
+
 def resolve_snapshot(db, snapshot_id:str|None):
     if snapshot_id is None:
         return None
     row=db.execute("SELECT metadata,png,created_at FROM chart_snapshots WHERE id=?",(snapshot_id,)).fetchone()
     if row is None:
         raise HTTPException(422,"Linked chart snapshot unavailable")
-    if hashlib.sha256(row["metadata"].encode()+row["png"]).hexdigest()!=snapshot_id:
+    if not _snapshot_matches_id(snapshot_id, row["metadata"], row["png"]):
         raise HTTPException(409,"Chart snapshot checksum mismatch")
     return json.loads(row["metadata"]),row["png"],row["created_at"]
 
@@ -198,19 +203,34 @@ def trade_journal_page(limit: int, before: str | None) -> dict:
     else:
         where = ""
         params = ()
-    records = rows(f"""
-        SELECT trade.id, trade.symbol, trade.direction, trade.status, trade.created_at, trade.updated_at,
-               plan.payload, outcome.pnl_usd, outcome.result_r, outcome.recorded_at
-        FROM trades AS trade
-        JOIN plan_versions AS plan ON plan.trade_id=trade.id AND plan.version=(
-            SELECT MAX(version) FROM plan_versions WHERE trade_id=trade.id)
-        LEFT JOIN trade_outcomes AS outcome ON outcome.trade_id=trade.id
-        {where}
-        ORDER BY trade.created_at DESC, trade.id DESC LIMIT ?
-    """, (*params, limit + 1))
+    with transaction() as db:
+        db.create_function("snapshot_matches_id", 3, _snapshot_matches_id, deterministic=True)
+        records = [dict(row) for row in db.execute(f"""
+            WITH page AS (
+                SELECT trade.id, trade.symbol, trade.direction, trade.status, trade.created_at, trade.updated_at,
+                       plan.payload, outcome.pnl_usd, outcome.result_r, outcome.recorded_at,
+                       json_extract(plan.payload, '$.snapshot_id') AS snapshot_id
+                FROM trades AS trade
+                JOIN plan_versions AS plan ON plan.trade_id=trade.id AND plan.version=(
+                    SELECT MAX(version) FROM plan_versions WHERE trade_id=trade.id)
+                LEFT JOIN trade_outcomes AS outcome ON outcome.trade_id=trade.id
+                {where}
+                ORDER BY trade.created_at DESC, trade.id DESC LIMIT ?
+            )
+            SELECT page.*, CASE WHEN json_valid(snapshot.metadata) THEN
+                CASE WHEN COALESCE(json_type(snapshot.metadata, '$.decision_replay'), 'null') = 'null'
+                     THEN snapshot_matches_id(snapshot.id, snapshot.metadata, snapshot.png) END
+                END AS verified_without_replay
+            FROM page LEFT JOIN chart_snapshots AS snapshot ON snapshot.id=page.snapshot_id
+            ORDER BY page.created_at DESC, page.id DESC
+        """, (*params, limit + 1))]
     page = records[:limit]
     for record in page:
         record["plan"] = json.loads(record.pop("payload"))
+        snapshot_id = record.pop("snapshot_id")
+        verified_without_replay = record.pop("verified_without_replay")
+        # Missing and damaged captures retain the action so the user can see the evidence error.
+        record["chart_action"] = "REPLAY" if snapshot_id and not verified_without_replay else "INSTRUMENT"
         outcome = {key: record.pop(key) for key in ("pnl_usd", "result_r", "recorded_at")}
         record["outcome"] = outcome if outcome["recorded_at"] is not None else None
     return {"items": page, "next_cursor": page[-1]["id"] if len(records) > limit else None}

@@ -1,0 +1,266 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+ExpectError: expect(locator).toHaveText(expected) failed
+
+Locator: getByRole('region', { name: 'Historical replay' }).locator('output')
+Expected: "17 / 36 2026-11-13T13:25:00.000Z"
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toHaveText" getByRole('region', { name: 'Historical replay' }).locator('output') with timeout 5000ms
+  - waiting for getByRole('region', { name: 'Historical replay' }).locator('output')
+
+    at captureRawStack (K:\Projects\TradeForge\frontend\node_modules\playwright-core\lib\coreBundle.js:9551:17)
+    at callMatcherAsStep (K:\Projects\TradeForge\frontend\node_modules\playwright\lib\matchers\expect.js:13342:57)
+    at Object.toHaveText (K:\Projects\TradeForge\frontend\node_modules\playwright\lib\matchers\expect.js:13334:23)
+    at K:\Projects\TradeForge\tradeforge-audit-evidence\pr59\independent\continuity.mjs:151:44 {
+  matcherResult: {
+    name: 'toHaveText',
+    expected: '17 / 36 2026-11-13T13:25:00.000Z',
+    message: 'expect(locator).toHaveText(expected) failed\n' +
+      '\n' +
+      "Locator: getByRole('region', { name: 'Historical replay' }).locator('output')\n" +
+      'Expected: "17 / 36 2026-11-13T13:25:00.000Z"\n' +
+      'Timeout: 5000ms\n' +
+      'Error: element(s) not found\n' +
+      '\n' +
+      'Call log:\n' +
+      `  - Expect "toHaveText" getByRole('region', { name: 'Historical replay' }).locator('output') with timeout 5000ms\n` +
+      "  - waiting for getByRole('region', { name: 'Historical replay' }).locator('output')\n",
+    pass: false,
+    actual: undefined,
+    log: [
+      `  - Expect "toHaveText" getByRole('region', { name: 'Historical replay' }).locator('output') with timeout 5000ms`,
+      "  - waiting for getByRole('region', { name: 'Historical replay' }).locator('output')"
+    ],
+    timeout: 5000,
+    ariaSnapshot: '- link "Skip to workspace content":\n' +
+      '  - /url: "#workspace-content"\n' +
+      '- complementary:\n' +
+      '  - navigation:\n' +
+      '    - button "Overview"\n' +
+      '    - button "Market Terminal"\n' +
+      '    - button "Signal Explorer"\n' +
+      '    - button "Trade Planner"\n' +
+      '    - button "AI Review Center"\n' +
+      '    - button "Strategy Lab"\n' +
+      '  - navigation:\n' +
+      '    - button "Strategy Builder"\n' +
+      '    - button "Learning Journal"\n' +
+      '    - button "Data Library"\n' +
+      '    - button "Settings"\n' +
+      '- main:\n' +
+      '  - button "Expand workspace navigation"\n' +
+      '  - text: Workspace\n' +
+      '  - strong: Market Terminal\n' +
+      '  - group: Layout\n' +
+      '  - button "Commands Ctrl+K"\n' +
+      '  - text: LOCAL MODE 3 Dec 2026\n' +
+      '  - button "Refresh data"\n' +
+      '  - text: U\n' +
+      '  - tablist "Terminal workspace sections":\n' +
+      '    - tab "Terminal (Chart & Orders)" [selected]\n' +
+      '    - tab "Evidence & SMT Matrix"\n' +
+      '    - tab "Watchlist & Order Book"\n' +
+      '    - tab "Trade Journal & Analytics"\n' +
+      '  - text: RESEARCH ONLY\n' +
+      '  - tabpanel "Terminal (Chart & Orders)":\n' +
+      '    - heading "Market Terminal" [level=1]\n' +
+      '    - text: Local research EUR\n' +
+      '    - combobox "Primary instrument":\n' +
+      '      - option "EUR / USD" [selected]\n' +
+      '      - option "GBPUSD"\n' +
+      '      - option "USDJPY"\n' +
+      '      - option "XAUUSD"\n' +
+      '    - text: DUKASCOPY SAVED · ARCHIVED Latest visible close\n' +
+      '    - strong: "1.09716"\n' +
+      '    - text: "-0.23%"\n' +
+      '    - button "M1"\n' +
+      '    - button "M3"\n' +
+      '    - button "M5"\n' +
+      '    - button "M15"\n' +
+      '    - button "M30"\n' +
+      '    - button "H1"\n' +
+      '    - button "H4"\n' +
+      '    - button "D1"\n' +
+      '    - button "Select plan levels"\n' +
+      '    - button "Create trade plan"\n' +
+      '    - button "Record chart lesson" [disabled]\n' +
+      '    - button "Indicators & layers"\n' +
+      '    - button "Sessions"\n' +
+      '    - button "Inspect evidence"\n' +
+      '    - button "Record decision"\n' +
+      '    - toolbar "Chart drawing tools":\n' +
+      '      - button "Cursor" [pressed]\n' +
+      '      - group: Trendline\n' +
+      '      - button "Toggle wick snapping"\n' +
+      '      - button "Undo" [disabled]: ↶\n' +
+      '      - button "Redo" [disabled]: ↷\n' +
+      '      - button "Place horizontal level (Alt+H)"\n' +
+      '      - button "Remove all saved levels"\n' +
+      '      - button "Drawing options"\n' +
+      '    - region "Primary chart":\n' +
+      '      - text: EURUSD · M5 PRICE\n' +
+      '      - table:\n' +
+      '        - row "Charting by TradingView":\n' +
+      '          - cell\n' +
+      '          - cell "Charting by TradingView":\n' +
+      '            - link "Charting by TradingView":\n' +
+      '              - /url: https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart&utm_source=127.0.0.1/&utm_content=lwc-5.3.0\n' +
+      '              - img\n' +
+      '          - cell\n' +
+      '        - row:\n' +
+      '          - cell\n' +
+      '          - cell\n' +
+      '          - cell\n' +
+      '      - button "Chart legend"\n' +
+      '      - button "Show recent candles"\n' +
+      '      - button "Snapshot"\n' +
+      '      - button "Save chart evidence"\n' +
+      '      - button "Fullscreen chart"\n' +
+      '    - region "Chart view 2":\n' +
+      '      - combobox "View 2 instrument":\n' +
+      '        - option "EURUSD"\n' +
+      '        - option "GBPUSD" [selected]\n' +
+      '        - option "USDJPY"\n' +
+      '        - option "XAUUSD"\n' +
+      '      - combobox "View 2 timeframe":\n' +
+      '        - option "M1"\n' +
+      '        - option "M3"\n' +
+      '        - option "M5" [selected]\n' +
+      '        - option "M15"\n' +
+      '        - option "M30"\n' +
+      '        - option "H1"\n' +
+      '        - option "H4"\n' +
+      '        - option "D1"\n' +
+      '      - group: View 2 indicators\n' +
+      '      - table:\n' +
+      '        - row "Charting by TradingView":\n' +
+      '          - cell\n' +
+      '          - cell "Charting by TradingView":\n' +
+      '            - link "Charting by TradingView":\n' +
+      '              - /url: https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart&utm_source=127.0.0.1/&utm_content=lwc-5.3.0\n' +
+      '              - img\n' +
+      '          - cell\n' +
+      '        - row:\n' +
+      '          - cell\n' +
+      '          - cell\n' +
+      '          - cell\n' +
+      '      - button "Chart legend"\n' +
+      '      - button "Show recent candles"\n' +
+      '      - button "Snapshot"\n' +
+      '      - button "Fullscreen chart"\n' +
+      '    - heading "Bar Replay" [level=2]\n' +
+      '    - button "Forex M5 workspace"\n' +
+      '    - combobox "Market data source":\n' +
+      '      - option "MT5"\n' +
+      '      - option "MT5_SAVED"\n' +
+      '      - option "DUKASCOPY_SAVED" [selected]\n' +
+      '      - option "Binance Spot"\n' +
+      '      - option "DEMO (synthetic)"\n' +
+      '    - combobox "Chart layout":\n' +
+      '      - option "1"\n' +
+      '      - option "2" [selected]\n' +
+      '      - option "3"\n' +
+      '      - option "4"\n' +
+      '    - button "Refresh candles"\n' +
+      '    - button "Bar replay"\n' +
+      '    - text: UTC · 600 bars · BID\n' +
+      '    - group: Horizontal levels (1)\n' +
+      '    - group: Chart synchronization\n' +
+      '    - form "Saved archive range":\n' +
+      '      - text: From UTC\n' +
+      '      - textbox "From UTC"\n' +
+      '      - text: From time (UTC)\n' +
+      '      - textbox "From time (UTC)"\n' +
+      '      - text: Until UTC (exclusive)\n' +
+      '      - textbox "Until UTC (exclusive)"\n' +
+      '      - text: Until time (UTC)\n' +
+      '      - textbox "Until time (UTC)"\n' +
+      '      - button "Load saved range" [disabled]\n' +
+      '    - status: 14 UTC coverage gaps · 0 duplicate bars · Showing latest 600 candles\n' +
+      '    - region "Indicators & layers":\n' +
+      '      - heading "Indicator Library" [level=2]\n' +
+      '      - text: Indicator\n' +
+      '      - combobox "Indicator":\n' +
+      '        - option "None" [selected]\n' +
+      '        - option "Simple moving average"\n' +
+      '        - option "Exponential moving average"\n' +
+      '        - option "Weighted moving average"\n' +
+      '        - option "Bollinger Bands"\n' +
+      '        - option "Donchian Channels"\n' +
+      '        - option "Relative Strength Index"\n' +
+      '        - option "Average True Range"\n' +
+      '        - option "MACD"\n' +
+      '        - option "Confirmed swing levels"\n' +
+      '        - option "Rate of change"\n' +
+      '        - option "Normalized ATR"\n' +
+      '        - option "ADX / Directional Movement"\n' +
+      '        - option "Stochastic"\n' +
+      '        - option "Stochastic RSI"\n' +
+      '        - option "Commodity Channel Index"\n' +
+      '        - option "Keltner Channels"\n' +
+      '        - option "SuperTrend"\n' +
+      '      - group: Indicator library\n' +
+      '      - status\n' +
+      '    - region "Session settings":\n' +
+      '      - heading "Sessions · Asia/Kolkata" [level=2]\n' +
+      '      - text: Asia 05:30–14:30 IST In session Kill zone · 09:00–11:00 Asia/Tokyo · Active London 13:30–22:30 IST Upcoming Kill zone · 08:00–10:00 Europe/London · Upcoming New York 18:30–03:30 IST Ended Kill zone · 08:00–10:00 America/New_York · Ended\n' +
+      '      - group: Sessions · UTC\n' +
+      '    - separator "Resize inspector panel"\n' +
+      '    - region "Inspector":\n' +
+      '      - complementary "Chart workspace inspector":\n' +
+      '        - navigation "Inspector views":\n' +
+      '          - button "Evidence"\n' +
+      '          - button "Watchlist"\n' +
+      '          - button "Drawings"\n' +
+      '          - button "Provenance"\n' +
+      '          - button "Journal"\n' +
+      '        - region "Drawings":\n' +
+      '          - group: Drawing toolbox (0)\n' +
+      '        - heading "Evidence" [level=2]\n' +
+      '        - text: SMT comparison\n' +
+      '        - combobox "SMT comparison":\n' +
+      '          - option "none"\n' +
+      '          - option "GBPUSD" [selected]\n' +
+      '          - option "USDJPY"\n' +
+      '          - option "XAUUSD"\n' +
+      '        - checkbox "Mark SMT" [checked]\n' +
+      '        - text: Mark SMT\n' +
+      '        - group: SMT rules\n' +
+      '        - button "Refresh SMT data"\n' +
+      '        - group: SMT monitor\n' +
+      '        - status: SMT · verified archive evidence\n' +
+      '        - status: Missing peer candle · GBPUSD · 2026-11-16T22:25:00.000Z\n' +
+      '        - complementary:\n' +
+      '          - text: PAIR BID\n' +
+      '          - button "EURUSD EUR / USD —":\n' +
+      '            - strong: EURUSD\n' +
+      '            - text: EUR / USD —\n' +
+      '          - button "GBPUSD GBP / USD —":\n' +
+      '            - strong: GBPUSD\n' +
+      '            - text: GBP / USD —\n' +
+      '          - button "USDJPY USD / JPY —":\n' +
+      '            - strong: USDJPY\n' +
+      '            - text: USD / JPY —\n' +
+      '          - button "XAUUSD Spot gold —":\n' +
+      '            - strong: XAUUSD\n' +
+      '            - text: Spot gold —\n' +
+      '        - heading "Provenance" [level=2]\n' +
+      '        - paragraph: Candle evidence · DUKASCOPY_SAVED. Executable bid/ask quote coverage is available in Data Library.\n' +
+      '        - region "Evidence Inspector":\n' +
+      '          - group: Data Trust · Incomplete\n' +
+      '        - heading "Journal" [level=2]\n' +
+      '        - button "Show chart decisions"\n' +
+      '  - text: TRADEFORGE • RESEARCH ENVIRONMENT • SINGLE USER Charts by\n' +
+      '  - link "TradingView":\n' +
+      '    - /url: https://www.tradingview.com/\n' +
+      '  - text: · UTC storage · UTC'
+  }
+}
+
+Node.js v24.14.0
+exit=1

@@ -10,7 +10,7 @@ type Metadata={symbol:SymbolName;source:ChartSource;timeframe:Timeframe;decision
   comparison_gap?:{symbol:string;timeframe:string;status:"NO_VISIBLE_OBSERVATIONS"|"SOURCE_ERROR";error?:string};
   lanes?:Array<Omit<SnapshotLane,'bars'>&{last_bar:{time:number;close:number};bar_times:number[]}>};
 
-export function useCaptureSelection(onReturn?:Navigate){
+export function useCaptureSelection(onReturn?:Navigate,verifyReplay=false){
   const active=useRef<{control:string}|null>(null);
   const [state,setState]=useState({control:'',busy:false,error:''});
   useLayoutEffect(()=>()=>{active.current=null;},[]);
@@ -22,9 +22,9 @@ export function useCaptureSelection(onReturn?:Navigate){
     active.current=request;
     setState({control,busy:true,error:''});
     try{
-      const capture=await api.get<Metadata>('/chart-snapshots/'+encodeURIComponent(id));
+      const capture=await api.get<Metadata>('/chart-snapshots/'+encodeURIComponent(id)+(verifyReplay?'?verify_replay=true':''));
       if(active.current!==request)return;
-      if(!capture.decision_replay)throw Error('This capture has no recorded replay bookmark.');
+      if(!capture.decision_replay)throw Error('This capture has no recorded replay bookmark');
       setState({control,busy:false,error:''});
       onReturn?.({symbol:capture.symbol,timeframe:capture.timeframe,source:capture.source,decision:capture.decision_replay});
     }catch(reason){
@@ -41,7 +41,7 @@ export function ReopenCapture({id,selection,label="Reopen decision replay"}:{id:
   useLayoutEffect(()=>()=>cancel(control),[id,control,cancel]);
   const {busy,error}=selection.state;
   const selected=selection.state.control===control;
-  return <><button className="small-tool" disabled={selected&&busy} onClick={()=>void selection.reopen(control,id)}>{label}</button>
+  return <><button type="button" className="small-tool" disabled={selected&&busy} onClick={()=>void selection.reopen(control,id)}>{selected&&busy?'Opening replay…':label}</button>
     {selected&&error&&<p role="alert">{error}. Check the saved capture or restore a verified workspace, then retry.</p>}</>;
 }
 

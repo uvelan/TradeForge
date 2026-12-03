@@ -27,8 +27,8 @@ export function PriceChange({value}:{value:number}){return <span className={valu
 export type ChartLevel = {id:string; price:number};
 export type ComparisonPlacement = 'Overlay' | 'New pane';
 
-export function CandleChart({candles,height=340,levels=[],drawMode=false,onAddLevel,showSnapshot=false,showDataLegend=false,startLegendCollapsed=false,drawingPrompt,symbol='EURUSD',precision=5,indicators,comparison,timeframe,focus,link,linkId,drawings,onAnchor,resolvePlacementAnchor,placementDraft,placementInteraction,placementDrag,requirePlacementCandle,onPlacementPreview,onDrawingSelect,directEdit,onSmtSelect,captureButtonRef,onSaveSnapshot,savingSnapshot,snapshotStatus,replayCandleTime,onReplayCandleSelect,onFocusPane,onSetTimeframe}:{
-  candles:Candle[];height?:number;levels?:ChartLevel[];drawMode?:boolean;
+export function CandleChart({candles,active=true,height=340,levels=[],drawMode=false,onAddLevel,showSnapshot=false,showDataLegend=false,startLegendCollapsed=false,drawingPrompt,symbol='EURUSD',precision=5,indicators,comparison,timeframe,focus,link,linkId,drawings,onAnchor,resolvePlacementAnchor,placementDraft,placementInteraction,placementDrag,requirePlacementCandle,onPlacementPreview,onDrawingSelect,directEdit,onSmtSelect,captureButtonRef,onSaveSnapshot,savingSnapshot,snapshotStatus,replayCandleTime,onReplayCandleSelect,onFocusPane,onSetTimeframe}:{
+  candles:Candle[];active?:boolean;height?:number;levels?:ChartLevel[];drawMode?:boolean;
   onAddLevel?:(price:number)=>void;showSnapshot?:boolean;showDataLegend?:boolean;startLegendCollapsed?:boolean;symbol?:string;precision?:number;indicators?:IndicatorResult[]
   timeframe?: string;
   drawingPrompt?: string;
@@ -48,6 +48,8 @@ export function CandleChart({candles,height=340,levels=[],drawMode=false,onAddLe
     onPlacementChange:(placement:ComparisonPlacement)=>void; fixedPlacement?:boolean; smt?:SmtEvent[]; hideUnconfirmedSmt?:boolean; smtWindowOnly?:boolean}
 }){
   const element=useRef<HTMLDivElement>(null);
+  const chartActive=useRef(active);
+  chartActive.current=active;
   const pointerGuide=useRef<HTMLDivElement>(null);
   const drawingPromptId=useId();
   const keyboardPlacement=drawMode&&Boolean(onAnchor);
@@ -82,6 +84,9 @@ export function CandleChart({candles,height=340,levels=[],drawMode=false,onAddLe
     document.addEventListener("fullscreenchange",update);
     return ()=>document.removeEventListener("fullscreenchange",update);
   },[]);
+  useLayoutEffect(()=>{
+    if(!active&&surface.current&&document.fullscreenElement===surface.current)void document.exitFullscreen().catch(()=>{});
+  },[active]);
   async function toggleFullscreen(){
     const target=surface.current;
     if(!target)return;
@@ -159,7 +164,7 @@ export function CandleChart({candles,height=340,levels=[],drawMode=false,onAddLe
   }
   useEffect(()=>{
     if(!element.current)return;
-    const chart=createChart(element.current,{autoSize:true,
+    const chart=createChart(element.current,{width:Math.max(1,element.current.clientWidth),height:Math.max(1,element.current.clientHeight),
       layout:{background:{type:ColorType.Solid,color:'#080f18'},textColor:'#849bb2',fontFamily:'DM Sans, system-ui, sans-serif',fontSize:11,attributionLogo:true},
       grid:{vertLines:{color:'#162231'},horzLines:{color:'#162231'}},
       crosshair:{mode:CrosshairMode.Normal,vertLine:{visible:false,labelBackgroundColor:'#172536'},
@@ -291,12 +296,13 @@ export function CandleChart({candles,height=340,levels=[],drawMode=false,onAddLe
     });
     placementReset.current=input.reset;
     editReset.current=input.cancelEdit;
-    const cancelOnEscape=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!(event.target as Element|null)?.closest?.('dialog:modal'))input.cancelEdit();};
+    const cancelOnEscape=(event:KeyboardEvent)=>{if(chartActive.current&&event.key==='Escape'&&!(event.target as Element|null)?.closest?.('dialog:modal'))input.cancelEdit();};
     const size=()=>[container.clientWidth,container.clientHeight];
     let dimensions=size();
     const resize=new ResizeObserver(()=>{
       const next=size();
-      if(next[0]!==dimensions[0]||next[1]!==dimensions[1]){input.cancelEdit();clearKeyboard();}
+      if(next[0]===0||next[1]===0)return;
+      if(next[0]!==dimensions[0]||next[1]!==dimensions[1]){input.cancelEdit();clearKeyboard();chart.resize(next[0],next[1],true);}
       dimensions=next;
       updateReplayGuide();
     });

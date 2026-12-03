@@ -22,7 +22,10 @@ import {
   TimeframeChips,
 } from './ObsidianComponents';
 import type { SignalRecord } from './SignalExplorer';
-import type { Candle, Overview, Plan, Timeframe } from './types';
+import type { Candle, CandleResponse, Overview, Plan, Timeframe } from './types';
+import { frameMinutes } from './chartViews';
+import { activeKillZones, marketSessions, sessionClock } from './marketSessions';
+import { useWorkspacePreference } from './useWorkspacePreference';
 
 interface EvidenceSmtMatrixProps {
   onRecordDecision?: (seed?: Partial<Plan>) => void;
@@ -38,46 +41,20 @@ interface ChecklistItem {
   checked: boolean;
 }
 
-function getActiveKillZone(now: Date): {
-  name: string;
-  window: string;
-  elapsed: string;
-  active: boolean;
-} {
-  const utcMins = now.getUTCHours() * 60 + now.getUTCMinutes();
-  if (now.getUTCDay() !== 0 && now.getUTCDay() !== 6 && utcMins < 300) {
-    const e = utcMins;
-    return {
-      name: 'Asian Range',
-      window: '00:00 – 05:00 UTC',
-      elapsed: `+${Math.floor(e / 60)}h ${String(e % 60).padStart(2, '0')}m`,
-      active: true,
-    };
-  }
-  if (now.getUTCDay() !== 0 && now.getUTCDay() !== 6 && utcMins >= 480 && utcMins < 630) {
-    const e = utcMins - 480;
-    return {
-      name: 'London Open',
-      window: '08:00 – 10:30 UTC',
-      elapsed: `+${Math.floor(e / 60)}h ${String(e % 60).padStart(2, '0')}m`,
-      active: true,
-    };
-  }
-  if (now.getUTCDay() !== 0 && now.getUTCDay() !== 6 && utcMins >= 780 && utcMins < 960) {
-    const e = utcMins - 780;
-    return {
-      name: 'NY AM KillZone',
-      window: '13:00 – 16:00 UTC',
-      elapsed: `+${Math.floor(e / 60)}h ${String(e % 60).padStart(2, '0')}m`,
-      active: true,
-    };
-  }
-  return {
-    name: 'Inter-Session',
-    window: 'Off KillZone',
-    elapsed: `${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')} UTC`,
-    active: false,
-  };
+interface MatrixLoad {
+  requestKey: string;
+  names: string[];
+  feeds: (CandleResponse | undefined)[];
+  overview: Overview | null;
+  catalog: {id:string;label:string}[];
+  signals: SignalRecord[];
+  error: string;
+}
+
+interface PrimaryLoad {
+  requestKey: string;
+  symbol: string;
+  feed: CandleResponse;
 }
 
 function pearsonCorrelation(a: number[], b: number[]): number | null {
@@ -111,6 +88,36 @@ function alignedReturnCorrelation(primary: Candle[], comparison: Candle[]): numb
     pairs.slice(1).map(([a], index) => Math.log(a / pairs[index][0])),
     pairs.slice(1).map(([, b], index) => Math.log(b / pairs[index][1])),
   );
+}
+
+function closedCandles(feed:CandleResponse|undefined):Candle[]{
+  if(!feed||feed.source!=='MT5'||feed.synthetic)return [];
+  const bars=feed.latest_unconfirmed?feed.candles.slice(0,-1):feed.candles;
+  return bars.filter(bar=>[bar.time,bar.open,bar.high,bar.low,bar.close].every(Number.isFinite)&&bar.open>0&&bar.close>0)
+    .sort((a,b)=>a.time-b.time);
+}
+
+function pairedObservation(result:MatrixLoad,timeframe:Timeframe){
+  const [primary,comparison]=result.feeds;
+  if(!primary?.price_basis||primary.price_basis!==comparison?.price_basis)return;
+  const peerByTime=new Map(closedCandles(comparison).map(bar=>[bar.time,bar]));
+  const matched=[...new Map(closedCandles(primary).map(bar=>[bar.time,bar])).values()].flatMap(bar=>{
+    const peer=peerByTime.get(bar.time);
+    return peer?[{primary:bar,comparison:peer}]:[];
+  });
+  if(matched.length<2)return;
+  const start=matched[0].primary.time;
+  const last=matched[matched.length-1];
+  const step=frameMinutes[timeframe]*60;
+  const cutoff=Math.max(last.primary.time+step,last.primary.available_at??0,last.comparison.available_at??0);
+  const eur=matched.map(pair=>pair.primary),gbp=matched.map(pair=>pair.comparison);
+  const [primarySymbol,comparisonSymbol]=result.names;
+  const identity=JSON.stringify([timeframe,primarySymbol,comparisonSymbol,primary.feed_id,comparison.feed_id,
+    primary.price_basis,matched.map(pair=>[pair.primary,pair.comparison].map(bar=>[
+      bar.time,bar.open,bar.high,bar.low,bar.close,bar.available_at,
+    ]))]);
+  return {identity,primarySymbol,comparisonSymbol,eur,gbp,start,last,cutoff,basis:primary.price_basis,
+    correlation:alignedReturnCorrelation(eur,gbp)};
 }
 
 function priceChange(candles: Candle[]): number | null {
@@ -182,21 +189,17 @@ export default function EvidenceSmtMatrix({
   onOpenSignal,
 }: EvidenceSmtMatrixProps) {
   const [timeframe, setTimeframe] = useState<Timeframe>('M5');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  const [overview, setOverview] = useState<Overview | null>(null);
-  const [indicators, setIndicators] = useState<{ id: string; label: string }[]>([]);
-  const [signals, setSignals] = useState<SignalRecord[]>([]);
-  const [brokerPrimary, setBrokerPrimary] = useState('EURUSD');
   const [revision, setRevision] = useState(0);
-  const [marketWarning, setMarketWarning] = useState('');
+  const [result, setResult] = useState<MatrixLoad>();
+  const [primaryResult,setPrimaryResult] = useState<PrimaryLoad>();
+  const [review,setReview] = useState<{identity:string;checked:string[]}>();
   const [now, setNow] = useState(() => new Date());
-  const [eurCandles, setEurCandles] = useState<Candle[]>([]);
-  const [gbpCandles, setGbpCandles] = useState<Candle[]>([]);
-  const [usdjpyCandles, setUsdjpyCandles] = useState<Candle[]>([]);
+  const [asiaKill]=useWorkspacePreference('kill-v1-asia',marketSessions[0].kill);
+  const [londonKill]=useWorkspacePreference('kill-v1-london',marketSessions[1].kill);
+  const [newYorkKill]=useWorkspacePreference('kill-v1-new-york',marketSessions[2].kill);
+  const requestKey=`${timeframe}:${revision}`;
 
-  const [checklist, setChecklist] = useState<ChecklistItem[]>([
+  const [checklistItems] = useState<ChecklistItem[]>([
     {
       id: 'htf-bias',
       label: 'HTF Bias Aligned',
@@ -238,16 +241,17 @@ export default function EvidenceSmtMatrix({
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError('');
-    setMarketWarning('');
     async function load() {
       const market = api.brokerSymbols().catch(() => []).then(async instruments => {
         const names = ['EURUSD', 'GBPUSD', 'USDJPY'].map(name =>
           instruments.find(item => item.name.toUpperCase() === name)?.name ??
           instruments.find(item => item.name.toUpperCase().startsWith(name))?.name ?? name
         );
-        const candles = await Promise.allSettled(names.map(name => api.candles(name, timeframe, 'MT5', 60)));
+        const requests=names.map(name=>api.candles(name,timeframe,'MT5',60));
+        void requests[0].then(feed=>{
+          if(active)setPrimaryResult({requestKey,symbol:names[0],feed});
+        }).catch(()=>{});
+        const candles = await Promise.allSettled(requests);
         return {names, candles};
       });
       const [overviewResult, catalog, saved, {names, candles}] = await Promise.all([
@@ -258,45 +262,60 @@ export default function EvidenceSmtMatrix({
         market,
       ]);
       if (!active) return;
-      const [eur, gbp, jpy] = candles.map(result => result.status === 'fulfilled' ? result.value.candles : []);
-      setOverview(overviewResult);
-      setIndicators(catalog);
-      setSignals(saved.items);
-      setError('error' in saved ? String(saved.error) : '');
-      setBrokerPrimary(names[0]);
-      setEurCandles(eur);
-      setGbpCandles(gbp);
-      setUsdjpyCandles(jpy);
-      setMarketWarning(candles.some((result, i) => result.status === 'rejected' || ![eur, gbp, jpy][i].length)
-        ? 'MT5 candles are unavailable for one or more instruments.' : '');
-      setLoading(false);
+      const next={requestKey,names,feeds:candles.map(result=>result.status==='fulfilled'?result.value:undefined),
+        overview:overviewResult,catalog,signals:saved.items,error:'error' in saved?String(saved.error):''};
+      const observation=pairedObservation(next,timeframe);
+      if(observation)setReview(previous=>previous?.identity===observation.identity?previous:undefined);
+      setResult(next);
     }
     void load();
     return () => {active = false;};
-  }, [timeframe, revision]);
+  }, [timeframe, requestKey]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 30000);
     return () => window.clearInterval(timer);
   }, []);
-  const killZone = getActiveKillZone(now);
+  const observationTime=now.getTime()/1000;
+  const killZones=activeKillZones(observationTime,{asia:asiaKill,london:londonKill,'new-york':newYorkKill});
+  const killNames=killZones.map(({session})=>session.name).join(' / ');
+  const killClock=`Wall clock ${sessionClock(observationTime,'UTC')} UTC · ${sessionClock(observationTime,'Asia/Kolkata')} IST`;
+  const killDetail=[...killZones.map(({session,bounds})=>
+    `${sessionClock(observationTime,session.zone)} ${session.name} · ${bounds.map(bound=>sessionClock(bound,session.zone)).join('–')} ${session.zone}`
+  ),killClock].join(' · ');
 
+  const current=result?.requestKey===requestKey?result:undefined;
+  const primary=primaryResult?.requestKey===requestKey?primaryResult:undefined;
+  const primaryCandles=closedCandles(primary?.feed);
+  const primaryClose=primaryCandles.at(-1);
+  const canRecordPrimary=Boolean(primary?.feed.price_basis&&primaryClose);
+  const loading=!current;
+  const observation=useMemo(()=>current&&pairedObservation(current,timeframe),[current,timeframe]);
+  const [primarySymbol,comparisonSymbol,jpySymbol]=current?.names??['EURUSD','GBPUSD','USDJPY'];
+  const eurCandles=observation?.eur??closedCandles(current?.feeds[0]);
+  const gbpCandles=observation?.gbp??closedCandles(current?.feeds[1]);
+  const usdjpyCandles=closedCandles(current?.feeds[2]);
+  const overview=current?.overview;
+  const error=current?.error;
+  const marketWarning=loading?'':!observation?'Matching MT5 candles are unavailable for EURUSD and GBPUSD. Refresh to retry.'
+    : !usdjpyCandles.length?'MT5 candles are unavailable for USDJPY.':'';
+  const checklist=checklistItems.map(item=>({...item,checked:Boolean(observation&&review?.identity===observation.identity&&review.checked.includes(item.id))}));
   const checkedCount = checklist.filter(item => item.checked).length;
   const confluenceScore = Math.round((checkedCount / checklist.length) * 100);
 
-  const eurGbpCorr = useMemo(() => alignedReturnCorrelation(eurCandles, gbpCandles), [eurCandles, gbpCandles]);
-  const eurJpyCorr = useMemo(() => alignedReturnCorrelation(eurCandles, usdjpyCandles), [eurCandles, usdjpyCandles]);
+  const eurGbpCorr = observation?.correlation ?? null;
+  const eurJpyCorr = alignedReturnCorrelation(eurCandles, usdjpyCandles);
   const eurChange = priceChange(eurCandles);
   const gbpChange = priceChange(gbpCandles);
   const jpyChange = priceChange(usdjpyCandles);
-  const displaySignals = loading ? [] : signals;
+  const displaySignals = current?.signals ?? [];
   const confirmed = displaySignals.find(signal => signal.status === 'SMT_CONFIRMED');
 
   const pairMatrixRows = [
-    {symbol: 'GBPUSD', correlation: eurGbpCorr, change: gbpChange},
-    {symbol: 'USDJPY', correlation: eurJpyCorr, change: jpyChange},
+    {symbol: comparisonSymbol, correlation: eurGbpCorr, change: gbpChange},
+    {symbol: jpySymbol, correlation: eurJpyCorr, change: jpyChange},
   ].map(pair => ({
-    pairA: <strong>EURUSD</strong>,
+    pairA: <strong>{primarySymbol}</strong>,
     pairB: <strong>{pair.symbol}</strong>,
     corr: pair.correlation == null ? '—' : pair.correlation.toFixed(2),
     deltaA: <PriceDelta value={eurChange}/>,
@@ -360,14 +379,41 @@ export default function EvidenceSmtMatrix({
   }
 
   function toggleChecklist(id: string) {
-    setChecklist((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, checked: !item.checked } : item))
-    );
+    if(!observation)return;
+    setReview(previous=>{
+      const checked=previous?.identity===observation.identity?previous.checked:[];
+      return {identity:observation.identity,checked:checked.includes(id)?checked.filter(item=>item!==id):[...checked,id]};
+    });
   }
 
   const lastEur = eurCandles.at(-1);
   const lastGbp = gbpCandles.at(-1);
   const lastJpy = usdjpyCandles.at(-1);
+  const iso=(time:number)=>new Date(time*1000).toISOString();
+  const windowText=observation
+    ? `${iso(observation.start)} to ${iso(observation.cutoff)} · ${observation.eur.length} matched closed bars`
+    : undefined;
+  function recordPrimary(){
+    if(!primary?.feed.price_basis||!primaryClose)return;
+    const cutoff=Math.max(primaryClose.time+frameMinutes[timeframe]*60,primaryClose.available_at??0);
+    onRecordDecision?.({
+      symbol:'EURUSD',timeframe,strategy:'SMT Divergence',entry:primaryClose.close.toFixed(5),
+      knowledge_cutoff_utc:iso(cutoff),
+      context:`MT5 · ${primary.symbol} · ${timeframe} · ${primary.feed.price_basis} · ${iso(primaryCandles[0].time)} to ${iso(cutoff)} · ${primaryCandles.length} closed bars`,
+      evidence:`Primary close at ${iso(primaryClose.time)}: ${primary.symbol} ${primaryClose.close.toFixed(5)}.`,
+    });
+  }
+
+  function commitDecision(){
+    if(!observation||!windowText)return;
+    const labels=checklist.filter(item=>item.checked).map(item=>item.label);
+    onRecordDecision?.({
+      symbol:'EURUSD',timeframe,strategy:'SMT Confluence',entry:observation.last.primary.close.toFixed(5),
+      knowledge_cutoff_utc:iso(observation.cutoff),
+      context:`MT5 · ${observation.primarySymbol} / ${observation.comparisonSymbol} · ${timeframe} · ${observation.basis} · ${windowText}`,
+      evidence:`Matched closes at ${iso(observation.last.primary.time)}: ${observation.primarySymbol} ${observation.last.primary.close.toFixed(5)}, ${observation.comparisonSymbol} ${observation.last.comparison.close.toFixed(5)}. Return correlation ${observation.correlation?.toFixed(2)??'unavailable'}. Checklist reviewed ${checkedCount}/${checklist.length}${labels.length?': '+labels.join(', '):''}.`,
+    });
+  }
 
   return (
     <div className="obsidian-page obsidian-evidence-page">
@@ -375,7 +421,7 @@ export default function EvidenceSmtMatrix({
       <div className="obsidian-header-strip">
         <div className="obsidian-header-title-group">
           <div className="obsidian-header-badges">
-            <Badge tone="green">SMT ENGINE · {indicators.length} INDICATORS</Badge>
+            <Badge tone="green">SMT ENGINE · {current?.catalog.length??0} INDICATORS</Badge>
             <StatusPill
               label={loading ? 'Loading MT5 candles' : marketWarning ? 'MT5 coverage incomplete' : 'MT5 closed candles'}
               tone={loading || marketWarning ? 'amber' : 'green'}
@@ -390,7 +436,7 @@ export default function EvidenceSmtMatrix({
           <TimeframeChips
             options={['M5', 'M15', 'H1']}
             active={timeframe}
-            onChange={(tf) => setTimeframe(tf as Timeframe)}
+            onChange={tf=>{if(tf!==timeframe){setTimeframe(tf as Timeframe);loadMatrix();}}}
             ariaLabel="SMT matrix timeframe"
           />
           <button
@@ -410,14 +456,8 @@ export default function EvidenceSmtMatrix({
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() =>
-                onRecordDecision({
-                  symbol: 'EURUSD',
-                  timeframe,
-                  strategy: 'SMT Divergence',
-                  entry: !loading && lastEur ? lastEur.close.toFixed(5) : '',
-                })
-              }
+              disabled={!canRecordPrimary}
+              onClick={recordPrimary}
             >
               <Plus size={16} />
               <span>Record Decision</span>
@@ -445,10 +485,10 @@ export default function EvidenceSmtMatrix({
         />
         <KpiCard
           label="Active Kill Zone"
-          value={killZone.name}
-          change={killZone.active ? 'ACTIVE' : 'STANDBY'}
-          changeTone={killZone.active ? 'bull' : 'neutral'}
-          detail={`${killZone.window} (${killZone.elapsed})`}
+          value={killNames || 'Inter-Session'}
+          change={killZones.length ? 'ACTIVE' : 'STANDBY'}
+          changeTone={killZones.length ? 'bull' : 'neutral'}
+          detail={killDetail}
           icon={<Activity size={16} />}
         />
         <KpiCard
@@ -486,7 +526,8 @@ export default function EvidenceSmtMatrix({
                   <button
                     type="button"
                     className="small-tool"
-                    onClick={() => onOpenChart({ brokerSymbol: brokerPrimary, timeframe, source: 'MT5' })}
+                    disabled={loading}
+                    onClick={() => onOpenChart({ brokerSymbol: primarySymbol, timeframe, source: 'MT5' })}
                   >
                     Open in Chart
                   </button>
@@ -510,7 +551,7 @@ export default function EvidenceSmtMatrix({
               <div className="obsidian-tri-grid">
                 <div className="obsidian-mini-chart-card">
                   <div className="obsidian-panel-head">
-                    <strong>EURUSD</strong>
+                    <strong>{primarySymbol}</strong>
                     <span className="mono">{lastEur?.close.toFixed(5) ?? '—'} <PriceDelta value={eurChange}/></span>
                   </div>
                   <MiniCandlesSvg candles={eurCandles} accentColor="var(--tf-bull)" />
@@ -518,7 +559,7 @@ export default function EvidenceSmtMatrix({
 
                 <div className="obsidian-mini-chart-card">
                   <div className="obsidian-panel-head">
-                    <strong>GBPUSD</strong>
+                    <strong>{comparisonSymbol}</strong>
                     <span className="mono">{lastGbp?.close.toFixed(5) ?? '—'} <PriceDelta value={gbpChange}/></span>
                   </div>
                   <MiniCandlesSvg candles={gbpCandles} accentColor="var(--tf-bull)" />
@@ -526,7 +567,7 @@ export default function EvidenceSmtMatrix({
 
                 <div className="obsidian-mini-chart-card">
                   <div className="obsidian-panel-head">
-                    <strong>USDJPY</strong>
+                    <strong>{jpySymbol}</strong>
                     <span className="mono">{lastJpy?.close.toFixed(3) ?? '—'} <PriceDelta value={jpyChange}/></span>
                   </div>
                   <MiniCandlesSvg candles={usdjpyCandles} accentColor="var(--tf-bull)" />
@@ -614,6 +655,7 @@ export default function EvidenceSmtMatrix({
                   type="button"
                   onClick={() => toggleChecklist(item.id)}
                   aria-pressed={item.checked}
+                  disabled={!observation}
                   style={{
                     display: 'flex',
                     alignItems: 'flex-start',
@@ -654,11 +696,11 @@ export default function EvidenceSmtMatrix({
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               <div className="obsidian-mini-chart-card">
                 <span className="obsidian-kpi-label">Primary Pair</span>
-                <strong className="mono">EURUSD ({timeframe})</strong>
+                <strong className="mono">{primarySymbol} ({timeframe})</strong>
               </div>
               <div className="obsidian-mini-chart-card">
                 <span className="obsidian-kpi-label">Reference Close</span>
-                <strong className="mono">{lastEur ? lastEur.close.toFixed(5) : '—'}</strong>
+                <strong className="mono">{observation?.last.primary.close.toFixed(5) ?? '—'}</strong>
               </div>
               <div className="obsidian-mini-chart-card">
                 <span className="obsidian-kpi-label">Confluence</span>
@@ -668,22 +710,16 @@ export default function EvidenceSmtMatrix({
               </div>
               <div className="obsidian-mini-chart-card">
                 <span className="obsidian-kpi-label">Kill Zone</span>
-                <strong className="mono">{killZone.name}</strong>
+                <strong className="mono">{killNames || 'Inter-Session'}</strong>
               </div>
             </div>
+            {windowText&&<p className="mono muted">{windowText}</p>}
             {onRecordDecision && (
               <button
                 type="button"
                 className="btn btn-primary full"
-                onClick={() =>
-                  onRecordDecision({
-                    symbol: 'EURUSD',
-                    timeframe,
-                    strategy: 'SMT Confluence',
-                    entry: !loading && lastEur ? lastEur.close.toFixed(5) : '',
-                    evidence: `Checklist reviewed ${checkedCount}/${checklist.length}; EUR/GBP return correlation ${eurGbpCorr?.toFixed(2) ?? 'unavailable'}.`,
-                  })
-                }
+                disabled={!observation}
+                onClick={commitDecision}
               >
                 <Zap size={16} />
                 <span>Commit to Trade Plan</span>

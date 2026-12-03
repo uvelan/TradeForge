@@ -1,0 +1,4 @@
+{
+  "incorrectReplayAction": true,
+  "error": "This capture has no recorded replay bookmark.. Check the saved capture or restore a verified workspace, then retry."
+}

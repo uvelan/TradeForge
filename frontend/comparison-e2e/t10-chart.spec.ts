@@ -376,3 +376,62 @@ test('reopens the paired frozen confirmation in a new Chromium and API process',
   writeFileSync(join(output,'chart-reopened.json'),JSON.stringify({checkpoint:session.id,
     position:session.checkpoint.position,revision:restored,lanes,cursor},null,2));
 });
+test('retains the genuine paired replay through ordinary terminal tab visits',async({page})=>{
+  test.skip(reopen);
+  test.setTimeout(90000);
+  await installProbe(page);
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/?timezone=UTC');
+  await button(page,'Market Terminal').click();
+  await choose(page,'Market data source').selectOption('DUKASCOPY_SAVED');
+  await choose(page,'SMT comparison').selectOption(GBP);
+  await choose(page,'Chart layout').selectOption('2');
+  const other=page.getByLabel('Chart view 2',{exact:true});
+  await choose(other,'View 2 instrument').selectOption(GBP);
+  await choose(other,'View 2 timeframe').selectOption('M5');
+  for(const [name,value] of [['From UTC',day],['From time (UTC)','13:00'],
+    ['Until UTC (exclusive)',day],['Until time (UTC)','15:00']]){
+    await page.getByLabel(name,{exact:true}).fill(value);
+  }
+  await button(page,'Load saved range').click();
+  const created=page.waitForResponse(r=>r.url().endsWith('/replay/sessions')&&r.request().method()==='POST');
+  await button(page,'Freeze range for replay').click();
+  const frozen=await created;
+  expect(frozen.status()).toBe(201);
+  const session=await frozen.json();
+  expect(session.views['2'].partitions).toEqual([refs[GBP].partition]);
+  expect(session.views.comparison.partitions).toEqual([refs[GBP].partition]);
+  await seek(page,'13:25');
+  const inspection=choose(page,'Inspection pane');
+  const slider=page.getByRole('slider',{name:'Inspect candle',exact:true});
+  await inspection.selectOption('2');
+  await slider.press('ArrowLeft');
+  await expect(slider).toHaveAttribute('aria-valuetext',day+'T13:15:00.000Z');
+
+  const selectors=[price+' .chart-input',peer+' .chart-input'];
+  await page.evaluate(({selectors,start,end})=>selectors.forEach(selector=>window.workspaceProbe.viewRange(start,end,selector)),
+    {selectors,start:at('13:05'),end:at('13:20')});
+  const viewports=()=>page.evaluate(selectors=>selectors.map(selector=>window.workspaceProbe.range(selector)),selectors);
+  await expect.poll(viewports).toEqual([{from:1,to:4},{from:1,to:4}]);
+  const wanted=await viewports();
+  const before=await page.evaluate(()=>[window.workspaceProbe.created,window.workspaceProbe.disposed]);
+  const chartTab=page.getByRole('tab',{name:'Terminal (Chart & Orders)',exact:true});
+  for(const name of ['Evidence & SMT Matrix','Watchlist & Order Book','Trade Journal & Analytics']){
+    await page.getByRole('tab',{name,exact:true}).click();
+    await expect(page.getByRole('region',{name:'Primary chart',exact:true})).toBeHidden();
+    await page.locator('#workspace-content').focus();
+    await page.keyboard.press('Shift+ArrowRight');
+    await page.keyboard.press('Space');
+    await page.keyboard.press('f');
+    await chartTab.click();
+    await replayAt(page,'13:25');
+    await expect(inspection).toHaveValue('2');
+    await expect(slider).toHaveAttribute('aria-valuetext',day+'T13:15:00.000Z');
+    expect(await viewports()).toEqual(wanted);
+    expect(await page.evaluate(()=>[window.workspaceProbe.created,window.workspaceProbe.disposed])).toEqual(before);
+  }
+  await button(replayBar(page),'Next candle').click();
+  await replayAt(page,'13:30');
+  await button(replayBar(page),'Previous candle').click();
+  await replayAt(page,'13:25');
+});

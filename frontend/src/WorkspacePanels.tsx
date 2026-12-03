@@ -157,7 +157,7 @@ export function WorkspacePanels({children,inspectorOnly=false}:{children:ReactNo
 
   useEffect(() => {
     const measure = () => {
-      const w = rootRef.current?.clientWidth || window.innerWidth;
+      const w = rootRef.current?.clientWidth ?? window.innerWidth;
       if (w > 0) setContainerWidth(w);
     };
     measure();
