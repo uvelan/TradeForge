@@ -69,7 +69,8 @@ function formatClose(price: number, {digits}: MatrixInstrument): string {
   return digits === undefined ? String(price) : price.toFixed(digits);
 }
 
-function entryFromClose(price: number, quote: string): string {
+function exactCloseText(price: number, instrument: MatrixInstrument): string {
+  const quote = formatClose(price, instrument);
   const observed = String(price);
   const unpadded = quote.includes('.') ? quote.replace(/0+$/, '').replace(/\.$/, '') : quote;
   return unpadded === observed ? quote : observed;
@@ -398,26 +399,27 @@ export default function EvidenceSmtMatrix({
     if(!primary?.feed.price_basis||!primaryClose)return;
     const window=decisionWindow(timeframe,primaryCandles);
     const {symbol}=primary.instrument;
-    const quote=formatClose(primaryClose.close,primary.instrument);
+    const close=exactCloseText(primaryClose.close,primary.instrument);
     onRecordDecision?.({
-      symbol:'EURUSD',timeframe,strategy:'SMT Divergence',entry:entryFromClose(primaryClose.close,quote),
+      symbol:'EURUSD',timeframe,strategy:'SMT Divergence',entry:close,
       knowledge_cutoff_utc:window.cutoff,
       context:`MT5 · ${symbol} · ${timeframe} · ${primary.feed.price_basis} · ${window.text}`,
-      evidence:`Primary close at ${window.close}: ${symbol} ${quote}. ${window.timing} ${closeAvailability(symbol,primaryClose,timeframe)}`,
+      evidence:`Primary close at ${window.close}: ${symbol} ${close}. ${window.timing} ${closeAvailability(symbol,primaryClose,timeframe)}`,
     });
   }
 
   function commitDecision(){
-    if(!observation||!pairedWindow||referenceClose===undefined)return;
+    if(!observation||!pairedWindow)return;
     const labels=checklist.filter(item=>item.checked).map(item=>item.label);
     const {primaryInstrument,comparisonInstrument,last}=observation;
     const primaryName=primaryInstrument.symbol,comparisonName=comparisonInstrument.symbol;
-    const comparisonClose=formatClose(last.comparison.close,comparisonInstrument);
+    const primaryCloseText=exactCloseText(last.primary.close,primaryInstrument);
+    const comparisonCloseText=exactCloseText(last.comparison.close,comparisonInstrument);
     onRecordDecision?.({
-      symbol:'EURUSD',timeframe,strategy:'SMT Confluence',entry:entryFromClose(last.primary.close,referenceClose),
+      symbol:'EURUSD',timeframe,strategy:'SMT Confluence',entry:primaryCloseText,
       knowledge_cutoff_utc:pairedWindow.cutoff,
       context:`MT5 · ${primaryName} / ${comparisonName} · ${timeframe} · ${observation.basis} · ${pairedWindow.text}`,
-      evidence:`Matched closes at ${pairedWindow.close}: ${primaryName} ${referenceClose}, ${comparisonName} ${comparisonClose}. ${pairedWindow.timing} ${closeAvailability(primaryName,last.primary,timeframe)} ${closeAvailability(comparisonName,last.comparison,timeframe)} Return correlation ${observation.correlation?.toFixed(2)??'unavailable'}. Checklist reviewed ${checkedCount}/${checklist.length}${labels.length?': '+labels.join(', '):''}.`,
+      evidence:`Matched closes at ${pairedWindow.close}: ${primaryName} ${primaryCloseText}, ${comparisonName} ${comparisonCloseText}. ${pairedWindow.timing} ${closeAvailability(primaryName,last.primary,timeframe)} ${closeAvailability(comparisonName,last.comparison,timeframe)} Return correlation ${observation.correlation?.toFixed(2)??'unavailable'}. Checklist reviewed ${checkedCount}/${checklist.length}${labels.length?': '+labels.join(', '):''}.`,
     });
   }
 

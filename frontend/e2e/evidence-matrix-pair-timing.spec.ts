@@ -211,9 +211,12 @@ test('M15 mini charts keep each symbol independent while planner actions use the
     await checkCard(label,names[2],jpyBars,3);
   }
 
+  const latestPrimary=eur.at(-1)!.close;
+  const matchedPrimary=eur.at(-2)!.close;
+  const matchedPeer=gbp.at(-2)!.close;
   for(const {action,entry,copy} of [
-    {action:'Record Decision',entry:'1.1312352528635679',copy:'Primary close at 2026-07-06T10:00:00.000Z: EURUSD.r 1.13124.'},
-    {action:'Commit to Trade Plan',entry:'1.1233442568012817',copy:'Matched closes at 2026-07-06T09:45:00.000Z: EURUSD.r 1.12334, GBPUSD.r 1.34765.'},
+    {action:'Record Decision',entry:String(latestPrimary),copy:`Primary close at 2026-07-06T10:00:00.000Z: EURUSD.r ${latestPrimary}.`},
+    {action:'Commit to Trade Plan',entry:String(matchedPrimary),copy:`Matched closes at 2026-07-06T09:45:00.000Z: EURUSD.r ${matchedPrimary}, GBPUSD.r ${matchedPeer}.`},
   ]){
     await button(page,action).click();
     await expect(planner(page).getByLabel('Entry',{exact:true})).toHaveValue(entry);

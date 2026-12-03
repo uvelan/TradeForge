@@ -5,12 +5,19 @@ const start=Date.parse('2026-07-06T09:00:00Z')/1000;
 const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
 const bar=(index:number,close:number)=>({time:start+index*300,open:close,high:close*1.001,low:close*.999,close});
 
+function evidencePrice(close:number,digits?:number):string {
+  const raw=String(close);
+  if(digits===undefined)return raw;
+  const [whole,fraction='']=raw.split('.');
+  return digits>0?`${whole}.${fraction.padEnd(digits,'0')}`:raw;
+}
+
 const variants=[
   {name:'broker digits · aligned closes',suffix:'.r',digits:[6,4,2],prices:[1.123456,1.123456,1.2512,151.24],labels:['1.123456','1.123456','1.2512','151.24'],aligned:true},
   {name:'broker digits',suffix:'.r',digits:[6,4,2],prices:[1.123456,1.123457,1.2512,151.24],labels:['1.123456','1.123457','1.2512','151.24']},
   {name:'conventional digits',suffix:'',digits:[5,5,3],prices:[1.1234,1.1235,1.2512,151.24],labels:['1.12340','1.12350','1.25120','151.240']},
   {name:'failed symbol discovery',suffix:'',digits:undefined,prices:[1.123456,1.123457,1.2512,151.24],labels:['1.123456','1.123457','1.2512','151.24']},
-  {name:'inconsistent broker digits',suffix:'.r',digits:[5,4,2],prices:[1.123456,1.123457,1.2512,151.24],labels:['1.12346','1.12346','1.2512','151.24']},
+  {name:'inconsistent broker digits',suffix:'.r',digits:[5,4,2],prices:[1.123456,1.123457,1.251234,151.24],labels:['1.12346','1.12346','1.2512','151.24']},
 ];
 
 for(const variant of variants)for(const action of actions)test(`${variant.name} · ${action}`,async({page,request},info)=>{
@@ -50,8 +57,10 @@ for(const variant of variants)for(const action of actions)test(`${variant.name} 
   const closeText=paired?matchedText:latestText;
   const entryText=Number(closeText)===price?closeText:String(price);
   const cutoff=paired||variant.aligned?'2026-07-06T09:10:00.000Z':'2026-07-06T09:15:00.000Z';
-  const closeLine=paired?`Matched closes at ${cutoff}: ${eur} ${matchedText}, ${gbp} ${peerText}.`
-    :`Primary close at ${cutoff}: ${eur} ${latestText}.`;
+  const primaryEvidence=evidencePrice(price,variant.digits?.[0]);
+  const peerEvidence=evidencePrice(peer,variant.digits?.[1]);
+  const closeLine=paired?`Matched closes at ${cutoff}: ${eur} ${primaryEvidence}, ${gbp} ${peerEvidence}.`
+    :`Primary close at ${cutoff}: ${eur} ${primaryEvidence}.`;
   await button(page,action).click();
   const planner=page.getByRole('dialog',{name:'Trade plan builder'});
   await expect(planner).toBeVisible();
