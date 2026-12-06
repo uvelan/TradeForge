@@ -4,7 +4,7 @@ import {MidnightCalendarEvidence,type CalendarEvidence} from './MidnightCalendar
 import {CandleChart, Select, type ChartLevel} from './components';
 import type {Drawing} from './Drawings';
 import type {Candle} from './types';
-import {MidnightStrategyChecks,type StrategyCase} from './MidnightStrategy';
+import {inputLabel,MidnightStrategyChecks,type StrategyCase} from './MidnightStrategy';
 import './midnightReplay.css';
 
 type Zone={side:string;lo:number;hi:number;known:number;sources:number[]};
@@ -136,7 +136,7 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
     <div className="midnight-toolbar">{bound&&<p>Saved strategy v{version} · Historical simulation · Run <code>{strategyRun?.slice(0,12)}</code></p>}<label>Instrument<Select label="Replay instrument" disabled={bound} value={pair} options={['GBPUSD','AUDUSD']} onChange={p=>{reset();setPair(p);}}/></label>
     <label>NY session<input type="date" disabled={bound} value={day} min="2025-12-01" max="2026-11-30" onChange={e=>{reset();setDay(e.target.value);}}/></label>
     <label>Workflow<select disabled={bound} value={variant} onChange={e=>{reset();setVariant(e.target.value);}}><option value="strict">Owner strict · structural target</option><option value="baseline">Chart baseline · 2R</option></select></label>
-    {bound?<label>Research inputs<output>{frame?.input_kind==='fixture'?'Fixture':'Pinned inputs'} · {run.slice(0,12)}</output></label>:<label>Research inputs<select aria-label="Research inputs" value={run} onChange={e=>{setSelected('');setManual(null);setRun(e.target.value);}}><option value="">Original v1 · no calendar</option>{runs.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select></label>}
+    {bound?<label>Research inputs<output>{frame?inputLabel(frame.input_kind):'Loading inputs…'} · {run.slice(0,12)}</output></label>:<label>Research inputs<select aria-label="Research inputs" value={run} onChange={e=>{setSelected('');setManual(null);setRun(e.target.value);}}><option value="">Original v1 · no calendar</option>{runs.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select></label>}
     <label>Timeframe<Select label="Replay timeframe" value={tf} options={['3','15']} onChange={setTf}/></label>
     <button className="small-tool" aria-pressed={show} onClick={()=>setShow(x=>!x)}>Evidence overlays</button></div>
     {loaded?.key===query&&loaded.error?<p role="alert">{loaded.error}</p>:!frame?<p role="status">Loading pinned quotes…</p>:<>

@@ -142,9 +142,13 @@ def get_trade(uid:str)->dict:
     versions=rows('SELECT id,version,payload,created_at FROM plan_versions WHERE trade_id=? ORDER BY version DESC',(uid,))
     t['versions']=[{'id':v['id'],'version':v['version'],'plan':json.loads(v['payload']),'created_at':v['created_at']} for v in versions]
     t['plan']=t['versions'][0]['plan']
-    origin=one('SELECT evidence FROM strategy_plan_origins WHERE trade_id=?',(uid,))
+    origin=one('''SELECT o.evidence,json_extract(r.payload,'$.input_pin.quote_manifest_sha256') AS manifest_digest
+                  FROM strategy_plan_origins o JOIN strategy_midnight_runs r ON r.id=o.run_id
+                  WHERE o.trade_id=?''',(uid,))
     if origin:
+        from .strategy_midnight import input_kind
         t['strategy_evidence']=json.loads(origin['evidence'])
+        t['verified_input_kind']=input_kind({"quote_manifest_sha256": origin["manifest_digest"]})
     t['events']=[dict(e,payload=json.loads(e['payload'])) for e in rows('SELECT * FROM trade_events WHERE trade_id=? ORDER BY sequence',(uid,))]
     t['reviews']=rows('''SELECT r.id,r.package_id,r.assessment,r.verification,r.created_at FROM ai_reviews r JOIN ai_packages p ON r.package_id=p.id WHERE p.trade_id=? ORDER BY r.created_at DESC''',(uid,))
     t['outcome']=one('SELECT * FROM trade_outcomes WHERE trade_id=?',(uid,))
@@ -310,7 +314,7 @@ def _package_files(t:dict,package_id:str,cutoff:str,signal,snapshot)->dict[str,b
     if any(event["at"]>cutoff for event in events):
         raise HTTPException(422,"Trade timeline extends beyond knowledge cutoff")
     pieces=[
-      '# TRADEFORGE Â· PRE-TRADE REVIEW',
+      '# TRADEFORGE · PRE-TRADE REVIEW',
       f'Package: {package_id} | Trade: {t["id"]} | Plan v{latest["version"]}',
       f'Knowledge cutoff (UTC): {cutoff}',
       '\n## Strict requirements',
@@ -322,7 +326,7 @@ def _package_files(t:dict,package_id:str,cutoff:str,signal,snapshot)->dict[str,b
     for key,value in plan.items():pieces.append(f'- **{key}**: {value}')
     pieces.extend(['\n## Deterministic risk calculation', '```json',json.dumps(risk,indent=2),'```',
       '\n## Event timeline (cutoff filtered)'])
-    for event in events:pieces.append(f'- {event["at"]}: {event["kind"]} â€” {event["payload"]}')
+    for event in events:pieces.append(f'- {event["at"]}: {event["kind"]} — {event["payload"]}')
     pieces.extend(['\n## Evidence limitations','- No historical analog dataset is included unless explicitly provided.','- No future price or realized trade outcome is included.',
       '- Broker-specific execution cost and pip value have not been independently verified.'])
     template=ReviewV1(schema_version=1, package_id=package_id, trade_decision_id=t['id'],
@@ -487,10 +491,10 @@ def store_review(data,original):
 
 
 def _render_journal(entries:list[dict])->str:
-    parts=['# Forex Intraday Trading â€” Master Learning Journal','',
+    parts=['# Forex Intraday Trading — Master Learning Journal','',
        '> Append-only logical record in SQLite. This Markdown file is an atomically regenerated materialized view.','']
     for e in entries:
-        parts.extend([f'## {e["id"]} Â· {e["title"]}',f'*{e["created_at"]}*','',e['content'],''])
+        parts.extend([f'## {e["id"]} · {e["title"]}',f'*{e["created_at"]}*','',e['content'],''])
         if e.get('signal_reference'):
             link = e['signal_reference']
             parts.extend([f'Signal evidence: {link["event_key"]} ({link["status"]})', ''])

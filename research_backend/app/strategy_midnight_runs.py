@@ -19,7 +19,7 @@ from .db import rows, transaction, utc_now
 from .midnight_detector import detect
 from .midnight_market import Market, aggregate, stamp
 from .strategy_evidence import fingerprint
-from .strategy_midnight import AUTHORITY, METHOD, RULES, manifest_path, source_inputs
+from .strategy_midnight import AUTHORITY, METHOD, RULES, input_kind, manifest_path, source_inputs
 from .strategy_routes import current
 
 
@@ -45,8 +45,8 @@ def _market(root, manifest_sha256, symbol):
 
 def sources(definition, symbol):
     try:
-        manifest, pin, calendar = source_inputs(definition["calendar_mode"])
-        if pin != definition["input_pin"] or manifest["feed"] != RULES["feed"]:
+        manifest, pin, calendar = source_inputs(definition["calendar_mode"], definition["input_pin"])
+        if manifest["feed"] != RULES["feed"]:
             raise ValueError("The saved version's inputs differ from the available manifest or calendar")
         root = Path(os.getenv("TRADEFORGE_MIDNIGHT_QUOTES", str(STORAGE_ROOT / "midnight-fvg-quotes-v1")))
         market = _market(root, pin["quote_manifest_sha256"], symbol)
@@ -80,6 +80,11 @@ def bind_cases(cases, run):
 
 
 def with_locators(run):
+    # Keep legacy keys and stored evidence intact while exposing a verified display label.
+    verified = input_kind(run["input_pin"])
+    if run["input_kind"] != verified:
+        run["recorded_input_kind"] = run["input_kind"]
+        run["input_kind"] = verified
     bind_cases(run["cases"], run)
     return run
 
@@ -105,13 +110,18 @@ def create_run(strategy_id: str, body: SessionInput):
                     version_id=version["version_id"], configuration_fingerprint=version["configuration_fingerprint"],
                     variant=d["variant"], input_pin=d["input_pin"], calendar_mode=d["calendar_mode"], authority=AUTHORITY,
                     symbol=body.symbol, day=body.day.isoformat(),
-                    input_kind="historical" if manifest_path().resolve() == midnight_calendar.QUOTE_MANIFEST.resolve() else "fixture")
+                    input_kind=input_kind(d["input_pin"]))
     run = dict(**identity, run_id=fingerprint(identity))
-    with transaction() as db:
-        cached = db.execute("SELECT payload FROM strategy_midnight_runs WHERE id=?", (run["run_id"],)).fetchone()
-    if cached:
-        return with_locators(json.loads(cached[0]))
     market, calendar = sources(d, body.symbol)
+    # Earlier versions included a path-derived label in the hash. Prefer the canonical key,
+    # then reuse a historical key for identical semantic inputs if one was already issued.
+    keys = [run["run_id"], *(fingerprint(identity | {"input_kind": kind})
+                             for kind in ("historical", "fixture") if kind != run["input_kind"])]
+    with transaction() as db:
+        for key in keys:
+            cached = db.execute("SELECT payload FROM strategy_midnight_runs WHERE id=?", (key,)).fetchone()
+            if cached:
+                return with_locators(json.loads(cached[0]))
     summary, cases = evaluate_at(market, body.symbol, body.day, d["variant"], stamp(body.day, 5) + 60, calendar)
     enrich([summary], cases, RULES, calendar, d["input_pin"])
     bind_cases(cases, run)
@@ -174,6 +184,7 @@ def replay(strategy_id: str, run_id: str, at: int | None = None, case: str | Non
                 partition=run["summary"]["partition"], feed=RULES["feed"],
                 run=run["input_pin"], strategy_run_id=run_id, strategy_id=strategy_id, version=run["version"],
                 authority=run["authority"], input_kind=run["input_kind"], availability="modeled at quote time",
+                **({"recorded_input_kind": run["recorded_input_kind"]} if "recorded_input_kind" in run else {}),
                 calendar=calendar.taxonomy if calendar else "unavailable",
                 calendar_status=midnight_calendar.evidence(calendar, (symbol[:3],symbol[3:]), at))
 
@@ -183,11 +194,11 @@ def resolve_strategy_case(run_id, case_id, at):
         row = db.execute("SELECT payload FROM strategy_midnight_runs WHERE id=?", (run_id,)).fetchone()
     if row is None:
         raise HTTPException(404, "Saved Midnight run not found")
-    run = json.loads(row[0])
+    run = with_locators(json.loads(row[0]))
     c = next((item for item in run["cases"] if item["id"] == case_id), None)
     if c is None:
         raise HTTPException(404, "Case does not belong to this strategy run")
     if c.get("decision") != at or not any(e["state"] == "qualified" and e["at"] == at for e in c["events"]):
         raise HTTPException(409, "Only the exact qualified decision can create a strategy plan")
     return {k: run[k] for k in ("strategy_id", "version", "version_id", "variant", "symbol", "run_id",
-                                 "authority", "input_kind")} | dict(case=c, replay=c["strategy_replay"])
+                                 "authority", "input_kind")} | dict(quote_manifest_sha256=run["input_pin"]["quote_manifest_sha256"], case=c, replay=c["strategy_replay"])

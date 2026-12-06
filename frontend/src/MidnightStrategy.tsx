@@ -21,7 +21,10 @@ export type StrategyCase={
 };
 type Gap={lo:number;hi:number;known:number};
 type Session={run_id:string;symbol:string;day:string;variant:Variant;version:number};
-type Run=Session&{cases:StrategyCase[];summary:{first_missing?:number|null};authority:string;input_kind:string};
+type SessionSummary={feed:string;complete:boolean;first_missing:number|null;bars_3m:number;bars_15m:number;quotes:number};
+type Run=Session&{cases:StrategyCase[];summary:SessionSummary;authority:string;input_kind:string;recorded_input_kind?:string;
+  effective_configuration:{commission_usd_per_unit:number;slippage_points:number;latency_ms:number}};
+
 type DecisionFrame={cutoff:number;feed:string;coverage:{first_missing:number|null};cases:StrategyCase[];calendar_status:CalendarEvidence};
 const variants={strict:'Owner strict',baseline:'Chart baseline'};
 const scale=(n:number)=> (n/100000).toFixed(5);
@@ -30,16 +33,42 @@ function inspectionTime(c:StrategyCase){
   const blocker=c.first_blocker&&c.events.find(e=>e.reason===c.first_blocker);
   return c.inspect_at??c.decision??(blocker?blocker.at:c.arm);
 }
-const inputLabel=(kind:string)=>kind==='fixture'?'Synthetic fixture':'Historical quotes';
+export function inputLabel(kind:string|undefined){
+  if(kind==='fixture')return 'Synthetic fixture';
+  if(kind==='historical')return 'Historical quotes';
+  return 'Unrecognized input manifest';
+}
+function sessionTimes(at:number){
+  return clock(at,'America/New_York')+' NY · '+clock(at,'Asia/Kolkata')+' IST';
+}
+function SessionCoverage({run}:{run:Run}){
+  const {summary, effective_configuration:costs}=run;
+  const state=summary.quotes===0?'No quotes available':summary.complete?'Complete coverage':'Partial coverage';
+  return <section className="strategy-coverage" aria-label="Completed session coverage">
+    <h3>{state}</h3>
+    {run.cases.length===0&&<p>{summary.complete?'No qualifying setup in this session.':summary.quotes===0?'The evaluator had no quotes to inspect.':'The evaluator stopped at the first missing M3 bar. No setup was observed before that gap.'}</p>}
+    <dl>
+      <div><dt>Source</dt><dd>{summary.feed}</dd></div>
+      <div><dt>M3 bars</dt><dd>{summary.bars_3m}</dd></div>
+      <div><dt>M15 bars</dt><dd>{summary.bars_15m}</dd></div>
+      <div><dt>Session quotes</dt><dd>{summary.quotes.toLocaleString('en-US')}</dd></div>
+      {summary.first_missing!=null&&<div><dt>First missing M3 bar</dt><dd>{sessionTimes(summary.first_missing)}</dd></div>}
+    </dl>
+    <p>Modeled costs · Bid/ask spread · {costs.commission_usd_per_unit} USD commission per unit · {costs.slippage_points} points extra slippage · {costs.latency_ms} ms activation</p>
+  </section>;
+}
 const gap=(g:Gap)=>scale(g.lo)+' – '+scale(g.hi);
 const fmt=(s:string)=>s.replaceAll('_',' ');
 const draftPath=(ref:StrategyPlanReference)=>'/midnight-strategy-plan/draft?'+new URLSearchParams({run_id:ref.run_id,case_id:ref.case_id,at:String(ref.at)});
 type Draft={plan:Plan;strategy_evidence:StrategyPlanEvidence};
 
-export function StrategyPlanSource({evidence,operator}:{evidence:StrategyPlanEvidence;operator?:Plan}){
+export function StrategyPlanSource({evidence,operator,verifiedKind}:{evidence:StrategyPlanEvidence;operator?:Plan;verifiedKind?:string}){
   return <section className="strategy-origin" aria-label="Strategy plan evidence">
-    <h3>Original strategy levels</h3><p>{inputLabel(evidence.input_kind)} · {variants[evidence.variant]} · v{evidence.version} · {evidence.case_id}</p>
+    <h3>Original strategy levels</h3><p>{inputLabel(verifiedKind??evidence.input_kind)} · {variants[evidence.variant]} · v{evidence.version} · {evidence.case_id}</p>
     <p>Entry {scale(evidence.entry)} · Stop {scale(evidence.stop)} · Target {scale(evidence.target)} · {evidence.planned_R.toFixed(3)}R</p>
+    {evidence.thesis&&<><p><strong>Structural invalidation</strong> · {evidence.thesis.invalidation}</p><p><strong>Management</strong> · {evidence.thesis.management}</p></>}
+    {(verifiedKind&&verifiedKind!==evidence.input_kind||evidence.recorded_input_kind&&evidence.recorded_input_kind!==evidence.input_kind)&&
+      <p>Originally recorded as {inputLabel(evidence.recorded_input_kind??evidence.input_kind)}.</p>}
     {operator&&<p>Saved operator levels · Entry {operator.entry} · Stop {operator.stop} · Target {operator.target}</p>}
     <a href={evidence.replay}>Reopen strategy decision candle</a>
   </section>;
@@ -132,7 +161,7 @@ function Decision({path,run,candidate,onPlan}:{path:string;run:Run;candidate:Str
     <div className="strategy-heading"><h3>{candidate.branch.toUpperCase()} · {clock(at,'America/New_York')} NY · {clock(at,'Asia/Kolkata')} IST</h3>
       {replay&&<a href={replay.pathname+replay.search}>Open decision candle in Market Terminal</a>}</div>
     {error&&<Notice tone="red">{error}</Notice>}
-    {c&&frame?<><p>{frame.feed} · {frame.coverage.first_missing==null?'Continuous coverage to cutoff':'Missing coverage at '+clock(frame.coverage.first_missing,'America/New_York')+' NY'} · bid/ask spread · 1 ms activation · zero modeled commission and extra slippage</p>
+    {c&&frame?<><p>{frame.feed} · {frame.coverage.first_missing==null?'Continuous coverage to cutoff':'Missing coverage at '+sessionTimes(frame.coverage.first_missing)} · bid/ask spread · 1 ms activation · zero modeled commission and extra slippage</p>
       {run.variant==='strict'&&<MidnightCalendarEvidence status={c.calendar_evidence??frame.calendar_status} label="Decision calendar"/>}
       <MidnightStrategyChecks decision={c}/>
       {onPlan&&c.decision===at&&c.events.some(e=>e.state==='qualified')&&<button className="btn btn-primary" disabled={busy} onClick={()=>void draft()}>Create Trade Plan</button>}
@@ -152,7 +181,7 @@ export function MidnightStrategyEvaluation({record,onPlan}:{record:RecordVersion
     setBusy(true);setError('');setRun(undefined);select('');
     try{const result=id?await api.get<Run>(path+'/'+id):await api.post<Run>(path,{version:record.version,symbol:pair,day});
       setRun(result);setSessions(rows=>[result,...rows.filter(r=>r.run_id!==result.run_id)]);
-      select(result.cases[0]?.id??'');}
+    }
     catch(e){setError((e as Error).message);}finally{setBusy(false);}
   }
   const c=run?.cases.find(x=>x.id===selected);
@@ -164,9 +193,11 @@ export function MidnightStrategyEvaluation({record,onPlan}:{record:RecordVersion
     {error&&<Notice tone="red">{error}</Notice>}{busy&&<p role="status">Loading strategy run…</p>}
     {sessions.length>0&&<label>Saved runs<select value={run?.run_id??''} disabled={busy} onChange={e=>{if(e.target.value)void evaluate(e.target.value);}}>
       <option value="">Choose a run</option>{sessions.map(r=><option value={r.run_id} key={r.run_id}>{r.day} · {r.symbol} · {r.run_id.slice(0,12)}</option>)}</select></label>}
-    {run&&<><h3>{run.symbol} · {run.day} · {run.cases.length} candidates</h3><p>{inputLabel(run.input_kind)} · {run.authority}</p>
-      {run.cases.length>0?<label>Inspect decision<select value={selected} onChange={e=>select(e.target.value)}>
-        {run.cases.map(item=><option key={item.id} value={item.id}>{clock(inspectionTime(item),'America/New_York')} NY · {item.branch} · {item.id}</option>)}</select></label>:<p>No candidates in this session.</p>}
+    {run&&<><h3>{run.symbol} · {run.day} · {c?'Decision inspection':run.cases.length+' candidates'}</h3><p>{inputLabel(run.input_kind)} · {run.authority}</p>
+      {run.recorded_input_kind&&run.recorded_input_kind!==run.input_kind&&<p>Originally recorded as {inputLabel(run.recorded_input_kind)}.</p>}
+      {!c&&<SessionCoverage run={run}/>}
+      {run.cases.length>0&&<label>Inspect decision<select value={selected} onChange={e=>select(e.target.value)}>
+        <option value="">Session overview</option>{run.cases.map(item=><option key={item.id} value={item.id}>{clock(inspectionTime(item),'America/New_York')} NY · {item.branch} · {item.id}</option>)}</select></label>}
       {c&&<Decision key={run.run_id+c.id} path={path} run={run} candidate={c} onPlan={onPlan}/>}</>}
   </section>;
 }

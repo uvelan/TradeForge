@@ -26,11 +26,29 @@ def parsed_manifest(raw):
     return json.loads(raw)
 
 
-def source_inputs(mode):
+# SHA-256 registrations from the frozen historical receipt and generated qualification fixture.
+# Self-reported manifest metadata never grants either designation.
+MANIFEST_KINDS = {
+    "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041": "historical",
+    "ab8e3e661dc87d7543bd527bb3ba6b2be20f01e04240c6e2d9f6e41e6ac09569": "fixture",
+}
+
+
+def input_kind(pin):
+    return MANIFEST_KINDS.get(pin.get("quote_manifest_sha256"), "unrecognized")
+
+
+def source_inputs(mode, saved_pin=None):
     manifest = manifest_path().read_bytes()
     calendar = None
-    if mode == "archived":
-        directory = Path(os.getenv("TRADEFORGE_MIDNIGHT_CALENDARS", str(calendars.BUNDLED)))
+    directory = Path(os.getenv("TRADEFORGE_MIDNIGHT_CALENDARS", str(calendars.BUNDLED)))
+    if saved_pin is not None:
+        if not isinstance(saved_pin.get("id"), str):
+            raise ValueError("Invalid saved input pin")
+        _, calendar = calendars.resolve_run(saved_pin["id"], directory, manifest_path())
+        if (calendar is None) != (mode == "absent"):
+            raise ValueError("Calendar availability differs from the saved version")
+    elif mode == "archived":
         # A configured fixture directory may supply a single separately labelled calendar.
         path = directory / "ff-weekly.json"
         if not path.exists():
@@ -40,6 +58,8 @@ def source_inputs(mode):
             path = files[0]
         calendar = calendars.load_calendar(path)
     pin = calendars.inputs(calendars.sha(manifest), calendars.sha(calendars.RULES_PATH.read_bytes()), calendar)
+    if saved_pin is not None and pin != saved_pin:
+        raise ValueError("The full input pin differs from the saved version")
     return parsed_manifest(manifest), pin, calendar
 
 
@@ -79,7 +99,7 @@ def validate_midnight(payload):
     if definition.timeframes != FRAMES:
         return invalid("timeframes", "The frozen M3 trigger, M15 context and H1 bias")
     try:
-        _, pin, _ = source_inputs(definition.calendar_mode)
+        _, pin, _ = source_inputs(definition.calendar_mode, definition.input_pin)
     except (OSError, ValueError) as error:
         return invalid("input_pin", str(error))
     settings = {k: v for k, v in RULES.items() if k != "variants"}
