@@ -1,8 +1,11 @@
 """Cutoff-bound admission and paper-only plan math. All prices in five-decimal points."""
 from statistics import median
+from .midnight_calendar import Calendar
 
 
 def calendar_gate(calendar, currencies, when, minutes):
+    if isinstance(calendar, Calendar):
+        return calendar.evidence(tuple(currencies), when, minutes)['status']
     if calendar is None:
         return "UNKNOWN_CALENDAR"
     left, right = when-minutes*60, when+minutes*60

@@ -1,12 +1,17 @@
 """Isolated quote-side replay. No broker or paper-ledger dependency."""
 from .midnight_policy import calendar_gate
+from .midnight_calendar import Calendar
+
+
+def activation_priority(case):
+    return case["decision"], case["branch"] != "short", case["id"]
 
 
 def simulate(cases, q, minutes, close, cutoff, rules, cfg, calendar=None):
     next_free=0
     strict=cfg["target"]!="fixed_2R"
     scheduled=[c for c in cases if c["events"][-1]["state"]=="qualified"]
-    for c in sorted(scheduled,key=lambda x:(x["decision"],x["branch"]!="short",x["id"])):
+    for c in sorted(scheduled,key=activation_priority):
         activation=c["decision"]*1000+rules["latency_ms"]
         full_end=cutoff>=close
         if cutoff*1000 < activation:
@@ -29,12 +34,25 @@ def simulate(cases, q, minutes, close, cutoff, rules, cfg, calendar=None):
             stop+=int(rows[stop]<=cutoff*1000)
         closed=False
         last_bar=c["decision"]
+        calendar_cancel=None
+        if strict and isinstance(calendar,Calendar):
+            ccys=(c['symbol'][:3],c['symbol'][3:])
+            window=cfg['news_exclusion_minutes']
+            for stamp in (activation//1000,*calendar.changes(ccys,activation//1000,min(cutoff,close),window)):
+                status=calendar_gate(calendar,ccys,stamp,window)
+                if status!='PASS' and stamp<close:
+                    calendar_cancel=(max(activation,stamp*1000),status)
+                    break
         for i in range(begin,stop):
             ms,bid,ask=map(int,q[i])
             ref=dict(row=i,ms=ms,bid=bid,ask=ask)
             hit=lambda x,level: sign*(x-level)>=0
             entry_quote=ask if sign==1 else bid
             exit_quote=bid if sign==1 else ask
+            if calendar_cancel and not position and calendar_cancel[0]<=min(ms,previous+cfg['quote_max_age_ms']+1):
+                record(calendar_cancel[0],'unfilled',reason=calendar_cancel[1])
+                closed=True
+                break
             if strict and not position and ms-previous>cfg['quote_max_age_ms'] and cfg['quote_max_age_ms']<rules['quote_gap_ms']:
                 record(previous+cfg['quote_max_age_ms']+1,'unfilled',reason='STALE_QUOTE')
                 closed=True
@@ -92,7 +110,10 @@ def simulate(cases, q, minutes, close, cutoff, rules, cfg, calendar=None):
                 position=True
         if not closed:
             gap_deadline=previous+rules['quote_gap_ms']+1
-            if strict and not position and previous+cfg['quote_max_age_ms']+1<=min(cutoff,close)*1000:
+            if calendar_cancel and not position and calendar_cancel[0]<=min(cutoff*1000,previous+cfg['quote_max_age_ms']+1):
+                record(calendar_cancel[0],'unfilled',reason=calendar_cancel[1])
+                closed=True
+            elif strict and not position and previous+cfg['quote_max_age_ms']+1<=min(cutoff,close)*1000:
                 record(previous+cfg['quote_max_age_ms']+1,'unfilled',reason='STALE_QUOTE')
             elif gap_deadline<=cutoff*1000 and (position or gap_deadline<close*1000):
                 record(gap_deadline,'unresolved',reason='QUOTE_GAP')

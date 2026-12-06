@@ -98,7 +98,12 @@ def write_jsonl(path,rows):
     path.write_bytes("".join(canonical(row)+"\n" for row in rows).encode())
 
 
-def run(data,manifest_file,out):
+def run(data,manifest_file,out,*,v2=False,calendar_path=None,code_sha=None):
+    from research_backend.app.midnight_calendar import inputs, load_calendar
+    from scripts.midnight_calendar_report import by_split, enrich, revision, summaries, trades
+    v2=v2 or calendar_path is not None
+    calendar=load_calendar(calendar_path) if v2 else None
+    revision_sha=revision(ROOT,code_sha) if v2 else None
     rules=json.loads(RULES.read_text())
     manifest=json.loads(manifest_file.read_text())
     if manifest["feed"]!=rules["feed"]:
@@ -112,17 +117,27 @@ def run(data,manifest_file,out):
         market=Market(data,manifest,symbol)
         for day,split in population(rules):
             for variant in rules["variants"]:
-                summary,found=evaluate(market,symbol,day,split,rules,variant,stamp(day,5)+60)
+                summary,found=evaluate(market,symbol,day,split,rules,variant,stamp(day,5)+60,calendar)
                 sessions.append(summary)
                 cases.extend(found)
     if len({c["id"] for c in cases})!=len(cases) or sum(s["candidates"] for s in sessions)!=len(cases):
         raise ValueError("Session/candidate reconciliation failed")
+    if v2:
+        pin=inputs(sha256(manifest_file.read_bytes()).hexdigest(),sha256(RULES.read_bytes()).hexdigest(),calendar)
+        enrich(sessions,cases,rules,calendar,pin)
+        for kind,rows in trades(cases).items():
+            write_jsonl(out/(kind+'.jsonl'),rows)
+        (out/'workflow-splits.json').write_bytes((json.dumps(by_split(sessions,cases),sort_keys=True,indent=2)+'\n').encode())
+        (out/'calendar-coverage.json').write_bytes((json.dumps(summaries(sessions,cases),sort_keys=True,indent=2)+'\n').encode())
     write_jsonl(out/"sessions.jsonl",sessions)
     write_jsonl(out/"candidates.jsonl",cases)
     (out/"metrics.json").write_bytes((json.dumps(metrics(sessions,cases),sort_keys=True,indent=2)+"\n").encode())
     hashes={p.name:sha256(p.read_bytes()).hexdigest() for p in sorted(out.iterdir())}
     receipt=dict(manifest_sha256=sha256(manifest_file.read_bytes()).hexdigest(),rules_sha256=sha256(RULES.read_bytes()).hexdigest(),
                  outputs=hashes,sessions=len(sessions),candidates=len(cases))
+    if v2:
+        receipt.update(run=pin,code_sha=revision_sha,timezone=rules['session_tz'],
+                       calendar_taxonomy=calendar.taxonomy if calendar else None)
     (out/"receipt.json").write_bytes((canonical(receipt)+"\n").encode())
     print(canonical(receipt))
 
@@ -132,5 +147,8 @@ if __name__=="__main__":
     cli.add_argument("--data",required=True,type=Path)
     cli.add_argument("--manifest",type=Path,required=True)
     cli.add_argument("--out",type=Path,required=True)
+    cli.add_argument('--v2',action='store_true',help='Write pinned v2 control, event ledgers and calendar coverage')
+    cli.add_argument('--calendar',type=Path,help='Cutoff-published normalized calendar manifest (implies --v2)')
+    cli.add_argument('--code-sha',help='Frozen checkout revision recorded in v2 receipt; defaults to HEAD')
     args=cli.parse_args()
-    run(args.data,args.manifest,args.out)
+    run(args.data,args.manifest,args.out,v2=args.v2,calendar_path=args.calendar,code_sha=args.code_sha)

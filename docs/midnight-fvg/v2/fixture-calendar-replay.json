@@ -1,0 +1,152 @@
+{
+  "cutoffs": [
+    {
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "cutoff": 1771311600,
+      "events": [],
+      "id": "9612d8565319a9a7326eb094218f61f61b0af483da34d26c1ec62565365d57fa",
+      "run": "calendar",
+      "status": "PASS"
+    },
+    {
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "cutoff": 1771312140,
+      "events": [
+        {
+          "at": 1771313940,
+          "currency": "USD",
+          "id": "release",
+          "impact": "high",
+          "published": 1771312140,
+          "source": "tape",
+          "status": "scheduled",
+          "title": "Artificial release"
+        }
+      ],
+      "id": "9612d8565319a9a7326eb094218f61f61b0af483da34d26c1ec62565365d57fa",
+      "run": "calendar",
+      "status": "NEWS_BLACKOUT"
+    },
+    {
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "cutoff": 1771312141,
+      "events": [
+        {
+          "at": 1771310341,
+          "currency": "USD",
+          "id": "release",
+          "impact": "high",
+          "published": 1771312141,
+          "source": "tape",
+          "status": "scheduled",
+          "title": "Artificial release"
+        }
+      ],
+      "id": "9612d8565319a9a7326eb094218f61f61b0af483da34d26c1ec62565365d57fa",
+      "run": "calendar",
+      "status": "NEWS_BLACKOUT"
+    },
+    {
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "cutoff": 1771312142,
+      "events": [],
+      "id": "9612d8565319a9a7326eb094218f61f61b0af483da34d26c1ec62565365d57fa",
+      "run": "calendar",
+      "status": "PASS"
+    },
+    {
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "cutoff": 1771312139,
+      "events": [],
+      "id": "9612d8565319a9a7326eb094218f61f61b0af483da34d26c1ec62565365d57fa",
+      "run": "calendar",
+      "status": "PASS"
+    },
+    {
+      "covered": [],
+      "cutoff": 1771311600,
+      "events": [],
+      "id": "4969f2a5ec0f569bcbe6d6c35da1f78595b720535262d36935b72f5842af58c9",
+      "run": "control",
+      "status": "UNKNOWN_CALENDAR"
+    },
+    {
+      "covered": [],
+      "cutoff": 1771312140,
+      "events": [],
+      "id": "4969f2a5ec0f569bcbe6d6c35da1f78595b720535262d36935b72f5842af58c9",
+      "run": "control",
+      "status": "UNKNOWN_CALENDAR"
+    },
+    {
+      "covered": [],
+      "cutoff": 1771312141,
+      "events": [],
+      "id": "4969f2a5ec0f569bcbe6d6c35da1f78595b720535262d36935b72f5842af58c9",
+      "run": "control",
+      "status": "UNKNOWN_CALENDAR"
+    },
+    {
+      "covered": [],
+      "cutoff": 1771312142,
+      "events": [],
+      "id": "4969f2a5ec0f569bcbe6d6c35da1f78595b720535262d36935b72f5842af58c9",
+      "run": "control",
+      "status": "UNKNOWN_CALENDAR"
+    },
+    {
+      "covered": [],
+      "cutoff": 1771312139,
+      "events": [],
+      "id": "4969f2a5ec0f569bcbe6d6c35da1f78595b720535262d36935b72f5842af58c9",
+      "run": "control",
+      "status": "UNKNOWN_CALENDAR"
+    }
+  ],
+  "restarts": [
+    {
+      "after": [
+        1,
+        1
+      ],
+      "before": [
+        1,
+        1
+      ],
+      "operator": {
+        "at": 1771312140,
+        "journal_id": "CHART-00001",
+        "kind": "pass",
+        "partition": "129fe80c8fdea63560d67a2e832c8cc1eb82906fe5c1c912cfd77302a99c776b",
+        "plan": {},
+        "replay": "/?midnight=GBPUSD/2026-02-17/strict&case=a344701c23a581b950ff&at=1771312140&run=9612d8565319a9a7326eb094218f61f61b0af483da34d26c1ec62565365d57fa",
+        "run": {
+          "calendar_sha256": "180247b3de1604061cb965114faf592435a6461e758374c650df5ff9c4e254e0",
+          "id": "9612d8565319a9a7326eb094218f61f61b0af483da34d26c1ec62565365d57fa",
+          "normalized_sha256": "180247b3de1604061cb965114faf592435a6461e758374c650df5ff9c4e254e0",
+          "quote_manifest_sha256": "d71268855c651dd691c3c792e76283f3972593550f2bb903e48bf14c2ba3a1ea",
+          "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+          "version": 2
+        }
+      },
+      "run": "9612d8565319a9a7326eb094218f61f61b0af483da34d26c1ec62565365d57fa",
+      "status": "NEWS_BLACKOUT"
+    }
+  ],
+  "scope": "synthetic quote and calendar fixtures only"
+}

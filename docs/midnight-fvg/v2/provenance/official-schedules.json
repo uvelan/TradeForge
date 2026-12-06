@@ -1,0 +1,27 @@
+[
+  {
+    "publisher": "Federal Reserve",
+    "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240809a.htm",
+    "publication": "2024-08-09T13:30:00-04:00",
+    "timezone": "America/New_York",
+    "retrieved_utc": "2026-12-06T12:01:18.924115+00:00",
+    "size": 81764,
+    "sha256": "95d26913acf1f42a965e7b1dffddb515f2b4d58be4468155cce13b7038580269",
+    "role": "Corroboration of its own policy meetings only; cannot establish weekly clearance."
+  },
+  {
+    "publisher": "Bank of England",
+    "url": "https://www.bankofengland.co.uk/news/2025/september/monetary-policy-committee-dates-for-2026",
+    "publication": "2025-09-18",
+    "timezone": "Europe/London",
+    "retrieved_utc": "2026-12-06T12:01:19.160836+00:00",
+    "size": 75014,
+    "sha256": "ed613d8c4b3fccd3867e640fad75bb678cc54c5cecc7e47a390bd64b0a841b8c",
+    "role": "Corroboration of its own policy meetings only; cannot establish weekly clearance."
+  },
+  {
+    "publisher": "Reserve Bank of Australia",
+    "url": "https://www.rba.gov.au/media-releases/2025/mr-25-02.html",
+    "error": "HTTP Error 403: Forbidden"
+  }
+]

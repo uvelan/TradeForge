@@ -1,0 +1,548 @@
+{
+  "session": "GBPUSD/2026-06-03/baseline",
+  "id": "4697798064b568e4d124",
+  "at": 1780472340,
+  "end": 1780477260,
+  "pinnedDecision": {
+    "id": "4697798064b568e4d124",
+    "symbol": "GBPUSD",
+    "day": "2026-06-03",
+    "variant": "baseline",
+    "branch": "long",
+    "arm": 1780468020,
+    "swing": {
+      "t": 1780466580,
+      "known": 1780467120,
+      "price": 134534
+    },
+    "extreme": 134364,
+    "midnight": 134627,
+    "zone": {
+      "side": "short",
+      "lo": 134547,
+      "hi": 134550,
+      "sources": [
+        1780463700,
+        1780464600,
+        1780465500
+      ],
+      "known": 1780466400
+    },
+    "events": [
+      {
+        "at": 1780468020,
+        "state": "armed"
+      },
+      {
+        "at": 1780472160,
+        "state": "mss"
+      },
+      {
+        "at": 1780472340,
+        "state": "qualified"
+      }
+    ],
+    "context": {
+      "asian_high": 134635,
+      "asian_low": 134494,
+      "london_high": 134534,
+      "london_low": 134372
+    },
+    "mss": {
+      "at": 1780472160,
+      "bar": {
+        "t": 1780471980,
+        "o": 134464,
+        "h": 134583,
+        "l": 134462,
+        "c": 134555,
+        "v": 590
+      },
+      "broken": 134534
+    },
+    "volume": {
+      "value": 590,
+      "median": 184.5,
+      "from_t": 1780468380,
+      "passed": true
+    },
+    "entry_gap": {
+      "side": "long",
+      "lo": 134466,
+      "hi": 134532,
+      "sources": [
+        1780471800,
+        1780471980,
+        1780472160
+      ],
+      "known": 1780472340
+    },
+    "trigger_ids": [
+      "MSS-1780471980",
+      "FVG-1780471800-1780472160"
+    ],
+    "decision": 1780472340,
+    "decision_quote": {
+      "row": 19438,
+      "ms": 1780472339169,
+      "bid": 134552,
+      "ask": 134558,
+      "spread": 6,
+      "age_ms": 831
+    },
+    "plan": {
+      "entry": 134532,
+      "stop": 134364,
+      "risk": 168,
+      "target": 134868,
+      "planned_R": 2
+    },
+    "steps": {
+      "tradability": "NOT_REQUIRED",
+      "context": "PASS",
+      "hypothesis": "NOT_REQUIRED",
+      "sweep": "NOT_REQUIRED",
+      "reaction": "NOT_REQUIRED",
+      "mss": "PASS",
+      "volume": "PASS",
+      "displacement": "SKIPPED",
+      "entry_gap": "PASS",
+      "plan": "PASS",
+      "size": "UNIT_INITIAL_RISK",
+      "management": "FROZEN_STOP_TARGET_TIME_POLICY"
+    },
+    "operator": {
+      "kind": "paper",
+      "at": 1780472340,
+      "plan": {
+        "entry": 134540,
+        "stop": 134475,
+        "target": 134580,
+        "risk": 65,
+        "planned_R": 0.6153846153846154,
+        "size": {
+          "equity": 10000,
+          "risk_pct": 0.5,
+          "budget_usd": 50,
+          "conversion_to_usd": 1,
+          "raw_units": 76923.07692307692,
+          "units": 76000,
+          "risk_usd": 49.4
+        },
+        "level_source": "operator"
+      },
+      "partition": "815f63edff9c175585305d4beaa398762b19500f9ad326633f4c3a4a6542b8fe",
+      "replay": "/?midnight=GBPUSD/2026-06-03/baseline&case=4697798064b568e4d124&at=1780472340",
+      "journal_id": "CHART-00002"
+    },
+    "operator_events": []
+  },
+  "final": {
+    "id": "4697798064b568e4d124",
+    "symbol": "GBPUSD",
+    "day": "2026-06-03",
+    "variant": "baseline",
+    "branch": "long",
+    "arm": 1780468020,
+    "swing": {
+      "t": 1780466580,
+      "known": 1780467120,
+      "price": 134534
+    },
+    "extreme": 134364,
+    "midnight": 134627,
+    "zone": {
+      "side": "short",
+      "lo": 134547,
+      "hi": 134550,
+      "sources": [
+        1780463700,
+        1780464600,
+        1780465500
+      ],
+      "known": 1780466400
+    },
+    "events": [
+      {
+        "at": 1780468020,
+        "state": "armed"
+      },
+      {
+        "at": 1780472160,
+        "state": "mss"
+      },
+      {
+        "at": 1780472340,
+        "state": "qualified"
+      },
+      {
+        "at": 1780472340,
+        "ms": 1780472340001,
+        "state": "order",
+        "entry": 134532,
+        "stop": 134364,
+        "target": 134868
+      },
+      {
+        "at": 1780474057,
+        "ms": 1780474057673,
+        "state": "filled",
+        "price": 134532,
+        "side": "ask",
+        "quote": {
+          "row": 21490,
+          "ms": 1780474057673,
+          "bid": 134526,
+          "ask": 134532
+        },
+        "spread": 6
+      },
+      {
+        "at": 1780477200,
+        "ms": 1780477200099,
+        "state": "closed",
+        "reason": "TIME_EXIT",
+        "price": 134424,
+        "side": "bid",
+        "quote": {
+          "row": 25276,
+          "ms": 1780477200099,
+          "bid": 134424,
+          "ask": 134430
+        },
+        "net_R": -0.6428571428571429,
+        "fee_usd": 0,
+        "extra_slippage_points": 0
+      }
+    ],
+    "context": {
+      "asian_high": 134635,
+      "asian_low": 134494,
+      "london_high": 134534,
+      "london_low": 134372
+    },
+    "mss": {
+      "at": 1780472160,
+      "bar": {
+        "t": 1780471980,
+        "o": 134464,
+        "h": 134583,
+        "l": 134462,
+        "c": 134555,
+        "v": 590
+      },
+      "broken": 134534
+    },
+    "volume": {
+      "value": 590,
+      "median": 184.5,
+      "from_t": 1780468380,
+      "passed": true
+    },
+    "entry_gap": {
+      "side": "long",
+      "lo": 134466,
+      "hi": 134532,
+      "sources": [
+        1780471800,
+        1780471980,
+        1780472160
+      ],
+      "known": 1780472340
+    },
+    "trigger_ids": [
+      "MSS-1780471980",
+      "FVG-1780471800-1780472160"
+    ],
+    "decision": 1780472340,
+    "decision_quote": {
+      "row": 19438,
+      "ms": 1780472339169,
+      "bid": 134552,
+      "ask": 134558,
+      "spread": 6,
+      "age_ms": 831
+    },
+    "plan": {
+      "entry": 134532,
+      "stop": 134364,
+      "risk": 168,
+      "target": 134868,
+      "planned_R": 2
+    },
+    "steps": {
+      "tradability": "NOT_REQUIRED",
+      "context": "PASS",
+      "hypothesis": "NOT_REQUIRED",
+      "sweep": "NOT_REQUIRED",
+      "reaction": "NOT_REQUIRED",
+      "mss": "PASS",
+      "volume": "PASS",
+      "displacement": "SKIPPED",
+      "entry_gap": "PASS",
+      "plan": "PASS",
+      "size": "UNIT_INITIAL_RISK",
+      "management": "FROZEN_STOP_TARGET_TIME_POLICY"
+    },
+    "operator": {
+      "kind": "paper",
+      "at": 1780472340,
+      "plan": {
+        "entry": 134540,
+        "stop": 134475,
+        "target": 134580,
+        "risk": 65,
+        "planned_R": 0.6153846153846154,
+        "size": {
+          "equity": 10000,
+          "risk_pct": 0.5,
+          "budget_usd": 50,
+          "conversion_to_usd": 1,
+          "raw_units": 76923.07692307692,
+          "units": 76000,
+          "risk_usd": 49.4
+        },
+        "level_source": "operator"
+      },
+      "partition": "815f63edff9c175585305d4beaa398762b19500f9ad326633f4c3a4a6542b8fe",
+      "replay": "/?midnight=GBPUSD/2026-06-03/baseline&case=4697798064b568e4d124&at=1780472340",
+      "journal_id": "CHART-00002"
+    },
+    "operator_events": [
+      {
+        "at": 1780472340,
+        "ms": 1780472340001,
+        "state": "order",
+        "entry": 134540,
+        "stop": 134475,
+        "target": 134580
+      },
+      {
+        "at": 1780472411,
+        "ms": 1780472411727,
+        "state": "filled",
+        "price": 134540,
+        "side": "ask",
+        "quote": {
+          "row": 19557,
+          "ms": 1780472411727,
+          "bid": 134534,
+          "ask": 134540
+        },
+        "spread": 6
+      },
+      {
+        "at": 1780472600,
+        "ms": 1780472600394,
+        "state": "closed",
+        "reason": "TARGET",
+        "price": 134580,
+        "side": "bid",
+        "quote": {
+          "row": 19751,
+          "ms": 1780472600394,
+          "bid": 134581,
+          "ask": 134587
+        },
+        "net_R": 0.6153846153846154,
+        "fee_usd": 0,
+        "extra_slippage_points": 0
+      }
+    ],
+    "retest": {
+      "at": 1780472444,
+      "ms": 1780472444208,
+      "quote": {
+        "row": 19585,
+        "ms": 1780472444208,
+        "bid": 134532,
+        "ask": 134538
+      },
+      "basis": "bid",
+      "executable": false
+    }
+  },
+  "snapshots": [
+    {
+      "name": "decision",
+      "paint": {
+        "levels": [
+          {
+            "label": "Operator entry",
+            "price": 134540
+          },
+          {
+            "label": "Operator stop",
+            "price": 134475
+          },
+          {
+            "label": "Operator target",
+            "price": 134580
+          }
+        ],
+        "markers": []
+      },
+      "status": "Decision evidence\nVisible setup\nSelect a visible setup\n02:03:00 · long\n02:12:00 · long\n02:15:00 · long\n02:18:00 · long\n02:24:00 · long\n02:27:00 · long\n02:33:00 · short\n03:36:00 · short\nLONG · 4697798064b568e4d124\nExecution view\nSaved operator decision\nMechanical comparison\n\nOperator execution · manually drawn levels\n\nInstruction saved · awaiting activation.\n\nEntry 1.34540 · Stop 1.34475 · Target 1.34580 · Planned 0.615R\n\nFrozen swing 1.34534 · identified 02:12:00 NY\n\nBreakout ticks 590 · previous 20 median 184.5 · pass\n\nSource candles, gates and quotes\n\nJournal CHART-00002 · paper"
+    },
+    {
+      "name": "M3-final",
+      "paint": {
+        "levels": [
+          {
+            "label": "Operator entry",
+            "price": 134540
+          },
+          {
+            "label": "Operator stop",
+            "price": 134475
+          },
+          {
+            "label": "Operator target",
+            "price": 134580
+          }
+        ],
+        "markers": [
+          {
+            "label": "Operator fill",
+            "anchors": [
+              {
+                "time": 1780472340,
+                "price": "1.34540"
+              }
+            ]
+          },
+          {
+            "label": "Operator exit",
+            "anchors": [
+              {
+                "time": 1780472520,
+                "price": "1.34580"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "Decision evidence\nVisible setup\nSelect a visible setup\n02:03:00 · long\n02:12:00 · long\n02:15:00 · long\n02:18:00 · long\n02:24:00 · long\n02:27:00 · long\n02:33:00 · short\n03:36:00 · short\n04:33:00 · short\nLONG · 4697798064b568e4d124\nExecution view\nSaved operator decision\nMechanical comparison\n\nOperator execution · manually drawn levels\n\nEntry 1.34540 · Stop 1.34475 · Target 1.34580 · Planned 0.615R\n\nFrozen swing 1.34534 · identified 02:12:00 NY\n\nBreakout ticks 590 · previous 20 median 184.5 · pass\n\n03:39:00 · order\n03:40:11 · filled · 1.34540\n03:43:20 · closed · TARGET · 1.34580 · 0.615R\nSource candles, gates and quotes\n\nJournal CHART-00002 · paper closed"
+    },
+    {
+      "name": "M3-comparison",
+      "paint": {
+        "levels": [
+          {
+            "label": "Mechanical entry",
+            "price": 134532
+          },
+          {
+            "label": "Mechanical stop",
+            "price": 134364
+          },
+          {
+            "label": "Mechanical target",
+            "price": 134868
+          }
+        ],
+        "markers": [
+          {
+            "label": "Mechanical fill",
+            "anchors": [
+              {
+                "time": 1780473960,
+                "price": "1.34532"
+              }
+            ]
+          },
+          {
+            "label": "Mechanical exit",
+            "anchors": [
+              {
+                "time": 1780477200,
+                "price": "1.34424"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "Decision evidence\nVisible setup\nSelect a visible setup\n02:03:00 · long\n02:12:00 · long\n02:15:00 · long\n02:18:00 · long\n02:24:00 · long\n02:27:00 · long\n02:33:00 · short\n03:36:00 · short\n04:33:00 · short\nLONG · 4697798064b568e4d124\nExecution view\nSaved operator decision\nMechanical comparison\n\nMechanical execution\n\nEntry 1.34532 · Stop 1.34364 · Target 1.34868 · Planned 2.000R\n\nFrozen swing 1.34534 · identified 02:12:00 NY\n\nBreakout ticks 590 · previous 20 median 184.5 · pass\n\n02:27:00 · armed\n03:36:00 · mss\n03:39:00 · qualified\n03:39:00 · order\n04:07:37 · filled · 1.34532\n05:00:00 · closed · TIME_EXIT · 1.34424 · -0.643R\nSource candles, gates and quotes\n\nJournal CHART-00002 · paper closed"
+    },
+    {
+      "name": "M15-final",
+      "paint": {
+        "levels": [
+          {
+            "label": "Operator entry",
+            "price": 134540
+          },
+          {
+            "label": "Operator stop",
+            "price": 134475
+          },
+          {
+            "label": "Operator target",
+            "price": 134580
+          }
+        ],
+        "markers": [
+          {
+            "label": "Operator fill",
+            "anchors": [
+              {
+                "time": 1780471800,
+                "price": "1.34540"
+              }
+            ]
+          },
+          {
+            "label": "Operator exit",
+            "anchors": [
+              {
+                "time": 1780471800,
+                "price": "1.34580"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "Decision evidence\nVisible setup\nSelect a visible setup\n02:03:00 · long\n02:12:00 · long\n02:15:00 · long\n02:18:00 · long\n02:24:00 · long\n02:27:00 · long\n02:33:00 · short\n03:36:00 · short\n04:33:00 · short\nLONG · 4697798064b568e4d124\nExecution view\nSaved operator decision\nMechanical comparison\n\nOperator execution · manually drawn levels\n\nEntry 1.34540 · Stop 1.34475 · Target 1.34580 · Planned 0.615R\n\nFrozen swing 1.34534 · identified 02:12:00 NY\n\nBreakout ticks 590 · previous 20 median 184.5 · pass\n\n03:39:00 · order\n03:40:11 · filled · 1.34540\n03:43:20 · closed · TARGET · 1.34580 · 0.615R\nSource candles, gates and quotes\n\nJournal CHART-00002 · paper closed"
+    },
+    {
+      "name": "M15-comparison",
+      "paint": {
+        "levels": [
+          {
+            "label": "Mechanical entry",
+            "price": 134532
+          },
+          {
+            "label": "Mechanical stop",
+            "price": 134364
+          },
+          {
+            "label": "Mechanical target",
+            "price": 134868
+          }
+        ],
+        "markers": [
+          {
+            "label": "Mechanical fill",
+            "anchors": [
+              {
+                "time": 1780473600,
+                "price": "1.34532"
+              }
+            ]
+          },
+          {
+            "label": "Mechanical exit",
+            "anchors": [
+              {
+                "time": 1780477200,
+                "price": "1.34424"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "Decision evidence\nVisible setup\nSelect a visible setup\n02:03:00 · long\n02:12:00 · long\n02:15:00 · long\n02:18:00 · long\n02:24:00 · long\n02:27:00 · long\n02:33:00 · short\n03:36:00 · short\n04:33:00 · short\nLONG · 4697798064b568e4d124\nExecution view\nSaved operator decision\nMechanical comparison\n\nMechanical execution\n\nEntry 1.34532 · Stop 1.34364 · Target 1.34868 · Planned 2.000R\n\nFrozen swing 1.34534 · identified 02:12:00 NY\n\nBreakout ticks 590 · previous 20 median 184.5 · pass\n\n02:27:00 · armed\n03:36:00 · mss\n03:39:00 · qualified\n03:39:00 · order\n04:07:37 · filled · 1.34532\n05:00:00 · closed · TIME_EXIT · 1.34424 · -0.643R\nSource candles, gates and quotes\n\nJournal CHART-00002 · paper closed"
+    }
+  ]
+}

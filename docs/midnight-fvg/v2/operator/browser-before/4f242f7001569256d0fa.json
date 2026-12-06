@@ -1,0 +1,429 @@
+{
+  "session": "AUDUSD/2026-09-22/baseline",
+  "id": "4f242f7001569256d0fa",
+  "at": 1790067240,
+  "end": 1790067660,
+  "pinnedDecision": {
+    "id": "4f242f7001569256d0fa",
+    "symbol": "AUDUSD",
+    "day": "2026-09-22",
+    "variant": "baseline",
+    "branch": "long",
+    "arm": 1790066160,
+    "swing": {
+      "t": 1790062740,
+      "known": 1790063280,
+      "price": 71114
+    },
+    "extreme": 70923,
+    "midnight": 71223,
+    "zone": {
+      "side": "short",
+      "lo": 71047,
+      "hi": 71069,
+      "sources": [
+        1790062200,
+        1790063100,
+        1790064000
+      ],
+      "known": 1790064900
+    },
+    "events": [
+      {
+        "at": 1790066160,
+        "state": "armed"
+      },
+      {
+        "at": 1790067060,
+        "state": "mss"
+      },
+      {
+        "at": 1790067240,
+        "state": "qualified"
+      }
+    ],
+    "context": {
+      "previous_high": 71403,
+      "previous_low": 70978,
+      "asian_high": 71249,
+      "asian_low": 71197,
+      "london_high": 71224,
+      "london_low": 70933
+    },
+    "mss": {
+      "at": 1790067060,
+      "bar": {
+        "t": 1790066880,
+        "o": 71077,
+        "h": 71131,
+        "l": 71060,
+        "c": 71130,
+        "v": 1396
+      },
+      "broken": 71114
+    },
+    "volume": {
+      "value": 1396,
+      "median": 613,
+      "from_t": 1790063280,
+      "passed": true
+    },
+    "entry_gap": {
+      "side": "long",
+      "lo": 71088,
+      "hi": 71124,
+      "sources": [
+        1790066700,
+        1790066880,
+        1790067060
+      ],
+      "known": 1790067240
+    },
+    "trigger_ids": [
+      "MSS-1790066880",
+      "FVG-1790066700-1790067060"
+    ],
+    "decision": 1790067240,
+    "decision_quote": {
+      "row": 82150,
+      "ms": 1790067239598,
+      "bid": 71161,
+      "ask": 71162,
+      "spread": 1,
+      "age_ms": 402
+    },
+    "plan": {
+      "entry": 71124,
+      "stop": 70923,
+      "risk": 201,
+      "target": 71526,
+      "planned_R": 2
+    },
+    "steps": {
+      "tradability": "NOT_REQUIRED",
+      "context": "PASS",
+      "hypothesis": "NOT_REQUIRED",
+      "sweep": "NOT_REQUIRED",
+      "reaction": "NOT_REQUIRED",
+      "mss": "PASS",
+      "volume": "PASS",
+      "displacement": "SKIPPED",
+      "entry_gap": "PASS",
+      "plan": "PASS",
+      "size": "UNIT_INITIAL_RISK",
+      "management": "FROZEN_STOP_TARGET_TIME_POLICY"
+    },
+    "operator": {
+      "kind": "paper",
+      "at": 1790067240,
+      "plan": {
+        "entry": 71080,
+        "stop": 71050,
+        "target": 71160,
+        "risk": 30,
+        "planned_R": 2.6666666666666665,
+        "size": {
+          "equity": 10000,
+          "risk_pct": 0.5,
+          "budget_usd": 50,
+          "conversion_to_usd": 1,
+          "raw_units": 166666.6666666667,
+          "units": 166000,
+          "risk_usd": 49.8
+        },
+        "level_source": "operator"
+      },
+      "partition": "862f3b538c9d9b08111b94c9d80cd92a3c05b8b07566d2cb6d8a831e1b1413c0",
+      "replay": "/?midnight=AUDUSD/2026-09-22/baseline&case=4f242f7001569256d0fa&at=1790067240",
+      "journal_id": "CHART-00001"
+    },
+    "operator_events": []
+  },
+  "final": {
+    "id": "4f242f7001569256d0fa",
+    "symbol": "AUDUSD",
+    "day": "2026-09-22",
+    "variant": "baseline",
+    "branch": "long",
+    "arm": 1790066160,
+    "swing": {
+      "t": 1790062740,
+      "known": 1790063280,
+      "price": 71114
+    },
+    "extreme": 70923,
+    "midnight": 71223,
+    "zone": {
+      "side": "short",
+      "lo": 71047,
+      "hi": 71069,
+      "sources": [
+        1790062200,
+        1790063100,
+        1790064000
+      ],
+      "known": 1790064900
+    },
+    "events": [
+      {
+        "at": 1790066160,
+        "state": "armed"
+      },
+      {
+        "at": 1790067060,
+        "state": "mss"
+      },
+      {
+        "at": 1790067240,
+        "state": "qualified"
+      },
+      {
+        "at": 1790067240,
+        "ms": 1790067240001,
+        "state": "order",
+        "entry": 71124,
+        "stop": 70923,
+        "target": 71526
+      },
+      {
+        "at": 1790067358,
+        "ms": 1790067358838,
+        "state": "filled",
+        "price": 71124,
+        "side": "ask",
+        "quote": {
+          "row": 83035,
+          "ms": 1790067358838,
+          "bid": 71124,
+          "ask": 71124
+        },
+        "spread": 0
+      },
+      {
+        "at": 1790067600,
+        "ms": 1790067600008,
+        "state": "closed",
+        "reason": "TIME_EXIT",
+        "price": 71110,
+        "side": "bid",
+        "quote": {
+          "row": 84457,
+          "ms": 1790067600008,
+          "bid": 71110,
+          "ask": 71112
+        },
+        "net_R": -0.06965174129353234,
+        "fee_usd": 0,
+        "extra_slippage_points": 0
+      }
+    ],
+    "context": {
+      "previous_high": 71403,
+      "previous_low": 70978,
+      "asian_high": 71249,
+      "asian_low": 71197,
+      "london_high": 71224,
+      "london_low": 70933
+    },
+    "mss": {
+      "at": 1790067060,
+      "bar": {
+        "t": 1790066880,
+        "o": 71077,
+        "h": 71131,
+        "l": 71060,
+        "c": 71130,
+        "v": 1396
+      },
+      "broken": 71114
+    },
+    "volume": {
+      "value": 1396,
+      "median": 613,
+      "from_t": 1790063280,
+      "passed": true
+    },
+    "entry_gap": {
+      "side": "long",
+      "lo": 71088,
+      "hi": 71124,
+      "sources": [
+        1790066700,
+        1790066880,
+        1790067060
+      ],
+      "known": 1790067240
+    },
+    "trigger_ids": [
+      "MSS-1790066880",
+      "FVG-1790066700-1790067060"
+    ],
+    "decision": 1790067240,
+    "decision_quote": {
+      "row": 82150,
+      "ms": 1790067239598,
+      "bid": 71161,
+      "ask": 71162,
+      "spread": 1,
+      "age_ms": 402
+    },
+    "plan": {
+      "entry": 71124,
+      "stop": 70923,
+      "risk": 201,
+      "target": 71526,
+      "planned_R": 2
+    },
+    "steps": {
+      "tradability": "NOT_REQUIRED",
+      "context": "PASS",
+      "hypothesis": "NOT_REQUIRED",
+      "sweep": "NOT_REQUIRED",
+      "reaction": "NOT_REQUIRED",
+      "mss": "PASS",
+      "volume": "PASS",
+      "displacement": "SKIPPED",
+      "entry_gap": "PASS",
+      "plan": "PASS",
+      "size": "UNIT_INITIAL_RISK",
+      "management": "FROZEN_STOP_TARGET_TIME_POLICY"
+    },
+    "operator": {
+      "kind": "paper",
+      "at": 1790067240,
+      "plan": {
+        "entry": 71080,
+        "stop": 71050,
+        "target": 71160,
+        "risk": 30,
+        "planned_R": 2.6666666666666665,
+        "size": {
+          "equity": 10000,
+          "risk_pct": 0.5,
+          "budget_usd": 50,
+          "conversion_to_usd": 1,
+          "raw_units": 166666.6666666667,
+          "units": 166000,
+          "risk_usd": 49.8
+        },
+        "level_source": "operator"
+      },
+      "partition": "862f3b538c9d9b08111b94c9d80cd92a3c05b8b07566d2cb6d8a831e1b1413c0",
+      "replay": "/?midnight=AUDUSD/2026-09-22/baseline&case=4f242f7001569256d0fa&at=1790067240",
+      "journal_id": "CHART-00001"
+    },
+    "operator_events": [
+      {
+        "at": 1790067240,
+        "ms": 1790067240001,
+        "state": "order",
+        "entry": 71080,
+        "stop": 71050,
+        "target": 71160
+      },
+      {
+        "at": 1790067600,
+        "ms": 1790067600000,
+        "state": "unfilled",
+        "reason": "SESSION_END"
+      }
+    ],
+    "retest": {
+      "at": 1790067358,
+      "ms": 1790067358725,
+      "quote": {
+        "row": 83032,
+        "ms": 1790067358725,
+        "bid": 71124,
+        "ask": 71126
+      },
+      "basis": "bid",
+      "executable": false
+    }
+  },
+  "snapshots": [
+    {
+      "name": "decision",
+      "paint": {
+        "levels": [
+          {
+            "label": "Entry",
+            "price": 71124
+          },
+          {
+            "label": "Stop",
+            "price": 70923
+          },
+          {
+            "label": "Target",
+            "price": 71526
+          }
+        ],
+        "markers": []
+      },
+      "status": "Decision evidence\nVisible setup\nSelect a visible setup\n02:45:00 · long\n02:48:00 · long\n03:03:00 · long\n03:06:00 · long\n03:36:00 · long\n03:51:00 · long\n03:54:00 · long\n03:57:00 · long\n04:00:00 · long\n04:03:00 · long\n04:18:00 · long\n04:21:00 · long\n04:24:00 · long\n04:27:00 · long\n04:33:00 · long\n04:36:00 · long\n04:42:00 · short\n04:45:00 · short\nLONG · 4f242f7001569256d0fa\n\nFrozen swing 0.71114 · identified 03:48:00 NY\n\nBreakout ticks 1396 · previous 20 median 613 · pass\n\n04:36:00 · armed\n04:51:00 · mss\n04:54:00 · qualified\nSource candles, gates and quotes\n\nJournal CHART-00001 · paper"
+    },
+    {
+      "name": "M3-final",
+      "paint": {
+        "levels": [
+          {
+            "label": "Entry",
+            "price": 71124
+          },
+          {
+            "label": "Stop",
+            "price": 70923
+          },
+          {
+            "label": "Target",
+            "price": 71526
+          }
+        ],
+        "markers": [
+          {
+            "label": "Retest / fill",
+            "anchors": [
+              {
+                "time": 1790067240,
+                "price": "0.71124"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "Decision evidence\nVisible setup\nSelect a visible setup\n02:45:00 · long\n02:48:00 · long\n03:03:00 · long\n03:06:00 · long\n03:36:00 · long\n03:51:00 · long\n03:54:00 · long\n03:57:00 · long\n04:00:00 · long\n04:03:00 · long\n04:18:00 · long\n04:21:00 · long\n04:24:00 · long\n04:27:00 · long\n04:33:00 · long\n04:36:00 · long\n04:42:00 · short\n04:45:00 · short\nLONG · 4f242f7001569256d0fa\n\nFrozen swing 0.71114 · identified 03:48:00 NY\n\nBreakout ticks 1396 · previous 20 median 613 · pass\n\n04:36:00 · armed\n04:51:00 · mss\n04:54:00 · qualified\n04:54:00 · order\n04:55:58 · filled\n05:00:00 · closed · TIME_EXIT · -0.070R\nSource candles, gates and quotes\n\nJournal CHART-00001 · paper unfilled"
+    },
+    {
+      "name": "M15-final",
+      "paint": {
+        "levels": [
+          {
+            "label": "Entry",
+            "price": 71124
+          },
+          {
+            "label": "Stop",
+            "price": 70923
+          },
+          {
+            "label": "Target",
+            "price": 71526
+          }
+        ],
+        "markers": [
+          {
+            "label": "Retest / fill",
+            "anchors": [
+              {
+                "time": 1790066700,
+                "price": "0.71124"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "Decision evidence\nVisible setup\nSelect a visible setup\n02:45:00 · long\n02:48:00 · long\n03:03:00 · long\n03:06:00 · long\n03:36:00 · long\n03:51:00 · long\n03:54:00 · long\n03:57:00 · long\n04:00:00 · long\n04:03:00 · long\n04:18:00 · long\n04:21:00 · long\n04:24:00 · long\n04:27:00 · long\n04:33:00 · long\n04:36:00 · long\n04:42:00 · short\n04:45:00 · short\nLONG · 4f242f7001569256d0fa\n\nFrozen swing 0.71114 · identified 03:48:00 NY\n\nBreakout ticks 1396 · previous 20 median 613 · pass\n\n04:36:00 · armed\n04:51:00 · mss\n04:54:00 · qualified\n04:54:00 · order\n04:55:58 · filled\n05:00:00 · closed · TIME_EXIT · -0.070R\nSource candles, gates and quotes\n\nJournal CHART-00001 · paper unfilled"
+    }
+  ]
+}
