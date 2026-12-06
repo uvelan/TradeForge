@@ -1,0 +1,224 @@
+{
+  "run_id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+  "ledger_path": "docs/midnight-fvg/v2/approved/candidates.jsonl",
+  "ledger_sha256": "15c43124a367ccd3eee7d875228e370baac2f6d4db79bfcc79caba98c50d1027",
+  "feed": "mt5:MetaQuotes-Demo",
+  "cases": [
+    {
+      "id": "d651b88a18653394d9af",
+      "ledger_line": 910,
+      "first_blocker": "NO_15M_REACTION",
+      "replay": "/?midnight=AUDUSD/2026-06-12/strict&case=d651b88a18653394d9af&at=1781249760&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+      "api": "/research/api/midnight/AUDUSD/2026-06-12/strict?at=1781249760&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+      "candle": {
+        "time": 1781249580,
+        "open": 0.70232,
+        "high": 0.70247,
+        "low": 0.70219,
+        "close": 0.70242,
+        "volume": 289,
+        "available_at": 1781249760
+      },
+      "gates": {
+        "calendar": "PASS",
+        "spread": "PASS",
+        "bias": "PASS",
+        "sweep": "PASS",
+        "reaction": "NO_15M_REACTION"
+      },
+      "events": [
+        {
+          "at": 1781249760,
+          "state": "rejected",
+          "reason": "NO_15M_REACTION"
+        }
+      ],
+      "hypothesis": {
+        "at": 1781249580,
+        "side": "long",
+        "level": "london_low",
+        "price": 70229,
+        "bias": "long",
+        "stand_aside": "close beyond named extreme"
+      },
+      "sweep": {
+        "at": 1781249760,
+        "extreme": 70219,
+        "reclaimed": true
+      },
+      "reaction": null,
+      "calendar_scan": {
+        "as_of": 1781249580,
+        "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+        "coverage": [
+          {
+            "complete": true,
+            "currency": "AUD",
+            "end": 1781308800,
+            "id": "2026-06-12-AUD",
+            "published": 1781039011,
+            "source": "ff-20260609210331-xml",
+            "start": 1781222400
+          },
+          {
+            "complete": true,
+            "currency": "USD",
+            "end": 1781308800,
+            "id": "2026-06-12-USD",
+            "published": 1781039011,
+            "source": "ff-20260609210331-xml",
+            "start": 1781222400
+          }
+        ],
+        "covered": [
+          "AUD",
+          "USD"
+        ],
+        "events": [],
+        "missing": [],
+        "reason": "All required currencies have cutoff-visible full-population coverage",
+        "sources": [
+          {
+            "cdx_digest": "M6TOGEOHWQC75UAS333TI6AGH4IIIZ7B",
+            "id": "ff-20260609210331-xml",
+            "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+            "published": 1781039011,
+            "retrieved_utc": "2026-12-06T12:02:49+00:00",
+            "sha256": "2e740b0751d8e29a0adcfb84e7515836f667a1a7380dc23ace83f4db2488441e",
+            "timezone": "UTC",
+            "url": "https://web.archive.org/web/20260609210331id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+            "week": "2026-06-07"
+          }
+        ],
+        "status": "PASS",
+        "superseded": [],
+        "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+        "uncertain": [],
+        "window": [
+          1781247780,
+          1781251380
+        ]
+      }
+    },
+    {
+      "id": "7b16a917a43786c95455",
+      "ledger_line": 911,
+      "first_blocker": "NO_SWEEP",
+      "replay": "/?midnight=AUDUSD/2026-06-12/strict&case=7b16a917a43786c95455&at=1781249940&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+      "api": "/research/api/midnight/AUDUSD/2026-06-12/strict?at=1781249940&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+      "candle": {
+        "time": 1781249760,
+        "open": 0.70242,
+        "high": 0.70243,
+        "low": 0.7021,
+        "close": 0.70215,
+        "volume": 260,
+        "available_at": 1781249940
+      },
+      "gates": {
+        "calendar": "PASS",
+        "spread": "PASS",
+        "bias": "PASS",
+        "sweep": "NO_SWEEP",
+        "reaction": "SKIPPED"
+      },
+      "events": [
+        {
+          "at": 1781249940,
+          "state": "rejected",
+          "reason": "NO_SWEEP"
+        }
+      ],
+      "hypothesis": {
+        "at": 1781249760,
+        "side": "long",
+        "level": "london_low",
+        "price": 70219,
+        "bias": "long",
+        "stand_aside": "close beyond named extreme"
+      },
+      "sweep": {
+        "at": 1781249940,
+        "extreme": 70210,
+        "reclaimed": false
+      },
+      "reaction": null,
+      "calendar_scan": {
+        "as_of": 1781249760,
+        "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+        "coverage": [
+          {
+            "complete": true,
+            "currency": "AUD",
+            "end": 1781308800,
+            "id": "2026-06-12-AUD",
+            "published": 1781039011,
+            "source": "ff-20260609210331-xml",
+            "start": 1781222400
+          },
+          {
+            "complete": true,
+            "currency": "USD",
+            "end": 1781308800,
+            "id": "2026-06-12-USD",
+            "published": 1781039011,
+            "source": "ff-20260609210331-xml",
+            "start": 1781222400
+          }
+        ],
+        "covered": [
+          "AUD",
+          "USD"
+        ],
+        "events": [],
+        "missing": [],
+        "reason": "All required currencies have cutoff-visible full-population coverage",
+        "sources": [
+          {
+            "cdx_digest": "M6TOGEOHWQC75UAS333TI6AGH4IIIZ7B",
+            "id": "ff-20260609210331-xml",
+            "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+            "published": 1781039011,
+            "retrieved_utc": "2026-12-06T12:02:49+00:00",
+            "sha256": "2e740b0751d8e29a0adcfb84e7515836f667a1a7380dc23ace83f4db2488441e",
+            "timezone": "UTC",
+            "url": "https://web.archive.org/web/20260609210331id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+            "week": "2026-06-07"
+          }
+        ],
+        "status": "PASS",
+        "superseded": [],
+        "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+        "uncertain": [],
+        "window": [
+          1781247960,
+          1781251560
+        ]
+      }
+    }
+  ],
+  "marked_bars": [
+    {
+      "bar_open_NY": "03:54",
+      "api": "/research/api/midnight/AUDUSD/2026-06-12/strict?at=1781251020&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+      "candle": {
+        "time": 1781250840,
+        "open": 0.70248,
+        "high": 0.70336,
+        "low": 0.70235,
+        "close": 0.70292,
+        "volume": 206,
+        "available_at": 1781251020
+      },
+      "prior_close": 0.70248,
+      "same_direction_rejected_case_ids": [
+        "36b452c62767784bce7b",
+        "fc8c23b17c62b15554e4",
+        "8df2e4243f60e6137f1e",
+        "d651b88a18653394d9af",
+        "7b16a917a43786c95455"
+      ],
+      "prior_session_low": 0.7021
+    }
+  ]
+}

@@ -56,6 +56,8 @@ The approved strict scan cleared 725 development, 216 held-out and 16 reference 
 
 ## June 12 reference
 
+[Three marked original charts with frozen replay evidence and decision links](june-12-originals/README.md)
+
 GBP GDP was scheduled for 06:00 UTC. GBP/USD remained inside blackout through 06:30:00 inclusive. Two of four strict GBP short arms stopped on news, one on bias and one on the sweep. The three AUD short arms stopped twice on sweep and once on bias. Four of five AUD long arms stopped on sweep and one lacked the 15-minute reaction. The baseline reproduced the original reference outcomes. It filled a distinct GBP **long** and closed it on time for +0.20648R. The three supplied directions have no matching modeled fills. [Blind reference prediction](review/june12-lock.md) · [Original drawings and comparisons](../README.md#june-12-reference-marks)
 
 The independent v1 review identified a development-only time exit 5.092 seconds after session close in AUD/USD case `766437cb803737321849`. Its published return is −0.41333R. Under a strict five-second exit deadline the outcome is unresolved. This discrepancy is retained in the baseline and the previously examined held-out return is unaffected. [Original finding](../review/verdict.md)
