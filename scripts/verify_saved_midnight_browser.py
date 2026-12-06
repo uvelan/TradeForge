@@ -1,5 +1,6 @@
 """Run both saved Midnight Chromium journeys on disposable historical and fixture servers."""
 import argparse
+import json
 from contextlib import contextmanager
 from pathlib import Path
 import os
@@ -56,11 +57,25 @@ def verify(data, out):
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="tradeforge-saved-midnight-") as tmp:
         root = Path(tmp)
-        for project, url_key in (("historical", "MIDNIGHT_BROWSER_URL"), ("fixture", "MIDNIGHT_FIXTURE_BROWSER_URL")):
-            storage = root / project
-            storage.mkdir()
-            quotes = data if project == "historical" else storage / "quotes"
-            manifest = write_fixture(quotes) if project == "fixture" else None
+        for project in ("historical", "relocated", "fixture", "reopen", "unrecognized"):
+            # Relaunch the API and browser against the fixture's persisted database for the reopen phase.
+            storage = root / {"reopen": "fixture", "relocated": "historical"}.get(project, project)
+            storage.mkdir(exist_ok=True)
+            if project in ("historical", "relocated"):
+                quotes = data
+                manifest = None
+                if project == "relocated":
+                    manifest = storage / "archive-copy.json"
+                    manifest.write_bytes((ROOT / "docs/midnight-fvg/manifest.json").read_bytes())
+                url_key = "MIDNIGHT_BROWSER_URL"
+            else:
+                quotes = storage / "mt5-archive"
+                manifest = quotes / "manifest.json" if project == "reopen" else write_fixture(quotes)
+                if project == "unrecognized":
+                    changed = json.loads(manifest.read_bytes())
+                    changed["note"] = "Unregistered manifest over the same synthetic candles"
+                    manifest.write_text(json.dumps(changed), encoding="utf-8")
+                url_key = "MIDNIGHT_FIXTURE_BROWSER_URL"
             with fixture_manifest(manifest), server(ROOT, quotes, storage) as api:
                 with frontend_preview(api.base_url.port, storage) as url:
                     subprocess.run(

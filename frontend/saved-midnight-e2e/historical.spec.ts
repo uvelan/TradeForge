@@ -11,6 +11,7 @@ test('saved versions evaluate original quotes with their own calendar and reopen
   const id='9943bf8fd1e2e68f4cf1';
   await page.getByLabel('Inspect decision').selectOption(id);
   const evidence=page.getByRole('region',{name:'Inspected strategy decision'});
+  await expect(page.getByRole('region',{name:'Completed session coverage'})).toHaveCount(0);
   await expect(evidence).toContainText('INSUFFICIENT_REWARD');await expect(evidence).toContainText('0.4091R');
   await expect(page.getByRole('button',{name:'Create Trade Plan'})).toHaveCount(0);
   await evidence.scrollIntoViewIfNeeded();await shot(page,'historical-june8-rejection',info);
@@ -22,6 +23,8 @@ test('saved versions evaluate original quotes with their own calendar and reopen
   await page.getByRole('button',{name:'Previous candle'}).click();
   await expect(terminal).toHaveAttribute('data-ready','true');await expect(terminal).toHaveAttribute('data-cutoff','1780900380');
   await expect(terminal).not.toContainText('INSUFFICIENT_REWARD');
+  await expect(terminal).not.toContainText('Session quotes');await expect(terminal).not.toContainText('Completed session coverage');
+  await expect(terminal).toContainText('Historical quotes');
   await page.getByRole('button',{name:'Next candle'}).click();
   await expect(terminal).toContainText('INSUFFICIENT_REWARD');
   await page.getByRole('button',{name:'Return to workspace chart'}).click();
@@ -31,6 +34,7 @@ test('saved versions evaluate original quotes with their own calendar and reopen
   await page.getByRole('button',{name:'Save revision'}).click();await expect(page.getByRole('button',{name:'Open v2'})).toBeVisible();
   const absent=await run(page,'2026-06-12','GBPUSD');
   expect(absent.version).toBe(2);expect(absent.cases.every((c:{gates:{calendar:string}})=>c.gates.calendar==='UNKNOWN_CALENDAR')).toBe(true);
+  await page.getByLabel('Inspect decision').selectOption(absent.cases[0].id);
   await expect(page.getByRole('region',{name:'Inspected strategy decision'})).toContainText('UNKNOWN_CALENDAR');
   await page.getByLabel('Calendar input').selectOption('archived');await page.getByRole('combobox',{name:'Workflow',exact:true}).selectOption('baseline');
   await page.getByRole('button',{name:'Save revision'}).click();await expect(page.getByRole('button',{name:'Open v3'})).toBeVisible();
@@ -38,10 +42,21 @@ test('saved versions evaluate original quotes with their own calendar and reopen
   await expect(page.getByRole('combobox',{name:'Workflow',exact:true})).toHaveValue('baseline');
   const baseline=await run(page,'2026-06-12','AUDUSD');
   expect(baseline.version).toBe(3);expect(baseline.variant).toBe('baseline');
+  const baselineCase=baseline.cases[0];
+  await page.getByLabel('Inspect decision').selectOption(baselineCase.id);
+  await page.getByRole('link',{name:'Open decision candle in Market Terminal'}).click();
+  await expect(terminal).toHaveAttribute('data-cutoff',String(baselineCase.inspect_at));
+  await expect(terminal).toContainText(baselineCase.id);await expect(terminal).toContainText('Historical quotes');
+  await page.getByRole('button',{name:'Return to workspace chart'}).click();
+  await page.getByRole('button',{name:'Strategy Builder',exact:true}).click();
+  await page.getByRole('button',{name,exact:true}).click();
   await page.getByRole('button',{name:'Open v1'}).click();
   await expect(page.getByRole('combobox',{name:'Workflow',exact:true})).toHaveValue('strict');
   await page.getByLabel('Saved runs').selectOption(strict.run_id);await page.getByLabel('Inspect decision').selectOption(id);
   await expect(page.getByRole('region',{name:'Inspected strategy decision'})).toContainText('INSUFFICIENT_REWARD');
   expect(await trades()).toBe(before);
-  record('historical-browser',{strategy:version.strategy_id,strict:strict.run_id,absent:absent.run_id,baseline:baseline.run_id,case:id,replay:locator,trades_before:before,trades_after:await trades()});
+  const casePath='/research/api/strategies/v1/'+version.strategy_id+'/midnight-runs/'+strict.run_id+'/replay?at=1780900560&case='+id;
+  const originalFrame=await (await request.get(casePath)).json();
+  record('original-replay',{run_id:strict.run_id,digest:strict.input_pin,cutoff:originalFrame.cutoff,candles:originalFrame.candles,decision:originalFrame.cases.find((c:{id:string})=>c.id===id)});
+  record('historical-browser',{name,strategy:version.strategy_id,strict:strict.run_id,absent:absent.run_id,baseline:baseline.run_id,case:id,replay:locator,trades_before:before,trades_after:await trades()});
 });
