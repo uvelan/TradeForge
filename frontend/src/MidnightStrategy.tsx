@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {api} from './api';
 import {Badge,Notice} from './components';
 import type {AnyDefinition,MidnightDefinition,RecordVersion} from './strategyTypes';
@@ -173,17 +173,39 @@ function Decision({path,run,candidate,onPlan}:{path:string;run:Run;candidate:Str
 export function MidnightStrategyEvaluation({record,onPlan}:{record:RecordVersion<MidnightDefinition>;onPlan?:(p:Plan)=>void}){
   const path='/strategies/v1/'+record.strategy_id+'/midnight-runs';
   const [pair,setPair]=useState('GBPUSD'),[day,setDay]=useState('2026-06-12');
-  const [sessions,setSessions]=useState<Session[]>([]),[run,setRun]=useState<Run>(),[selected,select]=useState('');
+  const [run,setRun]=useState<Run>(),[selected,select]=useState('');
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
-  useEffect(()=>{let live=true;api.get<Session[]>(path+'?version='+record.version).then(x=>{if(live)setSessions(x);})
-    .catch(e=>{if(live)setError(e.message);});return()=>{live=false;};},[path,record.version]);
+  const [cursors,setCursors]=useState<string[]>([]),[revision,refresh]=useState(0);
+  const [history,setHistory]=useState<{key:string;items:Session[];next_cursor?:string|null;error?:string}>();
+  const query=new URLSearchParams({version:String(record.version),paged:'true',limit:'50'});
+  const cursor=cursors.at(-1);
+  if(cursor)query.set('cursor',cursor);
+  const historyUrl=path+'?'+query;
+  const key=historyUrl+'#'+revision;
+  const page=history?.key===key?history:undefined;
+  const request=useRef(0);
+  useEffect(()=>()=>{request.current++;},[path,record.version]);
+  useEffect(()=>{
+    let current=true;
+    api.get<{items:Session[];next_cursor:string|null}>(historyUrl)
+      .then(result=>{if(current)setHistory({key,...result});})
+      .catch(e=>{if(current)setHistory({key,items:[],error:e.message});});
+    return()=>{current=false;};
+  },[historyUrl,key]);
+  function changePage(next:string[]){
+    setCursors(next);setRun(undefined);select('');setError('');
+  }
   async function evaluate(id?:string){
+    const attempt=++request.current;
     setBusy(true);setError('');setRun(undefined);select('');
-    try{const result=id?await api.get<Run>(path+'/'+id):await api.post<Run>(path,{version:record.version,symbol:pair,day});
+    try{
+      const result=id?await api.get<Run>(path+'/'+id):await api.post<Run>(path,{version:record.version,symbol:pair,day});
+      if(attempt!==request.current)return;
       if(id){setPair(result.symbol);setDay(result.day);}
-      setRun(result);setSessions(rows=>[result,...rows.filter(r=>r.run_id!==result.run_id)]);
-    }
-    catch(e){setError((e as Error).message);}finally{setBusy(false);}
+      else{setCursors([]);refresh(n=>n+1);}
+      setRun(result);
+    }catch(e){if(attempt===request.current)setError((e as Error).message);}
+    finally{if(attempt===request.current)setBusy(false);}
   }
   const c=run?.cases.find(x=>x.id===selected);
   return <section className="card strategy-block" aria-label="Midnight strategy evaluation">
@@ -192,8 +214,20 @@ export function MidnightStrategyEvaluation({record,onPlan}:{record:RecordVersion
       <label>New York session<input type="date" min="2025-12-01" max="2026-11-30" value={day} onChange={e=>setDay(e.target.value)}/></label>
       <button className="btn btn-primary" disabled={busy||!day} onClick={()=>void evaluate()}>Run saved strategy</button></div>
     {error&&<Notice tone="red">{error}</Notice>}{busy&&<p role="status">Loading strategy run…</p>}
-    {sessions.length>0&&<label>Saved runs<select value={run?.run_id??''} disabled={busy} onChange={e=>{if(e.target.value)void evaluate(e.target.value);}}>
-      <option value="">Choose a run</option>{sessions.map(r=><option value={r.run_id} key={r.run_id}>{r.day} · {r.symbol} · {r.run_id.slice(0,12)}</option>)}</select></label>}
+    <section aria-label="Saved run history">
+      {!page&&<p role="status">Loading saved runs…</p>}
+      {page?.error&&<><Notice tone="red">{page.error}</Notice><button className="btn" onClick={()=>refresh(n=>n+1)}>Retry saved runs</button></>}
+      {page&&!page.error&&(page.items.length>0?<label>Saved runs<select value={run?.run_id??''} disabled={busy} onChange={e=>{if(e.target.value)void evaluate(e.target.value);}}>
+        <option value="">Choose a run</option>
+        {run&&!page.items.some(r=>r.run_id===run.run_id)&&<option value={run.run_id}>{run.day} · {run.symbol} · current run</option>}
+        {page.items.map(r=><option value={r.run_id} key={r.run_id}>{r.day} · {r.symbol} · {r.run_id.slice(0,12)}</option>)}
+      </select></label>:<p>No saved runs for this version.</p>)}
+      {(cursors.length>0||Boolean(page?.items.length))&&<nav aria-label="Saved run pages" className="strategy-actions">
+        <button className="btn" disabled={busy||cursors.length===0} onClick={()=>changePage(cursors.slice(0,-1))}>Newer runs</button>
+        <span role="status">Page {cursors.length+1}{page&&!page.error&&!page.next_cursor?' · End of saved runs':''}</span>
+        <button className="btn" disabled={busy||!page?.next_cursor} onClick={()=>{if(page?.next_cursor)changePage([...cursors,page.next_cursor]);}}>Older runs</button>
+      </nav>}
+    </section>
     {run&&<><h3>{run.symbol} · {run.day} · {c?'Decision inspection':run.cases.length+' candidates'}</h3><p>{inputLabel(run.input_kind)} · {run.authority}</p>
       {run.recorded_input_kind&&run.recorded_input_kind!==run.input_kind&&<p>Originally recorded as {inputLabel(run.recorded_input_kind)}.</p>}
       {!c&&<SessionCoverage run={run}/>}
