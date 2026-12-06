@@ -1,0 +1,724 @@
+[
+  {
+    "configuration_fingerprint": "15b735e631f86753dee716228eff1de1146098dd60cf4998b3510da62dbcacec",
+    "definition": {
+      "availability_modes": [
+        "HISTORICAL_SIMULATION"
+      ],
+      "context": {
+        "children": [
+          {
+            "dependency": "crt",
+            "evidence": {
+              "max_age_seconds": 3600,
+              "purpose": "HISTORICAL_SIMULATION",
+              "state": "CURRENT"
+            },
+            "expected": "ACTIVE",
+            "id": "reference",
+            "observation": "CRT_REFERENCE",
+            "operator": "EQ",
+            "type": "RULE"
+          }
+        ],
+        "id": "context",
+        "operator": "ALL",
+        "type": "GROUP",
+        "unknown_policy": null,
+        "within": null
+      },
+      "defaults_policy": "STRATEGY_DEFAULTS_V1",
+      "description": "Research template. No optional filters enabled. Configure trigger, invalidation and execution policies.",
+      "execution": {
+        "commission_bps": null,
+        "earliest": "AFTER_CAUSAL_AVAILABILITY",
+        "entry_intent": null,
+        "expiry": null,
+        "intrabar": null,
+        "price_basis": null,
+        "slippage_bps": null,
+        "spread_bps": null
+      },
+      "expiry": null,
+      "indicators": [
+        {
+          "algorithm_version": 1,
+          "id": "crt",
+          "indicator": "CRT",
+          "producers": [],
+          "role": "PRIMARY",
+          "settings": {
+            "candidate_age": 3,
+            "daily_boundary": "00:00",
+            "daily_timezone": "UTC",
+            "history_bars": 2000,
+            "include_context": false,
+            "invalidate": "sweep_extreme",
+            "max_age": 96,
+            "max_ranges": 2,
+            "min_penetration": 0.0,
+            "min_reclaim": 0.0,
+            "reference_frame": "H1",
+            "reference_mode": "aggregated"
+          },
+          "timeframe": "M5"
+        },
+        {
+          "algorithm_version": 2,
+          "id": "smt",
+          "indicator": "SMT",
+          "producers": [],
+          "role": "PAIR",
+          "settings": {
+            "alignment_bars": 2,
+            "confirmation_bars": 1,
+            "expiry_bars": 64,
+            "period": 3,
+            "relationship": "POSITIVE",
+            "tolerance_bps": 0.5
+          },
+          "timeframe": "M5"
+        }
+      ],
+      "instruments": {
+        "calendar": {
+          "friday_close": "17:00",
+          "kind": "forex_weekly",
+          "sunday_open": "17:00",
+          "timezone": "America/New_York"
+        },
+        "comparison": {
+          "modeled_delay_seconds": 0,
+          "price_basis": "BID",
+          "source": "DUKASCOPY_SAVED",
+          "symbol": "GBPUSD"
+        },
+        "data_selection": "FROZEN_VERIFIED_PARTITIONS",
+        "primary": {
+          "modeled_delay_seconds": 0,
+          "price_basis": "BID",
+          "source": "DUKASCOPY_SAVED",
+          "symbol": "EURUSD"
+        }
+      },
+      "invalidation": null,
+      "management": {
+        "break_even_at_r": null,
+        "initial_stop": null,
+        "partial_exit": null,
+        "target": null,
+        "time_exit": null,
+        "trailing_pips": null
+      },
+      "name": "Bullish CRT / SMT",
+      "risk": {
+        "account_risk_pct": null,
+        "instrument_limits": [],
+        "max_session_loss_pct": null,
+        "max_simultaneous_exposure_pct": null,
+        "min_reward_risk": null
+      },
+      "schema_version": 1,
+      "setup": {
+        "children": [
+          {
+            "dependency": "crt",
+            "evidence": {
+              "max_age_seconds": 3600,
+              "purpose": "HISTORICAL_SIMULATION",
+              "state": "HISTORICAL"
+            },
+            "expected": "LOW_SWEPT_RECLAIMED",
+            "id": "reclaim",
+            "observation": "CRT_RECLAIM",
+            "operator": "EQ",
+            "type": "RULE"
+          },
+          {
+            "dependency": "smt",
+            "evidence": {
+              "max_age_seconds": 3600,
+              "purpose": "HISTORICAL_SIMULATION",
+              "state": "HISTORICAL"
+            },
+            "expected": "bullish",
+            "id": "divergence",
+            "observation": "SMT_CONFIRMED",
+            "operator": "EQ",
+            "type": "RULE"
+          }
+        ],
+        "id": "setup",
+        "operator": "SEQUENCE",
+        "type": "GROUP",
+        "unknown_policy": null,
+        "within": null
+      },
+      "status": "DRAFT",
+      "temporal": [
+        {
+          "first": "reclaim",
+          "relation": "AFTER",
+          "then": "divergence",
+          "within": null
+        }
+      ],
+      "timeframes": {
+        "context": "M5",
+        "trigger": "M5"
+      },
+      "trigger": null
+    }
+  },
+  {
+    "configuration_fingerprint": "0446525dea49d1e6605c431bf3c0ef5b82e6883546b651460926298d152cb316",
+    "definition": {
+      "availability_modes": [
+        "HISTORICAL_SIMULATION"
+      ],
+      "context": {
+        "children": [
+          {
+            "dependency": "crt",
+            "evidence": {
+              "max_age_seconds": 3600,
+              "purpose": "HISTORICAL_SIMULATION",
+              "state": "CURRENT"
+            },
+            "expected": "ACTIVE",
+            "id": "reference",
+            "observation": "CRT_REFERENCE",
+            "operator": "EQ",
+            "type": "RULE"
+          }
+        ],
+        "id": "context",
+        "operator": "ALL",
+        "type": "GROUP",
+        "unknown_policy": null,
+        "within": null
+      },
+      "defaults_policy": "STRATEGY_DEFAULTS_V1",
+      "description": "Research template. No optional filters enabled. Configure trigger, invalidation and execution policies.",
+      "execution": {
+        "commission_bps": null,
+        "earliest": "AFTER_CAUSAL_AVAILABILITY",
+        "entry_intent": null,
+        "expiry": null,
+        "intrabar": null,
+        "price_basis": null,
+        "slippage_bps": null,
+        "spread_bps": null
+      },
+      "expiry": null,
+      "indicators": [
+        {
+          "algorithm_version": 1,
+          "id": "crt",
+          "indicator": "CRT",
+          "producers": [],
+          "role": "PRIMARY",
+          "settings": {
+            "candidate_age": 3,
+            "daily_boundary": "00:00",
+            "daily_timezone": "UTC",
+            "history_bars": 2000,
+            "include_context": false,
+            "invalidate": "sweep_extreme",
+            "max_age": 96,
+            "max_ranges": 2,
+            "min_penetration": 0.0,
+            "min_reclaim": 0.0,
+            "reference_frame": "H1",
+            "reference_mode": "aggregated"
+          },
+          "timeframe": "M5"
+        },
+        {
+          "algorithm_version": 2,
+          "id": "smt",
+          "indicator": "SMT",
+          "producers": [],
+          "role": "PAIR",
+          "settings": {
+            "alignment_bars": 2,
+            "confirmation_bars": 1,
+            "expiry_bars": 64,
+            "period": 3,
+            "relationship": "POSITIVE",
+            "tolerance_bps": 0.5
+          },
+          "timeframe": "M5"
+        }
+      ],
+      "instruments": {
+        "calendar": {
+          "friday_close": "17:00",
+          "kind": "forex_weekly",
+          "sunday_open": "17:00",
+          "timezone": "America/New_York"
+        },
+        "comparison": {
+          "modeled_delay_seconds": 0,
+          "price_basis": "BID",
+          "source": "DUKASCOPY_SAVED",
+          "symbol": "GBPUSD"
+        },
+        "data_selection": "FROZEN_VERIFIED_PARTITIONS",
+        "primary": {
+          "modeled_delay_seconds": 0,
+          "price_basis": "BID",
+          "source": "DUKASCOPY_SAVED",
+          "symbol": "EURUSD"
+        }
+      },
+      "invalidation": null,
+      "management": {
+        "break_even_at_r": null,
+        "initial_stop": null,
+        "partial_exit": null,
+        "target": null,
+        "time_exit": null,
+        "trailing_pips": null
+      },
+      "name": "Bearish CRT / SMT",
+      "risk": {
+        "account_risk_pct": null,
+        "instrument_limits": [],
+        "max_session_loss_pct": null,
+        "max_simultaneous_exposure_pct": null,
+        "min_reward_risk": null
+      },
+      "schema_version": 1,
+      "setup": {
+        "children": [
+          {
+            "dependency": "crt",
+            "evidence": {
+              "max_age_seconds": 3600,
+              "purpose": "HISTORICAL_SIMULATION",
+              "state": "HISTORICAL"
+            },
+            "expected": "HIGH_SWEPT_RECLAIMED",
+            "id": "reclaim",
+            "observation": "CRT_RECLAIM",
+            "operator": "EQ",
+            "type": "RULE"
+          },
+          {
+            "dependency": "smt",
+            "evidence": {
+              "max_age_seconds": 3600,
+              "purpose": "HISTORICAL_SIMULATION",
+              "state": "HISTORICAL"
+            },
+            "expected": "bearish",
+            "id": "divergence",
+            "observation": "SMT_CONFIRMED",
+            "operator": "EQ",
+            "type": "RULE"
+          }
+        ],
+        "id": "setup",
+        "operator": "SEQUENCE",
+        "type": "GROUP",
+        "unknown_policy": null,
+        "within": null
+      },
+      "status": "DRAFT",
+      "temporal": [
+        {
+          "first": "reclaim",
+          "relation": "AFTER",
+          "then": "divergence",
+          "within": null
+        }
+      ],
+      "timeframes": {
+        "context": "M5",
+        "trigger": "M5"
+      },
+      "trigger": null
+    }
+  },
+  {
+    "configuration_fingerprint": "0beb6246754ceb5a4864989c74c8e33f13cc5153ce9fbb01673fdc12d8b89484",
+    "definition": {
+      "attempt": {
+        "candidate_limit": 32,
+        "context_mode": "LATCHED",
+        "crt_reference_alias": "crt_reference",
+        "expiry_origin": "CONTEXT_ACTIVATION"
+      },
+      "availability_modes": [
+        "HISTORICAL_SIMULATION"
+      ],
+      "context": {
+        "children": [
+          {
+            "alias": "crt_reference",
+            "dependency": "crt",
+            "evidence": {
+              "max_age_seconds": 3600,
+              "purpose": "HISTORICAL_SIMULATION",
+              "state": "HISTORICAL"
+            },
+            "expected": "ACTIVE",
+            "id": "reference",
+            "observation": "CRT_REFERENCE",
+            "operator": "EQ",
+            "same_family_as": null,
+            "selection": "EARLIEST_ELIGIBLE",
+            "type": "RULE"
+          }
+        ],
+        "id": "context",
+        "operator": "ALL",
+        "type": "GROUP",
+        "unknown_policy": null,
+        "within": null
+      },
+      "defaults_policy": "STRATEGY_DEFAULTS_V2",
+      "description": "Research template. No optional filters enabled. Configure trigger, invalidation and execution policies.",
+      "execution": {
+        "commission_bps": null,
+        "intrabar": null,
+        "price_basis": null,
+        "slippage_bps": null,
+        "spread_bps": null
+      },
+      "expiry": null,
+      "indicators": [
+        {
+          "algorithm_version": 1,
+          "id": "crt",
+          "indicator": "CRT",
+          "producers": [],
+          "role": "PRIMARY",
+          "settings": {
+            "candidate_age": 3,
+            "daily_boundary": "00:00",
+            "daily_timezone": "UTC",
+            "history_bars": 2000,
+            "include_context": false,
+            "invalidate": "sweep_extreme",
+            "max_age": 96,
+            "max_ranges": 2,
+            "min_penetration": 0.0,
+            "min_reclaim": 0.0,
+            "reference_frame": "H1",
+            "reference_mode": "aggregated"
+          },
+          "timeframe": "M5"
+        },
+        {
+          "algorithm_version": 2,
+          "id": "smt",
+          "indicator": "SMT",
+          "producers": [],
+          "role": "PAIR",
+          "settings": {
+            "alignment_bars": 2,
+            "confirmation_bars": 1,
+            "expiry_bars": 64,
+            "period": 3,
+            "relationship": "POSITIVE",
+            "tolerance_bps": 0.5
+          },
+          "timeframe": "M5"
+        }
+      ],
+      "instruments": {
+        "calendar": {
+          "friday_close": "17:00",
+          "kind": "forex_weekly",
+          "sunday_open": "17:00",
+          "timezone": "America/New_York"
+        },
+        "comparison": {
+          "modeled_delay_seconds": 0,
+          "price_basis": "BID",
+          "source": "DUKASCOPY_SAVED",
+          "symbol": "GBPUSD"
+        },
+        "data_selection": "FROZEN_VERIFIED_PARTITIONS",
+        "primary": {
+          "modeled_delay_seconds": 0,
+          "price_basis": "BID",
+          "source": "DUKASCOPY_SAVED",
+          "symbol": "EURUSD"
+        }
+      },
+      "invalidation": null,
+      "management": {
+        "break_even_at_r": null,
+        "initial_stop": null,
+        "partial_exit": null,
+        "target": null,
+        "time_exit": null,
+        "trailing_pips": null
+      },
+      "name": "Bullish CRT / SMT",
+      "risk": {
+        "account_risk_pct": null,
+        "instrument_limits": [],
+        "max_session_loss_pct": null,
+        "max_simultaneous_exposure_pct": null,
+        "min_reward_risk": null
+      },
+      "schema_version": 2,
+      "setup": {
+        "children": [
+          {
+            "alias": "crt_reclaim",
+            "dependency": "crt",
+            "evidence": {
+              "max_age_seconds": 3600,
+              "purpose": "HISTORICAL_SIMULATION",
+              "state": "HISTORICAL"
+            },
+            "expected": "LOW_SWEPT_RECLAIMED",
+            "id": "reclaim",
+            "observation": "CRT_RECLAIM",
+            "operator": "EQ",
+            "same_family_as": "crt_reference",
+            "selection": "BOUND_FAMILY",
+            "type": "RULE"
+          },
+          {
+            "alias": "smt_confirmation",
+            "dependency": "smt",
+            "evidence": {
+              "max_age_seconds": 3600,
+              "purpose": "HISTORICAL_SIMULATION",
+              "state": "HISTORICAL"
+            },
+            "expected": "bullish",
+            "id": "divergence",
+            "observation": "SMT_CONFIRMED",
+            "operator": "EQ",
+            "same_family_as": null,
+            "selection": "EARLIEST_ELIGIBLE",
+            "type": "RULE"
+          }
+        ],
+        "id": "setup",
+        "operator": "SEQUENCE",
+        "type": "GROUP",
+        "unknown_policy": null,
+        "within": null
+      },
+      "status": "DRAFT",
+      "temporal": [
+        {
+          "first": "reclaim",
+          "relation": "AFTER",
+          "then": "divergence",
+          "within": null
+        }
+      ],
+      "timeframes": {
+        "context": "M5",
+        "trigger": "M5"
+      },
+      "trade_intent": {
+        "direction": "LONG",
+        "earliest": "AFTER_CAUSAL_AVAILABILITY",
+        "entry": null,
+        "expiry": null,
+        "role": "PRIMARY"
+      },
+      "trigger": null
+    }
+  },
+  {
+    "configuration_fingerprint": "852f24963571b044925bff41761ae547f50517ff2d951a474bf3f561c5a1eba2",
+    "definition": {
+      "attempt": {
+        "candidate_limit": 32,
+        "context_mode": "LATCHED",
+        "crt_reference_alias": "crt_reference",
+        "expiry_origin": "CONTEXT_ACTIVATION"
+      },
+      "availability_modes": [
+        "HISTORICAL_SIMULATION"
+      ],
+      "context": {
+        "children": [
+          {
+            "alias": "crt_reference",
+            "dependency": "crt",
+            "evidence": {
+              "max_age_seconds": 3600,
+              "purpose": "HISTORICAL_SIMULATION",
+              "state": "HISTORICAL"
+            },
+            "expected": "ACTIVE",
+            "id": "reference",
+            "observation": "CRT_REFERENCE",
+            "operator": "EQ",
+            "same_family_as": null,
+            "selection": "EARLIEST_ELIGIBLE",
+            "type": "RULE"
+          }
+        ],
+        "id": "context",
+        "operator": "ALL",
+        "type": "GROUP",
+        "unknown_policy": null,
+        "within": null
+      },
+      "defaults_policy": "STRATEGY_DEFAULTS_V2",
+      "description": "Research template. No optional filters enabled. Configure trigger, invalidation and execution policies.",
+      "execution": {
+        "commission_bps": null,
+        "intrabar": null,
+        "price_basis": null,
+        "slippage_bps": null,
+        "spread_bps": null
+      },
+      "expiry": null,
+      "indicators": [
+        {
+          "algorithm_version": 1,
+          "id": "crt",
+          "indicator": "CRT",
+          "producers": [],
+          "role": "PRIMARY",
+          "settings": {
+            "candidate_age": 3,
+            "daily_boundary": "00:00",
+            "daily_timezone": "UTC",
+            "history_bars": 2000,
+            "include_context": false,
+            "invalidate": "sweep_extreme",
+            "max_age": 96,
+            "max_ranges": 2,
+            "min_penetration": 0.0,
+            "min_reclaim": 0.0,
+            "reference_frame": "H1",
+            "reference_mode": "aggregated"
+          },
+          "timeframe": "M5"
+        },
+        {
+          "algorithm_version": 2,
+          "id": "smt",
+          "indicator": "SMT",
+          "producers": [],
+          "role": "PAIR",
+          "settings": {
+            "alignment_bars": 2,
+            "confirmation_bars": 1,
+            "expiry_bars": 64,
+            "period": 3,
+            "relationship": "POSITIVE",
+            "tolerance_bps": 0.5
+          },
+          "timeframe": "M5"
+        }
+      ],
+      "instruments": {
+        "calendar": {
+          "friday_close": "17:00",
+          "kind": "forex_weekly",
+          "sunday_open": "17:00",
+          "timezone": "America/New_York"
+        },
+        "comparison": {
+          "modeled_delay_seconds": 0,
+          "price_basis": "BID",
+          "source": "DUKASCOPY_SAVED",
+          "symbol": "GBPUSD"
+        },
+        "data_selection": "FROZEN_VERIFIED_PARTITIONS",
+        "primary": {
+          "modeled_delay_seconds": 0,
+          "price_basis": "BID",
+          "source": "DUKASCOPY_SAVED",
+          "symbol": "EURUSD"
+        }
+      },
+      "invalidation": null,
+      "management": {
+        "break_even_at_r": null,
+        "initial_stop": null,
+        "partial_exit": null,
+        "target": null,
+        "time_exit": null,
+        "trailing_pips": null
+      },
+      "name": "Bearish CRT / SMT",
+      "risk": {
+        "account_risk_pct": null,
+        "instrument_limits": [],
+        "max_session_loss_pct": null,
+        "max_simultaneous_exposure_pct": null,
+        "min_reward_risk": null
+      },
+      "schema_version": 2,
+      "setup": {
+        "children": [
+          {
+            "alias": "crt_reclaim",
+            "dependency": "crt",
+            "evidence": {
+              "max_age_seconds": 3600,
+              "purpose": "HISTORICAL_SIMULATION",
+              "state": "HISTORICAL"
+            },
+            "expected": "HIGH_SWEPT_RECLAIMED",
+            "id": "reclaim",
+            "observation": "CRT_RECLAIM",
+            "operator": "EQ",
+            "same_family_as": "crt_reference",
+            "selection": "BOUND_FAMILY",
+            "type": "RULE"
+          },
+          {
+            "alias": "smt_confirmation",
+            "dependency": "smt",
+            "evidence": {
+              "max_age_seconds": 3600,
+              "purpose": "HISTORICAL_SIMULATION",
+              "state": "HISTORICAL"
+            },
+            "expected": "bearish",
+            "id": "divergence",
+            "observation": "SMT_CONFIRMED",
+            "operator": "EQ",
+            "same_family_as": null,
+            "selection": "EARLIEST_ELIGIBLE",
+            "type": "RULE"
+          }
+        ],
+        "id": "setup",
+        "operator": "SEQUENCE",
+        "type": "GROUP",
+        "unknown_policy": null,
+        "within": null
+      },
+      "status": "DRAFT",
+      "temporal": [
+        {
+          "first": "reclaim",
+          "relation": "AFTER",
+          "then": "divergence",
+          "within": null
+        }
+      ],
+      "timeframes": {
+        "context": "M5",
+        "trigger": "M5"
+      },
+      "trade_intent": {
+        "direction": "SHORT",
+        "earliest": "AFTER_CAUSAL_AVAILABILITY",
+        "entry": null,
+        "expiry": null,
+        "role": "PRIMARY"
+      },
+      "trigger": null
+    }
+  }
+]
