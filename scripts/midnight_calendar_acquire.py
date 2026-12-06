@@ -74,7 +74,7 @@ def fetch(cache, row):
                 errors.append(modifier+": "+str(exc))
                 sleep(1)
         else:
-            return row | dict(error=errors, archive=replay)
+            return row | dict(error=errors, archive=replay, retrieved_utc=datetime.now(UTC).isoformat(timespec="seconds"))
     return row | details | dict(file=name, sha256=sha256(data).hexdigest(), bytes=len(data), archive=replay)
 
 
@@ -87,6 +87,16 @@ def acquire(cache, out, before=None):
     with ThreadPoolExecutor(max_workers=4) as workers:
         results = list(workers.map(lambda row: fetch(cache,row),rows))
     if not before:
+        # An exact CDX record independently binds bytes to that capture even
+        # when its replay endpoint is missing. Require an exact same-format
+        # payload verified against another original Memento and the same digest.
+        witnesses = {(r["format"], r["cdx_digest"]):r for r in results if "sha256" in r}
+        for n, record in enumerate(results):
+            witness = witnesses.get((record["format"],record["cdx_digest"]))
+            if "error" in record and witness:
+                results[n] = record | dict(file=witness["file"], sha256=witness["sha256"], bytes=witness["bytes"],
+                                           attestation="Exact CDX capture digest corroborated by identical raw Memento",
+                                           witness=witness["archive"])
         write(out/"acquisition.json",results)
     print(f"{len(results)} indexed captures, {sum('sha256' in r for r in results)} exact payloads")
 

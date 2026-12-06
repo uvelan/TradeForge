@@ -359,6 +359,7 @@
             "price": 71160
           }
         ],
+        "lastCandle": 1790067060,
         "markers": []
       },
       "status": "Decision evidence\nVisible setup\nSelect a visible setup\n02:45:00 · long\n02:48:00 · long\n03:03:00 · long\n03:06:00 · long\n03:36:00 · long\n03:51:00 · long\n03:54:00 · long\n03:57:00 · long\n04:00:00 · long\n04:03:00 · long\n04:18:00 · long\n04:21:00 · long\n04:24:00 · long\n04:27:00 · long\n04:33:00 · long\n04:36:00 · long\n04:42:00 · short\n04:45:00 · short\nLONG · 4f242f7001569256d0fa\nExecution view\nSaved operator decision\nMechanical comparison\n\nOperator execution · manually drawn levels\n\nInstruction saved · awaiting activation.\n\nEntry 0.71080 · Stop 0.71050 · Target 0.71160 · Planned 2.667R\n\nFrozen swing 0.71114 · identified 03:48:00 NY\n\nBreakout ticks 1396 · previous 20 median 613 · pass\n\nSource candles, gates and quotes\n\nJournal CHART-00001 · paper"
@@ -380,9 +381,10 @@
             "price": 71160
           }
         ],
+        "lastCandle": 1790067420,
         "markers": []
       },
-      "status": "Decision evidence\nVisible setup\nSelect a visible setup\n02:45:00 · long\n02:48:00 · long\n03:03:00 · long\n03:06:00 · long\n03:36:00 · long\n03:51:00 · long\n03:54:00 · long\n03:57:00 · long\n04:00:00 · long\n04:03:00 · long\n04:18:00 · long\n04:21:00 · long\n04:24:00 · long\n04:27:00 · long\n04:33:00 · long\n04:36:00 · long\n04:42:00 · short\n04:45:00 · short\nLONG · 4f242f7001569256d0fa\nExecution view\nSaved operator decision\nMechanical comparison\n\nOperator execution · manually drawn levels\n\nEntry 0.71080 · Stop 0.71050 · Target 0.71160 · Planned 2.667R\n\nFrozen swing 0.71114 · identified 03:48:00 NY\n\nBreakout ticks 1396 · previous 20 median 613 · pass\n\n04:54:00 · order\n05:00:00 · unfilled · SESSION_END\nSource candles, gates and quotes\n\nJournal CHART-00001 · paper unfilled"
+      "status": "Decision evidence\nVisible setup\nSelect a visible setup\n02:45:00 · long\n02:48:00 · long\n03:03:00 · long\n03:06:00 · long\n03:36:00 · long\n03:51:00 · long\n03:54:00 · long\n03:57:00 · long\n04:00:00 · long\n04:03:00 · long\n04:18:00 · long\n04:21:00 · long\n04:24:00 · long\n04:27:00 · long\n04:33:00 · long\n04:36:00 · long\n04:42:00 · short\n04:45:00 · short\nLONG · 4f242f7001569256d0fa\nExecution view\nSaved operator decision\nMechanical comparison\n\nOperator execution · manually drawn levels\n\nEntry 0.71080 · Stop 0.71050 · Target 0.71160 · Planned 2.667R\n\nFrozen swing 0.71114 · identified 03:48:00 NY\n\nBreakout ticks 1396 · previous 20 median 613 · pass\n\n04:54:00.001 · order\n05:00:00.000 · unfilled · SESSION_END\nSource candles, gates and quotes\n\nJournal CHART-00001 · paper unfilled"
     },
     {
       "name": "M3-comparison",
@@ -401,6 +403,7 @@
             "price": 71526
           }
         ],
+        "lastCandle": 1790067420,
         "markers": [
           {
             "label": "Mechanical fill",
@@ -415,14 +418,14 @@
             "label": "Mechanical exit",
             "anchors": [
               {
-                "time": 1790067600,
+                "time": 1790067420,
                 "price": "0.71110"
               }
             ]
           }
         ]
       },
-      "status": "Decision evidence\nVisible setup\nSelect a visible setup\n02:45:00 · long\n02:48:00 · long\n03:03:00 · long\n03:06:00 · long\n03:36:00 · long\n03:51:00 · long\n03:54:00 · long\n03:57:00 · long\n04:00:00 · long\n04:03:00 · long\n04:18:00 · long\n04:21:00 · long\n04:24:00 · long\n04:27:00 · long\n04:33:00 · long\n04:36:00 · long\n04:42:00 · short\n04:45:00 · short\nLONG · 4f242f7001569256d0fa\nExecution view\nSaved operator decision\nMechanical comparison\n\nMechanical execution\n\nEntry 0.71124 · Stop 0.70923 · Target 0.71526 · Planned 2.000R\n\nFrozen swing 0.71114 · identified 03:48:00 NY\n\nBreakout ticks 1396 · previous 20 median 613 · pass\n\n04:36:00 · armed\n04:51:00 · mss\n04:54:00 · qualified\n04:54:00 · order\n04:55:58 · filled · 0.71124\n05:00:00 · closed · TIME_EXIT · 0.71110 · -0.070R\nSource candles, gates and quotes\n\nJournal CHART-00001 · paper unfilled"
+      "status": "Decision evidence\nVisible setup\nSelect a visible setup\n02:45:00 · long\n02:48:00 · long\n03:03:00 · long\n03:06:00 · long\n03:36:00 · long\n03:51:00 · long\n03:54:00 · long\n03:57:00 · long\n04:00:00 · long\n04:03:00 · long\n04:18:00 · long\n04:21:00 · long\n04:24:00 · long\n04:27:00 · long\n04:33:00 · long\n04:36:00 · long\n04:42:00 · short\n04:45:00 · short\nLONG · 4f242f7001569256d0fa\nExecution view\nSaved operator decision\nMechanical comparison\n\nMechanical execution\n\nEntry 0.71124 · Stop 0.70923 · Target 0.71526 · Planned 2.000R\n\nFrozen swing 0.71114 · identified 03:48:00 NY\n\nBreakout ticks 1396 · previous 20 median 613 · pass\n\n04:36:00 · armed\n04:51:00 · mss\n04:54:00 · qualified\n04:54:00.001 · order\n04:55:58.838 · filled · 0.71124\n05:00:00.008 · closed · TIME_EXIT · 0.71110 · -0.070R · marker on preceding candle\nSource candles, gates and quotes\n\nJournal CHART-00001 · paper unfilled"
     },
     {
       "name": "M15-final",
@@ -441,9 +444,10 @@
             "price": 71160
           }
         ],
+        "lastCandle": 1790066700,
         "markers": []
       },
-      "status": "Decision evidence\nVisible setup\nSelect a visible setup\n02:45:00 · long\n02:48:00 · long\n03:03:00 · long\n03:06:00 · long\n03:36:00 · long\n03:51:00 · long\n03:54:00 · long\n03:57:00 · long\n04:00:00 · long\n04:03:00 · long\n04:18:00 · long\n04:21:00 · long\n04:24:00 · long\n04:27:00 · long\n04:33:00 · long\n04:36:00 · long\n04:42:00 · short\n04:45:00 · short\nLONG · 4f242f7001569256d0fa\nExecution view\nSaved operator decision\nMechanical comparison\n\nOperator execution · manually drawn levels\n\nEntry 0.71080 · Stop 0.71050 · Target 0.71160 · Planned 2.667R\n\nFrozen swing 0.71114 · identified 03:48:00 NY\n\nBreakout ticks 1396 · previous 20 median 613 · pass\n\n04:54:00 · order\n05:00:00 · unfilled · SESSION_END\nSource candles, gates and quotes\n\nJournal CHART-00001 · paper unfilled"
+      "status": "Decision evidence\nVisible setup\nSelect a visible setup\n02:45:00 · long\n02:48:00 · long\n03:03:00 · long\n03:06:00 · long\n03:36:00 · long\n03:51:00 · long\n03:54:00 · long\n03:57:00 · long\n04:00:00 · long\n04:03:00 · long\n04:18:00 · long\n04:21:00 · long\n04:24:00 · long\n04:27:00 · long\n04:33:00 · long\n04:36:00 · long\n04:42:00 · short\n04:45:00 · short\nLONG · 4f242f7001569256d0fa\nExecution view\nSaved operator decision\nMechanical comparison\n\nOperator execution · manually drawn levels\n\nEntry 0.71080 · Stop 0.71050 · Target 0.71160 · Planned 2.667R\n\nFrozen swing 0.71114 · identified 03:48:00 NY\n\nBreakout ticks 1396 · previous 20 median 613 · pass\n\n04:54:00.001 · order\n05:00:00.000 · unfilled · SESSION_END\nSource candles, gates and quotes\n\nJournal CHART-00001 · paper unfilled"
     },
     {
       "name": "M15-comparison",
@@ -462,6 +466,7 @@
             "price": 71526
           }
         ],
+        "lastCandle": 1790066700,
         "markers": [
           {
             "label": "Mechanical fill",
@@ -476,14 +481,14 @@
             "label": "Mechanical exit",
             "anchors": [
               {
-                "time": 1790067600,
+                "time": 1790066700,
                 "price": "0.71110"
               }
             ]
           }
         ]
       },
-      "status": "Decision evidence\nVisible setup\nSelect a visible setup\n02:45:00 · long\n02:48:00 · long\n03:03:00 · long\n03:06:00 · long\n03:36:00 · long\n03:51:00 · long\n03:54:00 · long\n03:57:00 · long\n04:00:00 · long\n04:03:00 · long\n04:18:00 · long\n04:21:00 · long\n04:24:00 · long\n04:27:00 · long\n04:33:00 · long\n04:36:00 · long\n04:42:00 · short\n04:45:00 · short\nLONG · 4f242f7001569256d0fa\nExecution view\nSaved operator decision\nMechanical comparison\n\nMechanical execution\n\nEntry 0.71124 · Stop 0.70923 · Target 0.71526 · Planned 2.000R\n\nFrozen swing 0.71114 · identified 03:48:00 NY\n\nBreakout ticks 1396 · previous 20 median 613 · pass\n\n04:36:00 · armed\n04:51:00 · mss\n04:54:00 · qualified\n04:54:00 · order\n04:55:58 · filled · 0.71124\n05:00:00 · closed · TIME_EXIT · 0.71110 · -0.070R\nSource candles, gates and quotes\n\nJournal CHART-00001 · paper unfilled"
+      "status": "Decision evidence\nVisible setup\nSelect a visible setup\n02:45:00 · long\n02:48:00 · long\n03:03:00 · long\n03:06:00 · long\n03:36:00 · long\n03:51:00 · long\n03:54:00 · long\n03:57:00 · long\n04:00:00 · long\n04:03:00 · long\n04:18:00 · long\n04:21:00 · long\n04:24:00 · long\n04:27:00 · long\n04:33:00 · long\n04:36:00 · long\n04:42:00 · short\n04:45:00 · short\nLONG · 4f242f7001569256d0fa\nExecution view\nSaved operator decision\nMechanical comparison\n\nMechanical execution\n\nEntry 0.71124 · Stop 0.70923 · Target 0.71526 · Planned 2.000R\n\nFrozen swing 0.71114 · identified 03:48:00 NY\n\nBreakout ticks 1396 · previous 20 median 613 · pass\n\n04:36:00 · armed\n04:51:00 · mss\n04:54:00 · qualified\n04:54:00.001 · order\n04:55:58.838 · filled · 0.71124\n05:00:00.008 · closed · TIME_EXIT · 0.71110 · -0.070R · marker on preceding candle\nSource candles, gates and quotes\n\nJournal CHART-00001 · paper unfilled"
     }
   ]
 }

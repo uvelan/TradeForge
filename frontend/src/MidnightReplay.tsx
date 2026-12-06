@@ -96,6 +96,12 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
   function drawing(id:string,kind:Drawing['kind'],label:string,color:string,anchors:{time:number;price:string}[]){
     drawings.push({id,kind,label,color,anchors,visible:true,locked:true,created_at:0,updated_at:0});
   }
+  function markerBar(event:Event){
+    const width=Number(tf)*60;
+    const bucket=Math.floor(event.at/width)*width;
+    const bars=frame?.candles??[];
+    for(let i=bars.length-1;i>=0;i--)if(bars[i].time<=bucket)return bars[i].time;
+  }
   function paint(z:Zone,label:string,color:string){drawing(label+z.known,'rectangle',label,color,[
     {time:z.sources[2],price:price(z.lo)},{time:Math.max(z.sources[2],frame?.candles.at(-1)?.time??z.sources[2]),price:price(z.hi)}]);}
   if(c?.zone)paint(c.zone,'15m FVG','#ab93f9');
@@ -104,9 +110,10 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
   if(c?.mss)drawing('mss','vertical','MSS close','#c998ee',[{time:c.mss.bar.t,price:price(c.swing.price)}]);
   for(const event of visibleEvents){
     if(!event.price || (event.state!=='filled' && event.state!=='closed'))continue;
-    const fill=event.state==='filled';
-    drawing(fill?'fill':'exit','text',sourceName+(fill?' fill':' exit'),'#6cd8b2',[
-      {time:Math.floor(event.at/(Number(tf)*60))*Number(tf)*60,price:price(event.price)}]);
+    const fill=event.state==='filled',bar=markerBar(event);
+    if(bar===undefined)continue;
+    drawings.push({id:fill?'fill':'exit',kind:'text',executionMarker:fill?'fill':'exit',label:sourceName+(fill?' fill':' exit'),
+      color:fill?'#74baff':'#71dfba',anchors:[{time:bar,price:price(event.price)}],visible:true,locked:true,created_at:0,updated_at:0});
   }
   async function act(kind:'pass'|'paper'){
     if(!c||!frame)return;setSaving(true);setActionError('');
@@ -151,7 +158,7 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
     {visiblePlan?.target&&<p aria-label="Displayed execution plan">Entry {price(visiblePlan.entry)} · Stop {price(visiblePlan.stop)} · Target {price(visiblePlan.target)} · Planned {visiblePlan.planned_R.toFixed(3)}R</p>}
     <p>Frozen swing {price(c.swing.price)} · identified {clock(c.swing.known,'America/New_York')} NY</p>
     {c.volume&&<p>Breakout ticks {c.volume.value} · previous 20 median {c.volume.median??'unavailable'} · {c.volume.passed?'pass':'fail'}</p>}
-    <ol aria-label={sourceName+' events'}>{visibleEvents.map((e,i)=><li key={i}>{clock(e.at,'America/New_York')} · {e.state}{e.reason?' · '+e.reason:''}{e.price!=null?' · '+price(e.price):''}{e.net_R!=null?' · '+e.net_R.toFixed(3)+'R':''}</li>)}</ol>
+    <ol aria-label={sourceName+' events'}>{visibleEvents.map((e,i)=><li key={i}>{clock(e.at,'America/New_York')}{e.ms!=null?'.'+String(e.ms%1000).padStart(3,'0'):''} · {e.state}{e.reason?' · '+e.reason:''}{e.price!=null?' · '+price(e.price):''}{e.net_R!=null?' · '+e.net_R.toFixed(3)+'R':''}{e.price!=null && markerBar(e)!==Math.floor(e.at/(Number(tf)*60))*Number(tf)*60?' · marker on preceding candle':''}</li>)}</ol>
     <details><summary>Source candles, gates and quotes</summary><pre>{JSON.stringify(c,null,2)}</pre></details>
     {c.operator?<p>Journal {c.operator.journal_id} · {c.operator.kind} {c.operator_events?.at(-1)?.state}</p>:<div className="midnight-actions">
     {ready&&<><label>Equity (USD)<input type="number" min="1" value={equity} onChange={e=>setEquity(e.target.value)}/></label>

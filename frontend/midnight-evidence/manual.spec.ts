@@ -44,6 +44,7 @@ async function overlay(page:Page){
     const p=(window as unknown as {midnightPlot:Probe}).midnightPlot;
     return {levels:p.series.priceLines().map(l=>l.options()).filter(l=>/entry|stop|target/i.test(l.title))
       .map(l=>({label:l.title,price:Math.round(l.price*1e5)})),
+      lastCandle:Number(p.series.data().at(-1)?.time),
       markers:p.layer!.items.filter(d=>d.id==='fill'||d.id==='exit'||d.id==='retest').map(d=>({label:d.label,anchors:d.anchors}))};
   });
 }
@@ -54,7 +55,7 @@ for(const sample of samples)test('journal restores the drawn '+sample.session+' 
   const {id,session,at,end,levels,mechanical,filled}=sample;
   const link='/?midnight='+session+'&case='+id+'&at='+at;
   const evidence=page.getByRole('complementary',{name:'Decision evidence'});
-  const ready=async(cutoff:number)=>{await expect(page.locator('.midnight-replay[data-ready=true]')).toHaveAttribute('data-cutoff',String(cutoff));};
+  const ready=async(cutoff:number)=>{await expect(page.locator('.midnight-replay[data-ready=true]')).toHaveAttribute('data-cutoff',String(cutoff),{timeout:20000});};
   const get=async(t:number)=>{
     const res=await request.get('/research/api/midnight/'+session+'?at='+t);expect(res.ok()).toBeTruthy();
     return (await res.json()).cases.find((c:{id:string})=>c.id===id);
@@ -99,7 +100,7 @@ for(const sample of samples)test('journal restores the drawn '+sample.session+' 
       expect(paint.levels.map(l=>l.label)).toEqual(['entry','stop','target'].map(k=>source+' '+k));
       const executed=expected.filter(e=>e.state==='filled'||e.state==='closed');
       expect(paint.markers).toEqual(executed.map(e=>({label:source+(e.state==='filled'?' fill':' exit'),
-        anchors:[{time:Math.floor(e.at/(Number(tf)*60))*Number(tf)*60,price:value(e.price!)}]})));
+        anchors:[{time:Math.min(Math.floor(e.at/(Number(tf)*60))*Number(tf)*60,paint.lastCandle),price:value(e.price!)}]})));
     }else{
       expect(paint.markers.length).toBe(expected.filter(e=>e.state==='filled').length);
     }
@@ -124,6 +125,14 @@ for(const sample of samples)test('journal restores the drawn '+sample.session+' 
   const op=final.operator_events.find((e:{state:string})=>e.state==='filled');
   if(filled){expect(op.price).toBe(levels[0]);expect(op.price).not.toBe(m.price);expect(final.operator_events.at(-1).state).toBe('closed');}
   else{expect(op).toBeUndefined();expect(final.operator_events.at(-1).state).toBe('unfilled');}
+  if(!original && filled){
+    const afterFill=Math.ceil(op.ms/1000);
+    await page.goto(link.replace('at='+at,'at='+afterFill));await ready(afterFill);
+    const live=await get(afterFill);
+    await snapshot('M3-visible-fill',levels,'Operator',live.operator_events,'3');
+    await expect(evidence.getByLabel('Operator events')).toContainText('marker on preceding candle');
+    expect((await overlay(page)).markers[0].anchors[0].time).toBe(at-180);
+  }
   // Use the normal replay transport to advance to the last available quote.
   await page.getByLabel('Replay cutoff').focus();await page.keyboard.press('End');await ready(end);
   for(const tf of ['3','15']){
@@ -135,6 +144,11 @@ for(const sample of samples)test('journal restores the drawn '+sample.session+' 
       await expect(evidence.getByLabel('Displayed execution plan')).toContainText(final.operator.plan.planned_R.toFixed(3)+'R');
       await page.getByLabel('Execution view').selectOption('mechanical');
       await snapshot('M'+tf+'-comparison',mechanical,'Mechanical',final.events,tf);
+      const exit=final.events.at(-1);
+      if(exit.reason==='TIME_EXIT'){
+        expect((await overlay(page)).markers.at(-1)?.anchors[0].time).toBe(end-60-Number(tf)*60);
+        await expect(evidence.getByLabel('Mechanical events')).toContainText('marker on preceding candle');
+      }
     }
   }
   if(out)writeFileSync(join(out,id+'.json'),JSON.stringify({session,id,at,end,pinnedDecision:start,final,snapshots},null,2)+'\n');

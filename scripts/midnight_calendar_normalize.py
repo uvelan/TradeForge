@@ -121,8 +121,31 @@ def normalize(cache, acquisition, output, audit):
     sources, certificates, events, audit_rows = [], [], [], []
     last_events, last_complete = defaultdict(dict), {}
     seen = set()
+    # A newer indexed version may contain an amendment even if replay is down.
+    # Once the relevant week is over its past decisions cannot be changed.
+    latest_cert = {}
+    def suspend(record, reason):
+        capture = datetime.strptime(record["captured"], "%Y%m%d%H%M%S").replace(tzinfo=UTC)
+        published = stamp(capture)
+        affected = [r for r in latest_cert.values() if r["end"] > published and r["complete"]]
+        if not affected:
+            return
+        identity = {key:record[key] for key in ("captured","url","cdx_digest","format")}
+        index_bytes = json.dumps(identity,sort_keys=True,separators=(",",":")).encode()
+        source = "cdx-gap-" + record["captured"] + "-" + record["format"]
+        sources.append(dict(id=source, url=record["archive"], original=record["url"], published=published,
+                            timezone="UTC", retrieved_utc=record["retrieved_utc"], sha256=sha256(index_bytes).hexdigest(),
+                            hash_basis="canonical CDX metadata only", cdx_digest=record["cdx_digest"], reason=reason))
+        for old in affected:
+            new = dict(old, published=published, source=source, complete=False)
+            certificates.append(new)
+            latest_cert[old["id"]] = new
+            last_complete[old["id"]] = False
+
     for record in sorted(source_rows, key=lambda r: (r["captured"], ["xml", "csv", "json", "ics"].index(r["format"]), r["url"])):
         if "sha256" not in record:
+            suspend(record, "An indexed weekly revision could not be verified")
+            audit_rows.append(dict(captured=record["captured"], rejected="Original response unavailable or digest mismatch"))
             continue
         raw = (cache / record["file"]).read_bytes()
         if (sha256(raw).hexdigest() != record["sha256"] or
@@ -132,6 +155,7 @@ def normalize(cache, acquisition, output, audit):
             rows = parse(raw, record["format"])
             week = scope(rows)
         except (ValueError, KeyError, IndexError, ET.ParseError, AttributeError, TypeError, StopIteration) as exc:
+            suspend(record, "An archived weekly population could not be certified")
             audit_rows.append(dict(file=record["file"], rejected=str(exc)))
             continue
         capture = datetime.strptime(record["captured"], "%Y%m%d%H%M%S").replace(tzinfo=UTC)
@@ -144,7 +168,8 @@ def normalize(cache, acquisition, output, audit):
         zone = "America/New_York" if record["format"] in {"ics", "json"} else "UTC"
         sources.append(dict(id=src, url=record["archive"], original=record["url"], sha256=record["sha256"],
                             retrieved_utc=record["retrieved_utc"], timezone=zone, published=pub,
-                            week=str(week), cdx_digest=record["cdx_digest"]))
+                            week=str(week), cdx_digest=record["cdx_digest"],
+                            **{k:record[k] for k in ("attestation","witness") if k in record}))
         by_title = defaultdict(list)
         uncertain = set()
         for country, title, impact, dt, untimed in rows:
@@ -181,6 +206,7 @@ def normalize(cache, acquisition, output, audit):
                 last_complete[ident] = complete
                 certificates.append(dict(id=ident, currency=currency, start=stamp(start), end=stamp(end),
                                          published=pub, source=src, complete=complete))
+                latest_cert[ident] = certificates[-1]
         audit_rows.append(dict(file=record["file"], week=str(week), population=len(rows), high_timed=len(current),
                                unknown_days=sorted(f"{d}:{c}" for c, d in uncertain)))
     doc = dict(schema=1, taxonomy="Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
@@ -188,7 +214,7 @@ def normalize(cache, acquisition, output, audit):
     for file, obj in ((output, doc), (audit, audit_rows)):
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_bytes((json.dumps(obj, sort_keys=True, indent=2) + "\n").encode())
-    print(f"{len(sources)} qualifying captures, {len(last_events)} distinct weeks, {len(events)} high event revisions")
+    print(f"{sum('week' in s for s in sources)} qualifying captures, {len(last_events)} distinct weeks, {len(events)} high event revisions")
 
 
 if __name__ == "__main__":

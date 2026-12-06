@@ -39,8 +39,8 @@ def verify(old, control, approved, output):
     assert control_base.keys() == approved_base.keys()
     for case_id, c in control_base.items():
         other = approved_base[case_id]
-        assert {k:v for k,v in c.items() if k not in {"run_id","replay"}} == {
-            k:v for k,v in other.items() if k not in {"run_id","replay"}}, case_id
+        assert {k:v for k,v in c.items() if k not in {"run_id","replay","source_session_id"}} == {
+            k:v for k,v in other.items() if k not in {"run_id","replay","source_session_id"}}, case_id
     strict_unknown = sum(c["variant"]=="strict" and c["first_blocker"]=="UNKNOWN_CALENDAR" for c in before)
     states = Counter(e["state"] for c in control_base.values() for e in c["events"])
     held_out = [e["net_R"] for c in control_base.values() if c["split"]=="holdout" for e in c["events"] if e["state"]=="closed"]

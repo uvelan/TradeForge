@@ -62,3 +62,22 @@ def test_partial_population_and_incomplete_payload_are_rejected():
         scope(rows)
     with pytest.raises(ValueError, match="Unterminated"):
         parse(b"BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\n", "ics")
+
+
+def test_unreadable_intervening_revision_suspends_clearance(tmp_path):
+    early = export("20260112000000", False, tmp_path)
+    later = export("20260115071000", True, tmp_path)
+    missing = dict(early, captured="20260114060000", error="unavailable")
+    del missing["sha256"]
+    index = tmp_path / "index.json"
+    index.write_text(json.dumps([early, missing, later]))
+    output = tmp_path / "calendar.json"
+    normalize(tmp_path, index, output, tmp_path / "audit.json")
+    calendar = load_calendar(output)
+    currencies = ("GBP", "USD")
+    assert calendar.evidence(currencies, utc("2026-01-14T05:59:59"), 30)["status"] == "PASS"
+    gap = calendar.evidence(currencies, utc("2026-01-14T06:00:00"), 30)
+    assert gap["status"] == "UNKNOWN_CALENDAR"
+    assert any(s.get("hash_basis") == "canonical CDX metadata only" for s in gap["sources"])
+    assert calendar.evidence(currencies, utc("2026-01-15T07:03:00"), 30)["status"] == "NEWS_BLACKOUT"
+    assert calendar.evidence(currencies, utc("2026-01-15T07:10:00"), 30)["status"] == "PASS"
