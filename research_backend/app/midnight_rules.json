@@ -1,0 +1,52 @@
+{
+  "rule_version": "midnight-fvg-1",
+  "feed": "mt5:MetaQuotes-Demo",
+  "pairs": [
+    "AUDUSD",
+    "GBPUSD"
+  ],
+  "start": "2025-12-01",
+  "end_exclusive": "2026-12-01",
+  "reference": "2026-06-12",
+  "holdout_fraction": 0.25,
+  "session_tz": "America/New_York",
+  "open_hour": 2,
+  "end_hour": 5,
+  "pivot_period": 2,
+  "volume_lookback": 20,
+  "quote_gap_ms": 60000,
+  "point_value": 0.00001,
+  "commission_usd_per_unit": 0,
+  "slippage_points": 0,
+  "latency_ms": 1,
+  "variants": {
+    "baseline": {
+      "name": "chart-baseline-2R",
+      "target": "fixed_2R",
+      "stop_buffer_points": 0
+    },
+    "strict": {
+      "name": "owner-strict-structural",
+      "target": "nearest_opposing_level",
+      "stop_buffer_points": 5,
+      "spread_max_points": 15,
+      "spread_max_risk_fraction": 0.25,
+      "quote_max_age_ms": 5000,
+      "minimum_R": 1.5,
+      "maximum_risk_points": 200,
+      "maximum_progress": 0.75,
+      "equity_usd": 10000,
+      "risk_fraction": 0.005,
+      "unit_increment": 1000,
+      "minimum_units": 1000,
+      "minimum_body_fraction": 0.6,
+      "maximum_overlap_fraction": 0.5,
+      "displacement_median_multiple": 1.25,
+      "news_exclusion_minutes": 30,
+      "calendar": {
+        "file": null,
+        "as_of_source": null
+      }
+    }
+  }
+}
