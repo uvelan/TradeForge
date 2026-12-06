@@ -180,6 +180,7 @@ export function MidnightStrategyEvaluation({record,onPlan}:{record:RecordVersion
   async function evaluate(id?:string){
     setBusy(true);setError('');setRun(undefined);select('');
     try{const result=id?await api.get<Run>(path+'/'+id):await api.post<Run>(path,{version:record.version,symbol:pair,day});
+      if(id){setPair(result.symbol);setDay(result.day);}
       setRun(result);setSessions(rows=>[result,...rows.filter(r=>r.run_id!==result.run_id)]);
     }
     catch(e){setError((e as Error).message);}finally{setBusy(false);}
