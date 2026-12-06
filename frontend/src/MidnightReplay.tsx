@@ -65,7 +65,7 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
     level('pivot',c.swing.price,c.mss?'MSS · broken swing':'Frozen swing','#d5a6ff');
     if(c.plan?.target){level('entry',c.plan.entry,'Entry','#74baff');level('stop',c.plan.stop,'Stop','#ef8996');level('target',c.plan.target,'Target','#63ccb2');}
   }
-  const referenceAvailable=Boolean(frame&&day==='2026-06-12'&&frame.cutoff>=frame.end);
+  const referenceAvailable=Boolean(frame&&day==='2026-06-12'&&frame.cutoff>=frame.end+60);
   const mark=referenceAvailable?referenceMarks.find(x=>x.label===reference&&x.pair===pair):undefined;
   mark?.levels.forEach((n,i)=>level('reference'+i,n,'Marked '+['entry','stop','target'][i],'#e9c378'));
   manual?.forEach((n,i)=>level('manual'+i,n,'Manual '+['entry','stop','target'][i],'#e9c378'));

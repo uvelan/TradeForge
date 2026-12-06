@@ -9,6 +9,10 @@ const marks=[
 for(const [pair,label,file,rr] of marks)test('June 12 manual drawing · '+label,async({page},info)=>{
   const end=Date.parse('2026-06-12T09:00:00Z')/1000;
   await page.goto('/?midnight='+pair+'/2026-06-12/baseline&at='+end);
+  await expect(page.locator('.midnight-replay[data-ready=true]')).toHaveAttribute('data-cutoff',String(end));
+  await expect(page.getByLabel('Post-session reference drawing')).toHaveCount(0);
+  await page.getByRole('button',{name:'Next candle'}).click();
+  await expect(page.locator('.midnight-replay[data-ready=true]')).toHaveAttribute('data-cutoff',String(end+60));
   await page.getByLabel('Post-session reference drawing').selectOption(label);
   await expect(page.getByText('Manual reference ·',{exact:false})).toContainText(rr);
   const plot=page.getByRole('region',{name:'Playbook chart'});
@@ -18,7 +22,7 @@ for(const [pair,label,file,rr] of marks)test('June 12 manual drawing · '+label,
   if(dest)mkdirSync(dest,{recursive:true});
   await plot.screenshot({path:dest?resolve(dest,file+'.png'):info.outputPath(file+'.png')});
   await page.getByRole('button',{name:'Previous candle'}).click();
-  await expect(page.locator('.midnight-replay[data-ready=true]')).toHaveAttribute('data-cutoff',String(end-180));
+  await expect(page.locator('.midnight-replay[data-ready=true]')).toHaveAttribute('data-cutoff',String(end+60-180));
   await expect(page.getByLabel('Post-session reference drawing')).toHaveCount(0);
   await expect(page.getByText('Manual reference ·',{exact:false})).toHaveCount(0);
 });
