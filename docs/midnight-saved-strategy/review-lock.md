@@ -1,0 +1,16 @@
+# Independent expectation lock · 2026-12-06
+
+I derived these predictions from the frozen v1 protocol, rules JSON, specified raw quote partitions and fixture generator before inspecting the delivery, its tests, corrected ledgers or prior verdicts. The supplied case identifiers and selected times were known. This is an independent reasoning pass on a shared host. The host and the known case selection limit blinding.
+
+## Historical GBP/USD strict · June 8 · 9943bf8fd1e2e68f4cf1
+
+At 06:35:59 UTC (1780900559), the 06:33 bar is still forming. Its eventual close of 1.33198 and bearish three-bar gap must be unavailable as completed evidence. At 06:36:00 (1780900560), its close is available and its high 1.33269 is strictly below the 06:27 bar low 1.33277. The last raw quote before close was 1.33198/1.33204 at 1780900557478. No historical vintage calendar exists, so I expect a fail-closed strict decision, no qualified plan and no order, with calendar status unknown and provenance null. Any earlier rejection is visible only once its inputs are available. Data after the selected cutoff must never supply a gate, reason, trade outcome or attached evidence.
+
+## Synthetic GBP/USD strict · June 8 · 46784a119dd5b99fd057
+
+The 02:03 NY bar sweeps 1.33095, reaches 1.33100 and closes back below. The 02:06 bar has double normal volume and closes through the 1.33050 pivot. At 1780899119 the next bar is incomplete. At 1780899120 its high of 1.33040 is below the 02:03 low of 1.33076, confirming a short gap. With full, already-published all-clear calendar coverage for GBP and USD, my expected short plan is 1.33040 entry, 1.33105 buffered stop and 1.32820 target (220/65 = 3.385R). A USD 50 risk budget permits 76,000 units and USD 49.40 modeled risk. The 2-point spread passes. No coverage or unknown operator evidence must remain distinguishable from an affirmative pass. The fixture generator alone supplies no historical calendar provenance. A later tradable bid reaching 1.33040 should fill only after activation; its presence is unknowable at issuance. No plan can attach this confirmation one second early. A retry of the same explicit create returns the existing plan, including across application restarts, with one stored plan and identical immutable source evidence. Opening the strategy or evaluating the case has no order side effects.
+
+## Historical AUD/USD baseline · September 22 · 4f242f7001569256d0fa
+
+The 08:51 UTC bar completes at 1790067240. Its low 0.71124 exceeds the 08:45 high of 0.71088, implying a baseline long limit of 0.71124. With a common decision time and a manual 0.71080 limit, I expect distinct executions. Source first executable ask is 0.71124 at 1790067358838, zero-based partition row 83035. The minimum ask before expiry is 0.71100. Source therefore fills and closes at the time limit, with executable bid 0.71110 on the first session-end-or-later quote at 1790067600008. Manual expires unfilled. At decision neither leg has filled. A stored source plan must preserve its original entry, references and fills irrespective of manual edits. A manual form or missing human/market evidence cannot create retrospective source confirmations, news coverage, actual fees or receipt-time provenance.
+
