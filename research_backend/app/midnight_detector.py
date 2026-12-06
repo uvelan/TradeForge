@@ -2,6 +2,7 @@
 from hashlib import sha256
 from statistics import median
 
+from .fvg import gap_bounds
 from .midnight_market import aggregate, stamp
 from .midnight_policy import calendar_gate, impulse, plan
 from .pivots import pivot_matches
@@ -10,12 +11,11 @@ from .pivots import pivot_matches
 def gap(a,b,c,step):
     if c.t-b.t != step or b.t-a.t != step:
         return None
-    if a.l > c.h:
-        side, lo, hi = "short", c.h, a.l
-    elif a.h < c.l:
-        side, lo, hi = "long", a.h, c.l
-    else:
+    bounds=gap_bounds(a.h,a.l,c.h,c.l)
+    if bounds is None:
         return None
+    direction, lo, hi=bounds
+    side='short' if direction=='BEARISH' else 'long'
     return dict(side=side, lo=lo, hi=hi, sources=[a.t,b.t,c.t], known=c.t+step)
 
 
@@ -64,7 +64,9 @@ def strict_arm(case, side, bar, prev, levels, bias, touches15, quote, cal, cfg):
 
 def detect(symbol,day,minutes,q,previous,cfg,rules,variant,cutoff,calendar=None):
     start=stamp(day)
-    opening=minutes.get(start)
+    first=int(q[:,0].searchsorted(start*1000))
+    has_open=first<len(q) and int(q[first,0])<=cutoff*1000
+    opening=minutes.get(start) if has_open else None
     close=stamp(day,rules["end_hour"])
     scan=stamp(day,rules["open_hour"])
     strict=variant=="strict"
@@ -138,7 +140,18 @@ def detect(symbol,day,minutes,q,previous,cfg,rules,variant,cutoff,calendar=None)
             quote=quote_at(q,when)
             c["decision_quote"]=quote
             edge=formed["lo"] if short else formed["hi"]
-            targets={**levels,**{f"swing_{k}_{p['t']}":p["price"] for k,ps in prior.items()
+            decision_levels=dict(levels)
+            if t>=scan:
+                decision_levels.update(london_high=max(levels.get('london_high',b.h),b.h),
+                                       london_low=min(levels.get('london_low',b.l),b.l))
+            decision_pivots={k:list(ps) for k,ps in prior.items()}
+            window=(bars+[b])[-5:]
+            if len(window)==5:
+                for k in decision_pivots:
+                    values=[x.h if k=='high' else x.l for x in window]
+                    if pivot_matches(values,2,k.upper()):
+                        decision_pivots[k].append(dict(t=window[2].t,known=when,price=values[2]))
+            targets={**decision_levels,**{f"swing_{k}_{p['t']}":p["price"] for k,ps in decision_pivots.items()
                                   if k==("low" if short else "high") for p in ps}}
             opposite="low" if short else "high"
             targets={n:v for n,v in targets.items() if opposite in n}
@@ -164,7 +177,7 @@ def detect(symbol,day,minutes,q,previous,cfg,rules,variant,cutoff,calendar=None)
                 else:
                     if floor is None or b.l>=min(floor,opening.o) or len(swings)<2 or swings[-1]["price"]>=swings[-2]["price"]:
                         continue
-                    zone=next((z for z in reversed(zones) if z["side"]=="short" and z["lo"]>b.c),None)
+                    zone=next((z for z in reversed(active_zones) if z["side"]=="short" and z["lo"]>b.c),None)
                 swing=swings[-1]
                 extreme=max([b.h]+[x.h for x in bars if x.t>=swing["t"]]) if short else b.l
                 raw=f"{rules['rule_version']}/{symbol}/{day}/{variant}/{side}/{when}"

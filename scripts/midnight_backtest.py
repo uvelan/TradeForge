@@ -9,6 +9,7 @@ from pathlib import Path
 
 from research_backend.app.midnight_detector import detect
 from research_backend.app.midnight_execution import simulate
+from research_backend.app.midnight_grade import grade
 from research_backend.app.midnight_market import Market, stamp
 from research_backend.app.midnight_policy import calendar_gate
 
@@ -46,11 +47,13 @@ def evaluate(market,symbol,day,split,rules,variant,cutoff,calendar=None):
                 partition=market.parts.get(str(day),{}).get("sha256"))
     for c in cases:
         c.update(common)
+        c['steps']=grade(c)
+        c['weakest_evidence']=next((f'{k}: {v}' for k,v in c['steps'].items() if v in ('FAIL','UNKNOWN','UNKNOWN_CALENDAR','MISSING_OR_CONFLICTING_BIAS','NO_15M_REACTION','NO_SWEEP','AWAITING_OR_NO_CLOSE_BREAK')), 'Historical event times; no recorded arrival or queue position')
         c["replay"]=f"/?midnight={key}&case={c['id']}&at={c.get('decision',c['arm'])}"
         c["process_grade"]="PASS" if any(e["state"]=="qualified" for e in c["events"]) else "NO_TRADE"
         c["first_blocker"]=next((e.get("reason") for e in c["events"] if e["state"] in
                                 ("rejected","ambiguous","invalidated","expired","unresolved","unfilled")),None)
-    lo,hi=q[:,0].searchsorted([stamp(day)*1000,(close*1000)+1])
+    lo,hi=q[:,0].searchsorted([stamp(day)*1000,min(close,cutoff)*1000+1])
     summary=dict(**common,day=str(day),symbol=symbol,variant=variant,midnight=coverage["midnight"],
                  first_missing=coverage["first_missing"],complete=coverage["bars_3m"]==100,
                  bars_3m=coverage["bars_3m"],bars_15m=coverage["bars_15m"],quotes=int(hi-lo),

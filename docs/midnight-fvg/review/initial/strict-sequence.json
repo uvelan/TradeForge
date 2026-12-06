@@ -1,0 +1,41 @@
+[
+  {
+    "case": "independent_MSS_and_bound_FVG",
+    "expected_last": "INSUFFICIENT_REWARD",
+    "expected_distinct_ids": 2,
+    "events": [
+      "armed",
+      "mss",
+      "INSUFFICIENT_REWARD"
+    ],
+    "ids": [
+      "MSS-1771311780",
+      "FVG-1771311600-1771311960"
+    ],
+    "verdict": "pass"
+  },
+  {
+    "case": "strong_MSS_without_bound_FVG",
+    "expected_last": "NO_BOUND_3M_GAP",
+    "expected_distinct_ids": 0,
+    "events": [
+      "armed",
+      "mss",
+      "NO_BOUND_3M_GAP"
+    ],
+    "ids": [],
+    "verdict": "pass"
+  },
+  {
+    "case": "weak_MSS_cannot_substitute_for_displacement",
+    "expected_last": "NO_DISPLACEMENT",
+    "expected_distinct_ids": 0,
+    "events": [
+      "armed",
+      "mss",
+      "NO_DISPLACEMENT"
+    ],
+    "ids": [],
+    "verdict": "pass"
+  }
+]

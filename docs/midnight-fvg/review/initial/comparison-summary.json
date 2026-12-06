@@ -1,0 +1,38 @@
+{
+  "actual_arms": 1893,
+  "actual_only_orders": [],
+  "blind_arms": 1909,
+  "blind_only_orders": [],
+  "complete_no_signal": [
+    {
+      "blind_arms": 0,
+      "day": "2026-09-07",
+      "id": "AUDUSD/2026-09-07/baseline",
+      "pair": "AUDUSD",
+      "replay": "/?midnight=AUDUSD/2026-09-07/baseline&at=1788771600"
+    },
+    {
+      "blind_arms": 0,
+      "day": "2026-09-07",
+      "id": "GBPUSD/2026-09-07/baseline",
+      "pair": "GBPUSD",
+      "replay": "/?midnight=GBPUSD/2026-09-07/baseline&at=1788771600"
+    }
+  ],
+  "differences": {
+    "15m_context": 445,
+    "arm_presence": 16,
+    "exit": 1,
+    "exit_price": 1,
+    "net_R": 1,
+    "outcome": 1
+  },
+  "metric_discrepancies": [],
+  "metric_groups": 24,
+  "rows_without_differences": 1447,
+  "sample_size": 29,
+  "session_discrepancies": [],
+  "strict_candidates": 1895,
+  "strict_policy_mismatches": [],
+  "union": 1909
+}

@@ -13,6 +13,10 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
 
 SCHEMA = '''
+CREATE TABLE IF NOT EXISTS midnight_operator_decisions (
+    case_id TEXT PRIMARY KEY, session TEXT NOT NULL, payload TEXT NOT NULL CHECK(json_valid(payload))
+);
+CREATE INDEX IF NOT EXISTS midnight_operator_session ON midnight_operator_decisions(session);
 CREATE TABLE IF NOT EXISTS smt_event_history (
     event_key TEXT NOT NULL,
     scope_key TEXT NOT NULL,

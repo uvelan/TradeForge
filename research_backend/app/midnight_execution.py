@@ -35,8 +35,12 @@ def simulate(cases, q, minutes, close, cutoff, rules, cfg, calendar=None):
             hit=lambda x,level: sign*(x-level)>=0
             entry_quote=ask if sign==1 else bid
             exit_quote=bid if sign==1 else ask
+            if strict and not position and ms-previous>cfg['quote_max_age_ms'] and cfg['quote_max_age_ms']<rules['quote_gap_ms']:
+                record(previous+cfg['quote_max_age_ms']+1,'unfilled',reason='STALE_QUOTE')
+                closed=True
+                break
             if ms-previous>rules["quote_gap_ms"]:
-                record(previous+rules["quote_gap_ms"],"unresolved",reason="QUOTE_GAP",next_quote=ref)
+                record(previous+rules["quote_gap_ms"]+1,"unresolved",reason="QUOTE_GAP")
                 closed=True
                 break
             previous=ms
@@ -48,6 +52,8 @@ def simulate(cases, q, minutes, close, cutoff, rules, cfg, calendar=None):
                     latest=minutes.get(boundary-60)
                     far=c["entry_gap"]["lo" if sign==1 else "hi"]
                     thesis=latest is None or sign*(latest.c-far)<0 or sign*(latest.c-c["sweep"]["extreme"])<0
+            if not position and 'retest' not in c and hit(p['entry'],bid):
+                c['retest']=dict(at=ms//1000,ms=ms,quote=ref,basis='bid',executable=hit(p['entry'],entry_quote))
             if position:
                 if hit(p["stop"],exit_quote):
                     reason,price="STOP",exit_quote
@@ -84,11 +90,14 @@ def simulate(cases, q, minutes, close, cutoff, rules, cfg, calendar=None):
                 record(ms,"filled",price=p["entry"],side="ask" if sign==1 else "bid",quote=ref,
                        spread=ask-bid)
                 position=True
-        if not closed and full_end:
-            stale=previous+rules["quote_gap_ms"]<close*1000
-            record(min(close*1000,previous+rules["quote_gap_ms"]) if stale else close*1000,
-                   "unresolved" if position or stale else "unfilled",
-                   reason="MISSING_EXIT_QUOTE" if position else ("QUOTE_GAP" if stale else "NO_RETEST"))
+        if not closed:
+            gap_deadline=previous+rules['quote_gap_ms']+1
+            if strict and not position and previous+cfg['quote_max_age_ms']+1<=min(cutoff,close)*1000:
+                record(previous+cfg['quote_max_age_ms']+1,'unfilled',reason='STALE_QUOTE')
+            elif gap_deadline<=cutoff*1000 and (position or gap_deadline<close*1000):
+                record(gap_deadline,'unresolved',reason='QUOTE_GAP')
+            elif full_end and not position:
+                record(close*1000,'unfilled',reason='NO_RETEST')
         last=c["events"][-1]
         # An unobservable open position occupies its pair until the session expires.
         next_free=close*1000 if not closed or last["state"]=="unresolved" else last.get("ms",last["at"]*1000)
