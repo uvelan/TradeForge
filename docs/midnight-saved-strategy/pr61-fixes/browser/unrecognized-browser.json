@@ -1,0 +1,141 @@
+{
+  "strategy": "ST-e7aedd9da2d840ca88e1d94283105414",
+  "run": "beff63a5435666a840032365bd8544a8842ca1783f115c78abceb5e41c6627f8",
+  "case": "46784a119dd5b99fd057",
+  "plan": "/?plan=TD-DEF6D3B9C588&plan_version=1",
+  "replay": "/?midnight=GBPUSD/2026-06-08/strict&case=46784a119dd5b99fd057&at=1780899120&run=cf9b89ec4ad800fd3696febc93ef67afffb94627c996a17fdf577fb76cace5d4&strategy=ST-e7aedd9da2d840ca88e1d94283105414&version=1&strategy_run=beff63a5435666a840032365bd8544a8842ca1783f115c78abceb5e41c6627f8",
+  "trade": {
+    "id": "TD-DEF6D3B9C588",
+    "symbol": "GBPUSD",
+    "direction": "SELL",
+    "status": "PLANNED",
+    "created_at": "2026-12-06T15:00:30.817Z",
+    "updated_at": "2026-12-06T15:00:30.817Z",
+    "versions": [
+      {
+        "id": "PLAN-545F6909098E",
+        "version": 1,
+        "plan": {
+          "context": "GBPUSD · New York session 2026-06-08 · unrecognized",
+          "direction": "SELL",
+          "entry": "1.33039",
+          "equity_usd": "10000",
+          "evidence": "Frozen decision 46784a119dd5b99fd057 in saved strategy run beff63a5435666a840032365bd8544a8842ca1783f115c78abceb5e41c6627f8.",
+          "hypothesis": "The short setup remains valid until its thesis invalidates.",
+          "invalidation": "The short thesis fails when a completed M3 bid candle closes strictly above either the sweep extreme 1.33100 or the far gap edge 1.33076. A close equal to a level only invalidates if it crossed the other level.",
+          "knowledge_cutoff_utc": "2026-06-08T06:12:00Z",
+          "management": "Buffered protective stop 1.33105. Structural target 1.32912 (1.9692R). On a thesis break, cancel the pending limit before a fill or exit the open position on the next executable ask. For an open position the stop and target take precedence. A missing closing minute at an M3 boundary also invalidates the thesis.",
+          "observation": "Qualified short case at 2026-06-08T06:12:00Z.",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "0.5",
+          "session": "LONDON",
+          "setup": "Owner strict admission under saved strategy version 1.",
+          "signal_reference": null,
+          "snapshot_id": null,
+          "stop": "1.33105",
+          "strategy": "Midnight FVG · Owner strict",
+          "strategy_reference": {
+            "at": 1780899120,
+            "case_id": "46784a119dd5b99fd057",
+            "run_id": "beff63a5435666a840032365bd8544a8842ca1783f115c78abceb5e41c6627f8"
+          },
+          "symbol": "GBPUSD",
+          "target": "1.32912",
+          "timeframe": "M3",
+          "trigger": "Retest the qualifying M3 gap at 1.33040."
+        },
+        "created_at": "2026-12-06T15:00:30.817Z"
+      }
+    ],
+    "plan": {
+      "context": "GBPUSD · New York session 2026-06-08 · unrecognized",
+      "direction": "SELL",
+      "entry": "1.33039",
+      "equity_usd": "10000",
+      "evidence": "Frozen decision 46784a119dd5b99fd057 in saved strategy run beff63a5435666a840032365bd8544a8842ca1783f115c78abceb5e41c6627f8.",
+      "hypothesis": "The short setup remains valid until its thesis invalidates.",
+      "invalidation": "The short thesis fails when a completed M3 bid candle closes strictly above either the sweep extreme 1.33100 or the far gap edge 1.33076. A close equal to a level only invalidates if it crossed the other level.",
+      "knowledge_cutoff_utc": "2026-06-08T06:12:00Z",
+      "management": "Buffered protective stop 1.33105. Structural target 1.32912 (1.9692R). On a thesis break, cancel the pending limit before a fill or exit the open position on the next executable ask. For an open position the stop and target take precedence. A missing closing minute at an M3 boundary also invalidates the thesis.",
+      "observation": "Qualified short case at 2026-06-08T06:12:00Z.",
+      "pip_value_per_lot_usd": "10",
+      "risk_percent": "0.5",
+      "session": "LONDON",
+      "setup": "Owner strict admission under saved strategy version 1.",
+      "signal_reference": null,
+      "snapshot_id": null,
+      "stop": "1.33105",
+      "strategy": "Midnight FVG · Owner strict",
+      "strategy_reference": {
+        "at": 1780899120,
+        "case_id": "46784a119dd5b99fd057",
+        "run_id": "beff63a5435666a840032365bd8544a8842ca1783f115c78abceb5e41c6627f8"
+      },
+      "symbol": "GBPUSD",
+      "target": "1.32912",
+      "timeframe": "M3",
+      "trigger": "Retest the qualifying M3 gap at 1.33040."
+    },
+    "strategy_evidence": {
+      "at": 1780899120,
+      "authority": "HISTORICAL_SIMULATION",
+      "case_id": "46784a119dd5b99fd057",
+      "day": "2026-06-08",
+      "direction": "short",
+      "entry": 133040,
+      "input_kind": "unrecognized",
+      "planned_R": 1.9692307692307693,
+      "price_scale": 100000,
+      "quote_manifest_sha256": "8e463c7d33799547890be2cee867b3cd29406973e2b4327d37e51af18272770d",
+      "replay": "/?midnight=GBPUSD/2026-06-08/strict&case=46784a119dd5b99fd057&at=1780899120&run=cf9b89ec4ad800fd3696febc93ef67afffb94627c996a17fdf577fb76cace5d4&strategy=ST-e7aedd9da2d840ca88e1d94283105414&version=1&strategy_run=beff63a5435666a840032365bd8544a8842ca1783f115c78abceb5e41c6627f8",
+      "risk": 65,
+      "run_id": "beff63a5435666a840032365bd8544a8842ca1783f115c78abceb5e41c6627f8",
+      "size": {
+        "budget_usd": 50,
+        "conversion_to_usd": 1,
+        "equity": 10000,
+        "raw_units": 76923.07692307692,
+        "risk_pct": 0.5,
+        "risk_usd": 49.4,
+        "units": 76000
+      },
+      "spread_risk": 0.03076923076923077,
+      "stop": 133105,
+      "strategy_id": "ST-e7aedd9da2d840ca88e1d94283105414",
+      "symbol": "GBPUSD",
+      "target": 132912,
+      "target_source": "london_low",
+      "thesis": {
+        "close_operator": ">",
+        "far_gap_edge": 133076,
+        "invalidation": "The short thesis fails when a completed M3 bid candle closes strictly above either the sweep extreme 1.33100 or the far gap edge 1.33076. A close equal to a level only invalidates if it crossed the other level.",
+        "management": "Buffered protective stop 1.33105. Structural target 1.32912 (1.9692R). On a thesis break, cancel the pending limit before a fill or exit the open position on the next executable ask. For an open position the stop and target take precedence. A missing closing minute at an M3 boundary also invalidates the thesis.",
+        "open_position": "THESIS_EXIT",
+        "pending": "THESIS_INVALID",
+        "price_basis": "BID",
+        "sweep_extreme": 133100,
+        "timeframe": "M3"
+      },
+      "variant": "strict",
+      "version": 1,
+      "version_id": "SV-f542c49562014c179c0af3e9982e52f2"
+    },
+    "verified_input_kind": "unrecognized",
+    "events": [
+      {
+        "id": "EVENT-9C989AC8F5EE",
+        "trade_id": "TD-DEF6D3B9C588",
+        "sequence": 1,
+        "kind": "PLAN_CREATED",
+        "payload": {
+          "plan_version": 1
+        },
+        "at": "2026-12-06T15:00:30.817Z"
+      }
+    ],
+    "reviews": [],
+    "outcome": null
+  },
+  "trades_before": 0,
+  "trades_after": 1
+}

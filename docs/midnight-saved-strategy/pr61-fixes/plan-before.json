@@ -1,0 +1,87 @@
+{
+  "revision": "cc9b43651ee0bb94365efee64f1ce92a3b1ebbb3",
+  "input": "synthetic GBP/USD quotes; archived GBP/USD calendar",
+  "input_pin": {
+    "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "id": "0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b",
+    "normalized_sha256": "8bcc15a2050505e1714de0c27eff736bc1e4ade0fbbee3ab23d16cf2e370ef4f",
+    "quote_manifest_sha256": "ab8e3e661dc87d7543bd527bb3ba6b2be20f01e04240c6e2d9f6e41e6ac09569",
+    "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+    "version": 2
+  },
+  "locator": {
+    "at": 1780899120,
+    "case_id": "46784a119dd5b99fd057",
+    "run_id": "583674db152ea5fdf1cfed16ec247d9889fb35d66bc30f3b559f0927693e5a32"
+  },
+  "draft": {
+    "plan": {
+      "symbol": "GBPUSD",
+      "strategy_reference": {
+        "run_id": "583674db152ea5fdf1cfed16ec247d9889fb35d66bc30f3b559f0927693e5a32",
+        "case_id": "46784a119dd5b99fd057",
+        "at": 1780899120
+      },
+      "direction": "SELL",
+      "strategy": "Midnight FVG Â· Owner strict",
+      "session": "LONDON",
+      "timeframe": "M3",
+      "context": "GBPUSD Â· New York session 2026-06-08 Â· fixture",
+      "observation": "Qualified short case at 2026-06-08T06:12:00Z.",
+      "evidence": "Frozen decision 46784a119dd5b99fd057 in saved strategy run 583674db152ea5fdf1cfed16ec247d9889fb35d66bc30f3b559f0927693e5a32.",
+      "hypothesis": "The short setup remains valid until its thesis invalidates.",
+      "setup": "Owner strict admission under saved strategy version 1.",
+      "trigger": "Retest the qualifying M3 gap at 1.33040.",
+      "invalidation": "Original protective stop 1.33105.",
+      "management": "Original target 1.32912 (1.9692R).",
+      "entry": "1.3304",
+      "stop": "1.33105",
+      "target": "1.32912",
+      "equity_usd": "10000",
+      "risk_percent": "0.5",
+      "pip_value_per_lot_usd": "10",
+      "signal_reference": null,
+      "snapshot_id": null,
+      "knowledge_cutoff_utc": "2026-06-08T06:12:00Z"
+    },
+    "strategy_evidence": {
+      "strategy_id": "ST-d9bdaa664896406fa4c8d3168517efe6",
+      "version": 1,
+      "version_id": "SV-3beea8d7147f4d2199b1f9903e7d7939",
+      "variant": "strict",
+      "symbol": "GBPUSD",
+      "run_id": "583674db152ea5fdf1cfed16ec247d9889fb35d66bc30f3b559f0927693e5a32",
+      "replay": "/?midnight=GBPUSD/2026-06-08/strict&case=46784a119dd5b99fd057&at=1780899120&run=0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b&strategy=ST-d9bdaa664896406fa4c8d3168517efe6&version=1&strategy_run=583674db152ea5fdf1cfed16ec247d9889fb35d66bc30f3b559f0927693e5a32",
+      "authority": "HISTORICAL_SIMULATION",
+      "input_kind": "fixture",
+      "case_id": "46784a119dd5b99fd057",
+      "at": 1780899120,
+      "day": "2026-06-08",
+      "direction": "short",
+      "price_scale": 100000,
+      "entry": 133040,
+      "stop": 133105,
+      "risk": 65,
+      "target": 132912,
+      "target_source": "london_low",
+      "planned_R": 1.9692307692307693,
+      "spread_risk": 0.03076923076923077,
+      "size": {
+        "equity": 10000,
+        "risk_pct": 0.5,
+        "budget_usd": 50.0,
+        "conversion_to_usd": 1,
+        "raw_units": 76923.07692307692,
+        "units": 76000,
+        "risk_usd": 49.4
+      }
+    }
+  },
+  "package_id": "PKG-76742E52C7C9",
+  "exported_title": "# TRADEFORGE Â· PRE-TRADE REVIEW",
+  "exported_event": "- 2026-12-06T14:57:40.367Z: PLAN_CREATED â€” {'plan_version': 1}",
+  "operator_input": "先に確認 — vérifier · मूल्य €",
+  "exported_observation": "先に確認 — vérifier · मूल्य €",
+  "journal_title": "# Forex Intraday Trading â€” Master Learning Journal",
+  "journal_heading": "## CHART-00001 Â· 先に確認 — vérifier · मूल्य €"
+}

@@ -1,0 +1,685 @@
+{
+  "after": {
+    "journal_entries": 0,
+    "midnight_operator_decisions": 0,
+    "plan_paper_events": 0,
+    "trades": 0
+  },
+  "before": {
+    "journal_entries": 0,
+    "midnight_operator_decisions": 0,
+    "plan_paper_events": 0,
+    "trades": 0
+  },
+  "results": {
+    "baseline-approved": {
+      "by_pair_branch_split": {
+        "AUDUSD/long/development": {
+          "armed": 429,
+          "candidates": 429,
+          "closed": 24,
+          "expired": 38,
+          "filled": 24,
+          "invalidated": 343,
+          "mss": 48,
+          "order": 27,
+          "qualified": 27,
+          "rejected": 21,
+          "structural_plans": 27,
+          "unfilled": 3
+        },
+        "AUDUSD/long/holdout": {
+          "ambiguous": 1,
+          "armed": 186,
+          "candidates": 186,
+          "closed": 7,
+          "expired": 13,
+          "filled": 7,
+          "invalidated": 152,
+          "mss": 20,
+          "order": 8,
+          "qualified": 8,
+          "rejected": 12,
+          "structural_plans": 8,
+          "unfilled": 1
+        },
+        "AUDUSD/long/reference": {
+          "armed": 5,
+          "candidates": 5,
+          "invalidated": 4,
+          "mss": 1,
+          "rejected": 1,
+          "structural_plans": 0
+        },
+        "AUDUSD/short/development": {
+          "armed": 149,
+          "candidates": 149,
+          "closed": 6,
+          "expired": 4,
+          "filled": 6,
+          "invalidated": 119,
+          "mss": 27,
+          "order": 7,
+          "qualified": 7,
+          "rejected": 19,
+          "structural_plans": 7,
+          "unfilled": 1
+        },
+        "AUDUSD/short/holdout": {
+          "armed": 79,
+          "candidates": 79,
+          "closed": 4,
+          "expired": 3,
+          "filled": 4,
+          "invalidated": 60,
+          "mss": 16,
+          "order": 5,
+          "qualified": 5,
+          "rejected": 11,
+          "structural_plans": 5,
+          "unfilled": 1
+        },
+        "AUDUSD/short/reference": {
+          "armed": 3,
+          "candidates": 3,
+          "invalidated": 3,
+          "structural_plans": 0
+        },
+        "GBPUSD/long/development": {
+          "armed": 610,
+          "candidates": 610,
+          "closed": 25,
+          "expired": 39,
+          "filled": 25,
+          "invalidated": 504,
+          "mss": 67,
+          "order": 33,
+          "qualified": 33,
+          "rejected": 34,
+          "structural_plans": 33,
+          "unfilled": 8
+        },
+        "GBPUSD/long/holdout": {
+          "armed": 179,
+          "candidates": 179,
+          "closed": 11,
+          "expired": 12,
+          "filled": 11,
+          "invalidated": 142,
+          "mss": 26,
+          "order": 13,
+          "qualified": 13,
+          "rejected": 12,
+          "structural_plans": 13,
+          "unfilled": 2
+        },
+        "GBPUSD/long/reference": {
+          "armed": 6,
+          "candidates": 6,
+          "closed": 1,
+          "filled": 1,
+          "invalidated": 5,
+          "mss": 1,
+          "order": 1,
+          "qualified": 1,
+          "structural_plans": 1
+        },
+        "GBPUSD/short/development": {
+          "armed": 183,
+          "candidates": 183,
+          "closed": 9,
+          "expired": 4,
+          "filled": 9,
+          "invalidated": 142,
+          "mss": 37,
+          "order": 10,
+          "qualified": 11,
+          "rejected": 26,
+          "structural_plans": 11,
+          "unfilled": 2
+        },
+        "GBPUSD/short/holdout": {
+          "armed": 60,
+          "candidates": 60,
+          "closed": 6,
+          "expired": 2,
+          "filled": 6,
+          "invalidated": 42,
+          "mss": 17,
+          "order": 6,
+          "qualified": 6,
+          "rejected": 10,
+          "structural_plans": 6
+        },
+        "GBPUSD/short/reference": {
+          "armed": 4,
+          "candidates": 4,
+          "invalidated": 4,
+          "structural_plans": 0
+        }
+      },
+      "cases": 1893,
+      "configuration_fingerprint": "8cc35c909ada658cb342f42fed733a13a792c90e0243f2810fd0b601d83a15ef",
+      "duplicate_cases": 0,
+      "extra_cases": 0,
+      "frozen_receipt": {
+        "calendar_taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+        "candidates": 3788,
+        "code_sha": "c68ebf0b49e0edce97ee504a6fe1c556bab716d7",
+        "manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+        "outputs": {
+          "calendar-coverage.json": "379dae6471a9afcb56021c1d9d502f57259f0b6a0692375a3163283edbc73d39",
+          "candidates.jsonl": "15c43124a367ccd3eee7d875228e370baac2f6d4db79bfcc79caba98c50d1027",
+          "exits.jsonl": "8df4cb247385f2c137bab201ca3e72aa2a97c563bfd3eaa28f59cdbb426ea6e3",
+          "fills.jsonl": "f8bc945069ed81c31de2502621e3037f0ee8531f7c1852ce197ea75a9cde32c7",
+          "metrics.json": "e358af8e8df0b20c8365ea8ed0caeaafeee044c9e150ae2eee1af518df289fbb",
+          "orders.jsonl": "0b095f47fd4c8c5cbca1c523658b1166d6623f398503670f3f075988c0c62f69",
+          "sessions.jsonl": "e4837773e6b7303f14a553578381364b23b0838e6c9aef5484256940010126b6",
+          "workflow-splits.json": "2c31010430467cdf427a2c75fa68c687bc7d82f9bba165d2f7c9e77e6463d4bc"
+        },
+        "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+        "run": {
+          "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+          "id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+          "normalized_sha256": "8bcc15a2050505e1714de0c27eff736bc1e4ade0fbbee3ab23d16cf2e370ef4f",
+          "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+          "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+          "version": 2
+        },
+        "sessions": 1044,
+        "timezone": "America/New_York"
+      },
+      "holdout_net_R": -1.034739587252127,
+      "mismatched_cases": 0,
+      "missing_cases": 0,
+      "sessions": 522,
+      "strategy_id": "ST-1ce689d01dd6467d836c22ed322688b0",
+      "totals": {
+        "ambiguous": 1,
+        "armed": 1893,
+        "candidates": 1893,
+        "closed": 93,
+        "expired": 115,
+        "filled": 93,
+        "invalidated": 1520,
+        "mss": 260,
+        "order": 110,
+        "qualified": 111,
+        "rejected": 146,
+        "structural_plans": 111,
+        "unfilled": 18
+      },
+      "version": 1,
+      "version_id": "SV-2aaf28d1daf143bbab81e1a56f7b9949"
+    },
+    "baseline-control": {
+      "by_pair_branch_split": {
+        "AUDUSD/long/development": {
+          "armed": 429,
+          "candidates": 429,
+          "closed": 24,
+          "expired": 38,
+          "filled": 24,
+          "invalidated": 343,
+          "mss": 48,
+          "order": 27,
+          "qualified": 27,
+          "rejected": 21,
+          "structural_plans": 27,
+          "unfilled": 3
+        },
+        "AUDUSD/long/holdout": {
+          "ambiguous": 1,
+          "armed": 186,
+          "candidates": 186,
+          "closed": 7,
+          "expired": 13,
+          "filled": 7,
+          "invalidated": 152,
+          "mss": 20,
+          "order": 8,
+          "qualified": 8,
+          "rejected": 12,
+          "structural_plans": 8,
+          "unfilled": 1
+        },
+        "AUDUSD/long/reference": {
+          "armed": 5,
+          "candidates": 5,
+          "invalidated": 4,
+          "mss": 1,
+          "rejected": 1,
+          "structural_plans": 0
+        },
+        "AUDUSD/short/development": {
+          "armed": 149,
+          "candidates": 149,
+          "closed": 6,
+          "expired": 4,
+          "filled": 6,
+          "invalidated": 119,
+          "mss": 27,
+          "order": 7,
+          "qualified": 7,
+          "rejected": 19,
+          "structural_plans": 7,
+          "unfilled": 1
+        },
+        "AUDUSD/short/holdout": {
+          "armed": 79,
+          "candidates": 79,
+          "closed": 4,
+          "expired": 3,
+          "filled": 4,
+          "invalidated": 60,
+          "mss": 16,
+          "order": 5,
+          "qualified": 5,
+          "rejected": 11,
+          "structural_plans": 5,
+          "unfilled": 1
+        },
+        "AUDUSD/short/reference": {
+          "armed": 3,
+          "candidates": 3,
+          "invalidated": 3,
+          "structural_plans": 0
+        },
+        "GBPUSD/long/development": {
+          "armed": 610,
+          "candidates": 610,
+          "closed": 25,
+          "expired": 39,
+          "filled": 25,
+          "invalidated": 504,
+          "mss": 67,
+          "order": 33,
+          "qualified": 33,
+          "rejected": 34,
+          "structural_plans": 33,
+          "unfilled": 8
+        },
+        "GBPUSD/long/holdout": {
+          "armed": 179,
+          "candidates": 179,
+          "closed": 11,
+          "expired": 12,
+          "filled": 11,
+          "invalidated": 142,
+          "mss": 26,
+          "order": 13,
+          "qualified": 13,
+          "rejected": 12,
+          "structural_plans": 13,
+          "unfilled": 2
+        },
+        "GBPUSD/long/reference": {
+          "armed": 6,
+          "candidates": 6,
+          "closed": 1,
+          "filled": 1,
+          "invalidated": 5,
+          "mss": 1,
+          "order": 1,
+          "qualified": 1,
+          "structural_plans": 1
+        },
+        "GBPUSD/short/development": {
+          "armed": 183,
+          "candidates": 183,
+          "closed": 9,
+          "expired": 4,
+          "filled": 9,
+          "invalidated": 142,
+          "mss": 37,
+          "order": 10,
+          "qualified": 11,
+          "rejected": 26,
+          "structural_plans": 11,
+          "unfilled": 2
+        },
+        "GBPUSD/short/holdout": {
+          "armed": 60,
+          "candidates": 60,
+          "closed": 6,
+          "expired": 2,
+          "filled": 6,
+          "invalidated": 42,
+          "mss": 17,
+          "order": 6,
+          "qualified": 6,
+          "rejected": 10,
+          "structural_plans": 6
+        },
+        "GBPUSD/short/reference": {
+          "armed": 4,
+          "candidates": 4,
+          "invalidated": 4,
+          "structural_plans": 0
+        }
+      },
+      "cases": 1893,
+      "configuration_fingerprint": "ff6cf109a21e970b276d416c6959737a1651836b8ebac7a70c6c83c3d2b6ae7d",
+      "duplicate_cases": 0,
+      "extra_cases": 0,
+      "frozen_receipt": {
+        "calendar_taxonomy": null,
+        "candidates": 3788,
+        "code_sha": "c68ebf0b49e0edce97ee504a6fe1c556bab716d7",
+        "manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+        "outputs": {
+          "calendar-coverage.json": "f1e70d2be3fb8379b230e7756696f8c7e012339c5611d79840eb3859e6b35fa0",
+          "candidates.jsonl": "7c896f35ba013c50895bb140a2c43d6158d300531b9ee74dbf743074b3deadd6",
+          "exits.jsonl": "198f63d68e6e55ce2ee8b505d11d415a8ae8d561643e5dec508e305682264b07",
+          "fills.jsonl": "71211c0249e048a7df1ef669382c9d2b3e37d5a8b7cbb876f8afde2d26de480e",
+          "metrics.json": "06072dcf939a0959ab5b304bc3dbcbdfb7003f48ab9ebe78945d55ddf64f3c7a",
+          "orders.jsonl": "0880223dfd44bdccd2505b15ac8f64669d73d62aeb62a601ef910c6882728461",
+          "sessions.jsonl": "68cd77c3e72f2274d4eb10ad665e3421c08ce7ba8f918fc328dcfc38ac6ee283",
+          "workflow-splits.json": "28f262ab0ae4fbb10579fe70c34110bc23154c09a44579a82fa24994af03d4fe"
+        },
+        "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+        "run": {
+          "calendar_sha256": null,
+          "id": "5abc47b7762faedfd6684fb9dd1dc106ab1e84847c080565f76dafd546e0dd2f",
+          "normalized_sha256": null,
+          "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+          "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+          "version": 2
+        },
+        "sessions": 1044,
+        "timezone": "America/New_York"
+      },
+      "holdout_net_R": -1.034739587252127,
+      "mismatched_cases": 0,
+      "missing_cases": 0,
+      "sessions": 522,
+      "strategy_id": "ST-3570a7335ddc48e8bfe0fc5e3a4b19ad",
+      "totals": {
+        "ambiguous": 1,
+        "armed": 1893,
+        "candidates": 1893,
+        "closed": 93,
+        "expired": 115,
+        "filled": 93,
+        "invalidated": 1520,
+        "mss": 260,
+        "order": 110,
+        "qualified": 111,
+        "rejected": 146,
+        "structural_plans": 111,
+        "unfilled": 18
+      },
+      "version": 1,
+      "version_id": "SV-7749691542c54797a2b4a03f80faea7d"
+    },
+    "strict-approved": {
+      "by_pair_branch_split": {
+        "AUDUSD/long/development": {
+          "calendar_PASS": 204,
+          "calendar_UNKNOWN_CALENDAR": 225,
+          "candidates": 429,
+          "rejected": 429,
+          "structural_plans": 0
+        },
+        "AUDUSD/long/holdout": {
+          "calendar_PASS": 80,
+          "calendar_UNKNOWN_CALENDAR": 106,
+          "candidates": 186,
+          "rejected": 186,
+          "structural_plans": 0
+        },
+        "AUDUSD/long/reference": {
+          "calendar_PASS": 5,
+          "candidates": 5,
+          "rejected": 5,
+          "structural_plans": 0
+        },
+        "AUDUSD/short/development": {
+          "armed": 6,
+          "calendar_PASS": 81,
+          "calendar_UNKNOWN_CALENDAR": 68,
+          "candidates": 149,
+          "invalidated": 6,
+          "rejected": 143,
+          "structural_plans": 0
+        },
+        "AUDUSD/short/holdout": {
+          "armed": 6,
+          "calendar_PASS": 41,
+          "calendar_UNKNOWN_CALENDAR": 38,
+          "candidates": 79,
+          "invalidated": 5,
+          "mss": 1,
+          "rejected": 74,
+          "structural_plans": 0
+        },
+        "AUDUSD/short/reference": {
+          "calendar_PASS": 3,
+          "candidates": 3,
+          "rejected": 3,
+          "structural_plans": 0
+        },
+        "GBPUSD/long/development": {
+          "calendar_NEWS_BLACKOUT": 11,
+          "calendar_PASS": 332,
+          "calendar_UNKNOWN_CALENDAR": 267,
+          "candidates": 610,
+          "rejected": 610,
+          "structural_plans": 0
+        },
+        "GBPUSD/long/holdout": {
+          "calendar_NEWS_BLACKOUT": 13,
+          "calendar_PASS": 63,
+          "calendar_UNKNOWN_CALENDAR": 103,
+          "candidates": 179,
+          "rejected": 179,
+          "structural_plans": 0
+        },
+        "GBPUSD/long/reference": {
+          "calendar_PASS": 6,
+          "candidates": 6,
+          "rejected": 6,
+          "structural_plans": 0
+        },
+        "GBPUSD/short/development": {
+          "armed": 7,
+          "calendar_NEWS_BLACKOUT": 8,
+          "calendar_PASS": 108,
+          "calendar_UNKNOWN_CALENDAR": 68,
+          "candidates": 184,
+          "invalidated": 3,
+          "mss": 4,
+          "rejected": 181,
+          "structural_plans": 1
+        },
+        "GBPUSD/short/holdout": {
+          "armed": 3,
+          "calendar_NEWS_BLACKOUT": 2,
+          "calendar_PASS": 32,
+          "calendar_UNKNOWN_CALENDAR": 27,
+          "candidates": 61,
+          "invalidated": 2,
+          "mss": 1,
+          "rejected": 59,
+          "structural_plans": 0
+        },
+        "GBPUSD/short/reference": {
+          "calendar_NEWS_BLACKOUT": 2,
+          "calendar_PASS": 2,
+          "candidates": 4,
+          "rejected": 4,
+          "structural_plans": 0
+        }
+      },
+      "cases": 1895,
+      "configuration_fingerprint": "7636ba0d9f01508d6901ff0720fc8a1fa4cc63fcf036932b7694e5b9f1a4caa6",
+      "duplicate_cases": 0,
+      "extra_cases": 0,
+      "frozen_receipt": {
+        "calendar_taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+        "candidates": 3788,
+        "code_sha": "c68ebf0b49e0edce97ee504a6fe1c556bab716d7",
+        "manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+        "outputs": {
+          "calendar-coverage.json": "379dae6471a9afcb56021c1d9d502f57259f0b6a0692375a3163283edbc73d39",
+          "candidates.jsonl": "15c43124a367ccd3eee7d875228e370baac2f6d4db79bfcc79caba98c50d1027",
+          "exits.jsonl": "8df4cb247385f2c137bab201ca3e72aa2a97c563bfd3eaa28f59cdbb426ea6e3",
+          "fills.jsonl": "f8bc945069ed81c31de2502621e3037f0ee8531f7c1852ce197ea75a9cde32c7",
+          "metrics.json": "e358af8e8df0b20c8365ea8ed0caeaafeee044c9e150ae2eee1af518df289fbb",
+          "orders.jsonl": "0b095f47fd4c8c5cbca1c523658b1166d6623f398503670f3f075988c0c62f69",
+          "sessions.jsonl": "e4837773e6b7303f14a553578381364b23b0838e6c9aef5484256940010126b6",
+          "workflow-splits.json": "2c31010430467cdf427a2c75fa68c687bc7d82f9bba165d2f7c9e77e6463d4bc"
+        },
+        "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+        "run": {
+          "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+          "id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+          "normalized_sha256": "8bcc15a2050505e1714de0c27eff736bc1e4ade0fbbee3ab23d16cf2e370ef4f",
+          "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+          "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+          "version": 2
+        },
+        "sessions": 1044,
+        "timezone": "America/New_York"
+      },
+      "holdout_net_R": null,
+      "mismatched_cases": 0,
+      "missing_cases": 0,
+      "sessions": 522,
+      "strategy_id": "ST-9878286eb12b47da84d60ce152b2534b",
+      "totals": {
+        "armed": 22,
+        "calendar_NEWS_BLACKOUT": 36,
+        "calendar_PASS": 957,
+        "calendar_UNKNOWN_CALENDAR": 902,
+        "candidates": 1895,
+        "invalidated": 16,
+        "mss": 6,
+        "rejected": 1879,
+        "structural_plans": 1
+      },
+      "version": 1,
+      "version_id": "SV-1357f08724004525850c0063d65873ed"
+    },
+    "strict-control": {
+      "by_pair_branch_split": {
+        "AUDUSD/long/development": {
+          "calendar_UNKNOWN_CALENDAR": 429,
+          "candidates": 429,
+          "rejected": 429,
+          "structural_plans": 0
+        },
+        "AUDUSD/long/holdout": {
+          "calendar_UNKNOWN_CALENDAR": 186,
+          "candidates": 186,
+          "rejected": 186,
+          "structural_plans": 0
+        },
+        "AUDUSD/long/reference": {
+          "calendar_UNKNOWN_CALENDAR": 5,
+          "candidates": 5,
+          "rejected": 5,
+          "structural_plans": 0
+        },
+        "AUDUSD/short/development": {
+          "calendar_UNKNOWN_CALENDAR": 149,
+          "candidates": 149,
+          "rejected": 149,
+          "structural_plans": 0
+        },
+        "AUDUSD/short/holdout": {
+          "calendar_UNKNOWN_CALENDAR": 79,
+          "candidates": 79,
+          "rejected": 79,
+          "structural_plans": 0
+        },
+        "AUDUSD/short/reference": {
+          "calendar_UNKNOWN_CALENDAR": 3,
+          "candidates": 3,
+          "rejected": 3,
+          "structural_plans": 0
+        },
+        "GBPUSD/long/development": {
+          "calendar_UNKNOWN_CALENDAR": 610,
+          "candidates": 610,
+          "rejected": 610,
+          "structural_plans": 0
+        },
+        "GBPUSD/long/holdout": {
+          "calendar_UNKNOWN_CALENDAR": 179,
+          "candidates": 179,
+          "rejected": 179,
+          "structural_plans": 0
+        },
+        "GBPUSD/long/reference": {
+          "calendar_UNKNOWN_CALENDAR": 6,
+          "candidates": 6,
+          "rejected": 6,
+          "structural_plans": 0
+        },
+        "GBPUSD/short/development": {
+          "calendar_UNKNOWN_CALENDAR": 184,
+          "candidates": 184,
+          "rejected": 184,
+          "structural_plans": 0
+        },
+        "GBPUSD/short/holdout": {
+          "calendar_UNKNOWN_CALENDAR": 61,
+          "candidates": 61,
+          "rejected": 61,
+          "structural_plans": 0
+        },
+        "GBPUSD/short/reference": {
+          "calendar_UNKNOWN_CALENDAR": 4,
+          "candidates": 4,
+          "rejected": 4,
+          "structural_plans": 0
+        }
+      },
+      "cases": 1895,
+      "configuration_fingerprint": "fa76f7577550242d6df6d1fad6f7864e596b843845bba841ea5765b6daf03298",
+      "duplicate_cases": 0,
+      "extra_cases": 0,
+      "frozen_receipt": {
+        "calendar_taxonomy": null,
+        "candidates": 3788,
+        "code_sha": "c68ebf0b49e0edce97ee504a6fe1c556bab716d7",
+        "manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+        "outputs": {
+          "calendar-coverage.json": "f1e70d2be3fb8379b230e7756696f8c7e012339c5611d79840eb3859e6b35fa0",
+          "candidates.jsonl": "7c896f35ba013c50895bb140a2c43d6158d300531b9ee74dbf743074b3deadd6",
+          "exits.jsonl": "198f63d68e6e55ce2ee8b505d11d415a8ae8d561643e5dec508e305682264b07",
+          "fills.jsonl": "71211c0249e048a7df1ef669382c9d2b3e37d5a8b7cbb876f8afde2d26de480e",
+          "metrics.json": "06072dcf939a0959ab5b304bc3dbcbdfb7003f48ab9ebe78945d55ddf64f3c7a",
+          "orders.jsonl": "0880223dfd44bdccd2505b15ac8f64669d73d62aeb62a601ef910c6882728461",
+          "sessions.jsonl": "68cd77c3e72f2274d4eb10ad665e3421c08ce7ba8f918fc328dcfc38ac6ee283",
+          "workflow-splits.json": "28f262ab0ae4fbb10579fe70c34110bc23154c09a44579a82fa24994af03d4fe"
+        },
+        "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+        "run": {
+          "calendar_sha256": null,
+          "id": "5abc47b7762faedfd6684fb9dd1dc106ab1e84847c080565f76dafd546e0dd2f",
+          "normalized_sha256": null,
+          "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+          "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+          "version": 2
+        },
+        "sessions": 1044,
+        "timezone": "America/New_York"
+      },
+      "holdout_net_R": null,
+      "mismatched_cases": 0,
+      "missing_cases": 0,
+      "sessions": 522,
+      "strategy_id": "ST-592cecf952d24f6685b89ed115d21c9c",
+      "totals": {
+        "calendar_UNKNOWN_CALENDAR": 1895,
+        "candidates": 1895,
+        "rejected": 1895,
+        "structural_plans": 0
+      },
+      "version": 1,
+      "version_id": "SV-cf6765c336e14c139b3a1d26e9f8108b"
+    }
+  }
+}

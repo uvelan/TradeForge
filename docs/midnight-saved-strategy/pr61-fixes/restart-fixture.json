@@ -1,0 +1,677 @@
+{
+  "baseline_run_id": "ef63aa46be270ecd048fb71a8d0ec88752a49af44e07794a8a92fdc1900193f7",
+  "case": {
+    "arm": 1780898760,
+    "bias_bars": [
+      {
+        "c": 133222,
+        "h": 133225,
+        "l": 132820,
+        "o": 133220,
+        "t": 1780891200,
+        "v": 900
+      },
+      {
+        "c": 133070,
+        "h": 133165,
+        "l": 133050,
+        "o": 133155,
+        "t": 1780894800,
+        "v": 900
+      }
+    ],
+    "branch": "short",
+    "calendar_decision": {
+      "as_of": 1780899120,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "coverage": [
+        {
+          "complete": true,
+          "currency": "GBP",
+          "end": 1780963200,
+          "id": "2026-06-08-GBP",
+          "published": 1780866187,
+          "source": "ff-20260607210307-xml",
+          "start": 1780876800
+        },
+        {
+          "complete": true,
+          "currency": "USD",
+          "end": 1780963200,
+          "id": "2026-06-08-USD",
+          "published": 1780866187,
+          "source": "ff-20260607210307-xml",
+          "start": 1780876800
+        }
+      ],
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "events": [],
+      "missing": [],
+      "reason": "All required currencies have cutoff-visible full-population coverage",
+      "sources": [
+        {
+          "cdx_digest": "Q4E2NHSTOE3KH7CNS4DIP7IVUXA7R3AN",
+          "id": "ff-20260607210307-xml",
+          "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+          "published": 1780866187,
+          "retrieved_utc": "2026-12-06T12:02:47+00:00",
+          "sha256": "021108a7d803af39b3274d3958e160aceea431c641dd4d6215314187d8d256c3",
+          "timezone": "UTC",
+          "url": "https://web.archive.org/web/20260607210307id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+          "week": "2026-06-07"
+        }
+      ],
+      "status": "PASS",
+      "superseded": [],
+      "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+      "uncertain": [],
+      "window": [
+        1780897320,
+        1780900920
+      ]
+    },
+    "calendar_scan": {
+      "as_of": 1780898580,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "coverage": [
+        {
+          "complete": true,
+          "currency": "GBP",
+          "end": 1780963200,
+          "id": "2026-06-08-GBP",
+          "published": 1780866187,
+          "source": "ff-20260607210307-xml",
+          "start": 1780876800
+        },
+        {
+          "complete": true,
+          "currency": "USD",
+          "end": 1780963200,
+          "id": "2026-06-08-USD",
+          "published": 1780866187,
+          "source": "ff-20260607210307-xml",
+          "start": 1780876800
+        }
+      ],
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "events": [],
+      "missing": [],
+      "reason": "All required currencies have cutoff-visible full-population coverage",
+      "sources": [
+        {
+          "cdx_digest": "Q4E2NHSTOE3KH7CNS4DIP7IVUXA7R3AN",
+          "id": "ff-20260607210307-xml",
+          "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+          "published": 1780866187,
+          "retrieved_utc": "2026-12-06T12:02:47+00:00",
+          "sha256": "021108a7d803af39b3274d3958e160aceea431c641dd4d6215314187d8d256c3",
+          "timezone": "UTC",
+          "url": "https://web.archive.org/web/20260607210307id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+          "week": "2026-06-07"
+        }
+      ],
+      "status": "PASS",
+      "superseded": [],
+      "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+      "uncertain": [],
+      "window": [
+        1780896780,
+        1780900380
+      ]
+    },
+    "config_hash": "99411c30855ee17266f9fafd0c510df4b8aca38015a54b266ec7161b87c6641c",
+    "context": {
+      "asian_high": 133225,
+      "asian_low": 132820,
+      "london_high": 133089,
+      "london_low": 133060
+    },
+    "day": "2026-06-08",
+    "decision": 1780899120,
+    "decision_quote": {
+      "age_ms": 0,
+      "ask": 132938,
+      "bid": 132936,
+      "ms": 1780899120000,
+      "row": 2025,
+      "spread": 2
+    },
+    "entry_gap": {
+      "hi": 133076,
+      "known": 1780899120,
+      "lo": 133040,
+      "side": "short",
+      "sources": [
+        1780898580,
+        1780898760,
+        1780898940
+      ]
+    },
+    "events": [
+      {
+        "at": 1780898760,
+        "state": "armed"
+      },
+      {
+        "at": 1780898940,
+        "state": "mss"
+      },
+      {
+        "at": 1780899120,
+        "state": "qualified"
+      },
+      {
+        "at": 1780899120,
+        "entry": 133040,
+        "ms": 1780899120001,
+        "state": "order",
+        "stop": 133105,
+        "target": 132912
+      },
+      {
+        "at": 1780899124,
+        "ms": 1780899124000,
+        "quote": {
+          "ask": 132938,
+          "bid": 132936,
+          "ms": 1780899124000,
+          "row": 2026
+        },
+        "reason": "EXHAUSTED_TARGET",
+        "state": "unfilled"
+      }
+    ],
+    "extreme": 133100,
+    "feed": "mt5:MetaQuotes-Demo",
+    "first_blocker": "EXHAUSTED_TARGET",
+    "gates": {
+      "bias": "PASS",
+      "calendar": "PASS",
+      "reaction": "PASS",
+      "spread": "PASS",
+      "sweep": "PASS"
+    },
+    "hypothesis": {
+      "at": 1780898580,
+      "bias": "short",
+      "level": "london_high",
+      "price": 133089,
+      "side": "short",
+      "stand_aside": "close beyond named extreme"
+    },
+    "id": "46784a119dd5b99fd057",
+    "impulse": {
+      "body": 156,
+      "median_body": 3.5,
+      "overlap": 6,
+      "passed": true,
+      "width": 166
+    },
+    "inspect_at": 1780899120,
+    "midnight": 133220,
+    "mss": {
+      "at": 1780898940,
+      "bar": {
+        "c": 132925,
+        "h": 133082,
+        "l": 132916,
+        "o": 133081,
+        "t": 1780898760,
+        "v": 90
+      },
+      "broken": 133050
+    },
+    "partition": "54a8516dc4105fc6310b685cb035af0247841302e46bdde70016b3187bca7bc9",
+    "plan": {
+      "entry": 133040,
+      "planned_R": 1.9692307692307693,
+      "risk": 65,
+      "size": {
+        "budget_usd": 50.0,
+        "conversion_to_usd": 1,
+        "equity": 10000,
+        "raw_units": 76923.07692307692,
+        "risk_pct": 0.5,
+        "risk_usd": 49.4,
+        "units": 76000
+      },
+      "spread_risk": 0.03076923076923077,
+      "stop": 133105,
+      "target": 132912,
+      "target_source": "london_low"
+    },
+    "process_grade": "PASS",
+    "reaction": {
+      "hi": 133140,
+      "known": 1780897500,
+      "lo": 133095,
+      "side": "short",
+      "sources": [
+        1780894800,
+        1780895700,
+        1780896600
+      ]
+    },
+    "replay": "/?midnight=GBPUSD/2026-06-08/strict&case=46784a119dd5b99fd057&at=1780899120&run=0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b",
+    "rule_version": "midnight-fvg-1",
+    "run_id": "0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b",
+    "scan_quote": {
+      "age_ms": 0,
+      "ask": 133082,
+      "bid": 133080,
+      "ms": 1780898580000,
+      "row": 1845,
+      "spread": 2
+    },
+    "session": "GBPUSD/2026-06-08/strict",
+    "source_session_id": "0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b/GBPUSD/2026-06-08/strict",
+    "split": "development",
+    "steps": {
+      "context": "PASS",
+      "displacement": "PASS",
+      "entry_gap": "PASS",
+      "hypothesis": "PASS",
+      "management": "FROZEN_STOP_TARGET_TIME_POLICY",
+      "mss": "PASS",
+      "plan": "PASS",
+      "reaction": "PASS",
+      "size": "PASS",
+      "sweep": "PASS",
+      "tradability": "PASS",
+      "volume": "PASS"
+    },
+    "strategy_replay": "/?midnight=GBPUSD/2026-06-08/strict&case=46784a119dd5b99fd057&at=1780899120&run=0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b&strategy=ST-3376f97f7ed244bfb184ec3905acaa90&version=1&strategy_run=5979d167fbca571cf2e4733ef658a74966f57718cea5ce848425c696ae79fd4d",
+    "strategy_run_id": "5979d167fbca571cf2e4733ef658a74966f57718cea5ce848425c696ae79fd4d",
+    "sweep": {
+      "at": 1780898760,
+      "extreme": 133100,
+      "reclaimed": true
+    },
+    "swing": {
+      "known": 1780898400,
+      "price": 133050,
+      "t": 1780897860
+    },
+    "symbol": "GBPUSD",
+    "trigger_ids": [
+      "MSS-1780898760",
+      "FVG-1780898580-1780898940"
+    ],
+    "variant": "strict",
+    "volume": {
+      "from_t": 1780895160,
+      "median": 45.0,
+      "passed": true,
+      "value": 90
+    },
+    "weakest_evidence": "Historical event times; no recorded arrival or queue position",
+    "zone": {
+      "hi": 133140,
+      "known": 1780897500,
+      "lo": 133095,
+      "side": "short",
+      "sources": [
+        1780894800,
+        1780895700,
+        1780896600
+      ]
+    }
+  },
+  "case_id": "46784a119dd5b99fd057",
+  "cutoff": 1780899120,
+  "day": "2026-06-08",
+  "draft": {
+    "plan": {
+      "context": "GBPUSD \u00b7 New York session 2026-06-08 \u00b7 fixture",
+      "direction": "SELL",
+      "entry": "1.3304",
+      "equity_usd": "10000",
+      "evidence": "Frozen decision 46784a119dd5b99fd057 in saved strategy run 5979d167fbca571cf2e4733ef658a74966f57718cea5ce848425c696ae79fd4d.",
+      "hypothesis": "The short setup remains valid until its thesis invalidates.",
+      "invalidation": "The short thesis fails when a completed M3 bid candle closes strictly above either the sweep extreme 1.33100 or the far gap edge 1.33076. A close equal to a level only invalidates if it crossed the other level.",
+      "knowledge_cutoff_utc": "2026-06-08T06:12:00Z",
+      "management": "Buffered protective stop 1.33105. Structural target 1.32912 (1.9692R). On a thesis break, cancel the pending limit before a fill or exit the open position on the next executable ask. For an open position the stop and target take precedence. A missing closing minute at an M3 boundary also invalidates the thesis.",
+      "observation": "Qualified short case at 2026-06-08T06:12:00Z.",
+      "pip_value_per_lot_usd": "10",
+      "risk_percent": "0.5",
+      "session": "LONDON",
+      "setup": "Owner strict admission under saved strategy version 1.",
+      "signal_reference": null,
+      "snapshot_id": null,
+      "stop": "1.33105",
+      "strategy": "Midnight FVG \u00b7 Owner strict",
+      "strategy_reference": {
+        "at": 1780899120,
+        "case_id": "46784a119dd5b99fd057",
+        "run_id": "5979d167fbca571cf2e4733ef658a74966f57718cea5ce848425c696ae79fd4d"
+      },
+      "symbol": "GBPUSD",
+      "target": "1.32912",
+      "timeframe": "M3",
+      "trigger": "Retest the qualifying M3 gap at 1.33040."
+    },
+    "strategy_evidence": {
+      "at": 1780899120,
+      "authority": "HISTORICAL_SIMULATION",
+      "case_id": "46784a119dd5b99fd057",
+      "day": "2026-06-08",
+      "direction": "short",
+      "entry": 133040,
+      "input_kind": "fixture",
+      "planned_R": 1.9692307692307693,
+      "price_scale": 100000,
+      "quote_manifest_sha256": "ab8e3e661dc87d7543bd527bb3ba6b2be20f01e04240c6e2d9f6e41e6ac09569",
+      "replay": "/?midnight=GBPUSD/2026-06-08/strict&case=46784a119dd5b99fd057&at=1780899120&run=0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b&strategy=ST-3376f97f7ed244bfb184ec3905acaa90&version=1&strategy_run=5979d167fbca571cf2e4733ef658a74966f57718cea5ce848425c696ae79fd4d",
+      "risk": 65,
+      "run_id": "5979d167fbca571cf2e4733ef658a74966f57718cea5ce848425c696ae79fd4d",
+      "size": {
+        "budget_usd": 50.0,
+        "conversion_to_usd": 1,
+        "equity": 10000,
+        "raw_units": 76923.07692307692,
+        "risk_pct": 0.5,
+        "risk_usd": 49.4,
+        "units": 76000
+      },
+      "spread_risk": 0.03076923076923077,
+      "stop": 133105,
+      "strategy_id": "ST-3376f97f7ed244bfb184ec3905acaa90",
+      "symbol": "GBPUSD",
+      "target": 132912,
+      "target_source": "london_low",
+      "thesis": {
+        "close_operator": ">",
+        "far_gap_edge": 133076,
+        "invalidation": "The short thesis fails when a completed M3 bid candle closes strictly above either the sweep extreme 1.33100 or the far gap edge 1.33076. A close equal to a level only invalidates if it crossed the other level.",
+        "management": "Buffered protective stop 1.33105. Structural target 1.32912 (1.9692R). On a thesis break, cancel the pending limit before a fill or exit the open position on the next executable ask. For an open position the stop and target take precedence. A missing closing minute at an M3 boundary also invalidates the thesis.",
+        "open_position": "THESIS_EXIT",
+        "pending": "THESIS_INVALID",
+        "price_basis": "BID",
+        "sweep_extreme": 133100,
+        "timeframe": "M3"
+      },
+      "variant": "strict",
+      "version": 1,
+      "version_id": "SV-544dce47ca9848349a37d81f3e6496d5"
+    }
+  },
+  "kind": "fixture",
+  "persisted_trade": {
+    "created_at": "2026-12-06T14:58:17.269Z",
+    "direction": "SELL",
+    "events": [
+      {
+        "at": "2026-12-06T14:58:17.269Z",
+        "id": "EVENT-6C505C6124B5",
+        "kind": "PLAN_CREATED",
+        "payload": {
+          "plan_version": 1
+        },
+        "sequence": 1,
+        "trade_id": "TD-CCA38F34BAF0"
+      }
+    ],
+    "id": "TD-CCA38F34BAF0",
+    "outcome": null,
+    "plan": {
+      "context": "GBPUSD \u00b7 New York session 2026-06-08 \u00b7 fixture",
+      "direction": "SELL",
+      "entry": "1.33039",
+      "equity_usd": "10000",
+      "evidence": "Frozen decision 46784a119dd5b99fd057 in saved strategy run 5979d167fbca571cf2e4733ef658a74966f57718cea5ce848425c696ae79fd4d.",
+      "hypothesis": "The short setup remains valid until its thesis invalidates.",
+      "invalidation": "The short thesis fails when a completed M3 bid candle closes strictly above either the sweep extreme 1.33100 or the far gap edge 1.33076. A close equal to a level only invalidates if it crossed the other level.",
+      "knowledge_cutoff_utc": "2026-06-08T06:12:00Z",
+      "management": "Buffered protective stop 1.33105. Structural target 1.32912 (1.9692R). On a thesis break, cancel the pending limit before a fill or exit the open position on the next executable ask. For an open position the stop and target take precedence. A missing closing minute at an M3 boundary also invalidates the thesis.",
+      "observation": "Qualified short case at 2026-06-08T06:12:00Z.",
+      "pip_value_per_lot_usd": "10",
+      "risk_percent": "0.5",
+      "session": "LONDON",
+      "setup": "Owner strict admission under saved strategy version 1.",
+      "signal_reference": null,
+      "snapshot_id": null,
+      "stop": "1.33105",
+      "strategy": "Midnight FVG \u00b7 Owner strict",
+      "strategy_reference": {
+        "at": 1780899120,
+        "case_id": "46784a119dd5b99fd057",
+        "run_id": "5979d167fbca571cf2e4733ef658a74966f57718cea5ce848425c696ae79fd4d"
+      },
+      "symbol": "GBPUSD",
+      "target": "1.32912",
+      "timeframe": "M3",
+      "trigger": "Retest the qualifying M3 gap at 1.33040."
+    },
+    "reviews": [],
+    "status": "PLANNED",
+    "strategy_evidence": {
+      "at": 1780899120,
+      "authority": "HISTORICAL_SIMULATION",
+      "case_id": "46784a119dd5b99fd057",
+      "day": "2026-06-08",
+      "direction": "short",
+      "entry": 133040,
+      "input_kind": "fixture",
+      "planned_R": 1.9692307692307693,
+      "price_scale": 100000,
+      "quote_manifest_sha256": "ab8e3e661dc87d7543bd527bb3ba6b2be20f01e04240c6e2d9f6e41e6ac09569",
+      "replay": "/?midnight=GBPUSD/2026-06-08/strict&case=46784a119dd5b99fd057&at=1780899120&run=0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b&strategy=ST-3376f97f7ed244bfb184ec3905acaa90&version=1&strategy_run=5979d167fbca571cf2e4733ef658a74966f57718cea5ce848425c696ae79fd4d",
+      "risk": 65,
+      "run_id": "5979d167fbca571cf2e4733ef658a74966f57718cea5ce848425c696ae79fd4d",
+      "size": {
+        "budget_usd": 50.0,
+        "conversion_to_usd": 1,
+        "equity": 10000,
+        "raw_units": 76923.07692307692,
+        "risk_pct": 0.5,
+        "risk_usd": 49.4,
+        "units": 76000
+      },
+      "spread_risk": 0.03076923076923077,
+      "stop": 133105,
+      "strategy_id": "ST-3376f97f7ed244bfb184ec3905acaa90",
+      "symbol": "GBPUSD",
+      "target": 132912,
+      "target_source": "london_low",
+      "thesis": {
+        "close_operator": ">",
+        "far_gap_edge": 133076,
+        "invalidation": "The short thesis fails when a completed M3 bid candle closes strictly above either the sweep extreme 1.33100 or the far gap edge 1.33076. A close equal to a level only invalidates if it crossed the other level.",
+        "management": "Buffered protective stop 1.33105. Structural target 1.32912 (1.9692R). On a thesis break, cancel the pending limit before a fill or exit the open position on the next executable ask. For an open position the stop and target take precedence. A missing closing minute at an M3 boundary also invalidates the thesis.",
+        "open_position": "THESIS_EXIT",
+        "pending": "THESIS_INVALID",
+        "price_basis": "BID",
+        "sweep_extreme": 133100,
+        "timeframe": "M3"
+      },
+      "variant": "strict",
+      "version": 1,
+      "version_id": "SV-544dce47ca9848349a37d81f3e6496d5"
+    },
+    "symbol": "GBPUSD",
+    "updated_at": "2026-12-06T14:58:17.269Z",
+    "verified_input_kind": "fixture",
+    "versions": [
+      {
+        "created_at": "2026-12-06T14:58:17.269Z",
+        "id": "PLAN-8BC8FA1268FD",
+        "plan": {
+          "context": "GBPUSD \u00b7 New York session 2026-06-08 \u00b7 fixture",
+          "direction": "SELL",
+          "entry": "1.33039",
+          "equity_usd": "10000",
+          "evidence": "Frozen decision 46784a119dd5b99fd057 in saved strategy run 5979d167fbca571cf2e4733ef658a74966f57718cea5ce848425c696ae79fd4d.",
+          "hypothesis": "The short setup remains valid until its thesis invalidates.",
+          "invalidation": "The short thesis fails when a completed M3 bid candle closes strictly above either the sweep extreme 1.33100 or the far gap edge 1.33076. A close equal to a level only invalidates if it crossed the other level.",
+          "knowledge_cutoff_utc": "2026-06-08T06:12:00Z",
+          "management": "Buffered protective stop 1.33105. Structural target 1.32912 (1.9692R). On a thesis break, cancel the pending limit before a fill or exit the open position on the next executable ask. For an open position the stop and target take precedence. A missing closing minute at an M3 boundary also invalidates the thesis.",
+          "observation": "Qualified short case at 2026-06-08T06:12:00Z.",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "0.5",
+          "session": "LONDON",
+          "setup": "Owner strict admission under saved strategy version 1.",
+          "signal_reference": null,
+          "snapshot_id": null,
+          "stop": "1.33105",
+          "strategy": "Midnight FVG \u00b7 Owner strict",
+          "strategy_reference": {
+            "at": 1780899120,
+            "case_id": "46784a119dd5b99fd057",
+            "run_id": "5979d167fbca571cf2e4733ef658a74966f57718cea5ce848425c696ae79fd4d"
+          },
+          "symbol": "GBPUSD",
+          "target": "1.32912",
+          "timeframe": "M3",
+          "trigger": "Retest the qualifying M3 gap at 1.33040."
+        },
+        "version": 1
+      }
+    ]
+  },
+  "pin": {
+    "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "id": "0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b",
+    "normalized_sha256": "8bcc15a2050505e1714de0c27eff736bc1e4ade0fbbee3ab23d16cf2e370ef4f",
+    "quote_manifest_sha256": "ab8e3e661dc87d7543bd527bb3ba6b2be20f01e04240c6e2d9f6e41e6ac09569",
+    "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+    "version": 2
+  },
+  "replay": "/?midnight=GBPUSD/2026-06-08/strict&case=46784a119dd5b99fd057&at=1780899120&run=0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b&strategy=ST-3376f97f7ed244bfb184ec3905acaa90&version=1&strategy_run=5979d167fbca571cf2e4733ef658a74966f57718cea5ce848425c696ae79fd4d",
+  "restart_and_rewind": [
+    {
+      "case_events": [
+        {
+          "at": 1780898760,
+          "state": "armed"
+        },
+        {
+          "at": 1780898940,
+          "state": "mss"
+        },
+        {
+          "at": 1780899120,
+          "state": "qualified"
+        }
+      ],
+      "cutoff": 1780899120,
+      "last_candle": {
+        "available_at": 1780899120,
+        "close": 1.32935,
+        "high": 1.3304,
+        "low": 1.32912,
+        "open": 1.32926,
+        "time": 1780898940,
+        "volume": 45
+      },
+      "plan": {
+        "entry": 133040,
+        "planned_R": 1.9692307692307693,
+        "risk": 65,
+        "size": {
+          "budget_usd": 50.0,
+          "conversion_to_usd": 1,
+          "equity": 10000,
+          "raw_units": 76923.07692307692,
+          "risk_pct": 0.5,
+          "risk_usd": 49.4,
+          "units": 76000
+        },
+        "spread_risk": 0.03076923076923077,
+        "stop": 133105,
+        "target": 132912,
+        "target_source": "london_low"
+      }
+    },
+    {
+      "case_events": [
+        {
+          "at": 1780898760,
+          "state": "armed"
+        },
+        {
+          "at": 1780898940,
+          "state": "mss"
+        }
+      ],
+      "cutoff": 1780899119,
+      "last_candle": {
+        "available_at": 1780898940,
+        "close": 1.32925,
+        "high": 1.33082,
+        "low": 1.32916,
+        "open": 1.33081,
+        "time": 1780898760,
+        "volume": 90
+      },
+      "plan": null
+    },
+    {
+      "case_events": [
+        {
+          "at": 1780898760,
+          "state": "armed"
+        },
+        {
+          "at": 1780898940,
+          "state": "mss"
+        },
+        {
+          "at": 1780899120,
+          "state": "qualified"
+        }
+      ],
+      "cutoff": 1780899120,
+      "last_candle": {
+        "available_at": 1780899120,
+        "close": 1.32935,
+        "high": 1.3304,
+        "low": 1.32912,
+        "open": 1.32926,
+        "time": 1780898940,
+        "volume": 45
+      },
+      "plan": {
+        "entry": 133040,
+        "planned_R": 1.9692307692307693,
+        "risk": 65,
+        "size": {
+          "budget_usd": 50.0,
+          "conversion_to_usd": 1,
+          "equity": 10000,
+          "raw_units": 76923.07692307692,
+          "risk_pct": 0.5,
+          "risk_usd": 49.4,
+          "units": 76000
+        },
+        "spread_risk": 0.03076923076923077,
+        "stop": 133105,
+        "target": 132912,
+        "target_source": "london_low"
+      }
+    }
+  ],
+  "run_id": "5979d167fbca571cf2e4733ef658a74966f57718cea5ce848425c696ae79fd4d",
+  "second_version_id": "SV-3df69d408f044f7f888c47fd092a62f5",
+  "strategy_id": "ST-3376f97f7ed244bfb184ec3905acaa90",
+  "symbol": "GBPUSD",
+  "trade_id": "TD-CCA38F34BAF0",
+  "version_id": "SV-544dce47ca9848349a37d81f3e6496d5",
+  "writes_after": {
+    "journal_entries": 0,
+    "midnight_operator_decisions": 0,
+    "plan_paper_events": 0,
+    "trades": 1
+  },
+  "writes_before": {
+    "journal_entries": 0,
+    "midnight_operator_decisions": 0,
+    "plan_paper_events": 0,
+    "trades": 0
+  }
+}

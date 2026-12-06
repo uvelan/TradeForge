@@ -1,0 +1,181 @@
+{
+  "sha": "cc9b43651ee0bb94365efee64f1ce92a3b1ebbb3",
+  "archive_manifest": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+  "setup": "Byte-identical archived manifest at an alternate path; original quote partitions; fresh isolated database.",
+  "results": [
+    {
+      "title": "AUDUSD · 2025-12-01 · 0 candidates",
+      "run_id": "674ebfbef40ea6f1c58423b1f13293e30b69c3eb2d29c66c241294c88c197fb5",
+      "api_summary": {
+        "session": "AUDUSD/2025-12-01/strict",
+        "split": "development",
+        "feed": "mt5:MetaQuotes-Demo",
+        "rule_version": "midnight-fvg-1",
+        "config_hash": "99411c30855ee17266f9fafd0c510df4b8aca38015a54b266ec7161b87c6641c",
+        "partition": "09c0c03f1bc7d9a4ef1297a065fd000e57ffcfc99e355684d03f728513265a5d",
+        "day": "2025-12-01",
+        "symbol": "AUDUSD",
+        "variant": "strict",
+        "midnight": 65436,
+        "first_missing": null,
+        "complete": true,
+        "bars_3m": 100,
+        "bars_15m": 20,
+        "quotes": 8634,
+        "tick_volume_available": true,
+        "candidates": 0,
+        "calendar": "UNKNOWN_CALENDAR",
+        "replay": "/?midnight=AUDUSD/2025-12-01/strict&at=1764583200&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+        "run_id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+        "id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad/AUDUSD/2025-12-01/strict",
+        "start": 1764572400,
+        "end": 1764583200,
+        "cutoff": 1764583260,
+        "calendar_windows": [
+          {
+            "start": 1764572400,
+            "end": 1764583200,
+            "status": "UNKNOWN_CALENDAR",
+            "covered": [],
+            "missing": [
+              "AUD",
+              "USD"
+            ],
+            "event_ids": [],
+            "sources": []
+          }
+        ],
+        "calendar_seconds": {
+          "PASS": 0,
+          "NEWS_BLACKOUT": 0,
+          "UNKNOWN_CALENDAR": 10800
+        }
+      },
+      "api_input_kind": "fixture",
+      "rendered_result": "AUDUSD · 2025-12-01 · 0 candidates\n\nSynthetic fixture · HISTORICAL_SIMULATION\n\nNo candidates in this session.",
+      "has_coverage_region": false
+    },
+    {
+      "title": "AUDUSD · 2025-12-25 · 0 candidates",
+      "run_id": "dfa984314f59c23deca32a294b8adcb21e3f9fe184871df63206be97c3479cce",
+      "api_summary": {
+        "session": "AUDUSD/2025-12-25/strict",
+        "split": "development",
+        "feed": "mt5:MetaQuotes-Demo",
+        "rule_version": "midnight-fvg-1",
+        "config_hash": "99411c30855ee17266f9fafd0c510df4b8aca38015a54b266ec7161b87c6641c",
+        "partition": "420a10069289248556db13a93158a85dffa884fd1e9d70b49c30258ae4795f71",
+        "day": "2025-12-25",
+        "symbol": "AUDUSD",
+        "variant": "strict",
+        "midnight": null,
+        "first_missing": 1766638800,
+        "complete": false,
+        "bars_3m": 0,
+        "bars_15m": 0,
+        "quotes": 0,
+        "tick_volume_available": false,
+        "candidates": 0,
+        "calendar": "UNKNOWN_CALENDAR",
+        "replay": "/?midnight=AUDUSD/2025-12-25/strict&at=1766656800&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+        "run_id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+        "id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad/AUDUSD/2025-12-25/strict",
+        "start": 1766646000,
+        "end": 1766656800,
+        "cutoff": 1766656860,
+        "calendar_windows": [
+          {
+            "start": 1766646000,
+            "end": 1766652907,
+            "status": "UNKNOWN_CALENDAR",
+            "covered": [],
+            "missing": [
+              "AUD",
+              "USD"
+            ],
+            "event_ids": [],
+            "sources": [
+              "cdx-gap-20251224075907-csv"
+            ]
+          },
+          {
+            "start": 1766652907,
+            "end": 1766656800,
+            "status": "PASS",
+            "covered": [
+              "AUD",
+              "USD"
+            ],
+            "missing": [],
+            "event_ids": [],
+            "sources": [
+              "ff-20251225085507-xml"
+            ]
+          }
+        ],
+        "calendar_seconds": {
+          "PASS": 3893,
+          "NEWS_BLACKOUT": 0,
+          "UNKNOWN_CALENDAR": 6907
+        }
+      },
+      "api_input_kind": "fixture",
+      "rendered_result": "AUDUSD · 2025-12-25 · 0 candidates\n\nSynthetic fixture · HISTORICAL_SIMULATION\n\nNo candidates in this session.",
+      "has_coverage_region": false
+    },
+    {
+      "title": "GBPUSD · 2026-10-27 · 0 candidates",
+      "run_id": "1b018451d34e1ea8b411d9734a5d0f47433cb7cf30dfaff0e019d44241f575ba",
+      "api_summary": {
+        "session": "GBPUSD/2026-10-27/strict",
+        "split": "holdout",
+        "feed": "mt5:MetaQuotes-Demo",
+        "rule_version": "midnight-fvg-1",
+        "config_hash": "99411c30855ee17266f9fafd0c510df4b8aca38015a54b266ec7161b87c6641c",
+        "partition": "7b2e4c331e353e4559fea87e44fae0c9891e24ba20a056d102d20f6bfe3ba570",
+        "day": "2026-10-27",
+        "symbol": "GBPUSD",
+        "variant": "strict",
+        "midnight": 133423,
+        "first_missing": 1793074500,
+        "complete": false,
+        "bars_3m": 5,
+        "bars_15m": 1,
+        "quotes": 12473,
+        "tick_volume_available": true,
+        "candidates": 0,
+        "calendar": "PASS",
+        "replay": "/?midnight=GBPUSD/2026-10-27/strict&at=1793091600&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+        "run_id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+        "id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad/GBPUSD/2026-10-27/strict",
+        "start": 1793080800,
+        "end": 1793091600,
+        "cutoff": 1793091660,
+        "calendar_windows": [
+          {
+            "start": 1793080800,
+            "end": 1793091600,
+            "status": "PASS",
+            "covered": [
+              "GBP",
+              "USD"
+            ],
+            "missing": [],
+            "event_ids": [],
+            "sources": [
+              "ff-20261026210045-json"
+            ]
+          }
+        ],
+        "calendar_seconds": {
+          "PASS": 10800,
+          "NEWS_BLACKOUT": 0,
+          "UNKNOWN_CALENDAR": 0
+        }
+      },
+      "api_input_kind": "fixture",
+      "rendered_result": "GBPUSD · 2026-10-27 · 0 candidates\n\nSynthetic fixture · HISTORICAL_SIMULATION\n\nNo candidates in this session.",
+      "has_coverage_region": false
+    }
+  ]
+}
