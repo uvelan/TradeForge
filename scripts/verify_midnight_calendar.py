@@ -31,7 +31,7 @@ def verify(quotes, calendar_dir, result, output):
         receipt = json.loads((result/"receipt.json").read_bytes())
         sessions = {r["session"]:r for line in (result/"sessions.jsonl").read_bytes().splitlines()
                     if (r:=json.loads(line))["variant"]=="strict"}
-        with TestClient(app) as client:
+        with TestClient(app, base_url="http://127.0.0.1") as client:
             def get(url, **params):
                 response = client.get(url, params=params)
                 response.raise_for_status()
@@ -41,7 +41,7 @@ def verify(quotes, calendar_dir, result, output):
             for name, symbol, iso, expected in CASES:
                 at = int(datetime.fromisoformat(iso).replace(tzinfo=UTC).timestamp())
                 session = f"{symbol}/{iso[:10]}/strict"
-                path = "/api/midnight/" + session
+                path = "/research/api/midnight/" + session
                 now = get(path, at=at, run=receipt["run"]["id"])
                 legacy = get(path, at=at)["calendar_status"]["status"]
                 interval = next((w for w in sessions[session]["calendar_windows"] if w["start"]<=at<w["end"]), None)

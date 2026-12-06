@@ -1,0 +1,30 @@
+{
+  "approved": {
+    "identical": true,
+    "sha256": {
+      "calendar-coverage.json": "379dae6471a9afcb56021c1d9d502f57259f0b6a0692375a3163283edbc73d39",
+      "candidates.jsonl": "15c43124a367ccd3eee7d875228e370baac2f6d4db79bfcc79caba98c50d1027",
+      "exits.jsonl": "8df4cb247385f2c137bab201ca3e72aa2a97c563bfd3eaa28f59cdbb426ea6e3",
+      "fills.jsonl": "f8bc945069ed81c31de2502621e3037f0ee8531f7c1852ce197ea75a9cde32c7",
+      "metrics.json": "e358af8e8df0b20c8365ea8ed0caeaafeee044c9e150ae2eee1af518df289fbb",
+      "orders.jsonl": "0b095f47fd4c8c5cbca1c523658b1166d6623f398503670f3f075988c0c62f69",
+      "receipt.json": "ba0d501ba03c1b11398f87ca849e106c81b2a781e688cc41d3bda88db52be4a5",
+      "sessions.jsonl": "e4837773e6b7303f14a553578381364b23b0838e6c9aef5484256940010126b6",
+      "workflow-splits.json": "2c31010430467cdf427a2c75fa68c687bc7d82f9bba165d2f7c9e77e6463d4bc"
+    }
+  },
+  "control": {
+    "identical": true,
+    "sha256": {
+      "calendar-coverage.json": "f1e70d2be3fb8379b230e7756696f8c7e012339c5611d79840eb3859e6b35fa0",
+      "candidates.jsonl": "7c896f35ba013c50895bb140a2c43d6158d300531b9ee74dbf743074b3deadd6",
+      "exits.jsonl": "198f63d68e6e55ce2ee8b505d11d415a8ae8d561643e5dec508e305682264b07",
+      "fills.jsonl": "71211c0249e048a7df1ef669382c9d2b3e37d5a8b7cbb876f8afde2d26de480e",
+      "metrics.json": "06072dcf939a0959ab5b304bc3dbcbdfb7003f48ab9ebe78945d55ddf64f3c7a",
+      "orders.jsonl": "0880223dfd44bdccd2505b15ac8f64669d73d62aeb62a601ef910c6882728461",
+      "receipt.json": "5e3c1d4d2f133ee167fdc19062fae3e5153ec37e18b3ac2c692f8879a53fa08b",
+      "sessions.jsonl": "68cd77c3e72f2274d4eb10ad665e3421c08ce7ba8f918fc328dcfc38ac6ee283",
+      "workflow-splits.json": "28f262ab0ae4fbb10579fe70c34110bc23154c09a44579a82fa24994af03d4fe"
+    }
+  }
+}

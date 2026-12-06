@@ -1,0 +1,733 @@
+[
+  {
+    "calendar": {
+      "as_of": 1764576000,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "coverage": [],
+      "covered": [],
+      "events": [],
+      "missing": [
+        "GBP",
+        "USD"
+      ],
+      "reason": "Incomplete cutoff-visible coverage of the required high-impact population",
+      "sources": [],
+      "status": "UNKNOWN_CALENDAR",
+      "superseded": [],
+      "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+      "uncertain": [],
+      "window": [
+        1764574200,
+        1764577800
+      ]
+    },
+    "case": "unknown-week",
+    "cli_interval": {
+      "covered": [],
+      "end": 1764583200,
+      "event_ids": [],
+      "missing": [
+        "GBP",
+        "USD"
+      ],
+      "sources": [],
+      "start": 1764572400,
+      "status": "UNKNOWN_CALENDAR"
+    },
+    "cutoff": 1764576000,
+    "expected": "UNKNOWN_CALENDAR",
+    "legacy": "UNKNOWN_CALENDAR",
+    "replay": "/?midnight=GBPUSD/2025-12-01/strict&at=1764576000&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+    "session": "GBPUSD/2025-12-01/strict"
+  },
+  {
+    "calendar": {
+      "as_of": 1764657980,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "coverage": [],
+      "covered": [],
+      "events": [],
+      "missing": [
+        "GBP",
+        "USD"
+      ],
+      "reason": "Incomplete cutoff-visible coverage of the required high-impact population",
+      "sources": [],
+      "status": "UNKNOWN_CALENDAR",
+      "superseded": [],
+      "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+      "uncertain": [],
+      "window": [
+        1764656180,
+        1764659780
+      ]
+    },
+    "case": "pre-publication",
+    "cli_interval": null,
+    "cutoff": 1764657980,
+    "expected": "UNKNOWN_CALENDAR",
+    "legacy": "UNKNOWN_CALENDAR",
+    "replay": "/?midnight=GBPUSD/2025-12-02/strict&at=1764657980&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+    "session": "GBPUSD/2025-12-02/strict"
+  },
+  {
+    "calendar": {
+      "as_of": 1764657981,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "coverage": [
+        {
+          "complete": true,
+          "currency": "GBP",
+          "end": 1764720000,
+          "id": "2025-12-02-GBP",
+          "published": 1764657981,
+          "source": "ff-20251202064621-json",
+          "start": 1764633600
+        },
+        {
+          "complete": true,
+          "currency": "USD",
+          "end": 1764720000,
+          "id": "2025-12-02-USD",
+          "published": 1764657981,
+          "source": "ff-20251202064621-json",
+          "start": 1764633600
+        }
+      ],
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "events": [],
+      "missing": [],
+      "reason": "All required currencies have cutoff-visible full-population coverage",
+      "sources": [
+        {
+          "cdx_digest": "7QU3FG6ULTJU5MN25K7OWGURUZENGHGQ",
+          "id": "ff-20251202064621-json",
+          "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.json?version=478bd4c19bce8931adca3b44a6fb1e9c",
+          "published": 1764657981,
+          "retrieved_utc": "2026-12-06T11:55:21+00:00",
+          "sha256": "dc9d4f65dd16e8eaae4337f2ebb3249fedd9497ad0b83a1fd6c8911b34e15566",
+          "timezone": "America/New_York",
+          "url": "https://web.archive.org/web/20251202064621id_/https://nfs.faireconomy.media/ff_calendar_thisweek.json?version=478bd4c19bce8931adca3b44a6fb1e9c",
+          "week": "2025-11-30"
+        }
+      ],
+      "status": "PASS",
+      "superseded": [],
+      "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+      "uncertain": [],
+      "window": [
+        1764656181,
+        1764659781
+      ]
+    },
+    "case": "publication",
+    "cli_interval": null,
+    "cutoff": 1764657981,
+    "expected": "PASS",
+    "legacy": "UNKNOWN_CALENDAR",
+    "replay": "/?midnight=GBPUSD/2025-12-02/strict&at=1764657981&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+    "session": "GBPUSD/2025-12-02/strict"
+  },
+  {
+    "calendar": {
+      "as_of": 1764657980,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "coverage": [],
+      "covered": [],
+      "events": [],
+      "missing": [
+        "GBP",
+        "USD"
+      ],
+      "reason": "Incomplete cutoff-visible coverage of the required high-impact population",
+      "sources": [],
+      "status": "UNKNOWN_CALENDAR",
+      "superseded": [],
+      "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+      "uncertain": [],
+      "window": [
+        1764656180,
+        1764659780
+      ]
+    },
+    "case": "rewind-one-second",
+    "cli_interval": null,
+    "cutoff": 1764657980,
+    "expected": "UNKNOWN_CALENDAR",
+    "legacy": "UNKNOWN_CALENDAR",
+    "replay": "/?midnight=GBPUSD/2025-12-02/strict&at=1764657980&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+    "session": "GBPUSD/2025-12-02/strict"
+  },
+  {
+    "calendar": {
+      "as_of": 1768460580,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "coverage": [
+        {
+          "complete": true,
+          "currency": "GBP",
+          "end": 1768521600,
+          "id": "2026-01-15-GBP",
+          "published": 1768326044,
+          "source": "ff-20260113174044-json",
+          "start": 1768435200
+        },
+        {
+          "complete": true,
+          "currency": "USD",
+          "end": 1768521600,
+          "id": "2026-01-15-USD",
+          "published": 1768326044,
+          "source": "ff-20260113174044-json",
+          "start": 1768435200
+        }
+      ],
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "events": [
+        {
+          "at": 1768460400,
+          "currency": "GBP",
+          "id": "b2cc48f15a1fe2bda0be0255",
+          "impact": "high",
+          "published": 1768326044,
+          "source": "ff-20260113174044-json",
+          "status": "scheduled",
+          "title": "GDP m/m"
+        }
+      ],
+      "missing": [],
+      "reason": "Known high-impact event inside the inclusive window",
+      "sources": [
+        {
+          "cdx_digest": "IRYJWTB5IUNS3MLSXGUJQ3ECE34BLUBM",
+          "id": "ff-20260113174044-json",
+          "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.json?version=e7e896ff6de9da9a148e130cadaa3b02",
+          "published": 1768326044,
+          "retrieved_utc": "2026-12-06T11:56:25+00:00",
+          "sha256": "289d6913f1e967870c73b4c863e204c7674ceb7732b1fcfd8b4c883cfe151368",
+          "timezone": "America/New_York",
+          "url": "https://web.archive.org/web/20260113174044id_/https://nfs.faireconomy.media/ff_calendar_thisweek.json?version=e7e896ff6de9da9a148e130cadaa3b02",
+          "week": "2026-01-11"
+        }
+      ],
+      "status": "NEWS_BLACKOUT",
+      "superseded": [],
+      "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+      "uncertain": [],
+      "window": [
+        1768458780,
+        1768462380
+      ]
+    },
+    "case": "gbp-gdp",
+    "cli_interval": {
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "end": 1768462201,
+      "event_ids": [
+        "b2cc48f15a1fe2bda0be0255"
+      ],
+      "missing": [],
+      "sources": [
+        "ff-20260113174044-json"
+      ],
+      "start": 1768460400,
+      "status": "NEWS_BLACKOUT"
+    },
+    "cutoff": 1768460580,
+    "expected": "NEWS_BLACKOUT",
+    "legacy": "UNKNOWN_CALENDAR",
+    "replay": "/?midnight=GBPUSD/2026-01-15/strict&at=1768460580&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+    "session": "GBPUSD/2026-01-15/strict"
+  },
+  {
+    "calendar": {
+      "as_of": 1768460580,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "coverage": [
+        {
+          "complete": true,
+          "currency": "AUD",
+          "end": 1768521600,
+          "id": "2026-01-15-AUD",
+          "published": 1768326044,
+          "source": "ff-20260113174044-json",
+          "start": 1768435200
+        },
+        {
+          "complete": true,
+          "currency": "USD",
+          "end": 1768521600,
+          "id": "2026-01-15-USD",
+          "published": 1768326044,
+          "source": "ff-20260113174044-json",
+          "start": 1768435200
+        }
+      ],
+      "covered": [
+        "AUD",
+        "USD"
+      ],
+      "events": [],
+      "missing": [],
+      "reason": "All required currencies have cutoff-visible full-population coverage",
+      "sources": [
+        {
+          "cdx_digest": "IRYJWTB5IUNS3MLSXGUJQ3ECE34BLUBM",
+          "id": "ff-20260113174044-json",
+          "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.json?version=e7e896ff6de9da9a148e130cadaa3b02",
+          "published": 1768326044,
+          "retrieved_utc": "2026-12-06T11:56:25+00:00",
+          "sha256": "289d6913f1e967870c73b4c863e204c7674ceb7732b1fcfd8b4c883cfe151368",
+          "timezone": "America/New_York",
+          "url": "https://web.archive.org/web/20260113174044id_/https://nfs.faireconomy.media/ff_calendar_thisweek.json?version=e7e896ff6de9da9a148e130cadaa3b02",
+          "week": "2026-01-11"
+        }
+      ],
+      "status": "PASS",
+      "superseded": [],
+      "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+      "uncertain": [],
+      "window": [
+        1768458780,
+        1768462380
+      ]
+    },
+    "case": "aud-same-candle",
+    "cli_interval": {
+      "covered": [
+        "AUD",
+        "USD"
+      ],
+      "end": 1768471200,
+      "event_ids": [],
+      "missing": [],
+      "sources": [
+        "ff-20260113174044-json"
+      ],
+      "start": 1768460400,
+      "status": "PASS"
+    },
+    "cutoff": 1768460580,
+    "expected": "PASS",
+    "legacy": "UNKNOWN_CALENDAR",
+    "replay": "/?midnight=AUDUSD/2026-01-15/strict&at=1768460580&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+    "session": "AUDUSD/2026-01-15/strict"
+  },
+  {
+    "calendar": {
+      "as_of": 1768462200,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "coverage": [
+        {
+          "complete": true,
+          "currency": "GBP",
+          "end": 1768521600,
+          "id": "2026-01-15-GBP",
+          "published": 1768326044,
+          "source": "ff-20260113174044-json",
+          "start": 1768435200
+        },
+        {
+          "complete": true,
+          "currency": "USD",
+          "end": 1768521600,
+          "id": "2026-01-15-USD",
+          "published": 1768326044,
+          "source": "ff-20260113174044-json",
+          "start": 1768435200
+        }
+      ],
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "events": [
+        {
+          "at": 1768460400,
+          "currency": "GBP",
+          "id": "b2cc48f15a1fe2bda0be0255",
+          "impact": "high",
+          "published": 1768326044,
+          "source": "ff-20260113174044-json",
+          "status": "scheduled",
+          "title": "GDP m/m"
+        }
+      ],
+      "missing": [],
+      "reason": "Known high-impact event inside the inclusive window",
+      "sources": [
+        {
+          "cdx_digest": "IRYJWTB5IUNS3MLSXGUJQ3ECE34BLUBM",
+          "id": "ff-20260113174044-json",
+          "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.json?version=e7e896ff6de9da9a148e130cadaa3b02",
+          "published": 1768326044,
+          "retrieved_utc": "2026-12-06T11:56:25+00:00",
+          "sha256": "289d6913f1e967870c73b4c863e204c7674ceb7732b1fcfd8b4c883cfe151368",
+          "timezone": "America/New_York",
+          "url": "https://web.archive.org/web/20260113174044id_/https://nfs.faireconomy.media/ff_calendar_thisweek.json?version=e7e896ff6de9da9a148e130cadaa3b02",
+          "week": "2026-01-11"
+        }
+      ],
+      "status": "NEWS_BLACKOUT",
+      "superseded": [],
+      "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+      "uncertain": [],
+      "window": [
+        1768460400,
+        1768464000
+      ]
+    },
+    "case": "gbp-right-boundary",
+    "cli_interval": {
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "end": 1768462201,
+      "event_ids": [
+        "b2cc48f15a1fe2bda0be0255"
+      ],
+      "missing": [],
+      "sources": [
+        "ff-20260113174044-json"
+      ],
+      "start": 1768460400,
+      "status": "NEWS_BLACKOUT"
+    },
+    "cutoff": 1768462200,
+    "expected": "NEWS_BLACKOUT",
+    "legacy": "UNKNOWN_CALENDAR",
+    "replay": "/?midnight=GBPUSD/2026-01-15/strict&at=1768462200&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+    "session": "GBPUSD/2026-01-15/strict"
+  },
+  {
+    "calendar": {
+      "as_of": 1768462380,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "coverage": [
+        {
+          "complete": true,
+          "currency": "GBP",
+          "end": 1768521600,
+          "id": "2026-01-15-GBP",
+          "published": 1768326044,
+          "source": "ff-20260113174044-json",
+          "start": 1768435200
+        },
+        {
+          "complete": true,
+          "currency": "USD",
+          "end": 1768521600,
+          "id": "2026-01-15-USD",
+          "published": 1768326044,
+          "source": "ff-20260113174044-json",
+          "start": 1768435200
+        }
+      ],
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "events": [],
+      "missing": [],
+      "reason": "All required currencies have cutoff-visible full-population coverage",
+      "sources": [
+        {
+          "cdx_digest": "IRYJWTB5IUNS3MLSXGUJQ3ECE34BLUBM",
+          "id": "ff-20260113174044-json",
+          "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.json?version=e7e896ff6de9da9a148e130cadaa3b02",
+          "published": 1768326044,
+          "retrieved_utc": "2026-12-06T11:56:25+00:00",
+          "sha256": "289d6913f1e967870c73b4c863e204c7674ceb7732b1fcfd8b4c883cfe151368",
+          "timezone": "America/New_York",
+          "url": "https://web.archive.org/web/20260113174044id_/https://nfs.faireconomy.media/ff_calendar_thisweek.json?version=e7e896ff6de9da9a148e130cadaa3b02",
+          "week": "2026-01-11"
+        }
+      ],
+      "status": "PASS",
+      "superseded": [],
+      "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+      "uncertain": [],
+      "window": [
+        1768460580,
+        1768464180
+      ]
+    },
+    "case": "gbp-after-boundary",
+    "cli_interval": {
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "end": 1768471200,
+      "event_ids": [],
+      "missing": [],
+      "sources": [
+        "ff-20260113174044-json"
+      ],
+      "start": 1768462201,
+      "status": "PASS"
+    },
+    "cutoff": 1768462380,
+    "expected": "PASS",
+    "legacy": "UNKNOWN_CALENDAR",
+    "replay": "/?midnight=GBPUSD/2026-01-15/strict&at=1768462380&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+    "session": "GBPUSD/2026-01-15/strict"
+  },
+  {
+    "calendar": {
+      "as_of": 1781245800,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "coverage": [
+        {
+          "complete": true,
+          "currency": "GBP",
+          "end": 1781308800,
+          "id": "2026-06-12-GBP",
+          "published": 1781039011,
+          "source": "ff-20260609210331-xml",
+          "start": 1781222400
+        },
+        {
+          "complete": true,
+          "currency": "USD",
+          "end": 1781308800,
+          "id": "2026-06-12-USD",
+          "published": 1781039011,
+          "source": "ff-20260609210331-xml",
+          "start": 1781222400
+        }
+      ],
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "events": [
+        {
+          "at": 1781244000,
+          "currency": "GBP",
+          "id": "b17dfd78a2cb301b864bbe06",
+          "impact": "high",
+          "published": 1780866187,
+          "source": "ff-20260607210307-xml",
+          "status": "scheduled",
+          "title": "GDP m/m"
+        }
+      ],
+      "missing": [],
+      "reason": "Known high-impact event inside the inclusive window",
+      "sources": [
+        {
+          "cdx_digest": "Q4E2NHSTOE3KH7CNS4DIP7IVUXA7R3AN",
+          "id": "ff-20260607210307-xml",
+          "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+          "published": 1780866187,
+          "retrieved_utc": "2026-12-06T12:02:47+00:00",
+          "sha256": "021108a7d803af39b3274d3958e160aceea431c641dd4d6215314187d8d256c3",
+          "timezone": "UTC",
+          "url": "https://web.archive.org/web/20260607210307id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+          "week": "2026-06-07"
+        },
+        {
+          "cdx_digest": "M6TOGEOHWQC75UAS333TI6AGH4IIIZ7B",
+          "id": "ff-20260609210331-xml",
+          "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+          "published": 1781039011,
+          "retrieved_utc": "2026-12-06T12:02:49+00:00",
+          "sha256": "2e740b0751d8e29a0adcfb84e7515836f667a1a7380dc23ace83f4db2488441e",
+          "timezone": "UTC",
+          "url": "https://web.archive.org/web/20260609210331id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+          "week": "2026-06-07"
+        }
+      ],
+      "status": "NEWS_BLACKOUT",
+      "superseded": [],
+      "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+      "uncertain": [],
+      "window": [
+        1781244000,
+        1781247600
+      ]
+    },
+    "case": "reference-short-gbp",
+    "cli_interval": {
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "end": 1781245801,
+      "event_ids": [
+        "b17dfd78a2cb301b864bbe06"
+      ],
+      "missing": [],
+      "sources": [
+        "ff-20260607210307-xml",
+        "ff-20260609210331-xml"
+      ],
+      "start": 1781244000,
+      "status": "NEWS_BLACKOUT"
+    },
+    "cutoff": 1781245800,
+    "expected": "NEWS_BLACKOUT",
+    "legacy": "UNKNOWN_CALENDAR",
+    "replay": "/?midnight=GBPUSD/2026-06-12/strict&at=1781245800&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+    "session": "GBPUSD/2026-06-12/strict"
+  },
+  {
+    "calendar": {
+      "as_of": 1781245801,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "coverage": [
+        {
+          "complete": true,
+          "currency": "GBP",
+          "end": 1781308800,
+          "id": "2026-06-12-GBP",
+          "published": 1781039011,
+          "source": "ff-20260609210331-xml",
+          "start": 1781222400
+        },
+        {
+          "complete": true,
+          "currency": "USD",
+          "end": 1781308800,
+          "id": "2026-06-12-USD",
+          "published": 1781039011,
+          "source": "ff-20260609210331-xml",
+          "start": 1781222400
+        }
+      ],
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "events": [],
+      "missing": [],
+      "reason": "All required currencies have cutoff-visible full-population coverage",
+      "sources": [
+        {
+          "cdx_digest": "M6TOGEOHWQC75UAS333TI6AGH4IIIZ7B",
+          "id": "ff-20260609210331-xml",
+          "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+          "published": 1781039011,
+          "retrieved_utc": "2026-12-06T12:02:49+00:00",
+          "sha256": "2e740b0751d8e29a0adcfb84e7515836f667a1a7380dc23ace83f4db2488441e",
+          "timezone": "UTC",
+          "url": "https://web.archive.org/web/20260609210331id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+          "week": "2026-06-07"
+        }
+      ],
+      "status": "PASS",
+      "superseded": [],
+      "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+      "uncertain": [],
+      "window": [
+        1781244001,
+        1781247601
+      ]
+    },
+    "case": "reference-after-boundary",
+    "cli_interval": {
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "end": 1781254800,
+      "event_ids": [],
+      "missing": [],
+      "sources": [
+        "ff-20260609210331-xml"
+      ],
+      "start": 1781245801,
+      "status": "PASS"
+    },
+    "cutoff": 1781245801,
+    "expected": "PASS",
+    "legacy": "UNKNOWN_CALENDAR",
+    "replay": "/?midnight=GBPUSD/2026-06-12/strict&at=1781245801&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+    "session": "GBPUSD/2026-06-12/strict"
+  },
+  {
+    "calendar": {
+      "as_of": 1781245800,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "coverage": [
+        {
+          "complete": true,
+          "currency": "AUD",
+          "end": 1781308800,
+          "id": "2026-06-12-AUD",
+          "published": 1781039011,
+          "source": "ff-20260609210331-xml",
+          "start": 1781222400
+        },
+        {
+          "complete": true,
+          "currency": "USD",
+          "end": 1781308800,
+          "id": "2026-06-12-USD",
+          "published": 1781039011,
+          "source": "ff-20260609210331-xml",
+          "start": 1781222400
+        }
+      ],
+      "covered": [
+        "AUD",
+        "USD"
+      ],
+      "events": [],
+      "missing": [],
+      "reason": "All required currencies have cutoff-visible full-population coverage",
+      "sources": [
+        {
+          "cdx_digest": "M6TOGEOHWQC75UAS333TI6AGH4IIIZ7B",
+          "id": "ff-20260609210331-xml",
+          "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+          "published": 1781039011,
+          "retrieved_utc": "2026-12-06T12:02:49+00:00",
+          "sha256": "2e740b0751d8e29a0adcfb84e7515836f667a1a7380dc23ace83f4db2488441e",
+          "timezone": "UTC",
+          "url": "https://web.archive.org/web/20260609210331id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+          "week": "2026-06-07"
+        }
+      ],
+      "status": "PASS",
+      "superseded": [],
+      "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+      "uncertain": [],
+      "window": [
+        1781244000,
+        1781247600
+      ]
+    },
+    "case": "reference-both-aud-directions",
+    "cli_interval": {
+      "covered": [
+        "AUD",
+        "USD"
+      ],
+      "end": 1781254800,
+      "event_ids": [],
+      "missing": [],
+      "sources": [
+        "ff-20260609210331-xml"
+      ],
+      "start": 1781244000,
+      "status": "PASS"
+    },
+    "cutoff": 1781245800,
+    "expected": "PASS",
+    "legacy": "UNKNOWN_CALENDAR",
+    "replay": "/?midnight=AUDUSD/2026-06-12/strict&at=1781245800&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+    "session": "AUDUSD/2026-06-12/strict"
+  }
+]

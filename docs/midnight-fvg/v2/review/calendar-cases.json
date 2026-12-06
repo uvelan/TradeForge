@@ -1,0 +1,274 @@
+[
+  {
+    "at": "2025-12-01T08:00Z",
+    "pair": "GBPUSD",
+    "expected": "UNKNOWN_CALENDAR",
+    "actual": "UNKNOWN_CALENDAR",
+    "reason": "Incomplete cutoff-visible coverage of the required high-impact population",
+    "events": [],
+    "sources": []
+  },
+  {
+    "at": "2025-12-01T08:00Z",
+    "pair": "AUDUSD",
+    "expected": "UNKNOWN_CALENDAR",
+    "actual": "UNKNOWN_CALENDAR",
+    "reason": "Incomplete cutoff-visible coverage of the required high-impact population",
+    "events": [],
+    "sources": []
+  },
+  {
+    "at": "2025-12-02T07:30Z",
+    "pair": "GBPUSD",
+    "expected": "PASS",
+    "actual": "PASS",
+    "reason": "All required currencies have cutoff-visible full-population coverage",
+    "events": [],
+    "sources": [
+      "ff-20251202064621-json"
+    ]
+  },
+  {
+    "at": "2025-12-02T07:30Z",
+    "pair": "AUDUSD",
+    "expected": "PASS",
+    "actual": "PASS",
+    "reason": "All required currencies have cutoff-visible full-population coverage",
+    "events": [],
+    "sources": [
+      "ff-20251202064621-json"
+    ]
+  },
+  {
+    "at": "2025-12-02T09:45Z",
+    "pair": "GBPUSD",
+    "expected": "PASS",
+    "actual": "PASS",
+    "reason": "All required currencies have cutoff-visible full-population coverage",
+    "events": [],
+    "sources": [
+      "ff-20251202064621-json"
+    ]
+  },
+  {
+    "at": "2025-12-02T09:45Z",
+    "pair": "AUDUSD",
+    "expected": "PASS",
+    "actual": "PASS",
+    "reason": "All required currencies have cutoff-visible full-population coverage",
+    "events": [],
+    "sources": [
+      "ff-20251202064621-json"
+    ]
+  },
+  {
+    "at": "2025-12-03T00:00Z",
+    "pair": "GBPUSD",
+    "expected": "PASS",
+    "actual": "PASS",
+    "reason": "All required currencies have cutoff-visible full-population coverage",
+    "events": [],
+    "sources": [
+      "ff-20251202064621-json"
+    ]
+  },
+  {
+    "at": "2025-12-03T00:00Z",
+    "pair": "AUDUSD",
+    "expected": "NEWS_BLACKOUT",
+    "actual": "NEWS_BLACKOUT",
+    "reason": "Known high-impact event inside the inclusive window",
+    "events": [
+      {
+        "at": 1764721800,
+        "currency": "AUD",
+        "id": "277a6d58c4c0923318ab56c2",
+        "impact": "high",
+        "published": 1764657981,
+        "source": "ff-20251202064621-json",
+        "status": "scheduled",
+        "title": "GDP q/q"
+      }
+    ],
+    "sources": [
+      "ff-20251202064621-json"
+    ]
+  },
+  {
+    "at": "2025-12-03T01:00Z",
+    "pair": "GBPUSD",
+    "expected": "PASS",
+    "actual": "PASS",
+    "reason": "All required currencies have cutoff-visible full-population coverage",
+    "events": [],
+    "sources": [
+      "ff-20251202064621-json"
+    ]
+  },
+  {
+    "at": "2025-12-03T01:00Z",
+    "pair": "AUDUSD",
+    "expected": "NEWS_BLACKOUT",
+    "actual": "NEWS_BLACKOUT",
+    "reason": "Known high-impact event inside the inclusive window",
+    "events": [
+      {
+        "at": 1764721800,
+        "currency": "AUD",
+        "id": "277a6d58c4c0923318ab56c2",
+        "impact": "high",
+        "published": 1764657981,
+        "source": "ff-20251202064621-json",
+        "status": "scheduled",
+        "title": "GDP q/q"
+      }
+    ],
+    "sources": [
+      "ff-20251202064621-json"
+    ]
+  },
+  {
+    "at": "2026-01-15T07:03Z",
+    "pair": "GBPUSD",
+    "expected": "NEWS_BLACKOUT",
+    "actual": "NEWS_BLACKOUT",
+    "reason": "Known high-impact event inside the inclusive window",
+    "events": [
+      {
+        "at": 1768460400,
+        "currency": "GBP",
+        "id": "b2cc48f15a1fe2bda0be0255",
+        "impact": "high",
+        "published": 1768326044,
+        "source": "ff-20260113174044-json",
+        "status": "scheduled",
+        "title": "GDP m/m"
+      }
+    ],
+    "sources": [
+      "ff-20260113174044-json"
+    ]
+  },
+  {
+    "at": "2026-01-15T07:03Z",
+    "pair": "AUDUSD",
+    "expected": "PASS",
+    "actual": "PASS",
+    "reason": "All required currencies have cutoff-visible full-population coverage",
+    "events": [],
+    "sources": [
+      "ff-20260113174044-json"
+    ]
+  },
+  {
+    "at": "2026-01-15T07:30Z",
+    "pair": "GBPUSD",
+    "expected": "NEWS_BLACKOUT",
+    "actual": "NEWS_BLACKOUT",
+    "reason": "Known high-impact event inside the inclusive window",
+    "events": [
+      {
+        "at": 1768460400,
+        "currency": "GBP",
+        "id": "b2cc48f15a1fe2bda0be0255",
+        "impact": "high",
+        "published": 1768326044,
+        "source": "ff-20260113174044-json",
+        "status": "scheduled",
+        "title": "GDP m/m"
+      }
+    ],
+    "sources": [
+      "ff-20260113174044-json"
+    ]
+  },
+  {
+    "at": "2026-01-15T07:30Z",
+    "pair": "AUDUSD",
+    "expected": "PASS",
+    "actual": "PASS",
+    "reason": "All required currencies have cutoff-visible full-population coverage",
+    "events": [],
+    "sources": [
+      "ff-20260113174044-json"
+    ]
+  },
+  {
+    "at": "2026-01-15T07:33Z",
+    "pair": "GBPUSD",
+    "expected": "PASS",
+    "actual": "PASS",
+    "reason": "All required currencies have cutoff-visible full-population coverage",
+    "events": [],
+    "sources": [
+      "ff-20260113174044-json"
+    ]
+  },
+  {
+    "at": "2026-01-15T07:33Z",
+    "pair": "AUDUSD",
+    "expected": "PASS",
+    "actual": "PASS",
+    "reason": "All required currencies have cutoff-visible full-population coverage",
+    "events": [],
+    "sources": [
+      "ff-20260113174044-json"
+    ]
+  },
+  {
+    "at": "2026-06-12T06:30Z",
+    "pair": "GBPUSD",
+    "expected": "NEWS_BLACKOUT",
+    "actual": "NEWS_BLACKOUT",
+    "reason": "Known high-impact event inside the inclusive window",
+    "events": [
+      {
+        "at": 1781244000,
+        "currency": "GBP",
+        "id": "b17dfd78a2cb301b864bbe06",
+        "impact": "high",
+        "published": 1780866187,
+        "source": "ff-20260607210307-xml",
+        "status": "scheduled",
+        "title": "GDP m/m"
+      }
+    ],
+    "sources": [
+      "ff-20260607210307-xml",
+      "ff-20260609210331-xml"
+    ]
+  },
+  {
+    "at": "2026-06-12T06:30Z",
+    "pair": "AUDUSD",
+    "expected": "PASS",
+    "actual": "PASS",
+    "reason": "All required currencies have cutoff-visible full-population coverage",
+    "events": [],
+    "sources": [
+      "ff-20260609210331-xml"
+    ]
+  },
+  {
+    "at": "2026-06-12T06:31Z",
+    "pair": "GBPUSD",
+    "expected": "PASS",
+    "actual": "PASS",
+    "reason": "All required currencies have cutoff-visible full-population coverage",
+    "events": [],
+    "sources": [
+      "ff-20260609210331-xml"
+    ]
+  },
+  {
+    "at": "2026-06-12T06:31Z",
+    "pair": "AUDUSD",
+    "expected": "PASS",
+    "actual": "PASS",
+    "reason": "All required currencies have cutoff-visible full-population coverage",
+    "events": [],
+    "sources": [
+      "ff-20260609210331-xml"
+    ]
+  }
+]

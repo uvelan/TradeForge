@@ -1,0 +1,31 @@
+# Independent review verdict
+
+I am the separate Codex GPT-6.2-astra reviewer. The coordinating agent selected the model. I shared the host, data, model provider and workspace with the implementation team. I saw the prior v1 results and expected control totals. I wrote and committed case expectations before seeing corrected implementation outputs. I personally reran both workflows and the product-path proofs. This is a same-environment replication by a separately tasked AI, with no independent venue data or human review.
+
+## Reproducibility and economic results
+
+From a detached clean checkout of c68ebf0b49e0edce97ee504a6fe1c556bab716d7 I ran both frozen commands into new directories. All nine files in each workflow matched the operator's bytes, including the receipts. A standalone auditor with no TradeForge imports recomputed every reported return group and checked all 93 filled trades against hashes and physical quote ordering in 89 partitions per run. It checked first executable bid/ask rows, exit side, recorded prices and zero-cost realized R. There were zero discrepancies. [File hashes](rerun-comparison.json) · [Control audit](control-audit.json) · [Approved audit](approved-audit.json) · [Rerun commands](../reproduce.md)
+
+The control reconciles 110 baseline orders, 93 closes, 28 holdout closes and −1.034739587R holdout return. Mean holdout return is −0.036955R, profit factor 0.926069 and chronological maximum drawdown 5.462334R. The original strict control has 1,895 unknown-calendar blockers. Approved strict has 902 unknowns and 36 news blackouts among 1,895 opportunities. All other opportunities stop at another gate. There are zero orders and zero closed strict trades in covered data, so no strict return estimate. All 522 pair-sessions remain in the denominator. I summed original exported intervals to 3,288,454 clear, 60,030 blackout and 2,289,116 unknown seconds. There are 308 wholly covered sessions, eight partially covered and 206 wholly unknown. The holdout had been examined before.
+
+## Case verdicts
+
+| Case | Independent adjudication |
+|---|---|
+| PAPER-REST, simultaneous, and lower-resting | Pass. At 1780476120001 the later short 03af6cf2ba0ebe52881d was blocked. With earlier entry 134408 the first target returned +34/58R. With 134403 it expired. Earlier standalone replay incorrectly credited an extra +15/90R in the target/target reproduction. |
+| PAPER-OPEN | Pass. First fill at row 24028 reserved the pair through the second activation. Actual exit at 05:00 NY returned +0.15625R. |
+| PAPER-FREE, pass, unselected mechanical, other instrument, future | Pass. The later 134450 short earns +15/90R when its slot is free. The earlier positive control earns +40/90R. Independent HTTP driver completed seven scenarios including concurrent submissions, retries, reversed submission and restart. Reads added zero journal, decision or paper-event records. |
+| AUDUSD 4f242f7001569256d0fa | Pass. Reopened at 1790067240. Stored 71080 / 71050 / 71160 remained unfilled against minimum ask 71100. No operator marker on M3/M15. Mechanical entry 71124 filled on row 83035. |
+| GBPUSD 4697798064b568e4d124 | Pass. Reopened at 1780472340. Stored 134540 / 134475 / 134580 produced the locked ask fill at 1780472411727, target at 1780472600394 and +40/65R. Mechanical comparison used its own later fill and −0.642857R. |
+| Browser | Independent Playwright save and fresh-browser journal review phases each passed both cases. All price/marker/status snapshots and write counts equaled the operator capture. The six PNGs have equal dimensions; their largest decoded channel difference is 1 on a 0–255 scale. PNG bytes differ. This has no price or return effect. |
+| FIXTURE-CLEAR / BLACKOUT / UNKNOWN / REVISION | Fixture readbacks show a complete clear, both inclusive boundaries, cancellation, rewind, and unknown without a pinned schedule. Synthetic wiring evidence has no historical P&L. |
+| December 1, December 2, December 3 | Pass. The previously locked missing week, clear before the late-reported Bailey speech and both AUD GDP exclusion boundaries match. A later replacement identifying the December 2 speech did not leak into 09:45 UTC. |
+| January 15 | GBP GDP blocked 07:03 and 07:30 UTC. AUD passed at those cutoffs, and both cleared at 07:33. |
+| June 12 supplied directions | All three matching baseline directions had zero orders. Strict GBP short included two news-blackout candidates and later bias/sweep blockers. AUD short failed bias or sweep; AUD long failed sweep or reaction. The preceding baseline AUD long volume failure is a separate workflow. Raw June 10 21:03:43 UTC XML SHA-256 8de882f37250d5558635f724335658cd1edafd74ae1dd0cd5f0f519997c373e7 corroborated the 06:00 UTC UK GDP release. |
+| V1 AUDUSD 766437cb803737321849 | The original 5.092-second time-exit disagreement remains unresolved. The published baseline covers on ask 65818 for −0.413333R, while the five-second interpretation has no resolved exit. Development only. |
+
+The independent schedule comparison covers twenty pair/time probes. Historical acquisition remains partial. Clearance describes the frozen vendor taxonomy; missing or unreadable historical intervals remain in the denominator. [Observed calendar cases](calendar-cases.json) · [Original expectations](blind-design.md) · [Quote lock](june3-lock.md) · [Manual lock](manual-lock.md) · [Historical probes](archive-lock.md) · [January GDP](january-lock.md) · [June reference](june12-lock.md)
+
+I found a reproducibility issue in the HTTP proof driver at the freeze: its default test host returned 400, and the unmounted path subsequently returned 404. The owner corrected the verifier to use an allowed host and the actual mounted research route. I independently ran the corrected driver against the frozen runtime and independent outputs. All eleven historical HTTP probes passed. No experiment results changed.
+
+**Verdicts** — Shared paper occupancy passed. Calendar wiring passed with partial historical coverage. Saved manual chart replay passed. Historical strict ran across the full schedule and generated zero qualifying trades; historical performance is unestimated. The frozen runtime and output receipts reproduced byte-for-byte. Review captures from the browser matched the semantic measurements.
