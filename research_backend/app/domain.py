@@ -115,10 +115,6 @@ def create_trade(plan:TradePlan)->dict:
     reference=plan.strategy_reference
     if reference:
         from . import strategy_plan
-        with transaction() as db:
-            existing=prior_strategy_save(db, reference, payload)
-        if existing:
-            return get_trade(existing)
         source=strategy_plan.resolve(reference)
         strategy_plan.validate_identity(plan, source)
     with transaction() as db:
@@ -314,7 +310,7 @@ def _package_files(t:dict,package_id:str,cutoff:str,signal,snapshot)->dict[str,b
     if any(event["at"]>cutoff for event in events):
         raise HTTPException(422,"Trade timeline extends beyond knowledge cutoff")
     pieces=[
-      '# TRADEFORGE · PRE-TRADE REVIEW',
+      '# TRADEFORGE Â· PRE-TRADE REVIEW',
       f'Package: {package_id} | Trade: {t["id"]} | Plan v{latest["version"]}',
       f'Knowledge cutoff (UTC): {cutoff}',
       '\n## Strict requirements',
@@ -326,7 +322,7 @@ def _package_files(t:dict,package_id:str,cutoff:str,signal,snapshot)->dict[str,b
     for key,value in plan.items():pieces.append(f'- **{key}**: {value}')
     pieces.extend(['\n## Deterministic risk calculation', '```json',json.dumps(risk,indent=2),'```',
       '\n## Event timeline (cutoff filtered)'])
-    for event in events:pieces.append(f'- {event["at"]}: {event["kind"]} — {event["payload"]}')
+    for event in events:pieces.append(f'- {event["at"]}: {event["kind"]} â€” {event["payload"]}')
     pieces.extend(['\n## Evidence limitations','- No historical analog dataset is included unless explicitly provided.','- No future price or realized trade outcome is included.',
       '- Broker-specific execution cost and pip value have not been independently verified.'])
     template=ReviewV1(schema_version=1, package_id=package_id, trade_decision_id=t['id'],
@@ -491,10 +487,10 @@ def store_review(data,original):
 
 
 def _render_journal(entries:list[dict])->str:
-    parts=['# Forex Intraday Trading — Master Learning Journal','',
+    parts=['# Forex Intraday Trading â€” Master Learning Journal','',
        '> Append-only logical record in SQLite. This Markdown file is an atomically regenerated materialized view.','']
     for e in entries:
-        parts.extend([f'## {e["id"]} · {e["title"]}',f'*{e["created_at"]}*','',e['content'],''])
+        parts.extend([f'## {e["id"]} Â· {e["title"]}',f'*{e["created_at"]}*','',e['content'],''])
         if e.get('signal_reference'):
             link = e['signal_reference']
             parts.extend([f'Signal evidence: {link["event_key"]} ({link["status"]})', ''])

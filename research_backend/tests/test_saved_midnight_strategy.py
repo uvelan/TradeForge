@@ -83,3 +83,19 @@ def test_frozen_capability_and_variant_isolation(client, tmp_path, monkeypatch):
             assert db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == count
         with pytest.raises(sqlite3.IntegrityError):
             db.execute("UPDATE strategy_midnight_runs SET id=id WHERE id=?",(run["run_id"],))
+
+
+def test_inspection_opens_when_a_later_blocker_is_known():
+    from research_backend.app.strategy_midnight_runs import bind_cases
+
+    run = dict(strategy_id="ST-test", run_id="saved", version=1, input_pin={"id": "inputs"},
+               symbol="AUDUSD", day="2026-01-16", variant="strict")
+    armed = {"at": 1768549500, "state": "armed"}
+    invalidated = {"at": 1768549680, "state": "invalidated", "reason": "ARM_EXTREME_BREACHED"}
+    case = dict(id="8afa11a2c642de6501f7", arm=armed["at"], events=[armed])
+    bind_cases([case], run)
+    assert case["inspect_at"] == armed["at"]
+    case.update(first_blocker=invalidated["reason"], events=[armed, invalidated])
+    bind_cases([case], run)
+    assert case["inspect_at"] == invalidated["at"]
+    assert "&at=1768549680&" in case["strategy_replay"]

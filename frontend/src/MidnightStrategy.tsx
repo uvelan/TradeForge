@@ -7,7 +7,7 @@ import {MidnightCalendarEvidence,type CalendarEvidence} from './MidnightCalendar
 
 type Variant=MidnightDefinition['variant'];
 export type StrategyCase={
-  id:string;branch:string;arm:number;decision?:number;strategy_replay?:string;
+  id:string;branch:string;arm:number;decision?:number;inspect_at?:number;strategy_replay?:string;
   first_blocker?:string|null; events:{at:number;state:string;reason?:string}[];
   gates?:Record<string,string>;steps?:Record<string,string>;context:Record<string,number>;
   scan_quote?:{spread:number;age_ms:number};bias_bars?:{c:number;t:number}[];
@@ -26,16 +26,21 @@ type DecisionFrame={cutoff:number;feed:string;coverage:{first_missing:number|nul
 const variants={strict:'Owner strict',baseline:'Chart baseline'};
 const scale=(n:number)=> (n/100000).toFixed(5);
 const clock=(t:number,zone:string)=>new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(t*1000);
-const gap=(g:Gap)=>scale(g.lo)+' â€“ '+scale(g.hi);
+function inspectionTime(c:StrategyCase){
+  const blocker=c.first_blocker&&c.events.find(e=>e.reason===c.first_blocker);
+  return c.inspect_at??c.decision??(blocker?blocker.at:c.arm);
+}
+const inputLabel=(kind:string)=>kind==='fixture'?'Synthetic fixture':'Historical quotes';
+const gap=(g:Gap)=>scale(g.lo)+' – '+scale(g.hi);
 const fmt=(s:string)=>s.replaceAll('_',' ');
 const draftPath=(ref:StrategyPlanReference)=>'/midnight-strategy-plan/draft?'+new URLSearchParams({run_id:ref.run_id,case_id:ref.case_id,at:String(ref.at)});
 type Draft={plan:Plan;strategy_evidence:StrategyPlanEvidence};
 
 export function StrategyPlanSource({evidence,operator}:{evidence:StrategyPlanEvidence;operator?:Plan}){
   return <section className="strategy-origin" aria-label="Strategy plan evidence">
-    <h3>Original strategy levels</h3><p>{variants[evidence.variant]} Â· v{evidence.version} Â· {evidence.case_id}</p>
-    <p>Entry {scale(evidence.entry)} Â· Stop {scale(evidence.stop)} Â· Target {scale(evidence.target)} Â· {evidence.planned_R.toFixed(3)}R</p>
-    {operator&&<p>Saved operator levels Â· Entry {operator.entry} Â· Stop {operator.stop} Â· Target {operator.target}</p>}
+    <h3>Original strategy levels</h3><p>{inputLabel(evidence.input_kind)} · {variants[evidence.variant]} · v{evidence.version} · {evidence.case_id}</p>
+    <p>Entry {scale(evidence.entry)} · Stop {scale(evidence.stop)} · Target {scale(evidence.target)} · {evidence.planned_R.toFixed(3)}R</p>
+    {operator&&<p>Saved operator levels · Entry {operator.entry} · Stop {operator.stop} · Target {operator.target}</p>}
     <a href={evidence.replay}>Reopen strategy decision candle</a>
   </section>;
 }
@@ -48,7 +53,7 @@ export function StrategyDraftSource({reference}:{reference:StrategyPlanReference
     api.get<Draft>(path).then(x=>{if(live)setEvidence(x.strategy_evidence);}).catch(e=>{if(live)setError(e.message);});
     return()=>{live=false;};
   },[path]);
-  return evidence?<StrategyPlanSource evidence={evidence}/>:<p role="status">{error||'Loading original strategy levelsâ€¦'}</p>;
+  return evidence?<StrategyPlanSource evidence={evidence}/>:<p role="status">{error||'Loading original strategy levels…'}</p>;
 }
 
 export function MidnightStrategyEditor({definition,record,busy,onChange,onSave}:{
@@ -64,17 +69,17 @@ export function MidnightStrategyEditor({definition,record,busy,onChange,onSave}:
     <fieldset className="strategy-edit-fields" disabled={busy||record?.status==='ARCHIVED'}>
       <div className="strategy-fields"><label>Strategy name<input maxLength={100} value={definition.name} onChange={e=>onChange({...definition,name:e.target.value})}/></label>
         <label>Workflow<select value={definition.variant} onChange={e=>change({variant:e.target.value as Variant})}>
-          <option value="strict">Owner strict Â· structural target</option><option value="baseline">Chart baseline Â· fixed 2R</option>
+          <option value="strict">Owner strict · structural target</option><option value="baseline">Chart baseline · fixed 2R</option>
         </select></label>
         <label>Calendar input<select value={definition.calendar_mode} onChange={e=>change({calendar_mode:e.target.value as MidnightDefinition['calendar_mode']})}>
           <option value="archived">Archived calendar</option><option value="absent">Absent-calendar control</option>
         </select></label></div>
-      <p>New York midnight anchor Â· 02:00â€“05:00 NY Â· H1 bias Â· M15 context Â· M3 trigger</p>
+      <p>New York midnight anchor · 02:00–05:00 NY · H1 bias · M15 context · M3 trigger</p>
       <p>{definition.variant==='strict'?'Structural stop and nearest eligible opposing target.':'Frozen structural stop and fixed 2R target.'}</p>
       {definition.effective_configuration&&<details><summary>Frozen settings and input identity</summary>
         <pre>{JSON.stringify({method:definition.method,configuration:definition.effective_configuration,inputs:definition.input_pin},null,2)}</pre></details>}
       <div className="strategy-actions"><button className="btn btn-primary" type="button" onClick={onSave}>{record?'Save revision':'Save strategy'}</button>
-        {record&&<span>Saved v{record.version} Â· {variants[(record.definition as MidnightDefinition).variant]}</span>}</div>
+        {record&&<span>Saved v{record.version} · {variants[(record.definition as MidnightDefinition).variant]}</span>}</div>
     </fieldset>
   </section>;
 }
@@ -83,32 +88,32 @@ export function MidnightStrategyChecks({decision:c}:{decision:StrategyCase}){
   const gate=c.gates??{},steps=c.steps??{};
   const first=c.first_blocker??c.events.find(e=>e.reason)?.reason;
   const list=[
-    ['Calendar',gate.calendar],['Fresh spread',gate.spread,c.scan_quote&&c.scan_quote.spread+' points Â· '+c.scan_quote.age_ms+' ms old'],
-    ['Session references',steps.context,Object.entries(c.context).map(([k,v])=>fmt(k)+' '+scale(v)).join(' Â· ')],
-    ['Completed H1 bias',gate.bias,c.bias_bars?.map(b=>scale(b.c)).join(' â†’ ')],
-    ['Pre-trigger hypothesis',steps.hypothesis,c.hypothesis&&[c.hypothesis.bias,c.hypothesis.level,c.hypothesis.price!=null?scale(c.hypothesis.price):null].filter(Boolean).join(' Â· ')],
-    ['Sweep and reclaim',gate.sweep,c.sweep&&[scale(c.sweep.extreme),c.sweep.reclaimed?'reclaimed':'not reclaimed'].join(' Â· ')],
+    ['Calendar',gate.calendar],['Fresh spread',gate.spread,c.scan_quote&&c.scan_quote.spread+' points · '+c.scan_quote.age_ms+' ms old'],
+    ['Session references',steps.context,Object.entries(c.context).map(([k,v])=>fmt(k)+' '+scale(v)).join(' · ')],
+    ['Completed H1 bias',gate.bias,c.bias_bars?.map(b=>scale(b.c)).join(' → ')],
+    ['Pre-trigger hypothesis',steps.hypothesis,c.hypothesis&&[c.hypothesis.bias,c.hypothesis.level,c.hypothesis.price!=null?scale(c.hypothesis.price):null].filter(Boolean).join(' · ')],
+    ['Sweep and reclaim',gate.sweep,c.sweep&&[scale(c.sweep.extreme),c.sweep.reclaimed?'reclaimed':'not reclaimed'].join(' · ')],
     ['Directional M15 reaction',gate.reaction,c.reaction&&gap(c.reaction)],
     ['M3 structure break',steps.mss,c.mss&&('Broke '+scale(c.mss.broken))],
-    ['Tick volume',steps.volume,c.volume&&c.volume.value+' ticks Â· median '+(c.volume.median??'unavailable')],
-    ['Displacement',steps.displacement,c.impulse&&c.impulse.body+' points Â· median '+c.impulse.median_body],
+    ['Tick volume',steps.volume,c.volume&&c.volume.value+' ticks · median '+(c.volume.median??'unavailable')],
+    ['Displacement',steps.displacement,c.impulse&&c.impulse.body+' points · median '+c.impulse.median_body],
     ['Distinct M3 gap',steps.entry_gap,c.entry_gap&&gap(c.entry_gap)],
     ['Proposed limit',steps.plan,c.plan&&scale(c.plan.entry)],
     ['Thesis invalidation',undefined,c.hypothesis?.stand_aside],
     ['Protective stop',undefined,c.plan&&scale(c.plan.stop)],
-    ['Target',undefined,c.plan?.target!=null&&scale(c.plan.target)+' Â· '+fmt(c.plan.target_source??'fixed 2R')],
+    ['Target',undefined,c.plan?.target!=null&&scale(c.plan.target)+' · '+fmt(c.plan.target_source??'fixed 2R')],
     ['Reward / risk',undefined,c.plan?.planned_R!=null&&c.plan.planned_R.toFixed(4)+'R'],
-    ['Sizing',steps.size,c.plan?.size&&c.plan.size.units+' units Â· USD '+c.plan.size.risk_usd],
+    ['Sizing',steps.size,c.plan?.size&&c.plan.size.units+' units · USD '+c.plan.size.risk_usd],
     ['Management',steps.management],['Execution',c.events.at(-1)?.state]
   ];
-  return <section aria-label="Strategy decision checks"><h3>{first?'First blocker Â· '+first:'Decision Â· '+(c.events.at(-1)?.state??'pending')}</h3>
+  return <section aria-label="Strategy decision checks"><h3>{first?'First blocker · '+first:'Decision · '+(c.events.at(-1)?.state??'pending')}</h3>
     <div className="table-scroll"><table><thead><tr><th>Check</th><th>Rule result</th><th>Cutoff evidence</th></tr></thead>
-      <tbody>{list.map(([label,status,detail])=><tr key={String(label)}><th scope="row">{label}</th><td>{status??'â€”'}</td><td>{detail||'â€”'}</td></tr>)}</tbody>
+      <tbody>{list.map(([label,status,detail])=><tr key={String(label)}><th scope="row">{label}</th><td>{status??'—'}</td><td>{detail||'—'}</td></tr>)}</tbody>
     </table></div></section>;
 }
 
 function Decision({path,run,candidate,onPlan}:{path:string;run:Run;candidate:StrategyCase;onPlan?:(p:Plan)=>void}){
-  const at=candidate.decision??candidate.arm;
+  const at=inspectionTime(candidate);
   const [frame,setFrame]=useState<DecisionFrame>(),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   useEffect(()=>{let live=true;
     api.get<DecisionFrame>(path+'/'+run.run_id+'/replay?at='+at+'&case='+candidate.id)
@@ -116,22 +121,24 @@ function Decision({path,run,candidate,onPlan}:{path:string;run:Run;candidate:Str
     return()=>{live=false;};
   },[path,run.run_id,at,candidate.id]);
   const c=frame?.cases.find(x=>x.id===candidate.id);
+  const replay=candidate.strategy_replay?new URL(candidate.strategy_replay,location.origin):undefined;
+  replay?.searchParams.set('at',String(at));
   async function draft(){
     if(!onPlan)return;setBusy(true);setError('');
     try{onPlan((await api.get<Draft>(draftPath({run_id:run.run_id,case_id:candidate.id,at}))).plan);}
     catch(e){setError((e as Error).message);}finally{setBusy(false);}
   }
-  return <div className="strategy-block" aria-label="Inspected strategy decision">
-    <div className="strategy-heading"><h3>{candidate.branch.toUpperCase()} Â· {clock(at,'America/New_York')} NY Â· {clock(at,'Asia/Kolkata')} IST</h3>
-      {candidate.strategy_replay&&<a href={candidate.strategy_replay}>Open decision candle in Market Terminal</a>}</div>
+  return <section className="strategy-block" aria-label="Inspected strategy decision">
+    <div className="strategy-heading"><h3>{candidate.branch.toUpperCase()} · {clock(at,'America/New_York')} NY · {clock(at,'Asia/Kolkata')} IST</h3>
+      {replay&&<a href={replay.pathname+replay.search}>Open decision candle in Market Terminal</a>}</div>
     {error&&<Notice tone="red">{error}</Notice>}
-    {c&&frame?<><p>{frame.feed} Â· {frame.coverage.first_missing==null?'Continuous coverage to cutoff':'Missing coverage at '+clock(frame.coverage.first_missing,'America/New_York')+' NY'} Â· bid/ask spread Â· 1 ms activation Â· zero modeled commission and extra slippage</p>
+    {c&&frame?<><p>{frame.feed} · {frame.coverage.first_missing==null?'Continuous coverage to cutoff':'Missing coverage at '+clock(frame.coverage.first_missing,'America/New_York')+' NY'} · bid/ask spread · 1 ms activation · zero modeled commission and extra slippage</p>
       {run.variant==='strict'&&<MidnightCalendarEvidence status={c.calendar_evidence??frame.calendar_status} label="Decision calendar"/>}
       <MidnightStrategyChecks decision={c}/>
       {onPlan&&c.decision===at&&c.events.some(e=>e.state==='qualified')&&<button className="btn btn-primary" disabled={busy} onClick={()=>void draft()}>Create Trade Plan</button>}
-      <details><summary>Run and case identity</summary><p>Strategy v{run.version} Â· {run.authority}</p><code>{run.run_id}</code><p>Case {c.id} Â· cutoff {at}</p></details>
-    </>:!error&&<p role="status">Loading decision candleâ€¦</p>}
-  </div>;
+      <details><summary>Run and case identity</summary><p>Strategy v{run.version} · {run.authority}</p><code>{run.run_id}</code><p>Case {c.id} · cutoff {at}</p></details>
+    </>:!error&&<p role="status">Loading decision candle…</p>}
+  </section>;
 }
 
 export function MidnightStrategyEvaluation({record,onPlan}:{record:RecordVersion<MidnightDefinition>;onPlan?:(p:Plan)=>void}){
@@ -150,16 +157,16 @@ export function MidnightStrategyEvaluation({record,onPlan}:{record:RecordVersion
   }
   const c=run?.cases.find(x=>x.id===selected);
   return <section className="card strategy-block" aria-label="Midnight strategy evaluation">
-    <div className="strategy-heading"><h2>Evaluate saved strategy</h2><span>v{record.version} Â· {variants[record.definition.variant]}</span></div>
+    <div className="strategy-heading"><h2>Evaluate saved strategy</h2><span>v{record.version} · {variants[record.definition.variant]}</span></div>
     <div className="strategy-fields"><label>Run instrument<select value={pair} onChange={e=>setPair(e.target.value)}><option>GBPUSD</option><option>AUDUSD</option></select></label>
       <label>New York session<input type="date" min="2025-12-01" max="2026-11-30" value={day} onChange={e=>setDay(e.target.value)}/></label>
       <button className="btn btn-primary" disabled={busy||!day} onClick={()=>void evaluate()}>Run saved strategy</button></div>
-    {error&&<Notice tone="red">{error}</Notice>}{busy&&<p role="status">Loading strategy runâ€¦</p>}
+    {error&&<Notice tone="red">{error}</Notice>}{busy&&<p role="status">Loading strategy run…</p>}
     {sessions.length>0&&<label>Saved runs<select value={run?.run_id??''} disabled={busy} onChange={e=>{if(e.target.value)void evaluate(e.target.value);}}>
-      <option value="">Choose a run</option>{sessions.map(r=><option value={r.run_id} key={r.run_id}>{r.day} Â· {r.symbol} Â· {r.run_id.slice(0,12)}</option>)}</select></label>}
-    {run&&<><h3>{run.symbol} Â· {run.day} Â· {run.cases.length} candidates</h3>
+      <option value="">Choose a run</option>{sessions.map(r=><option value={r.run_id} key={r.run_id}>{r.day} · {r.symbol} · {r.run_id.slice(0,12)}</option>)}</select></label>}
+    {run&&<><h3>{run.symbol} · {run.day} · {run.cases.length} candidates</h3><p>{inputLabel(run.input_kind)} · {run.authority}</p>
       {run.cases.length>0?<label>Inspect decision<select value={selected} onChange={e=>select(e.target.value)}>
-        {run.cases.map(item=><option key={item.id} value={item.id}>{clock(item.decision??item.arm,'America/New_York')} NY Â· {item.branch} Â· {item.id}</option>)}</select></label>:<p>No candidates in this session.</p>}
+        {run.cases.map(item=><option key={item.id} value={item.id}>{clock(inspectionTime(item),'America/New_York')} NY · {item.branch} · {item.id}</option>)}</select></label>:<p>No candidates in this session.</p>}
       {c&&<Decision key={run.run_id+c.id} path={path} run={run} candidate={c} onPlan={onPlan}/>}</>}
   </section>;
 }

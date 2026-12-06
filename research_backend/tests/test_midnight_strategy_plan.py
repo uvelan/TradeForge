@@ -1,10 +1,14 @@
 """Acceptance for the saved strategy handoff to the existing Trade Plan form and journal."""
+import base64
 from concurrent.futures import ThreadPoolExecutor
 import json
 import sqlite3
 from urllib.parse import parse_qs, urlsplit
 
+import pytest
+
 from research_backend.app import db
+from research_backend.tests.test_chart_snapshot_lanes import png_bytes
 from scripts.midnight_strategy_fixture import write_fixture
 
 BASE = "/api/strategies/v1"
@@ -19,7 +23,8 @@ def counts():
                 ("trades", "plan_versions", "plan_paper_events", "midnight_operator_decisions", "journal_entries")}
 
 
-def test_qualified_fixture_draft_save_retry_and_reopen(client, tmp_path, monkeypatch):
+@pytest.fixture
+def saved_fixture(client, tmp_path, monkeypatch):
     manifest = write_fixture(tmp_path / "quotes")
     monkeypatch.setenv("TRADEFORGE_MIDNIGHT_STRATEGY_MANIFEST", str(manifest))
     monkeypatch.setenv("TRADEFORGE_MIDNIGHT_QUOTES", str(manifest.parent))
@@ -27,6 +32,11 @@ def test_qualified_fixture_draft_save_retry_and_reopen(client, tmp_path, monkeyp
     saved = client.post(BASE, json=definition).json()
     path = f'{BASE}/{saved["strategy_id"]}/midnight-runs'
     request = {"version": 1, "day": "2026-06-08", "symbol": "GBPUSD"}
+    return saved, path, request
+
+
+def test_qualified_fixture_draft_save_retry_and_reopen(client, saved_fixture):
+    saved, path, request = saved_fixture
     before = counts()
     run = client.post(path, json=request).json()
     assert run["input_kind"] == "fixture"
@@ -89,3 +99,38 @@ def test_upgrade_preserves_old_plan_foreign_keys_and_supports_aud(tmp_path, monk
     assert aud["symbol"] == "AUDUSD" and "strategy_reference" not in aud["plan"]
     with db.transaction() as conn:
         assert list(conn.execute("PRAGMA foreign_key_check")) == []
+
+@pytest.mark.parametrize("operation", ["create", "revise"])
+def test_strategy_plan_rejects_unbound_attachments(client, saved_fixture, operation):
+    _, path, request = saved_fixture
+    run = client.post(path, json=request).json()
+    ref = {"run_id": run["run_id"], "case_id": CASE, "at": CUTOFF}
+    plan = client.get(DRAFT, params=ref).json()["plan"]
+    endpoint = "/api/trades"
+    if operation == "revise":
+        trade = client.post(endpoint, json=plan).json()
+        endpoint += "/" + trade["id"] + "/revisions?expected_version=1"
+        # Revision provenance comes from the stored origin, even if the request omits it.
+        plan.pop("strategy_reference")
+
+    before = counts()
+    for cutoff in (CUTOFF + 180, CUTOFF, None):
+        capture = client.post("/api/chart-snapshots", json={
+            "symbol": "GBPUSD", "timeframe": "M3", "source": "MT5_SAVED", "cutoff": cutoff,
+            "png": base64.b64encode(png_bytes()).decode(),
+        })
+        assert capture.status_code == 201, capture.text
+        response = client.post(endpoint, json=plan | {"snapshot_id": capture.json()["id"]})
+        assert response.status_code == 422, response.text
+        assert "saved Midnight run" in response.json()["detail"]
+
+    signal = {"event_key": "c" * 64, "status": "SMT_CONFIRMED"}
+    with db.transaction() as conn:
+        payload = signal | {"provenance": {"timeframe": "M3", "primary": {"symbol": "GBPUSD"},
+                                           "comparison": {"symbol": "AUDUSD"}}}
+        conn.execute("INSERT INTO smt_event_history VALUES (?,?,?,?,?)",
+                     (signal["event_key"], "external", signal["status"], CUTOFF + 180, json.dumps(payload)))
+    response = client.post(endpoint, json=plan | {"signal_reference": signal})
+    assert response.status_code == 422
+    assert "saved Midnight run" in response.json()["detail"]
+    assert counts() == before

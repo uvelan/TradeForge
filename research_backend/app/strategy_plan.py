@@ -21,6 +21,10 @@ def resolve(reference: StrategyPlanReference) -> dict:
 
 
 def validate_identity(plan: TradePlan, evidence: dict) -> None:
+    # Generic chart captures and SMT records do not bind their source partitions or
+    # observation availability to this saved strategy run, even when the times agree.
+    if plan.snapshot_id is not None or plan.signal_reference is not None:
+        raise HTTPException(422, "The attachment has no verified source and cutoff for this saved Midnight run")
     direction = "BUY" if evidence["direction"] == "long" else "SELL"
     expected_cutoff = datetime.fromtimestamp(evidence["at"], UTC).isoformat().replace("+00:00", "Z")
     if plan.knowledge_cutoff_utc != expected_cutoff:
@@ -38,8 +42,8 @@ def draft(reference: StrategyPlanReference) -> dict:
     cutoff = datetime.fromtimestamp(reference.at, UTC).isoformat().replace("+00:00", "Z")
     plan = TradePlan(
         symbol=source["symbol"], direction="SELL" if source["direction"] == "short" else "BUY",
-        strategy=f"Midnight FVG · {variant_name}", session="LONDON", timeframe="M3",
-        context=f'{source["symbol"]} · New York session {source["day"]} · {source["input_kind"]}',
+        strategy=f"Midnight FVG Â· {variant_name}", session="LONDON", timeframe="M3",
+        context=f'{source["symbol"]} Â· New York session {source["day"]} Â· {source["input_kind"]}',
         observation=f'Qualified {source["direction"]} case at {cutoff}.',
         evidence=f'Frozen decision {reference.case_id} in saved strategy run {reference.run_id}.',
         hypothesis=f'The {source["direction"]} setup remains valid until its thesis invalidates.',

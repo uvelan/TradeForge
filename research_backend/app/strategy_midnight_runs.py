@@ -62,7 +62,7 @@ def saved_midnight_run(strategy_id, run_id):
             WHERE r.id=? AND v.strategy_id=?""", (run_id, strategy_id)).fetchone()
     if row is None:
         raise HTTPException(404, "Saved Midnight run not found")
-    return json.loads(row[0])
+    return with_locators(json.loads(row[0]))
 
 
 def locator(run, case_id, at):
@@ -74,7 +74,14 @@ def locator(run, case_id, at):
 def bind_cases(cases, run):
     for c in cases:
         c["strategy_run_id"] = run["run_id"]
-        c["strategy_replay"] = locator(run, c["id"], c.get("decision", c["arm"]))
+        failure = next((e["at"] for e in c["events"] if e.get("reason") == c.get("first_blocker") and e.get("reason")), None)
+        c["inspect_at"] = c.get("decision") or failure or c["arm"]
+        c["strategy_replay"] = locator(run, c["id"], c["inspect_at"])
+
+
+def with_locators(run):
+    bind_cases(run["cases"], run)
+    return run
 
 
 def evaluate_at(market, symbol, day, variant, at, calendar):
@@ -103,7 +110,7 @@ def create_run(strategy_id: str, body: SessionInput):
     with transaction() as db:
         cached = db.execute("SELECT payload FROM strategy_midnight_runs WHERE id=?", (run["run_id"],)).fetchone()
     if cached:
-        return json.loads(cached[0])
+        return with_locators(json.loads(cached[0]))
     market, calendar = sources(d, body.symbol)
     summary, cases = evaluate_at(market, body.symbol, body.day, d["variant"], stamp(body.day, 5) + 60, calendar)
     enrich([summary], cases, RULES, calendar, d["input_pin"])

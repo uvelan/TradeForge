@@ -15,6 +15,7 @@ type Case={id:string;branch:string;arm:number;decision?:number;zone?:Zone;entry_
   context:Record<string,number>;gates?:Record<string,string>;hypothesis?:unknown;plan?:Plan;events:Event[];
   operator?:{kind:string;journal_id:string;plan?:Plan&{level_source?:string}};operator_events?:Event[];operator_error?:string};
 type Frame={start:number;end:number;cutoff:number;candles:Candle[];cases:Case[];coverage:{midnight:number|null;first_missing:number|null;zones:Zone[]};
+  strategy_run_id?:string;strategy_id?:string;version?:number;run?:{id:string};symbol?:string;day?:string;variant?:string;input_kind?:string;
   feed:string;partition:string;availability:string;calendar:string;calendar_status:CalendarEvidence};
 // Owner-provided drawings for post-session comparison only. Never sent to the evaluator.
 const referenceMarks=[
@@ -38,7 +39,7 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
   const [selected,setSelected]=useState(initial.get('case')??'');
   const [run,setRun]=useState(initial.get('run')??'');
   const [runs,setRuns]=useState<{id:string;label:string}[]>([]);
-  useEffect(()=>{api.get<{id:string;label:string}[]>('/midnight/runs').then(setRuns).catch(()=>{});},[]);
+  useEffect(()=>{if(!bound)api.get<{id:string;label:string}[]>('/midnight/runs').then(setRuns).catch(()=>{});},[bound]);
   const [tf,setTf]=useState(initial.get('tf')==='15'?'15':'3');
   const [reference,setReference]=useState('');
   const [show,setShow]=useState(true),[revision,refresh]=useState(0);
@@ -49,9 +50,14 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
   const [equity,setEquity]=useState('10000'),[risk,setRisk]=useState('0.5');
   const path='/midnight/'+[pair,day,variant].map(encodeURIComponent).join('/');
   const boundPath='/strategies/v1/'+encodeURIComponent(strategy??'')+'/midnight-runs/'+encodeURIComponent(strategyRun??'')+'/replay';
-  const query=bound?boundPath+'?frame_minutes='+tf+(at===undefined?'':'&at='+at):path+'?frame_minutes='+tf+(at===undefined?'':'&at='+at)+(run?'&run='+encodeURIComponent(run):'');
-  useEffect(()=>{let current=true; api.get<Frame>(query).then(data=>{if(current)setLoaded({key:query,data});})
-    .catch(e=>{if(current)setLoaded({key:query,error:e.message});});return()=>{current=false;};},[query,revision]);
+  const query=bound?boundPath+'?frame_minutes='+tf+(at===undefined?'':'&at='+at)+(selected?'&case='+encodeURIComponent(selected):''):path+'?frame_minutes='+tf+(at===undefined?'':'&at='+at)+(run?'&run='+encodeURIComponent(run):'');
+  useEffect(()=>{let current=true; api.get<Frame>(query).then(data=>{if(!current)return;
+    if(bound&&(data.strategy_id!==strategy||data.strategy_run_id!==strategyRun||String(data.version)!==version||
+      data.run?.id!==run||data.symbol!==pair||data.day!==day||data.variant!==variant)){
+      setLoaded({key:query,error:'The saved run does not match this replay link.'});return;
+    }
+    setLoaded({key:query,data});})
+    .catch(e=>{if(current)setLoaded({key:query,error:e.message});});return()=>{current=false;};},[query,revision,bound,strategy,strategyRun,version,run,pair,day,variant]);
   const current=loaded?.key===query;
   const previous=!bound&&loaded?.key.split('?')[0]===path && (new URLSearchParams(loaded.key.split('?')[1]).get('run')??'')===run?loaded.data:undefined;
   const frame=current?loaded?.data:previous&&at!==undefined?{...previous,cutoff:at,
@@ -126,11 +132,11 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
   }
   const ready=c?.decision===cutoff&&c?.events.some(e=>e.state==='qualified');
   return <section className="midnight-replay terminal-suite" aria-label="Midnight FVG replay" data-ready={Boolean(current&&frame)} data-cutoff={frame?.cutoff}>
-    <header className="terminal-suite-header"><h1>Midnight FVG</h1><button className="small-tool" onClick={onClose}>Return to workspace chart</button></header>
+    <header className="midnight-heading"><h1>Midnight FVG</h1><button className="small-tool" onClick={onClose}>Return to workspace chart</button></header>
     <div className="midnight-toolbar">{bound&&<p>Saved strategy v{version} · Historical simulation · Run <code>{strategyRun?.slice(0,12)}</code></p>}<label>Instrument<Select label="Replay instrument" disabled={bound} value={pair} options={['GBPUSD','AUDUSD']} onChange={p=>{reset();setPair(p);}}/></label>
     <label>NY session<input type="date" disabled={bound} value={day} min="2025-12-01" max="2026-11-30" onChange={e=>{reset();setDay(e.target.value);}}/></label>
     <label>Workflow<select disabled={bound} value={variant} onChange={e=>{reset();setVariant(e.target.value);}}><option value="strict">Owner strict · structural target</option><option value="baseline">Chart baseline · 2R</option></select></label>
-    <label>Research inputs<select aria-label="Research inputs" disabled={bound} value={run} onChange={e=>{setSelected('');setManual(null);setRun(e.target.value);}}><option value="">Original v1 · no calendar</option>{runs.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select></label>
+    {bound?<label>Research inputs<output>{frame?.input_kind==='fixture'?'Fixture':'Pinned inputs'} · {run.slice(0,12)}</output></label>:<label>Research inputs<select aria-label="Research inputs" value={run} onChange={e=>{setSelected('');setManual(null);setRun(e.target.value);}}><option value="">Original v1 · no calendar</option>{runs.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select></label>}
     <label>Timeframe<Select label="Replay timeframe" value={tf} options={['3','15']} onChange={setTf}/></label>
     <button className="small-tool" aria-pressed={show} onClick={()=>setShow(x=>!x)}>Evidence overlays</button></div>
     {loaded?.key===query&&loaded.error?<p role="alert">{loaded.error}</p>:!frame?<p role="status">Loading pinned quotes…</p>:<>

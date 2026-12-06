@@ -106,6 +106,13 @@ function App(){
   }
   const [reviewPlan,setReviewPlan]=useState("");
   const [planLocation,setPlanLocation]=useState<{id:string;version?:number}>();
+  useEffect(()=>{
+    const query=new URLSearchParams(location.search);
+    const id=query.get('plan'), version=Number(query.get('plan_version'));
+    if(!query.has('midnight')&&id&&/^[A-Za-z0-9_-]{1,100}$/.test(id)&&Number.isSafeInteger(version)&&version>0){
+      setPlanLocation({id,version});setSection('plans');
+    }
+  },[]);
   const [journalLocation,setJournalLocation]=useState<JournalEntry>();
   const [dataLocation,setDataLocation]=useState<Dataset>();
   const [chartLocation,setChartLocation]=useState<ChartLocation>();
@@ -1269,7 +1276,7 @@ function Planner({refresh,incoming,onConsume,onReview,initialLocation,onLesson,o
         aria-pressed={step===index} onClick={()=>setStep(index)}>{label}</button>)}</div>
     {plan.strategy_reference&&<StrategyDraftSource reference={plan.strategy_reference}/>}
     <section hidden={guided&&step!==0}>
-    <div className="form-subtitle">Market parameters</div><div className="form-grid three"><label className="field"><span>Instrument</span><Select value={plan.symbol} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('symbol',v as SymbolName)} options={plan.strategy_reference?[plan.symbol]:['EURUSD','GBPUSD','USDJPY','XAUUSD']}/></label><label className="field"><span>Direction</span><Select value={plan.direction} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('direction',v as 'BUY'|'SELL')} options={['BUY','SELL']}/></label><label className="field"><span>Timeframe</span><Select value={plan.timeframe} onChange={v=>modify('timeframe',v as Timeframe)} options={['M1','M3','M5','M15','M30','H1','H4','D1']}/></label></div>
+    <div className="form-subtitle">Market parameters</div><div className="form-grid three"><label className="field"><span>Instrument</span><Select value={plan.symbol} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('symbol',v as SymbolName)} options={plan.strategy_reference?[plan.symbol]:['EURUSD','GBPUSD','USDJPY','XAUUSD']}/></label><label className="field"><span>Direction</span><Select value={plan.direction} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('direction',v as 'BUY'|'SELL')} options={['BUY','SELL']}/></label><label className="field"><span>Timeframe</span><Select value={plan.timeframe} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('timeframe',v as Timeframe)} options={['M1','M3','M5','M15','M30','H1','H4','D1']}/></label></div>
     <div className="form-grid"><TextField label="Strategy / model" value={plan.strategy} onChange={v=>modify('strategy',v)}/><label className="field"><span>Session</span><Select value={plan.session} onChange={v=>modify('session',v as Plan['session'])} options={['ASIA','LONDON','NEW_YORK','OTHER']}/></label></div>
     {plan.snapshot_id&&<p><a href={`/research/api/chart-snapshots/${plan.snapshot_id}/image`} target="_blank" rel="noreferrer">Open linked chart capture</a>
       <button className="text-button" onClick={()=>modify('snapshot_id',undefined)}>Remove chart capture</button></p>}
