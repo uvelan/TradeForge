@@ -9,6 +9,7 @@ export default defineConfig({
   projects:[
     {name:'historical',testMatch:['historical.spec.ts','coverage.spec.ts'],use:{baseURL:process.env.MIDNIGHT_BROWSER_URL}},
     {name:'fixture',testMatch:'fixture.spec.ts',use:{baseURL:process.env.MIDNIGHT_FIXTURE_BROWSER_URL}},
+    {name:'history',testMatch:'history.spec.ts',use:{baseURL:process.env.MIDNIGHT_BROWSER_URL}},
     {name:'relocated',testMatch:'relocated.spec.ts',use:{baseURL:process.env.MIDNIGHT_BROWSER_URL}},
     {name:'unrecognized',testMatch:'fixture.spec.ts',use:{baseURL:process.env.MIDNIGHT_FIXTURE_BROWSER_URL}},
     {name:'reopen',testMatch:'reopen.spec.ts',use:{baseURL:process.env.MIDNIGHT_FIXTURE_BROWSER_URL}},
