@@ -45,9 +45,11 @@ def source_inputs(mode, saved_pin=None):
     if saved_pin is not None:
         if not isinstance(saved_pin.get("id"), str):
             raise ValueError("Invalid saved input pin")
-        _, calendar = calendars.resolve_run(saved_pin["id"], directory, manifest_path())
-        if (calendar is None) != (mode == "absent"):
+        digest = saved_pin.get("calendar_sha256")
+        if (digest is None) != (mode == "absent"):
             raise ValueError("Calendar availability differs from the saved version")
+        if digest is not None:
+            calendar = calendars.pinned_calendar(directory, digest)
     elif mode == "archived":
         # A configured fixture directory may supply a single separately labelled calendar.
         path = directory / "ff-weekly.json"

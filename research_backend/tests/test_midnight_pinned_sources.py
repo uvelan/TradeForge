@@ -39,6 +39,9 @@ def test_rotated_calendar_after_restart(tmp_path, monkeypatch):
         draft = checked(client.get("/research/api/midnight-strategy-plan/draft",
                                    params=dict(case_id=case["id"], at=case["decision"], run_id=run["run_id"])))
         trade = checked(client.post("/research/api/trades", json=draft["plan"]))
+        (archive / "00-unrelated.json").write_bytes(b'{"schema":0}')
+        assert checked(open_locator(client, link)) == frame
+    (archive / "01-malformed.json").write_bytes(b'{')
     retained = archive / "retained-A.json"
     default.rename(retained)
     default.write_text(json.dumps(json.loads(original) | {"taxonomy": "Calendar B"}), encoding="utf-8")
@@ -56,6 +59,9 @@ def test_rotated_calendar_after_restart(tmp_path, monkeypatch):
         current_run = checked(client.post(route, json=query | {"version": 2}))
         assert current_run["input_pin"] == revised["definition"]["input_pin"]
         assert current_run["input_pin"]["calendar_sha256"] == calendars.sha(default.read_bytes())
+        retained.write_bytes(original + b"\n")
+        changed = open_locator(client, link)
+        assert changed.status_code == 409 and calendars.sha(original) in changed.json()["detail"]
         retained.unlink()
         unavailable = open_locator(client, link)
         assert unavailable.status_code == 409 and "pinned" in unavailable.json()["detail"].lower()
@@ -129,3 +135,34 @@ def test_old_path_derived_label_preserves_run_plan_and_url(client, tmp_path, mon
         records = conn.execute("SELECT payload FROM strategy_midnight_runs").fetchall()
         assert [json.loads(row[0]) for row in records] == [legacy]
 
+
+def test_calendar_selection_validates_only_authenticated_bytes(tmp_path, monkeypatch):
+    from research_backend.app import strategy_midnight as saved
+
+    original = (calendars.BUNDLED / "ff-weekly.json").read_bytes()
+    original_sha = calendars.sha(original)
+    default = tmp_path / "ff-weekly.json"
+    wrong_schema = b'{"schema":0}'
+    default.write_bytes(wrong_schema)
+    (tmp_path / "00-noise.json").write_bytes(b"[")
+    (tmp_path / "retained.json").write_bytes(original)
+    monkeypatch.setenv("TRADEFORGE_MIDNIGHT_CALENDARS", str(tmp_path))
+
+    # Schema validation still applies to a selected default and to matched archive bytes.
+    with pytest.raises(ValueError, match="Unknown calendar schema"):
+        saved.source_inputs("archived")
+    with pytest.raises(ValueError, match="Pinned calendar .* invalid: Unknown calendar schema"):
+        calendars.pinned_calendar(tmp_path, calendars.sha(wrong_schema))
+
+    quote_hash = calendars.sha(saved.manifest_path().read_bytes())
+    rule_hash = calendars.sha(calendars.RULES_PATH.read_bytes())
+    good = calendars.inputs(quote_hash, rule_hash, calendars.load_calendar(tmp_path / "retained.json"))
+    assert saved.source_inputs("archived", good)[1] == good
+    with pytest.raises(ValueError, match="full input pin"):
+        saved.source_inputs("archived", good | {"normalized_sha256": "0" * 64})
+    assert calendars.resolve_run(good["id"], tmp_path)[0] == good  # Legacy ID-only caller.
+    assert calendars.resolve_run(None, tmp_path) == (None, None)  # Original v1.
+    absent = calendars.inputs(quote_hash, rule_hash, None)
+    assert saved.source_inputs("absent", absent)[1:] == (absent, None)
+    assert calendars.resolve_run(absent["id"], tmp_path) == (absent, None)
+    assert original_sha == good["calendar_sha256"]

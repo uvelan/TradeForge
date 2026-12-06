@@ -185,7 +185,27 @@ def load_calendar(path):
 
 @lru_cache(maxsize=3)
 def _parse_calendar(raw):
-    return Calendar(json.loads(raw),sha(raw))
+    try:
+        return Calendar(json.loads(raw),sha(raw))
+    except (KeyError, TypeError, AttributeError, OverflowError) as error:
+        raise ValueError(f"Invalid calendar document: {error}") from error
+
+
+def pinned_calendar(directory, expected_sha):
+    """Select the archived bytes authenticated by the saved strategy version."""
+    if not isinstance(expected_sha, str) or len(expected_sha) != 64 or any(c not in "0123456789abcdef" for c in expected_sha):
+        raise ValueError("Invalid saved calendar SHA-256")
+    for path in sorted(Path(directory).glob("*.json")):
+        try:
+            raw = path.read_bytes()
+        except OSError:
+            continue
+        if sha(raw) == expected_sha:
+            try:
+                return _parse_calendar(raw)
+            except ValueError as error:
+                raise ValueError(f"Pinned calendar {expected_sha} is invalid: {error}") from error
+    raise ValueError(f"Pinned calendar {expected_sha} is unavailable or has changed")
 
 
 def evidence(calendar, currencies, when, minutes=30):
@@ -212,12 +232,17 @@ def inputs(quote_hash, rules_hash, calendar):
     return {"id":sha(canonical(pins)),**pins}
 
 
-def registered_runs(directory, quote_manifest=None):
+def registered_runs(directory, quote_manifest=None, *, skip_invalid=False):
     quote_hash=sha(Path(quote_manifest or QUOTE_MANIFEST).read_bytes())
     rules_hash=sha(RULES_PATH.read_bytes())
     yield inputs(quote_hash,rules_hash,None),None
     for path in sorted(Path(directory).glob('*.json')):
-        calendar=load_calendar(path)
+        try:
+            calendar=load_calendar(path)
+        except (ValueError, OSError):
+            if skip_invalid:
+                continue
+            raise
         yield inputs(quote_hash,rules_hash,calendar),calendar
 
 
@@ -227,7 +252,7 @@ def resolve_run(run_id,directory,quote_manifest=None):
         return None,None
     if len(run_id)!=64 or any(c not in "0123456789abcdef" for c in run_id):
         raise ValueError("Invalid Midnight run digest")
-    for pin,calendar in registered_runs(directory,quote_manifest):
+    for pin,calendar in registered_runs(directory,quote_manifest,skip_invalid=True):
         if pin["id"]==run_id:
             return pin,calendar
     raise ValueError("Pinned run inputs are unavailable or have changed")

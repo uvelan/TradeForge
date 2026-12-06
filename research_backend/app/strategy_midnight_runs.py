@@ -15,7 +15,7 @@ from scripts.midnight_calendar_report import enrich
 
 from . import midnight_calendar
 from .config import STORAGE_ROOT
-from .db import rows, transaction, utc_now
+from .db import transaction, utc_now
 from .midnight_detector import detect
 from .midnight_market import Market, aggregate, stamp
 from .strategy_evidence import fingerprint
@@ -137,13 +137,30 @@ def create_run(strategy_id: str, body: SessionInput):
 
 
 @router.get(ROUTE)
-def runs(strategy_id: str, version: int = Query(ge=1), limit: int = Query(50, ge=1, le=100)):
+def runs(strategy_id: str, version: int = Query(ge=1), limit: int = Query(50, ge=1, le=100),
+         paged: bool = False, cursor: str | None = Query(None, min_length=64, max_length=64, pattern="^[0-9a-f]{64}$")):
     with transaction() as db:
-        saved = current(db, strategy_id, version)
-    return rows("""SELECT id AS run_id,created_at,json_extract(payload,'$.symbol') AS symbol,
-                 json_extract(payload,'$.day') AS day,json_extract(payload,'$.variant') AS variant
-                 FROM strategy_midnight_runs WHERE strategy_version_id=? ORDER BY created_at DESC,id LIMIT ?""",
-                (saved["version_id"], limit))
+        version_id = current(db, strategy_id, version)["version_id"]
+        params = [version_id]
+        continuation = ""
+        if cursor is not None:
+            if not paged:
+                raise HTTPException(422, "A saved-run cursor requires paged history")
+            anchor = db.execute("SELECT created_at FROM strategy_midnight_runs WHERE id=? AND strategy_version_id=?",
+                                (cursor, version_id)).fetchone()
+            if anchor is None:
+                raise HTTPException(422, "Unknown saved-run cursor for this strategy version")
+            continuation = "AND (created_at < ? OR (created_at = ? AND id > ?))"
+            params.extend((anchor["created_at"], anchor["created_at"], cursor))
+        records = [dict(row) for row in db.execute(f"""
+            SELECT id AS run_id,created_at,json_extract(payload,'$.symbol') AS symbol,
+                   json_extract(payload,'$.day') AS day,json_extract(payload,'$.variant') AS variant
+            FROM strategy_midnight_runs WHERE strategy_version_id=? {continuation}
+            ORDER BY created_at DESC,id ASC LIMIT ?""", (*params, limit + int(paged)))]
+    if not paged:
+        return records
+    items = records[:limit]
+    return {"items": items, "next_cursor": items[-1]["run_id"] if len(records) > limit else None}
 
 
 @router.get(ROUTE + "/{run_id}")
