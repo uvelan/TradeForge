@@ -1,3 +1,4 @@
+import {MidnightReplay, MidnightJournalLink} from './MidnightReplay';
 import {LondonSetup} from './LondonSetup';
 import StatementReconciliation from './StatementReconciliation';
 import {JournalPaper} from './PlanPaper';
@@ -92,6 +93,8 @@ function ChartTabPanel({active,children}:{active:boolean;children:React.ReactNod
 function App(){
   const {zone}=useTimezone();
   const [section,setSection]=useWorkspacePreference<Section>('page','overview',menu.map(item=>item.id));const [terminalTab,setTerminalTab]=useWorkspacePreference<'chart'|'evidence'|'watchlist'|'journal'>('terminal-tab','chart',['chart','evidence','watchlist','journal']);const [sidebar,setSidebar]=useState(false);const [reload,setReload]=useState(0);
+  const [midnight,setMidnight]=useState(()=>new URLSearchParams(location.search).has('midnight'));
+  useEffect(()=>{if(new URLSearchParams(location.search).has('midnight')){setSection('terminal');setTerminalTab('chart');}},[]);
   const [selectedSignal,selectSignal]=useState<SignalRecord>();
   const [terminalPlan,setTerminalPlan]=useState(false);
   const [incomingPlan,setIncomingPlan]=useState<Plan>();
@@ -183,7 +186,7 @@ function App(){
           />
           <div id="terminal-tab-content" role="tabpanel" aria-labelledby={`terminal-tab-${terminalTab}`}>
             <ChartTabPanel active={terminalTab==='chart'}>
-              <Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/>
+              {midnight?<MidnightReplay onClose={()=>{const url=new URL(location.href);for(const k of ['midnight','at','case','tf'])url.searchParams.delete(k);history.replaceState(null,'',url);setMidnight(false);}}/>:<><button className="small-tool" onClick={()=>setMidnight(true)}>Midnight FVG playbook</button><Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/></>}
             </ChartTabPanel>
             {terminalTab==='evidence'&&(
               <EvidenceSmtMatrix
@@ -1457,7 +1460,7 @@ function Journal({refresh,incoming,clearLink,openSignal,initialEntry,initialCont
  {initialContext?.snapshot_id&&<p><a href={`/research/api/chart-snapshots/${initialContext.snapshot_id}/image`} target="_blank" rel="noreferrer">Open attached chart capture</a></p>}
  {incoming&&<p>{signalSummary(incoming)} <button className="text-button" onClick={clearLink}>Remove signal link</button></p>}<label className="field"><span>Entry category</span><Select value={kind} onChange={setKind} options={['T','Q','CHART','RM','M','R']}/></label><TextField label="Title" value={title} onChange={setTitle} placeholder="What did you learn?"/><TextField label="Tags (comma separated)" value={tags} onChange={setTags}/><DecisionTags value={tags.split(',').map(t=>t.trim()).filter(Boolean)} onChange={t=>setTags(t.join(', '))}/><TextArea label="Observation / explanation" value={content} onChange={setContent} placeholder="Record the evidence, uncertainty, and what changed in your thinking." rows={7}/><button className="btn btn-primary full" disabled={busy||title.trim().length<2||content.trim().length<5} onClick={()=>void add()}><Plus size={17}/> Append to journal</button>{message&&<Success>{message}</Success>}{error&&<Notice tone="red">{error}</Notice>}</Card>
  <Card>{focusEntry&&<div className="data-trust">
-   <h3>{focusEntry.id} · {focusEntry.title}</h3><p>{focusEntry.content}</p>
+   <h3>{focusEntry.id} · {focusEntry.title}</h3><p><MidnightJournalLink value={focusEntry.content}/></p>
    <button className="text-button" onClick={()=>setFocusEntry(undefined)}>Close selected entry</button></div>}
    <div className="research-controls">
      {(Object.keys(filterLabels) as Facet[]).map(k=>{
@@ -1476,7 +1479,7 @@ function Journal({refresh,incoming,clearLink,openSignal,initialEntry,initialCont
    {(history.length>0||page?.next_cursor)&&<nav aria-label="Journal pages">
      <button disabled={!history.length} onClick={()=>setHistory(h=>h.slice(0,-1))}>Previous page</button>
      <span> Page {history.length+1} </span><button disabled={!page?.next_cursor} onClick={()=>page?.next_cursor&&setHistory([...history,page.next_cursor])}>Next page</button></nav>}
-   <div className="journal-feed">{page?.items.map(e=><div className="journal-item" key={e.id}><div className="journal-rail"><div className="journal-dot"/></div><div><span className="mono tag-id">{e.id}</span><h4>{e.title}</h4><p>{e.content}</p>
+   <div className="journal-feed">{page?.items.map(e=><div className="journal-item" key={e.id}><div className="journal-rail"><div className="journal-dot"/></div><div><span className="mono tag-id">{e.id}</span><h4>{e.title}</h4><p><MidnightJournalLink value={e.content}/></p>
  {e.decision_summary&&<p>{[e.decision_summary.kind,e.decision_summary.instrument,e.decision_summary.setup,e.decision_summary.session,e.decision_summary.source].filter(Boolean).join(' · ')}
    {e.decision_summary.cutoff!=null&&' · Decision cutoff '+formatDate(e.decision_summary.cutoff*1000)}</p>}
  {e.decision_summary?.can_reopen&&e.snapshot_id&&<ReopenCapture id={e.snapshot_id} selection={selection}/>}

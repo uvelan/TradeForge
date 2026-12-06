@@ -1,0 +1,125 @@
+{
+  "run_id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+  "ledger_path": "docs/midnight-fvg/v2/approved/candidates.jsonl",
+  "ledger_sha256": "15c43124a367ccd3eee7d875228e370baac2f6d4db79bfcc79caba98c50d1027",
+  "feed": "mt5:MetaQuotes-Demo",
+  "cases": [
+    {
+      "id": "00a6ed0eba627ffc232f",
+      "ledger_line": 906,
+      "first_blocker": "NO_SWEEP",
+      "replay": "/?midnight=AUDUSD/2026-06-12/strict&case=00a6ed0eba627ffc232f&at=1781244720&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+      "api": "/research/api/midnight/AUDUSD/2026-06-12/strict?at=1781244720&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+      "candle": {
+        "time": 1781244540,
+        "open": 0.70357,
+        "high": 0.70392,
+        "low": 0.70349,
+        "close": 0.70388,
+        "volume": 253,
+        "available_at": 1781244720
+      },
+      "gates": {
+        "calendar": "PASS",
+        "spread": "PASS",
+        "bias": "PASS",
+        "sweep": "NO_SWEEP",
+        "reaction": "SKIPPED"
+      },
+      "events": [
+        {
+          "at": 1781244720,
+          "state": "rejected",
+          "reason": "NO_SWEEP"
+        }
+      ],
+      "hypothesis": {
+        "at": 1781244540,
+        "side": "short",
+        "level": "london_high",
+        "price": 70357,
+        "bias": "short",
+        "stand_aside": "close beyond named extreme"
+      },
+      "sweep": {
+        "at": 1781244720,
+        "extreme": 70392,
+        "reclaimed": false
+      },
+      "reaction": null,
+      "calendar_scan": {
+        "as_of": 1781244540,
+        "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+        "coverage": [
+          {
+            "complete": true,
+            "currency": "AUD",
+            "end": 1781308800,
+            "id": "2026-06-12-AUD",
+            "published": 1781039011,
+            "source": "ff-20260609210331-xml",
+            "start": 1781222400
+          },
+          {
+            "complete": true,
+            "currency": "USD",
+            "end": 1781308800,
+            "id": "2026-06-12-USD",
+            "published": 1781039011,
+            "source": "ff-20260609210331-xml",
+            "start": 1781222400
+          }
+        ],
+        "covered": [
+          "AUD",
+          "USD"
+        ],
+        "events": [],
+        "missing": [],
+        "reason": "All required currencies have cutoff-visible full-population coverage",
+        "sources": [
+          {
+            "cdx_digest": "M6TOGEOHWQC75UAS333TI6AGH4IIIZ7B",
+            "id": "ff-20260609210331-xml",
+            "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+            "published": 1781039011,
+            "retrieved_utc": "2026-12-06T12:02:49+00:00",
+            "sha256": "2e740b0751d8e29a0adcfb84e7515836f667a1a7380dc23ace83f4db2488441e",
+            "timezone": "UTC",
+            "url": "https://web.archive.org/web/20260609210331id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+            "week": "2026-06-07"
+          }
+        ],
+        "status": "PASS",
+        "superseded": [],
+        "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+        "uncertain": [],
+        "window": [
+          1781242740,
+          1781246340
+        ]
+      }
+    }
+  ],
+  "marked_bars": [
+    {
+      "bar_open_NY": "02:27",
+      "api": "/research/api/midnight/AUDUSD/2026-06-12/strict?at=1781245800&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+      "candle": {
+        "time": 1781245620,
+        "open": 0.70347,
+        "high": 0.70357,
+        "low": 0.70333,
+        "close": 0.70346,
+        "volume": 235,
+        "available_at": 1781245800
+      },
+      "prior_close": 0.70347,
+      "same_direction_rejected_case_ids": [
+        "1f9bb4113c44e43b623a",
+        "00a6ed0eba627ffc232f"
+      ],
+      "fresh_bearish_15m_touches": []
+    }
+  ]
+}

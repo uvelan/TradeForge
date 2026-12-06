@@ -1,0 +1,440 @@
+[
+  {
+    "any_blackout_sessions": 0,
+    "any_clear_sessions": 0,
+    "calendar_seconds": {
+      "NEWS_BLACKOUT": 0,
+      "PASS": 0,
+      "UNKNOWN_CALENDAR": 2095200
+    },
+    "candidates": 578,
+    "first_blockers": {
+      "UNKNOWN_CALENDAR": 578
+    },
+    "fully_unknown_sessions": 194,
+    "gates": {
+      "admission_bias": {
+        "SKIPPED": 578
+      },
+      "admission_calendar": {
+        "UNKNOWN_CALENDAR": 578
+      },
+      "admission_reaction": {
+        "SKIPPED": 578
+      },
+      "admission_spread": {
+        "SKIPPED": 578
+      },
+      "admission_sweep": {
+        "SKIPPED": 578
+      },
+      "context": {
+        "SKIPPED": 578
+      },
+      "displacement": {
+        "SKIPPED": 578
+      },
+      "entry_gap": {
+        "SKIPPED": 578
+      },
+      "hypothesis": {
+        "SKIPPED": 578
+      },
+      "management": {
+        "SKIPPED": 578
+      },
+      "mss": {
+        "SKIPPED": 578
+      },
+      "plan": {
+        "SKIPPED": 578
+      },
+      "reaction": {
+        "SKIPPED": 578
+      },
+      "size": {
+        "SKIPPED": 578
+      },
+      "sweep": {
+        "SKIPPED": 578
+      },
+      "tradability": {
+        "UNKNOWN_CALENDAR": 578
+      },
+      "volume": {
+        "SKIPPED": 578
+      }
+    },
+    "market_complete": 191,
+    "partial_calendar_sessions": 0,
+    "scheduled_seconds": 2095200,
+    "sessions": 194,
+    "split": "development",
+    "symbol": "AUDUSD"
+  },
+  {
+    "any_blackout_sessions": 0,
+    "any_clear_sessions": 0,
+    "calendar_seconds": {
+      "NEWS_BLACKOUT": 0,
+      "PASS": 0,
+      "UNKNOWN_CALENDAR": 712800
+    },
+    "candidates": 265,
+    "first_blockers": {
+      "UNKNOWN_CALENDAR": 265
+    },
+    "fully_unknown_sessions": 66,
+    "gates": {
+      "admission_bias": {
+        "SKIPPED": 265
+      },
+      "admission_calendar": {
+        "UNKNOWN_CALENDAR": 265
+      },
+      "admission_reaction": {
+        "SKIPPED": 265
+      },
+      "admission_spread": {
+        "SKIPPED": 265
+      },
+      "admission_sweep": {
+        "SKIPPED": 265
+      },
+      "context": {
+        "SKIPPED": 265
+      },
+      "displacement": {
+        "SKIPPED": 265
+      },
+      "entry_gap": {
+        "SKIPPED": 265
+      },
+      "hypothesis": {
+        "SKIPPED": 265
+      },
+      "management": {
+        "SKIPPED": 265
+      },
+      "mss": {
+        "SKIPPED": 265
+      },
+      "plan": {
+        "SKIPPED": 265
+      },
+      "reaction": {
+        "SKIPPED": 265
+      },
+      "size": {
+        "SKIPPED": 265
+      },
+      "sweep": {
+        "SKIPPED": 265
+      },
+      "tradability": {
+        "UNKNOWN_CALENDAR": 265
+      },
+      "volume": {
+        "SKIPPED": 265
+      }
+    },
+    "market_complete": 66,
+    "partial_calendar_sessions": 0,
+    "scheduled_seconds": 712800,
+    "sessions": 66,
+    "split": "holdout",
+    "symbol": "AUDUSD"
+  },
+  {
+    "any_blackout_sessions": 0,
+    "any_clear_sessions": 0,
+    "calendar_seconds": {
+      "NEWS_BLACKOUT": 0,
+      "PASS": 0,
+      "UNKNOWN_CALENDAR": 10800
+    },
+    "candidates": 8,
+    "first_blockers": {
+      "UNKNOWN_CALENDAR": 8
+    },
+    "fully_unknown_sessions": 1,
+    "gates": {
+      "admission_bias": {
+        "SKIPPED": 8
+      },
+      "admission_calendar": {
+        "UNKNOWN_CALENDAR": 8
+      },
+      "admission_reaction": {
+        "SKIPPED": 8
+      },
+      "admission_spread": {
+        "SKIPPED": 8
+      },
+      "admission_sweep": {
+        "SKIPPED": 8
+      },
+      "context": {
+        "SKIPPED": 8
+      },
+      "displacement": {
+        "SKIPPED": 8
+      },
+      "entry_gap": {
+        "SKIPPED": 8
+      },
+      "hypothesis": {
+        "SKIPPED": 8
+      },
+      "management": {
+        "SKIPPED": 8
+      },
+      "mss": {
+        "SKIPPED": 8
+      },
+      "plan": {
+        "SKIPPED": 8
+      },
+      "reaction": {
+        "SKIPPED": 8
+      },
+      "size": {
+        "SKIPPED": 8
+      },
+      "sweep": {
+        "SKIPPED": 8
+      },
+      "tradability": {
+        "UNKNOWN_CALENDAR": 8
+      },
+      "volume": {
+        "SKIPPED": 8
+      }
+    },
+    "market_complete": 1,
+    "partial_calendar_sessions": 0,
+    "scheduled_seconds": 10800,
+    "sessions": 1,
+    "split": "reference",
+    "symbol": "AUDUSD"
+  },
+  {
+    "any_blackout_sessions": 0,
+    "any_clear_sessions": 0,
+    "calendar_seconds": {
+      "NEWS_BLACKOUT": 0,
+      "PASS": 0,
+      "UNKNOWN_CALENDAR": 2095200
+    },
+    "candidates": 794,
+    "first_blockers": {
+      "UNKNOWN_CALENDAR": 794
+    },
+    "fully_unknown_sessions": 194,
+    "gates": {
+      "admission_bias": {
+        "SKIPPED": 794
+      },
+      "admission_calendar": {
+        "UNKNOWN_CALENDAR": 794
+      },
+      "admission_reaction": {
+        "SKIPPED": 794
+      },
+      "admission_spread": {
+        "SKIPPED": 794
+      },
+      "admission_sweep": {
+        "SKIPPED": 794
+      },
+      "context": {
+        "SKIPPED": 794
+      },
+      "displacement": {
+        "SKIPPED": 794
+      },
+      "entry_gap": {
+        "SKIPPED": 794
+      },
+      "hypothesis": {
+        "SKIPPED": 794
+      },
+      "management": {
+        "SKIPPED": 794
+      },
+      "mss": {
+        "SKIPPED": 794
+      },
+      "plan": {
+        "SKIPPED": 794
+      },
+      "reaction": {
+        "SKIPPED": 794
+      },
+      "size": {
+        "SKIPPED": 794
+      },
+      "sweep": {
+        "SKIPPED": 794
+      },
+      "tradability": {
+        "UNKNOWN_CALENDAR": 794
+      },
+      "volume": {
+        "SKIPPED": 794
+      }
+    },
+    "market_complete": 191,
+    "partial_calendar_sessions": 0,
+    "scheduled_seconds": 2095200,
+    "sessions": 194,
+    "split": "development",
+    "symbol": "GBPUSD"
+  },
+  {
+    "any_blackout_sessions": 0,
+    "any_clear_sessions": 0,
+    "calendar_seconds": {
+      "NEWS_BLACKOUT": 0,
+      "PASS": 0,
+      "UNKNOWN_CALENDAR": 712800
+    },
+    "candidates": 240,
+    "first_blockers": {
+      "UNKNOWN_CALENDAR": 240
+    },
+    "fully_unknown_sessions": 66,
+    "gates": {
+      "admission_bias": {
+        "SKIPPED": 240
+      },
+      "admission_calendar": {
+        "UNKNOWN_CALENDAR": 240
+      },
+      "admission_reaction": {
+        "SKIPPED": 240
+      },
+      "admission_spread": {
+        "SKIPPED": 240
+      },
+      "admission_sweep": {
+        "SKIPPED": 240
+      },
+      "context": {
+        "SKIPPED": 240
+      },
+      "displacement": {
+        "SKIPPED": 240
+      },
+      "entry_gap": {
+        "SKIPPED": 240
+      },
+      "hypothesis": {
+        "SKIPPED": 240
+      },
+      "management": {
+        "SKIPPED": 240
+      },
+      "mss": {
+        "SKIPPED": 240
+      },
+      "plan": {
+        "SKIPPED": 240
+      },
+      "reaction": {
+        "SKIPPED": 240
+      },
+      "size": {
+        "SKIPPED": 240
+      },
+      "sweep": {
+        "SKIPPED": 240
+      },
+      "tradability": {
+        "UNKNOWN_CALENDAR": 240
+      },
+      "volume": {
+        "SKIPPED": 240
+      }
+    },
+    "market_complete": 63,
+    "partial_calendar_sessions": 0,
+    "scheduled_seconds": 712800,
+    "sessions": 66,
+    "split": "holdout",
+    "symbol": "GBPUSD"
+  },
+  {
+    "any_blackout_sessions": 0,
+    "any_clear_sessions": 0,
+    "calendar_seconds": {
+      "NEWS_BLACKOUT": 0,
+      "PASS": 0,
+      "UNKNOWN_CALENDAR": 10800
+    },
+    "candidates": 10,
+    "first_blockers": {
+      "UNKNOWN_CALENDAR": 10
+    },
+    "fully_unknown_sessions": 1,
+    "gates": {
+      "admission_bias": {
+        "SKIPPED": 10
+      },
+      "admission_calendar": {
+        "UNKNOWN_CALENDAR": 10
+      },
+      "admission_reaction": {
+        "SKIPPED": 10
+      },
+      "admission_spread": {
+        "SKIPPED": 10
+      },
+      "admission_sweep": {
+        "SKIPPED": 10
+      },
+      "context": {
+        "SKIPPED": 10
+      },
+      "displacement": {
+        "SKIPPED": 10
+      },
+      "entry_gap": {
+        "SKIPPED": 10
+      },
+      "hypothesis": {
+        "SKIPPED": 10
+      },
+      "management": {
+        "SKIPPED": 10
+      },
+      "mss": {
+        "SKIPPED": 10
+      },
+      "plan": {
+        "SKIPPED": 10
+      },
+      "reaction": {
+        "SKIPPED": 10
+      },
+      "size": {
+        "SKIPPED": 10
+      },
+      "sweep": {
+        "SKIPPED": 10
+      },
+      "tradability": {
+        "UNKNOWN_CALENDAR": 10
+      },
+      "volume": {
+        "SKIPPED": 10
+      }
+    },
+    "market_complete": 1,
+    "partial_calendar_sessions": 0,
+    "scheduled_seconds": 10800,
+    "sessions": 1,
+    "split": "reference",
+    "symbol": "GBPUSD"
+  }
+]

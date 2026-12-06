@@ -1,0 +1,71 @@
+{
+  "unique_pair_sessions": 522,
+  "strict_blockers": {
+    "UNKNOWN_CALENDAR": 1895
+  },
+  "totals": {
+    "('baseline', 'development')": {
+      "orders": 77,
+      "fills": 64,
+      "closed": 64,
+      "candidates": 1371,
+      "aggregate_net_R": -5.151343332632137,
+      "mean_net_R": -0.08048973957237714,
+      "profit_factor": 0.839807578449763,
+      "max_drawdown_R": 11.85155874059315
+    },
+    "('baseline', 'holdout')": {
+      "orders": 32,
+      "fills": 28,
+      "closed": 28,
+      "candidates": 504,
+      "aggregate_net_R": -1.034739587252127,
+      "mean_net_R": -0.036954985259004536,
+      "profit_factor": 0.9260685762889057,
+      "max_drawdown_R": 5.462333509074302
+    },
+    "('baseline', 'reference')": {
+      "orders": 1,
+      "fills": 1,
+      "closed": 1,
+      "candidates": 18,
+      "aggregate_net_R": 0.20647773279352227,
+      "mean_net_R": 0.20647773279352227,
+      "profit_factor": null,
+      "max_drawdown_R": 0
+    },
+    "('strict', 'development')": {
+      "orders": 0,
+      "fills": 0,
+      "closed": 0,
+      "candidates": 1372,
+      "aggregate_net_R": null,
+      "mean_net_R": null,
+      "profit_factor": null,
+      "max_drawdown_R": null
+    },
+    "('strict', 'holdout')": {
+      "orders": 0,
+      "fills": 0,
+      "closed": 0,
+      "candidates": 505,
+      "aggregate_net_R": null,
+      "mean_net_R": null,
+      "profit_factor": null,
+      "max_drawdown_R": null
+    },
+    "('strict', 'reference')": {
+      "orders": 0,
+      "fills": 0,
+      "closed": 0,
+      "candidates": 18,
+      "aggregate_net_R": null,
+      "mean_net_R": null,
+      "profit_factor": null,
+      "max_drawdown_R": null
+    }
+  },
+  "verified_fills": 93,
+  "partitions_checked": 89,
+  "discrepancies": []
+}

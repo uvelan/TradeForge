@@ -1,0 +1,50 @@
+{
+  "commit": "77c045934fccfe44d1c88b37f0e42db029aa8b35",
+  "created_utc": "2026-12-06T11:28:10.2774987Z",
+  "command": "python -m scripts.midnight_backtest --data DATA --manifest docs/midnight-fvg/manifest.json --out NEW_DIRECTORY",
+  "checkout": "Windows, core.autocrlf=true, local clone, checkout --detach",
+  "data_root": "K:\\Projects\\TradeForge\\storage\\midnight-fvg-quotes-v1",
+  "rerun": [
+    {
+      "file": "receipt.json",
+      "published_sha256": "7aa7fdd5e2889a89dc7979683ec613075a09622e2d8aa86d67407c5b9607e068",
+      "rerun_sha256": "7aa7fdd5e2889a89dc7979683ec613075a09622e2d8aa86d67407c5b9607e068",
+      "match": true
+    },
+    {
+      "file": "sessions.jsonl",
+      "published_sha256": "30d5b7d6bb00d39c53480a5ff6463384a107a8096246e060530b0b1937dee92e",
+      "rerun_sha256": "30d5b7d6bb00d39c53480a5ff6463384a107a8096246e060530b0b1937dee92e",
+      "match": true
+    },
+    {
+      "file": "candidates.jsonl",
+      "published_sha256": "b160b11d42757224630048745e1723e2118d8231a23c73e180b2904beee98d9c",
+      "rerun_sha256": "b160b11d42757224630048745e1723e2118d8231a23c73e180b2904beee98d9c",
+      "match": true
+    },
+    {
+      "file": "metrics.json",
+      "published_sha256": "06072dcf939a0959ab5b304bc3dbcbdfb7003f48ab9ebe78945d55ddf64f3c7a",
+      "rerun_sha256": "06072dcf939a0959ab5b304bc3dbcbdfb7003f48ab9ebe78945d55ddf64f3c7a",
+      "match": true
+    }
+  ],
+  "blind_evidence": [
+    {
+      "file": "blind-predictions.jsonl",
+      "sha256": "1f5a4a32965af8050217849e9d5783cfa1d05a4e9fbf511c1b74ba88ac3e5190",
+      "matches_original_lock": true
+    },
+    {
+      "file": "blind-design.md",
+      "sha256": "f59a95298029a8e327bab003a91d5b26496921d6e3d6a63b294035984630f1cc",
+      "matches_original_lock": true
+    },
+    {
+      "file": "blind_oracle.py",
+      "sha256": "f5c30970fee780db53e1a3728cfe0f17175518f156d8c3ba54d9fe08269e38dd",
+      "matches_original_lock": true
+    }
+  ]
+}

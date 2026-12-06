@@ -1,0 +1,72 @@
+{
+  "session": "GBPUSD/2026-01-15/strict",
+  "run": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+  "at": 1768460580,
+  "case_id": null,
+  "replay": "midnight=GBPUSD%2F2026-01-15%2Fstrict&at=1768460580&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&tf=3",
+  "cutoff_calendar": {
+    "as_of": 1768460580,
+    "status": "NEWS_BLACKOUT",
+    "window": [
+      1768458780,
+      1768462380
+    ],
+    "covered": [
+      "GBP",
+      "USD"
+    ],
+    "missing": [],
+    "reason": "Known high-impact event inside the inclusive window",
+    "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+    "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "coverage": [
+      {
+        "complete": true,
+        "currency": "GBP",
+        "end": 1768521600,
+        "id": "2026-01-15-GBP",
+        "published": 1768326044,
+        "source": "ff-20260113174044-json",
+        "start": 1768435200
+      },
+      {
+        "complete": true,
+        "currency": "USD",
+        "end": 1768521600,
+        "id": "2026-01-15-USD",
+        "published": 1768326044,
+        "source": "ff-20260113174044-json",
+        "start": 1768435200
+      }
+    ],
+    "uncertain": [],
+    "events": [
+      {
+        "at": 1768460400,
+        "currency": "GBP",
+        "id": "b2cc48f15a1fe2bda0be0255",
+        "impact": "high",
+        "published": 1768326044,
+        "source": "ff-20260113174044-json",
+        "status": "scheduled",
+        "title": "GDP m/m"
+      }
+    ],
+    "superseded": [],
+    "sources": [
+      {
+        "cdx_digest": "IRYJWTB5IUNS3MLSXGUJQ3ECE34BLUBM",
+        "id": "ff-20260113174044-json",
+        "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.json?version=e7e896ff6de9da9a148e130cadaa3b02",
+        "published": 1768326044,
+        "retrieved_utc": "2026-12-06T11:56:25+00:00",
+        "sha256": "289d6913f1e967870c73b4c863e204c7674ceb7732b1fcfd8b4c883cfe151368",
+        "timezone": "America/New_York",
+        "url": "https://web.archive.org/web/20260113174044id_/https://nfs.faireconomy.media/ff_calendar_thisweek.json?version=e7e896ff6de9da9a148e130cadaa3b02",
+        "week": "2026-01-11"
+      }
+    ]
+  },
+  "decision_calendar": null,
+  "display": "Decision evidence\nReplay cutoff calendar\n\nNEWS_BLACKOUT\n\nAs of 2026-01-15T07:03:00.000Z · Covered currencies GBP, USD\n\nKnown high-impact event inside the inclusive window\n\nGDP m/m · 2026-01-15T07:00:00.000Z · ff-20260113174044-json\nCalendar provenance\nff-20260113174044-json\nb5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56\nVisible setup\nSelect a visible setup\n\nNo selected setup is knowable at this cutoff."
+}

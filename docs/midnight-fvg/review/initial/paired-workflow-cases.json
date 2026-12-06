@@ -1,0 +1,2154 @@
+[
+  {
+    "pair": "AUDUSD",
+    "day": "2026-06-12",
+    "branch": "long",
+    "ny": "2026-06-12T03:15:00-04:00",
+    "ist": "2026-06-12T12:45:00+05:30",
+    "id": "1562cec23661c6265238",
+    "replay": "/?midnight=AUDUSD/2026-06-12/baseline&case=1562cec23661c6265238&at=1781248500",
+    "expected": "invalidated",
+    "actual": "invalidated",
+    "blind_volume": null,
+    "blind_median": null,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 70237,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [
+      [
+        "15m_context",
+        null,
+        [
+          70319,
+          70323,
+          [
+            1781241300,
+            1781242200,
+            1781243100
+          ]
+        ]
+      ]
+    ],
+    "actual_gap": null,
+    "actual_volume": null,
+    "actual_plan": null,
+    "actual_first_blocker": "ARM_EXTREME_BREACHED",
+    "actual_lifecycle": [
+      {
+        "at": 1781248500,
+        "state": "armed"
+      },
+      {
+        "at": 1781249400,
+        "reason": "ARM_EXTREME_BREACHED",
+        "state": "invalidated"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1781248500,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=AUDUSD/2026-06-12/strict&case=36b452c62767784bce7b&at=1781248500",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "fail",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2026-06-12",
+    "branch": "long",
+    "ny": "2026-06-12T03:30:00-04:00",
+    "ist": "2026-06-12T13:00:00+05:30",
+    "id": "902524eaa14d026083bb",
+    "replay": "/?midnight=AUDUSD/2026-06-12/baseline&case=902524eaa14d026083bb&at=1781249400",
+    "expected": "invalidated",
+    "actual": "invalidated",
+    "blind_volume": null,
+    "blind_median": null,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 70235,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [
+      [
+        "15m_context",
+        null,
+        [
+          70319,
+          70323,
+          [
+            1781241300,
+            1781242200,
+            1781243100
+          ]
+        ]
+      ]
+    ],
+    "actual_gap": null,
+    "actual_volume": null,
+    "actual_plan": null,
+    "actual_first_blocker": "ARM_EXTREME_BREACHED",
+    "actual_lifecycle": [
+      {
+        "at": 1781249400,
+        "state": "armed"
+      },
+      {
+        "at": 1781249580,
+        "reason": "ARM_EXTREME_BREACHED",
+        "state": "invalidated"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1781249400,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=AUDUSD/2026-06-12/strict&case=fc8c23b17c62b15554e4&at=1781249400",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "fail",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2026-06-12",
+    "branch": "long",
+    "ny": "2026-06-12T03:33:00-04:00",
+    "ist": "2026-06-12T13:03:00+05:30",
+    "id": "e5770923656845b3233d",
+    "replay": "/?midnight=AUDUSD/2026-06-12/baseline&case=e5770923656845b3233d&at=1781249580",
+    "expected": "invalidated",
+    "actual": "invalidated",
+    "blind_volume": null,
+    "blind_median": null,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 70229,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": null,
+    "actual_volume": null,
+    "actual_plan": null,
+    "actual_first_blocker": "ARM_EXTREME_BREACHED",
+    "actual_lifecycle": [
+      {
+        "at": 1781249580,
+        "state": "armed"
+      },
+      {
+        "at": 1781249760,
+        "reason": "ARM_EXTREME_BREACHED",
+        "state": "invalidated"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1781249580,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=AUDUSD/2026-06-12/strict&case=8df2e4243f60e6137f1e&at=1781249580",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2026-06-12",
+    "branch": "long",
+    "ny": "2026-06-12T03:36:00-04:00",
+    "ist": "2026-06-12T13:06:00+05:30",
+    "id": "33303ca401a775bdbf4b",
+    "replay": "/?midnight=AUDUSD/2026-06-12/baseline&case=33303ca401a775bdbf4b&at=1781249760",
+    "expected": "invalidated",
+    "actual": "invalidated",
+    "blind_volume": null,
+    "blind_median": null,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 70219,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": null,
+    "actual_volume": null,
+    "actual_plan": null,
+    "actual_first_blocker": "ARM_EXTREME_BREACHED",
+    "actual_lifecycle": [
+      {
+        "at": 1781249760,
+        "state": "armed"
+      },
+      {
+        "at": 1781249940,
+        "reason": "ARM_EXTREME_BREACHED",
+        "state": "invalidated"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1781249760,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=AUDUSD/2026-06-12/strict&case=d651b88a18653394d9af&at=1781249760",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2026-06-12",
+    "branch": "long",
+    "ny": "2026-06-12T03:39:00-04:00",
+    "ist": "2026-06-12T13:09:00+05:30",
+    "id": "efe73024344790a7013f",
+    "replay": "/?midnight=AUDUSD/2026-06-12/baseline&case=efe73024344790a7013f&at=1781249940",
+    "expected": "rejected_volume",
+    "actual": "rejected",
+    "blind_volume": 206,
+    "blind_median": 218.0,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 70210,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": null,
+    "actual_volume": {
+      "from_t": 1781247240,
+      "median": 218.0,
+      "passed": false,
+      "value": 206
+    },
+    "actual_plan": null,
+    "actual_first_blocker": "VOLUME_NOT_ABOVE_MEDIAN",
+    "actual_lifecycle": [
+      {
+        "at": 1781249940,
+        "state": "armed"
+      },
+      {
+        "at": 1781251020,
+        "state": "mss"
+      },
+      {
+        "at": 1781251020,
+        "reason": "VOLUME_NOT_ABOVE_MEDIAN",
+        "state": "rejected"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1781249940,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=AUDUSD/2026-06-12/strict&case=7b16a917a43786c95455&at=1781249940",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2026-06-12",
+    "branch": "short",
+    "ny": "2026-06-12T02:03:00-04:00",
+    "ist": "2026-06-12T11:33:00+05:30",
+    "id": "70ce33bac0e778ca682d",
+    "replay": "/?midnight=AUDUSD/2026-06-12/baseline&case=70ce33bac0e778ca682d&at=1781244180",
+    "expected": "invalidated",
+    "actual": "invalidated",
+    "blind_volume": null,
+    "blind_median": null,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 70328,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": null,
+    "actual_volume": null,
+    "actual_plan": null,
+    "actual_first_blocker": "ARM_EXTREME_BREACHED",
+    "actual_lifecycle": [
+      {
+        "at": 1781244180,
+        "state": "armed"
+      },
+      {
+        "at": 1781244360,
+        "reason": "ARM_EXTREME_BREACHED",
+        "state": "invalidated"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1781244180,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=AUDUSD/2026-06-12/strict&case=1f9bb4113c44e43b623a&at=1781244180",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2026-06-12",
+    "branch": "short",
+    "ny": "2026-06-12T02:12:00-04:00",
+    "ist": "2026-06-12T11:42:00+05:30",
+    "id": "519288430fc38e6974b0",
+    "replay": "/?midnight=AUDUSD/2026-06-12/baseline&case=519288430fc38e6974b0&at=1781244720",
+    "expected": "invalidated",
+    "actual": "invalidated",
+    "blind_volume": null,
+    "blind_median": null,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 70392,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": null,
+    "actual_volume": null,
+    "actual_plan": null,
+    "actual_first_blocker": "ARM_EXTREME_BREACHED",
+    "actual_lifecycle": [
+      {
+        "at": 1781244720,
+        "state": "armed"
+      },
+      {
+        "at": 1781244900,
+        "reason": "ARM_EXTREME_BREACHED",
+        "state": "invalidated"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1781244720,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=AUDUSD/2026-06-12/strict&case=00a6ed0eba627ffc232f&at=1781244720",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2026-06-12",
+    "branch": "short",
+    "ny": "2026-06-12T03:48:00-04:00",
+    "ist": "2026-06-12T13:18:00+05:30",
+    "id": "585b7963ba70d164f446",
+    "replay": "/?midnight=AUDUSD/2026-06-12/baseline&case=585b7963ba70d164f446&at=1781250480",
+    "expected": "invalidated",
+    "actual": "invalidated",
+    "blind_volume": null,
+    "blind_median": null,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 70272,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": null,
+    "actual_volume": null,
+    "actual_plan": null,
+    "actual_first_blocker": "ARM_EXTREME_BREACHED",
+    "actual_lifecycle": [
+      {
+        "at": 1781250480,
+        "state": "armed"
+      },
+      {
+        "at": 1781251020,
+        "reason": "ARM_EXTREME_BREACHED",
+        "state": "invalidated"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1781250480,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=AUDUSD/2026-06-12/strict&case=c2a8286e3b4b1cb7c3c4&at=1781250480",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2026-09-01",
+    "branch": "short",
+    "ny": "2026-09-01T04:06:00-04:00",
+    "ist": "2026-09-01T13:36:00+05:30",
+    "id": "2654437e0fa6ca712213",
+    "replay": "/?midnight=AUDUSD/2026-09-01/baseline&case=2654437e0fa6ca712213&at=1788249960",
+    "expected": "rejected_gap",
+    "actual": "rejected",
+    "blind_volume": 1266,
+    "blind_median": 567.5,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 71580,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": null,
+    "actual_volume": {
+      "from_t": 1788246360,
+      "median": 567.5,
+      "passed": true,
+      "value": 1266
+    },
+    "actual_plan": null,
+    "actual_first_blocker": "NO_BOUND_3M_GAP",
+    "actual_lifecycle": [
+      {
+        "at": 1788249960,
+        "state": "armed"
+      },
+      {
+        "at": 1788250140,
+        "state": "mss"
+      },
+      {
+        "at": 1788250320,
+        "reason": "NO_BOUND_3M_GAP",
+        "state": "rejected"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1788249960,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=AUDUSD/2026-09-01/strict&case=c38ffe2273b6950c55c0&at=1788249960",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2026-09-15",
+    "branch": "long",
+    "ny": "2026-09-15T03:03:00-04:00",
+    "ist": "2026-09-15T12:33:00+05:30",
+    "id": "b031b64bba469b6f7c38",
+    "replay": "/?midnight=AUDUSD/2026-09-15/baseline&case=b031b64bba469b6f7c38&at=1789455780",
+    "expected": "rejected_volume",
+    "actual": "rejected",
+    "blind_volume": 438,
+    "blind_median": 493.0,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 71170,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": null,
+    "actual_volume": {
+      "from_t": 1789452360,
+      "median": 493.0,
+      "passed": false,
+      "value": 438
+    },
+    "actual_plan": null,
+    "actual_first_blocker": "VOLUME_NOT_ABOVE_MEDIAN",
+    "actual_lifecycle": [
+      {
+        "at": 1789455780,
+        "state": "armed"
+      },
+      {
+        "at": 1789456140,
+        "state": "mss"
+      },
+      {
+        "at": 1789456140,
+        "reason": "VOLUME_NOT_ABOVE_MEDIAN",
+        "state": "rejected"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1789455780,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=AUDUSD/2026-09-15/strict&case=8efca158a623e966b9f9&at=1789455780",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2026-09-22",
+    "branch": "long",
+    "ny": "2026-09-22T04:54:00-04:00",
+    "ist": "2026-09-22T14:24:00+05:30",
+    "id": "4f242f7001569256d0fa",
+    "replay": "/?midnight=AUDUSD/2026-09-22/baseline&case=4f242f7001569256d0fa&at=1790067240",
+    "expected": "order",
+    "actual": "closed",
+    "blind_volume": 1396,
+    "blind_median": 613.0,
+    "blind_gap": {
+      "lower": 71088,
+      "sources": [
+        1790066700,
+        1790066880,
+        1790067060
+      ],
+      "upper": 71124
+    },
+    "blind_entry": 71124,
+    "blind_stop": 70923,
+    "blind_target": 71526,
+    "blind_outcome": "time",
+    "blind_fill": {
+      "ask": 71124,
+      "bid": 71124,
+      "ms": 1790067358838,
+      "ordinal": 83035
+    },
+    "blind_exit": {
+      "ask": 71112,
+      "bid": 71110,
+      "ms": 1790067600008,
+      "ordinal": 84457
+    },
+    "differences": [],
+    "actual_gap": {
+      "hi": 71124,
+      "known": 1790067240,
+      "lo": 71088,
+      "side": "long",
+      "sources": [
+        1790066700,
+        1790066880,
+        1790067060
+      ]
+    },
+    "actual_volume": {
+      "from_t": 1790063280,
+      "median": 613.0,
+      "passed": true,
+      "value": 1396
+    },
+    "actual_plan": {
+      "entry": 71124,
+      "planned_R": 2,
+      "risk": 201,
+      "stop": 70923,
+      "target": 71526
+    },
+    "actual_first_blocker": null,
+    "actual_lifecycle": [
+      {
+        "at": 1790066160,
+        "state": "armed"
+      },
+      {
+        "at": 1790067060,
+        "state": "mss"
+      },
+      {
+        "at": 1790067240,
+        "state": "qualified"
+      },
+      {
+        "at": 1790067240,
+        "entry": 71124,
+        "ms": 1790067240001,
+        "state": "order",
+        "stop": 70923,
+        "target": 71526
+      },
+      {
+        "at": 1790067358,
+        "ms": 1790067358838,
+        "price": 71124,
+        "quote": {
+          "ask": 71124,
+          "bid": 71124,
+          "ms": 1790067358838,
+          "row": 83035
+        },
+        "side": "ask",
+        "spread": 0,
+        "state": "filled"
+      },
+      {
+        "at": 1790067600,
+        "extra_slippage_points": 0,
+        "fee_usd": 0,
+        "ms": 1790067600008,
+        "net_R": -0.06965174129353234,
+        "price": 71110,
+        "quote": {
+          "ask": 71112,
+          "bid": 71110,
+          "ms": 1790067600008,
+          "row": 84457
+        },
+        "reason": "TIME_EXIT",
+        "side": "bid",
+        "state": "closed"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1790066160,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=AUDUSD/2026-09-22/strict&case=8c98f9386f3ae51eea1a&at=1790066160",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2026-10-15",
+    "branch": "short",
+    "ny": "2026-10-15T02:30:00-04:00",
+    "ist": "2026-10-15T12:00:00+05:30",
+    "id": "bdbb479be1861a2ca045",
+    "replay": "/?midnight=AUDUSD/2026-10-15/baseline&case=bdbb479be1861a2ca045&at=1792045800",
+    "expected": "order",
+    "actual": "closed",
+    "blind_volume": 566,
+    "blind_median": 483.0,
+    "blind_gap": {
+      "lower": 69467,
+      "sources": [
+        1792045260,
+        1792045440,
+        1792045620
+      ],
+      "upper": 69490
+    },
+    "blind_entry": 69467,
+    "blind_stop": 69511,
+    "blind_target": 69379,
+    "blind_outcome": "target",
+    "blind_fill": {
+      "ask": 69468,
+      "bid": 69467,
+      "ms": 1792045803469,
+      "ordinal": 75642
+    },
+    "blind_exit": {
+      "ask": 69379,
+      "bid": 69379,
+      "ms": 1792047459480,
+      "ordinal": 79681
+    },
+    "differences": [],
+    "actual_gap": {
+      "hi": 69490,
+      "known": 1792045800,
+      "lo": 69467,
+      "side": "short",
+      "sources": [
+        1792045260,
+        1792045440,
+        1792045620
+      ]
+    },
+    "actual_volume": {
+      "from_t": 1792041840,
+      "median": 483.0,
+      "passed": true,
+      "value": 566
+    },
+    "actual_plan": {
+      "entry": 69467,
+      "planned_R": 2,
+      "risk": 44,
+      "stop": 69511,
+      "target": 69379
+    },
+    "actual_first_blocker": null,
+    "actual_lifecycle": [
+      {
+        "at": 1792045440,
+        "state": "armed"
+      },
+      {
+        "at": 1792045620,
+        "state": "mss"
+      },
+      {
+        "at": 1792045800,
+        "state": "qualified"
+      },
+      {
+        "at": 1792045800,
+        "entry": 69467,
+        "ms": 1792045800001,
+        "state": "order",
+        "stop": 69511,
+        "target": 69379
+      },
+      {
+        "at": 1792045803,
+        "ms": 1792045803469,
+        "price": 69467,
+        "quote": {
+          "ask": 69468,
+          "bid": 69467,
+          "ms": 1792045803469,
+          "row": 75642
+        },
+        "side": "bid",
+        "spread": 1,
+        "state": "filled"
+      },
+      {
+        "at": 1792047459,
+        "extra_slippage_points": 0,
+        "fee_usd": 0,
+        "ms": 1792047459480,
+        "net_R": 2.0,
+        "price": 69379,
+        "quote": {
+          "ask": 69379,
+          "bid": 69379,
+          "ms": 1792047459480,
+          "row": 79681
+        },
+        "reason": "TARGET",
+        "side": "ask",
+        "state": "closed"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1792045440,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=AUDUSD/2026-10-15/strict&case=61dc415053e9e5e3418b&at=1792045440",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2026-11-09",
+    "branch": "long",
+    "ny": "2026-11-09T03:27:00-05:00",
+    "ist": "2026-11-09T13:57:00+05:30",
+    "id": "edeaeeac4e28afa06358",
+    "replay": "/?midnight=AUDUSD/2026-11-09/baseline&case=edeaeeac4e28afa06358&at=1794212820",
+    "expected": "order",
+    "actual": "unfilled",
+    "blind_volume": 565,
+    "blind_median": 418.5,
+    "blind_gap": {
+      "lower": 68877,
+      "sources": [
+        1794212280,
+        1794212460,
+        1794212640
+      ],
+      "upper": 68911
+    },
+    "blind_entry": 68911,
+    "blind_stop": 68796,
+    "blind_target": 69141,
+    "blind_outcome": "expired_unfilled",
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": {
+      "hi": 68911,
+      "known": 1794212820,
+      "lo": 68877,
+      "side": "long",
+      "sources": [
+        1794212280,
+        1794212460,
+        1794212640
+      ]
+    },
+    "actual_volume": {
+      "from_t": 1794208860,
+      "median": 418.5,
+      "passed": true,
+      "value": 565
+    },
+    "actual_plan": {
+      "entry": 68911,
+      "planned_R": 2,
+      "risk": 115,
+      "stop": 68796,
+      "target": 69141
+    },
+    "actual_first_blocker": "SESSION_END",
+    "actual_lifecycle": [
+      {
+        "at": 1794210480,
+        "state": "armed"
+      },
+      {
+        "at": 1794212640,
+        "state": "mss"
+      },
+      {
+        "at": 1794212820,
+        "state": "qualified"
+      },
+      {
+        "at": 1794212820,
+        "entry": 68911,
+        "ms": 1794212820001,
+        "state": "order",
+        "stop": 68796,
+        "target": 69141
+      },
+      {
+        "at": 1794218400,
+        "ms": 1794218400000,
+        "reason": "SESSION_END",
+        "state": "unfilled"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1794210480,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=AUDUSD/2026-11-09/strict&case=cc42029f8e12bda991df&at=1794210480",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2026-11-30",
+    "branch": "short",
+    "ny": "2026-11-30T03:27:00-05:00",
+    "ist": "2026-11-30T13:57:00+05:30",
+    "id": "329ae3e86ca02b317e3e",
+    "replay": "/?midnight=AUDUSD/2026-11-30/baseline&case=329ae3e86ca02b317e3e&at=1796027220",
+    "expected": "order",
+    "actual": "unfilled",
+    "blind_volume": 506,
+    "blind_median": 401.5,
+    "blind_gap": {
+      "lower": 66273,
+      "sources": [
+        1796026680,
+        1796026860,
+        1796027040
+      ],
+      "upper": 66284
+    },
+    "blind_entry": 66273,
+    "blind_stop": 66311,
+    "blind_target": 66197,
+    "blind_outcome": "expired_unfilled",
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": {
+      "hi": 66284,
+      "known": 1796027220,
+      "lo": 66273,
+      "side": "short",
+      "sources": [
+        1796026680,
+        1796026860,
+        1796027040
+      ]
+    },
+    "actual_volume": {
+      "from_t": 1796023440,
+      "median": 401.5,
+      "passed": true,
+      "value": 506
+    },
+    "actual_plan": {
+      "entry": 66273,
+      "planned_R": 2,
+      "risk": 38,
+      "stop": 66311,
+      "target": 66197
+    },
+    "actual_first_blocker": "SESSION_END",
+    "actual_lifecycle": [
+      {
+        "at": 1796026500,
+        "state": "armed"
+      },
+      {
+        "at": 1796027220,
+        "state": "mss"
+      },
+      {
+        "at": 1796027220,
+        "state": "qualified"
+      },
+      {
+        "at": 1796027220,
+        "entry": 66273,
+        "ms": 1796027220001,
+        "state": "order",
+        "stop": 66311,
+        "target": 66197
+      },
+      {
+        "at": 1796032800,
+        "ms": 1796032800000,
+        "reason": "SESSION_END",
+        "state": "unfilled"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1796026500,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=AUDUSD/2026-11-30/strict&case=663778d7bf3617fde872&at=1796026500",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-06-12",
+    "branch": "long",
+    "ny": "2026-06-12T03:27:00-04:00",
+    "ist": "2026-06-12T12:57:00+05:30",
+    "id": "6a9d847b841bc4c93efb",
+    "replay": "/?midnight=GBPUSD/2026-06-12/baseline&case=6a9d847b841bc4c93efb&at=1781249220",
+    "expected": "invalidated",
+    "actual": "invalidated",
+    "blind_volume": null,
+    "blind_median": null,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 133941,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": null,
+    "actual_volume": null,
+    "actual_plan": null,
+    "actual_first_blocker": "ARM_EXTREME_BREACHED",
+    "actual_lifecycle": [
+      {
+        "at": 1781249220,
+        "state": "armed"
+      },
+      {
+        "at": 1781249400,
+        "reason": "ARM_EXTREME_BREACHED",
+        "state": "invalidated"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1781249220,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=GBPUSD/2026-06-12/strict&case=11ffa03314e02c81f4b1&at=1781249220",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-06-12",
+    "branch": "long",
+    "ny": "2026-06-12T03:30:00-04:00",
+    "ist": "2026-06-12T13:00:00+05:30",
+    "id": "894ab41109adcee71572",
+    "replay": "/?midnight=GBPUSD/2026-06-12/baseline&case=894ab41109adcee71572&at=1781249400",
+    "expected": "invalidated",
+    "actual": "invalidated",
+    "blind_volume": null,
+    "blind_median": null,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 133925,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": null,
+    "actual_volume": null,
+    "actual_plan": null,
+    "actual_first_blocker": "ARM_EXTREME_BREACHED",
+    "actual_lifecycle": [
+      {
+        "at": 1781249400,
+        "state": "armed"
+      },
+      {
+        "at": 1781249580,
+        "reason": "ARM_EXTREME_BREACHED",
+        "state": "invalidated"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1781249400,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=GBPUSD/2026-06-12/strict&case=61f4edbae45d491298d5&at=1781249400",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-06-12",
+    "branch": "long",
+    "ny": "2026-06-12T03:33:00-04:00",
+    "ist": "2026-06-12T13:03:00+05:30",
+    "id": "c0f7c3016cdb645a1e95",
+    "replay": "/?midnight=GBPUSD/2026-06-12/baseline&case=c0f7c3016cdb645a1e95&at=1781249580",
+    "expected": "invalidated",
+    "actual": "invalidated",
+    "blind_volume": null,
+    "blind_median": null,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 133904,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": null,
+    "actual_volume": null,
+    "actual_plan": null,
+    "actual_first_blocker": "ARM_EXTREME_BREACHED",
+    "actual_lifecycle": [
+      {
+        "at": 1781249580,
+        "state": "armed"
+      },
+      {
+        "at": 1781249760,
+        "reason": "ARM_EXTREME_BREACHED",
+        "state": "invalidated"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1781249580,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=GBPUSD/2026-06-12/strict&case=242833a8ade5e4b0b54d&at=1781249580",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-06-12",
+    "branch": "long",
+    "ny": "2026-06-12T03:36:00-04:00",
+    "ist": "2026-06-12T13:06:00+05:30",
+    "id": "f87b2f9fc3f395277144",
+    "replay": "/?midnight=GBPUSD/2026-06-12/baseline&case=f87b2f9fc3f395277144&at=1781249760",
+    "expected": "invalidated",
+    "actual": "invalidated",
+    "blind_volume": null,
+    "blind_median": null,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 133883,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": null,
+    "actual_volume": null,
+    "actual_plan": null,
+    "actual_first_blocker": "ARM_EXTREME_BREACHED",
+    "actual_lifecycle": [
+      {
+        "at": 1781249760,
+        "state": "armed"
+      },
+      {
+        "at": 1781249940,
+        "reason": "ARM_EXTREME_BREACHED",
+        "state": "invalidated"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1781249760,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=GBPUSD/2026-06-12/strict&case=7d08010a47e10b2b59c7&at=1781249760",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-06-12",
+    "branch": "long",
+    "ny": "2026-06-12T03:39:00-04:00",
+    "ist": "2026-06-12T13:09:00+05:30",
+    "id": "625e572e38e6681f50c3",
+    "replay": "/?midnight=GBPUSD/2026-06-12/baseline&case=625e572e38e6681f50c3&at=1781249940",
+    "expected": "invalidated",
+    "actual": "invalidated",
+    "blind_volume": null,
+    "blind_median": null,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 133834,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": null,
+    "actual_volume": null,
+    "actual_plan": null,
+    "actual_first_blocker": "ARM_EXTREME_BREACHED",
+    "actual_lifecycle": [
+      {
+        "at": 1781249940,
+        "state": "armed"
+      },
+      {
+        "at": 1781250120,
+        "reason": "ARM_EXTREME_BREACHED",
+        "state": "invalidated"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1781249940,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=GBPUSD/2026-06-12/strict&case=da97482a8d51fbc6de42&at=1781249940",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-06-12",
+    "branch": "long",
+    "ny": "2026-06-12T04:21:00-04:00",
+    "ist": "2026-06-12T13:51:00+05:30",
+    "id": "77575b0fc875b91fa8e2",
+    "replay": "/?midnight=GBPUSD/2026-06-12/baseline&case=77575b0fc875b91fa8e2&at=1781252460",
+    "expected": "order",
+    "actual": "closed",
+    "blind_volume": 515,
+    "blind_median": 318.5,
+    "blind_gap": {
+      "lower": 134015,
+      "sources": [
+        1781251920,
+        1781252100,
+        1781252280
+      ],
+      "upper": 134079
+    },
+    "blind_entry": 134079,
+    "blind_stop": 133832,
+    "blind_target": 134573,
+    "blind_outcome": "time",
+    "blind_fill": {
+      "ask": 134079,
+      "bid": 134073,
+      "ms": 1781252967140,
+      "ordinal": 42226
+    },
+    "blind_exit": {
+      "ask": 134136,
+      "bid": 134130,
+      "ms": 1781254800019,
+      "ordinal": 45494
+    },
+    "differences": [],
+    "actual_gap": {
+      "hi": 134079,
+      "known": 1781252460,
+      "lo": 134015,
+      "side": "long",
+      "sources": [
+        1781251920,
+        1781252100,
+        1781252280
+      ]
+    },
+    "actual_volume": {
+      "from_t": 1781248500,
+      "median": 318.5,
+      "passed": true,
+      "value": 515
+    },
+    "actual_plan": {
+      "entry": 134079,
+      "planned_R": 2,
+      "risk": 247,
+      "stop": 133832,
+      "target": 134573
+    },
+    "actual_first_blocker": null,
+    "actual_lifecycle": [
+      {
+        "at": 1781250120,
+        "state": "armed"
+      },
+      {
+        "at": 1781252280,
+        "state": "mss"
+      },
+      {
+        "at": 1781252460,
+        "state": "qualified"
+      },
+      {
+        "at": 1781252460,
+        "entry": 134079,
+        "ms": 1781252460001,
+        "state": "order",
+        "stop": 133832,
+        "target": 134573
+      },
+      {
+        "at": 1781252967,
+        "ms": 1781252967140,
+        "price": 134079,
+        "quote": {
+          "ask": 134079,
+          "bid": 134073,
+          "ms": 1781252967140,
+          "row": 42226
+        },
+        "side": "ask",
+        "spread": 6,
+        "state": "filled"
+      },
+      {
+        "at": 1781254800,
+        "extra_slippage_points": 0,
+        "fee_usd": 0,
+        "ms": 1781254800019,
+        "net_R": 0.20647773279352227,
+        "price": 134130,
+        "quote": {
+          "ask": 134136,
+          "bid": 134130,
+          "ms": 1781254800019,
+          "row": 45494
+        },
+        "reason": "TIME_EXIT",
+        "side": "bid",
+        "state": "closed"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1781250120,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=GBPUSD/2026-06-12/strict&case=320cf675064041083922&at=1781250120",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-06-12",
+    "branch": "short",
+    "ny": "2026-06-12T02:03:00-04:00",
+    "ist": "2026-06-12T11:33:00+05:30",
+    "id": "9ec217601a48b03404bb",
+    "replay": "/?midnight=GBPUSD/2026-06-12/baseline&case=9ec217601a48b03404bb&at=1781244180",
+    "expected": "invalidated",
+    "actual": "invalidated",
+    "blind_volume": null,
+    "blind_median": null,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 134056,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": null,
+    "actual_volume": null,
+    "actual_plan": null,
+    "actual_first_blocker": "ARM_EXTREME_BREACHED",
+    "actual_lifecycle": [
+      {
+        "at": 1781244180,
+        "state": "armed"
+      },
+      {
+        "at": 1781244540,
+        "reason": "ARM_EXTREME_BREACHED",
+        "state": "invalidated"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1781244180,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=GBPUSD/2026-06-12/strict&case=8d5217cf18837a7ad92d&at=1781244180",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-06-12",
+    "branch": "short",
+    "ny": "2026-06-12T02:12:00-04:00",
+    "ist": "2026-06-12T11:42:00+05:30",
+    "id": "070b081c6edbc0968245",
+    "replay": "/?midnight=GBPUSD/2026-06-12/baseline&case=070b081c6edbc0968245&at=1781244720",
+    "expected": "invalidated",
+    "actual": "invalidated",
+    "blind_volume": null,
+    "blind_median": null,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 134098,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": null,
+    "actual_volume": null,
+    "actual_plan": null,
+    "actual_first_blocker": "ARM_EXTREME_BREACHED",
+    "actual_lifecycle": [
+      {
+        "at": 1781244720,
+        "state": "armed"
+      },
+      {
+        "at": 1781244900,
+        "reason": "ARM_EXTREME_BREACHED",
+        "state": "invalidated"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1781244720,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=GBPUSD/2026-06-12/strict&case=1c82a628d1eb29034584&at=1781244720",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-06-12",
+    "branch": "short",
+    "ny": "2026-06-12T04:00:00-04:00",
+    "ist": "2026-06-12T13:30:00+05:30",
+    "id": "5bed4aea39343940d334",
+    "replay": "/?midnight=GBPUSD/2026-06-12/baseline&case=5bed4aea39343940d334&at=1781251200",
+    "expected": "invalidated",
+    "actual": "invalidated",
+    "blind_volume": null,
+    "blind_median": null,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 133975,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": null,
+    "actual_volume": null,
+    "actual_plan": null,
+    "actual_first_blocker": "ARM_EXTREME_BREACHED",
+    "actual_lifecycle": [
+      {
+        "at": 1781251200,
+        "state": "armed"
+      },
+      {
+        "at": 1781251380,
+        "reason": "ARM_EXTREME_BREACHED",
+        "state": "invalidated"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1781251200,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=GBPUSD/2026-06-12/strict&case=ee99c2c969ac82ad2164&at=1781251200",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-06-12",
+    "branch": "short",
+    "ny": "2026-06-12T04:18:00-04:00",
+    "ist": "2026-06-12T13:48:00+05:30",
+    "id": "71143146b34144e845af",
+    "replay": "/?midnight=GBPUSD/2026-06-12/baseline&case=71143146b34144e845af&at=1781252280",
+    "expected": "invalidated",
+    "actual": "invalidated",
+    "blind_volume": null,
+    "blind_median": null,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 134087,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": null,
+    "actual_volume": null,
+    "actual_plan": null,
+    "actual_first_blocker": "ARM_EXTREME_BREACHED",
+    "actual_lifecycle": [
+      {
+        "at": 1781252280,
+        "state": "armed"
+      },
+      {
+        "at": 1781252460,
+        "reason": "ARM_EXTREME_BREACHED",
+        "state": "invalidated"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1781252280,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=GBPUSD/2026-06-12/strict&case=cc941df2e2131768269a&at=1781252280",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-08-31",
+    "branch": "long",
+    "ny": "2026-08-31T04:06:00-04:00",
+    "ist": "2026-08-31T13:36:00+05:30",
+    "id": "ed0c36b7d7224bc03316",
+    "replay": "/?midnight=GBPUSD/2026-08-31/baseline&case=ed0c36b7d7224bc03316&at=1788163560",
+    "expected": "order",
+    "actual": "closed",
+    "blind_volume": 1437,
+    "blind_median": 787.5,
+    "blind_gap": {
+      "lower": 135476,
+      "sources": [
+        1788163020,
+        1788163200,
+        1788163380
+      ],
+      "upper": 135529
+    },
+    "blind_entry": 135529,
+    "blind_stop": 135367,
+    "blind_target": 135853,
+    "blind_outcome": "time",
+    "blind_fill": {
+      "ask": 135529,
+      "bid": 135529,
+      "ms": 1788163569483,
+      "ordinal": 125700
+    },
+    "blind_exit": {
+      "ask": 135404,
+      "bid": 135402,
+      "ms": 1788166800044,
+      "ordinal": 138612
+    },
+    "differences": [],
+    "actual_gap": {
+      "hi": 135529,
+      "known": 1788163560,
+      "lo": 135476,
+      "side": "long",
+      "sources": [
+        1788163020,
+        1788163200,
+        1788163380
+      ]
+    },
+    "actual_volume": {
+      "from_t": 1788159600,
+      "median": 787.5,
+      "passed": true,
+      "value": 1437
+    },
+    "actual_plan": {
+      "entry": 135529,
+      "planned_R": 2,
+      "risk": 162,
+      "stop": 135367,
+      "target": 135853
+    },
+    "actual_first_blocker": null,
+    "actual_lifecycle": [
+      {
+        "at": 1788160140,
+        "state": "armed"
+      },
+      {
+        "at": 1788163380,
+        "state": "mss"
+      },
+      {
+        "at": 1788163560,
+        "state": "qualified"
+      },
+      {
+        "at": 1788163560,
+        "entry": 135529,
+        "ms": 1788163560001,
+        "state": "order",
+        "stop": 135367,
+        "target": 135853
+      },
+      {
+        "at": 1788163569,
+        "ms": 1788163569483,
+        "price": 135529,
+        "quote": {
+          "ask": 135529,
+          "bid": 135529,
+          "ms": 1788163569483,
+          "row": 125700
+        },
+        "side": "ask",
+        "spread": 0,
+        "state": "filled"
+      },
+      {
+        "at": 1788166800,
+        "extra_slippage_points": 0,
+        "fee_usd": 0,
+        "ms": 1788166800044,
+        "net_R": -0.7839506172839507,
+        "price": 135402,
+        "quote": {
+          "ask": 135404,
+          "bid": 135402,
+          "ms": 1788166800044,
+          "row": 138612
+        },
+        "reason": "TIME_EXIT",
+        "side": "bid",
+        "state": "closed"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1788160140,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=GBPUSD/2026-08-31/strict&case=3d0b8ddec9cc546f03fb&at=1788160140",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-09-01",
+    "branch": "long",
+    "ny": "2026-09-01T04:12:00-04:00",
+    "ist": "2026-09-01T13:42:00+05:30",
+    "id": "d2d9c5c0abdf29ef6297",
+    "replay": "/?midnight=GBPUSD/2026-09-01/baseline&case=d2d9c5c0abdf29ef6297&at=1788250320",
+    "expected": "rejected_volume",
+    "actual": "rejected",
+    "blind_volume": 956,
+    "blind_median": 1003.5,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 135291,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [
+      [
+        "15m_context",
+        null,
+        [
+          135347,
+          135393,
+          [
+            1788246000,
+            1788246900,
+            1788247800
+          ]
+        ]
+      ]
+    ],
+    "actual_gap": null,
+    "actual_volume": {
+      "from_t": 1788248340,
+      "median": 1003.5,
+      "passed": false,
+      "value": 956
+    },
+    "actual_plan": null,
+    "actual_first_blocker": "VOLUME_NOT_ABOVE_MEDIAN",
+    "actual_lifecycle": [
+      {
+        "at": 1788250320,
+        "state": "armed"
+      },
+      {
+        "at": 1788252120,
+        "state": "mss"
+      },
+      {
+        "at": 1788252120,
+        "reason": "VOLUME_NOT_ABOVE_MEDIAN",
+        "state": "rejected"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1788250320,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=GBPUSD/2026-09-01/strict&case=e48c12d659df8dc81845&at=1788250320",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "fail",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-09-01",
+    "branch": "short",
+    "ny": "2026-09-01T03:48:00-04:00",
+    "ist": "2026-09-01T13:18:00+05:30",
+    "id": "6886aa52f82fd141219e",
+    "replay": "/?midnight=GBPUSD/2026-09-01/baseline&case=6886aa52f82fd141219e&at=1788248880",
+    "expected": "rejected_gap",
+    "actual": "rejected",
+    "blind_volume": 1186,
+    "blind_median": 836.0,
+    "blind_gap": null,
+    "blind_entry": null,
+    "blind_stop": 135418,
+    "blind_target": null,
+    "blind_outcome": null,
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [],
+    "actual_gap": null,
+    "actual_volume": {
+      "from_t": 1788245280,
+      "median": 836.0,
+      "passed": true,
+      "value": 1186
+    },
+    "actual_plan": null,
+    "actual_first_blocker": "NO_BOUND_3M_GAP",
+    "actual_lifecycle": [
+      {
+        "at": 1788248880,
+        "state": "armed"
+      },
+      {
+        "at": 1788249060,
+        "state": "mss"
+      },
+      {
+        "at": 1788249240,
+        "reason": "NO_BOUND_3M_GAP",
+        "state": "rejected"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1788248880,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=GBPUSD/2026-09-01/strict&case=588b3090d2701a553a8f&at=1788248880",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-09-08",
+    "branch": "short",
+    "ny": "2026-09-08T03:27:00-04:00",
+    "ist": "2026-09-08T12:57:00+05:30",
+    "id": "0a4850d65bd334e3e265",
+    "replay": "/?midnight=GBPUSD/2026-09-08/baseline&case=0a4850d65bd334e3e265&at=1788852420",
+    "expected": "order",
+    "actual": "closed",
+    "blind_volume": 1055,
+    "blind_median": 1052.5,
+    "blind_gap": {
+      "lower": 135348,
+      "sources": [
+        1788851880,
+        1788852060,
+        1788852240
+      ],
+      "upper": 135375
+    },
+    "blind_entry": 135348,
+    "blind_stop": 135419,
+    "blind_target": 135206,
+    "blind_outcome": "time",
+    "blind_fill": {
+      "ask": 135348,
+      "bid": 135348,
+      "ms": 1788852422223,
+      "ordinal": 111903
+    },
+    "blind_exit": {
+      "ask": 135254,
+      "bid": 135253,
+      "ms": 1788858000004,
+      "ordinal": 138777
+    },
+    "differences": [],
+    "actual_gap": {
+      "hi": 135375,
+      "known": 1788852420,
+      "lo": 135348,
+      "side": "short",
+      "sources": [
+        1788851880,
+        1788852060,
+        1788852240
+      ]
+    },
+    "actual_volume": {
+      "from_t": 1788848460,
+      "median": 1052.5,
+      "passed": true,
+      "value": 1055
+    },
+    "actual_plan": {
+      "entry": 135348,
+      "planned_R": 2,
+      "risk": 71,
+      "stop": 135419,
+      "target": 135206
+    },
+    "actual_first_blocker": null,
+    "actual_lifecycle": [
+      {
+        "at": 1788851340,
+        "state": "armed"
+      },
+      {
+        "at": 1788852240,
+        "state": "mss"
+      },
+      {
+        "at": 1788852420,
+        "state": "qualified"
+      },
+      {
+        "at": 1788852420,
+        "entry": 135348,
+        "ms": 1788852420001,
+        "state": "order",
+        "stop": 135419,
+        "target": 135206
+      },
+      {
+        "at": 1788852422,
+        "ms": 1788852422223,
+        "price": 135348,
+        "quote": {
+          "ask": 135348,
+          "bid": 135348,
+          "ms": 1788852422223,
+          "row": 111903
+        },
+        "side": "bid",
+        "spread": 0,
+        "state": "filled"
+      },
+      {
+        "at": 1788858000,
+        "extra_slippage_points": 0,
+        "fee_usd": 0,
+        "ms": 1788858000004,
+        "net_R": 1.323943661971831,
+        "price": 135254,
+        "quote": {
+          "ask": 135254,
+          "bid": 135253,
+          "ms": 1788858000004,
+          "row": 138777
+        },
+        "reason": "TIME_EXIT",
+        "side": "ask",
+        "state": "closed"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1788851340,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=GBPUSD/2026-09-08/strict&case=21b94a4ce8c8663499be&at=1788851340",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "pass",
+    "strict_verdict": "pass"
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-10-19",
+    "branch": "long",
+    "ny": "2026-10-19T04:42:00-04:00",
+    "ist": "2026-10-19T14:12:00+05:30",
+    "id": "f59cada50c9ca44b4c09",
+    "replay": "/?midnight=GBPUSD/2026-10-19/baseline&case=f59cada50c9ca44b4c09&at=1792399320",
+    "expected": "order",
+    "actual": "unfilled",
+    "blind_volume": 1225,
+    "blind_median": 881.0,
+    "blind_gap": {
+      "lower": 133167,
+      "sources": [
+        1792398780,
+        1792398960,
+        1792399140
+      ],
+      "upper": 133210
+    },
+    "blind_entry": 133210,
+    "blind_stop": 133073,
+    "blind_target": 133484,
+    "blind_outcome": "expired_unfilled",
+    "blind_fill": null,
+    "blind_exit": null,
+    "differences": [
+      [
+        "15m_context",
+        null,
+        [
+          133206,
+          133212,
+          [
+            1792393200,
+            1792394100,
+            1792395000
+          ]
+        ]
+      ]
+    ],
+    "actual_gap": {
+      "hi": 133210,
+      "known": 1792399320,
+      "lo": 133167,
+      "side": "long",
+      "sources": [
+        1792398780,
+        1792398960,
+        1792399140
+      ]
+    },
+    "actual_volume": {
+      "from_t": 1792395540,
+      "median": 881.0,
+      "passed": true,
+      "value": 1225
+    },
+    "actual_plan": {
+      "entry": 133210,
+      "planned_R": 2,
+      "risk": 137,
+      "stop": 133073,
+      "target": 133484
+    },
+    "actual_first_blocker": "SESSION_END",
+    "actual_lifecycle": [
+      {
+        "at": 1792396800,
+        "state": "armed"
+      },
+      {
+        "at": 1792399320,
+        "state": "mss"
+      },
+      {
+        "at": 1792399320,
+        "state": "qualified"
+      },
+      {
+        "at": 1792399320,
+        "entry": 133210,
+        "ms": 1792399320001,
+        "state": "order",
+        "stop": 133073,
+        "target": 133484
+      },
+      {
+        "at": 1792400400,
+        "ms": 1792400400000,
+        "reason": "SESSION_END",
+        "state": "unfilled"
+      }
+    ],
+    "strict_expected": "NO_TRADE / UNKNOWN_CALENDAR",
+    "strict_actual": {
+      "at": 1792396800,
+      "reason": "UNKNOWN_CALENDAR",
+      "state": "rejected"
+    },
+    "strict_replay": "/?midnight=GBPUSD/2026-10-19/strict&case=2074875c95faaccebf90&at=1792396800",
+    "strict_gates": {
+      "bias": "SKIPPED",
+      "calendar": "UNKNOWN_CALENDAR",
+      "reaction": "SKIPPED",
+      "spread": "SKIPPED",
+      "sweep": "SKIPPED"
+    },
+    "baseline_verdict": "fail",
+    "strict_verdict": "pass"
+  }
+]

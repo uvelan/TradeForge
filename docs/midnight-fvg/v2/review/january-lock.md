@@ -1,0 +1,3 @@
+# In-session calendar blackout
+
+Case GBPUSD-2026-01-15-GDP. The 20260113200912 XML, SHA-256 5258c0bc20f4a367da2588e0ad62855d3e70c568a5f5a3a7484fa323bb0ffa10, has 102 original rows and CDX payload digest DY7LSSDMGQHVMAQTFZH3OXTWZMVHGP4M. It schedules GBP GDP m/m at 07:00 UTC January 15, 02:00 New York, consistent with the two earlier offset-qualified JSON snapshots. GBPUSD at 07:03 and 07:30 UTC should return NEWS_BLACKOUT. At 07:33 it should clear. At all three cutoffs AUDUSD should clear. USD unemployment claims are much later, at 13:30 UTC. This probe exercises a genuine NY scan window. Gate clearance alone does not predict a trade.

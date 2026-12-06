@@ -63,6 +63,15 @@ class FVGDelivery(BaseModel):
     current_cursor: str | None = Field(default=None, max_length=180)
 
 
+def gap_bounds(first_high, first_low, third_high, third_low):
+    """Strict three-candle geometry, preserving native price precision."""
+    if first_high < third_low:
+        return 'BULLISH', first_high, third_low
+    if first_low > third_high:
+        return 'BEARISH', third_high, first_low
+    return None
+
+
 def identity(*values):
     return sha256(json.dumps(values,sort_keys=True,separators=(",",":")).encode()).hexdigest()
 
@@ -275,12 +284,11 @@ def evaluate_fvg(rows, step, cutoff, rules, delivery, provenance, frozen, *, on_
         if len(window)!=3:
             continue
         a,b,c=(row[0] for row in window)
-        if a.high<c.low:
-            side,lo,hi="BULLISH",D(str(a.high)),low
-        elif a.low>c.high:
-            side,lo,hi="BEARISH",high,D(str(a.low))
-        else:
+        bounds = gap_bounds(a.high, a.low, c.high, c.low)
+        if bounds is None:
             continue
+        side, lower, upper = bounds
+        lo, hi = D(str(lower)), D(str(upper))
         if rules.min_ticks and rules.tick_size is None:
             continue
         if rules.atr_multiple and atr_count<rules.atr_period:

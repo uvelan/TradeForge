@@ -1,0 +1,4474 @@
+{
+  "feed": "mt5:MetaQuotes-Demo",
+  "broker_clock": "Europe/Helsinki",
+  "basis": "bid/ask integer 1e-5",
+  "available_at": "historical event-time assumption; no recorded local receipt",
+  "partitions": [
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-11-24",
+      "file": "AUDUSD-2025-11-24.parquet",
+      "rows": 34365,
+      "sha256": "d14e4ca10fd2a046728194fc55c1aacc077ed8067b73c1fa7190532ef9985502"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-11-25",
+      "file": "AUDUSD-2025-11-25.parquet",
+      "rows": 39999,
+      "sha256": "457f7fbd943b24f131e59c58ab16ebc5eea2c59f5f35776e4bae164e702be689"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-11-26",
+      "file": "AUDUSD-2025-11-26.parquet",
+      "rows": 40124,
+      "sha256": "620259955fefcbcba1b69f168ad55d05acbf89317d6462be45d9f4742fd91de0"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-11-27",
+      "file": "AUDUSD-2025-11-27.parquet",
+      "rows": 21374,
+      "sha256": "306b16bad82bbb7e619e21c6b2a203d807220f2b77c7922ee7508ec733bcb0f1"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-11-28",
+      "file": "AUDUSD-2025-11-28.parquet",
+      "rows": 119522,
+      "sha256": "18f144fdac947e7fab9d7301a50f565459ca47d13f5eab878a8f5cb6e16e602b"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-11-30",
+      "file": "AUDUSD-2025-11-30.parquet",
+      "rows": 1671,
+      "sha256": "c6a395ebe3242345c2d610feec0162f0c4b511f389621af8980e3e8d974076f2"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-01",
+      "file": "AUDUSD-2025-12-01.parquet",
+      "rows": 39342,
+      "sha256": "09c0c03f1bc7d9a4ef1297a065fd000e57ffcfc99e355684d03f728513265a5d"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-02",
+      "file": "AUDUSD-2025-12-02.parquet",
+      "rows": 30547,
+      "sha256": "a1292d750d741311cd848f177e611bbf9829516c5f424e16943945f11727f308"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-03",
+      "file": "AUDUSD-2025-12-03.parquet",
+      "rows": 32460,
+      "sha256": "47f59d052ec71386729d266aa36cacaf71bbe40080c0905eb651219995bdd011"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-04",
+      "file": "AUDUSD-2025-12-04.parquet",
+      "rows": 39079,
+      "sha256": "f113e40247662d306b525ffd076a687c4ca5a6c51eabd31a22d5f78f0063670e"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-05",
+      "file": "AUDUSD-2025-12-05.parquet",
+      "rows": 28779,
+      "sha256": "fa422d142825cb04b34e6b6263cea64fbaba3af151b72ec79507a7c80ea9f486"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-07",
+      "file": "AUDUSD-2025-12-07.parquet",
+      "rows": 2490,
+      "sha256": "73f49cf28edd1798be65a465d89a4420cc064c19b6c2550f3a3b2dcfb3739672"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-08",
+      "file": "AUDUSD-2025-12-08.parquet",
+      "rows": 29027,
+      "sha256": "50dac65564db205f523b73eb23d57c09478876c75e2769e32bcc731b6d85c821"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-09",
+      "file": "AUDUSD-2025-12-09.parquet",
+      "rows": 35088,
+      "sha256": "d274ac41e1c7c3b6375d505c76432b1880613d25049a5cffc664028ff3fd829d"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-10",
+      "file": "AUDUSD-2025-12-10.parquet",
+      "rows": 40804,
+      "sha256": "32a91bfab225e52c2f1260b16af051d2c47ddb98069a36a60a8ed6e3f11d5384"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-11",
+      "file": "AUDUSD-2025-12-11.parquet",
+      "rows": 41666,
+      "sha256": "20cccccad2b476fd798a17ddb5996d2642346abb51781f85df5a1ad6cd550062"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-12",
+      "file": "AUDUSD-2025-12-12.parquet",
+      "rows": 37557,
+      "sha256": "41a70b522f77752de9399142e40bd12fcdcba09cafe581e52b639715bba5ff24"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-14",
+      "file": "AUDUSD-2025-12-14.parquet",
+      "rows": 2748,
+      "sha256": "2dbe8912885c6c66b2307b65d5386039eb28dfe2966de24e3d1a1749cf51bad1"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-15",
+      "file": "AUDUSD-2025-12-15.parquet",
+      "rows": 38085,
+      "sha256": "cbb3064c62f8921d9b1de63c7ee53c834c485e3dbe4cfe055cb70babc424a4ba"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-16",
+      "file": "AUDUSD-2025-12-16.parquet",
+      "rows": 46035,
+      "sha256": "3b609c126ee7238fde55ff8fcab63beddb27829889b301485b2c780d5c676ba2"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-17",
+      "file": "AUDUSD-2025-12-17.parquet",
+      "rows": 40783,
+      "sha256": "0512f3141ec4c57c1d22a48a8bcad09eb01e62124153c8e861ac699da57b22e2"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-18",
+      "file": "AUDUSD-2025-12-18.parquet",
+      "rows": 41004,
+      "sha256": "eb2c02f99d385d0c364272c2c547c0a6e61c933187868471af57bc6717b178a7"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-19",
+      "file": "AUDUSD-2025-12-19.parquet",
+      "rows": 31247,
+      "sha256": "ea5c44d13739f1ca4a2cb7e62e007c4221b31af89e9262f517dec213c0ea3e6a"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-21",
+      "file": "AUDUSD-2025-12-21.parquet",
+      "rows": 1851,
+      "sha256": "3b7b66a57d1613ca44137f44306ba068b18b54005bbf610334a8c8d58e0fea7c"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-22",
+      "file": "AUDUSD-2025-12-22.parquet",
+      "rows": 27142,
+      "sha256": "fbf8fe7372b7bd3bfdc6dc4eee01338465b8cea098e76b1d082b220693248305"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-23",
+      "file": "AUDUSD-2025-12-23.parquet",
+      "rows": 31371,
+      "sha256": "eaddd927c9adab3a176e2b6e2dd08f50b0f877743368d35ab70ba886f7d64554"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-24",
+      "file": "AUDUSD-2025-12-24.parquet",
+      "rows": 31490,
+      "sha256": "c4809046170044ffaf252297f7e06f3ffaf05dc70ad1f7f660b5269bcc9bd095"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-25",
+      "file": "AUDUSD-2025-12-25.parquet",
+      "rows": 2283,
+      "sha256": "420a10069289248556db13a93158a85dffa884fd1e9d70b49c30258ae4795f71"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-26",
+      "file": "AUDUSD-2025-12-26.parquet",
+      "rows": 30382,
+      "sha256": "9142317fd7a22e605e86f9675f1532384f970991760aa693fa63e936418c63de"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-28",
+      "file": "AUDUSD-2025-12-28.parquet",
+      "rows": 1669,
+      "sha256": "806b96d019a7600210393efa86841f1b0b1a615b2fd73c5e9065d7bc942eebe6"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-29",
+      "file": "AUDUSD-2025-12-29.parquet",
+      "rows": 36608,
+      "sha256": "a85f131601801700acaf6f0cb0d29fa2fd2679c1aca5cff6651648a64feb94ad"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-30",
+      "file": "AUDUSD-2025-12-30.parquet",
+      "rows": 28971,
+      "sha256": "6d875d96f25236c86882fcff07f9b464625e0b723a07e0a8a657d3cbc78956aa"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2025-12-31",
+      "file": "AUDUSD-2025-12-31.parquet",
+      "rows": 31396,
+      "sha256": "4b56274f86188bb1b5737e303d1fc37f5fd3c18d66105f3c0228092666986715"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-01",
+      "file": "AUDUSD-2026-01-01.parquet",
+      "rows": 1208,
+      "sha256": "742459d8ac8b64e4773b78a46fcecc7567f77949295f97f790343ba6d93db81c"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-02",
+      "file": "AUDUSD-2026-01-02.parquet",
+      "rows": 34308,
+      "sha256": "fde0511628a809689976194d6b34e5b79abdbf295e7b7fdde369b982ff9615d6"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-04",
+      "file": "AUDUSD-2026-01-04.parquet",
+      "rows": 2658,
+      "sha256": "39c7840711d54f98fa87825e4dde17fe6a3ea61ac8dc869f5f6e8a3d6401ffb9"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-05",
+      "file": "AUDUSD-2026-01-05.parquet",
+      "rows": 40268,
+      "sha256": "06b3db16b0129dea3f0e88f2639175f875120f6843480c40bc3904a417f5227e"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-06",
+      "file": "AUDUSD-2026-01-06.parquet",
+      "rows": 32253,
+      "sha256": "64fa6b3569f4a0355d707a69df366e43657af5abe118f7f0083f21b1b41a475a"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-07",
+      "file": "AUDUSD-2026-01-07.parquet",
+      "rows": 31720,
+      "sha256": "d5faa79b04a56fef98176f241407ab65f3e2b0944aebbde29267cab0ba7d6902"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-08",
+      "file": "AUDUSD-2026-01-08.parquet",
+      "rows": 29541,
+      "sha256": "5c0dfcc5ebf41a039990d5508c9f4b5d2e734ba8f9ff2b912e18108ba062b44e"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-09",
+      "file": "AUDUSD-2026-01-09.parquet",
+      "rows": 30826,
+      "sha256": "5fd7dbab76da3d966bd9353500a959488bedc9032924743e31942ca5d506bdc2"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-11",
+      "file": "AUDUSD-2026-01-11.parquet",
+      "rows": 1480,
+      "sha256": "204913f2259a83826a987421872a19742e6adc7f2d4da426bc71675a92ae5642"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-12",
+      "file": "AUDUSD-2026-01-12.parquet",
+      "rows": 34779,
+      "sha256": "aa8968ffb8d5789462af1411b6fe6fa499deb1464c2c75194092f5175103df93"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-13",
+      "file": "AUDUSD-2026-01-13.parquet",
+      "rows": 38086,
+      "sha256": "1be960f4d3f7d13b29a692926a0555db0f3f0a515f928f46e24bdced1d2af67e"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-14",
+      "file": "AUDUSD-2026-01-14.parquet",
+      "rows": 42348,
+      "sha256": "17b083e75530b2429b2b6e8dabf3384ea7e6208d69e6abe8cf9d7140914a5f58"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-15",
+      "file": "AUDUSD-2026-01-15.parquet",
+      "rows": 34237,
+      "sha256": "bd57b82427604d09625f9300a52ea6e617650e904bd560eb2feafa509dee91cc"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-16",
+      "file": "AUDUSD-2026-01-16.parquet",
+      "rows": 29489,
+      "sha256": "d60fdf225354780d86356e6a2c3e37cdf2998b8479ad492a1ea707e428f8d94a"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-18",
+      "file": "AUDUSD-2026-01-18.parquet",
+      "rows": 2675,
+      "sha256": "f4ae48a31e733714b3d684c9d63183a4bcf1841a8db249c236b957a16979c3d0"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-19",
+      "file": "AUDUSD-2026-01-19.parquet",
+      "rows": 26628,
+      "sha256": "2e21177af89955c834311b1a54dc7b956fff784f98bc0d9347e0668c688c0d19"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-20",
+      "file": "AUDUSD-2026-01-20.parquet",
+      "rows": 47325,
+      "sha256": "bd7e0dc60072a60086094ff998583b1e27778260b7694422facfd51cb689051f"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-21",
+      "file": "AUDUSD-2026-01-21.parquet",
+      "rows": 46495,
+      "sha256": "9acd7c1673865dca2a47f92de8ac3a5db4cfdb622973acae503f5a69dc0eec08"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-22",
+      "file": "AUDUSD-2026-01-22.parquet",
+      "rows": 35842,
+      "sha256": "fb64d6a2c7312fc0b771f09e0b0d98a6e255c99d9cdb69b9ccf5ff8668eb5eef"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-23",
+      "file": "AUDUSD-2026-01-23.parquet",
+      "rows": 39614,
+      "sha256": "317b7cfc869b7e397d31d2a159ca09139c4d8e8206568da8ffa9b2d163d8bec5"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-25",
+      "file": "AUDUSD-2026-01-25.parquet",
+      "rows": 3867,
+      "sha256": "0c0ad947148dc0af64320258daedc8615afa2a274c2ba071f57124eb4e2f3da4"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-26",
+      "file": "AUDUSD-2026-01-26.parquet",
+      "rows": 46388,
+      "sha256": "322fb19e27aad62fa25cc6e55e8d4593c394c98aa0710a8d1f6e707d3740d088"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-27",
+      "file": "AUDUSD-2026-01-27.parquet",
+      "rows": 51145,
+      "sha256": "b9c69c7ead5f6cbd0a78d6703dbfed913ca7369de3d2f6bde8ceaf0c3f55020e"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-28",
+      "file": "AUDUSD-2026-01-28.parquet",
+      "rows": 67865,
+      "sha256": "0901206dc68434a4da89f591df9d49a0750ec094b086b0ede799ebe14b00fb6b"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-29",
+      "file": "AUDUSD-2026-01-29.parquet",
+      "rows": 80162,
+      "sha256": "e9430c62ca399f85b2de63daad81f55f25dc122b5ae1d4166915af45b291c720"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-01-30",
+      "file": "AUDUSD-2026-01-30.parquet",
+      "rows": 92859,
+      "sha256": "25e202bf4188b9ece847e3495c8143d46bb411389ffdfcc5162b5c6d0b0011c3"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-01",
+      "file": "AUDUSD-2026-02-01.parquet",
+      "rows": 5363,
+      "sha256": "355d47fd7894cfca5f7ea190c3af851722be5607f0cb6b85c05eb8708be77de8"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-02",
+      "file": "AUDUSD-2026-02-02.parquet",
+      "rows": 87988,
+      "sha256": "c184e8a36e9c20fb5bb5d626ec0c18f6d96247ea8d628c0b66764669da852005"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-03",
+      "file": "AUDUSD-2026-02-03.parquet",
+      "rows": 72214,
+      "sha256": "a436e1f73acf780e65d9dbd718384bc54ea31a7027bd445ddb1cbe416f7bd173"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-04",
+      "file": "AUDUSD-2026-02-04.parquet",
+      "rows": 66132,
+      "sha256": "1f44bfa1de12dc695b5d01b10f5e262894decae9292b9efcdcfd7eccd61cb77a"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-05",
+      "file": "AUDUSD-2026-02-05.parquet",
+      "rows": 78972,
+      "sha256": "e5f140e29bd562c22bf39d063b698d779850799a619a51de9763995b442d0b3f"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-06",
+      "file": "AUDUSD-2026-02-06.parquet",
+      "rows": 54995,
+      "sha256": "6067b5a24304ffe0b1517c37de7a496a386caf2228ecf750b67526a32f54d835"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-08",
+      "file": "AUDUSD-2026-02-08.parquet",
+      "rows": 2851,
+      "sha256": "cd4cc330656287d93bc86ea3fc6339b638ccb368eb4f5e57a0f031fd4bc03771"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-09",
+      "file": "AUDUSD-2026-02-09.parquet",
+      "rows": 47517,
+      "sha256": "1a9476b542c74946473fcb6641e0f7075ec6cbbecdfc19fdc3ddf654d23a43f6"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-10",
+      "file": "AUDUSD-2026-02-10.parquet",
+      "rows": 42501,
+      "sha256": "fa48caa7f87eb1d141dba1ca43b869eb5f9a68c7191f299f71870b71917da734"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-11",
+      "file": "AUDUSD-2026-02-11.parquet",
+      "rows": 59207,
+      "sha256": "a0ef603c88025311fbd836d5069ac57c21c087b60acd70cb4570e50c0145b90d"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-12",
+      "file": "AUDUSD-2026-02-12.parquet",
+      "rows": 61862,
+      "sha256": "1684362bec2b58fb22f6be132be53d10c3cb3b7d56877be87cfdd3556c532eb0"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-13",
+      "file": "AUDUSD-2026-02-13.parquet",
+      "rows": 62484,
+      "sha256": "875c61ea6ad6c49fd79f8e4ae027a4d5b4e0630aeee05396fa292a9bbec6b4c6"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-15",
+      "file": "AUDUSD-2026-02-15.parquet",
+      "rows": 1791,
+      "sha256": "24355b961250ba181859745768b36fc77218e38eeada1de3d8bc70e4930ae8f2"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-16",
+      "file": "AUDUSD-2026-02-16.parquet",
+      "rows": 26980,
+      "sha256": "c532a58d889f62a58751fd93661801f3cc178364b9e513f06db88d3839c0a47e"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-17",
+      "file": "AUDUSD-2026-02-17.parquet",
+      "rows": 58192,
+      "sha256": "6ab6dbb5393fb99a379825a78e411ef08b26dfff1951bbfa85838c1f9e064ac6"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-18",
+      "file": "AUDUSD-2026-02-18.parquet",
+      "rows": 41209,
+      "sha256": "38553fd1158d7abe9c0e8393d084663dc311550c9d16c88b78248f960824dc37"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-19",
+      "file": "AUDUSD-2026-02-19.parquet",
+      "rows": 50348,
+      "sha256": "2d4abe7733e1e3750096a3ade4278ee972d16caf929175c74b8196fdc24f8c06"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-20",
+      "file": "AUDUSD-2026-02-20.parquet",
+      "rows": 64017,
+      "sha256": "b97c2fcbe393ca065962d96787f627acc59fd3a24fde21ff2c89cd7a6e59fde4"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-22",
+      "file": "AUDUSD-2026-02-22.parquet",
+      "rows": 3058,
+      "sha256": "d0b376131b31eeab5df593183940d62fcd223283143b54373a3eb972526974f0"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-23",
+      "file": "AUDUSD-2026-02-23.parquet",
+      "rows": 51840,
+      "sha256": "8c58c1afb3850049aad451894d8b5aec6924ef7835f7d75e8d992b7ca7545a25"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-24",
+      "file": "AUDUSD-2026-02-24.parquet",
+      "rows": 45926,
+      "sha256": "4e500bc7b71793686225d6cc4afb2d3156e9d7febaf8bf4da234d0e6b48e5334"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-25",
+      "file": "AUDUSD-2026-02-25.parquet",
+      "rows": 44777,
+      "sha256": "33cfe50fd33e75a78bfacc80f8231274eff971d89bb1ca7bcc7491d03b492ded"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-26",
+      "file": "AUDUSD-2026-02-26.parquet",
+      "rows": 53859,
+      "sha256": "b148033128075fc191ec9d032b906914325e7e4901f499e06ebfd6718f23e5ec"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-02-27",
+      "file": "AUDUSD-2026-02-27.parquet",
+      "rows": 54716,
+      "sha256": "e5321434d540bd3541ad0a9de9ff884d545f30f842398141e77b2bc490fbaef7"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-01",
+      "file": "AUDUSD-2026-03-01.parquet",
+      "rows": 6152,
+      "sha256": "c1e04e5720d4681c519e94a796d649007a83f70605150ba270d1851daec4f70c"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-02",
+      "file": "AUDUSD-2026-03-02.parquet",
+      "rows": 89094,
+      "sha256": "833992eb8526f9813be1ac2ab825b34d114fb6764f44831cf7b0e86eb42c0b62"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-03",
+      "file": "AUDUSD-2026-03-03.parquet",
+      "rows": 118927,
+      "sha256": "192575d9e4ec2257489725d5fdabf210ce7d8e1f7ef2a8f108224e36d5407851"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-04",
+      "file": "AUDUSD-2026-03-04.parquet",
+      "rows": 103281,
+      "sha256": "2f87f42a5379d4885b66fae499fb445bdeeeee1959b72d40866f800b80dcd9d5"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-05",
+      "file": "AUDUSD-2026-03-05.parquet",
+      "rows": 102658,
+      "sha256": "637b1a210b6766e1c4251da3e6e01441644e70d8fba51ab0309db1a539ec113b"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-06",
+      "file": "AUDUSD-2026-03-06.parquet",
+      "rows": 252628,
+      "sha256": "ff37cc554a8d105b33e370958c0c170e93a0c979adb13fb634d751019089c344"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-08",
+      "file": "AUDUSD-2026-03-08.parquet",
+      "rows": 26778,
+      "sha256": "1202178652dc28f0033cd854185d50858e472a4de0a890baee324f01c8cce646"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-09",
+      "file": "AUDUSD-2026-03-09.parquet",
+      "rows": 437772,
+      "sha256": "dfdeb8433c381a346d9e272e302ecd82075291cfb8d5ed9bd4bf8bb59afb9854"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-10",
+      "file": "AUDUSD-2026-03-10.parquet",
+      "rows": 408743,
+      "sha256": "d53d54ada7021a7bd2c0ffdf519b872b58ad36fb877846fab783582c0977d1db"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-11",
+      "file": "AUDUSD-2026-03-11.parquet",
+      "rows": 355896,
+      "sha256": "bc9eee774208cd214c7ade171861e71f2c27732f0e996c4b742bc6fa7fe01740"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-12",
+      "file": "AUDUSD-2026-03-12.parquet",
+      "rows": 337576,
+      "sha256": "42f02b16e59fcec7301ee27d5a9488233467ee452faafb0cc38be12e4f2da6c5"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-13",
+      "file": "AUDUSD-2026-03-13.parquet",
+      "rows": 353554,
+      "sha256": "ef081e9f12b4d28181606681555e7087a2df84d83844cdbd054946e0b74f519f"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-15",
+      "file": "AUDUSD-2026-03-15.parquet",
+      "rows": 16828,
+      "sha256": "5ccde05a179899c8a1162d341898a5fbf90e875c1986720790c54c8a9f2e61fb"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-16",
+      "file": "AUDUSD-2026-03-16.parquet",
+      "rows": 300939,
+      "sha256": "368454587b875024cf63a89da73041d4be8be1ca5447409810ef00dd8231b76f"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-17",
+      "file": "AUDUSD-2026-03-17.parquet",
+      "rows": 172964,
+      "sha256": "a3adbd97f69dcd6f728655168a1667196693e56f65182e10810b9ae879571c74"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-18",
+      "file": "AUDUSD-2026-03-18.parquet",
+      "rows": 131906,
+      "sha256": "35da96f37d0972b701e526b0cfe344f8716a75eb31190367454e1bbb68a43c40"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-19",
+      "file": "AUDUSD-2026-03-19.parquet",
+      "rows": 206759,
+      "sha256": "01d4092084da2b0bdba8d8b2232ee836495b2d44aac0136444b45dcfc48f4811"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-20",
+      "file": "AUDUSD-2026-03-20.parquet",
+      "rows": 152305,
+      "sha256": "aae4d38668ccb05b83837d858aea84f4bfdb84a4de8c66b292dddf1a1e2fa2d9"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-22",
+      "file": "AUDUSD-2026-03-22.parquet",
+      "rows": 13734,
+      "sha256": "60d8c17abdd628e2e4971d611eb3e9002ce2d794a004c41a13fdad5910b7ae62"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-23",
+      "file": "AUDUSD-2026-03-23.parquet",
+      "rows": 277789,
+      "sha256": "c66b6cf7315215663615d25dadf627dd5fb91d33c766c45eb6ea63ad8e855147"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-24",
+      "file": "AUDUSD-2026-03-24.parquet",
+      "rows": 239758,
+      "sha256": "da07721960556c773dbb5b02d954438264c49b03f90b0dcf8aad1cee2ad5e5c0"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-25",
+      "file": "AUDUSD-2026-03-25.parquet",
+      "rows": 147058,
+      "sha256": "5cd4218e099368016147f21e0726b19e6625cbb8be43b9adccd72abbc0f93a0a"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-26",
+      "file": "AUDUSD-2026-03-26.parquet",
+      "rows": 131995,
+      "sha256": "5110dca29275c4d3559ecf7d6aded088653572a1cb0d65b5e52b1017d5105986"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-27",
+      "file": "AUDUSD-2026-03-27.parquet",
+      "rows": 117498,
+      "sha256": "bb76e51be0a9034bc0cdace54ff0de5382816d7f05ccff9b05b126d4fe28a67d"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-29",
+      "file": "AUDUSD-2026-03-29.parquet",
+      "rows": 14750,
+      "sha256": "49c814557174f85bbb412301e800e1c11d680a3a008939ef947379b2bc8ba683"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-30",
+      "file": "AUDUSD-2026-03-30.parquet",
+      "rows": 117107,
+      "sha256": "abbccc89d939b81c66f16a102f239c80e0a3882dea43edef7888cd38841fb6c7"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-03-31",
+      "file": "AUDUSD-2026-03-31.parquet",
+      "rows": 166922,
+      "sha256": "9a0dc24d6a4d264ee9dac08a2090119e0bdfd7fd3211ece0ec5062ec1a6bf494"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-01",
+      "file": "AUDUSD-2026-04-01.parquet",
+      "rows": 136457,
+      "sha256": "81a539a9d52ad672d67fc9dac83b3446132bab9f127c3c9ad47c603de2d6a9a0"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-02",
+      "file": "AUDUSD-2026-04-02.parquet",
+      "rows": 145162,
+      "sha256": "4a6fd3fc43b2951edd6a0918ea563926db43851a0d9ce7e0ccb2f7bf766a7791"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-03",
+      "file": "AUDUSD-2026-04-03.parquet",
+      "rows": 30954,
+      "sha256": "94e35b240fc9564dc55878557f3f99704c5fb59e369546047de106c8151fe69f"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-05",
+      "file": "AUDUSD-2026-04-05.parquet",
+      "rows": 11579,
+      "sha256": "0b54661dff1540bd03858f1bf62d605cee651b49c7cf32f89d3848758ea3c455"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-06",
+      "file": "AUDUSD-2026-04-06.parquet",
+      "rows": 88242,
+      "sha256": "c4d64d267866f82dd9ee6e8f433595506ef59b34e6426100daf0a5e1010f3b78"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-07",
+      "file": "AUDUSD-2026-04-07.parquet",
+      "rows": 152351,
+      "sha256": "d21dfbbfba7a9ad1fc997c59b46428b090e1341433531128b59c6e35135584e4"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-08",
+      "file": "AUDUSD-2026-04-08.parquet",
+      "rows": 146279,
+      "sha256": "cdeebc63e6c04d6c0555f26dd97a7716e2ed6ef500b5c6a4519a0f491a205bd7"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-09",
+      "file": "AUDUSD-2026-04-09.parquet",
+      "rows": 98245,
+      "sha256": "6e5ae51b3ebfae5f8ac8f0ff87a0ad229f373f0a5edad4d78f8a4ac0a6c1e367"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-10",
+      "file": "AUDUSD-2026-04-10.parquet",
+      "rows": 71632,
+      "sha256": "25847f6cfc193de73051a919a7979cf3e7309c704da9e00eb5535de92b00062b"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-12",
+      "file": "AUDUSD-2026-04-12.parquet",
+      "rows": 12504,
+      "sha256": "b629cc5fde3309d5e51210c9db033118a48632e3abd5c0d43480498b412cbc64"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-13",
+      "file": "AUDUSD-2026-04-13.parquet",
+      "rows": 78128,
+      "sha256": "90bce03ef2c7e84dad461d7c3f8797ffe2d7c9702187890037e867aee38a5084"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-14",
+      "file": "AUDUSD-2026-04-14.parquet",
+      "rows": 71397,
+      "sha256": "625687567d9f00954c2fd4a9068e0f33053ed55c3a8ea06e658622bd925020b2"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-15",
+      "file": "AUDUSD-2026-04-15.parquet",
+      "rows": 67991,
+      "sha256": "728ead429b2606a290fdfc4842f3fbd53cd83c8a60a514a7602162ac4f0bc1f3"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-16",
+      "file": "AUDUSD-2026-04-16.parquet",
+      "rows": 76027,
+      "sha256": "5c663f518aa7f190c558b67e206be1686a240172780e04b87f3ae84329f20a64"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-17",
+      "file": "AUDUSD-2026-04-17.parquet",
+      "rows": 82079,
+      "sha256": "d92e725bf9541cf0216a6ac406f14e2b480f56097f2b7623f226c5328c504c70"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-19",
+      "file": "AUDUSD-2026-04-19.parquet",
+      "rows": 10884,
+      "sha256": "d0a117a36c86973a0b21229f564861968fd7613e72fed0f6fdb24011c440d275"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-20",
+      "file": "AUDUSD-2026-04-20.parquet",
+      "rows": 78028,
+      "sha256": "6ce01983ebee6717203327d685459925ddce3b9acab801b23a284b7312cb37fa"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-21",
+      "file": "AUDUSD-2026-04-21.parquet",
+      "rows": 91042,
+      "sha256": "8bdf1bc098a7a1fb034e9d12746088ada221ea66e3657e4689c5b963724d27a6"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-22",
+      "file": "AUDUSD-2026-04-22.parquet",
+      "rows": 71541,
+      "sha256": "b8eab9fe37ef529ff4f9407092bba2ed657541a811117d87b81dc5d356c1003e"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-23",
+      "file": "AUDUSD-2026-04-23.parquet",
+      "rows": 120211,
+      "sha256": "24d01505ba1939f69cccfd294281f8a3bf638ebd34fe4b5a78379cb26ae0ff7b"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-24",
+      "file": "AUDUSD-2026-04-24.parquet",
+      "rows": 77007,
+      "sha256": "c823a158ca99db4c0f89b3e257c00099bd9cd13d9b8834169133796b6697cb1b"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-26",
+      "file": "AUDUSD-2026-04-26.parquet",
+      "rows": 5097,
+      "sha256": "0c5ff7f8fc627fce3005820ddc1b1c7252e4c7ced0c077de9e93202db22b427c"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-27",
+      "file": "AUDUSD-2026-04-27.parquet",
+      "rows": 62906,
+      "sha256": "a6fdf89da5da8290e6d533c33126f44cf7571ca1fbdb777e9bb5e5dc81098a07"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-28",
+      "file": "AUDUSD-2026-04-28.parquet",
+      "rows": 85032,
+      "sha256": "b0d1c29b54d5eb8ff69013b1174469b31ff5db20f7672375ecd191ca680f55b4"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-29",
+      "file": "AUDUSD-2026-04-29.parquet",
+      "rows": 100682,
+      "sha256": "cb2404fa8ab3587c1a2c61c1eeaeb8032f13648e984957567dc6bcaf35d9f2b7"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-04-30",
+      "file": "AUDUSD-2026-04-30.parquet",
+      "rows": 117914,
+      "sha256": "da43abb34d2b87d46e430d65ffc0ab3b2c207fe41b828acdbe52bbe88d84f78e"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-01",
+      "file": "AUDUSD-2026-05-01.parquet",
+      "rows": 77088,
+      "sha256": "accdc393299929a7e9526ee78b3f97c460fbf5d3fdb304e78824fa9dbc6a5978"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-03",
+      "file": "AUDUSD-2026-05-03.parquet",
+      "rows": 5431,
+      "sha256": "8779cd6a7e9ef114114eb08f50cf5d0511bf5811238f12957ae793806579c0c1"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-04",
+      "file": "AUDUSD-2026-05-04.parquet",
+      "rows": 99678,
+      "sha256": "333b6374b999fdc1ff49e154cfc5086dcc455126c30f94e35d9ce6091dbf6c49"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-05",
+      "file": "AUDUSD-2026-05-05.parquet",
+      "rows": 78918,
+      "sha256": "a64a2b3e3248f861b2c6d016dde910bc97e5cae15681a23d79495d2a1687779c"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-06",
+      "file": "AUDUSD-2026-05-06.parquet",
+      "rows": 111501,
+      "sha256": "cb8c77b72a08bc10a2f242eb1aadb491fa0f1868ccb54794d06c3c41a1248929"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-07",
+      "file": "AUDUSD-2026-05-07.parquet",
+      "rows": 93308,
+      "sha256": "38953f4eb1463401b4071a515dafdae4c859738d2852e5e0e2283a393fe70cbb"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-08",
+      "file": "AUDUSD-2026-05-08.parquet",
+      "rows": 79437,
+      "sha256": "8395de9f18736e5a967798293b27b6263b74cbd22795bdc7440abae2ee744aa1"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-10",
+      "file": "AUDUSD-2026-05-10.parquet",
+      "rows": 6422,
+      "sha256": "a1a8968581a66a2aeaf5643e01054e00eb5a13001d92152158273384124e6a1b"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-11",
+      "file": "AUDUSD-2026-05-11.parquet",
+      "rows": 61250,
+      "sha256": "a23b7dd03873a4bbfc6a463720bb47ff3b848bd3b61debf04a085d26cfc485b0"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-12",
+      "file": "AUDUSD-2026-05-12.parquet",
+      "rows": 80661,
+      "sha256": "1e0868ba4f1d53289005d992d7efe226d699caa6a9553e1afd361c12c032b0bb"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-13",
+      "file": "AUDUSD-2026-05-13.parquet",
+      "rows": 67588,
+      "sha256": "8a7420cc3eaac3d91734a354a437d15667fbaede20d9a4a2ef8eb6937b4d1969"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-14",
+      "file": "AUDUSD-2026-05-14.parquet",
+      "rows": 70457,
+      "sha256": "3cc89574da7125811b221e71ff64dbcd5d7b5e3e20ed73ee1287ff7110894f4b"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-15",
+      "file": "AUDUSD-2026-05-15.parquet",
+      "rows": 96505,
+      "sha256": "02c5b57c042f94e2db0cac0135bd63ffe3b6d1dc201d162c5a333547f5fbd963"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-17",
+      "file": "AUDUSD-2026-05-17.parquet",
+      "rows": 7627,
+      "sha256": "514c407adde14c1669e170349f8985fdfb57d9507c617b59591eaf4a53c34a0d"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-18",
+      "file": "AUDUSD-2026-05-18.parquet",
+      "rows": 105695,
+      "sha256": "25843dd5961cd5e45633aebb41c6943bfc2ab070219bd49248fcf2efe0543124"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-19",
+      "file": "AUDUSD-2026-05-19.parquet",
+      "rows": 92211,
+      "sha256": "735913e18e61c4e2fb2d1414ee49b0ff22e8879fbb434501f3c797593e502e70"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-20",
+      "file": "AUDUSD-2026-05-20.parquet",
+      "rows": 95518,
+      "sha256": "017e5e14448232cdc8f855c8826ee4cf11c7626e437f129bf48879e6dd838bf0"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-21",
+      "file": "AUDUSD-2026-05-21.parquet",
+      "rows": 114365,
+      "sha256": "0bb1f750f5a4a4ee40e952ea710d684db3d5e4f2b2facd2f0e0449c5c29c440b"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-22",
+      "file": "AUDUSD-2026-05-22.parquet",
+      "rows": 69396,
+      "sha256": "2fc75e2f1b970be5bceb2cf549f812f309b7fd08c76f2f6b7fd6af103c00ce25"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-24",
+      "file": "AUDUSD-2026-05-24.parquet",
+      "rows": 6643,
+      "sha256": "bf9b79a36c8b2cd0c7c9864840a147162e8ee625d52d103dca6c6650f1b513d0"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-25",
+      "file": "AUDUSD-2026-05-25.parquet",
+      "rows": 39867,
+      "sha256": "814d92cc42c5666634c905ce75d586f97663105d77113da715f87cbc782df80a"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-26",
+      "file": "AUDUSD-2026-05-26.parquet",
+      "rows": 63811,
+      "sha256": "0d2913fad044ca9fd291980c62d0594711d5688a1e7c2cb4aca67de4fb1fdebf"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-27",
+      "file": "AUDUSD-2026-05-27.parquet",
+      "rows": 93229,
+      "sha256": "31cbc5a5e4c45c3b8d8fecfff5916d26febcba2c85333777659c6a8aa653169d"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-28",
+      "file": "AUDUSD-2026-05-28.parquet",
+      "rows": 111928,
+      "sha256": "0a1138a1ac0b581eff5831dd7826edc6533764e710b2ef43644422f34147cf89"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-29",
+      "file": "AUDUSD-2026-05-29.parquet",
+      "rows": 88642,
+      "sha256": "17ce8c89d117f3cff1d64a81874ff3252e33fff4b65bdc1fd485c7071c74ec76"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-05-31",
+      "file": "AUDUSD-2026-05-31.parquet",
+      "rows": 7281,
+      "sha256": "7227d96f4bc3e15babf79187ad2e52ab1fa30e3be9c4d5b25a78cab2910dfb09"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-01",
+      "file": "AUDUSD-2026-06-01.parquet",
+      "rows": 66795,
+      "sha256": "5a01bd946536bcf321ad6aa993306ce2c498e8b84247e3ed6cbeed2fab1c800b"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-02",
+      "file": "AUDUSD-2026-06-02.parquet",
+      "rows": 78144,
+      "sha256": "5f8eb595f8fe0be0657b4b3ddb87e16e7858fc8b55bf1ae7efce8dbc49a3b202"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-03",
+      "file": "AUDUSD-2026-06-03.parquet",
+      "rows": 90588,
+      "sha256": "6310a747ce54bea3b7f6f7fcc16e026e4da15bed08455fe3dbeda4a94d9ee95c"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-04",
+      "file": "AUDUSD-2026-06-04.parquet",
+      "rows": 90814,
+      "sha256": "a28f8c6c84371154be7e2f51f86a5b1be186d46132fa2e080a4646a7b7e19243"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-05",
+      "file": "AUDUSD-2026-06-05.parquet",
+      "rows": 112981,
+      "sha256": "0631457e800cb90d2701ebd3e8b289a4f499dff94fa4b5accd8441a46a7373a4"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-07",
+      "file": "AUDUSD-2026-06-07.parquet",
+      "rows": 11044,
+      "sha256": "7ae1b07344764548339ecb6d0580ca0bc804818122a63140ab6ae1b8c3647cc7"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-08",
+      "file": "AUDUSD-2026-06-08.parquet",
+      "rows": 117423,
+      "sha256": "0b708ed7ba501f6f0e688a26afac4fca192df35ec471777e800f13ff0fb0b306"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-09",
+      "file": "AUDUSD-2026-06-09.parquet",
+      "rows": 133441,
+      "sha256": "0256a0bd0532f11432bc279bdfd593087a31cd4b7149dad82dfcb1d46f7fcb4a"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-10",
+      "file": "AUDUSD-2026-06-10.parquet",
+      "rows": 150288,
+      "sha256": "eb451d43042e019debcb8fb2966c7c6e0a1fe2616730245f30ad89cc7f605a8b"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-11",
+      "file": "AUDUSD-2026-06-11.parquet",
+      "rows": 138949,
+      "sha256": "a460e170e32ef680e7ad280e578b5dd5dbe3910ffd6210176629dc513f901741"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-12",
+      "file": "AUDUSD-2026-06-12.parquet",
+      "rows": 235248,
+      "sha256": "2b7073583705ac6ee5460695171c763364aad2d9342b0e0dfa755080c3afbbdf"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-14",
+      "file": "AUDUSD-2026-06-14.parquet",
+      "rows": 33342,
+      "sha256": "07d3e5aced7725ee85d9e2254bdd29273e092e3786456e4b0448b9fe73fdccd4"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-15",
+      "file": "AUDUSD-2026-06-15.parquet",
+      "rows": 314072,
+      "sha256": "d229f20233c5832d499757fa255a18a1e2ef5131fc3c81b4a1c98c32afd80068"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-16",
+      "file": "AUDUSD-2026-06-16.parquet",
+      "rows": 369777,
+      "sha256": "cc15c7b9ff39456fd14162427e38df7d0df10435b0adcdd923a97047b1477c36"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-17",
+      "file": "AUDUSD-2026-06-17.parquet",
+      "rows": 444087,
+      "sha256": "8c55aee08587365f9126b35291e682463f603d10ac588ee10a738eb47a8d5792"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-18",
+      "file": "AUDUSD-2026-06-18.parquet",
+      "rows": 438368,
+      "sha256": "e88b89687954b73d46091de20538fa73ff8c364eb3bf2c4dbfc70355ad3335e8"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-19",
+      "file": "AUDUSD-2026-06-19.parquet",
+      "rows": 359542,
+      "sha256": "e142ed8333ca39aeaf3d29212e7beb15a4eb3a2287e8e19018dcf5bd396c7422"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-21",
+      "file": "AUDUSD-2026-06-21.parquet",
+      "rows": 16950,
+      "sha256": "ceaca3a6faade4183fb21cd440ea0d8e27b0ad5bb359988ea79f248c05f149d1"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-22",
+      "file": "AUDUSD-2026-06-22.parquet",
+      "rows": 371375,
+      "sha256": "38fe0371ecf6f3e6edbbaba7ccb72ecde19879dd608051cec794a50aa796d199"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-23",
+      "file": "AUDUSD-2026-06-23.parquet",
+      "rows": 425311,
+      "sha256": "323cd8879063b9c88044e33661246e564c9e0d6394abfca064bc69395d987b7d"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-24",
+      "file": "AUDUSD-2026-06-24.parquet",
+      "rows": 481593,
+      "sha256": "38fc5029cf241532d17540d30b1aafa8c9f505dc1e390de7a17540d6305fd1b8"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-25",
+      "file": "AUDUSD-2026-06-25.parquet",
+      "rows": 487974,
+      "sha256": "61f39d22513473f6626aecd34c77e9d76ac6c17a5945a5f7a027bbb93e781b17"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-26",
+      "file": "AUDUSD-2026-06-26.parquet",
+      "rows": 419248,
+      "sha256": "d3c05b796f6f810a01b3b0ceaaa3c48a388c048ffe6476eb2fb81e8b770089b6"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-28",
+      "file": "AUDUSD-2026-06-28.parquet",
+      "rows": 19148,
+      "sha256": "061bf2b14f76ce9b0aafd7d8bec7764dd17ec5d3eec9fcfee38290c9e1c07142"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-29",
+      "file": "AUDUSD-2026-06-29.parquet",
+      "rows": 401867,
+      "sha256": "5eae2b5d3c5606b4e6fe0ca977db72a267d78c082a8f741222afdb96583e5e3b"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-06-30",
+      "file": "AUDUSD-2026-06-30.parquet",
+      "rows": 351230,
+      "sha256": "595b51efbf795c4d417a0549f207437e5ea936a0fd0770b91f53c6a08663b05d"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-01",
+      "file": "AUDUSD-2026-07-01.parquet",
+      "rows": 334134,
+      "sha256": "38c9628a07204ba47ecced41f75f50d90c1d7848dd08520879ede78d17c680d5"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-02",
+      "file": "AUDUSD-2026-07-02.parquet",
+      "rows": 470276,
+      "sha256": "04c135ecf4eb214b8aa6f2a7bfc2110f8d9097b22aa67093e381e4733ce6fc9b"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-03",
+      "file": "AUDUSD-2026-07-03.parquet",
+      "rows": 280908,
+      "sha256": "0b13531db2855a88c66c6b172c4ed45722242bbcbb72bdd281f236af91743f5c"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-05",
+      "file": "AUDUSD-2026-07-05.parquet",
+      "rows": 13753,
+      "sha256": "fb099990f0bc00887a42fcd2e12e4e744a702df6fddeb90b80c4e60ec763c52f"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-06",
+      "file": "AUDUSD-2026-07-06.parquet",
+      "rows": 287917,
+      "sha256": "a74b422bd330bfc108d24d637cbb385df8789b2e3c9e5ce7bf181f6e27777c76"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-07",
+      "file": "AUDUSD-2026-07-07.parquet",
+      "rows": 340177,
+      "sha256": "23ba00ebf061bfc17934032c8bccd900b5ae619021f039a27245e6075e1af996"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-08",
+      "file": "AUDUSD-2026-07-08.parquet",
+      "rows": 430439,
+      "sha256": "9691f21ea2d0de40e937070a0d5f6dde92a2199e04e9f3538d54e0999f5644db"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-09",
+      "file": "AUDUSD-2026-07-09.parquet",
+      "rows": 310350,
+      "sha256": "7e9ec3ee1a91822c565774429fd4b0f5f3f7256bb9893677c14453e9ce429120"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-10",
+      "file": "AUDUSD-2026-07-10.parquet",
+      "rows": 344720,
+      "sha256": "03f34224cf53b2fd8f413bd33a6117c4267ccc2a8a9b1452d505d6d67f739a22"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-12",
+      "file": "AUDUSD-2026-07-12.parquet",
+      "rows": 23402,
+      "sha256": "cde9bec25f33c4358fe5008687c3d69ffa356590610c986251faef646d3b6a5d"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-13",
+      "file": "AUDUSD-2026-07-13.parquet",
+      "rows": 461529,
+      "sha256": "b331000a4cf53867d60c6354cab8d7f657b94af57246157645866f9d49ed659b"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-14",
+      "file": "AUDUSD-2026-07-14.parquet",
+      "rows": 478271,
+      "sha256": "81efb82c67c2c988220e3096e4b3033bdde744c0669584fff8b343fb887d4cd3"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-15",
+      "file": "AUDUSD-2026-07-15.parquet",
+      "rows": 398041,
+      "sha256": "7cb6a59269e0ecc91ec9773f25d6251b37c554ac3def15c2033d1628b1d333f5"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-16",
+      "file": "AUDUSD-2026-07-16.parquet",
+      "rows": 390852,
+      "sha256": "7add8c8ca89af60e06680e41da59e00ab0e7061352b3a5d70c461e3e789eacbc"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-17",
+      "file": "AUDUSD-2026-07-17.parquet",
+      "rows": 397609,
+      "sha256": "520223a473d52f0dc1662933166d277d15565be68c0235b31fb8f6a29e1df774"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-19",
+      "file": "AUDUSD-2026-07-19.parquet",
+      "rows": 18598,
+      "sha256": "41c162bd398480d179b01376d864ae595c0693ab18b4ace812a7f99f6d48b343"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-20",
+      "file": "AUDUSD-2026-07-20.parquet",
+      "rows": 343097,
+      "sha256": "90e272fddcde9a93e2f1cede5c210cad330cb7fae70137477d1498e57f2322b4"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-21",
+      "file": "AUDUSD-2026-07-21.parquet",
+      "rows": 305009,
+      "sha256": "5b3ba82195ba81318c0b512ebe3ccbe2b6c267865f57d5e1b8a6607d14db4c99"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-22",
+      "file": "AUDUSD-2026-07-22.parquet",
+      "rows": 300068,
+      "sha256": "e71434539a78c6efd0d367417248cbf45715a62e435a43f1d8d8c4980ed87630"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-23",
+      "file": "AUDUSD-2026-07-23.parquet",
+      "rows": 351022,
+      "sha256": "b3583940bdb309ed774f7ac7b1f3a665272fd80e00fbd5ca7e99676f5178c612"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-24",
+      "file": "AUDUSD-2026-07-24.parquet",
+      "rows": 316471,
+      "sha256": "21758416af415a166d47d1be87663e7ae001f142b1aef4062745cd6b07aff68e"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-26",
+      "file": "AUDUSD-2026-07-26.parquet",
+      "rows": 19015,
+      "sha256": "b1e72cc8c7ec7dc27d73dc9b00e64ad7737ecf1ad878ae8389f911e1e8f8c42a"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-27",
+      "file": "AUDUSD-2026-07-27.parquet",
+      "rows": 358048,
+      "sha256": "9a10d5ff2adf6151f36b6338f6873b2682079424153394a5bb591dc818f8d24c"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-28",
+      "file": "AUDUSD-2026-07-28.parquet",
+      "rows": 365661,
+      "sha256": "7e07036f7d8f17e46fc394296fcd1131d8322095798aae89af3df2e02200c522"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-29",
+      "file": "AUDUSD-2026-07-29.parquet",
+      "rows": 474175,
+      "sha256": "ac76dfefc021e9930fac6d31d30e6f7e931703f657162d7d41aca2a5b61eba70"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-30",
+      "file": "AUDUSD-2026-07-30.parquet",
+      "rows": 467748,
+      "sha256": "ecb9375d10cbd71d0fcda8ca9a9a9aa8e508e97a3e14ba2e96e2ea18b0374e80"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-07-31",
+      "file": "AUDUSD-2026-07-31.parquet",
+      "rows": 414222,
+      "sha256": "3d6e7bf84587c611b80fd455928071255a67327769f4b6ecb6de5c38bac45bad"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-02",
+      "file": "AUDUSD-2026-08-02.parquet",
+      "rows": 24606,
+      "sha256": "99bfb9f79bfde2e9e244adea7f43077b1f282226366fd37f673a5c49e4b6e4d6"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-03",
+      "file": "AUDUSD-2026-08-03.parquet",
+      "rows": 333419,
+      "sha256": "78ffec82599af2eaa5962ea784e00a120f194e1675e50131b238287b15bb99b2"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-04",
+      "file": "AUDUSD-2026-08-04.parquet",
+      "rows": 349230,
+      "sha256": "761c59efb5f03e484406b4d73f7d87f1b5b0484537e480779b0491d0db2c9f01"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-05",
+      "file": "AUDUSD-2026-08-05.parquet",
+      "rows": 388162,
+      "sha256": "0e8ea5f6e74dafc32e60c0cc173eb505741e3f9a0498f6f7f07252bc62c37746"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-06",
+      "file": "AUDUSD-2026-08-06.parquet",
+      "rows": 346089,
+      "sha256": "de06bd87387465d4681b9f43413f09835aaa951214184030094b5a053edfc475"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-07",
+      "file": "AUDUSD-2026-08-07.parquet",
+      "rows": 300448,
+      "sha256": "5cd8818c8328d513450da36fc77c1766d190f366c8c300de33421ba233eb8ec4"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-09",
+      "file": "AUDUSD-2026-08-09.parquet",
+      "rows": 12225,
+      "sha256": "978bdcef72180a25d821a1cfefdf66a060c337378386c831a9c466afdf7723ad"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-10",
+      "file": "AUDUSD-2026-08-10.parquet",
+      "rows": 293625,
+      "sha256": "6fbcdd4a7deb70306d6acb553003730e1599ca66fe7a798bb6440a3d912edc2d"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-11",
+      "file": "AUDUSD-2026-08-11.parquet",
+      "rows": 285664,
+      "sha256": "a4700a9cd63f165331a0551d97b389f022e861d0e5cc73cf8a01fd0b288b415d"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-12",
+      "file": "AUDUSD-2026-08-12.parquet",
+      "rows": 253919,
+      "sha256": "edf16d31f5e9d453b7331dc7d9bcdd7c951f9ef09e83ca671276d4b0c2903312"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-13",
+      "file": "AUDUSD-2026-08-13.parquet",
+      "rows": 260781,
+      "sha256": "8d4c8e2b594d7a096a7c4cb1a478865966a034047f123e58fd8f3fe3d134289e"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-14",
+      "file": "AUDUSD-2026-08-14.parquet",
+      "rows": 194548,
+      "sha256": "a38aac4f60c2c37718c691ccb893daeab89cb0978571a7b82d5a084ed4d646a9"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-16",
+      "file": "AUDUSD-2026-08-16.parquet",
+      "rows": 5749,
+      "sha256": "65a63086de25f5590d95036d8f1e82aab04649d9c38743060b708c8cec0f2bab"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-17",
+      "file": "AUDUSD-2026-08-17.parquet",
+      "rows": 164204,
+      "sha256": "edb628f353adc583c3efcb1961c7ed5391de10ebd376e0e543c8518afd97d3b5"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-18",
+      "file": "AUDUSD-2026-08-18.parquet",
+      "rows": 148279,
+      "sha256": "947578ea17ebb430f7adb89e3f0292ff95f6379fe0617974b6f0b0ba66f1f35f"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-19",
+      "file": "AUDUSD-2026-08-19.parquet",
+      "rows": 247962,
+      "sha256": "13f955cd5c004ac41bcacbdb10f23fe8a9ba6016bcda60614af597951fb2c658"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-20",
+      "file": "AUDUSD-2026-08-20.parquet",
+      "rows": 236192,
+      "sha256": "e5c08dc0950886851a01e88a7e8618f1ec4d0308271596ed444ad9661f9cccdf"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-21",
+      "file": "AUDUSD-2026-08-21.parquet",
+      "rows": 203124,
+      "sha256": "d38e4b5da79876137729c17be251bbb6d75c75d5a70734de5ddc9a2d11ed4cd2"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-23",
+      "file": "AUDUSD-2026-08-23.parquet",
+      "rows": 8290,
+      "sha256": "edebff37f286fdd8aad88b0e817f2470fb56f7042c0ee46e51dccd61ddc1e334"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-24",
+      "file": "AUDUSD-2026-08-24.parquet",
+      "rows": 229333,
+      "sha256": "305904766b9cad3754b4876caf5522ac984f142e326e4f8f6a14d826179181b9"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-25",
+      "file": "AUDUSD-2026-08-25.parquet",
+      "rows": 219511,
+      "sha256": "6217019eff2331eca4d76cf3cb362b0c0900c2c53249330ebc49f3d3c6a236d2"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-26",
+      "file": "AUDUSD-2026-08-26.parquet",
+      "rows": 187951,
+      "sha256": "016d74a426e653358708a0971f82ed687532a139d0cb22cf17543242c1f7c543"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-27",
+      "file": "AUDUSD-2026-08-27.parquet",
+      "rows": 203469,
+      "sha256": "075d5f6cf6d0c9a2df1ce4cb496c24c466ab203f39eb5794506f1b817161a7cc"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-28",
+      "file": "AUDUSD-2026-08-28.parquet",
+      "rows": 215511,
+      "sha256": "b8b9fe92a93ee7ec0996f06e3c82a9ff2e2a49872f6b59c9adeb2fc8f1483e35"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-30",
+      "file": "AUDUSD-2026-08-30.parquet",
+      "rows": 9872,
+      "sha256": "d26cfabd1a38e9904abe089fa84c259dccac4f80708a19d421c2713a84139990"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-08-31",
+      "file": "AUDUSD-2026-08-31.parquet",
+      "rows": 207614,
+      "sha256": "68d700fe0a4daa1143fc1d0153821bfcfbcdb79f4de89ac37e16c81dbb5d6f90"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-01",
+      "file": "AUDUSD-2026-09-01.parquet",
+      "rows": 219036,
+      "sha256": "3ccaf5568104beba2c5ed63cd808656d82a855dda7971b83811d681f28583442"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-02",
+      "file": "AUDUSD-2026-09-02.parquet",
+      "rows": 275165,
+      "sha256": "cb54573947f1f63ce92b7c06df63c529333f5d67bf9d826a3457f20acfefbd91"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-03",
+      "file": "AUDUSD-2026-09-03.parquet",
+      "rows": 255897,
+      "sha256": "40daf419a9dd89ca8e7c6588e8f4e4bda6fa506a46d9dbff7f2997e241e6f6a5"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-04",
+      "file": "AUDUSD-2026-09-04.parquet",
+      "rows": 232974,
+      "sha256": "73c8cff866728c65ab13f84d80bb5f37820c5c22a13d31d9e483858be253f4b0"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-06",
+      "file": "AUDUSD-2026-09-06.parquet",
+      "rows": 5319,
+      "sha256": "c1670acadc77791a9234dd4a129574ed2f6472e251b79bbf1211a8b82fa044dc"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-07",
+      "file": "AUDUSD-2026-09-07.parquet",
+      "rows": 148869,
+      "sha256": "ac9712c8fe636f1925e7475d0415049c81515f05e6164a0edef1f8d7b62244df"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-08",
+      "file": "AUDUSD-2026-09-08.parquet",
+      "rows": 238274,
+      "sha256": "fb645e94bd637191fe1f810477ad0681cfdf8a54ba4a14ce53c40e9ca528b97f"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-09",
+      "file": "AUDUSD-2026-09-09.parquet",
+      "rows": 210841,
+      "sha256": "46245d3141ddd513a207972173402917d1d6ef57b92ee83cf9186e714bcc8b6e"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-10",
+      "file": "AUDUSD-2026-09-10.parquet",
+      "rows": 253019,
+      "sha256": "b07717f3943bcb48e98eab8a1e823ecb2a5c0793f66b2cad2c8ca4ad37c47ca9"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-11",
+      "file": "AUDUSD-2026-09-11.parquet",
+      "rows": 268514,
+      "sha256": "454f24a1e871821c2820ca572061e5e20a7d705ea6af592f82e978f2241fa322"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-13",
+      "file": "AUDUSD-2026-09-13.parquet",
+      "rows": 13808,
+      "sha256": "c2c7dd1754201d07b56f2a54a81d849bdef58b4ed05bf9218537bf3fe5da8d53"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-14",
+      "file": "AUDUSD-2026-09-14.parquet",
+      "rows": 230730,
+      "sha256": "a6582c152e580f50b94d392a36785cbbb3b61527f61f41907a7a6c1b9937e9f4"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-15",
+      "file": "AUDUSD-2026-09-15.parquet",
+      "rows": 212962,
+      "sha256": "db8d9ef5fe7d4af7fadb4ac6a710742d33c4eac173ad1d4fe9a3555648a5beac"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-16",
+      "file": "AUDUSD-2026-09-16.parquet",
+      "rows": 245137,
+      "sha256": "d7c2aa9fb4a020b98bf2e47f7f354ae5b1ce7e9cd7b252e9b9e8699b833baccf"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-17",
+      "file": "AUDUSD-2026-09-17.parquet",
+      "rows": 202313,
+      "sha256": "b0441c8ae093a1ad91811af69e130174f3ab58932d65778a40876387823e4285"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-18",
+      "file": "AUDUSD-2026-09-18.parquet",
+      "rows": 187385,
+      "sha256": "a45df6927553ec318a057d05d1fcd3ac7446d54826f0356b60a864147818d9bc"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-20",
+      "file": "AUDUSD-2026-09-20.parquet",
+      "rows": 6795,
+      "sha256": "bb2d336df7bd5533d2a2c4ec5c92e683415f1aed3b81e7d499f6e2a8497ba4e0"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-21",
+      "file": "AUDUSD-2026-09-21.parquet",
+      "rows": 150491,
+      "sha256": "5318d2cf8e000d23e6443b5d1d34b3a802f3bfd6e53411aecda10663f5021404"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-22",
+      "file": "AUDUSD-2026-09-22.parquet",
+      "rows": 201296,
+      "sha256": "862f3b538c9d9b08111b94c9d80cd92a3c05b8b07566d2cb6d8a831e1b1413c0"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-23",
+      "file": "AUDUSD-2026-09-23.parquet",
+      "rows": 186873,
+      "sha256": "703fc4b00bb439be8fea10845e4a003df14680d101a0e390c2820b5c2ed27b6e"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-24",
+      "file": "AUDUSD-2026-09-24.parquet",
+      "rows": 242489,
+      "sha256": "4376cae28146e20a496950344880b0732279e56372a122cdbc8329111f9ddf5d"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-25",
+      "file": "AUDUSD-2026-09-25.parquet",
+      "rows": 189605,
+      "sha256": "21c7639beb1d896ddc35b53666d0883499b51bc47ca952146e2acbfad53282db"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-27",
+      "file": "AUDUSD-2026-09-27.parquet",
+      "rows": 8340,
+      "sha256": "f6a2d21d45b5e0c63fa190a45ec1dc98a410085b88918d949c00bf53bfc0da59"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-28",
+      "file": "AUDUSD-2026-09-28.parquet",
+      "rows": 207849,
+      "sha256": "40539d2be7c9c77c00b4648047a2428e129dba00d069bd29be85d75474224900"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-29",
+      "file": "AUDUSD-2026-09-29.parquet",
+      "rows": 224894,
+      "sha256": "e86421263a2cc574914fd89e6ec8461e927920471b4463ff03a1e19b2eacf292"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-09-30",
+      "file": "AUDUSD-2026-09-30.parquet",
+      "rows": 229054,
+      "sha256": "932d8674771712b1b832139c608bfc0db3ec0554a1d39df41fbc231c6b8c47f5"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-01",
+      "file": "AUDUSD-2026-10-01.parquet",
+      "rows": 283123,
+      "sha256": "93e7a79513094917123975cff19bd20e4650440d2fe37520dbe381002a011dd2"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-02",
+      "file": "AUDUSD-2026-10-02.parquet",
+      "rows": 242759,
+      "sha256": "9e1a2a98cb70a50950ed2befeec1fccb02f45cc905ed14e0a65eebef0064d08b"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-04",
+      "file": "AUDUSD-2026-10-04.parquet",
+      "rows": 8839,
+      "sha256": "415a113ef2e3254411329548a7e677c62d7301d7ad290fcbdf11b9d65cd247c0"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-05",
+      "file": "AUDUSD-2026-10-05.parquet",
+      "rows": 192215,
+      "sha256": "9d9e2afbf5a94bf3e21ff01c0ba380878f894d4098165b9b5567a7417ac6fd1e"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-06",
+      "file": "AUDUSD-2026-10-06.parquet",
+      "rows": 151760,
+      "sha256": "8f9cc34daa971a862003f7aef008540c3073ee979e9d81a319ff79b3d8a3dcb9"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-07",
+      "file": "AUDUSD-2026-10-07.parquet",
+      "rows": 143975,
+      "sha256": "e6f9b7e3b2d213de17ab8a715feae61d0942aee8b4868e88df738fee290b21aa"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-08",
+      "file": "AUDUSD-2026-10-08.parquet",
+      "rows": 167948,
+      "sha256": "6498d316ed9ee38a0799bf8916fa04f195e9d7cdfc21d4625a3c2f5cdd5d5f31"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-09",
+      "file": "AUDUSD-2026-10-09.parquet",
+      "rows": 122798,
+      "sha256": "2124a1cdfaa8c3d3a267996f43dd20dbcd300ae6823b5d77a6442e64fd91d53b"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-11",
+      "file": "AUDUSD-2026-10-11.parquet",
+      "rows": 7049,
+      "sha256": "6ba49c2a517963bc3409012aa451e9eac8025a2998b1757bcb0d76b5e96321a6"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-12",
+      "file": "AUDUSD-2026-10-12.parquet",
+      "rows": 93079,
+      "sha256": "0687875971879eabdb98546abcb7231aad23c9284699c31c546b08bd622325d2"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-13",
+      "file": "AUDUSD-2026-10-13.parquet",
+      "rows": 119821,
+      "sha256": "dfa67cadbd332c0cb250efe513b920e284e39973b83e1ce24796fa37b0e5acb1"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-14",
+      "file": "AUDUSD-2026-10-14.parquet",
+      "rows": 173805,
+      "sha256": "02250cc92cf8a8782313fdf7ed7058eff423a21cfe9e808f5f654d69417fcc7d"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-15",
+      "file": "AUDUSD-2026-10-15.parquet",
+      "rows": 221629,
+      "sha256": "cdc79d3f9ab8b916cf304b0596ff9cbc54cefd74cd85b2b536006203da122885"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-16",
+      "file": "AUDUSD-2026-10-16.parquet",
+      "rows": 152629,
+      "sha256": "dade2a0b0f9efb614f5355e785fc4b960ae46ff1f0d1f49b1a59b0f9b7250f12"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-18",
+      "file": "AUDUSD-2026-10-18.parquet",
+      "rows": 12295,
+      "sha256": "9f9b7e1838da386b6a1ea8194fc00f2bce1b80b0c2c5d69df34112edcfcf9ace"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-19",
+      "file": "AUDUSD-2026-10-19.parquet",
+      "rows": 137680,
+      "sha256": "b5ca0d89650380a61cbdb1e95adc3a57595ce79d262a850daa977dc3451344f5"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-20",
+      "file": "AUDUSD-2026-10-20.parquet",
+      "rows": 154612,
+      "sha256": "a1dace2a24516b3620feaad897b2f6c0ef32d19f8b786fbf0c54186935b4635b"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-21",
+      "file": "AUDUSD-2026-10-21.parquet",
+      "rows": 132305,
+      "sha256": "70bdade3f436596364a2dc22e43db540006446cf681df08348e9739cec953c26"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-22",
+      "file": "AUDUSD-2026-10-22.parquet",
+      "rows": 205123,
+      "sha256": "4fb74a86f8475df8cb41026bf45f4dcdbc43336227d773b343fd8e5ee948b393"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-23",
+      "file": "AUDUSD-2026-10-23.parquet",
+      "rows": 149743,
+      "sha256": "128cd6b33ce367e41f2198351c0ca5f8412236ed9a70f58824c55ea69785f447"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-25",
+      "file": "AUDUSD-2026-10-25.parquet",
+      "rows": 9554,
+      "sha256": "3d119f0a64721050873e66378d23fdc1de5891f8c9439aa141b619cb22981981"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-26",
+      "file": "AUDUSD-2026-10-26.parquet",
+      "rows": 136091,
+      "sha256": "63703be9d5eebdfe7507eed61b8ed24b595f20ed896dc6c14ca86fca28c25855"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-27",
+      "file": "AUDUSD-2026-10-27.parquet",
+      "rows": 68394,
+      "sha256": "f4dfd3ed87910589dd786e9b29cf23e615b422df2c7afb72883514768c79e48f"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-28",
+      "file": "AUDUSD-2026-10-28.parquet",
+      "rows": 75534,
+      "sha256": "5e104dc1c79dca2ee3c5270274dcd8478b78c4afc1071c0632fb3420fc24795a"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-29",
+      "file": "AUDUSD-2026-10-29.parquet",
+      "rows": 204089,
+      "sha256": "c8401bed0e7c23c5dec2a9a183ae6c6b03f99910a1f6b12e9b8612522174fc25"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-10-30",
+      "file": "AUDUSD-2026-10-30.parquet",
+      "rows": 190275,
+      "sha256": "5d6ec00c8945284f8c35e54fa5b5bc6614dcf7ea63a3174becf5e1853328ab38"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-01",
+      "file": "AUDUSD-2026-11-01.parquet",
+      "rows": 6745,
+      "sha256": "c3cfe99fef2564cddbc97e14fae41885198a6bc617da403b162a60da7150a1ad"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-02",
+      "file": "AUDUSD-2026-11-02.parquet",
+      "rows": 171671,
+      "sha256": "8bf45af42d6dea8bccf36671d08a2126e1c3c94ab75bd329446256dd85624aa9"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-03",
+      "file": "AUDUSD-2026-11-03.parquet",
+      "rows": 209544,
+      "sha256": "1b832225f67174c32f334fa85a16117b7fa92ab5322aebc84ef48aaaaebb8272"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-04",
+      "file": "AUDUSD-2026-11-04.parquet",
+      "rows": 289804,
+      "sha256": "bf0d89a704f88e8eaa3890c0af75538f4bd4340ba3c8ae38b6218a7814266a07"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-05",
+      "file": "AUDUSD-2026-11-05.parquet",
+      "rows": 273070,
+      "sha256": "b522d80db2b8df1cfd95c71b7c8b6faef6e13cae3b9494b1ff22697e73c44a9e"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-06",
+      "file": "AUDUSD-2026-11-06.parquet",
+      "rows": 295219,
+      "sha256": "110e3895b0e860729aa777afe8aee14db5770e170e9af4e5f5fd3a4f4302e0d9"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-08",
+      "file": "AUDUSD-2026-11-08.parquet",
+      "rows": 7475,
+      "sha256": "77de382d57e90c02f78cda08c0dceb0c59095c18939112e3954bb30dd036a47a"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-09",
+      "file": "AUDUSD-2026-11-09.parquet",
+      "rows": 172336,
+      "sha256": "4e050b37bb3584c0b6e1dd01cbe13946e356a19ebe6757ff6e565130a20932b8"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-10",
+      "file": "AUDUSD-2026-11-10.parquet",
+      "rows": 182941,
+      "sha256": "4317574ed5899e74c40bcae8d9362c1f4f6b285671b1f207b6cfb3d25e00d910"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-11",
+      "file": "AUDUSD-2026-11-11.parquet",
+      "rows": 119155,
+      "sha256": "8fe3fb03538a5b8bb4acbff88e5926dde11320defa7436a16f0a2a895241f741"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-12",
+      "file": "AUDUSD-2026-11-12.parquet",
+      "rows": 157482,
+      "sha256": "55cf6a3104966d472ba10c4375eacdc3cdd38e1b5a5a87f3e8c8b38f883983bc"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-13",
+      "file": "AUDUSD-2026-11-13.parquet",
+      "rows": 133436,
+      "sha256": "8721dafd08e694103d50a933ffc564a2141a706691a363a7047386bd00c5e472"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-15",
+      "file": "AUDUSD-2026-11-15.parquet",
+      "rows": 5783,
+      "sha256": "936fc11c8e0797185fb454436796abfa5bb48329ed2da5a468e7764529ec676c"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-16",
+      "file": "AUDUSD-2026-11-16.parquet",
+      "rows": 152324,
+      "sha256": "ebde34b4946abb43f8bb3669035b9ae7537d9b09dbe9395da983e9d851023842"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-17",
+      "file": "AUDUSD-2026-11-17.parquet",
+      "rows": 168728,
+      "sha256": "65d511e6d044a88ec15de16561ab9ce014a19c611ddb9c6adce91011c88c0612"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-18",
+      "file": "AUDUSD-2026-11-18.parquet",
+      "rows": 180949,
+      "sha256": "cdbc36590f44e6b2645cd154cca18b5e2cce61164a24a9694073779ac4979c1a"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-19",
+      "file": "AUDUSD-2026-11-19.parquet",
+      "rows": 262947,
+      "sha256": "a3c1daa67320141336c5917b09df97a58964d0144156b4445e0f710089f038be"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-20",
+      "file": "AUDUSD-2026-11-20.parquet",
+      "rows": 309782,
+      "sha256": "71a6299fb33020078bad318e6914c118436f6adf542b8ba316ea1628251fabb9"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-22",
+      "file": "AUDUSD-2026-11-22.parquet",
+      "rows": 11688,
+      "sha256": "2073d44f5d992b8d4da77268fbb3aba3397b5b57ec579c5794a06bbada62cc1e"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-23",
+      "file": "AUDUSD-2026-11-23.parquet",
+      "rows": 253415,
+      "sha256": "66100db5071a1f5b91bde4573bed9f1666a3995ad7c62c52246fb10d3ab064ad"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-24",
+      "file": "AUDUSD-2026-11-24.parquet",
+      "rows": 187274,
+      "sha256": "c0e6528686834449af19baa75723ed80ab1954110812836e8a858f16c44c6109"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-25",
+      "file": "AUDUSD-2026-11-25.parquet",
+      "rows": 322730,
+      "sha256": "ce639eba1df91e38eeacb5d7913d5103c33d0236e0cf5e1eab18a2a00803506a"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-26",
+      "file": "AUDUSD-2026-11-26.parquet",
+      "rows": 109764,
+      "sha256": "17d9a1f50c72fd0667afb6387090fe914cc7bc469658d1cd858ec794017423f7"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-27",
+      "file": "AUDUSD-2026-11-27.parquet",
+      "rows": 235642,
+      "sha256": "478278fe36839ea2c865ba50d2bfe5dec34bab55c0b6df306358cd9a1fd7e8dd"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-29",
+      "file": "AUDUSD-2026-11-29.parquet",
+      "rows": 4046,
+      "sha256": "e87a06f84cf6a64252756f025da6460e850ee5c53dcf7791ac12f5ae7b702dd2"
+    },
+    {
+      "symbol": "AUDUSD",
+      "day": "2026-11-30",
+      "file": "AUDUSD-2026-11-30.parquet",
+      "rows": 171911,
+      "sha256": "7a143aef79dd5175c6ffbbd9a49fdf2ca9cceca5e27fee9f8a7f62262470578d"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-11-24",
+      "file": "GBPUSD-2025-11-24.parquet",
+      "rows": 62820,
+      "sha256": "5a7c33db4aaf4227ba876eac320131cf4817b1301dd5e27d355a4c564d049066"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-11-25",
+      "file": "GBPUSD-2025-11-25.parquet",
+      "rows": 63942,
+      "sha256": "c7eb06e389ae1f402bfe5c7298b16d6efa6c3684ca64e4e6bbfc507a009ef02a"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-11-26",
+      "file": "GBPUSD-2025-11-26.parquet",
+      "rows": 75245,
+      "sha256": "de2c720514be0da64d3dd0c4850f1011291bba0d93e5a668da2aa97f60f82ef2"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-11-27",
+      "file": "GBPUSD-2025-11-27.parquet",
+      "rows": 51945,
+      "sha256": "ce7d9c3ce55a7b7c765758c8e9631194a759197af8ee6d22f20baba8871b6217"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-11-28",
+      "file": "GBPUSD-2025-11-28.parquet",
+      "rows": 134034,
+      "sha256": "35977a5dfd310f24a6023f823cdefc3d86744488d43658b0c2755810cc28ffd4"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-11-30",
+      "file": "GBPUSD-2025-11-30.parquet",
+      "rows": 4435,
+      "sha256": "339f900420da8eeac9d9c5907d9167735a0440caee4b6d82d18457a6c0410de7"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-01",
+      "file": "GBPUSD-2025-12-01.parquet",
+      "rows": 76506,
+      "sha256": "6a485965fd6eea2896b7c9b7f5512f58ab1b7427104a06f4a860f695bd00b2fd"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-02",
+      "file": "GBPUSD-2025-12-02.parquet",
+      "rows": 64591,
+      "sha256": "8831a3a6d56a72f3f700bf0b49fb3306b1717f58b0bb3851b52e9aa6bed842b0"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-03",
+      "file": "GBPUSD-2025-12-03.parquet",
+      "rows": 64809,
+      "sha256": "e5534fc0d11faba3da49e9b73fe9289f0444695a2d5f18f7e0d49652bfa9db1a"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-04",
+      "file": "GBPUSD-2025-12-04.parquet",
+      "rows": 64375,
+      "sha256": "aa744d58aa2eb1cb50805f311c0ede15c41d58bf767e68653c50c0b6eca6265e"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-05",
+      "file": "GBPUSD-2025-12-05.parquet",
+      "rows": 56445,
+      "sha256": "ea5de51bf3109e9f555764a32c46301e4f6a5b3ca3804f446d3b48da91b3d41a"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-07",
+      "file": "GBPUSD-2025-12-07.parquet",
+      "rows": 3414,
+      "sha256": "ca26f715dccba5750671857e0ffbc41face5afca477d57808678169af7689fc2"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-08",
+      "file": "GBPUSD-2025-12-08.parquet",
+      "rows": 55327,
+      "sha256": "e37846ffd1ff3012c64f098f60a4eda44545d9b0df19a2bd5353fa8ba31d9110"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-09",
+      "file": "GBPUSD-2025-12-09.parquet",
+      "rows": 58793,
+      "sha256": "f5916cc72cfb85b0cd9157faf33e3852042721c8bb90ab374756c1ae9677fa42"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-10",
+      "file": "GBPUSD-2025-12-10.parquet",
+      "rows": 62538,
+      "sha256": "eabbdd2b6c5833eb968e427d1c237b5d8bde543dc4c459b26df4d03d9e878af1"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-11",
+      "file": "GBPUSD-2025-12-11.parquet",
+      "rows": 62703,
+      "sha256": "3f539b039bf3bab14621845d6c154e33af4bee7258976867de96496e1b9bb303"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-12",
+      "file": "GBPUSD-2025-12-12.parquet",
+      "rows": 54170,
+      "sha256": "2a9dfc211888867093807158584e94c53bf461e4a3995204801af5e33508c737"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-14",
+      "file": "GBPUSD-2025-12-14.parquet",
+      "rows": 2990,
+      "sha256": "1dafb380f133336512345ab651c46c11656d5513fd97e09137f4c2c3d8e6ec3e"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-15",
+      "file": "GBPUSD-2025-12-15.parquet",
+      "rows": 55496,
+      "sha256": "ed140613e816f46e6f8c19729a68e7b1197124cb67395d7f2e42cc838ca41e57"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-16",
+      "file": "GBPUSD-2025-12-16.parquet",
+      "rows": 64716,
+      "sha256": "81eb611b39de93a948ca1ece928d68dd22eabc708296af6c1cabf77115267eb4"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-17",
+      "file": "GBPUSD-2025-12-17.parquet",
+      "rows": 63666,
+      "sha256": "7e5f1c45cf7615d3ba9a0765545becce024ce85ca34b8067e46416e441a341d1"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-18",
+      "file": "GBPUSD-2025-12-18.parquet",
+      "rows": 64857,
+      "sha256": "dc1239f1111cbfa3e7bb04adf13cde6a5234a2827131347bde571ef6a0215195"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-19",
+      "file": "GBPUSD-2025-12-19.parquet",
+      "rows": 55918,
+      "sha256": "3b5efbdb29571c51d56945f6f6d32d07f23fe4870aa569551d1a9e2dda524f3a"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-21",
+      "file": "GBPUSD-2025-12-21.parquet",
+      "rows": 5293,
+      "sha256": "88ea6b634db18622152d51d2fa3281ae2bf30f606c49109097917cc843af0f46"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-22",
+      "file": "GBPUSD-2025-12-22.parquet",
+      "rows": 57138,
+      "sha256": "40f50ab871f0d8b8f347e3b59c7188783f23341af185aa746e024afcd4fbe08b"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-23",
+      "file": "GBPUSD-2025-12-23.parquet",
+      "rows": 55540,
+      "sha256": "14c5ffbf566087519369e86fc867230bea18a7102d5d3e1137a1c61fb77d6335"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-24",
+      "file": "GBPUSD-2025-12-24.parquet",
+      "rows": 56442,
+      "sha256": "81ce34e7c0048ec0bebb83c6bde002032aa290d9a4bc2911dee7f911432c79ea"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-25",
+      "file": "GBPUSD-2025-12-25.parquet",
+      "rows": 4721,
+      "sha256": "1711f54de971298d51b115f997422705b0cd2b954b35d700b13702e44e797d3a"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-26",
+      "file": "GBPUSD-2025-12-26.parquet",
+      "rows": 56813,
+      "sha256": "4b67e756b9d5576a11ebbb3314b7a9f45a9b9fed3cf9a3aff275ab411d1a96f8"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-28",
+      "file": "GBPUSD-2025-12-28.parquet",
+      "rows": 3844,
+      "sha256": "0ddc6a2baa54ffcce87102e4c298e258d2e1006da41fd82e4e9cf60095e2e7bb"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-29",
+      "file": "GBPUSD-2025-12-29.parquet",
+      "rows": 65287,
+      "sha256": "a495fc6f852a215f7c3cece67286834ad950a697e069430752a3370037afea16"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-30",
+      "file": "GBPUSD-2025-12-30.parquet",
+      "rows": 53281,
+      "sha256": "d50eb0ceb6a52e635e3378bb6440f9adbbd432bf1f24c767ec9776d0d3502e94"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2025-12-31",
+      "file": "GBPUSD-2025-12-31.parquet",
+      "rows": 55852,
+      "sha256": "31384ef2defe6d85ea55bfbba4390c98e0336ed01f6d81104147d3b035e2ca46"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-01",
+      "file": "GBPUSD-2026-01-01.parquet",
+      "rows": 1997,
+      "sha256": "30a52e69c2e093662704c933d16dc4f8d74043981024b6fd2030bdb5040cb0a3"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-02",
+      "file": "GBPUSD-2026-01-02.parquet",
+      "rows": 53305,
+      "sha256": "a60aff5b165b61b44ae36ebd90d3f69608ddf818a4222b822fc521f5400ba46c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-04",
+      "file": "GBPUSD-2026-01-04.parquet",
+      "rows": 2523,
+      "sha256": "88c28c3a68009617584e8ce66f59e01af1b7f9a2a0b77a2bb7abe5eca315e659"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-05",
+      "file": "GBPUSD-2026-01-05.parquet",
+      "rows": 66434,
+      "sha256": "461d767a90cc9593e8c3f5b3ff4c1d3f46a60e9de8bc93636604ac642a759aeb"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-06",
+      "file": "GBPUSD-2026-01-06.parquet",
+      "rows": 62422,
+      "sha256": "9ff4beeb727beb450613ceb0a4b0a384e024785d017a05c999d77456adc905fe"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-07",
+      "file": "GBPUSD-2026-01-07.parquet",
+      "rows": 63230,
+      "sha256": "2c54bbb4ed3cbdfd8fe98d1d26da333b9a773b3d66e91862de5d8fa0cde6c988"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-08",
+      "file": "GBPUSD-2026-01-08.parquet",
+      "rows": 60775,
+      "sha256": "d9f3bfae39adfe2088ad23aa3d049376d73a406710a12620e483759751e975b8"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-09",
+      "file": "GBPUSD-2026-01-09.parquet",
+      "rows": 67442,
+      "sha256": "d80f7280d2c24c516098d5452db7dd570709db779200c4b5653f676b5979578e"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-11",
+      "file": "GBPUSD-2026-01-11.parquet",
+      "rows": 2036,
+      "sha256": "b258eda2650a70e0a2b0341c922d8d72e934362283640e644e927d8ddbbd8f5b"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-12",
+      "file": "GBPUSD-2026-01-12.parquet",
+      "rows": 66602,
+      "sha256": "37afd3cb557e5a8224531f92a326507d064e2569437afaa068e5df3d69335fea"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-13",
+      "file": "GBPUSD-2026-01-13.parquet",
+      "rows": 66162,
+      "sha256": "75dd88085250aff37971a5c045506d80e51ba8484efd1e6c67a3317da4e5f163"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-14",
+      "file": "GBPUSD-2026-01-14.parquet",
+      "rows": 65635,
+      "sha256": "371f66ddd0f22322ac08f0c15b9f2c7f060bf0f0e8b44951333e750f8c0fe539"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-15",
+      "file": "GBPUSD-2026-01-15.parquet",
+      "rows": 63659,
+      "sha256": "09a5946a6b1db5a95596f0867f71a34f9fb95c80cf9bc66cb5b7c9c1c96b57af"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-16",
+      "file": "GBPUSD-2026-01-16.parquet",
+      "rows": 55871,
+      "sha256": "cb1fa0fb9c79c9a9d98f38737460a56c835ba4e33852e7a381a6d64f11bd6868"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-18",
+      "file": "GBPUSD-2026-01-18.parquet",
+      "rows": 4543,
+      "sha256": "aec1a72e20050fb0c1ffeb26ae3cabb3ba6fe3f51497892ca33171b64e5c47de"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-19",
+      "file": "GBPUSD-2026-01-19.parquet",
+      "rows": 50619,
+      "sha256": "b11079489c91e0c5eeb1e686df07a69ea9d704abd7a701530fd4c611aab38eaf"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-20",
+      "file": "GBPUSD-2026-01-20.parquet",
+      "rows": 73541,
+      "sha256": "9d2a1cec113986f0c4a9c3371fe1b27ca2b8ec5b89e97b9d4058bcf3dd51adf0"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-21",
+      "file": "GBPUSD-2026-01-21.parquet",
+      "rows": 69704,
+      "sha256": "cc0636fa9c1396c31d1524cffecd9b3e4f00756c72ff5c7358bf57af1f9e902f"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-22",
+      "file": "GBPUSD-2026-01-22.parquet",
+      "rows": 64433,
+      "sha256": "93e0c62db74347c352d7e9b6258ae3b003573db8f69d013337046638a33f3b3f"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-23",
+      "file": "GBPUSD-2026-01-23.parquet",
+      "rows": 67950,
+      "sha256": "5ce2c965b680633ca9c6cf41c4b7fe6c9358e560f87cc54c08807950737a1b31"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-25",
+      "file": "GBPUSD-2026-01-25.parquet",
+      "rows": 3897,
+      "sha256": "ddb44589b623001b684438bad1da6a7619742ba428140d6f4b095be95b3e7334"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-26",
+      "file": "GBPUSD-2026-01-26.parquet",
+      "rows": 75631,
+      "sha256": "214de758d2bab3f90ad4408bbc39dacfcc808be9398607c59d89b408307bf886"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-27",
+      "file": "GBPUSD-2026-01-27.parquet",
+      "rows": 84339,
+      "sha256": "dcb67b7a6ca3a4697c4a92b917c4c2c2d4b9cd3a74a8d0a27f69b1bb2156f37a"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-28",
+      "file": "GBPUSD-2026-01-28.parquet",
+      "rows": 96635,
+      "sha256": "1f21d6bf75ad9ee644fb11c2506ddd936d6e59bdb705205c2e1ac8dbb149c30d"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-29",
+      "file": "GBPUSD-2026-01-29.parquet",
+      "rows": 94771,
+      "sha256": "39d591cf31248bddfb20988f819de9dd2ef43dbdab0afefb4debd7ec119e67e3"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-01-30",
+      "file": "GBPUSD-2026-01-30.parquet",
+      "rows": 104517,
+      "sha256": "0ef4aa0488bedc7783a90f9636662e2e348fcb7b307e12a6fb4365cd8a09329e"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-01",
+      "file": "GBPUSD-2026-02-01.parquet",
+      "rows": 6632,
+      "sha256": "a78c328a63cff582b52d21e03258f596abace5238e3eba166a4241abfa2ff9c6"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-02",
+      "file": "GBPUSD-2026-02-02.parquet",
+      "rows": 102761,
+      "sha256": "3525086ea4867c2a2b717c7534bf2107779b25bbbed481bc871a352fa87dc73c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-03",
+      "file": "GBPUSD-2026-02-03.parquet",
+      "rows": 83029,
+      "sha256": "75c60ec36b33074affa4aca79cd24dd25e5eeadf798ae5ad2b6ef8812596ef74"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-04",
+      "file": "GBPUSD-2026-02-04.parquet",
+      "rows": 76982,
+      "sha256": "60110a4ebe02902e71cd36f8350cf858b9a3004c37a6a2740403ee30040f664c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-05",
+      "file": "GBPUSD-2026-02-05.parquet",
+      "rows": 86198,
+      "sha256": "2c4129d1850ba1123b5a880d40a1616998f2eaf7b6e68ce523931f756166954b"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-06",
+      "file": "GBPUSD-2026-02-06.parquet",
+      "rows": 64822,
+      "sha256": "7f6dfb06d1b3c86392e006768ee97cfbf7d90b56db7fa71bd8a71e51ccd9a206"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-08",
+      "file": "GBPUSD-2026-02-08.parquet",
+      "rows": 3887,
+      "sha256": "167ee1824dd9b2a5805656c8ffa3d090ce2713652d8ec3ada504995cf5315f4f"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-09",
+      "file": "GBPUSD-2026-02-09.parquet",
+      "rows": 76123,
+      "sha256": "18bc2233c104291863c748c4b575d3ff321e207507b15b3f738f30fc5404951e"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-10",
+      "file": "GBPUSD-2026-02-10.parquet",
+      "rows": 68328,
+      "sha256": "0a476d33e23b0c489ca15405a30df69f4795fc7e523de021e1966de6b3e714bc"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-11",
+      "file": "GBPUSD-2026-02-11.parquet",
+      "rows": 73653,
+      "sha256": "27cd0e8f3847c0c67968d4b9d4c272ec46a2961f15248a9b357905ece1b8da76"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-12",
+      "file": "GBPUSD-2026-02-12.parquet",
+      "rows": 72235,
+      "sha256": "9e5ce8cec3527a28dbf326cf22314fa357ebe26ef9f94fc3745e81c90894ed45"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-13",
+      "file": "GBPUSD-2026-02-13.parquet",
+      "rows": 66862,
+      "sha256": "41a994a8c1fc71875d8657fe10c16d6fa5bbcb95104476564860b3c7dda4714c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-15",
+      "file": "GBPUSD-2026-02-15.parquet",
+      "rows": 3935,
+      "sha256": "d2f4b865cf562c77d7e1c663da8ade143b85319b5b2a4e03cb3bbe86d46dc731"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-16",
+      "file": "GBPUSD-2026-02-16.parquet",
+      "rows": 44456,
+      "sha256": "b2b049bae6721eb75effa76a4a22ec93c2cab71ef4ac53d558747ba3800e3f59"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-17",
+      "file": "GBPUSD-2026-02-17.parquet",
+      "rows": 69960,
+      "sha256": "f5bdd1803e63651977186a731815dca3856fc4e790d6c24b15a4be12712fb7c4"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-18",
+      "file": "GBPUSD-2026-02-18.parquet",
+      "rows": 62195,
+      "sha256": "3201fa63efdd05a02df42a18f2a31582a9a24bd92ee305eb706a59692afd5b1c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-19",
+      "file": "GBPUSD-2026-02-19.parquet",
+      "rows": 64049,
+      "sha256": "f5a46c6f3139a685f1900f7d6185957c695300ff24c6de72ceb14110153e3c78"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-20",
+      "file": "GBPUSD-2026-02-20.parquet",
+      "rows": 75360,
+      "sha256": "89425e6a3a109b81bdb0fbf656ad7fab17be0f83ee99d5b38911fd4324328c1b"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-22",
+      "file": "GBPUSD-2026-02-22.parquet",
+      "rows": 4680,
+      "sha256": "ac823876a472bffd14723955ae09bcbf4263ee8e65816ac4d032b521bf56904c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-23",
+      "file": "GBPUSD-2026-02-23.parquet",
+      "rows": 66714,
+      "sha256": "4bb8261ccbdb062e8526aed9ce7d275aaeedb00ab5254cb5087ce10535ab082e"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-24",
+      "file": "GBPUSD-2026-02-24.parquet",
+      "rows": 64769,
+      "sha256": "ce6bd7cea232684adbc34241b328f3e201f6861d01e4ef21f14b3c3f76e44c75"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-25",
+      "file": "GBPUSD-2026-02-25.parquet",
+      "rows": 61985,
+      "sha256": "ab5ec2be323d7c83c8d985fc3a59d86ebf5dfc21d8acf90cd30d2e5fc8933b89"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-26",
+      "file": "GBPUSD-2026-02-26.parquet",
+      "rows": 63507,
+      "sha256": "4f6aba2dc1d7a8324bd02d3e011bb427ebcb0a05bc5bde9b3467012da14337de"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-02-27",
+      "file": "GBPUSD-2026-02-27.parquet",
+      "rows": 64027,
+      "sha256": "1d8230b16ee4a70479472765f285c822f5a2d292925efca70abc7531a817a59f"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-01",
+      "file": "GBPUSD-2026-03-01.parquet",
+      "rows": 6190,
+      "sha256": "ec16b05acb3526ad88b44155862e9d3546756c8ff267604f3e46dd2b4d8b6692"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-02",
+      "file": "GBPUSD-2026-03-02.parquet",
+      "rows": 96394,
+      "sha256": "99c9e205770b7bc1ebd7d4a3a72e1dc9ffdc547694539159aefbd3dacbe70a93"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-03",
+      "file": "GBPUSD-2026-03-03.parquet",
+      "rows": 113021,
+      "sha256": "9d97d7c40a84dcc53a22c349a112e047193be78ce25cb7f02a7d6b1b19f7b47c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-04",
+      "file": "GBPUSD-2026-03-04.parquet",
+      "rows": 102866,
+      "sha256": "f80ef9e4abf55fea95f96423eaf85403eeb62087b71f0da010173565bbc05601"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-05",
+      "file": "GBPUSD-2026-03-05.parquet",
+      "rows": 105103,
+      "sha256": "7ef3c04dc62bae32218208d533b6576905fcd5df49a42f3e4f8e9702b88f69a3"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-06",
+      "file": "GBPUSD-2026-03-06.parquet",
+      "rows": 283190,
+      "sha256": "272713e6f915f7808470cb3779926e711051fe65be3e7a9953ca7fa5458a5951"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-08",
+      "file": "GBPUSD-2026-03-08.parquet",
+      "rows": 24937,
+      "sha256": "7638a79bad624f37cd18a5e02983782cccee3338c35eb4085bc5364d6f605ec9"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-09",
+      "file": "GBPUSD-2026-03-09.parquet",
+      "rows": 346898,
+      "sha256": "b0c2964b44f34205383fa7feb7f6f10e8c0a458e02db90af3fc38a17f5383f69"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-10",
+      "file": "GBPUSD-2026-03-10.parquet",
+      "rows": 250419,
+      "sha256": "9d4d992bb3a7d33ee0f32748b32a3898ff0eaab7db4a6dafd52d6513032ca3ef"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-11",
+      "file": "GBPUSD-2026-03-11.parquet",
+      "rows": 207978,
+      "sha256": "4597fda0fc410b9ac33a06dd9b033a84ba7e190093fad98ff94a5ce29cef16af"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-12",
+      "file": "GBPUSD-2026-03-12.parquet",
+      "rows": 179760,
+      "sha256": "85f3f5a0bdccc2f3feac4f72553549ddaae186b4d678e0b8609231dd8a4bdc02"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-13",
+      "file": "GBPUSD-2026-03-13.parquet",
+      "rows": 203124,
+      "sha256": "5d180ebd6ec502865fae2268725d0c0cbd1a4e855734be62803fa01870182b48"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-15",
+      "file": "GBPUSD-2026-03-15.parquet",
+      "rows": 11458,
+      "sha256": "2a0e4906ecdf0d03cc085751822cf767a8e8500614c0410e8439c1b33de218cd"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-16",
+      "file": "GBPUSD-2026-03-16.parquet",
+      "rows": 187170,
+      "sha256": "bc6dbc49d80dcbe58289d60f452533ad45a9f5d795df5d350b05e0abc33167b7"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-17",
+      "file": "GBPUSD-2026-03-17.parquet",
+      "rows": 136724,
+      "sha256": "d20a47ec04b215619f58d838c1e10c8bb23dc4d9f1619b466efb7c0cd6edb274"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-18",
+      "file": "GBPUSD-2026-03-18.parquet",
+      "rows": 138447,
+      "sha256": "e8f2346b290c22361bcaca9029a2da22185d7f3397b199364da59c6b7b09a426"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-19",
+      "file": "GBPUSD-2026-03-19.parquet",
+      "rows": 216800,
+      "sha256": "7e8ae1b681786edb9e0877c10321e2b22802fbab195b38a7f435202a85d64e9c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-20",
+      "file": "GBPUSD-2026-03-20.parquet",
+      "rows": 163666,
+      "sha256": "f1edeca40e6d82d4ec4abe2452e47457a5d7d0f170a1c3e0e1b986e9052d2a80"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-22",
+      "file": "GBPUSD-2026-03-22.parquet",
+      "rows": 11099,
+      "sha256": "5627b66892bda5fd7c4de0a161dd37efeb9c8d09c2aa849cf9934677c5a1a1fd"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-23",
+      "file": "GBPUSD-2026-03-23.parquet",
+      "rows": 319318,
+      "sha256": "1917aafac9953257affcb9711e5ad945e80335132ea10de373bd85f20329924d"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-24",
+      "file": "GBPUSD-2026-03-24.parquet",
+      "rows": 212090,
+      "sha256": "34b20e4fd7e3ee4c8ebb53d2f51b198db5b12416364979aea085ceca76763d78"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-25",
+      "file": "GBPUSD-2026-03-25.parquet",
+      "rows": 132669,
+      "sha256": "e633ee8e224c4fb1bd5eeda1573660f55b0be7cc13eb3518930c0d7f5dad37d4"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-26",
+      "file": "GBPUSD-2026-03-26.parquet",
+      "rows": 119380,
+      "sha256": "28caee6aec896b8556b5cf3bf2c804f2e014b293a8a27d66c260da4b8e6ed5c5"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-27",
+      "file": "GBPUSD-2026-03-27.parquet",
+      "rows": 119884,
+      "sha256": "4efb927881ce8b4556a06bebd2bf7340a64ce66d1d8b032b1038fc41debc936c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-29",
+      "file": "GBPUSD-2026-03-29.parquet",
+      "rows": 8820,
+      "sha256": "3dd4a164488f7b1379d2c16c30d2a7056b46afa18fab81f3ef2d7754a6c66ab1"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-30",
+      "file": "GBPUSD-2026-03-30.parquet",
+      "rows": 121702,
+      "sha256": "aa0140065b9d6397673a1250963151f43bad94bced76b090f790be584e653609"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-03-31",
+      "file": "GBPUSD-2026-03-31.parquet",
+      "rows": 162856,
+      "sha256": "3d9a06973bfc00718417d9daf633a2333768736330cb965f58e2c04d4edb820d"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-01",
+      "file": "GBPUSD-2026-04-01.parquet",
+      "rows": 141554,
+      "sha256": "e44d8bf93c5d0ef0ab3c457ced8a7a538b2e9e93c365bf0188069a2c2492c1ae"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-02",
+      "file": "GBPUSD-2026-04-02.parquet",
+      "rows": 142552,
+      "sha256": "d233680c3138b258483b17e1ad5544862a37ac951ab9f27e1965cffd2b7b76e7"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-03",
+      "file": "GBPUSD-2026-04-03.parquet",
+      "rows": 37023,
+      "sha256": "586626833f08a3884008d543477a9e8bfe39a5dc130cc730f18340c514e38ffa"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-05",
+      "file": "GBPUSD-2026-04-05.parquet",
+      "rows": 6352,
+      "sha256": "62b20bce8299c05f5ebf2dacf3175b618b58bc890fd901d3dba1adc107430934"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-06",
+      "file": "GBPUSD-2026-04-06.parquet",
+      "rows": 92460,
+      "sha256": "7d2b208482a0b0041e8649f1d5cbe86347ac0f43e783185e66998797cdee1b9d"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-07",
+      "file": "GBPUSD-2026-04-07.parquet",
+      "rows": 149453,
+      "sha256": "0b38b9006d225ed1d5fab8c9089772688888a129e7cf9a2cf186deb17c4a2bc3"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-08",
+      "file": "GBPUSD-2026-04-08.parquet",
+      "rows": 165094,
+      "sha256": "537e592b9202e388c786fe7cae0c8cb41a86c21e9267fa25a4316bd3a6f74051"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-09",
+      "file": "GBPUSD-2026-04-09.parquet",
+      "rows": 113576,
+      "sha256": "443f7e159d968c3f34e0faf30828df5b798347aa49567853f28e9531ba10a5a7"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-10",
+      "file": "GBPUSD-2026-04-10.parquet",
+      "rows": 89110,
+      "sha256": "ae6f8c1073de925656febcd7adff527391950fba772717f08fdd1cd8cb20a38c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-12",
+      "file": "GBPUSD-2026-04-12.parquet",
+      "rows": 10643,
+      "sha256": "63e2011baa7cd5de1cbcddcc742441e02b933b8402ca16ccbdd727e4b386023d"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-13",
+      "file": "GBPUSD-2026-04-13.parquet",
+      "rows": 100405,
+      "sha256": "b04988c75e04750c5701fa3e2aa7ccd3c5e005a64ade94bc102c134cfc4d7acc"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-14",
+      "file": "GBPUSD-2026-04-14.parquet",
+      "rows": 94236,
+      "sha256": "4114da6f0fce202cae8d7d8ad3b8dd5383483e3e1d0ba96cd048656bcff6616c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-15",
+      "file": "GBPUSD-2026-04-15.parquet",
+      "rows": 99090,
+      "sha256": "7f6ce458869fddef6cb6f90ec6ad9729f79b198cfe0d5d036aab8b552bfe4fa2"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-16",
+      "file": "GBPUSD-2026-04-16.parquet",
+      "rows": 94494,
+      "sha256": "b768126028b369af9e26197c5dcf915cabd3e097bf37df811dd69818e8edf4c8"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-17",
+      "file": "GBPUSD-2026-04-17.parquet",
+      "rows": 112037,
+      "sha256": "e2874ea5a00cfe1894c4fde18c8538a4833bf0a437a62029fa3845ec4f8c938b"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-19",
+      "file": "GBPUSD-2026-04-19.parquet",
+      "rows": 7523,
+      "sha256": "cee3a2ab5978a443d6e074e2cc60aa24b013e2fbb30542a0fe4cf48c84923450"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-20",
+      "file": "GBPUSD-2026-04-20.parquet",
+      "rows": 113569,
+      "sha256": "b5745ded867ca969dffd8beaa89459146996e3fe010a92c0c50bf559de89596e"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-21",
+      "file": "GBPUSD-2026-04-21.parquet",
+      "rows": 129941,
+      "sha256": "4610509f603f8b63086e5187ea9313b2f27dec16f3a5d39fce99d670412e2720"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-22",
+      "file": "GBPUSD-2026-04-22.parquet",
+      "rows": 105697,
+      "sha256": "f916fee3a65426905397c4167bf110e66262d4442aed55d29c49fccb626665af"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-23",
+      "file": "GBPUSD-2026-04-23.parquet",
+      "rows": 129747,
+      "sha256": "961701d6e1e4a56dbf530f73c4399e4c222935a353ea96e2213b8ec3ca656d9d"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-24",
+      "file": "GBPUSD-2026-04-24.parquet",
+      "rows": 107481,
+      "sha256": "dba7770630b835cd93c47801c9c5df35a6bc865190a65286aec805d379704ece"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-26",
+      "file": "GBPUSD-2026-04-26.parquet",
+      "rows": 5216,
+      "sha256": "49103e1e8ca0e467747bba6b45c7c575b9ec01f9cc0b4a433815bb0be372d5ad"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-27",
+      "file": "GBPUSD-2026-04-27.parquet",
+      "rows": 93272,
+      "sha256": "b460916d33e18072f1d84ddc4ec3b90647c34e06ec047051be62bf39fed9b756"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-28",
+      "file": "GBPUSD-2026-04-28.parquet",
+      "rows": 110762,
+      "sha256": "75eb4920b1f85271c2f6f0a46351f9d115e71f73b21f953158d1a2bebc14f645"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-29",
+      "file": "GBPUSD-2026-04-29.parquet",
+      "rows": 116461,
+      "sha256": "ab7c74430140e4895b315daa61a721c93c6ab2e3b77510461a4176e803555da8"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-04-30",
+      "file": "GBPUSD-2026-04-30.parquet",
+      "rows": 157885,
+      "sha256": "562637a474072b178e02f5642581414a174ef66db474d237e967647b6c8f1dc1"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-01",
+      "file": "GBPUSD-2026-05-01.parquet",
+      "rows": 105041,
+      "sha256": "26fc05855a838a7a5ce69e03a389cfb12b9048df38dd20a69fd9cdb978f668b7"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-03",
+      "file": "GBPUSD-2026-05-03.parquet",
+      "rows": 5220,
+      "sha256": "5f49491dbe53c5303250e904dcc4a70871076773ab103a391ed01602264ff3f7"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-04",
+      "file": "GBPUSD-2026-05-04.parquet",
+      "rows": 122401,
+      "sha256": "7d65f215e6b53f5d04485b3279a8f415391e8fd0d01e28d692d85af445af1063"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-05",
+      "file": "GBPUSD-2026-05-05.parquet",
+      "rows": 104767,
+      "sha256": "657f7f8c3656cfb1aae5ca3f2609850c2d22adda80acf30dab773f5b2b59327c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-06",
+      "file": "GBPUSD-2026-05-06.parquet",
+      "rows": 136950,
+      "sha256": "55d48bf22207032832889777efa87c21279d111b7fe260910b5525ebe89e4def"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-07",
+      "file": "GBPUSD-2026-05-07.parquet",
+      "rows": 130672,
+      "sha256": "48072457a94f6c361e723ee8d039fdb1d6c0273229d1afe363259709a567d931"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-08",
+      "file": "GBPUSD-2026-05-08.parquet",
+      "rows": 99148,
+      "sha256": "3732da3c89351b6a87e2fc004e89c1c2ceb689ebaee0e0be0c6db63c9603765d"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-10",
+      "file": "GBPUSD-2026-05-10.parquet",
+      "rows": 10877,
+      "sha256": "3c09593c9da7a7120b7bb2ccf74a0504e41a223dff21121f9698bb41feb5895a"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-11",
+      "file": "GBPUSD-2026-05-11.parquet",
+      "rows": 98797,
+      "sha256": "6e21a5028fedf1a25b61faccbf6d38f5903ab1996a66eb2458fa26723f54b343"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-12",
+      "file": "GBPUSD-2026-05-12.parquet",
+      "rows": 127068,
+      "sha256": "1e029ecad0ee256effc492b83252483e460d50d0db5a9cf9c989344ee09cf4f0"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-13",
+      "file": "GBPUSD-2026-05-13.parquet",
+      "rows": 105306,
+      "sha256": "2a9643bf686de217526440b2efabb2b93b9a75cbd70aec7341b1dd2316c5f6e5"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-14",
+      "file": "GBPUSD-2026-05-14.parquet",
+      "rows": 97106,
+      "sha256": "cebb554a0643eaf1ec94d65e06e6204b661a256d3827a0b2b58d1eee311b4b3b"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-15",
+      "file": "GBPUSD-2026-05-15.parquet",
+      "rows": 125353,
+      "sha256": "610052177b7f857698080a065fbe7827cec79d7ce618093a9ee27c9c436eb849"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-17",
+      "file": "GBPUSD-2026-05-17.parquet",
+      "rows": 6654,
+      "sha256": "98641a83f16ee9ae9e655ba61549a170ab321154f7d1c91f0e979a0569be52bd"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-18",
+      "file": "GBPUSD-2026-05-18.parquet",
+      "rows": 120076,
+      "sha256": "f377e3702cf4f05c454ec662ed1702d9aa34eba789915d66769e208c93cebd8d"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-19",
+      "file": "GBPUSD-2026-05-19.parquet",
+      "rows": 109081,
+      "sha256": "cdbc2e1e40c5a961480416551f8ca8f6d21e38e99d7018a69e4e4fdc3955493d"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-20",
+      "file": "GBPUSD-2026-05-20.parquet",
+      "rows": 118806,
+      "sha256": "44e3e82599aa3874c77c8bbe0d351d1a2488c8e9b9880858ea4f9a77c27901f9"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-21",
+      "file": "GBPUSD-2026-05-21.parquet",
+      "rows": 119685,
+      "sha256": "a7a1f1b62cc697b1e01c7c6325fcdf4ce67a4e11b2b3c16751ad7248da3b97e4"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-22",
+      "file": "GBPUSD-2026-05-22.parquet",
+      "rows": 83177,
+      "sha256": "2e2ce9060bd6c11b2a5b72d2289304ea08b5c615e0ad291110ad7d8bf53c2a4d"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-24",
+      "file": "GBPUSD-2026-05-24.parquet",
+      "rows": 5321,
+      "sha256": "49ddfa50847d55838a541b45ac9690580682e8c52d5af56ef5d78575d9c88986"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-25",
+      "file": "GBPUSD-2026-05-25.parquet",
+      "rows": 53475,
+      "sha256": "6d269ac74d447354d78c45532a7d988bcc6973ba00c77b0785add0145b8229fc"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-26",
+      "file": "GBPUSD-2026-05-26.parquet",
+      "rows": 83241,
+      "sha256": "3f386dd7f8bf6024ba412cd204f805f36e38113a3b38c1805856375e29d8c751"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-27",
+      "file": "GBPUSD-2026-05-27.parquet",
+      "rows": 87290,
+      "sha256": "9022d46820ce55eebd9f593398d047c7593f871fad6770f856de4d9637f9f0b3"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-28",
+      "file": "GBPUSD-2026-05-28.parquet",
+      "rows": 96920,
+      "sha256": "4e9e72c8e704b779d6b2e89b9f71de1b7daf17960acd6baac8b7c8b400b40ce6"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-29",
+      "file": "GBPUSD-2026-05-29.parquet",
+      "rows": 89582,
+      "sha256": "a8ef985ea4a666d6354bb07485b7023478fbc2b6018201372ae35e3cdb7c9cad"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-05-31",
+      "file": "GBPUSD-2026-05-31.parquet",
+      "rows": 12474,
+      "sha256": "5eaa3f0085f1f46a0782c2fcfd508c313427a8f15a2d2ffa90d84ca1260a38bd"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-01",
+      "file": "GBPUSD-2026-06-01.parquet",
+      "rows": 92353,
+      "sha256": "431cf4b7c5bcf22f3ef441f608c4d0da318eabe19eecb7718ece77a48380a48e"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-02",
+      "file": "GBPUSD-2026-06-02.parquet",
+      "rows": 75112,
+      "sha256": "73a89f3d12168a556d620a3406e208ddb0237d0519900e9660f6fa2871590059"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-03",
+      "file": "GBPUSD-2026-06-03.parquet",
+      "rows": 84836,
+      "sha256": "815f63edff9c175585305d4beaa398762b19500f9ad326633f4c3a4a6542b8fe"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-04",
+      "file": "GBPUSD-2026-06-04.parquet",
+      "rows": 83346,
+      "sha256": "193a7817e8996c197db696dd373a41a8a03f6d0e4c5ec816da8d7225c8f7a9e0"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-05",
+      "file": "GBPUSD-2026-06-05.parquet",
+      "rows": 102661,
+      "sha256": "db6febe3e78e4bcce9f587c73e2e87097dbcec360b2c5a6e10b3bceaed52ece2"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-07",
+      "file": "GBPUSD-2026-06-07.parquet",
+      "rows": 7210,
+      "sha256": "41aab9752d4534106dec4aa352f313d3c66b40ff915b7b0a131c5848da958f50"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-08",
+      "file": "GBPUSD-2026-06-08.parquet",
+      "rows": 117579,
+      "sha256": "6d20cf9d28982310a850db3cd71f0f40d86ce4b2c6992328df9a3dd308100fe5"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-09",
+      "file": "GBPUSD-2026-06-09.parquet",
+      "rows": 111430,
+      "sha256": "dbf5b8adebaf53eecc75e41bdc3e034756166dbdc0ea16029a7e127e0d9caf0a"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-10",
+      "file": "GBPUSD-2026-06-10.parquet",
+      "rows": 131706,
+      "sha256": "9989cfb4a7c68bc842ef3411576b3a2165e152f0191669d599599d3b5e46a7cc"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-11",
+      "file": "GBPUSD-2026-06-11.parquet",
+      "rows": 127151,
+      "sha256": "2bfbb5e98007b4a7ca40db4eaf75902b3584e19d08c4ac7f0a2179769cddd74e"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-12",
+      "file": "GBPUSD-2026-06-12.parquet",
+      "rows": 337693,
+      "sha256": "ecad81927f80c053a78aac65cd3924dad9f16f27c5f3faf9174d102d5dfc5a19"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-14",
+      "file": "GBPUSD-2026-06-14.parquet",
+      "rows": 32700,
+      "sha256": "c1a27b5049ab159e2dc128ab201da71ab78e5a485c20889d4793ca00cff4f2b0"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-15",
+      "file": "GBPUSD-2026-06-15.parquet",
+      "rows": 419135,
+      "sha256": "b8a279cb56e3d60c881eee301afa7dbfe566e73a96a3055ffc10859b48fe99bc"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-16",
+      "file": "GBPUSD-2026-06-16.parquet",
+      "rows": 428344,
+      "sha256": "19fe521a453a34bea5e1c0f0e836a7abe7bdb2edd838d3b0c0cbb98b3e42a28e"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-17",
+      "file": "GBPUSD-2026-06-17.parquet",
+      "rows": 518974,
+      "sha256": "4584943488a9f31a901ab61a4027246becc7fd4d04d49f29ea46d855cdb176e2"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-18",
+      "file": "GBPUSD-2026-06-18.parquet",
+      "rows": 519568,
+      "sha256": "f495db714b25c31de05764d3a03625a0beb7a5c1eb6fcc6e9290e696697205b9"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-19",
+      "file": "GBPUSD-2026-06-19.parquet",
+      "rows": 339238,
+      "sha256": "adc0fe99dc7ee2e5040b760ad8b1ec65077195d943cc6301cae125affa7e9d78"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-21",
+      "file": "GBPUSD-2026-06-21.parquet",
+      "rows": 14344,
+      "sha256": "414cce5b023dbadd933f161d8985b6192a61cc2af56bafa558604fbb9d903e95"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-22",
+      "file": "GBPUSD-2026-06-22.parquet",
+      "rows": 431746,
+      "sha256": "5ebd87ba54799177aefb4f61a65853e1571614f32a29d2b2bcd307ad36459667"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-23",
+      "file": "GBPUSD-2026-06-23.parquet",
+      "rows": 446633,
+      "sha256": "913d4ff57b5d294ea9586fdc2336246b0f586a2a4df9545034b6e84dd784534c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-24",
+      "file": "GBPUSD-2026-06-24.parquet",
+      "rows": 522424,
+      "sha256": "6bf4d51cd49c51e9149ee7ebc438399b36281cbe274b3f9dd9f09137b50bacec"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-25",
+      "file": "GBPUSD-2026-06-25.parquet",
+      "rows": 536683,
+      "sha256": "5589ded6abfc4a95d42578334d3ad2e0245d83dc9810bf8e0211d76ba7fe5830"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-26",
+      "file": "GBPUSD-2026-06-26.parquet",
+      "rows": 495602,
+      "sha256": "4faf5b1fd51bc2acd4c7cd18b34c49966aaeae8064056a8dd5dc680a4e96aa69"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-28",
+      "file": "GBPUSD-2026-06-28.parquet",
+      "rows": 17281,
+      "sha256": "c2c1c32bea9c586ef97e0c4ad5fb84d2a18deaa786627c241e88728e933911ae"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-29",
+      "file": "GBPUSD-2026-06-29.parquet",
+      "rows": 418040,
+      "sha256": "4660b2899b54f88a7bba2d9e4eca1b5c9a2f1e688e027bbd978457f5e1f787ec"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-06-30",
+      "file": "GBPUSD-2026-06-30.parquet",
+      "rows": 485057,
+      "sha256": "2be7d4b96a34aea744c34355136d9322f05a1e23d726bffcd3ab111b7e78cc6c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-01",
+      "file": "GBPUSD-2026-07-01.parquet",
+      "rows": 521278,
+      "sha256": "2eb57351805b2729852849f1da1758a0bd2c499ff08eebe2db8da070978933eb"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-02",
+      "file": "GBPUSD-2026-07-02.parquet",
+      "rows": 669292,
+      "sha256": "2bf3554f85285aa7543308e5b52feede79210b1c360fff396300133f7ce068df"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-03",
+      "file": "GBPUSD-2026-07-03.parquet",
+      "rows": 371937,
+      "sha256": "1aeb621f7445ec34ff49bf9dea2a9845ae3ff0d81e439dc06ed0bd34d877f004"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-05",
+      "file": "GBPUSD-2026-07-05.parquet",
+      "rows": 17187,
+      "sha256": "d599bddd0b56975d8cd610bc92387b0460dfac03abb15b467abbdb3f04760c34"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-06",
+      "file": "GBPUSD-2026-07-06.parquet",
+      "rows": 447339,
+      "sha256": "b76615c350f2c6e6e7f01b2df607bf9f8bb599a285266ca8d429bdad78826fcb"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-07",
+      "file": "GBPUSD-2026-07-07.parquet",
+      "rows": 501386,
+      "sha256": "31264120b5c0a76ea3dc3e9072405a440a50fb9162deb60fce8179e2e4000267"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-08",
+      "file": "GBPUSD-2026-07-08.parquet",
+      "rows": 703157,
+      "sha256": "22ad2e3c93ac43b3933390ecdb48ec1e7bff929da5a687389634443d82f01d39"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-09",
+      "file": "GBPUSD-2026-07-09.parquet",
+      "rows": 459088,
+      "sha256": "06ce7917ec7b1860cacca53a7f603e801ce5819fef54b1ea53ef4605fc64b91c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-10",
+      "file": "GBPUSD-2026-07-10.parquet",
+      "rows": 528007,
+      "sha256": "4033bd6570f0a092576779bcc395319f90705f5824d1a149e94ab73c2639ed54"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-12",
+      "file": "GBPUSD-2026-07-12.parquet",
+      "rows": 28172,
+      "sha256": "ca872a4d7874f6970f36e627e3ebfd5c1bfaa88ff7f57f61b9f2e8b3c5d94c55"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-13",
+      "file": "GBPUSD-2026-07-13.parquet",
+      "rows": 699833,
+      "sha256": "4f31f600f874cbb5b750665aae7fd22ceff95ce2c4c10b4e54d3e8745081a457"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-14",
+      "file": "GBPUSD-2026-07-14.parquet",
+      "rows": 700161,
+      "sha256": "bbb3e507569e2122409bfa97028b457ab65d3eab6c98b3481637b9c1c30d41ca"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-15",
+      "file": "GBPUSD-2026-07-15.parquet",
+      "rows": 543163,
+      "sha256": "b73a35a92a812cb950d1401099ad6ab03a92ada7df2e9338825359b6656eb6d7"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-16",
+      "file": "GBPUSD-2026-07-16.parquet",
+      "rows": 530878,
+      "sha256": "e53aeeea59db818ceb1092a24bd1685dae05f9da53976d1a4d27df664bfd0121"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-17",
+      "file": "GBPUSD-2026-07-17.parquet",
+      "rows": 566618,
+      "sha256": "29831de947d30d9e405f249758f652e24ce519d9ebc69579ab3a801db67966e8"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-19",
+      "file": "GBPUSD-2026-07-19.parquet",
+      "rows": 26276,
+      "sha256": "e1d7d3a6c5056fb884a7c9e10b24cd9a9625a789f58b7b500694d36bc40c9f7b"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-20",
+      "file": "GBPUSD-2026-07-20.parquet",
+      "rows": 442051,
+      "sha256": "da3df4748635866943c70e4e19701d393472ba188a6ca7f5065f4bef670cacbc"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-21",
+      "file": "GBPUSD-2026-07-21.parquet",
+      "rows": 417344,
+      "sha256": "f4ef8ebf8cdf00a2b1e096fafb3b1d34f45b878991fdb5dcf8bb2a4c161b9f84"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-22",
+      "file": "GBPUSD-2026-07-22.parquet",
+      "rows": 417946,
+      "sha256": "45f04846d59c78f3d48e4cde0e63066cc09d344d47d7afd6c6cefb2e38a57a91"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-23",
+      "file": "GBPUSD-2026-07-23.parquet",
+      "rows": 535481,
+      "sha256": "e2d8be036593dd31c1db0d802f13b7cb82f4a91067b30161b8a81589032142b0"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-24",
+      "file": "GBPUSD-2026-07-24.parquet",
+      "rows": 377557,
+      "sha256": "71cfa98204cfd562ad898854c45743a8694031674fb0bc0e5af834b66c9459e7"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-26",
+      "file": "GBPUSD-2026-07-26.parquet",
+      "rows": 18159,
+      "sha256": "f8fe2a40c9d4077f90609aacd3aa1a3ca69049347615a868c4ddfb5c729bdc90"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-27",
+      "file": "GBPUSD-2026-07-27.parquet",
+      "rows": 414776,
+      "sha256": "1cddf14e4aa6655599d684b815e5a57b057d6e0a03a04e47aed8beacf5e05765"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-28",
+      "file": "GBPUSD-2026-07-28.parquet",
+      "rows": 382828,
+      "sha256": "864d0fb457a07334c688b5863b4c4fff6a320ab63b293796fe29614c635a608a"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-29",
+      "file": "GBPUSD-2026-07-29.parquet",
+      "rows": 512584,
+      "sha256": "6c7264056855a10d6ef371197f131f1df55e2f741348e04e00dca401c163e332"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-30",
+      "file": "GBPUSD-2026-07-30.parquet",
+      "rows": 576631,
+      "sha256": "ab5e43e8d57f320aad066ebb96dba827f6ded2ceed0f40829871307ce394e629"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-07-31",
+      "file": "GBPUSD-2026-07-31.parquet",
+      "rows": 578200,
+      "sha256": "f984dc9e89656e3cf5578c38600e0b969690fd259e1456f6ff3ccc22c591acf2"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-02",
+      "file": "GBPUSD-2026-08-02.parquet",
+      "rows": 32188,
+      "sha256": "935d16061085600731c640407df9006b3127a5dab221a9e036b23e2ceb84390f"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-03",
+      "file": "GBPUSD-2026-08-03.parquet",
+      "rows": 526078,
+      "sha256": "dd38863539ececa09477769c1b145200ef318b0990dc872719fb8895e841305e"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-04",
+      "file": "GBPUSD-2026-08-04.parquet",
+      "rows": 504061,
+      "sha256": "bf4446f96aa60a239a046a97ea4688d7780c4575cda29357e0772acf12f12aca"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-05",
+      "file": "GBPUSD-2026-08-05.parquet",
+      "rows": 476802,
+      "sha256": "cf9479a43edcca82bb8eae4e3405ca4477f215d1c9d4bb7b6a8c718f4b3a876a"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-06",
+      "file": "GBPUSD-2026-08-06.parquet",
+      "rows": 493068,
+      "sha256": "95cd9d8de20c4dfcf3588b363064faa18e1d80f0c0b011de9e41e73f0580ba91"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-07",
+      "file": "GBPUSD-2026-08-07.parquet",
+      "rows": 451203,
+      "sha256": "d448ee3f81ef83d287dca7ad6fc2b473dac685bfcbe848b1f312446f836ce17f"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-09",
+      "file": "GBPUSD-2026-08-09.parquet",
+      "rows": 19845,
+      "sha256": "5d0f2768dd105a37540e7735306fa2a15601c2bdbaef023c478ebf20be593b79"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-10",
+      "file": "GBPUSD-2026-08-10.parquet",
+      "rows": 392577,
+      "sha256": "dc1a39c7497f762d620f1ad26bb83473ac93342aebf225f71934869a1bc66e1d"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-11",
+      "file": "GBPUSD-2026-08-11.parquet",
+      "rows": 387860,
+      "sha256": "1dde57ac6ed383ada9bb3683780c080d074f40adc4d1d51a8f64d902d89c42c9"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-12",
+      "file": "GBPUSD-2026-08-12.parquet",
+      "rows": 343910,
+      "sha256": "d40d9a7558d8fae89b1517bd4805fdfa7d387bca995697d27ac554e947a5c3c0"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-13",
+      "file": "GBPUSD-2026-08-13.parquet",
+      "rows": 313038,
+      "sha256": "0931eeaf6fe3bd00f9bc3cf3ea131c6b6ebe746b862ed6d83854c9e3752cb44f"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-14",
+      "file": "GBPUSD-2026-08-14.parquet",
+      "rows": 328424,
+      "sha256": "b5c1b430af647f13294d990e667d81b23d0b24a82add40437a9276f0e962ca19"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-16",
+      "file": "GBPUSD-2026-08-16.parquet",
+      "rows": 10076,
+      "sha256": "66b098710fb67782690a721e823bfdab7eb2d2190710cbe757f146184cc9d71c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-17",
+      "file": "GBPUSD-2026-08-17.parquet",
+      "rows": 307873,
+      "sha256": "29a05bdead54ac61c1032276c94591620b2665149f5ec14d9afd079c5dc3a867"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-18",
+      "file": "GBPUSD-2026-08-18.parquet",
+      "rows": 310166,
+      "sha256": "edf7bc8f8e76ed8544460b6f7233a4533320347ae05208605e8fbd700f98cfee"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-19",
+      "file": "GBPUSD-2026-08-19.parquet",
+      "rows": 432827,
+      "sha256": "132bd75719e555d4fa57ae3c724bf2a43790692419e288793f4e8bc89600db58"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-20",
+      "file": "GBPUSD-2026-08-20.parquet",
+      "rows": 431850,
+      "sha256": "9275cd439f6dea8f6e770c71ae3323dce6610fe4786b4b469fc261a4067ae243"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-21",
+      "file": "GBPUSD-2026-08-21.parquet",
+      "rows": 343955,
+      "sha256": "71a81a11a8f4718e11e743b98a65e4530cc4a3067713bbd8bc6a14d3165adeec"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-23",
+      "file": "GBPUSD-2026-08-23.parquet",
+      "rows": 14609,
+      "sha256": "3e4234b5006af6e78d4760c1ee7c6be3464ed615f4d8debcc1e5c95eefed8ee8"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-24",
+      "file": "GBPUSD-2026-08-24.parquet",
+      "rows": 385973,
+      "sha256": "0dabb06bb09e77cad2bc2ff61730ba7fa26e8d9b203c28d9b38a00adb98d3e48"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-25",
+      "file": "GBPUSD-2026-08-25.parquet",
+      "rows": 347400,
+      "sha256": "4e2b8c0e7fb1bf52d88ee2fa964806118c4034c3d82edd75de06b0a4a31835a0"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-26",
+      "file": "GBPUSD-2026-08-26.parquet",
+      "rows": 356151,
+      "sha256": "0c00ce8ab68eb7f494f8a0de6950afdc11a0cea300e433361157f5d88aba2a8c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-27",
+      "file": "GBPUSD-2026-08-27.parquet",
+      "rows": 371738,
+      "sha256": "95390cd4781294101a3e82b33b4f20f26072ef75c5bdbe2a4334af17056d5edc"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-28",
+      "file": "GBPUSD-2026-08-28.parquet",
+      "rows": 387485,
+      "sha256": "2880f19e39646c2b800a1824baf813c42a7200fdd548648fa236ae83933f9570"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-30",
+      "file": "GBPUSD-2026-08-30.parquet",
+      "rows": 14024,
+      "sha256": "ba4e900b7106923f17a335d7d6edbcfff9ffcf405784f6112a718556272d38c7"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-08-31",
+      "file": "GBPUSD-2026-08-31.parquet",
+      "rows": 341368,
+      "sha256": "4ac4b6d2165e3ac1023d6b04fa1dc919a81dbe6e74395c4b6ccfe05b106b9e59"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-01",
+      "file": "GBPUSD-2026-09-01.parquet",
+      "rows": 406383,
+      "sha256": "af9a9569eab31aab05e35aa95975cc3f8075791c36034d5db82a7514291a3b6a"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-02",
+      "file": "GBPUSD-2026-09-02.parquet",
+      "rows": 399569,
+      "sha256": "9ede0b3171a9b5688d8456cdac57288c98854b341f80527f4527c49b81921a3f"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-03",
+      "file": "GBPUSD-2026-09-03.parquet",
+      "rows": 488438,
+      "sha256": "daf8c8793cf5e86064854256c5547d27ea714da3988141de88862a7d6e0d374a"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-04",
+      "file": "GBPUSD-2026-09-04.parquet",
+      "rows": 414338,
+      "sha256": "f6a0f80f4b09813ae720856f5ce620bedc5f293c6fdf85649e0f85e0255ff66c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-06",
+      "file": "GBPUSD-2026-09-06.parquet",
+      "rows": 10480,
+      "sha256": "9750680729715acd677fa5f83159206586f2b6832bf483bc4d2b7465191788f3"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-07",
+      "file": "GBPUSD-2026-09-07.parquet",
+      "rows": 218388,
+      "sha256": "f55cbc6d63e786cf4a1996755e2a0a14629aad4a260313ff207f7b7c13f068aa"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-08",
+      "file": "GBPUSD-2026-09-08.parquet",
+      "rows": 331179,
+      "sha256": "a0e617ef26661d744da14c69b868210cb9ff53939162abaa256b556bdb3654ee"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-09",
+      "file": "GBPUSD-2026-09-09.parquet",
+      "rows": 368700,
+      "sha256": "99f77ae45475248a1bea1213f8be0cac8ea5df50075421b32e71cc17d093f21a"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-10",
+      "file": "GBPUSD-2026-09-10.parquet",
+      "rows": 404822,
+      "sha256": "2e5ce3de133fb45730b9bf8c610c0cd7386e427ba31838366af965ee82ebd938"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-11",
+      "file": "GBPUSD-2026-09-11.parquet",
+      "rows": 429785,
+      "sha256": "3ed96c2cf779787e412a85da2a761e18e10672cb270819fa5802bcf54e6d4a92"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-13",
+      "file": "GBPUSD-2026-09-13.parquet",
+      "rows": 29103,
+      "sha256": "7688d460118be6bd828e67346adf2369bc98152cf81ba7cec0e909e2991d662b"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-14",
+      "file": "GBPUSD-2026-09-14.parquet",
+      "rows": 483331,
+      "sha256": "5065ddca589f561353b42a675c7d0611bc3cc9296bd3e40d625210cdbd2f21b0"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-15",
+      "file": "GBPUSD-2026-09-15.parquet",
+      "rows": 403255,
+      "sha256": "c64bf835732211e4615066fb18856f05c532d14d094b4818822b044f5bbe1dac"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-16",
+      "file": "GBPUSD-2026-09-16.parquet",
+      "rows": 474282,
+      "sha256": "a1c87c72879dcd5d35c0f9dffa207d3f079ade09fca1b34c14be4003e533d509"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-17",
+      "file": "GBPUSD-2026-09-17.parquet",
+      "rows": 385545,
+      "sha256": "f33f909c37b96dfeb58be25ab75c48a4828fb47aa2b55d9d761cb78b34326c52"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-18",
+      "file": "GBPUSD-2026-09-18.parquet",
+      "rows": 403208,
+      "sha256": "26665738741d8ba6c96cb22e91fe7c2719882e46d97deb473f06b397f99d4a62"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-20",
+      "file": "GBPUSD-2026-09-20.parquet",
+      "rows": 19100,
+      "sha256": "ce6b1b861faf5e8c7756383ed4814afeb229af638bf41e1da84e6757e8799e3b"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-21",
+      "file": "GBPUSD-2026-09-21.parquet",
+      "rows": 306747,
+      "sha256": "7914b1d18de6103517cd9a0e7b5835139fe110f68920e2fa75758d2eeb6596e0"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-22",
+      "file": "GBPUSD-2026-09-22.parquet",
+      "rows": 402307,
+      "sha256": "783f65f8b31978930d07a5d8a7e0c669f4f0b844e8acd1b80453dc3d56fada5a"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-23",
+      "file": "GBPUSD-2026-09-23.parquet",
+      "rows": 377433,
+      "sha256": "4006a38d45f58c76f3ecaf074a3a654361b055166b22310ae2d9426d345a3f2a"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-24",
+      "file": "GBPUSD-2026-09-24.parquet",
+      "rows": 445035,
+      "sha256": "a8a871838792a1de259c90ea2eb8b75a9311db1611dd5b27a0a7b2ea5f034a6f"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-25",
+      "file": "GBPUSD-2026-09-25.parquet",
+      "rows": 350160,
+      "sha256": "fb93768675b676d21d7df125d3fe04858c2f428316a3d23fccba877a527e904e"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-27",
+      "file": "GBPUSD-2026-09-27.parquet",
+      "rows": 18271,
+      "sha256": "1c3149b971fde0880c0bedeb2d265f31749cb76b9a1392f9cd75a912969f9a54"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-28",
+      "file": "GBPUSD-2026-09-28.parquet",
+      "rows": 377200,
+      "sha256": "4f463a6f244886f1a84b8cb2cbcb2b1a54a29d62f03f6fa1c639bfcc40ccd29f"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-29",
+      "file": "GBPUSD-2026-09-29.parquet",
+      "rows": 377762,
+      "sha256": "089164ab1a053e9e481580ba8959277e1342adeaee67bf6d1413a25d27c70495"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-09-30",
+      "file": "GBPUSD-2026-09-30.parquet",
+      "rows": 401220,
+      "sha256": "23903a13def85bd56ff3cd5973c1c2feb452ae184fcbc9236280331bc66b6261"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-01",
+      "file": "GBPUSD-2026-10-01.parquet",
+      "rows": 496792,
+      "sha256": "c66a8f9ea107ac8a8b26006d1ab04a520ff3cff978d44f2be940fc42aecbd843"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-02",
+      "file": "GBPUSD-2026-10-02.parquet",
+      "rows": 452050,
+      "sha256": "223cade183e4b63f6666beaad5ee7ff69e0b24d7085b0a69e6cf347ba2c1054e"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-04",
+      "file": "GBPUSD-2026-10-04.parquet",
+      "rows": 14414,
+      "sha256": "4c9bc38b7da96d8df041f27ad3dd05a64fa6b983dd1b5ad447de5eef946eb1d4"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-05",
+      "file": "GBPUSD-2026-10-05.parquet",
+      "rows": 475014,
+      "sha256": "cc2f86ef402ba1b7782fd252e0b6b276122ecb02c430d015fca010ac3c69a757"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-06",
+      "file": "GBPUSD-2026-10-06.parquet",
+      "rows": 347412,
+      "sha256": "2234b39e7a8dd9c369d1f5027c0bab14e8a6352ab9e5ffcca01282d619bd4401"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-07",
+      "file": "GBPUSD-2026-10-07.parquet",
+      "rows": 379748,
+      "sha256": "1681bb0e66bdf0595e3757f8bc240690cd99a7a0ce61c6cdd14e70f956857c20"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-08",
+      "file": "GBPUSD-2026-10-08.parquet",
+      "rows": 420431,
+      "sha256": "e0e262f6d34dce69dae412987068ee6e5f14fa5281144d44550d2e8d0dd61839"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-09",
+      "file": "GBPUSD-2026-10-09.parquet",
+      "rows": 320778,
+      "sha256": "ff4ff2a4e0f7768881a0317ebdcc06fc00bc010414a5a1d47a9b432dd2ab8337"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-11",
+      "file": "GBPUSD-2026-10-11.parquet",
+      "rows": 12215,
+      "sha256": "225296ac19572442dfc9981599919e3147ea5988f08d5f2a14f276a1e3a22f6a"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-12",
+      "file": "GBPUSD-2026-10-12.parquet",
+      "rows": 277688,
+      "sha256": "0060fdc9fb7f9f3bc246d9d8c22e6f242e73c5ee1259116530bc6f25955ff022"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-13",
+      "file": "GBPUSD-2026-10-13.parquet",
+      "rows": 297143,
+      "sha256": "a6157d9fda15a6c63e18f6f681e73ebbb51622d40abe9f7c8740711be8551be0"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-14",
+      "file": "GBPUSD-2026-10-14.parquet",
+      "rows": 413734,
+      "sha256": "2f4eb704790bba404a770e55367533cea830144a9fea30e23dd078ae69630b17"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-15",
+      "file": "GBPUSD-2026-10-15.parquet",
+      "rows": 466261,
+      "sha256": "5ee197dcd95ce552fb4afa1b43775f0e81be618d2254f7069babad4862d280d0"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-16",
+      "file": "GBPUSD-2026-10-16.parquet",
+      "rows": 351614,
+      "sha256": "c4efa7babd1c569422d3fe7b124a5fd2cec3171f32561b688780c2e80b3c9fe2"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-18",
+      "file": "GBPUSD-2026-10-18.parquet",
+      "rows": 17171,
+      "sha256": "8f7bf3e8f5bf484bf7f702d44a1c2cf29741848d2ed88342ccc414310db956af"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-19",
+      "file": "GBPUSD-2026-10-19.parquet",
+      "rows": 331219,
+      "sha256": "fb3541b4feecd1e0904352e46a397a512e00b5c842f3c3807d8f61d3bf63bb5c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-20",
+      "file": "GBPUSD-2026-10-20.parquet",
+      "rows": 333462,
+      "sha256": "0d304b530a1ef740a218557965f2abe2aae8f3f5cbf6fcf293a8d2847c631d36"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-21",
+      "file": "GBPUSD-2026-10-21.parquet",
+      "rows": 292402,
+      "sha256": "6228a34540ed58e4883d912817349d82627b520d60f6683e5e954e9131a60bcd"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-22",
+      "file": "GBPUSD-2026-10-22.parquet",
+      "rows": 344186,
+      "sha256": "75a7dc8ac7268efe3bac7b21c2cb05752ab35c8773c86cff38d2a263b22bce48"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-23",
+      "file": "GBPUSD-2026-10-23.parquet",
+      "rows": 305380,
+      "sha256": "bd2f32ccc8af56a9646f242beecbd2fc1c1c1d151071a92cfa2fc847fb484dce"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-25",
+      "file": "GBPUSD-2026-10-25.parquet",
+      "rows": 18435,
+      "sha256": "a99e88b62e3623ce918a14f8ffbe783f963dae63cdb2d1ba16a8d787d2ff3c5a"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-26",
+      "file": "GBPUSD-2026-10-26.parquet",
+      "rows": 290134,
+      "sha256": "7161d948b21286d9508e1d19a2e134f1363ad6c2fc5bbda17704425989104a96"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-27",
+      "file": "GBPUSD-2026-10-27.parquet",
+      "rows": 58401,
+      "sha256": "7b2e4c331e353e4559fea87e44fae0c9891e24ba20a056d102d20f6bfe3ba570"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-28",
+      "file": "GBPUSD-2026-10-28.parquet",
+      "rows": 88388,
+      "sha256": "a7b606c9afc84c985f33c429a58a48f2ddb9e7a6d51f1fb1f9e006484f4cda99"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-29",
+      "file": "GBPUSD-2026-10-29.parquet",
+      "rows": 409188,
+      "sha256": "283ebd063520db19e0f9b92bde0f8ae1ff44218105f6ad26091d790adee3cf10"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-10-30",
+      "file": "GBPUSD-2026-10-30.parquet",
+      "rows": 413376,
+      "sha256": "f34fa944d2f6e380900f173d5b29f198892657d4079d146b15b1ee8995dc8334"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-01",
+      "file": "GBPUSD-2026-11-01.parquet",
+      "rows": 6618,
+      "sha256": "35e7849ce43cd8be5d5be99c46af22a5a5a3e540f6e611c5600d690e8ae10615"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-02",
+      "file": "GBPUSD-2026-11-02.parquet",
+      "rows": 356646,
+      "sha256": "569afbf2503f34c468d7b24f6fa634f8f35bbb8cdd37f01bce333f2f17ea5384"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-03",
+      "file": "GBPUSD-2026-11-03.parquet",
+      "rows": 410750,
+      "sha256": "3b8ffe5647bfcccccbf44616d543e67ab55bce2d0ac8e5333d61401adfe5005c"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-04",
+      "file": "GBPUSD-2026-11-04.parquet",
+      "rows": 618390,
+      "sha256": "b1fc4186a874bdb18f43190c846a0291eb811e9b0743a0374bac3a2e419446a4"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-05",
+      "file": "GBPUSD-2026-11-05.parquet",
+      "rows": 475128,
+      "sha256": "483bbd607fce581e53dc8e33e0e720359b9424c338e99df9d85955e5c3c9def2"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-06",
+      "file": "GBPUSD-2026-11-06.parquet",
+      "rows": 445660,
+      "sha256": "33da9cf97b10cf5d06f11c686d6871ace4dc9f37350fa9910a801ebb2ce3ce7e"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-08",
+      "file": "GBPUSD-2026-11-08.parquet",
+      "rows": 9950,
+      "sha256": "e00ab92f9eaaab1df9af1b9af7c34b10170f085cfd3a2b259163db201179ef9d"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-09",
+      "file": "GBPUSD-2026-11-09.parquet",
+      "rows": 323180,
+      "sha256": "4057099d22aad17502baeb4b0d8cb246721bbcda3f70d670d569de8ff3de495a"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-10",
+      "file": "GBPUSD-2026-11-10.parquet",
+      "rows": 341855,
+      "sha256": "c5fa2261e6e01ebcf14509c3a230fe5eca7f6eac8931f24befec3058ca33cb77"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-11",
+      "file": "GBPUSD-2026-11-11.parquet",
+      "rows": 246160,
+      "sha256": "9200040f8e221462688be991a1d1af31a8389dcb7791d88a75d49da86fa26ff5"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-12",
+      "file": "GBPUSD-2026-11-12.parquet",
+      "rows": 238554,
+      "sha256": "72385ab320b7f3f070eada188049ee81455bd7a84e7e0d2272f2bd3c9b512279"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-13",
+      "file": "GBPUSD-2026-11-13.parquet",
+      "rows": 213178,
+      "sha256": "013f6e35082a54e6336f9f008498f787ddaccfd929695605d983ca24c4d3da45"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-15",
+      "file": "GBPUSD-2026-11-15.parquet",
+      "rows": 5297,
+      "sha256": "af74b6d5c2a818b6d670706442f1a7ab029fe5ef2690730a69395624ab3df583"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-16",
+      "file": "GBPUSD-2026-11-16.parquet",
+      "rows": 235839,
+      "sha256": "de0c318069e1cbeb6afa36212f64758ecbdf77616551c8ad4ce4e564a4631c00"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-17",
+      "file": "GBPUSD-2026-11-17.parquet",
+      "rows": 249405,
+      "sha256": "b45b10331f5ea972870113481d6027e926fb7b5a000c3abf3284e5b053564ee3"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-18",
+      "file": "GBPUSD-2026-11-18.parquet",
+      "rows": 242435,
+      "sha256": "4c6857d47dec425b3b45730373abb508acadcc5d66844d7d7f8be7bcb43088b2"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-19",
+      "file": "GBPUSD-2026-11-19.parquet",
+      "rows": 278060,
+      "sha256": "baa3c9a64bc0b99ee198a5c439c59b7d8526c96667b683d5086658372c1f1aad"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-20",
+      "file": "GBPUSD-2026-11-20.parquet",
+      "rows": 304015,
+      "sha256": "4220b4083c0153eedc933be57720d813f70dd56f022066f6f61e023790c8287b"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-22",
+      "file": "GBPUSD-2026-11-22.parquet",
+      "rows": 8352,
+      "sha256": "ed3907341077c4c91418129bb41b8a6339b15e7276aa7f1c3c5f60e7141c9419"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-23",
+      "file": "GBPUSD-2026-11-23.parquet",
+      "rows": 266045,
+      "sha256": "5af048c22a71f2d9897b519cd479d507f48227126d4d651ec43177e011ee88aa"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-24",
+      "file": "GBPUSD-2026-11-24.parquet",
+      "rows": 206348,
+      "sha256": "cebb6299953475ec669530e5c9d12fdd762f04e9872909c6054f43f157114e79"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-25",
+      "file": "GBPUSD-2026-11-25.parquet",
+      "rows": 304495,
+      "sha256": "9a91ef7e5bb44fc7560fa0a6eb1bc1815e6bc8d7a5c75600fa5f6efac6676994"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-26",
+      "file": "GBPUSD-2026-11-26.parquet",
+      "rows": 138882,
+      "sha256": "907dbf09eba15291a2fc556a8a8977871182852a83804ed8d081fd7aca75682f"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-27",
+      "file": "GBPUSD-2026-11-27.parquet",
+      "rows": 193595,
+      "sha256": "945ea190ecae73aaa454cba86794cc7e5c8ee41e93da9de00b392d878ec20696"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-29",
+      "file": "GBPUSD-2026-11-29.parquet",
+      "rows": 4276,
+      "sha256": "01fb3dc75c8dccea30614c63c004cb5bc96f9bd02b7c56dff8e09176724aad7b"
+    },
+    {
+      "symbol": "GBPUSD",
+      "day": "2026-11-30",
+      "file": "GBPUSD-2026-11-30.parquet",
+      "rows": 230394,
+      "sha256": "f9d8bc2fcacda9defab2f70425b12b45ff5adb0e064cac73d5d5484d2de0d23f"
+    }
+  ]
+}

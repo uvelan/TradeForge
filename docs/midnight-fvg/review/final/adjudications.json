@@ -1,0 +1,297 @@
+[
+  {
+    "pair": "AUDUSD",
+    "day": "2025-12-03",
+    "branch": "short",
+    "id": "766437cb803737321849",
+    "arm_ny": "2025-12-03T02:54:00-05:00",
+    "raw_differences": [
+      [
+        "exit",
+        [
+          null,
+          null,
+          null
+        ],
+        [
+          1764756005092,
+          65814,
+          65818
+        ]
+      ],
+      [
+        "exit_price",
+        null,
+        65818
+      ],
+      [
+        "net_R",
+        null,
+        -0.41333333333333333
+      ],
+      [
+        "outcome",
+        "unresolved_end",
+        "time"
+      ]
+    ],
+    "adjudication": "insufficient_evidence",
+    "reason": "Frozen baseline does not give the exit quote a separate freshness threshold. First quote arrives +5.092s. Engine uses gap ceiling and oracle uses five-second freshness."
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2025-12-24",
+    "branch": "short",
+    "id": null,
+    "arm_ny": "2025-12-24T05:00:00-05:00",
+    "raw_differences": [
+      [
+        "arm_presence",
+        true,
+        false
+      ]
+    ],
+    "adjudication": "pass",
+    "reason": "Blind oracle arms at the 04:57 bar close. Half-open [02:00,05:00) excludes that decision instant. No executable opportunity."
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2026-03-03",
+    "branch": "long",
+    "id": null,
+    "arm_ny": "2026-03-03T05:00:00-05:00",
+    "raw_differences": [
+      [
+        "arm_presence",
+        true,
+        false
+      ]
+    ],
+    "adjudication": "pass",
+    "reason": "Blind oracle arms at the 04:57 bar close. Half-open [02:00,05:00) excludes that decision instant. No executable opportunity."
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2026-06-18",
+    "branch": "long",
+    "id": null,
+    "arm_ny": "2026-06-18T05:00:00-04:00",
+    "raw_differences": [
+      [
+        "arm_presence",
+        true,
+        false
+      ]
+    ],
+    "adjudication": "pass",
+    "reason": "Blind oracle arms at the 04:57 bar close. Half-open [02:00,05:00) excludes that decision instant. No executable opportunity."
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2026-09-16",
+    "branch": "short",
+    "id": null,
+    "arm_ny": "2026-09-16T05:00:00-04:00",
+    "raw_differences": [
+      [
+        "arm_presence",
+        true,
+        false
+      ]
+    ],
+    "adjudication": "pass",
+    "reason": "Blind oracle arms at the 04:57 bar close. Half-open [02:00,05:00) excludes that decision instant. No executable opportunity."
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2026-11-20",
+    "branch": "long",
+    "id": null,
+    "arm_ny": "2026-11-20T05:00:00-05:00",
+    "raw_differences": [
+      [
+        "arm_presence",
+        true,
+        false
+      ]
+    ],
+    "adjudication": "pass",
+    "reason": "Blind oracle arms at the 04:57 bar close. Half-open [02:00,05:00) excludes that decision instant. No executable opportunity."
+  },
+  {
+    "pair": "AUDUSD",
+    "day": "2026-11-30",
+    "branch": "long",
+    "id": null,
+    "arm_ny": "2026-11-30T05:00:00-05:00",
+    "raw_differences": [
+      [
+        "arm_presence",
+        true,
+        false
+      ]
+    ],
+    "adjudication": "pass",
+    "reason": "Blind oracle arms at the 04:57 bar close. Half-open [02:00,05:00) excludes that decision instant. No executable opportunity."
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-01-06",
+    "branch": "long",
+    "id": null,
+    "arm_ny": "2026-01-06T05:00:00-05:00",
+    "raw_differences": [
+      [
+        "arm_presence",
+        true,
+        false
+      ]
+    ],
+    "adjudication": "pass",
+    "reason": "Blind oracle arms at the 04:57 bar close. Half-open [02:00,05:00) excludes that decision instant. No executable opportunity."
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-07-08",
+    "branch": "long",
+    "id": null,
+    "arm_ny": "2026-07-08T05:00:00-04:00",
+    "raw_differences": [
+      [
+        "arm_presence",
+        true,
+        false
+      ]
+    ],
+    "adjudication": "pass",
+    "reason": "Blind oracle arms at the 04:57 bar close. Half-open [02:00,05:00) excludes that decision instant. No executable opportunity."
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-07-17",
+    "branch": "long",
+    "id": null,
+    "arm_ny": "2026-07-17T05:00:00-04:00",
+    "raw_differences": [
+      [
+        "arm_presence",
+        true,
+        false
+      ]
+    ],
+    "adjudication": "pass",
+    "reason": "Blind oracle arms at the 04:57 bar close. Half-open [02:00,05:00) excludes that decision instant. No executable opportunity."
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-08-07",
+    "branch": "long",
+    "id": null,
+    "arm_ny": "2026-08-07T05:00:00-04:00",
+    "raw_differences": [
+      [
+        "arm_presence",
+        true,
+        false
+      ]
+    ],
+    "adjudication": "pass",
+    "reason": "Blind oracle arms at the 04:57 bar close. Half-open [02:00,05:00) excludes that decision instant. No executable opportunity."
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-08-24",
+    "branch": "long",
+    "id": null,
+    "arm_ny": "2026-08-24T05:00:00-04:00",
+    "raw_differences": [
+      [
+        "arm_presence",
+        true,
+        false
+      ]
+    ],
+    "adjudication": "pass",
+    "reason": "Blind oracle arms at the 04:57 bar close. Half-open [02:00,05:00) excludes that decision instant. No executable opportunity."
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-08-27",
+    "branch": "long",
+    "id": null,
+    "arm_ny": "2026-08-27T05:00:00-04:00",
+    "raw_differences": [
+      [
+        "arm_presence",
+        true,
+        false
+      ]
+    ],
+    "adjudication": "pass",
+    "reason": "Blind oracle arms at the 04:57 bar close. Half-open [02:00,05:00) excludes that decision instant. No executable opportunity."
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-09-09",
+    "branch": "long",
+    "id": null,
+    "arm_ny": "2026-09-09T05:00:00-04:00",
+    "raw_differences": [
+      [
+        "arm_presence",
+        true,
+        false
+      ]
+    ],
+    "adjudication": "pass",
+    "reason": "Blind oracle arms at the 04:57 bar close. Half-open [02:00,05:00) excludes that decision instant. No executable opportunity."
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-10-01",
+    "branch": "long",
+    "id": null,
+    "arm_ny": "2026-10-01T05:00:00-04:00",
+    "raw_differences": [
+      [
+        "arm_presence",
+        true,
+        false
+      ]
+    ],
+    "adjudication": "pass",
+    "reason": "Blind oracle arms at the 04:57 bar close. Half-open [02:00,05:00) excludes that decision instant. No executable opportunity."
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-11-10",
+    "branch": "long",
+    "id": null,
+    "arm_ny": "2026-11-10T05:00:00-05:00",
+    "raw_differences": [
+      [
+        "arm_presence",
+        true,
+        false
+      ]
+    ],
+    "adjudication": "pass",
+    "reason": "Blind oracle arms at the 04:57 bar close. Half-open [02:00,05:00) excludes that decision instant. No executable opportunity."
+  },
+  {
+    "pair": "GBPUSD",
+    "day": "2026-11-11",
+    "branch": "short",
+    "id": null,
+    "arm_ny": "2026-11-11T05:00:00-05:00",
+    "raw_differences": [
+      [
+        "arm_presence",
+        true,
+        false
+      ]
+    ],
+    "adjudication": "pass",
+    "reason": "Blind oracle arms at the 04:57 bar close. Half-open [02:00,05:00) excludes that decision instant. No executable opportunity."
+  }
+]

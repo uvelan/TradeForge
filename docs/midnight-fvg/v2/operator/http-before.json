@@ -1,0 +1,589 @@
+[
+  {
+    "at_later_activation": {
+      "03af6cf2ba0ebe52881d": {
+        "events": [
+          {
+            "at": 1780476120,
+            "entry": 134450,
+            "ms": 1780476120001,
+            "state": "order",
+            "stop": 134540,
+            "target": 134435
+          }
+        ],
+        "mechanical": [
+          {
+            "at": 1780475580,
+            "state": "armed"
+          },
+          {
+            "at": 1780476120,
+            "state": "mss"
+          },
+          {
+            "at": 1780476120,
+            "state": "qualified"
+          },
+          {
+            "at": 1780476120,
+            "ms": 1780476120001,
+            "reason": "PAIR_BUSY",
+            "state": "unfilled"
+          }
+        ],
+        "operator": {
+          "at": 1780476120,
+          "journal_id": "CHART-00001",
+          "kind": "paper",
+          "partition": "815f63edff9c175585305d4beaa398762b19500f9ad326633f4c3a4a6542b8fe",
+          "plan": {
+            "entry": 134450,
+            "level_source": "operator",
+            "planned_R": 0.16666666666666666,
+            "risk": 90,
+            "size": {
+              "budget_usd": 50.0,
+              "conversion_to_usd": 1,
+              "equity": 10000,
+              "raw_units": 55555.555555555555,
+              "risk_pct": 0.5,
+              "risk_usd": 49.5,
+              "units": 55000
+            },
+            "stop": 134540,
+            "target": 134435
+          },
+          "replay": "/?midnight=GBPUSD/2026-06-03/baseline&case=03af6cf2ba0ebe52881d&at=1780476120"
+        }
+      },
+      "4697798064b568e4d124": {
+        "events": [
+          {
+            "at": 1780472340,
+            "entry": 134408,
+            "ms": 1780472340001,
+            "state": "order",
+            "stop": 134350,
+            "target": 134442
+          }
+        ],
+        "mechanical": [
+          {
+            "at": 1780468020,
+            "state": "armed"
+          },
+          {
+            "at": 1780472160,
+            "state": "mss"
+          },
+          {
+            "at": 1780472340,
+            "state": "qualified"
+          },
+          {
+            "at": 1780472340,
+            "entry": 134532,
+            "ms": 1780472340001,
+            "state": "order",
+            "stop": 134364,
+            "target": 134868
+          },
+          {
+            "at": 1780474057,
+            "ms": 1780474057673,
+            "price": 134532,
+            "quote": {
+              "ask": 134532,
+              "bid": 134526,
+              "ms": 1780474057673,
+              "row": 21490
+            },
+            "side": "ask",
+            "spread": 6,
+            "state": "filled"
+          }
+        ],
+        "operator": {
+          "at": 1780472340,
+          "journal_id": "CHART-00002",
+          "kind": "paper",
+          "partition": "815f63edff9c175585305d4beaa398762b19500f9ad326633f4c3a4a6542b8fe",
+          "plan": {
+            "entry": 134408,
+            "level_source": "operator",
+            "planned_R": 0.5862068965517241,
+            "risk": 58,
+            "size": {
+              "budget_usd": 50.0,
+              "conversion_to_usd": 1,
+              "equity": 10000,
+              "raw_units": 86206.89655172413,
+              "risk_pct": 0.5,
+              "risk_usd": 49.88,
+              "units": 86000
+            },
+            "stop": 134350,
+            "target": 134442
+          },
+          "replay": "/?midnight=GBPUSD/2026-06-03/baseline&case=4697798064b568e4d124&at=1780472340"
+        }
+      }
+    },
+    "case_ids": [
+      [
+        "4697798064b568e4d124",
+        1780472340
+      ],
+      [
+        "03af6cf2ba0ebe52881d",
+        1780476120
+      ]
+    ],
+    "first_levels": [
+      134408,
+      134350,
+      134442
+    ],
+    "first_saved": "later decision",
+    "future_saved_decision_hidden": true,
+    "journal": [
+      {
+        "id": "CHART-00002",
+        "locator": "/?midnight=GBPUSD/2026-06-03/baseline&case=4697798064b568e4d124&at=1780472340"
+      },
+      {
+        "id": "CHART-00001",
+        "locator": "/?midnight=GBPUSD/2026-06-03/baseline&case=03af6cf2ba0ebe52881d&at=1780476120"
+      }
+    ],
+    "later_levels": [
+      134450,
+      134540,
+      134435
+    ],
+    "only_later": {
+      "03af6cf2ba0ebe52881d": {
+        "events": [
+          {
+            "at": 1780476120,
+            "entry": 134450,
+            "ms": 1780476120001,
+            "state": "order",
+            "stop": 134540,
+            "target": 134435
+          },
+          {
+            "at": 1780476418,
+            "ms": 1780476418727,
+            "price": 134450,
+            "quote": {
+              "ask": 134459,
+              "bid": 134453,
+              "ms": 1780476418727,
+              "row": 24564
+            },
+            "side": "bid",
+            "spread": 6,
+            "state": "filled"
+          },
+          {
+            "at": 1780476708,
+            "extra_slippage_points": 0,
+            "fee_usd": 0,
+            "ms": 1780476708376,
+            "net_R": 0.16666666666666666,
+            "price": 134435,
+            "quote": {
+              "ask": 134429,
+              "bid": 134423,
+              "ms": 1780476708376,
+              "row": 24873
+            },
+            "reason": "TARGET",
+            "side": "ask",
+            "state": "closed"
+          }
+        ],
+        "mechanical": [
+          {
+            "at": 1780475580,
+            "state": "armed"
+          },
+          {
+            "at": 1780476120,
+            "state": "mss"
+          },
+          {
+            "at": 1780476120,
+            "state": "qualified"
+          },
+          {
+            "at": 1780476120,
+            "ms": 1780476120001,
+            "reason": "PAIR_BUSY",
+            "state": "unfilled"
+          }
+        ],
+        "operator": {
+          "at": 1780476120,
+          "journal_id": "CHART-00001",
+          "kind": "paper",
+          "partition": "815f63edff9c175585305d4beaa398762b19500f9ad326633f4c3a4a6542b8fe",
+          "plan": {
+            "entry": 134450,
+            "level_source": "operator",
+            "planned_R": 0.16666666666666666,
+            "risk": 90,
+            "size": {
+              "budget_usd": 50.0,
+              "conversion_to_usd": 1,
+              "equity": 10000,
+              "raw_units": 55555.555555555555,
+              "risk_pct": 0.5,
+              "risk_usd": 49.5,
+              "units": 55000
+            },
+            "stop": 134540,
+            "target": 134435
+          },
+          "replay": "/?midnight=GBPUSD/2026-06-03/baseline&case=03af6cf2ba0ebe52881d&at=1780476120"
+        }
+      },
+      "4697798064b568e4d124": {
+        "events": [],
+        "mechanical": [
+          {
+            "at": 1780468020,
+            "state": "armed"
+          },
+          {
+            "at": 1780472160,
+            "state": "mss"
+          },
+          {
+            "at": 1780472340,
+            "state": "qualified"
+          },
+          {
+            "at": 1780472340,
+            "entry": 134532,
+            "ms": 1780472340001,
+            "state": "order",
+            "stop": 134364,
+            "target": 134868
+          },
+          {
+            "at": 1780474057,
+            "ms": 1780474057673,
+            "price": 134532,
+            "quote": {
+              "ask": 134532,
+              "bid": 134526,
+              "ms": 1780474057673,
+              "row": 21490
+            },
+            "side": "ask",
+            "spread": 6,
+            "state": "filled"
+          },
+          {
+            "at": 1780477200,
+            "extra_slippage_points": 0,
+            "fee_usd": 0,
+            "ms": 1780477200099,
+            "net_R": -0.6428571428571429,
+            "price": 134424,
+            "quote": {
+              "ask": 134430,
+              "bid": 134424,
+              "ms": 1780477200099,
+              "row": 25276
+            },
+            "reason": "TIME_EXIT",
+            "side": "bid",
+            "state": "closed"
+          }
+        ],
+        "operator": null
+      }
+    },
+    "resolution": {
+      "03af6cf2ba0ebe52881d": {
+        "events": [
+          {
+            "at": 1780476120,
+            "entry": 134450,
+            "ms": 1780476120001,
+            "state": "order",
+            "stop": 134540,
+            "target": 134435
+          },
+          {
+            "at": 1780476418,
+            "ms": 1780476418727,
+            "price": 134450,
+            "quote": {
+              "ask": 134459,
+              "bid": 134453,
+              "ms": 1780476418727,
+              "row": 24564
+            },
+            "side": "bid",
+            "spread": 6,
+            "state": "filled"
+          },
+          {
+            "at": 1780476708,
+            "extra_slippage_points": 0,
+            "fee_usd": 0,
+            "ms": 1780476708376,
+            "net_R": 0.16666666666666666,
+            "price": 134435,
+            "quote": {
+              "ask": 134429,
+              "bid": 134423,
+              "ms": 1780476708376,
+              "row": 24873
+            },
+            "reason": "TARGET",
+            "side": "ask",
+            "state": "closed"
+          }
+        ],
+        "mechanical": [
+          {
+            "at": 1780475580,
+            "state": "armed"
+          },
+          {
+            "at": 1780476120,
+            "state": "mss"
+          },
+          {
+            "at": 1780476120,
+            "state": "qualified"
+          },
+          {
+            "at": 1780476120,
+            "ms": 1780476120001,
+            "reason": "PAIR_BUSY",
+            "state": "unfilled"
+          }
+        ],
+        "operator": {
+          "at": 1780476120,
+          "journal_id": "CHART-00001",
+          "kind": "paper",
+          "partition": "815f63edff9c175585305d4beaa398762b19500f9ad326633f4c3a4a6542b8fe",
+          "plan": {
+            "entry": 134450,
+            "level_source": "operator",
+            "planned_R": 0.16666666666666666,
+            "risk": 90,
+            "size": {
+              "budget_usd": 50.0,
+              "conversion_to_usd": 1,
+              "equity": 10000,
+              "raw_units": 55555.555555555555,
+              "risk_pct": 0.5,
+              "risk_usd": 49.5,
+              "units": 55000
+            },
+            "stop": 134540,
+            "target": 134435
+          },
+          "replay": "/?midnight=GBPUSD/2026-06-03/baseline&case=03af6cf2ba0ebe52881d&at=1780476120"
+        }
+      },
+      "4697798064b568e4d124": {
+        "events": [
+          {
+            "at": 1780472340,
+            "entry": 134408,
+            "ms": 1780472340001,
+            "state": "order",
+            "stop": 134350,
+            "target": 134442
+          },
+          {
+            "at": 1780476228,
+            "ms": 1780476228377,
+            "price": 134408,
+            "quote": {
+              "ask": 134408,
+              "bid": 134402,
+              "ms": 1780476228377,
+              "row": 24325
+            },
+            "side": "ask",
+            "spread": 6,
+            "state": "filled"
+          },
+          {
+            "at": 1780476367,
+            "extra_slippage_points": 0,
+            "fee_usd": 0,
+            "ms": 1780476367974,
+            "net_R": 0.5862068965517241,
+            "price": 134442,
+            "quote": {
+              "ask": 134448,
+              "bid": 134442,
+              "ms": 1780476367974,
+              "row": 24493
+            },
+            "reason": "TARGET",
+            "side": "bid",
+            "state": "closed"
+          }
+        ],
+        "mechanical": [
+          {
+            "at": 1780468020,
+            "state": "armed"
+          },
+          {
+            "at": 1780472160,
+            "state": "mss"
+          },
+          {
+            "at": 1780472340,
+            "state": "qualified"
+          },
+          {
+            "at": 1780472340,
+            "entry": 134532,
+            "ms": 1780472340001,
+            "state": "order",
+            "stop": 134364,
+            "target": 134868
+          },
+          {
+            "at": 1780474057,
+            "ms": 1780474057673,
+            "price": 134532,
+            "quote": {
+              "ask": 134532,
+              "bid": 134526,
+              "ms": 1780474057673,
+              "row": 21490
+            },
+            "side": "ask",
+            "spread": 6,
+            "state": "filled"
+          },
+          {
+            "at": 1780477200,
+            "extra_slippage_points": 0,
+            "fee_usd": 0,
+            "ms": 1780477200099,
+            "net_R": -0.6428571428571429,
+            "price": 134424,
+            "quote": {
+              "ask": 134430,
+              "bid": 134424,
+              "ms": 1780477200099,
+              "row": 25276
+            },
+            "reason": "TIME_EXIT",
+            "side": "bid",
+            "state": "closed"
+          }
+        ],
+        "operator": {
+          "at": 1780472340,
+          "journal_id": "CHART-00002",
+          "kind": "paper",
+          "partition": "815f63edff9c175585305d4beaa398762b19500f9ad326633f4c3a4a6542b8fe",
+          "plan": {
+            "entry": 134408,
+            "level_source": "operator",
+            "planned_R": 0.5862068965517241,
+            "risk": 58,
+            "size": {
+              "budget_usd": 50.0,
+              "conversion_to_usd": 1,
+              "equity": 10000,
+              "raw_units": 86206.89655172413,
+              "risk_pct": 0.5,
+              "risk_usd": 49.88,
+              "units": 86000
+            },
+            "stop": 134350,
+            "target": 134442
+          },
+          "replay": "/?midnight=GBPUSD/2026-06-03/baseline&case=4697798064b568e4d124&at=1780472340"
+        }
+      }
+    },
+    "restart_advance_reproduced": true,
+    "scenario": "resting",
+    "shared_batch": {
+      "03af6cf2ba0ebe52881d": [
+        {
+          "at": 1780476120,
+          "ms": 1780476120001,
+          "reason": "PAIR_BUSY",
+          "state": "unfilled"
+        }
+      ],
+      "4697798064b568e4d124": [
+        {
+          "at": 1780472340,
+          "entry": 134408,
+          "ms": 1780472340001,
+          "state": "order",
+          "stop": 134350,
+          "target": 134442
+        },
+        {
+          "at": 1780476228,
+          "ms": 1780476228377,
+          "price": 134408,
+          "quote": {
+            "ask": 134408,
+            "bid": 134402,
+            "ms": 1780476228377,
+            "row": 24325
+          },
+          "side": "ask",
+          "spread": 6,
+          "state": "filled"
+        },
+        {
+          "at": 1780476367,
+          "extra_slippage_points": 0,
+          "fee_usd": 0,
+          "ms": 1780476367974,
+          "net_R": 0.5862068965517241,
+          "price": 134442,
+          "quote": {
+            "ask": 134448,
+            "bid": 134442,
+            "ms": 1780476367974,
+            "row": 24493
+          },
+          "reason": "TARGET",
+          "side": "bid",
+          "state": "closed"
+        }
+      ]
+    },
+    "writes_after_reads_and_restart": {
+      "journal_entries": 2,
+      "midnight_operator_decisions": 2,
+      "plan_paper_events": 0
+    },
+    "writes_after_submissions": {
+      "journal_entries": 2,
+      "midnight_operator_decisions": 2,
+      "plan_paper_events": 0
+    },
+    "writes_before": {
+      "journal_entries": 0,
+      "midnight_operator_decisions": 0,
+      "plan_paper_events": 0
+    }
+  }
+]

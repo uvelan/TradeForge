@@ -1,0 +1,158 @@
+[
+  {
+    "name": "strict_arm_valid",
+    "expected": "PASS",
+    "actual": "PASS",
+    "verdict": "pass"
+  },
+  {
+    "name": "missing_htf",
+    "expected": "MISSING_OR_CONFLICTING_BIAS",
+    "actual": "MISSING_OR_CONFLICTING_BIAS",
+    "verdict": "pass"
+  },
+  {
+    "name": "absent_sweep",
+    "expected": "NO_SWEEP",
+    "actual": "NO_SWEEP",
+    "verdict": "pass"
+  },
+  {
+    "name": "missing_reaction",
+    "expected": "NO_15M_REACTION",
+    "actual": "NO_15M_REACTION",
+    "verdict": "pass"
+  },
+  {
+    "name": "16_point_spread",
+    "expected": "STALE_OR_WIDE_QUOTE",
+    "actual": "STALE_OR_WIDE_QUOTE",
+    "verdict": "pass"
+  },
+  {
+    "name": "stale_scan_quote",
+    "expected": "STALE_OR_WIDE_QUOTE",
+    "actual": "STALE_OR_WIDE_QUOTE",
+    "verdict": "pass"
+  },
+  {
+    "name": "unknown_calendar",
+    "expected": "UNKNOWN_CALENDAR",
+    "actual": "UNKNOWN_CALENDAR",
+    "verdict": "pass"
+  },
+  {
+    "name": "news_inclusive_30min",
+    "expected": "NEWS_BLACKOUT",
+    "actual": "NEWS_BLACKOUT",
+    "verdict": "pass"
+  },
+  {
+    "name": "news_unpublished",
+    "expected": "PASS",
+    "actual": "PASS",
+    "verdict": "pass"
+  },
+  {
+    "name": "weak_displacement",
+    "expected": false,
+    "actual": false,
+    "verdict": "pass"
+  },
+  {
+    "name": "strong_displacement",
+    "expected": true,
+    "actual": true,
+    "verdict": "pass"
+  },
+  {
+    "name": "risk_rounding",
+    "expected": 102000,
+    "actual": 102000,
+    "verdict": "pass"
+  },
+  {
+    "name": "rounded_risk_usd",
+    "expected": 49.98,
+    "actual": 49.98,
+    "verdict": "pass"
+  },
+  {
+    "name": "oversized_stop",
+    "expected": "STOP_TOO_FAR",
+    "actual": "STOP_TOO_FAR",
+    "verdict": "pass"
+  },
+  {
+    "name": "exact_stop_and_rr_threshold",
+    "expected": "PASS",
+    "actual": "PASS",
+    "verdict": "pass"
+  },
+  {
+    "name": "inadequate_target",
+    "expected": "INSUFFICIENT_REWARD",
+    "actual": "INSUFFICIENT_REWARD",
+    "verdict": "pass"
+  },
+  {
+    "name": "excessive_spread_fraction",
+    "expected": "SPREAD_RISK",
+    "actual": "SPREAD_RISK",
+    "verdict": "pass"
+  },
+  {
+    "name": "exhausted_pending_target",
+    "expected": [
+      "unfilled",
+      "EXHAUSTED_TARGET"
+    ],
+    "actual": [
+      "unfilled",
+      "EXHAUSTED_TARGET"
+    ],
+    "verdict": "pass"
+  },
+  {
+    "name": "strict_pending_lost_5s_quote_gate",
+    "expected": true,
+    "actual": false,
+    "verdict": "fail"
+  },
+  {
+    "name": "stop_never_widened",
+    "expected": [
+      "closed",
+      "STOP"
+    ],
+    "actual": [
+      "closed",
+      "STOP"
+    ],
+    "verdict": "pass"
+  },
+  {
+    "name": "60s_gap_censors",
+    "expected": [
+      "unresolved",
+      "QUOTE_GAP"
+    ],
+    "actual": [
+      "unresolved",
+      "QUOTE_GAP"
+    ],
+    "verdict": "pass"
+  },
+  {
+    "name": "end_boundary_order",
+    "expected": [
+      "unfilled",
+      "SESSION_END"
+    ],
+    "actual": [
+      "unfilled",
+      "SESSION_END"
+    ],
+    "verdict": "pass"
+  }
+]

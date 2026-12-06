@@ -24,7 +24,7 @@ export function Notice({children,tone='amber'}:{children:React.ReactNode;tone?:'
 export function Select({value,onChange,options,label,disabled}:{value:string;onChange:(s:string)=>void;options:string[];label?:string;disabled?:boolean}){return <div className="select-wrap"><select aria-label={label} value={value} disabled={disabled} onChange={e=>onChange(e.target.value)}>{options.map(o=><option key={o} value={o}>{o === "DEMO" ? "DEMO (synthetic)" : o === "BINANCE_SPOT" ? "Binance Spot" : o}</option>)}</select><ChevronDown size={15}/></div>}
 export function PriceChange({value}:{value:number}){return <span className={value>=0?'positive':'negative'}>{value>=0?<ArrowUpRight size={14}/>:<ArrowDownRight size={14}/>} {value>=0?'+':''}{value.toFixed(2)}%</span>}
 
-export type ChartLevel = {id:string; price:number};
+export type ChartLevel = {id:string; price:number; label?:string; color?:string};
 export type ComparisonPlacement = 'Overlay' | 'New pane';
 
 export function CandleChart({candles,active=true,height=340,levels=[],drawMode=false,onAddLevel,showSnapshot=false,showDataLegend=false,startLegendCollapsed=false,drawingPrompt,symbol='EURUSD',precision=5,indicators,comparison,timeframe,focus,link,linkId,drawings,onAnchor,resolvePlacementAnchor,placementDraft,placementInteraction,placementDrag,requirePlacementCandle,onPlacementPreview,onDrawingSelect,directEdit,onSmtSelect,captureButtonRef,onSaveSnapshot,savingSnapshot,snapshotStatus,replayCandleTime,onReplayCandleSelect,onFocusPane,onSetTimeframe}:{
@@ -428,7 +428,7 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
     const series=seriesRef.current;
     if(!series)return;
     linesRef.current.forEach(line=>series.removePriceLine(line));
-    linesRef.current=levels.map(level=>series.createPriceLine({price:level.price,color:'#edbd73',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'LEVEL'}));
+    linesRef.current=levels.map(level=>series.createPriceLine({price:level.price,color:level.color??'#edbd73',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:level.label??'LEVEL'}));
   },[levels,symbol,precision]);
   useEffect(()=>{
     const format=chartTimeOptions(zone);

@@ -39,6 +39,7 @@ export function DrawingToolIcon({tool,size=16}:{tool:DrawingTool;size?:number}) 
 export type Anchor={time:number;price:string};
 export type Drawing={
   id:string;kind:DrawingTool;anchors:Anchor[];label:string;color:string;visible:boolean;locked:boolean;created_at:number;updated_at:number;
+  executionMarker?:'fill'|'exit';
 };
 type Version={schema_version:1;revision:number;items:Drawing[]};
 type Edit={kind:DrawingTool;anchors:Anchor[];item?:Drawing;mode?:'move'|number};
@@ -451,7 +452,20 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
       let label=item.label;
       if(['horizontal','entry','stop','target'].includes(item.kind)){line(0,y,width,y);label||=tools[item.kind][0];}
       else if(item.kind==='vertical'&&x!==null)line(x,0,x,height);
-      else if(item.kind==='text'&&x!==null){ctx.fillText(label,x+4,y-4);label='';}
+      else if(item.kind==='text'&&x!==null){
+        if('executionMarker' in item && item.executionMarker){
+          // Keep the event price anchored and its label inside the plot, clear of right-axis titles.
+          ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();
+          const w=Math.ceil(ctx.measureText(label).width)+8;
+          const titleWidth=this.series.priceLines().reduce((n,l)=>Math.max(n,ctx.measureText(l.options().title).width),0)+12;
+          const left=Math.max(2,Math.min(x-w-5,width-titleWidth-w-4));
+          const top=Math.max(2,Math.min(item.executionMarker==='fill'?y-22:y+6,height-17));
+          line(x,y,left+w,top+8);
+          ctx.fillStyle='#101c29';ctx.fillRect(left,top,w,16);ctx.fillStyle=item.color;
+          ctx.fillText(label,left+4,top+12);
+        }else ctx.fillText(label,x+4,y-4);
+        label='';
+      }
       else if(x!==null&&xx!==null&&yy!==null){
         if(item.kind==='trend'||item.kind==='smt'||item.kind==='measure')line(x,y,xx,yy);
         else if(item.kind==='ray'){

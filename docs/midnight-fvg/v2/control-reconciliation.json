@@ -1,0 +1,13 @@
+{
+  "baseline_cases_identical_between_v2_runs": 1893,
+  "control_baseline_closed": 93,
+  "control_baseline_orders": 110,
+  "control_holdout_closed": 28,
+  "control_holdout_net_R": -1.034739587252127,
+  "control_strict_unknown": 1895,
+  "original_records_verified": {
+    "candidates": 3788,
+    "sessions": 1044
+  },
+  "v1_field_mismatches": {}
+}

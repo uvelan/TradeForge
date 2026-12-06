@@ -1,0 +1,10 @@
+{
+  "created_utc": "2026-12-06T11:11:26.1306620Z",
+  "protocol_commit": "88fc97a812c1373b2c7f46e884070a163cc9dbec",
+  "manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+  "files": {
+    "blind-predictions.jsonl": "1f5a4a32965af8050217849e9d5783cfa1d05a4e9fbf511c1b74ba88ac3e5190",
+    "blind-design.md": "f59a95298029a8e327bab003a91d5b26496921d6e3d6a63b294035984630f1cc",
+    "blind_oracle.py": "f5c30970fee780db53e1a3728cfe0f17175518f156d8c3ba54d9fe08269e38dd"
+  }
+}

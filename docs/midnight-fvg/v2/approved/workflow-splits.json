@@ -1,0 +1,572 @@
+[
+  {
+    "admission_calendar": {},
+    "candidates": 1371,
+    "closed": 64,
+    "excluded_from_returns": 1307,
+    "fills": 64,
+    "first_blockers": {
+      "ARM_EXTREME_BREACHED": 1108,
+      "NO_BOUND_3M_GAP": 31,
+      "PAIR_BUSY": 1,
+      "SESSION_END": 98,
+      "VOLUME_NOT_ABOVE_MEDIAN": 69
+    },
+    "gates": {
+      "context": {
+        "PASS": 1371
+      },
+      "displacement": {
+        "SKIPPED": 1371
+      },
+      "entry_gap": {
+        "FAIL": 31,
+        "PASS": 78,
+        "SKIPPED": 1262
+      },
+      "hypothesis": {
+        "NOT_REQUIRED": 1371
+      },
+      "management": {
+        "FROZEN_STOP_TARGET_TIME_POLICY": 78,
+        "SKIPPED": 1293
+      },
+      "mss": {
+        "AWAITING_OR_NO_CLOSE_BREAK": 1192,
+        "PASS": 179
+      },
+      "plan": {
+        "PASS": 78,
+        "SKIPPED": 1293
+      },
+      "reaction": {
+        "NOT_REQUIRED": 1371
+      },
+      "size": {
+        "SKIPPED": 1293,
+        "UNIT_INITIAL_RISK": 78
+      },
+      "sweep": {
+        "NOT_REQUIRED": 1371
+      },
+      "tradability": {
+        "NOT_REQUIRED": 1371
+      },
+      "volume": {
+        "FAIL": 69,
+        "PASS": 110,
+        "SKIPPED": 1192
+      }
+    },
+    "gross_gain_R": 27.00587910511382,
+    "gross_loss_R": 32.15722243774596,
+    "max_drawdown_R": 11.85155874059315,
+    "mean_R": -0.08048973957237716,
+    "net_R": -5.1513433326321385,
+    "orders": 77,
+    "profit_factor": 0.8398075784497631,
+    "scheduled_pair_sessions": 388,
+    "split": "development",
+    "states": {
+      "armed": 1371,
+      "closed": 64,
+      "expired": 85,
+      "filled": 64,
+      "invalidated": 1108,
+      "mss": 179,
+      "order": 77,
+      "qualified": 78,
+      "rejected": 100,
+      "unfilled": 14
+    },
+    "variant": "baseline"
+  },
+  {
+    "admission_calendar": {},
+    "candidates": 504,
+    "closed": 28,
+    "excluded_from_returns": 476,
+    "fills": 28,
+    "first_blockers": {
+      "ARM_EXTREME_BREACHED": 397,
+      "NO_BOUND_3M_GAP": 16,
+      "SESSION_END": 34,
+      "VOLUME_NOT_ABOVE_MEDIAN": 29
+    },
+    "gates": {
+      "context": {
+        "PASS": 504
+      },
+      "displacement": {
+        "SKIPPED": 504
+      },
+      "entry_gap": {
+        "FAIL": 16,
+        "PASS": 32,
+        "SKIPPED": 456
+      },
+      "hypothesis": {
+        "NOT_REQUIRED": 504
+      },
+      "management": {
+        "FROZEN_STOP_TARGET_TIME_POLICY": 32,
+        "SKIPPED": 472
+      },
+      "mss": {
+        "AWAITING_OR_NO_CLOSE_BREAK": 425,
+        "PASS": 79
+      },
+      "plan": {
+        "PASS": 32,
+        "SKIPPED": 472
+      },
+      "reaction": {
+        "NOT_REQUIRED": 504
+      },
+      "size": {
+        "SKIPPED": 472,
+        "UNIT_INITIAL_RISK": 32
+      },
+      "sweep": {
+        "NOT_REQUIRED": 504
+      },
+      "tradability": {
+        "NOT_REQUIRED": 504
+      },
+      "volume": {
+        "FAIL": 29,
+        "PASS": 50,
+        "SKIPPED": 425
+      }
+    },
+    "gross_gain_R": 12.961197935818346,
+    "gross_loss_R": 13.995937523070474,
+    "max_drawdown_R": 5.462333509074302,
+    "mean_R": -0.036954985259004536,
+    "net_R": -1.034739587252127,
+    "orders": 32,
+    "profit_factor": 0.9260685762889056,
+    "scheduled_pair_sessions": 132,
+    "split": "holdout",
+    "states": {
+      "ambiguous": 1,
+      "armed": 504,
+      "closed": 28,
+      "expired": 30,
+      "filled": 28,
+      "invalidated": 396,
+      "mss": 79,
+      "order": 32,
+      "qualified": 32,
+      "rejected": 45,
+      "unfilled": 4
+    },
+    "variant": "baseline"
+  },
+  {
+    "admission_calendar": {},
+    "candidates": 18,
+    "closed": 1,
+    "excluded_from_returns": 17,
+    "fills": 1,
+    "first_blockers": {
+      "ARM_EXTREME_BREACHED": 16,
+      "VOLUME_NOT_ABOVE_MEDIAN": 1
+    },
+    "gates": {
+      "context": {
+        "PASS": 18
+      },
+      "displacement": {
+        "SKIPPED": 18
+      },
+      "entry_gap": {
+        "PASS": 1,
+        "SKIPPED": 17
+      },
+      "hypothesis": {
+        "NOT_REQUIRED": 18
+      },
+      "management": {
+        "FROZEN_STOP_TARGET_TIME_POLICY": 1,
+        "SKIPPED": 17
+      },
+      "mss": {
+        "AWAITING_OR_NO_CLOSE_BREAK": 16,
+        "PASS": 2
+      },
+      "plan": {
+        "PASS": 1,
+        "SKIPPED": 17
+      },
+      "reaction": {
+        "NOT_REQUIRED": 18
+      },
+      "size": {
+        "SKIPPED": 17,
+        "UNIT_INITIAL_RISK": 1
+      },
+      "sweep": {
+        "NOT_REQUIRED": 18
+      },
+      "tradability": {
+        "NOT_REQUIRED": 18
+      },
+      "volume": {
+        "FAIL": 1,
+        "PASS": 1,
+        "SKIPPED": 16
+      }
+    },
+    "gross_gain_R": 0.20647773279352227,
+    "gross_loss_R": 0,
+    "max_drawdown_R": 0,
+    "mean_R": 0.20647773279352227,
+    "net_R": 0.20647773279352227,
+    "orders": 1,
+    "profit_factor": null,
+    "scheduled_pair_sessions": 2,
+    "split": "reference",
+    "states": {
+      "armed": 18,
+      "closed": 1,
+      "filled": 1,
+      "invalidated": 16,
+      "mss": 2,
+      "order": 1,
+      "qualified": 1,
+      "rejected": 1
+    },
+    "variant": "baseline"
+  },
+  {
+    "admission_calendar": {
+      "NEWS_BLACKOUT": 19,
+      "PASS": 725,
+      "UNKNOWN_CALENDAR": 628
+    },
+    "candidates": 1372,
+    "closed": 0,
+    "excluded_from_returns": 1372,
+    "fills": 0,
+    "first_blockers": {
+      "ARM_EXTREME_BREACHED": 9,
+      "INSUFFICIENT_REWARD": 1,
+      "MISSING_OR_CONFLICTING_BIAS": 461,
+      "NEWS_BLACKOUT": 19,
+      "NO_15M_REACTION": 39,
+      "NO_DISPLACEMENT": 1,
+      "NO_SWEEP": 173,
+      "STALE_OR_WIDE_QUOTE": 39,
+      "UNKNOWN_CALENDAR": 628,
+      "VOLUME_NOT_ABOVE_MEDIAN": 2
+    },
+    "gates": {
+      "admission_bias": {
+        "MISSING_OR_CONFLICTING_BIAS": 461,
+        "PASS": 225,
+        "SKIPPED": 686
+      },
+      "admission_calendar": {
+        "NEWS_BLACKOUT": 19,
+        "PASS": 725,
+        "UNKNOWN_CALENDAR": 628
+      },
+      "admission_reaction": {
+        "NO_15M_REACTION": 39,
+        "PASS": 13,
+        "SKIPPED": 1320
+      },
+      "admission_spread": {
+        "PASS": 686,
+        "SKIPPED": 647,
+        "STALE_OR_WIDE_QUOTE": 39
+      },
+      "admission_sweep": {
+        "NO_SWEEP": 173,
+        "PASS": 52,
+        "SKIPPED": 1147
+      },
+      "context": {
+        "PASS": 686,
+        "SKIPPED": 686
+      },
+      "displacement": {
+        "FAIL": 1,
+        "PASS": 1,
+        "SKIPPED": 1370
+      },
+      "entry_gap": {
+        "PASS": 1,
+        "SKIPPED": 1371
+      },
+      "hypothesis": {
+        "MISSING_OR_CONFLICTING_BIAS": 461,
+        "PASS": 225,
+        "SKIPPED": 686
+      },
+      "management": {
+        "SKIPPED": 1372
+      },
+      "mss": {
+        "AWAITING_OR_NO_CLOSE_BREAK": 9,
+        "PASS": 4,
+        "SKIPPED": 1359
+      },
+      "plan": {
+        "FAIL": 1,
+        "SKIPPED": 1371
+      },
+      "reaction": {
+        "NO_15M_REACTION": 39,
+        "PASS": 13,
+        "SKIPPED": 1320
+      },
+      "size": {
+        "NOT_ADMITTED": 1,
+        "SKIPPED": 1371
+      },
+      "sweep": {
+        "NO_SWEEP": 173,
+        "PASS": 52,
+        "SKIPPED": 1147
+      },
+      "tradability": {
+        "NEWS_BLACKOUT": 19,
+        "PASS": 686,
+        "STALE_OR_WIDE_QUOTE": 39,
+        "UNKNOWN_CALENDAR": 628
+      },
+      "volume": {
+        "FAIL": 2,
+        "PASS": 2,
+        "SKIPPED": 1368
+      }
+    },
+    "gross_gain_R": 0,
+    "gross_loss_R": 0,
+    "max_drawdown_R": null,
+    "mean_R": null,
+    "net_R": null,
+    "orders": 0,
+    "profit_factor": null,
+    "scheduled_pair_sessions": 388,
+    "split": "development",
+    "states": {
+      "armed": 13,
+      "invalidated": 9,
+      "mss": 4,
+      "rejected": 1363
+    },
+    "variant": "strict"
+  },
+  {
+    "admission_calendar": {
+      "NEWS_BLACKOUT": 15,
+      "PASS": 216,
+      "UNKNOWN_CALENDAR": 274
+    },
+    "candidates": 505,
+    "closed": 0,
+    "excluded_from_returns": 505,
+    "fills": 0,
+    "first_blockers": {
+      "ARM_EXTREME_BREACHED": 7,
+      "MISSING_OR_CONFLICTING_BIAS": 108,
+      "NEWS_BLACKOUT": 15,
+      "NO_15M_REACTION": 17,
+      "NO_SWEEP": 71,
+      "STALE_OR_WIDE_QUOTE": 11,
+      "UNKNOWN_CALENDAR": 274,
+      "VOLUME_NOT_ABOVE_MEDIAN": 2
+    },
+    "gates": {
+      "admission_bias": {
+        "MISSING_OR_CONFLICTING_BIAS": 108,
+        "PASS": 97,
+        "SKIPPED": 300
+      },
+      "admission_calendar": {
+        "NEWS_BLACKOUT": 15,
+        "PASS": 216,
+        "UNKNOWN_CALENDAR": 274
+      },
+      "admission_reaction": {
+        "NO_15M_REACTION": 17,
+        "PASS": 9,
+        "SKIPPED": 479
+      },
+      "admission_spread": {
+        "PASS": 205,
+        "SKIPPED": 289,
+        "STALE_OR_WIDE_QUOTE": 11
+      },
+      "admission_sweep": {
+        "NO_SWEEP": 71,
+        "PASS": 26,
+        "SKIPPED": 408
+      },
+      "context": {
+        "PASS": 205,
+        "SKIPPED": 300
+      },
+      "displacement": {
+        "SKIPPED": 505
+      },
+      "entry_gap": {
+        "SKIPPED": 505
+      },
+      "hypothesis": {
+        "MISSING_OR_CONFLICTING_BIAS": 108,
+        "PASS": 97,
+        "SKIPPED": 300
+      },
+      "management": {
+        "SKIPPED": 505
+      },
+      "mss": {
+        "AWAITING_OR_NO_CLOSE_BREAK": 7,
+        "PASS": 2,
+        "SKIPPED": 496
+      },
+      "plan": {
+        "SKIPPED": 505
+      },
+      "reaction": {
+        "NO_15M_REACTION": 17,
+        "PASS": 9,
+        "SKIPPED": 479
+      },
+      "size": {
+        "SKIPPED": 505
+      },
+      "sweep": {
+        "NO_SWEEP": 71,
+        "PASS": 26,
+        "SKIPPED": 408
+      },
+      "tradability": {
+        "NEWS_BLACKOUT": 15,
+        "PASS": 205,
+        "STALE_OR_WIDE_QUOTE": 11,
+        "UNKNOWN_CALENDAR": 274
+      },
+      "volume": {
+        "FAIL": 2,
+        "SKIPPED": 503
+      }
+    },
+    "gross_gain_R": 0,
+    "gross_loss_R": 0,
+    "max_drawdown_R": null,
+    "mean_R": null,
+    "net_R": null,
+    "orders": 0,
+    "profit_factor": null,
+    "scheduled_pair_sessions": 132,
+    "split": "holdout",
+    "states": {
+      "armed": 9,
+      "invalidated": 7,
+      "mss": 2,
+      "rejected": 498
+    },
+    "variant": "strict"
+  },
+  {
+    "admission_calendar": {
+      "NEWS_BLACKOUT": 2,
+      "PASS": 16
+    },
+    "candidates": 18,
+    "closed": 0,
+    "excluded_from_returns": 18,
+    "fills": 0,
+    "first_blockers": {
+      "MISSING_OR_CONFLICTING_BIAS": 2,
+      "NEWS_BLACKOUT": 2,
+      "NO_15M_REACTION": 3,
+      "NO_SWEEP": 11
+    },
+    "gates": {
+      "admission_bias": {
+        "MISSING_OR_CONFLICTING_BIAS": 2,
+        "PASS": 14,
+        "SKIPPED": 2
+      },
+      "admission_calendar": {
+        "NEWS_BLACKOUT": 2,
+        "PASS": 16
+      },
+      "admission_reaction": {
+        "NO_15M_REACTION": 3,
+        "SKIPPED": 15
+      },
+      "admission_spread": {
+        "PASS": 16,
+        "SKIPPED": 2
+      },
+      "admission_sweep": {
+        "NO_SWEEP": 11,
+        "PASS": 3,
+        "SKIPPED": 4
+      },
+      "context": {
+        "PASS": 16,
+        "SKIPPED": 2
+      },
+      "displacement": {
+        "SKIPPED": 18
+      },
+      "entry_gap": {
+        "SKIPPED": 18
+      },
+      "hypothesis": {
+        "MISSING_OR_CONFLICTING_BIAS": 2,
+        "PASS": 14,
+        "SKIPPED": 2
+      },
+      "management": {
+        "SKIPPED": 18
+      },
+      "mss": {
+        "SKIPPED": 18
+      },
+      "plan": {
+        "SKIPPED": 18
+      },
+      "reaction": {
+        "NO_15M_REACTION": 3,
+        "SKIPPED": 15
+      },
+      "size": {
+        "SKIPPED": 18
+      },
+      "sweep": {
+        "NO_SWEEP": 11,
+        "PASS": 3,
+        "SKIPPED": 4
+      },
+      "tradability": {
+        "NEWS_BLACKOUT": 2,
+        "PASS": 16
+      },
+      "volume": {
+        "SKIPPED": 18
+      }
+    },
+    "gross_gain_R": 0,
+    "gross_loss_R": 0,
+    "max_drawdown_R": null,
+    "mean_R": null,
+    "net_R": null,
+    "orders": 0,
+    "profit_factor": null,
+    "scheduled_pair_sessions": 2,
+    "split": "reference",
+    "states": {
+      "rejected": 18
+    },
+    "variant": "strict"
+  }
+]

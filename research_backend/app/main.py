@@ -86,6 +86,8 @@ app.include_router(learning_router)
 app.include_router(decision_review_router)
 from .statement_routes import router as statement_router
 app.include_router(statement_router)
+from .midnight_routes import router as midnight_router
+app.include_router(midnight_router)
 app.include_router(month_router)
 app.include_router(forex_coverage_router)
 app.include_router(historical_package_router)

@@ -1,0 +1,434 @@
+{
+  "run_id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+  "ledger_path": "docs/midnight-fvg/v2/approved/candidates.jsonl",
+  "ledger_sha256": "15c43124a367ccd3eee7d875228e370baac2f6d4db79bfcc79caba98c50d1027",
+  "feed": "mt5:MetaQuotes-Demo",
+  "cases": [
+    {
+      "id": "8d5217cf18837a7ad92d",
+      "ledger_line": 2924,
+      "first_blocker": "NEWS_BLACKOUT",
+      "replay": "/?midnight=GBPUSD/2026-06-12/strict&case=8d5217cf18837a7ad92d&at=1781244180&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+      "api": "/research/api/midnight/GBPUSD/2026-06-12/strict?at=1781244180&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+      "candle": {
+        "time": 1781244000,
+        "open": 1.33962,
+        "high": 1.34013,
+        "low": 1.33961,
+        "close": 1.34013,
+        "volume": 155,
+        "available_at": 1781244180
+      },
+      "gates": {
+        "calendar": "NEWS_BLACKOUT",
+        "spread": "SKIPPED",
+        "bias": "SKIPPED",
+        "sweep": "SKIPPED",
+        "reaction": "SKIPPED"
+      },
+      "events": [
+        {
+          "at": 1781244180,
+          "state": "rejected",
+          "reason": "NEWS_BLACKOUT",
+          "calendar_as_of": 1781244000,
+          "calendar_evidence": {
+            "as_of": 1781244000,
+            "status": "NEWS_BLACKOUT",
+            "window": [
+              1781242200,
+              1781245800
+            ],
+            "covered": [
+              "GBP",
+              "USD"
+            ],
+            "missing": [],
+            "reason": "Known high-impact event inside the inclusive window",
+            "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+            "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+            "coverage": [
+              {
+                "complete": true,
+                "currency": "GBP",
+                "end": 1781308800,
+                "id": "2026-06-12-GBP",
+                "published": 1781039011,
+                "source": "ff-20260609210331-xml",
+                "start": 1781222400
+              },
+              {
+                "complete": true,
+                "currency": "USD",
+                "end": 1781308800,
+                "id": "2026-06-12-USD",
+                "published": 1781039011,
+                "source": "ff-20260609210331-xml",
+                "start": 1781222400
+              }
+            ],
+            "uncertain": [],
+            "events": [
+              {
+                "at": 1781244000,
+                "currency": "GBP",
+                "id": "b17dfd78a2cb301b864bbe06",
+                "impact": "high",
+                "published": 1780866187,
+                "source": "ff-20260607210307-xml",
+                "status": "scheduled",
+                "title": "GDP m/m"
+              }
+            ],
+            "superseded": [],
+            "sources": [
+              {
+                "cdx_digest": "Q4E2NHSTOE3KH7CNS4DIP7IVUXA7R3AN",
+                "id": "ff-20260607210307-xml",
+                "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+                "published": 1780866187,
+                "retrieved_utc": "2026-12-06T12:02:47+00:00",
+                "sha256": "021108a7d803af39b3274d3958e160aceea431c641dd4d6215314187d8d256c3",
+                "timezone": "UTC",
+                "url": "https://web.archive.org/web/20260607210307id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+                "week": "2026-06-07"
+              },
+              {
+                "cdx_digest": "M6TOGEOHWQC75UAS333TI6AGH4IIIZ7B",
+                "id": "ff-20260609210331-xml",
+                "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+                "published": 1781039011,
+                "retrieved_utc": "2026-12-06T12:02:49+00:00",
+                "sha256": "2e740b0751d8e29a0adcfb84e7515836f667a1a7380dc23ace83f4db2488441e",
+                "timezone": "UTC",
+                "url": "https://web.archive.org/web/20260609210331id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+                "week": "2026-06-07"
+              }
+            ]
+          }
+        }
+      ],
+      "hypothesis": {
+        "at": 1781244000,
+        "side": "short",
+        "level": "asian_high",
+        "price": 134177,
+        "bias": "short",
+        "stand_aside": "close beyond named extreme"
+      },
+      "sweep": {
+        "at": 1781244180,
+        "extreme": 134013,
+        "reclaimed": false
+      },
+      "reaction": null,
+      "calendar_scan": {
+        "as_of": 1781244000,
+        "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+        "coverage": [
+          {
+            "complete": true,
+            "currency": "GBP",
+            "end": 1781308800,
+            "id": "2026-06-12-GBP",
+            "published": 1781039011,
+            "source": "ff-20260609210331-xml",
+            "start": 1781222400
+          },
+          {
+            "complete": true,
+            "currency": "USD",
+            "end": 1781308800,
+            "id": "2026-06-12-USD",
+            "published": 1781039011,
+            "source": "ff-20260609210331-xml",
+            "start": 1781222400
+          }
+        ],
+        "covered": [
+          "GBP",
+          "USD"
+        ],
+        "events": [
+          {
+            "at": 1781244000,
+            "currency": "GBP",
+            "id": "b17dfd78a2cb301b864bbe06",
+            "impact": "high",
+            "published": 1780866187,
+            "source": "ff-20260607210307-xml",
+            "status": "scheduled",
+            "title": "GDP m/m"
+          }
+        ],
+        "missing": [],
+        "reason": "Known high-impact event inside the inclusive window",
+        "sources": [
+          {
+            "cdx_digest": "Q4E2NHSTOE3KH7CNS4DIP7IVUXA7R3AN",
+            "id": "ff-20260607210307-xml",
+            "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+            "published": 1780866187,
+            "retrieved_utc": "2026-12-06T12:02:47+00:00",
+            "sha256": "021108a7d803af39b3274d3958e160aceea431c641dd4d6215314187d8d256c3",
+            "timezone": "UTC",
+            "url": "https://web.archive.org/web/20260607210307id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+            "week": "2026-06-07"
+          },
+          {
+            "cdx_digest": "M6TOGEOHWQC75UAS333TI6AGH4IIIZ7B",
+            "id": "ff-20260609210331-xml",
+            "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+            "published": 1781039011,
+            "retrieved_utc": "2026-12-06T12:02:49+00:00",
+            "sha256": "2e740b0751d8e29a0adcfb84e7515836f667a1a7380dc23ace83f4db2488441e",
+            "timezone": "UTC",
+            "url": "https://web.archive.org/web/20260609210331id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+            "week": "2026-06-07"
+          }
+        ],
+        "status": "NEWS_BLACKOUT",
+        "superseded": [],
+        "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+        "uncertain": [],
+        "window": [
+          1781242200,
+          1781245800
+        ]
+      }
+    },
+    {
+      "id": "1c82a628d1eb29034584",
+      "ledger_line": 2925,
+      "first_blocker": "NEWS_BLACKOUT",
+      "replay": "/?midnight=GBPUSD/2026-06-12/strict&case=1c82a628d1eb29034584&at=1781244720&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+      "api": "/research/api/midnight/GBPUSD/2026-06-12/strict?at=1781244720&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+      "candle": {
+        "time": 1781244540,
+        "open": 1.34057,
+        "high": 1.34098,
+        "low": 1.34051,
+        "close": 1.34095,
+        "volume": 315,
+        "available_at": 1781244720
+      },
+      "gates": {
+        "calendar": "NEWS_BLACKOUT",
+        "spread": "SKIPPED",
+        "bias": "SKIPPED",
+        "sweep": "SKIPPED",
+        "reaction": "SKIPPED"
+      },
+      "events": [
+        {
+          "at": 1781244720,
+          "state": "rejected",
+          "reason": "NEWS_BLACKOUT",
+          "calendar_as_of": 1781244540,
+          "calendar_evidence": {
+            "as_of": 1781244540,
+            "status": "NEWS_BLACKOUT",
+            "window": [
+              1781242740,
+              1781246340
+            ],
+            "covered": [
+              "GBP",
+              "USD"
+            ],
+            "missing": [],
+            "reason": "Known high-impact event inside the inclusive window",
+            "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+            "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+            "coverage": [
+              {
+                "complete": true,
+                "currency": "GBP",
+                "end": 1781308800,
+                "id": "2026-06-12-GBP",
+                "published": 1781039011,
+                "source": "ff-20260609210331-xml",
+                "start": 1781222400
+              },
+              {
+                "complete": true,
+                "currency": "USD",
+                "end": 1781308800,
+                "id": "2026-06-12-USD",
+                "published": 1781039011,
+                "source": "ff-20260609210331-xml",
+                "start": 1781222400
+              }
+            ],
+            "uncertain": [],
+            "events": [
+              {
+                "at": 1781244000,
+                "currency": "GBP",
+                "id": "b17dfd78a2cb301b864bbe06",
+                "impact": "high",
+                "published": 1780866187,
+                "source": "ff-20260607210307-xml",
+                "status": "scheduled",
+                "title": "GDP m/m"
+              }
+            ],
+            "superseded": [],
+            "sources": [
+              {
+                "cdx_digest": "Q4E2NHSTOE3KH7CNS4DIP7IVUXA7R3AN",
+                "id": "ff-20260607210307-xml",
+                "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+                "published": 1780866187,
+                "retrieved_utc": "2026-12-06T12:02:47+00:00",
+                "sha256": "021108a7d803af39b3274d3958e160aceea431c641dd4d6215314187d8d256c3",
+                "timezone": "UTC",
+                "url": "https://web.archive.org/web/20260607210307id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+                "week": "2026-06-07"
+              },
+              {
+                "cdx_digest": "M6TOGEOHWQC75UAS333TI6AGH4IIIZ7B",
+                "id": "ff-20260609210331-xml",
+                "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+                "published": 1781039011,
+                "retrieved_utc": "2026-12-06T12:02:49+00:00",
+                "sha256": "2e740b0751d8e29a0adcfb84e7515836f667a1a7380dc23ace83f4db2488441e",
+                "timezone": "UTC",
+                "url": "https://web.archive.org/web/20260609210331id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+                "week": "2026-06-07"
+              }
+            ]
+          }
+        }
+      ],
+      "hypothesis": {
+        "at": 1781244540,
+        "side": "short",
+        "level": "london_high",
+        "price": 134057,
+        "bias": "short",
+        "stand_aside": "close beyond named extreme"
+      },
+      "sweep": {
+        "at": 1781244720,
+        "extreme": 134098,
+        "reclaimed": false
+      },
+      "reaction": null,
+      "calendar_scan": {
+        "as_of": 1781244540,
+        "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+        "coverage": [
+          {
+            "complete": true,
+            "currency": "GBP",
+            "end": 1781308800,
+            "id": "2026-06-12-GBP",
+            "published": 1781039011,
+            "source": "ff-20260609210331-xml",
+            "start": 1781222400
+          },
+          {
+            "complete": true,
+            "currency": "USD",
+            "end": 1781308800,
+            "id": "2026-06-12-USD",
+            "published": 1781039011,
+            "source": "ff-20260609210331-xml",
+            "start": 1781222400
+          }
+        ],
+        "covered": [
+          "GBP",
+          "USD"
+        ],
+        "events": [
+          {
+            "at": 1781244000,
+            "currency": "GBP",
+            "id": "b17dfd78a2cb301b864bbe06",
+            "impact": "high",
+            "published": 1780866187,
+            "source": "ff-20260607210307-xml",
+            "status": "scheduled",
+            "title": "GDP m/m"
+          }
+        ],
+        "missing": [],
+        "reason": "Known high-impact event inside the inclusive window",
+        "sources": [
+          {
+            "cdx_digest": "Q4E2NHSTOE3KH7CNS4DIP7IVUXA7R3AN",
+            "id": "ff-20260607210307-xml",
+            "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+            "published": 1780866187,
+            "retrieved_utc": "2026-12-06T12:02:47+00:00",
+            "sha256": "021108a7d803af39b3274d3958e160aceea431c641dd4d6215314187d8d256c3",
+            "timezone": "UTC",
+            "url": "https://web.archive.org/web/20260607210307id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+            "week": "2026-06-07"
+          },
+          {
+            "cdx_digest": "M6TOGEOHWQC75UAS333TI6AGH4IIIZ7B",
+            "id": "ff-20260609210331-xml",
+            "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+            "published": 1781039011,
+            "retrieved_utc": "2026-12-06T12:02:49+00:00",
+            "sha256": "2e740b0751d8e29a0adcfb84e7515836f667a1a7380dc23ace83f4db2488441e",
+            "timezone": "UTC",
+            "url": "https://web.archive.org/web/20260609210331id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+            "week": "2026-06-07"
+          }
+        ],
+        "status": "NEWS_BLACKOUT",
+        "superseded": [],
+        "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+        "uncertain": [],
+        "window": [
+          1781242740,
+          1781246340
+        ]
+      }
+    }
+  ],
+  "marked_bars": [
+    {
+      "bar_open_NY": "02:30",
+      "api": "/research/api/midnight/GBPUSD/2026-06-12/strict?at=1781245980&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+      "candle": {
+        "time": 1781245800,
+        "open": 1.34101,
+        "high": 1.34104,
+        "low": 1.34025,
+        "close": 1.3403,
+        "volume": 368,
+        "available_at": 1781245980
+      },
+      "prior_close": 1.34101,
+      "same_direction_rejected_case_ids": [
+        "8d5217cf18837a7ad92d",
+        "1c82a628d1eb29034584"
+      ],
+      "fresh_bearish_15m_touches": []
+    },
+    {
+      "bar_open_NY": "02:39",
+      "api": "/research/api/midnight/GBPUSD/2026-06-12/strict?at=1781246520&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+      "candle": {
+        "time": 1781246340,
+        "open": 1.34064,
+        "high": 1.34064,
+        "low": 1.34015,
+        "close": 1.3403,
+        "volume": 325,
+        "available_at": 1781246520
+      },
+      "prior_close": 1.34064,
+      "same_direction_rejected_case_ids": [
+        "8d5217cf18837a7ad92d",
+        "1c82a628d1eb29034584"
+      ],
+      "fresh_bearish_15m_touches": []
+    }
+  ]
+}
