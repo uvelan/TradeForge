@@ -1,0 +1,142 @@
+{
+  "development_exit": {
+    "case": "766437cb803737321849",
+    "delay_ms": 5092,
+    "exit": {
+      "at": 1764756005,
+      "extra_slippage_points": 0,
+      "fee_usd": 0,
+      "ms": 1764756005092,
+      "net_R": -0.41333333333333333,
+      "price": 65818,
+      "quote": {
+        "ask": 65818,
+        "bid": 65814,
+        "ms": 1764756005092,
+        "row": 11868
+      },
+      "reason": "TIME_EXIT",
+      "side": "ask",
+      "state": "closed"
+    },
+    "interpretation": "The frozen ledger includes the time exit. Applying a five-second deadline leaves it unresolved.",
+    "strategy_replay": "/?midnight=AUDUSD/2025-12-03/baseline&case=766437cb803737321849&at=1764748800&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-cb8837abfce940c4915370addd5529d4&version=1&strategy_run=e7f1e3a36f9e40477957a086cfaef3f840fffb30fdcfaac1df49146db6637b96"
+  },
+  "june12": [
+    {
+      "candle": {
+        "available_at": 1781244180,
+        "close": 1.34013,
+        "high": 1.34013,
+        "low": 1.33961,
+        "open": 1.33962,
+        "time": 1781244000,
+        "volume": 155
+      },
+      "case_id": "8d5217cf18837a7ad92d",
+      "cutoff": 1781244180,
+      "drawing": "01-gbp-short",
+      "first_blocker": "NEWS_BLACKOUT",
+      "gates": {
+        "bias": "SKIPPED",
+        "calendar": "NEWS_BLACKOUT",
+        "reaction": "SKIPPED",
+        "spread": "SKIPPED",
+        "sweep": "SKIPPED"
+      },
+      "replay": "/?midnight=GBPUSD/2026-06-12/strict&case=8d5217cf18837a7ad92d&at=1781244180&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-c3bcbcbf7b7d4216af35431e789834f6&version=1&strategy_run=c50465222d271647e62ab7add8322bcdee6da5f65f6221df00adbeb92c660ec4"
+    },
+    {
+      "candle": {
+        "available_at": 1781244720,
+        "close": 1.34095,
+        "high": 1.34098,
+        "low": 1.34051,
+        "open": 1.34057,
+        "time": 1781244540,
+        "volume": 315
+      },
+      "case_id": "1c82a628d1eb29034584",
+      "cutoff": 1781244720,
+      "drawing": "01-gbp-short",
+      "first_blocker": "NEWS_BLACKOUT",
+      "gates": {
+        "bias": "SKIPPED",
+        "calendar": "NEWS_BLACKOUT",
+        "reaction": "SKIPPED",
+        "spread": "SKIPPED",
+        "sweep": "SKIPPED"
+      },
+      "replay": "/?midnight=GBPUSD/2026-06-12/strict&case=1c82a628d1eb29034584&at=1781244720&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-c3bcbcbf7b7d4216af35431e789834f6&version=1&strategy_run=c50465222d271647e62ab7add8322bcdee6da5f65f6221df00adbeb92c660ec4"
+    },
+    {
+      "candle": {
+        "available_at": 1781249760,
+        "close": 0.70242,
+        "high": 0.70247,
+        "low": 0.70219,
+        "open": 0.70232,
+        "time": 1781249580,
+        "volume": 289
+      },
+      "case_id": "d651b88a18653394d9af",
+      "cutoff": 1781249760,
+      "drawing": "02-aud-long",
+      "first_blocker": "NO_15M_REACTION",
+      "gates": {
+        "bias": "PASS",
+        "calendar": "PASS",
+        "reaction": "NO_15M_REACTION",
+        "spread": "PASS",
+        "sweep": "PASS"
+      },
+      "replay": "/?midnight=AUDUSD/2026-06-12/strict&case=d651b88a18653394d9af&at=1781249760&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-c3bcbcbf7b7d4216af35431e789834f6&version=1&strategy_run=787a71fedac4f7eddc927f239aaa63282ea580fa8eeada4c1f1c5c953133611f"
+    },
+    {
+      "candle": {
+        "available_at": 1781249940,
+        "close": 0.70215,
+        "high": 0.70243,
+        "low": 0.7021,
+        "open": 0.70242,
+        "time": 1781249760,
+        "volume": 260
+      },
+      "case_id": "7b16a917a43786c95455",
+      "cutoff": 1781249940,
+      "drawing": "02-aud-long",
+      "first_blocker": "NO_SWEEP",
+      "gates": {
+        "bias": "PASS",
+        "calendar": "PASS",
+        "reaction": "SKIPPED",
+        "spread": "PASS",
+        "sweep": "NO_SWEEP"
+      },
+      "replay": "/?midnight=AUDUSD/2026-06-12/strict&case=7b16a917a43786c95455&at=1781249940&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-c3bcbcbf7b7d4216af35431e789834f6&version=1&strategy_run=787a71fedac4f7eddc927f239aaa63282ea580fa8eeada4c1f1c5c953133611f"
+    },
+    {
+      "candle": {
+        "available_at": 1781244720,
+        "close": 0.70388,
+        "high": 0.70392,
+        "low": 0.70349,
+        "open": 0.70357,
+        "time": 1781244540,
+        "volume": 253
+      },
+      "case_id": "00a6ed0eba627ffc232f",
+      "cutoff": 1781244720,
+      "drawing": "03-aud-short",
+      "first_blocker": "NO_SWEEP",
+      "gates": {
+        "bias": "PASS",
+        "calendar": "PASS",
+        "reaction": "SKIPPED",
+        "spread": "PASS",
+        "sweep": "NO_SWEEP"
+      },
+      "replay": "/?midnight=AUDUSD/2026-06-12/strict&case=00a6ed0eba627ffc232f&at=1781244720&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-c3bcbcbf7b7d4216af35431e789834f6&version=1&strategy_run=787a71fedac4f7eddc927f239aaa63282ea580fa8eeada4c1f1c5c953133611f"
+    }
+  ]
+}

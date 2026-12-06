@@ -1,0 +1,128 @@
+{
+  "strategy": "ST-396560675374416ea3efbb7849b1928b",
+  "run": "c7f74bb3e669a5072900eb20d0ff2d4aa51af59930a00e97768d3a4feb3e80ae",
+  "case": "46784a119dd5b99fd057",
+  "plan": "/?plan=TD-69E1515EF06F&plan_version=1",
+  "replay": "/?midnight=GBPUSD/2026-06-08/strict&case=46784a119dd5b99fd057&at=1780899120&run=0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b&strategy=ST-396560675374416ea3efbb7849b1928b&version=1&strategy_run=c7f74bb3e669a5072900eb20d0ff2d4aa51af59930a00e97768d3a4feb3e80ae",
+  "trade": {
+    "id": "TD-69E1515EF06F",
+    "symbol": "GBPUSD",
+    "direction": "SELL",
+    "status": "PLANNED",
+    "created_at": "2026-12-06T14:17:28.183Z",
+    "updated_at": "2026-12-06T14:17:28.183Z",
+    "versions": [
+      {
+        "id": "PLAN-392CA798DDC2",
+        "version": 1,
+        "plan": {
+          "context": "GBPUSD · New York session 2026-06-08 · fixture",
+          "direction": "SELL",
+          "entry": "1.33039",
+          "equity_usd": "10000",
+          "evidence": "Frozen decision 46784a119dd5b99fd057 in saved strategy run c7f74bb3e669a5072900eb20d0ff2d4aa51af59930a00e97768d3a4feb3e80ae.",
+          "hypothesis": "The short setup remains valid until its thesis invalidates.",
+          "invalidation": "Original protective stop 1.33105.",
+          "knowledge_cutoff_utc": "2026-06-08T06:12:00Z",
+          "management": "Original target 1.32912 (1.9692R).",
+          "observation": "Qualified short case at 2026-06-08T06:12:00Z.",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "0.5",
+          "session": "LONDON",
+          "setup": "Owner strict admission under saved strategy version 1.",
+          "signal_reference": null,
+          "snapshot_id": null,
+          "stop": "1.33105",
+          "strategy": "Midnight FVG · Owner strict",
+          "strategy_reference": {
+            "at": 1780899120,
+            "case_id": "46784a119dd5b99fd057",
+            "run_id": "c7f74bb3e669a5072900eb20d0ff2d4aa51af59930a00e97768d3a4feb3e80ae"
+          },
+          "symbol": "GBPUSD",
+          "target": "1.32912",
+          "timeframe": "M3",
+          "trigger": "Retest the qualifying M3 gap at 1.33040."
+        },
+        "created_at": "2026-12-06T14:17:28.183Z"
+      }
+    ],
+    "plan": {
+      "context": "GBPUSD · New York session 2026-06-08 · fixture",
+      "direction": "SELL",
+      "entry": "1.33039",
+      "equity_usd": "10000",
+      "evidence": "Frozen decision 46784a119dd5b99fd057 in saved strategy run c7f74bb3e669a5072900eb20d0ff2d4aa51af59930a00e97768d3a4feb3e80ae.",
+      "hypothesis": "The short setup remains valid until its thesis invalidates.",
+      "invalidation": "Original protective stop 1.33105.",
+      "knowledge_cutoff_utc": "2026-06-08T06:12:00Z",
+      "management": "Original target 1.32912 (1.9692R).",
+      "observation": "Qualified short case at 2026-06-08T06:12:00Z.",
+      "pip_value_per_lot_usd": "10",
+      "risk_percent": "0.5",
+      "session": "LONDON",
+      "setup": "Owner strict admission under saved strategy version 1.",
+      "signal_reference": null,
+      "snapshot_id": null,
+      "stop": "1.33105",
+      "strategy": "Midnight FVG · Owner strict",
+      "strategy_reference": {
+        "at": 1780899120,
+        "case_id": "46784a119dd5b99fd057",
+        "run_id": "c7f74bb3e669a5072900eb20d0ff2d4aa51af59930a00e97768d3a4feb3e80ae"
+      },
+      "symbol": "GBPUSD",
+      "target": "1.32912",
+      "timeframe": "M3",
+      "trigger": "Retest the qualifying M3 gap at 1.33040."
+    },
+    "strategy_evidence": {
+      "at": 1780899120,
+      "authority": "HISTORICAL_SIMULATION",
+      "case_id": "46784a119dd5b99fd057",
+      "day": "2026-06-08",
+      "direction": "short",
+      "entry": 133040,
+      "input_kind": "fixture",
+      "planned_R": 1.9692307692307693,
+      "price_scale": 100000,
+      "replay": "/?midnight=GBPUSD/2026-06-08/strict&case=46784a119dd5b99fd057&at=1780899120&run=0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b&strategy=ST-396560675374416ea3efbb7849b1928b&version=1&strategy_run=c7f74bb3e669a5072900eb20d0ff2d4aa51af59930a00e97768d3a4feb3e80ae",
+      "risk": 65,
+      "run_id": "c7f74bb3e669a5072900eb20d0ff2d4aa51af59930a00e97768d3a4feb3e80ae",
+      "size": {
+        "budget_usd": 50,
+        "conversion_to_usd": 1,
+        "equity": 10000,
+        "raw_units": 76923.07692307692,
+        "risk_pct": 0.5,
+        "risk_usd": 49.4,
+        "units": 76000
+      },
+      "spread_risk": 0.03076923076923077,
+      "stop": 133105,
+      "strategy_id": "ST-396560675374416ea3efbb7849b1928b",
+      "symbol": "GBPUSD",
+      "target": 132912,
+      "target_source": "london_low",
+      "variant": "strict",
+      "version": 1,
+      "version_id": "SV-f5f34f5452d34c8a8c0c4277836778ff"
+    },
+    "events": [
+      {
+        "id": "EVENT-EB9CAB2C2044",
+        "trade_id": "TD-69E1515EF06F",
+        "sequence": 1,
+        "kind": "PLAN_CREATED",
+        "payload": {
+          "plan_version": 1
+        },
+        "at": "2026-12-06T14:17:28.183Z"
+      }
+    ],
+    "reviews": [],
+    "outcome": null
+  },
+  "trades_before": 3,
+  "trades_after": 4
+}

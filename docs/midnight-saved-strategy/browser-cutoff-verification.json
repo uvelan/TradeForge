@@ -1,0 +1,41 @@
+{
+  "historical": {
+    "decision": "02:24:00 · armed\n02:36:00 · mss\n02:36:00 · rejected · INSUFFICIENT_REWARD",
+    "displayed_plan": "Entry 1.33269 · Stop 1.33313 · Target 1.33251 · Planned 0.409R",
+    "rewind": "02:24:00 · armed",
+    "cutoff": 1780900560,
+    "rewind_cutoff": 1780900380,
+    "reload_preserved_cutoff": true,
+    "covered_currencies": [
+      "GBP",
+      "USD"
+    ],
+    "invalid_locators": {
+      "version": "The saved run does not match this replay link.",
+      "run": "The saved run does not match this replay link.",
+      "case": "Case does not belong to this strategy run",
+      "strategy_run": "Saved Midnight run not found"
+    },
+    "absent_calendar_baseline": "485aec8db78d103eecd6ee5c6f4f97602393a71e8fd6956b94b22835cd80ab39",
+    "legacy_v1": "opened with UNKNOWN_CALENDAR",
+    "legacy_v2": "opened with INSUFFICIENT_REWARD"
+  },
+  "fixture": {
+    "decision": "02:06:00 · armed\n02:09:00 · mss\n02:12:00 · qualified",
+    "displayed_plan": "Entry 1.33040 · Stop 1.33105 · Target 1.32912 · Planned 1.969R",
+    "rewind": "02:06:00 · armed\n02:09:00 · mss",
+    "cutoff": 1780899120,
+    "rewind_cutoff": 1780898940,
+    "reload_preserved_cutoff": true,
+    "covered_currencies": [
+      "GBP",
+      "USD"
+    ],
+    "invalid_locators": {
+      "version": "The saved run does not match this replay link.",
+      "run": "The saved run does not match this replay link.",
+      "case": "Case does not belong to this strategy run",
+      "strategy_run": "Saved Midnight run not found"
+    }
+  }
+}
