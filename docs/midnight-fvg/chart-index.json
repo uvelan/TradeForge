@@ -1,0 +1,2786 @@
+[
+  {
+    "id": "766437cb803737321849",
+    "session": "AUDUSD/2025-12-03/baseline",
+    "branch": "short",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1764748619
+      ],
+      [
+        "Decision",
+        1764748800
+      ],
+      [
+        "Resolution",
+        1764756006
+      ]
+    ],
+    "chart": "charts/766437cb803737321849.jpg",
+    "replay": "/?midnight=AUDUSD/2025-12-03/baseline&case=766437cb803737321849&at=1764748800",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "9014118ada7f066cda79",
+    "session": "AUDUSD/2025-12-31/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1767171959
+      ],
+      [
+        "Decision",
+        1767171960
+      ],
+      [
+        "Resolution",
+        1767172691
+      ]
+    ],
+    "chart": "charts/9014118ada7f066cda79.jpg",
+    "replay": "/?midnight=AUDUSD/2025-12-31/baseline&case=9014118ada7f066cda79&at=1767171960",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "208079871a2507391524",
+    "session": "AUDUSD/2026-01-09/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1767947939
+      ],
+      [
+        "Decision",
+        1767948120
+      ],
+      [
+        "Resolution",
+        1767952801
+      ]
+    ],
+    "chart": "charts/208079871a2507391524.jpg",
+    "replay": "/?midnight=AUDUSD/2026-01-09/baseline&case=208079871a2507391524&at=1767948120",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "c5f8096ade9da44ded69",
+    "session": "AUDUSD/2026-02-09/baseline",
+    "branch": "short",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1770625799
+      ],
+      [
+        "Decision",
+        1770625980
+      ],
+      [
+        "Resolution",
+        1770626883
+      ]
+    ],
+    "chart": "charts/c5f8096ade9da44ded69.jpg",
+    "replay": "/?midnight=AUDUSD/2026-02-09/baseline&case=c5f8096ade9da44ded69&at=1770625980",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "7122f297979007e7e754",
+    "session": "AUDUSD/2026-02-13/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1770969779
+      ],
+      [
+        "Decision",
+        1770969960
+      ],
+      [
+        "Resolution",
+        1770976801
+      ]
+    ],
+    "chart": "charts/7122f297979007e7e754.jpg",
+    "replay": "/?midnight=AUDUSD/2026-02-13/baseline&case=7122f297979007e7e754&at=1770969960",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "888790d411f557f5dc7f",
+    "session": "AUDUSD/2026-02-17/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1771314119
+      ],
+      [
+        "Decision",
+        1771314120
+      ],
+      [
+        "Resolution",
+        1771322401
+      ]
+    ],
+    "chart": "charts/888790d411f557f5dc7f.jpg",
+    "replay": "/?midnight=AUDUSD/2026-02-17/baseline&case=888790d411f557f5dc7f&at=1771314120",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "19d1d778ab56e0a1a1b5",
+    "session": "AUDUSD/2026-02-18/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1771401779
+      ],
+      [
+        "Decision",
+        1771401960
+      ],
+      [
+        "Resolution",
+        1771408801
+      ]
+    ],
+    "chart": "charts/19d1d778ab56e0a1a1b5.jpg",
+    "replay": "/?midnight=AUDUSD/2026-02-18/baseline&case=19d1d778ab56e0a1a1b5&at=1771401960",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "e20572c7dd7d6d53ca64",
+    "session": "AUDUSD/2026-02-25/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1772011259
+      ],
+      [
+        "Decision",
+        1772011260
+      ],
+      [
+        "Resolution",
+        1772011694
+      ]
+    ],
+    "chart": "charts/e20572c7dd7d6d53ca64.jpg",
+    "replay": "/?midnight=AUDUSD/2026-02-25/baseline&case=e20572c7dd7d6d53ca64&at=1772011260",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "f1246370b629088902ef",
+    "session": "AUDUSD/2026-03-02/baseline",
+    "branch": "short",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1772437859
+      ],
+      [
+        "Decision",
+        1772438040
+      ],
+      [
+        "Resolution",
+        1772438573
+      ]
+    ],
+    "chart": "charts/f1246370b629088902ef.jpg",
+    "replay": "/?midnight=AUDUSD/2026-03-02/baseline&case=f1246370b629088902ef&at=1772438040",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "275498fc9c2cf124b904",
+    "session": "AUDUSD/2026-03-05/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1772701559
+      ],
+      [
+        "Decision",
+        1772701740
+      ],
+      [
+        "Resolution",
+        1772704801
+      ]
+    ],
+    "chart": "charts/275498fc9c2cf124b904.jpg",
+    "replay": "/?midnight=AUDUSD/2026-03-05/baseline&case=275498fc9c2cf124b904&at=1772701740",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "7ed09b83ad572ab18e7a",
+    "session": "AUDUSD/2026-03-12/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1773296999
+      ],
+      [
+        "Decision",
+        1773297180
+      ],
+      [
+        "Resolution",
+        1773306001
+      ]
+    ],
+    "chart": "charts/7ed09b83ad572ab18e7a.jpg",
+    "replay": "/?midnight=AUDUSD/2026-03-12/baseline&case=7ed09b83ad572ab18e7a&at=1773297180",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "bfb90743d628da76db29",
+    "session": "AUDUSD/2026-03-13/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1773390959
+      ],
+      [
+        "Decision",
+        1773390960
+      ],
+      [
+        "Resolution",
+        1773392401
+      ]
+    ],
+    "chart": "charts/bfb90743d628da76db29.jpg",
+    "replay": "/?midnight=AUDUSD/2026-03-13/baseline&case=bfb90743d628da76db29&at=1773390960",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "4668d74f76b8a8703065",
+    "session": "AUDUSD/2026-03-23/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1774251539
+      ],
+      [
+        "Decision",
+        1774251720
+      ],
+      [
+        "Resolution",
+        1774253653
+      ]
+    ],
+    "chart": "charts/4668d74f76b8a8703065.jpg",
+    "replay": "/?midnight=AUDUSD/2026-03-23/baseline&case=4668d74f76b8a8703065&at=1774251720",
+    "state": "closed",
+    "reason": "TARGET"
+  },
+  {
+    "id": "9137b2af164a0032eedf",
+    "session": "AUDUSD/2026-03-27/baseline",
+    "branch": "short",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1774598039
+      ],
+      [
+        "Decision",
+        1774598220
+      ],
+      [
+        "Resolution",
+        1774598491
+      ]
+    ],
+    "chart": "charts/9137b2af164a0032eedf.jpg",
+    "replay": "/?midnight=AUDUSD/2026-03-27/baseline&case=9137b2af164a0032eedf&at=1774598220",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "6abbf3e3427134ac6ed7",
+    "session": "AUDUSD/2026-03-30/baseline",
+    "branch": "short",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1774855619
+      ],
+      [
+        "Decision",
+        1774855800
+      ],
+      [
+        "Resolution",
+        1774861201
+      ]
+    ],
+    "chart": "charts/6abbf3e3427134ac6ed7.jpg",
+    "replay": "/?midnight=AUDUSD/2026-03-30/baseline&case=6abbf3e3427134ac6ed7&at=1774855800",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "a2f9deba9deedbb296b0",
+    "session": "AUDUSD/2026-04-09/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1775717999
+      ],
+      [
+        "Decision",
+        1775718180
+      ],
+      [
+        "Resolution",
+        1775719048
+      ]
+    ],
+    "chart": "charts/a2f9deba9deedbb296b0.jpg",
+    "replay": "/?midnight=AUDUSD/2026-04-09/baseline&case=a2f9deba9deedbb296b0&at=1775718180",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "c18e7a80930718d7b1ca",
+    "session": "AUDUSD/2026-04-10/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1775805839
+      ],
+      [
+        "Decision",
+        1775806020
+      ],
+      [
+        "Resolution",
+        1775807060
+      ]
+    ],
+    "chart": "charts/c18e7a80930718d7b1ca.jpg",
+    "replay": "/?midnight=AUDUSD/2026-04-10/baseline&case=c18e7a80930718d7b1ca&at=1775806020",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "a0430f4e5323d1600542",
+    "session": "AUDUSD/2026-04-20/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1776667499
+      ],
+      [
+        "Decision",
+        1776667500
+      ],
+      [
+        "Resolution",
+        1776675601
+      ]
+    ],
+    "chart": "charts/a0430f4e5323d1600542.jpg",
+    "replay": "/?midnight=AUDUSD/2026-04-20/baseline&case=a0430f4e5323d1600542&at=1776667500",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "3e15a0055a4ba6a4dcc0",
+    "session": "AUDUSD/2026-04-27/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1777273379
+      ],
+      [
+        "Decision",
+        1777273560
+      ],
+      [
+        "Resolution",
+        1777279731
+      ]
+    ],
+    "chart": "charts/3e15a0055a4ba6a4dcc0.jpg",
+    "replay": "/?midnight=AUDUSD/2026-04-27/baseline&case=3e15a0055a4ba6a4dcc0&at=1777273560",
+    "state": "closed",
+    "reason": "TARGET"
+  },
+  {
+    "id": "4d109532981d8fc66d4d",
+    "session": "AUDUSD/2026-04-29/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1777448159
+      ],
+      [
+        "Decision",
+        1777448160
+      ],
+      [
+        "Resolution",
+        1777453201
+      ]
+    ],
+    "chart": "charts/4d109532981d8fc66d4d.jpg",
+    "replay": "/?midnight=AUDUSD/2026-04-29/baseline&case=4d109532981d8fc66d4d&at=1777448160",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "6fb95c9fed768be6a53d",
+    "session": "AUDUSD/2026-05-04/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1777883579
+      ],
+      [
+        "Decision",
+        1777883760
+      ],
+      [
+        "Resolution",
+        1777885201
+      ]
+    ],
+    "chart": "charts/6fb95c9fed768be6a53d.jpg",
+    "replay": "/?midnight=AUDUSD/2026-05-04/baseline&case=6fb95c9fed768be6a53d&at=1777883760",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "c6f4fc429583ce134a82",
+    "session": "AUDUSD/2026-05-12/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1778574239
+      ],
+      [
+        "Decision",
+        1778574240
+      ],
+      [
+        "Resolution",
+        1778576401
+      ]
+    ],
+    "chart": "charts/c6f4fc429583ce134a82.jpg",
+    "replay": "/?midnight=AUDUSD/2026-05-12/baseline&case=c6f4fc429583ce134a82&at=1778574240",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "2ba39360f8599e2a1c65",
+    "session": "AUDUSD/2026-05-22/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1779437879
+      ],
+      [
+        "Decision",
+        1779438060
+      ],
+      [
+        "Resolution",
+        1779440401
+      ]
+    ],
+    "chart": "charts/2ba39360f8599e2a1c65.jpg",
+    "replay": "/?midnight=AUDUSD/2026-05-22/baseline&case=2ba39360f8599e2a1c65&at=1779438060",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "8d8cea1b4e2e31f900a5",
+    "session": "AUDUSD/2026-06-03/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1780470719
+      ],
+      [
+        "Decision",
+        1780470900
+      ],
+      [
+        "Resolution",
+        1780477201
+      ]
+    ],
+    "chart": "charts/8d8cea1b4e2e31f900a5.jpg",
+    "replay": "/?midnight=AUDUSD/2026-06-03/baseline&case=8d8cea1b4e2e31f900a5&at=1780470900",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "9d54d1e36bb86f2786d3",
+    "session": "AUDUSD/2026-06-17/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1781680679
+      ],
+      [
+        "Decision",
+        1781680680
+      ],
+      [
+        "Resolution",
+        1781686801
+      ]
+    ],
+    "chart": "charts/9d54d1e36bb86f2786d3.jpg",
+    "replay": "/?midnight=AUDUSD/2026-06-17/baseline&case=9d54d1e36bb86f2786d3&at=1781680680",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "ddfa5999b187c807e524",
+    "session": "AUDUSD/2026-06-18/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1781764019
+      ],
+      [
+        "Decision",
+        1781764020
+      ],
+      [
+        "Resolution",
+        1781767977
+      ]
+    ],
+    "chart": "charts/ddfa5999b187c807e524.jpg",
+    "replay": "/?midnight=AUDUSD/2026-06-18/baseline&case=ddfa5999b187c807e524&at=1781764020",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "037ff8b4ca9f5beac043",
+    "session": "AUDUSD/2026-06-22/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1782111419
+      ],
+      [
+        "Decision",
+        1782111420
+      ],
+      [
+        "Resolution",
+        1782113444
+      ]
+    ],
+    "chart": "charts/037ff8b4ca9f5beac043.jpg",
+    "replay": "/?midnight=AUDUSD/2026-06-22/baseline&case=037ff8b4ca9f5beac043&at=1782111420",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "e2f7ec44f6a04bebf13a",
+    "session": "AUDUSD/2026-06-25/baseline",
+    "branch": "short",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1782369179
+      ],
+      [
+        "Decision",
+        1782369360
+      ],
+      [
+        "Resolution",
+        1782372732
+      ]
+    ],
+    "chart": "charts/e2f7ec44f6a04bebf13a.jpg",
+    "replay": "/?midnight=AUDUSD/2026-06-25/baseline&case=e2f7ec44f6a04bebf13a&at=1782369360",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "5b86553297c0d920a2bf",
+    "session": "AUDUSD/2026-07-08/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1783496159
+      ],
+      [
+        "Decision",
+        1783496160
+      ],
+      [
+        "Resolution",
+        1783498600
+      ]
+    ],
+    "chart": "charts/5b86553297c0d920a2bf.jpg",
+    "replay": "/?midnight=AUDUSD/2026-07-08/baseline&case=5b86553297c0d920a2bf&at=1783496160",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "78deb3b97976973b64cf",
+    "session": "AUDUSD/2026-07-22/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1784704499
+      ],
+      [
+        "Decision",
+        1784704680
+      ],
+      [
+        "Resolution",
+        1784710801
+      ]
+    ],
+    "chart": "charts/78deb3b97976973b64cf.jpg",
+    "replay": "/?midnight=AUDUSD/2026-07-22/baseline&case=78deb3b97976973b64cf&at=1784704680",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "4a805bfcd8f62fdcdccf",
+    "session": "AUDUSD/2026-08-31/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1788156539
+      ],
+      [
+        "Decision",
+        1788156540
+      ],
+      [
+        "Resolution",
+        1788156900
+      ]
+    ],
+    "chart": "charts/4a805bfcd8f62fdcdccf.jpg",
+    "replay": "/?midnight=AUDUSD/2026-08-31/baseline&case=4a805bfcd8f62fdcdccf&at=1788156540",
+    "state": "invalidated",
+    "reason": "ARM_EXTREME_BREACHED"
+  },
+  {
+    "id": "84677398a8a15a57be68",
+    "session": "AUDUSD/2026-08-31/baseline",
+    "branch": "short",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1788161039
+      ],
+      [
+        "Decision",
+        1788161040
+      ],
+      [
+        "Resolution",
+        1788161220
+      ]
+    ],
+    "chart": "charts/84677398a8a15a57be68.jpg",
+    "replay": "/?midnight=AUDUSD/2026-08-31/baseline&case=84677398a8a15a57be68&at=1788161040",
+    "state": "invalidated",
+    "reason": "ARM_EXTREME_BREACHED"
+  },
+  {
+    "id": "fdeb89a7b669805e1078",
+    "session": "AUDUSD/2026-08-31/strict",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1788156539
+      ],
+      [
+        "Decision",
+        1788156540
+      ],
+      [
+        "Resolution",
+        1788156540
+      ]
+    ],
+    "chart": "charts/fdeb89a7b669805e1078.jpg",
+    "replay": "/?midnight=AUDUSD/2026-08-31/strict&case=fdeb89a7b669805e1078&at=1788156540",
+    "state": "rejected",
+    "reason": "UNKNOWN_CALENDAR"
+  },
+  {
+    "id": "8ced98cd77f13e5d8f04",
+    "session": "AUDUSD/2026-08-31/strict",
+    "branch": "short",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1788161039
+      ],
+      [
+        "Decision",
+        1788161040
+      ],
+      [
+        "Resolution",
+        1788161040
+      ]
+    ],
+    "chart": "charts/8ced98cd77f13e5d8f04.jpg",
+    "replay": "/?midnight=AUDUSD/2026-08-31/strict&case=8ced98cd77f13e5d8f04&at=1788161040",
+    "state": "rejected",
+    "reason": "UNKNOWN_CALENDAR"
+  },
+  {
+    "id": "2654437e0fa6ca712213",
+    "session": "AUDUSD/2026-09-01/baseline",
+    "branch": "short",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1788250139
+      ],
+      [
+        "Decision",
+        1788249960
+      ],
+      [
+        "Resolution",
+        1788250320
+      ]
+    ],
+    "chart": "charts/2654437e0fa6ca712213.jpg",
+    "replay": "/?midnight=AUDUSD/2026-09-01/baseline&case=2654437e0fa6ca712213&at=1788249960",
+    "state": "rejected",
+    "reason": "NO_BOUND_3M_GAP"
+  },
+  {
+    "id": "b031b64bba469b6f7c38",
+    "session": "AUDUSD/2026-09-15/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1789456139
+      ],
+      [
+        "Decision",
+        1789455780
+      ],
+      [
+        "Resolution",
+        1789456140
+      ]
+    ],
+    "chart": "charts/b031b64bba469b6f7c38.jpg",
+    "replay": "/?midnight=AUDUSD/2026-09-15/baseline&case=b031b64bba469b6f7c38&at=1789455780",
+    "state": "rejected",
+    "reason": "VOLUME_NOT_ABOVE_MEDIAN"
+  },
+  {
+    "id": "4f242f7001569256d0fa",
+    "session": "AUDUSD/2026-09-22/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1790067059
+      ],
+      [
+        "Decision",
+        1790067240
+      ],
+      [
+        "Resolution",
+        1790067601
+      ]
+    ],
+    "chart": "charts/4f242f7001569256d0fa.jpg",
+    "replay": "/?midnight=AUDUSD/2026-09-22/baseline&case=4f242f7001569256d0fa&at=1790067240",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "f1a12f73375fdfb56d59",
+    "session": "AUDUSD/2026-09-28/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1790581679
+      ],
+      [
+        "Decision",
+        1790581860
+      ],
+      [
+        "Resolution",
+        1790586001
+      ]
+    ],
+    "chart": "charts/f1a12f73375fdfb56d59.jpg",
+    "replay": "/?midnight=AUDUSD/2026-09-28/baseline&case=f1a12f73375fdfb56d59&at=1790581860",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "8d6753383e08ceac0fe8",
+    "session": "AUDUSD/2026-10-07/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1791354959
+      ],
+      [
+        "Decision",
+        1791354960
+      ],
+      [
+        "Resolution",
+        1791357431
+      ]
+    ],
+    "chart": "charts/8d6753383e08ceac0fe8.jpg",
+    "replay": "/?midnight=AUDUSD/2026-10-07/baseline&case=8d6753383e08ceac0fe8&at=1791354960",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "bdbb479be1861a2ca045",
+    "session": "AUDUSD/2026-10-15/baseline",
+    "branch": "short",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1792045619
+      ],
+      [
+        "Decision",
+        1792045800
+      ],
+      [
+        "Resolution",
+        1792047460
+      ]
+    ],
+    "chart": "charts/bdbb479be1861a2ca045.jpg",
+    "replay": "/?midnight=AUDUSD/2026-10-15/baseline&case=bdbb479be1861a2ca045&at=1792045800",
+    "state": "closed",
+    "reason": "TARGET"
+  },
+  {
+    "id": "e7233c08710d171d0c97",
+    "session": "AUDUSD/2026-10-15/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1792049579
+      ],
+      [
+        "Decision",
+        1792049580
+      ],
+      [
+        "Resolution",
+        1792050662
+      ]
+    ],
+    "chart": "charts/e7233c08710d171d0c97.jpg",
+    "replay": "/?midnight=AUDUSD/2026-10-15/baseline&case=e7233c08710d171d0c97&at=1792049580",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "4924216f6f374f4f2d77",
+    "session": "AUDUSD/2026-10-26/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1792997639
+      ],
+      [
+        "Decision",
+        1792997640
+      ],
+      [
+        "Resolution",
+        1793005201
+      ]
+    ],
+    "chart": "charts/4924216f6f374f4f2d77.jpg",
+    "replay": "/?midnight=AUDUSD/2026-10-26/baseline&case=4924216f6f374f4f2d77&at=1792997640",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "ae35cdcd6d68d1ec0582",
+    "session": "AUDUSD/2026-11-06/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1793950919
+      ],
+      [
+        "Decision",
+        1793951100
+      ],
+      [
+        "Resolution",
+        1793959201
+      ]
+    ],
+    "chart": "charts/ae35cdcd6d68d1ec0582.jpg",
+    "replay": "/?midnight=AUDUSD/2026-11-06/baseline&case=ae35cdcd6d68d1ec0582&at=1793951100",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "edeaeeac4e28afa06358",
+    "session": "AUDUSD/2026-11-09/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1794212639
+      ],
+      [
+        "Decision",
+        1794212820
+      ],
+      [
+        "Resolution",
+        1794218400
+      ]
+    ],
+    "chart": "charts/edeaeeac4e28afa06358.jpg",
+    "replay": "/?midnight=AUDUSD/2026-11-09/baseline&case=edeaeeac4e28afa06358&at=1794212820",
+    "state": "unfilled",
+    "reason": "SESSION_END"
+  },
+  {
+    "id": "d262bc06cc088c52f043",
+    "session": "AUDUSD/2026-11-12/baseline",
+    "branch": "short",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1794472019
+      ],
+      [
+        "Decision",
+        1794472200
+      ],
+      [
+        "Resolution",
+        1794474263
+      ]
+    ],
+    "chart": "charts/d262bc06cc088c52f043.jpg",
+    "replay": "/?midnight=AUDUSD/2026-11-12/baseline&case=d262bc06cc088c52f043&at=1794472200",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "3464af16d70c7567316e",
+    "session": "AUDUSD/2026-11-12/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1794474179
+      ],
+      [
+        "Decision",
+        1794474360
+      ],
+      [
+        "Resolution",
+        1794477601
+      ]
+    ],
+    "chart": "charts/3464af16d70c7567316e.jpg",
+    "replay": "/?midnight=AUDUSD/2026-11-12/baseline&case=3464af16d70c7567316e&at=1794474360",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "d216163ab9c0ca57a51a",
+    "session": "AUDUSD/2026-11-16/baseline",
+    "branch": "short",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1794816719
+      ],
+      [
+        "Decision",
+        1794816900
+      ],
+      [
+        "Resolution",
+        1794819029
+      ]
+    ],
+    "chart": "charts/d216163ab9c0ca57a51a.jpg",
+    "replay": "/?midnight=AUDUSD/2026-11-16/baseline&case=d216163ab9c0ca57a51a&at=1794816900",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "83200eb2afa936ac6a48",
+    "session": "AUDUSD/2026-11-17/baseline",
+    "branch": "short",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1794902759
+      ],
+      [
+        "Decision",
+        1794902760
+      ],
+      [
+        "Resolution",
+        1794904112
+      ]
+    ],
+    "chart": "charts/83200eb2afa936ac6a48.jpg",
+    "replay": "/?midnight=AUDUSD/2026-11-17/baseline&case=83200eb2afa936ac6a48&at=1794902760",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "329ae3e86ca02b317e3e",
+    "session": "AUDUSD/2026-11-30/baseline",
+    "branch": "short",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1796027219
+      ],
+      [
+        "Decision",
+        1796027220
+      ],
+      [
+        "Resolution",
+        1796032800
+      ]
+    ],
+    "chart": "charts/329ae3e86ca02b317e3e.jpg",
+    "replay": "/?midnight=AUDUSD/2026-11-30/baseline&case=329ae3e86ca02b317e3e&at=1796027220",
+    "state": "unfilled",
+    "reason": "SESSION_END"
+  },
+  {
+    "id": "b8869cf009016d24f2d2",
+    "session": "GBPUSD/2025-12-08/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1765181159
+      ],
+      [
+        "Decision",
+        1765181160
+      ],
+      [
+        "Resolution",
+        1765182356
+      ]
+    ],
+    "chart": "charts/b8869cf009016d24f2d2.jpg",
+    "replay": "/?midnight=GBPUSD/2025-12-08/baseline&case=b8869cf009016d24f2d2&at=1765181160",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "ff12cf132505210cc5ab",
+    "session": "GBPUSD/2025-12-31/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1767168179
+      ],
+      [
+        "Decision",
+        1767168360
+      ],
+      [
+        "Resolution",
+        1767169538
+      ]
+    ],
+    "chart": "charts/ff12cf132505210cc5ab.jpg",
+    "replay": "/?midnight=GBPUSD/2025-12-31/baseline&case=ff12cf132505210cc5ab&at=1767168360",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "8f37f45cf907e32bffe8",
+    "session": "GBPUSD/2026-01-02/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1767344939
+      ],
+      [
+        "Decision",
+        1767345120
+      ],
+      [
+        "Resolution",
+        1767348001
+      ]
+    ],
+    "chart": "charts/8f37f45cf907e32bffe8.jpg",
+    "replay": "/?midnight=GBPUSD/2026-01-02/baseline&case=8f37f45cf907e32bffe8&at=1767345120",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "6a47bfd99bf48600d492",
+    "session": "GBPUSD/2026-01-05/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1767601079
+      ],
+      [
+        "Decision",
+        1767601080
+      ],
+      [
+        "Resolution",
+        1767607105
+      ]
+    ],
+    "chart": "charts/6a47bfd99bf48600d492.jpg",
+    "replay": "/?midnight=GBPUSD/2026-01-05/baseline&case=6a47bfd99bf48600d492&at=1767601080",
+    "state": "closed",
+    "reason": "TARGET"
+  },
+  {
+    "id": "45f60a61c9b05c5ddf1d",
+    "session": "GBPUSD/2026-01-09/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1767945599
+      ],
+      [
+        "Decision",
+        1767945780
+      ],
+      [
+        "Resolution",
+        1767947706
+      ]
+    ],
+    "chart": "charts/45f60a61c9b05c5ddf1d.jpg",
+    "replay": "/?midnight=GBPUSD/2026-01-09/baseline&case=45f60a61c9b05c5ddf1d&at=1767945780",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "4c2e66efaa8916ff2dbf",
+    "session": "GBPUSD/2026-01-29/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1769674319
+      ],
+      [
+        "Decision",
+        1769674500
+      ],
+      [
+        "Resolution",
+        1769676230
+      ]
+    ],
+    "chart": "charts/4c2e66efaa8916ff2dbf.jpg",
+    "replay": "/?midnight=GBPUSD/2026-01-29/baseline&case=4c2e66efaa8916ff2dbf&at=1769674500",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "9c5d9d5ea4533190cc02",
+    "session": "GBPUSD/2026-02-03/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1770103979
+      ],
+      [
+        "Decision",
+        1770104160
+      ],
+      [
+        "Resolution",
+        1770106794
+      ]
+    ],
+    "chart": "charts/9c5d9d5ea4533190cc02.jpg",
+    "replay": "/?midnight=GBPUSD/2026-02-03/baseline&case=9c5d9d5ea4533190cc02&at=1770104160",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "8ad7df59036d708c756b",
+    "session": "GBPUSD/2026-03-18/baseline",
+    "branch": "short",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1773818819
+      ],
+      [
+        "Decision",
+        1773818820
+      ],
+      [
+        "Resolution",
+        1773819954
+      ]
+    ],
+    "chart": "charts/8ad7df59036d708c756b.jpg",
+    "replay": "/?midnight=GBPUSD/2026-03-18/baseline&case=8ad7df59036d708c756b&at=1773818820",
+    "state": "closed",
+    "reason": "TARGET"
+  },
+  {
+    "id": "d81060836ce01cd5053b",
+    "session": "GBPUSD/2026-03-19/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1773900899
+      ],
+      [
+        "Decision",
+        1773900900
+      ],
+      [
+        "Resolution",
+        1773903706
+      ]
+    ],
+    "chart": "charts/d81060836ce01cd5053b.jpg",
+    "replay": "/?midnight=GBPUSD/2026-03-19/baseline&case=d81060836ce01cd5053b&at=1773900900",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "ae4669d8aea24c0e23ad",
+    "session": "GBPUSD/2026-03-24/baseline",
+    "branch": "short",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1774342259
+      ],
+      [
+        "Decision",
+        1774342440
+      ],
+      [
+        "Resolution",
+        1774342801
+      ]
+    ],
+    "chart": "charts/ae4669d8aea24c0e23ad.jpg",
+    "replay": "/?midnight=GBPUSD/2026-03-24/baseline&case=ae4669d8aea24c0e23ad&at=1774342440",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "9298ec2d103d0583efcd",
+    "session": "GBPUSD/2026-03-26/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1774508219
+      ],
+      [
+        "Decision",
+        1774508220
+      ],
+      [
+        "Resolution",
+        1774508858
+      ]
+    ],
+    "chart": "charts/9298ec2d103d0583efcd.jpg",
+    "replay": "/?midnight=GBPUSD/2026-03-26/baseline&case=9298ec2d103d0583efcd&at=1774508220",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "607db8a7150afb196d44",
+    "session": "GBPUSD/2026-04-09/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1775717999
+      ],
+      [
+        "Decision",
+        1775718180
+      ],
+      [
+        "Resolution",
+        1775719174
+      ]
+    ],
+    "chart": "charts/607db8a7150afb196d44.jpg",
+    "replay": "/?midnight=GBPUSD/2026-04-09/baseline&case=607db8a7150afb196d44&at=1775718180",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "ce46f6b42ca4c70ea398",
+    "session": "GBPUSD/2026-04-09/baseline",
+    "branch": "short",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1775719259
+      ],
+      [
+        "Decision",
+        1775719260
+      ],
+      [
+        "Resolution",
+        1775724764
+      ]
+    ],
+    "chart": "charts/ce46f6b42ca4c70ea398.jpg",
+    "replay": "/?midnight=GBPUSD/2026-04-09/baseline&case=ce46f6b42ca4c70ea398&at=1775719260",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "4af84f964343ec8599ea",
+    "session": "GBPUSD/2026-04-20/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1776667319
+      ],
+      [
+        "Decision",
+        1776667500
+      ],
+      [
+        "Resolution",
+        1776675601
+      ]
+    ],
+    "chart": "charts/4af84f964343ec8599ea.jpg",
+    "replay": "/?midnight=GBPUSD/2026-04-20/baseline&case=4af84f964343ec8599ea&at=1776667500",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "55960fcd924e705fb117",
+    "session": "GBPUSD/2026-05-12/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1778574239
+      ],
+      [
+        "Decision",
+        1778574240
+      ],
+      [
+        "Resolution",
+        1778576401
+      ]
+    ],
+    "chart": "charts/55960fcd924e705fb117.jpg",
+    "replay": "/?midnight=GBPUSD/2026-05-12/baseline&case=55960fcd924e705fb117&at=1778574240",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "f60075b11c4abd0bc9df",
+    "session": "GBPUSD/2026-05-14/baseline",
+    "branch": "short",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1778745419
+      ],
+      [
+        "Decision",
+        1778745600
+      ],
+      [
+        "Resolution",
+        1778747431
+      ]
+    ],
+    "chart": "charts/f60075b11c4abd0bc9df.jpg",
+    "replay": "/?midnight=GBPUSD/2026-05-14/baseline&case=f60075b11c4abd0bc9df&at=1778745600",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "406c5298f6be89c732e0",
+    "session": "GBPUSD/2026-05-15/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1778825339
+      ],
+      [
+        "Decision",
+        1778825340
+      ],
+      [
+        "Resolution",
+        1778826249
+      ]
+    ],
+    "chart": "charts/406c5298f6be89c732e0.jpg",
+    "replay": "/?midnight=GBPUSD/2026-05-15/baseline&case=406c5298f6be89c732e0&at=1778825340",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "c894426478ab219a34e5",
+    "session": "GBPUSD/2026-05-19/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1779176879
+      ],
+      [
+        "Decision",
+        1779177060
+      ],
+      [
+        "Resolution",
+        1779180781
+      ]
+    ],
+    "chart": "charts/c894426478ab219a34e5.jpg",
+    "replay": "/?midnight=GBPUSD/2026-05-19/baseline&case=c894426478ab219a34e5&at=1779177060",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "0090431aa05c4074cf95",
+    "session": "GBPUSD/2026-05-20/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1779257879
+      ],
+      [
+        "Decision",
+        1779258060
+      ],
+      [
+        "Resolution",
+        1779265273
+      ]
+    ],
+    "chart": "charts/0090431aa05c4074cf95.jpg",
+    "replay": "/?midnight=GBPUSD/2026-05-20/baseline&case=0090431aa05c4074cf95&at=1779258060",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "87f3527ffe1d3a34ae36",
+    "session": "GBPUSD/2026-05-21/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1779351119
+      ],
+      [
+        "Decision",
+        1779351300
+      ],
+      [
+        "Resolution",
+        1779354001
+      ]
+    ],
+    "chart": "charts/87f3527ffe1d3a34ae36.jpg",
+    "replay": "/?midnight=GBPUSD/2026-05-21/baseline&case=87f3527ffe1d3a34ae36&at=1779351300",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "0282cfc3a32314464176",
+    "session": "GBPUSD/2026-05-26/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1779776819
+      ],
+      [
+        "Decision",
+        1779776820
+      ],
+      [
+        "Resolution",
+        1779779040
+      ]
+    ],
+    "chart": "charts/0282cfc3a32314464176.jpg",
+    "replay": "/?midnight=GBPUSD/2026-05-26/baseline&case=0282cfc3a32314464176&at=1779776820",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "4697798064b568e4d124",
+    "session": "GBPUSD/2026-06-03/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1780472159
+      ],
+      [
+        "Decision",
+        1780472340
+      ],
+      [
+        "Resolution",
+        1780477201
+      ]
+    ],
+    "chart": "charts/4697798064b568e4d124.jpg",
+    "replay": "/?midnight=GBPUSD/2026-06-03/baseline&case=4697798064b568e4d124&at=1780472340",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "bc1a8baf02c9486fe244",
+    "session": "GBPUSD/2026-06-08/baseline",
+    "branch": "short",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1780900559
+      ],
+      [
+        "Decision",
+        1780900560
+      ],
+      [
+        "Resolution",
+        1780902229
+      ]
+    ],
+    "chart": "charts/bc1a8baf02c9486fe244.jpg",
+    "replay": "/?midnight=GBPUSD/2026-06-08/baseline&case=bc1a8baf02c9486fe244&at=1780900560",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "77575b0fc875b91fa8e2",
+    "session": "GBPUSD/2026-06-12/baseline",
+    "branch": "long",
+    "split": "reference",
+    "stages": [
+      [
+        "Before confirmation",
+        1781252279
+      ],
+      [
+        "Decision",
+        1781252460
+      ],
+      [
+        "Resolution",
+        1781254801
+      ]
+    ],
+    "chart": "charts/77575b0fc875b91fa8e2.jpg",
+    "replay": "/?midnight=GBPUSD/2026-06-12/baseline&case=77575b0fc875b91fa8e2&at=1781252460",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "fd96f38cd04e766134ca",
+    "session": "GBPUSD/2026-06-15/baseline",
+    "branch": "short",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1781508779
+      ],
+      [
+        "Decision",
+        1781508960
+      ],
+      [
+        "Resolution",
+        1781514005
+      ]
+    ],
+    "chart": "charts/fd96f38cd04e766134ca.jpg",
+    "replay": "/?midnight=GBPUSD/2026-06-15/baseline&case=fd96f38cd04e766134ca&at=1781508960",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "e371dc77bb31d3410aff",
+    "session": "GBPUSD/2026-06-18/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1781762759
+      ],
+      [
+        "Decision",
+        1781762760
+      ],
+      [
+        "Resolution",
+        1781764172
+      ]
+    ],
+    "chart": "charts/e371dc77bb31d3410aff.jpg",
+    "replay": "/?midnight=GBPUSD/2026-06-18/baseline&case=e371dc77bb31d3410aff&at=1781762760",
+    "state": "closed",
+    "reason": "TARGET"
+  },
+  {
+    "id": "91b6cf4116e87ffe9cd7",
+    "session": "GBPUSD/2026-06-25/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1782371339
+      ],
+      [
+        "Decision",
+        1782371340
+      ],
+      [
+        "Resolution",
+        1782378001
+      ]
+    ],
+    "chart": "charts/91b6cf4116e87ffe9cd7.jpg",
+    "replay": "/?midnight=GBPUSD/2026-06-25/baseline&case=91b6cf4116e87ffe9cd7&at=1782371340",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "12ddad3adb814daf0198",
+    "session": "GBPUSD/2026-07-07/baseline",
+    "branch": "short",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1783404719
+      ],
+      [
+        "Decision",
+        1783404900
+      ],
+      [
+        "Resolution",
+        1783411973
+      ]
+    ],
+    "chart": "charts/12ddad3adb814daf0198.jpg",
+    "replay": "/?midnight=GBPUSD/2026-07-07/baseline&case=12ddad3adb814daf0198&at=1783404900",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "9914c65e1d21e32a9788",
+    "session": "GBPUSD/2026-07-10/baseline",
+    "branch": "short",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1783670399
+      ],
+      [
+        "Decision",
+        1783670400
+      ],
+      [
+        "Resolution",
+        1783674001
+      ]
+    ],
+    "chart": "charts/9914c65e1d21e32a9788.jpg",
+    "replay": "/?midnight=GBPUSD/2026-07-10/baseline&case=9914c65e1d21e32a9788&at=1783670400",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "c34c96cc1792dc2e8ef4",
+    "session": "GBPUSD/2026-07-14/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1784014739
+      ],
+      [
+        "Decision",
+        1784014920
+      ],
+      [
+        "Resolution",
+        1784018429
+      ]
+    ],
+    "chart": "charts/c34c96cc1792dc2e8ef4.jpg",
+    "replay": "/?midnight=GBPUSD/2026-07-14/baseline&case=c34c96cc1792dc2e8ef4&at=1784014920",
+    "state": "closed",
+    "reason": "TARGET"
+  },
+  {
+    "id": "fcca6cfd83f3ee1ea9aa",
+    "session": "GBPUSD/2026-07-15/baseline",
+    "branch": "short",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1784105279
+      ],
+      [
+        "Decision",
+        1784105460
+      ],
+      [
+        "Resolution",
+        1784106001
+      ]
+    ],
+    "chart": "charts/fcca6cfd83f3ee1ea9aa.jpg",
+    "replay": "/?midnight=GBPUSD/2026-07-15/baseline&case=fcca6cfd83f3ee1ea9aa&at=1784105460",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "d6f78dfa79f4fcf84f2f",
+    "session": "GBPUSD/2026-07-20/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1784531159
+      ],
+      [
+        "Decision",
+        1784531160
+      ],
+      [
+        "Resolution",
+        1784533117
+      ]
+    ],
+    "chart": "charts/d6f78dfa79f4fcf84f2f.jpg",
+    "replay": "/?midnight=GBPUSD/2026-07-20/baseline&case=d6f78dfa79f4fcf84f2f&at=1784531160",
+    "state": "closed",
+    "reason": "TARGET"
+  },
+  {
+    "id": "15655ba3c77739626c0e",
+    "session": "GBPUSD/2026-08-24/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1787554259
+      ],
+      [
+        "Decision",
+        1787554440
+      ],
+      [
+        "Resolution",
+        1787557417
+      ]
+    ],
+    "chart": "charts/15655ba3c77739626c0e.jpg",
+    "replay": "/?midnight=GBPUSD/2026-08-24/baseline&case=15655ba3c77739626c0e&at=1787554440",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "f90aca16958eeb0f7770",
+    "session": "GBPUSD/2026-08-25/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1787638319
+      ],
+      [
+        "Decision",
+        1787638500
+      ],
+      [
+        "Resolution",
+        1787641276
+      ]
+    ],
+    "chart": "charts/f90aca16958eeb0f7770.jpg",
+    "replay": "/?midnight=GBPUSD/2026-08-25/baseline&case=f90aca16958eeb0f7770&at=1787638500",
+    "state": "closed",
+    "reason": "TARGET"
+  },
+  {
+    "id": "ed3e887cc5e04610186d",
+    "session": "GBPUSD/2026-08-26/baseline",
+    "branch": "long",
+    "split": "development",
+    "stages": [
+      [
+        "Before confirmation",
+        1787727599
+      ],
+      [
+        "Decision",
+        1787727600
+      ],
+      [
+        "Resolution",
+        1787734801
+      ]
+    ],
+    "chart": "charts/ed3e887cc5e04610186d.jpg",
+    "replay": "/?midnight=GBPUSD/2026-08-26/baseline&case=ed3e887cc5e04610186d&at=1787727600",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "3f5ed67e6582ca2ee1ba",
+    "session": "GBPUSD/2026-08-31/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1788159419
+      ],
+      [
+        "Decision",
+        1788159420
+      ],
+      [
+        "Resolution",
+        1788160140
+      ]
+    ],
+    "chart": "charts/3f5ed67e6582ca2ee1ba.jpg",
+    "replay": "/?midnight=GBPUSD/2026-08-31/baseline&case=3f5ed67e6582ca2ee1ba&at=1788159420",
+    "state": "invalidated",
+    "reason": "ARM_EXTREME_BREACHED"
+  },
+  {
+    "id": "ed0c36b7d7224bc03316",
+    "session": "GBPUSD/2026-08-31/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1788163379
+      ],
+      [
+        "Decision",
+        1788163560
+      ],
+      [
+        "Resolution",
+        1788166801
+      ]
+    ],
+    "chart": "charts/ed0c36b7d7224bc03316.jpg",
+    "replay": "/?midnight=GBPUSD/2026-08-31/baseline&case=ed0c36b7d7224bc03316&at=1788163560",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "ab4d64e5783435d01789",
+    "session": "GBPUSD/2026-08-31/strict",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1788159419
+      ],
+      [
+        "Decision",
+        1788159420
+      ],
+      [
+        "Resolution",
+        1788159420
+      ]
+    ],
+    "chart": "charts/ab4d64e5783435d01789.jpg",
+    "replay": "/?midnight=GBPUSD/2026-08-31/strict&case=ab4d64e5783435d01789&at=1788159420",
+    "state": "rejected",
+    "reason": "UNKNOWN_CALENDAR"
+  },
+  {
+    "id": "54d3d2fb886693e3a0e1",
+    "session": "GBPUSD/2026-09-01/baseline",
+    "branch": "short",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1788245279
+      ],
+      [
+        "Decision",
+        1788245280
+      ],
+      [
+        "Resolution",
+        1788246180
+      ]
+    ],
+    "chart": "charts/54d3d2fb886693e3a0e1.jpg",
+    "replay": "/?midnight=GBPUSD/2026-09-01/baseline&case=54d3d2fb886693e3a0e1&at=1788245280",
+    "state": "invalidated",
+    "reason": "ARM_EXTREME_BREACHED"
+  },
+  {
+    "id": "6886aa52f82fd141219e",
+    "session": "GBPUSD/2026-09-01/baseline",
+    "branch": "short",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1788249059
+      ],
+      [
+        "Decision",
+        1788248880
+      ],
+      [
+        "Resolution",
+        1788249240
+      ]
+    ],
+    "chart": "charts/6886aa52f82fd141219e.jpg",
+    "replay": "/?midnight=GBPUSD/2026-09-01/baseline&case=6886aa52f82fd141219e&at=1788248880",
+    "state": "rejected",
+    "reason": "NO_BOUND_3M_GAP"
+  },
+  {
+    "id": "d2d9c5c0abdf29ef6297",
+    "session": "GBPUSD/2026-09-01/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1788252119
+      ],
+      [
+        "Decision",
+        1788250320
+      ],
+      [
+        "Resolution",
+        1788252120
+      ]
+    ],
+    "chart": "charts/d2d9c5c0abdf29ef6297.jpg",
+    "replay": "/?midnight=GBPUSD/2026-09-01/baseline&case=d2d9c5c0abdf29ef6297&at=1788250320",
+    "state": "rejected",
+    "reason": "VOLUME_NOT_ABOVE_MEDIAN"
+  },
+  {
+    "id": "90a496416c96bf0e17f8",
+    "session": "GBPUSD/2026-09-01/strict",
+    "branch": "short",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1788245279
+      ],
+      [
+        "Decision",
+        1788245280
+      ],
+      [
+        "Resolution",
+        1788245280
+      ]
+    ],
+    "chart": "charts/90a496416c96bf0e17f8.jpg",
+    "replay": "/?midnight=GBPUSD/2026-09-01/strict&case=90a496416c96bf0e17f8&at=1788245280",
+    "state": "rejected",
+    "reason": "UNKNOWN_CALENDAR"
+  },
+  {
+    "id": "05281d91f9a28b687dc6",
+    "session": "GBPUSD/2026-09-02/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1788334379
+      ],
+      [
+        "Decision",
+        1788334560
+      ],
+      [
+        "Resolution",
+        1788339601
+      ]
+    ],
+    "chart": "charts/05281d91f9a28b687dc6.jpg",
+    "replay": "/?midnight=GBPUSD/2026-09-02/baseline&case=05281d91f9a28b687dc6&at=1788334560",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "d2dabecee12a7e07a6b0",
+    "session": "GBPUSD/2026-09-03/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1788417719
+      ],
+      [
+        "Decision",
+        1788417900
+      ],
+      [
+        "Resolution",
+        1788426001
+      ]
+    ],
+    "chart": "charts/d2dabecee12a7e07a6b0.jpg",
+    "replay": "/?midnight=GBPUSD/2026-09-03/baseline&case=d2dabecee12a7e07a6b0&at=1788417900",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "0a4850d65bd334e3e265",
+    "session": "GBPUSD/2026-09-08/baseline",
+    "branch": "short",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1788852239
+      ],
+      [
+        "Decision",
+        1788852420
+      ],
+      [
+        "Resolution",
+        1788858001
+      ]
+    ],
+    "chart": "charts/0a4850d65bd334e3e265.jpg",
+    "replay": "/?midnight=GBPUSD/2026-09-08/baseline&case=0a4850d65bd334e3e265&at=1788852420",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "6a72c51b2ff763f30248",
+    "session": "GBPUSD/2026-09-21/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1789972019
+      ],
+      [
+        "Decision",
+        1789972020
+      ],
+      [
+        "Resolution",
+        1789974070
+      ]
+    ],
+    "chart": "charts/6a72c51b2ff763f30248.jpg",
+    "replay": "/?midnight=GBPUSD/2026-09-21/baseline&case=6a72c51b2ff763f30248&at=1789972020",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "ddea347ae939a758060c",
+    "session": "GBPUSD/2026-09-23/baseline",
+    "branch": "short",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1790143919
+      ],
+      [
+        "Decision",
+        1790143920
+      ],
+      [
+        "Resolution",
+        1790145406
+      ]
+    ],
+    "chart": "charts/ddea347ae939a758060c.jpg",
+    "replay": "/?midnight=GBPUSD/2026-09-23/baseline&case=ddea347ae939a758060c&at=1790143920",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "dc3e5bd372348572fbbd",
+    "session": "GBPUSD/2026-09-24/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1790230319
+      ],
+      [
+        "Decision",
+        1790230500
+      ],
+      [
+        "Resolution",
+        1790240101
+      ]
+    ],
+    "chart": "charts/dc3e5bd372348572fbbd.jpg",
+    "replay": "/?midnight=GBPUSD/2026-09-24/baseline&case=dc3e5bd372348572fbbd&at=1790230500",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "28fe9ee19804c6701723",
+    "session": "GBPUSD/2026-09-29/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1790670239
+      ],
+      [
+        "Decision",
+        1790670240
+      ],
+      [
+        "Resolution",
+        1790672401
+      ]
+    ],
+    "chart": "charts/28fe9ee19804c6701723.jpg",
+    "replay": "/?midnight=GBPUSD/2026-09-29/baseline&case=28fe9ee19804c6701723&at=1790670240",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "e3f6220ed4d4da208878",
+    "session": "GBPUSD/2026-10-09/baseline",
+    "branch": "short",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1791527939
+      ],
+      [
+        "Decision",
+        1791527940
+      ],
+      [
+        "Resolution",
+        1791529385
+      ]
+    ],
+    "chart": "charts/e3f6220ed4d4da208878.jpg",
+    "replay": "/?midnight=GBPUSD/2026-10-09/baseline&case=e3f6220ed4d4da208878&at=1791527940",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "f59cada50c9ca44b4c09",
+    "session": "GBPUSD/2026-10-19/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1792399319
+      ],
+      [
+        "Decision",
+        1792399320
+      ],
+      [
+        "Resolution",
+        1792400400
+      ]
+    ],
+    "chart": "charts/f59cada50c9ca44b4c09.jpg",
+    "replay": "/?midnight=GBPUSD/2026-10-19/baseline&case=f59cada50c9ca44b4c09&at=1792399320",
+    "state": "unfilled",
+    "reason": "SESSION_END"
+  },
+  {
+    "id": "ece50d38a83fd6d5d513",
+    "session": "GBPUSD/2026-10-26/baseline",
+    "branch": "short",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1792998539
+      ],
+      [
+        "Decision",
+        1792998720
+      ],
+      [
+        "Resolution",
+        1792999585
+      ]
+    ],
+    "chart": "charts/ece50d38a83fd6d5d513.jpg",
+    "replay": "/?midnight=GBPUSD/2026-10-26/baseline&case=ece50d38a83fd6d5d513&at=1792998720",
+    "state": "closed",
+    "reason": "TARGET"
+  },
+  {
+    "id": "d9e025c194d01cee84c6",
+    "session": "GBPUSD/2026-10-26/baseline",
+    "branch": "short",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1793001959
+      ],
+      [
+        "Decision",
+        1793001960
+      ],
+      [
+        "Resolution",
+        1793005201
+      ]
+    ],
+    "chart": "charts/d9e025c194d01cee84c6.jpg",
+    "replay": "/?midnight=GBPUSD/2026-10-26/baseline&case=d9e025c194d01cee84c6&at=1793001960",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "67134db73afaea4d7a25",
+    "session": "GBPUSD/2026-10-29/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1793257739
+      ],
+      [
+        "Decision",
+        1793257740
+      ],
+      [
+        "Resolution",
+        1793260921
+      ]
+    ],
+    "chart": "charts/67134db73afaea4d7a25.jpg",
+    "replay": "/?midnight=GBPUSD/2026-10-29/baseline&case=67134db73afaea4d7a25&at=1793257740",
+    "state": "closed",
+    "reason": "TARGET"
+  },
+  {
+    "id": "80390768c3e6a4203f4f",
+    "session": "GBPUSD/2026-11-05/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1793866319
+      ],
+      [
+        "Decision",
+        1793866320
+      ],
+      [
+        "Resolution",
+        1793871980
+      ]
+    ],
+    "chart": "charts/80390768c3e6a4203f4f.jpg",
+    "replay": "/?midnight=GBPUSD/2026-11-05/baseline&case=80390768c3e6a4203f4f&at=1793866320",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "924768bdc8a5527e19af",
+    "session": "GBPUSD/2026-11-12/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1794467159
+      ],
+      [
+        "Decision",
+        1794467160
+      ],
+      [
+        "Resolution",
+        1794477601
+      ]
+    ],
+    "chart": "charts/924768bdc8a5527e19af.jpg",
+    "replay": "/?midnight=GBPUSD/2026-11-12/baseline&case=924768bdc8a5527e19af&at=1794467160",
+    "state": "closed",
+    "reason": "TIME_EXIT"
+  },
+  {
+    "id": "35fd6653109f3d938d3f",
+    "session": "GBPUSD/2026-11-16/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1794818699
+      ],
+      [
+        "Decision",
+        1794818700
+      ],
+      [
+        "Resolution",
+        1794821423
+      ]
+    ],
+    "chart": "charts/35fd6653109f3d938d3f.jpg",
+    "replay": "/?midnight=GBPUSD/2026-11-16/baseline&case=35fd6653109f3d938d3f&at=1794818700",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "432551fe4565df0886c8",
+    "session": "GBPUSD/2026-11-17/baseline",
+    "branch": "long",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1794899159
+      ],
+      [
+        "Decision",
+        1794899160
+      ],
+      [
+        "Resolution",
+        1794902110
+      ]
+    ],
+    "chart": "charts/432551fe4565df0886c8.jpg",
+    "replay": "/?midnight=GBPUSD/2026-11-17/baseline&case=432551fe4565df0886c8&at=1794899160",
+    "state": "closed",
+    "reason": "STOP"
+  },
+  {
+    "id": "1e361beb50b2aeac3fc5",
+    "session": "GBPUSD/2026-11-18/baseline",
+    "branch": "short",
+    "split": "holdout",
+    "stages": [
+      [
+        "Before confirmation",
+        1794989159
+      ],
+      [
+        "Decision",
+        1794989340
+      ],
+      [
+        "Resolution",
+        1794991891
+      ]
+    ],
+    "chart": "charts/1e361beb50b2aeac3fc5.jpg",
+    "replay": "/?midnight=GBPUSD/2026-11-18/baseline&case=1e361beb50b2aeac3fc5&at=1794989340",
+    "state": "closed",
+    "reason": "TARGET"
+  },
+  {
+    "id": "AUDUSD-2026-06-12-baseline",
+    "session": "AUDUSD/2026-06-12/baseline",
+    "branch": null,
+    "split": "reference",
+    "stages": [
+      [
+        "Session open",
+        1781244000
+      ],
+      [
+        "Mid-session",
+        1781249400
+      ],
+      [
+        "Session end",
+        1781254800
+      ]
+    ],
+    "chart": "charts/AUDUSD-2026-06-12-baseline.jpg",
+    "replay": "/?midnight=AUDUSD/2026-06-12/baseline&at=1781254800",
+    "state": "session",
+    "reason": null
+  },
+  {
+    "id": "AUDUSD-2026-06-12-strict",
+    "session": "AUDUSD/2026-06-12/strict",
+    "branch": null,
+    "split": "reference",
+    "stages": [
+      [
+        "Session open",
+        1781244000
+      ],
+      [
+        "Mid-session",
+        1781249400
+      ],
+      [
+        "Session end",
+        1781254800
+      ]
+    ],
+    "chart": "charts/AUDUSD-2026-06-12-strict.jpg",
+    "replay": "/?midnight=AUDUSD/2026-06-12/strict&at=1781254800",
+    "state": "session",
+    "reason": null
+  },
+  {
+    "id": "AUDUSD-baseline-no-setup",
+    "session": "AUDUSD/2026-09-07/baseline",
+    "branch": null,
+    "split": "holdout",
+    "stages": [
+      [
+        "Session open",
+        1788760800
+      ],
+      [
+        "Mid-session",
+        1788766200
+      ],
+      [
+        "Session end",
+        1788771600
+      ]
+    ],
+    "chart": "charts/AUDUSD-baseline-no-setup.jpg",
+    "replay": "/?midnight=AUDUSD/2026-09-07/baseline&at=1788771600",
+    "state": "session",
+    "reason": null
+  },
+  {
+    "id": "AUDUSD-strict-no-setup",
+    "session": "AUDUSD/2026-09-07/strict",
+    "branch": null,
+    "split": "holdout",
+    "stages": [
+      [
+        "Session open",
+        1788760800
+      ],
+      [
+        "Mid-session",
+        1788766200
+      ],
+      [
+        "Session end",
+        1788771600
+      ]
+    ],
+    "chart": "charts/AUDUSD-strict-no-setup.jpg",
+    "replay": "/?midnight=AUDUSD/2026-09-07/strict&at=1788771600",
+    "state": "session",
+    "reason": null
+  },
+  {
+    "id": "GBPUSD-2026-06-12-baseline",
+    "session": "GBPUSD/2026-06-12/baseline",
+    "branch": null,
+    "split": "reference",
+    "stages": [
+      [
+        "Session open",
+        1781244000
+      ],
+      [
+        "Mid-session",
+        1781249400
+      ],
+      [
+        "Session end",
+        1781254800
+      ]
+    ],
+    "chart": "charts/GBPUSD-2026-06-12-baseline.jpg",
+    "replay": "/?midnight=GBPUSD/2026-06-12/baseline&at=1781254800",
+    "state": "session",
+    "reason": null
+  },
+  {
+    "id": "GBPUSD-2026-06-12-strict",
+    "session": "GBPUSD/2026-06-12/strict",
+    "branch": null,
+    "split": "reference",
+    "stages": [
+      [
+        "Session open",
+        1781244000
+      ],
+      [
+        "Mid-session",
+        1781249400
+      ],
+      [
+        "Session end",
+        1781254800
+      ]
+    ],
+    "chart": "charts/GBPUSD-2026-06-12-strict.jpg",
+    "replay": "/?midnight=GBPUSD/2026-06-12/strict&at=1781254800",
+    "state": "session",
+    "reason": null
+  },
+  {
+    "id": "GBPUSD-baseline-no-setup",
+    "session": "GBPUSD/2026-09-07/baseline",
+    "branch": null,
+    "split": "holdout",
+    "stages": [
+      [
+        "Session open",
+        1788760800
+      ],
+      [
+        "Mid-session",
+        1788766200
+      ],
+      [
+        "Session end",
+        1788771600
+      ]
+    ],
+    "chart": "charts/GBPUSD-baseline-no-setup.jpg",
+    "replay": "/?midnight=GBPUSD/2026-09-07/baseline&at=1788771600",
+    "state": "session",
+    "reason": null
+  },
+  {
+    "id": "GBPUSD-strict-no-setup",
+    "session": "GBPUSD/2026-09-07/strict",
+    "branch": null,
+    "split": "holdout",
+    "stages": [
+      [
+        "Session open",
+        1788760800
+      ],
+      [
+        "Mid-session",
+        1788766200
+      ],
+      [
+        "Session end",
+        1788771600
+      ]
+    ],
+    "chart": "charts/GBPUSD-strict-no-setup.jpg",
+    "replay": "/?midnight=GBPUSD/2026-09-07/strict&at=1788771600",
+    "state": "session",
+    "reason": null
+  }
+]

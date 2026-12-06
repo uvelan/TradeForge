@@ -36,7 +36,7 @@ test('paper choice persists, rewind masks future evidence, and journal returns t
   expect(repeated.ok()).toBeTruthy();
   const receipt=await repeated.json();
   expect(receipt.replay).toBe(pair.replay);
-  await page.getByRole('button',{name:'Journal',exact:true}).first().click();
+  await page.getByRole('button',{name:'Learning Journal',exact:true}).first().click();
   await page.getByRole('link',{name:'Reopen decision candle'}).first().click();
   await expect(page.locator('.midnight-replay[data-ready=true]')).toHaveAttribute('data-cutoff',String(pair.decision));
   expect(seen).toEqual([]);

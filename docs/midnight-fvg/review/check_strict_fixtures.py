@@ -49,12 +49,12 @@ def main():
     check("exact_stop_and_rr_threshold","PASS",plan("long",10000,9805,{"swing_high":10300},cfg,2)[1])
     check("inadequate_target","INSUFFICIENT_REWARD",plan("long",10000,9805,{"swing_high":10299},cfg,2)[1])
     check("excessive_spread_fraction","SPREAD_RISK",plan("long",10000,9965,{"swing_high":10100},cfg,11)[1])
-    def run(rows,close=when+180):
+    def run(rows,close=when+180,variant="strict"):
         q=np.array(rows,dtype=np.int64)
         c=dict(id="fixture",decision=when,branch="long",symbol="GBPUSD",
                decision_quote=dict(ms=when*1000),plan=dict(entry=10000,stop=9990,target=10020,risk=10),
                entry_gap=dict(lo=9998,hi=10000),sweep=dict(extreme=9995),events=[dict(state="qualified",at=when)])
-        simulate([c],q,{},close,close+60,rules,cfg,cal)
+        simulate([c],q,{},close,close+60,rules,rules["variants"][variant],cal)
         assert c["plan"]["stop"]==9990
         return [(e["state"],e.get("reason")) for e in c["events"]]
     start=when*1000
@@ -62,7 +62,8 @@ def main():
     check("strict_pending_lost_5s_quote_gate",True,
           all(s!="filled" for s,r in run([[start+1,10007,10009],[start+6002,9998,10000],[start+6100,9988,9990]])))
     check("stop_never_widened",("closed","STOP"),run([[start+1,9999,10000],[start+5,9989,9990]])[-1])
-    check("60s_gap_censors",("unresolved","QUOTE_GAP"),run([[start+1,10006,10007],[start+60002,9999,10000]])[-1])
+    check("strict_5s_expiry_precedes_60s_gap",("unfilled","STALE_QUOTE"),run([[start+1,10006,10007],[start+60002,9999,10000]])[-1])
+    check("baseline_60s_gap_censors",("unresolved","QUOTE_GAP"),run([[start+1,10006,10007],[start+60002,9999,10000]],variant="baseline")[-1])
     check("end_boundary_order",("unfilled","SESSION_END"),run([[start+1,9999,10000]],when)[-1])
     a.out.write_text(json.dumps(results,indent=2)+"\n",encoding="utf-8",newline="\n")
     print([r for r in results if r["verdict"]=="fail"],len(results))

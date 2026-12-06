@@ -47,15 +47,18 @@ try{
       const plot=page.locator('.midnight-plot');
       await plot.locator('canvas').first().waitFor();
       await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
-      captures.push({label,image:'data:image/jpeg;base64,'+(await plot.screenshot({type:'jpeg',quality:78})).toString('base64')});
+      const plan=c.plan?.target && t>=decision ? ['Entry '+(c.plan.entry/1e5).toFixed(5),'Stop '+(c.plan.stop/1e5).toFixed(5),'Target '+(c.plan.target/1e5).toFixed(5)].join('   ·   ') : '';
+      const verdict=label==='Resolution'&&last ? [last.state,last.reason,last.net_R!=null?last.net_R.toFixed(3)+'R':''].filter(Boolean).join(' · ') : '';
+      captures.push({label,caption:[plan,verdict].filter(Boolean).join('   |   '),image:'data:image/jpeg;base64,'+(await plot.screenshot({type:'jpeg',quality:78})).toString('base64')});
     }
     const img=await sheet.evaluate(async({captures,title})=>{
-      const canvas=document.createElement('canvas');canvas.width=910;canvas.height=3*520;
+      const canvas=document.createElement('canvas');canvas.width=910;canvas.height=3*548;
       const g=canvas.getContext('2d');g.fillStyle='#101923';g.fillRect(0,0,canvas.width,canvas.height);
       for(const [i,p] of captures.entries()){
         const image=new Image();image.src=p.image;await image.decode();
-        g.fillStyle='#e3eaf3';g.font='bold 17px sans-serif';g.fillText(title+'  ·  '+p.label,14,i*520+23);
-        g.drawImage(image,0,i*520+30,910,482);
+        g.fillStyle='#e3eaf3';g.font='bold 17px sans-serif';g.fillText(title+'  ·  '+p.label,14,i*548+23);
+        g.drawImage(image,0,i*548+30,910,482);
+        g.font='15px sans-serif';g.fillText(p.caption,14,i*548+535);
       }
       return canvas.toDataURL('image/jpeg',0.76).split(',')[1];
     },{captures,title:c.symbol+'  '+c.day+'  '+c.variant});

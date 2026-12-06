@@ -14,6 +14,12 @@ type Case={id:string;branch:string;arm:number;decision?:number;zone?:Zone;entry_
   operator?:{kind:string;journal_id:string;plan?:Plan};operator_events?:Event[]};
 type Frame={start:number;end:number;cutoff:number;candles:Candle[];cases:Case[];coverage:{midnight:number|null;first_missing:number|null;zones:Zone[]};
   feed:string;partition:string;availability:string;calendar:string};
+// Owner-provided drawings for post-session comparison only. Never sent to the evaluator.
+const referenceMarks=[
+  {label:'FP Markets · GBP short',pair:'GBPUSD',levels:[134059,134108,133961]},
+  {label:'OANDA · AUD short',pair:'AUDUSD',levels:[70360,70400,70280]},
+  {label:'OANDA · AUD reversal long',pair:'AUDUSD',levels:[70252,70212,70355]},
+];
 const price=(n:number)=>(n/100000).toFixed(5);
 function clock(t:number,zone:string){return new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(t*1000);}
 export function MidnightJournalLink({value}:{value:string}){
@@ -27,6 +33,7 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
   const [at,setAt]=useState<number|undefined>(Number(initial.get('at'))||undefined);
   const [selected,setSelected]=useState(initial.get('case')??'');
   const [tf,setTf]=useState(initial.get('tf')==='15'?'15':'3');
+  const [reference,setReference]=useState('');
   const [show,setShow]=useState(true),[revision,refresh]=useState(0);
   const [loaded,setLoaded]=useState<{key:string;data?:Frame;error?:string}>();
   const [actionError,setActionError]=useState(''),[saving,setSaving]=useState(false);
@@ -49,7 +56,7 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
     if(selected)url.searchParams.set('case',selected);else url.searchParams.delete('case');
     url.searchParams.set('tf',tf);history.replaceState(null,'',url);
   },[pair,day,variant,at,selected,tf]);
-  function reset(){setAt(undefined);setSelected('');setManual(null);setActionError('');}
+  function reset(){setReference('');setAt(undefined);setSelected('');setManual(null);setActionError('');}
   function move(t:number){setAt(t);setManual(null);setActionError('');}
   const levels:ChartLevel[]=[];
   function level(id:string,n:number|undefined,label:string,color:string){if(n!==undefined)levels.push({id,price:n/100000,label,color});}
@@ -58,6 +65,9 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
     level('pivot',c.swing.price,c.mss?'MSS · broken swing':'Frozen swing','#d5a6ff');
     if(c.plan?.target){level('entry',c.plan.entry,'Entry','#74baff');level('stop',c.plan.stop,'Stop','#ef8996');level('target',c.plan.target,'Target','#63ccb2');}
   }
+  const referenceAvailable=Boolean(frame&&day==='2026-06-12'&&frame.cutoff>=frame.end);
+  const mark=referenceAvailable?referenceMarks.find(x=>x.label===reference&&x.pair===pair):undefined;
+  mark?.levels.forEach((n,i)=>level('reference'+i,n,'Marked '+['entry','stop','target'][i],'#e9c378'));
   manual?.forEach((n,i)=>level('manual'+i,n,'Manual '+['entry','stop','target'][i],'#e9c378'));
   const drawings:Drawing[]=[];
   function drawing(id:string,kind:Drawing['kind'],label:string,color:string,anchors:{time:number;price:string}[]){
@@ -91,6 +101,8 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
     <div className="midnight-transport"><button aria-label="Previous candle" disabled={frame.cutoff<=frame.start+180} onClick={()=>move(Math.max(frame.start+180,frame.cutoff-Number(tf)*60))}>←</button>
       <input type="range" aria-label="Replay cutoff" min={frame.start+180} max={frame.end+60} step={1} value={frame.cutoff} onChange={e=>move(Number(e.target.value))}/>
       <button aria-label="Next candle" disabled={frame.cutoff>=frame.end+60} onClick={()=>move(Math.min(frame.end+60,frame.cutoff+Number(tf)*60))}>→</button></div>
+    {referenceAvailable&&<label>Post-session reference drawing<select aria-label="Post-session reference drawing" value={reference} onChange={e=>setReference(e.target.value)}><option value="">Choose a supplied plan</option>{referenceMarks.filter(x=>x.pair===pair).map(x=><option key={x.label}>{x.label}</option>)}</select></label>}
+    {mark&&<p>Manual reference · Entry {price(mark.levels[0])} · Stop {price(mark.levels[1])} · Target {price(mark.levels[2])} · {Number((Math.abs(mark.levels[2]-mark.levels[0])/Math.abs(mark.levels[0]-mark.levels[1])).toFixed(3))}R</p>}
     <small>{frame.feed} · bid candles · {frame.availability}</small></section>
     <aside className="midnight-evidence" aria-label="Decision evidence"><h2>Decision evidence</h2>
     {variant==='strict'&&<p>NO TRADE · Archived news coverage unavailable</p>}

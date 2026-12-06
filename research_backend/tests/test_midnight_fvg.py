@@ -1,6 +1,4 @@
 from datetime import UTC, date, datetime
-from pathlib import Path
-import json
 
 import numpy as np
 import pytest
@@ -102,3 +100,39 @@ def test_operator_plan_is_exact_and_pass_has_no_order():
     for body in (Action(case=c["id"],at=601,kind="paper"),Action(case=c["id"],at=600,kind="paper",levels=(100,100,110))):
         with pytest.raises(HTTPException):
             freeze(c,body,BASE)
+
+
+@pytest.mark.parametrize("break_close,tick_count,missing,expected",[
+    (10060,40,False,"armed"),             # Wick breaks 10065; close falls short.
+    (10130,10,False,"VOLUME_NOT_ABOVE_MEDIAN"),
+    (10130,40,True,"MISSING_MINUTE"),
+    (10130,40,False,"qualified"),
+])
+def test_independent_long_break_and_volume(break_close,tick_count,missing,expected):
+    day=date(2026,2,17)
+    start=stamp(day)
+    minutes={}
+    ticks=[]
+    for i in range(43):
+        price=10000 if i<30 else 10020 if i<35 else 10048
+        o,h,l,c=price,price+5,price-5,price+1
+        if i in (31,36):
+            h=10075 if i==31 else 10065
+        if i==40:
+            o,h,l,c=10050,10056,9980,10048
+        if i==41:
+            o,h,l,c=10049,10135,10048,break_close
+        if i==42:
+            o,h,l,c=(10130,10135,10100,10126) if break_close>10065 else (10058,10062,10057,10060)
+        for j in range(3):
+            t=start+i*180+j*60
+            if missing and i==41 and j==1:
+                continue
+            minutes[t]=Bar(t,o,h,l,c,tick_count if i==41 else 10) if j==0 else Bar(t,c,c,c,c,10)
+            ticks.append([t*1000,minutes[t].o,minutes[t].o+2])
+    candidates,_=detect("AUDUSD",day,minutes,np.array(ticks),None,BASE,RULES,"baseline",start+43*180)
+    c=next(c for c in candidates if c["arm"]==start+41*180 and c["branch"]=="long")
+    last=c["events"][-1]
+    assert last.get("reason",last["state"])==expected
+    if expected=="qualified":
+        assert c["entry_gap"]["known"]==c["decision"] and len(set(c["trigger_ids"]))==2
