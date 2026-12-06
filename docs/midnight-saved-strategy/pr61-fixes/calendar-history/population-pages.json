@@ -1,0 +1,123 @@
+{
+  "code_sha": "51ae9ba5cb1b927601dd3c2d01dc66a08041f482",
+  "configurations": {
+    "baseline-approved": {
+      "continuations": [
+        "be617f309a6af4fa829d3e68fadd7d38e17297ff5a2779e88f6bc74bd8093524",
+        "c88dd90e7581d5eb976a8a3034462ea71ee5d4c0db1ad021a569323b799d943c",
+        "43ad2989a1c2bea7da074f858603074a1e71cca0c053dccdbbc3f852c44db826",
+        "a53977e3605ad46dbd86a7ccfde994435ecd1f8e826b36aa54b1acdbe5c1b79d",
+        "f46f016301ad1ce8e5ef53b451894b7c3aad2c3e13bd2f3e6176553878494813"
+      ],
+      "duplicates": 0,
+      "extra": 0,
+      "last_cursor": null,
+      "missing": 0,
+      "page_sizes": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        22
+      ],
+      "sorted_ids_sha256": "0b83208f4352d78d2566d48b4695906e003f35d358fd47615300c67f0dcb21b6",
+      "strategy_id": "ST-1ce689d01dd6467d836c22ed322688b0",
+      "unique_ids": 522,
+      "version": 1
+    },
+    "baseline-control": {
+      "continuations": [
+        "b69dafd8c169ec016cb92b50dbded61840e13c19d18b8c4fa9d7c95deec6fab7",
+        "11ff56714a167fbbc140e1f9b6b8f45fef76370ab30fe4e71744958a064be98c",
+        "232ca791615446be93166961bdcde41c0d7fee980087530f043c184d8545bb14",
+        "7ff6b68f102c2f95a7c6a61a34c1895402939fe3bbb21a6dc62dffbdbb394120",
+        "4098048f47b86ca2f51b248a1fb483cdbf47df30ebce52adaf3bb521739af3c5"
+      ],
+      "duplicates": 0,
+      "extra": 0,
+      "last_cursor": null,
+      "missing": 0,
+      "page_sizes": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        22
+      ],
+      "sorted_ids_sha256": "17927ee5079a8077f9ab47acf3b3d45becdae35b4d16a2d7420d707f9a55343c",
+      "strategy_id": "ST-3570a7335ddc48e8bfe0fc5e3a4b19ad",
+      "unique_ids": 522,
+      "version": 1
+    },
+    "strict-approved": {
+      "continuations": [
+        "89d53562df6941c59f9a1cd4d3da79a171299c5d6ca4bb56c4d47c3ffdaf5872",
+        "749c8617f4e0c7d52d98a54816cda5b3dda46ea4e1ea3053938fac4c74d017c9",
+        "0ba5fdf71b702f9e9b6ca23c29dbf2433c5592b21401b1ebf41075659acba39e",
+        "ddb47e623577229c56cc0a44c87213ed49d734c658109baff9606b08c0cfedcb",
+        "324eb5c6aafa2e87472e853745cdc485bb44b46a868bf2972bad113aa873425d"
+      ],
+      "duplicates": 0,
+      "extra": 0,
+      "last_cursor": null,
+      "missing": 0,
+      "page_sizes": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        22
+      ],
+      "sorted_ids_sha256": "8a1a174cf6d5271a0fe84f0bf4c11f61c5589e204b0e4644153bdbe42d498524",
+      "strategy_id": "ST-9878286eb12b47da84d60ce152b2534b",
+      "unique_ids": 522,
+      "version": 1
+    },
+    "strict-control": {
+      "continuations": [
+        "818de7d5d7202166d714e33d814e6fc0311db887a2be0f848776fc19fac97dd1",
+        "d9c62bcfbe075fc4fc8ed2ab66ff2b8e49ced53bd944d6b1820735195602ebdf",
+        "5a9cec4750b6b7e38425a64c0df9d9553900cd216370d4762baa08e7c5d33b92",
+        "8e14699c5be04f9f35bb4ca0281fe62e2d86cb489daa7bba98d9a65433cc229b",
+        "d932ecc1b9c655068fb0b85cca4c17310b070d669dbc28e013f0342940759e54"
+      ],
+      "duplicates": 0,
+      "extra": 0,
+      "last_cursor": null,
+      "missing": 0,
+      "page_sizes": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        22
+      ],
+      "sorted_ids_sha256": "8fd93b26cdbbc0f70df64f5db179c2e694cb7cde459ad6a7abfe63840460b059",
+      "strategy_id": "ST-592cecf952d24f6685b89ed115d21c9c",
+      "unique_ids": 522,
+      "version": 1
+    }
+  },
+  "counts_after": {
+    "journal_entries": 0,
+    "midnight_operator_decisions": 0,
+    "plan_paper_events": 0,
+    "plan_versions": 0,
+    "strategy_midnight_runs": 2088,
+    "trades": 0
+  },
+  "counts_before": {
+    "journal_entries": 0,
+    "midnight_operator_decisions": 0,
+    "plan_paper_events": 0,
+    "plan_versions": 0,
+    "strategy_midnight_runs": 2088,
+    "trades": 0
+  },
+  "kind": "historical saved runs, read-only enumeration",
+  "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041"
+}

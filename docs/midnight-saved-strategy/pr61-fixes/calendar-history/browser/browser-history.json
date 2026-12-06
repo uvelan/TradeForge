@@ -1,0 +1,17 @@
+{
+  "strategy": "ST-a7a3412e3305427692504f9860c314c3",
+  "version": 1,
+  "run_id": "05b4fd85ada83758ca08ff999fabb0c22c45c7ee75ea8f41553e816f32c84c5d",
+  "pair": "GBPUSD",
+  "ny_session": "2026-06-08",
+  "case": "9943bf8fd1e2e68f4cf1",
+  "cutoff": 1780900560,
+  "page_counts": [
+    50,
+    50,
+    1
+  ],
+  "ids_exactly_once": true,
+  "replay": "/?midnight=GBPUSD/2026-06-08/strict&case=9943bf8fd1e2e68f4cf1&at=1780900560&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-a7a3412e3305427692504f9860c314c3&version=1&strategy_run=05b4fd85ada83758ca08ff999fabb0c22c45c7ee75ea8f41553e816f32c84c5d",
+  "write_requests": []
+}

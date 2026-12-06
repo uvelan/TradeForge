@@ -1,0 +1,88 @@
+{
+  "implementation": "51ae9ba5cb1b927601dd3c2d01dc66a08041f482",
+  "dataset": "historical",
+  "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+  "link": "/?midnight=GBPUSD/2026-06-08/strict&case=9943bf8fd1e2e68f4cf1&at=1780900560&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-22bb8a0eaf594a15ba1f3a03221b65b7&version=1&strategy_run=54d3230b5bedf8ccb6e0714bb48f0471a98b93eb65637570fc22541a63f808f5",
+  "pin": {
+    "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+    "normalized_sha256": "8bcc15a2050505e1714de0c27eff736bc1e4ade0fbbee3ab23d16cf2e370ef4f",
+    "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+    "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+    "version": 2
+  },
+  "first": {
+    "status": 200,
+    "response_sha256": "cf9d8dcee3c251919e824abee90f568ce4f502e6da2bc9760018393d7ee1b4c9",
+    "run_id": "54d3230b5bedf8ccb6e0714bb48f0471a98b93eb65637570fc22541a63f808f5",
+    "cutoff": 1780900560,
+    "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "case_id": "9943bf8fd1e2e68f4cf1",
+    "case_sha256": "e4357643e57f3b02d60e4e1819827d6479a5377f2a8802d35992344334bc933f",
+    "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+    "candles": 52,
+    "candles_sha256": "7159277ca457b2e4a0dd0a96f3a34f576ea9d534c3b3fcdfdd0d7c84bcc7f0de"
+  },
+  "rejected_plan": {
+    "status": 409,
+    "risk_points": 44,
+    "reward_points": 18
+  },
+  "before_reads": {
+    "trades": 0,
+    "journal_entries": 0,
+    "plan_paper_events": 0,
+    "midnight_operator_decisions": 0,
+    "strategy_midnight_runs": 2
+  },
+  "noisy": {
+    "status": 200,
+    "response_sha256": "cf9d8dcee3c251919e824abee90f568ce4f502e6da2bc9760018393d7ee1b4c9",
+    "run_id": "54d3230b5bedf8ccb6e0714bb48f0471a98b93eb65637570fc22541a63f808f5",
+    "cutoff": 1780900560,
+    "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "case_id": "9943bf8fd1e2e68f4cf1",
+    "case_sha256": "e4357643e57f3b02d60e4e1819827d6479a5377f2a8802d35992344334bc933f",
+    "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+    "candles": 52,
+    "candles_sha256": "7159277ca457b2e4a0dd0a96f3a34f576ea9d534c3b3fcdfdd0d7c84bcc7f0de"
+  },
+  "default_B_sha256": "3b49aa74e361f40c6013e37639a6203ffa503f755aa28a72b95869bfaad31bca",
+  "after_restart": {
+    "status": 200,
+    "response_sha256": "cf9d8dcee3c251919e824abee90f568ce4f502e6da2bc9760018393d7ee1b4c9",
+    "run_id": "54d3230b5bedf8ccb6e0714bb48f0471a98b93eb65637570fc22541a63f808f5",
+    "cutoff": 1780900560,
+    "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "case_id": "9943bf8fd1e2e68f4cf1",
+    "case_sha256": "e4357643e57f3b02d60e4e1819827d6479a5377f2a8802d35992344334bc933f",
+    "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+    "candles": 52,
+    "candles_sha256": "7159277ca457b2e4a0dd0a96f3a34f576ea9d534c3b3fcdfdd0d7c84bcc7f0de"
+  },
+  "absent_pin": {
+    "calendar_sha256": null,
+    "id": "5abc47b7762faedfd6684fb9dd1dc106ab1e84847c080565f76dafd546e0dd2f",
+    "normalized_sha256": null,
+    "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+    "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+    "version": 2
+  },
+  "changed": {
+    "status": 409,
+    "response_sha256": "1da977363c65427f2fbb506b5f4d58c9d07856286a4b3ab5ebba12330754a32f",
+    "detail": "Pinned Midnight inputs unavailable: Pinned calendar b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56 is unavailable or has changed"
+  },
+  "missing": {
+    "status": 409,
+    "response_sha256": "1da977363c65427f2fbb506b5f4d58c9d07856286a4b3ab5ebba12330754a32f",
+    "detail": "Pinned Midnight inputs unavailable: Pinned calendar b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56 is unavailable or has changed"
+  },
+  "after_reads": {
+    "trades": 0,
+    "journal_entries": 0,
+    "plan_paper_events": 0,
+    "midnight_operator_decisions": 0,
+    "strategy_midnight_runs": 2
+  }
+}
