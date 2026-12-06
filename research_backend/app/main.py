@@ -1,4 +1,4 @@
-"""TradeForge — localhost-only API, no execution/trading authority."""
+"""TradeForge â€” localhost-only API, no execution/trading authority."""
 from __future__ import annotations
 from datetime import date
 from contextlib import asynccontextmanager, nullcontext
@@ -43,6 +43,7 @@ from .forex_coverage import CoverageSelection, pinned_pane, router as forex_cove
 from .month_replay import router as month_router
 from .decision_reviews import router as decision_review_router
 from .strategy_routes import router as strategy_router
+from .strategy_midnight_runs import router as saved_midnight_router
 from .strategy_evaluation_routes import router as strategy_evaluation_router
 from .historical_strategy_routes import router as historical_strategy_router
 from .historical_strategy_worker import supervise as supervise_strategy_history
@@ -92,6 +93,7 @@ app.include_router(month_router)
 app.include_router(forex_coverage_router)
 app.include_router(historical_package_router)
 app.include_router(strategy_router)
+app.include_router(saved_midnight_router)
 app.include_router(strategy_evaluation_router)
 app.include_router(historical_strategy_router)
 app.add_middleware(CORSMiddleware,allow_origins=['http://127.0.0.1:5173','http://localhost:5173','http://127.0.0.1:4180','http://localhost:4180'],allow_credentials=False,allow_methods=['GET','POST'],allow_headers=['Content-Type'])
@@ -211,6 +213,14 @@ async def stream_mt5_market(
 
 @app.get('/api/trades')
 def trades(pre_trade_eligible: bool = False):return list_trades(pre_trade_eligible)
+
+
+@app.get('/api/midnight-strategy-plan/draft')
+def midnight_plan_draft(run_id: str = Query(min_length=1, max_length=150),
+                        case_id: str = Query(pattern=r'^[0-9a-f]{20}$'), at: int = Query(ge=0)):
+    from .strategy_plan import draft
+    from .schemas import StrategyPlanReference
+    return draft(StrategyPlanReference(run_id=run_id, case_id=case_id, at=at))
 
 
 @app.post('/api/trades',status_code=201)

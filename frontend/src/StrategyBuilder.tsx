@@ -6,7 +6,12 @@ import {BoundFields,Choice,GroupFields,Producers,fieldName,groupFor,rulesIn} fro
 import {AttemptFields,Policies,ScopeFields,upgradeDraft} from './StrategyPolicies';
 import type {Catalog,Definition,Diff,Link,Listed,Phase,RecordVersion,Template,Validation} from './strategyTypes';
 import {StrategyEvaluation,type EvidenceChartLocation} from './StrategyEvaluation';
+import {MidnightStrategyEditor,MidnightStrategyEvaluation} from './MidnightStrategy';
+import type {AnyDefinition} from './strategyTypes';
+import type {Plan} from './types';
 import './strategyBuilder.css';
+
+type Saved = RecordVersion<AnyDefinition>;
 
 const endpoint='/strategies/v1';
 const phases:Phase[]=['context','setup','trigger','invalidation'];
@@ -14,7 +19,7 @@ const purposeLabel=(value:string)=>value==='HISTORICAL_SIMULATION'?'Historical s
 type History=Omit<Listed,'purpose'>;
 type HistoryResponse=Omit<History,'strategy_id'>;
 const scopedHistory=(rows:HistoryResponse[],strategy_id:string):History[]=>rows.map(row=>({...row,strategy_id}));
-function historyRow({strategy_id,version,version_id,created_at,configuration_fingerprint,status,definition}:RecordVersion):History{
+function historyRow({strategy_id,version,version_id,created_at,configuration_fingerprint,status,definition}:Saved):History{
   return {strategy_id,version,version_id,created_at,configuration_fingerprint,status,name:definition.name,schema_version:definition.schema_version};
 }
 
@@ -52,7 +57,7 @@ function Temporal({value,onChange}:{value:Definition;onChange:(value:Definition)
   </section>;
 }
 
-function VersionHistory({record,history,load,disabled}:{record:RecordVersion;history:History[];load:()=>void;disabled:boolean}){
+function VersionHistory({record,history,load,disabled}:{record:Saved;history:History[];load:()=>void;disabled:boolean}){
   const [from,setFrom]=useState(Math.max(1,record.version-1));
   const [to,setTo]=useState(record.version);
   const [result,setResult]=useState<Diff>();
@@ -83,17 +88,17 @@ function VersionHistory({record,history,load,disabled}:{record:RecordVersion;his
   </section>;
 }
 
-export function StrategyBuilder({openChart}:{openChart?:(location:EvidenceChartLocation)=>void}={}){
+export function StrategyBuilder({openChart,onPlan}:{onPlan?:(plan:Plan)=>void;openChart?:(location:EvidenceChartLocation)=>void}={}){
   const [catalog,setCatalog]=useState<Catalog>();
   const [templates,setTemplates]=useState<Template[]>([]);
   const [library,setLibrary]=useState<Listed[]>([]);
   const [libraryLoading,setLibraryLoading]=useState(true);
   const [libraryLoadFailed,setLibraryLoadFailed]=useState(false);
   const [offset,setOffset]=useState(0);
-  const [record,setRecord]=useState<RecordVersion>();
+  const [record,setRecord]=useState<Saved>();
   const [evaluationVersion,setEvaluationVersion]=useState<string>();
   const [history,setHistory]=useState<History[]>([]);
-  const [definition,setDefinition]=useState<Definition>();
+  const [definition,setDefinition]=useState<AnyDefinition>();
   const [validation,setValidation]=useState<Validation>();
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
@@ -135,7 +140,7 @@ export function StrategyBuilder({openChart}:{openChart?:(location:EvidenceChartL
     setLibrary(await api.get<Listed[]>(endpoint+'?limit=40&offset='+next));setOffset(next);
     setLibraryLoadFailed(false);
   }
-  function accept(item:RecordVersion){
+  function accept(item:Saved){
     setRecord(item);setDefinition(item.definition);setValidation(item.binding_revision);setRefreshWarning('');
     setHistory(previous=>{
       const known=[historyRow(item)];
@@ -148,7 +153,7 @@ export function StrategyBuilder({openChart}:{openChart?:(location:EvidenceChartL
       return known;
     });
   }
-  async function refresh(item:RecordVersion,reloadLibrary=false){
+  async function refresh(item:Saved,reloadLibrary=false){
     const jobs=[api.get<HistoryResponse[]>(endpoint+'/'+item.strategy_id+'/history?limit=40&before='+(item.version+1)).then(versions=>{
       setHistory([historyRow(item),...scopedHistory(versions.filter(row=>row.version<item.version),item.strategy_id)]);
     })];
@@ -157,11 +162,11 @@ export function StrategyBuilder({openChart}:{openChart?:(location:EvidenceChartL
     const unavailable=[results[0].status==='rejected'?'version history':'',results[1]?.status==='rejected'?'strategy library':''].filter(Boolean);
     setRefreshWarning(unavailable.length?'Could not refresh '+unavailable.join(' and ')+'. The saved definition is unchanged.':'');
   }
-  async function adopt(item:RecordVersion){
+  async function adopt(item:Saved){
     accept(item);
     await refresh(item);
   }
-  async function confirm(item:RecordVersion,text:string){
+  async function confirm(item:Saved,text:string){
     // A successful write receipt is authoritative even if subsequent GETs fail.
     accept(item);setMessage(text);
     await refresh(item,true);
@@ -169,13 +174,13 @@ export function StrategyBuilder({openChart}:{openChart?:(location:EvidenceChartL
   function begin(template:Template,blank=false){
     setRecord(undefined);setHistory([]);setValidation(undefined);setMessage('');setError('');setRefreshWarning('');
     const item=structuredClone(template.definition);
-    setDefinition(blank?{...item,name:'Untitled strategy',description:'',context:null,setup:null,trigger:null,invalidation:null,
+    setDefinition(blank&&item.schema_version!==3?{...item,name:'Untitled strategy',description:'',context:null,setup:null,trigger:null,invalidation:null,
       temporal:[],indicators:[],trade_intent:undefined,attempt:null}:item);
   }
   function mutate(operation:'archive'|'duplicate'){
     if(!record)return;
     void run(async()=>{
-      const item=await api.post<RecordVersion>(endpoint+'/'+record.strategy_id+'/'+operation,{expected_version:record.version});
+      const item=await api.post<Saved>(endpoint+'/'+record.strategy_id+'/'+operation,{expected_version:record.version});
       await confirm(item,operation==='archive'?'Strategy archived':'Independent draft created');
     });
   }
@@ -191,7 +196,7 @@ export function StrategyBuilder({openChart}:{openChart?:(location:EvidenceChartL
       </div>
       {libraryLoading?<div className="loading-zone" role="status"><Spinner/><span>Loading strategy library…</span></div>:library.length?<ul className="strategy-library">{library.map(item=><li key={item.strategy_id}>
         <button className="small-tool" disabled={busy} type="button" onClick={()=>void run(async()=>{
-          await adopt(await api.get<RecordVersion>(endpoint+'/'+item.strategy_id));
+          await adopt(await api.get<Saved>(endpoint+'/'+item.strategy_id));
         })}>{item.name}</button>
         <span>v{item.version} · <Badge tone={item.status==='READY_FOR_EVALUATION'?'green':item.status==='ARCHIVED'?'neutral':'amber'}>{item.status}</Badge> · {purposeLabel(item.purpose)} · {format(item.created_at)}</span>
       </li>)}</ul>:libraryLoadFailed?<div>
@@ -209,7 +214,25 @@ export function StrategyBuilder({openChart}:{openChart?:(location:EvidenceChartL
     {refreshWarning&&record&&<div><p role="status">{refreshWarning}</p>
       <button type="button" className="small-tool" disabled={busy}
         onClick={()=>void run(()=>refresh(record,true))}>Refresh saved views</button></div>}
-    {definition&&catalog&&<>
+    {definition?.schema_version===3&&<>
+      <MidnightStrategyEditor definition={definition} record={record} busy={busy} onChange={next=>{setDefinition(next);setValidation(undefined);setMessage('');}}
+        onSave={()=>void run(async()=>{
+          const result=await api.post<Validation>(endpoint+'/validate',definition);
+          setValidation(result);
+          if(!result.valid)return;
+          await confirm(await api.post<Saved>(record?endpoint+'/'+record.strategy_id+'/revisions':endpoint,
+            record?{expected_version:record.version,definition}:definition),'Saved Midnight FVG strategy version.');
+        })}/>
+      {validation&&!validation.valid&&<Notice tone="red">{validation.errors.map(issue=>issue.path+' · '+issue.code).join(', ')}</Notice>}
+      {record&&<section className="card strategy-block" aria-label="Saved Midnight versions">
+        <div className="strategy-heading"><h2>Saved versions</h2><button className="small-tool" disabled={busy} onClick={()=>void run(async()=>adopt(await api.get<Saved>(endpoint+'/'+record.strategy_id)))}>Reload latest version</button></div>
+        <div className="strategy-actions">{history.map(item=><button className="small-tool" key={item.version_id} disabled={busy}
+          aria-pressed={record.version===item.version} onClick={()=>void run(async()=>adopt(await api.get<Saved>(endpoint+'/'+record.strategy_id+'?version='+item.version)))}>Open v{item.version}</button>)}</div>
+      </section>}
+      {record?.definition.schema_version===3&&record.status==='READY_FOR_EVALUATION'&&
+        <MidnightStrategyEvaluation key={record.version_id} record={{...record,definition:record.definition}} onPlan={onPlan}/>}
+    </>}
+    {definition&&definition.schema_version!==3&&catalog&&<>
       <section className="card strategy-block" aria-label="Strategy editor">
         <div className="strategy-heading"><h2>Strategy editor</h2>{record&&<span>v{record.version} · {record.status}</span>}</div>
         {definition.schema_version===1&&<div className="strategy-actions">
@@ -248,7 +271,7 @@ export function StrategyBuilder({openChart}:{openChart?:(location:EvidenceChartL
             {definition.status==='READY_FOR_EVALUATION'&&<button className="small-tool" type="button"
               onClick={()=>edit(definition)}>Return to draft</button>}
             <button className="btn btn-primary" type="button" onClick={()=>void run(async()=>{
-              const item=await api.post<RecordVersion>(record?endpoint+'/'+record.strategy_id+'/revisions':endpoint,
+              const item=await api.post<Saved>(record?endpoint+'/'+record.strategy_id+'/revisions':endpoint,
                 record?{expected_version:record.version,definition}:definition);
               await confirm(item,'Definition saved as version '+item.version);
             })}>{record?'Save revision':'Save strategy'}</button>
@@ -258,12 +281,12 @@ export function StrategyBuilder({openChart}:{openChart?:(location:EvidenceChartL
           {record.definition.schema_version===2&&record.status==='READY_FOR_EVALUATION'&&!record.binding_revision&&
             record.definition.availability_modes[0]==='HISTORICAL_SIMULATION'&&
             <button className="small-tool" type="button" disabled={busy} onClick={()=>setEvaluationVersion(record.version_id)}>Evaluate</button>}
-          <button className="small-tool" disabled={busy} type="button" onClick={()=>void run(async()=>adopt(await api.get<RecordVersion>(endpoint+'/'+record.strategy_id)))}>Reload saved definition</button>
+          <button className="small-tool" disabled={busy} type="button" onClick={()=>void run(async()=>adopt(await api.get<Saved>(endpoint+'/'+record.strategy_id)))}>Reload saved definition</button>
           <button className="small-tool" disabled={busy} type="button" onClick={()=>mutate('duplicate')}>Duplicate strategy</button>
           <button className="small-tool" disabled={busy||record.status==='ARCHIVED'} type="button" onClick={()=>mutate('archive')}>Archive strategy</button>
         </div>}
       </section>
-      {record&&record.version_id===evaluationVersion&&<StrategyEvaluation key={'evaluation-'+record.version_id} record={record} openChart={openChart}/>}
+      {record&&record.definition.schema_version!==3&&record.version_id===evaluationVersion&&<StrategyEvaluation key={'evaluation-'+record.version_id} record={{...record,definition:record.definition}} openChart={openChart}/>}
       <section className="card strategy-block" aria-label="Definition validation">
         <h2>Definition validation</h2>
         <p>{purposeLabel(definition.availability_modes[0])} · Recorded data blocked · Evaluation pending TF-I09B</p>

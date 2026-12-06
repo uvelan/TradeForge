@@ -13,15 +13,19 @@ export interface ArchiveOrigin {file_observations?:string;source_completeness:st
 export interface CandleResponse {source_completeness?:"UNVERIFIED";origin?:ArchiveOrigin;source:ChartSource;synthetic:boolean;price_basis:string;candles:Candle[];replay_cutoffs?:number[];dataset_id?:string;feed_id?:string;latest_unconfirmed?:boolean;coverage?:CandleCoverage;partitions?:{id:string;sha256:string}[]}
 export interface BrokerSymbol {name:string;description:string;digits:number}
 export type SignalReference={event_key:string;status:import("./SignalExplorer").SignalStatus};
+export type StrategyPlanReference={run_id:string;case_id:string;at:number};
+export type StrategyPlanEvidence=StrategyPlanReference&{strategy_id:string;version:number;version_id:string;
+ variant:'strict'|'baseline';replay:string;entry:number;stop:number;target:number;planned_R:number};
 export interface Plan {
+ strategy_reference?:StrategyPlanReference;
  knowledge_cutoff_utc?:string;
  snapshot_id?:string;
  signal_reference?:SignalReference;
- symbol:SymbolName; direction:'BUY'|'SELL';strategy:string;session:'ASIA'|'LONDON'|'NEW_YORK'|'OTHER';timeframe:Timeframe;
+ symbol:SymbolName|'AUDUSD'; direction:'BUY'|'SELL';strategy:string;session:'ASIA'|'LONDON'|'NEW_YORK'|'OTHER';timeframe:Timeframe;
  context:string;observation:string;evidence:string;hypothesis:string;setup:string;trigger:string;invalidation:string;management:string;
  entry:string;stop:string;target:string;equity_usd:string;risk_percent:string;pip_value_per_lot_usd:string;
 }
-export interface Trade {id:string;symbol:SymbolName;direction:'BUY'|'SELL';status:string;created_at:string;updated_at:string;version?:number;versions?:{id:string;version:number;plan:Plan;created_at:string}[];plan:Plan;outcome?:{pnl_usd:string;result_r:string;recorded_at?:string}|null;chart_action?:'REPLAY'|'INSTRUMENT'}
+export interface Trade {strategy_evidence?:StrategyPlanEvidence;id:string;symbol:SymbolName;direction:'BUY'|'SELL';status:string;created_at:string;updated_at:string;version?:number;versions?:{id:string;version:number;plan:Plan;created_at:string}[];plan:Plan;outcome?:{pnl_usd:string;result_r:string;recorded_at?:string}|null;chart_action?:'REPLAY'|'INSTRUMENT'}
 export interface Risk {stop_pips:string;maximum_planned_loss_usd:string;theoretical_lots:string;illustrative_lots:string;reward_risk:string;limitations:string[]}
 export interface Analytics {trades:number;active_plans:number;closed:number;win_rate:number|null;expectancy_r:number|null;net_pnl_usd:string;profit_factor:number|null;note:string}
 export interface Dataset {id:string;sha256?:string;provider:string;symbol:string;kind:string;timeframe:string|null;rows_count:number;created_at:string;relative_path:string;price_basis:string}

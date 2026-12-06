@@ -98,10 +98,35 @@ def linked_signal(db, plan: TradePlan) -> dict | None:
     return signal
 
 
+def prior_strategy_save(db, reference, payload):
+    row = db.execute("""SELECT o.trade_id, v.payload FROM strategy_plan_origins o
+        JOIN plan_versions v ON v.trade_id=o.trade_id AND v.version=1
+        WHERE o.run_id=? AND o.case_id=? AND o.cutoff=?""",
+        (reference.run_id, reference.case_id, reference.at)).fetchone()
+    if row and json.loads(row["payload"]) != payload:
+        raise HTTPException(409, "This decision already has a saved plan. Open it to make a revision.")
+    return row["trade_id"] if row else None
+
+
 def create_trade(plan:TradePlan)->dict:
     uid=_id('TD');pid=_id('PLAN');eid=_id('EVENT');now=utc_now()
     payload=plan.model_dump(mode='json')
+    source=None
+    reference=plan.strategy_reference
+    if reference:
+        from . import strategy_plan
+        with transaction() as db:
+            existing=prior_strategy_save(db, reference, payload)
+        if existing:
+            return get_trade(existing)
+        source=strategy_plan.resolve(reference)
+        strategy_plan.validate_identity(plan, source)
     with transaction() as db:
+        if reference:
+            db.execute("BEGIN IMMEDIATE")
+            existing=prior_strategy_save(db, reference, payload)
+            if existing:
+                return get_trade(existing)
         linked_signal(db, plan)
         validate_plan_snapshot(db, plan)
         db.execute('INSERT INTO trades(id,symbol,direction,status,created_at,updated_at) VALUES(?,?,?,?,?,?)',
@@ -109,6 +134,9 @@ def create_trade(plan:TradePlan)->dict:
         db.execute('INSERT INTO plan_versions VALUES(?,?,?,?,?)',(pid,uid,1,_json(payload),now))
         db.execute('INSERT INTO trade_events VALUES(?,?,?,?,?,?)',
             (eid,uid,1,'PLAN_CREATED',_json({'plan_version':1}),now))
+        if reference:
+            db.execute('INSERT INTO strategy_plan_origins(run_id,case_id,cutoff,trade_id,evidence) VALUES(?,?,?,?,?)',
+                       (reference.run_id,reference.case_id,reference.at,uid,_json(source)))
     return get_trade(uid)
 
 
@@ -118,6 +146,9 @@ def get_trade(uid:str)->dict:
     versions=rows('SELECT id,version,payload,created_at FROM plan_versions WHERE trade_id=? ORDER BY version DESC',(uid,))
     t['versions']=[{'id':v['id'],'version':v['version'],'plan':json.loads(v['payload']),'created_at':v['created_at']} for v in versions]
     t['plan']=t['versions'][0]['plan']
+    origin=one('SELECT evidence FROM strategy_plan_origins WHERE trade_id=?',(uid,))
+    if origin:
+        t['strategy_evidence']=json.loads(origin['evidence'])
     t['events']=[dict(e,payload=json.loads(e['payload'])) for e in rows('SELECT * FROM trade_events WHERE trade_id=? ORDER BY sequence',(uid,))]
     t['reviews']=rows('''SELECT r.id,r.package_id,r.assessment,r.verification,r.created_at FROM ai_reviews r JOIN ai_packages p ON r.package_id=p.id WHERE p.trade_id=? ORDER BY r.created_at DESC''',(uid,))
     t['outcome']=one('SELECT * FROM trade_outcomes WHERE trade_id=?',(uid,))
@@ -131,6 +162,18 @@ def revise(uid:str,plan:TradePlan,expected_version:int|None=None)->dict:
         if trade is None:raise HTTPException(404,'Trade not found')
         if trade['status'] in ('CLOSED','CANCELLED'):raise HTTPException(409,'Cannot revise a finalized decision')
         previous=db.execute('SELECT MAX(version) FROM plan_versions WHERE trade_id=?',(uid,)).fetchone()[0]
+        source=db.execute('SELECT evidence FROM strategy_plan_origins WHERE trade_id=?',(uid,)).fetchone()
+        if source:
+            from .strategy_plan import validate_identity
+            from .schemas import StrategyPlanReference
+            evidence=json.loads(source['evidence'])
+            reference=StrategyPlanReference(**{name:evidence[name] for name in ('run_id','case_id','at')})
+            if plan.strategy_reference and plan.strategy_reference != reference:
+                raise HTTPException(409,'A revision must retain the original strategy decision')
+            validate_identity(plan,evidence)
+            plan=plan.model_copy(update={'strategy_reference':reference})
+        elif plan.strategy_reference:
+            raise HTTPException(409,'A revision cannot attach a new strategy decision')
         if expected_version is not None and expected_version != previous:
             raise HTTPException(409,'Plan changed since this draft was opened')
         sequence=db.execute('SELECT MAX(sequence)+1 FROM trade_events WHERE trade_id=?',(uid,)).fetchone()[0]

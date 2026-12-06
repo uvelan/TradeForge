@@ -1,3 +1,4 @@
+import {StrategyPlanSource} from './MidnightStrategy';
 import {PlanPaper} from './PlanPaper';
 import {SnapshotDetails} from './SnapshotDetails';
 import {useState} from 'react';
@@ -31,7 +32,7 @@ export function PlanHistory({trade,onRevise,onClose,initialVersion,onLesson,onSi
       {right&&<button className="small-tool" onClick={()=>onLesson(right.version)}>Record plan lesson</button>}
       <button className="small-tool" onClick={onClose}>Close version history</button>
     </div>
-    {right&&<><p>{right.plan.hypothesis}</p>{right.plan.signal_reference&&<p>Original SMT revision · {right.plan.signal_reference.status} · {right.plan.signal_reference.event_key} <button className="text-button" onClick={()=>onSignal(right.plan.signal_reference!)}>Inspect original SMT evidence</button></p>}
+    {right&&<>{trade.strategy_evidence&&<StrategyPlanSource evidence={trade.strategy_evidence} operator={right.plan}/>}<p>{right.plan.hypothesis}</p>{right.plan.signal_reference&&<p>Original SMT revision · {right.plan.signal_reference.status} · {right.plan.signal_reference.event_key} <button className="text-button" onClick={()=>onSignal(right.plan.signal_reference!)}>Inspect original SMT evidence</button></p>}
       {right.plan.snapshot_id&&<SnapshotDetails id={right.plan.snapshot_id}/>}
       <PlanPaper key={trade.id+right.id} trade={trade.id} version={right.version} plan={right.plan} active={trade.status==='PLANNED'}/></>}
     {diff.length?<div className="table-scroll plan-diff"><table><thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead>

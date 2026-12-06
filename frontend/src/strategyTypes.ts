@@ -30,10 +30,16 @@ export type Definition = Record<Phase, Group|null> & {
   management:{initial_stop:{kind:'FIXED_PIPS';distance:number}|null;target:{kind:'REWARD_MULTIPLE';multiple:number}|null;
     break_even_at_r:number|null;partial_exit:{at_r:number;percent:number}|null;trailing_pips:number|null;time_exit:Bound|null};
 };
-export type RecordVersion = {strategy_id:string;version:number;version_id:string;created_at:string;configuration_fingerprint:string;
-  status:Definition['status']|'ARCHIVED';definition:Definition;binding_revision?:Validation};
-export type Listed = Omit<RecordVersion,'definition'|'binding_revision'> & {name:string;purpose:Purpose;schema_version?:1|2};
-export type Template = {id:string;definition:Definition;unresolved:string[]};
+export type MidnightDefinition = {
+  schema_version:3; method:'MIDNIGHT_FVG_V1'; name:string; description:string; status:Definition['status'];
+  variant:'strict'|'baseline'; calendar_mode:'archived'|'absent'; availability_modes:['HISTORICAL_SIMULATION'];
+  effective_configuration?:Record<string,unknown>; input_pin?:Record<string,unknown>; timeframes:{trigger:'M3';context:'M15';bias:'H1'};
+};
+export type AnyDefinition = Definition | MidnightDefinition;
+export type RecordVersion<D extends AnyDefinition = Definition> = {strategy_id:string;version:number;version_id:string;created_at:string;configuration_fingerprint:string;
+  status:Definition['status']|'ARCHIVED';definition:D;binding_revision?:Validation};
+export type Listed = Omit<RecordVersion,'definition'|'binding_revision'> & {name:string;purpose:Purpose;schema_version?:1|2|3};
+export type Template = {id:string;definition:AnyDefinition;unresolved:string[]};
 export type FieldError = {path:string;condition_id:string|null;code:string;expected:string|number|string[];actual:unknown};
 export type Validation = {valid:boolean;status:string;errors:FieldError[];unresolved:string[];configuration_fingerprint?:string;
   restrictions?:{purpose:Purpose;recorded_operational:boolean}};

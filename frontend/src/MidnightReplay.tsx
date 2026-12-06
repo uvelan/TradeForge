@@ -4,6 +4,7 @@ import {MidnightCalendarEvidence,type CalendarEvidence} from './MidnightCalendar
 import {CandleChart, Select, type ChartLevel} from './components';
 import type {Drawing} from './Drawings';
 import type {Candle} from './types';
+import {MidnightStrategyChecks,type StrategyCase} from './MidnightStrategy';
 import './midnightReplay.css';
 
 type Zone={side:string;lo:number;hi:number;known:number;sources:number[]};
@@ -29,6 +30,8 @@ export function MidnightJournalLink({value}:{value:string}){
 }
 export function MidnightReplay({onClose}:{onClose:()=>void}){
   const initial=new URLSearchParams(location.search);
+  const strategy=initial.get('strategy'), strategyRun=initial.get('strategy_run'), version=initial.get('version');
+  const bound=Boolean(strategy||strategyRun||version);
   const [initPair,initDay,initVariant]=(initial.get('midnight')??'GBPUSD/2026-06-12/strict').split('/');
   const [pair,setPair]=useState(initPair),[day,setDay]=useState(initDay),[variant,setVariant]=useState(initVariant);
   const [at,setAt]=useState<number|undefined>(Number(initial.get('at'))||undefined);
@@ -45,11 +48,12 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
   const [manual,setManual]=useState<number[]|null>(null);
   const [equity,setEquity]=useState('10000'),[risk,setRisk]=useState('0.5');
   const path='/midnight/'+[pair,day,variant].map(encodeURIComponent).join('/');
-  const query=path+'?frame_minutes='+tf+(at===undefined?'':'&at='+at)+(run?'&run='+encodeURIComponent(run):'');
+  const boundPath='/strategies/v1/'+encodeURIComponent(strategy??'')+'/midnight-runs/'+encodeURIComponent(strategyRun??'')+'/replay';
+  const query=bound?boundPath+'?frame_minutes='+tf+(at===undefined?'':'&at='+at):path+'?frame_minutes='+tf+(at===undefined?'':'&at='+at)+(run?'&run='+encodeURIComponent(run):'');
   useEffect(()=>{let current=true; api.get<Frame>(query).then(data=>{if(current)setLoaded({key:query,data});})
     .catch(e=>{if(current)setLoaded({key:query,error:e.message});});return()=>{current=false;};},[query,revision]);
   const current=loaded?.key===query;
-  const previous=loaded?.key.split('?')[0]===path && (new URLSearchParams(loaded.key.split('?')[1]).get('run')??'')===run?loaded.data:undefined;
+  const previous=!bound&&loaded?.key.split('?')[0]===path && (new URLSearchParams(loaded.key.split('?')[1]).get('run')??'')===run?loaded.data:undefined;
   const frame=current?loaded?.data:previous&&at!==undefined?{...previous,cutoff:at,
     candles:previous.candles.filter(b=>(b.available_at??Infinity)<=at),cases:[],
     coverage:{midnight:null,first_missing:null,zones:[]}}:undefined;
@@ -123,10 +127,10 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
   const ready=c?.decision===cutoff&&c?.events.some(e=>e.state==='qualified');
   return <section className="midnight-replay terminal-suite" aria-label="Midnight FVG replay" data-ready={Boolean(current&&frame)} data-cutoff={frame?.cutoff}>
     <header className="terminal-suite-header"><h1>Midnight FVG</h1><button className="small-tool" onClick={onClose}>Return to workspace chart</button></header>
-    <div className="midnight-toolbar"><label>Instrument<Select label="Replay instrument" value={pair} options={['GBPUSD','AUDUSD']} onChange={p=>{reset();setPair(p);}}/></label>
-    <label>NY session<input type="date" value={day} min="2025-12-01" max="2026-11-30" onChange={e=>{reset();setDay(e.target.value);}}/></label>
-    <label>Workflow<select value={variant} onChange={e=>{reset();setVariant(e.target.value);}}><option value="strict">Owner strict · structural target</option><option value="baseline">Chart baseline · 2R</option></select></label>
-    <label>Research inputs<select aria-label="Research inputs" value={run} onChange={e=>{setSelected('');setManual(null);setRun(e.target.value);}}><option value="">Original v1 · no calendar</option>{runs.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select></label>
+    <div className="midnight-toolbar">{bound&&<p>Saved strategy v{version} · Historical simulation · Run <code>{strategyRun?.slice(0,12)}</code></p>}<label>Instrument<Select label="Replay instrument" disabled={bound} value={pair} options={['GBPUSD','AUDUSD']} onChange={p=>{reset();setPair(p);}}/></label>
+    <label>NY session<input type="date" disabled={bound} value={day} min="2025-12-01" max="2026-11-30" onChange={e=>{reset();setDay(e.target.value);}}/></label>
+    <label>Workflow<select disabled={bound} value={variant} onChange={e=>{reset();setVariant(e.target.value);}}><option value="strict">Owner strict · structural target</option><option value="baseline">Chart baseline · 2R</option></select></label>
+    <label>Research inputs<select aria-label="Research inputs" disabled={bound} value={run} onChange={e=>{setSelected('');setManual(null);setRun(e.target.value);}}><option value="">Original v1 · no calendar</option>{runs.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select></label>
     <label>Timeframe<Select label="Replay timeframe" value={tf} options={['3','15']} onChange={setTf}/></label>
     <button className="small-tool" aria-pressed={show} onClick={()=>setShow(x=>!x)}>Evidence overlays</button></div>
     {loaded?.key===query&&loaded.error?<p role="alert">{loaded.error}</p>:!frame?<p role="status">Loading pinned quotes…</p>:<>
@@ -159,8 +163,9 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
     <p>Frozen swing {price(c.swing.price)} · identified {clock(c.swing.known,'America/New_York')} NY</p>
     {c.volume&&<p>Breakout ticks {c.volume.value} · previous 20 median {c.volume.median??'unavailable'} · {c.volume.passed?'pass':'fail'}</p>}
     <ol aria-label={sourceName+' events'}>{visibleEvents.map((e,i)=><li key={i}>{clock(e.at,'America/New_York')}{e.ms!=null?'.'+String(e.ms%1000).padStart(3,'0'):''} · {e.state}{e.reason?' · '+e.reason:''}{e.price!=null?' · '+price(e.price):''}{e.net_R!=null?' · '+e.net_R.toFixed(3)+'R':''}{e.price!=null && markerBar(e)!==Math.floor(e.at/(Number(tf)*60))*Number(tf)*60?' · marker on preceding candle':''}</li>)}</ol>
+    {bound&&<MidnightStrategyChecks decision={c as StrategyCase}/>}
     <details><summary>Source candles, gates and quotes</summary><pre>{JSON.stringify(c,null,2)}</pre></details>
-    {c.operator?<p>Journal {c.operator.journal_id} · {c.operator.kind} {c.operator_events?.at(-1)?.state}</p>:<div className="midnight-actions">
+    {bound?null:c.operator?<p>Journal {c.operator.journal_id} · {c.operator.kind} {c.operator_events?.at(-1)?.state}</p>:<div className="midnight-actions">
     {ready&&<><label>Equity (USD)<input type="number" min="1" value={equity} onChange={e=>setEquity(e.target.value)}/></label>
     <label>Risk (%)<input type="number" min="0.01" max="2" step="0.01" value={risk} onChange={e=>setRisk(e.target.value)}/></label>
     <button onClick={()=>setManual(manual===null?[]:null)}>{manual===null?'Draw manual levels':'Use mechanical levels'}</button>

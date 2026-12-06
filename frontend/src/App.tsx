@@ -1,3 +1,4 @@
+import {StrategyDraftSource} from './MidnightStrategy';
 import {MidnightReplay, MidnightJournalLink} from './MidnightReplay';
 import {LondonSetup} from './LondonSetup';
 import StatementReconciliation from './StatementReconciliation';
@@ -78,7 +79,7 @@ function loadDraft():Plan|null {
   try {
     const saved=JSON.parse(localStorage.getItem(draftKey)??'null') as Plan|null;
     if(saved&&Object.entries(initialPlan).every(([key,value])=>typeof saved[key as keyof Plan]===typeof value)
-      &&['EURUSD','GBPUSD','USDJPY','XAUUSD'].includes(saved.symbol))return saved;
+      &&(['EURUSD','GBPUSD','USDJPY','XAUUSD'].includes(saved.symbol)||(saved.symbol==='AUDUSD'&&Boolean(saved.strategy_reference))))return saved;
   }catch{/* Invalid drafts require a new plan. */}
   return null;
 }
@@ -186,7 +187,7 @@ function App(){
           />
           <div id="terminal-tab-content" role="tabpanel" aria-labelledby={`terminal-tab-${terminalTab}`}>
             <ChartTabPanel active={terminalTab==='chart'}>
-              {midnight?<MidnightReplay onClose={()=>{const url=new URL(location.href);for(const k of ['midnight','at','case','tf'])url.searchParams.delete(k);history.replaceState(null,'',url);setMidnight(false);}}/>:<><button className="small-tool" onClick={()=>setMidnight(true)}>Midnight FVG playbook</button><Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/></>}
+              {midnight?<MidnightReplay onClose={()=>{const url=new URL(location.href);for(const k of ['midnight','at','case','tf','run','strategy','version','strategy_run'])url.searchParams.delete(k);history.replaceState(null,'',url);setMidnight(false);}}/>:<><button className="small-tool" onClick={()=>setMidnight(true)}>Midnight FVG playbook</button><Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/></>}
             </ChartTabPanel>
             {terminalTab==='evidence'&&(
               <EvidenceSmtMatrix
@@ -223,7 +224,7 @@ function App(){
         </TerminalSurface>:planner)}
       {section==='ai'&&<AIPage refresh={refresh} initialTrade={reviewPlan}/>}
       {section==='lab'&&<div className="strategy-builder"><MonthReplay/><HistoricalResearch openChart={openChart}/><StrategyLab/></div>}
-      {section==='builder'&&<StrategyBuilder openChart={openChart}/>}
+      {section==='builder'&&<StrategyBuilder openChart={openChart} onPlan={planFromChart}/>}
       {section==='journal'&&<Journal onReturn={openChart} refresh={refresh} initialEntry={journalLocation} incoming={journalSignal} initialContext={journalContext}
         clearLink={()=>{setJournalSignal(undefined);setJournalContext(undefined);}}
         openPlan={(id,version)=>{setPlanLocation({id,version});go('plans');}}
@@ -1266,8 +1267,9 @@ function Planner({refresh,incoming,onConsume,onReview,initialLocation,onLesson,o
       onChange={event=>setGuided(event.target.checked)}/> Guided planner</label>
       {guided&&['Context and evidence','Levels and risk'].map((label,index)=><button className="small-tool" key={label}
         aria-pressed={step===index} onClick={()=>setStep(index)}>{label}</button>)}</div>
+    {plan.strategy_reference&&<StrategyDraftSource reference={plan.strategy_reference}/>}
     <section hidden={guided&&step!==0}>
-    <div className="form-subtitle">Market parameters</div><div className="form-grid three"><label className="field"><span>Instrument</span><Select value={plan.symbol} onChange={v=>modify('symbol',v as SymbolName)} options={['EURUSD','GBPUSD','USDJPY','XAUUSD']}/></label><label className="field"><span>Direction</span><Select value={plan.direction} onChange={v=>modify('direction',v as 'BUY'|'SELL')} options={['BUY','SELL']}/></label><label className="field"><span>Timeframe</span><Select value={plan.timeframe} onChange={v=>modify('timeframe',v as Timeframe)} options={['M1','M3','M5','M15','M30','H1','H4','D1']}/></label></div>
+    <div className="form-subtitle">Market parameters</div><div className="form-grid three"><label className="field"><span>Instrument</span><Select value={plan.symbol} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('symbol',v as SymbolName)} options={plan.strategy_reference?[plan.symbol]:['EURUSD','GBPUSD','USDJPY','XAUUSD']}/></label><label className="field"><span>Direction</span><Select value={plan.direction} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('direction',v as 'BUY'|'SELL')} options={['BUY','SELL']}/></label><label className="field"><span>Timeframe</span><Select value={plan.timeframe} onChange={v=>modify('timeframe',v as Timeframe)} options={['M1','M3','M5','M15','M30','H1','H4','D1']}/></label></div>
     <div className="form-grid"><TextField label="Strategy / model" value={plan.strategy} onChange={v=>modify('strategy',v)}/><label className="field"><span>Session</span><Select value={plan.session} onChange={v=>modify('session',v as Plan['session'])} options={['ASIA','LONDON','NEW_YORK','OTHER']}/></label></div>
     {plan.snapshot_id&&<p><a href={`/research/api/chart-snapshots/${plan.snapshot_id}/image`} target="_blank" rel="noreferrer">Open linked chart capture</a>
       <button className="text-button" onClick={()=>modify('snapshot_id',undefined)}>Remove chart capture</button></p>}
