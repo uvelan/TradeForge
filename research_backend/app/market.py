@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone, timedelta
 from hashlib import sha256
 from math import isfinite, sin, cos
+from zoneinfo import ZoneInfo
 from tradeforge.market import MT5_LOCK as _LOCK
 from .arrival_policy import UNKNOWN_TIMESTAMP_DOMAIN
 from .schemas import Symbol
@@ -148,6 +149,28 @@ def mt5_recent_deals(days:int=30):
         return values
 
 
+MT5_DEMO_ZONE = ZoneInfo("Europe/Helsinki")
+
+
+def tick_quote(symbol, tick, server, observed):
+    if tick is None:
+        raise RuntimeError("MT5 quote unavailable")
+    bid, ask = float(tick.bid), float(tick.ask)
+    if not (isfinite(bid) and isfinite(ask) and 0 < bid <= ask):
+        raise RuntimeError("MT5 returned invalid bid/ask prices")
+    ms = getattr(tick, "time_msc", None) or tick.time * 1000
+    as_of = datetime.fromtimestamp(ms / 1000, timezone.utc)
+    if server == "MetaQuotes-Demo":
+        # This feed encodes Helsinki wall time as an epoch. Resolve a repeated autumn hour
+        # relative to receipt time, without recalibrating old ticks to look fresh.
+        wall = as_of.replace(tzinfo=MT5_DEMO_ZONE)
+        candidates = [wall.replace(fold=fold).astimezone(timezone.utc) for fold in (0, 1)]
+        as_of = min(candidates, key=lambda candidate: abs((observed - candidate).total_seconds()))
+    age = (observed - as_of).total_seconds()
+    return dict(source="MT5", synthetic=False, symbol=symbol, bid=bid, ask=ask,
+                as_of=as_of.isoformat(), stale=age > 30 or age < -5)
+
+
 def mt5_quote(symbol: str) -> dict:
     """Read-only, serialized access to a live MT5 tick. Never synthesize fallback quotes."""
     if not symbol.strip() or len(symbol) > 64:
@@ -161,16 +184,9 @@ def mt5_quote(symbol: str) -> dict:
             raise RuntimeError(f'MT5 initialization failed: {mt5.last_error()}')
         if not mt5.symbol_select(symbol, True):
             raise RuntimeError('Symbol unavailable in MT5 terminal')
+        account = mt5.account_info()
         tick = mt5.symbol_info_tick(symbol)
-        if tick is None:
-            raise RuntimeError('MT5 quote unavailable')
-        bid, ask = float(tick.bid), float(tick.ask)
-        if bid <= 0 or ask < bid:
-            raise RuntimeError('MT5 returned invalid bid/ask prices')
-        as_of = datetime.fromtimestamp(tick.time, timezone.utc)
-        age = (datetime.now(timezone.utc) - as_of).total_seconds()
-        return {'source':'MT5','synthetic':False,'symbol':symbol,'bid':bid,'ask':ask,
-            'as_of':as_of.isoformat(),'stale':age > 30 or age < -5}
+        return tick_quote(symbol, tick, getattr(account, "server", None), datetime.now(timezone.utc))
 
 
 def mt5_depth(symbol: str) -> dict:

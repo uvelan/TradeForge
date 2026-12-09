@@ -94,7 +94,7 @@ export function MidnightStrategyEditor({definition,record,busy,onChange,onSave}:
     onChange({...source,...settings});
   }
   return <section className="card strategy-block" aria-label="Midnight FVG strategy editor">
-    <div className="strategy-heading"><h2>Midnight FVG</h2><Badge tone="neutral">Historical simulation</Badge></div>
+    <div className="strategy-heading"><h2>Midnight FVG</h2><Badge tone="neutral">Research strategy</Badge></div>
     <fieldset className="strategy-edit-fields" disabled={busy||record?.status==='ARCHIVED'}>
       <div className="strategy-fields"><label>Strategy name<input maxLength={100} value={definition.name} onChange={e=>onChange({...definition,name:e.target.value})}/></label>
         <label>Workflow<select value={definition.variant} onChange={e=>change({variant:e.target.value as Variant})}>
@@ -170,10 +170,55 @@ function Decision({path,run,candidate,onPlan}:{path:string;run:Run;candidate:Str
   </section>;
 }
 
+type LiveObservation={
+  mode:'live';day:string;symbol:string;version:number;variant:Variant;phase:'before_session'|'in_session'|'session_closed';
+  quote:{as_of:string;bid:number;ask:number};observed_at:string;cutoff:number;feed:string;
+  summary:SessionSummary&{calendar:string};cases:StrategyCase[];
+};
+const livePhases={before_session:'Before the 02:00 NY entry window',in_session:'Entry window open',session_closed:'Entry window closed at 05:00 NY'};
+
+function nyToday(){
+  return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+}
+
+function LiveMidnight({strategyId,version,symbol}:{strategyId:string;version:number;symbol:string}){
+  const [result,setResult]=useState<LiveObservation>(),[error,setError]=useState('');
+  useEffect(()=>{
+    let active=true,timer:ReturnType<typeof setTimeout>;
+    async function refresh(){
+      try{
+        const query=new URLSearchParams({version:String(version),symbol});
+        const next=await api.get<LiveObservation>('/strategies/v1/'+strategyId+'/midnight-live?'+query);
+        if(active){setResult(next);setError('');}
+      }catch(e){if(active){setResult(undefined);setError((e as Error).message);}}
+      if(active)timer=setTimeout(refresh,3000);
+    }
+    void refresh();
+    return ()=>{active=false;clearTimeout(timer);};
+  },[strategyId,version,symbol]);
+  return <section aria-label="Live Midnight monitor">
+    <h3>Live MT5 · {symbol}</h3>
+    {error?<Notice tone="red">{error} · Retrying</Notice>:!result?<p role="status">Waiting for MT5…</p>:<>
+      <p>{result.feed} · {result.day} · {variants[result.variant]} · v{result.version}</p>
+      <p>Bid {result.quote.bid.toFixed(5)} · Ask {result.quote.ask.toFixed(5)} · Tick <time dateTime={result.quote.as_of}>{new Date(result.quote.as_of).toISOString().slice(11,23)} UTC</time></p>
+      <p>{livePhases[result.phase]} · Evaluated through {sessionTimes(result.cutoff)}</p>
+      <p>{result.summary.bars_3m} completed M3 bars · {result.summary.quotes.toLocaleString('en-US')} session quotes · {result.cases.length} candidates</p>
+      {result.summary.first_missing!=null&&<p>First missing M3 bar · {sessionTimes(result.summary.first_missing)}</p>}
+      {result.variant==='strict'&&<p>Calendar at session open · {result.summary.calendar}</p>}
+      {result.cases.map(c=><details key={c.id}><summary>{c.branch.toUpperCase()} · {sessionTimes(c.arm)} · {c.first_blocker??c.events.at(-1)?.state}</summary>
+        <MidnightStrategyChecks decision={c}/></details>)}
+    </>}
+  </section>;
+}
+
 export function MidnightStrategyEvaluation({record,onPlan}:{record:RecordVersion<MidnightDefinition>;onPlan?:(p:Plan)=>void}){
   const path='/strategies/v1/'+record.strategy_id+'/midnight-runs';
   const [pair,setPair]=useState('GBPUSD'),[day,setDay]=useState('2026-06-12');
   const [run,setRun]=useState<Run>(),[selected,select]=useState('');
+  const [live,setLive]=useState(false);
+  function startLive(){
+    ++request.current;setBusy(false);setRun(undefined);select('');setError('');setDay(nyToday());setLive(true);
+  }
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const [cursors,setCursors]=useState<string[]>([]),[revision,refresh]=useState(0);
   const [history,setHistory]=useState<{key:string;items:Session[];next_cursor?:string|null;error?:string}>();
@@ -193,9 +238,11 @@ export function MidnightStrategyEvaluation({record,onPlan}:{record:RecordVersion
     return()=>{current=false;};
   },[historyUrl,key]);
   function changePage(next:string[]){
-    setCursors(next);setRun(undefined);select('');setError('');
+    setLive(false);setCursors(next);setRun(undefined);select('');setError('');
   }
   async function evaluate(id?:string){
+    if(!id&&day===nyToday()){startLive();return;}
+    setLive(false);
     const attempt=++request.current;
     setBusy(true);setError('');setRun(undefined);select('');
     try{
@@ -211,8 +258,10 @@ export function MidnightStrategyEvaluation({record,onPlan}:{record:RecordVersion
   return <section className="card strategy-block" aria-label="Midnight strategy evaluation">
     <div className="strategy-heading"><h2>Evaluate saved strategy</h2><span>v{record.version} · {variants[record.definition.variant]}</span></div>
     <div className="strategy-fields"><label>Run instrument<select value={pair} onChange={e=>setPair(e.target.value)}><option>GBPUSD</option><option>AUDUSD</option></select></label>
-      <label>New York session<input type="date" min="2025-12-01" max="2026-11-30" value={day} onChange={e=>setDay(e.target.value)}/></label>
-      <button className="btn btn-primary" disabled={busy||!day} onClick={()=>void evaluate()}>Run saved strategy</button></div>
+      <label>New York session<input type="date" min="2025-12-01" max={nyToday()} value={live?nyToday():day} onChange={e=>{setLive(false);setDay(e.target.value);}}/></label>
+      <button className="btn btn-primary" disabled={busy||!day||live} onClick={()=>void evaluate()}>Run saved strategy</button>
+      <button className="btn" onClick={()=>live?setLive(false):startLive()}>{live?'Stop live MT5':'Start live MT5'}</button></div>
+    {live&&<LiveMidnight key={pair} strategyId={record.strategy_id} version={record.version} symbol={pair}/>}
     {error&&<Notice tone="red">{error}</Notice>}{busy&&<p role="status">Loading strategy run…</p>}
     <section aria-label="Saved run history">
       {!page&&<p role="status">Loading saved runs…</p>}

@@ -1,5 +1,5 @@
 """Run a saved Midnight strategy version on pinned historical quotes and replay its closed bars."""
-from datetime import date
+from datetime import date, datetime
 from functools import lru_cache
 import json
 import os
@@ -17,7 +17,8 @@ from . import midnight_calendar
 from .config import STORAGE_ROOT
 from .db import transaction, utc_now
 from .midnight_detector import detect
-from .midnight_market import Market, aggregate, stamp
+from .midnight_market import Market, NY, aggregate, stamp
+from .midnight_live import live_evaluation
 from .strategy_evidence import fingerprint
 from .strategy_midnight import AUTHORITY, METHOD, RULES, input_kind, manifest_path, source_inputs
 from .strategy_routes import current
@@ -96,16 +97,36 @@ def evaluate_at(market, symbol, day, variant, at, calendar):
         raise HTTPException(409, "Quote archive unavailable or changed: " + str(error)) from error
 
 
-@router.post(ROUTE)
-def create_run(strategy_id: str, body: SessionInput):
-    if body.day not in SPLITS:
-        raise HTTPException(422, "Choose a scheduled research date")
+def ready_version(strategy_id, number):
     with transaction() as db:
-        version = current(db, strategy_id, body.version)
+        version = current(db, strategy_id, number)
         latest = current(db, strategy_id)
     d = version["definition"]
     if d.get("method") != METHOD or version["status"] != "READY_FOR_EVALUATION" or latest["status"] == "ARCHIVED":
         raise HTTPException(409, "Select a ready Midnight strategy version")
+    return version
+
+
+def observe_live(version, symbol):
+    try:
+        return live_evaluation(version, symbol)
+    except (RuntimeError, OSError, ValueError) as error:
+        raise HTTPException(503, str(error)) from error
+
+
+@router.get("/{strategy_id}/midnight-live")
+def live_run(strategy_id: str, symbol: Literal["AUDUSD", "GBPUSD"], version: int = Query(ge=1, le=200)):
+    return observe_live(ready_version(strategy_id, version), symbol)
+
+
+@router.post(ROUTE)
+def create_run(strategy_id: str, body: SessionInput):
+    if body.day == datetime.now(NY).date():
+        return observe_live(ready_version(strategy_id, body.version), body.symbol)
+    if body.day not in SPLITS:
+        raise HTTPException(422, "Choose a scheduled research date or today's New York session")
+    version = ready_version(strategy_id, body.version)
+    d = version["definition"]
     identity = dict(method=METHOD, evaluator_version=1, strategy_id=strategy_id, version=version["version"],
                     version_id=version["version_id"], configuration_fingerprint=version["configuration_fingerprint"],
                     variant=d["variant"], input_pin=d["input_pin"], calendar_mode=d["calendar_mode"], authority=AUTHORITY,
