@@ -1,3 +1,4 @@
+import {Input, SelectControl} from './FormControls';
 import {useEffect,useRef,useState} from 'react';
 import {api} from './api';
 import {RecordedPackageReview} from './RecordedPackageReview';
@@ -68,7 +69,7 @@ export function MonthReplay(){
     <p className="muted">First 10-point BID rise from the daily anchor · one long entry per UTC day · 10-pip stop and 20-pip target.
       BUY at the next observed ASK, exit on BID. One normalized unit, zero modeled fees and delivery delay.</p>
     <div className="research-controls">
-      <label>Archive month (UTC)<input type="month" disabled={busy} value={month} onChange={e=>{setMonth(e.target.value);setManifest(undefined);setStep(null);setPage([])}}/></label>
+      <label>Archive month (UTC)<Input type="month" disabled={busy} value={month} onChange={e=>{setMonth(e.target.value);setManifest(undefined);setStep(null);setPage([])}}/></label>
       <button className="btn btn-secondary" disabled={busy||!month} onClick={()=>inspect()}>Inspect monthly coverage</button>
     </div>
     {message&&<Notice tone="red">{message}</Notice>}
@@ -79,7 +80,7 @@ export function MonthReplay(){
     </div>
     {manifest.binding.hours.some(h=>h.status==='MISSING_OPEN')&&<Notice tone="amber">Open-session evidence is incomplete. Outcomes cover only observed prices. An open trade that encounters a gap remains unresolved.</Notice>}
     <div className="research-controls">
-      {manifest.sessions.length>0&&<label>Pinned monthly session<select disabled={busy} value={manifest.session} onChange={e=>inspect(e.target.value)}>{[...new Set([manifest.session,...manifest.sessions])].map(id=><option key={id}>{id}</option>)}</select></label>}
+      {manifest.sessions.length>0&&<label>Pinned monthly session<SelectControl disabled={busy} value={manifest.session} onChange={e=>inspect(e.target.value)}>{[...new Set([manifest.session,...manifest.sessions])].map(id=><option key={id}>{id}</option>)}</SelectControl></label>}
       <button className="btn btn-primary" disabled={busy||!manifest.policy_current||step?.completed} onClick={run}>{step?'Resume monthly replay':'Run monthly strategy'}</button>
       {busy&&<button className="small-tool" onClick={()=>{paused.current=true}}>Pause after batch</button>}
     </div>

@@ -1,4 +1,4 @@
-import { selectedDrawing, selectDrawing } from '../e2e/drawing-layers.mjs';
+import { chooseDrawingTool, selectedDrawing, selectDrawing } from '../e2e/drawing-layers.mjs';
 import {expect,test,type Page,type Locator} from '@playwright/test';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {installProbe} from '../e2e/workspace-probe';
@@ -45,9 +45,10 @@ async function openReplay(page:Page,url='/',archive=fixture){
     window.workspaceProbe.series(selector).flat().find((series:{type:string})=>series.type==='Candlestick')?.data.length,
   ),paneCounts),{timeout:20000}).toEqual(paneCounts.map(lane=>lane.candles));
   await page.getByRole('combobox',{name:'Inspection pane',exact:true}).selectOption('primary');
-  const summary=page.getByText(/^Drawing toolbox/);
+  const summary=page.getByText(/^Drawing layers/);
   if(!await summary.evaluate(el=>el.closest('details')!.open))await summary.click();
-  await page.getByLabel('Drawing tool',{exact:true}).selectOption('horizontal');
+  await chooseDrawingTool(page, 'horizontal');
+  await page.keyboard.press('Escape');
 }
 
 async function coords(pane:Locator,x:number,y:number):Promise<Point>{
@@ -171,11 +172,11 @@ test('first pointer placement after switching the active archive pane belongs to
   await page.getByRole('combobox',{name:'Inspection pane',exact:true}).selectOption('4');
   const lane=fixture.request.views.find(lane=>lane.view==='4')!;
   const toolbox=page.locator('.terminal-drawing-tools');
-  await expect(toolbox.locator('summary')).toContainText(`Chart view 4 · ${lane.symbol} ${lane.timeframe}`);
+  await expect(toolbox.getByText(/^Drawing layers/)).toContainText(`Chart view 4 · ${lane.symbol} ${lane.timeframe}`);
   await control(page,'Draw').click();
   await expect(fourth.locator('.drawing-prompt')).toBeVisible();
   await expect(page.getByRole('region',{name:'Primary chart'}).locator('.drawing-prompt')).toHaveCount(0);
-  await toolbox.locator('details').screenshot({path:info.outputPath('companion-toolbox.png')});
+  await toolbox.locator('.drawing-toolbox').screenshot({path:info.outputPath('companion-toolbox.png')});
   await click(page,fourth,.48,.67);
   await expect.poll(async()=>(await scene(page,'4')).revision,{timeout:4000}).toBe(beforeFourth.revision+1);
   expect(await scene(page)).toEqual(beforePrimary);
@@ -322,7 +323,7 @@ async function drawTrend(page:Page,pane:Locator,selector='.primary-chart .chart-
     const p=await page.evaluate(({selector,bar})=>window.workspaceProbe.candlePoint(selector,bar.time,bar.close),{selector,bar});
     await page.mouse.click(p.x,p.y);
   };
-  await page.getByLabel('Drawing tool',{exact:true}).selectOption('trend');
+  await chooseDrawingTool(page, 'trend');
   await control(page,'Draw').click();
   await point(bars[0]);
   await point(bars[1]);
@@ -415,7 +416,7 @@ for(const action of ['lock move','restyle companion anchor'] as const){
 
 test('one rail claims the first point on the fourth pane and ignores a different plot mid-trend',async({page})=>{
   await openReplay(page);
-  await page.getByText(/^Drawing toolbox/).click();
+  await page.getByText(/^Drawing layers/).click();
   const primary=page.getByRole('region',{name:'Primary chart'});
   const fourth=page.getByRole('region',{name:'Chart view 4'});
   const before=await scene(page,'4'),primaryBefore=await scene(page);

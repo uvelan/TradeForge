@@ -27,6 +27,7 @@ AUTHORITIES = {SIMULATION_MODE: SIMULATION_AUTHORITY, RECORDED_MODE: RECORDED_AU
 
 class SmtSettings(BaseModel, extra="forbid"):
     relationship: Literal["POSITIVE"] = "POSITIVE"
+    require_uncrossed_prior_pivots: bool = False
     period: StrictInt = Field(default=3, ge=2, le=20)
     alignment_bars: StrictInt = Field(default=2, ge=0, le=10)
     tolerance_bps: FiniteFloat = Field(default=0.5, ge=0, le=100)
@@ -192,9 +193,16 @@ for _indicator, _defaults in DEFAULTS.items():
         _FIXED_SETTINGS.setdefault(_indicator, {})["history_bars"] = "Extended archive windows are bound by the future evaluator"
 
 
+def parameter_names(indicator):
+    names = set(DEFAULTS[indicator])
+    if indicator == "SMT":
+        names.add("require_uncrossed_prior_pivots")
+    return names
+
+
 def effective_settings(indicator, supplied, calendar):
     model = MODELS[indicator]
-    allowed = set(DEFAULTS[indicator])
+    allowed = parameter_names(indicator)
     extras = set(supplied) - allowed
     if extras:
         raise ValueError("Unknown or evaluation-bound settings: " + ", ".join(sorted(extras)))
@@ -208,6 +216,9 @@ def effective_settings(indicator, supplied, calendar):
     effective = {key:value for key,value in result.items() if key not in BOUND_PARAMS}
     if set(effective) != allowed:
         raise ValueError("Producer parameter shape has changed since this default policy was pinned")
+    # Omission is the canonical encoding for the original SMT v2 matcher.
+    if indicator == "SMT" and not effective["require_uncrossed_prior_pivots"]:
+        del effective["require_uncrossed_prior_pivots"]
     return effective
 
 
@@ -231,7 +242,7 @@ def capability_catalog(version=1):
                                 "SMT":"SMT_V2_MATCH_AND_LIFECYCLE",
                                 "LIQUIDITY":"LIQUIDITY_V1_POOL_LIFECYCLE"}.get(key,key+"_CANONICAL"),
             "roles":["PAIR"] if key=="SMT" else ["PRIMARY","COMPARISON"],
-            "parameters":{name:spec for name,spec in settings.items() if name in DEFAULTS[key]},
+            "parameters":{name:spec for name,spec in settings.items() if name in parameter_names(key)},
             "defaults":{name:value for name,value in DEFAULTS[key].items() if name not in BOUND_PARAMS},
             "required_producers":list(REQUIRES.get(key,())),
             "required_canonical_producers":list(INTERNAL.get(key,())),

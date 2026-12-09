@@ -587,34 +587,6 @@
   padding: var(--tf-space-2) var(--tf-space-3);
 }
 
-.obsidian-search-box {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-.obsidian-search-box svg {
-  position: absolute;
-  left: 10px;
-  color: var(--tf-text-muted);
-  pointer-events: none;
-}
-
-.obsidian-search-box input {
-  background: var(--tf-bg-input);
-  border: 1px solid var(--tf-border-panel);
-  border-radius: var(--tf-radius-sm);
-  padding: 6px 10px 6px 32px;
-  font-size: 13px;
-  color: var(--tf-text-primary);
-  min-height: 36px;
-}
-
-.obsidian-search-box input:focus {
-  border-color: var(--tf-accent);
-  outline: none;
-}
-
 /* Heatmap Strip */
 .obsidian-heatmap-strip {
   display: flex;
@@ -666,11 +638,6 @@
     padding: 6px 12px;
   }
 
-  .obsidian-search-box,
-  .obsidian-search-box input {
-    width: 100%;
-    min-height: 44px;
-  }
 }
 
 /* Obsidian terminal palette and compact docking layout. */
@@ -730,8 +697,7 @@
 .terminal-shell .obsidian-table tbody tr:focus-visible {outline: 1px solid var(--tf-accent); outline-offset: -2px}
 .terminal-shell .obsidian-chip.active {background: var(--tf-accent); color: #0a0f14}
 .terminal-shell .obsidian-page .btn-primary {background: var(--tf-accent); color: #0a0f14}
-.terminal-shell .obsidian-page :is(.small-tool,.btn,.obsidian-chip,select) {min-height: 28px; border-radius: 4px}
-.terminal-shell .obsidian-page select {background: var(--tf-bg-input); border: 1px solid var(--tf-border-panel); color: var(--tf-text-primary); padding-inline: 7px; font-size: 11px}
+.terminal-shell .obsidian-page :is(.small-tool,.btn,.obsidian-chip) {min-height: 28px; border-radius: 4px}
 .terminal-shell .obsidian-ladder-row {min-height: 24px; cursor: default; font-size: 11px}
 .terminal-shell .obsidian-ladder-bar {opacity: .85}
 .terminal-shell .obsidian-ladder-mid {background: var(--tf-bg-surface-elevated)}
@@ -760,7 +726,6 @@
 .terminal-suite .terminal-action-strip .decision-trigger {background: var(--tf-accent)}
 .terminal-suite .terminal-dock nav {background: var(--tf-bg-shell)}
 .terminal-suite .terminal-dock nav button:focus-visible {color: var(--tf-accent)}
-.terminal-suite .terminal-dock #terminal-depth {padding: 0}
 .terminal-suite .terminal-dock #terminal-depth .obsidian-panel {border: 0; border-radius: 0}
 .terminal-suite .watch-row .obsidian-sparkline {margin-left: auto; margin-right: 8px; flex-shrink: 0}
 .terminal-suite .chart-tool-rail {background: var(--tf-bg-shell)}
@@ -780,7 +745,7 @@
   .terminal-shell .obsidian-subtab-bar {margin-inline: -8px; padding-inline: 8px}
   .terminal-shell .obsidian-subtab-nav, .terminal-shell .obsidian-subtab-btn {min-height: 44px}
   .terminal-shell .obsidian-subtab-right {display: none}
-  .terminal-shell .obsidian-page :is(.small-tool,.btn,.obsidian-chip,select) {min-height: 40px}
+  .terminal-shell .obsidian-page :is(.small-tool,.btn,.obsidian-chip) {min-height: 40px}
   .terminal-shell .obsidian-table tbody td {padding-block: 9px}
   .terminal-shell .obsidian-kpi-grid {grid-template-columns: repeat(2,minmax(0,1fr))}
 }

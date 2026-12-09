@@ -1,5 +1,5 @@
 import { drawingLayer } from './drawing-layers.mjs';
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 test("desktop panels resize via drag and keyboard, dock left/right, collapse/restore/reset, clamp to viewport, and preserve chart on phone", async ({ page }) => {
   const start = 1700000400;
@@ -155,18 +155,21 @@ test("desktop panels resize via drag and keyboard, dock left/right, collapse/res
   // Back to desktop 1440: test Collapse -> Restore -> Reset layout
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.getByText("Layout",{exact:true}).click();
-  await page.getByRole("button", { name: "Collapse inspector" }).click();
+  await page.getByRole("checkbox", { name: "Show Evidence Inspector" }).uncheck();
   await expect(dock).toBeHidden();
   await expect(splitter).toBeHidden();
   await page.reload();
   await expect(dock).toBeHidden();
   await page.getByText("Layout",{exact:true}).click();
-  await page.getByRole("button", { name: "Restore inspector" }).click();
+  await page.getByRole("checkbox", { name: "Show Evidence Inspector" }).check();
+  await page.getByRole("button", { name: "Close layout" }).click();
   await page.getByLabel("Resume saved replay").selectOption("panel-session");
   await expect(dock).toBeVisible();
   await expect(page.locator(".cutoff-readout time")).toHaveAttribute("datetime", cutoffIso);
 
+  await page.getByRole("button", { name: "Layout", exact:true }).click();
   await page.getByRole("button", { name: "Reset layout" }).click();
+  await page.getByRole("button", { name: "Close layout" }).click();
   await expect(splitter).toHaveAttribute("aria-valuenow", "320");
   await expect.poll(async () => {
     const c = (await core.boundingBox())!;
@@ -185,4 +188,193 @@ test("desktop panels resize via drag and keyboard, dock left/right, collapse/res
   await page.getByRole("button", { name: "Inspect evidence" }).click();
   await expect(page.locator(".cutoff-readout time")).toHaveAttribute("datetime", cutoffIso);
   await expect(page.locator(".archive-replay-readout time").first()).toHaveAttribute("datetime", inspectedIso);
+});
+
+async function dragPanel(page:Page,handle:Locator,dx:number,dy:number) {
+  await handle.scrollIntoViewIfNeeded();
+  const box=(await handle.boundingBox())!;
+  const x=box.x+box.width/2,y=box.y+box.height/2;
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(x+dx,y+dy,{steps:5});
+  await page.mouse.up();
+}
+
+test('bottom panels retain independent heights and widths through reload and reset',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.addInitScript(()=>{
+    localStorage.setItem('tradeforge.workspace.page','terminal');
+    localStorage.setItem('tradeforge.workspace.source','DEMO');
+  });
+  await page.goto('/');
+  const names=['Watchlist','Sessions','Bar Replay','Indicators'];
+  const tile=(name:string)=>page.getByRole('region',{name:name+' panel',exact:true});
+  const chart=page.locator('.terminal-chart-zone');
+  const originalChart=await chart.elementHandle();
+  const chartBounds=await chart.boundingBox();
+  const inspector=tile('Evidence Inspector');
+  const inspectorBounds=await inspector.boundingBox();
+  const indicators=tile('Indicators');
+  const indicatorsBefore=(await indicators.boundingBox())!;
+  const indicatorGrip=page.getByRole('separator',{name:'Resize Indicators height',exact:true});
+  await dragPanel(page,indicatorGrip,0,-64);
+  await expect.poll(async()=>(await inspector.boundingBox())!.height).toBe(inspectorBounds!.height-64);
+  expect((await indicators.boundingBox())!.y).toBe(indicatorsBefore.y-64);
+  expect(await chart.boundingBox()).toEqual(chartBounds);
+  await dragPanel(page,indicatorGrip,0,64);
+  await expect.poll(()=>inspector.boundingBox()).toEqual(inspectorBounds);
+  for(const [i,name] of names.entries()) {
+    const before=(await tile(name).boundingBox())!.width;
+    const handle=page.getByRole('separator',{name:'Resize '+name+' width',exact:true});
+    await dragPanel(page,handle,i===3?-28:28,0);
+    await expect.poll(async()=>Math.abs((await tile(name).boundingBox())!.width-before-28)).toBeLessThanOrEqual(1);
+  }
+  const row=page.locator('.workspace-bottom-panels');
+  const initial=(await row.boundingBox())!.height;
+  const heights=()=>Promise.all(names.map(async name=>(await tile(name).boundingBox())!.height));
+  const expected=await heights();
+  const otherBounds=await Promise.all(names.map(name=>tile(name).boundingBox()));
+  const gap=(await row.boundingBox())!.y-chartBounds!.y-chartBounds!.height;
+  async function checkClearance(){
+    const boxes=await Promise.all(names.map(name=>tile(name).boundingBox()));
+    for(const [pane,original] of [[chart,chartBounds!],[inspector,inspectorBounds!]] as const){
+      const highest=Math.min(...boxes.filter(b=>b!.x<original.x+original.width&&b!.x+b!.width>original.x).map(b=>b!.y));
+      await expect.poll(async()=>{
+        const bounds=(await pane.boundingBox())!;
+        return bounds.y+bounds.height;
+      }).toBeCloseTo(highest-gap,0);
+    }
+  }
+  for(const [index,increase] of [16,24,64,-32].entries()){
+    const handle=page.getByRole('separator',{name:'Resize '+names[index]+' height',exact:true});
+    const grip=(await handle.boundingBox())!;
+    const x=grip.x+grip.width/2,y=grip.y+grip.height/2;
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(x,y-increase,{steps:5});
+    await checkClearance();
+    for(const [i,name] of names.entries()){
+      if(i!==index)expect(await tile(name).boundingBox()).toEqual(otherBounds[i]);
+    }
+    await page.mouse.up();
+    otherBounds[index]=await tile(names[index]).boundingBox();
+    expect(await handle.evaluate(el=>{
+      const box=el.getBoundingClientRect();
+      return el===document.elementFromPoint(box.x+box.width/2,box.y+box.height/2);
+    })).toBe(true);
+    expected[index]=Math.round(expected[index])+increase;
+    await expect.poll(heights).toEqual([...expected]);
+  }
+  await expect.poll(async()=>(await row.boundingBox())!.height).toBe(initial);
+  await checkClearance();
+  expect(await originalChart!.evaluate(el=>el===document.querySelector('.terminal-chart-zone'))).toBe(true);
+  const saved=await Promise.all(names.map(async name=>(await tile(name).boundingBox())!.width));
+  await page.reload();
+  for(const [i,name] of names.entries())await expect.poll(async()=>(await tile(name).boundingBox())!.width).toBeCloseTo(saved[i],0);
+  await expect.poll(heights).toEqual(expected);
+  await checkClearance();
+  await page.getByRole('button',{name:'Layout',exact:true}).click();
+  await expect(page.getByLabel('Indicators size',{exact:true})).toHaveValue(String(Math.round(saved[3])));
+  await page.getByRole('button',{name:'Reset layout',exact:true}).click();
+  await expect(page.getByLabel('Indicators size',{exact:true})).toHaveValue('auto');
+  await expect.poll(async()=>(await row.boundingBox())!.height).toBeCloseTo(initial,0);
+});
+
+for(const viewport of [{width:1210,height:546},{width:1280,height:720}]){
+  test('closing Evidence Inspector keeps the candle plot usable at '+viewport.width+'×'+viewport.height,async({page})=>{
+    await page.setViewportSize(viewport);
+    await page.addInitScript(()=>{
+      localStorage.setItem('tradeforge.workspace.page','terminal');
+      localStorage.setItem('tradeforge.workspace.source','DEMO');
+    });
+    await page.goto('/');
+    await page.getByRole('button',{name:'Close Bar Replay',exact:true}).click();
+    const indicators=page.getByRole('region',{name:'Indicators panel',exact:true});
+    const grip=page.getByRole('separator',{name:'Resize Indicators height',exact:true});
+    const plot=page.locator('.primary-chart .chart-input');
+    await expect(plot).toBeVisible();
+    await grip.press('End');
+    const expanded=(await indicators.boundingBox())!;
+    const originalPlot=(await plot.boundingBox())!;
+    await page.getByRole('button',{name:'Close Evidence Inspector',exact:true}).click();
+    async function checkClosed(){
+      await expect.poll(async()=>(await plot.boundingBox())!.height).toBeGreaterThanOrEqual(originalPlot.height-1);
+      expect((await plot.boundingBox())!.width).toBeGreaterThan(originalPlot.width);
+      const chart=(await page.locator('.terminal-chart-zone').boundingBox())!;
+      const bottom=(await indicators.boundingBox())!;
+      expect(bottom.y).toBeGreaterThanOrEqual(chart.y+chart.height);
+      expect(bottom.height).toBeLessThan(expanded.height);
+    }
+    await checkClosed();
+    await page.reload();
+    await expect(plot).toBeVisible();
+    await checkClosed();
+    await page.getByRole('button',{name:'Layout',exact:true}).click();
+    await page.getByRole('checkbox',{name:'Show Evidence Inspector'}).check();
+    await page.getByRole('button',{name:'Close layout'}).click();
+    await expect.poll(async()=>(await indicators.boundingBox())!.height).toEqual(expanded.height);
+  });
+}
+
+test('stacked panels resize by height with pointer and keyboard',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.addInitScript(()=>{localStorage.setItem('tradeforge.workspace.page','terminal')});
+  await page.goto('/');
+  await page.getByRole('button',{name:'Layout',exact:true}).click();
+  await page.getByLabel('Sessions position',{exact:true}).selectOption('side');
+  await page.getByRole('button',{name:'Close layout'}).click();
+  const session=page.locator('.tile-sessions'), inspector=page.locator('.tile-inspector');
+  const handle=page.getByRole('separator',{name:'Resize Sessions height',exact:true});
+  const initial=(await session.boundingBox())!,other=(await inspector.boundingBox())!;
+  await dragPanel(page,handle,0,34);
+  await expect.poll(async()=>(await session.boundingBox())!.height).toBeCloseTo(initial.height+34,0);
+  expect((await inspector.boundingBox())!.height).toBeCloseTo(other.height,0);
+  expect((await inspector.boundingBox())!.width).toBe(other.width);
+  await handle.press('ArrowUp');
+  await expect.poll(async()=>(await session.boundingBox())!.height).toBeCloseTo(initial.height+18,0);
+  await page.setViewportSize({width:390,height:844});
+  const phone=page.getByRole('separator',{name:'Resize Watchlist height',exact:true});
+  const watch=page.locator('.tile-watchlist');
+  await phone.scrollIntoViewIfNeeded();
+  const original=(await watch.boundingBox())!;
+  await dragPanel(page,phone,0,-38);
+  await expect.poll(async()=>(await watch.boundingBox())!.height).toBeCloseTo(original.height-38,0);
+  expect((await watch.boundingBox())!.width).toBe(original.width);
+  await page.reload();
+  await expect.poll(async()=>(await watch.boundingBox())!.height).toBeCloseTo(original.height-38,0);
+});
+
+test('dragging a compressed row preserves the widths of unrelated panels',async({page})=>{
+  await page.setViewportSize({width:1024,height:768});
+  await page.addInitScript(()=>{
+    localStorage.setItem('tradeforge.workspace.page','terminal');
+    for(const [id,size] of Object.entries({watchlist:600,sessions:400,replay:400,indicators:600}))
+      localStorage.setItem('tradeforge.workspace.panel-'+id+'-size',String(size));
+  });
+  await page.goto('/');
+  const tiles=page.locator('.workspace-bottom-panels .workspace-tile');
+  await expect(tiles).toHaveCount(4);
+  const widths=()=>tiles.evaluateAll(els=>els.map(el=>el.getBoundingClientRect().width));
+  const before=await widths();
+  await dragPanel(page,page.getByRole('separator',{name:'Resize Watchlist width',exact:true}),12,0);
+  const after=await widths();
+  for(const [i,delta] of [12,-12,0,0].entries())
+    expect(Math.abs(after[i]-before[i]-delta)).toBeLessThanOrEqual(1);
+});
+
+test('a previous shared height remains the default until each panel is resized',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.addInitScript(()=>{
+    localStorage.setItem('tradeforge.workspace.page','terminal');
+    localStorage.setItem('tradeforge.workspace.bottom-row-height','240');
+  });
+  await page.goto('/');
+  const panels=page.locator('.workspace-bottom-panels .workspace-tile');
+  const heights=()=>panels.evaluateAll(els=>els.map(el=>el.getBoundingClientRect().height));
+  await expect.poll(heights).toEqual([240,240,240,240]);
+  const handle=page.getByRole('separator',{name:'Resize Sessions height',exact:true});
+  await handle.press('ArrowDown');
+  await expect.poll(heights).toEqual([240,224,240,240]);
+  await page.reload();
+  await expect.poll(heights).toEqual([240,224,240,240]);
 });

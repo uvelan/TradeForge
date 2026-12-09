@@ -1,5 +1,6 @@
+import {Input} from './FormControls';
 import {useState} from 'react';
-import {MAX_DOCK_WIDTH,workspacePanels} from './workspaceLayout';
+import {MAX_DOCK_WIDTH,validPanelPixels,dockablePanels,workspacePanels} from './workspaceLayout';
 
 const prefix='tradeforge.workspace.';
 const storeKey='tradeforge.presets.v1';
@@ -34,10 +35,13 @@ function validSetting(key:string,value:unknown):value is string {
   if(key==='drawing-snap')return value==='on'||value==='off';
   if(Object.hasOwn(enumSettings,key))return enumSettings[key].includes(value);
   if(key==='dock-width')return value==='auto'||(/^\d{1,3}$/.test(value)&&Number(value)>0&&Number(value)<=MAX_DOCK_WIDTH);
-  const panel=/^panel-(watchlist|toolbar|inspector|tools)(-size)?$/.exec(key);
-  if(panel){
+  if(key==='bottom-row-height')return validPanelPixels(value);
+  const panel=/^panel-([a-z]+)(-size|-position|-height)?$/.exec(key);
+  if(panel && Object.hasOwn(workspacePanels,panel[1])){
     const id=panel[1] as keyof typeof workspacePanels;
-    return panel[2]?value==='auto'||workspacePanels[id].sizes.includes(value):value==='shown'||value==='collapsed';
+    if(panel[2]==='-height'||panel[2]==='-size'&&dockablePanels.some(panel=>panel===id))return dockablePanels.some(panel=>panel===id)&&validPanelPixels(value);
+    if(panel[2]==='-position')return dockablePanels.some(panel=>panel===id)&&['side','bottom'].includes(value);
+    return panel[2]?value==='auto'||workspacePanels[id].sizes.includes(value):['shown','collapsed','minimized'].includes(value);
   }
   if(sessionHours.test(key)){
     const hours=/^((?:[01]\d|2[0-3]):[0-5]\d)-((?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
@@ -111,9 +115,9 @@ export function WorkspacePresets() {
   return <section className="card data-trust">
     <h2>Workspace presets</h2>
     <div className="research-controls">
-      <label>Preset name<input value={name} maxLength={60} onChange={e=>setName(e.target.value)}/></label>
+      <label>Preset name<Input value={name} maxLength={60} onChange={e=>setName(e.target.value)}/></label>
       <button className="btn btn-primary" disabled={!name.trim()} onClick={()=>attempt(capture)}>Save current workspace</button>
-      <label>Import preset JSON<input type="file" accept=".json,application/json" onChange={async event=>{
+      <label>Import preset JSON<Input type="file" accept=".json,application/json" onChange={async event=>{
         const file=event.target.files?.[0];event.target.value='';
         if(!file)return;
         if(file.size>100000){setError('Preset file exceeds 100 KB');return;}
@@ -133,7 +137,7 @@ export function WorkspacePresets() {
     {error&&<p role="alert">{error}</p>}
     {presets.map(item=><div className="research-controls" key={item.name}>
       <strong>{item.name}</strong>
-      {renaming===item.name?<><label>New name<input value={newName} maxLength={60} onChange={event=>setNewName(event.target.value)}/></label>
+      {renaming===item.name?<><label>New name<Input value={newName} maxLength={60} onChange={event=>setNewName(event.target.value)}/></label>
         <button className="small-tool" onClick={()=>attempt(()=>{store(parsePreset({...item,name:newName}),item.name);setRenaming(undefined);})}>Save name</button>
         <button className="small-tool" onClick={()=>setRenaming(undefined)}>Cancel rename</button></>:
         <button className="small-tool" onClick={()=>{setRenaming(item.name);setNewName(item.name);}}>Rename</button>}

@@ -1,3 +1,4 @@
+import {openInspector} from '../e2e/inspector';
 import {expect,test} from '@playwright/test';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -22,6 +23,7 @@ test('plan-linked local paper position across fresh application processes',async
   };
   await page.addInitScript(()=>{for(const [k,v] of Object.entries({source:'DUKASCOPY_SAVED',timeframe:'M5',timezone:'UTC'}))localStorage.setItem('tradeforge.workspace.'+k,v);});
   await page.goto('/');
+  const archiveEventKey = '22f8d6ada8da46a015dfa642ef1cf538165ea1def105663fd29fae50fe0a5a9b';
   if(phase==='signal'){
     await click('Signal Explorer');
     const item=page.locator('.signal-results tbody tr').filter({hasText:'bearish'}).filter({hasText:'Invalidated'}).first();
@@ -29,12 +31,12 @@ test('plan-linked local paper position across fresh application processes',async
     await click('Create plan draft');
     const trade=await fillPlan();
     receipts.signal=trade.id;
-    expect(trade.plan.signal_reference).toEqual({event_key:'7e9485b627eb7c327f80ae78f4e524920c33ef6ffe6802ecdd76397c53985e43',status:'SMT_CONFIRMED'});
+    expect(trade.plan.signal_reference).toEqual({event_key:archiveEventKey,status:'SMT_CONFIRMED'});
   }else if(phase==='signal-reopen'){
     await open(receipts.signal);
     await expect(page.getByText(/Original SMT revision/)).toContainText('SMT_CONFIRMED');
     await expect(page.getByText('No paper orders for this plan.')).toBeVisible();
-    const original=page.waitForResponse(r=>r.url().endsWith('7e9485b627eb7c327f80ae78f4e524920c33ef6ffe6802ecdd76397c53985e43?status=SMT_CONFIRMED'));
+    const original=page.waitForResponse(r=>r.url().endsWith(archiveEventKey+'?status=SMT_CONFIRMED'));
     await click('Inspect original SMT evidence');
     const signal=await original;
     await expect(page.getByRole('complementary',{name:'Evidence Inspector'})).toContainText('Confirmed');
@@ -54,7 +56,9 @@ test('plan-linked local paper position across fresh application processes',async
       }
       await click('Market Terminal');
       // Only the EURUSD quote archive exists on the 2025 paper date.
+      await openInspector(page, 'Evidence');
       await page.getByLabel('SMT comparison',{exact:true}).selectOption('none');
+      await click('Close Evidence settings');
       await click('Bar replay');
       await page.getByLabel('Historical replay').getByRole('button',{name:'Restart'}).click();
       await expect(page.getByLabel('Historical replay').locator('output')).toContainText('13:05:00.000Z');

@@ -13,7 +13,8 @@ def continuity_reason(previous: int, current: int, step: int, schedule: MarketSc
     intervals = open_intervals(previous, current+step, schedule)
     if intervals is None:
         return "UNVERIFIABLE_CLOSURE"
-    if any(left % step or right % step for left, right in intervals):
+    # A native broker day starts at local midnight. Its UTC phase can change over a closed weekend.
+    if schedule.kind != "broker_weekdays" and any(left % step or right % step for left, right in intervals):
         return "UNVERIFIABLE_CLOSURE"
     if not all(any(left <= begin and begin+step <= right for left, right in intervals)
                for begin in (previous, current)):

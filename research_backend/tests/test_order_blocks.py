@@ -60,6 +60,7 @@ def test_threshold_rejections(rules,key):
     result = calculate(rules=rules)
     assert primary(result)==[]
     assert result["rejections"][key]==1
+    assert result["chart_breaks"]==[{"type":"BOS","direction":"BULLISH","break_time":START+180}]
 
 
 def test_threshold_inclusivity_and_recent_qualifying_lookback():
@@ -118,6 +119,21 @@ def test_lifecycle(later,rules,expected):
     assert len({row["id"] for row in events})==len(expected)
     if rules.get("max_age_bars"):
         assert events[0]["observation_time"]==START+300
+
+
+def test_chart_endpoints_follow_observed_candles_and_freeze_on_full_mitigation():
+    bars = BARS + [(13,14,11.25,13), ABOVE, (13,14,9,11), ABOVE]
+    partial = calculate(bars, cutoff=START+360)
+    event, = partial["current_obs"]["items"]
+    assert event["state"] == "PARTIALLY_MITIGATED"
+    assert event["observation_time"] == START+240
+    assert partial["current_obs"]["evaluated_through"] == START+300
+
+    for cutoff in (START+420, START+480):
+        finished = calculate(bars, cutoff=cutoff)
+        final = primary(finished, "ob_revisions")[-1]
+        assert (final["state"], final["observation_time"]) == ("FULLY_MITIGATED", START+360)
+        assert all(item["ob_id"] != final["ob_id"] for item in finished["current_obs"]["items"])
 
 
 def test_unverified_gap_invalidates_book_and_prevents_cross_gap_candidate():
@@ -183,6 +199,8 @@ def test_dense_current_book_survives_history_and_chart_limits():
         "formation_limit":2,"formation_cursor":cursor,"revision_limit":0})
     assert first["ob_page"]["formations"]["total"]>100
     assert first["current_obs"]["total"]>12
+    assert len(first["chart_breaks"])>=first["ob_page"]["formations"]["total"]
+    assert first["chart_breaks"]==second["chart_breaks"]
     assert first["current_obs"]==second["current_obs"]
     assert not ({r["id"] for r in first["ob_formations"]}&{r["id"] for r in second["ob_formations"]})
 
@@ -218,6 +236,8 @@ def test_choch_is_explicit_and_countertrend_wick_is_never_accepted():
     default=calculate(values,structure=options)
     enabled=calculate(values,structure=options,rules={"allow_choch":True})
     assert default["rejections"]["CHOCH_DISABLED"]==1
+    assert default["chart_breaks"]==enabled["chart_breaks"]
+    assert {"type":"CHOCH","direction":"BEARISH","break_time":START+540} in default["chart_breaks"]
     assert not any(zone["break_type"]=="CHOCH" for zone in default["ob_formations"])
     zone,=[zone for zone in enabled["ob_formations"] if zone["break_type"]=="CHOCH"]
     assert (zone["direction"],zone["break_time"],zone["candidate_time"],zone["level_price"])==(

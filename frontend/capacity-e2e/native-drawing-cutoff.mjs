@@ -27,7 +27,7 @@ export async function cutoffJourney(page,details,verifyBars,existing){
   for(const view of ['primary','2']){
     const pane=details.panes[view], last=pane.candles.at(-1), prior=pane.candles.at(-3);
     await selectPane(page,view);
-    const summary=page.getByText(/^Drawing toolbox/);
+    const summary=page.getByText(/^Drawing layers/);
     if(!await summary.evaluate(el=>el.closest('details').open))await summary.click();
     let entry=entries.find(item=>item.view===view);
     if(!entry){
@@ -46,7 +46,7 @@ export async function cutoffJourney(page,details,verifyBars,existing){
     const counts=await verifyBars(page,details.panes,details.request.end-1);
     const options=await drawingLayers(page).allTextContents();
     const selected=await selectedDrawing(page).evaluateAll(rows=>rows[0]?.getAttribute('data-drawing-id')??'');
-    const editActions=await button('Delete drawing').count();
+    const editActions=await button('Move drawing').count();
     const undo=await button('Undo drawing edit').isEnabled();
     observations.push({view,counts,options,selected,editActions,undo});
     if(options.some(text=>text.includes(entry.item.label))||selected===entry.item.id||editActions||undo)
@@ -91,7 +91,7 @@ export async function checkServerSessions(page,details,boundedId,entries,resume)
       .toContainText(new Date(cutoff*1000).toISOString());
     for(const entry of entries){
       await selectPane(page,entry.view);
-      const summary=page.getByText(/^Drawing toolbox/);
+      const summary=page.getByText(/^Drawing layers/);
       if(!await summary.evaluate(el=>el.closest('details').open))await summary.click();
       await expect(drawingLayer(page, entry.older)).toHaveCount(1);
       const option=drawingLayer(page, entry.item.id);

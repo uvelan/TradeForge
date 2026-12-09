@@ -1,3 +1,4 @@
+import {Input, SelectControl} from './FormControls';
 import type {ReactNode} from 'react';
 import type {Bound,Catalog,Definition,Dependency,Frame,Group,Node,Rule,Scalar,SchemaField} from './strategyTypes';
 
@@ -10,15 +11,15 @@ export function rulesIn(node:Node|null):Rule[] {
 }
 export function fieldName(name:string){return name.replaceAll('_',' ');}
 export function NumberField({label,value,onChange,min,max,step=1}:{label:string;value:number|null;onChange:(value:number|null)=>void;min?:number;max?:number;step?:number|string}){
-  return <label>{label}<input type="number" value={value??''} min={min} max={max} step={step}
+  return <label>{label}<Input type="number" value={value??''} min={min} max={max} step={step}
     onChange={event=>onChange(event.target.value===''?null:event.target.valueAsNumber)}/></label>;
 }
 export function Choice<T extends string>({label,value,onChange,options,blank,display}:{label:string;value:T|'';onChange:(value:T|'')=>void;
   options:readonly T[];blank?:string;display?:(value:T)=>ReactNode}){
-  return <label>{label}<select value={value} onChange={event=>onChange(event.target.value as T|'')}>
+  return <label>{label}<SelectControl value={value} onChange={event=>onChange(event.target.value as T|'')}>
     {blank&&<option value="">{blank}</option>}
     {options.map(item=><option key={item} value={item}>{display?display(item):item}</option>)}
-  </select></label>;
+  </SelectControl></label>;
 }
 export function BoundFields({label,value,onChange,frame}:{label:string;value:Bound|null;onChange:(value:Bound|null)=>void;frame:Frame}){
   return <fieldset className="strategy-subgroup"><legend>{label}</legend>
@@ -35,16 +36,16 @@ function setting(name:string,schema:SchemaField,value:Scalar,onChange:(value:Sca
   const field=schema.anyOf?.find(option=>option.type!=='null')??schema;
   const options=field.const!==undefined?[field.const]:field.enum;
   const unsupported=options&&!options.some(option=>option===value)&&!(value==null&&schema.anyOf);
-  if(options)return <label>{name}<select value={unsupported?'__unsupported__':String(value??'')} disabled={field.const!==undefined&&value===field.const}
+  if(options)return <label>{name}<SelectControl value={unsupported?'__unsupported__':String(value??'')} disabled={field.const!==undefined&&value===field.const}
     onChange={event=>onChange(options.find(option=>String(option)===event.target.value)??null)}>
     {unsupported&&<option value="__unsupported__" disabled>{String(value)} (unsupported)</option>}
     {schema.anyOf&&<option value="">Unspecified</option>}
     {options.map(option=><option key={String(option)} value={String(option)}>{String(option)}</option>)}
-  </select></label>;
-  if(field.type==='boolean')return <label>{name}<input type="checkbox" checked={value===true} onChange={event=>onChange(event.target.checked)}/></label>;
+  </SelectControl></label>;
+  if(field.type==='boolean')return <label>{name}<Input type="checkbox" checked={value===true} onChange={event=>onChange(event.target.checked)}/></label>;
   if(field.type==='integer'||field.type==='number')return <NumberField label={name} value={typeof value==='number'?value:null}
     min={field.minimum??field.exclusiveMinimum} max={field.maximum} step={field.type==='integer'?1:'any'} onChange={onChange}/>;
-  return <label>{name}<input value={typeof value==='string'?value:''} onChange={event=>onChange(event.target.value||null)}/></label>;
+  return <label>{name}<Input value={typeof value==='string'?value:''} onChange={event=>onChange(event.target.value||null)}/></label>;
 }
 
 export function Producers({value,catalog,onChange}:{value:Definition;catalog:Catalog;onChange:(value:Definition)=>void}){
@@ -121,7 +122,7 @@ function RuleFields({node,value,catalog,update}:{node:Rule;value:Definition;cata
         options={['EARLIEST_ELIGIBLE','LATEST_ELIGIBLE','BOUND_FAMILY'] as const} blank="Choose policy"
         onChange={selection=>update({...node,selection:selection||null,
           same_family_as:selection==='BOUND_FAMILY'?node.same_family_as:null})}/>}
-      <label>Evidence alias<input maxLength={40} value={node.alias??''}
+      <label>Evidence alias<Input maxLength={40} value={node.alias??''}
         onChange={event=>update({...node,alias:event.target.value||null})}/></label>
       {(requiresFamily||node.selection==='BOUND_FAMILY')&&<Choice label="Same family as" value={node.same_family_as??''}
         options={aliases} blank="Choose alias" onChange={alias=>update({...node,selection:'BOUND_FAMILY',same_family_as:alias||null})}/>}

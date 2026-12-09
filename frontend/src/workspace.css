@@ -195,6 +195,13 @@
   padding-top: 8px;
 }
 
+.smt-relationship-setting {
+  flex: 1 0 100%;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
 .terminal-chart-columns.multi-chart {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -273,6 +280,9 @@
   pointer-events: none;
 }
 
+.chart-mark-caption {color:var(--tf-text-primary)}
+.chart-surface .chart-data-legend.chart-mark-legend {pointer-events:none}
+
 .chart-legend-meta,
 .chart-legend-row {
   display: flex;
@@ -289,11 +299,7 @@
   pointer-events: auto;
 }
 
-.chart-legend-meta .select-wrap select {
-  padding-top: 3px;
-  padding-bottom: 3px;
-  min-height: 28px;
-}
+.chart-legend-meta { --field-height: var(--tf-control-compact) }
 
 .chart-legend-row strong {
   color: var(--tf-accent);
@@ -364,49 +370,10 @@
 .broker-picker {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(120px, 0.48fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px 10px;
   max-width: 560px;
   min-width: 0;
-}
-
-.broker-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 0 10px;
-  background: var(--tf-bg-input);
-  border: 1px solid var(--tf-border-default);
-  border-radius: var(--tf-radius-md);
-  color: var(--tf-text-muted);
-}
-
-.broker-search svg {
-  flex-shrink: 0;
-}
-
-.broker-search input {
-  background: transparent;
-  border: 0;
-  color: var(--tf-text-primary);
-  font: inherit;
-  font-size: var(--tf-text-sm);
-  min-width: 0;
-  width: 100%;
-  min-height: 38px;
-}
-
-.broker-search input::placeholder {
-  color: var(--tf-text-muted);
-}
-
-.broker-search input:focus {
-  outline: 0;
-}
-
-.broker-search:focus-within {
-  border-color: var(--tf-accent);
 }
 
 .broker-search-status {
@@ -416,15 +383,6 @@
   font-size: 12px;
 }
 
-.chart-toolbar .select-wrap select,
-.terminal-controls .select-wrap select {
-  min-height: 38px;
-  max-width: none;
-  padding-right: 28px;
-  font-size: 12px;
-  text-overflow: ellipsis;
-}
-
 .terminal-identity,
 .market-header,
 .chart-footer {
@@ -432,9 +390,7 @@
 }
 
 .chart-toolbar button:focus-visible,
-.terminal-controls button:focus-visible,
-.chart-toolbar select:focus-visible,
-.terminal-controls select:focus-visible {
+.terminal-controls button:focus-visible {
   outline: 2px solid var(--tf-focus-ring);
   outline-offset: 2px;
 }
@@ -478,17 +434,6 @@
   align-items: center;
   gap: 8px;
   min-height: 38px;
-}
-
-.command-palette input {
-  color: var(--tf-text-primary);
-  background: var(--tf-bg-input);
-  border: 1px solid var(--tf-border-default);
-  border-radius: var(--tf-radius-md);
-  padding: 10px 12px;
-  min-height: var(--tf-touch-min);
-  min-width: 0;
-  max-width: 100%;
 }
 
 .research-controls .replay-seek {
@@ -778,10 +723,10 @@
   width: var(--panel-tools, 48px);
 }
 
-.panel-workspace.hide-watchlist .market-watchlist,
+.panel-workspace.hide-watchlist #terminal-watchlist,
+.panel-workspace.hide-watchlist [aria-controls="terminal-watchlist"],
 .panel-workspace.hide-toolbar .terminal-controls,
 .panel-workspace.hide-tools .chart-tool-rail,
-.panel-workspace.hide-tools .terminal-drawing-tools,
 .panel-workspace.hide-inspector .terminal-inspector,
 .panel-workspace.hide-inspector .signal-evidence {
   display: none;
@@ -800,7 +745,6 @@
   }
 }
 
-.panel-workspace.hide-watchlist .terminal-layout,
 .panel-workspace.hide-inspector .signal-layout {
   grid-template-columns: minmax(0, 1fr);
 }

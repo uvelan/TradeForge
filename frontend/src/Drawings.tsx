@@ -1,14 +1,16 @@
+import {Input} from './FormControls';
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {
-  ArrowDownRight, ArrowUpRight, ChevronDown, Circle, Clock3, Eye, EyeOff, GitBranch,
-  Layers, Lock, Minus, MoveHorizontal, MoveVertical, PencilLine, Redo2, Ruler,
+  ArrowDownRight, ArrowUpRight, Circle, Clock3, Eye, EyeOff, GitBranch,
+  Check, Copy, Crosshair, Layers, ListX, Lock, LockOpen, Magnet, Minus, Move, MoveHorizontal, MoveVertical, PencilLine, Redo2, Ruler,
   ScanLine, Square, SquareDashed, Target, Trash2, TrendingUp, Undo2,
 } from 'lucide-react';
-import type {IChartApi,IPrimitivePaneRenderer,PrimitiveHoveredItem,ISeriesApi,ISeriesPrimitive,Time,UTCTimestamp} from 'lightweight-charts';
+import type {Logical,IChartApi,IPrimitivePaneRenderer,PrimitiveHoveredItem,ISeriesApi,ISeriesPrimitive,Time,UTCTimestamp} from 'lightweight-charts';
 import {useWorkspacePreference} from './useWorkspacePreference';
+import {InspectorSettingsRow} from './IndicatorPanel';
 import {api,ApiError} from './api';
-import {FIBONACCI_LEVELS,bodyDistance,fibonacciPercentLabel,fibonacciPrice,handlesFor,sameAnchors,type DrawingHandle} from './drawingGeometry';
-import type {Candle} from './types';
+import {FIBONACCI_LEVELS,bodyDistance,distanceToStroke,fibonacciPercentLabel,fibonacciPrice,handlesFor,sameAnchors,type DrawingHandle} from './drawingGeometry';
+import type {Candle,Timeframe} from './types';
 
 export const tools={
   horizontal:['Horizontal line',1],vertical:['Vertical line',1],trend:['Trendline',2],ray:['Ray',2],
@@ -38,7 +40,7 @@ export function DrawingToolIcon({tool,size=16}:{tool:DrawingTool;size?:number}) 
 
 export type Anchor={time:number;price:string};
 export type Drawing={
-  id:string;kind:DrawingTool;anchors:Anchor[];label:string;color:string;visible:boolean;locked:boolean;created_at:number;updated_at:number;
+  id:string;origin_frame?:Timeframe;kind:DrawingTool;anchors:Anchor[];label:string;color:string;visible:boolean;locked:boolean;created_at:number;updated_at:number;
   executionMarker?:'fill'|'exit';
 };
 type Version={schema_version:1;revision:number;items:Drawing[]};
@@ -55,34 +57,48 @@ function bracketsEntry(anchors:Anchor[]){
   return (stop<entry&&entry<target)||(target<entry&&entry<stop);
 }
 
-function useDrawingDocument(scope:string) {
-  const endpoint='/drawings?'+new URLSearchParams({scope});
+// IDs used to be unique only inside one timeframe's book. Namespace foreign
+// layers in the UI and send their original IDs back to their owning books.
+function localVersion(version:Version):Version {
+  return {...version,items:version.items.map(item=>item.origin_frame?{...item,id:item.origin_frame+'/'+item.id}:item)};
+}
+
+function useDrawingDocument(scope:string,shared:boolean) {
+  const endpoint='/drawings?'+new URLSearchParams(shared?{scope,shared:'true'}:{scope});
   const [loaded,setLoaded]=useState<{scope:string;version:Version}>();
   const [error,setError]=useState('');
   const [refresh,setRefresh]=useState(0);
   const [saving,setSaving]=useState(false);
   const [conflict,setConflict]=useState(false);
-  const current=loaded?.scope===scope?loaded.version:undefined;
+  const current=loaded?.scope===endpoint?loaded.version:undefined;
   const active=useRef<symbol|undefined>(undefined);
+  const instrument=scope.slice(0,scope.lastIndexOf(':'));
+  const activeInstrument=useRef('');
   const writing=useRef(false);
   useEffect(()=>{
     if(!scope)return;
     const key=Symbol(scope);
     active.current=key;
+    activeInstrument.current=instrument;
     setLoaded(undefined);setError('');setSaving(false);setConflict(false);writing.current=false;
-    api.get<Version>(endpoint).then(version=>{if(active.current===key)setLoaded({scope,version});})
+    api.get<Version>(endpoint).then(version=>{if(active.current===key)setLoaded({scope:endpoint,version:localVersion(version)});})
       .catch(reason=>{if(active.current===key)setError(reason.message);});
     return ()=>{if(active.current===key)active.current=undefined;};
-  },[scope,endpoint,refresh]);
+  },[scope,endpoint,instrument,refresh]);
   async function write(items:Drawing[]){
     if(!current||writing.current||conflict)return;
     const key=active.current;
     writing.current=true;
     setSaving(true);setError('');
     try{
-      const version=await api.post<Version>(endpoint,{...current,items});
-      if(active.current!==key)return;
-      setLoaded({scope,version});
+      const payload=items.map(item=>item.origin_frame?{...item,id:item.id.slice(item.origin_frame.length+1)}:item);
+      const version=localVersion(await api.post<Version>(endpoint,{...current,items:payload}));
+      if(active.current!==key){
+        // A different timeframe may have loaded this instrument before its save completed.
+        if(active.current&&activeInstrument.current===instrument)setRefresh(n=>n+1);
+        return;
+      }
+      setLoaded({scope:endpoint,version});
       return version;
     }catch(reason){
       if(active.current===key){
@@ -92,7 +108,7 @@ function useDrawingDocument(scope:string) {
     }
     finally{if(active.current===key){writing.current=false;setSaving(false);}}
   }
-  return {scope,current,error,setError,saving,conflict,write,writing,refresh,reload:()=>setRefresh(value=>value+1)};
+  return {scope:endpoint,current,error,setError,saving,conflict,write,writing,refresh,reload:()=>setRefresh(value=>value+1)};
 }
 
 type History={undo:Drawing[][];redo:Drawing[][]};
@@ -112,6 +128,7 @@ function useDrawingBook(document:ReturnType<typeof useDrawingDocument>,snap:bool
     (releases?(releases.get(time)??Infinity):time+pane.step)<=cutoff),[cutoff,releases,pane.step]);
   const items=useMemo(()=>cutoff===undefined?(current?.items??noDrawings):
     current?.items.filter(item=>eligible(item.anchors))??noDrawings,[current,cutoff,eligible]);
+  const atCapacity=Boolean(current&&current.items.filter(item=>!item.origin_frame).length>=100);
   const [selectedId,setSelected]=useState('');
   const selected=items.some(item=>item.id===selectedId)?selectedId:'';
   useLayoutEffect(()=>{if(selectedId&&!selected)setSelected('');},[selectedId,selected]);
@@ -159,7 +176,7 @@ function useDrawingBook(document:ReturnType<typeof useDrawingDocument>,snap:bool
     setHistory({revision:version.revision,entries:next});
   }
   function begin(kind:DrawingTool){
-    if(current&&current.items.length<100&&!writing.current&&!conflict)setEdit({kind,anchors:[]});
+    if(current&&!atCapacity&&!writing.current&&!conflict)setEdit({kind,anchors:[]});
   }
   function point(bar:Candle,price:number,digits:number):Anchor {
     const nearest=snap?(Math.abs(price-bar.high)<Math.abs(price-bar.low)?bar.high:bar.low):price;
@@ -228,7 +245,7 @@ function useDrawingBook(document:ReturnType<typeof useDrawingDocument>,snap:bool
       original.locked||!original.visible||!current.items.includes(original)||sameAnchors(anchors,original.anchors))return;
     void save(current.items.map(item=>item===original?{...item,anchors,updated_at:now()}:item));
   }
-  return {color,setColor,current,items,eligible,canUndo:Boolean(undo&&preservesHidden(undo)),canRedo:Boolean(redo&&preservesHidden(redo)),error:document.error,saving:document.saving,conflict,saveDirect,selected,setSelected,interaction,setInteraction,edit,setEdit,snap,setSnap,history,save,begin,anchor,point,reload:document.reload};
+  return {color,setColor,current,items,eligible,atCapacity,canUndo:Boolean(undo&&preservesHidden(undo)),canRedo:Boolean(redo&&preservesHidden(redo)),error:document.error,saving:document.saving,conflict,saveDirect,selected,setSelected,interaction,setInteraction,edit,setEdit,snap,setSnap,history,save,begin,anchor,point,reload:document.reload};
 }
 
 export type DrawingBook=ReturnType<typeof useDrawingBook>;
@@ -237,10 +254,11 @@ export function usePaneDrawingBooks(cutoff:number|undefined,primary:DrawingPane,
   const scopes=[primary.scope,second.scope,third.scope,fourth.scope];
   // Identical chart markets share one document and write lock. Gestures, selection and
   // undo belong to an individual chart and cannot follow a delayed response into another.
-  const first=useDrawingDocument(primary.scope);
-  const two=useDrawingDocument(scopes.indexOf(second.scope)===1?second.scope:'');
-  const three=useDrawingDocument(scopes.indexOf(third.scope)===2?third.scope:'');
-  const four=useDrawingDocument(scopes.indexOf(fourth.scope)===3?fourth.scope:'');
+  const shared=cutoff===undefined;
+  const first=useDrawingDocument(primary.scope,shared);
+  const two=useDrawingDocument(scopes.indexOf(second.scope)===1?second.scope:'',shared);
+  const three=useDrawingDocument(scopes.indexOf(third.scope)===2?third.scope:'',shared);
+  const four=useDrawingDocument(scopes.indexOf(fourth.scope)===3?fourth.scope:'',shared);
   const documents=[first,two,three,four];
   const [snapValue,saveSnap]=useWorkspacePreference('drawing-snap','off',['on','off']);
   const snap=snapValue==='on';
@@ -279,11 +297,10 @@ export function drawingChartProps(book:DrawingBook,digits:number,active:boolean,
   };
 }
 
-export function DrawingToolbox({book,destination,onPlacement}: {
-  book:DrawingBook;destination?:string;onPlacement:(keyboard:boolean)=>void
+export function DrawingToolbox({book,destination,onPlacement,onFocus}: {
+  book:DrawingBook;destination?:string;onPlacement:(keyboard:boolean)=>void;onFocus:(drawing:Drawing)=>boolean
 }) {
-  const [tool,setTool]=useWorkspacePreference<DrawingTool>('drawing-tool','trend',Object.keys(tools) as DrawingTool[]);
-  const [expanded,setExpanded]=useWorkspacePreference("drawing-toolbox","closed",["open","closed"]);
+  const [missingFocus,setMissingFocus]=useState('');
   const item=book.items.find(drawing=>drawing.id===book.selected);
   const [draft,setDraft]=useState<{id:string;label:string;color:string}>();
   const options=draft?.id===item?.id?draft:undefined;
@@ -298,85 +315,71 @@ export function DrawingToolbox({book,destination,onPlacement}: {
     if(drawing.id===book.selected)book.setSelected('');
   };
   const select=(id:string)=>{book.setSelected(id);setDraft(undefined);};
-  return <details className="data-trust drawing-toolbox" open={expanded==="open"} onToggle={e=>setExpanded(e.currentTarget.open?"open":"closed")}>
-    <summary>Drawing toolbox{book.current?` (${book.items.length})`:''}{destination&&<small className="muted"> · {destination}</small>}</summary>
+  return <InspectorSettingsRow label="Drawing layers" icon={<Layers size={15}/>} value={book.current?String(book.items.length):undefined}>
+    <div className="drawing-toolbox">
+    {destination&&<small className="muted">{destination}</small>}
     {book.error&&<p role="alert">{book.error} <button className="small-tool" disabled={book.saving} onClick={book.reload}>Reload drawings</button></p>}
     {book.interaction.mode==='navigate'&&book.interaction.notice&&<p role="status">{book.interaction.notice}</p>}
     {!book.current&&!book.error&&<p role="status">Loading drawings</p>}
-    <div className="drawing-tool-controls">
-      <label className="drawing-tool-selector">
-        <span>Drawing tool selector</span>
-        <span className="drawing-select-control">
-          <DrawingToolIcon tool={tool} size={19}/>
-          <select aria-label="Drawing tool" value={tool} onChange={event=>setTool(event.target.value as DrawingTool)}>
-            {drawingToolGroups.map(group=><optgroup key={group.label} label={group.label}>
-              {group.tools.map(value=><option key={value} value={value}>{tools[value][0]}</option>)}
-            </optgroup>)}
-          </select>
-          <ChevronDown size={14} aria-hidden="true"/>
-        </span>
-      </label>
-      <div className="drawing-style-controls" role="group" aria-label="Styling">
-        <span>Styling</span>
-        <div>
-          <input className="drawing-color" aria-label="New drawing color" type="color" value={book.color} onChange={e=>book.setColor(e.target.value)}/>
-          <label className="drawing-snap"><input type="checkbox" checked={book.snap} onChange={event=>book.setSnap(event.target.checked)}/> Snap to wick</label>
-        </div>
-      </div>
-      <button className="small-tool drawing-start" disabled={blocked||book.current?.items.length===100}
-        onClick={event=>{book.begin(tool);onPlacement(event.detail===0);}}>Draw</button>
-      {book.edit&&<button className="small-tool" onClick={()=>book.setEdit(undefined)}>Cancel drawing</button>}
-    </div>
     <div className="drawing-layers">
-      <h3>Active Layers</h3>
       {book.items.length>0?<ul className="drawing-layer-list">
         {book.items.map(drawing=>{
           const name=drawing.label||tools[drawing.kind][0];
           const selected=drawing.id===book.selected;
           const Visibility=drawing.visible?Eye:EyeOff;
+          const Padlock=drawing.locked?Lock:LockOpen;
           return <li key={drawing.id} className={selected?'selected':undefined}>
             <button type="button" className="drawing-layer-name" data-drawing-id={drawing.id} title={`${name} · ${drawing.anchors[0].price}`}
               aria-pressed={selected} onClick={()=>select(selected?'':drawing.id)}>
-              {drawing.locked&&<Lock size={13} aria-hidden="true"/>}<span>{name}</span>
+              <DrawingToolIcon tool={drawing.kind} size={15}/>
+              <span>{name}</span>{drawing.origin_frame&&<small title={'Drawn on '+drawing.origin_frame}>{drawing.origin_frame}</small>}
             </button>
-            <button type="button" className="drawing-layer-action" disabled={blocked} aria-label={`${drawing.visible?'Hide':'Show'} layer ${name}`}
+            <button type="button" className="drawing-layer-action" aria-label={'Focus on '+name} title={drawing.visible?'Focus on '+name:'Show the layer to focus it'}
+              disabled={!drawing.visible} onClick={()=>{
+                if(onFocus(drawing)){select(drawing.id);setMissingFocus('');}
+                else setMissingFocus(drawing.id);
+              }}><Crosshair size={16}/></button>
+            <button type="button" className="drawing-layer-action" disabled={blocked}
+              aria-label={`${drawing.locked?'Unlock':'Lock'} layer ${name}`} title={drawing.locked?'Unlock drawing':'Lock drawing'}
+              onClick={()=>update(drawing,{locked:!drawing.locked})}><Padlock size={15}/></button>
+            <button type="button" className="drawing-layer-action" title={drawing.visible?'Hide drawing':'Show drawing'} disabled={blocked} aria-label={`${drawing.visible?'Hide':'Show'} layer ${name}`}
               onClick={()=>update(drawing,{visible:!drawing.visible})}><Visibility size={16} aria-hidden="true"/></button>
-            <button type="button" className="drawing-layer-action" disabled={blocked||drawing.locked} aria-label={`Delete layer ${name}`}
+            <button type="button" className="drawing-layer-action" title={drawing.locked?'Unlock to delete':'Delete drawing'} disabled={blocked||drawing.locked} aria-label={`Delete layer ${name}`}
               onClick={()=>remove(drawing)}><Trash2 size={16} aria-hidden="true"/></button>
           </li>;
         })}
       </ul>:book.current&&<p className="drawing-layers-empty">No drawings on this pane</p>}
-      <div className="drawing-history">
-        <button type="button" className="small-tool" aria-label="Undo drawing edit" disabled={blocked||!book.canUndo}
-          onClick={()=>void book.save(book.history.undo.at(-1)!,'undo')}><Undo2 size={16} aria-hidden="true"/> Undo</button>
-        <button type="button" className="small-tool" aria-label="Redo drawing edit" disabled={blocked||!book.canRedo}
-          onClick={()=>void book.save(book.history.redo.at(-1)!,'redo')}><Redo2 size={16} aria-hidden="true"/> Redo</button>
-      </div>
+      {book.items.some(d=>d.id===missingFocus)&&<p role="status">The drawing’s candles are outside this chart’s loaded window.</p>}
     </div>
-    {book.items.length>0&&<div className="drawing-manage">
-      <button className="small-tool" disabled={blocked||!book.items.some(drawing=>!drawing.locked)} onClick={()=>{
+    <div className="drawing-utilities" role="group" aria-label="Drawing settings">
+      <Input className="drawing-color" aria-label="New drawing color" title="New drawing color" type="color" value={book.color} onChange={e=>book.setColor(e.target.value)}/>
+      <label className="drawing-snap" title="Snap to wick"><Input aria-label="Snap to wick" type="checkbox" checked={book.snap} onChange={event=>book.setSnap(event.target.checked)}/><Magnet size={16}/><span>Snap</span></label>
+      <button type="button" aria-label="Undo drawing edit" title="Undo drawing edit" disabled={blocked||!book.canUndo}
+        onClick={()=>void book.save(book.history.undo.at(-1)!,'undo')}><Undo2 size={16}/></button>
+      <button type="button" aria-label="Redo drawing edit" title="Redo drawing edit" disabled={blocked||!book.canRedo}
+        onClick={()=>void book.save(book.history.redo.at(-1)!,'redo')}><Redo2 size={16}/></button>
+      <button type="button" aria-label="Clear drawings" title="Clear unlocked drawings" disabled={blocked||!book.items.some(drawing=>!drawing.locked)} onClick={()=>{
         if(book.current&&window.confirm('Remove all available unlocked drawings?'))void book.save(book.current.items.filter(drawing=>drawing.locked||!book.eligible(drawing.anchors)));
-      }}>Clear drawings</button>
-    </div>}
-    {item&&<div className="research-controls">
-      <label>Label<input value={options?.label??item.label} maxLength={120} disabled={item.locked}
-        onChange={event=>setDraft({id:item.id,color:options?.color??item.color,label:event.target.value})}/></label>
-      <label>Color<input type="color" value={options?.color??item.color} disabled={item.locked}
-        onChange={event=>setDraft({id:item.id,color:event.target.value,label:options?.label??item.label})}/></label>
-      <button className="small-tool" disabled={blocked||item.locked||!options} onClick={()=>{update(item,{label:options?.label,color:options?.color});setDraft(undefined);}}>Save style</button>
-      <button className="small-tool" disabled={blocked} onClick={()=>update(item,{visible:!item.visible})}>{item.visible?'Hide':'Show'}</button>
-      <button className="small-tool" disabled={blocked} onClick={()=>update(item,{locked:!item.locked})}>{item.locked?'Unlock':'Lock'}</button>
-      <button className="small-tool" disabled={blocked||item.locked} onClick={event=>{book.setEdit({kind:item.kind,anchors:[],item,mode:'move'});onPlacement(event.detail===0);}}>Move drawing</button>
-      {item.anchors.map((_,index)=><button key={index} className="small-tool" disabled={blocked||item.locked}
-        onClick={event=>{book.setEdit({kind:item.kind,anchors:[],item,mode:index});onPlacement(event.detail===0);}}>Set anchor {index+1}</button>)}
-      <button className="small-tool" disabled={blocked||book.current?.items.length===100} onClick={()=>{
+      }}><ListX size={16}/></button>
+    </div>
+    {book.edit&&<button className="small-tool" onClick={()=>book.setEdit(undefined)}>Cancel drawing</button>}
+    {item&&<div className="drawing-editor" role="group" aria-label="Selected drawing settings">
+      <Input aria-label="Label" title="Drawing label" placeholder="Label" value={options?.label??item.label} maxLength={120} disabled={item.locked}
+        onChange={event=>setDraft({id:item.id,color:options?.color??item.color,label:event.target.value})}/>
+      <Input className="drawing-color" aria-label="Color" title="Drawing color" type="color" value={options?.color??item.color} disabled={item.locked}
+        onChange={event=>setDraft({id:item.id,color:event.target.value,label:options?.label??item.label})}/>
+      <button aria-label="Save style" title="Save style" disabled={blocked||item.locked||!options} onClick={()=>{update(item,{label:options?.label,color:options?.color});setDraft(undefined);}}><Check size={16}/></button>
+      <button aria-label="Move drawing" title="Move drawing" disabled={blocked||item.locked} onClick={event=>{book.setEdit({kind:item.kind,anchors:[],item,mode:'move'});onPlacement(event.detail===0);}}><Move size={16}/></button>
+      {item.anchors.map((_,index)=><button key={index} aria-label={'Set anchor '+(index+1)} title={'Set anchor '+(index+1)} disabled={blocked||item.locked}
+        onClick={event=>{book.setEdit({kind:item.kind,anchors:[],item,mode:index});onPlacement(event.detail===0);}}>{index+1}</button>)}
+      <button aria-label="Duplicate drawing" title="Duplicate drawing" disabled={blocked||book.atCapacity} onClick={()=>{
         if(!book.current)return;
-        const copy={...item,id:crypto.randomUUID(),locked:false,created_at:now(),updated_at:now()};
+        const copy={...item,id:crypto.randomUUID(),origin_frame:undefined,locked:false,created_at:now(),updated_at:now()};
         void book.save([...book.current.items,copy],'edit',copy.id);
-      }}>Duplicate drawing</button>
-      <button className="small-tool" disabled={blocked||item.locked} onClick={()=>remove(item)}>Delete drawing</button>
+      }}><Copy size={16}/></button>
     </div>}
-  </details>;
+    </div>
+  </InspectorSettingsRow>;
 }
 
 export class DrawingLayer implements ISeriesPrimitive<Time> {
@@ -384,12 +387,59 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
   repaint?:()=>void;
   selected='';
   editPreview?:Drawing;
-  select(id:string){this.selected=id;this.repaint?.();}
+  private focusedId='';
+  select(id:string){this.selected=id;if(id!==this.focusedId)this.focusedId='';this.repaint?.();}
+  focus(item:Drawing){
+    const indices=item.anchors.map(anchor=>this.indexAt(anchor.time)).filter(index=>index!==null);
+    if(!indices.length||indices.length!==item.anchors.length)return false;
+    const first=Math.min(...indices),last=Math.max(...indices);
+    const padding=Math.max(8,(last-first)*.15);
+    this.focusedId=item.id;
+    this.chart.timeScale().setVisibleLogicalRange({from:first-padding,to:last+padding});
+    this.series.priceScale().setAutoScale(true);
+    this.repaint?.();
+    return true;
+  }
+  autoscaleInfo(start:number,end:number){
+    if(!this.focusedId)return null;
+    const item=this.items.find(d=>d.id===this.focusedId&&d.visible);
+    if(!item)return null;
+    const indices=item.anchors.map(anchor=>this.indexAt(anchor.time)).filter(index=>index!==null);
+    if(Math.max(...indices)<start||Math.min(...indices)>end)return null;
+    const prices=item.anchors.map(anchor=>Number(anchor.price));
+    return {priceRange:{minValue:Math.min(...prices),maxValue:Math.max(...prices)}};
+  }
   showEdit(item?:Drawing){this.editPreview=item;this.repaint?.();}
 
   preview?:{kind:Drawing['kind'];anchors:Anchor[]};
   showPreview(preview?:DrawingLayer['preview']){this.preview=preview;this.repaint?.();}
-  constructor(private chart:IChartApi,private series:ISeriesApi<'Candlestick'>){}
+  constructor(private chart:IChartApi,private series:ISeriesApi<'Candlestick'>,
+    private candles:()=>readonly Candle[],private step:number){}
+  // Project UTC anchors inside their displayed candle, including two anchors in
+  // the same higher-timeframe bar. Never map a market closure to a nearby bar.
+  indexAt(time:number):number|null{
+    const bars=this.candles();
+    let lo=0,hi=bars.length;
+    while(lo<hi){
+      const mid=(lo+hi)>>>1;
+      if(bars[mid].time<=time)lo=mid+1;
+      else hi=mid;
+    }
+    const open=bars[lo-1]?.time;
+    if(open===undefined||time!==open&&time-open>=this.step)return null;
+    const index=this.chart.timeScale().timeToIndex(open as UTCTimestamp);
+    return index===null?null:index+(time===open?0:(time-open)/this.step);
+  }
+  private xAt(time:number){
+    const index=this.indexAt(time);
+    if(index===null)return null;
+    const scale=this.chart.timeScale();
+    const whole=Math.floor(index);
+    const left=scale.logicalToCoordinate(whole as Logical);
+    if(left===null||whole===index)return left;
+    const right=scale.logicalToCoordinate((whole+1) as Logical);
+    return right===null?null:left+(right-left)*(index-whole);
+  }
   attached({requestUpdate}:{requestUpdate:()=>void}){this.repaint=requestUpdate;}
   detached(){this.repaint=undefined;}
   update(items:Drawing[]){this.items=items;this.repaint?.();}
@@ -398,7 +448,7 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
     const scale=this.chart.timeScale();
     const points=item.anchors.flatMap(anchor=>{
       const y=this.series.priceToCoordinate(Number(anchor.price));
-      const projected=scale.timeToCoordinate(anchor.time as UTCTimestamp);
+      const projected=this.xAt(anchor.time);
       const x=item.kind==='horizontal'?scale.width()*.5:projected;
       return x===null||y===null?[]:[{x,y}];
     });
@@ -429,23 +479,41 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
       hitTestPriority:hit.handle?2:1,cursorStyle:hit.item.locked?'default':hit.handle?'crosshair':
         hit.item.id===this.selected?'move':'pointer'};
   }
+  // Use painted geometry for hover. Editing keeps its narrower stroke and handle targets.
+  private hoverAreas: {id:string;stroke:boolean;x1:number;y1:number;x2:number;y2:number}[]=[];
+  hoveredDrawing(x:number,y:number){
+    for(let i=this.hoverAreas.length-1;i>=0;i--){
+      const {id,stroke,x1,y1,x2,y2}=this.hoverAreas[i];
+      if(stroke){
+        if(distanceToStroke({x,y},{x:x1,y:y1},{x:x2,y:y2})<=5)return id;
+      }else if(x>=Math.min(x1,x2)&&x<=Math.max(x1,x2)&&y>=Math.min(y1,y2)&&y<=Math.max(y1,y2))return id;
+    }
+  }
   private renderer(previewOnly:boolean):IPrimitivePaneRenderer{return {draw:target=>target.useMediaCoordinateSpace(({context:ctx,mediaSize})=>{
     const {width,height}=mediaSize;
-    const timeScale=this.chart.timeScale();
+    if(!previewOnly)this.hoverAreas=[];
     const preview=this.preview;
     const items=previewOnly?(this.editPreview?[{...this.editPreview,color:'#ffdc86'}]:
       preview?.anchors.length?[{...preview,visible:true,label:'',color:'#ffdc86'}]:[]):this.items;
     for(const item of items){
       if(!item.visible)continue;
       const [a,b,c]=item.anchors;
-      const x=timeScale.timeToCoordinate(a.time as UTCTimestamp),y=this.series.priceToCoordinate(Number(a.price));
-      const xx=b?timeScale.timeToCoordinate(b.time as UTCTimestamp):null,yy=b?this.series.priceToCoordinate(Number(b.price)):null;
+      const x=this.xAt(a.time),y=this.series.priceToCoordinate(Number(a.price));
+      const xx=b?this.xAt(b.time):null,yy=b?this.series.priceToCoordinate(Number(b.price)):null;
       if(y===null)continue;
       ctx.save();
       ctx.strokeStyle=item.color;ctx.fillStyle=item.color;ctx.lineWidth=1.5;ctx.font='11px system-ui';
       if(previewOnly){ctx.setLineDash([5,4]);if(x!==null){ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();}}
-      function line(x1:number,y1:number,x2:number,y2:number){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+      const record=(stroke:boolean,x1:number,y1:number,x2:number,y2:number)=>{
+        if(!previewOnly&&'id' in item)this.hoverAreas.push({id:item.id,stroke,x1,y1,x2,y2});
+      };
+      function caption(text:string,left:number,baseline:number){
+        ctx.fillText(text,left,baseline);
+        if(!previewOnly)record(false,left,baseline-11,left+ctx.measureText(text).width,baseline+2);
+      }
+      function line(x1:number,y1:number,x2:number,y2:number){record(true,x1,y1,x2,y2);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
       function box(x1:number,y1:number,x2:number,y2:number,fill:string){
+        record(false,x1,y1,x2,y2);
         ctx.fillStyle=fill;ctx.fillRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));
         ctx.strokeRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));ctx.fillStyle=item.color;
       }
@@ -463,7 +531,7 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
           line(x,y,left+w,top+8);
           ctx.fillStyle='#101c29';ctx.fillRect(left,top,w,16);ctx.fillStyle=item.color;
           ctx.fillText(label,left+4,top+12);
-        }else ctx.fillText(label,x+4,y-4);
+        }else caption(label,x+4,y-4);
         label='';
       }
       else if(x!==null&&xx!==null&&yy!==null){
@@ -482,6 +550,7 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
           ctx.restore();
           const y382=yy+0.382*(y-yy),y618=yy+0.618*(y-yy);
           ctx.fillStyle=item.color+'1a';
+          record(false,left,y382,right,y618);
           ctx.fillRect(left,Math.min(y382,y618),right-left,Math.abs(y618-y382));
           ctx.fillStyle=item.color;
           for(const ratio of FIBONACCI_LEVELS){
@@ -489,11 +558,11 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
             line(left,yr,right,yr);
             const levelPrice=fibonacciPrice(p100,p0,ratio).toFixed(decimals);
             const textY=Math.min(height-3,Math.max(12,yr-3));
-            ctx.fillText(`${fibonacciPercentLabel(ratio)} (${levelPrice})`,Math.max(4,left+4),textY);
+            caption(`${fibonacciPercentLabel(ratio)} (${levelPrice})`,Math.max(4,left+4),textY);
           }
         }else if(item.kind==='time-range')box(x,0,xx,height,item.color+'1f');
         else if(item.kind==='risk-reward'&&c){
-          const xc=timeScale.timeToCoordinate(c.time as UTCTimestamp),yc=this.series.priceToCoordinate(Number(c.price));
+          const xc=this.xAt(c.time),yc=this.series.priceToCoordinate(Number(c.price));
           if(xc!==null&&yc!==null){
             const edge=Math.max(x,xx,xc),left=Math.min(x,xx,xc);
             box(left,y,edge,yy,'#e86a752f');box(left,y,edge,yc,'#42d5ad2f');
@@ -508,7 +577,7 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
         }
         if(item.kind==='time-range')label||=`${Math.abs(b.time-a.time)}s`;
       }
-      if(label)ctx.fillText(label,Math.max(4,x??4)+4,Math.min(height-2,Math.max(14,y-5)));
+      if(label)caption(label,Math.max(4,x??4)+4,Math.min(height-2,Math.max(14,y-5)));
       ctx.restore();
     }
     if(previewOnly){

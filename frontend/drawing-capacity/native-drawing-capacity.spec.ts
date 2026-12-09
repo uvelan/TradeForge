@@ -257,7 +257,7 @@ test('drawing capacity on a real four-pane saved replay',async({page,browser},in
       await page.getByLabel('Market data source').selectOption(fixture.request.source);
       report.stage='open '+tier.drawings;
       tier.rendered=(await openReplay(page,fixture,palette)).painted;
-      const toolbox=page.locator('.terminal-drawing-tools summary');
+      const toolbox=page.locator('.drawing-toolbox > summary');
       if(!await toolbox.evaluate(node=>node.closest('details')?.open))await toolbox.click();
       publish();
       for(let trial=0;trial<warmups+trials;trial++){

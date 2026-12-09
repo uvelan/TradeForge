@@ -1,18 +1,25 @@
+import {Input, SelectControl, Textarea} from './FormControls';
 import {FvgLayer} from './FvgLayer';
 import {ChartOverlayEvidence,type ChartAnnotation} from './ChartOverlayEvidence';
 import {useEffect,useId,useLayoutEffect,useMemo,useRef,useState,type KeyboardEvent as ReactKeyboardEvent} from 'react';
 import {CandlestickSeries,LineSeries,createChart,createSeriesMarkers,ColorType,CrosshairMode,LineStyle,LineType,MismatchDirection, type MouseEventParams, type IChartApi, type ISeriesApi, type IPriceLine, type SeriesMarker, type UTCTimestamp} from 'lightweight-charts';
 import type { IndicatorResult } from './indicators';
-import type { SmtEvent } from './smt';
+import { comparisonLabels, type SmtEvent } from './smt';
 import {useCandleColors} from './candleColors';
 import {chartTimeOptions,useTimezone} from './timezone';
-import {ArrowDownRight,ArrowUpRight,Camera,Check,ChevronDown,FileCheck2,LoaderCircle,Maximize,Minimize,SkipForward,TriangleAlert} from 'lucide-react';
+import {ArrowDownRight,ArrowUpRight,Camera,Check,Copy,FileCheck2,LoaderCircle,Maximize,Minimize,SkipForward,TriangleAlert} from 'lucide-react';
 import {normalizeCandles,syncCandleMap,syncCandlestickSeries} from './candleSeriesSync';
-import type {Candle, Timeframe} from './types';
+import {frameMinutes,type Candle,type Timeframe} from './types';
 import type {ChartLink} from './ChartLink';
-import {DrawingLayer,type Anchor,type Drawing} from './Drawings';
+import {DrawingLayer,tools as drawingTools,type Anchor,type Drawing} from './Drawings';
 import {installPlacement,type DrawPoint,type PlacementDrag} from './drawingPlacement';
-import {sameAnchors,transformDrawing} from './drawingGeometry';
+import {distanceToStroke,sameAnchors,transformDrawing} from './drawingGeometry';
+
+function eventCaption(value:string){
+  if(value==='CHOCH')return 'CHoCH';
+  if(value==='BOS')return value;
+  return value.toLowerCase().replaceAll('_',' ');
+}
 
 export function Badge({children,tone='neutral'}:{children:React.ReactNode;tone?:'neutral'|'green'|'red'|'amber'|'blue'}) {return <span className={`badge badge-${tone}`}>{children}</span>}
 export function SectionTitle({eyebrow,title,action}:{eyebrow?:string;title:string;action?:React.ReactNode}){return <div className="section-title"><div>{eyebrow&&<span className="eyebrow">{eyebrow}</span>}<h2>{title}</h2></div>{action}</div>}
@@ -21,7 +28,7 @@ export function Metric({title,value,change,icon}:{title:string;value:string;chan
 export function Empty({icon,title,body}:{icon?:React.ReactNode;title:string;body:string}){return <div className="empty-state">{icon&&<div className="empty-icon">{icon}</div>}<strong>{title}</strong><p>{body}</p></div>}
 export function Spinner(){return <LoaderCircle className="spinning" size={19}/>}
 export function Notice({children,tone='amber'}:{children:React.ReactNode;tone?:'amber'|'blue'|'red'}){return <div className={`notice notice-${tone}`} role={tone==='red'?'alert':undefined}><TriangleAlert size={17}/><span>{children}</span></div>}
-export function Select({value,onChange,options,label,disabled}:{value:string;onChange:(s:string)=>void;options:string[];label?:string;disabled?:boolean}){return <div className="select-wrap"><select aria-label={label} value={value} disabled={disabled} onChange={e=>onChange(e.target.value)}>{options.map(o=><option key={o} value={o}>{o === "DEMO" ? "DEMO (synthetic)" : o === "BINANCE_SPOT" ? "Binance Spot" : o}</option>)}</select><ChevronDown size={15}/></div>}
+export function Select({value,onChange,options,keywords,label,disabled}:{value:string;onChange:(s:string)=>void;options:string[];keywords?:ReadonlyMap<string,string>;label?:string;disabled?:boolean}){return <div className="select-wrap"><SelectControl aria-label={label} value={value} disabled={disabled} onChange={e=>onChange(e.target.value)}>{options.map(o=><option key={o} value={o} data-keywords={keywords?.get(o)}>{o === "DEMO" ? "DEMO (synthetic)" : o === "BINANCE_SPOT" ? "Binance Spot" : o}</option>)}</SelectControl></div>}
 export function PriceChange({value}:{value:number}){return <span className={value>=0?'positive':'negative'}>{value>=0?<ArrowUpRight size={14}/>:<ArrowDownRight size={14}/>} {value>=0?'+':''}{value.toFixed(2)}%</span>}
 
 export type ChartLevel = {id:string; price:number; label?:string; color?:string};
@@ -45,7 +52,7 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
   onPlacementPreview?:(anchors:Anchor[])=>DrawingLayer['preview']; onDrawingSelect?:(id:string)=>void;
   directEdit?:{selected:string;enabled:boolean;revision?:number;snap:boolean;save:(item:Drawing,anchors:Anchor[])=>void}; onSmtSelect?:(event:SmtEvent)=>void; captureButtonRef?:React.Ref<HTMLButtonElement>; onSaveSnapshot?:(png:string)=>Promise<void>; savingSnapshot?:boolean; snapshotStatus?:string;
   comparison?: {symbol:string; candles:Candle[]; precision:number; placement:ComparisonPlacement;
-    onPlacementChange:(placement:ComparisonPlacement)=>void; fixedPlacement?:boolean; smt?:SmtEvent[]; hideUnconfirmedSmt?:boolean; smtWindowOnly?:boolean}
+    onPlacementChange:(placement:ComparisonPlacement)=>void; fixedPlacement?:boolean; smt?:SmtEvent[]; smtMode?:'Auto'|'Manual'; smtWindowOnly?:boolean}
 }){
   const element=useRef<HTMLDivElement>(null);
   const chartActive=useRef(active);
@@ -71,7 +78,17 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
   const legendOpen=legendChoices[legendMode]??(!startLegendCollapsed||fullscreen);
   const legendId=useId();
   const [annotations,setAnnotations]=useState<ChartAnnotation[]>([]);
+  const [hoveredMark,setHoveredMark]=useState<string>();
+  const lineLabels=useRef(new WeakMap<object,string>());
+  const smtConnectors=useRef<{line:ISeriesApi<'Line'>;pivots:SmtEvent['primary'];label:string}[]>([]);
   const [localSnapshotStatus,setLocalSnapshotStatus]=useState("");
+  const [copyStatus,setCopyStatus]=useState('');
+  const [copying,setCopying]=useState(false);
+  useEffect(()=>{
+    if(!copyStatus)return;
+    const timer=window.setTimeout(()=>setCopyStatus(''),5000);
+    return ()=>window.clearTimeout(timer);
+  },[copyStatus]);
   const [localSavingSnapshot,setLocalSavingSnapshot]=useState(false);
   const controlledSnapshot=savingSnapshot!==undefined;
   const captureStatus=controlledSnapshot?snapshotStatus:localSnapshotStatus;
@@ -128,10 +145,8 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
   const markerSelection=useRef(onSmtSelect);
   markerSelection.current=onSmtSelect;
   const markerEvents=useRef<SmtEvent[]>([]);
-  const allSmtEvents=comparison?.smt;
-  const smtCandidateCount=allSmtEvents?.filter(event=>event.status==="SMT_CANDIDATE").length??0;
-  const smtEvents=useMemo(()=>comparison?.hideUnconfirmedSmt?
-    allSmtEvents?.filter(event=>event.confirmed_at!==null):allSmtEvents,[allSmtEvents,comparison?.hideUnconfirmedSmt]);
+  const smtEvents=comparison?.smt;
+  const smtCandidateCount=smtEvents?.filter(event=>event.status==="SMT_CANDIDATE").length??0;
   markerEvents.current=smtEvents??[];
   anchorHandler.current=onAnchor;
   const fvgLayer=useRef<FvgLayer|null>(null);
@@ -177,7 +192,7 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
     const series=chart.addSeries(CandlestickSeries,{upColor:'#2cd8ae',downColor:'#ea6a80',borderVisible:false,
       wickUpColor:'#43dab5',wickDownColor:'#e87d90',priceFormat:{type:'price',precision,minMove:10**-precision}});
     seriesRef.current=series;
-    const toolLayer=new DrawingLayer(chart,series);
+    const toolLayer=new DrawingLayer(chart,series,()=>committedPrimary.current,(frameMinutes[timeframe as Timeframe]??0)*60);
     paintLayer.current=toolLayer;
     fvgLayer.current=new FvgLayer(chart,series);
     series.attachPrimitive(fvgLayer.current);
@@ -185,11 +200,16 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
     if(drawing.current)toolLayer.showPreview(draft.current);
     else toolLayer.select(editing.current?.selected??'');
     const release=link&&linkId?link.register(linkId,{chart,series,bars:()=>linkedBars.current,missing:setMissingLinkedTime,
-      linkedTime:setCursorTime,fit:()=>chart.timeScale().fitContent(),setTimeframe:tf=>setTimeframeRef.current?.(tf)}):undefined;
+      linkedTime:setCursorTime,fit:()=>chart.timeScale().fitContent(),setTimeframe:tf=>setTimeframeRef.current?.(tf),
+      focusDrawing:item=>{
+        if(!toolLayer.focus(item))return false;
+        requestAnimationFrame(()=>{if(chartRef.current===chart)element.current?.focus();});
+        return true;
+      }}):undefined;
     const scale=chart.timeScale();
     const viewport=()=>{editReset.current?.();clearKeyboard();updateReplayGuide();if(linkId)link?.viewport(linkId);};
     const activate=()=>{if(linkId)link?.activate(linkId);setMissingLinkedTime(undefined);};
-    const leave=()=>{if(linkId)link?.clearCursor(linkId);};
+    const leave=()=>{setHoveredMark(undefined);if(linkId)link?.clearCursor(linkId);};
     const container=element.current;
     function located(event:PointerEvent):DrawPoint|undefined{
       const bounds=container.getBoundingClientRect();
@@ -273,7 +293,7 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
           const price=config!.snap&&bar?
             (Math.abs(end.price-bar.high)<Math.abs(end.price-bar.low)?bar.high:bar.low):end.price;
           const anchors=transformDrawing(item,handle,start,{...end,price},precision,
-            time=>linkedBars.current.has(time));
+            time=>toolLayer.indexAt(time)!==null);
           return anchors&&!sameAnchors(item.anchors,anchors)?anchors:undefined;
         }
         return {
@@ -316,6 +336,57 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
     const onCrosshair=(param:MouseEventParams)=>{
       const time=typeof param.time==='number'?param.time:undefined;
       setCursorTime(time);
+      let mark:string|undefined;
+      const hit=param.hoveredInfo;
+      if(param.point&&param.sourceEvent&&time!==undefined&&!drawing.current){
+        if(typeof hit?.objectId==='string')mark=hit.objectId;
+        // A candle can win the native hit even in the middle of a visible SMT connector.
+        if(!mark){
+          const pointer={x:param.sourceEvent.localX,y:param.sourceEvent.localY};
+          let nearest=5;
+          for(const {line,pivots,label} of smtConnectors.current){
+            if(line.getPane().paneIndex()!==param.paneIndex)continue;
+            const x1=scale.timeToCoordinate(pivots.previous.time as UTCTimestamp);
+            const x2=scale.timeToCoordinate(pivots.current.time as UTCTimestamp);
+            if(x1===null||x2===null||pointer.x<x1-nearest||pointer.x>x2+nearest)continue;
+            const y1=line.priceToCoordinate(pivots.previous.price);
+            const y2=line.priceToCoordinate(pivots.current.price);
+            if(y1===null||y2===null)continue;
+            const distance=distanceToStroke(pointer,{x:x1,y:y1},{x:x2,y:y2});
+            if(distance<=nearest){nearest=distance;mark=label;}
+          }
+        }
+        if(!mark&&hit?.series){
+          const label=lineLabels.current.get(hit.series);
+          const point=param.seriesData.get(hit.series);
+          if(label)mark=label+(point&&!label.startsWith('annotation:')&&!label.startsWith('smt:')&&'value' in point?' · '+hit.series.priceFormatter().format(point.value):'');
+        }
+        // A candle wick can win the native hit test at an indicator's exact data point.
+        const candleX=scale.timeToCoordinate(time as UTCTimestamp);
+        if(!mark&&candleX!==null&&Math.abs(candleX-param.point.x)<=5){
+          let nearest=5;
+          for(const [plotted,point] of param.seriesData){
+            const title=lineLabels.current.get(plotted);
+            if(!title||!('value' in point)||plotted.getPane().paneIndex()!==param.paneIndex)continue;
+            const y=plotted.priceToCoordinate(point.value);
+            if(y===null)continue;
+            const distance=Math.abs(y-param.point.y);
+            if(distance<=nearest){
+              nearest=distance;
+              mark=title.startsWith('annotation:')||title.startsWith('smt:')?title:title+' · '+plotted.priceFormatter().format(point.value);
+            }
+          }
+        }
+        if(!mark&&param.paneIndex===0){
+          const drawingId=toolLayer.hoveredDrawing(param.point.x,param.point.y);
+          if(drawingId)mark='drawing:'+drawingId;
+          else {
+            const zoneId=fvgLayer.current?.zoneAt(param.point.x,param.point.y);
+            if(zoneId)mark='annotation:'+zoneId;
+          }
+        }
+      }
+      setHoveredMark(mark);
       if(linkId)link?.cursor(linkId,time);
     };
     chart.subscribeCrosshairMove(onCrosshair);
@@ -332,6 +403,7 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
     };
     chart.subscribeClick(onClick);
     return ()=>{
+      setHoveredMark(undefined);
       container.removeEventListener('pointerenter',activate);
       chart.unsubscribeClick(onClick);
       chart.unsubscribeCrosshairMove(onCrosshair);
@@ -348,7 +420,7 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
       fvgLayer.current=null;
       linesRef.current=[];committedPrimary.current=[];committedComparison.current=[];linkedBars.current.clear();seriesRef.current=null;chartRef.current=null;didFit.current=false;chart.remove();
     };
-  },[symbol,precision,link,linkId]);
+  },[symbol,precision,link,linkId,timeframe]);
   useLayoutEffect(()=>{placementReset.current?.();},[drawMode,placementInteraction,symbol,precision]);
   useLayoutEffect(()=>{keyboardInput.current?.clear();},[keyboardPlacement,symbol,precision]);
   useLayoutEffect(()=>{paintLayer.current?.showPreview(drawMode?placementDraft:undefined);},
@@ -428,12 +500,24 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
     const series=seriesRef.current;
     if(!series)return;
     linesRef.current.forEach(line=>series.removePriceLine(line));
-    linesRef.current=levels.map(level=>series.createPriceLine({price:level.price,color:level.color??'#edbd73',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:level.label??'LEVEL'}));
+    linesRef.current=levels.map(level=>series.createPriceLine({id:'Level \u00b7 '+level.price.toFixed(precision),price:level.price,color:level.color??'#edbd73',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:level.label??'LEVEL'}));
   },[levels,symbol,precision]);
+  // MT5 plots native broker labels. Use the verified bar clock for display, including
+  // a confirmation at Friday's close when there is no next candle at that time.
+  const chartUtc=useMemo(()=>{
+    const step=(frameMinutes[timeframe as Timeframe]??0)*60;
+    return (time:number)=>{
+      const bars=linkedBars.current;
+      const open=bars.get(time)?.session_utc_open;
+      if(open!=null)return open;
+      const previous=step?bars.get(time-step)?.session_utc_open:undefined;
+      return previous!=null?previous+step:time;
+    };
+  },[timeframe]);
   useEffect(()=>{
-    const format=chartTimeOptions(zone);
+    const format=chartTimeOptions(zone,chartUtc);
     chartRef.current?.applyOptions({timeScale:{tickMarkFormatter:format.tick},localization:{timeFormatter:format.crosshair}});
-  },[zone,symbol,precision]);
+  },[zone,symbol,precision,chartUtc]);
   useEffect(()=>{
     if(!focus)return;
     const chart=chartRef.current;
@@ -457,8 +541,7 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
     const colors=["#e8bb79","#8ab4ff","#d5a4f8"];
     const markers: SeriesMarker<UTCTimestamp>[]=[];
     const evidence:ChartAnnotation[]=[];
-    const annotationFamilies=(indicators??[]).filter(item=>item.render==="markers"||
-      ["market_structure","liquidity_sweeps","fair_value_gap","order_blocks","candle_range_theory"].includes(item.id));
+    const structure=indicators?.find(item=>item.id==="market_structure");
     const plotEnd=committedPrimary.current.at(-1)?.time;
     const measure=(low:number,high:number):[number,number]=>[low,high];
     const gap=indicators?.find(indicator=>indicator.id==="fair_value_gap");
@@ -479,14 +562,27 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
       return visibility[event.direction==="BULLISH"?"bullish":"bearish"]&&visibility[states[event.state]];
     };
     const visibleBlocks=(blocks?.current_obs?.items??[]).filter(blockVisible).slice(0,12);
-    const blockZones=visibleBlocks.map(
-      event=>({...event,c_time:event.candidate_time,kind:"ob" as const}));
+    const finishedBlocks=(blocks?.ob_revisions??[]).filter(event=>blockVisible(event)&&
+      ["FULLY_MITIGATED","INVALIDATED","EXPIRED","UNCERTAIN"].includes(event.state)).slice(-12);
+    const history=blocks?.analysis?.history;
+    const evaluatedThrough=blocks?.current_obs?.evaluated_through??(history?.mode==="caller"?history.caller_last:undefined);
+    const blockRanges=[
+      ...visibleBlocks.map(event=>({event,end:evaluatedThrough??event.observation_time,
+        lower:event.remaining_lower,upper:event.remaining_upper})),
+      ...finishedBlocks.map(event=>({event,end:event.observation_time,lower:event.lower,upper:event.upper})),
+    ];
+    const blockZones=blockRanges.map(({event,end,lower,upper})=>({
+      id:event.id,kind:"ob" as const,direction:event.direction,c_time:event.candidate_time,endTime:end,
+      label:event.direction==="BULLISH"?"Bullish OB":"Bearish OB",
+      remaining_lower:lower,remaining_upper:upper,
+    }));
     const crt=indicators?.find(indicator=>indicator.id==="candle_range_theory");
     const crtVisibility=crt?.crtVisibility;
     const visibleCrt=crtVisibility?.ranges!==false||crtVisibility?.midpoint!==false
       ?(crt?.current_crt?.items??[]).slice(0,8):[];
     const crtZones=visibleCrt.map(event=>({
-      kind:"crt" as const,direction:"BULLISH" as const,c_time:event.reference_start,
+      id:event.id,kind:"crt" as const,direction:"BULLISH" as const,c_time:event.reference_start,
+      label:event.reference_frame+" CRT"+(crtVisibility?.ranges===false?" midpoint":""),
       remaining_lower:event.low,remaining_upper:event.high,fill:crtVisibility?.ranges!==false,
       midpoint:crtVisibility?.midpoint!==false?event.midpoint:undefined,
     }));
@@ -504,9 +600,9 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
       source:[['Reference',event.reference_frame+' · '+event.reference_mode],['Reference close',event.reference_end],
         ['Reference available',event.reference_available_at],['Midpoint',event.midpoint.toFixed(precision)]],
     });
-    const blockEvidence=(event:NonNullable<IndicatorResult['ob_revisions']>[number],plotRange=false)=>evidence.push({
+    const blockEvidence=(event:NonNullable<IndicatorResult['ob_revisions']>[number],end:number)=>evidence.push({
       id:event.id,owner:'Order Block',state:event.direction+' '+event.state,origin:event.candidate_time,marker:event.observation_time,
-      available:event.available_at,confirmed:event.confirmation_time,bounds:measure(event.lower,event.upper),rangeEnd:plotRange?plotEnd:undefined,reason:event.reason,
+      available:event.available_at,confirmed:event.confirmation_time,bounds:measure(event.lower,event.upper),rangeEnd:end,reason:event.reason,
       source:[['Zone geometry',event.geometry],['Candidate available',event.candidate_available_at],
         [event.break_type+' candle',event.break_time],['Break first available',event.bos_available_at],['Zone first available',event.first_visibility_time],
         ['Remaining bounds',event.remaining_lower.toFixed(precision)+' – '+event.remaining_upper.toFixed(precision)]],
@@ -519,9 +615,10 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
       source:(event.constituents??[]).map(pivot=>['Pivot '+pivot.price.toFixed(precision),pivot.time]),
     });
     visibleGaps.forEach(event=>gapEvidence(event,true));
-    visibleBlocks.forEach(event=>blockEvidence(event,true));
+    blockRanges.forEach(({event,end})=>blockEvidence(event,end));
     visibleCrt.forEach(event=>crtEvidence(event,true));
-    fvgLayer.current?.update([...visibleGaps,...blockZones,...crtZones],[...linkedBars.current.keys()]);
+    const gapZones=visibleGaps.map(event=>({...event,label:event.direction==="BULLISH"?"Bullish FVG":"Bearish FVG"}));
+    fvgLayer.current?.update([...gapZones,...blockZones,...crtZones],[...linkedBars.current.keys()]);
     for(const [indicatorIndex,indicator] of (indicators??[]).entries()){
       if(indicator.id==="candle_range_theory"){
         for(const event of [...(indicator.crt_sweeps??[]).slice(-16),...(indicator.crt_revisions??[]).slice(-16)]){
@@ -532,21 +629,28 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
             event.sweep_side==="HIGH"?crtVisibility?.high:crtVisibility?.low;
           if(display===false)continue;
           if(!visibleCrt.some(range=>range.id===event.id))crtEvidence(event);
-          markers.push({time:event.observation_time as UTCTimestamp,shape:"circle",color:"#eabf52",
-            position:event.sweep_side==="LOW"?"belowBar":"aboveBar"});
+          markers.push({id:'annotation:'+event.id,time:event.observation_time as UTCTimestamp,shape:"circle",color:"#eabf52",
+            position:event.sweep_side==="LOW"?"belowBar":"aboveBar",text:"CRT "+eventCaption(event.state)});
         }
         continue;
       }
       if(indicator.id==="order_blocks"){
-        const live=visibleBlocks;
-        const terminal=(indicator.ob_revisions??[]).filter(event=>blockVisible(event)&&
-          ["FULLY_MITIGATED","INVALIDATED","EXPIRED"].includes(event.state)).slice(-12);
-        for(const event of [...live,...terminal]){
-          if(!linkedBars.current.has(event.observation_time))continue;
+        if(!structure||structure.visibility?.breaks){
+          const breakKey=(event:{break_time?:number;direction?:string;type:string})=>
+            [event.break_time,event.direction,event.type].join("/");
+          const labelledBreaks=new Set(structure?.breaks?.filter(event=>event.status==="confirmed").map(breakKey));
+          for(const event of indicator.chart_breaks??[]){
+            if(!linkedBars.current.has(event.break_time)||labelledBreaks.has(breakKey(event)))continue;
+            const bullish=event.direction==="BULLISH";
+            markers.push({id:eventCaption(event.direction)+' '+eventCaption(event.type)+' · confirmed',time:event.break_time as UTCTimestamp,position:bullish?"belowBar":"aboveBar",
+              shape:bullish?"arrowUp":"arrowDown",color:bullish?"#70ddb7":"#f29596",text:eventCaption(event.type)});
+          }
+        }
+        for(const {event} of blockRanges){
           const bullish=event.direction==="BULLISH";
-          if(!live.includes(event))blockEvidence(event);
-          markers.push({time:event.observation_time as UTCTimestamp,position:bullish?"belowBar":"aboveBar",
-            shape:"circle",color:bullish?"#60a5fa":"#fb923c"});
+          if(!linkedBars.current.has(event.observation_time))continue;
+          markers.push({id:'annotation:'+event.id,time:event.observation_time as UTCTimestamp,position:bullish?"belowBar":"aboveBar",
+            shape:"circle",color:bullish?"#60a5fa":"#fb923c",text:"OB "+eventCaption(event.state)});
         }
         continue;
       }
@@ -555,8 +659,8 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
           ["FULLY_MITIGATED","INVALIDATED","EXPIRED"].includes(event.state)).slice(-12)){
           if(!linkedBars.current.has(event.observation_time))continue;
           const bullish=event.direction==="BULLISH";
-          markers.push({time:event.observation_time as UTCTimestamp,position:bullish?"belowBar":"aboveBar",
-            shape:"circle",color:bullish?"#5eead4":"#f9a8d4"});
+          markers.push({id:'annotation:'+event.id,time:event.observation_time as UTCTimestamp,position:bullish?"belowBar":"aboveBar",
+            shape:"circle",color:bullish?"#5eead4":"#f9a8d4",text:"FVG "+eventCaption(event.state)});
           gapEvidence(event);
         }
         continue;
@@ -565,7 +669,6 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
         const visible=indicator.liquidityVisibility;
         const primaryTimes=[...linkedBars.current.keys()];
         const latestTime=primaryTimes.at(-1);
-        const labelledSides=new Set<string>();
         for(const pool of (indicator.current_pools?.items??[]).slice(0,12)){
           if(pool.state==="FORMING"||!visible?.zones||latestTime===undefined)continue;
           const high=pool.liquidity_side==="BSL";
@@ -573,10 +676,8 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
           const color=high?"#cf9aff":"#5ed8cf";
           const activation=pool.activation_observation_time;
           liquidityEvidence(pool,latestTime,activation!=null&&latestTime>activation);
-          const caption=annotationFamilies.length===1&&!labelledSides.has(pool.liquidity_side)
-            ?(high?"EQH · BSL":"EQL · SSL")+(candidate?" candidate":""):undefined;
-          if(caption)labelledSides.add(pool.liquidity_side);
-          markers.push({time:latestTime as UTCTimestamp,price:high?pool.upper:pool.lower,
+          const caption=(high?"EQH · BSL":"EQL · SSL")+(candidate?" candidate":"");
+          markers.push({id:'annotation:'+pool.revision_id,time:latestTime as UTCTimestamp,price:high?pool.upper:pool.lower,
             position:high?"atPriceTop":"atPriceBottom",shape:candidate?"square":"circle",color,text:caption});
           const start=activation==null?undefined:primaryTimes.find(time=>time>=activation);
           if(start===undefined||latestTime<=start)continue;
@@ -590,6 +691,7 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
                 priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null});
               lines.set(key,line);
             }
+            lineLabels.current.set(line,'Liquidity · '+caption);
             line.setData([{time:start as UTCTimestamp,value:price},{time:latestTime as UTCTimestamp,value:price}]);
           }
         }
@@ -597,8 +699,8 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
           ["BROKEN","INVALIDATED","EXPIRED"].includes(event.state)).slice(-12)){
           if(!linkedBars.current.has(pool.observation_time))continue;
           const high=pool.liquidity_side==="BSL";
-          markers.push({time:pool.observation_time as UTCTimestamp,price:high?pool.upper:pool.lower,
-            position:high?"atPriceTop":"atPriceBottom",shape:"circle",color:"#9ba7b9"});
+          markers.push({id:'annotation:'+pool.id,time:pool.observation_time as UTCTimestamp,price:high?pool.upper:pool.lower,
+            position:high?"atPriceTop":"atPriceBottom",shape:"circle",color:"#9ba7b9",text:pool.liquidity_side+" "+eventCaption(pool.state)});
           liquidityEvidence(pool);
         }
         for(const event of (indicator.sweeps??[]).slice(-20)){
@@ -606,38 +708,37 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
           const confirmed=event.state==="SWEPT";
           if(confirmed?!visible?.sweeps:!visible?.candidates)continue;
           const high=event.liquidity_side==="BSL";
-          markers.push({time:event.observation_time as UTCTimestamp,
+          markers.push({id:'annotation:'+event.id,time:event.observation_time as UTCTimestamp,
             price:(high?event.ohlc?.high:event.ohlc?.low)??(high?event.upper:event.lower),
             position:high?"atPriceTop":"atPriceBottom",shape:confirmed?"square":"circle",
-            color:confirmed?"#e8bb79":"#9ba7b9"});
+            color:confirmed?"#e8bb79":"#9ba7b9",text:event.liquidity_side+" "+eventCaption(event.state)});
           liquidityEvidence(event);
         }
         continue;
       }
       if(indicator.id==="market_structure"){
-        const showStructureLabels=annotationFamilies.length===1;
-        if(indicator.visibility?.swings)for(const pivot of (indicator.pivots??[]).slice(-40)){
+        if(indicator.visibility?.swings)for(const pivot of indicator.pivots??[]){
           if(pivot.price===undefined||pivot.confirmation_bar_time===undefined||!linkedBars.current.has(pivot.confirmation_bar_time))continue;
-          const classification=pivot.classification==="UNCLASSIFIED"?(pivot.side==="HIGH"?"Swing high":"Swing low"):pivot.classification;
+          const classification=!pivot.classification||pivot.classification==="UNCLASSIFIED"?(pivot.side==="HIGH"?"Swing high":"Swing low"):pivot.classification;
           markers.push({
-            time:pivot.confirmation_bar_time as UTCTimestamp,price:pivot.price,
+            id:'annotation:'+pivot.id,time:pivot.confirmation_bar_time as UTCTimestamp,price:pivot.price,
             position:pivot.side==="HIGH"?"atPriceTop":"atPriceBottom",
-            shape:"circle",color:"#e8bb79",text:showStructureLabels?classification:undefined,
+            shape:"circle",color:"#e8bb79",text:classification,
           });
           evidence.push({id:pivot.id,owner:'Market Structure',state:pivot.classification==='UNCLASSIFIED'?'Swing '+pivot.side:(pivot.classification??'Swing '+pivot.side),
             origin:pivot.pivot_time??pivot.confirmation_bar_time,marker:pivot.confirmation_bar_time,available:pivot.available_at,
             confirmed:pivot.confirmation_time,bounds:measure(pivot.price,pivot.price),source:[['Confirmation candle',pivot.confirmation_bar_time]]});
         }
         const events=(indicator.breaks??[]).filter(event=>event.status==="confirmed" ?
-          indicator.visibility?.breaks : indicator.visibility?.candidates).slice(-20);
+          indicator.visibility?.breaks : indicator.visibility?.candidates);
         for(const event of events){
           if(event.break_price===undefined||event.break_time===undefined||event.level_price===undefined||!linkedBars.current.has(event.break_time))continue;
           const color=event.status!=="confirmed"?"#9ba7b9":event.direction==="BULLISH"?"#70ddb7":"#f29596";
           const bullish=event.direction==="BULLISH";
-          markers.push({time:event.break_time as UTCTimestamp,price:event.break_price,
+          markers.push({id:'annotation:'+event.id,time:event.break_time as UTCTimestamp,price:event.break_price,
             position:bullish?"atPriceBottom":"atPriceTop",
               shape:event.status==="confirmed"?(bullish?"arrowUp":"arrowDown"):"circle",color,
-              text:showStructureLabels?event.type.replaceAll("_"," "):undefined});
+              text:eventCaption(event.type)});
           const hasLine=event.status==="confirmed"&&event.level_time!==undefined&&linkedBars.current.has(event.level_time);
           const source:ChartAnnotation['source']=[['Structure level',event.level_price.toFixed(precision)]];
           if(event.level_time!==undefined)source.push(['Level confirmation candle',event.level_time]);
@@ -654,6 +755,7 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
               priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null});
             lines.set(key,line);
           }
+          lineLabels.current.set(line,'annotation:'+event.id);
           line.setData([{time:event.level_time as UTCTimestamp,value:event.level_price},
                         {time:event.break_time as UTCTimestamp,value:event.level_price}]);
         }
@@ -662,7 +764,7 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
       if(indicator.render==="markers"){
         for(const [title,points] of Object.entries(indicator.series)){
           markers.push(...points.map(point=>({
-            time:(point.pivot_time??point.time) as UTCTimestamp,price:point.value,
+            id:title,time:(point.pivot_time??point.time) as UTCTimestamp,price:point.value,
             position:title==="Swing high"?"atPriceTop" as const:"atPriceBottom" as const,
             shape:"circle" as const,color:"#e8bb79",text:title,
           })));
@@ -719,10 +821,11 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
               lastValueVisible:!indicator.id.startsWith("previous_"),
               lineType:isRange?LineType.WithSteps:LineType.Simple,
               lineStyle:provisional?LineStyle.Dashed:LineStyle.Solid,
-              pointMarkersVisible:isSession&&!provisional,
+              pointMarkersVisible:isSession&&(!provisional||timeframe==="H4"),
             },pane);
             lines.set(key,line);
           }else pane??=line.getPane().paneIndex();
+          lineLabels.current.set(line,line.options().title);
           const byTime=new Map(visible.map(point=>[point.time,point.value]));
           line.setData(linkedBars.current.size&&isRange?[...linkedBars.current.keys()].map(time=>{
             const value=byTime.get(time);
@@ -756,22 +859,25 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
       const color=event.status==="SMT_INVALIDATED"?"#7b8897":event.direction==="bearish"?"#f7a77d":"#93e3b8";
       return ([["primary",series],["comparison",other]] as const).map(([side,target])=>{
         const line=chart.addSeries(LineSeries,{
-          color,lineWidth:2,lineStyle:event.status==="SMT_CONFIRMED"?0:2,
+          color,lineWidth:2,lineStyle:event.status==="SMT_CONFIRMED"?LineStyle.Solid:LineStyle.Dashed,
           priceScaleId:target.options().priceScaleId,priceLineVisible:false,lastValueVisible:false,
           crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null,
         },target.getPane().paneIndex());
+        const label='smt:'+event.id;
+        lineLabels.current.set(line,label);
         const match=event[side];
         line.setData([match.previous,match.current].map(point=>({time:point.time as UTCTimestamp,value:point.price})));
-        return line;
+        return {line,pivots:match,label};
       });
     });
+    smtConnectors.current=lines;
     const primaryBars=new Map(markerCandles.current.map(bar=>[bar.time,bar]));
     const markers=smtEvents.map(event=>({
       id:'smt:'+event.id,time:event.primary.current.time as UTCTimestamp,price:event.primary.current.price,
       position:event.direction==="bearish"?"atPriceTop" as const:"atPriceBottom" as const,
       shape:"circle" as const,
       color:event.status==="SMT_INVALIDATED"?"#7b8897":event.direction==="bearish"?"#f7a77d":"#93e3b8",
-      size:0.75,
+      size:0.75,text:`${event.direction==="bearish"?"Bearish":"Bullish"} SMT ${eventCaption(event.status.replace('SMT_', ''))}`,
     }));
     const confirmations=smtEvents.flatMap(event=>{
       const bar=event.confirmation_bar_time==null?undefined:primaryBars.get(event.confirmation_bar_time);
@@ -784,9 +890,47 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
         size:0.75,text:"SMT close",
       }];
     });
-    const plugin=createSeriesMarkers(series,[...markers,...confirmations].sort((a,b)=>a.time-b.time));
-    return()=>{if(chartRef.current===chart){plugin.detach();lines.forEach(line=>chart.removeSeries(line));}};
+    // Both candle series and the connectors can overlap these labels. Give the markers
+    // their own foreground series so native pointer hits follow the painted markers.
+    const allMarkers=[...markers,...confirmations].sort((a,b)=>a.time-b.time);
+    const markerHost=chart.addSeries(LineSeries,{priceScaleId:series.options().priceScaleId,
+      lineVisible:false,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,
+      autoscaleInfoProvider:()=>null},series.getPane().paneIndex());
+    markerHost.setData([...new Set(allMarkers.map(marker=>marker.time))].flatMap(time=>{
+      const candle=primaryBars.get(time);
+      return candle?[{time,value:candle.close}]:[];
+    }));
+    const plugin=createSeriesMarkers(markerHost,allMarkers.filter(marker=>primaryBars.has(marker.time)));
+    return()=>{
+      smtConnectors.current=[];
+      if(chartRef.current===chart){
+        plugin.detach();chart.removeSeries(markerHost);lines.forEach(({line})=>chart.removeSeries(line));
+      }
+    };
   },[smtEvents,symbol,precision,comparisonSymbol,comparisonPrecision,placement]);
+  async function copyChartImage(){
+    setCopyStatus('');
+    if(!navigator.clipboard?.write || typeof ClipboardItem==='undefined'){
+      setCopyStatus('This browser cannot copy images. Use Snapshot to download the PNG.');
+      return;
+    }
+    setCopying(true);
+    try{
+      const canvas=chartRef.current?.takeScreenshot();
+      if(!canvas)throw new Error('Chart unavailable');
+      // Start the clipboard write during the click, while the PNG is still encoding.
+      const png=new Promise<Blob>((resolve,reject)=>canvas.toBlob(
+        blob=>blob?resolve(blob):reject(new Error('PNG encoding failed')),'image/png'));
+      await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
+      setCopyStatus('Chart image copied');
+    }catch(error){
+      setCopyStatus(error instanceof DOMException && error.name==='NotAllowedError'
+        ? 'Clipboard access was blocked. Allow it in your browser or use Snapshot.'
+        : 'Could not copy the chart image. Try again or use Snapshot.');
+    }finally{
+      setCopying(false);
+    }
+  }
   const snapshot=()=>{
     const canvas=chartRef.current?.takeScreenshot();
     if(!canvas)return;
@@ -805,13 +949,22 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
   const displayTime=cursorTime ?? replayCandleTime ?? commonBar?.time ?? candles.at(-1)?.time;
   const primaryBar=displayTime===undefined?undefined:(candles.at(-1)?.time===displayTime?candles.at(-1):candles.find(bar=>bar.time===displayTime));
   const comparisonBar=displayTime===undefined?undefined:comparisonBars.get(displayTime);
-  const hoveredSmt=smtEvents?.filter(event=>
+  const annotation=hoveredMark?.startsWith('annotation:')?annotations.find(a=>a.id===hoveredMark.slice(11)):undefined;
+  const drawingHit=hoveredMark?.startsWith('drawing:')?drawings?.find(d=>d.visible&&d.id===hoveredMark.slice(8)):undefined;
+  const smtId=hoveredMark?.startsWith('smt:')?hoveredMark.slice(4):undefined;
+  let markLabel=hoveredMark;
+  if(hoveredMark?.startsWith('annotation:'))markLabel=annotation&&[annotation.owner,annotation.state.split(' ').map(eventCaption).join(' '),
+    annotation.bounds&&[...new Set(annotation.bounds)].map(p=>p.toFixed(precision)).join(' – ')].filter(Boolean).join(' · ');
+  if(hoveredMark?.startsWith('drawing:'))markLabel=drawingHit&&[drawingTools[drawingHit.kind][0],drawingHit.label].filter(Boolean).join(' · ');
+  if(smtId)markLabel=smtEvents?.some(event=>event.id===smtId)?'SMT':undefined;
+  const hoveredSmt=smtEvents?.filter(event=>smtId?event.id===smtId:
     event.confirmation_bar_time===cursorTime||
     [event.primary.previous,event.primary.current,event.comparison.previous,event.comparison.current].some(pivot=>pivot.time===cursorTime));
   const timestamp=useMemo(()=>new Intl.DateTimeFormat("en-GB",{
     timeZone:zone,dateStyle:"medium",timeStyle:"short",
   }),[zone]);
   const at=(seconds:number)=>timestamp.format(seconds*1000);
+  const chartAt=(time:number)=>at(chartUtc(time));
   function legendRow(name:string, bar:Candle|undefined, digits:number, compared=false){
     return <div className={compared?"chart-legend-row compared":"chart-legend-row"}>
       <strong>{name}</strong>
@@ -825,7 +978,7 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
     onPointerDownCapture={()=>{if(linkId)link?.activate(linkId);focusPaneRef.current?.();}}
     onFocusCapture={()=>{if(linkId)link?.activate(linkId);focusPaneRef.current?.();}}>
     <div className="chart-plot-area"><div ref={element} className="chart-input" style={{height:'100%',width:'100%'}} aria-label="Interactive market candlestick chart"
-      role={keyboardPlacement?'group':undefined} tabIndex={keyboardPlacement?0:undefined}
+      role={keyboardPlacement?'group':undefined} tabIndex={keyboardPlacement?0:-1}
       aria-describedby={keyboardPlacement?drawingPromptId:undefined}
       onFocus={keyboardPlacement?()=>keyboardInput.current?.focus():undefined}
       onBlur={keyboardPlacement?()=>keyboardInput.current?.clear():undefined}
@@ -846,7 +999,7 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
         guide.style.bottom=`${bottom}px`;
       }}
       onPointerLeave={()=>{if(pointerGuide.current)pointerGuide.current.hidden=true}}/>
-    {missingLinkedTime!==undefined&&link?.options.crosshair&&<span className="linked-no-candle" role="status">No candle at {timestamp.format(missingLinkedTime*1000)}</span>}
+    {missingLinkedTime!==undefined&&link?.options.crosshair&&<span className="linked-no-candle" role="status">No candle at {chartAt(missingLinkedTime)}</span>}
     <div ref={pointerGuide} className="chart-pointer-guide" aria-hidden="true" hidden/>
     {replayCandleTime!==undefined&&<div ref={replayGuide} className="chart-replay-guide"
       data-replay-candle={replayCandleTime} aria-hidden="true" hidden/>}
@@ -857,29 +1010,36 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
       {keyboardPlacement&&<span>Tab to the plot. Move with arrow keys and place with Enter.</span>}
       {keyboardPlacement&&<output aria-live="polite">{keyboardTarget?.time===undefined?'':`${at(keyboardTarget.time)} · ${keyboardTarget.price}`}</output>}
     </div>}
-    {legendOpen&&(fullscreen||comparison||showDataLegend)&&<div id={legendId} className="chart-data-legend" aria-label="Chart data">
+    {(markLabel||(legendOpen&&(fullscreen||comparison||showDataLegend)))&&<div id={legendId} className={"chart-data-legend"+(markLabel?" chart-mark-legend":"")} aria-label="Chart data">
       <div className="chart-legend-meta">
         {timeframe&&<strong>{timeframe}</strong>}
-        {displayTime!==undefined&&<span>{timestamp.format(displayTime*1000)} · {zone}</span>}
+        {displayTime!==undefined&&<span>{chartAt(displayTime)} · {zone}</span>}
         {comparison&&!comparison.fixedPlacement&&<Select label="Comparison placement" value={comparison.placement}
           options={['Overlay','New pane']} onChange={value=>comparison.onPlacementChange(value as ComparisonPlacement)}/>}
       </div>
+      {markLabel&&<strong className="chart-mark-caption">{markLabel}</strong>}
       {legendRow(symbol,primaryBar,precision)}
       {comparison&&legendRow(comparison.symbol,comparisonBar,comparison.precision,true)}
-      {comparison&&allSmtEvents&&<span className="chart-legend-meta">
+      {comparison&&smtEvents&&<span className="chart-legend-meta">
         {comparison.smtWindowOnly&&'SMT within chart range · '}
-        {allSmtEvents.filter(event=>event.status==="SMT_CONFIRMED").length} confirmed · {smtCandidateCount} {smtCandidateCount===1?"candidate":"candidates"} · {allSmtEvents.filter(event=>event.status==="SMT_INVALIDATED").length} invalidated
-        {comparison.hideUnconfirmedSmt&&allSmtEvents.some(event=>event.confirmed_at===null)&&" · unconfirmed markers hidden"}
+        {smtEvents.filter(event=>event.status==="SMT_CONFIRMED").length} confirmed · {smtCandidateCount} {smtCandidateCount===1?"candidate":"candidates"} · {smtEvents.filter(event=>event.status==="SMT_INVALIDATED").length} invalidated
       </span>}
-      {hoveredSmt?.map(event=><div key={event.id} className="chart-legend-meta">
-        {event.status} · {event.direction} · {event.leader==="primary"?symbol:comparisonSymbol} broke its prior {event.direction==="bearish"?"high":"low"}
-        <span>Pivot {at(event.primary.current.time)}</span>
-        <span>{event.confirmed_at===null?"Awaiting confirmation":`Confirmed ${at(event.confirmed_at)}`}</span>
-        <span>{symbol} {event.primary.previous.price.toFixed(precision)} â†’ {event.primary.current.price.toFixed(precision)}</span>
-        <span>{comparisonSymbol} {event.comparison.previous.price.toFixed(comparisonPrecision)} â†’ {event.comparison.current.price.toFixed(comparisonPrecision)}</span>
-        {event.timing&&<span>Both pairs’ pivots confirmed {at(event.timing.all_pivots_confirmed_at)} · UTC match window closed {at(event.timing.matching_closed_at)} · {event.timing.required_shared_confirmation_bars} additional shared bars required</span>}
-        {event.transitions.filter(entry=>entry.status==="SMT_INVALIDATED").map(entry=><span key={entry.status}>Invalidated {at(entry.time)}</span>)}
-      </div>)}
+      {hoveredSmt?.map(event=>{
+        const relationship=event.relationship??'POSITIVE';
+        const primaryField=event.pivot_fields?.primary??(event.direction==='bearish'?'high':'low');
+        const comparisonField=event.pivot_fields?.comparison??(relationship==='POSITIVE'?primaryField:primaryField==='high'?'low':'high');
+        return <div key={event.id} className="chart-legend-meta">
+        <strong>{comparisonLabels[relationship]} SMT{comparison?.smtMode&&` (${comparison.smtMode})`}</strong>
+        {event.status} · {event.direction} · {event.leader==="primary"?symbol:comparisonSymbol} broke its prior {event.leader==='primary'?primaryField:comparisonField}
+        <span>Pivot {chartAt(event.primary.current.time)}</span>
+        <span>{event.confirmed_at!==null?`Confirmed ${chartAt(event.confirmed_at)}`:
+          event.status==="SMT_INVALIDATED"?"Invalidated before confirmation":"Awaiting confirmation"}</span>
+        <span>{symbol} {primaryField} {event.primary.previous.price.toFixed(precision)} &rarr; {event.primary.current.price.toFixed(precision)}</span>
+        <span>{comparisonSymbol} {comparisonField} {event.comparison.previous.price.toFixed(comparisonPrecision)} &rarr; {event.comparison.current.price.toFixed(comparisonPrecision)}</span>
+        {event.timing&&<span>Both pairs’ pivots confirmed {chartAt(event.timing.all_pivots_confirmed_at)} · UTC match window closed {chartAt(event.timing.matching_closed_at)} · {event.timing.required_shared_confirmation_bars} additional shared {event.timing.required_shared_confirmation_bars===1?"bar":"bars"} required</span>}
+        {event.transitions.filter(entry=>entry.status==="SMT_INVALIDATED").map(entry=><span key={entry.status}>Invalidated {chartAt(entry.time)}</span>)}
+      </div>;
+      })}
     </div>}
     </div>
     <div className="chart-viewport-actions">
@@ -889,6 +1049,9 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
       <button type="button" className="snapshot-btn" aria-label="Show recent candles" title="Show recent candles"
         onClick={()=>showRecentCandles(normalizeCandles(candles))}><SkipForward size={15}/></button>
       {showSnapshot&&<button type="button" className="snapshot-btn" title="Download chart PNG" onClick={snapshot}><Camera size={15}/> Snapshot</button>}
+      {showSnapshot&&<button type="button" className="snapshot-btn" title="Copy chart image to clipboard"
+        disabled={copying} onClick={copyChartImage}><Copy size={15} aria-hidden="true"/> Copy image</button>}
+      {copyStatus&&<span role="status">{copyStatus}</span>}
       {onSaveSnapshot&&<button ref={captureButtonRef} type="button" className="snapshot-btn save-chart-evidence" aria-label="Save chart evidence"
         title="Save chart evidence" disabled={savingSnapshot??localSavingSnapshot} onClick={()=>{
         const canvas=chartRef.current?.takeScreenshot();
@@ -915,10 +1078,10 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
 }
 
 export function TextField({label,value,onChange,placeholder='',type='text'}:{label:string;value:string;onChange:(v:string)=>void;placeholder?:string;type?:string}){
- return <label className="field"><span>{label}</span><input type={type} value={value} placeholder={placeholder} onChange={e=>onChange(e.target.value)}/></label>
+ return <label className="field"><span>{label}</span><Input type={type} value={value} placeholder={placeholder} onChange={e=>onChange(e.target.value)}/></label>
 }
 export function TextArea({label,value,onChange,placeholder='',rows=3}:{label:string;value:string;onChange:(v:string)=>void;placeholder?:string;rows?:number}){
- return <label className="field"><span>{label}</span><textarea value={value} placeholder={placeholder} rows={rows} onChange={e=>onChange(e.target.value)}/></label>
+ return <label className="field"><span>{label}</span><Textarea value={value} placeholder={placeholder} rows={rows} onChange={e=>onChange(e.target.value)}/></label>
 }
 export function Success({children}:{children:React.ReactNode}){return <p className="success-row"><Check size={16}/>{children}</p>}
 export function useAsync<T>(fetcher:()=>Promise<T>, deps:unknown[]){const [data,setData]=useState<T|null>(null);const [error,setError]=useState('');const [loading,setLoading]=useState(true);

@@ -1,3 +1,4 @@
+import {Input} from './FormControls';
 import {useEffect,useState} from 'react';
 import {api} from './api';
 type Candidate={trigger:number;direction?:string;state:string;reason:string;reference?:number;reference_points?:number;
@@ -36,8 +37,8 @@ function LondonRange({session,cutoff,sweep}:{session:string;cutoff:number;sweep:
     return()=>{active=false;};
   },[run,first,last,session,cutoff,sweep]);
   return <details><summary>Backtest London dates on this frozen archive</summary>
-    <label>First London date<input type="date" value={first} onChange={e=>{setRun(0);setFirst(e.target.value);}}/></label>
-    <label>Last London date<input type="date" value={last} onChange={e=>{setRun(0);setLast(e.target.value);}}/></label>
+    <label>First London date<Input type="date" value={first} onChange={e=>{setRun(0);setFirst(e.target.value);}}/></label>
+    <label>Last London date<Input type="date" value={last} onChange={e=>{setRun(0);setLast(e.target.value);}}/></label>
     <button onClick={()=>setRun(n=>n+1)}>Evaluate closed windows</button>
     {error&&<p role="alert">{error}</p>}{result&&<><p>Result {result.report_id}</p>{result.days.map(day=><LondonDay key={day.date} day={day}/>)}
     <p>Execution requires separate bid/ask evidence. These counts describe setup eligibility.</p></>}</details>;
@@ -57,7 +58,7 @@ export function LondonSetup({session,cutoff,cutoffs,decide}:{session:string;cuto
   const result=read?.key===key?read:undefined;
   return <details className="data-trust" onToggle={e=>setExpanded(e.currentTarget.open)}><summary>London CISD v1 · EURUSD</summary>
     {expanded&&<><p>{clock(cutoff,'Europe/London')} London · {clock(cutoff,'Asia/Kolkata')} IST</p>
-    <label><input type="checkbox" checked={sweep} onChange={e=>setSweep(e.target.checked)}/> Require confirmed M1 swing sweep and reclaim</label>
+    <label><Input type="checkbox" checked={sweep} onChange={e=>setSweep(e.target.checked)}/> Require confirmed M1 swing sweep and reclaim</label>
     {result?.error?<p role="alert">{result.error}</p>:!result?.data?<p role="status">Checking closed bars…</p>:<>
       <p>Exact UTC M15 SMT · EURUSD / GBPUSD · M1 trigger and FVG retest · 10:00–10:15 London</p>
       {result.data.candidates.length===0&&<p>No CISD candidate confirmed by this cutoff.</p>}

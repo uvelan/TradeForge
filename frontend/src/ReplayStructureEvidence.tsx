@@ -1,3 +1,4 @@
+import {SelectControl} from './FormControls';
 import {useState} from 'react';
 import type {Timeframe} from './types';
 import {EvidenceDisclosure, ReplaySourcePins, ReplaySourceTable, evidenceWords as words, replayUtc as utc, useReplayEndpoint, type ReplaySourceCandle} from './ReplayEvidenceSources';
@@ -31,9 +32,9 @@ export function ReplayStructureEvidence({session, cutoff, symbol, timeframe, lin
     {open === 'on' && <section aria-label="Replay structure and liquidity">
       <p>M5 replay cutoff {utc(cutoff)}</p>
       {lanes.length > 1 && <div className="research-controls">
-        <label>Event chart pane <select value={lane.view} onChange={event => setPreferred(event.target.value)}>
+        <label>Event chart pane <SelectControl value={lane.view} onChange={event => setPreferred(event.target.value)}>
           {lanes.map(({view, symbol: name}) => <option key={view} value={view}>{replayLaneLabel(view)} · {name}</option>)}
-        </select></label>
+        </SelectControl></label>
       </div>}
       {lanes.map(choice => <LaneEvidence key={choice.view} sessionId={session.id} cutoff={cutoff}
         lane={choice} active={choice.view === lane.view}/>)}
@@ -72,13 +73,13 @@ function CutoffEvidence({sessionId, cutoff, lane, eventId, onEvent}: {
   return <>
     <p>{page.symbol} {page.timeframe} · {page.price_basis} · {page.feed_id} · {page.authority === 'RESEARCH_ONLY' && 'Research only'}</p>
     <div className="research-controls">
-      <label>Replay event <select value={eventId} onChange={event => onEvent(event.target.value)}>
+      <label>Replay event <SelectControl value={eventId} onChange={event => onEvent(event.target.value)}>
         <option value="">Choose event</option>
         {eventId && !inList && <option value={eventId} disabled={!selected}>
           {selected ? eventLabel(selected) : 'Selected event unavailable'}
         </option>}
         {[...page.events].reverse().map(event => <option key={event.id} value={event.id}>{eventLabel(event)}</option>)}
-      </select></label>
+      </SelectControl></label>
       {page.previous_before != null && <button type="button" className="small-tool" disabled={pending}
         onClick={() => setBefore(page.previous_before ?? undefined)}>Older replay events</button>}
       {before != null && <button type="button" className="small-tool" onClick={() => setBefore(undefined)}>

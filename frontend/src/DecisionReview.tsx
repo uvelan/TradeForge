@@ -1,3 +1,4 @@
+import {Input, SelectControl, Textarea} from './FormControls';
 import {useEffect, useState} from 'react';
 import {TrendingUp} from 'lucide-react';
 import {ReplayControls, visibleAt} from './ReplayControls';
@@ -88,7 +89,7 @@ export default function DecisionReview(){
         <div className="two-column">
           <Card><SectionTitle eyebrow="BLIND HYPOTHESIS" title="Independent assessment"/>
             {review.assessment?<p>{review.assessment}</p>:<div className="field">
-              <label className="field"><span>What would you do, and why?</span><textarea rows={5} value={assessment} onChange={e=>setAssessment(e.target.value)}/></label>
+              <label className="field"><span>What would you do, and why?</span><Textarea rows={5} value={assessment} onChange={e=>setAssessment(e.target.value)}/></label>
               <button className="btn btn-primary" disabled={busy||!assessment.trim()} onClick={()=>submit('assess',{assessment,prompt_hash:review.prompt_hash})}>Save assessment</button>
             </div>}
             {review.assessment&&!review.revealed&&<button className="btn btn-secondary" disabled={busy} onClick={()=>submit('reveal')}>Reveal original outcome</button>}
@@ -104,9 +105,9 @@ export default function DecisionReview(){
               {!review.completed&&<button className="btn btn-primary" disabled={busy} onClick={()=>submit('complete')}>Mark drill completed</button>}
             </div>:
             <div style={{display:'grid',gap:10}}>
-              <label className="field"><span>Process assessment</span><div className="select-wrap"><select value={classification} onChange={e=>setClassification(e.target.value)}><option value="RULE_FOLLOWED">Rule followed</option><option value="PROCESS_MISTAKE">Process mistake</option></select></div></label>
-              <label className="field"><span>Practice objective</span><input value={objective} onChange={e=>setObjective(e.target.value)}/></label>
-              <label className="field"><span>Follow-up date (UTC)</span><input type="date" value={due} onChange={e=>setDue(e.target.value)}/></label>
+              <label className="field"><span>Process assessment</span><div className="select-wrap"><SelectControl value={classification} onChange={e=>setClassification(e.target.value)}><option value="RULE_FOLLOWED">Rule followed</option><option value="PROCESS_MISTAKE">Process mistake</option></SelectControl></div></label>
+              <label className="field"><span>Practice objective</span><Input value={objective} onChange={e=>setObjective(e.target.value)}/></label>
+              <label className="field"><span>Follow-up date (UTC)</span><Input type="date" value={due} onChange={e=>setDue(e.target.value)}/></label>
               <button className="btn btn-primary" disabled={busy||!objective.trim()||!due} onClick={()=>submit('practice',{classification,objective,due})}>Schedule drill</button>
             </div>}
           </Card>}

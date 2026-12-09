@@ -1,10 +1,10 @@
+import {SearchInput, SelectControl} from './FormControls';
 import { useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
   Download,
   Plus,
   RefreshCw,
-  Search,
   ShieldAlert,
   Target,
   TrendingUp,
@@ -457,69 +457,39 @@ export default function TradeJournalAnalytics({
             <span>Decision Logs</span>
           </div>
           <div className="obsidian-header-actions">
-            <select
+            <SelectControl
               aria-label="Filter by session"
               value={sessionFilter}
               onChange={(e) => setSessionFilter(e.target.value)}
-              style={{
-                background: 'var(--tf-bg-input)',
-                border: '1px solid var(--tf-border-panel)',
-                borderRadius: 'var(--tf-radius-sm)',
-                padding: '6px 10px',
-                fontSize: 12,
-              }}
             >
               <option value="ALL">All Sessions</option>
               <option value="LONDON">London</option>
               <option value="NEW_YORK">New York</option>
               <option value="ASIA">Asia</option>
               <option value="OTHER">Other</option>
-            </select>
-            <select
+            </SelectControl>
+            <SelectControl
               aria-label="Filter by instrument"
               value={pairFilter}
               onChange={(e) => setPairFilter(e.target.value)}
-              style={{
-                background: 'var(--tf-bg-input)',
-                border: '1px solid var(--tf-border-panel)',
-                borderRadius: 'var(--tf-radius-sm)',
-                padding: '6px 10px',
-                fontSize: 12,
-              }}
             >
               <option value="ALL">All Pairs</option>
               <option value="EURUSD">EURUSD</option>
               <option value="GBPUSD">GBPUSD</option>
               <option value="USDJPY">USDJPY</option>
               <option value="XAUUSD">XAUUSD</option>
-            </select>
-            <select
+            </SelectControl>
+            <SelectControl
               aria-label="Filter by outcome"
               value={outcomeFilter}
               onChange={(e) => setOutcomeFilter(e.target.value)}
-              style={{
-                background: 'var(--tf-bg-input)',
-                border: '1px solid var(--tf-border-panel)',
-                borderRadius: 'var(--tf-radius-sm)',
-                padding: '6px 10px',
-                fontSize: 12,
-              }}
             >
               <option value="ALL">All Outcomes</option>
               <option value="WINS">Wins (&gt; 0R)</option>
               <option value="LOSSES">Losses (&lt; 0R)</option>
               <option value="PLANNED">Planned / Open</option>
-            </select>
-            <div className="obsidian-search-box">
-              <Search size={14} aria-hidden="true" />
-              <input
-                type="search"
-                aria-label="Search decision logs"
-                placeholder="Search strategy, notes..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
+            </SelectControl>
+            <SearchInput aria-label="Search decision logs" placeholder="Search strategy, notes…" value={searchQuery} onValueChange={setSearchQuery}/>
           </div>
         </div>
 

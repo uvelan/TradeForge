@@ -1,3 +1,4 @@
+import {Input, Textarea} from './FormControls';
 import {useEffect,useRef,useState} from 'react';
 import {api} from './api';
 import {useTimestampFormat} from './timezone';
@@ -242,10 +243,10 @@ export function StrategyBuilder({openChart,onPlan}:{onPlan?:(plan:Plan)=>void;op
         </div>}
         <fieldset className="strategy-edit-fields" disabled={busy||record?.status==='ARCHIVED'||definition.schema_version===1}>
           <div className="strategy-fields">
-            <label>Strategy name<input maxLength={100} value={definition.name} onChange={event=>edit({...definition,name:event.target.value})}/></label>
+            <label>Strategy name<Input maxLength={100} value={definition.name} onChange={event=>edit({...definition,name:event.target.value})}/></label>
             <label>Definition status<output aria-label="Definition status">{record?.binding_revision&&definition===record.definition?'REVISION_REQUIRED':definition.status}</output></label>
           </div>
-          <label>Description<textarea maxLength={2000} value={definition.description} onChange={event=>edit({...definition,description:event.target.value})}/></label>
+          <label>Description<Textarea maxLength={2000} value={definition.description} onChange={event=>edit({...definition,description:event.target.value})}/></label>
           <ScopeFields value={definition} onChange={edit}/>
           <Producers value={definition} catalog={catalog} onChange={edit}/>
           {phases.map(phase=><section key={phase} className="card strategy-block" aria-label={phase+' phase'}>

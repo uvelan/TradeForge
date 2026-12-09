@@ -1,3 +1,6 @@
+import {openInspector} from './inspector';
+import {addIndicator,openIndicatorLibrary} from './indicator-picker';
+import { chooseDrawingTool } from './drawing-layers.mjs';
 import {expect,test,type Page} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 import {installProbe} from './workspace-probe';
@@ -25,6 +28,32 @@ async function point(page:Page){
   const box=(await canvas.boundingBox())!;
   return {x:box.x+box.width*.57,y:box.y+box.height*.48};
 }
+
+test('copies the chart as a pasteable PNG and handles clipboard denial',async({page,context})=>{
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await enter(page);
+  const pane=page.locator('.primary-chart');
+  const copy=pane.getByRole('button',{name:'Copy image',exact:true});
+  await copy.click();
+  await expect(pane.getByRole('status').filter({hasText:'Chart image copied'})).toBeVisible();
+  const size=await page.evaluate(async()=>{
+    const [item]=await navigator.clipboard.read();
+    const image=await createImageBitmap(await item.getType('image/png'));
+    const dimensions=[image.width,image.height];
+    image.close();
+    return dimensions;
+  });
+  expect(size[0]).toBeGreaterThan(100);
+  expect(size[1]).toBeGreaterThan(100);
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator.clipboard,'write',{value:async()=>{
+      throw new DOMException('Permission denied','NotAllowedError');
+    }});
+  });
+  await copy.click();
+  await expect(pane.getByRole('status').filter({hasText:'Clipboard access was blocked'})).toBeVisible();
+  await expect(copy).toBeEnabled();
+});
 
 test('100 StrictMode chart navigation cycles',async({page},info)=>{
   test.setTimeout(300000);
@@ -106,8 +135,8 @@ test('panel preferences, drawing geometry and linked charts',async({page},info)=
   test.setTimeout(75_000);
   await enter(page);
   await nav(page,'M30');
-  await page.getByText(/^Drawing toolbox/).click();
-  await page.getByLabel('Drawing tool',{exact:true}).selectOption('horizontal');
+  await openInspector(page, 'Drawing layers');
+  await chooseDrawingTool(page, 'horizontal');
   async function draw() {
     await page.getByRole('button',{name:'Draw',exact:true}).click();
     const response=page.waitForResponse(r=>r.url().includes('/drawings?')&&r.request().method()==='POST');
@@ -128,8 +157,9 @@ test('panel preferences, drawing geometry and linked charts',async({page},info)=
   const saved=await levels.innerText();
   await panels.click();
   await page.getByLabel('Watchlist size').selectOption('340');
-  await expect(page.getByRole('separator',{name:'Resize inspector panel'})).toHaveAttribute('aria-valuenow','340');
-  for(const [label,selector] of [['Toolbar','.terminal-controls'],['Chart tools','.chart-tool-rail'],['Evidence Inspector','.terminal-inspector']]){
+  await expect(page.getByRole('separator',{name:'Resize inspector panel'})).toHaveAttribute('aria-valuenow','320');
+  await expect.poll(async()=>(await page.locator('.tile-watchlist').boundingBox())?.width).toBe(340);
+  for(const [label,selector] of [['Toolbar','.terminal-controls'],['Drawing toolbar','.chart-tool-rail'],['Evidence Inspector','.terminal-inspector']]){
     await page.getByLabel('Show '+label,{exact:true}).uncheck();
     await expect(page.locator(selector)).toBeHidden();
     await page.getByLabel('Show '+label,{exact:true}).check();
@@ -137,13 +167,14 @@ test('panel preferences, drawing geometry and linked charts',async({page},info)=
   expect(await original!.evaluate(el=>el===document.querySelector('.primary-chart .chart-input'))).toBe(true);
   expect(await page.evaluate(()=>window.workspaceProbe.created)).toBe(created);
   await expect(levels).toHaveText(saved);
-  const options=page.locator('.workspace-panel-options');
-  await options.locator('summary').focus();
+  const options=page.getByRole('dialog',{name:'Workspace layout'});
+  await panels.focus();
   const panelPixels=await options.locator('fieldset').first().screenshot({animations:'disabled'});
   await panels.click();await page.locator(chart).scrollIntoViewIfNeeded();
   await page.screenshot({path:info.outputPath('desktop-workspace.png')});
-  await page.reload();await expect(page.getByRole('separator',{name:'Resize inspector panel'})).toHaveAttribute('aria-valuenow','340');
-  await panels.click();await options.locator('summary').focus();
+  await page.reload();await expect(page.getByRole('separator',{name:'Resize inspector panel'})).toHaveAttribute('aria-valuenow','320');
+  await expect.poll(async()=>(await page.locator('.tile-watchlist').boundingBox())?.width).toBe(340);
+  await panels.click();await panels.focus();
   const restored=await options.locator('fieldset').first().screenshot({animations:'disabled'});
   const changed=await page.evaluate(async images=>{
     const pixels=await Promise.all(images.map(async data=>{
@@ -165,7 +196,7 @@ test('panel preferences, drawing geometry and linked charts',async({page},info)=
   await expect(page.locator('.market-watchlist')).toBeHidden();
   await expect(levels).toHaveText(saved);
   expect(await (await page.request.get(drawing.url)).json()).toEqual(drawing.scene);
-  await expect(page.getByLabel('Drawing tool',{exact:true})).toHaveValue('horizontal');
+  await expect(page.getByRole('button',{name:'Draw',exact:true})).toHaveAttribute('title','Draw Horizontal line');
   const narrow=await point(page);
   const range=await page.evaluate(()=>window.workspaceProbe.range());
   await page.mouse.move(narrow.x,narrow.y);await page.mouse.wheel(0,-180);
@@ -180,12 +211,12 @@ test('panel preferences, drawing geometry and linked charts',async({page},info)=
   const linked=await point(page);await page.mouse.move(linked.x-10,linked.y);await page.mouse.move(linked.x,linked.y);
   await page.mouse.wheel(0,-180);
   await expect.poll(()=>page.evaluate(()=>[window.workspaceProbe.linkedCursor>0,window.workspaceProbe.linkedRange>0])).toEqual([true,true]);
-  await page.getByRole('combobox',{name:'Indicator',exact:true}).selectOption('ema');
+  await addIndicator(page,'ema');
   const secondary=page.getByRole('region',{name:'Chart view 2'});
-  await secondary.getByText('View 2 indicators').click();await secondary.getByRole('combobox',{name:'Indicator',exact:true}).selectOption('rsi');
-  await page.reload();await expect(page.getByRole('combobox',{name:'Indicator',exact:true})).toHaveValue('ema');
+  await secondary.getByText('View 2 indicators').click();await addIndicator(secondary,'rsi');
+  await page.reload();await expect((await openIndicatorLibrary(page)).getByRole('group',{name:'Exponential moving average',exact:true})).toBeVisible();
   await secondary.getByText('View 2 indicators').click();
-  await expect(secondary.getByRole('combobox',{name:'Indicator',exact:true})).toHaveValue('rsi');
+  await expect((await openIndicatorLibrary(secondary)).getByRole('group',{name:'Relative Strength Index',exact:true})).toBeVisible();
 });
 
 test('invalid stored arrangement recovers',async({page})=>{
@@ -195,7 +226,7 @@ test('invalid stored arrangement recovers',async({page})=>{
       localStorage.setItem('tradeforge.workspace.'+k,v);
   });
   await page.reload();await nav(page,'Market Terminal');await page.getByText('Layout',{exact:true}).click();
-  await expect(page.getByLabel('Chart tools size')).toHaveValue('auto');
+  await expect(page.getByLabel('Drawing toolbar size')).toHaveValue('auto');
   await expect(page.getByLabel('Show Watchlist')).toBeChecked();
   await expect(page.getByLabel('Chart layout')).toHaveValue('1');
 });

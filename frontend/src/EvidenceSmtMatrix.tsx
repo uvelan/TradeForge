@@ -659,17 +659,7 @@ export default function EvidenceSmtMatrix({
                   onClick={() => toggleChecklist(item.id)}
                   aria-pressed={item.checked}
                   disabled={!observation}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 10,
-                    textAlign: 'left',
-                    padding: '10px 12px',
-                    borderRadius: 'var(--tf-radius-sm)',
-                    border: '1px solid var(--tf-border-micro)',
-                    background: 'var(--tf-bg-surface-container)',
-                    color: 'var(--tf-text-primary)',
-                  }}
+                  className="tf-control tf-checklist-item"
                 >
                   <span style={{ color: item.checked ? 'var(--tf-accent)' : 'var(--tf-text-muted)', marginTop: 2 }}>
                     {item.checked ? <CheckSquare size={16} /> : <Square size={16} />}

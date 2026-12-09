@@ -1,3 +1,4 @@
+import {Input, SelectControl} from './FormControls';
 import {useEffect, useState, useRef} from 'react';
 import {markNormalizedCandles, normalizeCandles} from './candleSeriesSync';
 import type {Candle, CandleResponse} from './types';
@@ -153,14 +154,14 @@ export function ReplayControls({candles,cutoffs,index,onSeek,onExit,step,initial
     <button className="small-tool" disabled={index>=last} onClick={()=>setPlaying(index<last&&!playing)}>{playing&&index<last?'Pause':'Play'}</button>
     <button className="small-tool" disabled={index>=last} onClick={()=>seek(index+1)}>Next candle</button>
     <button className="small-tool" disabled={index>=last} onClick={()=>seek(last)}>Last candle</button>
-    <label>Playback clock <select value={clock} onChange={event=>{
+    <label>Playback clock <SelectControl value={clock} onChange={event=>{
       setPlaying(false);setClock(event.target.value==='elapsed'?'elapsed':'bars');
-    }}><option value="bars">Step by observation</option><option value="elapsed">Elapsed market time</option></select></label>
-    <label>Speed <select value={speed} onChange={event=>{if(clock==='elapsed')setPlaying(false);setSpeed(Number(event.target.value));}}>{[0.5,1,2,5,10].map(rate=><option key={rate}>{rate}</option>)}</select></label>
-    <label className="replay-seek">Replay timeline <input type="range" min={0} max={last} value={index} onChange={event=>seek(Number(event.target.value))}/></label>
+    }}><option value="bars">Step by observation</option><option value="elapsed">Elapsed market time</option></SelectControl></label>
+    <label>Speed <SelectControl value={speed} onChange={event=>{if(clock==='elapsed')setPlaying(false);setSpeed(Number(event.target.value));}}>{[0.5,1,2,5,10].map(rate=><option key={rate}>{rate}</option>)}</SelectControl></label>
+    <label className="replay-seek">Replay timeline <Input type="range" min={0} max={last} value={index} onChange={event=>seek(Number(event.target.value))}/></label>
     <output>{index+1} / {count} {cutoff!==undefined&&new Date(cutoff*1000).toISOString()}</output>
     {cutoffs && index===last && count>candles.length && <span>End of the requested range</span>}
-    <label>Jump to UTC <input type="datetime-local" value={jump} onChange={event=>{setJump(event.target.value);setJumpError('');}}/></label>
+    <label>Jump to UTC <Input type="datetime-local" value={jump} onChange={event=>{setJump(event.target.value);setJumpError('');}}/></label>
     <button className="small-tool" disabled={!jump} onClick={()=>{
       const upto=Date.parse(jump+'Z')/1000;
       if(!Number.isFinite(upto))return;
@@ -169,12 +170,12 @@ export function ReplayControls({candles,cutoffs,index,onSeek,onExit,step,initial
       else setJumpError('No completed candle is available at that time.');
     }}>Seek</button>
     {jumpError&&<span role="alert">{jumpError}</span>}
-    {jumps.length>0&&<label>Jump to event <select value="" onChange={event=>{
+    {jumps.length>0&&<label>Jump to event <SelectControl value="" onChange={event=>{
       if(event.target.value){const item=jumps[Number(event.target.value)];seek(positionAt(item.time));}
     }}><option value="">Choose event</option>{jumps.map((item,itemIndex)=>{
       const position=positionAt(item.time);
       return <option key={item.label} value={itemIndex} disabled={position<0}>{item.label}</option>;
-    })}</select></label>}
+    })}</SelectControl></label>}
     {onCheckpoint&&<button className="small-tool" disabled={saving} onClick={()=>{
       setSaving(true);setCheckpointStatus('');
       void onCheckpoint(index,bookmarks).then(()=>setCheckpointStatus('Replay position saved'))
@@ -184,8 +185,8 @@ export function ReplayControls({candles,cutoffs,index,onSeek,onExit,step,initial
     <button className="small-tool" disabled={!canBookmark||bookmarks.includes(index)||bookmarks.length>=50}
       onClick={()=>setBookmarks(current=>!canBookmark||current.includes(index)||current.length>=50
         ?current:[...current,index].sort((a,b)=>a-b))}>Bookmark candle</button>
-    {bookmarks.length>0&&<label>Bookmarks <select value="" onChange={event=>{if(event.target.value)seek(Number(event.target.value)-1);}}>
+    {bookmarks.length>0&&<label>Bookmarks <SelectControl value="" onChange={event=>{if(event.target.value)seek(Number(event.target.value)-1);}}>
       <option value="">Choose candle</option>{bookmarks.map(value=><option key={value} value={value+1}>{new Date((cutoffs?.[value]??candles[value].time)*1000).toISOString()}</option>)}
-    </select></label>}
+    </SelectControl></label>}
   </div>;
 }

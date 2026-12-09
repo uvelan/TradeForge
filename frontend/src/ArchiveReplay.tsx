@@ -1,3 +1,4 @@
+import {Input, SelectControl} from './FormControls';
 import {useEffect, useRef} from 'react';
 import {useTimestampFormat,useTimezone} from './timezone';
 import type {Candle, ReplayPane, ReplayViewId} from './types';
@@ -60,13 +61,13 @@ export function ReplayCandleInspector({panes, pane, candles, selectedTime, preci
   return <section className="archive-replay-inspection" aria-label="Replay candle inspection">
     <div className="archive-replay-inspection-controls">
       <label>Inspection pane
-        <select ref={picker} value={pane.view} onChange={event => onView(event.target.value as ArchiveViewId)}>
+        <SelectControl data-inspector-autofocus ref={picker} value={pane.view} onChange={event => onView(event.target.value as ArchiveViewId)}>
           {panes.map(({view, data}) => <option key={view} value={view}
             disabled={'error' in data || data.candles.length === 0}>{replayPaneName(view)} · {data.symbol} {data.timeframe}</option>)}
-        </select>
+        </SelectControl>
       </label>
       <label className="archive-replay-scrubber">Inspect candle
-        <input type="range" min={0} max={Math.max(0, candles.length - 1)} value={sliderIndex}
+        <Input type="range" min={0} max={Math.max(0, candles.length - 1)} value={sliderIndex}
           aria-valuetext={sliderTime === undefined ? 'No completed candles' : utc(sliderTime)}
           disabled={candles.length === 0}
           onChange={event => onCandle(candles[Number(event.target.value)].time)}/>

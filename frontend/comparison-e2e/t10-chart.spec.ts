@@ -1,3 +1,4 @@
+import {stageIndicator} from '../e2e/indicator-picker';
 import {execFileSync} from 'node:child_process';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
@@ -77,10 +78,11 @@ async function watchPair(page:Page) {
 }
 
 async function enableIndicators(scope:Page|Locator) {
-  await choose(scope,'Indicator').selectOption('cci');
   const library=scope.locator('.indicator-library');
   await library.locator('summary').click();
-  await choose(library,'Add indicator').selectOption('stochastic');
+  await stageIndicator(library, 'cci');
+  await library.getByRole('button',{name:'Enable indicator',exact:true}).click();
+  await stageIndicator(library, 'stochastic');
   await button(library,'Enable indicator').click();
   await library.locator('summary').click();
 }

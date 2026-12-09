@@ -1,3 +1,4 @@
+import {Input, SelectControl} from './FormControls';
 import {useEffect,useRef,useState} from 'react';
 import {api} from './api';
 import {Badge,Notice} from './components';
@@ -96,13 +97,13 @@ export function MidnightStrategyEditor({definition,record,busy,onChange,onSave}:
   return <section className="card strategy-block" aria-label="Midnight FVG strategy editor">
     <div className="strategy-heading"><h2>Midnight FVG</h2><Badge tone="neutral">Research strategy</Badge></div>
     <fieldset className="strategy-edit-fields" disabled={busy||record?.status==='ARCHIVED'}>
-      <div className="strategy-fields"><label>Strategy name<input maxLength={100} value={definition.name} onChange={e=>onChange({...definition,name:e.target.value})}/></label>
-        <label>Workflow<select value={definition.variant} onChange={e=>change({variant:e.target.value as Variant})}>
+      <div className="strategy-fields"><label>Strategy name<Input maxLength={100} value={definition.name} onChange={e=>onChange({...definition,name:e.target.value})}/></label>
+        <label>Workflow<SelectControl value={definition.variant} onChange={e=>change({variant:e.target.value as Variant})}>
           <option value="strict">Owner strict · structural target</option><option value="baseline">Chart baseline · fixed 2R</option>
-        </select></label>
-        <label>Calendar input<select value={definition.calendar_mode} onChange={e=>change({calendar_mode:e.target.value as MidnightDefinition['calendar_mode']})}>
+        </SelectControl></label>
+        <label>Calendar input<SelectControl value={definition.calendar_mode} onChange={e=>change({calendar_mode:e.target.value as MidnightDefinition['calendar_mode']})}>
           <option value="archived">Archived calendar</option><option value="absent">Absent-calendar control</option>
-        </select></label></div>
+        </SelectControl></label></div>
       <p>New York midnight anchor · 02:00–05:00 NY · H1 bias · M15 context · M3 trigger</p>
       <p>{definition.variant==='strict'?'Structural stop and nearest eligible opposing target.':'Frozen structural stop and fixed 2R target.'}</p>
       {definition.effective_configuration&&<details><summary>Frozen settings and input identity</summary>
@@ -257,8 +258,8 @@ export function MidnightStrategyEvaluation({record,onPlan}:{record:RecordVersion
   const c=run?.cases.find(x=>x.id===selected);
   return <section className="card strategy-block" aria-label="Midnight strategy evaluation">
     <div className="strategy-heading"><h2>Evaluate saved strategy</h2><span>v{record.version} · {variants[record.definition.variant]}</span></div>
-    <div className="strategy-fields"><label>Run instrument<select value={pair} onChange={e=>setPair(e.target.value)}><option>GBPUSD</option><option>AUDUSD</option></select></label>
-      <label>New York session<input type="date" min="2025-12-01" max={nyToday()} value={live?nyToday():day} onChange={e=>{setLive(false);setDay(e.target.value);}}/></label>
+    <div className="strategy-fields"><label>Run instrument<SelectControl value={pair} onChange={e=>setPair(e.target.value)}><option>GBPUSD</option><option>AUDUSD</option></SelectControl></label>
+      <label>New York session<Input type="date" min="2025-12-01" max={nyToday()} value={live?nyToday():day} onChange={e=>{setLive(false);setDay(e.target.value);}}/></label>
       <button className="btn btn-primary" disabled={busy||!day||live} onClick={()=>void evaluate()}>Run saved strategy</button>
       <button className="btn" onClick={()=>live?setLive(false):startLive()}>{live?'Stop live MT5':'Start live MT5'}</button></div>
     {live&&<LiveMidnight key={pair} strategyId={record.strategy_id} version={record.version} symbol={pair}/>}
@@ -266,11 +267,11 @@ export function MidnightStrategyEvaluation({record,onPlan}:{record:RecordVersion
     <section aria-label="Saved run history">
       {!page&&<p role="status">Loading saved runs…</p>}
       {page?.error&&<><Notice tone="red">{page.error}</Notice><button className="btn" onClick={()=>refresh(n=>n+1)}>Retry saved runs</button></>}
-      {page&&!page.error&&(page.items.length>0?<label>Saved runs<select value={run?.run_id??''} disabled={busy} onChange={e=>{if(e.target.value)void evaluate(e.target.value);}}>
+      {page&&!page.error&&(page.items.length>0?<label>Saved runs<SelectControl value={run?.run_id??''} disabled={busy} onChange={e=>{if(e.target.value)void evaluate(e.target.value);}}>
         <option value="">Choose a run</option>
         {run&&!page.items.some(r=>r.run_id===run.run_id)&&<option value={run.run_id}>{run.day} · {run.symbol} · current run</option>}
         {page.items.map(r=><option value={r.run_id} key={r.run_id}>{r.day} · {r.symbol} · {r.run_id.slice(0,12)}</option>)}
-      </select></label>:<p>No saved runs for this version.</p>)}
+      </SelectControl></label>:<p>No saved runs for this version.</p>)}
       {(cursors.length>0||Boolean(page?.items.length))&&<nav aria-label="Saved run pages" className="strategy-actions">
         <button className="btn" disabled={busy||cursors.length===0} onClick={()=>changePage(cursors.slice(0,-1))}>Newer runs</button>
         <span role="status">Page {cursors.length+1}{page&&!page.error&&!page.next_cursor?' · End of saved runs':''}</span>
@@ -280,8 +281,8 @@ export function MidnightStrategyEvaluation({record,onPlan}:{record:RecordVersion
     {run&&<><h3>{run.symbol} · {run.day} · {c?'Decision inspection':run.cases.length+' candidates'}</h3><p>{inputLabel(run.input_kind)} · {run.authority}</p>
       {run.recorded_input_kind&&run.recorded_input_kind!==run.input_kind&&<p>Originally recorded as {inputLabel(run.recorded_input_kind)}.</p>}
       {!c&&<SessionCoverage run={run}/>}
-      {run.cases.length>0&&<label>Inspect decision<select value={selected} onChange={e=>select(e.target.value)}>
-        <option value="">Session overview</option>{run.cases.map(item=><option key={item.id} value={item.id}>{clock(inspectionTime(item),'America/New_York')} NY · {item.branch} · {item.id}</option>)}</select></label>}
+      {run.cases.length>0&&<label>Inspect decision<SelectControl value={selected} onChange={e=>select(e.target.value)}>
+        <option value="">Session overview</option>{run.cases.map(item=><option key={item.id} value={item.id}>{clock(inspectionTime(item),'America/New_York')} NY · {item.branch} · {item.id}</option>)}</SelectControl></label>}
       {c&&<Decision key={run.run_id+c.id} path={path} run={run} candidate={c} onPlan={onPlan}/>}</>}
   </section>;
 }

@@ -32,7 +32,7 @@ def test_monitor_fences_stale_capture(tmp_path, monkeypatch, case):
     fetching_successor = False
     observed = []
 
-    def fetch(symbol, timeframe, limit, *, include_latest, provenance):
+    def fetch(symbol, timeframe, limit, *, include_latest, provenance, last_open):
         nonlocal fetching_successor
         source = "successor" if fetching_successor else "original"
         observed.append((source, symbol))
@@ -54,6 +54,7 @@ def test_monitor_fences_stale_capture(tmp_path, monkeypatch, case):
         assert include_latest
         return candles(LEFT if symbol == "EURUSD" else RIGHT, close-600)
 
+    monkeypatch.setattr(routes, "mt5_live_feed_id", lambda: "fixture:successor" if fetching_successor else "fixture:original")
     monkeypatch.setattr(routes, "mt5_rates", fetch)
     routes.poll_monitor(stale_state)
 

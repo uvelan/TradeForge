@@ -1,3 +1,4 @@
+import {openInspector} from './inspector';
 import {expect, test} from '@playwright/test';
 import type {CandleResponse, ReplaySession} from '../src/types';
 
@@ -55,6 +56,7 @@ test('navigates sparse H1 capture dates and clears out-of-range pane choices on 
   await page.getByRole('combobox', {name: 'View 2 timeframe', exact: true}).selectOption('M5');
   await page.getByRole('button', {name: 'Bar replay', exact: true}).click();
 
+  await openInspector(page, 'Evidence');
   const evidence = page.getByRole('region', {name: 'H1 replay evidence'});
   const pane = evidence.getByRole('combobox', {name: 'H1 chart pane'});
   const date = evidence.getByLabel('H1 UTC date', {exact: true});

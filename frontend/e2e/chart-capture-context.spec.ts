@@ -1,3 +1,4 @@
+import {openInspector} from './inspector';
 import {expect, test} from '@playwright/test';
 
 for (const scenario of ['timeframe', 'same-key return', 'source', 'comparison error', 'out-of-order', 'replay cutoff'] as const) {
@@ -51,7 +52,9 @@ for (const scenario of ['timeframe', 'same-key return', 'source', 'comparison er
       await source.selectOption('DUKASCOPY_SAVED');
       await expect(page.locator('.terminal-pair')).toContainText('DUKASCOPY SAVED');
     } else if (scenario === 'comparison error') {
+      await openInspector(page, 'Evidence');
       await page.getByRole('combobox', {name:'SMT comparison'}).selectOption('GBPUSD');
+      await page.getByRole('button', {name: 'Close Evidence settings'}).click();
       await expect(page.getByLabel('Chart data',{exact:true})).toContainText('GBPUSD');
     } else if (scenario === 'replay cutoff') {
       expect(original.cutoff).toBeGreaterThan(0);
@@ -103,7 +106,9 @@ for (const scenario of ['timeframe', 'same-key return', 'source', 'comparison er
     if (scenario === 'comparison error') {
       await save.click();
       await expect(lesson).toBeEnabled();
+      await openInspector(page, 'Evidence');
       await page.getByRole('combobox', {name:'SMT comparison'}).selectOption('none');
+      await page.getByRole('button', {name: 'Close Evidence settings'}).click();
       await expect(lesson).toBeDisabled();
       await expect(save).toBeEnabled();
       await expect(page.getByText('Chart capture saved')).toHaveCount(0);
@@ -144,6 +149,7 @@ test('returning to a pending comparison cannot save the older loaded pane', asyn
   await page.goto('/');
   await page.getByRole('button', {name:'Market Terminal', exact:true}).click();
   await page.getByRole('combobox', {name:'Market data source'}).selectOption('DEMO');
+  await openInspector(page, 'Evidence');
   const compare = page.getByRole('combobox', {name:'SMT comparison'});
   const save = page.getByRole('button', {name:'Save chart evidence'});
   await compare.selectOption('GBPUSD');

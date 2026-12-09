@@ -1,3 +1,4 @@
+import {openInspector} from './inspector';
 import { expect, test } from "@playwright/test";
 
 test("terminal keyboard shortcuts fit focused pane, bookmark inspected candle across restart, switch tools and timeframes safely", async ({ browser }) => {
@@ -162,7 +163,7 @@ test("terminal keyboard shortcuts fit focused pane, bookmark inspected candle ac
   await page1.getByRole("button", { name: "Commands" }).click();
   await page1.keyboard.press("g");
   await expect(page1.getByText(/Fibonacci retracement · select/)).toHaveCount(0);
-  await page1.getByRole("button", { name: "Close" }).click();
+  await page1.getByRole("button", { name:"Close",exact:true}).click();
 
   await page1.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "g", repeat: true, bubbles: true })));
   await expect(page1.getByText(/Fibonacci retracement · select/)).toHaveCount(0);
@@ -186,6 +187,7 @@ test("terminal keyboard shortcuts fit focused pane, bookmark inspected candle ac
   savedCheckpoint = { position: 95, bookmarks: [], selected: { view: "primary", time: eur[95].time } };
   await page1.reload();
   await page1.getByLabel("Resume saved replay").selectOption(sessionId);
+  await openInspector(page1, 'Evidence');
   await expect(page1.getByLabel("Inspection pane")).toHaveValue("primary");
 
   // Select View 2 (GBPUSD H1), select an EARLIER GBPUSD candle (index 2 = 2 hours in), while EURUSD replay cutoff is at index 95 (nearly 8 hours ahead)
@@ -238,6 +240,7 @@ test("terminal keyboard shortcuts fit focused pane, bookmark inspected candle ac
   });
   await page2.goto("/");
   await page2.getByLabel("Resume saved replay").selectOption(sessionId);
+  await openInspector(page2, 'Evidence');
   await expect(page2.getByLabel("Inspection pane")).toHaveValue("2");
   await expect(page2.locator(".cutoff-readout time")).toHaveAttribute("datetime", aheadCutoffIso);
   await expect(page2.locator(".archive-replay-readout time").first()).toHaveAttribute(

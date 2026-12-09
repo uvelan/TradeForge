@@ -1,3 +1,4 @@
+import {addIndicator,openIndicatorLibrary} from '../e2e/indicator-picker';
 import {expect,test,type Response} from '@playwright/test';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
@@ -95,7 +96,7 @@ test('pinned recorded EURUSD ticks reach the chart, frozen replay and saved evid
   }
   await click('Exit fullscreen');
   const evaluated=page.waitForResponse(r=>r.url().endsWith('/indicators/evaluate')&&r.request().postDataJSON().indicators.some((d:{id:string})=>d.id==='ema'));
-  await page.getByRole('combobox',{name:'Indicator',exact:true}).selectOption('ema');
+  await addIndicator(page,'ema');
   const indicator=await evaluated;expect(indicator.status()).toBe(200);
   expect(indicator.request().postDataJSON()).toMatchObject({source,feed_id:feed,price_basis:'BID',partitions});
   const selector=page.getByLabel('Market data source');
@@ -119,7 +120,7 @@ test('pinned recorded EURUSD ticks reach the chart, frozen replay and saved evid
     if(cycle===2)await page.reload();
     await expect(selector).toHaveValue(source);
     await expect.poll(read).toEqual(Array(count).fill(bars));
-    await expect(page.getByRole('combobox',{name:'Indicator',exact:true})).toHaveValue('ema');
+    await expect((await openIndicatorLibrary(page)).getByRole('group',{name:'Exponential moving average',exact:true})).toBeVisible();
   }
   await click('Bar replay');
   const replay=page.getByLabel('Historical replay');

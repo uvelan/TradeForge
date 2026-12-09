@@ -1,3 +1,4 @@
+import {Input, SelectControl} from './FormControls';
 import {useEffect, useState, type ReactNode} from 'react';
 import {api} from './api';
 import {EvidenceDisclosure, ReplayReceiptFields, ReplaySourcePins, ReplaySourceTable, evidenceWords as words, replayUtc as utc, useReplayEndpoint} from './ReplayEvidenceSources';
@@ -120,7 +121,7 @@ function ConfluenceInspector({sessionId, chartCutoff, start}: {sessionId: string
     <ConfluenceClock key={cutoff + ':' + chartCutoff} cutoff={cutoff} chartCutoff={chartCutoff} start={start}
       onCutoff={stamp => {setProbe({chartCutoff, cutoff: stamp}); select(follow);}}/>
     <div className="research-controls">
-      <label>Confluence receipt <select value={pin || selection === follow ? selection : ''}
+      <label>Confluence receipt <SelectControl value={pin || selection === follow ? selection : ''}
         onChange={event => {
           const value = event.target.value;
           remember(availablePins.find(item => item.receipt_id === value));
@@ -131,7 +132,7 @@ function ConfluenceInspector({sessionId, chartCutoff, start}: {sessionId: string
         {availablePins.map(item => <option key={item.receipt_id} value={item.receipt_id}>
           Saved · {utc(item.cutoff)} · v{item.rule_version} · {item.receipt_id.slice(0, 12)}
         </option>)}
-      </select></label>
+      </SelectControl></label>
       {savedList.loadOlder && <button type="button" className="small-tool" disabled={savedList.loading}
         onClick={savedList.loadOlder}>Load older saved receipts</button>}
       {savedList.error && <button type="button" className="small-tool"
@@ -158,7 +159,7 @@ function ConfluenceClock({cutoff, chartCutoff, start, onCutoff}: {
     const stamp = Date.parse(draft + 'Z') / 1000;
     if (Number.isSafeInteger(stamp) && stamp >= start && stamp <= chartCutoff) onCutoff(stamp);
   }}>
-    <label>Confluence as of (UTC) <input type="datetime-local" step={1} required value={draft}
+    <label>Confluence as of (UTC) <Input type="datetime-local" step={1} required value={draft}
       min={inputTime(start)} max={inputTime(chartCutoff)} onChange={event => setDraft(event.target.value)}/></label>
     <button type="submit" className="small-tool">Inspect confluence cutoff</button>
     {cutoff !== chartCutoff && <button type="button" className="small-tool" onClick={() => onCutoff(chartCutoff)}>

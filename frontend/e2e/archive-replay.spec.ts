@@ -1,3 +1,4 @@
+import {openInspector} from './inspector';
 import { drawingLayer, selectedDrawing, selectDrawing } from './drawing-layers.mjs';
 import {installProbe} from './workspace-probe';
 import {expect, test, type Page} from '@playwright/test';
@@ -113,15 +114,17 @@ test('inspects and restores the selected frozen candle without exposing out-of-c
     await expect(page.getByText('Freezing selected range…')).toBeVisible();
   } finally { respond.resolve(); }
 
+  await openInspector(page, 'Provenance');
   const coverage=page.getByRole('region',{name:'Frozen replay coverage'});
   await expect(coverage.getByText('Partial coverage · 1 UTC gap')).toBeVisible();
   await expect(coverage.getByText('No verified archive for this pane')).toBeVisible();
   await expect(page.getByRole('region',{name:'Chart view 3'})).toContainText('No verified archive');
   const picker=page.getByRole('combobox',{name:'Inspection pane'});
-  await expect(picker).toBeFocused();
   const edge=coverage.getByText('Partial edge coverage',{exact:true}).first();
   await edge.press('Enter');
   await expect(edge.locator('..').locator('time').last()).toHaveAttribute('dateTime',stamp(start+900));
+  await openInspector(page, 'Evidence');
+  await expect(picker).toBeFocused();
   await picker.press('End');
   await expect(picker).toHaveValue('4');
   const slider=page.getByRole('slider',{name:'Inspect candle'});
@@ -149,6 +152,7 @@ test('inspects and restores the selected frozen candle without exposing out-of-c
   await expect(layout).toHaveValue('1');
   await page.getByRole('combobox',{name:'Resume saved replay'}).press('End');
   await expect(layout).toHaveValue('4');
+  await openInspector(page, 'Evidence');
   await expect(picker).toHaveValue('primary');
   await expect(page.getByRole('combobox',{name:'H1 chart pane'}).locator('option[value="2"]')).toHaveText(/GBPUSD/);
   await expect(selected).toContainText('1.14010');
@@ -225,7 +229,10 @@ test('reports existing analysis limits without submitting out-of-bounds overlays
   await openArchive(page, {indicator:'ema','chart-comparison':'GBPUSD'});
   await openRange(page, '2026-01-05', count*5);
   await page.getByRole('button',{name:'Freeze range for replay'}).press('Enter');
+  await page.getByRole('button',{name:'Indicators & layers',exact:true}).click();
   await expect(page.getByText('Indicators unavailable at this cutoff. Evaluation accepts up to 2,000 candles.')).toBeVisible();
+  await page.getByRole('button',{name:'Close Indicators & layers',exact:true}).click();
+  await openInspector(page, 'Evidence');
   await expect(page.getByText('SMT overlay unavailable. Each archive must contain at most 2,000 candles.')).toBeVisible();
   await page.getByText('SMT monitor',{exact:true}).press('Enter');
   await page.getByRole('combobox',{name:'SMT evidence mode'}).press('End');
@@ -265,24 +272,29 @@ test('duplicate frozen markets share revisions while selection, undo and late ca
   await page.getByRole('button',{name:'Freeze range for replay'}).click();
   const inspected=page.getByLabel('Inspection pane');
   await expect(inspected).toHaveValue('primary');
-  await page.getByText(/^Drawing toolbox/).click();
+  await openInspector(page, 'Drawing layers');
   await selectDrawing(page, seed.id);
   const undo=page.getByRole('button',{name:'Undo drawing edit'});
   try {
     await page.getByRole('button',{name:'Duplicate drawing'}).click();
     await pending.promise;
+    await openInspector(page, 'Evidence');
     await inspected.selectOption('2');
     await expect(selectedDrawing(page)).toHaveCount(0);
+    await openInspector(page, 'Drawing layers');
     await selectDrawing(page, seed.id);
   }finally{release.resolve();}
   const copy=scene.items[1].id;
   await expect(drawingLayer(page, copy)).toHaveCount(1);
   await expect(selectedDrawing(page)).toHaveAttribute('data-drawing-id', seed.id);
   await expect(undo).toBeDisabled();
+  await openInspector(page, 'Evidence');
   await inspected.selectOption('primary');
   await expect(selectedDrawing(page)).toHaveAttribute('data-drawing-id', copy);
+  await openInspector(page, 'Drawing layers');
   await undo.click();
   await expect(drawingLayer(page, copy)).toHaveCount(0);
+  await openInspector(page, 'Evidence');
   await inspected.selectOption('2');
   await expect(selectedDrawing(page)).toHaveAttribute('data-drawing-id', seed.id);
 
@@ -300,6 +312,12 @@ test('duplicate frozen markets share revisions while selection, undo and late ca
     for(const pane of ['Primary chart','Chart view 2'])await expect.poll(()=>painted(pane)).toBe(visible);
   }
 
+  const timeline=controls.getByRole('slider',{name:'Replay timeline'});
+  const position=await timeline.inputValue();
+  await openInspector(page, 'Drawing layers');
+  await page.getByRole('button',{name:'Focus on Late source bar'}).click();
+  await expect(page.locator('[aria-label="Chart view 2"] .chart-input')).toBeFocused();
+  await expect(timeline).toHaveValue(position);
   await page.getByRole('button',{name:'Draw',exact:true}).click();
   await expect(page.locator('[aria-label="Chart view 2"] .drawing-prompt')).toBeVisible();
   await page.getByTitle('Place horizontal level (Alt+H)').click();
@@ -316,14 +334,15 @@ test('inspects the comparison candle without targeting another pane’s drawing 
   await openArchive(page,{'chart-comparison':'GBPUSD'});
   await openRange(page);
   await page.getByRole('button',{name:'Freeze range for replay'}).click();
+  await openInspector(page, 'Evidence');
   const pane=page.getByRole('combobox',{name:'Inspection pane'});
   await pane.selectOption('comparison');
   await expect(pane).toHaveValue('comparison');
   const selected=page.getByRole('region',{name:'Selected candle',exact:true});
   await expect(selected.getByLabel('Selected candle OHLC')).toContainText(/1\.3[01]000/);
-  await expect(page.getByText(/^Drawing toolbox/)).toHaveCount(0);
+  await expect(page.locator('#terminal-drawings .inspector-settings > summary')).toHaveCount(0);
   await pane.selectOption('primary');
-  await expect(page.getByText(/^Drawing toolbox/)).toBeVisible();
+  await expect(page.locator('#terminal-drawings .inspector-settings > summary')).toBeVisible();
 });
 
 
@@ -357,6 +376,8 @@ test('workspace surfaces preserve the cutoff and never publish a drawing or deci
   await expect(sheet).toBeVisible();
   await sheet.getByLabel('Inspection pane').selectOption('2');
   await expect(sheet.getByLabel('Selected candle',{exact:true})).toContainText('1.30010');
+  await page.keyboard.press('Escape');
+  await expect(sheet.getByRole('dialog',{name:'Evidence settings'})).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(inspect).toBeFocused();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -401,21 +422,23 @@ for(const scenario of ['other decision','late rejection','same draft edit']){
     });
     await page.getByRole('navigation',{name:'Inspector views'}).getByRole('button',{name:'Journal'}).click();
     await expect(page.locator("#terminal-journal")).toContainText("No journal entries");
-    const initialReads=reads;
     const slider=page.getByLabel('Inspect candle',{exact:true});
+    await openInspector(page, 'Evidence');
     await slider.fill('0');const timeA=await slider.getAttribute('aria-valuetext');
+    await openInspector(page, 'Journal');
     let drawer=await attachDecision(page);
     await drawer.getByLabel('Reason to pass').fill('Original reason A');
     await drawer.getByText('Save pass to journal',{exact:true}).click();await received.promise;
     let timeB=timeA;
     if(scenario!=='same draft edit'){
-      await page.keyboard.press('Escape');await slider.fill('1');timeB=await slider.getAttribute('aria-valuetext');
-      expect(timeB).not.toBe(timeA);drawer=await attachDecision(page);
+      await page.keyboard.press('Escape');await openInspector(page, 'Evidence');await slider.fill('1');timeB=await slider.getAttribute('aria-valuetext');
+      expect(timeB).not.toBe(timeA);await openInspector(page, 'Journal');drawer=await attachDecision(page);
     }
     await drawer.getByLabel('Reason to pass').fill('New observation B');
     const done=page.waitForResponse(r=>r.url().endsWith('/journal')&&r.request().method()==='POST');
+    const readsBeforeResponse=reads;
     release.resolve();await done;
-    if(scenario!=='late rejection')await expect.poll(()=>reads).toBeGreaterThan(initialReads);
+    if(scenario!=='late rejection')await expect.poll(()=>reads).toBeGreaterThan(readsBeforeResponse);
     await expect(drawer.getByLabel('Reason to pass')).toHaveValue('New observation B');
     if(scenario==='same draft edit')await expect(drawer.getByRole('status').filter({hasText:'earlier text'})).toBeVisible();
     else await expect(drawer).not.toContainText(/Pass saved|A unavailable/);
@@ -431,7 +454,7 @@ test('numbered H1 decision keeps its own feed and basis',async({page})=>{
   if(!('candles' in h1))throw Error('Missing test lane');
   Object.assign(h1,{timeframe:'H1',feed_id:'peer-hour-export',price_basis:'ASK',
     candles:[{...h1.candles[0],time:start-3600,available_at:start}]});
-  await reviewReplay(page,session);await page.getByLabel('Inspection pane').selectOption('2');
+  await reviewReplay(page,session);await openInspector(page, 'Evidence');await page.getByLabel('Inspection pane').selectOption('2');
   const snapshot=page.waitForRequest(r=>r.url().endsWith('/chart-snapshots')&&r.method()==='POST');
   const drawer=await attachDecision(page);
   expect((await snapshot).postDataJSON()).toMatchObject({symbol:'EURUSD',timeframe:'M5',decision_replay:{view:'2',time:start-3600}});
@@ -461,7 +484,7 @@ for(const populated of [true,false]){
     hold.resolve();await expect(journal.getByRole('alert')).toHaveCount(0);await expect(journal).not.toContainText('Obsolete');
     if(populated){
       await page.route('**/chart-snapshots/current',r=>r.fulfill({json:{symbol:'EURUSD',source:'DUKASCOPY_SAVED',timeframe:'M5',cutoff:start}}));
-      await journal.locator('summary').click();
+      await journal.getByRole('dialog',{name:'Journal settings'}).locator('summary').click();
       await expect(journal).toContainText('Frozen chart cutoff: '+new Date(start*1000).toISOString());
     }
     expect(writes).toBe(0);
@@ -480,7 +503,7 @@ for(const width of [390,1280]){
       return route.fulfill({json:{schema_version:1,revision:3,items:[drawing]}});
     });
     await reviewReplay(page);
-    await page.getByRole('button',{name:'Drawing options',exact:true}).click();
+    await page.getByRole('button',{name:'Drawing layers',exact:true}).click();
     await selectDrawing(page, drawing.id);
     if(width===390)await page.getByRole('button',{name:'Close Inspector'}).click();
 
@@ -498,7 +521,9 @@ for(const width of [390,1280]){
     expect(point.x).toBeGreaterThan(0);expect(point.x).toBeLessThan((await size()).axis-(await size()).scale);
     await expect(selectedDrawing(page)).toHaveAttribute('data-drawing-id', drawing.id);
     console.log('Phone plot settled',width,await size(),point);
-    await page.getByRole('button',{name:'Inspect evidence'}).press('Enter');await page.keyboard.press('Escape');
+    await openInspector(page, 'Evidence');await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog',{name:'Evidence settings'})).toBeHidden();
+    await page.keyboard.press('Escape');
     await expect(page.getByRole('button',{name:'Inspect evidence'})).toBeFocused();await expect(page.getByLabel('Replay timeline')).toHaveValue(cutoff!);
     expect(writes).toEqual([]);
     await page.screenshot({path:info.outputPath('phone.png')});
@@ -507,6 +532,7 @@ for(const width of [390,1280]){
 
 test('primary decision levels cancel without writes and seed all three graphical prices',async({page})=>{
   await installProbe(page);await reviewReplay(page);
+  await openInspector(page, 'Evidence');
   const pane=page.getByLabel('Inspection pane');
   await pane.selectOption('2');await pane.selectOption('primary');
   const shot=page.waitForRequest(r=>r.url().endsWith('/chart-snapshots')&&r.method()==='POST');

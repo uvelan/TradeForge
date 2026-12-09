@@ -1,3 +1,4 @@
+import {Input, SelectControl} from './FormControls';
 import {useEffect, useState} from 'react';
 import {api} from './api';
 import {MidnightCalendarEvidence,type CalendarEvidence} from './MidnightCalendarEvidence';
@@ -134,9 +135,9 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
   return <section className="midnight-replay terminal-suite" aria-label="Midnight FVG replay" data-ready={Boolean(current&&frame)} data-cutoff={frame?.cutoff}>
     <header className="midnight-heading"><h1>Midnight FVG</h1><button className="small-tool" onClick={onClose}>Return to workspace chart</button></header>
     <div className="midnight-toolbar">{bound&&<p>Saved strategy v{version} · Historical simulation · Run <code>{strategyRun?.slice(0,12)}</code></p>}<label>Instrument<Select label="Replay instrument" disabled={bound} value={pair} options={['GBPUSD','AUDUSD']} onChange={p=>{reset();setPair(p);}}/></label>
-    <label>NY session<input type="date" disabled={bound} value={day} min="2025-12-01" max="2026-11-30" onChange={e=>{reset();setDay(e.target.value);}}/></label>
-    <label>Workflow<select disabled={bound} value={variant} onChange={e=>{reset();setVariant(e.target.value);}}><option value="strict">Owner strict · structural target</option><option value="baseline">Chart baseline · 2R</option></select></label>
-    {bound?<label>Research inputs<output>{frame?inputLabel(frame.input_kind):'Loading inputs…'} · {run.slice(0,12)}</output></label>:<label>Research inputs<select aria-label="Research inputs" value={run} onChange={e=>{setSelected('');setManual(null);setRun(e.target.value);}}><option value="">Original v1 · no calendar</option>{runs.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select></label>}
+    <label>NY session<Input type="date" disabled={bound} value={day} min="2025-12-01" max="2026-11-30" onChange={e=>{reset();setDay(e.target.value);}}/></label>
+    <label>Workflow<SelectControl disabled={bound} value={variant} onChange={e=>{reset();setVariant(e.target.value);}}><option value="strict">Owner strict · structural target</option><option value="baseline">Chart baseline · 2R</option></SelectControl></label>
+    {bound?<label>Research inputs<output>{frame?inputLabel(frame.input_kind):'Loading inputs…'} · {run.slice(0,12)}</output></label>:<label>Research inputs<SelectControl aria-label="Research inputs" value={run} onChange={e=>{setSelected('');setManual(null);setRun(e.target.value);}}><option value="">Original v1 · no calendar</option>{runs.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</SelectControl></label>}
     <label>Timeframe<Select label="Replay timeframe" value={tf} options={['3','15']} onChange={setTf}/></label>
     <button className="small-tool" aria-pressed={show} onClick={()=>setShow(x=>!x)}>Evidence overlays</button></div>
     {loaded?.key===query&&loaded.error?<p role="alert">{loaded.error}</p>:!frame?<p role="status">Loading pinned quotes…</p>:<>
@@ -145,20 +146,20 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
     <CandleChart candles={frame.candles} symbol={pair} timeframe={'M'+tf} height={420} precision={5} levels={show?levels:[]} drawings={show?drawings:[]}
       drawMode={manual!==null&&manual.length<3} onAddLevel={p=>{if(manual&&manual.length<3)setManual([...manual,Math.round(p*1e5)]);}}/>
     <div className="midnight-transport"><button aria-label="Previous candle" disabled={frame.cutoff<=frame.start+180} onClick={()=>move(Math.max(frame.start+180,frame.cutoff-Number(tf)*60))}>←</button>
-      <input type="range" aria-label="Replay cutoff" min={frame.start+180} max={frame.end+60} step={1} value={frame.cutoff} onChange={e=>move(Number(e.target.value))}/>
+      <Input type="range" aria-label="Replay cutoff" min={frame.start+180} max={frame.end+60} step={1} value={frame.cutoff} onChange={e=>move(Number(e.target.value))}/>
       <button aria-label="Next candle" disabled={frame.cutoff>=frame.end+60} onClick={()=>move(Math.min(frame.end+60,frame.cutoff+Number(tf)*60))}>→</button></div>
-    {referenceAvailable&&<label>Post-session reference drawing<select aria-label="Post-session reference drawing" value={reference} onChange={e=>setReference(e.target.value)}><option value="">Choose a supplied plan</option>{referenceMarks.filter(x=>x.pair===pair).map(x=><option key={x.label}>{x.label}</option>)}</select></label>}
+    {referenceAvailable&&<label>Post-session reference drawing<SelectControl aria-label="Post-session reference drawing" value={reference} onChange={e=>setReference(e.target.value)}><option value="">Choose a supplied plan</option>{referenceMarks.filter(x=>x.pair===pair).map(x=><option key={x.label}>{x.label}</option>)}</SelectControl></label>}
     {mark&&<p>Manual reference · Entry {price(mark.levels[0])} · Stop {price(mark.levels[1])} · Target {price(mark.levels[2])} · {Number((Math.abs(mark.levels[2]-mark.levels[0])/Math.abs(mark.levels[0]-mark.levels[1])).toFixed(3))}R</p>}
     <small>{frame.feed} · bid candles · {frame.availability}</small></section>
     <aside className="midnight-evidence" aria-label="Decision evidence"><h2>Decision evidence</h2>
     {current&&variant==='strict'&&<MidnightCalendarEvidence status={c?.calendar_evidence??frame.calendar_status} label={c?'Selected decision calendar':'Replay cutoff calendar'}/>}
     {frame.coverage.first_missing!==null&&<p>Coverage interrupted at {clock(frame.coverage.first_missing,'America/New_York')} NY</p>}
-    <label>Visible setup<select value={c?.id??''} onChange={e=>{setSelected(e.target.value);setManual(null);}}><option value="">Select a visible setup</option>
-    {cases.map(x=><option value={x.id} key={x.id}>{clock(x.arm,'America/New_York')} · {x.branch}</option>)}</select></label>
+    <label>Visible setup<SelectControl value={c?.id??''} onChange={e=>{setSelected(e.target.value);setManual(null);}}><option value="">Select a visible setup</option>
+    {cases.map(x=><option value={x.id} key={x.id}>{clock(x.arm,'America/New_York')} · {x.branch}</option>)}</SelectControl></label>
     {!c?<p>No selected setup is knowable at this cutoff.</p>:<>
     <strong>{c.branch.toUpperCase()} · {c.id}</strong>
-    {saved||operatorView?<label>Execution view<select value={source} onChange={e=>setChoiceView({id:c.id,source:e.target.value as 'operator'|'mechanical'})}>
-      <option value="operator">Saved operator decision</option><option value="mechanical">Mechanical comparison</option></select></label>:null}
+    {saved||operatorView?<label>Execution view<SelectControl value={source} onChange={e=>setChoiceView({id:c.id,source:e.target.value as 'operator'|'mechanical'})}>
+      <option value="operator">Saved operator decision</option><option value="mechanical">Mechanical comparison</option></SelectControl></label>:null}
     <p>{sourceName} execution{operatorView && saved?.kind==='paper'?
       ' · '+(saved.plan?.level_source==='operator'?'manually drawn levels':saved.plan?.level_source==='mechanical'?'accepted mechanical levels':'level source unavailable'):''}</p>
     {missing?<p role="status">{missing}</p>:operatorView&&!saved?<p>No saved operator instruction is visible at this cutoff.</p>:
@@ -172,8 +173,8 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
     {bound&&<MidnightStrategyChecks decision={c as StrategyCase}/>}
     <details><summary>Source candles, gates and quotes</summary><pre>{JSON.stringify(c,null,2)}</pre></details>
     {bound?null:c.operator?<p>Journal {c.operator.journal_id} · {c.operator.kind} {c.operator_events?.at(-1)?.state}</p>:<div className="midnight-actions">
-    {ready&&<><label>Equity (USD)<input type="number" min="1" value={equity} onChange={e=>setEquity(e.target.value)}/></label>
-    <label>Risk (%)<input type="number" min="0.01" max="2" step="0.01" value={risk} onChange={e=>setRisk(e.target.value)}/></label>
+    {ready&&<><label>Equity (USD)<Input type="number" min="1" value={equity} onChange={e=>setEquity(e.target.value)}/></label>
+    <label>Risk (%)<Input type="number" min="0.01" max="2" step="0.01" value={risk} onChange={e=>setRisk(e.target.value)}/></label>
     <button onClick={()=>setManual(manual===null?[]:null)}>{manual===null?'Draw manual levels':'Use mechanical levels'}</button>
     {manual!==null&&manual.length<3&&<p>Pick {['entry','stop','target'][manual.length]} on the chart.</p>}
     <button disabled={saving||(manual!==null&&manual.length!==3)} onClick={()=>void act('paper')}>Place paper limit</button></>}

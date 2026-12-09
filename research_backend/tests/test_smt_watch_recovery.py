@@ -21,12 +21,13 @@ def test_incomplete_pair_then_overlap_and_restart(tmp_path,monkeypatch):
         db.initialize()
         routes.configure_monitor(routes.LiveSmtWatch(**RULES,primary_symbol="EURUSD",comparison_symbol="GBPUSD"))
         missing=[interrupted]
-        def fetch(symbol,timeframe,limit,*,include_latest,provenance):
+        def fetch(symbol,timeframe,limit,*,include_latest,provenance,last_open):
             provenance.update(feed_id="controlled-bid",price_basis="BID")
             bars=candles(LEFT if symbol=="EURUSD" else RIGHT,start)
             if missing[0] and symbol=="GBPUSD":
                 del bars[8]
             return bars
+        monkeypatch.setattr(routes, "mt5_live_feed_id", lambda: "controlled-bid")
         monkeypatch.setattr(routes,"mt5_rates",fetch)
         def checkpoint():
             return json.loads(db.one("SELECT payload FROM smt_watch_checkpoint")["payload"])

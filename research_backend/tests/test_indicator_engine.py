@@ -103,6 +103,24 @@ def test_new_york_dst_clocks_and_provisional_ranges(date, hour):
     assert confirmed["series"]["High"][-1]["value"] == 13
 
 
+def test_session_on_shared_broker_axis_uses_us_and_eu_transition_dates():
+    # March 20 falls between the US and European DST changes.
+    first = stamp("2026-03-20T14:00")
+    specs = [dict(id="session_new_york", session=dict(timezone="America/New_York", start="08:00", end="10:00"))]
+    bars = [candle(first-3600, 90), candle(first, 10), candle(first+3600, 12), candle(first+7200, 80)]
+    body = request(bars, specs, "H1", first+3*3600)
+    body.update(source="MT5", feed_id="mt5:MetaQuotes-Demo", broker_session_axis=True)
+    result = evaluate(Evaluation.model_validate(body))["results"][0]
+    high, low = result["series"]["High"], result["series"]["Low"]
+    assert [(p["time"], p["value"]) for p in high] == [(first, 11), (first+3600, 13)]
+    assert [(p["time"], p["value"]) for p in low] == [(first, 9), (first+3600, 9)]
+    assert high[-1]["reference_start"] == first and high[-1]["reference_end"] == first+7200
+    body["feed_id"] = "mt5:unknown"
+    result = evaluate(Evaluation.model_validate(body))["results"][0]
+    assert result["series"] == {"High": [], "Low": []}
+    assert "UNKNOWN_BROKER_TIMEZONE" in result["warnings"]
+
+
 def test_missing_session_bar_and_ambiguous_boundary_withhold_confirmation():
     start = stamp("2026-11-01T05:00:00")
     ambiguous = [dict(id="session_new_york", session=dict(timezone="America/New_York", start="01:00", end="03:00"))]

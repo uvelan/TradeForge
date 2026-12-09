@@ -1,3 +1,4 @@
+import {Input} from './FormControls';
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {X} from 'lucide-react';
 import {TextArea} from './components';
@@ -53,10 +54,10 @@ export function DecisionTags({value,onChange}:{value:string[];onChange:(tags:str
   const london=tagged('setup')==='london-cisd';
   const checklist=london?['m15','cisd','retest','quotes']:['evidence','risk'];
   return <details><summary>Decision tags and checklist</summary>
-    {(['setup','mistake','emotion'] as const).map(kind=><label key={kind}>{kind} tag<input maxLength={16}
+    {(['setup','mistake','emotion'] as const).map(kind=><label key={kind}>{kind} tag<Input maxLength={16}
       value={tagged(kind)} placeholder={kind==='setup'?'london-cisd':undefined}
       onChange={e=>replace(kind,e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g,''))}/></label>)}
-    {checklist.map(item=><label key={item}><input type="checkbox" checked={value.includes('checked-'+item)}
+    {checklist.map(item=><label key={item}><Input type="checkbox" checked={value.includes('checked-'+item)}
       onChange={e=>onChange(e.target.checked?[...value,'checked-'+item]:value.filter(t=>t!=='checked-'+item))}/>{item.toUpperCase()} reviewed</label>)}
   </details>;
 }

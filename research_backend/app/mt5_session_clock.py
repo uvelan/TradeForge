@@ -1,0 +1,44 @@
+"""Convert between verified MT5 broker clocks and UTC."""
+from datetime import UTC, datetime
+from functools import lru_cache
+from zoneinfo import ZoneInfo
+
+from .market import FRAME_MIN
+
+
+# MetaQuotes-Demo uses Eastern European time with European DST transitions.
+# Broker clock rules are server-specific. See moderator reply #6 at https://www.mql5.com/en/forum/516958
+SESSION_ZONES = {"mt5:MetaQuotes-Demo": ZoneInfo("Europe/Helsinki")}
+
+
+def broker_wall_label(utc_time: int, feed_id: str) -> int:
+    zone = SESSION_ZONES.get(feed_id)
+    if zone is None:
+        return utc_time
+    wall = datetime.fromtimestamp(utc_time, zone).replace(tzinfo=UTC)
+    return int(wall.timestamp())
+
+
+@lru_cache(maxsize=16384)
+def wall_label_utc(label: int, zone: ZoneInfo) -> int | None:
+    wall = datetime.fromtimestamp(label, UTC).replace(tzinfo=None)
+    candidates = {int(wall.replace(tzinfo=zone, fold=fold).timestamp()) for fold in (0, 1)}
+    valid = [t for t in candidates if datetime.fromtimestamp(t, zone).replace(tzinfo=None) == wall]
+    return valid[0] if len(valid) == 1 else None
+
+
+def session_utc_open(label: int, step: int, zone: ZoneInfo) -> int | None:
+    start = wall_label_utc(label, zone)
+    # A DST jump or repeated hour can make a native OHLC interval indeterminate.
+    if start is None or wall_label_utc(label + step, zone) != start + step:
+        return None
+    return start
+
+
+def live_session_candles(candles: list[dict], timeframe: str, provenance: dict) -> dict:
+    zone = SESSION_ZONES.get(provenance.get("feed_id"))
+    if zone is None or timeframe not in FRAME_MIN:
+        return {"candles": candles}
+    step = FRAME_MIN[timeframe] * 60
+    return {"session_clock_zone": zone.key, "candles": [
+        {**bar, "session_utc_open": session_utc_open(bar["time"], step, zone)} for bar in candles]}

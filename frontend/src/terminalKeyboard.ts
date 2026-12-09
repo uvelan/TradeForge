@@ -56,7 +56,7 @@ export interface ShortcutGuardContext {
 }
 
 export function isEditableOrModalElement(target: EventTarget | null): { insideModal: boolean; insideEditable: boolean; hasOpenModalDialog: boolean } {
-  const hasOpenModalDialog = typeof document !== 'undefined' && Boolean(document.querySelector('dialog[open]:not([role="region"]), [role="dialog"]'));
+  const hasOpenModalDialog = typeof document !== 'undefined' && Boolean(document.querySelector('dialog[open]:not([role="region"]), [role="dialog"]:not([aria-modal="false"])'));
   if (!(target instanceof Element)) {
     return { insideModal: false, insideEditable: false, hasOpenModalDialog };
   }

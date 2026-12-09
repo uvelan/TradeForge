@@ -74,13 +74,19 @@ def run(phase):
     data = reference(date(2026,11,13), root if phase in ("start","uninterrupted") else None)
     pins = {side:data[symbol]["partition"] for side,symbol in
             (("primary","EURUSD"),("comparison","GBPUSD"))}
-    window = dict(**pins,start=stamp("12:15"),end=stamp("13:40"))
+    # The 13:00 wick clears the reference by 0.09 bps; the 13:05 pivot clears it by 0.72 bps.
+    # Pin the watch tolerance between them so the verified sweep occurs at the pivot.
+    window = dict(**pins,start=stamp("12:15"),end=stamp("13:40"),tolerance_bps=0.25)
     # Direct Arrow reference, independent of the detector and journal.
     for symbol,prices in (("EURUSD",(1.10549,1.10557)),("GBPUSD",(1.32316,1.32306))):
         highs={b["time"]:b["high"] for b in data[symbol]["bars"]}
         for when,price in zip(("12:35","13:05"),prices):
             pivot=stamp(when)
             assert highs[pivot]==price and all(highs[pivot+i*300]<price for i in (-2,-1,1,2))
+        if symbol=="EURUSD":
+            early_wick_bps = (highs[stamp("13:00")] / prices[0] - 1) * 10_000
+            pivot_bps = (prices[1] / prices[0] - 1) * 10_000
+            assert 0 < early_wick_bps < window["tolerance_bps"] < pivot_bps
         if symbol=="GBPUSD":
             assert highs[stamp("13:20")]==1.32297<prices[0]<highs[stamp("13:25")]==1.32328
     if phase in ("start","uninterrupted"):
@@ -102,6 +108,15 @@ def run(phase):
         finally:
             leases.finish(lease)
         assert progress["verified_through"]==stamp("13:25")
+        # At zero tolerance the earlier wick consumes the level. The same pivot must be rejected.
+        feeds, _ = archive.inputs(watch)
+        strict = archive.StrictSmtRequest(**feeds, period=watch.period, alignment_bars=watch.alignment_bars,
+                                          confirmation_bars=watch.confirmation_bars, tolerance_bps=0,
+                                          availability_mode="HISTORICAL_SIMULATION", cutoff=stamp("13:25"))
+        zero_tolerance = archive.evaluate_strict_smt(strict)
+        assert zero_tolerance["status"] in ("EVALUATED", "PARTIAL") and zero_tolerance["snapshot"]
+        assert not any(event["direction"] == "bearish" and event["pivots"]["primary"]["current"]["time"] == stamp("13:05")
+                       for event in zero_tolerance["events"])
         signals=client.get("/api/indicators/signals").json()["items"]
         original,=[e for e in signals if e["direction"]=="bearish" and e["primary"]["current"]["time"]==stamp("13:05")]
         assert original["status"]=="SMT_CONFIRMED"
@@ -152,8 +167,9 @@ def run(phase):
         from research_backend.app.strategy_evaluation_sources import collect
         watch=archive.ArchiveWatch(**window)
         feeds,_=archive.inputs(watch)
-        dep=IndicatorDependency(id="pair",indicator="SMT",role="PAIR",algorithm_version=1,timeframe="M5",
-                                settings=watch.model_dump(include={"period","alignment_bars","confirmation_bars","tolerance_bps"}))
+        dep=IndicatorDependency(id="pair",indicator="SMT",role="PAIR",algorithm_version=2,timeframe="M5",
+                                settings={**watch.model_dump(include={"period","alignment_bars","confirmation_bars","tolerance_bps"}),
+                                          "require_uncrossed_prior_pivots":True})
         strategy=collect(SimpleNamespace(indicators=[dep]),{"series":{side.upper()+":M5":feed.model_dump() for side,feed in feeds.items()}},
                          stamp(minute),stamp("13:00"))
         events=strategy.events[strategy.views["pair"].snapshot].get("smt",((),()))[1]

@@ -1,6 +1,8 @@
 from datetime import UTC, datetime
 from time import monotonic, sleep
 
+import pytest
+
 from research_backend.app import indicator_routes
 from research_backend.app.saved_history import saved_range
 from research_backend.app.storage import write_partition
@@ -19,10 +21,11 @@ def test_live_smt_captures_closed_broker_bars_and_alerts_once(client, monkeypatc
     close = int(datetime.now(UTC).timestamp()) // 60 * 60
     start = close - 600
 
-    def fetch(symbol, timeframe, limit, *, include_latest, provenance):
+    def fetch(symbol, timeframe, limit, *, include_latest, provenance, last_open):
         provenance.update(feed_id="mt5:test", price_basis="BID")
         return candles((LEFT if symbol == "EURUSD" else RIGHT) + [99], start)
 
+    monkeypatch.setattr(indicator_routes, "mt5_live_feed_id", lambda: "mt5:test")
     monkeypatch.setattr(indicator_routes, "mt5_rates", fetch)
     request = {**RULES, "primary_symbol":"EURUSD", "comparison_symbol":"GBPUSD", "available_through":close-60,
                "alert_after":close-60, "primary":candles([99]*10,start)}
@@ -41,6 +44,106 @@ def test_live_smt_captures_closed_broker_bars_and_alerts_once(client, monkeypatc
     for event in journal:
         assert event["capture"]["primary"]["sha256"]
         assert all(bar["time"] + 60 <= event["transitions"][-1]["time"] for bar in event["capture"]["primary"]["bars"])
+
+
+def test_live_smt_reads_600_bars_back_from_last_eligible_open(client, monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    # 700 newer bars put the cutoff entirely outside the latest 600 observations.
+    start = 1_700_000_040
+    history = candles([10] * 1400, start)
+    last_open = history[699]["time"]
+    calls = []
+    def read(symbol, interval, through, count):
+        calls.append((symbol, int(through.timestamp()), count))
+        return [dict(bar, tick_volume=11) for bar in history if bar["time"] <= through.timestamp()][-count:]
+
+    monkeypatch.setitem(sys.modules, "MetaTrader5", SimpleNamespace(
+        initialize=lambda: True, symbol_select=lambda *_: True, TIMEFRAME_M1=1,
+        copy_rates_from=read, account_info=lambda: SimpleNamespace(server="MetaQuotes-Demo", currency="USD"),
+        symbol_info=lambda _: SimpleNamespace(chart_mode=0)))
+    request = {**RULES, "primary_symbol":"GBPUSD", "comparison_symbol":"AUDJPY",
+               "available_through":last_open+90, "primary_chart_start":history[104]["time"],
+               "comparison_chart_start":history[102]["time"]}
+    response = client.post("/api/indicators/smt/live", json=request)
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert calls == [(symbol, last_open+30, 600) for symbol in ("GBPUSD", "AUDJPY")]
+    assert result["coverage"]["paired_contiguous_from"] == history[100]["time"]
+    assert result["coverage"]["paired_closed_through"] == last_open+60
+    for side, end in [("primary", 104), ("comparison", 102)]:
+        prefix = result["chart_prefix"][side]
+        assert [bar["time"] for bar in prefix] == [bar["time"] for bar in history[100:end]]
+        assert all(bar["volume"] == 11 and bar["session_utc_open"] is not None for bar in prefix)
+
+
+@pytest.mark.parametrize("month,offset", [(12, 2), (6, 3)])
+@pytest.mark.parametrize("timeframe,step", [("M1", 60), ("M3", 180)])
+def test_live_smt_window_ends_at_closed_broker_bar(client, monkeypatch, month, offset, timeframe, step):
+    instant = datetime(2026, month, 4, 12, 0, 25, tzinfo=UTC)
+    forming_open = int(instant.timestamp()) - 25 + offset * 3600
+    history = [dict(time=forming_open - i * step, open=1, high=2, low=1, close=2)
+               for i in range(605, -1, -1)]
+    feed = "mt5:MetaQuotes-Demo"
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return instant
+
+    def fetch(symbol, timeframe, limit, *, include_latest, provenance, last_open):
+        provenance.update(feed_id=feed, price_basis="BID")
+        return [bar for bar in history if bar["time"] <= last_open][-limit:]
+
+    monkeypatch.setattr(indicator_routes, "datetime", Clock)
+    monkeypatch.setattr(indicator_routes, "mt5_live_feed_id", lambda: feed)
+    monkeypatch.setattr(indicator_routes, "mt5_rates", fetch)
+    request = dict(primary_symbol="GBPUSD", comparison_symbol="AUDJPY", timeframe=timeframe,
+                   available_through=forming_open+step, primary_chart_start=forming_open+step,
+                   comparison_chart_start=forming_open+step)
+    response = client.post("/api/indicators/smt/live", json=request)
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["coverage"]["paired_closed_through"] == forming_open
+    for prefix in result["chart_prefix"].values():
+        assert [bar["time"] for bar in prefix] == [bar["time"] for bar in history[-601:-1]]
+
+
+@pytest.mark.parametrize("missing_weekday", [False, True])
+def test_daily_smt_backfills_unpaired_christmas_but_resets_on_weekday(client, monkeypatch, missing_weekday):
+    from datetime import timedelta
+
+    day = 86400
+    start = datetime(2022, 6, 1, tzinfo=UTC)
+    days = [start + timedelta(days=i) for i in range(950)]
+    times = [int(d.timestamp()) for d in days if d.weekday() < 5]
+    holiday = int(datetime(2024, 12, 25, tzinfo=UTC).timestamp())
+    ordinary = holiday + day
+    feed = "mt5:MetaQuotes-Demo"
+    captured = {}
+    detect = indicator_routes.detect_smt
+    def detect_window(primary, comparison, **kwargs):
+        captured["left"] = [b.time for b in primary]
+        captured["right"] = [b.time for b in comparison]
+        return detect(primary, comparison, **kwargs)
+
+    def fetch(symbol, timeframe, limit, *, include_latest, provenance, last_open):
+        provenance.update(feed_id=feed, price_basis="BID", is_forex=True)
+        stamps = [t for t in times if t <= last_open and
+                  (symbol == "GBPUSD" or (t != holiday and not (missing_weekday and t == ordinary)))]
+        return [dict(time=t, open=1, high=2, low=1, close=2) for t in stamps[-limit:]]
+
+    monkeypatch.setattr(indicator_routes, "mt5_live_feed_id", lambda: feed)
+    monkeypatch.setattr(indicator_routes, "mt5_rates", fetch)
+    monkeypatch.setattr(indicator_routes, "detect_smt", detect_window)
+    result = client.post("/api/indicators/smt/live", json=dict(primary_symbol="GBPUSD",
+        comparison_symbol="AUDJPY", timeframe="D1", available_through=times[-1]+day)).json()
+    expected = [t for t in times if t != holiday and (not missing_weekday or t > ordinary)][-600:]
+    assert captured["left"] == captured["right"] == expected
+    assert result["coverage"]["paired_candle_count"] == len(expected)
+    assert result["coverage"]["paired_closed_through"] == times[-1]+day
+    assert result["coverage"]["status"] == ("DEGRADED" if missing_weekday else "CONTIGUOUS")
 
 
 def test_smt_verifies_multiple_archive_partitions(client):
@@ -62,9 +165,15 @@ def test_smt_verifies_multiple_archive_partitions(client):
     assert client.post(url,json=request).status_code == 409
 
 
-def test_worker_creates_and_retracts_alert_without_chart_requests(client, monkeypatch):
+@pytest.mark.parametrize("feed", ["mt5:test", "mt5:MetaQuotes-Demo"])
+def test_worker_creates_and_retracts_alert_without_chart_requests(client, monkeypatch, feed):
+    from zoneinfo import ZoneInfo
+
     close = (int(datetime.now(UTC).timestamp()) // 60 + 1) * 60
-    start = close - 600
+    broker_close = close
+    if feed == "mt5:MetaQuotes-Demo":
+        broker_close += int(datetime.fromtimestamp(close, ZoneInfo("Europe/Helsinki")).utcoffset().total_seconds())
+    start = broker_close - 600
     clock = [close - 60]
     corrected = [False]
     missing = [False]
@@ -74,9 +183,9 @@ def test_worker_creates_and_retracts_alert_without_chart_requests(client, monkey
         def now(cls, tz=None):
             return cls.fromtimestamp(clock[0], tz)
 
-    def fetch(symbol, timeframe, limit, *, include_latest, provenance):
+    def fetch(symbol, timeframe, limit, *, include_latest, provenance, last_open):
         assert include_latest
-        provenance.update(feed_id="mt5:test", price_basis="BID")
+        provenance.update(feed_id=feed, price_basis="BID")
         values = list(LEFT if symbol == "EURUSD" else RIGHT)
         if corrected[0] and symbol == "GBPUSD":
             values[6] = 30
@@ -95,6 +204,7 @@ def test_worker_creates_and_retracts_alert_without_chart_requests(client, monkey
 
     monkeypatch.setattr(indicator_routes, "datetime", Clock)
     monkeypatch.setattr(indicator_routes, "MONITOR_INTERVAL_SECONDS", 0.05)
+    monkeypatch.setattr(indicator_routes, "mt5_live_feed_id", lambda: feed)
     monkeypatch.setattr(indicator_routes, "mt5_rates", fetch)
     path = "/api/indicators/smt"
     config = {**RULES, "primary_symbol": "EURUSD", "comparison_symbol": "GBPUSD"}
@@ -104,7 +214,8 @@ def test_worker_creates_and_retracts_alert_without_chart_requests(client, monkey
     clock[0] = close
     until(lambda: bool(client.get(path + "/alerts").json()))
     alert, = client.get(path + "/alerts").json()
-    assert alert["confirmed_at"] == close
+    assert alert["confirmed_at"] == broker_close
+    assert alert["alert_recorded_at"] == close
     assert client.get(path + "/monitor").json()["latest_alert"]["event_key"] == alert["event_key"]
 
     before_gap = client.get(path + "/history").json()
@@ -270,7 +381,7 @@ def test_live_gap_recovers_without_rewriting_prior_alert(client, monkeypatch):
     start = close - 600
     mode = "complete"
 
-    def fetch(symbol, timeframe, limit, *, include_latest, provenance):
+    def fetch(symbol, timeframe, limit, *, include_latest, provenance, last_open):
         provenance.update(feed_id="mt5:gap-fixture", price_basis="BID")
         bars = candles(LEFT if symbol == "EURUSD" else RIGHT, start)
         if symbol == "GBPUSD" and mode == "interior":
@@ -280,6 +391,7 @@ def test_live_gap_recovers_without_rewriting_prior_alert(client, monkeypatch):
             bars.pop(5)
         return bars
 
+    monkeypatch.setattr(indicator_routes, "mt5_live_feed_id", lambda: "mt5:gap-fixture")
     monkeypatch.setattr(indicator_routes, "mt5_rates", fetch)
     base = "/api/indicators/smt"
     request = {**RULES, "primary_symbol": "EURUSD", "comparison_symbol": "GBPUSD",
@@ -313,11 +425,20 @@ def test_live_gap_recovers_without_rewriting_prior_alert(client, monkeypatch):
 
 
 def test_live_gap_cannot_replace_missing_confirmation_or_use_stale_tail(client, monkeypatch):
-    now = int(datetime.now(UTC).timestamp()) // 60 * 60
+    # A missing weekday close is a data gap. Weekend closures have different tail rules.
+    instant = datetime(2026, 12, 3, 15, 0, tzinfo=UTC)
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return instant
+
+    monkeypatch.setattr(indicator_routes, "datetime", Clock)
+    now = int(instant.timestamp())
     start = now - 660
     mode = "interior"
 
-    def fetch(symbol, timeframe, limit, *, include_latest, provenance):
+    def fetch(symbol, timeframe, limit, *, include_latest, provenance, last_open):
         provenance.update(feed_id="mt5:gap-confirmation", price_basis="BID")
         bars = candles((LEFT if symbol == "EURUSD" else RIGHT)+[11 if symbol == "EURUSD" else 24], start)
         if symbol == "GBPUSD" and mode == "interior":
@@ -326,6 +447,7 @@ def test_live_gap_cannot_replace_missing_confirmation_or_use_stale_tail(client, 
             bars = bars[:10]
         return bars
 
+    monkeypatch.setattr(indicator_routes, "mt5_live_feed_id", lambda: "mt5:gap-confirmation")
     monkeypatch.setattr(indicator_routes, "mt5_rates", fetch)
     base = "/api/indicators/smt"
     request = {**RULES, "primary_symbol": "EURUSD", "comparison_symbol": "GBPUSD",

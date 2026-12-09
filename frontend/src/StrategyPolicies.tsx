@@ -1,3 +1,4 @@
+import {Input} from './FormControls';
 import {BoundFields,Choice,NumberField,fieldName,rulesIn} from './StrategyRules';
 import type {Definition,Instrument,Purpose,Node,Group,TradeIntent,Attempt} from './strategyTypes';
 
@@ -32,10 +33,10 @@ export function ScopeFields({value,onChange}:{value:Definition;onChange:(value:D
       <Choice label="Market calendar" options={['forex_weekly','continuous'] as const}
         value={scope.calendar.kind} onChange={kind=>kind&&onChange({...value,instruments:{...scope,calendar:{...scope.calendar,kind}}})}/>
       {scope.calendar.kind==='forex_weekly'&&<>
-        <label>Calendar timezone<input value={scope.calendar.timezone}
+        <label>Calendar timezone<Input value={scope.calendar.timezone}
           onChange={e=>onChange({...value,instruments:{...scope,calendar:{...scope.calendar,timezone:e.target.value}}})}/></label>
         {(['sunday_open','friday_close'] as const).map(name=><label key={name}>{fieldName(name)}
-          <input type="time" value={scope.calendar[name]}
+          <Input type="time" value={scope.calendar[name]}
             onChange={e=>onChange({...value,instruments:{...scope,calendar:{...scope.calendar,[name]:e.target.value}}})}/></label>)}
       </>}
     </div>

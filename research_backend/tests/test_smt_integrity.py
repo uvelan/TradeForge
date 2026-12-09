@@ -82,7 +82,9 @@ def test_delayed_quiet_slot_between_disjoint_matching_windows(client):
 
 def test_delayed_unmatched_pivot_and_pre_activation_breach(client):
     left, right = [10]*23, [22]*23
-    left[3], left[7], left[12] = 14, 15, 16
+    # The unmatched pivot still needs its delayed confirmation, but must leave
+    # the earlier matched high intact for the later divergence to form.
+    left[3], left[7], left[12] = 14, 13, 16
     right[3], right[12] = 29, 27
     original = archive(bars(left, delayed={9: 400}), bars(right), end=1380)
     assert not query(client, original, cutoff=999)["events"]

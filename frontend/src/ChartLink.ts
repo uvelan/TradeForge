@@ -1,8 +1,9 @@
 import type {IChartApi, ISeriesApi, UTCTimestamp} from 'lightweight-charts';
 import type {Candle, Timeframe} from './types';
+import type {Drawing} from './Drawings';
 
 export type LinkOptions = {crosshair:boolean;range:boolean;zoom:boolean};
-type Member = {chart:IChartApi;series:ISeriesApi<'Candlestick'>;bars:()=>Map<number,Candle>;missing:(time?:number)=>void;linkedTime?:(time?:number)=>void;fit?:()=>void;setTimeframe?:(tf:Timeframe)=>void};
+type Member = {chart:IChartApi;series:ISeriesApi<'Candlestick'>;bars:()=>Map<number,Candle>;missing:(time?:number)=>void;linkedTime?:(time?:number)=>void;fit?:()=>void;focusDrawing?:(drawing:Drawing)=>boolean;setTimeframe?:(tf:Timeframe)=>void};
 
 export class ChartLink {
   options:LinkOptions={crosshair:false,range:false,zoom:false};
@@ -58,6 +59,12 @@ export class ChartLink {
     if(member.fit)member.fit();
     else member.chart.timeScale().fitContent();
     return true;
+  }
+  focusDrawing(id:string,drawing:Drawing){
+    const member=this.members.get(id);
+    if(!member?.focusDrawing)return false;
+    this.activate(id);
+    return member.focusDrawing(drawing);
   }
   setFocusedTimeframe(timeframe:Timeframe, fallback='primary'){
     const id=this.focused(fallback);

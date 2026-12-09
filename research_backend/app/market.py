@@ -73,6 +73,38 @@ def mt5_connection():
                 'mode':'READ_ONLY','account_redacted':True}
 
 
+def mt5_live_feed_id() -> str:
+    connection = mt5_connection()
+    if not connection.get("broker"):
+        raise RuntimeError(connection.get("reason") or "MT5 broker identity unavailable")
+    return f"mt5:{connection['broker']}"
+
+
+# Currency identifiers used in MT5 contracts, including offshore and legacy FX codes.
+# Metals, cryptoassets and units of account do not follow the forex D1 calendar.
+FX_CURRENCIES = frozenset("""
+AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BYR BZD
+CAD CDF CHF CLP CNH CNY COP CRC CUC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GGP GHS
+GIP GMD GNF GTQ GYD HKD HNL HRK HTG HUF IDR ILS IMP INR IQD IRR ISK JEP JMD JOD JPY KES KGS KHR KMF
+KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LTL LVL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN
+MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RMB RON RSD RUB RUR RWF SAR SBD SCR
+SDG SEK SGD SHP SLE SLL SOS SRD SSP STD STN SVC SYP SZL THB TJS TMT TND TOP TRL TRY TTD TWD TZS UAH UGX
+USD UYU UZS VEB VEF VES VND VUV WST XAF XCD XCG XOF XPF YER ZAR ZMW ZWD ZWG ZWL
+""".split())
+
+
+def is_forex_pair(base, quote):
+    return base != quote and base in FX_CURRENCIES and quote in FX_CURRENCIES
+
+
+def symbol_currencies(symbol):
+    # Older MT5 archives have the instrument name but no contract metadata.
+    name = symbol.upper().split(".", 1)[0]
+    if len(name) == 6 and is_forex_pair(name[:3], name[3:]):
+        return name[:3], name[3:]
+    return None
+
+
 def mt5_symbols():
     try:
         import MetaTrader5 as mt5
@@ -96,18 +128,21 @@ def mt5_symbols():
         )
 
 
-def mt5_rates(symbol:str,timeframe:str,limit:int=300,*,include_latest:bool=False,provenance:dict | None=None, window:tuple[int,int] | None=None):
+def mt5_rates(symbol:str,timeframe:str,limit:int=300,*,include_latest:bool=False,provenance:dict | None=None, window:tuple[int,int] | None=None, last_open:int | None=None):
     try:
         import MetaTrader5 as mt5
     except ImportError as exc:
         raise RuntimeError('MT5 Python package is unavailable on this system') from exc
-    if not symbol.strip() or len(symbol) > 64 or timeframe not in FRAME_MIN:
+    if not symbol.strip() or len(symbol) > 64 or (timeframe not in FRAME_MIN and timeframe != "W1"):
         raise ValueError('Unsupported symbol/timeframe')
     with _LOCK:
         if not mt5.initialize(): raise RuntimeError(f'MT5 initialization failed: {mt5.last_error()}')
         if not mt5.symbol_select(symbol, True): raise RuntimeError('Symbol unavailable in MT5 terminal')
         interval = getattr(mt5, 'TIMEFRAME_' + timeframe)
-        if window is None:
+        if last_open is not None:
+            # MT5 returns up to limit actual bars with open times at or before this label.
+            rates = mt5.copy_rates_from(symbol, interval, datetime.fromtimestamp(last_open, timezone.utc), limit)
+        elif window is None:
             rates = mt5.copy_rates_from_pos(symbol, interval, 0, limit if include_latest else limit + 1)
         else:
             start, end = window
@@ -118,13 +153,20 @@ def mt5_rates(symbol:str,timeframe:str,limit:int=300,*,include_latest:bool=False
             account = mt5.account_info()
             instrument = mt5.symbol_info(symbol)
             if account and account.server and instrument and instrument.chart_mode in (0, 1):
+                if hasattr(instrument, "trade_calc_mode"):
+                    provenance["is_forex"] = (
+                        instrument.trade_calc_mode in (mt5.SYMBOL_CALC_MODE_FOREX, mt5.SYMBOL_CALC_MODE_FOREX_NO_LEVERAGE)
+                        and is_forex_pair(instrument.currency_base, instrument.currency_profit)
+                    )
+                    if provenance["is_forex"]:
+                        provenance["forex_currencies"] = (instrument.currency_base, instrument.currency_profit)
                 provenance["timestamp_policy"] = UNKNOWN_TIMESTAMP_DOMAIN
                 provenance["feed_id"] = f"mt5:{account.server}"
                 provenance["price_basis"] = "BID" if instrument.chart_mode == 0 else "LAST_TRADE"
         # Exclude the newest bar, which may be incomplete.
         candles=[{'time':int(r['time']),'open':float(r['open']),'high':float(r['high']),
                   'low':float(r['low']),'close':float(r['close']),'volume':int(r['tick_volume'])} for r in rates]
-        return candles if include_latest or window is not None else sorted(candles,key=lambda bar:bar["time"])[:-1]
+        return candles if include_latest or window is not None or last_open is not None else sorted(candles,key=lambda bar:bar["time"])[:-1]
 
 
 def mt5_reference_candles(symbol, timeframe, start, end, provenance):

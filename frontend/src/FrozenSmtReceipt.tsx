@@ -1,3 +1,4 @@
+import {SelectControl} from './FormControls';
 import {useEffect, useState} from 'react';
 import {api} from './api';
 import type {SignalRecord} from './SignalExplorer';
@@ -84,11 +85,11 @@ function FamilyPage({cutoff,timeframe,primary,comparison,preferred,onSelect}:Pro
     <p>Chart cutoff {utc(cutoff)}</p>
     {!page && <p role="status">Loading recorded revisions…</p>}
     {page?.error && <p role="alert">{page.error}</p>}
-    {(preferred || matches.length>0) && <label>Recorded SMT family <select value={preferred} onChange={e=>onSelect(e.target.value)}>
+    {(preferred || matches.length>0) && <label>Recorded SMT family <SelectControl value={preferred} onChange={e=>onSelect(e.target.value)}>
       <option value="">Automatic · first matching family on this page</option>
       {preferred && !onPage && <option value={preferred}>{pinned?familyLabel(pinned):preferred}</option>}
       {matches.map(event=><option key={event.event_key} value={event.event_key}>{familyLabel(event)}</option>)}
-    </select></label>}
+    </SelectControl></label>}
     {selected && <Revision key={selected.event_key+selected.status} receipt={selected} chartPrimary={primary} paired={Boolean(comparison)}/>}
     {lookup && !exact && <p role="status">Loading selected revision…</p>}
     {exact?.error && <p role="alert">{exact.error}</p>}

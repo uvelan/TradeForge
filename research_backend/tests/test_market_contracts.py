@@ -55,6 +55,51 @@ def test_synthetic_candles_are_visibly_identified(client):
     assert len(data['candles']) >= 20
 
 
+def test_live_session_clock_uses_broker_offset_on_the_bar_date(client, monkeypatch):
+    from datetime import UTC, datetime
+    epoch = lambda stamp: int(datetime.fromisoformat(stamp).replace(tzinfo=UTC).timestamp())
+    # Winter, EU/US mismatch week, summer, repeated and nonexistent broker hours.
+    labels = ["2026-12-03T04:00", "2026-03-20T04:00", "2026-07-06T04:00",
+              "2026-10-25T03:00", "2026-03-29T03:00"]
+    feed = "mt5:MetaQuotes-Demo"
+    def rates(*args, provenance, **kwargs):
+        provenance.update(feed_id=feed, timestamp_policy="UNVERIFIED_TIMESTAMP_DOMAIN")
+        return [{"time":epoch(t), "open":1, "high":2, "low":1, "close":2} for t in labels]
+    monkeypatch.setattr(main, "mt5_rates", rates)
+    url = "/api/market/candles?source=MT5&symbol=EURUSD&timeframe=H1"
+    result = client.get(url).json()
+    assert result["session_clock_zone"] == "Europe/Helsinki"
+    assert [b["time"] for b in result["candles"]] == list(map(epoch, labels))
+    assert [b["session_utc_open"] for b in result["candles"]] == [
+        epoch("2026-12-03T02:00"), epoch("2026-03-20T02:00"), epoch("2026-07-06T01:00"), None, None]
+    feed = "mt5:other-server"
+    result = client.get(url).json()
+    assert "session_clock_zone" not in result and "session_utc_open" not in result["candles"][0]
+
+
+def test_native_weekly_reference_uses_broker_interval(client, monkeypatch):
+    calls = []
+    bars = [dict(time=t, open=10, high=12, low=8, close=11, tick_volume=1)
+            for t in (1795305600, 1795910400)]
+
+    def rates(symbol, interval, position, count):
+        calls.append((symbol, interval, position, count))
+        return bars
+
+    mt5 = SimpleNamespace(initialize=lambda: True, symbol_select=lambda *_: True,
+                          TIMEFRAME_W1=32769, copy_rates_from_pos=rates,
+                          account_info=lambda: SimpleNamespace(server="broker"),
+                          symbol_info=lambda _: SimpleNamespace(chart_mode=0))
+    monkeypatch.setitem(sys.modules, "MetaTrader5", mt5)
+    url = "/api/market/candles?source=MT5&symbol=EURUSD.r&timeframe=W1&limit=10"
+    weekly = client.get(url + "&include_latest=true").json()
+    assert weekly["feed_id"] == "mt5:broker" and weekly["latest_unconfirmed"]
+    assert [bar["time"] for bar in weekly["candles"]] == [bar["time"] for bar in bars]
+    assert len(client.get(url).json()["candles"]) == 1
+    assert calls == [("EURUSD.r", 32769, 0, 10), ("EURUSD.r", 32769, 0, 11)]
+    assert client.get("/api/market/candles?source=DEMO&timeframe=W1").status_code == 422
+
+
 def test_unknown_symbol_or_market_source_is_rejected(client):
     assert client.get('/api/market/candles?symbol=NOTREAL').status_code == 422
     assert client.get('/api/market/candles?source=UNKNOWN').status_code == 422
@@ -112,3 +157,28 @@ def test_depth_uses_broker_levels_and_releases_subscription(client, monkeypatch)
     unavailable = client.get("/api/market/mt5/depth?symbol=EURUSD.a").json()
     assert not unavailable["supported"] and unavailable["asks"] == unavailable["bids"] == []
     assert released == ["EURUSD.a", "EURUSD.a"]
+
+
+def test_mt5_d1_forex_classification_uses_contract_even_for_aliases(monkeypatch):
+    from research_backend.app.market import mt5_rates
+
+    contracts = {
+        "broker.alias": ("USD", "JPY", 5, True),
+        "XAUEUR": ("XAU", "EUR", 0, False),
+        "BTCUSD": ("BTC", "USD", 0, False),
+        "EURUSD-cfd": ("EUR", "USD", 4, False),
+    }
+    def info(name):
+        base, quote, mode, _ = contracts[name]
+        return SimpleNamespace(chart_mode=0, currency_base=base, currency_profit=quote, trade_calc_mode=mode)
+    mt5 = SimpleNamespace(initialize=lambda: True, symbol_select=lambda *_: True,
+                          account_info=lambda: SimpleNamespace(server="broker"), symbol_info=info,
+                          TIMEFRAME_D1=16408, TIMEFRAME_M1=1, SYMBOL_CALC_MODE_FOREX=0, SYMBOL_CALC_MODE_FOREX_NO_LEVERAGE=5,
+                          copy_rates_from_pos=lambda *_: [])
+    monkeypatch.setitem(sys.modules, "MetaTrader5", mt5)
+    for symbol, (_, _, _, expected) in contracts.items():
+        for frame in ("M1", "D1"):
+            provenance = {}
+            mt5_rates(symbol, frame, provenance=provenance)
+            assert provenance["is_forex"] is expected
+            assert provenance.get("forex_currencies") == (("USD", "JPY") if expected else None)

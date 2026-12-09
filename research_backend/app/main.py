@@ -19,6 +19,7 @@ from . import binance
 from .db import initialize, rows, one, transaction, utc_now
 from .market import mt5_connection, mt5_rates, mt5_recent_deals,mt5_quote,mt5_depth,mt5_symbols,demo_candles,BASE,FRAME_MIN
 from .mt5_stream import mt5_stream_hub
+from .mt5_session_clock import live_session_candles
 from .storage import write_partition, read_partition
 from .historical_import import import_bi5
 from .reviewed_archives import import_reviewed, candle_origin
@@ -128,14 +129,15 @@ def market_candles(symbol:str='EURUSD',timeframe:str='M5',source:str='DEMO',limi
         except (httpx.HTTPError, ValueError) as error:
             raise HTTPException(503, "Binance Spot candle history unavailable") from error
         return {"source": source, "synthetic": False, "price_basis": "SPOT_TRADE_OHLC", "candles": candles}
-    if timeframe not in FRAME_MIN or (source != 'MT5' and symbol not in BASE):
+    broker_week = source == 'MT5' and timeframe == 'W1'
+    if (timeframe not in FRAME_MIN and not broker_week) or (source != 'MT5' and symbol not in BASE):
         raise HTTPException(422,'Unsupported instrument or timeframe')
     if source=='DEMO': return {'source':'DEMO','synthetic':True,'price_basis':'SIMULATED','feed_id':'demo-v1','candles':demo_candles(symbol,timeframe,limit)}
     if source=='MT5':
         provenance = {}
         try: candles=mt5_rates(symbol,timeframe,limit,include_latest=include_latest,provenance=provenance)
         except (RuntimeError,ValueError) as ex:raise HTTPException(503,str(ex)) from ex
-        return {'source':'MT5','synthetic':False,'price_basis':'BROKER_BARS_UNSPECIFIED','candles':candles,
+        return {'source':'MT5','synthetic':False,'price_basis':'BROKER_BARS_UNSPECIFIED',**live_session_candles(candles,timeframe,provenance),
                 'latest_unconfirmed':include_latest and bool(candles), **provenance}
     if source in ('MT5_SAVED','DUKASCOPY_SAVED'):
         provider=source.split('_')[0]
@@ -805,7 +807,11 @@ def replay_session(session_id:str):
     if reference:
         revision = signal_revision(reference["event_key"], reference["status"])
         if revision.get("rules"):
-            session["signal_rules"] = revision["rules"]
+            rules = revision["rules"]
+            if "relationship" not in rules:
+                # Pin the recorded convention even when today's automatic choice differs.
+                rules = {**rules, "relationship": revision.get("relationship", "POSITIVE")}
+            session["signal_rules"] = rules
     return {"id": session_id, **session, "checkpoint": checkpoint}
 
 

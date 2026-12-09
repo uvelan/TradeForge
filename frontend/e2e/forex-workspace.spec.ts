@@ -1,3 +1,4 @@
+import {openInspector} from './inspector';
 import {expect,test} from '@playwright/test';
 
 test('Forex workspace compares UTC M5 pivot opens and reports missing peer evidence',async({page})=>{
@@ -21,6 +22,7 @@ test('Forex workspace compares UTC M5 pivot opens and reports missing peer evide
   await page.getByLabel('Market data source').selectOption('DUKASCOPY_SAVED');
   await expect(page.getByLabel('SMT comparison',{exact:true})).toHaveValue('GBPUSD');
   await page.getByLabel('Market data source').selectOption('DEMO');
+  await openInspector(page, 'Evidence');
   await page.getByLabel('SMT comparison',{exact:true}).selectOption('GBPUSD');
   await page.getByText('SMT rules',{exact:true}).click();
   await expect(page.getByLabel('UTC match (bars)')).toHaveValue('0');
@@ -34,6 +36,7 @@ test('Forex workspace compares UTC M5 pivot opens and reports missing peer evide
   await expect(page.getByText('Missing peer candle · GBPUSD · 2026-11-13T13:25:00.000Z')).toBeVisible();
   await page.getByLabel('UTC match (bars)').fill('1');
   await page.reload();
+  await openInspector(page, 'Evidence');
   await page.getByText('SMT rules',{exact:true}).click();
   await expect(page.getByLabel('UTC match (bars)')).toHaveValue('1');
 });

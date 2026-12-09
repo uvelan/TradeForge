@@ -1,3 +1,4 @@
+import {SelectControl} from './FormControls';
 import {StrategyPlanSource} from './MidnightStrategy';
 import {PlanPaper} from './PlanPaper';
 import {SnapshotDetails} from './SnapshotDetails';
@@ -25,9 +26,9 @@ export function PlanHistory({trade,onRevise,onClose,initialVersion,onLesson,onSi
     <h2>Plan versions · {trade.id}</h2>
     <div className="research-controls">
       {([['From version',first,setFirst],['To version',second,setSecond]] as const).map(([label,value,change])=>
-        <label key={label}>{label}<select value={value} onChange={event=>change(Number(event.target.value))}>
+        <label key={label}>{label}<SelectControl value={value} onChange={event=>change(Number(event.target.value))}>
           {versions.map(item=><option key={item.id} value={item.version}>v{item.version} · {format(item.created_at)}</option>)}
-        </select></label>)}
+        </SelectControl></label>)}
       {trade.status==='PLANNED'&&<button className="small-tool" onClick={onRevise}>Create revision from latest</button>}
       {right&&<button className="small-tool" onClick={()=>onLesson(right.version)}>Record plan lesson</button>}
       <button className="small-tool" onClick={onClose}>Close version history</button>

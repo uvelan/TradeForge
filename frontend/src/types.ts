@@ -1,16 +1,17 @@
 export type SymbolName='EURUSD'|'GBPUSD'|'USDJPY'|'XAUUSD';
 export type Timeframe='M1'|'M3'|'M5'|'M15'|'M30'|'H1'|'H4'|'D1';
+export const frameMinutes: Record<Timeframe, number> = {M1:1,M3:3,M5:5,M15:15,M30:30,H1:60,H4:240,D1:1440};
 export type SourceName='DEMO'|'MT5'|'MT5_SAVED'|'DUKASCOPY_SAVED';
 export type ChartSource=SourceName|'BINANCE_SPOT';
 export type ChartSymbol=SymbolName|'BTCUSDT';
-export interface Candle {time:number;available_at?:number;open:number;high:number;low:number;close:number;volume?:number;
+export interface Candle {time:number;session_utc_open?:number|null;available_at?:number;open:number;high:number;low:number;close:number;volume?:number;
   availability_basis?:'ARCHIVE_SUPPLIED'|'MODELED_NOMINAL_CLOSE';source_partition_indexes?:number[]}
 export type CoverageSelection = {feed_id:string;EURUSD:string;GBPUSD:string};
 export type CandleRange = {start:number;end:number;coverage_selection?:CoverageSelection};
 export interface CandleCoverage extends CandleRange {gaps:CandleRange[];duplicate_bars:number;truncated:boolean;
   slot_start?:number;slot_end?:number}
 export interface ArchiveOrigin {file_observations?:string;source_completeness:string;reconstruction:string;source_sha256?:string;start?:number;end?:number;checked_bars?:number;missing_slots?:number[]}
-export interface CandleResponse {source_completeness?:"UNVERIFIED";origin?:ArchiveOrigin;source:ChartSource;synthetic:boolean;price_basis:string;candles:Candle[];replay_cutoffs?:number[];dataset_id?:string;feed_id?:string;latest_unconfirmed?:boolean;coverage?:CandleCoverage;partitions?:{id:string;sha256:string}[]}
+export interface CandleResponse {forex_currencies?:[string,string];is_forex?:boolean;session_clock_zone?:string;timestamp_policy?:string;source_completeness?:"UNVERIFIED";origin?:ArchiveOrigin;source:ChartSource;synthetic:boolean;price_basis:string;candles:Candle[];replay_cutoffs?:number[];dataset_id?:string;feed_id?:string;latest_unconfirmed?:boolean;coverage?:CandleCoverage;partitions?:{id:string;sha256:string}[]}
 export interface BrokerSymbol {name:string;description:string;digits:number}
 export type SignalReference={event_key:string;status:import("./SignalExplorer").SignalStatus};
 export type StrategyPlanReference={run_id:string;case_id:string;at:number};

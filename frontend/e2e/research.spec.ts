@@ -1,4 +1,6 @@
-import { drawingLayer, selectedDrawing } from './drawing-layers.mjs';
+import {openInspector} from './inspector';
+import {stageIndicator} from './indicator-picker';
+import { chooseDrawingTool, drawingLayer, selectedDrawing } from './drawing-layers.mjs';
 import { expect, test } from "@playwright/test";
 
 test("pre-trade export lists eligible plans and clears a selection closed in another session", async ({page,request})=>{
@@ -66,8 +68,11 @@ test("shows a saved background SMT watch and stops it from Market Terminal", asy
   });
   await page.goto("/");
   await page.getByRole("button",{name:"Market Terminal",exact:true}).click();
-  await page.getByText("Background SMT",{exact:true}).click();
-  await expect(page.getByText(/EURUSD \/ GBPUSD.*Polling/)).toBeVisible();
+  await page.locator('#terminal-evidence summary[aria-haspopup="dialog"]').click();
+  const settings = page.getByRole("dialog",{name:"Evidence settings"});
+  await settings.getByText("Background SMT",{exact:true}).click();
+  await expect(settings.getByText("EURUSD / GBPUSD · M5",{exact:true})).toBeVisible();
+  await expect(settings.getByText("Polling",{exact:true})).toBeVisible();
   await page.getByRole("button",{name:"Stop monitoring"}).click();
   await expect(page.getByRole("button",{name:"Stop monitoring"})).toHaveCount(0);
   expect(active).toBe(false);
@@ -141,6 +146,8 @@ test("navigates by keyboard and moves recorded signal evidence into a persisted 
 for(const stressed of [false,true])test(
   stressed?"persists a trendline and resumes replay during delayed analytical and persistence responses":
     "persists a trendline and resumes a frozen replay checkpoint", async ({page})=>{
+  // The stress case configures eight studies and exercises three delayed server responses.
+  if(stressed)test.setTimeout(90000);
   const errors:string[]=[];
   page.on("pageerror",error=>errors.push(error.message));
   await page.setViewportSize({width:1366,height:768});
@@ -176,13 +183,13 @@ for(const stressed of [false,true])test(
     const ids=["ema","session_asia","session_london","previous_day","market_structure","fair_value_gap",
       "liquidity_sweeps","order_blocks"];
     for(const id of ids){
-      await page.getByLabel("Add indicator").selectOption(id);
+      await stageIndicator(page, id);
       await page.getByRole("button",{name:"Enable indicator"}).click();
     }
-    await library.click();
+    await page.getByRole('button',{name:'Close indicator settings',exact:true}).click();
     await evaluationReady.promise;
   }
-  await page.getByText(/^Drawing toolbox/).click();
+  await openInspector(page, 'Drawing layers');
   await page.getByRole("button",{name:"Draw",exact:true}).click();
   async function clickPlot(x:number,y:number){
     const position=await chart.evaluate((canvas,[xFraction,yFraction])=>({
@@ -211,14 +218,14 @@ for(const stressed of [false,true])test(
   }
   const drawing=await drawingResponse;
   expect(drawing.ok()).toBeTruthy();
-  await page.getByText(/^Drawing toolbox/).scrollIntoViewIfNeeded();
+  await page.locator('#terminal-drawings .inspector-settings > summary').scrollIntoViewIfNeeded();
   await expect(selectedDrawing(page)).toHaveAttribute("data-drawing-id", /^[a-f0-9-]{36}$/);
   const id=await selectedDrawing(page).getAttribute("data-drawing-id");
   expect((await drawing.json()).items.some((item:{id:string})=>item.id===id)).toBe(true);
   await page.getByRole("button",{name:"Save chart evidence"}).click();
   await expect(page.getByText("Chart capture saved")).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("Drawing tool", {exact:true})).toBeVisible();
+  await expect(page.getByLabel("Choose drawing tool")).toBeVisible();
   await expect(drawingLayer(page, id)).toHaveCount(1);
   const replayBuilt=Promise.withResolvers<void>();
   const publishReplay=Promise.withResolvers<void>();
@@ -278,9 +285,9 @@ test("a delayed drawing save cannot select a drawing in a different chart scope"
   await page.getByRole("button",{name:"Market Terminal",exact:true}).click();
   await page.getByRole("combobox",{name:"Market data source"}).selectOption("DEMO");
   await page.getByRole("button",{name:"M1",exact:true}).click();
-  const toolbox=page.getByText(/^Drawing toolbox/);
+  const toolbox=page.locator('#terminal-drawings .inspector-settings > summary');
   await toolbox.click();
-  await page.getByRole("combobox",{name:"Drawing tool",exact:true}).selectOption("horizontal");
+  await chooseDrawingTool(page, "horizontal");
   const completed=Promise.withResolvers<string>();
   const release=Promise.withResolvers<void>();
   await page.route("**/drawings?*",async route=>{

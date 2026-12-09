@@ -1,3 +1,4 @@
+import {stageIndicator} from '../e2e/indicator-picker';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
@@ -470,7 +471,7 @@ test('@phase-legacy@end CRT measures list, selection and rewind in the existing 
     const collapsed = await sample(started, library);
     await library.locator('summary').click();
     await combo(library, 'Evidence timing policy').selectOption('STRICT_CAUSAL');
-    await combo(library, 'Add indicator').selectOption('candle_range_theory');
+    await stageIndicator(library, 'candle_range_theory');
     await button(library, 'Enable indicator').click();
     await combo(library, 'CRT reference timeframe').selectOption('H1');
     const match = legacyResult(page, cutoff);

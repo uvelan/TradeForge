@@ -81,7 +81,7 @@ export function barsEqual(a: Candle, b: Candle): boolean {
 
 function sameObservation(a: Candle, b: Candle): boolean {
   if (a === b) return true;
-  if (!barsEqual(a,b) || a.volume !== b.volume || a.available_at !== b.available_at ||
+  if (!barsEqual(a,b) || a.session_utc_open !== b.session_utc_open || a.volume !== b.volume || a.available_at !== b.available_at ||
       a.availability_basis !== b.availability_basis) return false;
   const left = a.source_partition_indexes;
   const right = b.source_partition_indexes;

@@ -1,3 +1,4 @@
+import {stageIndicator,addIndicator,openIndicatorLibrary} from './indicator-picker';
 import {expect, test, type Page} from "@playwright/test";
 
 const primary = ".primary-chart .chart-input";
@@ -11,9 +12,7 @@ async function terminal(page: Page) {
 }
 
 async function enable(page: Page, query: string, id: string) {
-  const search = page.getByLabel("Search indicators");
-  await search.fill(query);
-  await page.getByRole("combobox",{name:"Add indicator",exact:true}).selectOption(id);
+  await stageIndicator(page, id, query);
   await page.getByRole("button",{name:"Enable indicator",exact:true}).click();
 }
 
@@ -32,8 +31,7 @@ test("multiple canonical indicators persist, update panes and clean up on remoun
   const errors:string[]=[];
   page.on("pageerror", error=>errors.push(error.message));
   await terminal(page);
-  await page.getByRole("combobox",{name:"Indicator",exact:true}).selectOption("ema");
-  await page.getByText("Indicator library",{exact:true}).click();
+  await addIndicator(page,'ema');
   await enable(page,"relative strength","rsi");
   await enable(page,"average true range","atr");
   const atr=page.getByRole("group",{name:"Average True Range"});
@@ -51,8 +49,7 @@ test("multiple canonical indicators persist, update panes and clean up on remoun
   await page.locator(primary).scrollIntoViewIfNeeded();
   await page.screenshot({path:info.outputPath("numerical-panes.png")});
   await page.reload();
-  await expect(page.getByRole("combobox",{name:"Indicator",exact:true})).toHaveValue("ema");
-  await page.getByText("Indicator library",{exact:true}).click();
+  await expect((await openIndicatorLibrary(page)).getByRole('group',{name:'Exponential moving average',exact:true})).toBeVisible();
   await expect(page.getByRole("group",{name:"Average True Range"}).getByLabel("Period")).toHaveValue("9");
   await expect(panes).toHaveCount(6);
   for(let i=0;i<2;i++){
@@ -72,7 +69,7 @@ test("multiple canonical indicators persist, update panes and clean up on remoun
 
 test("replay submits only closed evidence within the visible cutoff",async ({page})=>{
   await terminal(page);
-  await page.getByRole("combobox",{name:"Indicator",exact:true}).selectOption("ema");
+  await addIndicator(page,'ema');
   await page.getByLabel("Period",{exact:true}).fill("2");
   await page.getByRole("button",{name:"Bar replay",exact:true}).click();
   const replay=page.getByLabel("Historical replay");
@@ -160,13 +157,13 @@ test("the terminal distinguishes a complete forex week from missing open-market 
   await page.screenshot({path:info.outputPath("forex-incomplete.png")});
 });
 
-test("structure replay paints CHOCH at the confirming step and removes it on rewind",async ({page},info)=>{
+test("structure replay with Order Blocks paints CHoCH at confirmation and removes it on rewind",async ({page},info)=>{
   await page.addInitScript(()=>{
     const painted=new WeakMap<HTMLCanvasElement,string[]>();
     const {fillText,clearRect,fillRect}=CanvasRenderingContext2D.prototype;
     CanvasRenderingContext2D.prototype.fillText=function(label,x,y,maxWidth){
       const labels=painted.get(this.canvas)??[];
-      if(label==="CHOCH"||label==="BOS")labels.push(label);
+      if(label==="CHoCH"||label==="BOS")labels.push(label);
       painted.set(this.canvas,labels);
       if(maxWidth===undefined)fillText.call(this,label,x,y);else fillText.call(this,label,x,y,maxWidth);
     };
@@ -190,38 +187,47 @@ test("structure replay paints CHOCH at the confirming step and removes it on rew
   }}));
   await terminal(page);
   await page.getByText("Indicator library",{exact:true}).click();
-  await enable(page,"confirmed market structure","market_structure");
-  const group=page.getByRole("group",{name:"Confirmed market structure"});
-  await group.getByLabel("Left bars").fill("1");
-  await group.getByLabel("Right confirmation bars").fill("1");
-  await group.getByRole("combobox",{name:"Pivot price",exact:true}).selectOption("close");
+  await enable(page,"order blocks","order_blocks");
+  const blocks=page.getByRole("group",{name:"Confirmed Order Blocks (OB)"});
+  await blocks.getByLabel("Left bars").fill("1");
+  await blocks.getByLabel("Right confirmation bars").fill("1");
+  await blocks.getByRole("combobox",{name:"Pivot price",exact:true}).selectOption("close");
   await page.getByRole("button",{name:"Bar replay",exact:true}).click();
   const replay=page.getByLabel("Historical replay");
   await expect(replay.getByLabel("Replay timeline")).toHaveValue("8");
   const rendered=()=>page.locator(primary+" canvas").evaluateAll(canvases=>canvases.flatMap(canvas=>
     (window as unknown as {readStructure:(node:HTMLCanvasElement)=>string[]}).readStructure(canvas as HTMLCanvasElement)));
   await expect.poll(rendered).toContain("BOS");
-  expect(await rendered()).not.toContain("CHOCH");
+  expect(await rendered()).not.toContain("CHoCH");
   await page.locator(primary).scrollIntoViewIfNeeded();
   await page.screenshot({path:info.outputPath("structure-before-choch.png")});
   await replay.getByRole("button",{name:"Next candle"}).click();
+  await expect.poll(rendered).toContain("CHoCH");
+  await expect(blocks.getByLabel("Order block evidence")).toContainText("Current order blocks 0 / 0");
+  const standaloneLabels=(await rendered()).sort();
+  await enable(page,"confirmed market structure","market_structure");
+  const group=page.getByRole("group",{name:"Confirmed market structure"});
+  await group.getByLabel("Left bars").fill("1");
+  await group.getByLabel("Right confirmation bars").fill("1");
+  await group.getByRole("combobox",{name:"Pivot price",exact:true}).selectOption("close");
   await expect(group.getByLabel("Recent structure events")).toContainText("CHOCH · confirmed · 2026-11-02 00:50 UTC");
-  await expect.poll(rendered).toContain("CHOCH");
+  await expect.poll(async()=>(await rendered()).sort()).toEqual(standaloneLabels);
   await page.locator(primary).scrollIntoViewIfNeeded();
   await page.screenshot({path:info.outputPath("structure-after-choch.png")});
   await group.getByLabel("Show breaks",{exact:true}).uncheck();
-  await expect.poll(rendered).not.toContain("CHOCH");
+  await expect.poll(rendered).not.toContain("CHoCH");
   await group.getByLabel("Show breaks",{exact:true}).check();
-  await expect.poll(rendered).toContain("CHOCH");
+  await expect.poll(rendered).toContain("CHoCH");
   await replay.getByRole("button",{name:"Previous candle"}).click();
   await expect.poll(rendered).toContain("BOS");
-  expect(await rendered()).not.toContain("CHOCH");
+  expect(await rendered()).not.toContain("CHoCH");
   await page.reload();
   await page.getByText("Indicator library",{exact:true}).click();
   await expect(group.getByLabel("Right confirmation bars")).toHaveValue("1");
   await expect(group.getByRole("combobox",{name:"Pivot price",exact:true})).toHaveValue("close");
   await group.getByRole("button",{name:"Disable Confirmed market structure",exact:true}).click();
   await expect(group).toHaveCount(0);
+  await blocks.getByRole("button",{name:"Disable Confirmed Order Blocks (OB)",exact:true}).click();
   await expect.poll(rendered).not.toContain("BOS");
 });
 
@@ -500,6 +506,12 @@ test("FVG selection survives a rolling MT5 refresh and drops corrected evidence"
 
 test("order block appears at BOS availability and rewinds independently of FVG and liquidity",async ({page},info)=>{
   await page.addInitScript(()=>{
+    const paintText=CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText=function(label,x,y,maxWidth){
+      if(label==="BOS")this.canvas.dataset.obBreak="true";
+      if(label==="Bullish OB")this.canvas.dataset.obCaption="true";
+      if(maxWidth===undefined)paintText.call(this,label,x,y);else paintText.call(this,label,x,y,maxWidth);
+    };
     const fill=CanvasRenderingContext2D.prototype.fillRect;
     CanvasRenderingContext2D.prototype.fillRect=function(x,y,w,h){
       if(typeof this.fillStyle==="string"&&/^rgba\(96,\s*165,\s*250,/.test(this.fillStyle)&&w>0&&h>0)
@@ -509,7 +521,8 @@ test("order block appears at BOS availability and rewinds independently of FVG a
   });
   const start=1793577600,step=300;
   const market={source:"DEMO",synthetic:true,price_basis:"SIMULATED",feed_id:"demo-v1",
-    candles:[[9,10,8,9],[11,13,10,12],[11,12,9,10],[12,15,11,14],[13,14,11.25,13]].map(
+    candles:[[9,10,8,9],[11,13,10,12],[11,12,9,10],[12,15,11,14],[13,14,11.25,13],
+      [13,14,9,11],[14,15,13,14]].map(
       ([open,high,low,close],i)=>({open,high,low,close,time:start+i*step,available_at:start+(i+1)*step}))};
   await page.route("**/research/api/replay/sessions",route=>route.fulfill({status:201,
     json:{id:"ob-fixture",market,checkpoint:{position:2,bookmarks:[]},views:{}}}));
@@ -536,6 +549,8 @@ test("order block appears at BOS availability and rewinds independently of FVG a
   await expect(detail).toContainText("11 / 12 / 9 / 10");
   await expect(detail).toContainText("BOS and broken pivot");
   await expect(page.locator(primary).locator('canvas[data-ob-painted="true"]').first()).toBeAttached();
+  await expect(page.locator(primary+' canvas[data-ob-break="true"]').first()).toBeAttached();
+  await expect(page.locator(primary+' canvas[data-ob-caption="true"]').first()).toBeAttached();
   await page.locator(primary).scrollIntoViewIfNeeded();
   await page.screenshot({path:info.outputPath("ob-after-bos.png")});
   await replay.getByRole("button",{name:"Next candle"}).click();
@@ -544,6 +559,17 @@ test("order block appears at BOS availability and rewinds independently of FVG a
   await expect(detail).toContainText("9 – 11.25");
   await page.locator(primary).scrollIntoViewIfNeeded();
   await page.screenshot({path:info.outputPath("ob-partial.png")});
+  await replay.getByRole("button",{name:"Next candle"}).click();
+  const full=evidence.getByRole("button",{name:"BULLISH · FULLY MITIGATED · 100.0%"});
+  await full.click();
+  await expect(detail).toContainText("OBSERVED_FULL_DEPTH");
+  await replay.getByRole("button",{name:"Next candle"}).click();
+  await expect(full).toBeVisible();
+  await expect(evidence).toContainText("Current order blocks 0 / 0");
+  await replay.getByRole("button",{name:"Previous candle"}).click();
+  await replay.getByRole("button",{name:"Previous candle"}).click();
+  await expect(full).toHaveCount(0);
+  await expect(partial).toBeVisible();
   await replay.getByRole("button",{name:"Previous candle"}).click();
   await expect(partial).toHaveCount(0);
   await expect(active).toBeVisible();

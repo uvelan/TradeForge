@@ -1098,31 +1098,6 @@ kbd,
   min-width: 0;
 }
 
-.select-wrap select {
-  background: var(--tf-bg-input);
-  color: var(--tf-text-primary);
-  border: 1px solid var(--tf-border-default);
-  padding: 9px 32px 9px 12px;
-  min-height: var(--tf-touch-min);
-  border-radius: var(--tf-radius-md);
-  appearance: none;
-  font-size: var(--tf-text-sm);
-  font-weight: 600;
-  width: 100%;
-  min-width: 0;
-}
-
-.select-wrap select:focus {
-  border-color: var(--tf-accent);
-}
-
-.select-wrap svg {
-  position: absolute;
-  right: 10px;
-  color: var(--tf-text-muted);
-  pointer-events: none;
-}
-
 .chart-frame {
   border-top: 1px solid var(--tf-border-subtle);
   border-bottom: 1px solid var(--tf-border-subtle);
@@ -1298,79 +1273,6 @@ td strong {
   gap: 6px;
   margin-bottom: 14px;
   min-width: 0;
-}
-
-.field > span {
-  font-family: var(--tf-font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-weight: 700;
-  color: var(--tf-text-secondary);
-}
-
-.field input,
-.field textarea,
-.field select,
-.research-controls input:not([type='checkbox']):not([type='radio']):not([type='range']),
-.research-controls select,
-.strategy-builder input:not([type='checkbox']):not([type='radio']),
-.strategy-builder textarea,
-.strategy-builder select,
-.coverage-fields input:not([type='checkbox']):not([type='radio']),
-.coverage-fields select,
-.card > label input:not([type='checkbox']):not([type='radio']),
-.card > label select,
-.card > label textarea {
-  width: 100%;
-  min-width: 0;
-  min-height: var(--tf-touch-min);
-  background: var(--tf-bg-input);
-  border: 1px solid var(--tf-border-default);
-  border-radius: var(--tf-radius-md);
-  color: var(--tf-text-primary);
-  padding: 10px 12px;
-  font-size: var(--tf-text-base);
-  outline: 0;
-  resize: vertical;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.field input:focus,
-.field textarea:focus,
-.field select:focus,
-.research-controls input:focus,
-.research-controls select:focus,
-.strategy-builder input:focus,
-.strategy-builder textarea:focus,
-.strategy-builder select:focus,
-.coverage-fields input:focus,
-.coverage-fields select:focus,
-.card > label input:focus,
-.card > label select:focus,
-.card > label textarea:focus {
-  border-color: var(--tf-accent);
-  box-shadow: 0 0 0 2px rgba(54, 214, 173, 0.2);
-}
-
-.field input::placeholder,
-.field textarea::placeholder,
-input::placeholder,
-textarea::placeholder {
-  color: var(--tf-text-muted);
-}
-
-.field .select-wrap select {
-  font-size: var(--tf-text-base);
-  padding: 10px 32px 10px 12px;
-}
-
-input[type='checkbox'],
-input[type='radio'] {
-  accent-color: var(--tf-accent);
-  width: 17px;
-  height: 17px;
-  cursor: pointer;
 }
 
 details {
@@ -2054,15 +1956,7 @@ details pre {
   gap: 8px;
 }
 
-.terminal-controls .select-wrap select {
-  min-width: 96px;
-  min-height: 36px;
-  border: 1px solid var(--tf-border-default);
-  border-radius: var(--tf-radius-md);
-  padding: 6px 28px 6px 10px;
-  background: var(--tf-bg-input);
-  font-size: 12px;
-}
+.terminal-controls .select-wrap select { min-width: min(96px, 100%) }
 
 .small-tool {
   min-height: 36px;

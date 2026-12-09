@@ -44,25 +44,6 @@
   font-size: 12px;
 }
 
-.terminal-suite .workspace-dock-controls {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.terminal-suite .workspace-dock-controls .small-tool {
-  min-height: 24px;
-  padding: 2px 8px;
-  font-size: 11px;
-}
-
-.terminal-suite .workspace-dock-controls .small-tool[aria-pressed='true'] {
-  border-color: var(--tf-accent-border);
-  background: var(--tf-accent-soft);
-  color: var(--tf-text-primary);
-}
-
 .terminal-suite .workspace-splitter {
   position: relative;
   width: 10px;
@@ -381,21 +362,20 @@
     order: 3;
     border-radius: 0 var(--tf-radius-lg) var(--tf-radius-lg) 0;
   }
-  .terminal-suite .panel-workspace.hide-inspector .terminal-layout {
+  .terminal-suite .panel-workspace.empty-side .terminal-layout {
     grid-template-columns: minmax(0, 1fr);
   }
   .terminal-suite .panel-workspace.hide-inspector .terminal-core {
     border-radius: var(--tf-radius-lg);
   }
   .terminal-suite .panel-workspace.hide-inspector .terminal-surface[aria-label='Inspector'][open]:not(:modal),
-  .terminal-suite .panel-workspace.hide-inspector .workspace-splitter {
+  .terminal-suite .panel-workspace.empty-side .workspace-splitter {
     display: none;
   }
 }
 
 @media (max-width: 800px) {
-  .terminal-suite .workspace-splitter,
-  .terminal-suite .workspace-dock-controls {
+  .terminal-suite .workspace-splitter {
     display: none;
   }
   .terminal-nav-switch {

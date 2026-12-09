@@ -1,5 +1,6 @@
+import {SearchInput, SelectControl} from './FormControls';
 import {useEffect, useState} from 'react';
-import {Activity, Download, ListFilter, RefreshCw, Search, TrendingUp} from 'lucide-react';
+import {Activity, Download, ListFilter, RefreshCw, TrendingUp} from 'lucide-react';
 import {api} from './api';
 import {DataTable, EquityCurve, KpiCard, Sparkline, StatusPill} from './ObsidianComponents';
 import {MarketDepth} from './MarketDepth';
@@ -107,13 +108,10 @@ export default function WatchlistMarketDepth({onOpenChart}: {
           onClick={() => setSector(value)}>{value === 'METAL' ? 'Metals' : value}</button>)}
       </div>
       <div className="obsidian-header-actions">
-        <label className="obsidian-search-box"><Search size={14} aria-hidden="true"/>
-          <input type="search" aria-label="Filter instruments" placeholder="Filter instruments" value={query}
-            onChange={event => setQuery(event.target.value)}/>
-        </label>
-        <select value={sort} aria-label="Sort watchlist" onChange={event => setSort(event.target.value)}>
+        <SearchInput aria-label="Filter instruments" placeholder="Filter instruments…" value={query} onValueChange={setQuery}/>
+        <SelectControl value={sort} aria-label="Sort watchlist" onChange={event => setSort(event.target.value)}>
           <option value="change">Sort by movement</option><option value="spread">Sort by spread</option><option value="symbol">Sort by symbol</option>
-        </select>
+        </SelectControl>
         <StatusPill label={!rows ? 'Connecting to MT5' : fresh ? 'MT5 quotes' : quoted ? 'MT5 quotes stale' : 'MT5 quotes unavailable'}
           tone={fresh ? 'green' : 'amber'} pulse={fresh > 0}/>
         <button type="button" className="small-tool" aria-label="Refresh watchlist" onClick={() => setRevision(value => value + 1)}><RefreshCw size={14}/></button>
