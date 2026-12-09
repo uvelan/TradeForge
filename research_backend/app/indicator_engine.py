@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 from .indicators import Bar, REGISTRY, calculate
+from .midnight_indicator import midnight_series
 from .market import FRAME_MIN
 from .causal_timing import STRICT, TimingMode, strategy_eligible
 from .arrival_policy import AvailabilityMode, LEGACY_MODE, MODE_VERSIONS, SIMULATION_MODE, availability_mode
@@ -154,6 +155,13 @@ def catalog() -> list[IndicatorDefinition]:
             "parameters": {"session": dict(zip(("timezone", "start", "end"), session[1:]))} if session else
             {"schedule": ["continuous", "forex_weekly", "unknown"]},
         })
+    definitions.append({
+        "id": "midnight_open", "label": "New York Midnight Open", "version": 1,
+        "render": "overlay", "period": None, "warmup_bars": None, "parameters": {},
+        "price_source": "open", "required_fields": ["open"], "unit": "price",
+        "timeframes": [name for name, minutes in FRAME_MIN.items() if minutes <= 60],
+        "instruments": "any_valid_ohlc",
+    })
     defaults = StructureRules()
     definitions.append({
         "id": "market_structure", "label": "Confirmed market structure", "version": 2,
@@ -769,6 +777,12 @@ def evaluate(request: Evaluation, history_loader=None, *, coordinator=None) -> d
             result_warnings = []
             if len(bars) < result["warmup_bars"]:
                 result_warnings.append("INSUFFICIENT_WARMUP")
+        elif spec.id == "midnight_open":
+            series, result_warnings, reference = midnight_series(request, caller_effective, step, history_loader)
+            result = {"id": spec.id, "version": 1, "render": "overlay", "warmup_bars": None,
+                      "series": series, "parameters": {"timezone": "America/New_York", "start": "00:00"}}
+            if reference:
+                result["opening_reference"] = reference
         elif spec.id in {"market_structure","liquidity_sweeps"}:
             rules=spec.structure or StructureRules()
             history,provenance=resolved(rules)
@@ -893,6 +907,8 @@ def evaluate(request: Evaluation, history_loader=None, *, coordinator=None) -> d
                 [contract["indicator"],contract["algorithm_version"],contract["identity_policy_version"],
                  contract["parameters"]])
         # Context-only settings must not alter stable engine reference fingerprints.
+        if spec.id == "midnight_open":
+            snapshot = digest([fingerprint.hexdigest(), result["series"], result.get("opening_reference")])
         calculation_id=digest([contract,snapshot or fingerprint.hexdigest()])
         result["analysis"]={**contract,"calculation_id":calculation_id,
                             "configuration_fingerprint":configured,

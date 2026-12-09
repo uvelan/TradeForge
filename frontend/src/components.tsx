@@ -669,6 +669,31 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
         }
         continue;
       }
+      if(indicator.id==="midnight_open"){
+        const points=indicator.series["NY midnight open"]??[];
+        const days=new Map<number, typeof points>();
+        for(const point of points){
+          if(point.reference_start===undefined)continue;
+          const day=days.get(point.reference_start);
+          if(day)day.push(point);else days.set(point.reference_start,[point]);
+        }
+        // Only the most recent session needs an axis label; older sessions keep their lines.
+        const latestStart=points.at(-1)?.reference_start;
+        for(const [start,day] of days){
+          const key=JSON.stringify([indicator.id,start]);
+          displayed.add(key);
+          let line=lines.get(key);
+          if(!line){
+            line=chart.addSeries(LineSeries,{title:"NY midnight",color:"#52aebd",lineWidth:1,
+              lineStyle:LineStyle.Dashed,priceLineVisible:false,crosshairMarkerVisible:false,
+              priceFormat:{type:"price",precision,minMove:10**-precision}});
+            lines.set(key,line);
+          }
+          line.applyOptions({lastValueVisible:start===latestStart && (committedPrimary.current.at(-2)?.time??0)<=day.at(-1)!.time,pointMarkersVisible:day.length===1});
+          line.setData(day.map(point=>({time:point.time as UTCTimestamp,value:point.value})));
+        }
+        continue;
+      }
       let pane:number|undefined;
       for(const [index,[title,points]] of Object.entries(indicator.series).entries()){
         const isSession=indicator.id.startsWith("session_");

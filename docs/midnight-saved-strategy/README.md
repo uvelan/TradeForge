@@ -1,5 +1,7 @@
 # Saved Midnight FVG strategy
 
+To see the same reference price on a chart, open **Market Terminal → Indicators & layers → Indicator library**, search for **New York Midnight Open**, and enable it. On M1 through H1 the dashed line marks the opening price at 00:00 in New York. Each day has its own line. A missing opening candle or an unknown broker clock leaves the level blank. This overlay is read-only and can be used with either saved workflow.
+
 Open **Strategy Builder → Midnight FVG**, keep **Owner strict**, and save the version. Choose GBPUSD or AUDUSD, set the New York session date, and select **Run saved strategy**. Inspect a case to see its first failed rule, prior checks, and the evidence available at that candle. **Open decision candle in Market Terminal** carries the saved strategy version, run, case, input digest and cutoff. **Chart baseline** uses the fixed-2R policy. Changing the workflow or calendar and saving creates a new version.
 
 | Owner check | What to look for |

@@ -81,7 +81,7 @@ const structureVisibility: StructureVisibility = {swings: true, breaks: true, ca
 type Definition = { id: string; label: string; period: number | null; timeframes: Timeframe[];
   parameters: CatalogParameters & { session?: IndicatorSessionWindow; schedule?: Schedule["kind"][]; structure?: Structure; liquidity?: Liquidity; fvg?: FvgRules; ob?: ObRules; crt?:CrtRules;crt_frames?:Partial<Record<Timeframe,NonNullable<CrtRules['reference_frame']>[]>> } };
 type Settings = { id: string; period?: string; session?: IndicatorSessionWindow; schedules?: Record<string, Schedule>; structure?: Structure; visibility?: StructureVisibility; liquidity?: Liquidity; liquidityVisibility?: LiquidityVisibility; fvg?: FvgRules; fvgVisibility?: FvgVisibility; ob?: ObRules; obVisibility?:ObVisibility; crt?:CrtRules;crtVisibility?:CrtVisibility; contextPolicy?:ContextPolicy; tickSize?: Record<string,{size:number;reference:string}> };
-type Point = { time: number; value: number; pivot_time?: number; status: "confirmed" | "provisional" };
+type Point = { time: number; value: number; reference_start?: number; pivot_time?: number; status: "confirmed" | "provisional" };
 export type IndicatorResult = {
   id: string;
   render: "overlay" | "pane" | "markers";
@@ -377,6 +377,7 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
           {schedules:{...item.schedules,[scheduleScope]:{...schedule,...patch}}});
         return <fieldset key={item.id}>
           <legend>{definition.label}</legend>
+          {item.id === "midnight_open" && <small>Opening price at 00:00 America/New_York, shown after the opening candle closes.</small>}
           {definition.period !== null && <label>Period <input type="number" {...periodBounds(definition)} step={1}
             value={item.period ?? ""} placeholder={String(definition.period)} onChange={event => update(item.id,{period:event.target.value})}/></label>}
           {session && <>
@@ -822,7 +823,7 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
         {row.coverage.confirmation_status === "provisional" && " · provisional evidence"}</small>;
     })}
     <small role="status">{libraryError || (active.length && replayLimit) || current?.error || (warnings.length ? warnings.map(value => value.toLowerCase().replaceAll("_", " ")).join(" · ") :
-      selected === "swings" ? "Markers appear at the pivot after confirmation" : active.length ? "Closed candles · dashed session levels are developing" : "")}</small>
+      selected === "swings" ? "Markers appear at the pivot after confirmation" : active.some(item => item.session) ? "Closed candles · dashed session levels are developing" : active.length ? "Closed candles" : "")}</small>
   </div>;
   const sessionWindows = definitions.flatMap(definition => {
     const configured = settings.find(item => item.id === definition.id);

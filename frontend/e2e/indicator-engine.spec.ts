@@ -734,3 +734,26 @@ test("flat M5 CCI renders exact zero on the real indicator response", async ({pa
   await page.locator(primary).scrollIntoViewIfNeeded();
   await page.screenshot({path:info.outputPath("cci-flat-zero.png")});
 });
+
+test("New York Midnight Open can be added, verified and removed", async ({page}) => {
+  await terminal(page);
+  await useHourlyDemo(page);
+  await page.getByText("Indicator library",{exact:true}).click();
+  const evaluated = page.waitForResponse(r => r.url().endsWith("/indicators/evaluate") &&
+    r.request().postDataJSON().indicators.some((i:{id:string}) => i.id==="midnight_open"));
+  await enable(page,"midnight","midnight_open");
+  const response = await evaluated;
+  expect(response.ok()).toBe(true);
+  const result = (await response.json()).results.find((r:{id:string})=>r.id==="midnight_open");
+  const points = result.series["NY midnight open"] as {time:number;value:number;reference_start:number}[];
+  const bars = response.request().postDataJSON().candles as {time:number;open:number}[];
+  const anchor = bars.find(b=>points.some(p=>p.reference_start===b.time));
+  expect(anchor).toBeDefined();
+  const day = points.filter(p=>p.reference_start===anchor!.time);
+  expect(day.length).toBeGreaterThan(1);
+  expect(day.every(p=>p.value===anchor!.open)).toBe(true);
+  const group=page.getByRole("group",{name:"New York Midnight Open"});
+  await expect(group).toBeVisible();
+  await group.getByRole("button",{name:"Disable New York Midnight Open"}).click();
+  await expect(group).toHaveCount(0);
+});
