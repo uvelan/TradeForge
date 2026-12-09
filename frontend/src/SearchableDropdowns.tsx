@@ -55,7 +55,7 @@ function controlName(select:HTMLSelectElement) {
   return select.getAttribute('aria-label') || label?.textContent?.trim() || select.title || 'options';
 }
 
-type Choice={value:string;label:string;description?:string;disabled?:boolean};
+type Choice={value:string;label:string;description?:string;disabled?:boolean;searchOnly?:boolean};
 type MultiSelection={values:string[];max:number;setValues:(values:string[])=>void};
 
 function NativePopup({select,initial,close}:{select:HTMLSelectElement;initial:string;close:()=>void}) {
@@ -142,7 +142,7 @@ function OptionPopup({anchor,label,initial,options,selected,close,choose,multi}:
   })),[options]);
   const visible=useMemo(()=>{
     const tokens=query.toLowerCase().trim().split(/[\s_]+/);
-    return indexed.filter(row=>tokens.every(token=>row.text.includes(token))).map(row=>row.option);
+    return indexed.filter(row=>(!row.option.searchOnly || query.trim()) && tokens.every(token=>row.text.includes(token))).map(row=>row.option);
   },[indexed,query]);
   const picked=(o:Choice)=>multi?multi.values.includes(o.value):selected===o.value;
   const disabled=(o:Choice)=>o.disabled || Boolean(multi && multi.values.length>=multi.max && !picked(o));
@@ -244,7 +244,7 @@ function OptionPopup({anchor,label,initial,options,selected,close,choose,multi}:
     }}>
       {visible.slice(0,Math.max(limit,activeIndex+1)).map((option,i)=><div key={option.value+'-'+i} id={list+'-'+i} role="option" data-value={option.value}
         aria-setsize={visible.length} aria-posinset={i+1}
-        aria-label={option.label} aria-selected={picked(option)} aria-disabled={Boolean(disabled(option))} data-active={option===active}
+        aria-label={option.label} aria-description={option.description} aria-selected={picked(option)} aria-disabled={Boolean(disabled(option))} data-active={option===active}
         onMouseDown={event=>event.preventDefault()} onPointerMove={e=>{if(e.pointerType==='mouse' && !disabled(option))setHighlight(option.value);}} onClick={()=>pick(option)}>
         {multi && <span className="tf-option-box" aria-hidden="true">{picked(option)&&<Check size={13}/>}</span>}
         <span className="tf-option-copy"><span><MatchText text={option.label} query={query}/></span>

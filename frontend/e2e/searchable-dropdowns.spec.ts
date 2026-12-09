@@ -107,3 +107,25 @@ test('a layout size picker keeps its parent panel open and restores focus',async
   await expect(size).toBeFocused();
   await expect(layout).toBeVisible();
 });
+
+for(const [frame,alreadyOn] of [['M3',false],['M3',true],['H4',false],['D1',true]] as const){
+  test('Midnight search on '+frame+' with enabled='+alreadyOn,async({page})=>{
+    await page.addInitScript(({frame,alreadyOn})=>{
+      for(const [k,v] of Object.entries({page:'terminal',source:'DEMO',timeframe:frame,
+        'indicators-v1':JSON.stringify([{id:alreadyOn?'midnight_open':'ema'}])}))
+        localStorage.setItem('tradeforge.workspace.'+k,v);
+    },{frame,alreadyOn});
+    await page.goto('/');
+    await page.getByRole('button',{name:'Indicators & layers',exact:true}).click();
+    await page.getByRole('combobox',{name:'Add indicator',exact:true}).click();
+    await page.getByRole('combobox',{name:'Search Add indicator'}).fill('mi');
+    const row=page.getByRole('option',{name:'New York Midnight Open',exact:true});
+    await expect(row).toBeVisible();
+    const incompatible=frame==='D1'||frame==='H4';
+    await expect(row).toHaveAttribute('aria-disabled',String(alreadyOn||incompatible));
+    if(alreadyOn)await expect(row).toContainText('Already enabled');
+    if(incompatible)await expect(row).toContainText('Unavailable on '+frame);
+    if(incompatible)await expect(row).toContainText('M3');
+    if(alreadyOn||incompatible)await expect(page.getByRole('button',{name:'Select shown'})).toBeDisabled();
+  });
+}

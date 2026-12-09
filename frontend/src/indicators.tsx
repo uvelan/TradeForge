@@ -471,11 +471,17 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
     if(week.levels)rows.push(week.levels);
     return rows;
   },[plots.data,day.enabled,day.levels,week.enabled,week.levels,utcStructure,sessionInput]);
-  const choices = definitions.filter(item => item.timeframes.includes(timeframe) && item.id !== selected &&
-    !settings.some(config => config.id === item.id));
+  const choices = definitions.map(item => {
+    const enabled = item.id === primary?.id || settings.some(config => config.id === item.id);
+    const unsupported = !item.timeframes.includes(timeframe);
+    const description = [enabled && "Already enabled", unsupported &&
+      `Unavailable on ${timeframe}. Supported timeframes: ${item.timeframes.join(', ')}.`].filter(Boolean).join(". ");
+    return {value:item.id, label:indicatorLabel(item), description, disabled:enabled || unsupported,
+      searchOnly:enabled || unsupported};
+  });
   const extraPrimarySlot=primary && !settings.some(item=>item.id===primary.id) ? 1 : 0;
   const slots=Math.max(0,8-settings.length-extraPrimarySlot);
-  const pending=candidates.filter(id=>choices.some(item=>item.id===id)).slice(0,slots);
+  const pending=candidates.filter(id=>choices.some(item=>item.value===id && !item.disabled)).slice(0,slots);
   function contextSettings(item:Settings,result:IndicatorResult|undefined,label:string) {
     return <>
       <label>{label} context policy <SelectControl value={item.contextPolicy??"independent"}
@@ -500,7 +506,7 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
       </SelectControl></label>
       <p role="status">{timingPolicy==="LEGACY_RESEARCH"?"Research-only evidence":
         "Strict causal evidence · eligibility is evaluated per observation"}</p>
-      <MultiChoiceField label="Add indicator" options={choices.map(item=>({value:item.id,label:indicatorLabel(item)}))}
+      <MultiChoiceField label="Add indicator" options={choices}
         values={pending} max={slots} setValues={setCandidates} initial={search}/>
       <button type="button" className="small-tool" disabled={!pending.length}
         onClick={()=>{setSettings(items=>[...items,...pending.map(id=>({id}))]);setCandidates([]);}}>
