@@ -1,0 +1,340 @@
+{
+  "versions": {
+    "strict": "ST-c84eaed42b3f4be38030f45de04a69b6",
+    "baseline": "ST-119aaf2ad9d54e54b7e6f5a924fd68f3"
+  },
+  "samples": [
+    {
+      "variant": "strict",
+      "symbol": "GBPUSD",
+      "strategy_id": "ST-c84eaed42b3f4be38030f45de04a69b6",
+      "version": 1,
+      "first_tick": {
+        "source": "MT5",
+        "synthetic": false,
+        "symbol": "GBPUSD",
+        "bid": 1.30278,
+        "ask": 1.30282,
+        "as_of": "2026-12-09T10:33:01.979000+00:00",
+        "stale": false
+      },
+      "last_tick": {
+        "source": "MT5",
+        "synthetic": false,
+        "symbol": "GBPUSD",
+        "bid": 1.30278,
+        "ask": 1.30282,
+        "as_of": "2026-12-09T10:33:07.038000+00:00",
+        "stale": false
+      },
+      "cutoff": 1796810460,
+      "phase": "session_closed",
+      "summary": {
+        "session": "GBPUSD/2026-12-09/strict",
+        "split": "live",
+        "feed": "mt5:MetaQuotes-Demo",
+        "rule_version": "midnight-fvg-1",
+        "config_hash": "99411c30855ee17266f9fafd0c510df4b8aca38015a54b266ec7161b87c6641c",
+        "partition": null,
+        "day": "2026-12-09",
+        "symbol": "GBPUSD",
+        "variant": "strict",
+        "midnight": 130186,
+        "first_missing": null,
+        "complete": true,
+        "bars_3m": 100,
+        "bars_15m": 20,
+        "quotes": 50753,
+        "tick_volume_available": true,
+        "candidates": 2,
+        "calendar": "UNKNOWN_CALENDAR"
+      },
+      "candidates": [
+        {
+          "id": "3d1a25dfc215f2d43263",
+          "blocker": "UNKNOWN_CALENDAR",
+          "events": [
+            {
+              "at": 1796799780,
+              "state": "rejected",
+              "reason": "UNKNOWN_CALENDAR"
+            }
+          ]
+        },
+        {
+          "id": "1a18d912510fcff36233",
+          "blocker": "UNKNOWN_CALENDAR",
+          "events": [
+            {
+              "at": 1796800500,
+              "state": "rejected",
+              "reason": "UNKNOWN_CALENDAR"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "variant": "strict",
+      "symbol": "AUDUSD",
+      "strategy_id": "ST-c84eaed42b3f4be38030f45de04a69b6",
+      "version": 1,
+      "first_tick": {
+        "source": "MT5",
+        "synthetic": false,
+        "symbol": "AUDUSD",
+        "bid": 0.6584,
+        "ask": 0.65843,
+        "as_of": "2026-12-09T10:33:06.735000+00:00",
+        "stale": false
+      },
+      "last_tick": {
+        "source": "MT5",
+        "synthetic": false,
+        "symbol": "AUDUSD",
+        "bid": 0.65835,
+        "ask": 0.65839,
+        "as_of": "2026-12-09T10:33:08.912000+00:00",
+        "stale": false
+      },
+      "cutoff": 1796810460,
+      "phase": "session_closed",
+      "summary": {
+        "session": "AUDUSD/2026-12-09/strict",
+        "split": "live",
+        "feed": "mt5:MetaQuotes-Demo",
+        "rule_version": "midnight-fvg-1",
+        "config_hash": "99411c30855ee17266f9fafd0c510df4b8aca38015a54b266ec7161b87c6641c",
+        "partition": null,
+        "day": "2026-12-09",
+        "symbol": "AUDUSD",
+        "variant": "strict",
+        "midnight": 65925,
+        "first_missing": null,
+        "complete": true,
+        "bars_3m": 100,
+        "bars_15m": 20,
+        "quotes": 32924,
+        "tick_volume_available": true,
+        "candidates": 2,
+        "calendar": "UNKNOWN_CALENDAR"
+      },
+      "candidates": [
+        {
+          "id": "c8d4eaa5d38f957a4f72",
+          "blocker": "UNKNOWN_CALENDAR",
+          "events": [
+            {
+              "at": 1796799780,
+              "state": "rejected",
+              "reason": "UNKNOWN_CALENDAR"
+            }
+          ]
+        },
+        {
+          "id": "407ba39558a2b84bc264",
+          "blocker": "UNKNOWN_CALENDAR",
+          "events": [
+            {
+              "at": 1796802480,
+              "state": "rejected",
+              "reason": "UNKNOWN_CALENDAR"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "symbol": "GBPUSD",
+      "strategy_id": "ST-119aaf2ad9d54e54b7e6f5a924fd68f3",
+      "version": 1,
+      "first_tick": {
+        "source": "MT5",
+        "synthetic": false,
+        "symbol": "GBPUSD",
+        "bid": 1.3027199999999999,
+        "ask": 1.30276,
+        "as_of": "2026-12-09T10:33:10.202000+00:00",
+        "stale": false
+      },
+      "last_tick": {
+        "source": "MT5",
+        "synthetic": false,
+        "symbol": "GBPUSD",
+        "bid": 1.3026900000000001,
+        "ask": 1.30273,
+        "as_of": "2026-12-09T10:33:12.581000+00:00",
+        "stale": false
+      },
+      "cutoff": 1796810460,
+      "phase": "session_closed",
+      "summary": {
+        "session": "GBPUSD/2026-12-09/baseline",
+        "split": "live",
+        "feed": "mt5:MetaQuotes-Demo",
+        "rule_version": "midnight-fvg-1",
+        "config_hash": "01b4624f5341d628e3776f015e99dcc2e968d8f3e08bce42f0bed57821a96b0b",
+        "partition": null,
+        "day": "2026-12-09",
+        "symbol": "GBPUSD",
+        "variant": "baseline",
+        "midnight": 130186,
+        "first_missing": null,
+        "complete": true,
+        "bars_3m": 100,
+        "bars_15m": 20,
+        "quotes": 50753,
+        "tick_volume_available": true,
+        "candidates": 2,
+        "calendar": "NOT_REQUIRED"
+      },
+      "candidates": [
+        {
+          "id": "c0fa13cfb45962958504",
+          "blocker": "ARM_EXTREME_BREACHED",
+          "events": [
+            {
+              "at": 1796799780,
+              "state": "armed"
+            },
+            {
+              "at": 1796799960,
+              "state": "invalidated",
+              "reason": "ARM_EXTREME_BREACHED"
+            }
+          ]
+        },
+        {
+          "id": "1c3585370040f9bba7e1",
+          "blocker": "ARM_EXTREME_BREACHED",
+          "events": [
+            {
+              "at": 1796800500,
+              "state": "armed"
+            },
+            {
+              "at": 1796800680,
+              "state": "invalidated",
+              "reason": "ARM_EXTREME_BREACHED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "symbol": "AUDUSD",
+      "strategy_id": "ST-119aaf2ad9d54e54b7e6f5a924fd68f3",
+      "version": 1,
+      "first_tick": {
+        "source": "MT5",
+        "synthetic": false,
+        "symbol": "AUDUSD",
+        "bid": 0.65832,
+        "ask": 0.65836,
+        "as_of": "2026-12-09T10:33:12.692000+00:00",
+        "stale": false
+      },
+      "last_tick": {
+        "source": "MT5",
+        "synthetic": false,
+        "symbol": "AUDUSD",
+        "bid": 0.65831,
+        "ask": 0.65835,
+        "as_of": "2026-12-09T10:33:14.166000+00:00",
+        "stale": false
+      },
+      "cutoff": 1796810460,
+      "phase": "session_closed",
+      "summary": {
+        "session": "AUDUSD/2026-12-09/baseline",
+        "split": "live",
+        "feed": "mt5:MetaQuotes-Demo",
+        "rule_version": "midnight-fvg-1",
+        "config_hash": "01b4624f5341d628e3776f015e99dcc2e968d8f3e08bce42f0bed57821a96b0b",
+        "partition": null,
+        "day": "2026-12-09",
+        "symbol": "AUDUSD",
+        "variant": "baseline",
+        "midnight": 65925,
+        "first_missing": null,
+        "complete": true,
+        "bars_3m": 100,
+        "bars_15m": 20,
+        "quotes": 32924,
+        "tick_volume_available": true,
+        "candidates": 2,
+        "calendar": "NOT_REQUIRED"
+      },
+      "candidates": [
+        {
+          "id": "7215f3a01fa8a3c61816",
+          "blocker": "NO_BOUND_3M_GAP",
+          "events": [
+            {
+              "at": 1796799780,
+              "state": "armed"
+            },
+            {
+              "at": 1796799960,
+              "state": "mss"
+            },
+            {
+              "at": 1796800140,
+              "state": "rejected",
+              "reason": "NO_BOUND_3M_GAP"
+            }
+          ]
+        },
+        {
+          "id": "b8dd23b9a1480dea2b80",
+          "blocker": "ARM_EXTREME_BREACHED",
+          "events": [
+            {
+              "at": 1796802480,
+              "state": "armed"
+            },
+            {
+              "at": 1796802660,
+              "state": "invalidated",
+              "reason": "ARM_EXTREME_BREACHED"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "health": {
+    "status": "ready",
+    "timezone": "Asia/Kolkata"
+  },
+  "app_quotes": {
+    "GBPUSD": {
+      "source": "MT5",
+      "synthetic": false,
+      "symbol": "GBPUSD",
+      "bid": 1.30258,
+      "ask": 1.3026200000000001,
+      "as_of": "2026-12-09T10:34:02.752000+00:00",
+      "stale": false
+    },
+    "AUDUSD": {
+      "source": "MT5",
+      "synthetic": false,
+      "symbol": "AUDUSD",
+      "bid": 0.65829,
+      "ask": 0.65833,
+      "as_of": "2026-12-09T10:34:01.611000+00:00",
+      "stale": false
+    }
+  },
+  "business_counts_after": {
+    "trades": 0,
+    "plan_versions": 0,
+    "plan_paper_events": 0,
+    "midnight_operator_decisions": 0
+  },
+  "implementation": "0f62a4b221c92906aaec81271053d7d4dcce720d"
+}
