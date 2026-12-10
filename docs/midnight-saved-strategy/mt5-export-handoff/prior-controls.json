@@ -1,0 +1,307 @@
+{
+  "revision": "c42b379011459b36029fe1770b69fd212e67de41",
+  "classification": "controlled MT5 adapter, disposable SQLite",
+  "fixture_sha256": {
+    "comparison": "5d719ce23d26a2b6b81e4d72c0f40d0a6a2337c2cbab1f3c0b026d65ae52c2fd",
+    "primary": "69a53f0adbd2c6e6c0ec7e0bf6ee4c460cbe7323b2019d6b8319f92f36ec2845"
+  },
+  "alert": {
+    "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+    "confirmed_at": 1796819400,
+    "confirmed_at_utc": 1796812200,
+    "available_at": 1796812200,
+    "observed_at_utc": 1796812209,
+    "alert_recorded_at": 1796812209,
+    "confirmation_bar_time": 1796819340
+  },
+  "event_search": [
+    "SMT_CONFIRMED"
+  ],
+  "as_of": {
+    "1": [],
+    "8": [],
+    "9": [
+      "SMT_CONFIRMED"
+    ],
+    "10": [
+      "SMT_CONFIRMED"
+    ]
+  },
+  "snapshots": [
+    {
+      "cutoff": 1796812201,
+      "status": 409,
+      "writes": 0,
+      "saved": {
+        "detail": "Signal revision unavailable at chart cutoff"
+      },
+      "read": {}
+    },
+    {
+      "cutoff": 1796812260,
+      "status": 201,
+      "writes": 1,
+      "saved": {
+        "id": "ea22378471f959225a047bbe36d674bd607d6346e6d61ed84a915d6f2a61c4c5",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5",
+        "signal_reference": {
+          "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+          "status": "SMT_CONFIRMED"
+        },
+        "cutoff": 1796812260,
+        "cutoff_domain": "UTC",
+        "width": 2,
+        "height": 2,
+        "authority": "USER_CHART_CAPTURE",
+        "signal_transition_at": 1796819400,
+        "chart_context": "FROZEN"
+      },
+      "read": {
+        "id": "ea22378471f959225a047bbe36d674bd607d6346e6d61ed84a915d6f2a61c4c5",
+        "authority": "USER_CHART_CAPTURE",
+        "chart_context": "FROZEN",
+        "cutoff": 1796812260,
+        "cutoff_domain": "UTC",
+        "height": 2,
+        "signal_reference": {
+          "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+          "status": "SMT_CONFIRMED"
+        },
+        "signal_transition_at": 1796819400,
+        "source": "MT5",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "width": 2,
+        "signal_knowledge_available_at_utc": 1796812209,
+        "signal_transition_clock": "MT5_BROKER_LABEL",
+        "signal_transition_at_utc": 1796812200
+      }
+    }
+  ],
+  "decision_reviews": [
+    {
+      "cutoff": 1796812201,
+      "status": 200,
+      "detail": null,
+      "lanes": [],
+      "visible_reference": null,
+      "prompt_hash": "6d5629b98d24ffba6cfa4dc834e7ca570f548f7067f3435fd57c7d88e8657cd2",
+      "package_http": 422,
+      "package_detail": "Linked signal unavailable at package cutoff",
+      "package_writes": 0
+    },
+    {
+      "cutoff": 1796812209,
+      "status": 200,
+      "detail": null,
+      "lanes": [
+        {
+          "symbol": "EURUSD",
+          "size": 10,
+          "sha256": "69a53f0adbd2c6e6c0ec7e0bf6ee4c460cbe7323b2019d6b8319f92f36ec2845",
+          "metadata": {
+            "chart_open_utc": {
+              "1796818800": 1796811600,
+              "1796818860": 1796811660,
+              "1796818920": 1796811720,
+              "1796818980": 1796811780,
+              "1796819040": 1796811840,
+              "1796819100": 1796811900,
+              "1796819160": 1796811960,
+              "1796819220": 1796812020,
+              "1796819280": 1796812080,
+              "1796819340": 1796812140
+            },
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5:MetaQuotes-Demo",
+            "price_basis": "BID",
+            "capture_sha256": "69a53f0adbd2c6e6c0ec7e0bf6ee4c460cbe7323b2019d6b8319f92f36ec2845",
+            "revision_available_at_utc": 1796812209,
+            "availability_basis": "CAPTURED_WITH_REVISION",
+            "partitions": []
+          }
+        },
+        {
+          "symbol": "GBPUSD",
+          "size": 10,
+          "sha256": "5d719ce23d26a2b6b81e4d72c0f40d0a6a2337c2cbab1f3c0b026d65ae52c2fd",
+          "metadata": {
+            "chart_open_utc": {
+              "1796818800": 1796811600,
+              "1796818860": 1796811660,
+              "1796818920": 1796811720,
+              "1796818980": 1796811780,
+              "1796819040": 1796811840,
+              "1796819100": 1796811900,
+              "1796819160": 1796811960,
+              "1796819220": 1796812020,
+              "1796819280": 1796812080,
+              "1796819340": 1796812140
+            },
+            "symbol": "GBPUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5:MetaQuotes-Demo",
+            "price_basis": "BID",
+            "capture_sha256": "5d719ce23d26a2b6b81e4d72c0f40d0a6a2337c2cbab1f3c0b026d65ae52c2fd",
+            "revision_available_at_utc": 1796812209,
+            "availability_basis": "CAPTURED_WITH_REVISION",
+            "partitions": []
+          }
+        }
+      ],
+      "visible_reference": {
+        "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+        "status": "SMT_CONFIRMED"
+      },
+      "prompt_hash": "eaffc579269d562b0b79af9db746e081a49a8b151bd4a540d6e0e886202e11f2",
+      "package_http": 201,
+      "package_detail": null,
+      "package_writes": 1,
+      "assess_status": 200
+    },
+    {
+      "cutoff": 1796812260,
+      "status": 200,
+      "detail": null,
+      "lanes": [
+        {
+          "symbol": "EURUSD",
+          "size": 10,
+          "sha256": "69a53f0adbd2c6e6c0ec7e0bf6ee4c460cbe7323b2019d6b8319f92f36ec2845",
+          "metadata": {
+            "chart_open_utc": {
+              "1796818800": 1796811600,
+              "1796818860": 1796811660,
+              "1796818920": 1796811720,
+              "1796818980": 1796811780,
+              "1796819040": 1796811840,
+              "1796819100": 1796811900,
+              "1796819160": 1796811960,
+              "1796819220": 1796812020,
+              "1796819280": 1796812080,
+              "1796819340": 1796812140
+            },
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5:MetaQuotes-Demo",
+            "price_basis": "BID",
+            "capture_sha256": "69a53f0adbd2c6e6c0ec7e0bf6ee4c460cbe7323b2019d6b8319f92f36ec2845",
+            "revision_available_at_utc": 1796812209,
+            "availability_basis": "CAPTURED_WITH_REVISION",
+            "partitions": []
+          }
+        },
+        {
+          "symbol": "GBPUSD",
+          "size": 10,
+          "sha256": "5d719ce23d26a2b6b81e4d72c0f40d0a6a2337c2cbab1f3c0b026d65ae52c2fd",
+          "metadata": {
+            "chart_open_utc": {
+              "1796818800": 1796811600,
+              "1796818860": 1796811660,
+              "1796818920": 1796811720,
+              "1796818980": 1796811780,
+              "1796819040": 1796811840,
+              "1796819100": 1796811900,
+              "1796819160": 1796811960,
+              "1796819220": 1796812020,
+              "1796819280": 1796812080,
+              "1796819340": 1796812140
+            },
+            "symbol": "GBPUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5:MetaQuotes-Demo",
+            "price_basis": "BID",
+            "capture_sha256": "5d719ce23d26a2b6b81e4d72c0f40d0a6a2337c2cbab1f3c0b026d65ae52c2fd",
+            "revision_available_at_utc": 1796812209,
+            "availability_basis": "CAPTURED_WITH_REVISION",
+            "partitions": []
+          }
+        }
+      ],
+      "visible_reference": {
+        "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+        "status": "SMT_CONFIRMED"
+      },
+      "prompt_hash": "4161e5c596c9209844e0a24388f783a3a4b27016acc8070d06f88c8d58907691",
+      "package_http": 201,
+      "package_detail": null,
+      "package_writes": 1
+    }
+  ],
+  "paper": [
+    {
+      "cutoff": 1796812201,
+      "http": 409,
+      "detail": "Linked signal became available after the chart cutoff",
+      "paper_status": null,
+      "writes": 0
+    },
+    {
+      "cutoff": 1796812209,
+      "http": 200,
+      "detail": null,
+      "paper_status": "PAPER_FILLED",
+      "writes": 1
+    }
+  ],
+  "paper_ledger_size": 1,
+  "assessment_after_restart": {
+    "phase": "ASSESSED",
+    "prompt_hash": "eaffc579269d562b0b79af9db746e081a49a8b151bd4a540d6e0e886202e11f2"
+  },
+  "browser": {
+    "snapshot": "MT5 \u00b7 EURUSD \u00b7 M1\n\nFrozen chart cutoff: 2026-12-09T10:31:00.000Z\n\nSignal transition: 2026-12-09T10:30:00.000Z\n\nRevision known at 2026-12-09T10:30:09.000Z\n\nThis capture has no recorded comparison-lane references. Its historical peer cannot be verified from the image metadata.",
+    "snapshot_warning": 0,
+    "session_id": "5b73abaf8fc8337930cceac2c0642c4449fa066ab5c48cd5de7bd9f7d42931d5",
+    "session_event": {
+      "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+      "status": "SMT_CONFIRMED"
+    },
+    "ordinary": {
+      "position": 1,
+      "native": 1796818860,
+      "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-12-09T10:21:00.000Z \u00b7 Market close 2026-12-09T10:22:00.000Z \u00b7 Revision known at 2026-12-09T10:30:09.000Z",
+      "output": "2 / 10 2026-12-09T10:22:00.000Z",
+      "bookmarks": []
+    },
+    "confirmation": {
+      "position": 9,
+      "native": 1796819340,
+      "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-12-09T10:29:00.000Z \u00b7 Market close 2026-12-09T10:30:00.000Z \u00b7 Revision known at 2026-12-09T10:30:09.000Z",
+      "output": "10 / 10 2026-12-09T10:30:00.000Z",
+      "bookmarks": [
+        "Choose candle",
+        "2026-12-09T10:21:00.000Z"
+      ]
+    },
+    "reopened": {
+      "id": "5b73abaf8fc8337930cceac2c0642c4449fa066ab5c48cd5de7bd9f7d42931d5",
+      "event": {
+        "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+        "status": "SMT_CONFIRMED"
+      },
+      "position": 9,
+      "native": 1796819340,
+      "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-12-09T10:29:00.000Z \u00b7 Market close 2026-12-09T10:30:00.000Z \u00b7 Revision known at 2026-12-09T10:30:09.000Z",
+      "output": "10 / 10 2026-12-09T10:30:00.000Z",
+      "bookmarks": [
+        "Choose candle",
+        "2026-12-09T10:21:00.000Z"
+      ]
+    },
+    "bookmarked": {
+      "position": 1,
+      "native": 1796818860,
+      "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-12-09T10:21:00.000Z \u00b7 Market close 2026-12-09T10:22:00.000Z \u00b7 Revision known at 2026-12-09T10:30:09.000Z",
+      "output": "2 / 10 2026-12-09T10:22:00.000Z",
+      "bookmarks": [
+        "Choose candle",
+        "2026-12-09T10:21:00.000Z"
+      ]
+    }
+  }
+}

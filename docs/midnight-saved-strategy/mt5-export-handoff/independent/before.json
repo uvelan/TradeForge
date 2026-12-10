@@ -1,0 +1,1648 @@
+{
+  "revision": "8abcb3a82e729369e852887a12a49012d49afefa",
+  "classification": "Original recorded MT5 receipt in temporary SQLite. Native terminal disabled.",
+  "fixture_sha256": "44a899784246212fd5e79ebc932034539cbe7656083d3353b609899592c2a362",
+  "reference": {
+    "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+    "status": "SMT_CONFIRMED"
+  },
+  "market_close_utc": "2026-12-09T10:30:00+00:00",
+  "knowledge_available_at_utc": "2026-12-09T10:30:09+00:00",
+  "native_final_bar": 1796819340,
+  "exports": [
+    {
+      "case": "snapshot_only_before",
+      "snapshot": {
+        "id": "f30c813d5a063a2a543bd40148fdbd32e23cca1e9d0a441e0706c8d751dfa6a0",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5",
+        "signal_reference": {
+          "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+          "status": "SMT_CONFIRMED"
+        },
+        "cutoff": 1796812209,
+        "cutoff_domain": "UTC",
+        "width": 1,
+        "height": 1,
+        "authority": "USER_CHART_CAPTURE",
+        "signal_transition_at": 1796819400,
+        "chart_context": "FROZEN"
+      },
+      "plan_response": {
+        "id": "TD-FFC4BF9D576A",
+        "symbol": "EURUSD",
+        "direction": "BUY",
+        "status": "PLANNED",
+        "created_at": "2026-12-10T14:44:43.091Z",
+        "updated_at": "2026-12-10T14:44:43.091Z",
+        "versions": [
+          {
+            "id": "PLAN-0275CC637A4A",
+            "version": 1,
+            "plan": {
+              "context": "Independent fixture verification",
+              "direction": "BUY",
+              "entry": "1.12",
+              "equity_usd": "10000",
+              "evidence": "Independent fixture verification",
+              "hypothesis": "Independent fixture verification",
+              "invalidation": "Independent fixture verification",
+              "knowledge_cutoff_utc": "2026-12-09T10:30:01+00:00",
+              "management": "Review at planned levels; no automatic execution.",
+              "observation": "Independent fixture verification",
+              "pip_value_per_lot_usd": "10",
+              "risk_percent": "1",
+              "session": "LONDON",
+              "setup": "Independent fixture verification",
+              "signal_reference": null,
+              "snapshot_id": "f30c813d5a063a2a543bd40148fdbd32e23cca1e9d0a441e0706c8d751dfa6a0",
+              "stop": "1.119",
+              "strategy": "Independent frozen chart verification",
+              "symbol": "EURUSD",
+              "target": "1.122",
+              "timeframe": "M1",
+              "trigger": "Independent fixture verification"
+            },
+            "created_at": "2026-12-10T14:44:43.091Z"
+          }
+        ],
+        "plan": {
+          "context": "Independent fixture verification",
+          "direction": "BUY",
+          "entry": "1.12",
+          "equity_usd": "10000",
+          "evidence": "Independent fixture verification",
+          "hypothesis": "Independent fixture verification",
+          "invalidation": "Independent fixture verification",
+          "knowledge_cutoff_utc": "2026-12-09T10:30:01+00:00",
+          "management": "Review at planned levels; no automatic execution.",
+          "observation": "Independent fixture verification",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "1",
+          "session": "LONDON",
+          "setup": "Independent fixture verification",
+          "signal_reference": null,
+          "snapshot_id": "f30c813d5a063a2a543bd40148fdbd32e23cca1e9d0a441e0706c8d751dfa6a0",
+          "stop": "1.119",
+          "strategy": "Independent frozen chart verification",
+          "symbol": "EURUSD",
+          "target": "1.122",
+          "timeframe": "M1",
+          "trigger": "Independent fixture verification"
+        },
+        "events": [
+          {
+            "id": "EVENT-8353DEED6561",
+            "trade_id": "TD-FFC4BF9D576A",
+            "sequence": 1,
+            "kind": "PLAN_CREATED",
+            "payload": {
+              "plan_version": 1
+            },
+            "at": "2026-12-10T14:44:43.091Z"
+          }
+        ],
+        "reviews": [],
+        "outcome": null
+      },
+      "plan_cutoff_utc": "2026-12-09T10:30:01+00:00",
+      "plan_reference": null,
+      "http": 201,
+      "response": {
+        "package_id": "PKG-A6ED0EF939CF",
+        "sha256": "3fe56201f9369dbec81dd9431be04eedd12f78080aed0de1f649bad619db771c",
+        "download_url": "/research/api/ai/packages/PKG-A6ED0EF939CF/download"
+      },
+      "write_delta": {
+        "rows": 1,
+        "zip": 1,
+        "pending": 0
+      },
+      "zip_members": {
+        "data/chart.png": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+        "data/chart_metadata.json": "6cab5e764c8106dc15fcda24666ed8016345205b5bba3df116ff5648828549cd",
+        "AI_CONTEXT.md": "10c4f439b9c786082aa2aef0ad76269f4bfc619e18b606189c6978f8a17d4fca",
+        "data/trade_plan.json": "b11e99a190b49dee38639da1f5d7560c81449dfcdbe8070b65eb2027c412ad4b",
+        "data/risk_metrics.json": "c3e1d533a372c57d1936bf2eac3f33a8cf96be4125298259eecf9029c7320baf",
+        "data/timeline.jsonl": "9b4cada42b6d1ff94e75330408fcd47e2afd9ce0e0fbe1ccf61cbd0b187ae20a",
+        "response/AI_REVIEW_TEMPLATE.json": "f9644316e9923819ac1ba982dca4a479a9545fdbaeb3d10ae908e6084b2c7dba",
+        "manifest.json": "4df16be5605c240e7429d4d6c2720e008c9912e620cbab32120a1a7ae8e55cb7"
+      },
+      "manifest": {
+        "schema_version": "1.0.0",
+        "package_id": "PKG-A6ED0EF939CF",
+        "trade_decision_id": "TD-FFC4BF9D576A",
+        "plan_version": 1,
+        "review_type": "PRE_TRADE",
+        "knowledge_cutoff_utc": "2026-12-10T14:44:43.132Z",
+        "evidence_refs": [
+          "PLAN",
+          "RISK",
+          "TIMELINE",
+          "CHART_CAPTURE"
+        ],
+        "generated_at": "2026-12-10T14:44:43.134Z",
+        "source": "Local plan only; no verified historical analogs",
+        "evidence_snapshot": {
+          "policy": "SQLITE_READ_SNAPSHOT_V1",
+          "through_event_sequence": 1,
+          "components_sha256": {
+            "data/chart.png": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+            "data/chart_metadata.json": "6cab5e764c8106dc15fcda24666ed8016345205b5bba3df116ff5648828549cd",
+            "AI_CONTEXT.md": "10c4f439b9c786082aa2aef0ad76269f4bfc619e18b606189c6978f8a17d4fca",
+            "data/trade_plan.json": "b11e99a190b49dee38639da1f5d7560c81449dfcdbe8070b65eb2027c412ad4b",
+            "data/risk_metrics.json": "c3e1d533a372c57d1936bf2eac3f33a8cf96be4125298259eecf9029c7320baf",
+            "data/timeline.jsonl": "9b4cada42b6d1ff94e75330408fcd47e2afd9ce0e0fbe1ccf61cbd0b187ae20a",
+            "response/AI_REVIEW_TEMPLATE.json": "f9644316e9923819ac1ba982dca4a479a9545fdbaeb3d10ae908e6084b2c7dba"
+          }
+        }
+      },
+      "png_metadata": {
+        "authority": "USER_CHART_CAPTURE",
+        "chart_context": "FROZEN",
+        "cutoff": 1796812209,
+        "cutoff_domain": "UTC",
+        "height": 1,
+        "signal_reference": {
+          "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+          "status": "SMT_CONFIRMED"
+        },
+        "signal_transition_at": 1796819400,
+        "source": "MT5",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "width": 1
+      },
+      "signals": {}
+    },
+    {
+      "case": "direct_with_earlier_chart",
+      "snapshot": {
+        "id": "076df82c2a2bf4b5261950c973c4e19713636ca70d8e84212871c0dfb250a690",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5",
+        "signal_reference": null,
+        "cutoff": 1796812201,
+        "cutoff_domain": "UTC",
+        "width": 1,
+        "height": 1,
+        "authority": "USER_CHART_CAPTURE"
+      },
+      "plan_response": {
+        "id": "TD-EECF3B84AB5F",
+        "symbol": "EURUSD",
+        "direction": "BUY",
+        "status": "PLANNED",
+        "created_at": "2026-12-10T14:44:43.219Z",
+        "updated_at": "2026-12-10T14:44:43.219Z",
+        "versions": [
+          {
+            "id": "PLAN-B65657046408",
+            "version": 1,
+            "plan": {
+              "context": "Independent fixture verification",
+              "direction": "BUY",
+              "entry": "1.12",
+              "equity_usd": "10000",
+              "evidence": "Independent fixture verification",
+              "hypothesis": "Independent fixture verification",
+              "invalidation": "Independent fixture verification",
+              "knowledge_cutoff_utc": "2026-12-09T10:30:09+00:00",
+              "management": "Review at planned levels; no automatic execution.",
+              "observation": "Independent fixture verification",
+              "pip_value_per_lot_usd": "10",
+              "risk_percent": "1",
+              "session": "LONDON",
+              "setup": "Independent fixture verification",
+              "signal_reference": {
+                "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+                "status": "SMT_CONFIRMED"
+              },
+              "snapshot_id": "076df82c2a2bf4b5261950c973c4e19713636ca70d8e84212871c0dfb250a690",
+              "stop": "1.119",
+              "strategy": "Independent frozen chart verification",
+              "symbol": "EURUSD",
+              "target": "1.122",
+              "timeframe": "M1",
+              "trigger": "Independent fixture verification"
+            },
+            "created_at": "2026-12-10T14:44:43.219Z"
+          }
+        ],
+        "plan": {
+          "context": "Independent fixture verification",
+          "direction": "BUY",
+          "entry": "1.12",
+          "equity_usd": "10000",
+          "evidence": "Independent fixture verification",
+          "hypothesis": "Independent fixture verification",
+          "invalidation": "Independent fixture verification",
+          "knowledge_cutoff_utc": "2026-12-09T10:30:09+00:00",
+          "management": "Review at planned levels; no automatic execution.",
+          "observation": "Independent fixture verification",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "1",
+          "session": "LONDON",
+          "setup": "Independent fixture verification",
+          "signal_reference": {
+            "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+            "status": "SMT_CONFIRMED"
+          },
+          "snapshot_id": "076df82c2a2bf4b5261950c973c4e19713636ca70d8e84212871c0dfb250a690",
+          "stop": "1.119",
+          "strategy": "Independent frozen chart verification",
+          "symbol": "EURUSD",
+          "target": "1.122",
+          "timeframe": "M1",
+          "trigger": "Independent fixture verification"
+        },
+        "events": [
+          {
+            "id": "EVENT-722F0F7A63DC",
+            "trade_id": "TD-EECF3B84AB5F",
+            "sequence": 1,
+            "kind": "PLAN_CREATED",
+            "payload": {
+              "plan_version": 1
+            },
+            "at": "2026-12-10T14:44:43.219Z"
+          }
+        ],
+        "reviews": [],
+        "outcome": null
+      },
+      "plan_cutoff_utc": "2026-12-09T10:30:09+00:00",
+      "plan_reference": {
+        "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+        "status": "SMT_CONFIRMED"
+      },
+      "http": 201,
+      "response": {
+        "package_id": "PKG-DED738052915",
+        "sha256": "0b26aa2687e251cd837030c2155e5207402578b80081c7b884d540cd404e2f70",
+        "download_url": "/research/api/ai/packages/PKG-DED738052915/download"
+      },
+      "write_delta": {
+        "rows": 1,
+        "zip": 1,
+        "pending": 0
+      },
+      "zip_members": {
+        "data/chart.png": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+        "data/chart_metadata.json": "40bb8f0f2af927a88d0ccc12ef1e0f2d66b774acd563fc4783e66ea4b43cdd18",
+        "data/signal.json": "08891ea22f40904ec253cbc91d5a50a27a80c2c99e36eb7a4e7818b8802c1318",
+        "AI_CONTEXT.md": "9130efbb623b6f731bcf2b2db8ef5c34aabc56394c20be177431a75819295c6e",
+        "data/trade_plan.json": "816f02a4e1f843b0947edc4e1253a97af8059f8973c2edf144e4d349cfbf748c",
+        "data/risk_metrics.json": "c3e1d533a372c57d1936bf2eac3f33a8cf96be4125298259eecf9029c7320baf",
+        "data/timeline.jsonl": "c5d7e5a7aa20e99e0e6b5c1b83c0fa0ff1740f902e21f5b0ffe7907a77c24aab",
+        "response/AI_REVIEW_TEMPLATE.json": "f91dcdf077ab9ce138e10e45189ac2a9b16c5b21ab61708c449764b62313ef16",
+        "manifest.json": "71e27037b936bccd99542d004de7c896371b2d6cd456cbb558331f3e502b7bc7"
+      },
+      "manifest": {
+        "schema_version": "1.0.0",
+        "package_id": "PKG-DED738052915",
+        "trade_decision_id": "TD-EECF3B84AB5F",
+        "plan_version": 1,
+        "review_type": "PRE_TRADE",
+        "knowledge_cutoff_utc": "2026-12-10T14:44:43.280Z",
+        "evidence_refs": [
+          "PLAN",
+          "RISK",
+          "TIMELINE",
+          "SIGNAL",
+          "CHART_CAPTURE"
+        ],
+        "generated_at": "2026-12-10T14:44:43.282Z",
+        "source": "Local plan only; no verified historical analogs",
+        "evidence_snapshot": {
+          "policy": "SQLITE_READ_SNAPSHOT_V1",
+          "through_event_sequence": 1,
+          "components_sha256": {
+            "data/chart.png": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+            "data/chart_metadata.json": "40bb8f0f2af927a88d0ccc12ef1e0f2d66b774acd563fc4783e66ea4b43cdd18",
+            "data/signal.json": "08891ea22f40904ec253cbc91d5a50a27a80c2c99e36eb7a4e7818b8802c1318",
+            "AI_CONTEXT.md": "9130efbb623b6f731bcf2b2db8ef5c34aabc56394c20be177431a75819295c6e",
+            "data/trade_plan.json": "816f02a4e1f843b0947edc4e1253a97af8059f8973c2edf144e4d349cfbf748c",
+            "data/risk_metrics.json": "c3e1d533a372c57d1936bf2eac3f33a8cf96be4125298259eecf9029c7320baf",
+            "data/timeline.jsonl": "c5d7e5a7aa20e99e0e6b5c1b83c0fa0ff1740f902e21f5b0ffe7907a77c24aab",
+            "response/AI_REVIEW_TEMPLATE.json": "f91dcdf077ab9ce138e10e45189ac2a9b16c5b21ab61708c449764b62313ef16"
+          }
+        }
+      },
+      "png_metadata": {
+        "authority": "USER_CHART_CAPTURE",
+        "cutoff": 1796812201,
+        "cutoff_domain": "UTC",
+        "height": 1,
+        "signal_reference": null,
+        "source": "MT5",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "width": 1
+      },
+      "signals": {
+        "data/signal.json": {
+          "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+          "status": "SMT_CONFIRMED",
+          "alert_recorded_at": 1796812209,
+          "observed_at_utc": null,
+          "knowledge_available_at_utc": null,
+          "confirmed_at": 1796819400,
+          "confirmed_at_utc": null,
+          "source_correction": null,
+          "transitions": [
+            {
+              "status": "SMT_CANDIDATE",
+              "time": 1796819340
+            },
+            {
+              "status": "SMT_CONFIRMED",
+              "time": 1796819400
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "snapshot_only_equality",
+      "snapshot": {
+        "id": "f30c813d5a063a2a543bd40148fdbd32e23cca1e9d0a441e0706c8d751dfa6a0",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5",
+        "signal_reference": {
+          "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+          "status": "SMT_CONFIRMED"
+        },
+        "cutoff": 1796812209,
+        "cutoff_domain": "UTC",
+        "width": 1,
+        "height": 1,
+        "authority": "USER_CHART_CAPTURE",
+        "signal_transition_at": 1796819400,
+        "chart_context": "FROZEN"
+      },
+      "plan_response": {
+        "id": "TD-6FAAB686F8EC",
+        "symbol": "EURUSD",
+        "direction": "BUY",
+        "status": "PLANNED",
+        "created_at": "2026-12-10T14:44:43.342Z",
+        "updated_at": "2026-12-10T14:44:43.342Z",
+        "versions": [
+          {
+            "id": "PLAN-88D1D9B77FB8",
+            "version": 1,
+            "plan": {
+              "context": "Independent fixture verification",
+              "direction": "BUY",
+              "entry": "1.12",
+              "equity_usd": "10000",
+              "evidence": "Independent fixture verification",
+              "hypothesis": "Independent fixture verification",
+              "invalidation": "Independent fixture verification",
+              "knowledge_cutoff_utc": "2026-12-09T10:30:09+00:00",
+              "management": "Review at planned levels; no automatic execution.",
+              "observation": "Independent fixture verification",
+              "pip_value_per_lot_usd": "10",
+              "risk_percent": "1",
+              "session": "LONDON",
+              "setup": "Independent fixture verification",
+              "signal_reference": null,
+              "snapshot_id": "f30c813d5a063a2a543bd40148fdbd32e23cca1e9d0a441e0706c8d751dfa6a0",
+              "stop": "1.119",
+              "strategy": "Independent frozen chart verification",
+              "symbol": "EURUSD",
+              "target": "1.122",
+              "timeframe": "M1",
+              "trigger": "Independent fixture verification"
+            },
+            "created_at": "2026-12-10T14:44:43.342Z"
+          }
+        ],
+        "plan": {
+          "context": "Independent fixture verification",
+          "direction": "BUY",
+          "entry": "1.12",
+          "equity_usd": "10000",
+          "evidence": "Independent fixture verification",
+          "hypothesis": "Independent fixture verification",
+          "invalidation": "Independent fixture verification",
+          "knowledge_cutoff_utc": "2026-12-09T10:30:09+00:00",
+          "management": "Review at planned levels; no automatic execution.",
+          "observation": "Independent fixture verification",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "1",
+          "session": "LONDON",
+          "setup": "Independent fixture verification",
+          "signal_reference": null,
+          "snapshot_id": "f30c813d5a063a2a543bd40148fdbd32e23cca1e9d0a441e0706c8d751dfa6a0",
+          "stop": "1.119",
+          "strategy": "Independent frozen chart verification",
+          "symbol": "EURUSD",
+          "target": "1.122",
+          "timeframe": "M1",
+          "trigger": "Independent fixture verification"
+        },
+        "events": [
+          {
+            "id": "EVENT-7A372D266E4A",
+            "trade_id": "TD-6FAAB686F8EC",
+            "sequence": 1,
+            "kind": "PLAN_CREATED",
+            "payload": {
+              "plan_version": 1
+            },
+            "at": "2026-12-10T14:44:43.342Z"
+          }
+        ],
+        "reviews": [],
+        "outcome": null
+      },
+      "plan_cutoff_utc": "2026-12-09T10:30:09+00:00",
+      "plan_reference": null,
+      "http": 201,
+      "response": {
+        "package_id": "PKG-A0134BF1EF1D",
+        "sha256": "742236638e7556be00d92078be62b3ad62336fa5614768a2f16cb604948c3d9a",
+        "download_url": "/research/api/ai/packages/PKG-A0134BF1EF1D/download"
+      },
+      "write_delta": {
+        "rows": 1,
+        "zip": 1,
+        "pending": 0
+      },
+      "zip_members": {
+        "data/chart.png": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+        "data/chart_metadata.json": "6cab5e764c8106dc15fcda24666ed8016345205b5bba3df116ff5648828549cd",
+        "AI_CONTEXT.md": "dc4a9f068e81e5be28e93a818391cee3044c4a6dae9973fd76eeeb0a903fc049",
+        "data/trade_plan.json": "4d8b1d2bcfd941d904861e0ec856feef98883f39238d0da76497b7780d8bf4cf",
+        "data/risk_metrics.json": "c3e1d533a372c57d1936bf2eac3f33a8cf96be4125298259eecf9029c7320baf",
+        "data/timeline.jsonl": "8ad009b7e3e93b0059bb8b21213b92cbd41414539a9da1f1f047a995831ac389",
+        "response/AI_REVIEW_TEMPLATE.json": "98c0ab2a85f431f3fed7945c036115ef5fc93211dc32f41a103b534b3bc28928",
+        "manifest.json": "7207466d1521a4b47acfb28c1696c2968f38c0c06fe04662a45a5f006486d3ba"
+      },
+      "manifest": {
+        "schema_version": "1.0.0",
+        "package_id": "PKG-A0134BF1EF1D",
+        "trade_decision_id": "TD-6FAAB686F8EC",
+        "plan_version": 1,
+        "review_type": "PRE_TRADE",
+        "knowledge_cutoff_utc": "2026-12-10T14:44:43.383Z",
+        "evidence_refs": [
+          "PLAN",
+          "RISK",
+          "TIMELINE",
+          "CHART_CAPTURE"
+        ],
+        "generated_at": "2026-12-10T14:44:43.385Z",
+        "source": "Local plan only; no verified historical analogs",
+        "evidence_snapshot": {
+          "policy": "SQLITE_READ_SNAPSHOT_V1",
+          "through_event_sequence": 1,
+          "components_sha256": {
+            "data/chart.png": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+            "data/chart_metadata.json": "6cab5e764c8106dc15fcda24666ed8016345205b5bba3df116ff5648828549cd",
+            "AI_CONTEXT.md": "dc4a9f068e81e5be28e93a818391cee3044c4a6dae9973fd76eeeb0a903fc049",
+            "data/trade_plan.json": "4d8b1d2bcfd941d904861e0ec856feef98883f39238d0da76497b7780d8bf4cf",
+            "data/risk_metrics.json": "c3e1d533a372c57d1936bf2eac3f33a8cf96be4125298259eecf9029c7320baf",
+            "data/timeline.jsonl": "8ad009b7e3e93b0059bb8b21213b92cbd41414539a9da1f1f047a995831ac389",
+            "response/AI_REVIEW_TEMPLATE.json": "98c0ab2a85f431f3fed7945c036115ef5fc93211dc32f41a103b534b3bc28928"
+          }
+        }
+      },
+      "png_metadata": {
+        "authority": "USER_CHART_CAPTURE",
+        "chart_context": "FROZEN",
+        "cutoff": 1796812209,
+        "cutoff_domain": "UTC",
+        "height": 1,
+        "signal_reference": {
+          "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+          "status": "SMT_CONFIRMED"
+        },
+        "signal_transition_at": 1796819400,
+        "source": "MT5",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "width": 1
+      },
+      "signals": {}
+    },
+    {
+      "case": "direct_equality",
+      "snapshot": {
+        "id": "35c8e6bdeda0cdb08a4ab93579d0b5427eb6e08fb08ab828ccc0317c18645290",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5",
+        "signal_reference": null,
+        "cutoff": 1796812209,
+        "cutoff_domain": "UTC",
+        "width": 1,
+        "height": 1,
+        "authority": "USER_CHART_CAPTURE"
+      },
+      "plan_response": {
+        "id": "TD-DAB97986A5EE",
+        "symbol": "EURUSD",
+        "direction": "BUY",
+        "status": "PLANNED",
+        "created_at": "2026-12-10T14:44:43.430Z",
+        "updated_at": "2026-12-10T14:44:43.430Z",
+        "versions": [
+          {
+            "id": "PLAN-A160F19AFF6E",
+            "version": 1,
+            "plan": {
+              "context": "Independent fixture verification",
+              "direction": "BUY",
+              "entry": "1.12",
+              "equity_usd": "10000",
+              "evidence": "Independent fixture verification",
+              "hypothesis": "Independent fixture verification",
+              "invalidation": "Independent fixture verification",
+              "knowledge_cutoff_utc": "2026-12-09T10:30:09+00:00",
+              "management": "Review at planned levels; no automatic execution.",
+              "observation": "Independent fixture verification",
+              "pip_value_per_lot_usd": "10",
+              "risk_percent": "1",
+              "session": "LONDON",
+              "setup": "Independent fixture verification",
+              "signal_reference": {
+                "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+                "status": "SMT_CONFIRMED"
+              },
+              "snapshot_id": "35c8e6bdeda0cdb08a4ab93579d0b5427eb6e08fb08ab828ccc0317c18645290",
+              "stop": "1.119",
+              "strategy": "Independent frozen chart verification",
+              "symbol": "EURUSD",
+              "target": "1.122",
+              "timeframe": "M1",
+              "trigger": "Independent fixture verification"
+            },
+            "created_at": "2026-12-10T14:44:43.430Z"
+          }
+        ],
+        "plan": {
+          "context": "Independent fixture verification",
+          "direction": "BUY",
+          "entry": "1.12",
+          "equity_usd": "10000",
+          "evidence": "Independent fixture verification",
+          "hypothesis": "Independent fixture verification",
+          "invalidation": "Independent fixture verification",
+          "knowledge_cutoff_utc": "2026-12-09T10:30:09+00:00",
+          "management": "Review at planned levels; no automatic execution.",
+          "observation": "Independent fixture verification",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "1",
+          "session": "LONDON",
+          "setup": "Independent fixture verification",
+          "signal_reference": {
+            "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+            "status": "SMT_CONFIRMED"
+          },
+          "snapshot_id": "35c8e6bdeda0cdb08a4ab93579d0b5427eb6e08fb08ab828ccc0317c18645290",
+          "stop": "1.119",
+          "strategy": "Independent frozen chart verification",
+          "symbol": "EURUSD",
+          "target": "1.122",
+          "timeframe": "M1",
+          "trigger": "Independent fixture verification"
+        },
+        "events": [
+          {
+            "id": "EVENT-9E23415313CF",
+            "trade_id": "TD-DAB97986A5EE",
+            "sequence": 1,
+            "kind": "PLAN_CREATED",
+            "payload": {
+              "plan_version": 1
+            },
+            "at": "2026-12-10T14:44:43.430Z"
+          }
+        ],
+        "reviews": [],
+        "outcome": null
+      },
+      "plan_cutoff_utc": "2026-12-09T10:30:09+00:00",
+      "plan_reference": {
+        "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+        "status": "SMT_CONFIRMED"
+      },
+      "http": 201,
+      "response": {
+        "package_id": "PKG-BDCFCF396552",
+        "sha256": "d9f430feeaaf30700d44c4984e783086008de28143ddc6537bcc4f79eafe4328",
+        "download_url": "/research/api/ai/packages/PKG-BDCFCF396552/download"
+      },
+      "write_delta": {
+        "rows": 1,
+        "zip": 1,
+        "pending": 0
+      },
+      "zip_members": {
+        "data/chart.png": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+        "data/chart_metadata.json": "7e662f082a1a33b8337273444262d41c51ba922b4a78913fb9e0eeecc31024bc",
+        "data/signal.json": "08891ea22f40904ec253cbc91d5a50a27a80c2c99e36eb7a4e7818b8802c1318",
+        "AI_CONTEXT.md": "6be2b58801356046b23809517816427af1ba49239926b3d2669acc0103a4e691",
+        "data/trade_plan.json": "6346e413d5b4c0fc15f75af2e768ad01e9f64c6d767929c1d5770081302ebe9e",
+        "data/risk_metrics.json": "c3e1d533a372c57d1936bf2eac3f33a8cf96be4125298259eecf9029c7320baf",
+        "data/timeline.jsonl": "8feccd911d1bdb121fcbb6e942ab7180f6c872b5888df232b6dfd79c33f897f1",
+        "response/AI_REVIEW_TEMPLATE.json": "23342936b58880679dc4a28f885b0cf7da8cf0121fb462c4dec0956647d0161b",
+        "manifest.json": "556e420abc76132b44c29ed5607cd761f534bff2ec51975fef5e10308e777a2c"
+      },
+      "manifest": {
+        "schema_version": "1.0.0",
+        "package_id": "PKG-BDCFCF396552",
+        "trade_decision_id": "TD-DAB97986A5EE",
+        "plan_version": 1,
+        "review_type": "PRE_TRADE",
+        "knowledge_cutoff_utc": "2026-12-10T14:44:43.465Z",
+        "evidence_refs": [
+          "PLAN",
+          "RISK",
+          "TIMELINE",
+          "SIGNAL",
+          "CHART_CAPTURE"
+        ],
+        "generated_at": "2026-12-10T14:44:43.467Z",
+        "source": "Local plan only; no verified historical analogs",
+        "evidence_snapshot": {
+          "policy": "SQLITE_READ_SNAPSHOT_V1",
+          "through_event_sequence": 1,
+          "components_sha256": {
+            "data/chart.png": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+            "data/chart_metadata.json": "7e662f082a1a33b8337273444262d41c51ba922b4a78913fb9e0eeecc31024bc",
+            "data/signal.json": "08891ea22f40904ec253cbc91d5a50a27a80c2c99e36eb7a4e7818b8802c1318",
+            "AI_CONTEXT.md": "6be2b58801356046b23809517816427af1ba49239926b3d2669acc0103a4e691",
+            "data/trade_plan.json": "6346e413d5b4c0fc15f75af2e768ad01e9f64c6d767929c1d5770081302ebe9e",
+            "data/risk_metrics.json": "c3e1d533a372c57d1936bf2eac3f33a8cf96be4125298259eecf9029c7320baf",
+            "data/timeline.jsonl": "8feccd911d1bdb121fcbb6e942ab7180f6c872b5888df232b6dfd79c33f897f1",
+            "response/AI_REVIEW_TEMPLATE.json": "23342936b58880679dc4a28f885b0cf7da8cf0121fb462c4dec0956647d0161b"
+          }
+        }
+      },
+      "png_metadata": {
+        "authority": "USER_CHART_CAPTURE",
+        "cutoff": 1796812209,
+        "cutoff_domain": "UTC",
+        "height": 1,
+        "signal_reference": null,
+        "source": "MT5",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "width": 1
+      },
+      "signals": {
+        "data/signal.json": {
+          "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+          "status": "SMT_CONFIRMED",
+          "alert_recorded_at": 1796812209,
+          "observed_at_utc": null,
+          "knowledge_available_at_utc": null,
+          "confirmed_at": 1796819400,
+          "confirmed_at_utc": null,
+          "source_correction": null,
+          "transitions": [
+            {
+              "status": "SMT_CANDIDATE",
+              "time": 1796819340
+            },
+            {
+              "status": "SMT_CONFIRMED",
+              "time": 1796819400
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "retrospective_unknown",
+      "snapshot": {
+        "id": "2881019a6e0daf934ed151a7223e9f218e74e1965fef33cb8081e49650125483",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5",
+        "signal_reference": {
+          "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+          "status": "SMT_CONFIRMED"
+        },
+        "cutoff": null,
+        "width": 1,
+        "height": 1,
+        "authority": "USER_CHART_CAPTURE",
+        "signal_transition_at": 1796819400,
+        "chart_context": "RETROSPECTIVE"
+      },
+      "plan_response": {
+        "id": "TD-E83229A21469",
+        "symbol": "EURUSD",
+        "direction": "BUY",
+        "status": "PLANNED",
+        "created_at": "2026-12-10T14:44:43.511Z",
+        "updated_at": "2026-12-10T14:44:43.511Z",
+        "versions": [
+          {
+            "id": "PLAN-485146F762D7",
+            "version": 1,
+            "plan": {
+              "context": "Independent fixture verification",
+              "direction": "BUY",
+              "entry": "1.12",
+              "equity_usd": "10000",
+              "evidence": "Independent fixture verification",
+              "hypothesis": "Independent fixture verification",
+              "invalidation": "Independent fixture verification",
+              "knowledge_cutoff_utc": "2026-12-09T10:30:09+00:00",
+              "management": "Review at planned levels; no automatic execution.",
+              "observation": "Independent fixture verification",
+              "pip_value_per_lot_usd": "10",
+              "risk_percent": "1",
+              "session": "LONDON",
+              "setup": "Independent fixture verification",
+              "signal_reference": null,
+              "snapshot_id": "2881019a6e0daf934ed151a7223e9f218e74e1965fef33cb8081e49650125483",
+              "stop": "1.119",
+              "strategy": "Independent frozen chart verification",
+              "symbol": "EURUSD",
+              "target": "1.122",
+              "timeframe": "M1",
+              "trigger": "Independent fixture verification"
+            },
+            "created_at": "2026-12-10T14:44:43.511Z"
+          }
+        ],
+        "plan": {
+          "context": "Independent fixture verification",
+          "direction": "BUY",
+          "entry": "1.12",
+          "equity_usd": "10000",
+          "evidence": "Independent fixture verification",
+          "hypothesis": "Independent fixture verification",
+          "invalidation": "Independent fixture verification",
+          "knowledge_cutoff_utc": "2026-12-09T10:30:09+00:00",
+          "management": "Review at planned levels; no automatic execution.",
+          "observation": "Independent fixture verification",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "1",
+          "session": "LONDON",
+          "setup": "Independent fixture verification",
+          "signal_reference": null,
+          "snapshot_id": "2881019a6e0daf934ed151a7223e9f218e74e1965fef33cb8081e49650125483",
+          "stop": "1.119",
+          "strategy": "Independent frozen chart verification",
+          "symbol": "EURUSD",
+          "target": "1.122",
+          "timeframe": "M1",
+          "trigger": "Independent fixture verification"
+        },
+        "events": [
+          {
+            "id": "EVENT-5A65FDA8A534",
+            "trade_id": "TD-E83229A21469",
+            "sequence": 1,
+            "kind": "PLAN_CREATED",
+            "payload": {
+              "plan_version": 1
+            },
+            "at": "2026-12-10T14:44:43.511Z"
+          }
+        ],
+        "reviews": [],
+        "outcome": null
+      },
+      "plan_cutoff_utc": "2026-12-09T10:30:09+00:00",
+      "plan_reference": null,
+      "http": 201,
+      "response": {
+        "package_id": "PKG-483FE5DAD2AD",
+        "sha256": "4251dc9dac39974ef0b1e94de6e65be61e8f9d42146f8ff1c34a45554cac7b0d",
+        "download_url": "/research/api/ai/packages/PKG-483FE5DAD2AD/download"
+      },
+      "write_delta": {
+        "rows": 1,
+        "zip": 1,
+        "pending": 0
+      },
+      "zip_members": {
+        "data/chart.png": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+        "data/chart_metadata.json": "f96c111a5ddc0bf584242a3cd4ff55e2c6d48907db45902bfd5098bfb6fcb6fb",
+        "AI_CONTEXT.md": "b2cda0455f834ec425e03020cd72caba87e285037eedddc62661720e55908b04",
+        "data/trade_plan.json": "76af290abc68253f48a77fc27432d3936266818b38471a0cba32cc6077047bac",
+        "data/risk_metrics.json": "c3e1d533a372c57d1936bf2eac3f33a8cf96be4125298259eecf9029c7320baf",
+        "data/timeline.jsonl": "4955962a026b25839db3596adc57947f6a75fc1359544b62888aed91cde9acdb",
+        "response/AI_REVIEW_TEMPLATE.json": "3ad61ba40f73d6c17b2b64f4fa7089f8c9284864d85a078ed5681c0884ad3c4f",
+        "manifest.json": "8caf3ab7fbfc13ad4c40acbccae422b231ca0f28da658f8c718adc004a192a10"
+      },
+      "manifest": {
+        "schema_version": "1.0.0",
+        "package_id": "PKG-483FE5DAD2AD",
+        "trade_decision_id": "TD-E83229A21469",
+        "plan_version": 1,
+        "review_type": "PRE_TRADE",
+        "knowledge_cutoff_utc": "2026-12-10T14:44:43.550Z",
+        "evidence_refs": [
+          "PLAN",
+          "RISK",
+          "TIMELINE",
+          "CHART_CAPTURE"
+        ],
+        "generated_at": "2026-12-10T14:44:43.552Z",
+        "source": "Local plan only; no verified historical analogs",
+        "evidence_snapshot": {
+          "policy": "SQLITE_READ_SNAPSHOT_V1",
+          "through_event_sequence": 1,
+          "components_sha256": {
+            "data/chart.png": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+            "data/chart_metadata.json": "f96c111a5ddc0bf584242a3cd4ff55e2c6d48907db45902bfd5098bfb6fcb6fb",
+            "AI_CONTEXT.md": "b2cda0455f834ec425e03020cd72caba87e285037eedddc62661720e55908b04",
+            "data/trade_plan.json": "76af290abc68253f48a77fc27432d3936266818b38471a0cba32cc6077047bac",
+            "data/risk_metrics.json": "c3e1d533a372c57d1936bf2eac3f33a8cf96be4125298259eecf9029c7320baf",
+            "data/timeline.jsonl": "4955962a026b25839db3596adc57947f6a75fc1359544b62888aed91cde9acdb",
+            "response/AI_REVIEW_TEMPLATE.json": "3ad61ba40f73d6c17b2b64f4fa7089f8c9284864d85a078ed5681c0884ad3c4f"
+          }
+        }
+      },
+      "png_metadata": {
+        "authority": "USER_CHART_CAPTURE",
+        "chart_context": "RETROSPECTIVE",
+        "cutoff": null,
+        "height": 1,
+        "signal_reference": {
+          "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+          "status": "SMT_CONFIRMED"
+        },
+        "signal_transition_at": 1796819400,
+        "source": "MT5",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "width": 1
+      },
+      "signals": {}
+    },
+    {
+      "case": "direct_correction_earlier_chart",
+      "snapshot": {
+        "id": "f30c813d5a063a2a543bd40148fdbd32e23cca1e9d0a441e0706c8d751dfa6a0",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5",
+        "signal_reference": {
+          "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+          "status": "SMT_CONFIRMED"
+        },
+        "cutoff": 1796812209,
+        "cutoff_domain": "UTC",
+        "width": 1,
+        "height": 1,
+        "authority": "USER_CHART_CAPTURE",
+        "signal_transition_at": 1796819400,
+        "chart_context": "FROZEN"
+      },
+      "plan_response": {
+        "id": "TD-9D9C39BAC2A3",
+        "symbol": "EURUSD",
+        "direction": "BUY",
+        "status": "PLANNED",
+        "created_at": "2026-12-10T14:44:43.587Z",
+        "updated_at": "2026-12-10T14:44:43.587Z",
+        "versions": [
+          {
+            "id": "PLAN-0F64FCA5942E",
+            "version": 1,
+            "plan": {
+              "context": "Independent fixture verification",
+              "direction": "BUY",
+              "entry": "1.12",
+              "equity_usd": "10000",
+              "evidence": "Independent fixture verification",
+              "hypothesis": "Independent fixture verification",
+              "invalidation": "Independent fixture verification",
+              "knowledge_cutoff_utc": "2026-12-09T10:31:09+00:00",
+              "management": "Review at planned levels; no automatic execution.",
+              "observation": "Independent fixture verification",
+              "pip_value_per_lot_usd": "10",
+              "risk_percent": "1",
+              "session": "LONDON",
+              "setup": "Independent fixture verification",
+              "signal_reference": {
+                "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+                "status": "SMT_SOURCE_CORRECTED"
+              },
+              "snapshot_id": "f30c813d5a063a2a543bd40148fdbd32e23cca1e9d0a441e0706c8d751dfa6a0",
+              "stop": "1.119",
+              "strategy": "Independent frozen chart verification",
+              "symbol": "EURUSD",
+              "target": "1.122",
+              "timeframe": "M1",
+              "trigger": "Independent fixture verification"
+            },
+            "created_at": "2026-12-10T14:44:43.587Z"
+          }
+        ],
+        "plan": {
+          "context": "Independent fixture verification",
+          "direction": "BUY",
+          "entry": "1.12",
+          "equity_usd": "10000",
+          "evidence": "Independent fixture verification",
+          "hypothesis": "Independent fixture verification",
+          "invalidation": "Independent fixture verification",
+          "knowledge_cutoff_utc": "2026-12-09T10:31:09+00:00",
+          "management": "Review at planned levels; no automatic execution.",
+          "observation": "Independent fixture verification",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "1",
+          "session": "LONDON",
+          "setup": "Independent fixture verification",
+          "signal_reference": {
+            "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+            "status": "SMT_SOURCE_CORRECTED"
+          },
+          "snapshot_id": "f30c813d5a063a2a543bd40148fdbd32e23cca1e9d0a441e0706c8d751dfa6a0",
+          "stop": "1.119",
+          "strategy": "Independent frozen chart verification",
+          "symbol": "EURUSD",
+          "target": "1.122",
+          "timeframe": "M1",
+          "trigger": "Independent fixture verification"
+        },
+        "events": [
+          {
+            "id": "EVENT-3136442125EF",
+            "trade_id": "TD-9D9C39BAC2A3",
+            "sequence": 1,
+            "kind": "PLAN_CREATED",
+            "payload": {
+              "plan_version": 1
+            },
+            "at": "2026-12-10T14:44:43.587Z"
+          }
+        ],
+        "reviews": [],
+        "outcome": null
+      },
+      "plan_cutoff_utc": "2026-12-09T10:31:09+00:00",
+      "plan_reference": {
+        "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+        "status": "SMT_SOURCE_CORRECTED"
+      },
+      "http": 201,
+      "response": {
+        "package_id": "PKG-CCA291CA5A3B",
+        "sha256": "ed7f51d20c28e2498167947ea6a8ae321202de357a43b085a978d9dca80824ab",
+        "download_url": "/research/api/ai/packages/PKG-CCA291CA5A3B/download"
+      },
+      "write_delta": {
+        "rows": 1,
+        "zip": 1,
+        "pending": 0
+      },
+      "zip_members": {
+        "data/chart.png": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+        "data/chart_metadata.json": "6cab5e764c8106dc15fcda24666ed8016345205b5bba3df116ff5648828549cd",
+        "data/signal.json": "982abc2b0e3bd248e5757e35356bd6919fb22748f22acf61376e41ddeeb8bcc7",
+        "AI_CONTEXT.md": "f7c30198ce5bcf7a7ff4cf53a4e7becbe753f1f5416a760e101253b9155bed2e",
+        "data/trade_plan.json": "77eab86636809fb451c619fc04428c48487e1b4ca71bd6c7485101a274d37d39",
+        "data/risk_metrics.json": "c3e1d533a372c57d1936bf2eac3f33a8cf96be4125298259eecf9029c7320baf",
+        "data/timeline.jsonl": "7344c2d5756a00fa34949f620890cc41f25be31712a5e1e1d5806b4a142f4ca1",
+        "response/AI_REVIEW_TEMPLATE.json": "fc9a7d5010f8ddc2a284b1f2bd5fd99f142b5bd703139cb58c22917fb2d92391",
+        "manifest.json": "ec6564d0bb94e8a8cfcbfad396dabed41b280db9be7b64d9ac0db53c067b7c1a"
+      },
+      "manifest": {
+        "schema_version": "1.0.0",
+        "package_id": "PKG-CCA291CA5A3B",
+        "trade_decision_id": "TD-9D9C39BAC2A3",
+        "plan_version": 1,
+        "review_type": "PRE_TRADE",
+        "knowledge_cutoff_utc": "2026-12-10T14:44:43.626Z",
+        "evidence_refs": [
+          "PLAN",
+          "RISK",
+          "TIMELINE",
+          "SIGNAL",
+          "CHART_CAPTURE"
+        ],
+        "generated_at": "2026-12-10T14:44:43.628Z",
+        "source": "Local plan only; no verified historical analogs",
+        "evidence_snapshot": {
+          "policy": "SQLITE_READ_SNAPSHOT_V1",
+          "through_event_sequence": 1,
+          "components_sha256": {
+            "data/chart.png": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+            "data/chart_metadata.json": "6cab5e764c8106dc15fcda24666ed8016345205b5bba3df116ff5648828549cd",
+            "data/signal.json": "982abc2b0e3bd248e5757e35356bd6919fb22748f22acf61376e41ddeeb8bcc7",
+            "AI_CONTEXT.md": "f7c30198ce5bcf7a7ff4cf53a4e7becbe753f1f5416a760e101253b9155bed2e",
+            "data/trade_plan.json": "77eab86636809fb451c619fc04428c48487e1b4ca71bd6c7485101a274d37d39",
+            "data/risk_metrics.json": "c3e1d533a372c57d1936bf2eac3f33a8cf96be4125298259eecf9029c7320baf",
+            "data/timeline.jsonl": "7344c2d5756a00fa34949f620890cc41f25be31712a5e1e1d5806b4a142f4ca1",
+            "response/AI_REVIEW_TEMPLATE.json": "fc9a7d5010f8ddc2a284b1f2bd5fd99f142b5bd703139cb58c22917fb2d92391"
+          }
+        }
+      },
+      "png_metadata": {
+        "authority": "USER_CHART_CAPTURE",
+        "chart_context": "FROZEN",
+        "cutoff": 1796812209,
+        "cutoff_domain": "UTC",
+        "height": 1,
+        "signal_reference": {
+          "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+          "status": "SMT_CONFIRMED"
+        },
+        "signal_transition_at": 1796819400,
+        "source": "MT5",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "width": 1
+      },
+      "signals": {
+        "data/signal.json": {
+          "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+          "status": "SMT_SOURCE_CORRECTED",
+          "alert_recorded_at": 1796812209,
+          "observed_at_utc": null,
+          "knowledge_available_at_utc": null,
+          "confirmed_at": 1796819400,
+          "confirmed_at_utc": null,
+          "source_correction": {
+            "changes": [],
+            "observed_at": 1796812269,
+            "previous_status": "SMT_CONFIRMED"
+          },
+          "transitions": [
+            {
+              "status": "SMT_CANDIDATE",
+              "time": 1796819340
+            },
+            {
+              "status": "SMT_CONFIRMED",
+              "time": 1796819400
+            },
+            {
+              "status": "SMT_SOURCE_CORRECTED",
+              "time": 1796812269
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "two_revisions_equality",
+      "snapshot": {
+        "id": "2cd589f06aafe5a7eaef4445ead66fb4d14fe11e6306cee0c3ae064f98cf1c46",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5",
+        "signal_reference": {
+          "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+          "status": "SMT_CONFIRMED"
+        },
+        "cutoff": 1796812269,
+        "cutoff_domain": "UTC",
+        "width": 1,
+        "height": 1,
+        "authority": "USER_CHART_CAPTURE",
+        "signal_transition_at": 1796819400,
+        "chart_context": "FROZEN"
+      },
+      "plan_response": {
+        "id": "TD-F4DD80422900",
+        "symbol": "EURUSD",
+        "direction": "BUY",
+        "status": "PLANNED",
+        "created_at": "2026-12-10T14:44:43.676Z",
+        "updated_at": "2026-12-10T14:44:43.676Z",
+        "versions": [
+          {
+            "id": "PLAN-06007D33BA40",
+            "version": 1,
+            "plan": {
+              "context": "Independent fixture verification",
+              "direction": "BUY",
+              "entry": "1.12",
+              "equity_usd": "10000",
+              "evidence": "Independent fixture verification",
+              "hypothesis": "Independent fixture verification",
+              "invalidation": "Independent fixture verification",
+              "knowledge_cutoff_utc": "2026-12-09T10:31:09+00:00",
+              "management": "Review at planned levels; no automatic execution.",
+              "observation": "Independent fixture verification",
+              "pip_value_per_lot_usd": "10",
+              "risk_percent": "1",
+              "session": "LONDON",
+              "setup": "Independent fixture verification",
+              "signal_reference": {
+                "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+                "status": "SMT_SOURCE_CORRECTED"
+              },
+              "snapshot_id": "2cd589f06aafe5a7eaef4445ead66fb4d14fe11e6306cee0c3ae064f98cf1c46",
+              "stop": "1.119",
+              "strategy": "Independent frozen chart verification",
+              "symbol": "EURUSD",
+              "target": "1.122",
+              "timeframe": "M1",
+              "trigger": "Independent fixture verification"
+            },
+            "created_at": "2026-12-10T14:44:43.676Z"
+          }
+        ],
+        "plan": {
+          "context": "Independent fixture verification",
+          "direction": "BUY",
+          "entry": "1.12",
+          "equity_usd": "10000",
+          "evidence": "Independent fixture verification",
+          "hypothesis": "Independent fixture verification",
+          "invalidation": "Independent fixture verification",
+          "knowledge_cutoff_utc": "2026-12-09T10:31:09+00:00",
+          "management": "Review at planned levels; no automatic execution.",
+          "observation": "Independent fixture verification",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "1",
+          "session": "LONDON",
+          "setup": "Independent fixture verification",
+          "signal_reference": {
+            "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+            "status": "SMT_SOURCE_CORRECTED"
+          },
+          "snapshot_id": "2cd589f06aafe5a7eaef4445ead66fb4d14fe11e6306cee0c3ae064f98cf1c46",
+          "stop": "1.119",
+          "strategy": "Independent frozen chart verification",
+          "symbol": "EURUSD",
+          "target": "1.122",
+          "timeframe": "M1",
+          "trigger": "Independent fixture verification"
+        },
+        "events": [
+          {
+            "id": "EVENT-516C0054C35C",
+            "trade_id": "TD-F4DD80422900",
+            "sequence": 1,
+            "kind": "PLAN_CREATED",
+            "payload": {
+              "plan_version": 1
+            },
+            "at": "2026-12-10T14:44:43.676Z"
+          }
+        ],
+        "reviews": [],
+        "outcome": null
+      },
+      "plan_cutoff_utc": "2026-12-09T10:31:09+00:00",
+      "plan_reference": {
+        "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+        "status": "SMT_SOURCE_CORRECTED"
+      },
+      "http": 201,
+      "response": {
+        "package_id": "PKG-88FD7537D65A",
+        "sha256": "1bc4790b4664ef2f8522d8332420e79deb777a73f40682c2eb0209e47dc91602",
+        "download_url": "/research/api/ai/packages/PKG-88FD7537D65A/download"
+      },
+      "write_delta": {
+        "rows": 1,
+        "zip": 1,
+        "pending": 0
+      },
+      "zip_members": {
+        "data/chart.png": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+        "data/chart_metadata.json": "e425c0f1777bf9e23b68a692db1452bfa6c5cd1a97802cf1deb752e4a0fdf0a7",
+        "data/signal.json": "982abc2b0e3bd248e5757e35356bd6919fb22748f22acf61376e41ddeeb8bcc7",
+        "AI_CONTEXT.md": "e67a6e903e64363f67210ca4c3bd16e7f9d71f3ae33e96ccd89264d4237443e0",
+        "data/trade_plan.json": "bfba47714632408059ab654a43b59c5a51a5dc4b8b1396cbe27dccd37049e452",
+        "data/risk_metrics.json": "c3e1d533a372c57d1936bf2eac3f33a8cf96be4125298259eecf9029c7320baf",
+        "data/timeline.jsonl": "41a6d2cbcb432144ceb33d5e26ae791e8089c0a3f952176554710f76d77d411f",
+        "response/AI_REVIEW_TEMPLATE.json": "df0f775d329d5d189a383f13364f532005d7a4a8b521a26920ac2ba51cfa6ad4",
+        "manifest.json": "68895f96eb87024f363c79c3a71025723b0a3f67874e4fc07ea30b9b550e154c"
+      },
+      "manifest": {
+        "schema_version": "1.0.0",
+        "package_id": "PKG-88FD7537D65A",
+        "trade_decision_id": "TD-F4DD80422900",
+        "plan_version": 1,
+        "review_type": "PRE_TRADE",
+        "knowledge_cutoff_utc": "2026-12-10T14:44:43.719Z",
+        "evidence_refs": [
+          "PLAN",
+          "RISK",
+          "TIMELINE",
+          "SIGNAL",
+          "CHART_CAPTURE"
+        ],
+        "generated_at": "2026-12-10T14:44:43.720Z",
+        "source": "Local plan only; no verified historical analogs",
+        "evidence_snapshot": {
+          "policy": "SQLITE_READ_SNAPSHOT_V1",
+          "through_event_sequence": 1,
+          "components_sha256": {
+            "data/chart.png": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+            "data/chart_metadata.json": "e425c0f1777bf9e23b68a692db1452bfa6c5cd1a97802cf1deb752e4a0fdf0a7",
+            "data/signal.json": "982abc2b0e3bd248e5757e35356bd6919fb22748f22acf61376e41ddeeb8bcc7",
+            "AI_CONTEXT.md": "e67a6e903e64363f67210ca4c3bd16e7f9d71f3ae33e96ccd89264d4237443e0",
+            "data/trade_plan.json": "bfba47714632408059ab654a43b59c5a51a5dc4b8b1396cbe27dccd37049e452",
+            "data/risk_metrics.json": "c3e1d533a372c57d1936bf2eac3f33a8cf96be4125298259eecf9029c7320baf",
+            "data/timeline.jsonl": "41a6d2cbcb432144ceb33d5e26ae791e8089c0a3f952176554710f76d77d411f",
+            "response/AI_REVIEW_TEMPLATE.json": "df0f775d329d5d189a383f13364f532005d7a4a8b521a26920ac2ba51cfa6ad4"
+          }
+        }
+      },
+      "png_metadata": {
+        "authority": "USER_CHART_CAPTURE",
+        "chart_context": "FROZEN",
+        "cutoff": 1796812269,
+        "cutoff_domain": "UTC",
+        "height": 1,
+        "signal_reference": {
+          "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+          "status": "SMT_CONFIRMED"
+        },
+        "signal_transition_at": 1796819400,
+        "source": "MT5",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "width": 1
+      },
+      "signals": {
+        "data/signal.json": {
+          "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+          "status": "SMT_SOURCE_CORRECTED",
+          "alert_recorded_at": 1796812209,
+          "observed_at_utc": null,
+          "knowledge_available_at_utc": null,
+          "confirmed_at": 1796819400,
+          "confirmed_at_utc": null,
+          "source_correction": {
+            "changes": [],
+            "observed_at": 1796812269,
+            "previous_status": "SMT_CONFIRMED"
+          },
+          "transitions": [
+            {
+              "status": "SMT_CANDIDATE",
+              "time": 1796819340
+            },
+            {
+              "status": "SMT_CONFIRMED",
+              "time": 1796819400
+            },
+            {
+              "status": "SMT_SOURCE_CORRECTED",
+              "time": 1796812269
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "browser": [
+    {
+      "attached": false,
+      "session_id": "5b73abaf8fc8337930cceac2c0642c4449fa066ab5c48cd5de7bd9f7d42931d5",
+      "session_reference": {
+        "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+        "status": "SMT_CONFIRMED"
+      },
+      "last_candle": {
+        "close": 18,
+        "high": 18.2,
+        "low": 17.8,
+        "open": 18,
+        "time": 1796819340,
+        "session_utc_open": 1796812140
+      },
+      "checkpoint": {
+        "position": 9,
+        "bookmarks": [
+          9
+        ]
+      },
+      "slider": "9",
+      "replay_output": "10 / 10 2026-12-09T10:30:00.000Z",
+      "bookmark_labels": [
+        "Choose candle",
+        "2026-12-09T10:29:00.000Z"
+      ],
+      "inspector_cutoff": "Replay cutoff 9 Dec, 18:00 \u00b7 Asia/Kolkata",
+      "inspector_datetime": "2026-12-09T12:30:00.000Z",
+      "draft_cutoff": "2026-12-09T12:30:00.000Z",
+      "displayed_draft_cutoff": null,
+      "submission": {
+        "symbol": "EURUSD",
+        "direction": "BUY",
+        "strategy": "CRT / Market Structure",
+        "session": "LONDON",
+        "timeframe": "M1",
+        "context": "Independent replay review Context",
+        "observation": "Independent replay review Observation",
+        "evidence": "Independent replay review Evidence",
+        "hypothesis": "Independent replay review Hypothesis",
+        "setup": "Independent replay review Setup",
+        "trigger": "Independent replay review Trigger",
+        "invalidation": "Independent replay review Invalidation",
+        "management": "No automatic execution. Manual exit at planned levels.",
+        "entry": "1.12000",
+        "stop": "1.11900",
+        "target": "1.12200",
+        "equity_usd": "10000",
+        "risk_percent": "0.5",
+        "pip_value_per_lot_usd": "10",
+        "knowledge_cutoff_utc": "2026-12-09T12:30:00.000Z"
+      },
+      "http": 201,
+      "response": {
+        "id": "TD-14999591634B",
+        "symbol": "EURUSD",
+        "direction": "BUY",
+        "status": "PLANNED",
+        "created_at": "2026-12-10T14:44:50.537Z",
+        "updated_at": "2026-12-10T14:44:50.537Z",
+        "versions": [
+          {
+            "id": "PLAN-B3E078BB5316",
+            "version": 1,
+            "plan": {
+              "context": "Independent replay review Context",
+              "direction": "BUY",
+              "entry": "1.12000",
+              "equity_usd": "10000",
+              "evidence": "Independent replay review Evidence",
+              "hypothesis": "Independent replay review Hypothesis",
+              "invalidation": "Independent replay review Invalidation",
+              "knowledge_cutoff_utc": "2026-12-09T12:30:00.000Z",
+              "management": "No automatic execution. Manual exit at planned levels.",
+              "observation": "Independent replay review Observation",
+              "pip_value_per_lot_usd": "10",
+              "risk_percent": "0.5",
+              "session": "LONDON",
+              "setup": "Independent replay review Setup",
+              "signal_reference": null,
+              "snapshot_id": null,
+              "stop": "1.11900",
+              "strategy": "CRT / Market Structure",
+              "symbol": "EURUSD",
+              "target": "1.12200",
+              "timeframe": "M1",
+              "trigger": "Independent replay review Trigger"
+            },
+            "created_at": "2026-12-10T14:44:50.537Z"
+          }
+        ],
+        "plan": {
+          "context": "Independent replay review Context",
+          "direction": "BUY",
+          "entry": "1.12000",
+          "equity_usd": "10000",
+          "evidence": "Independent replay review Evidence",
+          "hypothesis": "Independent replay review Hypothesis",
+          "invalidation": "Independent replay review Invalidation",
+          "knowledge_cutoff_utc": "2026-12-09T12:30:00.000Z",
+          "management": "No automatic execution. Manual exit at planned levels.",
+          "observation": "Independent replay review Observation",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "0.5",
+          "session": "LONDON",
+          "setup": "Independent replay review Setup",
+          "signal_reference": null,
+          "snapshot_id": null,
+          "stop": "1.11900",
+          "strategy": "CRT / Market Structure",
+          "symbol": "EURUSD",
+          "target": "1.12200",
+          "timeframe": "M1",
+          "trigger": "Independent replay review Trigger"
+        },
+        "events": [
+          {
+            "id": "EVENT-547AA64B6EE1",
+            "trade_id": "TD-14999591634B",
+            "sequence": 1,
+            "kind": "PLAN_CREATED",
+            "payload": {
+              "plan_version": 1
+            },
+            "at": "2026-12-10T14:44:50.537Z"
+          }
+        ],
+        "reviews": [],
+        "outcome": null
+      },
+      "persisted_version": {
+        "id": "PLAN-B3E078BB5316",
+        "version": 1,
+        "plan": {
+          "context": "Independent replay review Context",
+          "direction": "BUY",
+          "entry": "1.12000",
+          "equity_usd": "10000",
+          "evidence": "Independent replay review Evidence",
+          "hypothesis": "Independent replay review Hypothesis",
+          "invalidation": "Independent replay review Invalidation",
+          "knowledge_cutoff_utc": "2026-12-09T12:30:00.000Z",
+          "management": "No automatic execution. Manual exit at planned levels.",
+          "observation": "Independent replay review Observation",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "0.5",
+          "session": "LONDON",
+          "setup": "Independent replay review Setup",
+          "signal_reference": null,
+          "snapshot_id": null,
+          "stop": "1.11900",
+          "strategy": "CRT / Market Structure",
+          "symbol": "EURUSD",
+          "target": "1.12200",
+          "timeframe": "M1",
+          "trigger": "Independent replay review Trigger"
+        },
+        "created_at": "2026-12-10T14:44:50.537Z"
+      }
+    },
+    {
+      "attached": true,
+      "session_id": "5b73abaf8fc8337930cceac2c0642c4449fa066ab5c48cd5de7bd9f7d42931d5",
+      "session_reference": {
+        "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+        "status": "SMT_CONFIRMED"
+      },
+      "last_candle": {
+        "close": 18,
+        "high": 18.2,
+        "low": 17.8,
+        "open": 18,
+        "time": 1796819340,
+        "session_utc_open": 1796812140
+      },
+      "checkpoint": {
+        "position": 9,
+        "bookmarks": [
+          9
+        ]
+      },
+      "slider": "9",
+      "replay_output": "10 / 10 2026-12-09T10:30:00.000Z",
+      "bookmark_labels": [
+        "Choose candle",
+        "2026-12-09T10:29:00.000Z"
+      ],
+      "inspector_cutoff": "Replay cutoff 9 Dec, 18:00 \u00b7 Asia/Kolkata",
+      "inspector_datetime": "2026-12-09T12:30:00.000Z",
+      "chart_submission": {
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5",
+        "cutoff": 1796812200,
+        "chart_cutoff_native": 1796819400
+      },
+      "reopened_snapshot": {
+        "id": "25c19049248348971a81a912bc904ef0faac57f7da6b3edf32e8a5a0f02b4c56",
+        "authority": "USER_CHART_CAPTURE",
+        "chart_cutoff_native": 1796819400,
+        "cutoff": 1796812200,
+        "cutoff_domain": "UTC",
+        "height": 520,
+        "signal_reference": null,
+        "source": "MT5",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "width": 1266
+      },
+      "chart_png_sha256": "d30fbca2299c6bf1f370d7f6a4d16690313b26cd694aa79964926c710cd5d74e",
+      "draft_cutoff": "2026-12-09T12:30:00.000Z",
+      "displayed_draft_cutoff": null,
+      "submission": {
+        "symbol": "EURUSD",
+        "direction": "BUY",
+        "strategy": "CRT / Market Structure",
+        "session": "LONDON",
+        "timeframe": "M1",
+        "context": "Independent replay review Context",
+        "observation": "Independent replay review Observation",
+        "evidence": "Independent replay review Evidence",
+        "hypothesis": "Independent replay review Hypothesis",
+        "setup": "Independent replay review Setup",
+        "trigger": "Independent replay review Trigger",
+        "invalidation": "Independent replay review Invalidation",
+        "management": "No automatic execution. Manual exit at planned levels.",
+        "entry": "1.12000",
+        "stop": "1.11900",
+        "target": "1.12200",
+        "equity_usd": "10000",
+        "risk_percent": "0.5",
+        "pip_value_per_lot_usd": "10",
+        "snapshot_id": "25c19049248348971a81a912bc904ef0faac57f7da6b3edf32e8a5a0f02b4c56",
+        "knowledge_cutoff_utc": "2026-12-09T12:30:00.000Z"
+      },
+      "http": 201,
+      "response": {
+        "id": "TD-6963CF9A5AB2",
+        "symbol": "EURUSD",
+        "direction": "BUY",
+        "status": "PLANNED",
+        "created_at": "2026-12-10T14:44:54.154Z",
+        "updated_at": "2026-12-10T14:44:54.154Z",
+        "versions": [
+          {
+            "id": "PLAN-0B0CC3EA2539",
+            "version": 1,
+            "plan": {
+              "context": "Independent replay review Context",
+              "direction": "BUY",
+              "entry": "1.12000",
+              "equity_usd": "10000",
+              "evidence": "Independent replay review Evidence",
+              "hypothesis": "Independent replay review Hypothesis",
+              "invalidation": "Independent replay review Invalidation",
+              "knowledge_cutoff_utc": "2026-12-09T12:30:00.000Z",
+              "management": "No automatic execution. Manual exit at planned levels.",
+              "observation": "Independent replay review Observation",
+              "pip_value_per_lot_usd": "10",
+              "risk_percent": "0.5",
+              "session": "LONDON",
+              "setup": "Independent replay review Setup",
+              "signal_reference": null,
+              "snapshot_id": "25c19049248348971a81a912bc904ef0faac57f7da6b3edf32e8a5a0f02b4c56",
+              "stop": "1.11900",
+              "strategy": "CRT / Market Structure",
+              "symbol": "EURUSD",
+              "target": "1.12200",
+              "timeframe": "M1",
+              "trigger": "Independent replay review Trigger"
+            },
+            "created_at": "2026-12-10T14:44:54.154Z"
+          }
+        ],
+        "plan": {
+          "context": "Independent replay review Context",
+          "direction": "BUY",
+          "entry": "1.12000",
+          "equity_usd": "10000",
+          "evidence": "Independent replay review Evidence",
+          "hypothesis": "Independent replay review Hypothesis",
+          "invalidation": "Independent replay review Invalidation",
+          "knowledge_cutoff_utc": "2026-12-09T12:30:00.000Z",
+          "management": "No automatic execution. Manual exit at planned levels.",
+          "observation": "Independent replay review Observation",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "0.5",
+          "session": "LONDON",
+          "setup": "Independent replay review Setup",
+          "signal_reference": null,
+          "snapshot_id": "25c19049248348971a81a912bc904ef0faac57f7da6b3edf32e8a5a0f02b4c56",
+          "stop": "1.11900",
+          "strategy": "CRT / Market Structure",
+          "symbol": "EURUSD",
+          "target": "1.12200",
+          "timeframe": "M1",
+          "trigger": "Independent replay review Trigger"
+        },
+        "events": [
+          {
+            "id": "EVENT-B0A77E0D6058",
+            "trade_id": "TD-6963CF9A5AB2",
+            "sequence": 1,
+            "kind": "PLAN_CREATED",
+            "payload": {
+              "plan_version": 1
+            },
+            "at": "2026-12-10T14:44:54.154Z"
+          }
+        ],
+        "reviews": [],
+        "outcome": null
+      },
+      "persisted_version": {
+        "id": "PLAN-0B0CC3EA2539",
+        "version": 1,
+        "plan": {
+          "context": "Independent replay review Context",
+          "direction": "BUY",
+          "entry": "1.12000",
+          "equity_usd": "10000",
+          "evidence": "Independent replay review Evidence",
+          "hypothesis": "Independent replay review Hypothesis",
+          "invalidation": "Independent replay review Invalidation",
+          "knowledge_cutoff_utc": "2026-12-09T12:30:00.000Z",
+          "management": "No automatic execution. Manual exit at planned levels.",
+          "observation": "Independent replay review Observation",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "0.5",
+          "session": "LONDON",
+          "setup": "Independent replay review Setup",
+          "signal_reference": null,
+          "snapshot_id": "25c19049248348971a81a912bc904ef0faac57f7da6b3edf32e8a5a0f02b4c56",
+          "stop": "1.11900",
+          "strategy": "CRT / Market Structure",
+          "symbol": "EURUSD",
+          "target": "1.12200",
+          "timeframe": "M1",
+          "trigger": "Independent replay review Trigger"
+        },
+        "created_at": "2026-12-10T14:44:54.154Z"
+      }
+    }
+  ]
+}
