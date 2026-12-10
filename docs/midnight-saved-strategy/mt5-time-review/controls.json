@@ -1,0 +1,232 @@
+{
+  "fixture": {
+    "implementation": "97f8b2385924b564fe6969dec0114e52c8842d5b",
+    "dataset": "fixture",
+    "quote_manifest_sha256": "ab8e3e661dc87d7543bd527bb3ba6b2be20f01e04240c6e2d9f6e41e6ac09569",
+    "link": "/?midnight=GBPUSD/2026-06-08/strict&case=46784a119dd5b99fd057&at=1780899120&run=0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b&strategy=ST-ae799cc9bcbd42b59cb60d7afdfdcc8d&version=1&strategy_run=2f095be0fcb5315fa94e597836a5964804ebc37d88d3cb5d97ef1e44f28eec9f",
+    "pin": {
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "id": "0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b",
+      "normalized_sha256": "8bcc15a2050505e1714de0c27eff736bc1e4ade0fbbee3ab23d16cf2e370ef4f",
+      "quote_manifest_sha256": "ab8e3e661dc87d7543bd527bb3ba6b2be20f01e04240c6e2d9f6e41e6ac09569",
+      "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+      "version": 2
+    },
+    "first": {
+      "status": 200,
+      "response_sha256": "af15d298471962ac44c95b93269bd3e03a8e79af5fb3cc00de4ec67d82fe0e61",
+      "run_id": "2f095be0fcb5315fa94e597836a5964804ebc37d88d3cb5d97ef1e44f28eec9f",
+      "cutoff": 1780899120,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "case_id": "46784a119dd5b99fd057",
+      "case_sha256": "c09d92d84eacca48becb88ab19c174f12d734a1b32113d755efc1c09724a39d7",
+      "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+      "candles": 44,
+      "candles_sha256": "9029b64df036026d1ed59601ef4b173d4a274ec673e3cd0ea4baed34b9b94f56"
+    },
+    "trade_id": "TD-0AEA187C7FB7",
+    "before_reads": {
+      "trades": 1,
+      "journal_entries": 0,
+      "plan_paper_events": 0,
+      "midnight_operator_decisions": 0,
+      "strategy_midnight_runs": 2
+    },
+    "noisy": {
+      "status": 200,
+      "response_sha256": "af15d298471962ac44c95b93269bd3e03a8e79af5fb3cc00de4ec67d82fe0e61",
+      "run_id": "2f095be0fcb5315fa94e597836a5964804ebc37d88d3cb5d97ef1e44f28eec9f",
+      "cutoff": 1780899120,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "case_id": "46784a119dd5b99fd057",
+      "case_sha256": "c09d92d84eacca48becb88ab19c174f12d734a1b32113d755efc1c09724a39d7",
+      "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+      "candles": 44,
+      "candles_sha256": "9029b64df036026d1ed59601ef4b173d4a274ec673e3cd0ea4baed34b9b94f56"
+    },
+    "default_B_sha256": "3b49aa74e361f40c6013e37639a6203ffa503f755aa28a72b95869bfaad31bca",
+    "after_restart": {
+      "status": 200,
+      "response_sha256": "af15d298471962ac44c95b93269bd3e03a8e79af5fb3cc00de4ec67d82fe0e61",
+      "run_id": "2f095be0fcb5315fa94e597836a5964804ebc37d88d3cb5d97ef1e44f28eec9f",
+      "cutoff": 1780899120,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "case_id": "46784a119dd5b99fd057",
+      "case_sha256": "c09d92d84eacca48becb88ab19c174f12d734a1b32113d755efc1c09724a39d7",
+      "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+      "candles": 44,
+      "candles_sha256": "9029b64df036026d1ed59601ef4b173d4a274ec673e3cd0ea4baed34b9b94f56"
+    },
+    "from_plan": {
+      "status": 200,
+      "response_sha256": "af15d298471962ac44c95b93269bd3e03a8e79af5fb3cc00de4ec67d82fe0e61",
+      "run_id": "2f095be0fcb5315fa94e597836a5964804ebc37d88d3cb5d97ef1e44f28eec9f",
+      "cutoff": 1780899120,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "case_id": "46784a119dd5b99fd057",
+      "case_sha256": "c09d92d84eacca48becb88ab19c174f12d734a1b32113d755efc1c09724a39d7",
+      "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+      "candles": 44,
+      "candles_sha256": "9029b64df036026d1ed59601ef4b173d4a274ec673e3cd0ea4baed34b9b94f56"
+    },
+    "absent_pin": {
+      "calendar_sha256": null,
+      "id": "d2489b1ac8e7ce88a1dfae9acb9c85c8cb55e2ad280d58e0b049d1cf43081bdd",
+      "normalized_sha256": null,
+      "quote_manifest_sha256": "ab8e3e661dc87d7543bd527bb3ba6b2be20f01e04240c6e2d9f6e41e6ac09569",
+      "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+      "version": 2
+    },
+    "changed": {
+      "status": 409,
+      "response_sha256": "1da977363c65427f2fbb506b5f4d58c9d07856286a4b3ab5ebba12330754a32f",
+      "detail": "Pinned Midnight inputs unavailable: Pinned calendar b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56 is unavailable or has changed"
+    },
+    "missing": {
+      "status": 409,
+      "response_sha256": "1da977363c65427f2fbb506b5f4d58c9d07856286a4b3ab5ebba12330754a32f",
+      "detail": "Pinned Midnight inputs unavailable: Pinned calendar b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56 is unavailable or has changed"
+    },
+    "after_reads": {
+      "trades": 1,
+      "journal_entries": 0,
+      "plan_paper_events": 0,
+      "midnight_operator_decisions": 0,
+      "strategy_midnight_runs": 2
+    }
+  },
+  "historical": {
+    "implementation": "97f8b2385924b564fe6969dec0114e52c8842d5b",
+    "dataset": "historical",
+    "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+    "link": "/?midnight=GBPUSD/2026-06-08/strict&case=9943bf8fd1e2e68f4cf1&at=1780900560&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-cc58f2db00b94501b7ff89e0337138f0&version=1&strategy_run=d60a34619bd0e9846e83539d5384efbf0d6eefb16b43b97fd174e532e941759f",
+    "pin": {
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+      "normalized_sha256": "8bcc15a2050505e1714de0c27eff736bc1e4ade0fbbee3ab23d16cf2e370ef4f",
+      "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+      "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+      "version": 2
+    },
+    "first": {
+      "status": 200,
+      "response_sha256": "47dce792bf740062a8e74c8f31e969d4f12df7b854527e0af6283a18ed0f6f87",
+      "run_id": "d60a34619bd0e9846e83539d5384efbf0d6eefb16b43b97fd174e532e941759f",
+      "cutoff": 1780900560,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "case_id": "9943bf8fd1e2e68f4cf1",
+      "case_sha256": "0089a4239e411bba41fbfa576cec8c68b26feacf3eab9acd2961286d7a4a9f98",
+      "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+      "candles": 52,
+      "candles_sha256": "7159277ca457b2e4a0dd0a96f3a34f576ea9d534c3b3fcdfdd0d7c84bcc7f0de"
+    },
+    "rejected_plan": {
+      "status": 409,
+      "risk_points": 44,
+      "reward_points": 18
+    },
+    "before_reads": {
+      "trades": 0,
+      "journal_entries": 0,
+      "plan_paper_events": 0,
+      "midnight_operator_decisions": 0,
+      "strategy_midnight_runs": 2
+    },
+    "noisy": {
+      "status": 200,
+      "response_sha256": "47dce792bf740062a8e74c8f31e969d4f12df7b854527e0af6283a18ed0f6f87",
+      "run_id": "d60a34619bd0e9846e83539d5384efbf0d6eefb16b43b97fd174e532e941759f",
+      "cutoff": 1780900560,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "case_id": "9943bf8fd1e2e68f4cf1",
+      "case_sha256": "0089a4239e411bba41fbfa576cec8c68b26feacf3eab9acd2961286d7a4a9f98",
+      "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+      "candles": 52,
+      "candles_sha256": "7159277ca457b2e4a0dd0a96f3a34f576ea9d534c3b3fcdfdd0d7c84bcc7f0de"
+    },
+    "default_B_sha256": "3b49aa74e361f40c6013e37639a6203ffa503f755aa28a72b95869bfaad31bca",
+    "after_restart": {
+      "status": 200,
+      "response_sha256": "47dce792bf740062a8e74c8f31e969d4f12df7b854527e0af6283a18ed0f6f87",
+      "run_id": "d60a34619bd0e9846e83539d5384efbf0d6eefb16b43b97fd174e532e941759f",
+      "cutoff": 1780900560,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "case_id": "9943bf8fd1e2e68f4cf1",
+      "case_sha256": "0089a4239e411bba41fbfa576cec8c68b26feacf3eab9acd2961286d7a4a9f98",
+      "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+      "candles": 52,
+      "candles_sha256": "7159277ca457b2e4a0dd0a96f3a34f576ea9d534c3b3fcdfdd0d7c84bcc7f0de"
+    },
+    "absent_pin": {
+      "calendar_sha256": null,
+      "id": "5abc47b7762faedfd6684fb9dd1dc106ab1e84847c080565f76dafd546e0dd2f",
+      "normalized_sha256": null,
+      "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+      "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+      "version": 2
+    },
+    "changed": {
+      "status": 409,
+      "response_sha256": "1da977363c65427f2fbb506b5f4d58c9d07856286a4b3ab5ebba12330754a32f",
+      "detail": "Pinned Midnight inputs unavailable: Pinned calendar b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56 is unavailable or has changed"
+    },
+    "missing": {
+      "status": 409,
+      "response_sha256": "1da977363c65427f2fbb506b5f4d58c9d07856286a4b3ab5ebba12330754a32f",
+      "detail": "Pinned Midnight inputs unavailable: Pinned calendar b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56 is unavailable or has changed"
+    },
+    "after_reads": {
+      "trades": 0,
+      "journal_entries": 0,
+      "plan_paper_events": 0,
+      "midnight_operator_decisions": 0,
+      "strategy_midnight_runs": 2
+    }
+  },
+  "paging": {
+    "browser-history": {
+      "strategy": "ST-7cd2b0ab3c7d4a8f939b0c508aea93ba",
+      "version": 1,
+      "run_id": "1d5924d739e077091343c6b0002843f236e0c8fd6cc69b94d58b30b6fe16521e",
+      "pair": "GBPUSD",
+      "ny_session": "2026-06-08",
+      "case": "9943bf8fd1e2e68f4cf1",
+      "cutoff": 1780900560,
+      "page_counts": [
+        50,
+        50,
+        1
+      ],
+      "ids_exactly_once": true,
+      "replay": "/?midnight=GBPUSD/2026-06-08/strict&case=9943bf8fd1e2e68f4cf1&at=1780900560&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-7cd2b0ab3c7d4a8f939b0c508aea93ba&version=1&strategy_run=1d5924d739e077091343c6b0002843f236e0c8fd6cc69b94d58b30b6fe16521e",
+      "write_requests": []
+    },
+    "history-race": {
+      "recovered_page": 2,
+      "late_responses": [
+        "older page",
+        "first page",
+        "open existing run",
+        "reevaluate existing cached run"
+      ],
+      "current_version": 2,
+      "current_items": 0
+    },
+    "writes": {
+      "after_browsing": {
+        "journal_entries": 0,
+        "midnight_operator_decisions": 0,
+        "plan_paper_events": 0,
+        "strategy_midnight_runs": 101,
+        "trades": 0
+      },
+      "before_browsing": {
+        "journal_entries": 0,
+        "midnight_operator_decisions": 0,
+        "plan_paper_events": 0,
+        "strategy_midnight_runs": 101,
+        "trades": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "fixture": true,
+  "reviewed_sha": "2fecf9ea89387b6cd7d704557212fb00baf1f310",
+  "implementation": "97f8b2385924b564fe6969dec0114e52c8842d5b",
+  "server": "MetaQuotes-Demo",
+  "before_http_200": [
+    {
+      "source": "MT5",
+      "synthetic": false,
+      "symbol": "GBPUSD",
+      "bid": 1.23,
+      "ask": 1.24,
+      "as_of": "2026-10-25T01:30:00.123000+00:00",
+      "stale": false
+    },
+    {
+      "source": "MT5",
+      "synthetic": false,
+      "symbol": "GBPUSD",
+      "bid": 1.23,
+      "ask": 1.24,
+      "as_of": "2026-03-29T01:30:00.123000+00:00",
+      "stale": false
+    }
+  ],
+  "after": [
+    {
+      "label": "2026-10-25T03:30:00.123",
+      "receipt": "2026-10-25T01:30:00.123Z",
+      "raw_milliseconds": 1792899000123,
+      "status": 503,
+      "body": {
+        "detail": "AMBIGUOUS_MT5_BROKER_TIME: 2026-10-25T03:30:00.123000 Europe/Helsinki; quote unavailable until an unambiguous tick arrives"
+      }
+    },
+    {
+      "label": "2026-03-29T03:30:00.123",
+      "receipt": "2026-03-29T01:30:00.123Z",
+      "raw_milliseconds": 1774755000123,
+      "status": 503,
+      "body": {
+        "detail": "NONEXISTENT_MT5_BROKER_TIME: 2026-03-29T03:30:00.123000 Europe/Helsinki; quote unavailable until an unambiguous tick arrives"
+      }
+    }
+  ]
+}

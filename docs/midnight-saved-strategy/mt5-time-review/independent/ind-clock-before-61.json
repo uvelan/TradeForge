@@ -1,0 +1,924 @@
+{
+  "archive": {
+    "authority": "VERIFIED_SAVED_DATASET",
+    "confirmed_at": 1718097000,
+    "replay_payload_sha256": "91098d75a25efcd801b5c3618475bf13d0bec5f03ecf853cad21922c5e94caf5"
+  },
+  "label": "controlled fixtures; no terminal, orders or persistent app data",
+  "legacy": {
+    "original_preserved": true,
+    "read": {
+      "alert_recorded_at": 1796812209,
+      "confirmed_at": 1796819400,
+      "direction": "bearish",
+      "event_key": "fixture-historical-key",
+      "leader": "primary",
+      "pivot_fields": {
+        "comparison": "high",
+        "primary": "high"
+      },
+      "relationship": "POSITIVE",
+      "status": "SMT_CONFIRMED",
+      "version": 2
+    }
+  },
+  "midnight": [
+    {
+      "case": "overlap",
+      "cropped": {
+        "last": null,
+        "warnings": [
+          "HISTORY_UNAVAILABLE",
+          "MISSING_NEW_YORK_MIDNIGHT_CANDLE"
+        ]
+      },
+      "cutoff": 1796793300,
+      "date": "2026-12-09",
+      "expected_close": 1796793060,
+      "full": {
+        "last": {
+          "available_at": 1796793060,
+          "reference_start": 1796799600,
+          "status": "confirmed",
+          "time": 1796800200,
+          "value": 1.41329
+        },
+        "warnings": []
+      },
+      "reads": [],
+      "source": 1796799600
+    },
+    {
+      "case": "deferred",
+      "cropped": {
+        "last": null,
+        "warnings": [
+          "HISTORY_UNAVAILABLE",
+          "MISSING_NEW_YORK_MIDNIGHT_CANDLE"
+        ]
+      },
+      "cutoff": 1796793300,
+      "date": "2026-12-09",
+      "expected_close": 1796793060,
+      "full": {
+        "last": null,
+        "warnings": [
+          "HISTORY_UNAVAILABLE",
+          "MISSING_NEW_YORK_MIDNIGHT_CANDLE"
+        ]
+      },
+      "reads": [],
+      "source": 1796799600
+    },
+    {
+      "case": "wrong_basis",
+      "cropped": {
+        "last": null,
+        "warnings": [
+          "HISTORY_UNAVAILABLE",
+          "MISSING_NEW_YORK_MIDNIGHT_CANDLE"
+        ]
+      },
+      "cutoff": 1796793300,
+      "date": "2026-12-09",
+      "expected_close": 1796793060,
+      "full": {
+        "last": {
+          "available_at": 1796793060,
+          "reference_start": 1796799600,
+          "status": "confirmed",
+          "time": 1796800200,
+          "value": 1.41329
+        },
+        "warnings": []
+      },
+      "reads": [],
+      "source": 1796799600
+    },
+    {
+      "case": "absent",
+      "cropped": {
+        "last": null,
+        "warnings": [
+          "HISTORY_UNAVAILABLE",
+          "MISSING_NEW_YORK_MIDNIGHT_CANDLE"
+        ]
+      },
+      "cutoff": 1796793300,
+      "date": "2026-12-09",
+      "expected_close": 1796793060,
+      "full": {
+        "last": {
+          "available_at": 1796793060,
+          "reference_start": 1796799600,
+          "status": "confirmed",
+          "time": 1796800200,
+          "value": 1.41329
+        },
+        "warnings": []
+      },
+      "reads": [],
+      "source": 1796799600
+    },
+    {
+      "case": "early",
+      "cropped": {
+        "last": null,
+        "warnings": []
+      },
+      "cutoff": 1796792459,
+      "date": "2026-12-09",
+      "expected_close": 1796793060,
+      "full": {
+        "last": null,
+        "warnings": []
+      },
+      "reads": [],
+      "source": 1796799600
+    },
+    {
+      "case": "opening_close",
+      "cropped": {
+        "last": {
+          "available_at": 1796792460,
+          "reference_start": 1796799600,
+          "status": "confirmed",
+          "time": 1796799600,
+          "value": 1.41329
+        },
+        "warnings": []
+      },
+      "cutoff": 1796792460,
+      "date": "2026-12-09",
+      "expected_close": 1796793060,
+      "full": {
+        "last": {
+          "available_at": 1796792460,
+          "reference_start": 1796799600,
+          "status": "confirmed",
+          "time": 1796799600,
+          "value": 1.41329
+        },
+        "warnings": []
+      },
+      "reads": [],
+      "source": 1796799600
+    },
+    {
+      "case": "overlap",
+      "cropped": {
+        "last": null,
+        "warnings": [
+          "HISTORY_UNAVAILABLE",
+          "MISSING_NEW_YORK_MIDNIGHT_CANDLE"
+        ]
+      },
+      "cutoff": 1773893700,
+      "date": "2026-03-19",
+      "expected_close": 1773893460,
+      "full": {
+        "last": {
+          "available_at": 1773893460,
+          "reference_start": 1773900000,
+          "status": "confirmed",
+          "time": 1773900600,
+          "value": 1.41329
+        },
+        "warnings": []
+      },
+      "reads": [],
+      "source": 1773900000
+    },
+    {
+      "case": "deferred",
+      "cropped": {
+        "last": null,
+        "warnings": [
+          "HISTORY_UNAVAILABLE",
+          "MISSING_NEW_YORK_MIDNIGHT_CANDLE"
+        ]
+      },
+      "cutoff": 1773893700,
+      "date": "2026-03-19",
+      "expected_close": 1773893460,
+      "full": {
+        "last": null,
+        "warnings": [
+          "HISTORY_UNAVAILABLE",
+          "MISSING_NEW_YORK_MIDNIGHT_CANDLE"
+        ]
+      },
+      "reads": [],
+      "source": 1773900000
+    },
+    {
+      "case": "wrong_basis",
+      "cropped": {
+        "last": null,
+        "warnings": [
+          "HISTORY_UNAVAILABLE",
+          "MISSING_NEW_YORK_MIDNIGHT_CANDLE"
+        ]
+      },
+      "cutoff": 1773893700,
+      "date": "2026-03-19",
+      "expected_close": 1773893460,
+      "full": {
+        "last": {
+          "available_at": 1773893460,
+          "reference_start": 1773900000,
+          "status": "confirmed",
+          "time": 1773900600,
+          "value": 1.41329
+        },
+        "warnings": []
+      },
+      "reads": [],
+      "source": 1773900000
+    },
+    {
+      "case": "absent",
+      "cropped": {
+        "last": null,
+        "warnings": [
+          "HISTORY_UNAVAILABLE",
+          "MISSING_NEW_YORK_MIDNIGHT_CANDLE"
+        ]
+      },
+      "cutoff": 1773893700,
+      "date": "2026-03-19",
+      "expected_close": 1773893460,
+      "full": {
+        "last": {
+          "available_at": 1773893460,
+          "reference_start": 1773900000,
+          "status": "confirmed",
+          "time": 1773900600,
+          "value": 1.41329
+        },
+        "warnings": []
+      },
+      "reads": [],
+      "source": 1773900000
+    },
+    {
+      "case": "early",
+      "cropped": {
+        "last": null,
+        "warnings": []
+      },
+      "cutoff": 1773892859,
+      "date": "2026-03-19",
+      "expected_close": 1773893460,
+      "full": {
+        "last": null,
+        "warnings": []
+      },
+      "reads": [],
+      "source": 1773900000
+    },
+    {
+      "case": "opening_close",
+      "cropped": {
+        "last": {
+          "available_at": 1773892860,
+          "reference_start": 1773900000,
+          "status": "confirmed",
+          "time": 1773900000,
+          "value": 1.41329
+        },
+        "warnings": []
+      },
+      "cutoff": 1773892860,
+      "date": "2026-03-19",
+      "expected_close": 1773893460,
+      "full": {
+        "last": {
+          "available_at": 1773892860,
+          "reference_start": 1773900000,
+          "status": "confirmed",
+          "time": 1773900000,
+          "value": 1.41329
+        },
+        "warnings": []
+      },
+      "reads": [],
+      "source": 1773900000
+    },
+    {
+      "case": "overlap",
+      "cropped": {
+        "last": null,
+        "warnings": [
+          "HISTORY_UNAVAILABLE",
+          "MISSING_NEW_YORK_MIDNIGHT_CANDLE"
+        ]
+      },
+      "cutoff": 1793247300,
+      "date": "2026-10-29",
+      "expected_close": 1793247060,
+      "full": {
+        "last": {
+          "available_at": 1793247060,
+          "reference_start": 1793253600,
+          "status": "confirmed",
+          "time": 1793254200,
+          "value": 1.41329
+        },
+        "warnings": []
+      },
+      "reads": [],
+      "source": 1793253600
+    },
+    {
+      "case": "deferred",
+      "cropped": {
+        "last": null,
+        "warnings": [
+          "HISTORY_UNAVAILABLE",
+          "MISSING_NEW_YORK_MIDNIGHT_CANDLE"
+        ]
+      },
+      "cutoff": 1793247300,
+      "date": "2026-10-29",
+      "expected_close": 1793247060,
+      "full": {
+        "last": null,
+        "warnings": [
+          "HISTORY_UNAVAILABLE",
+          "MISSING_NEW_YORK_MIDNIGHT_CANDLE"
+        ]
+      },
+      "reads": [],
+      "source": 1793253600
+    },
+    {
+      "case": "wrong_basis",
+      "cropped": {
+        "last": null,
+        "warnings": [
+          "HISTORY_UNAVAILABLE",
+          "MISSING_NEW_YORK_MIDNIGHT_CANDLE"
+        ]
+      },
+      "cutoff": 1793247300,
+      "date": "2026-10-29",
+      "expected_close": 1793247060,
+      "full": {
+        "last": {
+          "available_at": 1793247060,
+          "reference_start": 1793253600,
+          "status": "confirmed",
+          "time": 1793254200,
+          "value": 1.41329
+        },
+        "warnings": []
+      },
+      "reads": [],
+      "source": 1793253600
+    },
+    {
+      "case": "absent",
+      "cropped": {
+        "last": null,
+        "warnings": [
+          "HISTORY_UNAVAILABLE",
+          "MISSING_NEW_YORK_MIDNIGHT_CANDLE"
+        ]
+      },
+      "cutoff": 1793247300,
+      "date": "2026-10-29",
+      "expected_close": 1793247060,
+      "full": {
+        "last": {
+          "available_at": 1793247060,
+          "reference_start": 1793253600,
+          "status": "confirmed",
+          "time": 1793254200,
+          "value": 1.41329
+        },
+        "warnings": []
+      },
+      "reads": [],
+      "source": 1793253600
+    },
+    {
+      "case": "early",
+      "cropped": {
+        "last": null,
+        "warnings": []
+      },
+      "cutoff": 1793246459,
+      "date": "2026-10-29",
+      "expected_close": 1793247060,
+      "full": {
+        "last": null,
+        "warnings": []
+      },
+      "reads": [],
+      "source": 1793253600
+    },
+    {
+      "case": "opening_close",
+      "cropped": {
+        "last": {
+          "available_at": 1793246460,
+          "reference_start": 1793253600,
+          "status": "confirmed",
+          "time": 1793253600,
+          "value": 1.41329
+        },
+        "warnings": []
+      },
+      "cutoff": 1793246460,
+      "date": "2026-10-29",
+      "expected_close": 1793247060,
+      "full": {
+        "last": {
+          "available_at": 1793246460,
+          "reference_start": 1793253600,
+          "status": "confirmed",
+          "time": 1793253600,
+          "value": 1.41329
+        },
+        "warnings": []
+      },
+      "reads": [],
+      "source": 1793253600
+    }
+  ],
+  "quotes": [
+    {
+      "label": "2026-10-25T03:30:00.421",
+      "monitor": "No current New York weekday session",
+      "out": {
+        "as_of": "2026-10-25T01:30:00.421000+00:00",
+        "ask": 1.4011,
+        "bid": 1.40102,
+        "source": "MT5",
+        "stale": false,
+        "symbol": "EURUSD",
+        "synthetic": false
+      },
+      "receipt": "2026-10-25T01:30:00.421",
+      "route": {
+        "body": {
+          "as_of": "2026-10-25T01:30:00.421000+00:00",
+          "ask": 1.4011,
+          "bid": 1.40102,
+          "source": "MT5",
+          "stale": false,
+          "symbol": "EURUSD",
+          "synthetic": false
+        },
+        "status": 200
+      },
+      "server": "MetaQuotes-Demo",
+      "shift": 0
+    },
+    {
+      "label": "2026-03-29T03:30:00.093",
+      "monitor": "No current New York weekday session",
+      "out": {
+        "as_of": "2026-03-29T01:30:00.093000+00:00",
+        "ask": 1.4011,
+        "bid": 1.40102,
+        "source": "MT5",
+        "stale": false,
+        "symbol": "EURUSD",
+        "synthetic": false
+      },
+      "receipt": "2026-03-29T01:30:00.093",
+      "route": {
+        "body": {
+          "as_of": "2026-03-29T01:30:00.093000+00:00",
+          "ask": 1.4011,
+          "bid": 1.40102,
+          "source": "MT5",
+          "stale": false,
+          "symbol": "EURUSD",
+          "synthetic": false
+        },
+        "status": 200
+      },
+      "server": "MetaQuotes-Demo",
+      "shift": 0
+    },
+    {
+      "label": "2026-12-09T12:30:00.591",
+      "out": {
+        "as_of": "2026-12-09T10:30:00.591000+00:00",
+        "ask": 1.4011,
+        "bid": 1.40102,
+        "source": "MT5",
+        "stale": false,
+        "symbol": "EURUSD",
+        "synthetic": false
+      },
+      "receipt": "2026-12-09T10:30:00.591",
+      "route": {
+        "body": {
+          "as_of": "2026-12-09T10:30:00.591000+00:00",
+          "ask": 1.4011,
+          "bid": 1.40102,
+          "source": "MT5",
+          "stale": false,
+          "symbol": "EURUSD",
+          "synthetic": false
+        },
+        "status": 200
+      },
+      "server": "MetaQuotes-Demo",
+      "shift": 0
+    },
+    {
+      "label": "2026-12-09T12:30:00.591",
+      "out": {
+        "as_of": "2026-12-09T10:30:00.591000+00:00",
+        "ask": 1.4011,
+        "bid": 1.40102,
+        "source": "MT5",
+        "stale": false,
+        "symbol": "EURUSD",
+        "synthetic": false
+      },
+      "receipt": "2026-12-09T10:30:00.591",
+      "route": {
+        "body": {
+          "as_of": "2026-12-09T10:30:00.591000+00:00",
+          "ask": 1.4011,
+          "bid": 1.40102,
+          "source": "MT5",
+          "stale": false,
+          "symbol": "EURUSD",
+          "synthetic": false
+        },
+        "status": 200
+      },
+      "server": "MetaQuotes-Demo",
+      "shift": 30
+    },
+    {
+      "label": "2026-12-09T12:30:00.591",
+      "out": {
+        "as_of": "2026-12-09T10:30:00.591000+00:00",
+        "ask": 1.4011,
+        "bid": 1.40102,
+        "source": "MT5",
+        "stale": true,
+        "symbol": "EURUSD",
+        "synthetic": false
+      },
+      "receipt": "2026-12-09T10:30:00.591",
+      "route": {
+        "body": {
+          "as_of": "2026-12-09T10:30:00.591000+00:00",
+          "ask": 1.4011,
+          "bid": 1.40102,
+          "source": "MT5",
+          "stale": true,
+          "symbol": "EURUSD",
+          "synthetic": false
+        },
+        "status": 200
+      },
+      "server": "MetaQuotes-Demo",
+      "shift": 30.001
+    },
+    {
+      "label": "2026-12-09T12:30:00.591",
+      "out": {
+        "as_of": "2026-12-09T10:30:00.591000+00:00",
+        "ask": 1.4011,
+        "bid": 1.40102,
+        "source": "MT5",
+        "stale": false,
+        "symbol": "EURUSD",
+        "synthetic": false
+      },
+      "receipt": "2026-12-09T10:30:00.591",
+      "route": {
+        "body": {
+          "as_of": "2026-12-09T10:30:00.591000+00:00",
+          "ask": 1.4011,
+          "bid": 1.40102,
+          "source": "MT5",
+          "stale": false,
+          "symbol": "EURUSD",
+          "synthetic": false
+        },
+        "status": 200
+      },
+      "server": "MetaQuotes-Demo",
+      "shift": -5
+    },
+    {
+      "label": "2026-12-09T12:30:00.591",
+      "out": {
+        "as_of": "2026-12-09T10:30:00.591000+00:00",
+        "ask": 1.4011,
+        "bid": 1.40102,
+        "source": "MT5",
+        "stale": true,
+        "symbol": "EURUSD",
+        "synthetic": false
+      },
+      "receipt": "2026-12-09T10:30:00.591",
+      "route": {
+        "body": {
+          "as_of": "2026-12-09T10:30:00.591000+00:00",
+          "ask": 1.4011,
+          "bid": 1.40102,
+          "source": "MT5",
+          "stale": true,
+          "symbol": "EURUSD",
+          "synthetic": false
+        },
+        "status": 200
+      },
+      "server": "MetaQuotes-Demo",
+      "shift": -5.001
+    },
+    {
+      "label": "2026-06-11T13:30:00.142",
+      "out": {
+        "as_of": "2026-06-11T10:30:00.142000+00:00",
+        "ask": 1.4011,
+        "bid": 1.40102,
+        "source": "MT5",
+        "stale": false,
+        "symbol": "EURUSD",
+        "synthetic": false
+      },
+      "receipt": "2026-06-11T10:30:00.142",
+      "route": {
+        "body": {
+          "as_of": "2026-06-11T10:30:00.142000+00:00",
+          "ask": 1.4011,
+          "bid": 1.40102,
+          "source": "MT5",
+          "stale": false,
+          "symbol": "EURUSD",
+          "synthetic": false
+        },
+        "status": 200
+      },
+      "server": "MetaQuotes-Demo",
+      "shift": 0
+    },
+    {
+      "label": "2026-09-02T10:30:00.019",
+      "out": {
+        "as_of": "2026-09-02T10:30:00.019000+00:00",
+        "ask": 1.4011,
+        "bid": 1.40102,
+        "source": "MT5",
+        "stale": false,
+        "symbol": "EURUSD",
+        "synthetic": false
+      },
+      "receipt": "2026-09-02T10:30:00.019",
+      "route": {
+        "body": {
+          "as_of": "2026-09-02T10:30:00.019000+00:00",
+          "ask": 1.4011,
+          "bid": 1.40102,
+          "source": "MT5",
+          "stale": false,
+          "symbol": "EURUSD",
+          "synthetic": false
+        },
+        "status": 200
+      },
+      "server": "Other",
+      "shift": 0
+    }
+  ],
+  "sha": "2fecf9ea89387b6cd7d704557212fb00baf1f310",
+  "smt": [
+    {
+      "date": "2026-12-09",
+      "duplicate_count": 0,
+      "durable": [
+        {
+          "alert_recorded_at": 1796812209,
+          "confirmed_at": 1796819400,
+          "direction": "bearish",
+          "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+          "leader": "primary",
+          "pivot_fields": {
+            "comparison": "high",
+            "primary": "high"
+          },
+          "relationship": "POSITIVE",
+          "status": "SMT_CONFIRMED",
+          "version": 2
+        }
+      ],
+      "event": {
+        "available_at": 1796819400,
+        "confirmation_bar_time": 1796819340,
+        "confirmed_at": 1796819400,
+        "direction": "bearish",
+        "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+        "leader": "primary",
+        "pivot_fields": {
+          "comparison": "high",
+          "primary": "high"
+        },
+        "relationship": "POSITIVE",
+        "status": "SMT_CONFIRMED"
+      },
+      "first": [
+        {
+          "alert_recorded_at": 1796812209,
+          "available_at": 1796819400,
+          "confirmation_bar_time": 1796819340,
+          "confirmed_at": 1796819400,
+          "direction": "bearish",
+          "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+          "leader": "primary",
+          "pivot_fields": {
+            "comparison": "high",
+            "primary": "high"
+          },
+          "relationship": "POSITIVE",
+          "status": "SMT_CONFIRMED",
+          "version": 2
+        }
+      ],
+      "key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+      "marker": 1796819340,
+      "monitor": {
+        "alert_recorded_at": 1796812209,
+        "confirmed_at": 1796819400,
+        "direction": "bearish",
+        "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+        "leader": "primary",
+        "pivot_fields": {
+          "comparison": "high",
+          "primary": "high"
+        },
+        "relationship": "POSITIVE",
+        "status": "SMT_CONFIRMED",
+        "version": 2
+      },
+      "monitor_error": null,
+      "native": 1796819400,
+      "observed": 1796812209,
+      "server": "mt5:MetaQuotes-Demo",
+      "utc": 1796812200,
+      "utc_filter_status": []
+    },
+    {
+      "date": "2026-06-11",
+      "duplicate_count": 0,
+      "durable": [
+        {
+          "alert_recorded_at": 1781173809,
+          "confirmed_at": 1781184600,
+          "direction": "bearish",
+          "event_key": "e1f657e55f11c01d1acee9e7e4a1b5ccca5c494ce0c461929d6111ddb502584b",
+          "leader": "primary",
+          "pivot_fields": {
+            "comparison": "high",
+            "primary": "high"
+          },
+          "relationship": "POSITIVE",
+          "status": "SMT_CONFIRMED",
+          "version": 2
+        }
+      ],
+      "event": {
+        "available_at": 1781184600,
+        "confirmation_bar_time": 1781184540,
+        "confirmed_at": 1781184600,
+        "direction": "bearish",
+        "event_key": "e1f657e55f11c01d1acee9e7e4a1b5ccca5c494ce0c461929d6111ddb502584b",
+        "leader": "primary",
+        "pivot_fields": {
+          "comparison": "high",
+          "primary": "high"
+        },
+        "relationship": "POSITIVE",
+        "status": "SMT_CONFIRMED"
+      },
+      "first": [
+        {
+          "alert_recorded_at": 1781173809,
+          "available_at": 1781184600,
+          "confirmation_bar_time": 1781184540,
+          "confirmed_at": 1781184600,
+          "direction": "bearish",
+          "event_key": "e1f657e55f11c01d1acee9e7e4a1b5ccca5c494ce0c461929d6111ddb502584b",
+          "leader": "primary",
+          "pivot_fields": {
+            "comparison": "high",
+            "primary": "high"
+          },
+          "relationship": "POSITIVE",
+          "status": "SMT_CONFIRMED",
+          "version": 2
+        }
+      ],
+      "key": "e1f657e55f11c01d1acee9e7e4a1b5ccca5c494ce0c461929d6111ddb502584b",
+      "marker": 1781184540,
+      "monitor": {
+        "alert_recorded_at": 1781173809,
+        "confirmed_at": 1781184600,
+        "direction": "bearish",
+        "event_key": "e1f657e55f11c01d1acee9e7e4a1b5ccca5c494ce0c461929d6111ddb502584b",
+        "leader": "primary",
+        "pivot_fields": {
+          "comparison": "high",
+          "primary": "high"
+        },
+        "relationship": "POSITIVE",
+        "status": "SMT_CONFIRMED",
+        "version": 2
+      },
+      "monitor_error": null,
+      "native": 1781184600,
+      "observed": 1781173809,
+      "server": "mt5:MetaQuotes-Demo",
+      "utc": 1781173800,
+      "utc_filter_status": []
+    },
+    {
+      "date": "2026-09-02",
+      "duplicate_count": 0,
+      "durable": [
+        {
+          "alert_recorded_at": 1788345009,
+          "confirmed_at": 1788345000,
+          "direction": "bearish",
+          "event_key": "98e9612409fb56088353db85ebf6e5339d330af78284182eec84a10b192f7bad",
+          "leader": "primary",
+          "pivot_fields": {
+            "comparison": "high",
+            "primary": "high"
+          },
+          "relationship": "POSITIVE",
+          "status": "SMT_CONFIRMED",
+          "version": 2
+        }
+      ],
+      "event": {
+        "available_at": 1788345000,
+        "confirmation_bar_time": 1788344940,
+        "confirmed_at": 1788345000,
+        "direction": "bearish",
+        "event_key": "98e9612409fb56088353db85ebf6e5339d330af78284182eec84a10b192f7bad",
+        "leader": "primary",
+        "pivot_fields": {
+          "comparison": "high",
+          "primary": "high"
+        },
+        "relationship": "POSITIVE",
+        "status": "SMT_CONFIRMED"
+      },
+      "first": [
+        {
+          "alert_recorded_at": 1788345009,
+          "available_at": 1788345000,
+          "confirmation_bar_time": 1788344940,
+          "confirmed_at": 1788345000,
+          "direction": "bearish",
+          "event_key": "98e9612409fb56088353db85ebf6e5339d330af78284182eec84a10b192f7bad",
+          "leader": "primary",
+          "pivot_fields": {
+            "comparison": "high",
+            "primary": "high"
+          },
+          "relationship": "POSITIVE",
+          "status": "SMT_CONFIRMED",
+          "version": 2
+        }
+      ],
+      "key": "98e9612409fb56088353db85ebf6e5339d330af78284182eec84a10b192f7bad",
+      "marker": 1788344940,
+      "monitor": {
+        "alert_recorded_at": 1788345009,
+        "confirmed_at": 1788345000,
+        "direction": "bearish",
+        "event_key": "98e9612409fb56088353db85ebf6e5339d330af78284182eec84a10b192f7bad",
+        "leader": "primary",
+        "pivot_fields": {
+          "comparison": "high",
+          "primary": "high"
+        },
+        "relationship": "POSITIVE",
+        "status": "SMT_CONFIRMED",
+        "version": 2
+      },
+      "monitor_error": null,
+      "native": 1788345000,
+      "observed": 1788345009,
+      "server": "mt5:undocumented",
+      "utc": 1788345000,
+      "utc_filter_status": [
+        "SMT_CONFIRMED"
+      ]
+    }
+  ]
+}
