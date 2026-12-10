@@ -227,7 +227,7 @@ function App(){
       {section==='signals'&&<SignalExplorer onTerminal={openChart} selected={selectedSignal} onSelect={selectSignal} onOpenPlan={(id,version)=>{setPlanLocation({id,version});go("plans");}} onJournal={(signal,snapshot_id)=>journalFrom({snapshot_id},signal)} onPlan={(signal,snapshot_id)=>{
         const {primary,timeframe}=signal.provenance;
         const last=signal.transitions.at(-1)!;
-        const cutoff=smtInstant(signal,last.time,last.status)??signal.observed_at_utc;
+        const cutoff=signal.clock_domain==='MT5_BROKER_LABEL'?signal.knowledge_available_at_utc:smtInstant(signal,last.time,last.status);
         planFromChart({symbol:primary.symbol as SymbolName,timeframe,strategy:'SMT research',snapshot_id,knowledge_cutoff_utc:snapshot_id||cutoff==null?undefined:new Date(cutoff*1000).toISOString(),
           context:`${primary.source} · ${primary.feed_id} · ${primary.price_basis}`,
           evidence:signalSummary(signal),signal_reference:{event_key:signal.event_key,status:signal.status}});
@@ -724,8 +724,11 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
       ]:undefined;
       const replayLanes:('primary'|'comparison')[]=['primary'];
       if(compare&&comparison.candles?.length)replayLanes.push('comparison');
-      const saved=await api.saveSnapshot(png,symbol,timeframe,source,cutoff,undefined,lanes,decisionReplay,
-        decisionReplay?replayLanes:undefined);
+      const native=source==='MT5'&&replayActive?cutoff:undefined;
+      const open=visibleCandles.at(-1)?.session_utc_open;
+      if(native!==undefined&&open==null)throw Error('The broker clock is unverified. A frozen UTC snapshot is unavailable.');
+      const saved=await api.saveSnapshot(png,symbol,timeframe,source,native!==undefined?open!+replayStep:cutoff,undefined,lanes,decisionReplay,
+        decisionReplay?replayLanes:undefined,native);
       if(isCurrent())setCaptureState({generation:captureGeneration,saving:false,id:saved.id,status:'Chart capture saved'});
     } catch(error) {
       if(isCurrent())setCaptureState({generation:captureGeneration,saving:false,id:chartCapture,
@@ -885,7 +888,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     {replayBusy==='resume'&&<span role="status">Loading saved replay…</span>}
     {replayError?.kind==='resume'&&<span role="alert">{replayError.message}</span>}
   </>;
-  const replayControls=replayActive&&replayData&&replaySession&&<ReplayControls key={replaySession.id}
+  const replayControls=replayActive&&replayData&&replaySession&&<ReplayControls brokerClock={replayData.clock_domain==='MT5_BROKER_LABEL'} key={replaySession.id}
     active={active} pauseRequested={Boolean(surface)} candles={replayData.candles} cutoffs={replayData.replay_cutoffs} index={replayIndex!} onSeek={setReplayIndex}
     onExit={()=>{if(initialLocation?.decision)onLeaveDecision?.();setReplayIndex(null);setLoadedReplay(undefined);setReplaySelection(undefined);}}
     onCheckpoint={async(position,bookmarks)=>{

@@ -15,7 +15,7 @@ from fastapi import HTTPException
 from .schemas import SignalReference, TradePlan, Outcome, JournalInput, ReviewInput, ReviewV1
 from .risk import evaluate
 from .review_integrity import AMBIGUOUS, CLEAN
-from .smt_clock import transition_instant
+from .smt_clock import historical_payload, transition_instant
 from .db import transaction, rows, one, utc_now
 from .config import EXPORT_DIR, JOURNAL_DIR, JOURNAL_FILE
 
@@ -25,19 +25,20 @@ def _id(prefix:str)->str: return prefix+'-'+uuid.uuid4().hex[:12].upper()
 def _json(value)->str: return json.dumps(value,sort_keys=True,default=str,ensure_ascii=False)
 
 
-def resolve_signal(db, reference: SignalReference | None) -> dict | None:
+def resolve_signal(db, reference: SignalReference | None, *, include_capture=False) -> dict | None:
     if reference is None:
         return None
     if reference.status == "SMT_SOURCE_CORRECTED":
         row = db.execute("SELECT payload FROM smt_source_corrections WHERE event_key=?",
                          (reference.event_key,)).fetchone()
     else:
-        row = db.execute("SELECT payload FROM smt_event_history WHERE event_key=? AND status=?",
+        row = db.execute(f"SELECT {historical_payload('h')} AS payload FROM smt_event_history h WHERE event_key=? AND status=?",
                          (reference.event_key, reference.status)).fetchone()
     if row is None:
         raise HTTPException(422, "Linked signal revision unavailable")
     signal = json.loads(row["payload"])
-    signal.pop("capture", None)
+    if not include_capture:
+        signal.pop("capture", None)
     return signal
 
 
@@ -301,6 +302,11 @@ def _package_files(t:dict,package_id:str,cutoff:str,signal,snapshot)->dict[str,b
     evidence_refs = ['PLAN','RISK','TIMELINE']
     if signal is not None:
         cutoff_epoch = datetime.fromisoformat(cutoff).timestamp()
+        if signal.get("provenance", {}).get("authority") == "VERIFIED_MT5_CAPTURE" and plan.get("knowledge_cutoff_utc"):
+            bound = datetime.fromisoformat(plan["knowledge_cutoff_utc"])
+            if bound.tzinfo is None:
+                raise HTTPException(422, "Plan knowledge cutoff requires an explicit UTC offset")
+            cutoff_epoch = min(cutoff_epoch, bound.timestamp())
         instant = transition_instant(signal)
         if instant is None or instant > cutoff_epoch:
             raise HTTPException(422, "Linked signal occurred after package cutoff")

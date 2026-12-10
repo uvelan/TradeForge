@@ -79,7 +79,13 @@ def frozen_cutoff(db, plan):
         if ref:
             event=resolve_signal(db,SignalReference(**ref))
             instant = transition_instant(event)
-            if instant is None or instant*1000>cutoff:
+            limit = cutoff
+            if event.get("provenance", {}).get("authority") == "VERIFIED_MT5_CAPTURE" and plan.get("knowledge_cutoff_utc"):
+                bound = datetime.fromisoformat(plan["knowledge_cutoff_utc"])
+                if bound.tzinfo is None:
+                    raise ValueError("Plan knowledge time requires an explicit UTC offset")
+                limit = min(limit, bound.timestamp()*1000)
+            if instant is None or instant*1000>limit:
                 raise ValueError("Linked signal became available after the chart cutoff")
     if plan.get("knowledge_cutoff_utc"):
         t=datetime.fromisoformat(plan["knowledge_cutoff_utc"])

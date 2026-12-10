@@ -3,6 +3,8 @@ from datetime import UTC, date, datetime
 import json
 from typing import Literal
 
+from .mt5_session_clock import live_session_candles
+from .smt_capture import verified_capture
 from .smt_clock import chronological_time, transition_instant
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, field_validator
@@ -107,8 +109,10 @@ def prompt(db, row):
     plan = json.loads(row["payload"])
     snapshot = resolve_snapshot(db, plan.get("snapshot_id"))
     ref = plan.get("signal_reference") or (snapshot[0].get("signal_reference") if snapshot else None)
-    signal = resolve_signal(db, SignalReference(**ref)) if ref else None
+    signal = resolve_signal(db, SignalReference(**ref), include_capture=True) if ref else None
     times = []
+    if snapshot and snapshot[0].get("source") == "MT5" and snapshot[0].get("cutoff") is not None and snapshot[0].get("cutoff_domain") != "UTC":
+        raise HTTPException(409, "Original MT5 snapshot cutoff clock is unverified")
     if snapshot and snapshot[0].get("cutoff") is not None:
         times.append(snapshot[0]["cutoff"])
     signal_time = None
@@ -131,7 +135,18 @@ def prompt(db, row):
                 lanes.append(pinned_lane(db, lane, lane["timeframe"], cutoff, set(lane["bar_times"])))
         elif signal and signal_time is not None and signal_time <= cutoff:
             source = signal["provenance"]
+            live = source.get("authority") == "VERIFIED_MT5_CAPTURE"
+            captures = verified_capture(signal) if live else None
             for side in ("primary", "comparison"):
+                if live:
+                    lane = captures[side]
+                    dated = live_session_candles(lane["bars"], source["timeframe"], source[side])
+                    lanes.append(dict(chart_open_utc={str(b["time"]):b.get("session_utc_open") for b in dated["candles"]},
+                                symbol=source[side]["symbol"], timeframe=source["timeframe"],
+                                feed_id=source[side]["feed_id"], price_basis=source[side]["price_basis"],
+                                capture_sha256=lane["sha256"], revision_available_at_utc=signal_time,
+                                availability_basis="CAPTURED_WITH_REVISION", bars=lane["bars"], partitions=[]))
+                    continue
                 lanes.append(pinned_lane(db, source[side], source["timeframe"], cutoff,
                                          start=source.get("watch_start"), end=source.get("watch_end")))
     fields = ("symbol", "direction", "strategy", "context", "observation", "evidence", "hypothesis", "setup", "trigger", "invalidation",

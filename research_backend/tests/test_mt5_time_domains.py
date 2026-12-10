@@ -71,7 +71,7 @@ def test_live_capture_and_durable_clock(client, monkeypatch, day, offset, feed):
     legacy = next(e for e in client.get(LIVE+"/alerts").json() if e["event_key"] == old["event_key"])
     assert legacy["confirmed_at_utc"] == close and legacy["observed_at_utc"] == close+4
     assert one("select payload from smt_alerts where scope_key='legacy'")["payload"] == raw
-    results = client.get("/api/indicators/signals",params={"start":close,"end":close+1,"as_of":close}).json()
+    results = client.get("/api/indicators/signals",params={"start":close,"end":close+1,"as_of":close+4}).json()
     assert [e["event_key"] for e in results["items"]] == [a["event_key"]]
     assert client.get("/api/indicators/signals",params={"start":native,"end":native+1}).json()["total"] == 0
 

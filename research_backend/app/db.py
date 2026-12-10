@@ -396,7 +396,8 @@ IMMUTABLE_TABLES += ["replay_confluence_receipts", "learning_attempts", "arrival
 
 def connect():
     db = sqlite3.connect(str(DATABASE), timeout=10, check_same_thread=False)
-    from .smt_clock import paired_instant
+    from .smt_clock import paired_instant, knowledge_time
+    db.create_function("smt_knowledge_time", 6, knowledge_time, deterministic=True)
     db.create_function("smt_paired_instant", 3, paired_instant, deterministic=True)
     db.row_factory = sqlite3.Row
     db.execute('PRAGMA synchronous=FULL')

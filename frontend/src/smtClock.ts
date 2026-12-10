@@ -2,6 +2,7 @@ export type SmtClock = {
   clock_domain?: 'MT5_BROKER_LABEL';
   confirmed_at_utc?: number|null;
   confirmed_at?: number|null;
+  knowledge_available_at_utc?: number|null;
   observed_at_utc?: number|null;
   chart_times_utc?: Record<string,number|null>;
   provenance?: {authority?:string};

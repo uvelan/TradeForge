@@ -1,3 +1,4 @@
+import {replayInstant,replayTime} from './replayClock';
 import {Input, SelectControl} from './FormControls';
 import {useEffect, useState, useRef} from 'react';
 import {markNormalizedCandles, normalizeCandles} from './candleSeriesSync';
@@ -84,8 +85,8 @@ export function visibleAt(candles: Candle[], cutoff: number, step: number): Cand
   return markNormalizedCandles(index.normalized.filter(bar => (bar.available_at ?? bar.time + step) <= cutoff));
 }
 
-export function ReplayControls({candles,cutoffs,index,onSeek,onExit,step,initialBookmarks,onCheckpoint,jumps=[],pauseRequested=false,active=true}: {
-  active?:boolean; pauseRequested?:boolean; candles:Candle[]; cutoffs?:number[]; index:number; onSeek:(index:number)=>void; onExit?:()=>void; step:number; initialBookmarks?:number[]; onCheckpoint?:(index:number,bookmarks:number[])=>Promise<void>;
+export function ReplayControls({candles,cutoffs,brokerClock=false,index,onSeek,onExit,step,initialBookmarks,onCheckpoint,jumps=[],pauseRequested=false,active=true}: {
+  brokerClock?:boolean; active?:boolean; pauseRequested?:boolean; candles:Candle[]; cutoffs?:number[]; index:number; onSeek:(index:number)=>void; onExit?:()=>void; step:number; initialBookmarks?:number[]; onCheckpoint?:(index:number,bookmarks:number[])=>Promise<void>;
   jumps?:{label:string;time:number}[];
 }) {
   const [playing,setPlaying] = useState(false);
@@ -142,6 +143,7 @@ export function ReplayControls({candles,cutoffs,index,onSeek,onExit,step,initial
   },[active,index,last,onSeek]);
   const canBookmark = Number.isInteger(index)&&index>=0&&index<=last;
   const cutoff = cutoffs ? cutoffs[index] : candles[index] && (candles[index].available_at ?? candles[index].time+step);
+  const verified=brokerClock&&candles.some(b=>b.session_utc_open!=null);
   function positionAt(time:number){
     if (!cutoffs) return visibleAt(candles,time,step).length-1;
     for (let cursor=cutoffs.length-1;cursor>=0;cursor--) if (cutoffs[cursor]<=time) return cursor;
@@ -159,13 +161,15 @@ export function ReplayControls({candles,cutoffs,index,onSeek,onExit,step,initial
     }}><option value="bars">Step by observation</option><option value="elapsed">Elapsed market time</option></SelectControl></label>
     <label>Speed <SelectControl value={speed} onChange={event=>{if(clock==='elapsed')setPlaying(false);setSpeed(Number(event.target.value));}}>{[0.5,1,2,5,10].map(rate=><option key={rate}>{rate}</option>)}</SelectControl></label>
     <label className="replay-seek">Replay timeline <Input type="range" min={0} max={last} value={index} onChange={event=>seek(Number(event.target.value))}/></label>
-    <output>{index+1} / {count} {cutoff!==undefined&&new Date(cutoff*1000).toISOString()}</output>
+    <output>{index+1} / {count} {cutoff!==undefined&&(brokerClock?replayTime(candles[index],cutoff,true):new Date(cutoff*1000).toISOString())}</output>
     {cutoffs && index===last && count>candles.length && <span>End of the requested range</span>}
-    <label>Jump to UTC <Input type="datetime-local" value={jump} onChange={event=>{setJump(event.target.value);setJumpError('');}}/></label>
+    <label>{brokerClock&&!verified?'Jump to broker time':'Jump to UTC'} <Input type="datetime-local" value={jump} onChange={event=>{setJump(event.target.value);setJumpError('');}}/></label>
     <button className="small-tool" disabled={!jump} onClick={()=>{
       const upto=Date.parse(jump+'Z')/1000;
       if(!Number.isFinite(upto))return;
-      const position=positionAt(upto);
+      const position=verified?candles.reduce((last,b,i)=>{
+        const t=replayInstant(b,b.time+step,true);return t!=null&&t<=upto?i:last;
+      },-1):positionAt(upto);
       if(position>=0)seek(position);
       else setJumpError('No completed candle is available at that time.');
     }}>Seek</button>
@@ -186,7 +190,7 @@ export function ReplayControls({candles,cutoffs,index,onSeek,onExit,step,initial
       onClick={()=>setBookmarks(current=>!canBookmark||current.includes(index)||current.length>=50
         ?current:[...current,index].sort((a,b)=>a-b))}>Bookmark candle</button>
     {bookmarks.length>0&&<label>Bookmarks <SelectControl value="" onChange={event=>{if(event.target.value)seek(Number(event.target.value)-1);}}>
-      <option value="">Choose candle</option>{bookmarks.map(value=><option key={value} value={value+1}>{new Date((cutoffs?.[value]??candles[value].time)*1000).toISOString()}</option>)}
+      <option value="">Choose candle</option>{bookmarks.map(value=><option key={value} value={value+1}>{brokerClock?replayTime(candles[value],candles[value].time,true):new Date((cutoffs?.[value]??candles[value].time)*1000).toISOString()}</option>)}
     </SelectControl></label>}
   </div>;
 }

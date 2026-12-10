@@ -806,6 +806,12 @@ def replay_session(session_id:str):
     reference = session["request"].get("signal_reference")
     if reference:
         revision = signal_revision(reference["event_key"], reference["status"])
+        if revision.get("provenance", {}).get("authority") == "VERIFIED_MT5_CAPTURE":
+            # Derive display metadata after validating the original bytes. Session IDs and checkpoints stay stable.
+            session["signal_knowledge_available_at_utc"] = revision.get("knowledge_available_at_utc")
+            for pane in (session["market"], session["views"]["comparison"]):
+                pane.update(live_session_candles(pane["candles"], pane["timeframe"], pane))
+                pane["clock_domain"] = "MT5_BROKER_LABEL"
         if revision.get("rules"):
             rules = revision["rules"]
             if "relationship" not in rules:

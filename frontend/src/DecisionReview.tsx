@@ -4,12 +4,13 @@ import {TrendingUp} from 'lucide-react';
 import {ReplayControls, visibleAt} from './ReplayControls';
 import {api} from './api';
 import {Badge, CandleChart, Card, Empty, Notice, SectionTitle} from './components';
-import type {Candle} from './types';
+import {frameMinutes} from './chartViews';
+import type {Candle,Timeframe} from './types';
 import './style.css';
 import './workspace.css';
 
 type Choice = {trade:string; version:number; phase:string; symbol:string};
-type Lane = {symbol:string; timeframe:string; price_basis:string; feed_id:string; bars:Candle[]};
+type Lane = {availability_basis?:string;chart_open_utc?:Record<string,number|null>;symbol:string; timeframe:string; price_basis:string; feed_id:string; bars:Candle[]};
 type Receipt = {fill_id:string; request:{kind:string;quantity_eur:number}; side:string; scale:number; fee_units:number;
   quote:{time_ms:number}; delivery_delay_ms:number; event:{price_units:number}; realized_usd_units:number};
 type Review = {phase:string; prompt_hash:string; assessment?:string; prompt:{plan:Record<string,string>;
@@ -20,14 +21,16 @@ const utc=(ms:number)=>new Date(ms).toISOString();
 
 function ReviewChart({lanes,cutoff}:{lanes:Lane[];cutoff:number|null}){
   const [index,setIndex]=useState<number>();
-  const primary=lanes[0]?.bars??[];
+  const captured=lanes[0]?.availability_basis==='CAPTURED_WITH_REVISION';
+  const primary=lanes[0]?.bars.map(b=>captured?{...b,session_utc_open:lanes[0].chart_open_utc?.[b.time]??null}:b)??[];
   const cursor=index??primary.length-1;
   const edge=index===undefined ? cutoff : primary[cursor]?.available_at;
   return <Card><SectionTitle eyebrow="FROZEN DECISION CONTEXT" title="Chart at decision" action={cutoff!==null&&<Badge tone="blue">Cutoff {utc(cutoff*1000)}</Badge>}/>
     {!lanes.length&&<Empty title="No pinned chart available" body="This decision does not include frozen market lanes."/>}
-    {primary.length>1&&<ReplayControls candles={primary} step={0} index={cursor} onSeek={setIndex}/>}
+    {captured&&<p>Both lanes were recorded with this revision. Individual candle arrival times were not attested.</p>}
+    {primary.length>1&&<ReplayControls brokerClock={captured} candles={primary} step={captured?frameMinutes[lanes[0].timeframe as Timeframe]*60:0} index={cursor} onSeek={setIndex}/>}
     <div className="two-column">{lanes.map(l=><section key={l.symbol} className="card"><h3>{l.symbol} · {l.timeframe} · {l.price_basis}</h3><p className="muted small">{l.feed_id}</p>
-      <CandleChart candles={edge==null?l.bars:visibleAt(l.bars,edge,0)} symbol={l.symbol} timeframe={l.timeframe}/></section>)}</div></Card>;
+      <CandleChart candles={captured?l.bars.filter(b=>b.time<=primary[cursor].time).map(b=>({...b,session_utc_open:l.chart_open_utc?.[b.time]??null})):edge==null?l.bars:visibleAt(l.bars,edge,0)} symbol={l.symbol} timeframe={l.timeframe}/></section>)}</div></Card>;
 }
 
 export default function DecisionReview(){

@@ -156,9 +156,60 @@ def test_package_and_paper(client,plan,delay):
     action=client.post("/api/paper/plans/"+uid+"/actions",json=dict(kind="ENTRY",sequence=1,version=1,quantity_eur=1000,decision_ms=t*1000))
     print("BOUNDARY",delay,package.status_code,action.status_code,action.text[:100],len(db.rows("select * from plan_paper_events")))
     if t<KNOWN:
-        assert package.status_code==422 and action.status_code==422
+        assert package.status_code==422 and action.status_code==409 and "signal" in action.text.lower()
         assert not db.rows("select * from plan_paper_events") and not db.rows("select * from ai_packages")
     else:
         assert package.status_code==201,package.text
         assert action.is_success,action.text
         assert len(db.rows("select * from plan_paper_events"))==1
+
+
+def test_legacy_alert_only_attests_its_confirmation(client):
+    e=receipt()
+    old=dict(e)
+    for k in ("alert_recorded_at","observed_at_utc"):old.pop(k)
+    row(old)
+    with db.transaction() as cx:
+        cx.execute("insert into smt_alerts values (?,?,?,?)",(e["event_key"],"fixture",e["confirmed_at"],json.dumps(e)))
+    invalid=dict(old,status="SMT_INVALIDATED",transitions=[*old["transitions"],dict(status="SMT_INVALIDATED",time=old["confirmed_at"]+60)])
+    row(invalid)
+    assert client.get(URL,params={"as_of":KNOWN-1}).json()["items"]==[]
+    item,=client.get(URL,params={"as_of":KNOWN+200}).json()["items"]
+    assert item["status"]=="SMT_CONFIRMED" and item["knowledge_available_at_utc"]==KNOWN
+    assert client.get(URL+"/"+REF["event_key"],params=dict(status="SMT_INVALIDATED")).json()["knowledge_available_at_utc"] is None
+
+
+def test_unknown_broker_and_correction_snapshot(client):
+    e=receipt()
+    for s in ("primary","comparison"):e["provenance"][s]["feed_id"]="mt5:unknown"
+    row(e)
+    assert client.post(SNAP,json=snapshot(KNOWN-1)).status_code==409
+    snap=client.post(SNAP,json=snapshot(KNOWN))
+    assert snap.status_code==201
+    read=client.get(SNAP+"/"+snap.json()["id"]).json()
+    assert read["signal_transition_at_utc"] is None and read["signal_knowledge_available_at_utc"]==KNOWN
+    fixed=KNOWN+90
+    corr=dict(e,status="SMT_SOURCE_CORRECTED",source_correction=dict(previous_status=e["status"],observed_at=fixed,changes=[]),
+        transitions=[*e["transitions"],dict(status="SMT_SOURCE_CORRECTED",time=fixed)])
+    with db.transaction() as cx:
+        cx.execute("insert into smt_source_corrections values (?,?,?,?)",(e["event_key"],"fixture",fixed,json.dumps(corr)))
+    ref=REF|dict(status=corr["status"])
+    assert client.post(SNAP,json=snapshot(fixed-1,ref)).status_code==409
+    accepted=client.post(SNAP,json=snapshot(fixed,ref)).json()
+    metadata=client.get(SNAP+"/"+accepted["id"]).json()
+    assert metadata["signal_transition_at_utc"]==metadata["signal_knowledge_available_at_utc"]==fixed
+
+
+def test_old_snapshot_preserves_bytes(client):
+    from hashlib import sha256
+    row(receipt())
+    meta=snapshot(CLOSE+7260);meta.pop("png")
+    meta.update(signal_transition_at=CLOSE+7200,chart_context="FROZEN",authority="USER_CHART_CAPTURE")
+    raw=json.dumps(meta,sort_keys=True,separators=(",",":"));png=png_bytes()
+    sid=sha256(raw.encode()+png).hexdigest()
+    with db.transaction() as cx:
+        cx.execute("insert into chart_snapshots values (?,?,?,?)",(sid,raw,png,iso(KNOWN)))
+    reopened=client.get(SNAP+"/"+sid).json()
+    assert reopened["id"]==sid and reopened["cutoff_domain"]=="LEGACY_UNVERIFIED"
+    assert reopened["signal_transition_at_utc"]==CLOSE and client.get(SNAP+"/"+sid+"/image").content==png
+    assert db.one("select metadata from chart_snapshots where id=?",(sid,))["metadata"]==raw

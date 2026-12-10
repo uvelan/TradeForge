@@ -20,7 +20,8 @@ from .smt import AutoRelationship, automatic_relationship, confirmation_timing, 
 from .smt_causal import StrictSmtRequest, evaluate_strict_smt
 from .analysis_evidence import ResourceLimit
 from .db import one, rows, transaction
-from .smt_clock import chronological_time, project_clock
+from .smt_capture import verified_capture
+from .smt_clock import historical_payload, evidence_time_sql, chronological_time, project_clock
 from .smt_history import event_identity, record_smt, scope_key
 from . import archive_smt_watch as archive_watch
 from .smt_history import WatchLeaseLost
@@ -582,13 +583,13 @@ def signals(q: str = Query("", max_length=128), direction: Literal["bullish", "b
     where = " AND " + " AND ".join(conditions) if conditions else ""
     page = rows(f"""
         WITH history AS (
-            SELECT event_key,{chronological_time("event_time", "payload")} AS event_time,status,payload,
+            SELECT event_key,{chronological_time("event_time", "payload", market_only=True)} AS event_time,status,{historical_payload("h")} AS payload,
                 CASE status WHEN 'SMT_INVALIDATED' THEN 3 WHEN 'SMT_CONFIRMED' THEN 2 ELSE 1 END AS priority
-            FROM smt_event_history
+            FROM smt_event_history h
             UNION ALL
             SELECT event_key,event_time,'SMT_SOURCE_CORRECTED',payload,4 FROM smt_source_corrections
         ), latest AS (
-            SELECT *, row_number() OVER(PARTITION BY event_key ORDER BY priority DESC) AS position FROM history WHERE (? IS NULL OR event_time<=?)
+            SELECT *, row_number() OVER(PARTITION BY event_key ORDER BY priority DESC) AS position FROM history WHERE (? IS NULL OR {evidence_time_sql()}<=?)
         )
         , matched AS (
             SELECT event_key,COALESCE(event_time,0) AS event_time,json_remove(payload,'$.capture') AS payload
@@ -613,7 +614,7 @@ def signal_revision(event_key: str, status: Literal["SMT_CANDIDATE", "SMT_CONFIR
     if status == "SMT_SOURCE_CORRECTED":
         row = one("SELECT payload FROM smt_source_corrections WHERE event_key=?", (event_key,))
     else:
-        row = one("SELECT payload FROM smt_event_history WHERE event_key=? AND status=?", (event_key, status))
+        row = one(f"SELECT {historical_payload('h')} AS payload FROM smt_event_history h WHERE event_key=? AND status=?", (event_key, status))
     if not row:
         raise HTTPException(404, "Signal revision unavailable")
     event = json.loads(row["payload"])
@@ -639,20 +640,19 @@ def signal_candles(event_key: str, status: Literal["SMT_CANDIDATE", "SMT_CONFIRM
         correction = one("SELECT payload FROM smt_source_corrections WHERE event_key=?", (event_key,))
         if not correction:
             raise HTTPException(404, "Correction unavailable")
-        status = json.loads(correction["payload"])["source_correction"]["previous_status"]
-    row = one("SELECT payload FROM smt_event_history WHERE event_key=? AND status=?", (event_key, status))
-    if not row:
-        raise HTTPException(404, "Signal evidence unavailable")
-    event = json.loads(row["payload"])
+        event = json.loads(correction["payload"])
+        if event["provenance"].get("authority") != "VERIFIED_MT5_CAPTURE":
+            return signal_candles(event_key, event["source_correction"]["previous_status"], view)
+    else:
+        row = one(f"SELECT {historical_payload('h')} AS payload FROM smt_event_history h WHERE event_key=? AND status=?", (event_key, status))
+        if not row:
+            raise HTTPException(404, "Signal evidence unavailable")
+        event = json.loads(row["payload"])
     provenance = event["provenance"]
     timeframe = provenance["timeframe"]
     step = FRAME_MIN[timeframe] * 60
-    if "capture" in event:
-        captures = event["capture"]
-        for side in ("primary", "comparison"):
-            evidence = captures[side]
-            if sha256(json.dumps(evidence["bars"], sort_keys=True).encode()).hexdigest() != evidence["sha256"]:
-                raise HTTPException(409, "Recorded evidence checksum mismatch")
+    if "capture" in event or provenance.get("authority") == "VERIFIED_MT5_CAPTURE":
+        captures = verified_capture(event)
         return {side: captures[side]["bars"] for side in ("primary", "comparison")}
     result = {}
     try:

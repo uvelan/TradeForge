@@ -1,3 +1,4 @@
+import {replayTime} from './replayClock';
 import {smtTime} from './smtClock';
 import {Input, SelectControl} from './FormControls';
 import type {DecisionLocation} from './SnapshotDetails';
@@ -251,6 +252,7 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal
   const cutoff=bar?(bar.available_at??bar.time+step):undefined;
   const left=capture?(cutoff===undefined?capture.primary:visibleAt(capture.primary,cutoff,step)):[];
   const right=capture?(cutoff===undefined?capture.comparison:visibleAt(capture.comparison,cutoff,step)):undefined;
+  const brokerReplay=authority==='VERIFIED_MT5_CAPTURE';
   const archiveWatch=signal.chart_cutoff!=null && Boolean(signal.strategy_revision);
   const captureFeed=(feed:SignalFeed)=>feed.source==='MT5'?{...feed,source:'MT5' as const}:undefined;
   const recordedRules:SmtRules={...signal.rules,relationship:signal.relationship??signal.rules.relationship??'POSITIVE'};
@@ -316,7 +318,7 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal
       <button className="btn btn-primary" disabled={!exactAvailable||loading} onClick={()=>void replayEvidence(true)}>Open exact replay</button>
       {!exactAvailable&&<p>Exact replay unavailable. {exactClock==null?'This historical revision has no recorded decision cutoff.':transition?.time!==exactClock?'The recorded chart cutoff does not match this revision’s transition.':'A pinned archive lane is missing.'}</p>}
     </section>}
-    {replay&&bar&&<p role="status">Primary pane · {primary.symbol} / {comparison.symbol} {timeframe} · Candle {new Date(bar.time*1000).toISOString()} · Cutoff {new Date(cutoff!*1000).toISOString()}</p>}
+    {replay&&bar&&<p role="status">Primary pane · {primary.symbol} / {comparison.symbol} {timeframe} · Candle {replayTime(bar,bar.time,brokerReplay)} · {brokerReplay?'Market close':'Cutoff'} {replayTime(bar,cutoff!,brokerReplay)}{brokerReplay&&` · Revision known at ${signal.knowledge_available_at_utc==null?'unverified time':new Date(signal.knowledge_available_at_utc*1000).toISOString()}`}</p>}
     {onTerminal&&frozenReplay&&replay&&exactAvailable&&cutoff===exactClock&&primary.symbol==='EURUSD'&&comparison.symbol==='GBPUSD'&&
       <LondonWorkspaceLink key={frozenReplay.id} id={frozenReplay.id} onOpen={onTerminal}/>}
     <div className="research-controls">
@@ -383,7 +385,7 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal
         setCaptures(items=>[{id:saved.id,created_at:new Date().toISOString()},...items.filter(item=>item.id!==saved.id)]);
       }} candles={left} symbol={primary.symbol} timeframe={timeframe} focus={focus} height={360}
         comparison={{symbol:comparison.symbol,candles:right??[],placement:'New pane',precision:comparison.symbol.includes('JPY')?3:5,onPlacementChange:()=>{},fixedPlacement:true,smt:events}}/>
-      {replay&&<ReplayControls candles={capture.primary} index={index!} onSeek={seek} onExit={()=>seek(undefined)} step={step} initialBookmarks={frozenReplay?.checkpoint?.bookmarks}
+      {replay&&<ReplayControls brokerClock={brokerReplay} candles={capture.primary} index={index!} onSeek={seek} onExit={()=>seek(undefined)} step={step} initialBookmarks={frozenReplay?.checkpoint?.bookmarks}
         onCheckpoint={frozenReplay?async(position,bookmarks)=>{
           await api.saveCheckpoint(frozenReplay.id,position,bookmarks);
         }:undefined}
