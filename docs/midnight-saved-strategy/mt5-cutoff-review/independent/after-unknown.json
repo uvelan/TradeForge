@@ -1,0 +1,66 @@
+{
+  "extras": {
+    "8": {
+      "post": 409,
+      "detail": "Signal revision unavailable at chart cutoff"
+    },
+    "9": {
+      "post": 201,
+      "detail": null,
+      "transition_utc": null,
+      "knowledge": 1781173809
+    }
+  },
+  "control": "unknown",
+  "expected_nominal": 1781173800,
+  "native": 1781173800,
+  "snapshot": "MT5 \u00b7 EURUSD \u00b7 M1\n\nFrozen chart cutoff: 2026-06-11T10:30:09.000Z\n\nSignal transition: 2026-06-11T10:30:00.000 broker time (UTC unverified)\n\nRevision known at 2026-06-11T10:30:09.000Z\n\nThis capture has no recorded comparison-lane references. Its historical peer cannot be verified from the image metadata.",
+  "snapshot_warning": 0,
+  "session_id": "b8547b11a265d754d8eeb04c59dc020662c6586f1bcf46af3ee5b30bd3f4a4dc",
+  "session_event": {
+    "event_key": "a816c7c7be38cd934510a47f34905f1172c59b101bf25afb8878b12a835014a0",
+    "status": "SMT_CONFIRMED"
+  },
+  "ordinary": {
+    "position": 1,
+    "native": 1781173260,
+    "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-06-11T10:21:00.000 broker time (UTC unverified) \u00b7 Market close 2026-06-11T10:22:00.000 broker time (UTC unverified) \u00b7 Revision known at 2026-06-11T10:30:09.000Z",
+    "output": "2 / 10 2026-06-11T10:22:00.000 broker time (UTC unverified)",
+    "bookmarks": []
+  },
+  "confirmation": {
+    "position": 9,
+    "native": 1781173740,
+    "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-06-11T10:29:00.000 broker time (UTC unverified) \u00b7 Market close 2026-06-11T10:30:00.000 broker time (UTC unverified) \u00b7 Revision known at 2026-06-11T10:30:09.000Z",
+    "output": "10 / 10 2026-06-11T10:30:00.000 broker time (UTC unverified)",
+    "bookmarks": [
+      "Choose candle",
+      "2026-06-11T10:21:00.000 broker time (UTC unverified)"
+    ]
+  },
+  "reopened": {
+    "id": "b8547b11a265d754d8eeb04c59dc020662c6586f1bcf46af3ee5b30bd3f4a4dc",
+    "event": {
+      "event_key": "a816c7c7be38cd934510a47f34905f1172c59b101bf25afb8878b12a835014a0",
+      "status": "SMT_CONFIRMED"
+    },
+    "position": 9,
+    "native": 1781173740,
+    "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-06-11T10:29:00.000 broker time (UTC unverified) \u00b7 Market close 2026-06-11T10:30:00.000 broker time (UTC unverified) \u00b7 Revision known at 2026-06-11T10:30:09.000Z",
+    "output": "10 / 10 2026-06-11T10:30:00.000 broker time (UTC unverified)",
+    "bookmarks": [
+      "Choose candle",
+      "2026-06-11T10:21:00.000 broker time (UTC unverified)"
+    ]
+  },
+  "bookmarked": {
+    "position": 1,
+    "native": 1781173260,
+    "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-06-11T10:21:00.000 broker time (UTC unverified) \u00b7 Market close 2026-06-11T10:22:00.000 broker time (UTC unverified) \u00b7 Revision known at 2026-06-11T10:30:09.000Z",
+    "output": "2 / 10 2026-06-11T10:22:00.000 broker time (UTC unverified)",
+    "bookmarks": [
+      "Choose candle",
+      "2026-06-11T10:21:00.000 broker time (UTC unverified)"
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "control": "archive",
+  "expected_nominal": 1781173800,
+  "native": 1781173800,
+  "session_id": "27e217973062fd66a80414190eb45355b3a68beba0fe4674cf72bc658f503be0",
+  "session_event": {
+    "event_key": "e11c632fed4f0c78389280c3b46b17a9110d386da7636896596d7ed10eb57f10",
+    "status": "SMT_CONFIRMED"
+  },
+  "ordinary": {
+    "position": 1,
+    "native": 1781173260,
+    "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-06-11T10:21:00.000Z \u00b7 Cutoff 2026-06-11T10:22:00.000Z",
+    "output": "2 / 10 2026-06-11T10:22:00.000Z",
+    "bookmarks": []
+  },
+  "confirmation": {
+    "position": 9,
+    "native": 1781173740,
+    "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-06-11T10:29:00.000Z \u00b7 Cutoff 2026-06-11T10:30:00.000Z",
+    "output": "10 / 10 2026-06-11T10:30:00.000Z",
+    "bookmarks": [
+      "Choose candle",
+      "2026-06-11T10:21:00.000Z"
+    ]
+  },
+  "reopened": {
+    "id": "27e217973062fd66a80414190eb45355b3a68beba0fe4674cf72bc658f503be0",
+    "event": {
+      "event_key": "e11c632fed4f0c78389280c3b46b17a9110d386da7636896596d7ed10eb57f10",
+      "status": "SMT_CONFIRMED"
+    },
+    "position": 9,
+    "native": 1781173740,
+    "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-06-11T10:29:00.000Z \u00b7 Cutoff 2026-06-11T10:30:00.000Z",
+    "output": "10 / 10 2026-06-11T10:30:00.000Z",
+    "bookmarks": [
+      "Choose candle",
+      "2026-06-11T10:21:00.000Z"
+    ]
+  },
+  "bookmarked": {
+    "position": 1,
+    "native": 1781173260,
+    "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-06-11T10:21:00.000Z \u00b7 Cutoff 2026-06-11T10:22:00.000Z",
+    "output": "2 / 10 2026-06-11T10:22:00.000Z",
+    "bookmarks": [
+      "Choose candle",
+      "2026-06-11T10:21:00.000Z"
+    ]
+  }
+}
