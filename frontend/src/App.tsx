@@ -39,6 +39,7 @@ import {FrozenSmtReceipt} from './FrozenSmtReceipt';
 import {ReplayEvidencePanels} from './ReplayEvidencePanels';
 import {ArchiveSmtWatch} from './ArchiveSmtWatch';
 import {ArrivalPanel} from './ArrivalPanel';
+import {replayInstant,replayTime} from './replayClock';
 import {ReplayControls, visibleAt} from './ReplayControls';
 import {archiveViewIds, FrozenReplayCoverage, ReplayCandleInspector, replayPaneName, type ArchivePane, type ArchiveViewId} from './ArchiveReplay';
 import {SignalExplorer,signalSummary,type SignalRecord} from './SignalExplorer';
@@ -263,7 +264,7 @@ const evidenceBookmarksKey='tradeforge.workspace.evidence-bookmarks.v1';
 type EvidenceBookmark={
   id:string; session_id:string; source:ChartSource; symbol:string; timeframe:Timeframe;
   position:number; view:ArchiveViewId; instrument:string; candle_timeframe:Timeframe;
-  time:number; cutoff:number; created_at:string;
+  time:number; cutoff:number; utc_time?:number|null; created_at:string;
 };
 function loadEvidenceBookmarks():EvidenceBookmark[]{
   try{
@@ -412,6 +413,13 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const visibleCandles=useStableCandles(rawVisibleCandles);
   const cutoff=archiveCutoff??(replayActive?visibleCandles.reduce((known,bar)=>
     Math.max(known,bar.time+replayStep,bar.available_at??0),0):undefined);
+  const brokerReplay=source==='MT5' && replayActive;
+  const boundaryBar=visibleCandles.at(-1);
+  // Chart coordinates remain native. A missing projection cannot authorize a frozen decision.
+  const decisionCutoff=brokerReplay ? boundaryBar && replayInstant(boundaryBar,boundaryBar.time+replayStep,true) : cutoff;
+  const unverifiedDecision=brokerReplay && decisionCutoff==null;
+  const cutoffLabel=unverifiedDecision && boundaryBar && cutoff!=null ? replayTime(boundaryBar,cutoff,true)
+    : decisionCutoff!=null ? terminalClock(decisionCutoff*1000)+' · '+zone : '';
   const companionScope=(view:'2'|'3'|'4')=>{
     const pane=replayArchive?replaySession?.views[view]:undefined;
     return {scope:pane&&'candles' in pane?`${source}:${pane.symbol}:${pane.timeframe}`:'',
@@ -714,6 +722,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const chartCapture=currentCapture?.id;
   async function saveChartEvidence(png:string) {
     if(liveCaptureGeneration.current!==captureGeneration)return;
+    if(unverifiedDecision)return;
     const sequence=++captureSequence.current;
     const isCurrent=()=>liveCaptureGeneration.current===captureGeneration&&captureSequence.current===sequence;
     setCaptureState({generation:captureGeneration,saving:true,id:chartCapture});
@@ -725,9 +734,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
       const replayLanes:('primary'|'comparison')[]=['primary'];
       if(compare&&comparison.candles?.length)replayLanes.push('comparison');
       const native=source==='MT5'&&replayActive?cutoff:undefined;
-      const open=visibleCandles.at(-1)?.session_utc_open;
-      if(native!==undefined&&open==null)throw Error('The broker clock is unverified. A frozen UTC snapshot is unavailable.');
-      const saved=await api.saveSnapshot(png,symbol,timeframe,source,native!==undefined?open!+replayStep:cutoff,undefined,lanes,decisionReplay,
+      const saved=await api.saveSnapshot(png,symbol,timeframe,source,decisionCutoff??undefined,undefined,lanes,decisionReplay,
         decisionReplay?replayLanes:undefined,native);
       if(isCurrent())setCaptureState({generation:captureGeneration,saving:false,id:saved.id,status:'Chart capture saved'});
     } catch(error) {
@@ -762,7 +769,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
       id:`${replaySession.id}:${replayIndex}:${targetView}:${targetTime}`,
       session_id:replaySession.id,source,symbol,timeframe,position:replayIndex,
       view:targetView,instrument:targetInstrument,candle_timeframe:targetFrame,
-      time:targetTime,cutoff:targetCutoff,created_at:new Date().toISOString(),
+      time:targetTime,cutoff:targetCutoff,...(brokerReplay?{utc_time:boundaryBar?.session_utc_open??null}:{}),created_at:new Date().toISOString(),
     };
     try {await storeCheckpoint(replaySession,replayIndex,[replayIndex],nextSelection);}
     catch(reason){setBookmarkStatus(reason instanceof Error?reason.message:'Bookmark could not be saved');return;}
@@ -771,7 +778,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
       try{localStorage.setItem(evidenceBookmarksKey,JSON.stringify(updated));}catch{}
       return updated;
     });
-    setBookmarkStatus(`Bookmarked ${targetInstrument} ${targetFrame} (${replayPaneName(targetView)}) · candle ${terminalClock(targetTime*1000)} · cutoff ${terminalClock(targetCutoff*1000)}`);
+    setBookmarkStatus(`Bookmarked ${targetInstrument} ${targetFrame} (${replayPaneName(targetView)}) · candle ${brokerReplay&&boundaryBar?replayTime(boundaryBar,targetTime,true):terminalClock(targetTime*1000)} · cutoff ${cutoffLabel}`);
   }
   useEffect(()=>{
     if(!expanded||!active)return;
@@ -888,7 +895,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     {replayBusy==='resume'&&<span role="status">Loading saved replay…</span>}
     {replayError?.kind==='resume'&&<span role="alert">{replayError.message}</span>}
   </>;
-  const replayControls=replayActive&&replayData&&replaySession&&<ReplayControls brokerClock={replayData.clock_domain==='MT5_BROKER_LABEL'} key={replaySession.id}
+  const replayControls=replayActive&&replayData&&replaySession&&<ReplayControls brokerClock={brokerReplay} key={replaySession.id}
     active={active} pauseRequested={Boolean(surface)} candles={replayData.candles} cutoffs={replayData.replay_cutoffs} index={replayIndex!} onSeek={setReplayIndex}
     onExit={()=>{if(initialLocation?.decision)onLeaveDecision?.();setReplayIndex(null);setLoadedReplay(undefined);setReplaySelection(undefined);}}
     onCheckpoint={async(position,bookmarks)=>{
@@ -946,8 +953,8 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
           }}>{picking?'Cancel level selection':'Select plan levels'}</button>
           {!primaryDecision&&<small id="manual-plan-levels">Enter {decisionSymbol} levels in the trade plan. Chart picking is available on the primary pane.</small>}
           {primaryDecision&&picking&&<span role="status">Click primary price for {['entry','stop','target'][picked.length]}</span>}
-          <button className="small-tool" aria-describedby={primaryDecision?undefined:'manual-plan-levels'} disabled={playbook?.eligible===false||replayArchive&&!chartCapture||!replayActive&&(busy||Boolean(error))} onClick={()=>{closeSurface();onPlan({
-            ...(visibleOrigin?{signal_reference:visibleOrigin.signal_reference}:{}),...(playbook?{strategy:'London CISD v1',setup:playbook.note,direction:playbook.side==='bearish'?'SELL' as const:'BUY' as const}:{}),symbol:decisionSymbol as SymbolName,timeframe:decisionFrame,snapshot_id:chartCapture,knowledge_cutoff_utc:cutoff==null?undefined:new Date(cutoff*1000).toISOString(),context:`${decisionFeed?.source??source} · ${decisionFeed?.feed_id??'unverified feed'} · ${decisionFeed?.price_basis??'unverified basis'}`,
+          <button className="small-tool" aria-describedby={primaryDecision?undefined:'manual-plan-levels'} disabled={unverifiedDecision||playbook?.eligible===false||replayArchive&&!chartCapture||!replayActive&&(busy||Boolean(error))} onClick={()=>{closeSurface();onPlan({
+            ...(visibleOrigin?{signal_reference:visibleOrigin.signal_reference}:{}),...(playbook?{strategy:'London CISD v1',setup:playbook.note,direction:playbook.side==='bearish'?'SELL' as const:'BUY' as const}:{}),symbol:decisionSymbol as SymbolName,timeframe:decisionFrame,snapshot_id:chartCapture,knowledge_cutoff_utc:decisionCutoff==null?undefined:new Date(decisionCutoff*1000).toISOString(),context:`${decisionFeed?.source??source} · ${decisionFeed?.feed_id??'unverified feed'} · ${decisionFeed?.price_basis??'unverified basis'}`,
             entry:inspectedPane&&inspectedPane.view!=='primary'?'':picked[0]??'',stop:inspectedPane&&inspectedPane.view!=='primary'?'':picked[1]??'',target:inspectedPane&&inspectedPane.view!=='primary'?'':picked[2]??'',
           });}}>Create trade plan</button>
           {replayArchive&&compare&&!comparison.candles?.length&&<p role="status">{compare} · {comparison.error?
@@ -967,6 +974,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
         <div className="terminal-controls"><div className="timeframe-buttons">{(['M1','M3','M5','M15','M30','H1','H4','D1'] as Timeframe[]).map(t=><button key={t} className={timeframe===t?'on':''} onClick={()=>setTimeframe(t)}>{t}</button>)}</div><PanelActions id="toolbar"/></div>
 
         <div className="terminal-action-strip">{surface!=='decision'&&decisionActions}
+          {unverifiedDecision&&<small role="status">The broker clock is unverified. Saving frozen chart evidence or a trade plan requires a verified UTC cutoff.</small>}
           <button disabled={!indicator.controls} title={!indicator.controls?'Indicator evidence requires a supported chart feed with loaded candles':undefined} onClick={()=>setSurface('layers')}>Indicators &amp; layers</button>
           <button disabled={!last} onClick={()=>setSurface('sessions')}>Sessions</button>
           <button onClick={()=>inspectSection('terminal-evidence')}>Inspect evidence</button>
@@ -1023,12 +1031,12 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
           </button>}
         </div>
         <div className={'terminal-chart-columns '+(chartViewCount>1?'multi-chart':'')}>
-          <div className="primary-chart" role="region" aria-label="Primary chart" data-inspecting={inspectedPane?.view==='primary'||undefined}><div className="pane-label"><span className="dot green"/>{symbol} · {timeframe} <span className="muted">{replayActive?'REPLAY':exactEvidence?'FROZEN STRATEGY EVIDENCE':'PRICE'}</span></div>{!replayActive&&busy?<div className="chart-loading"><Spinner/> Loading candles</div>:!replayActive&&error?<div className="chart-loading error-text"><CloudOff/> {error}</div>:visibleCandles.length?<CandleChart key={`${symbol}-${timeframe}-${source}`} active={active} candles={primaryPlotCandles} focus={exactEvidence&&!replayArchive&&initialLocation?.timestamp!==undefined?
+          <div className="primary-chart" role="region" aria-label="Primary chart" data-inspecting={inspectedPane?.view==='primary'||undefined}><div className="pane-label"><span className="dot green"/>{symbol} · {timeframe} <span className="muted">{replayActive?'REPLAY':exactEvidence?'FROZEN STRATEGY EVIDENCE':'PRICE'}</span></div>{!replayActive&&busy?<div className="chart-loading"><Spinner/> Loading candles</div>:!replayActive&&error?<div className="chart-loading error-text"><CloudOff/> {error}</div>:visibleCandles.length?<CandleChart key={`${symbol}-${timeframe}-${source}`} active={active} brokerClock={brokerReplay} candles={primaryPlotCandles} focus={exactEvidence&&!replayArchive&&initialLocation?.timestamp!==undefined?
             {epoch:initialLocation.timestamp,sequence:initialLocation.sequence}:undefined} link={link} linkId="primary" height={chartViewCount>1?360:510} onSetTimeframe={replayActive?undefined:setTimeframe}
             replayCandleTime={inspectedPane?.view==='primary'||inspectedPane?.view==='comparison'?selectedVisibleTime:undefined}
             onReplayCandleSelect={replayArchive?time=>inspectPlot('primary',time):undefined} timeframe={timeframe} comparison={compare&&comparisonPlotCandles?.length?{symbol:compare,candles:comparisonPlotCandles,precision:precisionFor(compare),placement:displayedPlacement,fixedPlacement:Boolean(frozenPlacement),onPlacementChange:setPlacement,smt:smt.events,smtMode:rules.relationship?'Manual':'Auto',smtWindowOnly:savedSource&&replayActive}:undefined} symbol={symbol} precision={digits} indicators={indicator.chartData} levels={levels} drawings={primaryDrawings}
             {...primaryProps} drawingPrompt={picking?`Select ${['entry','stop','target'][picked.length]}`:primaryProps.drawingPrompt}
-            captureButtonRef={captureButton} onSaveSnapshot={canSaveCapture?saveChartEvidence:undefined} savingSnapshot={currentCapture?.saving??false} snapshotStatus={currentCapture?.status}
+            captureButtonRef={captureButton} onSaveSnapshot={canSaveCapture?saveChartEvidence:undefined} snapshotDisabled={unverifiedDecision} savingSnapshot={currentCapture?.saving??false} snapshotStatus={currentCapture?.status}
             onSmtSelect={!replayActive&&onSignal?event=>{
               if(event.event_key)void onSignal({event_key:event.event_key,status:event.status}).catch(reason=>setPollError(reason.message));
             }:undefined}
@@ -1142,8 +1150,8 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
           <InspectorSettingsRow label="Evidence" icon={<FileText size={15}/>} value={compare||undefined}>
           {replayActive&&<div className="evidence-bookmark-bar"><button type="button" className="small-tool" onClick={bookmarkEvidence}>Bookmark candle (E)</button>{bookmarkStatus&&<small role="status">{bookmarkStatus}</small>}</div>}
           {!replayActive&&bookmarkStatus&&<small role="status">{bookmarkStatus}</small>}
-          {evidenceBookmarks.length>0&&<details className="data-trust"><summary>Evidence bookmarks ({evidenceBookmarks.length})</summary>{evidenceBookmarks.map(item=><div key={item.id} className="evidence-bookmark-row"><span><strong>{item.instrument} {item.candle_timeframe}</strong> · {replayPaneName(item.view)} · {terminalClock(item.time*1000)}</span><button type="button" className="small-tool" onClick={()=>{setSource(item.source as ChartSource);setSymbol(item.symbol as SymbolName);setTimeframe(item.timeframe as Timeframe);restoreRequest.current=item;setRestoreSequence(value=>value+1);}}>Open</button></div>)}</details>}
-          {cutoff!=null&&<p className="cutoff-readout">Replay cutoff <time dateTime={new Date(cutoff*1000).toISOString()}>{terminalClock(cutoff*1000)} · {zone}</time></p>}
+          {evidenceBookmarks.length>0&&<details className="data-trust"><summary>Evidence bookmarks ({evidenceBookmarks.length})</summary>{evidenceBookmarks.map(item=><div key={item.id} className="evidence-bookmark-row"><span><strong>{item.instrument} {item.candle_timeframe}</strong> · {replayPaneName(item.view)} · {item.source!=='MT5'?terminalClock(item.time*1000):item.utc_time!=null?terminalClock(item.utc_time*1000):replayTime({time:item.time},item.time,true)}</span><button type="button" className="small-tool" onClick={()=>{setSource(item.source as ChartSource);setSymbol(item.symbol as SymbolName);setTimeframe(item.timeframe as Timeframe);restoreRequest.current=item;setRestoreSequence(value=>value+1);}}>Open</button></div>)}</details>}
+          {cutoff!=null&&<p className="cutoff-readout">Replay cutoff <time dateTime={decisionCutoff==null?undefined:new Date(decisionCutoff*1000).toISOString()}>{cutoffLabel}</time></p>}
         {inspectedPane&&<ReplayCandleInspector panes={archivePanes} pane={inspectedPane} candles={inspectionCandles}
           selectedTime={inspectedTime} precision={precisionFor(inspectedPane.data.symbol)} onView={selectInspectionPane}
           onCandle={time=>setReplaySelection({view:inspectedPane.view,time})}/>}
@@ -1249,9 +1257,9 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
       </DockPanel></PanelDeck>
       <TerminalSurface title="Record decision" active={surface==='decision'} close={closeSurface}>
         <p>{decisionSymbol} · {decisionFrame}{openTime!==undefined&&' · Candle '+terminalClock(openTime*1000)+' '+zone}</p>
-        {cutoff!=null&&<p>Decision cutoff · {terminalClock(cutoff*1000)} {zone}</p>}
+        {cutoff!=null&&<p>Decision cutoff · {cutoffLabel}</p>}
         {playbook&&<p>{playbook.note}</p>}{visibleOrigin&&<p>Originating scan revision · {visibleOrigin.signal_reference.event_key} · {visibleOrigin.signal_reference.status}</p>}
-        {!chartCapture&&<button disabled={!canSaveCapture||!visibleCandles.length||currentCapture?.saving} onClick={()=>captureButton.current?.click()}>Attach chart capture</button>}
+        {!chartCapture&&<button disabled={unverifiedDecision||!canSaveCapture||!visibleCandles.length||currentCapture?.saving} onClick={()=>captureButton.current?.click()}>Attach chart capture</button>}
         {surface==='decision'&&currentCapture?.status&&<p role="status">{currentCapture.status}</p>}
         {surface==='decision'&&decisionActions}
         {chartCapture&&<ChartPassEditor key={chartCapture} snapshot={chartCapture} symbol={decisionSymbol} initialReason={playbook?.note} reference={visibleOrigin?.signal_reference}
@@ -1372,6 +1380,7 @@ function Planner({refresh,incoming,onConsume,onReview,initialLocation,onLesson,o
       onChange={event=>setGuided(event.target.checked)}/> Guided planner</label>
       {guided&&['Context and evidence','Levels and risk'].map((label,index)=><button className="small-tool" key={label}
         aria-pressed={step===index} onClick={()=>setStep(index)}>{label}</button>)}</div>
+    {plan.knowledge_cutoff_utc&&<p>Decision cutoff · <time dateTime={plan.knowledge_cutoff_utc}>{plan.knowledge_cutoff_utc}</time></p>}
     {plan.strategy_reference&&<StrategyDraftSource reference={plan.strategy_reference}/>}
     <section hidden={guided&&step!==0}>
     <div className="form-subtitle">Market parameters</div><div className="form-grid three"><label className="field"><span>Instrument</span><Select value={plan.symbol} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('symbol',v as SymbolName)} options={plan.strategy_reference?[plan.symbol]:['EURUSD','GBPUSD','USDJPY','XAUUSD']}/></label><label className="field"><span>Direction</span><Select value={plan.direction} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('direction',v as 'BUY'|'SELL')} options={['BUY','SELL']}/></label><label className="field"><span>Timeframe</span><Select value={plan.timeframe} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('timeframe',v as Timeframe)} options={['M1','M3','M5','M15','M30','H1','H4','D1']}/></label></div>

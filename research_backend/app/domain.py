@@ -296,24 +296,53 @@ def analytics():
       'note':'Manual journal outcomes; not a reconciled broker performance statement'}
 
 
-def _package_files(t:dict,package_id:str,cutoff:str,signal,snapshot)->dict[str,bytes]:
+def _export_boundary(cutoff, plan, snapshot, signals):
+    """The package can be created today. Its market evidence must have been knowable then."""
+    issued = datetime.fromisoformat(cutoff)
+    bound = issued
+    if plan.knowledge_cutoff_utc is not None:
+        try:
+            when = datetime.fromisoformat(plan.knowledge_cutoff_utc)
+            if when.tzinfo is None:
+                raise ValueError
+        except ValueError:
+            raise HTTPException(422, "Plan knowledge cutoff requires a timestamp with an explicit UTC offset")
+        bound = min(bound, when)
+    if snapshot:
+        meta, _, created = snapshot
+        if created > cutoff:
+            raise HTTPException(422, "Linked chart snapshot occurred after package cutoff")
+        at = meta.get("cutoff")
+        # Only sources with a defined UTC axis, or an explicit UTC receipt, establish a bound.
+        trusted = (meta.get("cutoff_domain") == "UTC" or
+                   meta.get("cutoff_domain") is None and meta.get("source") in
+                   ("DUKASCOPY_SAVED", "DEMO", "BINANCE_SPOT"))
+        if at is not None and (not trusted or meta.get("chart_context") == "RETROSPECTIVE"):
+            raise HTTPException(422, "Frozen chart cutoff has no verified UTC clock")
+        if at is None and bound < issued:
+            raise HTTPException(422, "Retrospective chart has no frozen cutoff for this decision")
+        if at is not None:
+            if at > bound.timestamp():
+                raise HTTPException(422, "Linked chart extends beyond the decision cutoff")
+            bound = datetime.fromtimestamp(at, timezone.utc)
+        through = [meta.get("chart_evidence_through"), *(lane.get("latest_bar_available_at")
+                   for lane in meta.get("lanes", []))]
+        if any(t is not None and t > bound.timestamp() for t in through):
+            raise HTTPException(422, "Chart candles extend beyond the decision cutoff")
+    for signal in signals.values():
+        instant = transition_instant(signal)
+        if instant is None or instant > bound.timestamp():
+            raise HTTPException(422, "Linked signal unavailable at package cutoff")
+    return cutoff if bound == issued else bound.astimezone(timezone.utc).isoformat()
+
+
+def _package_files(t:dict,package_id:str,cutoff:str,evidence_cutoff:str,signals,signal_paths,snapshot)->dict[str,bytes]:
     latest=t['versions'][0]
     plan=latest['plan']; validated=TradePlan.model_validate(plan);risk=evaluate(validated)
     evidence_refs = ['PLAN','RISK','TIMELINE']
-    if signal is not None:
-        cutoff_epoch = datetime.fromisoformat(cutoff).timestamp()
-        if signal.get("provenance", {}).get("authority") == "VERIFIED_MT5_CAPTURE" and plan.get("knowledge_cutoff_utc"):
-            bound = datetime.fromisoformat(plan["knowledge_cutoff_utc"])
-            if bound.tzinfo is None:
-                raise HTTPException(422, "Plan knowledge cutoff requires an explicit UTC offset")
-            cutoff_epoch = min(cutoff_epoch, bound.timestamp())
-        instant = transition_instant(signal)
-        if instant is None or instant > cutoff_epoch:
-            raise HTTPException(422, "Linked signal occurred after package cutoff")
+    if signals:
         evidence_refs.append("SIGNAL")
     if snapshot is not None:
-        if snapshot[2]>cutoff:
-            raise HTTPException(422,"Linked chart snapshot occurred after package cutoff")
         evidence_refs.append("CHART_CAPTURE")
     events=t['events']
     # A bad clock must not produce a timeline with silently skipped sequence entries.
@@ -324,7 +353,8 @@ def _package_files(t:dict,package_id:str,cutoff:str,signal,snapshot)->dict[str,b
     pieces=[
       '# TRADEFORGE · PRE-TRADE REVIEW',
       f'Package: {package_id} | Trade: {t["id"]} | Plan v{latest["version"]}',
-      f'Knowledge cutoff (UTC): {cutoff}',
+      f'Knowledge cutoff (UTC): {evidence_cutoff}',
+      f'Package assembled from the plan and timeline as of {cutoff}',
       '\n## Strict requirements',
       'Evaluate ONLY supplied evidence available at or before cutoff. Challenge assumptions. Do not invent metrics.',
       'Distinguish observation from validated statistical edge. If evidence is insufficient, say INSUFFICIENT_DATA.',
@@ -343,15 +373,16 @@ def _package_files(t:dict,package_id:str,cutoff:str,signal,snapshot)->dict[str,b
       evidence_refs=['PLAN','RISK'], missing_evidence=[], contradictions=[], risk_concerns=[],
       suggested_actions=[], limitations=[]).model_dump(mode="json",exclude={"corrects_review_id"})
     manifest={'schema_version':'1.0.0','package_id':package_id,'trade_decision_id':t['id'],
-      'plan_version':latest['version'],'review_type':'PRE_TRADE','knowledge_cutoff_utc':cutoff,
+      'plan_version':latest['version'],'review_type':'PRE_TRADE','knowledge_cutoff_utc':evidence_cutoff,
       'evidence_refs':evidence_refs, 'generated_at':utc_now(),'source':'Local plan only; no verified historical analogs'}
-    if signal is not None:
-        pieces.append("\n## Linked signal\nSee data/signal.json for the recorded revision and source lineage.")
+    if signals:
+        manifest["signal_evidence"] = signal_paths
+        pieces.extend(["\n## Linked signals", *(f"{role}: {path}" for role, path in signal_paths.items())])
     if snapshot is not None:
         pieces.append("\n## User chart capture\nSee data/chart.png and data/chart_metadata.json.")
     files = {**({"data/chart.png":snapshot[1],"data/chart_metadata.json":_json(snapshot[0]).encode()}
               if snapshot is not None else {}),
-        **({"data/signal.json": _json(signal).encode()} if signal is not None else {}), 'AI_CONTEXT.md':'\n'.join(pieces).encode(),
+        **{path: _json(signal).encode() for path, signal in signals.items()}, 'AI_CONTEXT.md':'\n'.join(pieces).encode(),
         'data/trade_plan.json':json.dumps(plan,indent=2).encode(),
         'data/risk_metrics.json':json.dumps(risk,indent=2).encode(),
         'data/timeline.jsonl':'\n'.join(json.dumps(e) for e in events).encode(),
@@ -387,9 +418,29 @@ def export_ai(uid:str, plan_version:int|None=None)->dict:
         plan=TradePlan.model_validate(latest["plan"])
         signal=linked_signal(db,plan)
         snapshot=validate_plan_snapshot(db,plan)
+        signals = {"data/signal.json": signal} if signal is not None else {}
+        paths = {"plan": "data/signal.json"} if signals else {}
+        if snapshot and snapshot[0].get("signal_reference"):
+            reference = SignalReference.model_validate(snapshot[0]["signal_reference"])
+            path = "data/signal.json"
+            if reference != plan.signal_reference:
+                if signals:
+                    path = "data/signal_chart.json"
+                signals[path] = resolve_signal(db, reference)
+            paths["snapshot"] = path
+        for role, path in paths.items():
+            ref = plan.signal_reference if role == "plan" else reference
+            revision = signals[path]
+            transitions = revision.get("transitions")
+            if (not transitions or transitions[-1].get("status") != ref.status
+                    or transitions[-1].get("time") is None
+                    or revision.get("event_key", ref.event_key) != ref.event_key
+                    or revision.get("status", ref.status) != ref.status):
+                raise HTTPException(422, "Linked signal revision has no matching transition proof")
+        evidence_cutoff = _export_boundary(cutoff, plan, snapshot, signals)
     package_id=_id("PKG")
-    items=_package_files({"id":uid,"versions":[latest],"events":events},package_id,cutoff,signal,snapshot)
-    return publish_package(items,package_id,cutoff,trade_id=uid,plan_version=latest['version'])
+    items=_package_files({"id":uid,"versions":[latest],"events":events},package_id,cutoff,evidence_cutoff,signals,paths,snapshot)
+    return publish_package(items,package_id,evidence_cutoff,trade_id=uid,plan_version=latest['version'])
 
 
 def publish_package(items,package_id,cutoff,*,trade_id=None,plan_version=None,replay_session=None):

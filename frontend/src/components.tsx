@@ -35,8 +35,8 @@ export function PriceChange({value}:{value:number}){return <span className={valu
 export type ChartLevel = {id:string; price:number; label?:string; color?:string};
 export type ComparisonPlacement = 'Overlay' | 'New pane';
 
-export function CandleChart({candles,active=true,height=340,levels=[],drawMode=false,onAddLevel,showSnapshot=false,showDataLegend=false,startLegendCollapsed=false,drawingPrompt,symbol='EURUSD',precision=5,indicators,comparison,timeframe,focus,link,linkId,drawings,onAnchor,resolvePlacementAnchor,placementDraft,placementInteraction,placementDrag,requirePlacementCandle,onPlacementPreview,onDrawingSelect,directEdit,onSmtSelect,captureButtonRef,onSaveSnapshot,savingSnapshot,snapshotStatus,replayCandleTime,onReplayCandleSelect,onFocusPane,onSetTimeframe}:{
-  candles:Candle[];active?:boolean;height?:number;levels?:ChartLevel[];drawMode?:boolean;
+export function CandleChart({candles,brokerClock=false,active=true,height=340,levels=[],drawMode=false,onAddLevel,showSnapshot=false,showDataLegend=false,startLegendCollapsed=false,drawingPrompt,symbol='EURUSD',precision=5,indicators,comparison,timeframe,focus,link,linkId,drawings,onAnchor,resolvePlacementAnchor,placementDraft,placementInteraction,placementDrag,requirePlacementCandle,onPlacementPreview,onDrawingSelect,directEdit,onSmtSelect,captureButtonRef,onSaveSnapshot,snapshotDisabled,savingSnapshot,snapshotStatus,replayCandleTime,onReplayCandleSelect,onFocusPane,onSetTimeframe}:{
+  candles:Candle[];brokerClock?:boolean;active?:boolean;height?:number;levels?:ChartLevel[];drawMode?:boolean;
   onAddLevel?:(price:number)=>void;showSnapshot?:boolean;showDataLegend?:boolean;startLegendCollapsed?:boolean;symbol?:string;precision?:number;indicators?:IndicatorResult[]
   timeframe?: string;
   drawingPrompt?: string;
@@ -51,7 +51,7 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
   placementDraft?:DrawingLayer['preview']; placementInteraction?:object;
   placementDrag?:PlacementDrag; requirePlacementCandle?:boolean;
   onPlacementPreview?:(anchors:Anchor[])=>DrawingLayer['preview']; onDrawingSelect?:(id:string)=>void;
-  directEdit?:{selected:string;enabled:boolean;revision?:number;snap:boolean;save:(item:Drawing,anchors:Anchor[])=>void}; onSmtSelect?:(event:SmtEvent)=>void; captureButtonRef?:React.Ref<HTMLButtonElement>; onSaveSnapshot?:(png:string)=>Promise<void>; savingSnapshot?:boolean; snapshotStatus?:string;
+  directEdit?:{selected:string;enabled:boolean;revision?:number;snap:boolean;save:(item:Drawing,anchors:Anchor[])=>void}; onSmtSelect?:(event:SmtEvent)=>void; captureButtonRef?:React.Ref<HTMLButtonElement>; onSaveSnapshot?:(png:string)=>Promise<void>; snapshotDisabled?:boolean; savingSnapshot?:boolean; snapshotStatus?:string;
   comparison?: {symbol:string; candles:Candle[]; precision:number; placement:ComparisonPlacement;
     onPlacementChange:(placement:ComparisonPlacement)=>void; fixedPlacement?:boolean; smt?:SmtEvent[]; smtMode?:'Auto'|'Manual'; smtWindowOnly?:boolean}
 }){
@@ -509,12 +509,13 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
     const step=(frameMinutes[timeframe as Timeframe]??0)*60;
     return (time:number)=>{
       const bars=linkedBars.current;
-      const open=bars.get(time)?.session_utc_open;
-      if(open!=null)return open;
+      const candle=bars.get(time);
+      if(candle?.session_utc_open!=null)return candle.session_utc_open;
+      if(brokerClock&&candle)return null;
       const previous=step?bars.get(time-step)?.session_utc_open:undefined;
-      return previous!=null?previous+step:time;
+      return previous!=null?previous+step:brokerClock?null:time;
     };
-  },[timeframe]);
+  },[timeframe,brokerClock]);
   useEffect(()=>{
     const format=chartTimeOptions(zone,chartUtc);
     chartRef.current?.applyOptions({timeScale:{tickMarkFormatter:format.tick},localization:{timeFormatter:format.crosshair}});
@@ -965,7 +966,10 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
     timeZone:zone,dateStyle:"medium",timeStyle:"short",
   }),[zone]);
   const at=(seconds:number)=>timestamp.format(seconds*1000);
-  const chartAt=(time:number)=>at(chartUtc(time));
+  const chartAt=(time:number)=>{
+    const utc=chartUtc(time);
+    return utc==null?new Date(time*1000).toISOString().slice(0,-1)+' broker time (UTC unverified)':at(utc);
+  };
   function legendRow(name:string, bar:Candle|undefined, digits:number, compared=false){
     return <div className={compared?"chart-legend-row compared":"chart-legend-row"}>
       <strong>{name}</strong>
@@ -1014,7 +1018,7 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
     {(markLabel||(legendOpen&&(fullscreen||comparison||showDataLegend)))&&<div id={legendId} className={"chart-data-legend"+(markLabel?" chart-mark-legend":"")} aria-label="Chart data">
       <div className="chart-legend-meta">
         {timeframe&&<strong>{timeframe}</strong>}
-        {displayTime!==undefined&&<span>{chartAt(displayTime)} · {zone}</span>}
+        {displayTime!==undefined&&<span>{chartAt(displayTime)}{chartUtc(displayTime)!=null&&' · '+zone}</span>}
         {comparison&&!comparison.fixedPlacement&&<Select label="Comparison placement" value={comparison.placement}
           options={['Overlay','New pane']} onChange={value=>comparison.onPlacementChange(value as ComparisonPlacement)}/>}
       </div>
@@ -1055,7 +1059,7 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
         disabled={copying} onClick={copyChartImage}><Copy size={15} aria-hidden="true"/> Copy image</button>}
       {copyStatus&&<span role="status">{copyStatus}</span>}
       {onSaveSnapshot&&<button ref={captureButtonRef} type="button" className="snapshot-btn save-chart-evidence" aria-label="Save chart evidence"
-        title="Save chart evidence" disabled={savingSnapshot??localSavingSnapshot} onClick={()=>{
+        title="Save chart evidence" disabled={snapshotDisabled||(savingSnapshot??localSavingSnapshot)} onClick={()=>{
         const canvas=chartRef.current?.takeScreenshot();
         if(!canvas)return;
         const png=canvas.toDataURL('image/png').split(',')[1];

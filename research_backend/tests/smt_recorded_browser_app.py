@@ -1,8 +1,37 @@
 """Disposable recorded-evidence fixture. No active watch or native MT5 connection."""
 from .evaluator_browser_app import app
 from research_backend.app import main
+from .recorded_clock_fixture import SEED
+from .test_mt5_time_domains import clock, stamp
+import json
+
+# Ordinary terminal replays use the captured OHLC and the documented seasonal clock.
+# The server clock is fixed so CI wall time cannot change which bars are completed.
+main.datetime = clock(stamp("2026-12-10T12:00"))
+main.mt5_symbols = lambda: [dict(name=s, description=s) for s in ("EURUSD","GBPUSD","USDJPY")]
+
+
+def rates(symbol, timeframe, limit, *, include_latest, provenance):
+    day, hour, feed = {"EURUSD": ("2026-12-09",12,"mt5:MetaQuotes-Demo"),
+                       "GBPUSD": ("2026-06-11",13,"mt5:MetaQuotes-Demo"),
+                       "USDJPY": ("2026-09-02",15,"mt5:undocumented")}[symbol]
+    event = json.loads(SEED.read_bytes())
+    shift = stamp(f"{day}T{hour}:30") - event["confirmed_at"]
+    provenance.update(feed_id=feed, price_basis="BID", timestamp_policy="UNVERIFIED_TIMESTAMP_DOMAIN")
+    return [bar | dict(time=bar["time"]+shift) for bar in event["capture"]["primary"]["bars"]]
+
+
+main.mt5_rates = rates
 
 @main.app.post("/api/test/recorded-clock-fixtures")
 def recorded_clock_fixtures():
     from .recorded_clock_fixture import seed
     return seed()
+
+
+@main.app.post("/api/test/utc-chart-fixture")
+def seed_archive():
+    from research_backend.app.storage import write_partition
+    bars = json.loads(SEED.read_bytes())["capture"]["primary"]["bars"]
+    return write_partition("DUKASCOPY","utc-control","EURUSD","candles","M1","BID",
+                           [bar | dict(time=bar["time"]-7200) for bar in bars])
