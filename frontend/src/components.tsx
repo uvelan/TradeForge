@@ -1,3 +1,4 @@
+import {smtTime} from './smtClock';
 import {Input, SelectControl, Textarea} from './FormControls';
 import {FvgLayer} from './FvgLayer';
 import {ChartOverlayEvidence,type ChartAnnotation} from './ChartOverlayEvidence';
@@ -1025,19 +1026,20 @@ export function CandleChart({candles,active=true,height=340,levels=[],drawMode=f
         {smtEvents.filter(event=>event.status==="SMT_CONFIRMED").length} confirmed · {smtCandidateCount} {smtCandidateCount===1?"candidate":"candidates"} · {smtEvents.filter(event=>event.status==="SMT_INVALIDATED").length} invalidated
       </span>}
       {hoveredSmt?.map(event=>{
+        const eventAt=(label:number)=>event.clock_domain?smtTime(event,label,ms=>timestamp.format(ms)):chartAt(label);
         const relationship=event.relationship??'POSITIVE';
         const primaryField=event.pivot_fields?.primary??(event.direction==='bearish'?'high':'low');
         const comparisonField=event.pivot_fields?.comparison??(relationship==='POSITIVE'?primaryField:primaryField==='high'?'low':'high');
         return <div key={event.id} className="chart-legend-meta">
         <strong>{comparisonLabels[relationship]} SMT{comparison?.smtMode&&` (${comparison.smtMode})`}</strong>
         {event.status} · {event.direction} · {event.leader==="primary"?symbol:comparisonSymbol} broke its prior {event.leader==='primary'?primaryField:comparisonField}
-        <span>Pivot {chartAt(event.primary.current.time)}</span>
-        <span>{event.confirmed_at!==null?`Confirmed ${chartAt(event.confirmed_at)}`:
+        <span>Pivot {eventAt(event.primary.current.time)}</span>
+        <span>{event.confirmed_at!==null?`Confirmed ${eventAt(event.confirmed_at)}`:
           event.status==="SMT_INVALIDATED"?"Invalidated before confirmation":"Awaiting confirmation"}</span>
         <span>{symbol} {primaryField} {event.primary.previous.price.toFixed(precision)} &rarr; {event.primary.current.price.toFixed(precision)}</span>
         <span>{comparisonSymbol} {comparisonField} {event.comparison.previous.price.toFixed(comparisonPrecision)} &rarr; {event.comparison.current.price.toFixed(comparisonPrecision)}</span>
-        {event.timing&&<span>Both pairs’ pivots confirmed {chartAt(event.timing.all_pivots_confirmed_at)} · UTC match window closed {chartAt(event.timing.matching_closed_at)} · {event.timing.required_shared_confirmation_bars} additional shared {event.timing.required_shared_confirmation_bars===1?"bar":"bars"} required</span>}
-        {event.transitions.filter(entry=>entry.status==="SMT_INVALIDATED").map(entry=><span key={entry.status}>Invalidated {chartAt(entry.time)}</span>)}
+        {event.timing&&<span>Both pairs’ pivots confirmed {eventAt(event.timing.all_pivots_confirmed_at)} · {event.clock_domain?'Match window closed':'UTC match window closed'} {eventAt(event.timing.matching_closed_at)} · {event.timing.required_shared_confirmation_bars} additional shared {event.timing.required_shared_confirmation_bars===1?"bar":"bars"} required</span>}
+        {event.transitions.filter(entry=>entry.status==="SMT_INVALIDATED").map(entry=><span key={entry.status}>Invalidated {eventAt(entry.time)}</span>)}
       </div>;
       })}
     </div>}

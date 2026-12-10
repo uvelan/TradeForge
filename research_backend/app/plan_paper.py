@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, StrictInt
 
 from tradeforge.paper_ledger import PaperLedger, PaperOrder, PaperQuote, PaperSide
+from .smt_clock import transition_instant
 from .db import transaction
 from .domain import resolve_snapshot, resolve_signal
 from .schemas import SignalReference
@@ -77,7 +78,8 @@ def frozen_cutoff(db, plan):
     for ref in (meta.get("signal_reference"),plan.get("signal_reference")):
         if ref:
             event=resolve_signal(db,SignalReference(**ref))
-            if event["transitions"][-1]["time"]*1000>cutoff:
+            instant = transition_instant(event)
+            if instant is None or instant*1000>cutoff:
                 raise ValueError("Linked signal became available after the chart cutoff")
     if plan.get("knowledge_cutoff_utc"):
         t=datetime.fromisoformat(plan["knowledge_cutoff_utc"])

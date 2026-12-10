@@ -1,3 +1,4 @@
+import {smtTime} from './smtClock';
 import {Input, SelectControl} from './FormControls';
 import type {DecisionLocation} from './SnapshotDetails';
 import {downloadSignalPage} from './smtScanExport';
@@ -168,8 +169,8 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan,on
             {c==='Latest transition'?<button onClick={()=>apply({...scan,filters:draft,sort:scan.sort==='newest'?'oldest':'newest'})}>{c} {scan.sort==='newest'?'↓':'↑'}</button>:c}</th>)}</tr></thead>
           <tbody>{result.items.map(record=>{
             const p=record.provenance, fields:Record<string,string>={Pair:p.primary.symbol+' / '+p.comparison.symbol,Direction:record.direction,
-              Timeframe:p.timeframe,Source:p.primary.source,State:labels[record.status],'Confirmed at':record.confirmed_at==null?'—':format(record.confirmed_at*1000),
-              'Latest transition':format(record.transitions.at(-1)!.time*1000)};
+              Timeframe:p.timeframe,Source:p.primary.source,State:labels[record.status],'Confirmed at':record.confirmed_at==null?'—':smtTime(record,record.confirmed_at,format),
+              'Latest transition':smtTime(record,record.transitions.at(-1)!.time,format,record.status)};
             return <tr key={record.event_key}>{columnViews[scan.view].map(c=><td key={c} data-label={c}>
               {c==='Pair'?<><button className="signal-row" aria-pressed={selected?.event_key===record.event_key}
                 onKeyDown={e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();
@@ -181,7 +182,7 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan,on
                 api.get<SignalRecord>('/indicators/signals/'+record.event_key+'?status='+t.status)
                   .then(item=>{if(selectionRequest.current===token)choose(item);})
                   .catch(e=>{if(selectionRequest.current===token)setError(e.message);});}}>
-              {labels[t.status]} · {format(t.time*1000)}</button>)}</div>}</>:fields[c]}</td>)}</tr>;
+              {labels[t.status]} · {smtTime(record,t.time,format,t.status)}</button>)}</div>}</>:fields[c]}</td>)}</tr>;
           })}</tbody></table></div>}
         <div className="research-controls">
           <button className="small-tool" disabled={!previous.length} onClick={()=>{setCursor(previous.at(-1)??'');setPrevious(previous.slice(0,-1));}}>Previous page</button>
@@ -259,7 +260,7 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal
   const latest=transitions.at(-1);
   const confirmation=transitions.find(t=>t.status==='SMT_CONFIRMED');
   const recorded:SmtEvent|undefined=signal.status!=='SMT_SOURCE_CORRECTED' && latest ? {
-    id:signal.id, event_key:signal.event_key, direction:signal.direction, leader:signal.leader,
+    ...signal,
     relationship:signal.relationship, pivot_fields:signal.pivot_fields,
     primary:signal.primary, comparison:signal.comparison, status:latest.status, transitions, timing:signal.timing,
     confirmed_at:confirmation?.time??null, confirmation_bar_time:confirmation?confirmation.time-step:null,
@@ -303,7 +304,8 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal
     finally{setLoading(false);}
   }
   const move=(epoch:number)=>setFocus(previous=>({epoch,sequence:(previous?.sequence??0)+1}));
-  const moveLabel=(epoch:number)=>capture?<button className="text-button" onClick={()=>move(epoch)}>{at(epoch)}</button>:at(epoch);
+  const chartAt=(label:number|null|undefined)=>smtTime(signal,label,format);
+  const moveLabel=(epoch:number)=>capture?<button className="text-button" onClick={()=>move(epoch)}>{chartAt(epoch)}</button>:chartAt(epoch);
   const eligible=['EURUSD','GBPUSD','USDJPY','XAUUSD'].includes(primary.symbol);
   const shownStatus=replay?visibleEvent?.status:signal.status;
   return <aside className="card signal-evidence" aria-label="Evidence Inspector">
@@ -333,9 +335,9 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal
         <div><dt>Last contributing candle open</dt><dd>{at(signal.chart_cutoff!-step)}</dd></div>
         <div><dt>Modeled availability</dt><dd>{at(signal.strategy_revision.available_at)}</dd></div></>}
       <div><dt>Leading instrument</dt><dd>{(signal.leader==='primary'?primary:comparison).symbol}</dd></div>
-      <div><dt>Confirmed at ({zone})</dt><dd>{signal.confirmed_at==null?'—':capture?<button className="text-button" onClick={()=>move(signal.confirmed_at!-step)}>{at(signal.confirmed_at)}</button>:at(signal.confirmed_at)}</dd></div>
-      <div><dt>Matching window closed</dt><dd>{at(signal.transitions[0]?.time)}</dd></div>
-      <div><dt>Invalidated / corrected</dt><dd>{at(signal.transitions.find(t=>t.status==='SMT_INVALIDATED'||t.status==='SMT_SOURCE_CORRECTED')?.time)}</dd></div>
+      <div><dt>Confirmed at ({zone})</dt><dd>{signal.confirmed_at==null?'—':capture?<button className="text-button" onClick={()=>move(signal.confirmed_at!-step)}>{chartAt(signal.confirmed_at)}</button>:chartAt(signal.confirmed_at)}</dd></div>
+      <div><dt>Matching window closed</dt><dd>{chartAt(signal.transitions[0]?.time)}</dd></div>
+      <div><dt>Invalidated / corrected</dt><dd>{signal.source_correction?at(signal.source_correction.observed_at):chartAt(signal.transitions.find(t=>t.status==='SMT_INVALIDATED')?.time)}</dd></div>
       <div><dt>Allowed / actual offsets</dt><dd>{signal.rules.alignment_bars} / {Math.abs(signal.primary.previous.time-signal.comparison.previous.time)/step}, {Math.abs(signal.primary.current.time-signal.comparison.current.time)/step} bars</dd></div>
       <div><dt>Authority / rule version</dt><dd>{authority.replaceAll('_',' ')} · v{signal.version}</dd></div>
     </dl>
@@ -345,7 +347,7 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal
       return <section key={side}><h3>{market.symbol} · {relationship}</h3>
         <p className="muted small">{market.source} · {market.feed_id} · {market.price_basis}</p>
         {(['previous','current'] as const).map(point=><p key={point}>
-          {point==='previous'?'Previous':'Current'} <span className="mono">{pivots[point].price}</span> · {moveLabel(pivots[point].time)} · pivot confirmed {at(pivots[point].confirmed_at)}
+          {point==='previous'?'Previous':'Current'} <span className="mono">{pivots[point].price}</span> · {moveLabel(pivots[point].time)} · pivot confirmed {chartAt(pivots[point].confirmed_at)}
         </p>)}
         {(market.partitions??(market.dataset_id?[{id:market.dataset_id,sha256:market.sha256}]:[])).map(part=><details key={part.id}><summary>Dataset {part.id.slice(0,12)}</summary><p className="evidence-id">{part.id}<br/>{part.sha256}</p></details>)}
       </section>;

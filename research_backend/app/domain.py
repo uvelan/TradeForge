@@ -15,6 +15,7 @@ from fastapi import HTTPException
 from .schemas import SignalReference, TradePlan, Outcome, JournalInput, ReviewInput, ReviewV1
 from .risk import evaluate
 from .review_integrity import AMBIGUOUS, CLEAN
+from .smt_clock import transition_instant
 from .db import transaction, rows, one, utc_now
 from .config import EXPORT_DIR, JOURNAL_DIR, JOURNAL_FILE
 
@@ -300,7 +301,8 @@ def _package_files(t:dict,package_id:str,cutoff:str,signal,snapshot)->dict[str,b
     evidence_refs = ['PLAN','RISK','TIMELINE']
     if signal is not None:
         cutoff_epoch = datetime.fromisoformat(cutoff).timestamp()
-        if signal["transitions"][-1]["time"] > cutoff_epoch:
+        instant = transition_instant(signal)
+        if instant is None or instant > cutoff_epoch:
             raise HTTPException(422, "Linked signal occurred after package cutoff")
         evidence_refs.append("SIGNAL")
     if snapshot is not None:

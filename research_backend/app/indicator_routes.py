@@ -20,6 +20,7 @@ from .smt import AutoRelationship, automatic_relationship, confirmation_timing, 
 from .smt_causal import StrictSmtRequest, evaluate_strict_smt
 from .analysis_evidence import ResourceLimit
 from .db import one, rows, transaction
+from .smt_clock import chronological_time, project_clock
 from .smt_history import event_identity, record_smt, scope_key
 from . import archive_smt_watch as archive_watch
 from .smt_history import WatchLeaseLost
@@ -106,11 +107,12 @@ class LiveSmtCalculation(LiveSmtWatch):
     alert_after: int | None = Field(default=None, ge=0)
 
 
-def response_for(events: list[dict], alerts: list[dict], rules: dict, step: int, authority: str, automatic: AutoRelationship):
+def response_for(events: list[dict], alerts: list[dict], rules: dict, step: int, authority: str, automatic: AutoRelationship, provenance=None, observed=None):
     for event in events + alerts:
         event["timing"] = confirmation_timing(event, rules)
         event["available_at"] = event["confirmed_at"]
         event["confirmation_bar_time"] = event["confirmed_at"] - step if event["confirmed_at"] is not None else None
+        project_clock(event, provenance, observed)
     return {"version": 2, "rules": rules, "events": events, "alerts": alerts, "authority": authority,
             "comparison_relationship": {"effective": rules.get("relationship", "POSITIVE"),
                                         "automatic": automatic.value, "reason": automatic.reason}}
@@ -312,10 +314,11 @@ def capture_live_smt(request: LiveSmtCalculation, monitor_lease: MonitorLease | 
     if alert_after is not None:
         alert_after = broker_wall_label(alert_after, feed_id)
     scope = scope_key(provenance, rules)
+    observed = int(datetime.now(UTC).timestamp())
     alerts, corrected = record_smt(
         events, scope, provenance, rules, alert_after=alert_after, capture_step=step,
         capture={"primary": [bar.model_dump() for bar in primary],
-                 "comparison": [bar.model_dump() for bar in comparison]}, observed_at=now,
+                 "comparison": [bar.model_dump() for bar in comparison]}, observed_at=observed,
         monitor_lease=monitor_lease, progress=progress,
     )
     events = [event for event in events if event["id"] not in corrected]
@@ -323,7 +326,7 @@ def capture_live_smt(request: LiveSmtCalculation, monitor_lease: MonitorLease | 
         event["event_key"] = event_identity(scope,event)
     for event in events + alerts:
         event.pop("capture", None)
-    return {**response_for(events, alerts, rules, step, provenance["authority"], automatic),
+    return {**response_for(events, alerts, rules, step, provenance["authority"], automatic, provenance, observed),
             "scope": scope, "corrected_ids": sorted(corrected), "coverage": coverage,
             "chart_prefix": {"primary": primary_prefix, "comparison": comparison_prefix}}
 
@@ -351,7 +354,7 @@ def monitor_status(request: Request):
     correction = one("SELECT payload FROM smt_source_corrections WHERE scope_key=? ORDER BY event_time DESC, event_key LIMIT 1",
                      (scope,)) if scope else None
     return {"configuration": installed, **result, "latest_alert": alert,
-            "latest_correction": json.loads(correction["payload"]) if correction else None}
+            "latest_correction": project_clock(json.loads(correction["payload"])) if correction else None}
 
 
 @router.post("/smt/monitor/archive")
@@ -399,7 +402,8 @@ def active_alerts(limit: int, scope: str | None = None):
     if scope is not None:
         query += " AND scope_key=?"
         args = (scope, limit)
-    return [json.loads(row["payload"]) for row in rows(query + " ORDER BY event_time DESC, event_key LIMIT ?", args)]
+    clock = chronological_time("alerts.event_time", "alerts.payload")
+    return [project_clock(json.loads(row["payload"])) for row in rows(query + f" ORDER BY {clock} DESC, event_key LIMIT ?", args)]
 
 
 @router.get("/smt/alerts")
@@ -523,8 +527,8 @@ def smt(request: SmtCalculation):
 @router.get("/smt/history")
 def smt_history(limit: int = Query(100, ge=1, le=500)):
     events = [json.loads(row["payload"]) for row in rows(
-        """SELECT payload FROM (
-            SELECT payload, event_time, event_key, status FROM smt_event_history
+        f"""SELECT payload FROM (
+            SELECT payload, {chronological_time("event_time", "payload")} AS event_time, event_key, status FROM smt_event_history
             UNION ALL
             SELECT payload, event_time, event_key, 'SMT_SOURCE_CORRECTED' FROM smt_source_corrections
         ) ORDER BY event_time DESC, event_key, status LIMIT ?""", (limit,)
@@ -533,6 +537,7 @@ def smt_history(limit: int = Query(100, ge=1, le=500)):
         event["authority"] = event.get("provenance", {}).get("authority", "CLIENT_SUPPLIED_UNVERIFIED")
         event["timing"] = confirmation_timing(event, event["rules"])
         event["available_at"] = event["confirmed_at"]
+        project_clock(event)
     return events
 
 
@@ -575,9 +580,9 @@ def signals(q: str = Query("", max_length=128), direction: Literal["bullish", "b
         page_filter = f" WHERE (event_time {comparison} ? OR (event_time = ? AND event_key > ?))"
         parameters.extend([int(timestamp), int(timestamp), key])
     where = " AND " + " AND ".join(conditions) if conditions else ""
-    page = rows("""
+    page = rows(f"""
         WITH history AS (
-            SELECT event_key,event_time,status,payload,
+            SELECT event_key,{chronological_time("event_time", "payload")} AS event_time,status,payload,
                 CASE status WHEN 'SMT_INVALIDATED' THEN 3 WHEN 'SMT_CONFIRMED' THEN 2 ELSE 1 END AS priority
             FROM smt_event_history
             UNION ALL
@@ -586,7 +591,7 @@ def signals(q: str = Query("", max_length=128), direction: Literal["bullish", "b
             SELECT *, row_number() OVER(PARTITION BY event_key ORDER BY priority DESC) AS position FROM history WHERE (? IS NULL OR event_time<=?)
         )
         , matched AS (
-            SELECT event_key,event_time,json_remove(payload,'$.capture') AS payload
+            SELECT event_key,COALESCE(event_time,0) AS event_time,json_remove(payload,'$.capture') AS payload
             FROM latest WHERE position=1
         """ + where + "), page AS (SELECT * FROM matched" + page_filter + " ORDER BY event_time " +
         ("DESC" if sort == "newest" else "ASC") + ",event_key LIMIT ?) SELECT page.*, counts.total FROM (SELECT count(*) AS total FROM matched) counts LEFT JOIN page ON 1 ORDER BY page.event_time " + ("DESC" if sort == "newest" else "ASC") + ",page.event_key", (as_of,as_of,*parameters, limit + 1))
@@ -597,7 +602,7 @@ def signals(q: str = Query("", max_length=128), direction: Literal["bullish", "b
             continue
         event = json.loads(row["payload"])
         event.pop("capture", None)
-        results.append(event)
+        results.append(project_clock(event))
     last = page[limit-1] if len(page) > limit else None
     return {"items": results, "total": total, "next_cursor": f"{last['event_time']}:{last['event_key']}" if last else None}
 
@@ -613,7 +618,7 @@ def signal_revision(event_key: str, status: Literal["SMT_CANDIDATE", "SMT_CONFIR
         raise HTTPException(404, "Signal revision unavailable")
     event = json.loads(row["payload"])
     event.pop("capture", None)
-    return event
+    return project_clock(event)
 
 
 @router.get("/signals/{event_key}/plans")

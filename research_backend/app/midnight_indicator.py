@@ -4,6 +4,7 @@ from hashlib import sha256
 
 from .market import MT5_DEMO_ZONE
 from .midnight_market import NY
+from .mt5_session_clock import session_utc_open
 
 
 DEMO_FEED = "mt5:MetaQuotes-Demo"
@@ -17,14 +18,10 @@ def live_chart_rows(candles, step, cutoff):
     for bar in candles:
         if not bar.closed:
             continue
-        wall = datetime.fromtimestamp(bar.time, UTC).replace(tzinfo=None)
-        options = [int(local.timestamp()) for fold in (0, 1)
-                   if (local := wall.replace(tzinfo=MT5_DEMO_ZONE, fold=fold))
-                   .astimezone(UTC).astimezone(MT5_DEMO_ZONE).replace(tzinfo=None) == wall]
-        if not options:
+        instant = session_utc_open(bar.time, step, MT5_DEMO_ZONE)
+        if instant is None:
             continue
-        # During the repeated hour, wait until both possible candles have closed.
-        seen = max(max(options) + step, bar.available_at or 0)
+        seen = max(instant + step, bar.available_at or 0)
         if seen <= cutoff:
             if previous is not None and bar.time < previous + step:
                 raise ValueError("Candles must be ordered and cannot duplicate or overlap")
@@ -62,7 +59,8 @@ def midnight_series(request, rows, step, loader):
                 anchor = bar.open, available
             elif i == 0 and start >= 0 and loader and request.load_reference:
                 # Only the leading partial day can have an anchor outside the supplied window.
-                history = loader(request, start, start + step, step)
+                options = {"time_domain": "mt5_broker_label"} if request.source == "MT5" and not request.frozen else {}
+                history = loader(request, start, start + step, step, **options)
                 info = history["evidence"]
                 if info.get("status"):
                     warnings.add(info["status"])

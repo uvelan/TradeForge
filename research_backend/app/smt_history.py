@@ -77,6 +77,8 @@ def record_smt(events: list[dict], scope: str, provenance: dict, rules: dict, *,
             )}
             snapshot = {k: v for k, v in event.items() if k != "capture"}
             snapshot.update(event_key=key, provenance=provenance, rules=rules, version=2)
+            if provenance.get("authority") == "VERIFIED_MT5_CAPTURE" and observed_at is not None:
+                snapshot["observed_at_utc"] = observed_at
             for index, transition in enumerate(event["transitions"]):
                 status, time = transition["status"], transition["time"]
                 if status in existing:

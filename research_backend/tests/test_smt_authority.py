@@ -37,7 +37,8 @@ def test_live_smt_captures_closed_broker_bars_and_alerts_once(client, monkeypatc
     result = client.post(url, json=request).json()
     assert result["authority"] == "VERIFIED_MT5_CAPTURE"
     alert, = result["alerts"]
-    assert alert["available_at"] == close
+    assert alert["confirmed_at"] == close
+    assert alert["available_at"] is None and alert["confirmed_at_utc"] is None
     assert alert["primary"]["current"]["price"] == 17
     assert client.post(url, json=request).json()["alerts"] == []
     journal = client.get("/api/indicators/smt/history").json()

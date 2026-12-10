@@ -3,6 +3,7 @@ from datetime import UTC, date, datetime
 import json
 from typing import Literal
 
+from .smt_clock import chronological_time, transition_instant
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
@@ -115,8 +116,8 @@ def prompt(db, row):
         transition = next((t for t in reversed(signal["transitions"]) if t["status"] == ref["status"]), None)
         if transition is None:
             raise HTTPException(409, "Original signal transition unavailable")
-        signal_time = transition["time"]
-        if not times:
+        signal_time = transition_instant(signal)
+        if signal_time is not None and not times:
             times.append(signal_time)
     if plan.get("knowledge_cutoff_utc"):
         t = datetime.fromisoformat(plan["knowledge_cutoff_utc"])
@@ -128,7 +129,7 @@ def prompt(db, row):
         if snapshot and snapshot[0].get("lanes"):
             for lane in snapshot[0]["lanes"]:
                 lanes.append(pinned_lane(db, lane, lane["timeframe"], cutoff, set(lane["bar_times"])))
-        elif signal and signal_time <= cutoff:
+        elif signal and signal_time is not None and signal_time <= cutoff:
             source = signal["provenance"]
             for side in ("primary", "comparison"):
                 lanes.append(pinned_lane(db, source[side], source["timeframe"], cutoff,
@@ -200,8 +201,8 @@ def reveal(trade: str, version: int):
             outcome = dict(kind=event["kind"], event_id=event["id"], **json.loads(event["payload"]))
         ref = saved["assessed"]["prompt"]["signal_reference"]
         if ref:
-            outcome["signal_history"] = [dict(r) for r in db.execute("""
-                SELECT status,event_time FROM smt_event_history WHERE event_key=?
+            outcome["signal_history"] = [dict(r) for r in db.execute(f"""
+                SELECT status,{chronological_time("event_time","payload")} AS event_time FROM smt_event_history WHERE event_key=?
                 UNION ALL SELECT 'SMT_SOURCE_CORRECTED',event_time FROM smt_source_corrections WHERE event_key=?
                 ORDER BY event_time,status""", (ref["event_key"], ref["event_key"]))]
         return append(db, row, "revealed", outcome)

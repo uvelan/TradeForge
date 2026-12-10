@@ -1,3 +1,4 @@
+import {smtTime,smtInstant} from './smtClock';
 import {Input, SearchInput, SelectControl, Textarea} from './FormControls';
 import { MatchText } from './SearchableDropdowns';
 import {StrategyDraftSource} from './MidnightStrategy';
@@ -225,7 +226,9 @@ function App(){
       )}
       {section==='signals'&&<SignalExplorer onTerminal={openChart} selected={selectedSignal} onSelect={selectSignal} onOpenPlan={(id,version)=>{setPlanLocation({id,version});go("plans");}} onJournal={(signal,snapshot_id)=>journalFrom({snapshot_id},signal)} onPlan={(signal,snapshot_id)=>{
         const {primary,timeframe}=signal.provenance;
-        planFromChart({symbol:primary.symbol as SymbolName,timeframe,strategy:'SMT research',snapshot_id,knowledge_cutoff_utc:snapshot_id?undefined:new Date(signal.transitions.at(-1)!.time*1000).toISOString(),
+        const last=signal.transitions.at(-1)!;
+        const cutoff=smtInstant(signal,last.time,last.status)??signal.observed_at_utc;
+        planFromChart({symbol:primary.symbol as SymbolName,timeframe,strategy:'SMT research',snapshot_id,knowledge_cutoff_utc:snapshot_id||cutoff==null?undefined:new Date(cutoff*1000).toISOString(),
           context:`${primary.source} · ${primary.feed_id} · ${primary.price_basis}`,
           evidence:signalSummary(signal),signal_reference:{event_key:signal.event_key,status:signal.status}});
       }}/>}
@@ -1195,7 +1198,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
               `${smt.events.length} SMT divergence${smt.events.length===1?'':'s'} in paired candles`:
               'No SMT divergence in the paired candles at this cutoff'}</small>}
           </div>
-          {!replayActive&&smt.alert?.confirmed_at&&<strong role="status">{(smt.pending || smt.error || smtCoverageNotice(smt.coverage)) ? 'Saved SMT_CONFIRMED' : 'SMT_CONFIRMED'} · {smt.alert.direction} · {symbol} / {compare} · {new Date(smt.alert.confirmed_at*1000).toISOString()}</strong>}
+          {!replayActive&&smt.alert?.confirmed_at&&<strong role="status">{(smt.pending || smt.error || smtCoverageNotice(smt.coverage)) ? 'Saved SMT_CONFIRMED' : 'SMT_CONFIRMED'} · {smt.alert.direction} · {symbol} / {compare} · {smtTime(smt.alert,smt.alert.confirmed_at)}</strong>}
           {!replayActive&&smt.alert?.event_key&&onSignal&&<button className="small-tool" onClick={()=>void onSignal({
             event_key:smt.alert!.event_key!,status:'SMT_CONFIRMED'
           }).catch(reason=>setPollError(reason.message))}>Inspect alert evidence</button>}

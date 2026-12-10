@@ -3,7 +3,6 @@ from datetime import UTC, datetime
 from functools import lru_cache
 from zoneinfo import ZoneInfo
 
-from .market import FRAME_MIN
 
 
 # MetaQuotes-Demo uses Eastern European time with European DST transitions.
@@ -20,10 +19,14 @@ def broker_wall_label(utc_time: int, feed_id: str) -> int:
 
 
 @lru_cache(maxsize=16384)
-def wall_label_utc(label: int, zone: ZoneInfo) -> int | None:
+def wall_label_candidates(label: int, zone: ZoneInfo) -> tuple[int, ...]:
     wall = datetime.fromtimestamp(label, UTC).replace(tzinfo=None)
     candidates = {int(wall.replace(tzinfo=zone, fold=fold).timestamp()) for fold in (0, 1)}
-    valid = [t for t in candidates if datetime.fromtimestamp(t, zone).replace(tzinfo=None) == wall]
+    return tuple(sorted(t for t in candidates if datetime.fromtimestamp(t, zone).replace(tzinfo=None) == wall))
+
+
+def wall_label_utc(label: int, zone: ZoneInfo) -> int | None:
+    valid = wall_label_candidates(label, zone)
     return valid[0] if len(valid) == 1 else None
 
 
@@ -36,6 +39,7 @@ def session_utc_open(label: int, step: int, zone: ZoneInfo) -> int | None:
 
 
 def live_session_candles(candles: list[dict], timeframe: str, provenance: dict) -> dict:
+    from .market import FRAME_MIN
     zone = SESSION_ZONES.get(provenance.get("feed_id"))
     if zone is None or timeframe not in FRAME_MIN:
         return {"candles": candles}

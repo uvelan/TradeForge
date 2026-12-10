@@ -203,11 +203,14 @@ def tick_quote(symbol, tick, server, observed):
     ms = getattr(tick, "time_msc", None) or tick.time * 1000
     as_of = datetime.fromtimestamp(ms / 1000, timezone.utc)
     if server == "MetaQuotes-Demo":
-        # This feed encodes Helsinki wall time as an epoch. Resolve a repeated autumn hour
-        # relative to receipt time, without recalibrating old ticks to look fresh.
-        wall = as_of.replace(tzinfo=MT5_DEMO_ZONE)
-        candidates = [wall.replace(fold=fold).astimezone(timezone.utc) for fold in (0, 1)]
-        as_of = min(candidates, key=lambda candidate: abs((observed - candidate).total_seconds()))
+        from .mt5_session_clock import wall_label_candidates
+        seconds, remainder = divmod(int(ms), 1000)
+        candidates = wall_label_candidates(seconds, MT5_DEMO_ZONE)
+        if len(candidates) != 1:
+            reason = "AMBIGUOUS" if candidates else "NONEXISTENT"
+            raise RuntimeError(f"{reason}_MT5_BROKER_TIME: {as_of.replace(tzinfo=None).isoformat()} "
+                               f"{MT5_DEMO_ZONE.key}; quote unavailable until an unambiguous tick arrives")
+        as_of = datetime.fromtimestamp(candidates[0], timezone.utc).replace(microsecond=remainder * 1000)
     age = (observed - as_of).total_seconds()
     return dict(source="MT5", synthetic=False, symbol=symbol, bid=bid, ask=ask,
                 as_of=as_of.isoformat(), stale=age > 30 or age < -5)

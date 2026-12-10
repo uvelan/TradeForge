@@ -3,7 +3,7 @@ import type {Candle,CandleResponse,Timeframe} from "./types";
 
 type Pivot = {time:number; price:number; confirmed_at:number};
 type Status = "SMT_CANDIDATE" | "SMT_CONFIRMED" | "SMT_INVALIDATED";
-export type SmtEvent = {
+export type SmtEvent = import('./smtClock').SmtClock & {
   id:string;
   event_key?:string;
   direction: "bearish" | "bullish";

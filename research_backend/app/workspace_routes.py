@@ -15,6 +15,7 @@ from .chart_snapshot_lanes import ChartLane, FrozenChartLane, verified_lanes
 from .indicator_coverage import replay_availability
 from .domain import journal_detail, resolve_signal, resolve_snapshot, verified_decision_session
 from .market import FRAME_MIN
+from .smt_clock import chronological_time, project_clock
 from .schemas import SignalReference
 
 router = APIRouter()
@@ -26,7 +27,7 @@ def search_workspace(q:str=Query(min_length=2,max_length=80),offset:int=Query(0,
     keyword=q.strip().lower()
     if len(keyword)<2:
         return {"items":[],"next_offset":None}
-    matches=rows("""
+    matches=rows(f"""
         WITH records AS (
           SELECT 'plan' AS type,id,symbol||' / '||direction||' / '||id AS label,NULL AS status,updated_at AS sort
             FROM trades
@@ -40,7 +41,7 @@ def search_workspace(q:str=Query(min_length=2,max_length=80),offset:int=Query(0,
                  'SMT / '||json_extract(history.payload,'$.direction')||' / '||
                   json_extract(history.payload,'$.provenance.primary.symbol')||' / '||
                   json_extract(history.payload,'$.provenance.comparison.symbol'),
-                 history.status,printf('%020d',history.event_time)
+                 history.status,printf('%020d',{chronological_time("history.event_time","history.payload")})
           FROM smt_event_history history
           WHERE history.status='SMT_CONFIRMED' AND NOT EXISTS (
             SELECT 1 FROM smt_source_corrections corrected WHERE corrected.event_key=history.event_key)
@@ -221,6 +222,11 @@ def list_snapshots(event_key:str=Query(pattern=r"^[0-9a-f]{64}$"),
 def snapshot_metadata(snapshot_id:str, verify_replay:bool=False):
     with transaction() as db:
         metadata, _, _ = resolve_snapshot(db, snapshot_id)
+        if metadata.get("source") == "MT5" and metadata.get("signal_reference") and metadata.get("signal_transition_at") is not None:
+            signal = project_clock(resolve_signal(db, SignalReference(**metadata["signal_reference"])))
+            if signal.get("clock_domain") and signal["status"] != "SMT_SOURCE_CORRECTED":
+                metadata["signal_transition_clock"] = signal["clock_domain"]
+                metadata["signal_transition_at_utc"] = signal["chart_times_utc"].get(str(metadata["signal_transition_at"]))
         if verify_replay and metadata.get("decision_replay"):
             verified_decision_session(db, metadata["decision_replay"]["session_id"])
     return {"id":snapshot_id, **metadata}

@@ -13,6 +13,7 @@ from .db import one, rows
 from .indicator_coverage import open_intervals
 from .indicator_engine import EvidenceBar
 from .market import demo_reference_candles, mt5_reference_candles
+from .mt5_session_clock import SESSION_ZONES, session_utc_open
 from .storage import read_partition
 
 MAX_BARS = 10_080
@@ -28,7 +29,7 @@ def normalized_bar(raw, step, mode, attestation, delay):
     return bar.model_copy(update={"available_at":arrival})
 
 
-def load_reference(request, start, end, step, *, archive_limits=None, archive_session=None, include_observations=False):
+def load_reference(request, start, end, step, *, archive_limits=None, archive_session=None, include_observations=False, time_domain=None):
     measurements = {"requested_candles": (end-start)//step, "decoded_candles": 0,
                     "partitions_examined": 0}
     evidence = {"context_authority": "UNAVAILABLE", "context_partitions": [], "retrieval": measurements}
@@ -43,6 +44,16 @@ def load_reference(request, start, end, step, *, archive_limits=None, archive_se
 
     if measurements["requested_candles"] > MAX_BARS:
         return refused("HISTORY_LIMIT", "REFERENCE_WINDOW_TOO_LARGE")
+    native_close = None
+    if time_domain is not None:
+        zone = SESSION_ZONES.get(request.feed_id)
+        if (time_domain != "mt5_broker_label" or request.source != "MT5" or request.frozen
+                or end != start + step or zone is None):
+            return refused("HISTORY_UNAVAILABLE", "UNVERIFIED_NATIVE_INTERVAL")
+        instant = session_utc_open(start, step, zone)
+        if instant is None or instant + step > request.cutoff:
+            return refused("HISTORY_UNAVAILABLE", "NATIVE_INTERVAL_NOT_ELIGIBLE")
+        native_close = instant + step
     try:
         if mode != LEGACY_MODE and request.source not in {"MT5_SAVED", "DUKASCOPY_SAVED"}:
             return refused("UNVERIFIED_AVAILABILITY", "FROZEN_VERIFIED_ARCHIVE_REQUIRED")
@@ -51,7 +62,7 @@ def load_reference(request, start, end, step, *, archive_limits=None, archive_se
             measurements["decoded_candles"] = len(bars)
             evidence["context_authority"] = "SERVER_SYNTHETIC"
         elif request.source == "MT5" and not request.frozen and request.feed_id and request.price_basis:
-            if end > datetime.now(UTC).timestamp():
+            if (native_close if native_close is not None else end) > datetime.now(UTC).timestamp():
                 return refused("HISTORY_UNAVAILABLE", "BROKER_REFERENCE_PERIOD_STILL_OPEN")
             provenance = {}
             bars = mt5_reference_candles(request.symbol, request.timeframe, start, end, provenance)
@@ -193,7 +204,9 @@ def load_reference(request, start, end, step, *, archive_limits=None, archive_se
             if mode == SIMULATION_MODE and (bar.time not in allowed or
                                             bar.time+step > int(datetime.now(UTC).timestamp())):
                 return refused("UNKNOWN_COVERAGE", "SIMULATION_CANDLE_OUTSIDE_COMPLETED_MARKET_SLOT")
-            available = max(bar.time + step, bar.available_at or 0)
+            if native_close is not None and bar.time != start:
+                continue
+            available = max(native_close if native_close is not None else bar.time + step, bar.available_at or 0)
             if attestation and available > request.cutoff:
                 continue
             if attestation:

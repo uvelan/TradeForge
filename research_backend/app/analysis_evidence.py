@@ -144,11 +144,11 @@ class AnalysisCoordinator:
             raise ResourceLimit("Analytical request exceeds its estimated evidence memory budget")
         self.reserved_bytes+=amount
 
-    def history(self,current,start,end,step,*,archive_limits=None):
+    def history(self,current,start,end,step,*,archive_limits=None,time_domain=None):
         scope=tuple(getattr(current,key) for key in SCOPE_FIELDS)
         manifest=tuple(sorted((part.id,part.sha256.lower()) for part in current.partitions))
         calendar = getattr(current,"calendar",None)
-        key=(scope,manifest,current.cutoff,current.frozen,start,end,step,archive_limits,availability_mode(current),
+        key=(scope,manifest,current.cutoff,current.frozen,start,end,step,archive_limits,time_domain,availability_mode(current),
              getattr(current,"arrival_manifest",None),tuple(sorted(getattr(current,"native_arrival_manifests",{}).items())),
              getattr(current,"delay_seconds",0),calendar.model_dump_json() if calendar else None)
         if key in self.histories:
@@ -160,6 +160,8 @@ class AnalysisCoordinator:
         self.counts["requested_slots"]+=slots
         self.counts["history_reads"]+=1
         options={} if archive_limits is None else {"archive_limits":archive_limits}
+        if time_domain is not None:
+            options["time_domain"] = time_domain
         if self.archive_aware:
             options["archive_session"]=self.archive
         result=self.loader(current,start,end,step,**options)

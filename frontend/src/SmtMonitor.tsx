@@ -1,3 +1,4 @@
+import {smtTime} from './smtClock';
 import {SelectControl} from './FormControls';
 import {useEffect, useRef, useState} from 'react';
 import {comparisonLabels, smtCoverageNotice, type SmtCoverage, type SmtEvent, type SmtRules} from './smt';
@@ -90,7 +91,7 @@ export function SmtMonitor({watch, strict}: {watch?:Watch; strict?:StrictSmtCont
         onClick={()=>void save(watch,true)}>{active?'Use current chart and rules':'Start monitoring'}</button>}
       {active && <button type="button" className="small-tool" disabled={saving} onClick={()=>void save(active,false)}>Stop monitoring</button>}
       </div>}
-      {status?.latest_alert?.confirmed_at && <small>{coverageNotice ? 'Saved SMT_CONFIRMED' : 'SMT_CONFIRMED'} · {status.latest_alert.direction} · {new Date(status.latest_alert.confirmed_at*1000).toISOString()}</small>}
+      {status?.latest_alert?.confirmed_at && <small>{coverageNotice ? 'Saved SMT_CONFIRMED' : 'SMT_CONFIRMED'} · {status.latest_alert.direction} · {smtTime(status.latest_alert,status.latest_alert.confirmed_at)}</small>}
       {status?.latest_correction && <small>SMT_SOURCE_CORRECTED · {new Date(status.latest_correction.source_correction.observed_at*1000).toISOString()} · {status.latest_correction.source_correction.changes.length} changed observations</small>}
     </div>}
   </details>;

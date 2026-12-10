@@ -1,3 +1,4 @@
+import {smtTime} from './smtClock';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
@@ -358,7 +359,7 @@ export default function EvidenceSmtMatrix({
         ),
         leader: sig.leader,
         time: sig.confirmed_at
-          ? new Date(sig.confirmed_at * 1000).toISOString().slice(11, 16) + ' UTC'
+          ? smtTime(sig,sig.confirmed_at,ms=>new Date(ms).toISOString().slice(11,16)+' UTC')
           : 'Pending',
       })),
     [displaySignals]
