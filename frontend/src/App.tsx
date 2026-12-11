@@ -420,7 +420,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     ? replayData?.replay_cutoffs_utc?.[replayIndex]??null
     : boundaryBar && replayInstant(boundaryBar,boundaryBar.time+replayStep,true) : cutoff;
   const unverifiedDecision=brokerReplay && decisionCutoff==null;
-  const cutoffLabel=unverifiedDecision && boundaryBar && cutoff!=null ? replayTime(boundaryBar,cutoff,true)
+  const cutoffLabel=unverifiedDecision && cutoff!=null ? replayTime(undefined,cutoff,true)
     : decisionCutoff!=null ? terminalClock(decisionCutoff*1000)+' · '+zone : '';
   const companionScope=(view:'2'|'3'|'4')=>{
     const pane=replayArchive?replaySession?.views[view]:undefined;
