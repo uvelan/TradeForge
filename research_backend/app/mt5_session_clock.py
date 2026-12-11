@@ -58,3 +58,14 @@ def replay_position_utc(pane, native):
         return None
     zone = SESSION_ZONES.get(pane.get("feed_id"))
     return wall_label_utc(native, zone) if zone is not None else None
+
+
+def archived_availability(bar, timeframe, provenance):
+    """Interpret the replay's explicit availability, or its modeled close, on the pinned feed clock."""
+    from .indicator_coverage import replay_availability
+    from .market import FRAME_MIN
+    zone = SESSION_ZONES.get(provenance.get("feed_id"))
+    step = FRAME_MIN[timeframe]*60
+    if zone is None or session_utc_open(bar["time"],step,zone) is None:
+        return None
+    return wall_label_utc(replay_availability(bar,step),zone)

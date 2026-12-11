@@ -3,7 +3,7 @@ from datetime import UTC, date, datetime
 import json
 from typing import Literal
 
-from .mt5_session_clock import live_session_candles
+from .mt5_session_clock import live_session_candles, archived_availability
 from .smt_capture import verified_capture
 from .smt_clock import chronological_time, transition_instant
 from fastapi import APIRouter, HTTPException
@@ -98,7 +98,9 @@ def pinned_lane(db, lane, timeframe, cutoff, wanted=None, start=None, end=None):
                 dated = live_session_candles([bar],timeframe,dict(row))["candles"][0]
                 if dated.get("session_utc_open") is None:
                     raise HTTPException(409, "Original MT5 review lane clock is unverified")
-                available = dated["session_utc_open"] + FRAME_MIN[timeframe]*60
+                available = archived_availability(bar,timeframe,dict(row))
+                if available is None:
+                    raise HTTPException(409, "Original MT5 review availability clock is unverified")
             if available is None:
                 available = t + FRAME_MIN[timeframe] * 60
             if available > cutoff or (wanted is not None and t not in wanted):
@@ -107,6 +109,9 @@ def pinned_lane(db, lane, timeframe, cutoff, wanted=None, start=None, end=None):
                 continue
             value = {k: bar[k] for k in ("time", "open", "high", "low", "close")}
             value["available_at"] = available
+            if row["provider"] == "MT5":
+                value["availability_basis"] = "ARCHIVE_SUPPLIED" if bar.get("available_at") is not None else "MODELED_NOMINAL_CLOSE"
+                value["session_utc_open"] = dated["session_utc_open"]
             if t in bars and bars[t] != value:
                 raise HTTPException(409, "Conflicting archived candle")
             bars[t] = value

@@ -76,7 +76,7 @@ def snapshot_clock_metadata(db, meta):
     # Projection is read-side. The original row, identifier and PNG remain immutable.
     if meta.get("source") != "MT5_SAVED" or meta.get("cutoff") is None:
         return meta
-    from .mt5_session_clock import live_session_candles
+    from .mt5_session_clock import live_session_candles, archived_availability
     from .market import FRAME_MIN
     lanes = meta.get("lanes", [])
     native = meta.get("chart_cutoff_native")
@@ -91,11 +91,17 @@ def snapshot_clock_metadata(db, meta):
         if any(b.get("session_utc_open") is None for b in bars):
             raise HTTPException(409, "Original MT5 snapshot lane clock is unverified")
         if cutoff is None:
-            bar = next((b for b in bars if b["time"]+step == meta["cutoff"]),None)
+            from .indicator_coverage import replay_availability
+            bar = next((b for b in bars if replay_availability(b,step) == meta["cutoff"]),None)
             if bar is None:
                 raise HTTPException(409, "Original MT5 snapshot cutoff is not established by its plotted bars")
-            cutoff = bar["session_utc_open"]+step
-        available = max(b["session_utc_open"]+step for b in bars)
+            cutoff = archived_availability(bar,pane["timeframe"],pane)
+            if cutoff is None:
+                raise HTTPException(409, "Original MT5 snapshot availability clock is unverified")
+        arrivals = [archived_availability(b,pane["timeframe"],pane) for b in bars]
+        if any(t is None for t in arrivals):
+            raise HTTPException(409, "Original MT5 snapshot availability clock is unverified")
+        available = max(arrivals)
         if available > cutoff:
             raise HTTPException(409, "Original MT5 snapshot lane extends beyond the frozen cutoff")
         projected_lanes.append(dict(lane, latest_bar_available_at=available))
@@ -149,8 +155,10 @@ def validate_snapshot_clock(db, meta):
     step = FRAME_MIN[pane["timeframe"]]*60
     native_bars = [{k: v for k, v in b.items() if k != "session_utc_open"} for b in pane["candles"]]
     bars = live_session_candles(native_bars, pane["timeframe"], pane)["candles"]
-    bar = next((b for b in bars if b["time"]+step == native), None)
-    if bar is None or bar.get("session_utc_open") is None or bar["session_utc_open"]+step != meta["cutoff"]:
+    from .indicator_coverage import replay_availability
+    from .mt5_session_clock import archived_availability
+    bar = next((b for b in bars if replay_availability(b,step) == native), None)
+    if bar is None or archived_availability(bar,pane["timeframe"],pane) != meta["cutoff"]:
         raise HTTPException(409, "Broker chart coordinate and UTC cutoff disagree or have an unverified clock")
 
 

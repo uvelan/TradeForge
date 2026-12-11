@@ -811,6 +811,8 @@ def replay_session(session_id:str):
         for pane in (session["market"], *session["views"].values()):
             if pane.get("candles"):
                 pane.update(live_session_candles(pane["candles"], pane["timeframe"], pane))
+                from .mt5_session_clock import archived_availability
+                pane["candles"] = [dict(b,session_utc_available_at=archived_availability(b,pane["timeframe"],pane)) for b in pane["candles"]]
                 pane["clock_domain"] = "MT5_BROKER_LABEL"
                 if pane.get("replay_cutoffs"):
                     from .mt5_session_clock import replay_position_utc

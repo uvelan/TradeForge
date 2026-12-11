@@ -1,5 +1,6 @@
 import {Input, SelectControl} from './FormControls';
 import {useEffect, useRef} from 'react';
+import {replayInstant,replayTime} from './replayClock';
 import {useTimestampFormat,useTimezone} from './timezone';
 import type {Candle, ReplayPane, ReplayViewId} from './types';
 
@@ -57,7 +58,11 @@ export function ReplayCandleInspector({panes, pane, candles, selectedTime, preci
   const shown = candles[index];
   const partitions = 'candles' in pane.data ? pane.data.partitions : undefined;
   const sliderIndex = Math.max(0, index < 0 ? candles.length - 1 : index);
-  const sliderTime = candles[sliderIndex]?.time;
+  const sliderBar=candles[sliderIndex];
+  const broker='candles' in pane.data&&(pane.data.source==='MT5'||pane.data.source==='MT5_SAVED');
+  const shownUtc=shown?replayInstant(shown,shown.time,broker):null;
+  const selectedLabel=(bar:Candle)=>replayTime(bar,bar.time,broker);
+  const availableUtc=shown?(broker?shown.session_utc_available_at:shown.available_at):undefined;
   return <section className="archive-replay-inspection" aria-label="Replay candle inspection">
     <div className="archive-replay-inspection-controls">
       <label>Inspection pane
@@ -68,14 +73,14 @@ export function ReplayCandleInspector({panes, pane, candles, selectedTime, preci
       </label>
       <label className="archive-replay-scrubber">Inspect candle
         <Input type="range" min={0} max={Math.max(0, candles.length - 1)} value={sliderIndex}
-          aria-valuetext={sliderTime === undefined ? 'No completed candles' : utc(sliderTime)}
+          aria-valuetext={sliderBar===undefined?'No completed candles':selectedLabel(sliderBar)}
           disabled={candles.length === 0}
           onChange={event => onCandle(candles[Number(event.target.value)].time)}/>
       </label>
     </div>
     <section className="archive-replay-readout" aria-label="Selected candle">
       {shown ? <>
-        <time dateTime={utc(shown.time)}>{utc(shown.time)}</time> <span>{format(shown.time*1000)} · {zone}</span>
+        <time dateTime={shownUtc==null?undefined:utc(shownUtc)}>{selectedLabel(shown)}</time> <span>{shownUtc==null?'UTC unverified':format(shownUtc*1000)+' · '+zone}</span>
         <dl aria-label="Selected candle OHLC">
           {(['open', 'high', 'low', 'close'] as const).map(field => <div key={field}>
             <dt>{field}</dt><dd>{shown[field].toFixed(precision)}</dd>
@@ -86,8 +91,8 @@ export function ReplayCandleInspector({panes, pane, candles, selectedTime, preci
       {shown && 'candles' in pane.data && <details className="archive-replay-candle-source">
         <summary>Selected candle source</summary>
         <dl>
-          {shown.available_at!==undefined&&<div><dt>Available at (UTC)</dt>
-            <dd><time dateTime={utc(shown.available_at)}>{utc(shown.available_at)}</time></dd></div>}
+          {shown.available_at!==undefined&&<div><dt>{broker&&availableUtc==null?'Available at (broker time · UTC unverified)':'Available at (UTC)'}</dt>
+            <dd><time dateTime={availableUtc==null?undefined:utc(availableUtc)}>{availableUtc==null?new Date(shown.available_at*1000).toISOString().slice(0,-1)+' broker time (UTC unverified)':utc(availableUtc)}</time></dd></div>}
           {shown.availability_basis&&<div><dt>Availability basis</dt>
             <dd>{shown.availability_basis==='ARCHIVE_SUPPLIED'?'Archive supplied':'Modeled nominal close'}</dd></div>}
         </dl>

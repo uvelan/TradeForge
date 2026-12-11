@@ -270,7 +270,7 @@ function loadEvidenceBookmarks():EvidenceBookmark[]{
   try{
     const parsed:unknown=JSON.parse(localStorage.getItem(evidenceBookmarksKey)??'[]');
     if(Array.isArray(parsed))return parsed.filter((item):item is EvidenceBookmark=>
-      Boolean(item&&typeof item.id==='string'&&typeof item.session_id==='string'&&typeof item.time==='number'&&typeof item.cutoff==='number')).slice(0,25);
+      Boolean(item&&typeof item.id==='string'&&typeof item.session_id==='string'&&typeof item.time==='number'&&typeof item.cutoff==='number')).slice(0,25).map(item=>item.source==='MT5'||item.source==='MT5_SAVED'?{...item,utc_time:null}:item);
   }catch{}
   return [];
 }
@@ -707,6 +707,33 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     initialLocation.decision.comparison_placement:undefined;
   const displayedPlacement=frozenPlacement??placement;
   const decisionTime=inspectedTime===undefined?inspectionCandles.at(-1)?.time:selectedVisibleTime;
+  const bookmarkIdentity=evidenceBookmarks.map(item=>item.id).join('|');
+  useEffect(()=>{
+    let current=true;
+    const pending=new Map<string,Promise<ReplaySession>>();
+    const resolve=(id:string)=>{
+      if(replaySession?.id===id)return Promise.resolve(replaySession);
+      if(!pending.has(id))pending.set(id,api.replay(id));
+      return pending.get(id)!;
+    };
+    void Promise.all(evidenceBookmarks.map(async item=>{
+      if(item.source!=='MT5'&&item.source!=='MT5_SAVED')return item;
+      try{
+        const session=await resolve(item.session_id);
+        const pane=item.view==='primary'?session.market:session.views[item.view];
+        const context=item.view==='primary'?{symbol:session.request?.symbol??session.market.symbol,
+          timeframe:session.request?.timeframe??session.market.timeframe}:session.views[item.view];
+        const bar=pane&&context&&'candles' in pane&&context.symbol===item.instrument&&context.timeframe===item.candle_timeframe
+          ?pane.candles.find(b=>b.time===item.time):undefined;
+        return {...item,utc_time:bar?.session_utc_open??null};
+      }catch{return {...item,utc_time:null};}
+    })).then(items=>{
+      if(!current)return;
+      setEvidenceBookmarks(items);
+      try{localStorage.setItem(evidenceBookmarksKey,JSON.stringify(items));}catch{}
+    });
+    return ()=>{current=false;};
+  },[bookmarkIdentity,replaySession]);
   const decisionReplay=replayArchive&&replaySession&&replayIndex!==null&&inspectedPane&&decisionTime!==undefined?
     {session_id:replaySession.id,position:replayIndex,view:inspectedPane.view,time:decisionTime,...(compare?{comparison_placement:displayedPlacement}:{})}:undefined;
   const captureKey=JSON.stringify([symbol,timeframe,source,range,refreshCount,expanded,
@@ -771,7 +798,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
       id:`${replaySession.id}:${replayIndex}:${targetView}:${targetTime}`,
       session_id:replaySession.id,source,symbol,timeframe,position:replayIndex,
       view:targetView,instrument:targetInstrument,candle_timeframe:targetFrame,
-      time:targetTime,cutoff:targetCutoff,...(brokerReplay?{utc_time:boundaryBar?.session_utc_open??null}:{}),created_at:new Date().toISOString(),
+      time:targetTime,cutoff:targetCutoff,...(brokerReplay?{utc_time:(replayArchive?inspectionCandles:visibleCandles).find(bar=>bar.time===targetTime)?.session_utc_open??null}:{}),created_at:new Date().toISOString(),
     };
     try {await storeCheckpoint(replaySession,replayIndex,[replayIndex],nextSelection);}
     catch(reason){setBookmarkStatus(reason instanceof Error?reason.message:'Bookmark could not be saved');return;}
@@ -780,7 +807,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
       try{localStorage.setItem(evidenceBookmarksKey,JSON.stringify(updated));}catch{}
       return updated;
     });
-    setBookmarkStatus(`Bookmarked ${targetInstrument} ${targetFrame} (${replayPaneName(targetView)}) · candle ${brokerReplay&&boundaryBar?replayTime(boundaryBar,targetTime,true):terminalClock(targetTime*1000)} · cutoff ${cutoffLabel}`);
+    setBookmarkStatus(`Bookmarked ${targetInstrument} ${targetFrame} (${replayPaneName(targetView)}) · candle ${brokerReplay?replayTime((replayArchive?inspectionCandles:visibleCandles).find(bar=>bar.time===targetTime),targetTime,true):terminalClock(targetTime*1000)} · cutoff ${cutoffLabel}`);
   }
   useEffect(()=>{
     if(!expanded||!active)return;
@@ -1152,7 +1179,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
           <InspectorSettingsRow label="Evidence" icon={<FileText size={15}/>} value={compare||undefined}>
           {replayActive&&<div className="evidence-bookmark-bar"><button type="button" className="small-tool" onClick={bookmarkEvidence}>Bookmark candle (E)</button>{bookmarkStatus&&<small role="status">{bookmarkStatus}</small>}</div>}
           {!replayActive&&bookmarkStatus&&<small role="status">{bookmarkStatus}</small>}
-          {evidenceBookmarks.length>0&&<details className="data-trust"><summary>Evidence bookmarks ({evidenceBookmarks.length})</summary>{evidenceBookmarks.map(item=><div key={item.id} className="evidence-bookmark-row"><span><strong>{item.instrument} {item.candle_timeframe}</strong> · {replayPaneName(item.view)} · {item.source!=='MT5'?terminalClock(item.time*1000):item.utc_time!=null?terminalClock(item.utc_time*1000):replayTime({time:item.time},item.time,true)}</span><button type="button" className="small-tool" onClick={()=>{setSource(item.source as ChartSource);setSymbol(item.symbol as SymbolName);setTimeframe(item.timeframe as Timeframe);restoreRequest.current=item;setRestoreSequence(value=>value+1);}}>Open</button></div>)}</details>}
+          {evidenceBookmarks.length>0&&<details className="data-trust"><summary>Evidence bookmarks ({evidenceBookmarks.length})</summary>{evidenceBookmarks.map(item=><div key={item.id} className="evidence-bookmark-row"><span><strong>{item.instrument} {item.candle_timeframe}</strong> · {replayPaneName(item.view)} · {item.source!=='MT5'&&item.source!=='MT5_SAVED'?terminalClock(item.time*1000):item.utc_time!=null?terminalClock(item.utc_time*1000):replayTime({time:item.time},item.time,true)}</span><button type="button" className="small-tool" onClick={()=>{setSource(item.source as ChartSource);setSymbol(item.symbol as SymbolName);setTimeframe(item.timeframe as Timeframe);restoreRequest.current=item;setRestoreSequence(value=>value+1);}}>Open</button></div>)}</details>}
           {cutoff!=null&&<p className="cutoff-readout">Replay cutoff <time dateTime={decisionCutoff==null?undefined:new Date(decisionCutoff*1000).toISOString()}>{cutoffLabel}</time></p>}
         {inspectedPane&&<ReplayCandleInspector panes={archivePanes} pane={inspectedPane} candles={inspectionCandles}
           selectedTime={inspectedTime} precision={precisionFor(inspectedPane.data.symbol)} onView={selectInspectionPane}

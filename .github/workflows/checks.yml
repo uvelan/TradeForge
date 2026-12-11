@@ -48,6 +48,8 @@ jobs:
           npx playwright test --config playwright.mt5-clock.config.ts
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           npx playwright test --config playwright.recorded-clock.config.ts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx playwright test --config playwright.availability.config.ts
       - name: Upload TF-D01 browser evidence
         if: always()
         uses: actions/upload-artifact@v6

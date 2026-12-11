@@ -4,14 +4,14 @@ export const frameMinutes: Record<Timeframe, number> = {M1:1,M3:3,M5:5,M15:15,M3
 export type SourceName='DEMO'|'MT5'|'MT5_SAVED'|'DUKASCOPY_SAVED';
 export type ChartSource=SourceName|'BINANCE_SPOT';
 export type ChartSymbol=SymbolName|'BTCUSDT';
-export interface Candle {time:number;session_utc_open?:number|null;available_at?:number;open:number;high:number;low:number;close:number;volume?:number;
+export interface Candle {time:number;session_utc_available_at?:number|null;session_utc_open?:number|null;available_at?:number;open:number;high:number;low:number;close:number;volume?:number;
   availability_basis?:'ARCHIVE_SUPPLIED'|'MODELED_NOMINAL_CLOSE';source_partition_indexes?:number[]}
 export type CoverageSelection = {feed_id:string;EURUSD:string;GBPUSD:string};
 export type CandleRange = {start:number;end:number;coverage_selection?:CoverageSelection};
 export interface CandleCoverage extends CandleRange {gaps:CandleRange[];duplicate_bars:number;truncated:boolean;
   slot_start?:number;slot_end?:number}
 export interface ArchiveOrigin {file_observations?:string;source_completeness:string;reconstruction:string;source_sha256?:string;start?:number;end?:number;checked_bars?:number;missing_slots?:number[]}
-export interface CandleResponse {clock_domain?:"MT5_BROKER_LABEL";forex_currencies?:[string,string];is_forex?:boolean;session_clock_zone?:string;timestamp_policy?:string;source_completeness?:"UNVERIFIED";origin?:ArchiveOrigin;source:ChartSource;synthetic:boolean;price_basis:string;candles:Candle[];replay_cutoffs?:number[];replay_cutoffs_utc?:(number|null)[];dataset_id?:string;feed_id?:string;latest_unconfirmed?:boolean;coverage?:CandleCoverage;partitions?:{id:string;sha256:string}[]}
+export interface CandleResponse {symbol?:string;timeframe?:Timeframe;clock_domain?:"MT5_BROKER_LABEL";forex_currencies?:[string,string];is_forex?:boolean;session_clock_zone?:string;timestamp_policy?:string;source_completeness?:"UNVERIFIED";origin?:ArchiveOrigin;source:ChartSource;synthetic:boolean;price_basis:string;candles:Candle[];replay_cutoffs?:number[];replay_cutoffs_utc?:(number|null)[];dataset_id?:string;feed_id?:string;latest_unconfirmed?:boolean;coverage?:CandleCoverage;partitions?:{id:string;sha256:string}[]}
 export interface BrokerSymbol {name:string;description:string;digits:number}
 export type SignalReference={event_key:string;status:import("./SignalExplorer").SignalStatus};
 export type StrategyPlanReference={run_id:string;case_id:string;at:number};
@@ -44,7 +44,7 @@ export type ReplayViewId = 'primary' | 'comparison' | '2' | '3' | '4';
 export type ReplaySelection = {view: ReplayViewId; time: number};
 export type DecisionReplay = ReplaySelection & {session_id:string;position:number;comparison_placement?:'Overlay'|'New pane'};
 export interface ReplaySession {signal_rules?:import('./smt').SmtRules;id:string;market:CandleResponse;views:Record<string,ReplayPane>;
- request?:{london_origin?:{session_id:string;signal_reference:SignalReference;cutoff:number};smt_rules?:import('./smt').SmtRules;start?:number|null;end?:number|null;window_bars?:number|null};
+ request?:{symbol?:string;timeframe?:Timeframe;source?:ChartSource;london_origin?:{session_id:string;signal_reference:SignalReference;cutoff:number};smt_rules?:import('./smt').SmtRules;start?:number|null;end?:number|null;window_bars?:number|null};
  checkpoint:{position:number;bookmarks:number[];selected?:ReplaySelection|null}|null}
 export interface ReplayViewRequest {view:string;symbol:string;timeframe:Timeframe}
 
