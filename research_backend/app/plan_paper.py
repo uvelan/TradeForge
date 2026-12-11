@@ -9,9 +9,10 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, StrictInt
 
 from tradeforge.paper_ledger import PaperLedger, PaperOrder, PaperQuote, PaperSide
-from .smt_clock import transition_instant
 from .db import transaction
-from .domain import resolve_snapshot, resolve_signal
+from .domain import _export_boundary, linked_signal, validate_plan_snapshot, resolve_snapshot, resolve_signal
+from .schemas import TradePlan
+from .db import utc_now
 from .schemas import SignalReference
 from .reviewed_archives import candle_import_claim
 from .historical_import import FEED
@@ -75,23 +76,20 @@ def frozen_cutoff(db, plan):
                 or dataset["price_basis"] != "BID" or not candle_import_claim(db, dataset)):
             raise ValueError("Chart partition lacks a matching recorded Dukascopy import")
     cutoff = meta["cutoff"]*1000
-    for ref in (meta.get("signal_reference"),plan.get("signal_reference")):
-        if ref:
-            event=resolve_signal(db,SignalReference(**ref))
-            instant = transition_instant(event)
-            limit = cutoff
-            if event.get("provenance", {}).get("authority") == "VERIFIED_MT5_CAPTURE" and plan.get("knowledge_cutoff_utc"):
-                bound = datetime.fromisoformat(plan["knowledge_cutoff_utc"])
-                if bound.tzinfo is None:
-                    raise ValueError("Plan knowledge time requires an explicit UTC offset")
-                limit = min(limit, bound.timestamp()*1000)
-            if instant is None or instant*1000>limit:
-                raise ValueError("Linked signal became available after the chart cutoff")
+    validated = TradePlan.model_validate(plan)
+    captured = validate_plan_snapshot(db, validated)
+    direct = linked_signal(db, validated)
+    signals = {"plan": direct} if direct else {}
+    if meta.get("signal_reference"):
+        signals["chart"] = resolve_signal(db, SignalReference(**meta["signal_reference"]))
+    try:
+        _export_boundary(utc_now(), validated, captured, signals)
+    except HTTPException as exc:
+        raise ValueError(exc.detail) from exc
+    # Evidence admission above uses the earliest decision boundary.
+    # Executable quotes still follow both the chart and the operator's action.
     if plan.get("knowledge_cutoff_utc"):
-        t=datetime.fromisoformat(plan["knowledge_cutoff_utc"])
-        if t.tzinfo is None:
-            raise ValueError("Plan knowledge time requires an explicit UTC offset")
-        cutoff=max(cutoff,int(t.timestamp()*1000))
+        cutoff = max(cutoff, int(datetime.fromisoformat(plan["knowledge_cutoff_utc"]).timestamp()*1000))
     return cutoff
 
 

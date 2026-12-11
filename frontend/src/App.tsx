@@ -735,7 +735,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
       if(compare&&comparison.candles?.length)replayLanes.push('comparison');
       const native=source==='MT5'&&replayActive?cutoff:undefined;
       const saved=await api.saveSnapshot(png,symbol,timeframe,source,decisionCutoff??undefined,undefined,lanes,decisionReplay,
-        decisionReplay?replayLanes:undefined,native);
+        decisionReplay?replayLanes:undefined,native,native!==undefined?replaySession?.id:undefined);
       if(isCurrent())setCaptureState({generation:captureGeneration,saving:false,id:saved.id,status:'Chart capture saved'});
     } catch(error) {
       if(isCurrent())setCaptureState({generation:captureGeneration,saving:false,id:chartCapture,

@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 from .db import one, rows, transaction, utc_now
 from .chart_snapshot_lanes import ChartLane, FrozenChartLane, verified_lanes
 from .indicator_coverage import replay_availability
-from .domain import journal_detail, resolve_signal, resolve_snapshot, verified_decision_session
+from .domain import validate_snapshot_clock, journal_detail, resolve_signal, resolve_snapshot, verified_decision_session
 from .market import FRAME_MIN
 from .smt_clock import chronological_time, project_clock, transition_instant
 from .schemas import SignalReference
@@ -91,6 +91,7 @@ class ChartSnapshotRequest(BaseModel):
     # A frozen cutoff is a UTC knowledge instant. A chart coordinate is for navigation only.
     cutoff: int | None = Field(default=None,ge=0)
     chart_cutoff_native: int | None = Field(default=None,ge=0)
+    clock_replay_session_id: str | None = Field(default=None,pattern=r"^[0-9a-f]{64}$")
 
 
 def validate_decision_replay(db, request, ref):
@@ -175,15 +176,18 @@ def create_snapshot(request:ChartSnapshotRequest):
     except (Base64Error,ValueError) as error:
         raise HTTPException(422,"Malformed PNG encoding") from error
     width,height=validate_chart_png(png)
-    metadata=request.model_dump(mode="json",exclude={"png","lanes","decision_replay","replay_lanes","chart_cutoff_native"})
+    metadata=request.model_dump(mode="json",exclude={"png","lanes","decision_replay","replay_lanes","chart_cutoff_native","clock_replay_session_id"})
     if request.chart_cutoff_native is not None:
         if request.source != "MT5" or request.cutoff is None:
             raise HTTPException(422, "A broker chart coordinate requires an MT5 snapshot and a verified UTC cutoff")
         metadata["chart_cutoff_native"] = request.chart_cutoff_native
-    if request.source == "MT5" and request.cutoff is not None:
-        metadata["cutoff_domain"] = "UTC"
+    if request.clock_replay_session_id is not None:
+        metadata["clock_replay_session_id"] = request.clock_replay_session_id
     metadata.update(width=width,height=height,authority="USER_CHART_CAPTURE")
     with transaction() as db:
+        validate_snapshot_clock(db, metadata)
+        if request.source == "MT5" and request.cutoff is not None:
+            metadata["cutoff_domain"] = "UTC"
         if request.replay_lanes is not None and (request.decision_replay is None or request.lanes is not None):
             raise HTTPException(422, "Replay lane references require a bookmark and cannot be mixed with uploaded bars")
         if request.decision_replay is not None:

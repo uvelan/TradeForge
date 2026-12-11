@@ -65,6 +65,41 @@ def verified_decision_session(db, session_id):
     return json.loads(row["payload"])
 
 
+def validate_snapshot_clock(db, meta):
+    """Verify native coordinates using immutable server-side evidence, never a submitted UTC label."""
+    native = meta.get("chart_cutoff_native")
+    if native is None:
+        if meta.get("clock_replay_session_id") and meta.get("cutoff") is not None:
+            raise HTTPException(409, "Replay clock proof requires its native chart coordinate")
+        return
+    if meta.get("source") != "MT5" or meta.get("cutoff") is None:
+        raise HTTPException(409, "Broker chart requires a verified UTC cutoff")
+    from .mt5_session_clock import live_session_candles
+    from .market import FRAME_MIN
+    reference = meta.get("signal_reference")
+    if reference:
+        event = resolve_signal(db, SignalReference(**reference), include_capture=True)
+        from .smt_capture import verified_capture
+        capture = verified_capture(event)
+        origin = event["provenance"]["primary"]
+        pane = dict(origin, timeframe=event["provenance"]["timeframe"], candles=capture["primary"]["bars"])
+    else:
+        session_id = meta.get("clock_replay_session_id")
+        if not session_id:
+            raise HTTPException(409, "Frozen broker chart lacks a recorded clock reference")
+        session = verified_decision_session(db, session_id)
+        pane = session["market"]
+    if (pane.get("symbol"), pane.get("timeframe"), pane.get("source")) != (
+            meta.get("symbol"), meta.get("timeframe"), "MT5"):
+        raise HTTPException(409, "Recorded clock context differs from chart")
+    step = FRAME_MIN[pane["timeframe"]]*60
+    native_bars = [{k: v for k, v in b.items() if k != "session_utc_open"} for b in pane["candles"]]
+    bars = live_session_candles(native_bars, pane["timeframe"], pane)["candles"]
+    bar = next((b for b in bars if b["time"]+step == native), None)
+    if bar is None or bar.get("session_utc_open") is None or bar["session_utc_open"]+step != meta["cutoff"]:
+        raise HTTPException(409, "Broker chart coordinate and UTC cutoff disagree or have an unverified clock")
+
+
 def validate_plan_snapshot(db,plan:TradePlan):
     capture=resolve_snapshot(db,plan.snapshot_id)
     if capture is not None and (capture[0]["symbol"]!=plan.symbol or capture[0]["timeframe"]!=plan.timeframe):
@@ -437,6 +472,11 @@ def export_ai(uid:str, plan_version:int|None=None)->dict:
                     or revision.get("event_key", ref.event_key) != ref.event_key
                     or revision.get("status", ref.status) != ref.status):
                 raise HTTPException(422, "Linked signal revision has no matching transition proof")
+        if snapshot:
+            try:
+                validate_snapshot_clock(db, snapshot[0])
+            except HTTPException as exc:
+                raise HTTPException(422, exc.detail) from exc
         evidence_cutoff = _export_boundary(cutoff, plan, snapshot, signals)
     package_id=_id("PKG")
     items=_package_files({"id":uid,"versions":[latest],"events":events},package_id,cutoff,evidence_cutoff,signals,paths,snapshot)
