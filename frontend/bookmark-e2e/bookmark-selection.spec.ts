@@ -51,6 +51,12 @@ for(const source of ['MT5_SAVED','DUKASCOPY_SAVED'] as const)test(source+' bookm
  expect.soft(list.join(' ')).toContain('15:50');
  expect.soft(list.join(' ')).toContain('15:51');
  if(broker)await expect(reopened.locator('.evidence-bookmark-row').filter({hasText:'UTC unverified'})).toHaveCount(1);
+ const migrated=await page.evaluate(()=>JSON.parse(localStorage.getItem('tradeforge.workspace.evidence-bookmarks.v1')!));
+ if(broker){
+   expect(migrated.find((b:any)=>b.time===1796818800&&b.id!=='unavailable-session').utc_time).toBe(1796811600);
+   expect(migrated.find((b:any)=>b.time===1796818860&&b.id!=='unavailable-session').utc_time).toBe(1796811660);
+   expect(migrated.find((b:any)=>b.id==='unavailable-session').utc_time).toBeNull();
+ }
  const reopenedRows=[];
  for(const i of [0,1]){
    const row=reopened.locator('.evidence-bookmark-row').filter({hasText:i===0?'15:50':'15:51'});
@@ -79,6 +85,6 @@ for(const source of ['MT5_SAVED','DUKASCOPY_SAVED'] as const)test(source+' bookm
    await expect(final.getByRole('region',{name:'Selected candle'}).locator('time').first()).toHaveText('2026-12-09T10:30:00.000Z');
    await expect(page.getByRole('region',{name:'Historical replay'}).getByRole('slider')).toHaveValue('10');
  }
- console.log('BOOKMARK_SELECTION',JSON.stringify({source,session:id,rows,legacy,list,reopenedRows,companion}));
+ console.log('BOOKMARK_SELECTION',JSON.stringify({source,session:id,rows,legacy,migrated,list,reopenedRows,companion}));
 
 });
