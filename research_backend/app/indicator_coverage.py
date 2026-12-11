@@ -80,6 +80,13 @@ def replay_availability(bar, step):
     return bar["time"] + step if value is None else value
 
 
+def closed_candle_receipt(bar, step):
+    available = replay_availability(bar, step)
+    if type(available) is not int or available < bar["time"] + step:
+        raise ValueError("Replay availability precedes candle close or has an invalid timestamp")
+    return available
+
+
 def aggregate_ohlc(bars):
     """OHLC of chronologically ordered, nonempty child bars on one price basis."""
     return {"open": bars[0].open, "high": max(bar.high for bar in bars),

@@ -5,7 +5,8 @@ from io import SEEK_END
 
 from . import db, storage
 from .archive_provenance import require_market_partition
-from .indicator_coverage import replay_availability
+from .indicator_coverage import closed_candle_receipt, replay_availability
+from .mt5_session_clock import SESSION_ZONES, broker_wall_label, received_by
 
 MAX_WINDOW = 5_000
 MAX_FILES = 6_000  # Includes room for one partition per candle and overlapping shards.
@@ -57,6 +58,11 @@ def saved_replay_window(catalog, provider, symbol, timeframe, start, end, step, 
     cursor, resolver = catalog
     explicit = start is not None
     requested_start, requested_end = start, end
+    capture_utc = cutoff
+    # The catalog is indexed by native opens. Bound the search across documented
+    # clocks, then clip each partition on its own feed before opening its file.
+    if provider == "MT5":
+        cutoff = max([cutoff, *(broker_wall_label(capture_utc, feed) for feed in SESSION_ZONES)])
     if explicit:
         cutoff = min(cutoff, end)
         start = (start + step - 1) // step * step
@@ -83,6 +89,14 @@ def saved_replay_window(catalog, provider, symbol, timeframe, start, end, step, 
     truncated = False
     for row in cursor:
         part = dict(row)
+        if provider == "MT5":
+            feed_cutoff = broker_wall_label(capture_utc, part["feed_id"])
+            if explicit:
+                feed_cutoff = min(feed_cutoff, requested_end)
+            feed_end = feed_cutoff // step * step
+            if partition_stamp(part, "first_time") >= feed_end or (explicit and start >= feed_end):
+                continue
+            cutoff, end = feed_cutoff, feed_end
         # A full recent window only needs this row's upper bound to rule it out.
         if tail_start is not None and partition_stamp(part, "last_time") < tail_start:
             truncated = True
@@ -141,9 +155,9 @@ def saved_replay_window(catalog, provider, symbol, timeframe, start, end, step, 
                         continue
                     records[timestamp] = bar
                     origins[timestamp] = [len(pins)]
-                    available = replay_availability(bar, step)
-                    if type(available) is not int or available < timestamp + step:
-                        raise ValueError("Replay availability precedes candle close or has an invalid timestamp")
+                    available = closed_candle_receipt(bar, step)
+                    if provider == "MT5" and not received_by(available, capture_utc, part["feed_id"]):
+                        continue
                     if available <= (cutoff if observed_by is None else observed_by) and bar.get("closed", True):
                         visible.add(timestamp)
                         if explicit and len(visible) > limit:

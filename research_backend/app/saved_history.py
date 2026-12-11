@@ -5,6 +5,8 @@ from heapq import merge
 from itertools import groupby
 import re
 
+from .mt5_session_clock import broker_wall_label, received_by
+from .indicator_coverage import replay_availability
 from .db import rows
 from .storage import iter_complete_partition, read_partition, read_partition_tail
 
@@ -25,14 +27,17 @@ def recent_archive_range(provider: str, symbol: str, timeframe: str, step: int, 
             resolver.resolve_mapping(part)
     start = min(int(datetime.fromisoformat(part["first_time"]).timestamp()) for part in compatible)
     end = int(datetime.fromisoformat(latest["last_time"]).timestamp()) + step
-    return start, end
+    now = int(datetime.now(UTC).timestamp())
+    current = broker_wall_label(now, latest["feed_id"]) if provider == "MT5" else now
+    return start, min(end, current // step * step)
 
 
 def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int, step: int, limit: int, *, resolver=None, query=rows) -> dict:
     def iso(timestamp: int) -> str:
         return datetime.fromtimestamp(timestamp, UTC).isoformat()
 
-    if not 0 <= start < end <= int(datetime.now(UTC).timestamp()) or start % step or end % step:
+    now = int(datetime.now(UTC).timestamp())
+    if not 0 <= start < end or start % step or end % step or (provider != "MT5" and end > now):
         raise ValueError("Use an aligned, completed UTC range")
     query = resolver.rows if resolver else query
     columns = "rowid AS _snapshot_rowid, *" if resolver else "*"
@@ -46,6 +51,10 @@ def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int
         raise ValueError("Range spans more than 50 partitions")
     if len({(item["feed_id"], item["price_basis"]) for item in partitions}) != 1:
         raise ValueError("Range contains incompatible feeds or price bases")
+    feed = partitions[0]["feed_id"]
+    capture_end = broker_wall_label(now, feed) if provider == "MT5" else now
+    if end > capture_end:
+        raise ValueError("Use an aligned, completed range on the saved feed clock")
     candles = {}
     duplicates = 0
     for partition in partitions:
@@ -59,6 +68,12 @@ def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int
         for bar in values:
             timestamp = bar["time"]
             if not start <= timestamp < end:
+                continue
+            available = replay_availability(bar, step)
+            if type(available) is not int:
+                raise ValueError("Invalid saved candle receipt timestamp")
+            observed = received_by(available, now, feed) if provider == "MT5" else available <= now
+            if not observed or not bar.get("closed", True):
                 continue
             if timestamp % step:
                 raise ValueError("Saved candle falls outside the UTC timeframe grid")

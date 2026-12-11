@@ -52,6 +52,17 @@ def live_session_candles(candles: list[dict], timeframe: str, provenance: dict) 
         {**bar, "session_utc_open": session_utc_open(bar["time"], step, zone)} for bar in candles]}
 
 
+def received_by(native_receipt, capture_utc, feed_id):
+    zone = SESSION_ZONES.get(feed_id)
+    if zone is None:
+        return native_receipt <= capture_utc
+    candidates = wall_label_candidates(native_receipt, zone)
+    if candidates:
+        # A repeated label must have elapsed on both sides of the clock change.
+        return candidates[-1] <= capture_utc
+    return native_receipt <= broker_wall_label(capture_utc, feed_id)
+
+
 def replay_position_utc(pane, native):
     """Project an actual position from the immutable replay clock, including a terminal slot."""
     if native not in pane.get("replay_cutoffs", []):
@@ -68,4 +79,7 @@ def archived_availability(bar, timeframe, provenance):
     step = FRAME_MIN[timeframe]*60
     if zone is None or session_utc_open(bar["time"],step,zone) is None:
         return None
-    return wall_label_utc(replay_availability(bar,step),zone)
+    receipt = replay_availability(bar,step)
+    if type(receipt) is not int or receipt < bar["time"] + step or not bar.get("closed", True):
+        return None
+    return wall_label_utc(receipt,zone)

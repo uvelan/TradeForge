@@ -58,11 +58,28 @@ def resolve_snapshot(db, snapshot_id:str|None):
     return json.loads(row["metadata"]),row["png"],row["created_at"]
 
 
+def validate_saved_receipts(session):
+    from .market import FRAME_MIN
+    settings = session["request"]
+    if settings.get("source") in ("MT5_SAVED", "DUKASCOPY_SAVED") and not (settings.get("window_bars") or settings.get("signal_reference")):
+        from .indicator_coverage import closed_candle_receipt
+        for pane in (session["market"], *session["views"].values()):
+            for bar in pane.get("candles", []):
+                try:
+                    closed_candle_receipt(bar, FRAME_MIN[pane["timeframe"]] * 60)
+                except ValueError as exc:
+                    raise HTTPException(409, str(exc)) from exc
+                if not bar.get("closed", True):
+                    raise HTTPException(409, "Saved replay contains an unclosed candle")
+
+
 def verified_decision_session(db, session_id):
     row = db.execute("SELECT payload FROM replay_sessions WHERE id=?", (session_id,)).fetchone()
     if row is None or hashlib.sha256(row["payload"].encode()).hexdigest() != session_id:
         raise HTTPException(409, "Decision replay unavailable or changed")
-    return json.loads(row["payload"])
+    session = json.loads(row["payload"])
+    validate_saved_receipts(session)
+    return session
 
 
 def archived_snapshot_lane(db, meta, lane):
@@ -72,6 +89,39 @@ def archived_snapshot_lane(db, meta, lane):
     return dict(lane,source="MT5_SAVED",candles=bars)
 
 
+def quick_primary_selection(db, meta):
+    """Recover a single-instrument quick chart only from its immutable session prefix."""
+    session = verified_decision_session(db, meta["clock_replay_session_id"])
+    market = session["market"]
+    if market.get("replay_cutoffs") or "comparison" in session["views"]:
+        return None
+    from .chart_snapshot_lanes import ChartBar
+    from .indicator_coverage import closed_candle_receipt, replay_availability
+    from .market import FRAME_MIN
+    bars = market["candles"]
+    step = FRAME_MIN[market["timeframe"]] * 60
+    try:
+        receipts = [closed_candle_receipt(b, step) for b in bars]
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    positions = [i for i, t in enumerate(receipts) if t == meta.get("chart_cutoff_native")]
+    if meta.get("lanes"):
+        positions = [i for i in positions if i+1 == len(meta["lanes"][0]["bar_times"])]
+    if len(positions) != 1:
+        raise HTTPException(409, "Original quick chart selection cannot be established")
+    prefix = bars[:positions[0]+1]
+    plotted = [ChartBar(**b).model_dump() for b in prefix]
+    lane = {key:market[key] for key in ("symbol","timeframe","feed_id","price_basis","partitions")}
+    lane.update(role="primary", bar_times=[b["time"] for b in prefix], last_bar=plotted[-1],
+                ohlc_sha256=hashlib.sha256(json.dumps(plotted,sort_keys=True,separators=(",",":")).encode()).hexdigest())
+    if meta.get("lanes") and any(meta["lanes"][0].get(k) != v for k,v in lane.items()):
+        raise HTTPException(409, "Primary chart differs from its original quick replay selection")
+    pinned = archived_snapshot_lane(db, meta, lane)["candles"]
+    if any(not b.get("closed",True) or replay_availability(b,step) != t for b,t in zip(pinned,receipts)):
+        raise HTTPException(409, "Original quick chart receipt differs from pinned archive")
+    return lane
+
+
 def snapshot_clock_metadata(db, meta):
     # Projection is read-side. The original row, identifier and PNG remain immutable.
     if meta.get("source") != "MT5_SAVED" or meta.get("cutoff") is None:
@@ -79,6 +129,10 @@ def snapshot_clock_metadata(db, meta):
     from .mt5_session_clock import live_session_candles, archived_availability
     from .market import FRAME_MIN
     lanes = meta.get("lanes", [])
+    if meta.get("clock_replay_session_id") and not meta.get("decision_replay") and len(lanes) <= 1:
+        primary = quick_primary_selection(db, meta)
+        if primary:
+            lanes = [primary]
     native = meta.get("chart_cutoff_native")
     if native is None and not lanes:
         raise HTTPException(409, "Original MT5 snapshot clock lacks pinned evidence")

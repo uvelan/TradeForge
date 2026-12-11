@@ -10,9 +10,9 @@ function manifest(bytes:Buffer){
  }
  throw Error('Manifest missing');
 }
-for(const attach of [false,true])test('quick delayed decisions attach='+attach,async({page})=>{
+for(const [attach,count] of [[false,10],[true,10],[true,9]] as const)test('quick delayed decisions attach='+attach+' count='+count,async({page})=>{
  const api='/research/api';
- await page.request.post(api+'/test/saved-mt5-fixture?delayed=true');
+ await page.request.post(api+'/test/saved-mt5-fixture?delayed=true&same_day=true');
  await page.addInitScript(()=>{for(const [k,v] of Object.entries({page:'terminal',source:'MT5_SAVED',timeframe:'M1','forex-symbol':'EURUSD','chart-comparison':'none'}))localStorage.setItem('tradeforge.workspace.'+k,v)});
  await page.goto('/');
  const created=page.waitForResponse(r=>r.url().endsWith('/replay/sessions')&&r.request().method()==='POST');
@@ -38,6 +38,8 @@ for(const attach of [false,true])test('quick delayed decisions attach='+attach,a
  const bookmark=await page.evaluate(()=>JSON.parse(localStorage.getItem('tradeforge.workspace.evidence-bookmarks.v1')!)[0]);
  expect(bookmark.utc_time).toBe(1796812140);
  await page.getByRole('button',{name:'Close Evidence settings'}).click();
+ if(count===9)await replay.getByRole('button',{name:'Previous candle',exact:true}).click();
+ const expectedUtc=count===10?1796812260:1796812140;
  let snapshot;
  if(attach){
   const saving=page.waitForResponse(r=>r.url().endsWith('/chart-snapshots')&&r.request().method()==='POST');
@@ -46,7 +48,7 @@ for(const attach of [false,true])test('quick delayed decisions attach='+attach,a
   snapshot={request:r.request().postDataJSON(),http:r.status(),response:await r.json()};
   console.log('QUICK_SNAPSHOT',JSON.stringify(snapshot));
   expect(r.status()).toBe(201);
-  expect(snapshot.request).toMatchObject({cutoff:1796812260,chart_cutoff_native:1796819460});
+  expect(snapshot.request).toMatchObject({cutoff:expectedUtc,chart_cutoff_native:expectedUtc+7200});
   snapshot.readback=await (await page.request.get(api+'/chart-snapshots/'+snapshot.response.id)).json();
  }
  await page.getByRole('button',{name:'Create trade plan',exact:true}).click();
@@ -65,5 +67,56 @@ for(const attach of [false,true])test('quick delayed decisions attach='+attach,a
  const zip=manifest(await file.body());
  console.log('QUICK_DECISION',JSON.stringify({attach,session,states,output,decision,bookmark,snapshot,draft,payload,reopened,manifest:zip}));
  for(const value of [draft.knowledge_cutoff_utc,payload.knowledge_cutoff_utc,reopened.versions[0].plan.knowledge_cutoff_utc,zip.knowledge_cutoff_utc])
-  expect(Date.parse(value)).toBe(1796812260000);
+  expect(Date.parse(value)).toBe(expectedUtc*1000);
+ if(attach){
+  const id=saved.id;
+  expect(reopened.versions[0].plan.snapshot_id).toBe(snapshot!.response.id);
+  expect((await page.request.post(api+'/trades/'+id+'/decline',{data:{reason:'Review saved primary chart'}})).ok()).toBe(true);
+  const url=api+'/learning/reviews/'+id+'/1';
+  const review=await (await page.request.get(url)).json();
+  const selected=session.market.candles.slice(0,count);
+  expect(review.prompt.lanes).toHaveLength(1);
+  expect(review.prompt.lanes[0].bars).toEqual(selected.map((b:any)=>expect.objectContaining({
+    time:b.time,open:b.open,high:b.high,low:b.low,close:b.close,available_at:b.session_utc_available_at
+  })));
+  await page.addInitScript(()=>{
+    const charts=new Set<any>();
+    (window as any).workspaceProbe={chart:(factory:Function)=>(...args:unknown[])=>{
+      const chart=factory(...args);charts.add(chart);
+      const remove=chart.remove.bind(chart);chart.remove=()=>{charts.delete(chart);return remove()};return chart;
+    }};
+    (window as any).selectedPlotted=()=>[...charts].flatMap(c=>c.panes().flatMap((p:any)=>
+      p.getSeries().filter((s:any)=>s.seriesType()==='Candlestick').map((s:any)=>s.data().map((b:any)=>b.time))));
+  });
+  await page.goto('/?practice&trade='+id+'&v=1');
+  await expect.poll(()=>page.evaluate(()=>(window as any).selectedPlotted())).toContainEqual(selected.map((b:any)=>b.time));
+  const assessed=await page.request.post(url+'/assess',{data:{prompt_hash:review.prompt_hash,assessment:'Assess the complete frozen selection'}});
+  expect(assessed.status(),await assessed.text()).toBe(200);
+  await page.reload();
+  expect((await (await page.request.get(url)).json()).prompt_hash).toBe(review.prompt_hash);
+
+  console.log('QUICK_CHART',JSON.stringify({count,id,session:session.id,snapshot:snapshot!.response.id,manifest:zip,review,assessed:await assessed.json()}));
+ }
+});
+
+test('freeze latest saved interval at the 10:31 UTC receipt',async({page})=>{
+ await page.request.post('/research/api/test/saved-mt5-fixture?delayed=true&same_day=true');
+ await page.addInitScript(()=>{
+  for(const [k,v] of Object.entries({page:'terminal',source:'MT5_SAVED',timeframe:'M1','forex-symbol':'EURUSD','chart-comparison':'none'}))
+   localStorage.setItem('tradeforge.workspace.'+k,v);
+ });
+ await page.goto('/');
+ const range=page.getByRole('form',{name:'Saved archive range'});
+ await range.getByLabel('From UTC',{exact:true}).fill('2026-12-09');
+ await range.getByLabel('From time (UTC)',{exact:true}).fill('12:20');
+ await range.getByLabel('Until UTC (exclusive)',{exact:true}).fill('2026-12-09');
+ await range.getByLabel('Until time (UTC)',{exact:true}).fill('12:31');
+ await range.getByRole('button',{name:'Load saved range'}).click();
+ const saving=page.waitForResponse(r=>r.url().endsWith('/replay/sessions')&&r.request().method()==='POST');
+ await range.getByRole('button',{name:'Freeze range for replay'}).click();
+ const response=await saving;
+ expect(response.status()).toBe(201);
+ const session=await response.json();
+ expect(session.market.candles).toHaveLength(10);
+ await expect(page.getByRole('region',{name:'Historical replay'}).locator('output')).toContainText('10:31:00.000Z');
 });

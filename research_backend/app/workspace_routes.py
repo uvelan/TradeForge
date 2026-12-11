@@ -217,6 +217,8 @@ def create_snapshot(request:ChartSnapshotRequest):
             metadata["chart_context"] = "FROZEN" if request.cutoff is not None else "RETROSPECTIVE"
             if request.lanes is not None:
                 metadata["chart_evidence_through"] = max(lane["latest_bar_available_at"] for lane in metadata["lanes"])
+        if request.source == "MT5_SAVED" and request.clock_replay_session_id and not request.decision_replay:
+            metadata = snapshot_clock_metadata(db, metadata)
         data=json.dumps(metadata,sort_keys=True,separators=(",",":"))
         snapshot_id=sha256(data.encode()+png).hexdigest()
         db.execute("INSERT INTO chart_snapshots VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING",

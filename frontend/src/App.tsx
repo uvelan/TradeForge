@@ -756,7 +756,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     const isCurrent=()=>liveCaptureGeneration.current===captureGeneration&&captureSequence.current===sequence;
     setCaptureState({generation:captureGeneration,saving:true,id:chartCapture});
     try {
-      const lanes=!decisionReplay&&savedSource&&(compare||(cutoff!=null&&indicatorFeed?.feed_id==='dukascopy-bi5-v2'))?[
+      const lanes=!decisionReplay&&savedSource&&(compare||(brokerReplay&&source==='MT5_SAVED')||(cutoff!=null&&indicatorFeed?.feed_id==='dukascopy-bi5-v2'))?[
         snapshotLane('primary',symbol,timeframe,indicatorFeed??undefined,visibleCandles),
         ...(compare?[snapshotLane('comparison',compare,timeframe,comparison.feed,comparison.candles??[])]:[]),
       ]:undefined;

@@ -644,7 +644,8 @@ def captured_replay(request:ReplayRequest,symbol:str,timeframe:str,cutoff:int,ca
     if start is not None and catalog is None:
         start = start//step*step
         end = (end+step-1)//step*step
-        end = min(end, cutoff//step*step)
+        if request.source != "MT5_SAVED":
+            end = min(end, cutoff//step*step)
         if end <= start:
             raise HTTPException(422,"No completed window for this replay timeframe")
     if catalog is not None:
@@ -669,10 +670,19 @@ def captured_replay(request:ReplayRequest,symbol:str,timeframe:str,cutoff:int,ca
     if request.source == "MT5_SAVED":
         market = {k:v for k,v in market.items() if k != "session_clock_zone"}
         market["candles"] = [{k:v for k,v in bar.items() if k != "session_utc_open"} for bar in market["candles"]]
+    from .indicator_coverage import closed_candle_receipt
+    from .mt5_session_clock import received_by
     bars = []
     for bar in market["candles"]:
-        available = replay_availability(bar, step)
-        if available <= cutoff:
+        if request.source.endswith("_SAVED"):
+            available = closed_candle_receipt(bar, step)
+            if not bar.get("closed", True):
+                continue
+        else:
+            available = replay_availability(bar, step)
+        observed = (received_by(available, cutoff, market.get("feed_id"))
+                    if request.source == "MT5_SAVED" else available <= cutoff)
+        if observed:
             bars.append({**bar, "available_at": available})
     if any(right["time"]<=left["time"] or right["available_at"]<left["available_at"]
            for left,right in zip(bars,bars[1:])):
@@ -799,6 +809,7 @@ def replay_session(session_id:str):
     checkpoint=one("""SELECT c.position,c.bookmarks,s.view,s.candle_time FROM replay_checkpoints c
                    LEFT JOIN replay_selections s USING(session_id) WHERE c.session_id=?""",(session_id,))
     session = json.loads(row["payload"])
+    domain.validate_saved_receipts(session)
     if checkpoint:
         selected = checkpoint.pop("view")
         time = checkpoint.pop("candle_time")

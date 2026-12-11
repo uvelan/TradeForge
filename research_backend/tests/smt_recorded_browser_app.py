@@ -37,7 +37,7 @@ def seed_archive():
                            [bar | dict(time=bar["time"]-7200) for bar in bars])
 
 @main.app.post("/api/test/saved-mt5-fixture")
-def saved_mt5_fixture(kind: str = "winter", companion: bool = False, delayed: bool = False, late_ninth: bool = False, equal_receipts: bool = False):
+def saved_mt5_fixture(kind: str = "winter", companion: bool = False, delayed: bool = False, late_ninth: bool = False, equal_receipts: bool = False, malformed: bool = False, same_day: bool = False):
     from research_backend.app.storage import write_partition
     event=json.loads(SEED.read_bytes())
     day,hour,feed = {"winter":("2026-12-09",12,"mt5-34f7bdfcb4b6"),
@@ -57,6 +57,12 @@ def saved_mt5_fixture(kind: str = "winter", companion: bool = False, delayed: bo
         bars=[dict(bar,available_at=bar["time"]+60) for bar in bars]
         bars[-2]["available_at"]=bars[-1]["time"]+120
         if equal_receipts:bars[-1]["available_at"]=bars[-2]["available_at"]
+    if same_day:
+        from research_backend.app import saved_history
+        main.datetime = saved_history.datetime = clock(stamp("2026-12-09T10:31"))
+    if malformed:
+        bars = [dict(b, available_at=b["time"]+60) for b in bars]
+        bars[-1]["available_at"] = bars[-1]["time"]+15
     if delayed:
         bars=[dict(bar,available_at=bar["time"]+60) for bar in bars]
         bars[-1]["available_at"]+=60
