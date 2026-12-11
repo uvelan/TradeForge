@@ -22,7 +22,7 @@ export const api={
     })) :
     request<import('./types').CandleResponse>('/market/candles?'+new URLSearchParams({
       symbol,timeframe,source,limit:String(limit),include_latest:String(includeLatest),
-      ...(range?{start:String(range.start),end:String(range.end)}:{}),
+      ...(range?{start:String(range.start),end:String(range.end),...(range.range_domain?{range_domain:range.range_domain}:{})}:{}),
     })),
   quote:(symbol:string,source:'MT5'|'DEMO')=>request<import('./types').MarketQuote>(`/market/quote?symbol=${encodeURIComponent(symbol)}&source=${source}`),
   marketDepth:(symbol:string)=>request<import('./types').MarketDepth>(`/market/mt5/depth?symbol=${encodeURIComponent(symbol)}`),

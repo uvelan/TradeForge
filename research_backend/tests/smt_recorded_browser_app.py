@@ -37,7 +37,7 @@ def seed_archive():
                            [bar | dict(time=bar["time"]-7200) for bar in bars])
 
 @main.app.post("/api/test/saved-mt5-fixture")
-def saved_mt5_fixture(kind: str = "winter", companion: bool = False, delayed: bool = False, late_ninth: bool = False, equal_receipts: bool = False, malformed: bool = False, same_day: bool = False):
+def saved_mt5_fixture(kind: str = "winter", companion: bool = False, delayed: bool = False, late_ninth: bool = False, equal_receipts: bool = False, malformed: bool = False, same_day: bool = False, decoy: bool = False, before_receipt: bool = False, utc_native: bool = False):
     from research_backend.app.storage import write_partition
     event=json.loads(SEED.read_bytes())
     day,hour,feed = {"winter":("2026-12-09",12,"mt5-34f7bdfcb4b6"),
@@ -59,14 +59,22 @@ def saved_mt5_fixture(kind: str = "winter", companion: bool = False, delayed: bo
         if equal_receipts:bars[-1]["available_at"]=bars[-2]["available_at"]
     if same_day:
         from research_backend.app import saved_history
-        main.datetime = saved_history.datetime = clock(stamp("2026-12-09T10:31"))
+        main.datetime = saved_history.datetime = clock(stamp(f"{day}T10:31")-int(before_receipt))
     if malformed:
         bars = [dict(b, available_at=b["time"]+60) for b in bars]
         bars[-1]["available_at"] = bars[-1]["time"]+15
     if delayed:
         bars=[dict(bar,available_at=bar["time"]+60) for bar in bars]
         bars[-1]["available_at"]+=60
-    return write_partition("MT5",feed,symbol,"candles","M1",event["provenance"]["primary"]["price_basis"],
+    offset = (hour-10)*3600
+    if decoy:
+        earlier = [dict(b, time=b["time"]-offset, available_at=b["available_at"]-offset,
+                        **{key:b[key]+50 for key in ("open","high","low","close")}) for b in bars]
+        write_partition("MT5",feed,symbol,"candles","M1","BID",earlier)
+    if utc_native:
+        bars = [dict(b,time=b["time"]-offset,available_at=b["available_at"]-offset) for b in bars]
+        feed = "utc-control"
+    return write_partition("DUKASCOPY" if utc_native else "MT5",feed,symbol,"candles","M1",event["provenance"]["primary"]["price_basis"],
                            bars) | {"feed_id":feed,"bars":bars}
 
 

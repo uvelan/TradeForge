@@ -51,20 +51,7 @@ for(const [attach,count] of [[false,10],[true,10],[true,9]] as const)test('quick
   expect(snapshot.request).toMatchObject({cutoff:expectedUtc,chart_cutoff_native:expectedUtc+7200});
   snapshot.readback=await (await page.request.get(api+'/chart-snapshots/'+snapshot.response.id)).json();
  }
- await page.getByRole('button',{name:'Create trade plan',exact:true}).click();
- const draft=await page.evaluate(()=>JSON.parse(localStorage.getItem('tradeforge.planner.draft.v1')!));
- const drawer=page.getByRole('dialog',{name:'Trade plan builder'});
- await drawer.getByRole('button',{name:/Fill example wording/}).click();
- for(const [k,v] of Object.entries({Entry:'1.12',Stop:'1.11',Target:'1.14'}))await drawer.getByLabel(k,{exact:true}).fill(v);
- const saving=page.waitForResponse(r=>r.url().endsWith('/trades')&&r.request().method()==='POST');
- await drawer.getByRole('button',{name:'Save plan',exact:true}).click();
- const posted=await saving;
- expect(posted.status()).toBe(201);
- const payload=posted.request().postDataJSON(),saved=await posted.json();
- const reopened=await (await page.request.get(api+'/trades/'+saved.id)).json();
- const pack=await page.request.post(api+'/ai/exports/'+saved.id);expect(pack.status()).toBe(201);
- const file=await page.request.get('/research'+(await pack.json()).download_url.replace(/^\/research/,''));
- const zip=manifest(await file.body());
+ const {draft,payload,saved,reopened,zip}=await savePlan(page);
  console.log('QUICK_DECISION',JSON.stringify({attach,session,states,output,decision,bookmark,snapshot,draft,payload,reopened,manifest:zip}));
  for(const value of [draft.knowledge_cutoff_utc,payload.knowledge_cutoff_utc,reopened.versions[0].plan.knowledge_cutoff_utc,zip.knowledge_cutoff_utc])
   expect(Date.parse(value)).toBe(expectedUtc*1000);
@@ -99,24 +86,96 @@ for(const [attach,count] of [[false,10],[true,10],[true,9]] as const)test('quick
  }
 });
 
-test('freeze latest saved interval at the 10:31 UTC receipt',async({page})=>{
- await page.request.post('/research/api/test/saved-mt5-fixture?delayed=true&same_day=true');
- await page.addInitScript(()=>{
-  for(const [k,v] of Object.entries({page:'terminal',source:'MT5_SAVED',timeframe:'M1','forex-symbol':'EURUSD','chart-comparison':'none'}))
+async function savePlan(page:import('@playwright/test').Page){
+ const api='/research/api';
+ await page.getByRole('button',{name:'Create trade plan',exact:true}).click();
+ const draft=await page.evaluate(()=>JSON.parse(localStorage.getItem('tradeforge.planner.draft.v1')!));
+ const drawer=page.getByRole('dialog',{name:'Trade plan builder'});
+ await drawer.getByRole('button',{name:/Fill example wording/}).click();
+ for(const [k,v] of Object.entries({Entry:'1.12',Stop:'1.11',Target:'1.14'}))await drawer.getByLabel(k,{exact:true}).fill(v);
+ const saving=page.waitForResponse(r=>r.url().endsWith('/trades')&&r.request().method()==='POST');
+ await drawer.getByRole('button',{name:'Save plan',exact:true}).click();
+ const posted=await saving;
+ expect(posted.status()).toBe(201);
+ const payload=posted.request().postDataJSON(),saved=await posted.json();
+ const reopened=await (await page.request.get(api+'/trades/'+saved.id)).json();
+ const pack=await page.request.post(api+'/ai/exports/'+saved.id);expect(pack.status()).toBe(201);
+ const file=await page.request.get('/research'+(await pack.json()).download_url.replace(/^\/research/,''));
+ const zip=manifest(await file.body());
+ return {draft,payload,saved,reopened,zip};
+}
+
+const selections=[
+ {name:'winter single',kind:'winter',action:'freeze'},
+ {name:'winter decoy',kind:'winter',action:'freeze',decoy:true},
+ {name:'winter bounded quick before receipt',kind:'winter',action:'quick',decoy:true,early:true},
+ {name:'winter bounded quick at receipt',kind:'winter',action:'quick',decoy:true},
+ {name:'summer decoy',kind:'summer',action:'freeze',decoy:true},
+ {name:'Dukascopy UTC',kind:'winter',action:'freeze',duka:true},
+];
+for(const example of selections)test('UTC range '+example.name,async({page})=>{
+ const {kind,action,decoy,early,duka}=example;
+ const api='/research/api';
+ const source=duka?'DUKASCOPY_SAVED':'MT5_SAVED',symbol=kind==='summer'?'GBPUSD':'EURUSD';
+ const day=kind==='summer'?'2026-06-11':'2026-12-09';
+ const start=Date.parse(day+'T10:20:00Z')/1000,end=start+660;
+ const seed=await (await page.request.post(api+'/test/saved-mt5-fixture?'+new URLSearchParams({
+  kind,delayed:'true',same_day:'true',decoy:String(!!decoy),before_receipt:String(!!early),utc_native:String(!!duka)
+ }))).json();
+ const expected=seed.bars.slice(0,early?9:10).map(({time,open,high,low,close}:any)=>({time,open,high,low,close}));
+ const utcCutoff=early?start+540:end;
+ const displayed=new Date(utcCutoff*1000).toISOString();
+ await page.addInitScript(({source,symbol})=>{
+  for(const [k,v] of Object.entries({page:'terminal',source,timeframe:'M1','forex-symbol':symbol,'chart-comparison':'none'}))
    localStorage.setItem('tradeforge.workspace.'+k,v);
- });
+  const charts=new Set<any>();
+  (window as any).workspaceProbe={chart:(factory:Function)=>(...args:unknown[])=>{
+   const chart=factory(...args);charts.add(chart);
+   const remove=chart.remove.bind(chart);chart.remove=()=>{charts.delete(chart);return remove()};return chart;
+  }};
+  (window as any).plotted=()=>[...charts].flatMap(c=>c.panes().flatMap((p:any)=>p.getSeries()
+   .filter((series:any)=>series.seriesType()==='Candlestick').map((series:any)=>series.data()
+   .map(({time,open,high,low,close}:any)=>({time,open,high,low,close})))));
+ },{source,symbol});
  await page.goto('/');
  const range=page.getByRole('form',{name:'Saved archive range'});
- await range.getByLabel('From UTC',{exact:true}).fill('2026-12-09');
- await range.getByLabel('From time (UTC)',{exact:true}).fill('12:20');
- await range.getByLabel('Until UTC (exclusive)',{exact:true}).fill('2026-12-09');
- await range.getByLabel('Until time (UTC)',{exact:true}).fill('12:31');
+ await range.getByLabel('From UTC',{exact:true}).fill(day);
+ await range.getByLabel('From time (UTC)',{exact:true}).fill('10:20');
+ await range.getByLabel('Until UTC (exclusive)',{exact:true}).fill(day);
+ await range.getByLabel('Until time (UTC)',{exact:true}).fill('10:31');
+ const loading=page.waitForResponse(r=>r.url().includes('/market/candles?')&&r.url().includes('start='+start)&&r.url().includes('end='+end));
  await range.getByRole('button',{name:'Load saved range'}).click();
- const saving=page.waitForResponse(r=>r.url().endsWith('/replay/sessions')&&r.request().method()==='POST');
- await range.getByRole('button',{name:'Freeze range for replay'}).click();
+ const loaded=await loading;
+ expect(loaded.status(),await loaded.text()).toBe(200);
+ expect((await loaded.json()).partitions).toEqual([{id:seed.id,sha256:seed.sha256}]);
+ const plotted=()=>page.evaluate(()=>(window as any).plotted());
+ await expect.poll(plotted).toContainEqual(expected);
+ const creating=page.waitForResponse(r=>r.url().endsWith('/replay/sessions')&&r.request().method()==='POST');
+ await page.getByRole('button',{name:action==='freeze'?'Freeze range for replay':'Bar replay',exact:true}).click();
+ const created=await creating;
+ expect(created.status(),await created.text()).toBe(201);
+ expect(created.request().postDataJSON()).toMatchObject({start,end});
+ const session=await created.json(), replay=page.getByRole('region',{name:'Historical replay'});
+ await replay.getByRole('slider').press('End');
+ await expect(replay.locator('output')).toContainText(displayed);
+ await expect.poll(plotted).toContainEqual(expected);
+ expect(session.market.partitions).toEqual([{id:seed.id,sha256:seed.sha256}]);
+ const saving=page.waitForResponse(r=>r.url().endsWith('/chart-snapshots')&&r.request().method()==='POST');
+ await page.getByRole('button',{name:'Save chart evidence',exact:true}).click();
  const response=await saving;
- expect(response.status()).toBe(201);
- const session=await response.json();
- expect(session.market.candles).toHaveLength(10);
- await expect(page.getByRole('region',{name:'Historical replay'}).locator('output')).toContainText('10:31:00.000Z');
+ expect(response.status(),await response.text()).toBe(201);
+ const snapshot=await response.json();
+ const {saved,reopened,zip}=await savePlan(page);
+ expect(reopened.versions[0].plan.snapshot_id).toBe(snapshot.id);
+ expect(Date.parse(reopened.versions[0].plan.knowledge_cutoff_utc)).toBe(utcCutoff*1000);
+ expect(Date.parse(zip.knowledge_cutoff_utc)).toBe(utcCutoff*1000);
+ expect((await page.request.post(api+'/trades/'+saved.id+'/decline',{data:{reason:'UTC selection review'}})).ok()).toBe(true);
+ const review=await (await page.request.get(api+'/learning/reviews/'+saved.id+'/1')).json();
+ expect(review.prompt.lanes[0].bars).toEqual(expected.map((bar:any,i:number)=>expect.objectContaining({
+  ...bar,available_at:seed.bars[i].available_at-(expected[0].time-start)
+ })));
+ await page.goto('/?practice&trade='+saved.id+'&v=1');
+ await expect.poll(plotted).toContainEqual(expected);
+ console.log('FORM_UTC',JSON.stringify({example,start,end,load:loaded.url(),request:created.request().postDataJSON(),status:[loaded.status(),created.status(),response.status()],
+  native:session.market.coverage,partition:session.market.partitions,displayed,plotted:expected,snapshot,plan:reopened,manifest:zip,review}));
 });

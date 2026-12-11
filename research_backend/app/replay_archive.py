@@ -52,11 +52,16 @@ def partition_stamp(part, field):
         raise ValueError(f"INVALID_UTC_TIMESTAMP: {field} (research, {part['id']})") from error
 
 
-def saved_replay_window(catalog, provider, symbol, timeframe, start, end, step, limit, cutoff, *, observed_by=None, feed_id=None):
+def saved_replay_window(catalog, provider, symbol, timeframe, start, end, step, limit, cutoff, *, observed_by=None, feed_id=None, range_domain=None):
     import pyarrow.parquet as pq
 
     cursor, resolver = catalog
     explicit = start is not None
+    if explicit and range_domain == "UTC" and provider == "MT5":
+        from .saved_history import mt5_native_range
+        def query(sql, args):
+            return cursor.execute(sql, args).fetchall()
+        start, end, feed_id = mt5_native_range(query, symbol, timeframe, start, end)
     requested_start, requested_end = start, end
     capture_utc = cutoff
     # The catalog is indexed by native opens. Bound the search across documented

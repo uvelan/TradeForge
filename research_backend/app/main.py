@@ -118,7 +118,8 @@ def market_status():return {'mt5':mt5_connection(),'dukascopy':{'available':'MAN
 
 @app.get('/api/market/candles')
 def market_candles(symbol:str='EURUSD',timeframe:str='M5',source:str='DEMO',limit:int=Query(180,ge=10,le=1000),
-                   include_latest:bool=False,start:int|None=None,end:int|None=None):
+                   include_latest:bool=False,start:int|None=None,end:int|None=None,
+                   range_domain:Literal["UTC"]|None=None):
     if (start is None) != (end is None) or (start is not None and source not in ("MT5_SAVED", "DUKASCOPY_SAVED")):
         raise HTTPException(422, "Provide both start and end UTC epoch seconds for a saved source")
     if source == "BINANCE_SPOT":
@@ -140,17 +141,21 @@ def market_candles(symbol:str='EURUSD',timeframe:str='M5',source:str='DEMO',limi
         return {'source':'MT5','synthetic':False,'price_basis':'BROKER_BARS_UNSPECIFIED',**live_session_candles(candles,timeframe,provenance),
                 'latest_unconfirmed':include_latest and bool(candles), **provenance}
     if source in ('MT5_SAVED','DUKASCOPY_SAVED'):
-        provider=source.split('_')[0]
-        try:
-            step = FRAME_MIN[timeframe] * 60
-            result = chart_range(provider, symbol, timeframe, start, end, step, limit)
-        except FileNotFoundError as error:
-            raise HTTPException(404, str(error)) from error
-        except (ValueError, RuntimeError, OSError) as error:
-            raise HTTPException(409, str(error)) from error
-        return {"source":source, "synthetic":False, "source_completeness":"UNVERIFIED", **result,
-                **(live_session_candles(result["candles"],timeframe,result) if source=="MT5_SAVED" else {})}
+        return saved_market_candles(symbol,timeframe,source,limit,start,end,range_domain)
     raise HTTPException(422,'Unsupported source')
+
+
+def saved_market_candles(symbol,timeframe,source,limit,start,end,range_domain=None,clip_at=None):
+    provider=source.split('_')[0]
+    try:
+        step = FRAME_MIN[timeframe] * 60
+        result = chart_range(provider, symbol, timeframe, start, end, step, limit, range_domain=range_domain, clip_at=clip_at)
+    except FileNotFoundError as error:
+        raise HTTPException(404, str(error)) from error
+    except (ValueError, RuntimeError, OSError) as error:
+        raise HTTPException(409, str(error)) from error
+    return {"source":source, "synthetic":False, "source_completeness":"UNVERIFIED", **result,
+            **(live_session_candles(result["candles"],timeframe,result) if source=="MT5_SAVED" else {})}
 
 
 @app.get('/api/market/quote')
@@ -597,6 +602,7 @@ class ReplayView(BaseModel):
 
 
 class ReplayRequest(BaseModel):
+    range_domain: Literal["UTC"] | None = None
     smt_rules: SmtParameters | None = None
     symbol: str = Field(min_length=1,max_length=64)
     timeframe: str = Field(min_length=2,max_length=4)
@@ -642,8 +648,9 @@ def captured_replay(request:ReplayRequest,symbol:str,timeframe:str,cutoff:int,ca
     step = FRAME_MIN[timeframe]*60
     start,end=request.start,request.end
     if start is not None and catalog is None:
-        start = start//step*step
-        end = (end+step-1)//step*step
+        if request.range_domain != "UTC":
+            start = start//step*step
+            end = (end+step-1)//step*step
         if request.source != "MT5_SAVED":
             end = min(end, cutoff//step*step)
         if end <= start:
@@ -654,7 +661,7 @@ def captured_replay(request:ReplayRequest,symbol:str,timeframe:str,cutoff:int,ca
             return pinned_pane(catalog,symbol,start,end,selection.feed_id,getattr(selection,symbol),request.window_bars)
         try:
             result = saved_replay_window(catalog, request.source.removesuffix("_SAVED"), symbol, timeframe,
-                                         start, end, step, request.window_bars, cutoff)
+                                         start, end, step, request.window_bars, cutoff, range_domain=request.range_domain)
         except WindowTooLarge:
             raise
         except NoCompleteSlot as error:
@@ -665,8 +672,12 @@ def captured_replay(request:ReplayRequest,symbol:str,timeframe:str,cutoff:int,ca
             raise HTTPException(409, str(error)) from error
         return {**result, "source": request.source, "source_completeness": "UNVERIFIED", "synthetic": False,
                 "latest_unconfirmed": False, "symbol": symbol, "timeframe": timeframe}
-    market=market_candles(symbol,timeframe,request.source,limit=600,include_latest=(request.source=="MT5"),
-                          start=start,end=end)
+    if start is not None and request.source.endswith("_SAVED"):
+        market = saved_market_candles(symbol, timeframe, request.source, 600, start, end,
+                                 range_domain=request.range_domain, clip_at=cutoff)
+    else:
+        market=market_candles(symbol,timeframe,request.source,limit=600,include_latest=(request.source=="MT5"),
+                              start=start,end=end)
     if request.source == "MT5_SAVED":
         market = {k:v for k,v in market.items() if k != "session_clock_zone"}
         market["candles"] = [{k:v for k,v in bar.items() if k != "session_utc_open"} for bar in market["candles"]]
@@ -734,6 +745,8 @@ def create_replay(request:ReplayRequest):
     if not market["candles"]:
         raise HTTPException(422,"No completed replay candles")
     settings = request.model_dump(exclude={"window_bars"} if request.window_bars is None else set())
+    if request.range_domain is None:
+        settings.pop("range_domain")
     if request.smt_rules is None:
         settings.pop("smt_rules")
     if request.coverage_selection is None:

@@ -5,7 +5,7 @@ from heapq import merge
 from itertools import groupby
 import re
 
-from .mt5_session_clock import broker_wall_label, received_by
+from .mt5_session_clock import SESSION_ZONES, broker_wall_label, received_by, wall_label_utc
 from .indicator_coverage import replay_availability
 from .db import rows
 from .storage import iter_complete_partition, read_partition, read_partition_tail
@@ -32,19 +32,62 @@ def recent_archive_range(provider: str, symbol: str, timeframe: str, step: int, 
     return start, min(end, current // step * step)
 
 
-def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int, step: int, limit: int, *, resolver=None, query=rows) -> dict:
+def mt5_native_range(query, symbol, timeframe, start, end):
+    """Resolve a UTC selection using the feed that owns the overlapping native partitions."""
+    feeds = query("""SELECT DISTINCT feed_id FROM datasets WHERE provider='MT5'
+        AND kind='candles' AND symbol=? AND timeframe=?""", (symbol, timeframe))
+    matches = []
+    unknown = False
+    for row in feeds:
+        feed = row["feed_id"]
+        zone = SESSION_ZONES.get(feed)
+        if zone is None:
+            unknown = True
+            continue
+        lower, upper = (broker_wall_label(t, feed) for t in (start, end))
+        if wall_label_utc(lower, zone) != start or wall_label_utc(upper, zone) != end or lower >= upper:
+            raise ValueError("UTC selection crosses an ambiguous broker clock boundary")
+        bounds = tuple(datetime.fromtimestamp(t, UTC).isoformat() for t in (lower, upper))
+        if query("""SELECT 1 FROM datasets WHERE provider='MT5' AND kind='candles'
+                AND symbol=? AND timeframe=? AND feed_id=? AND last_time>=? AND first_time<? LIMIT 1""",
+                 (symbol, timeframe, feed, *bounds)):
+            matches.append((lower, upper, feed))
+    if len(matches) == 1:
+        return matches[0]
+    if matches:
+        raise ValueError("UTC selection matches multiple MT5 archive feeds")
+    if unknown:
+        raise ValueError("UTC selection cannot be verified on an undocumented MT5 feed")
+    raise FileNotFoundError("No saved candle partitions for the requested UTC range")
+
+
+def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int, step: int, limit: int, *, resolver=None, query=rows, range_domain=None, clip_at=None) -> dict:
     def iso(timestamp: int) -> str:
         return datetime.fromtimestamp(timestamp, UTC).isoformat()
 
     now = int(datetime.now(UTC).timestamp())
-    if not 0 <= start < end or start % step or end % step or (provider != "MT5" and end > now):
-        raise ValueError("Use an aligned, completed UTC range")
+    if clip_at is not None:
+        now = min(now, clip_at)
+    clip = clip_at is not None or range_domain == "UTC"
+    if not 0 <= start < end:
+        raise ValueError("Use an ordered saved range")
     query = resolver.rows if resolver else query
     columns = "rowid AS _snapshot_rowid, *" if resolver else "*"
+    feed_filter = ""
+    args = [provider, symbol, timeframe]
+    if range_domain == "UTC" and provider == "MT5":
+        start, end, feed = mt5_native_range(query, symbol, timeframe, start, end)
+        feed_filter = "AND feed_id=?"
+        args.append(feed)
+    if range_domain == "UTC":
+        # Only fully contained candle slots can contribute to an operator-selected interval.
+        start, end = (start+step-1)//step*step, end//step*step
+    if not 0 <= start < end or start % step or end % step or (not clip and provider != "MT5" and end > now):
+        raise ValueError("Use an aligned, completed UTC range")
     partitions = query(f"""SELECT {columns} FROM datasets
         WHERE provider=? AND symbol=? AND timeframe=? AND kind='candles' AND (provider<>'DUKASCOPY' OR price_basis='BID')
-        AND last_time>=? AND first_time<?
-        ORDER BY first_time, id LIMIT 51""", (provider, symbol, timeframe, iso(start), iso(end)))
+        {feed_filter} AND last_time>=? AND first_time<?
+        ORDER BY first_time, id LIMIT 51""", (*args, iso(start), iso(end)))
     if not partitions:
         raise FileNotFoundError("No saved candle partitions for this range")
     if len(partitions) > 50:
@@ -53,6 +96,11 @@ def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int
         raise ValueError("Range contains incompatible feeds or price bases")
     feed = partitions[0]["feed_id"]
     capture_end = broker_wall_label(now, feed) if provider == "MT5" else now
+    receipt_limit = min(end, capture_end) if clip else capture_end
+    if clip:
+        end = min(end, capture_end // step * step)
+        if start >= end:
+            raise ValueError("No completed candle in the requested range")
     if end > capture_end:
         raise ValueError("Use an aligned, completed range on the saved feed clock")
     candles = {}
@@ -73,7 +121,7 @@ def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int
             if type(available) is not int:
                 raise ValueError("Invalid saved candle receipt timestamp")
             observed = received_by(available, now, feed) if provider == "MT5" else available <= now
-            if not observed or not bar.get("closed", True):
+            if not observed or available > receipt_limit or not bar.get("closed", True):
                 continue
             if timestamp % step:
                 raise ValueError("Saved candle falls outside the UTC timeframe grid")
@@ -97,7 +145,7 @@ def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int
                          "truncated": len(ordered) > limit}}
 
 
-def chart_range(provider, symbol, timeframe, start, end, step, limit):
+def chart_range(provider, symbol, timeframe, start, end, step, limit, *, range_domain=None, clip_at=None):
     from tradeforge.shadow_reads import manifest_path, open_resolver
     from . import db, storage
 
@@ -106,14 +154,14 @@ def chart_range(provider, symbol, timeframe, start, end, step, limit):
         with open_resolver(path, "research", db.DATABASE, storage.MARKET_DIR) as resolver:
             if start is None:
                 start, end = recent_archive_range(provider, symbol, timeframe, step, resolver=resolver)
-            return saved_range(provider, symbol, timeframe, start, end, step, limit, resolver=resolver)
+            return saved_range(provider, symbol, timeframe, start, end, step, limit, resolver=resolver, range_domain=range_domain, clip_at=clip_at)
     with db.transaction() as reader:
         reader.execute("BEGIN")
         def query(sql, args):
             return [dict(row) for row in reader.execute(sql, args)]
         if start is None:
             start, end = recent_archive_range(provider, symbol, timeframe, step, query=query)
-        return saved_range(provider, symbol, timeframe, start, end, step, limit, query=query)
+        return saved_range(provider, symbol, timeframe, start, end, step, limit, query=query, range_domain=range_domain, clip_at=clip_at)
 
 
 TICK_REPLAY_LIMIT = 500_000
