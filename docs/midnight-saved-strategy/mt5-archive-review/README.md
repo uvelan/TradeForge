@@ -18,3 +18,7 @@ The native bars, partition and replay IDs are preserved. Display projection is e
 The independent receipt includes exact-observation controls at 10:30:09 UTC for a valid linked snapshot and a signal-only plan. Both can be assessed. An already assessed historical prompt survives restart unchanged and is distinguished from a new validated prompt.
 
 All MT5 results use the original recorded December EURUSD/GBPUSD M1 fixture or controlled seasonal variants. No connected terminal or broker order was involved. The PR description links both hosted workflows on the final pushed head.
+
+## Full-suite compatibility correction
+
+The first hosted run on 8cb7833 found an older London replay whose request metadata is empty. The new read-side projection assumed the request contained a source. The unchanged test reproduced the KeyError locally. Replay projection now obtains the source from the market when the original request omits it. The original stored bytes and replay identity remain unchanged. The PR records the successful final workflows on the follow-up commit.

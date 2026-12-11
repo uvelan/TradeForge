@@ -807,7 +807,7 @@ def replay_session(session_id:str):
             available = selection_available_at(session, selected, time)
             if available is not None and available <= checkpoint_cutoff(session["market"], checkpoint["position"]):
                 checkpoint["selected"] = {"view": selected, "time": time}
-    if session["request"]["source"] == "MT5_SAVED":
+    if session["request"].get("source", session["market"].get("source")) == "MT5_SAVED":
         for pane in (session["market"], *session["views"].values()):
             if pane.get("candles"):
                 pane.update(live_session_candles(pane["candles"], pane["timeframe"], pane))
