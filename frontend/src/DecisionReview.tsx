@@ -83,6 +83,7 @@ export default function DecisionReview(){
           <Badge tone="blue">{c.phase}</Badge>
         </div>)}</div>:!error&&<Empty title="No completed decisions available" body="Close or decline a planned trade in Trade Planner to unlock blind decision practice drills."/>}
       </Card>}
+      {review&&review.phase!=='BLIND'&&<p role="status">Saved assessment · original prompt and hash retained</p>}
       {review&&<div style={{display:'grid',gap:20}}>
         <Card><SectionTitle eyebrow="FROZEN METADATA" title="Original plan"/>
           <dl className="evidence-grid">{Object.entries(review.prompt.plan).map(([k,v])=><div key={k}><dt>{k.replaceAll('_',' ')}</dt><dd>{v}</dd></div>)}</dl>

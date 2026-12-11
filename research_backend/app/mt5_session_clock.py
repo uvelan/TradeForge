@@ -1,6 +1,7 @@
 """Convert between verified MT5 broker clocks and UTC."""
 from datetime import UTC, datetime
 from functools import lru_cache
+from hashlib import sha256
 from zoneinfo import ZoneInfo
 
 
@@ -8,6 +9,9 @@ from zoneinfo import ZoneInfo
 # MetaQuotes-Demo uses Eastern European time with European DST transitions.
 # Broker clock rules are server-specific. See moderator reply #6 at https://www.mql5.com/en/forum/516958
 SESSION_ZONES = {"mt5:MetaQuotes-Demo": ZoneInfo("Europe/Helsinki")}
+# The importer hashes the original server feed identity without changing its clock.
+SESSION_ZONES.update({"mt5-"+sha256(feed.encode()).hexdigest()[:12]: zone
+                      for feed, zone in list(SESSION_ZONES.items())})
 
 
 def broker_wall_label(utc_time: int, feed_id: str) -> int:

@@ -10,7 +10,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
 from .db import transaction
-from .domain import resolve_signal, resolve_snapshot
+from .domain import resolve_signal, resolve_snapshot, validate_snapshot_clock, snapshot_clock_metadata
 from .market import FRAME_MIN
 from .plan_paper import history
 from .schemas import SignalReference
@@ -90,6 +90,11 @@ def pinned_lane(db, lane, timeframe, cutoff, wanted=None, start=None, end=None):
         for bar in data:
             t = bar["time"]
             available = bar.get("available_at")
+            if row["provider"] == "MT5":
+                dated = live_session_candles([bar],timeframe,dict(row))["candles"][0]
+                if dated.get("session_utc_open") is None:
+                    raise HTTPException(409, "Original MT5 review lane clock is unverified")
+                available = dated["session_utc_open"] + FRAME_MIN[timeframe]*60
             if available is None:
                 available = t + FRAME_MIN[timeframe] * 60
             if available > cutoff or (wanted is not None and t not in wanted):
@@ -108,6 +113,9 @@ def pinned_lane(db, lane, timeframe, cutoff, wanted=None, start=None, end=None):
 def prompt(db, row):
     plan = json.loads(row["payload"])
     snapshot = resolve_snapshot(db, plan.get("snapshot_id"))
+    if snapshot:
+        snapshot = (snapshot_clock_metadata(db, snapshot[0]), *snapshot[1:])
+        validate_snapshot_clock(db, snapshot[0])
     ref = plan.get("signal_reference") or (snapshot[0].get("signal_reference") if snapshot else None)
     signal = resolve_signal(db, SignalReference(**ref), include_capture=True) if ref else None
     times = []

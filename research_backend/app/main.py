@@ -148,7 +148,8 @@ def market_candles(symbol:str='EURUSD',timeframe:str='M5',source:str='DEMO',limi
             raise HTTPException(404, str(error)) from error
         except (ValueError, RuntimeError, OSError) as error:
             raise HTTPException(409, str(error)) from error
-        return {"source":source, "synthetic":False, "source_completeness":"UNVERIFIED", **result}
+        return {"source":source, "synthetic":False, "source_completeness":"UNVERIFIED", **result,
+                **(live_session_candles(result["candles"],timeframe,result) if source=="MT5_SAVED" else {})}
     raise HTTPException(422,'Unsupported source')
 
 
@@ -665,6 +666,9 @@ def captured_replay(request:ReplayRequest,symbol:str,timeframe:str,cutoff:int,ca
                 "latest_unconfirmed": False, "symbol": symbol, "timeframe": timeframe}
     market=market_candles(symbol,timeframe,request.source,limit=600,include_latest=(request.source=="MT5"),
                           start=start,end=end)
+    if request.source == "MT5_SAVED":
+        market = {k:v for k,v in market.items() if k != "session_clock_zone"}
+        market["candles"] = [{k:v for k,v in bar.items() if k != "session_utc_open"} for bar in market["candles"]]
     bars = []
     for bar in market["candles"]:
         available = replay_availability(bar, step)
@@ -803,6 +807,11 @@ def replay_session(session_id:str):
             available = selection_available_at(session, selected, time)
             if available is not None and available <= checkpoint_cutoff(session["market"], checkpoint["position"]):
                 checkpoint["selected"] = {"view": selected, "time": time}
+    if session["request"]["source"] == "MT5_SAVED":
+        for pane in (session["market"], *session["views"].values()):
+            if pane.get("candles"):
+                pane.update(live_session_candles(pane["candles"], pane["timeframe"], pane))
+                pane["clock_domain"] = "MT5_BROKER_LABEL"
     reference = session["request"].get("signal_reference")
     if reference:
         revision = signal_revision(reference["event_key"], reference["status"])

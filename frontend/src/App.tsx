@@ -413,7 +413,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const visibleCandles=useStableCandles(rawVisibleCandles);
   const cutoff=archiveCutoff??(replayActive?visibleCandles.reduce((known,bar)=>
     Math.max(known,bar.time+replayStep,bar.available_at??0),0):undefined);
-  const brokerReplay=source==='MT5' && replayActive;
+  const brokerReplay=(source==='MT5'||source==='MT5_SAVED') && replayActive;
   const boundaryBar=visibleCandles.at(-1);
   // Chart coordinates remain native. A missing projection cannot authorize a frozen decision.
   const decisionCutoff=brokerReplay ? boundaryBar && replayInstant(boundaryBar,boundaryBar.time+replayStep,true) : cutoff;
@@ -733,7 +733,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
       ]:undefined;
       const replayLanes:('primary'|'comparison')[]=['primary'];
       if(compare&&comparison.candles?.length)replayLanes.push('comparison');
-      const native=source==='MT5'&&replayActive?cutoff:undefined;
+      const native=brokerReplay?cutoff:undefined;
       const saved=await api.saveSnapshot(png,symbol,timeframe,source,decisionCutoff??undefined,undefined,lanes,decisionReplay,
         decisionReplay?replayLanes:undefined,native,native!==undefined?replaySession?.id:undefined);
       if(isCurrent())setCaptureState({generation:captureGeneration,saving:false,id:saved.id,status:'Chart capture saved'});

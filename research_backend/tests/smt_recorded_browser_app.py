@@ -16,7 +16,7 @@ def rates(symbol, timeframe, limit, *, include_latest, provenance):
                        "GBPUSD": ("2026-06-11",13,"mt5:MetaQuotes-Demo"),
                        "USDJPY": ("2026-09-02",15,"mt5:undocumented")}[symbol]
     event = json.loads(SEED.read_bytes())
-    shift = stamp(f"{day}T{hour}:30") - event["confirmed_at"]
+    shift = stamp(f"{day}T{hour:02d}:30") - event["confirmed_at"]
     provenance.update(feed_id=feed, price_basis="BID", timestamp_policy="UNVERIFIED_TIMESTAMP_DOMAIN")
     return [bar | dict(time=bar["time"]+shift) for bar in event["capture"]["primary"]["bars"]]
 
@@ -35,3 +35,16 @@ def seed_archive():
     bars = json.loads(SEED.read_bytes())["capture"]["primary"]["bars"]
     return write_partition("DUKASCOPY","utc-control","EURUSD","candles","M1","BID",
                            [bar | dict(time=bar["time"]-7200) for bar in bars])
+
+@main.app.post("/api/test/saved-mt5-fixture")
+def saved_mt5_fixture(kind: str = "winter"):
+    from research_backend.app.storage import write_partition
+    event=json.loads(SEED.read_bytes())
+    day,hour,feed = {"winter":("2026-12-09",12,"mt5-34f7bdfcb4b6"),
+                     "summer":("2026-06-11",13,"mt5-34f7bdfcb4b6"),
+                     "unknown":("2026-12-09",12,"mt5-undocumented"),
+                     "ambiguous":("2026-10-25",3,"mt5-34f7bdfcb4b6")}[kind]
+    shift=stamp(f"{day}T{hour:02d}:30")-event["confirmed_at"]
+    symbol={"winter":"EURUSD","summer":"GBPUSD","unknown":"USDJPY","ambiguous":"XAUUSD"}[kind]
+    return write_partition("MT5",feed,symbol,"candles","M1",event["provenance"]["primary"]["price_basis"],
+                           [bar | dict(time=bar["time"]+shift) for bar in event["capture"]["primary"]["bars"]]) | {"feed_id":feed}

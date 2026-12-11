@@ -65,6 +65,67 @@ def verified_decision_session(db, session_id):
     return json.loads(row["payload"])
 
 
+def archived_snapshot_lane(db, meta, lane):
+    """Recover only the plotted native bars attested by the original partition pins."""
+    from .storage import read_partition
+    selected = {}
+    for pin in lane.get("partitions", []):
+        row = db.execute("SELECT * FROM datasets WHERE id=?", (pin["id"],)).fetchone()
+        if (row is None or row["provider"] != "MT5" or row["sha256"] != pin["sha256"]
+                or any(row[k] != lane.get(k) for k in ("symbol","timeframe","feed_id","price_basis"))):
+            raise HTTPException(409, "Original MT5 snapshot clock partition unavailable")
+        try:
+            for bar in read_partition(dict(row), max_rows=100_000):
+                if bar["time"] in lane.get("bar_times", []):
+                    value = {k:bar[k] for k in ("time","open","high","low","close")}
+                    if bar["time"] in selected and selected[bar["time"]] != value:
+                        raise ValueError("Conflicting native bars")
+                    selected[bar["time"]] = value
+        except (ValueError, OSError, RuntimeError) as exc:
+            raise HTTPException(409, "Original MT5 snapshot clock partition cannot be verified") from exc
+    bars = [selected[t] for t in sorted(selected)]
+    digest = hashlib.sha256(json.dumps(bars,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+    if not bars or list(sorted(selected)) != lane.get("bar_times") or digest != lane.get("ohlc_sha256"):
+        raise HTTPException(409, "Original MT5 snapshot plotted bars cannot be verified")
+    return dict(lane,source="MT5_SAVED",candles=bars)
+
+
+def snapshot_clock_metadata(db, meta):
+    # Projection is read-side. The original row, identifier and PNG remain immutable.
+    if meta.get("source") != "MT5_SAVED" or meta.get("cutoff") is None:
+        return meta
+    from .mt5_session_clock import live_session_candles
+    from .market import FRAME_MIN
+    lanes = meta.get("lanes", [])
+    native = meta.get("chart_cutoff_native")
+    if native is None and not lanes:
+        raise HTTPException(409, "Original MT5 snapshot clock lacks pinned evidence")
+    cutoff = meta["cutoff"] if native is not None else None
+    projected_lanes = []
+    for lane in lanes:
+        pane = archived_snapshot_lane(db,meta,lane)
+        step = FRAME_MIN[pane["timeframe"]]*60
+        bars = live_session_candles(pane["candles"],pane["timeframe"],pane)["candles"]
+        if any(b.get("session_utc_open") is None for b in bars):
+            raise HTTPException(409, "Original MT5 snapshot lane clock is unverified")
+        if cutoff is None:
+            bar = next((b for b in bars if b["time"]+step == meta["cutoff"]),None)
+            if bar is None:
+                raise HTTPException(409, "Original MT5 snapshot cutoff is not established by its plotted bars")
+            cutoff = bar["session_utc_open"]+step
+        available = max(b["session_utc_open"]+step for b in bars)
+        if available > cutoff:
+            raise HTTPException(409, "Original MT5 snapshot lane extends beyond the frozen cutoff")
+        projected_lanes.append(dict(lane, latest_bar_available_at=available))
+    projected = dict(meta,chart_cutoff_native=native if native is not None else meta["cutoff"],
+                     cutoff=cutoff,cutoff_domain="UTC")
+    if lanes:
+        projected["lanes"] = projected_lanes
+        if "chart_evidence_through" in meta:
+            projected["chart_evidence_through"] = max(l["latest_bar_available_at"] for l in projected_lanes)
+    return projected
+
+
 def validate_snapshot_clock(db, meta):
     """Verify native coordinates using immutable server-side evidence, never a submitted UTC label."""
     native = meta.get("chart_cutoff_native")
@@ -72,7 +133,7 @@ def validate_snapshot_clock(db, meta):
         if meta.get("clock_replay_session_id") and meta.get("cutoff") is not None:
             raise HTTPException(409, "Replay clock proof requires its native chart coordinate")
         return
-    if meta.get("source") != "MT5" or meta.get("cutoff") is None:
+    if meta.get("source") not in ("MT5","MT5_SAVED") or meta.get("cutoff") is None:
         raise HTTPException(409, "Broker chart requires a verified UTC cutoff")
     from .mt5_session_clock import live_session_candles
     from .market import FRAME_MIN
@@ -86,11 +147,14 @@ def validate_snapshot_clock(db, meta):
     else:
         session_id = meta.get("clock_replay_session_id")
         if not session_id:
-            raise HTTPException(409, "Frozen broker chart lacks a recorded clock reference")
-        session = verified_decision_session(db, session_id)
-        pane = session["market"]
+            if meta.get("source") != "MT5_SAVED" or not meta.get("lanes"):
+                raise HTTPException(409, "Frozen broker chart lacks a recorded clock reference")
+            pane = archived_snapshot_lane(db, meta, meta["lanes"][0])
+        else:
+            session = verified_decision_session(db, session_id)
+            pane = session["market"]
     if (pane.get("symbol"), pane.get("timeframe"), pane.get("source")) != (
-            meta.get("symbol"), meta.get("timeframe"), "MT5"):
+            meta.get("symbol"), meta.get("timeframe"), meta.get("source")):
         raise HTTPException(409, "Recorded clock context differs from chart")
     step = FRAME_MIN[pane["timeframe"]]*60
     native_bars = [{k: v for k, v in b.items() if k != "session_utc_open"} for b in pane["candles"]]
@@ -474,6 +538,7 @@ def export_ai(uid:str, plan_version:int|None=None)->dict:
                 raise HTTPException(422, "Linked signal revision has no matching transition proof")
         if snapshot:
             try:
+                snapshot = (snapshot_clock_metadata(db, snapshot[0]), *snapshot[1:])
                 validate_snapshot_clock(db, snapshot[0])
             except HTTPException as exc:
                 raise HTTPException(422, exc.detail) from exc
