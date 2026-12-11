@@ -1,0 +1,225 @@
+{
+  "revision": "7aa4b65e2e198a5adc476c6873b8b5b047430591",
+  "initial_git_status_porcelain": "",
+  "source": "Independent local FastAPI TestClient, clean detached Git checkout and disposable SQLite",
+  "requests": [
+    {
+      "name": "legacy_reexport",
+      "path": "/api/ai/exports/TD-D70E96D2B489",
+      "request": null,
+      "http": 422,
+      "response": {
+        "detail": "Broker chart coordinate and UTC cutoff disagree or have an unverified clock"
+      },
+      "write_delta": {
+        "chart_snapshots": 0,
+        "plan_versions": 0,
+        "ai_packages": 0,
+        "plan_paper_events": 0,
+        "zip": 0,
+        "pending": 0
+      }
+    },
+    {
+      "name": "preexisting_entry_retry",
+      "path": "/api/paper/plans/TD-F56AB10BE9A2/actions",
+      "request": {
+        "kind": "ENTRY",
+        "version": 1,
+        "sequence": 1,
+        "quantity_eur": 1000,
+        "decision_ms": 1796812209000
+      },
+      "http": 200,
+      "response": {
+        "delivery_delay_ms": 0,
+        "event": {
+          "cash_units": 887996000,
+          "decision_at_ms": 1796812210000,
+          "mode": "PAPER",
+          "order": {
+            "id": "806e4668e91131c0837fd1b4f9585137bd7c252694033edcf8900266dc0d1416",
+            "quantity_units": 1000,
+            "side": "BUY",
+            "symbol": "EURUSD"
+          },
+          "position_units": 1000,
+          "price_units": 112004,
+          "quote": {
+            "ask_units": 112004,
+            "bid_units": 112001,
+            "id": "17e90b821a0c0674ebee6618846391bac9d5dc411f1a9633d8db9d5964930bcb",
+            "observed_at_ms": 1796812210000,
+            "symbol": "EURUSD"
+          },
+          "reason": null,
+          "schema_version": 1,
+          "status": "PAPER_FILLED"
+        },
+        "fee_units": 0,
+        "feed_id": "dukascopy-bi5-v2",
+        "fill_id": "fa67dbb07cee567d92d4d7d7393c51b539dd97d58ecc2f2be7c5b8ccfcc8db3f",
+        "plan_cutoff_ms": 1796812209000,
+        "plan_sha256": "cb2d5d56f9f997859151985f70833b07d4255ea8f51e948cf83b2963ef0a1337",
+        "plan_version_id": "PLAN-0E5943F33497",
+        "planned": {
+          "entry": "1.12000",
+          "equity_usd": "10000",
+          "management": "Review at planned levels; no automatic execution.",
+          "risk_percent": "1",
+          "stop": "1.11900",
+          "target": "1.12200"
+        },
+        "policy": "PLAN_EURUSD_CASH_MARKET_V1",
+        "quote": {
+          "ask_units": 112004,
+          "bid_units": 112001,
+          "source_order": 6,
+          "source_sha256": "53caecc12b88cdbfc32f25f8fbe09c8b47473f0f012ee1d1391c479cd41c6509",
+          "time_ms": 1796812210000
+        },
+        "realized_usd_units": 0,
+        "request": {
+          "decision_ms": 1796812209000,
+          "kind": "ENTRY",
+          "quantity_eur": 1000,
+          "sequence": 1,
+          "version": 1
+        },
+        "scale": 100000,
+        "side": "ASK",
+        "signal_reference": null,
+        "snapshot_id": "7c58cd8f50c4efee8e8a0e63d3e598df96ed7efb9c9300c14d302915e2b55e82",
+        "sources": [
+          {
+            "end": 1796814000,
+            "partition": {
+              "id": "13bf65297a831c08f9839e0d5f010de17946f23cb25dace422252e60eb2b72e6",
+              "sha256": "ac084567a138302aceeb83817e19a64cc786f8abf67d192dc973f2e1d66ef13d"
+            },
+            "source_sha256": "53caecc12b88cdbfc32f25f8fbe09c8b47473f0f012ee1d1391c479cd41c6509",
+            "start": 1796810400
+          }
+        ],
+        "trade_id": "TD-F56AB10BE9A2"
+      },
+      "write_delta": {
+        "chart_snapshots": 0,
+        "plan_versions": 0,
+        "ai_packages": 0,
+        "plan_paper_events": 0,
+        "zip": 0,
+        "pending": 0
+      }
+    },
+    {
+      "name": "preexisting_close",
+      "path": "/api/paper/plans/TD-F56AB10BE9A2/actions",
+      "request": {
+        "kind": "CLOSE",
+        "version": 1,
+        "sequence": 2,
+        "quantity_eur": 1000,
+        "decision_ms": 1796812210000
+      },
+      "http": 200,
+      "response": {
+        "policy": "PLAN_EURUSD_CASH_MARKET_V1",
+        "trade_id": "TD-F56AB10BE9A2",
+        "plan_version_id": "PLAN-0E5943F33497",
+        "plan_sha256": "cb2d5d56f9f997859151985f70833b07d4255ea8f51e948cf83b2963ef0a1337",
+        "plan_cutoff_ms": 1796812209000,
+        "snapshot_id": "7c58cd8f50c4efee8e8a0e63d3e598df96ed7efb9c9300c14d302915e2b55e82",
+        "signal_reference": null,
+        "request": {
+          "version": 1,
+          "sequence": 2,
+          "kind": "CLOSE",
+          "quantity_eur": 1000,
+          "decision_ms": 1796812210000
+        },
+        "event": {
+          "order": {
+            "id": "09fc83b277a7a278b58cdd59482cbd247269401c1f029f82c7f43201e7bdd9da",
+            "symbol": "EURUSD",
+            "side": "SELL",
+            "quantity_units": 1000
+          },
+          "quote": {
+            "id": "5c15bebfaff019f2798b17e7db4d7bd707ee99f7c68a38237bad4261513e167b",
+            "symbol": "EURUSD",
+            "observed_at_ms": 1796812211000,
+            "bid_units": 112001,
+            "ask_units": 112004
+          },
+          "decision_at_ms": 1796812211000,
+          "status": "PAPER_FILLED",
+          "reason": null,
+          "price_units": 112001,
+          "cash_units": 999997000,
+          "position_units": 0,
+          "mode": "PAPER",
+          "schema_version": 1
+        },
+        "fill_id": "f73ff125cff9ac4f13c6c0d887039ac0b319b98b58214f9b518dbebf9308002e",
+        "quote": {
+          "time_ms": 1796812211000,
+          "source_order": 7,
+          "source_sha256": "53caecc12b88cdbfc32f25f8fbe09c8b47473f0f012ee1d1391c479cd41c6509",
+          "bid_units": 112001,
+          "ask_units": 112004
+        },
+        "sources": [
+          {
+            "partition": {
+              "id": "13bf65297a831c08f9839e0d5f010de17946f23cb25dace422252e60eb2b72e6",
+              "sha256": "ac084567a138302aceeb83817e19a64cc786f8abf67d192dc973f2e1d66ef13d"
+            },
+            "source_sha256": "53caecc12b88cdbfc32f25f8fbe09c8b47473f0f012ee1d1391c479cd41c6509",
+            "start": 1796810400,
+            "end": 1796814000
+          }
+        ],
+        "feed_id": "dukascopy-bi5-v2",
+        "side": "BID",
+        "fee_units": 0,
+        "scale": 100000,
+        "delivery_delay_ms": 0,
+        "realized_usd_units": -3000,
+        "planned": {
+          "entry": "1.12000",
+          "stop": "1.11900",
+          "target": "1.12200",
+          "management": "Review at planned levels; no automatic execution.",
+          "risk_percent": "1",
+          "equity_usd": "10000"
+        }
+      },
+      "write_delta": {
+        "chart_snapshots": 0,
+        "plan_versions": 0,
+        "ai_packages": 0,
+        "plan_paper_events": 1,
+        "zip": 0,
+        "pending": 0
+      }
+    }
+  ],
+  "before": {
+    "snapshot_id": "3b54baa6f496f4af8e71bb3fe2dcb13725a7314ac95681b51370567d149530f5",
+    "png_sha": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+    "downloaded": "42ef91f00a92aa80eef986c684a0bb4bc6a576553f509be19ecd2367af66bba5",
+    "package_id": "PKG-33FC13A6107E",
+    "trade_id": "TD-D70E96D2B489",
+    "raw_metadata_sha256": "af3ae67b7a2673199deabfbebd22e87f7c3b8c8b17b2497b53b94d2b944f7d52"
+  },
+  "after": {
+    "snapshot_id": "3b54baa6f496f4af8e71bb3fe2dcb13725a7314ac95681b51370567d149530f5",
+    "png_sha": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+    "downloaded": "42ef91f00a92aa80eef986c684a0bb4bc6a576553f509be19ecd2367af66bba5",
+    "package_id": "PKG-33FC13A6107E",
+    "trade_id": "TD-D70E96D2B489",
+    "raw_metadata_sha256": "af3ae67b7a2673199deabfbebd22e87f7c3b8c8b17b2497b53b94d2b944f7d52"
+  },
+  "original_fill_id": "fa67dbb07cee567d92d4d7d7393c51b539dd97d58ecc2f2be7c5b8ccfcc8db3f"
+}
