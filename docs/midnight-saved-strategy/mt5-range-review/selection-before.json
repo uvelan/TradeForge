@@ -1,0 +1,1176 @@
+{
+  "revision": "e61cd85a552d6fac8f97a35cc15b4bfb0f11b1b1",
+  "cases": [
+    {
+      "rows": 10,
+      "offset": 0,
+      "partition": {
+        "id": "dbb2fa7c8ef461593adab3fb59eab8144312eb376699bc9aa8cdd94579551ce0",
+        "provider": "MT5",
+        "symbol": "EURUSD",
+        "rows": 10,
+        "relative_path": "mt5\\feed=mt5-34f7bdfcb4b6\\symbol=EURUSD\\candles\\year=2026\\month=12\\timeframe=M1\\part-dbb2fa7c8ef461593adab3fb59eab8144312eb376699bc9aa8cdd94579551ce0.parquet",
+        "sha256": "87984e56180b662ee365e63e53006ea86e0824bf5fd17a72630412aa368aac23"
+      },
+      "session": "c65621898b923b2e5fddc98fdd63fcff3012b71f79e67a9e4bb5919fe6946b99",
+      "positions": 10,
+      "selected": [
+        {
+          "time": 1796818800,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796818860,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796818920,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796818980,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819040,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819100,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819160,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819220,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819280,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819340,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        }
+      ],
+      "snapshot": {
+        "id": "c58b193e06e9099e22b62c198630f027c98d5e91622e1a330a3a337a9914ffd0",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5_SAVED",
+        "signal_reference": null,
+        "cutoff": 1796812200,
+        "chart_cutoff_native": 1796819400,
+        "clock_replay_session_id": "c65621898b923b2e5fddc98fdd63fcff3012b71f79e67a9e4bb5919fe6946b99",
+        "width": 1,
+        "height": 1,
+        "authority": "USER_CHART_CAPTURE",
+        "cutoff_domain": "UTC",
+        "decision_replay": {
+          "session_id": "c65621898b923b2e5fddc98fdd63fcff3012b71f79e67a9e4bb5919fe6946b99",
+          "position": 9,
+          "view": "primary",
+          "time": 1796819340
+        },
+        "lane_schema_version": 1,
+        "lanes": [
+          {
+            "role": "primary",
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "dbb2fa7c8ef461593adab3fb59eab8144312eb376699bc9aa8cdd94579551ce0",
+                "sha256": "87984e56180b662ee365e63e53006ea86e0824bf5fd17a72630412aa368aac23"
+              }
+            ],
+            "bar_times": [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819280,
+              1796819340
+            ],
+            "last_bar": {
+              "time": 1796819340,
+              "open": 1.1,
+              "high": 1.11,
+              "low": 1.09,
+              "close": 1.1
+            },
+            "ohlc_sha256": "8aadba5596d136fc7e4237154d1ad4c59bd22d22ba6407cf96386cf8fcff712b"
+          }
+        ]
+      },
+      "plan": {
+        "id": "TD-57DF6E67F5BB",
+        "symbol": "EURUSD",
+        "direction": "BUY",
+        "status": "PLANNED",
+        "created_at": "2026-12-11T09:23:33.545Z",
+        "updated_at": "2026-12-11T09:23:33.545Z",
+        "versions": [
+          {
+            "id": "PLAN-34965911EB44",
+            "version": 1,
+            "plan": {
+              "context": "Higher timeframe trend is bullish",
+              "direction": "BUY",
+              "entry": "1.08500",
+              "equity_usd": "10000",
+              "evidence": "An M5 bar closed back in range",
+              "hypothesis": "Price may reverse into range",
+              "invalidation": "Below the swept session low",
+              "knowledge_cutoff_utc": "2026-12-09T10:30:00+00:00",
+              "management": "Do not move stop prematurely",
+              "observation": "Prior session low was swept",
+              "pip_value_per_lot_usd": "10",
+              "risk_percent": "0.5",
+              "session": "LONDON",
+              "setup": "Sweep and range reclaim conditions",
+              "signal_reference": null,
+              "snapshot_id": "c58b193e06e9099e22b62c198630f027c98d5e91622e1a330a3a337a9914ffd0",
+              "stop": "1.08300",
+              "strategy": "CRT candidate",
+              "symbol": "EURUSD",
+              "target": "1.08900",
+              "timeframe": "M1",
+              "trigger": "Wait for M5 close above range"
+            },
+            "created_at": "2026-12-11T09:23:33.545Z"
+          }
+        ],
+        "plan": {
+          "context": "Higher timeframe trend is bullish",
+          "direction": "BUY",
+          "entry": "1.08500",
+          "equity_usd": "10000",
+          "evidence": "An M5 bar closed back in range",
+          "hypothesis": "Price may reverse into range",
+          "invalidation": "Below the swept session low",
+          "knowledge_cutoff_utc": "2026-12-09T10:30:00+00:00",
+          "management": "Do not move stop prematurely",
+          "observation": "Prior session low was swept",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "0.5",
+          "session": "LONDON",
+          "setup": "Sweep and range reclaim conditions",
+          "signal_reference": null,
+          "snapshot_id": "c58b193e06e9099e22b62c198630f027c98d5e91622e1a330a3a337a9914ffd0",
+          "stop": "1.08300",
+          "strategy": "CRT candidate",
+          "symbol": "EURUSD",
+          "target": "1.08900",
+          "timeframe": "M1",
+          "trigger": "Wait for M5 close above range"
+        },
+        "events": [
+          {
+            "id": "EVENT-3AEF27846A05",
+            "trade_id": "TD-57DF6E67F5BB",
+            "sequence": 1,
+            "kind": "PLAN_CREATED",
+            "payload": {
+              "plan_version": 1
+            },
+            "at": "2026-12-11T09:23:33.545Z"
+          }
+        ],
+        "reviews": [],
+        "outcome": null
+      },
+      "export_status": 201,
+      "review_status": 200,
+      "prompt": {
+        "prompt": {
+          "plan_version_id": "PLAN-34965911EB44",
+          "plan": {
+            "symbol": "EURUSD",
+            "direction": "BUY",
+            "strategy": "CRT candidate",
+            "context": "Higher timeframe trend is bullish",
+            "observation": "Prior session low was swept",
+            "evidence": "An M5 bar closed back in range",
+            "hypothesis": "Price may reverse into range",
+            "setup": "Sweep and range reclaim conditions",
+            "trigger": "Wait for M5 close above range",
+            "invalidation": "Below the swept session low",
+            "entry": "1.08500",
+            "stop": "1.08300",
+            "target": "1.08900",
+            "equity_usd": "10000",
+            "risk_percent": "0.5",
+            "management": "Do not move stop prematurely"
+          },
+          "cutoff": 1796812200,
+          "lanes": [
+            {
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "dbb2fa7c8ef461593adab3fb59eab8144312eb376699bc9aa8cdd94579551ce0",
+                  "sha256": "87984e56180b662ee365e63e53006ea86e0824bf5fd17a72630412aa368aac23"
+                }
+              ],
+              "bars": [
+                {
+                  "time": 1796818800,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796811660
+                },
+                {
+                  "time": 1796818860,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796811720
+                },
+                {
+                  "time": 1796818920,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796811780
+                },
+                {
+                  "time": 1796818980,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796811840
+                },
+                {
+                  "time": 1796819040,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796811900
+                },
+                {
+                  "time": 1796819100,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796811960
+                },
+                {
+                  "time": 1796819160,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796812020
+                },
+                {
+                  "time": 1796819220,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796812080
+                },
+                {
+                  "time": 1796819280,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796812140
+                },
+                {
+                  "time": 1796819340,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796812200
+                }
+              ]
+            }
+          ],
+          "snapshot_id": "c58b193e06e9099e22b62c198630f027c98d5e91622e1a330a3a337a9914ffd0",
+          "signal_reference": null
+        },
+        "prompt_hash": "60bbd0e54fb3acc509a18a4bde21d8515443108b97f070199dd85785c6be0e77",
+        "phase": "BLIND"
+      },
+      "assessment": {
+        "prompt": {
+          "plan_version_id": "PLAN-34965911EB44",
+          "plan": {
+            "symbol": "EURUSD",
+            "direction": "BUY",
+            "strategy": "CRT candidate",
+            "context": "Higher timeframe trend is bullish",
+            "observation": "Prior session low was swept",
+            "evidence": "An M5 bar closed back in range",
+            "hypothesis": "Price may reverse into range",
+            "setup": "Sweep and range reclaim conditions",
+            "trigger": "Wait for M5 close above range",
+            "invalidation": "Below the swept session low",
+            "entry": "1.08500",
+            "stop": "1.08300",
+            "target": "1.08900",
+            "equity_usd": "10000",
+            "risk_percent": "0.5",
+            "management": "Do not move stop prematurely"
+          },
+          "cutoff": 1796812200,
+          "lanes": [
+            {
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "dbb2fa7c8ef461593adab3fb59eab8144312eb376699bc9aa8cdd94579551ce0",
+                  "sha256": "87984e56180b662ee365e63e53006ea86e0824bf5fd17a72630412aa368aac23"
+                }
+              ],
+              "bars": [
+                {
+                  "time": 1796818800,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796811660
+                },
+                {
+                  "time": 1796818860,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796811720
+                },
+                {
+                  "time": 1796818920,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796811780
+                },
+                {
+                  "time": 1796818980,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796811840
+                },
+                {
+                  "time": 1796819040,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796811900
+                },
+                {
+                  "time": 1796819100,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796811960
+                },
+                {
+                  "time": 1796819160,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796812020
+                },
+                {
+                  "time": 1796819220,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796812080
+                },
+                {
+                  "time": 1796819280,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796812140
+                },
+                {
+                  "time": 1796819340,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796812200
+                }
+              ]
+            }
+          ],
+          "snapshot_id": "c58b193e06e9099e22b62c198630f027c98d5e91622e1a330a3a337a9914ffd0",
+          "signal_reference": null
+        },
+        "prompt_hash": "60bbd0e54fb3acc509a18a4bde21d8515443108b97f070199dd85785c6be0e77",
+        "phase": "ASSESSED",
+        "assessment": "Assess the frozen selected bars"
+      },
+      "review_steps": 1
+    },
+    {
+      "rows": 2010,
+      "offset": 0,
+      "partition": {
+        "id": "9c5ba08b04351be6cf84afe8a080b8f1ceef93b511ab3365c47e44aa5526df0b",
+        "provider": "MT5",
+        "symbol": "EURUSD",
+        "rows": 2010,
+        "relative_path": "mt5\\feed=mt5-34f7bdfcb4b6\\symbol=EURUSD\\candles\\year=2026\\month=12\\timeframe=M1\\part-9c5ba08b04351be6cf84afe8a080b8f1ceef93b511ab3365c47e44aa5526df0b.parquet",
+        "sha256": "3a8c46aef73f6df5ebe5fd454ccc9d8577d7443de7113828d626ffb735403bfd"
+      },
+      "session": "0a001c50d0167d1783549fcc47167d4e921a191f728468d4d91678920b484b5a",
+      "positions": 10,
+      "selected": [
+        {
+          "time": 1796818800,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796818860,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796818920,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796818980,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819040,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819100,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819160,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819220,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819280,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819340,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        }
+      ],
+      "snapshot": {
+        "id": "0317630be8d0a823d2e3f679be0e31bde8f5d5f99c49a64853a6ceeb7ec22faa",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5_SAVED",
+        "signal_reference": null,
+        "cutoff": 1796812200,
+        "chart_cutoff_native": 1796819400,
+        "clock_replay_session_id": "0a001c50d0167d1783549fcc47167d4e921a191f728468d4d91678920b484b5a",
+        "width": 1,
+        "height": 1,
+        "authority": "USER_CHART_CAPTURE",
+        "cutoff_domain": "UTC",
+        "decision_replay": {
+          "session_id": "0a001c50d0167d1783549fcc47167d4e921a191f728468d4d91678920b484b5a",
+          "position": 9,
+          "view": "primary",
+          "time": 1796819340
+        },
+        "lane_schema_version": 1,
+        "lanes": [
+          {
+            "role": "primary",
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "9c5ba08b04351be6cf84afe8a080b8f1ceef93b511ab3365c47e44aa5526df0b",
+                "sha256": "3a8c46aef73f6df5ebe5fd454ccc9d8577d7443de7113828d626ffb735403bfd"
+              }
+            ],
+            "bar_times": [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819280,
+              1796819340
+            ],
+            "last_bar": {
+              "time": 1796819340,
+              "open": 1.1,
+              "high": 1.11,
+              "low": 1.09,
+              "close": 1.1
+            },
+            "ohlc_sha256": "8aadba5596d136fc7e4237154d1ad4c59bd22d22ba6407cf96386cf8fcff712b"
+          }
+        ]
+      },
+      "plan": {
+        "id": "TD-A0EC125E813A",
+        "symbol": "EURUSD",
+        "direction": "BUY",
+        "status": "PLANNED",
+        "created_at": "2026-12-11T09:23:33.991Z",
+        "updated_at": "2026-12-11T09:23:33.991Z",
+        "versions": [
+          {
+            "id": "PLAN-B37D394CD4B9",
+            "version": 1,
+            "plan": {
+              "context": "Higher timeframe trend is bullish",
+              "direction": "BUY",
+              "entry": "1.08500",
+              "equity_usd": "10000",
+              "evidence": "An M5 bar closed back in range",
+              "hypothesis": "Price may reverse into range",
+              "invalidation": "Below the swept session low",
+              "knowledge_cutoff_utc": "2026-12-09T10:30:00+00:00",
+              "management": "Do not move stop prematurely",
+              "observation": "Prior session low was swept",
+              "pip_value_per_lot_usd": "10",
+              "risk_percent": "0.5",
+              "session": "LONDON",
+              "setup": "Sweep and range reclaim conditions",
+              "signal_reference": null,
+              "snapshot_id": "0317630be8d0a823d2e3f679be0e31bde8f5d5f99c49a64853a6ceeb7ec22faa",
+              "stop": "1.08300",
+              "strategy": "CRT candidate",
+              "symbol": "EURUSD",
+              "target": "1.08900",
+              "timeframe": "M1",
+              "trigger": "Wait for M5 close above range"
+            },
+            "created_at": "2026-12-11T09:23:33.991Z"
+          }
+        ],
+        "plan": {
+          "context": "Higher timeframe trend is bullish",
+          "direction": "BUY",
+          "entry": "1.08500",
+          "equity_usd": "10000",
+          "evidence": "An M5 bar closed back in range",
+          "hypothesis": "Price may reverse into range",
+          "invalidation": "Below the swept session low",
+          "knowledge_cutoff_utc": "2026-12-09T10:30:00+00:00",
+          "management": "Do not move stop prematurely",
+          "observation": "Prior session low was swept",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "0.5",
+          "session": "LONDON",
+          "setup": "Sweep and range reclaim conditions",
+          "signal_reference": null,
+          "snapshot_id": "0317630be8d0a823d2e3f679be0e31bde8f5d5f99c49a64853a6ceeb7ec22faa",
+          "stop": "1.08300",
+          "strategy": "CRT candidate",
+          "symbol": "EURUSD",
+          "target": "1.08900",
+          "timeframe": "M1",
+          "trigger": "Wait for M5 close above range"
+        },
+        "events": [
+          {
+            "id": "EVENT-A2C1F9FEBEDF",
+            "trade_id": "TD-A0EC125E813A",
+            "sequence": 1,
+            "kind": "PLAN_CREATED",
+            "payload": {
+              "plan_version": 1
+            },
+            "at": "2026-12-11T09:23:33.991Z"
+          }
+        ],
+        "reviews": [],
+        "outcome": null
+      },
+      "export_status": 201,
+      "review_status": 200,
+      "prompt": {
+        "prompt": {
+          "plan_version_id": "PLAN-B37D394CD4B9",
+          "plan": {
+            "symbol": "EURUSD",
+            "direction": "BUY",
+            "strategy": "CRT candidate",
+            "context": "Higher timeframe trend is bullish",
+            "observation": "Prior session low was swept",
+            "evidence": "An M5 bar closed back in range",
+            "hypothesis": "Price may reverse into range",
+            "setup": "Sweep and range reclaim conditions",
+            "trigger": "Wait for M5 close above range",
+            "invalidation": "Below the swept session low",
+            "entry": "1.08500",
+            "stop": "1.08300",
+            "target": "1.08900",
+            "equity_usd": "10000",
+            "risk_percent": "0.5",
+            "management": "Do not move stop prematurely"
+          },
+          "cutoff": 1796812200,
+          "lanes": [
+            {
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "9c5ba08b04351be6cf84afe8a080b8f1ceef93b511ab3365c47e44aa5526df0b",
+                  "sha256": "3a8c46aef73f6df5ebe5fd454ccc9d8577d7443de7113828d626ffb735403bfd"
+                }
+              ],
+              "bars": []
+            }
+          ],
+          "snapshot_id": "0317630be8d0a823d2e3f679be0e31bde8f5d5f99c49a64853a6ceeb7ec22faa",
+          "signal_reference": null
+        },
+        "prompt_hash": "4019a6b5ecb01f7c301655a049abb3a14399285cce27dc99c64164a033871df6",
+        "phase": "BLIND"
+      },
+      "assessment": {
+        "prompt": {
+          "plan_version_id": "PLAN-B37D394CD4B9",
+          "plan": {
+            "symbol": "EURUSD",
+            "direction": "BUY",
+            "strategy": "CRT candidate",
+            "context": "Higher timeframe trend is bullish",
+            "observation": "Prior session low was swept",
+            "evidence": "An M5 bar closed back in range",
+            "hypothesis": "Price may reverse into range",
+            "setup": "Sweep and range reclaim conditions",
+            "trigger": "Wait for M5 close above range",
+            "invalidation": "Below the swept session low",
+            "entry": "1.08500",
+            "stop": "1.08300",
+            "target": "1.08900",
+            "equity_usd": "10000",
+            "risk_percent": "0.5",
+            "management": "Do not move stop prematurely"
+          },
+          "cutoff": 1796812200,
+          "lanes": [
+            {
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "9c5ba08b04351be6cf84afe8a080b8f1ceef93b511ab3365c47e44aa5526df0b",
+                  "sha256": "3a8c46aef73f6df5ebe5fd454ccc9d8577d7443de7113828d626ffb735403bfd"
+                }
+              ],
+              "bars": []
+            }
+          ],
+          "snapshot_id": "0317630be8d0a823d2e3f679be0e31bde8f5d5f99c49a64853a6ceeb7ec22faa",
+          "signal_reference": null
+        },
+        "prompt_hash": "4019a6b5ecb01f7c301655a049abb3a14399285cce27dc99c64164a033871df6",
+        "phase": "ASSESSED",
+        "assessment": "Assess the frozen selected bars"
+      },
+      "review_steps": 1
+    },
+    {
+      "rows": 2010,
+      "offset": 5,
+      "partition": {
+        "id": "9c5ba08b04351be6cf84afe8a080b8f1ceef93b511ab3365c47e44aa5526df0b",
+        "provider": "MT5",
+        "symbol": "EURUSD",
+        "rows": 2010,
+        "relative_path": "mt5\\feed=mt5-34f7bdfcb4b6\\symbol=EURUSD\\candles\\year=2026\\month=12\\timeframe=M1\\part-9c5ba08b04351be6cf84afe8a080b8f1ceef93b511ab3365c47e44aa5526df0b.parquet",
+        "sha256": "3a8c46aef73f6df5ebe5fd454ccc9d8577d7443de7113828d626ffb735403bfd"
+      },
+      "session": "81f4f631572122901ea139302e1d4d80c59169ae18a1ac65c45831f3ef03d8cc",
+      "positions": 10,
+      "selected": [
+        {
+          "time": 1796819100,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819160,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819220,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819280,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819340,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819400,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819460,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819520,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819580,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        },
+        {
+          "time": 1796819640,
+          "open": 1.1,
+          "high": 1.11,
+          "low": 1.09,
+          "close": 1.1
+        }
+      ],
+      "snapshot": {
+        "id": "fad93a83016c7116c55d86285a715623ca71be8b4bc20f3d6c5eb32a92f61c56",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5_SAVED",
+        "signal_reference": null,
+        "cutoff": 1796812500,
+        "chart_cutoff_native": 1796819700,
+        "clock_replay_session_id": "81f4f631572122901ea139302e1d4d80c59169ae18a1ac65c45831f3ef03d8cc",
+        "width": 1,
+        "height": 1,
+        "authority": "USER_CHART_CAPTURE",
+        "cutoff_domain": "UTC",
+        "decision_replay": {
+          "session_id": "81f4f631572122901ea139302e1d4d80c59169ae18a1ac65c45831f3ef03d8cc",
+          "position": 9,
+          "view": "primary",
+          "time": 1796819640
+        },
+        "lane_schema_version": 1,
+        "lanes": [
+          {
+            "role": "primary",
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "9c5ba08b04351be6cf84afe8a080b8f1ceef93b511ab3365c47e44aa5526df0b",
+                "sha256": "3a8c46aef73f6df5ebe5fd454ccc9d8577d7443de7113828d626ffb735403bfd"
+              }
+            ],
+            "bar_times": [
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819280,
+              1796819340,
+              1796819400,
+              1796819460,
+              1796819520,
+              1796819580,
+              1796819640
+            ],
+            "last_bar": {
+              "time": 1796819640,
+              "open": 1.1,
+              "high": 1.11,
+              "low": 1.09,
+              "close": 1.1
+            },
+            "ohlc_sha256": "4c458170b328c9e20bd636ed145acce5e2383771f36bdfca8ae7a1aee8dcb83a"
+          }
+        ]
+      },
+      "plan": {
+        "id": "TD-17DADA0CB015",
+        "symbol": "EURUSD",
+        "direction": "BUY",
+        "status": "PLANNED",
+        "created_at": "2026-12-11T09:23:34.513Z",
+        "updated_at": "2026-12-11T09:23:34.513Z",
+        "versions": [
+          {
+            "id": "PLAN-74D34861B87C",
+            "version": 1,
+            "plan": {
+              "context": "Higher timeframe trend is bullish",
+              "direction": "BUY",
+              "entry": "1.08500",
+              "equity_usd": "10000",
+              "evidence": "An M5 bar closed back in range",
+              "hypothesis": "Price may reverse into range",
+              "invalidation": "Below the swept session low",
+              "knowledge_cutoff_utc": "2026-12-09T10:35:00+00:00",
+              "management": "Do not move stop prematurely",
+              "observation": "Prior session low was swept",
+              "pip_value_per_lot_usd": "10",
+              "risk_percent": "0.5",
+              "session": "LONDON",
+              "setup": "Sweep and range reclaim conditions",
+              "signal_reference": null,
+              "snapshot_id": "fad93a83016c7116c55d86285a715623ca71be8b4bc20f3d6c5eb32a92f61c56",
+              "stop": "1.08300",
+              "strategy": "CRT candidate",
+              "symbol": "EURUSD",
+              "target": "1.08900",
+              "timeframe": "M1",
+              "trigger": "Wait for M5 close above range"
+            },
+            "created_at": "2026-12-11T09:23:34.513Z"
+          }
+        ],
+        "plan": {
+          "context": "Higher timeframe trend is bullish",
+          "direction": "BUY",
+          "entry": "1.08500",
+          "equity_usd": "10000",
+          "evidence": "An M5 bar closed back in range",
+          "hypothesis": "Price may reverse into range",
+          "invalidation": "Below the swept session low",
+          "knowledge_cutoff_utc": "2026-12-09T10:35:00+00:00",
+          "management": "Do not move stop prematurely",
+          "observation": "Prior session low was swept",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "0.5",
+          "session": "LONDON",
+          "setup": "Sweep and range reclaim conditions",
+          "signal_reference": null,
+          "snapshot_id": "fad93a83016c7116c55d86285a715623ca71be8b4bc20f3d6c5eb32a92f61c56",
+          "stop": "1.08300",
+          "strategy": "CRT candidate",
+          "symbol": "EURUSD",
+          "target": "1.08900",
+          "timeframe": "M1",
+          "trigger": "Wait for M5 close above range"
+        },
+        "events": [
+          {
+            "id": "EVENT-BE5C3E93B51F",
+            "trade_id": "TD-17DADA0CB015",
+            "sequence": 1,
+            "kind": "PLAN_CREATED",
+            "payload": {
+              "plan_version": 1
+            },
+            "at": "2026-12-11T09:23:34.513Z"
+          }
+        ],
+        "reviews": [],
+        "outcome": null
+      },
+      "export_status": 201,
+      "review_status": 200,
+      "prompt": {
+        "prompt": {
+          "plan_version_id": "PLAN-74D34861B87C",
+          "plan": {
+            "symbol": "EURUSD",
+            "direction": "BUY",
+            "strategy": "CRT candidate",
+            "context": "Higher timeframe trend is bullish",
+            "observation": "Prior session low was swept",
+            "evidence": "An M5 bar closed back in range",
+            "hypothesis": "Price may reverse into range",
+            "setup": "Sweep and range reclaim conditions",
+            "trigger": "Wait for M5 close above range",
+            "invalidation": "Below the swept session low",
+            "entry": "1.08500",
+            "stop": "1.08300",
+            "target": "1.08900",
+            "equity_usd": "10000",
+            "risk_percent": "0.5",
+            "management": "Do not move stop prematurely"
+          },
+          "cutoff": 1796812500,
+          "lanes": [
+            {
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "9c5ba08b04351be6cf84afe8a080b8f1ceef93b511ab3365c47e44aa5526df0b",
+                  "sha256": "3a8c46aef73f6df5ebe5fd454ccc9d8577d7443de7113828d626ffb735403bfd"
+                }
+              ],
+              "bars": [
+                {
+                  "time": 1796819400,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796812260
+                },
+                {
+                  "time": 1796819460,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796812320
+                },
+                {
+                  "time": 1796819520,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796812380
+                },
+                {
+                  "time": 1796819580,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796812440
+                },
+                {
+                  "time": 1796819640,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796812500
+                }
+              ]
+            }
+          ],
+          "snapshot_id": "fad93a83016c7116c55d86285a715623ca71be8b4bc20f3d6c5eb32a92f61c56",
+          "signal_reference": null
+        },
+        "prompt_hash": "4e63a193334aa0ebbbc64c93211ee9fdc8d1189b1b216a67e56828c3c24c56af",
+        "phase": "BLIND"
+      },
+      "assessment": {
+        "prompt": {
+          "plan_version_id": "PLAN-74D34861B87C",
+          "plan": {
+            "symbol": "EURUSD",
+            "direction": "BUY",
+            "strategy": "CRT candidate",
+            "context": "Higher timeframe trend is bullish",
+            "observation": "Prior session low was swept",
+            "evidence": "An M5 bar closed back in range",
+            "hypothesis": "Price may reverse into range",
+            "setup": "Sweep and range reclaim conditions",
+            "trigger": "Wait for M5 close above range",
+            "invalidation": "Below the swept session low",
+            "entry": "1.08500",
+            "stop": "1.08300",
+            "target": "1.08900",
+            "equity_usd": "10000",
+            "risk_percent": "0.5",
+            "management": "Do not move stop prematurely"
+          },
+          "cutoff": 1796812500,
+          "lanes": [
+            {
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "9c5ba08b04351be6cf84afe8a080b8f1ceef93b511ab3365c47e44aa5526df0b",
+                  "sha256": "3a8c46aef73f6df5ebe5fd454ccc9d8577d7443de7113828d626ffb735403bfd"
+                }
+              ],
+              "bars": [
+                {
+                  "time": 1796819400,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796812260
+                },
+                {
+                  "time": 1796819460,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796812320
+                },
+                {
+                  "time": 1796819520,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796812380
+                },
+                {
+                  "time": 1796819580,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796812440
+                },
+                {
+                  "time": 1796819640,
+                  "open": 1.1,
+                  "high": 1.11,
+                  "low": 1.09,
+                  "close": 1.1,
+                  "available_at": 1796812500
+                }
+              ]
+            }
+          ],
+          "snapshot_id": "fad93a83016c7116c55d86285a715623ca71be8b4bc20f3d6c5eb32a92f61c56",
+          "signal_reference": null
+        },
+        "prompt_hash": "4e63a193334aa0ebbbc64c93211ee9fdc8d1189b1b216a67e56828c3c24c56af",
+        "phase": "ASSESSED",
+        "assessment": "Assess the frozen selected bars"
+      },
+      "review_steps": 1
+    }
+  ]
+}

@@ -143,6 +143,6 @@ test(`saved MT5 ${kind} attached=${attach} range=${range}`,async({page})=>{
   expect(file.status()).toBe(200);
   const manifest=zipJson(await file.body(),'manifest.json');
   expect(Date.parse(manifest.knowledge_cutoff_utc)).toBe(utc*1000);
-  console.log('SAVED_EXPORT',JSON.stringify({kind,range,partition:part,id,payload,manifest,cutoff:iso,bytes:(await file.body()).length}));
+  console.log('SAVED_EXPORT',JSON.stringify({kind,range,partition:part,id,payload,manifest,page_errors:errors,snapshot:sid?await (await page.request.get(prefix+'/chart-snapshots/'+sid)).json():null,checkpoint:session.checkpoint,cutoff:iso,bytes:(await file.body()).length}));
 
 });
