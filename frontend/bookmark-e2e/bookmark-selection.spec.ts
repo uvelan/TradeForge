@@ -21,6 +21,10 @@ for(const source of ['MT5_SAVED','DUKASCOPY_SAVED'] as const)test(source+' bookm
    const shown=inspector.getByRole('region',{name:'Selected candle',exact:true});
    const utc=new Date((native-(broker?7200:0)-600+i*60)*1000).toISOString();
    await expect.soft(shown.locator('time').first()).toHaveText(utc);
+   const sourceDetails=shown.locator('.archive-replay-candle-source');
+   if(await sourceDetails.getAttribute('open')===null)await sourceDetails.locator('summary').click();
+   await expect(sourceDetails.getByText('Available at (UTC)',{exact:true})).toBeVisible();
+   await expect(sourceDetails.locator('time')).toHaveText(new Date(Date.parse(utc)+60000).toISOString());
    await inspector.getByRole('button',{name:'Bookmark candle (E)'}).click();
    await expect.poll(async()=> (await (await page.request.get(api+'/replay/sessions/'+id)).json()).checkpoint.selected?.time).toBe(native-600+i*60);
    if(broker)await expect(inspector.getByRole('status').filter({hasText:'Bookmarked EURUSD'})).toContainText(utc);
