@@ -32,7 +32,7 @@ test(`saved MT5 ${kind} attached=${attach} range=${range}`,async({page})=>{
       ...(range==='companion'?{views:[{view:'comparison',symbol:'GBPUSD',timeframe:'M1'}]}:{})}});
     expect(r.status(),await r.text()).toBe(201);
     id=(await r.json()).id;
-    expect((await page.request.post(prefix+'/replay/sessions/'+id+'/checkpoint',{data:{position:5,bookmarks:[]}})).ok()).toBe(true);
+    expect((await page.request.post(prefix+'/replay/sessions/'+id+'/checkpoint',{data:{position:terminalPosition?9:5,bookmarks:[]}})).ok()).toBe(true);
   }
   await page.addInitScript(({symbol,source})=>{
     // Read the actual candlestick series without replacing its data.
@@ -58,6 +58,7 @@ test(`saved MT5 ${kind} attached=${attach} range=${range}`,async({page})=>{
   const replay=page.getByRole('region',{name:'Historical replay'});
   const errors:string[]=[];
   page.on('pageerror',e=>errors.push(e.message));
+  if(terminalPosition&&!unknown)await expect(replay.locator('output')).toContainText('10 / 11 '+new Date((utc-60)*1000).toISOString());
   await replay.getByRole('slider').press('End');
   if(terminalPosition&&!unknown){
     await expect(replay.locator('output')).toContainText('11 / 11 '+new Date(utc*1000).toISOString());
