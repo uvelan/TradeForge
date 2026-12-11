@@ -1,0 +1,887 @@
+[
+  {
+    "count": 10,
+    "id": "TD-6789092C52FD",
+    "session": "10d8aa7c6baa6f0eb666f377fd56a0a3da2c7862e06b91a73c3d7c71445f7473",
+    "snapshot": "bb3a2d7b55644fd17b56c66baa8f4a06d2f0e8023dc677f2c9358ad731f6b358",
+    "manifest": {
+      "schema_version": "1.0.0",
+      "package_id": "PKG-95109447DD3A",
+      "trade_decision_id": "TD-6789092C52FD",
+      "plan_version": 1,
+      "review_type": "PRE_TRADE",
+      "knowledge_cutoff_utc": "2026-12-09T10:31:00+00:00",
+      "evidence_refs": [
+        "PLAN",
+        "RISK",
+        "TIMELINE",
+        "CHART_CAPTURE"
+      ],
+      "generated_at": "2026-12-11T14:05:49.488Z",
+      "source": "Local plan only; no verified historical analogs",
+      "evidence_snapshot": {
+        "policy": "SQLITE_READ_SNAPSHOT_V1",
+        "through_event_sequence": 1,
+        "components_sha256": {
+          "data/chart.png": "5c5c2eed752f0c6369e769f39248cc1d7fbbe54d3fbc9fca59cf55b76c723fc4",
+          "data/chart_metadata.json": "c1c194426bc80c11dc53ec203910f4d01254b373f3012794db5c4cdbb20d823b",
+          "AI_CONTEXT.md": "47b42b508630e412ebc04cc46b2a50f1530928793c91fea150861c6ac35cb927",
+          "data/trade_plan.json": "ecfbeec79cdb99ee2de8d13b2a2ddc2efc552cd776734635ccf84968510d7da2",
+          "data/risk_metrics.json": "72fba1eea272f33a1044ed1d41a23b11ae8b1293db578059c62a723ea695df70",
+          "data/timeline.jsonl": "f2bb1913dd546d567d1cf347d2480a8cd538628c2eccec43fecaa8d1eb25aea7",
+          "response/AI_REVIEW_TEMPLATE.json": "07f14ecd0dc64548b2f01f738127e454ce3bd501bf64463642f57132a63df33b"
+        }
+      }
+    },
+    "review": {
+      "prompt": {
+        "plan_version_id": "PLAN-DD9CE3180231",
+        "plan": {
+          "symbol": "EURUSD",
+          "direction": "BUY",
+          "strategy": "CRT / Market Structure",
+          "context": "H1 structure and session trend; verify higher timeframe bias.",
+          "observation": "M5 price swept a prior session extreme and re-entered the range.",
+          "evidence": "Document exact candle times and levels; no historical edge established.",
+          "hypothesis": "If reclaim holds, next impulse may reach opposite range liquidity.",
+          "setup": "Candidate range and sweep: unconfirmed until close.",
+          "trigger": "Wait for M5 close back inside the reference range.",
+          "invalidation": "Structure breaks beyond the sweep with a completed candle.",
+          "entry": "1.12",
+          "stop": "1.11",
+          "target": "1.14",
+          "equity_usd": "10000",
+          "risk_percent": "0.5",
+          "management": "No automatic execution. Manual exit at planned levels."
+        },
+        "cutoff": 1796812260,
+        "lanes": [
+          {
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "ef5d90ee4cb332e74e9699d70b846bf1754e4b767afb1153ef35c51b761a6d68",
+                "sha256": "5dc020ac4ac5ab20baa2b3503e418b78b2c35e6dbe92e5d67a5e2f0150091800"
+              }
+            ],
+            "bars": [
+              {
+                "time": 1796818800,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796811660,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811600
+              },
+              {
+                "time": 1796818860,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811720,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811660
+              },
+              {
+                "time": 1796818920,
+                "open": 22,
+                "high": 22.2,
+                "low": 21.8,
+                "close": 22,
+                "available_at": 1796811780,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811720
+              },
+              {
+                "time": 1796818980,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811840,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811780
+              },
+              {
+                "time": 1796819040,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796811900,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811840
+              },
+              {
+                "time": 1796819100,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811960,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811900
+              },
+              {
+                "time": 1796819160,
+                "open": 25,
+                "high": 25.2,
+                "low": 24.8,
+                "close": 25,
+                "available_at": 1796812020,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811960
+              },
+              {
+                "time": 1796819220,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812080,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796812020
+              },
+              {
+                "time": 1796819280,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796812140,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796812080
+              },
+              {
+                "time": 1796819340,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812260,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796812140
+              }
+            ]
+          }
+        ],
+        "snapshot_id": "bb3a2d7b55644fd17b56c66baa8f4a06d2f0e8023dc677f2c9358ad731f6b358",
+        "signal_reference": null
+      },
+      "prompt_hash": "b3ef7e7e7a4fc9567ac20464d6c521b93c576591cec1387ddc2664198194ce12",
+      "phase": "BLIND"
+    },
+    "assessed": {
+      "prompt": {
+        "plan_version_id": "PLAN-DD9CE3180231",
+        "plan": {
+          "symbol": "EURUSD",
+          "direction": "BUY",
+          "strategy": "CRT / Market Structure",
+          "context": "H1 structure and session trend; verify higher timeframe bias.",
+          "observation": "M5 price swept a prior session extreme and re-entered the range.",
+          "evidence": "Document exact candle times and levels; no historical edge established.",
+          "hypothesis": "If reclaim holds, next impulse may reach opposite range liquidity.",
+          "setup": "Candidate range and sweep: unconfirmed until close.",
+          "trigger": "Wait for M5 close back inside the reference range.",
+          "invalidation": "Structure breaks beyond the sweep with a completed candle.",
+          "entry": "1.12",
+          "stop": "1.11",
+          "target": "1.14",
+          "equity_usd": "10000",
+          "risk_percent": "0.5",
+          "management": "No automatic execution. Manual exit at planned levels."
+        },
+        "cutoff": 1796812260,
+        "lanes": [
+          {
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "ef5d90ee4cb332e74e9699d70b846bf1754e4b767afb1153ef35c51b761a6d68",
+                "sha256": "5dc020ac4ac5ab20baa2b3503e418b78b2c35e6dbe92e5d67a5e2f0150091800"
+              }
+            ],
+            "bars": [
+              {
+                "time": 1796818800,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796811660,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811600
+              },
+              {
+                "time": 1796818860,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811720,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811660
+              },
+              {
+                "time": 1796818920,
+                "open": 22,
+                "high": 22.2,
+                "low": 21.8,
+                "close": 22,
+                "available_at": 1796811780,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811720
+              },
+              {
+                "time": 1796818980,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811840,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811780
+              },
+              {
+                "time": 1796819040,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796811900,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811840
+              },
+              {
+                "time": 1796819100,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811960,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811900
+              },
+              {
+                "time": 1796819160,
+                "open": 25,
+                "high": 25.2,
+                "low": 24.8,
+                "close": 25,
+                "available_at": 1796812020,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811960
+              },
+              {
+                "time": 1796819220,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812080,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796812020
+              },
+              {
+                "time": 1796819280,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796812140,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796812080
+              },
+              {
+                "time": 1796819340,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812260,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796812140
+              }
+            ]
+          }
+        ],
+        "snapshot_id": "bb3a2d7b55644fd17b56c66baa8f4a06d2f0e8023dc677f2c9358ad731f6b358",
+        "signal_reference": null
+      },
+      "prompt_hash": "b3ef7e7e7a4fc9567ac20464d6c521b93c576591cec1387ddc2664198194ce12",
+      "phase": "ASSESSED",
+      "assessment": "Assess the complete frozen selection"
+    },
+    "snapshot_readback": {
+      "id": "bb3a2d7b55644fd17b56c66baa8f4a06d2f0e8023dc677f2c9358ad731f6b358",
+      "authority": "USER_CHART_CAPTURE",
+      "chart_cutoff_native": 1796819460,
+      "clock_replay_session_id": "10d8aa7c6baa6f0eb666f377fd56a0a3da2c7862e06b91a73c3d7c71445f7473",
+      "cutoff": 1796812260,
+      "cutoff_domain": "UTC",
+      "height": 234,
+      "lane_schema_version": 1,
+      "lanes": [
+        {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "feed_id": "mt5-34f7bdfcb4b6",
+          "price_basis": "BID",
+          "partitions": [
+            {
+              "id": "ef5d90ee4cb332e74e9699d70b846bf1754e4b767afb1153ef35c51b761a6d68",
+              "sha256": "5dc020ac4ac5ab20baa2b3503e418b78b2c35e6dbe92e5d67a5e2f0150091800"
+            }
+          ],
+          "role": "primary",
+          "bar_times": [
+            1796818800,
+            1796818860,
+            1796818920,
+            1796818980,
+            1796819040,
+            1796819100,
+            1796819160,
+            1796819220,
+            1796819280,
+            1796819340
+          ],
+          "last_bar": {
+            "time": 1796819340,
+            "open": 18,
+            "high": 18.2,
+            "low": 17.8,
+            "close": 18
+          },
+          "ohlc_sha256": "f8506590f39275fe90c8d8474c2ae5ce9bcd20e50753a61ea5a3cab2b2cab1d4",
+          "latest_bar_available_at": 1796812260
+        }
+      ],
+      "signal_reference": null,
+      "source": "MT5_SAVED",
+      "symbol": "EURUSD",
+      "timeframe": "M1",
+      "width": 826
+    },
+    "snapshot_http": 201,
+    "plan": {
+      "id": "TD-6789092C52FD",
+      "symbol": "EURUSD",
+      "direction": "BUY",
+      "status": "PLANNED",
+      "created_at": "2026-12-11T14:05:49.353Z",
+      "updated_at": "2026-12-11T14:05:49.353Z",
+      "versions": [
+        {
+          "id": "PLAN-DD9CE3180231",
+          "version": 1,
+          "plan": {
+            "context": "H1 structure and session trend; verify higher timeframe bias.",
+            "direction": "BUY",
+            "entry": "1.12",
+            "equity_usd": "10000",
+            "evidence": "Document exact candle times and levels; no historical edge established.",
+            "hypothesis": "If reclaim holds, next impulse may reach opposite range liquidity.",
+            "invalidation": "Structure breaks beyond the sweep with a completed candle.",
+            "knowledge_cutoff_utc": "2026-12-09T10:31:00.000Z",
+            "management": "No automatic execution. Manual exit at planned levels.",
+            "observation": "M5 price swept a prior session extreme and re-entered the range.",
+            "pip_value_per_lot_usd": "10",
+            "risk_percent": "0.5",
+            "session": "LONDON",
+            "setup": "Candidate range and sweep: unconfirmed until close.",
+            "signal_reference": null,
+            "snapshot_id": "bb3a2d7b55644fd17b56c66baa8f4a06d2f0e8023dc677f2c9358ad731f6b358",
+            "stop": "1.11",
+            "strategy": "CRT / Market Structure",
+            "symbol": "EURUSD",
+            "target": "1.14",
+            "timeframe": "M1",
+            "trigger": "Wait for M5 close back inside the reference range."
+          },
+          "created_at": "2026-12-11T14:05:49.353Z"
+        }
+      ],
+      "plan": {
+        "context": "H1 structure and session trend; verify higher timeframe bias.",
+        "direction": "BUY",
+        "entry": "1.12",
+        "equity_usd": "10000",
+        "evidence": "Document exact candle times and levels; no historical edge established.",
+        "hypothesis": "If reclaim holds, next impulse may reach opposite range liquidity.",
+        "invalidation": "Structure breaks beyond the sweep with a completed candle.",
+        "knowledge_cutoff_utc": "2026-12-09T10:31:00.000Z",
+        "management": "No automatic execution. Manual exit at planned levels.",
+        "observation": "M5 price swept a prior session extreme and re-entered the range.",
+        "pip_value_per_lot_usd": "10",
+        "risk_percent": "0.5",
+        "session": "LONDON",
+        "setup": "Candidate range and sweep: unconfirmed until close.",
+        "signal_reference": null,
+        "snapshot_id": "bb3a2d7b55644fd17b56c66baa8f4a06d2f0e8023dc677f2c9358ad731f6b358",
+        "stop": "1.11",
+        "strategy": "CRT / Market Structure",
+        "symbol": "EURUSD",
+        "target": "1.14",
+        "timeframe": "M1",
+        "trigger": "Wait for M5 close back inside the reference range."
+      },
+      "events": [
+        {
+          "id": "EVENT-24234BB4EFF8",
+          "trade_id": "TD-6789092C52FD",
+          "sequence": 1,
+          "kind": "PLAN_CREATED",
+          "payload": {
+            "plan_version": 1
+          },
+          "at": "2026-12-11T14:05:49.353Z"
+        }
+      ],
+      "reviews": [],
+      "outcome": null
+    }
+  },
+  {
+    "count": 9,
+    "id": "TD-4ECD7F7A593F",
+    "session": "10d8aa7c6baa6f0eb666f377fd56a0a3da2c7862e06b91a73c3d7c71445f7473",
+    "snapshot": "b819ae53e551a53c5656c8f3347ff38ac8acd8ec6c27680ae1ccdca5b977d008",
+    "manifest": {
+      "schema_version": "1.0.0",
+      "package_id": "PKG-BA7AF1F765C6",
+      "trade_decision_id": "TD-4ECD7F7A593F",
+      "plan_version": 1,
+      "review_type": "PRE_TRADE",
+      "knowledge_cutoff_utc": "2026-12-09T10:29:00+00:00",
+      "evidence_refs": [
+        "PLAN",
+        "RISK",
+        "TIMELINE",
+        "CHART_CAPTURE"
+      ],
+      "generated_at": "2026-12-11T14:05:54.570Z",
+      "source": "Local plan only; no verified historical analogs",
+      "evidence_snapshot": {
+        "policy": "SQLITE_READ_SNAPSHOT_V1",
+        "through_event_sequence": 1,
+        "components_sha256": {
+          "data/chart.png": "f1860b1fa997a4eec4d6b1fc13ab86b67078bf75d395328fda4f271b7c4282be",
+          "data/chart_metadata.json": "f61ed404a2efdd6f6cb77274b5a7e23e30424507f1d7c5420eb42c83d07d33e7",
+          "AI_CONTEXT.md": "e08b14abde2fa6300592846f0a9841667e8c5d8c8ee2135a99d43d561657a887",
+          "data/trade_plan.json": "ed8620be5c1a47a85592a6df9418a1a2330d9887f966d6551281bbee11ac9ece",
+          "data/risk_metrics.json": "72fba1eea272f33a1044ed1d41a23b11ae8b1293db578059c62a723ea695df70",
+          "data/timeline.jsonl": "151128ab4397f6fc83d1495e5d3fe6334d020696497e8a795f16e3ade1fd2dac",
+          "response/AI_REVIEW_TEMPLATE.json": "f09ab774d77355fbcdce80e0a654e4d1beb94deae0f61f496a93e2d8e9a776fa"
+        }
+      }
+    },
+    "review": {
+      "prompt": {
+        "plan_version_id": "PLAN-A0EEDF2A253A",
+        "plan": {
+          "symbol": "EURUSD",
+          "direction": "BUY",
+          "strategy": "CRT / Market Structure",
+          "context": "H1 structure and session trend; verify higher timeframe bias.",
+          "observation": "M5 price swept a prior session extreme and re-entered the range.",
+          "evidence": "Document exact candle times and levels; no historical edge established.",
+          "hypothesis": "If reclaim holds, next impulse may reach opposite range liquidity.",
+          "setup": "Candidate range and sweep: unconfirmed until close.",
+          "trigger": "Wait for M5 close back inside the reference range.",
+          "invalidation": "Structure breaks beyond the sweep with a completed candle.",
+          "entry": "1.12",
+          "stop": "1.11",
+          "target": "1.14",
+          "equity_usd": "10000",
+          "risk_percent": "0.5",
+          "management": "No automatic execution. Manual exit at planned levels."
+        },
+        "cutoff": 1796812140,
+        "lanes": [
+          {
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "ef5d90ee4cb332e74e9699d70b846bf1754e4b767afb1153ef35c51b761a6d68",
+                "sha256": "5dc020ac4ac5ab20baa2b3503e418b78b2c35e6dbe92e5d67a5e2f0150091800"
+              }
+            ],
+            "bars": [
+              {
+                "time": 1796818800,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796811660,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811600
+              },
+              {
+                "time": 1796818860,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811720,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811660
+              },
+              {
+                "time": 1796818920,
+                "open": 22,
+                "high": 22.2,
+                "low": 21.8,
+                "close": 22,
+                "available_at": 1796811780,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811720
+              },
+              {
+                "time": 1796818980,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811840,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811780
+              },
+              {
+                "time": 1796819040,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796811900,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811840
+              },
+              {
+                "time": 1796819100,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811960,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811900
+              },
+              {
+                "time": 1796819160,
+                "open": 25,
+                "high": 25.2,
+                "low": 24.8,
+                "close": 25,
+                "available_at": 1796812020,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811960
+              },
+              {
+                "time": 1796819220,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812080,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796812020
+              },
+              {
+                "time": 1796819280,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796812140,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796812080
+              }
+            ]
+          }
+        ],
+        "snapshot_id": "b819ae53e551a53c5656c8f3347ff38ac8acd8ec6c27680ae1ccdca5b977d008",
+        "signal_reference": null
+      },
+      "prompt_hash": "e511e891a7d0137908e9198fd54058fe4039e436f7dc7d464ea313ded9f928a6",
+      "phase": "BLIND"
+    },
+    "assessed": {
+      "prompt": {
+        "plan_version_id": "PLAN-A0EEDF2A253A",
+        "plan": {
+          "symbol": "EURUSD",
+          "direction": "BUY",
+          "strategy": "CRT / Market Structure",
+          "context": "H1 structure and session trend; verify higher timeframe bias.",
+          "observation": "M5 price swept a prior session extreme and re-entered the range.",
+          "evidence": "Document exact candle times and levels; no historical edge established.",
+          "hypothesis": "If reclaim holds, next impulse may reach opposite range liquidity.",
+          "setup": "Candidate range and sweep: unconfirmed until close.",
+          "trigger": "Wait for M5 close back inside the reference range.",
+          "invalidation": "Structure breaks beyond the sweep with a completed candle.",
+          "entry": "1.12",
+          "stop": "1.11",
+          "target": "1.14",
+          "equity_usd": "10000",
+          "risk_percent": "0.5",
+          "management": "No automatic execution. Manual exit at planned levels."
+        },
+        "cutoff": 1796812140,
+        "lanes": [
+          {
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "ef5d90ee4cb332e74e9699d70b846bf1754e4b767afb1153ef35c51b761a6d68",
+                "sha256": "5dc020ac4ac5ab20baa2b3503e418b78b2c35e6dbe92e5d67a5e2f0150091800"
+              }
+            ],
+            "bars": [
+              {
+                "time": 1796818800,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796811660,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811600
+              },
+              {
+                "time": 1796818860,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811720,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811660
+              },
+              {
+                "time": 1796818920,
+                "open": 22,
+                "high": 22.2,
+                "low": 21.8,
+                "close": 22,
+                "available_at": 1796811780,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811720
+              },
+              {
+                "time": 1796818980,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811840,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811780
+              },
+              {
+                "time": 1796819040,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796811900,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811840
+              },
+              {
+                "time": 1796819100,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811960,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811900
+              },
+              {
+                "time": 1796819160,
+                "open": 25,
+                "high": 25.2,
+                "low": 24.8,
+                "close": 25,
+                "available_at": 1796812020,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796811960
+              },
+              {
+                "time": 1796819220,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812080,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796812020
+              },
+              {
+                "time": 1796819280,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796812140,
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "session_utc_open": 1796812080
+              }
+            ]
+          }
+        ],
+        "snapshot_id": "b819ae53e551a53c5656c8f3347ff38ac8acd8ec6c27680ae1ccdca5b977d008",
+        "signal_reference": null
+      },
+      "prompt_hash": "e511e891a7d0137908e9198fd54058fe4039e436f7dc7d464ea313ded9f928a6",
+      "phase": "ASSESSED",
+      "assessment": "Assess the complete frozen selection"
+    },
+    "snapshot_readback": {
+      "id": "b819ae53e551a53c5656c8f3347ff38ac8acd8ec6c27680ae1ccdca5b977d008",
+      "authority": "USER_CHART_CAPTURE",
+      "chart_cutoff_native": 1796819340,
+      "clock_replay_session_id": "10d8aa7c6baa6f0eb666f377fd56a0a3da2c7862e06b91a73c3d7c71445f7473",
+      "cutoff": 1796812140,
+      "cutoff_domain": "UTC",
+      "height": 234,
+      "lane_schema_version": 1,
+      "lanes": [
+        {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "feed_id": "mt5-34f7bdfcb4b6",
+          "price_basis": "BID",
+          "partitions": [
+            {
+              "id": "ef5d90ee4cb332e74e9699d70b846bf1754e4b767afb1153ef35c51b761a6d68",
+              "sha256": "5dc020ac4ac5ab20baa2b3503e418b78b2c35e6dbe92e5d67a5e2f0150091800"
+            }
+          ],
+          "role": "primary",
+          "bar_times": [
+            1796818800,
+            1796818860,
+            1796818920,
+            1796818980,
+            1796819040,
+            1796819100,
+            1796819160,
+            1796819220,
+            1796819280
+          ],
+          "last_bar": {
+            "time": 1796819280,
+            "open": 16,
+            "high": 16.2,
+            "low": 15.8,
+            "close": 16
+          },
+          "ohlc_sha256": "f3d4c19edfd9cd958f25e20d75f794e763fe85a66d1f0d8ace6969e12f4ab122",
+          "latest_bar_available_at": 1796812140
+        }
+      ],
+      "signal_reference": null,
+      "source": "MT5_SAVED",
+      "symbol": "EURUSD",
+      "timeframe": "M1",
+      "width": 826
+    },
+    "snapshot_http": 201,
+    "plan": {
+      "id": "TD-4ECD7F7A593F",
+      "symbol": "EURUSD",
+      "direction": "BUY",
+      "status": "PLANNED",
+      "created_at": "2026-12-11T14:05:54.425Z",
+      "updated_at": "2026-12-11T14:05:54.425Z",
+      "versions": [
+        {
+          "id": "PLAN-A0EEDF2A253A",
+          "version": 1,
+          "plan": {
+            "context": "H1 structure and session trend; verify higher timeframe bias.",
+            "direction": "BUY",
+            "entry": "1.12",
+            "equity_usd": "10000",
+            "evidence": "Document exact candle times and levels; no historical edge established.",
+            "hypothesis": "If reclaim holds, next impulse may reach opposite range liquidity.",
+            "invalidation": "Structure breaks beyond the sweep with a completed candle.",
+            "knowledge_cutoff_utc": "2026-12-09T10:29:00.000Z",
+            "management": "No automatic execution. Manual exit at planned levels.",
+            "observation": "M5 price swept a prior session extreme and re-entered the range.",
+            "pip_value_per_lot_usd": "10",
+            "risk_percent": "0.5",
+            "session": "LONDON",
+            "setup": "Candidate range and sweep: unconfirmed until close.",
+            "signal_reference": null,
+            "snapshot_id": "b819ae53e551a53c5656c8f3347ff38ac8acd8ec6c27680ae1ccdca5b977d008",
+            "stop": "1.11",
+            "strategy": "CRT / Market Structure",
+            "symbol": "EURUSD",
+            "target": "1.14",
+            "timeframe": "M1",
+            "trigger": "Wait for M5 close back inside the reference range."
+          },
+          "created_at": "2026-12-11T14:05:54.425Z"
+        }
+      ],
+      "plan": {
+        "context": "H1 structure and session trend; verify higher timeframe bias.",
+        "direction": "BUY",
+        "entry": "1.12",
+        "equity_usd": "10000",
+        "evidence": "Document exact candle times and levels; no historical edge established.",
+        "hypothesis": "If reclaim holds, next impulse may reach opposite range liquidity.",
+        "invalidation": "Structure breaks beyond the sweep with a completed candle.",
+        "knowledge_cutoff_utc": "2026-12-09T10:29:00.000Z",
+        "management": "No automatic execution. Manual exit at planned levels.",
+        "observation": "M5 price swept a prior session extreme and re-entered the range.",
+        "pip_value_per_lot_usd": "10",
+        "risk_percent": "0.5",
+        "session": "LONDON",
+        "setup": "Candidate range and sweep: unconfirmed until close.",
+        "signal_reference": null,
+        "snapshot_id": "b819ae53e551a53c5656c8f3347ff38ac8acd8ec6c27680ae1ccdca5b977d008",
+        "stop": "1.11",
+        "strategy": "CRT / Market Structure",
+        "symbol": "EURUSD",
+        "target": "1.14",
+        "timeframe": "M1",
+        "trigger": "Wait for M5 close back inside the reference range."
+      },
+      "events": [
+        {
+          "id": "EVENT-FC19FE2F0FF9",
+          "trade_id": "TD-4ECD7F7A593F",
+          "sequence": 1,
+          "kind": "PLAN_CREATED",
+          "payload": {
+            "plan_version": 1
+          },
+          "at": "2026-12-11T14:05:54.425Z"
+        }
+      ],
+      "reviews": [],
+      "outcome": null
+    }
+  }
+]
