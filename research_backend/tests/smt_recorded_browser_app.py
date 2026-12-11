@@ -37,7 +37,7 @@ def seed_archive():
                            [bar | dict(time=bar["time"]-7200) for bar in bars])
 
 @main.app.post("/api/test/saved-mt5-fixture")
-def saved_mt5_fixture(kind: str = "winter", companion: bool = False, delayed: bool = False):
+def saved_mt5_fixture(kind: str = "winter", companion: bool = False, delayed: bool = False, late_ninth: bool = False, equal_receipts: bool = False):
     from research_backend.app.storage import write_partition
     event=json.loads(SEED.read_bytes())
     day,hour,feed = {"winter":("2026-12-09",12,"mt5-34f7bdfcb4b6"),
@@ -46,10 +46,17 @@ def saved_mt5_fixture(kind: str = "winter", companion: bool = False, delayed: bo
                      "ambiguous":("2026-10-25",3,"mt5-34f7bdfcb4b6")}[kind]
     shift=stamp(f"{day}T{hour:02d}:30")-event["confirmed_at"]
     symbol={"winter":"EURUSD","summer":"GBPUSD","unknown":"USDJPY","ambiguous":"XAUUSD"}[kind]
+    if late_ninth and equal_receipts:
+        symbol="XAUUSD"
     if companion:
-        write_partition("MT5",feed,"GBPUSD","candles","M1","BID",
-                        [dict(time=stamp("2026-12-09T12:30"),open=1.2,high=1.21,low=1.19,close=1.2)])
+        peers=[dict(time=stamp("2026-12-09T12:30"),open=1.2,high=1.21,low=1.19,close=1.2)]
+        if late_ninth:peers.insert(0,dict(time=stamp("2026-12-09T12:29"),open=1.19,high=1.2,low=1.18,close=1.19))
+        write_partition("MT5",feed,"GBPUSD","candles","M1","BID",peers)
     bars=[bar | dict(time=bar["time"]+shift) for bar in event["capture"]["primary"]["bars"]]
+    if late_ninth:
+        bars=[dict(bar,available_at=bar["time"]+60) for bar in bars]
+        bars[-2]["available_at"]=bars[-1]["time"]+120
+        if equal_receipts:bars[-1]["available_at"]=bars[-2]["available_at"]
     if delayed:
         bars=[dict(bar,available_at=bar["time"]+60) for bar in bars]
         bars[-1]["available_at"]+=60
@@ -67,3 +74,9 @@ def long_selected_fixture(count: int = 2010):
     bars=[dict(original[i%10],time=first+i*60) for i in range(count)]
     part=write_partition("MT5","mt5-34f7bdfcb4b6","EURUSD","candles","M1","BID",bars)
     return dict(partition=part,bars=bars[:15])
+
+
+@main.app.get("/api/test/review-step-count/{trade}")
+def review_step_count(trade: str):
+    from research_backend.app import db
+    return db.one("SELECT count(*) AS count FROM decision_review_steps WHERE trade_id=?",(trade,))

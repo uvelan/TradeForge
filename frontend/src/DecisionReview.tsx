@@ -1,8 +1,9 @@
 import {Input, SelectControl, Textarea} from './FormControls';
-import {useEffect, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {TrendingUp} from 'lucide-react';
 import {ReplayControls, visibleAt} from './ReplayControls';
 import {api} from './api';
+import {reviewCutoffs} from './reviewPlayback';
 import {Badge, CandleChart, Card, Empty, Notice, SectionTitle} from './components';
 import {frameMinutes} from './chartViews';
 import type {Candle,Timeframe} from './types';
@@ -23,12 +24,13 @@ function ReviewChart({lanes,cutoff}:{lanes:Lane[];cutoff:number|null}){
   const [index,setIndex]=useState<number>();
   const captured=lanes[0]?.availability_basis==='CAPTURED_WITH_REVISION';
   const primary=lanes[0]?.bars.map(b=>captured?{...b,session_utc_open:lanes[0].chart_open_utc?.[b.time]??null}:b)??[];
-  const cursor=index??primary.length-1;
-  const edge=index===undefined ? cutoff : primary[cursor]?.available_at;
+  const arrivals=useMemo(()=>captured?undefined:reviewCutoffs(lanes,cutoff),[captured,lanes,cutoff]);
+  const cursor=index??(arrivals?.length??primary.length)-1;
+  const edge=arrivals?arrivals[cursor]:index===undefined ? cutoff : primary[cursor]?.available_at;
   return <Card><SectionTitle eyebrow="FROZEN DECISION CONTEXT" title="Chart at decision" action={cutoff!==null&&<Badge tone="blue">Cutoff {utc(cutoff*1000)}</Badge>}/>
     {!lanes.length&&<Empty title="No pinned chart available" body="This decision does not include frozen market lanes."/>}
     {captured&&<p>Both lanes were recorded with this revision. Individual candle arrival times were not attested.</p>}
-    {primary.length>1&&<ReplayControls brokerClock={captured} candles={primary} step={captured?frameMinutes[lanes[0].timeframe as Timeframe]*60:0} index={cursor} onSeek={setIndex}/>}
+    {(arrivals?arrivals.length>1:primary.length>1)&&<ReplayControls brokerClock={captured} candles={primary} cutoffs={arrivals} step={captured?frameMinutes[lanes[0].timeframe as Timeframe]*60:0} index={cursor} onSeek={setIndex}/>}
     <div className="two-column">{lanes.map(l=><section key={l.symbol} className="card"><h3>{l.symbol} · {l.timeframe} · {l.price_basis}</h3><p className="muted small">{l.feed_id}</p>
       <CandleChart candles={captured?l.bars.filter(b=>b.time<=primary[cursor].time).map(b=>({...b,session_utc_open:l.chart_open_utc?.[b.time]??null})):edge==null?l.bars:visibleAt(l.bars,edge,0)} symbol={l.symbol} timeframe={l.timeframe}/></section>)}</div></Card>;
 }

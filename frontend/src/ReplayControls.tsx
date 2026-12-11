@@ -1,4 +1,4 @@
-import {replayInstant,replayTime} from './replayClock';
+import {replayAvailability,replayTime} from './replayClock';
 import {Input, SelectControl} from './FormControls';
 import {useEffect, useState, useRef} from 'react';
 import {markNormalizedCandles, normalizeCandles} from './candleSeriesSync';
@@ -152,7 +152,8 @@ export function ReplayControls({candles,cutoffs,utcCutoffs,brokerClock=false,ind
     }
     return brokerClock?replayTime(candles[i],native,true):new Date(native*1000).toISOString();
   };
-  const verified=brokerClock&&(cutoffs?utcCutoffs?.some(t=>t!=null):candles.some(b=>b.session_utc_open!=null));
+  const quickInstant=replayAvailability(candles[index],step,brokerClock);
+  const verified=brokerClock&&(cutoffs?utcCutoffs?.some(t=>t!=null):candles.some(b=>replayAvailability(b,step,true)!=null));
   function positionAt(time:number){
     if (!cutoffs) return visibleAt(candles,time,step).length-1;
     for (let cursor=cutoffs.length-1;cursor>=0;cursor--) if (cutoffs[cursor]<=time) return cursor;
@@ -170,14 +171,14 @@ export function ReplayControls({candles,cutoffs,utcCutoffs,brokerClock=false,ind
     }}><option value="bars">Step by observation</option><option value="elapsed">Elapsed market time</option></SelectControl></label>
     <label>Speed <SelectControl value={speed} onChange={event=>{if(clock==='elapsed')setPlaying(false);setSpeed(Number(event.target.value));}}>{[0.5,1,2,5,10].map(rate=><option key={rate}>{rate}</option>)}</SelectControl></label>
     <label className="replay-seek">Replay timeline <Input type="range" min={0} max={last} value={index} onChange={event=>seek(Number(event.target.value))}/></label>
-    <output>{index+1} / {count} {cutoff!==undefined&&(brokerClock?(cutoffs?positionTime(index):replayTime(candles[index],cutoff,true)):new Date(cutoff*1000).toISOString())}</output>
+    <output>{index+1} / {count} {cutoff!==undefined&&(brokerClock?(cutoffs?positionTime(index):quickInstant==null?replayTime(undefined,cutoff,true):new Date(quickInstant*1000).toISOString()):new Date(cutoff*1000).toISOString())}</output>
     {cutoffs && index===last && count>candles.length && <span>End of the requested range</span>}
     <label>{brokerClock&&!verified?'Jump to broker time':'Jump to UTC'} <Input type="datetime-local" value={jump} onChange={event=>{setJump(event.target.value);setJumpError('');}}/></label>
     <button className="small-tool" disabled={!jump} onClick={()=>{
       const upto=Date.parse(jump+'Z')/1000;
       if(!Number.isFinite(upto))return;
       const position=verified&&cutoffs?cutoffs.reduce((last,_t,i)=>{const t=utcCutoffs?.[i];return t!=null&&t<=upto?i:last;},-1):verified?candles.reduce((last,b,i)=>{
-        const t=replayInstant(b,b.time+step,true);return t!=null&&t<=upto?i:last;
+        const t=replayAvailability(b,step,true);return t!=null&&t<=upto?i:last;
       },-1):positionAt(upto);
       if(position>=0)seek(position);
       else setJumpError('No completed candle is available at that time.');

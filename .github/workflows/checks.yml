@@ -52,6 +52,8 @@ jobs:
           npx playwright test --config playwright.availability.config.ts
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           npx playwright test --config playwright.bookmarks.config.ts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx playwright test --config playwright.playback.config.ts
       - name: Upload TF-D01 browser evidence
         if: always()
         uses: actions/upload-artifact@v6

@@ -39,7 +39,7 @@ import {FrozenSmtReceipt} from './FrozenSmtReceipt';
 import {ReplayEvidencePanels} from './ReplayEvidencePanels';
 import {ArchiveSmtWatch} from './ArchiveSmtWatch';
 import {ArrivalPanel} from './ArrivalPanel';
-import {replayInstant,replayTime} from './replayClock';
+import {replayAvailability,replayTime} from './replayClock';
 import {ReplayControls, visibleAt} from './ReplayControls';
 import {archiveViewIds, FrozenReplayCoverage, ReplayCandleInspector, replayPaneName, type ArchivePane, type ArchiveViewId} from './ArchiveReplay';
 import {SignalExplorer,signalSummary,type SignalRecord} from './SignalExplorer';
@@ -418,7 +418,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   // Chart coordinates remain native. A missing projection cannot authorize a frozen decision.
   const decisionCutoff=brokerReplay ? archiveCutoff!==undefined&&replayIndex!==null
     ? replayData?.replay_cutoffs_utc?.[replayIndex]??null
-    : boundaryBar && replayInstant(boundaryBar,boundaryBar.time+replayStep,true) : cutoff;
+    : replayAvailability(boundaryBar,replayStep,true) : cutoff;
   const unverifiedDecision=brokerReplay && decisionCutoff==null;
   const cutoffLabel=unverifiedDecision && cutoff!=null ? replayTime(undefined,cutoff,true)
     : decisionCutoff!=null ? terminalClock(decisionCutoff*1000)+' · '+zone : '';
