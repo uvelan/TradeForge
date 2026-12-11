@@ -238,7 +238,10 @@ def list_snapshots(event_key:str=Query(pattern=r"^[0-9a-f]{64}$"),
 def snapshot_metadata(snapshot_id:str, verify_replay:bool=False):
     with transaction() as db:
         metadata, _, _ = resolve_snapshot(db, snapshot_id)
-        metadata = snapshot_clock_metadata(db, metadata)
+        try:
+            metadata = snapshot_clock_metadata(db, metadata)
+        except HTTPException as exc:
+            metadata = dict(metadata, clock_validation_error=exc.detail)
         if metadata.get("source") == "MT5" and metadata.get("signal_reference") and metadata.get("signal_transition_at") is not None:
             signal = project_clock(resolve_signal(db, SignalReference(**metadata["signal_reference"])))
             metadata["signal_knowledge_available_at_utc"] = transition_instant(signal)

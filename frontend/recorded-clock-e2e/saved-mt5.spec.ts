@@ -42,7 +42,7 @@ test(`saved MT5 ${kind} attached=${attach} range=${range}`,async({page})=>{
     id=(await (await created).json()).id;
   }
   const replay=page.getByRole('region',{name:'Historical replay'});
-  await replay.getByRole('button',{name:'Last candle'}).click();
+  await replay.getByRole('slider').press('End');
   await openInspector(page,'Evidence');
   await button('Bookmark candle (E)').click();
   await expect(page.getByRole('status').filter({hasText:'Bookmarked '+symbol})).toBeVisible();
