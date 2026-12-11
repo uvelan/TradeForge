@@ -1,15 +1,15 @@
 import {expect,test} from '@playwright/test';
-for(const equal of [false,true])test('blind playback follows arrivals equal='+equal,async({page})=>{
+for(const [equal,companion] of [[false,false],[false,true],[true,true]])test('blind playback follows arrivals equal='+equal+' companion='+companion,async({page})=>{
  const api='/research/api';
- const seeded=await (await page.request.post(api+'/test/saved-mt5-fixture?companion=true&late_ninth=true&equal_receipts='+equal)).json();
+ const seeded=await (await page.request.post(api+'/test/saved-mt5-fixture?companion='+companion+'&late_ninth=true&equal_receipts='+equal)).json();
  const symbol=seeded.symbol,end=1796819460;
  const r=await page.request.post(api+'/replay/sessions',{data:{symbol,source:'MT5_SAVED',timeframe:'M1',start:end-660,end,window_bars:5000,
-  views:[{view:'comparison',symbol:'GBPUSD',timeframe:'M1'}]}});
+  views:companion?[{view:'comparison',symbol:'GBPUSD',timeframe:'M1'}]:[]}});
  expect(r.status(),await r.text()).toBe(201);
  const session=await r.json();
  const snap=await page.request.post(api+'/chart-snapshots',{data:{symbol,source:'MT5_SAVED',timeframe:'M1',cutoff:1796812260,
   chart_cutoff_native:end,clock_replay_session_id:session.id,decision_replay:{session_id:session.id,position:9,view:'primary',time:1796819340},
-  replay_lanes:['primary','comparison'],png:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg=='}});
+  replay_lanes:companion?['primary','comparison']:['primary'],png:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg=='}});
  expect(snap.status(),await snap.text()).toBe(201);
  const plan={symbol,timeframe:'M1',direction:'BUY',strategy:'Arrival playback',session:'LONDON',
   ...Object.fromEntries(['context','observation','evidence','hypothesis','setup','trigger','invalidation','management'].map(k=>[k,'Recorded '+k])),
@@ -74,7 +74,7 @@ for(const equal of [false,true])test('blind playback follows arrivals equal='+eq
  expect(assessment.status(),await assessment.text()).toBe(200);
  expect((await (await page.request.get(api+'/test/review-step-count/'+id)).json()).count).toBe(1);
  const assessed=await assessment.json();expect(assessed.prompt).toEqual(review.prompt);
- console.log('ARRIVAL_PLAYBACK',JSON.stringify({equal,partition:seeded,session:session.id,review,states,assessed}));
+ console.log('ARRIVAL_PLAYBACK',JSON.stringify({equal,companion,partition:seeded,session:session.id,review,states,assessed}));
  expect(final.output).toBe(initial.output);
  expect(final.plotted).toEqual(initial.plotted);
 });
