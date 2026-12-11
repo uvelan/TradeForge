@@ -48,3 +48,15 @@ def saved_mt5_fixture(kind: str = "winter"):
     symbol={"winter":"EURUSD","summer":"GBPUSD","unknown":"USDJPY","ambiguous":"XAUUSD"}[kind]
     return write_partition("MT5",feed,symbol,"candles","M1",event["provenance"]["primary"]["price_basis"],
                            [bar | dict(time=bar["time"]+shift) for bar in event["capture"]["primary"]["bars"]]) | {"feed_id":feed}
+
+
+@main.app.post("/api/test/long-selected-fixture")
+def long_selected_fixture(count: int = 2010):
+    from research_backend.app.storage import write_partition
+    if count not in (10,2010):
+        raise ValueError("Unsupported controlled row count")
+    original=json.loads(SEED.read_bytes())["capture"]["primary"]["bars"]
+    first=original[0]["time"]
+    bars=[dict(original[i%10],time=first+i*60) for i in range(count)]
+    part=write_partition("MT5","mt5-34f7bdfcb4b6","EURUSD","candles","M1","BID",bars)
+    return dict(partition=part,bars=bars[:15])

@@ -416,7 +416,9 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const brokerReplay=(source==='MT5'||source==='MT5_SAVED') && replayActive;
   const boundaryBar=visibleCandles.at(-1);
   // Chart coordinates remain native. A missing projection cannot authorize a frozen decision.
-  const decisionCutoff=brokerReplay ? boundaryBar && replayInstant(boundaryBar,boundaryBar.time+replayStep,true) : cutoff;
+  const decisionCutoff=brokerReplay ? archiveCutoff!==undefined&&replayIndex!==null
+    ? replayData?.replay_cutoffs_utc?.[replayIndex]??null
+    : boundaryBar && replayInstant(boundaryBar,boundaryBar.time+replayStep,true) : cutoff;
   const unverifiedDecision=brokerReplay && decisionCutoff==null;
   const cutoffLabel=unverifiedDecision && boundaryBar && cutoff!=null ? replayTime(boundaryBar,cutoff,true)
     : decisionCutoff!=null ? terminalClock(decisionCutoff*1000)+' · '+zone : '';
@@ -896,7 +898,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     {replayError?.kind==='resume'&&<span role="alert">{replayError.message}</span>}
   </>;
   const replayControls=replayActive&&replayData&&replaySession&&<ReplayControls brokerClock={brokerReplay} key={replaySession.id}
-    active={active} pauseRequested={Boolean(surface)} candles={replayData.candles} cutoffs={replayData.replay_cutoffs} index={replayIndex!} onSeek={setReplayIndex}
+    active={active} pauseRequested={Boolean(surface)} candles={replayData.candles} cutoffs={replayData.replay_cutoffs} utcCutoffs={replayData.replay_cutoffs_utc} index={replayIndex!} onSeek={setReplayIndex}
     onExit={()=>{if(initialLocation?.decision)onLeaveDecision?.();setReplayIndex(null);setLoadedReplay(undefined);setReplaySelection(undefined);}}
     onCheckpoint={async(position,bookmarks)=>{
       const selection = replaySelection && selectedVisibleTime === undefined ? null : replaySelection;

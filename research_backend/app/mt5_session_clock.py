@@ -50,3 +50,11 @@ def live_session_candles(candles: list[dict], timeframe: str, provenance: dict) 
     step = FRAME_MIN[timeframe] * 60
     return {"session_clock_zone": zone.key, "candles": [
         {**bar, "session_utc_open": session_utc_open(bar["time"], step, zone)} for bar in candles]}
+
+
+def replay_position_utc(pane, native):
+    """Project an actual position from the immutable replay clock, including a terminal slot."""
+    if native not in pane.get("replay_cutoffs", []):
+        return None
+    zone = SESSION_ZONES.get(pane.get("feed_id"))
+    return wall_label_utc(native, zone) if zone is not None else None

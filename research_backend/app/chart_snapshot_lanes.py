@@ -97,3 +97,55 @@ def verified_lanes(db, request, signal=None):
         if signal is not None:
             result[-1]["latest_bar_available_at"] = latest_availability
     return result
+
+
+def reconstruct_lane(db, lane, *, provider=None):
+    """Reconcile a frozen selection before applying any decision-time exclusions."""
+    import pyarrow.parquet as pq
+    from .storage import verified_partition_file
+    from .replay_archive import MAX_BYTES
+    pins = lane.get("partitions", [])
+    wanted = lane.get("bar_times", [])
+    if not pins or len(pins)>MAX_FILES or not wanted or wanted!=sorted(set(wanted)) or len(wanted)>MAX_WINDOW:
+        raise HTTPException(409, "Original chart selection is invalid or exceeds its read budget")
+    selected = {}
+    wanted_set = set(wanted)
+    encoded = decoded = parquet_bytes = rows = 0
+    for pin in pins:
+        row = db.execute("SELECT * FROM datasets WHERE id=?", (pin["id"],)).fetchone()
+        if (row is None or row["sha256"] != pin["sha256"] or
+                provider is not None and row["provider"] != provider or
+                any(row[k] != lane.get(k) for k in ("symbol","timeframe","feed_id","price_basis"))):
+            raise HTTPException(409, "Original chart partition unavailable or changed")
+        rows += row["rows_count"]
+        if rows>MAX_ROWS:
+            raise HTTPException(409, "Original chart partitions exceed the row budget")
+        try:
+            with verified_partition_file(dict(row),max_bytes=MAX_BYTES-encoded) as file:
+                encoded += file.seek(0,2)
+                file.seek(0)
+                parquet = pq.ParquetFile(file,thrift_string_size_limit=MAX_BYTES,thrift_container_size_limit=100_000)
+                if parquet.metadata.num_rows != row["rows_count"]:
+                    raise ValueError("Partition row count differs from its manifest")
+                parquet_bytes += sum(parquet.metadata.row_group(i).total_byte_size for i in range(parquet.num_row_groups))
+                if parquet_bytes>MAX_BYTES:
+                    raise ValueError("Original chart exceeds the decoded byte budget")
+                for batch in parquet.iter_batches(batch_size=1024):
+                    decoded += batch.nbytes
+                    if decoded>MAX_BYTES:
+                        raise ValueError("Original chart exceeds the decoded byte budget")
+                    for bar in batch.to_pylist():
+                        if bar["time"] not in wanted_set:
+                            continue
+                        prior = selected.get(bar["time"])
+                        if prior is not None and prior != bar:
+                            raise ValueError("Conflicting selected chart bars")
+                        selected[bar["time"]] = bar
+        except (ValueError,OSError,RuntimeError) as exc:
+            raise HTTPException(409, "Original chart partition cannot be reconstructed") from exc
+    bars = [selected[t] for t in wanted if t in selected]
+    values = [{k:b[k] for k in ("time","open","high","low","close")} for b in bars]
+    digest = sha256(json.dumps(values,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+    if set(selected)!=wanted_set or digest!=lane.get("ohlc_sha256"):
+        raise HTTPException(409, "Original chart selection is incomplete or its OHLC digest differs")
+    return bars

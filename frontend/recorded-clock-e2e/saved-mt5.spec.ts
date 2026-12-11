@@ -1,21 +1,33 @@
+import {inflateRawSync} from 'node:zlib';
+function zipJson(bytes:Buffer,name:string){
+  let at=0;
+  while(bytes.readUInt32LE(at)===0x04034b50){
+    const size=bytes.readUInt32LE(at+18),length=bytes.readUInt16LE(at+26),extra=bytes.readUInt16LE(at+28);
+    const filename=bytes.subarray(at+30,at+30+length).toString();
+    const start=at+30+length+extra,part=bytes.subarray(start,start+size);
+    if(filename===name)return JSON.parse((bytes.readUInt16LE(at+8)===8?inflateRawSync(part):part).toString());
+    at=start+size;
+  }
+  throw Error('Missing ZIP member '+name);
+}
 import {expect,test} from '@playwright/test';
 
 import {openInspector} from '../e2e/inspector';
 
 for(const [kind,attach,range] of [['winter',false,false],['winter',true,false],
-    ['summer',true,false],['unknown',false,false],['ambiguous',false,false],['winter',true,true]] as const)
+    ['summer',true,false],['unknown',false,false],['ambiguous',false,false],['winter',true,true],['winter',true,'terminal'],['unknown',false,'terminal'],['summer',true,'terminal']] as const)
 test(`saved MT5 ${kind} attached=${attach} range=${range}`,async({page})=>{
   const symbol={winter:'EURUSD',summer:'GBPUSD',unknown:'USDJPY',ambiguous:'XAUUSD'}[kind],day=kind==='summer'?'2026-06-11':kind==='ambiguous'?'2026-10-25':'2026-12-09';
   const hour=kind==='summer'?13:kind==='ambiguous'?3:12, recorded=false;
   const prefix='/research/api';
   const stamp=(h:number,m:number)=>Date.parse(day+'T'+String(h).padStart(2,'0')+':'+m+':00Z')/1000;
-  const native=stamp(hour,30), utc=stamp(10,30), unknown=kind==='unknown'||kind==='ambiguous';
+  const native=stamp(hour,30), positionNative=native+(range==='terminal'?60:0), utc=stamp(10,30)+(range==='terminal'?60:0), unknown=kind==='unknown'||kind==='ambiguous';
   const archive=false,source='MT5_SAVED';
   const part=await (await page.request.post(prefix+'/test/saved-mt5-fixture?kind='+kind)).json();
   let id='';
   if(range){
     const r=await page.request.post(prefix+'/replay/sessions',{data:{symbol,source,timeframe:'M1',
-      start:native-600,end:native,window_bars:5000}});
+      start:native-600,end:native+(range==='terminal'?60:0),window_bars:5000}});
     expect(r.status(),await r.text()).toBe(201);
     id=(await r.json()).id;
     expect((await page.request.post(prefix+'/replay/sessions/'+id+'/checkpoint',{data:{position:5,bookmarks:[]}})).ok()).toBe(true);
@@ -42,7 +54,23 @@ test(`saved MT5 ${kind} attached=${attach} range=${range}`,async({page})=>{
     id=(await (await created).json()).id;
   }
   const replay=page.getByRole('region',{name:'Historical replay'});
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
   await replay.getByRole('slider').press('End');
+  if(range==='terminal'&&!unknown){
+    await expect(replay.locator('output')).toContainText('11 / 11 '+new Date(utc*1000).toISOString());
+    expect(errors).toEqual([]);
+    await replay.getByRole('button',{name:'Previous candle'}).click();
+    await expect(replay.locator('output')).toContainText('10 / 11 '+new Date((utc-60)*1000).toISOString());
+    await replay.getByRole('button',{name:'Next candle'}).click();
+    await replay.getByRole('button',{name:'Save replay position'}).click();
+    await expect(replay.getByText('Replay position saved')).toBeVisible();
+    await page.reload();
+    await page.getByLabel('Resume saved replay').selectOption(id);
+    await expect(replay.getByRole('slider')).toHaveValue('10');
+    await expect(replay.locator('output')).toContainText('11 / 11 '+new Date(utc*1000).toISOString());
+    expect(errors).toEqual([]);
+  }
   await openInspector(page,'Evidence');
   await button('Bookmark candle (E)').click();
   await expect(page.getByRole('status').filter({hasText:'Bookmarked '+symbol})).toBeVisible();
@@ -52,11 +80,11 @@ test(`saved MT5 ${kind} attached=${attach} range=${range}`,async({page})=>{
   await expect.poll(()=>page.evaluate(()=>(window as any).lastPlotted())).toContain(native-60);
   const session=await (await page.request.get(prefix+'/replay/sessions/'+id)).json();
   expect(session.id).toBe(id);
-  expect(session.checkpoint).toMatchObject({position:9,bookmarks:[9]});
+  expect(session.checkpoint).toMatchObject({position:range==='terminal'?10:9,bookmarks:[range==='terminal'?10:9]});
   expect(session.market.feed_id).toBe(part.feed_id);
   expect(session.market.candles[9].time).toBe(native-60);
   const bookmark=await page.evaluate(()=>JSON.parse(localStorage.getItem('tradeforge.workspace.evidence-bookmarks.v1')!)[0]);
-  expect(bookmark).toMatchObject({session_id:id,time:native-60,cutoff:native});
+  expect(bookmark).toMatchObject({session_id:id,time:native-60,cutoff:positionNative});
   const output=await replay.locator('output').innerText();
   if(unknown){
     await expect(button('Create trade plan')).toBeDisabled();
@@ -74,9 +102,9 @@ test(`saved MT5 ${kind} attached=${attach} range=${range}`,async({page})=>{
     const r=await saving, request=r.request().postDataJSON();
     expect(r.status()).toBe(201);
     expect(request.cutoff).toBe(utc);
-    expect(request.chart_cutoff_native).toBe(archive?undefined:native);
+    expect(request.chart_cutoff_native).toBe(archive?undefined:positionNative);
     sid=(await r.json()).id;
-    expect(await (await page.request.get(prefix+'/chart-snapshots/'+sid)).json()).toMatchObject({cutoff:utc,...(archive?{}:{chart_cutoff_native:native})});
+    expect(await (await page.request.get(prefix+'/chart-snapshots/'+sid)).json()).toMatchObject({cutoff:utc,...(archive?{}:{chart_cutoff_native:positionNative})});
     expect((await (await page.request.get(prefix+'/chart-snapshots/'+sid+'/image')).body()).toString('base64')).toBe(request.png.replace(/^data:image\/png;base64,/, ''));
     await expect(page.getByText('Chart capture saved',{exact:true}).first()).toBeVisible();
   }
@@ -106,6 +134,8 @@ test(`saved MT5 ${kind} attached=${attach} range=${range}`,async({page})=>{
   expect(pack.status(),await pack.text()).toBe(201);
   const file=await page.request.get('/research'+(await pack.json()).download_url.replace(/^\/research/,''));
   expect(file.status()).toBe(200);
-  console.log('SAVED_EXPORT',JSON.stringify({kind,range,partition:part,id,payload,cutoff:iso,bytes:(await file.body()).length}));
+  const manifest=zipJson(await file.body(),'manifest.json');
+  expect(Date.parse(manifest.knowledge_cutoff_utc)).toBe(utc*1000);
+  console.log('SAVED_EXPORT',JSON.stringify({kind,range,partition:part,id,payload,manifest,cutoff:iso,bytes:(await file.body()).length}));
 
 });

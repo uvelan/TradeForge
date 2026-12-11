@@ -11,7 +11,7 @@ export type CandleRange = {start:number;end:number;coverage_selection?:CoverageS
 export interface CandleCoverage extends CandleRange {gaps:CandleRange[];duplicate_bars:number;truncated:boolean;
   slot_start?:number;slot_end?:number}
 export interface ArchiveOrigin {file_observations?:string;source_completeness:string;reconstruction:string;source_sha256?:string;start?:number;end?:number;checked_bars?:number;missing_slots?:number[]}
-export interface CandleResponse {clock_domain?:"MT5_BROKER_LABEL";forex_currencies?:[string,string];is_forex?:boolean;session_clock_zone?:string;timestamp_policy?:string;source_completeness?:"UNVERIFIED";origin?:ArchiveOrigin;source:ChartSource;synthetic:boolean;price_basis:string;candles:Candle[];replay_cutoffs?:number[];dataset_id?:string;feed_id?:string;latest_unconfirmed?:boolean;coverage?:CandleCoverage;partitions?:{id:string;sha256:string}[]}
+export interface CandleResponse {clock_domain?:"MT5_BROKER_LABEL";forex_currencies?:[string,string];is_forex?:boolean;session_clock_zone?:string;timestamp_policy?:string;source_completeness?:"UNVERIFIED";origin?:ArchiveOrigin;source:ChartSource;synthetic:boolean;price_basis:string;candles:Candle[];replay_cutoffs?:number[];replay_cutoffs_utc?:(number|null)[];dataset_id?:string;feed_id?:string;latest_unconfirmed?:boolean;coverage?:CandleCoverage;partitions?:{id:string;sha256:string}[]}
 export interface BrokerSymbol {name:string;description:string;digits:number}
 export type SignalReference={event_key:string;status:import("./SignalExplorer").SignalStatus};
 export type StrategyPlanReference={run_id:string;case_id:string;at:number};

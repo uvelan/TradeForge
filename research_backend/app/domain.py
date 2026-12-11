@@ -67,26 +67,8 @@ def verified_decision_session(db, session_id):
 
 def archived_snapshot_lane(db, meta, lane):
     """Recover only the plotted native bars attested by the original partition pins."""
-    from .storage import read_partition
-    selected = {}
-    for pin in lane.get("partitions", []):
-        row = db.execute("SELECT * FROM datasets WHERE id=?", (pin["id"],)).fetchone()
-        if (row is None or row["provider"] != "MT5" or row["sha256"] != pin["sha256"]
-                or any(row[k] != lane.get(k) for k in ("symbol","timeframe","feed_id","price_basis"))):
-            raise HTTPException(409, "Original MT5 snapshot clock partition unavailable")
-        try:
-            for bar in read_partition(dict(row), max_rows=100_000):
-                if bar["time"] in lane.get("bar_times", []):
-                    value = {k:bar[k] for k in ("time","open","high","low","close")}
-                    if bar["time"] in selected and selected[bar["time"]] != value:
-                        raise ValueError("Conflicting native bars")
-                    selected[bar["time"]] = value
-        except (ValueError, OSError, RuntimeError) as exc:
-            raise HTTPException(409, "Original MT5 snapshot clock partition cannot be verified") from exc
-    bars = [selected[t] for t in sorted(selected)]
-    digest = hashlib.sha256(json.dumps(bars,sort_keys=True,separators=(",",":")).encode()).hexdigest()
-    if not bars or list(sorted(selected)) != lane.get("bar_times") or digest != lane.get("ohlc_sha256"):
-        raise HTTPException(409, "Original MT5 snapshot plotted bars cannot be verified")
+    from .chart_snapshot_lanes import reconstruct_lane
+    bars = reconstruct_lane(db,lane,provider="MT5")
     return dict(lane,source="MT5_SAVED",candles=bars)
 
 
@@ -153,6 +135,14 @@ def validate_snapshot_clock(db, meta):
         else:
             session = verified_decision_session(db, session_id)
             pane = session["market"]
+            from .mt5_session_clock import replay_position_utc
+            if native in pane.get("replay_cutoffs", []):
+                projected = replay_position_utc(pane,native)
+                if projected is None or projected != meta["cutoff"]:
+                    raise HTTPException(409, "Replay position and UTC cutoff disagree or have an unverified clock")
+                if (pane.get("symbol"),pane.get("timeframe"),pane.get("source")) != (meta.get("symbol"),meta.get("timeframe"),meta.get("source")):
+                    raise HTTPException(409, "Recorded clock context differs from chart")
+                return
     if (pane.get("symbol"), pane.get("timeframe"), pane.get("source")) != (
             meta.get("symbol"), meta.get("timeframe"), meta.get("source")):
         raise HTTPException(409, "Recorded clock context differs from chart")

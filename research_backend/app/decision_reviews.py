@@ -78,13 +78,17 @@ def pinned_lane(db, lane, timeframe, cutoff, wanted=None, start=None, end=None):
     pins = lane.get("partitions") or [lane]
     pins = [{"id": p.get("id") or p.get("dataset_id"), "sha256": p.get("sha256")} for p in pins]
     bars = {}
+    selected = None
+    if wanted is not None:
+        from .chart_snapshot_lanes import reconstruct_lane
+        selected = reconstruct_lane(db,lane)
     for pin in pins:
         row = db.execute("SELECT * FROM datasets WHERE id=?", (pin["id"],)).fetchone()
         if (not row or not pin["sha256"] or row["sha256"] != pin["sha256"] or row["timeframe"] != timeframe
                 or any(row[k] != lane.get(k) for k in ("symbol", "feed_id", "price_basis"))):
             raise HTTPException(409, "Original candle pin unavailable")
         try:
-            data = read_partition(dict(row))
+            data = selected if selected is not None else read_partition(dict(row))
         except (ValueError, OSError, RuntimeError) as exc:
             raise HTTPException(409, f"Original candle archive unavailable: {exc}") from exc
         for bar in data:
@@ -106,6 +110,8 @@ def pinned_lane(db, lane, timeframe, cutoff, wanted=None, start=None, end=None):
             if t in bars and bars[t] != value:
                 raise HTTPException(409, "Conflicting archived candle")
             bars[t] = value
+        if selected is not None:
+            break
     return dict(symbol=lane["symbol"], timeframe=timeframe, feed_id=lane["feed_id"],
                 price_basis=lane["price_basis"], partitions=pins, bars=[bars[t] for t in sorted(bars)])
 

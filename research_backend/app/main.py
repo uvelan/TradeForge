@@ -812,6 +812,9 @@ def replay_session(session_id:str):
             if pane.get("candles"):
                 pane.update(live_session_candles(pane["candles"], pane["timeframe"], pane))
                 pane["clock_domain"] = "MT5_BROKER_LABEL"
+                if pane.get("replay_cutoffs"):
+                    from .mt5_session_clock import replay_position_utc
+                    pane["replay_cutoffs_utc"] = [replay_position_utc(pane,t) for t in pane["replay_cutoffs"]]
     reference = session["request"].get("signal_reference")
     if reference:
         revision = signal_revision(reference["event_key"], reference["status"])
