@@ -85,12 +85,12 @@ def test_utc_selection_requires_documented_mt5_clock(client, monkeypatch):
         assert "undocumented MT5 feed" in response.json()["detail"]
 
 
-def test_bounded_quick_keeps_request_end_when_capture_is_later(client,monkeypatch):
+def test_operator_utc_quick_keeps_request_end_when_capture_is_later(client,monkeypatch):
     bars=partition(CLOSE,7200)
     for module in (main,saved_history):
         monkeypatch.setattr(module,"datetime",clock(CLOSE+3600))
-    start=bars[0]["time"]
+    start=bars[0]["time"]-7200
     for end,count in ((start+480,8),(start+600,9),(start+660,10)):
-        r=client.post(URL,json=dict(symbol="EURUSD",source="MT5_SAVED",timeframe="M1",start=start,end=end))
+        r=client.post(URL,json=dict(symbol="EURUSD",source="MT5_SAVED",timeframe="M1",start=start,end=end,range_domain="UTC"))
         assert r.status_code==201,r.text
         assert [b["time"] for b in r.json()["market"]["candles"]]==[b["time"] for b in bars[:count]]

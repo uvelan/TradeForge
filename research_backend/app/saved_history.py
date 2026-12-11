@@ -96,7 +96,8 @@ def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int
         raise ValueError("Range contains incompatible feeds or price bases")
     feed = partitions[0]["feed_id"]
     capture_end = broker_wall_label(now, feed) if provider == "MT5" else now
-    receipt_limit = min(end, capture_end) if clip else capture_end
+    # Native range clients select opens and can inspect later receipts through capture.
+    receipt_limit = min(end, capture_end) if range_domain == "UTC" else capture_end
     if clip:
         end = min(end, capture_end // step * step)
         if start >= end:
