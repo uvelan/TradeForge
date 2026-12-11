@@ -1,6 +1,6 @@
 # Independent review of saved MT5 replay and blind assessment
 
-**Both independent checks passed on [6b54f4c](https://github.com/uvelan/TradeForge/commit/6b54f4cc943f6c839add908ede51fa4c31015350).** The receipt verifier confirmed the same replay session ID, native final candle and bookmark position on both versions.
+**Both independent checks passed on [66a82fc](https://github.com/uvelan/TradeForge/commit/66a82fc4d27ad818f25bd727ce9b5e00ed7ff745).** The receipt verifier confirmed the same replay session ID, native final candle and bookmark position on both versions.
 
 The [reviewed receipt](before.json) was collected on [ffa403c](https://github.com/uvelan/TradeForge/commit/ffa403ce562f45ca4ae9bee6d8a9c908dd48f1b7). The [corrected receipt](after.json) repeats the same requests and Chromium journeys from a second clean, detached checkout. The broker was offline. These checks used the original recorded EURUSD/GBPUSD M1 fixture and disposable SQLite databases.
 
