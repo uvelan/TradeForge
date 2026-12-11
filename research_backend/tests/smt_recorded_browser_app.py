@@ -37,7 +37,7 @@ def seed_archive():
                            [bar | dict(time=bar["time"]-7200) for bar in bars])
 
 @main.app.post("/api/test/saved-mt5-fixture")
-def saved_mt5_fixture(kind: str = "winter"):
+def saved_mt5_fixture(kind: str = "winter", companion: bool = False):
     from research_backend.app.storage import write_partition
     event=json.loads(SEED.read_bytes())
     day,hour,feed = {"winter":("2026-12-09",12,"mt5-34f7bdfcb4b6"),
@@ -46,6 +46,9 @@ def saved_mt5_fixture(kind: str = "winter"):
                      "ambiguous":("2026-10-25",3,"mt5-34f7bdfcb4b6")}[kind]
     shift=stamp(f"{day}T{hour:02d}:30")-event["confirmed_at"]
     symbol={"winter":"EURUSD","summer":"GBPUSD","unknown":"USDJPY","ambiguous":"XAUUSD"}[kind]
+    if companion:
+        write_partition("MT5",feed,"GBPUSD","candles","M1","BID",
+                        [dict(time=stamp("2026-12-09T12:30"),open=1.2,high=1.21,low=1.19,close=1.2)])
     return write_partition("MT5",feed,symbol,"candles","M1",event["provenance"]["primary"]["price_basis"],
                            [bar | dict(time=bar["time"]+shift) for bar in event["capture"]["primary"]["bars"]]) | {"feed_id":feed}
 

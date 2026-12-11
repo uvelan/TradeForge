@@ -54,7 +54,15 @@ def main():
                 assert assessed.status_code==200,assessed.text
                 returned=prompt["prompt"]["lanes"][0]["bars"]
                 assert len(returned)==(max(0,offset) if args.baseline and count==2010 else 10)
-                results["cases"].append(dict(rows=count,offset=offset,partition=part,session=session["id"],
+                try:next(fixture)
+                except StopIteration:pass
+                from fastapi.testclient import TestClient
+                from research_backend.app.main import app
+                with TestClient(app) as restarted:
+                    readback=restarted.get(url)
+                    assert readback.status_code==200,readback.text
+                    assert readback.json()["prompt_hash"]==prompt["prompt_hash"]
+                results["cases"].append(dict(restart_prompt_hash=readback.json()["prompt_hash"],rows=count,offset=offset,partition=part,session=session["id"],
                     positions=len(session["market"]["replay_cutoffs"]),selected=selected,snapshot=snap.json(),
                     plan=trade.json(),export_status=package.status_code,review_status=opened.status_code,
                     prompt=prompt,assessment=assessed.json(),review_steps=len(db.rows("select * from decision_review_steps"))))

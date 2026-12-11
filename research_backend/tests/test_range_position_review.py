@@ -73,6 +73,9 @@ def test_terminal_position_preserves_companion_and_frozen_boundary(client,plan,c
         start=NATIVE-600,end=NATIVE+60,window_bars=5000,views=views))
     assert r.status_code==201,r.text
     session=r.json()
+    from hashlib import sha256
+    raw=db.one("select payload from replay_sessions where id=?",(session["id"],))["payload"]
+    assert sha256(raw.encode()).hexdigest()==session["id"] and "replay_cutoffs_utc" not in json.loads(raw)["market"]
     assert len(session["market"]["candles"])==10
     assert session["market"]["replay_cutoffs"][-2:]==[NATIVE,NATIVE+60]
     assert session["market"]["replay_cutoffs_utc"][-2:]==[CLOSE,CLOSE+60]
