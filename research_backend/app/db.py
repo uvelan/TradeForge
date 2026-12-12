@@ -348,6 +348,34 @@ CREATE TABLE IF NOT EXISTS quote_recordings (
     missed_polls INTEGER NOT NULL DEFAULT 0
 );
 CREATE UNIQUE INDEX IF NOT EXISTS quote_recording_owner ON quote_recordings(state) WHERE state='RUNNING';
+CREATE TABLE IF NOT EXISTS tick_runs (
+    recording_id TEXT PRIMARY KEY REFERENCES quote_recordings(id),
+    parent_id TEXT UNIQUE REFERENCES tick_runs(recording_id),
+    from_ms INTEGER NOT NULL, until_ms INTEGER NOT NULL, cursor_ms INTEGER NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0, retries INTEGER NOT NULL DEFAULT 0,
+    recovered_windows INTEGER NOT NULL DEFAULT 0, duplicates INTEGER NOT NULL DEFAULT 0,
+    empty_reads INTEGER NOT NULL DEFAULT 0, last_error TEXT,
+    CHECK(from_ms<until_ms AND cursor_ms BETWEEN from_ms AND until_ms)
+);
+CREATE TABLE IF NOT EXISTS tick_windows (
+    recording_id TEXT NOT NULL REFERENCES tick_runs(recording_id),
+    attempt INTEGER NOT NULL, from_ms INTEGER NOT NULL, cursor_ms INTEGER NOT NULL,
+    until_ms INTEGER NOT NULL, committed_ms INTEGER NOT NULL,
+    status TEXT NOT NULL, added INTEGER NOT NULL, duplicates INTEGER NOT NULL,
+    empty_symbols TEXT NOT NULL CHECK(json_valid(empty_symbols)),
+    PRIMARY KEY(recording_id,attempt)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS recorded_ticks (
+    recording_id TEXT NOT NULL, sequence INTEGER NOT NULL, attempt INTEGER NOT NULL,
+    symbol TEXT NOT NULL, market_utc_ms INTEGER NOT NULL, broker_ms INTEGER NOT NULL,
+    received_utc_ms INTEGER NOT NULL, ordinal INTEGER NOT NULL CHECK(ordinal>=0),
+    bid REAL NOT NULL CHECK(bid>0), ask REAL NOT NULL CHECK(ask>=bid),
+    last REAL NOT NULL, volume INTEGER NOT NULL, volume_real REAL NOT NULL, flags INTEGER NOT NULL,
+    late INTEGER NOT NULL CHECK(late IN (0,1)),
+    PRIMARY KEY(recording_id,sequence),
+    UNIQUE(recording_id,symbol,market_utc_ms,ordinal),
+    FOREIGN KEY(recording_id,attempt) REFERENCES tick_windows(recording_id,attempt)
+) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS quote_samples (
     recording_id TEXT NOT NULL REFERENCES quote_recordings(id),
     sequence INTEGER NOT NULL CHECK(sequence > 0),
@@ -421,7 +449,7 @@ CREATE TABLE IF NOT EXISTS arrival_partitions (
 '''
 
 IMMUTABLE_TABLES = ['strategy_plan_origins','ai_review_integrity','recorded_package_sources','statement_versions','statement_traces','statement_reports','month_replay_manifests','month_replay_steps','decision_review_steps','plan_paper_events','plan_versions', 'trade_events', 'ai_packages', 'ai_reviews', 'ai_review_originals', 'ai_review_decisions', 'imported_fills', 'journal_entries', 'smt_event_history', 'smt_source_corrections', 'smt_alerts', 'journal_signal_links', 'chart_drawing_versions', 'backtest_runs', 'replay_sessions', 'chart_snapshots', 'journal_entry_context']
-IMMUTABLE_TABLES += ["quote_samples", "replay_confluence_receipts", "learning_attempts", "arrival_sessions", "arrival_observations", "arrival_receipts",
+IMMUTABLE_TABLES += ["tick_windows", "recorded_ticks", "quote_samples", "replay_confluence_receipts", "learning_attempts", "arrival_sessions", "arrival_observations", "arrival_receipts",
                      "arrival_publications", "arrival_manifests", "arrival_partitions", "historical_imports", "historical_bi5_sources", "recorded_strategy_checkpoints", "strategy_versions", "strategy_evaluations", "strategy_decisions", "strategy_midnight_runs"]
 
 

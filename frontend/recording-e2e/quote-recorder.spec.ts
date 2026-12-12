@@ -31,3 +31,34 @@ test('recording survives navigation and exports the same sampled quotes after st
   expect(rows.slice(0,2).map(r=>r.symbol)).toEqual(['EURUSD','GBPUSD']);
   expect(rows.every((r,i)=>r.sequence===i+1 && r.bid===1.0812 && r.ask===1.0814)).toBe(true);
 });
+
+test('tick history reconciles overlap and recovers the unread tail separately',async ({page},info)=>{
+  await page.goto('/');
+  await page.getByRole('button',{name:'Data Library',exact:true}).click();
+  const panel=page.locator('.quote-recorder');
+  const click=(name:string)=>panel.getByRole('button',{name,exact:true}).click();
+  await panel.getByLabel('Recording mode').selectOption('TICKS');
+  await click('Start recording');
+  await expect(panel.getByText(/ticks · [1-9]\d* repeated rows skipped/)).toBeVisible({timeout:10000});
+  await panel.screenshot({path:info.outputPath('tick-history.png')});
+  await click('Stop recording');
+  await expect(panel.getByText('STOPPED',{exact:true})).toBeVisible();
+  const url=await panel.getByText('Download JSONL').getAttribute('href');
+  const original=await (await page.request.get(url!)).text();
+  const [header,...rows]=original.trim().split('\n').map(line=>JSON.parse(line));
+  expect(header.format).toBe('tradeforge.ticks.v1');
+  expect(rows.length).toBeGreaterThan(1);
+  expect(rows.length).toBe(header.recording.samples);
+  expect(new Set(rows.map(r=>[r.symbol,r.market_utc_ms,r.ordinal].join('/'))).size).toBe(rows.length);
+  expect(rows.filter(r=>r.ordinal===1)).toHaveLength(rows.length/2);
+  await click('Recover unread interval');
+  await expect(panel.getByText('COMPLETE',{exact:true})).toBeVisible();
+  await expect(panel.getByText(/Recovery of/)).toBeVisible();
+  const child=await panel.getByText('Download JSONL').getAttribute('href');
+  const recovered=await (await page.request.get(child!)).text();
+  const run=JSON.parse(recovered.split('\n')[0]).recording;
+  expect(run.ticks.parent_id).toBe(header.recording.id);
+  expect(run.ticks.from_ms).toBe(header.recording.ticks.cursor_ms);
+  expect(run.ticks.until_ms).toBe(header.recording.ended_ms);
+  expect(await (await page.request.get(url!)).text()).toBe(original);
+});
