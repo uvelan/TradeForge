@@ -695,7 +695,7 @@ def captured_replay(request:ReplayRequest,symbol:str,timeframe:str,cutoff:int,ca
                     if request.source == "MT5_SAVED" else available <= cutoff)
         if observed:
             bars.append({**bar, "available_at": available})
-    if any(right["time"]<=left["time"] or right["available_at"]<left["available_at"]
+    if any(right["time"]<=left["time"]
            for left,right in zip(bars,bars[1:])):
         raise HTTPException(409,"Replay candle timestamps are inconsistent")
     return {**market,"candles":bars,"latest_unconfirmed":False,"symbol":symbol,"timeframe":timeframe}
@@ -744,6 +744,16 @@ def create_replay(request:ReplayRequest):
             raise HTTPException(409, str(error)) from error
     if not market["candles"]:
         raise HTTPException(422,"No completed replay candles")
+    if not request.window_bars and not request.signal_reference:
+        # Validate every pane and the primary size before suggesting arrival playback.
+        for pane in (market, *panes.values()):
+            bars = pane.get("candles", [])
+            if any(b["available_at"] < a["available_at"] for a,b in zip(bars,bars[1:])):
+                recoverable = (request.start is not None and request.source.endswith("_SAVED")
+                               and not any(p.get("error") or p.get("coverage", {}).get("truncated")
+                                           for p in panes.values()))
+                headers = {"X-Replay-Error":"NON_PREFIX_RECEIPTS"} if recoverable else None
+                raise HTTPException(409,"Replay candle timestamps are inconsistent",headers=headers)
     settings = request.model_dump(exclude={"window_bars"} if request.window_bars is None else set())
     if request.range_domain is None:
         settings.pop("range_domain")

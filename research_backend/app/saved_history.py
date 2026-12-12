@@ -32,7 +32,7 @@ def recent_archive_range(provider: str, symbol: str, timeframe: str, step: int, 
     return start, min(end, current // step * step)
 
 
-def mt5_native_range(query, symbol, timeframe, start, end):
+def mt5_native_range(query, symbol, timeframe, start, end, step, capture):
     """Resolve a UTC selection using the feed that owns the overlapping native partitions."""
     feeds = query("""SELECT DISTINCT feed_id FROM datasets WHERE provider='MT5'
         AND kind='candles' AND symbol=? AND timeframe=?""", (symbol, timeframe))
@@ -47,7 +47,11 @@ def mt5_native_range(query, symbol, timeframe, start, end):
         lower, upper = (broker_wall_label(t, feed) for t in (start, end))
         if wall_label_utc(lower, zone) != start or wall_label_utc(upper, zone) != end or lower >= upper:
             raise ValueError("UTC selection crosses an ambiguous broker clock boundary")
-        bounds = tuple(datetime.fromtimestamp(t, UTC).isoformat() for t in (lower, upper))
+        first = (lower + step - 1) // step * step
+        stop = broker_wall_label(min(capture, end), feed) // step * step
+        if first >= stop:
+            continue
+        bounds = tuple(datetime.fromtimestamp(t, UTC).isoformat() for t in (first, stop))
         if query("""SELECT 1 FROM datasets WHERE provider='MT5' AND kind='candles'
                 AND symbol=? AND timeframe=? AND feed_id=? AND last_time>=? AND first_time<? LIMIT 1""",
                  (symbol, timeframe, feed, *bounds)):
@@ -76,13 +80,14 @@ def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int
     feed_filter = ""
     args = [provider, symbol, timeframe]
     if range_domain == "UTC" and provider == "MT5":
-        start, end, feed = mt5_native_range(query, symbol, timeframe, start, end)
+        start, end, feed = mt5_native_range(query, symbol, timeframe, start, end, step, now)
         feed_filter = "AND feed_id=?"
         args.append(feed)
     requested_end = end
     if range_domain == "UTC":
         # Only fully contained candle slots can contribute to an operator-selected interval.
-        start, end = (start+step-1)//step*step, end//step*step
+        deadline = broker_wall_label(now, feed) if provider == "MT5" else now
+        start, end = (start+step-1)//step*step, min(end, deadline)//step*step
     if not 0 <= start < end or start % step or end % step or (not clip and provider != "MT5" and end > now):
         raise ValueError("Use an aligned, completed UTC range")
     partitions = query(f"""SELECT {columns} FROM datasets
@@ -106,6 +111,7 @@ def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int
     if end > capture_end:
         raise ValueError("Use an aligned, completed range on the saved feed clock")
     candles = {}
+    records = {}
     duplicates = 0
     for partition in partitions:
         if resolver:
@@ -119,20 +125,21 @@ def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int
             timestamp = bar["time"]
             if not start <= timestamp < end:
                 continue
+            if timestamp % step:
+                raise ValueError("Saved candle falls outside the UTC timeframe grid")
+            if timestamp in records:
+                if records[timestamp] != bar:
+                    raise ValueError("Conflicting candles in overlapping partitions")
+                duplicates += 1
+                continue
+            records[timestamp] = bar
             available = closed_candle_receipt(bar, step) if range_domain == "UTC" else replay_availability(bar, step)
             if type(available) is not int:
                 raise ValueError("Invalid saved candle receipt timestamp")
             observed = received_by(available, now, feed) if provider == "MT5" else available <= now
             if not observed or available > receipt_limit or not bar.get("closed", True):
                 continue
-            if timestamp % step:
-                raise ValueError("Saved candle falls outside the UTC timeframe grid")
-            if timestamp in candles:
-                if candles[timestamp] != bar:
-                    raise ValueError("Conflicting candles in overlapping partitions")
-                duplicates += 1
-            else:
-                candles[timestamp] = bar
+            candles[timestamp] = bar
     ordered = sorted(candles)
     gaps = []
     cursor = start

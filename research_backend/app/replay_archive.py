@@ -61,7 +61,7 @@ def saved_replay_window(catalog, provider, symbol, timeframe, start, end, step, 
         from .saved_history import mt5_native_range
         def query(sql, args):
             return cursor.execute(sql, args).fetchall()
-        start, end, feed_id = mt5_native_range(query, symbol, timeframe, start, end)
+        start, end, feed_id = mt5_native_range(query, symbol, timeframe, start, end, step, cutoff)
     requested_start, requested_end = start, end
     capture_utc = cutoff
     # The catalog is indexed by native opens. Bound the search across documented
