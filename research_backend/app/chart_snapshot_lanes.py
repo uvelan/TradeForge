@@ -51,6 +51,13 @@ def selected_receipt(bar, timeframe, cutoff=None):
     return receipt
 
 
+def record_selected(selected, bar):
+    """Check complete archived rows, including receipt and finality, before OHLC projection."""
+    prior = selected.setdefault(bar["time"], bar)
+    if prior != bar:
+        raise HTTPException(409, "Conflicting selected chart bars")
+
+
 def verified_lanes(db, request, signal=None):
     primary = request.lanes[0]
     peer = request.lanes[1] if len(request.lanes)==2 else None
@@ -94,14 +101,12 @@ def verified_lanes(db, request, signal=None):
                         continue
                     available = selected_receipt(bar, lane.timeframe, request.cutoff)
                     latest_availability = available if latest_availability is None else max(latest_availability, available)
-                    values = {key:bar[key] for key in ChartBar.model_fields}
-                    if t in observed and observed[t] != values:
-                        raise HTTPException(409, "Conflicting plotted archive bars")
-                    observed[t] = values
+                    record_selected(observed, bar)
             except (OSError, ValueError, RuntimeError) as exc:
                 raise HTTPException(409, f"{lane.role} partition {part.id}: {exc}") from exc
         plotted = [bar.model_dump() for bar in lane.bars]
-        if any(observed.get(bar["time"]) != bar for bar in plotted):
+        archived = [{key:observed[t][key] for key in ChartBar.model_fields} for t in times if t in observed]
+        if archived != plotted:
             raise HTTPException(409, f"{lane.role} plotted OHLC differs from pinned archive")
         result.append({**lane.model_dump(exclude={"bars"}), "bar_times":times, "last_bar":plotted[-1],
                        "ohlc_sha256":sha256(json.dumps(plotted,sort_keys=True,separators=(",",":")).encode()).hexdigest()})
@@ -149,10 +154,7 @@ def reconstruct_lane(db, lane, *, provider=None, cutoff=None):
                         if bar["time"] not in wanted_set:
                             continue
                         selected_receipt(bar, lane["timeframe"], cutoff)
-                        prior = selected.get(bar["time"])
-                        if prior is not None and prior != bar:
-                            raise ValueError("Conflicting selected chart bars")
-                        selected[bar["time"]] = bar
+                        record_selected(selected, bar)
         except (ValueError,OSError,RuntimeError) as exc:
             raise HTTPException(409, "Original chart partition cannot be reconstructed") from exc
     bars = [selected[t] for t in wanted if t in selected]

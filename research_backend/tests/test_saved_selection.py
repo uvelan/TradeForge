@@ -8,6 +8,16 @@ from test_same_day_replay import CLOSE, clock, png_bytes, iso
 DUKA = "dukascopy-bi5-v2"
 
 
+def legacy_partition(provider, feed, symbol, bars):
+    """Publish the original malformed bytes without using the new writer's type checks."""
+    import pyarrow as pa
+    from tradeforge.publication import encoded_partition
+
+    with encoded_partition(pa.Table.from_pylist(bars), None) as (spool, digest):
+        return storage.publish_encoded_partition(provider, feed, symbol, "candles", "M1", "BID",
+                                                 bars, spool, digest, connection=None)
+
+
 def candles(offset=0):
     return [dict(time=CLOSE+offset-600+i*60, open=16.+i, high=17.+i, low=15.+i, close=16.+i,
                  available_at=CLOSE+offset-540+i*60) for i in range(10)]
@@ -37,7 +47,9 @@ def test_selected_receipt(client, monkeypatch, role, change, status):
             bars[-1].update(change)
         if type(bars[-1]["available_at"]) in (str,bool):
             bars = bars[-1:]
-        pin = storage.write_partition("DUKASCOPY", DUKA, symbol, "candles","M1","BID",bars)
+            pin = legacy_partition("DUKASCOPY", DUKA, symbol, bars)
+        else:
+            pin = storage.write_partition("DUKASCOPY", DUKA, symbol, "candles","M1","BID",bars)
         lanes.append(dict(role=side,symbol=symbol,timeframe="M1",feed_id=DUKA,price_basis="BID",
                           partitions=[{k:pin[k] for k in ("id","sha256")}],bars=bars))
         if side == role:
@@ -132,3 +144,133 @@ with TestClient(app) as api:
     assert client.post(url+"/assess",json=dict(prompt_hash=review["prompt_hash"],assessment="Reviewed")).status_code==200
     assert reopen()==review["prompt_hash"]
     assert len(db.rows("SELECT * FROM decision_review_steps"))==1
+
+
+@pytest.mark.parametrize("provider,offset", [("DUKASCOPY", 0), ("MT5", 7200)])
+@pytest.mark.parametrize("field", ["closed", "available_at"])
+def test_late_optional_column_survives_publication(client, monkeypatch, provider, offset, field):
+    from test_same_day_replay import FEED
+
+    freeze(monkeypatch, CLOSE + 60)
+    bars = candles(offset)
+    if field == "closed":
+        bars[-1]["closed"] = False
+    else:
+        for bar in bars[:-1]:
+            del bar["available_at"]
+        bars[-1]["available_at"] = CLOSE + offset + 60
+    pin = storage.write_partition(provider, FEED if offset else DUKA, "EURUSD", "candles", "M1", "BID", bars)
+    archived = storage.read_partition(db.one("SELECT * FROM datasets WHERE id=?", (pin["id"],)))
+    args = dict(source=provider+"_SAVED", symbol="EURUSD", timeframe="M1",
+                range_domain="UTC", start=CLOSE-600, end=CLOSE)
+    for end, count in [(CLOSE, 9), (CLOSE+60, 9 if field == "closed" else 10)]:
+        request = args | dict(end=end)
+        responses = [
+            client.get("/api/market/candles", params=request),
+            client.post("/api/replay/sessions", json=request),
+            client.post("/api/replay/sessions", json=request | dict(window_bars=5000)),
+        ]
+        for response in responses:
+            assert response.is_success, response.text
+            pane = response.json().get("market", response.json())
+            assert [bar["time"] for bar in pane["candles"]] == [bar["time"] for bar in bars[:count]]
+    assert archived[-1][field] == bars[-1][field]
+
+
+@pytest.mark.parametrize("provider,offset", [("DUKASCOPY", 0), ("MT5", 7200)])
+@pytest.mark.parametrize("conflicting", [True, False])
+def test_selected_overlap_receipts_match_before_snapshot_insert(client, monkeypatch, provider, offset, conflicting):
+    from test_same_day_replay import FEED
+
+    freeze(monkeypatch, CLOSE + 60)
+    bars = candles(offset)
+    second = bars[-1] | dict(available_at=CLOSE+offset+(60 if conflicting else 0))
+    feed = FEED if offset else DUKA
+    pins = [storage.write_partition(provider, feed, "EURUSD", "candles", "M1", "BID", rows)
+            for rows in (bars, [second])]
+    lane = dict(role="primary", symbol="EURUSD", timeframe="M1", feed_id=feed, price_basis="BID",
+                partitions=[{k:p[k] for k in ("id", "sha256")} for p in pins],
+                bars=[{k:b[k] for k in ("time","open","high","low","close")} for b in bars])
+    request = dict(symbol="EURUSD", timeframe="M1", source=provider+"_SAVED", lanes=[lane],
+                   cutoff=CLOSE+offset+60, png=base64.b64encode(png_bytes()).decode())
+    response = client.post("/api/chart-snapshots", json=request)
+    assert response.status_code == (409 if conflicting else 201), response.text
+    assert len(db.rows("SELECT id FROM chart_snapshots")) == (0 if conflicting else 1)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("closed", "false"), ("closed", 1), ("closed", None),
+    ("available_at", True), ("available_at", "bad"), ("available_at", 1.5)])
+def test_invalid_before_publication_and_in_legacy_file(client, monkeypatch, field, value):
+    freeze(monkeypatch, CLOSE+60)
+    bars = candles()
+    bars[-1][field] = value
+    with pytest.raises(ValueError, match=field):
+        storage.write_partition("DUKASCOPY", DUKA, "EURUSD", "candles", "M1", "BID", bars)
+    assert not db.rows("SELECT * FROM datasets")
+    pin = legacy_partition("DUKASCOPY", DUKA, "EURUSD", bars[-1:])
+    archived = storage.read_partition(db.one("SELECT * FROM datasets WHERE id=?", (pin["id"],)))
+    assert archived == bars[-1:]
+    args = dict(source="DUKASCOPY_SAVED", symbol="EURUSD", timeframe="M1",
+                range_domain="UTC", start=CLOSE-600, end=CLOSE+60)
+    for response in (client.get("/api/market/candles", params=args),
+                     client.post("/api/replay/sessions", json=args),
+                     client.post("/api/replay/sessions", json=args | dict(window_bars=5000))):
+        assert response.status_code == 409
+        assert "X-Replay-Error" not in response.headers
+    assert not db.rows("SELECT * FROM replay_sessions")
+
+
+@pytest.mark.parametrize("index", [0, 4, 9])
+def test_optional_fields_in_any_row(client, index):
+    bars = candles()
+    for bar in bars:
+        del bar["available_at"]
+    bars[index].update(closed=True, available_at=bars[index]["time"]+61)
+    def write(rows):
+        return storage.write_partition("DUKASCOPY", DUKA, "EURUSD", "candles", "M1", "BID", rows)
+    pin = write(bars[::-1])
+    archived = storage.read_partition(db.one("SELECT * FROM datasets WHERE id=?", (pin["id"],)))
+    assert archived == [dict(closed=True, available_at=None) | bar for bar in bars]
+    assert write(bars)["id"] == pin["id"]
+    assert legacy_partition("DUKASCOPY", DUKA, "EURUSD", archived)["id"] == pin["id"]
+
+
+@pytest.mark.parametrize("role", ["primary","comparison"])
+@pytest.mark.parametrize("conflict", ["receipt","closed",None])
+def test_overlap_both_orders(client, plan, role, conflict):
+    lanes = []
+    for side,symbol in (("primary","EURUSD"),("comparison","GBPUSD")):
+        rows = [dict(bar,closed=True) for bar in candles()]
+        sources = [rows]
+        if side == role:
+            change = {"receipt":dict(available_at=CLOSE+60),"closed":dict(closed=False),None:{}}[conflict]
+            sources.append([rows[-1] | change])
+        pins = [storage.write_partition("DUKASCOPY",DUKA,symbol,"candles","M1","BID",part) for part in sources]
+        for pin, original in zip(pins,sources,strict=True):
+            assert storage.read_partition(db.one("SELECT * FROM datasets WHERE id=?", (pin["id"],))) == original
+        lanes.append(dict(role=side,symbol=symbol,timeframe="M1",feed_id=DUKA,price_basis="BID",
+                          partitions=[{k:p[k] for k in ("id","sha256")} for p in pins],bars=rows))
+        if side == role:
+            break
+    request = dict(symbol="EURUSD",source="DUKASCOPY_SAVED",timeframe="M1",cutoff=CLOSE+60,
+                   lanes=lanes,png=base64.b64encode(png_bytes()).decode())
+    for _ in range(2):
+        result = client.post("/api/chart-snapshots",json=request)
+        if conflict:
+            assert result.status_code==409
+            for table in ("chart_snapshots","plan_versions","decision_review_steps"):
+                assert not db.rows("SELECT * FROM "+table)
+        else:
+            assert result.status_code==201
+            sid = result.json()["id"]
+            assert client.post("/api/chart-snapshots",json=request).json()["id"]==sid
+            saved = client.post("/api/trades",json=plan | dict(snapshot_id=sid,timeframe="M1",
+                                                               knowledge_cutoff_utc=iso(CLOSE+60)))
+            assert saved.status_code==201
+            tid = saved.json()["id"]
+            assert client.post("/api/trades/"+tid+"/decline",json=dict(reason="Duplicate pins")).is_success
+            lane = client.get("/api/learning/reviews/"+tid+"/1").json()["prompt"]["lanes"][-1]
+            assert lane["partitions"]==lanes[-1]["partitions"]
+            assert lane["bars"]==candles()
+        lanes[-1]["partitions"].reverse()

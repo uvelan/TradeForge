@@ -35,6 +35,27 @@ def _partition_transaction(connection):
         raise
 
 
+def _candle_metadata(records):
+    """Arrow infers names from row zero. Preserve its order and append only supplied fields."""
+    fields = {}
+    for row in records:
+        if "closed" in row:
+            if type(row["closed"]) is not bool:
+                raise ValueError("Candle closed status must be boolean")
+            fields["closed"] = True
+        if "available_at" in row:
+            receipt = row["available_at"]
+            if receipt is not None and (type(receipt) is not int or not -(2**63) <= receipt < 2**63):
+                raise ValueError("Candle available_at must be integer seconds or null")
+            fields["available_at"] = None
+    if not fields:
+        return records
+    for i, row in enumerate(records):
+        if not fields.keys() <= row.keys():
+            records[i] = row | {k:default for k,default in fields.items() if k not in row}
+    return records
+
+
 def write_partition(provider:str,feed_id:str,symbol:str,kind:str,timeframe:str|None,price_basis:str,records:list[dict], *, connection=None, row_group_size=None)->dict:
     if not records: raise ValueError('Empty market dataset cannot be committed')
     if provider not in ('MT5','DUKASCOPY') or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._#+-]{0,31}',symbol):
@@ -49,6 +70,8 @@ def write_partition(provider:str,feed_id:str,symbol:str,kind:str,timeframe:str|N
     if timeframe and timeframe not in {"M1", "M3", "M5", "M15", "M30", "H1", "H4", "D1"}:
         raise ValueError("Invalid timeframe")
     from tradeforge.publication import encoded_partition
+    if kind == "candles":
+        records = _candle_metadata(records)
     with encoded_partition(pa.Table.from_pylist(records), row_group_size) as (spool, digest):
         return publish_encoded_partition(provider, feed_id, symbol, kind, timeframe, price_basis, records,
                                 spool, digest, connection)

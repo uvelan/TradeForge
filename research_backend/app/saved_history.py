@@ -6,7 +6,7 @@ from itertools import groupby
 import re
 
 from .mt5_session_clock import SESSION_ZONES, broker_wall_label, received_by, wall_label_utc
-from .indicator_coverage import closed_candle_receipt, replay_availability
+from .indicator_coverage import candle_closed, closed_candle_receipt, replay_availability
 from .db import rows
 from .storage import iter_complete_partition, read_partition, read_partition_tail
 
@@ -137,7 +137,7 @@ def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int
             if type(available) is not int:
                 raise ValueError("Invalid saved candle receipt timestamp")
             observed = received_by(available, now, feed) if provider == "MT5" else available <= now
-            if not observed or available > receipt_limit or not bar.get("closed", True):
+            if not candle_closed(bar) or not observed or available > receipt_limit:
                 continue
             candles[timestamp] = bar
     ordered = sorted(candles)

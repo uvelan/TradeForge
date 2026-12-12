@@ -80,7 +80,15 @@ def replay_availability(bar, step):
     return bar["time"] + step if value is None else value
 
 
+def candle_closed(bar):
+    closed = bar.get("closed", True)
+    if type(closed) is not bool:
+        raise ValueError("Invalid archived closed status: expected a boolean or omitted field")
+    return closed
+
+
 def closed_candle_receipt(bar, step):
+    candle_closed(bar)
     available = replay_availability(bar, step)
     if type(available) is not int or available < bar["time"] + step:
         raise ValueError("Replay availability precedes candle close or has an invalid timestamp")
