@@ -12,3 +12,13 @@
 .quote-recorder .field select { width: 100%; }
 .quote-recorder .table-scroll { overflow-x: auto; }
 .quote-recorder table { width: 100%; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.quote-recorder .tick-preview { border-top: 1px solid #253449; margin-top: 14px; }
+.quote-recorder .tick-preview .field { flex: 0 1 170px; }
+.tick-preview-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+.tick-preview-summary [role=group] { display: flex; gap: 4px; }
+.tick-preview-chart { height: 248px; width: 100%; border-radius: 8px; overflow: hidden; }
+.tick-preview-table { max-height: 260px; }
+.tick-preview-table th { position: sticky; top: 0; background: #111c2a; z-index: 1; }
+.tick-preview-chart + p { margin-block: 12px; font-size: .875rem; }
+.tick-preview-table :is(th, td) { padding-inline: 10px; }
+.tick-preview-table :is(th, td):nth-child(n+3) { text-align: right; }

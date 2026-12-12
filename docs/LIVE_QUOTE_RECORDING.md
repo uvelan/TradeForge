@@ -53,6 +53,21 @@ Select **Tick history** before starting. The recorder uses the existing MetaQuot
 - Five consecutive unavailable reads stop the session. A 12-second read timeout, changed feed, invalid history, clock error or capacity breach stops it immediately. Limits are 50,000 returned rows across all symbols per request including boundary rows, and 2,000,000 stored ticks per recording. A rejected batch contributes zero ticks.
 - The recording tables are independent of replay, order execution and strategy evidence. Stop both recording and recovery before rolling back. Retain the database if you need to reopen tick evidence after upgrading again.
 
+## Preview candles from saved ticks
+
+In **Data Library → Live quote recorder**, select a finished **Ticks** entry from recording history. Choose **Preview candles**, the exact recorded symbol, **M1** or **M5**, and **Bid** or **Ask**. The chart uses market time in UTC. The table lists the newest interval first. Hover over a table price to see the unrounded value.
+
+The preview uses the selected session's committed interval from `from_ms` up to, but excluding, `cursor_ms`. It leaves unread time out of the chart. Open a linked recovery separately to inspect its observations. Each candle includes ticks at its opening boundary and excludes ticks at the next boundary. Late observations are sorted by market millisecond, then by the recorded occurrence within that millisecond. Each occurrence contributes once to the tick count.
+
+| Interval | Interpretation |
+|---|---|
+| Observed | The read interval spans the entire bucket and each constituent UTC minute contains at least one tick. Missing broker events remain possible. |
+| Partial edge | The recording begins or ends inside this bucket. Amber candles use available prices only. |
+| Partial | A full M5 interval contains ticks in fewer than five minutes. The table shows how many minutes contain observations. |
+| Empty | No tick was recorded for the symbol. The chart leaves a gap and the table has no prices. |
+
+The API computes prices on demand without contacting the terminal or creating datasets, replay evidence or trades. A window with zero committed duration returns zero slots. The preview includes late observations and recovered history, so it cannot establish what a strategy knew live.
+
 ## API
 
 All routes are under `/research/api/market/recordings` on the combined local server.
@@ -65,6 +80,7 @@ All routes are under `/research/api/market/recordings` on the combined local ser
 | POST `/{id}/stop` | Stop that session. Repeating the request preserves its terminal state |
 | GET `/{id}/samples?after=0&limit=250` | Ordered samples after a sequence, maximum 1,000 per page |
 | GET `/{id}/ticks?after=0&limit=250` | Ordered ticks after a sequence, maximum 1,000 per page |
+| GET `/{id}/candles?symbol=EURUSD&timeframe=M1` | Finished tick session only. Returns UTC slots with bid and ask OHLC, tick counts and coverage flags. Use M1 or M5. Active or sampled sessions return HTTP 409. |
 | GET `/{id}/windows?after=0&limit=250` | Read audit after an attempt number, maximum 1,000 per page |
 | POST `/{id}/recover` | Create a linked recording for the eligible interval. HTTP 409 when already claimed, unpinned or no interval remains |
 | GET `/{id}/download` | Stream the finished session as JSONL |
@@ -84,7 +100,7 @@ New-Item -ItemType Directory -Path $guard -Force | Out-Null
 'import sys; sys.modules["MetaTrader5"] = None' | Set-Content "$guard/sitecustomize.py" -Encoding ascii
 $env:PYTHONPATH = "$guard;$PWD"
 python -m pytest -q research_backend/tests/test_recording_leases.py research_backend/tests/test_recorder_worker.py research_backend/tests/test_dense_recording.py
-python -m pytest -q research_backend/tests/test_tick_recording.py research_backend/tests/test_quote_recording.py
+python -m pytest -q research_backend/tests/test_recording_candles.py research_backend/tests/test_tick_recording.py research_backend/tests/test_quote_recording.py
 python -m pytest -q -rs
 Set-Location frontend
 npm ci
@@ -95,7 +111,7 @@ npx playwright test --config playwright.recording.config.ts --retries=0
 npm run e2e -- --retries=0
 ```
 
-Retain exit codes, logs, the two recorder screenshots and skip reasons. Verify the second-interpreter recovery test, same-millisecond duplicates, changed history, empty windows, stale writes, rollback and stopped export stability. Run the two source-dependent T10 cases separately against the previously approved read-only input if available. Report missing inputs and the Windows FIFO skip separately. Confirm a clean worktree, no unexpected data changes and no remaining test servers. Report offline and demo results separately.
+Retain exit codes, logs, recorder screenshots and skip reasons. Check preview prices, M5 gaps, stale symbol responses and unchanged exports. Verify the second-interpreter recovery test, same-millisecond duplicates, changed history, empty windows, stale writes, rollback and stopped export stability. Run the two source-dependent T10 cases separately against the previously approved read-only input if available. Report missing inputs and the Windows FIFO skip separately. Confirm a clean worktree, no unexpected data changes and no remaining test servers. Report offline and demo results separately.
 
 ## Optional demo validation
 
