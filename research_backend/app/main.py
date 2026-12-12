@@ -35,6 +35,7 @@ from . import domain
 from .review_integrity import ReviewUploadRoute
 from .drawings import router as drawing_router
 from .arrival_capture import CaptureManager
+from .quote_recording import QuoteRecorder, router as recording_router
 from .arrival_routes import router as arrival_router
 from .ai_review_decisions import router as review_decision_router
 from .workspace_routes import router as workspace_router
@@ -65,6 +66,7 @@ async def lifespan(app:FastAPI):
     journal_materialize()
     app.state.smt_monitor = {}
     app.state.arrival_capture = CaptureManager()
+    app.state.quote_recorder = QuoteRecorder()
     stop = asyncio.Event()
     monitor = asyncio.create_task(run_smt_monitor(stop, app.state.smt_monitor))
     history = asyncio.create_task(supervise_strategy_history(stop))
@@ -72,6 +74,7 @@ async def lifespan(app:FastAPI):
         yield
     finally:
         stop.set()
+        await app.state.quote_recorder.shutdown()
         await app.state.arrival_capture.stop()
         await monitor
         await history
@@ -80,6 +83,7 @@ from .plan_paper import router as paper_router
 app.include_router(paper_router)
 app.include_router(indicator_router)
 app.include_router(arrival_router)
+app.include_router(recording_router)
 app.include_router(review_decision_router)
 app.include_router(drawing_router)
 app.include_router(workspace_router)
