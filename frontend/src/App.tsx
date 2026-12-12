@@ -11,7 +11,7 @@ import {type DecisionLocation,SnapshotDetails,ReopenCapture,useCaptureSelection}
 import LearningDrill from './LearningDrill';
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import { Crosshair, Eraser,   ListFilter,  Minus,  Activity,Archive,ArrowDownToLine,ArrowRight,ArrowUpRight,BarChart3,BookOpen,BrainCircuit,CalendarClock,CheckCircle2,ChevronRight,Clock3,CloudOff,Database,Download,ExternalLink,FileCheck2,FileText,FlaskConical,FolderOpen,Layers,LayoutDashboard,Menu,MoreHorizontal,Plus,Radio,RefreshCw,Settings,ChevronDown,ShieldCheck,ShieldAlert,Target,TrendingUp,Upload, X, Zap} from 'lucide-react';
-import {api} from './api';
+import {api,ApiError} from './api';
 import {type ComparisonPlacement,Badge,CandleChart,Card,Empty,Metric,Notice,PriceChange,SectionTitle,Select,Spinner,Success,TextArea,TextField} from './components';
 import type {BacktestResult,BacktestRun,BacktestRunSummary,ReplaySelection,ReplaySession,ReplayViewRequest,BrokerSymbol,CandleRange,CandleResponse,ChartSource,Dataset,JournalEntry,JournalContext,Overview,Package,Plan,Review,SourceName,SymbolName,Timeframe,Trade} from './types';
 import {SavedRange} from './SavedRange';
@@ -294,7 +294,9 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const [timeframe,setTimeframe]=useWorkspacePreference<Timeframe>('timeframe','M5',chartTimeframes);
   const [source,setSource]=useWorkspacePreference<ChartSource>('source','MT5',chartSources);
   const [selectedRange,setRange]=useState<CandleRange|undefined>(initialLocation?.range);
+  const [draftDirty,setDraftDirty]=useState(false);
   const savedSource=source==='MT5_SAVED'||source==='DUKASCOPY_SAVED';
+  const rangeDirty=savedSource&&draftDirty;
   const isBinance=source==='BINANCE_SPOT';
   const [brokerSymbol,setBrokerSymbol]=useWorkspacePreference<string>('broker-symbol','EURUSD');
   const symbol=isBinance?'BTCUSDT':source==='MT5'?brokerSymbol:forexSymbol;
@@ -365,7 +367,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const [restoreSequence,setRestoreSequence]=useState(0);
   const checkpointPending=useRef(false);
   const [replayBusy,setReplayBusy]=useState<ReplayLoadKind>();
-  const [replayError,setReplayError]=useState<{kind:ReplayLoadKind;message:string}>();
+  const [replayError,setReplayError]=useState<{kind:ReplayLoadKind;message:string;recovery?:ReplayViewRequest[]}>();
   const replayLoadSequence=useRef(0);
   const replayPending=useRef(false);
   const [savedReplays,setSavedReplays]=useState<{id:string;position:number;updated_at:string}[]>([]);
@@ -379,6 +381,9 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const replaySession=loadedReplay?.generation===primaryLoadGeneration ? loadedReplay.session : undefined;
   const replayData=replaySession?.market;
   const replayActive=replayIndex!==null&&Boolean(replayData);
+  const restoredRequest=replayActive?replaySession?.request:undefined;
+  const restoredBounds=restoredRequest&&((restoredRequest.start??undefined)!==range?.start||
+    (restoredRequest.end??undefined)!==range?.end||restoredRequest.range_domain!==range?.range_domain);
   const replayArchive=replayActive&&Boolean(replaySession?.request?.window_bars);
   const invalidateReplayLoad=useCallback(()=>{
     replayLoadSequence.current++;
@@ -553,7 +558,10 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const indicatorCandles=!replayActive&&data?.latest_unconfirmed?visibleCandles.slice(0,-1):visibleCandles;
   const last=visibleCandles.at(-1);const first=visibleCandles[0];
   const change=last&&first?(last.close-first.open)/first.open*100:0;
-  const canReplay=expanded&&!isBinance&&!busy&&!error&&Boolean(data&&data.candles.length>(data.latest_unconfirmed?1:0));
+  const previewReady=loadedPrimaryGeneration===primaryLoadGeneration&&!busy&&!error;
+  // Freeze verifies the applied bounds independently, including ranges too large to preview.
+  const canFreeze=!rangeDirty&&Boolean(range);
+  const canReplay=!rangeDirty&&previewReady&&expanded&&!isBinance&&Boolean(data&&data.candles.length>(data.latest_unconfirmed?1:0));
   const replayOptions=useCallback(()=>{
     if(!expanded||isBinance)return;
     const sequence=++replayListSequence.current;
@@ -566,14 +574,14 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     replayOptions();
     return ()=>{replayListSequence.current++;};
   },[replayOptions]);
-  async function loadReplay(kind:ReplayLoadKind,id?:string){
-    if(replayPending.current)return;
+  async function loadReplay(kind:ReplayLoadKind,id?:string,recovery?:ReplayViewRequest[]){
+    if(replayPending.current||rangeDirty||(kind==='quick'&&!canReplay)||(kind==='archive'&&!canFreeze))return;
     const sequence=++replayLoadSequence.current;
     const isCurrent=()=>replayLoadSequence.current===sequence;
     replayPending.current=true;
     setReplayBusy(kind);setReplayError(undefined);
+    const views:ReplayViewRequest[]=[];
     try{
-      const views:ReplayViewRequest[]=[];
       if(compare)views.push({view:'comparison',symbol:compare,timeframe});
       if(kind==='archive'||linkReplay==='on')for(let number=2;number<=Number(viewCount);number++){
         const preference=(key:string)=>{try{return localStorage.getItem('tradeforge.workspace.'+key);}catch{return null;}};
@@ -583,7 +591,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
         views.push({view:String(number),symbol:linkInstrument==='on'||!options.includes(saved)?symbol:saved,
           timeframe:linkTimeframe==='on'?timeframe:frame});
       }
-      const session=id?await api.replay(id):await api.startReplay(symbol,timeframe,source,views,range,
+      const session=id?await api.replay(id):await api.startReplay(symbol,timeframe,source,recovery??views,range,
         kind==='archive'?archiveReplayLimit:undefined,compare&&validRules?baseRules:undefined);
       if(!isCurrent())return;
       if(!session.market.candles.length)throw new Error('No completed replay candles in this range.');
@@ -595,7 +603,8 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
       setReplaySelection(session.checkpoint?.selected??undefined);
       setReplayIndex(session.checkpoint?.position??(session.request?.window_bars ? lastIndex : Math.floor(lastIndex*.6)));
     }catch(failure){
-      if(isCurrent())setReplayError({kind,message:(failure as Error).message});
+      if(isCurrent())setReplayError({kind,message:(failure as Error).message,
+        recovery:kind==='quick'&&range&&failure instanceof ApiError&&failure.replayError==='NON_PREFIX_RECEIPTS'?views:undefined});
     }finally{
       if(isCurrent()){
         replayPending.current=false;
@@ -740,7 +749,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     exactEvidence?initialLocation:undefined,feedIdentity(isBinance?undefined:indicatorFeed),
     compare,feedIdentity(comparison.feed),Boolean(comparison.candles?.length),placement,chartViewCount,
     replayActive,replaySession?.id,loadedReplay?.comparisonOverride,replayIndex,cutoff,decisionReplay]);
-  const canSaveCapture=(!replayArchive||Boolean(decisionReplay))&&(replayActive||loadedPrimaryGeneration===primaryLoadGeneration&&!busy&&!error)&&!replayBusy&&
+  const canSaveCapture=!rangeDirty&&(!replayArchive||Boolean(decisionReplay))&&(replayActive||loadedPrimaryGeneration===primaryLoadGeneration&&!busy&&!error)&&!replayBusy&&
     (Boolean(decisionReplay)||!compare||(savedSource?Boolean(comparison.feed&&comparison.candles?.length):Boolean(comparison.feed||comparison.error)));
   const captureGeneration=useMemo(()=>({}),[captureKey,primaryLoadGeneration,canSaveCapture]);
   useLayoutEffect(()=>{
@@ -751,7 +760,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const chartCapture=currentCapture?.id;
   async function saveChartEvidence(png:string) {
     if(liveCaptureGeneration.current!==captureGeneration)return;
-    if(unverifiedDecision)return;
+    if(rangeDirty||unverifiedDecision)return;
     const sequence=++captureSequence.current;
     const isCurrent=()=>liveCaptureGeneration.current===captureGeneration&&captureSequence.current===sequence;
     setCaptureState({generation:captureGeneration,saving:true,id:chartCapture});
@@ -914,7 +923,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     return closes.length>=2&&<Sparkline values={closes} positive={closes.at(-1)!>=closes[0]} width={46} height={16}/>;
   };
   const latestNotice=!replayActive&&data?.latest_unconfirmed?(mt5Transport==='sse'?'Latest MT5 bar · close unconfirmed · live stream':mt5Transport==='polling'?'Latest MT5 bar · close unconfirmed · polling fallback':'Latest MT5 bar · close unconfirmed'):'';
-  const resumeReplay=savedReplays.length>0&&<label>Resume saved replay <SelectControl value="" disabled={Boolean(replayBusy)}
+  const resumeReplay=savedReplays.length>0&&<label>Resume saved replay <SelectControl value="" disabled={rangeDirty||Boolean(replayBusy)}
     onChange={event=>{if(event.target.value)void loadReplay('resume',event.target.value);}}>
     <option value="">Choose checkpoint</option>{savedReplays.map(item=><option key={item.id} value={item.id}>
       {new Date(item.updated_at).toLocaleString()} · replay step {item.position+1}
@@ -982,7 +991,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
           }}>{picking?'Cancel level selection':'Select plan levels'}</button>
           {!primaryDecision&&<small id="manual-plan-levels">Enter {decisionSymbol} levels in the trade plan. Chart picking is available on the primary pane.</small>}
           {primaryDecision&&picking&&<span role="status">Click primary price for {['entry','stop','target'][picked.length]}</span>}
-          <button className="small-tool" aria-describedby={primaryDecision?undefined:'manual-plan-levels'} disabled={unverifiedDecision||playbook?.eligible===false||replayArchive&&!chartCapture||!replayActive&&(busy||Boolean(error))} onClick={()=>{closeSurface();onPlan({
+          <button className="small-tool" aria-describedby={primaryDecision?undefined:'manual-plan-levels'} disabled={rangeDirty||replayBusy!==undefined||(!replayActive&&!previewReady)||unverifiedDecision||playbook?.eligible===false||replayArchive&&!chartCapture} onClick={()=>{if(rangeDirty||replayBusy||(!replayActive&&!previewReady))return;closeSurface();onPlan({
             ...(visibleOrigin?{signal_reference:visibleOrigin.signal_reference}:{}),...(playbook?{strategy:'London CISD v1',setup:playbook.note,direction:playbook.side==='bearish'?'SELL' as const:'BUY' as const}:{}),symbol:decisionSymbol as SymbolName,timeframe:decisionFrame,snapshot_id:chartCapture,knowledge_cutoff_utc:decisionCutoff==null?undefined:new Date(decisionCutoff*1000).toISOString(),context:`${decisionFeed?.source??source} · ${decisionFeed?.feed_id??'unverified feed'} · ${decisionFeed?.price_basis??'unverified basis'}`,
             entry:inspectedPane&&inspectedPane.view!=='primary'?'':picked[0]??'',stop:inspectedPane&&inspectedPane.view!=='primary'?'':picked[1]??'',target:inspectedPane&&inspectedPane.view!=='primary'?'':picked[2]??'',
           });}}>Create trade plan</button>
@@ -1065,7 +1074,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
             replayCandleTime={inspectedPane?.view==='primary'||inspectedPane?.view==='comparison'?selectedVisibleTime:undefined}
             onReplayCandleSelect={replayArchive?time=>inspectPlot('primary',time):undefined} timeframe={timeframe} comparison={compare&&comparisonPlotCandles?.length?{symbol:compare,candles:comparisonPlotCandles,precision:precisionFor(compare),placement:displayedPlacement,fixedPlacement:Boolean(frozenPlacement),onPlacementChange:setPlacement,smt:smt.events,smtMode:rules.relationship?'Manual':'Auto',smtWindowOnly:savedSource&&replayActive}:undefined} symbol={symbol} precision={digits} indicators={indicator.chartData} levels={levels} drawings={primaryDrawings}
             {...primaryProps} drawingPrompt={picking?`Select ${['entry','stop','target'][picked.length]}`:primaryProps.drawingPrompt}
-            captureButtonRef={captureButton} onSaveSnapshot={canSaveCapture?saveChartEvidence:undefined} snapshotDisabled={unverifiedDecision} savingSnapshot={currentCapture?.saving??false} snapshotStatus={currentCapture?.status}
+            captureButtonRef={captureButton} onSaveSnapshot={canSaveCapture||rangeDirty?saveChartEvidence:undefined} snapshotDisabled={rangeDirty||unverifiedDecision} savingSnapshot={currentCapture?.saving??false} snapshotStatus={currentCapture?.status}
             onSmtSelect={!replayActive&&onSignal?event=>{
               if(event.event_key)void onSignal({event_key:event.event_key,status:event.status}).catch(reason=>setPollError(reason.message));
             }:undefined}
@@ -1103,7 +1112,10 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
             {!savedSource&&resumeReplay}
             {!savedSource&&resumeFeedback}
             {replayBusy==='quick'&&<span role="status">Loading bar replay…</span>}
-            {replayError?.kind==='quick'&&<span role="alert">{replayError.message}</span>}
+            {replayError?.kind==='quick'&&<span role="alert">{replayError.message}
+              {replayError.recovery&&<> Candles arrived out of order. <button disabled={!canFreeze||!!replayBusy}
+                onClick={()=>void loadReplay('archive',undefined,replayError.recovery)}>Freeze this range</button></>}
+            </span>}
           </div>)}
           <div className="terminal-footer-info">{zone} · {visibleCandles.length} bars · {(replayData??data)?.price_basis||'unverified'}</div>
         </div>
@@ -1124,8 +1136,11 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
             disabled={name==='Replay'&&replayActive} onChange={event=>update(event.target.checked?'on':'off')}/>{name}</label>)}</div>
         </details>}
         {!replayArchive&&range?.coverage_selection&&<p>Coverage chart feed · {range.coverage_selection.feed_id}</p>}
-        {savedSource&&!replayArchive&&<SavedRange range={range} onChange={next=>setRange(next && {...(next.start===range?.start && next.end===range?.end ? range : next),...next,range_domain:"UTC"})}
-          onFreeze={()=>void loadReplay('archive')} freezeBusy={Boolean(replayBusy)} onEdit={invalidateReplayLoad}/>}
+        {savedSource&&restoredBounds&&<span role="status">Restored replay · {restoredRequest.start!=null&&restoredRequest.end!=null
+          ? [new Date(restoredRequest.start*1000).toISOString(),new Date(restoredRequest.end*1000).toISOString()].join(' – ')+(restoredRequest.range_domain?' UTC':' (native labels)')
+          :'recent archive'}</span>}
+        {savedSource&&!replayArchive&&!restoredBounds&&<SavedRange key={JSON.stringify([range?.start,range?.end,restoreSequence])} range={range} onDirty={setDraftDirty} onChange={next=>setRange(next && {...(next.start===range?.start && next.end===range?.end ? range : next),...next,range_domain:"UTC"})}
+          onFreeze={()=>void loadReplay('archive')} freezeBusy={!canFreeze||Boolean(replayBusy)} onEdit={()=>{captureSequence.current++;invalidateReplayLoad()}}/>}
         {!replayActive&&savedSource&&(resumeReplay||replayBusy==='archive'||replayBusy==='resume'||
           replayError?.kind==='archive'||replayError?.kind==='resume')&&<div className="research-controls archive-replay-status">
           {resumeReplay}

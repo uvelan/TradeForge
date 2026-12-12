@@ -44,7 +44,7 @@ export type ReplayViewId = 'primary' | 'comparison' | '2' | '3' | '4';
 export type ReplaySelection = {view: ReplayViewId; time: number};
 export type DecisionReplay = ReplaySelection & {session_id:string;position:number;comparison_placement?:'Overlay'|'New pane'};
 export interface ReplaySession {signal_rules?:import('./smt').SmtRules;id:string;market:CandleResponse;views:Record<string,ReplayPane>;
- request?:{symbol?:string;timeframe?:Timeframe;source?:ChartSource;london_origin?:{session_id:string;signal_reference:SignalReference;cutoff:number};smt_rules?:import('./smt').SmtRules;start?:number|null;end?:number|null;window_bars?:number|null};
+ request?:{range_domain?:"UTC";symbol?:string;timeframe?:Timeframe;source?:ChartSource;london_origin?:{session_id:string;signal_reference:SignalReference;cutoff:number};smt_rules?:import('./smt').SmtRules;start?:number|null;end?:number|null;window_bars?:number|null};
  checkpoint:{position:number;bookmarks:number[];selected?:ReplaySelection|null}|null}
 export interface ReplayViewRequest {view:string;symbol:string;timeframe:Timeframe}
 

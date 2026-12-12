@@ -1,12 +1,12 @@
 import type {BrokerSymbol,CandleRange,ChartSource,Plan,SourceName,SymbolName,Timeframe} from './types';
 
-export class ApiError extends Error {constructor(public status:number,message:string){super(message);this.name='ApiError'}}
+export class ApiError extends Error {constructor(public status:number,message:string,public replayError?:string){super(message);this.name='ApiError'}}
 
 async function request<T>(url:string,options?:RequestInit):Promise<T> {
   let response:Response;
   try {response=await fetch('/research/api'+url,{...options,headers:{...(options?.body instanceof FormData?{}:{'Content-Type':'application/json'}),...options?.headers}})}
   catch {throw new ApiError(0,'Backend unreachable. Start FastAPI on 127.0.0.1:8000.');}
-  if(!response.ok){let message=`Request failed (${response.status})`;try{const body=await response.json();message=typeof body.detail==='string'?body.detail:JSON.stringify(body.detail||body)}catch{}throw new ApiError(response.status,message)}
+  if(!response.ok){let message=`Request failed (${response.status})`;try{const body=await response.json();message=typeof body.detail==='string'?body.detail:JSON.stringify(body.detail||body)}catch{}throw new ApiError(response.status,message,response.headers?.get("X-Replay-Error")??undefined)}
   return response.json() as Promise<T>;
 }
 const post=<T>(url:string,payload:unknown)=>request<T>(url,{method:'POST',body:JSON.stringify(payload)});

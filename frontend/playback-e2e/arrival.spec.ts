@@ -3,10 +3,45 @@ for(const [equal,companion] of [[false,false],[false,true],[true,true]])test('bl
  const api='/research/api';
  const seeded=await (await page.request.post(api+'/test/saved-mt5-fixture?companion='+companion+'&late_ninth=true&equal_receipts='+equal)).json();
  const symbol=seeded.symbol,end=1796819460;
+ let recovered:string|undefined;
+ if(!equal){
+  await page.request.post(api+'/test/saved-mt5-fixture?late_ninth=true&same_day=true');
+  await page.addInitScript(({symbol,companion})=>{
+   for(const [key,value] of Object.entries({page:'terminal',source:'MT5_SAVED',timeframe:'M1',
+    'forex-symbol':symbol,'chart-comparison':companion?'GBPUSD':'none'}))
+    localStorage.setItem('tradeforge.workspace.'+key,value);
+  },{symbol,companion});
+  await page.goto('/');
+  const form=page.getByRole('form',{name:'Saved archive range'});
+  await form.getByLabel('From UTC',{exact:true}).fill('2026-12-09');
+  await form.getByLabel('From time (UTC)').fill('10:20');
+  await form.getByLabel('Until UTC (exclusive)').fill('2026-12-09');
+  await form.getByLabel('Until time (UTC)').fill('10:31');
+  await form.getByText('Load saved range').click();
+  const post=()=>page.waitForResponse(r=>r.url().endsWith('/replay/sessions')&&r.request().method()==='POST');
+  const quick=post();
+  await page.getByRole('button',{name:'Bar replay',exact:true}).click();
+  const rejected=await quick;
+  expect(rejected.status()).toBe(409);
+  expect(rejected.headers()['x-replay-error']).toBe('NON_PREFIX_RECEIPTS');
+  const freeze=post();
+  await page.getByRole('button',{name:'Freeze this range'}).click();
+  const result=await freeze;
+  expect(result.status(),await result.text()).toBe(201);
+  expect(result.request().postDataJSON()).toEqual({...rejected.request().postDataJSON(),window_bars:5000});
+  const session=await result.json();
+  expect(session.market.partitions.map((p:any)=>p.id)).toEqual([seeded.id]);
+  recovered=session.id;
+  const controls=page.getByRole('region',{name:'Historical replay'});
+  await controls.getByRole('slider').press('End');
+  await expect(controls.locator('output')).toContainText('10:31:00.000Z');
+  await controls.getByRole('button',{name:'Save replay position'}).click();
+  await expect(controls.getByText('Replay position saved')).toBeVisible();
+ }
  const r=await page.request.post(api+'/replay/sessions',{data:{symbol,source:'MT5_SAVED',timeframe:'M1',start:end-660,end,window_bars:5000,
   views:companion?[{view:'comparison',symbol:'GBPUSD',timeframe:'M1'}]:[]}});
  expect(r.status(),await r.text()).toBe(201);
- const session=await r.json();
+ const session=recovered?await (await page.request.get(api+'/replay/sessions/'+recovered)).json():await r.json();
  const snap=await page.request.post(api+'/chart-snapshots',{data:{symbol,source:'MT5_SAVED',timeframe:'M1',cutoff:1796812260,
   chart_cutoff_native:end,clock_replay_session_id:session.id,decision_replay:{session_id:session.id,position:9,view:'primary',time:1796819340},
   replay_lanes:companion?['primary','comparison']:['primary'],png:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg=='}});
@@ -25,6 +60,8 @@ for(const [equal,companion] of [[false,false],[false,true],[true,true]])test('bl
   (window as any).workspaceProbe={chart:(factory:Function)=>(...args:unknown[])=>{
    const c=factory(...args);charts.add(c);const remove=c.remove.bind(c);c.remove=()=>{charts.delete(c);return remove()};return c;
   }};
+  (window as any).prices=()=>[...charts].flatMap(c=>c.panes().flatMap((p:any)=>p.getSeries()
+   .filter((s:any)=>s.seriesType()==='Candlestick').map((s:any)=>s.data().map(({time,open,high,low,close}:any)=>({time,open,high,low,close})))));
   (window as any).plotted=()=>[...charts].flatMap(c=>c.panes().flatMap((p:any)=>p.getSeries().filter((s:any)=>s.seriesType()==='Candlestick').map((s:any)=>s.data().map((b:any)=>b.time))));
  });
  await page.goto('/?practice&trade='+id+'&v=1');
@@ -34,6 +71,9 @@ for(const [equal,companion] of [[false,false],[false,true],[true,true]])test('bl
   const cutoff=Date.parse(output.match(/\d{4}-\d{2}-\d{2}T[^ ]+/)![0])/1000;
   const expected=review.prompt.lanes.map((lane:any)=>lane.bars.filter((b:any)=>b.available_at<=cutoff).map((b:any)=>b.time));
   await expect.poll(()=>page.evaluate(()=>(window as any).plotted())).toEqual(expected);
+  const prices=review.prompt.lanes.map((lane:any)=>lane.bars.filter((b:any)=>b.available_at<=cutoff)
+    .map(({time,open,high,low,close}:any)=>({time,open,high,low,close})));
+  await expect.poll(()=>page.evaluate(()=>(window as any).prices())).toEqual(prices);
   const fresh=await (await page.request.get(url)).json();
   expect(fresh.prompt_hash).toBe(review.prompt_hash);
   const steps=await (await page.request.get(api+'/test/review-step-count/'+id)).json();

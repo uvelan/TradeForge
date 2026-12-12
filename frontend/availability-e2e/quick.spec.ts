@@ -152,6 +152,36 @@ for(const example of selections)test('UTC range '+example.name,async({page})=>{
  await range.getByLabel('From time (UTC)',{exact:true}).fill('10:20');
  await range.getByLabel('Until UTC (exclusive)',{exact:true}).fill(day);
  await range.getByLabel('Until time (UTC)',{exact:true}).fill(limited?'10:30':'10:31');
+ const barReplay=page.getByRole('button',{name:'Bar replay',exact:true});
+ await expect(barReplay).toBeDisabled();
+ if(!switching&&!early&&!decoy){
+  const until=range.getByLabel('Until time (UTC)',{exact:true});
+  await until.fill(limited?'10:31':'10:30');
+  const previous=page.waitForResponse(r=>r.url().includes('/market/candles?')&&r.url().includes('end='+(start+(limited?660:600))));
+  await range.getByText('Load saved range').click();
+  await previous;
+  if(!limited){
+   const missing=page.waitForResponse(r=>r.url().includes('/market/candles?')&&r.url().includes('end='+(start-3600+600)));
+   await range.getByLabel('From time (UTC)',{exact:true}).fill('09:20');
+   await until.fill('09:30');
+   await range.getByText('Load saved range').click();
+   expect((await missing).status()).toBe(404);
+   await expect(barReplay).toBeDisabled();
+   await range.getByLabel('From time (UTC)',{exact:true}).fill('10:20');
+  }
+  if(limited){
+   await range.getByText('Use recent archive').click();
+   for(const field of await range.locator('input').all())await expect(field).toHaveValue('');
+   await range.getByLabel('From UTC',{exact:true}).fill(day);
+   await range.getByLabel('From time (UTC)',{exact:true}).fill('10:20');
+   await range.getByLabel('Until UTC (exclusive)',{exact:true}).fill(day);
+  }
+  await until.fill('09:30');
+  await expect(barReplay).toBeDisabled();
+  await expect(range.getByText('Load saved range')).toBeDisabled();
+  await until.fill(limited?'10:30':'10:31');
+  await expect(barReplay).toBeDisabled();
+ }
  const delayed=example.name==='switch winter decoy quick';
  let release=()=>{};
  const gate=new Promise<void>(resolve=>{release=resolve});
@@ -182,6 +212,11 @@ for(const example of selections)test('UTC range '+example.name,async({page})=>{
  expect((await loaded.json()).partitions).toEqual([{id:seed.id,sha256:seed.sha256}]);
  const plotted=()=>page.evaluate(()=>(window as any).plotted());
  await expect.poll(plotted).toContainEqual(expected);
+ const until=range.getByLabel('Until time (UTC)',{exact:true});
+ await until.fill(limited?'10:31':'10:30');
+ await expect(page.getByRole('button',{name:'Bar replay',exact:true})).toBeDisabled();
+ await expect(range.getByText('Freeze range for replay')).toBeDisabled();
+ await until.fill(limited?'10:30':'10:31');
  const creating=page.waitForResponse(r=>r.url().endsWith('/replay/sessions')&&r.request().method()==='POST');
  await page.getByRole('button',{name:action==='freeze'?'Freeze range for replay':'Bar replay',exact:true}).click();
  const created=await creating;
@@ -192,6 +227,11 @@ for(const example of selections)test('UTC range '+example.name,async({page})=>{
  await expect(replay.locator('output')).toContainText(displayed);
  await expect.poll(plotted).toContainEqual(expected);
  expect(session.market.partitions).toEqual([{id:seed.id,sha256:seed.sha256}]);
+ if(action==='quick'){
+  await until.fill('10:25');
+  await expect(page.getByRole('button',{name:'Save chart evidence',exact:true})).toBeDisabled();
+  await until.fill(limited?'10:30':'10:31');
+ }
  const last=(session.market.replay_cutoffs??session.market.candles).length-1;
  await replay.getByRole('button',{name:'Save replay position'}).click();
  await expect(replay.getByText('Replay position saved')).toBeVisible();
