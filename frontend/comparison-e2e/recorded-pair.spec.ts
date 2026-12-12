@@ -3,6 +3,7 @@ import {writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
 import {expect,test} from '@playwright/test';
+import {openInspector} from '../e2e/inspector';
 import {installProbe} from '../e2e/workspace-probe';
 
 type SymbolName='EURUSD'|'GBPUSD';
@@ -37,11 +38,19 @@ test('verified local M5 comparison follows the selected instruments and frozen c
   await page.setViewportSize({width:1536,height:900});
   const click=(name:string)=>page.getByRole('button',{name,exact:true}).click();
   const compare=page.getByRole('combobox',{name:'SMT comparison'});
+  async function selectPeer(symbol:SymbolName|'none'){
+    await openInspector(page,'Evidence');
+    await compare.selectOption(symbol);
+    await expect(compare).toHaveValue(symbol);
+    await click('Close Evidence settings');
+  }
   const read=()=>page.evaluate(()=>window.workspaceProbe.comparisonSeries());
   async function pair(a:SymbolName,b:SymbolName,cutoff=Infinity){
     await expect.poll(async()=>(await read()).map(series=>series.data.map(ohlc))).toEqual(
       [a,b].map(symbol=>refs[symbol].bars.filter(bar=>bar.time+300<=cutoff)));
+    await openInspector(page,'Evidence');
     await expect(compare).toHaveValue(b);
+    await click('Close Evidence settings');
     const series=await read();expect(series[1].title).toBe(b);
   }
   const legend=page.getByLabel('Chart data',{exact:true});
@@ -79,26 +88,26 @@ test('verified local M5 comparison follows the selected instruments and frozen c
   }
   await page.goto('/');
   const primary=nextArchive('EURUSD');await click('Market Terminal');await checkLoad(primary,'EURUSD');
-  const comparison=nextArchive('GBPUSD');await compare.selectOption('GBPUSD');await checkLoad(comparison,'GBPUSD');await pair('EURUSD','GBPUSD');await inspect('EURUSD','GBPUSD');
+  const comparison=nextArchive('GBPUSD');await selectPeer('GBPUSD');await checkLoad(comparison,'GBPUSD');await pair('EURUSD','GBPUSD');await inspect('EURUSD','GBPUSD');
   await page.getByLabel('Comparison placement',{exact:true}).selectOption('New pane');
   await pair('EURUSD','GBPUSD');await inspect('EURUSD','GBPUSD');
   await page.locator('.market-watchlist button').filter({hasText:'GBPUSD'}).click();
-  await compare.selectOption('EURUSD');await pair('GBPUSD','EURUSD');await inspect('GBPUSD','EURUSD');
+  await selectPeer('EURUSD');await pair('GBPUSD','EURUSD');await inspect('GBPUSD','EURUSD');
   await click('Trade Planner');await click('Market Terminal');await pair('GBPUSD','EURUSD');
 
   const save=page.getByRole('button',{name:'Save chart evidence'});
   const held=Promise.withResolvers<void>(), release=Promise.withResolvers<void>(), delivered=Promise.withResolvers<void>();
-  await compare.selectOption('none');
+  await selectPeer('none');
   await page.route('**/research/api/market/candles?*',async route=>{
     const q=new URL(route.request().url()).searchParams;
     if(q.get('symbol')!=='EURUSD'||q.get('source')!==source)return route.continue();
     const response=await route.fetch();expect(response.ok()).toBe(true);
     held.resolve();await release.promise;await route.fulfill({response});delivered.resolve();
   },{times:1});
-  await compare.selectOption('EURUSD');await held.promise;
+  await selectPeer('EURUSD');await held.promise;
   await expect(save).toHaveCount(0);
   await page.locator('.market-watchlist button').filter({hasText:'EURUSD'}).click();
-  await compare.selectOption('GBPUSD');await pair('EURUSD','GBPUSD');
+  await selectPeer('GBPUSD');await pair('EURUSD','GBPUSD');
   const savedNow=page.waitForResponse(r=>r.url().endsWith('/chart-snapshots')&&r.request().method()==='POST');
   await save.click();
   const before=await savedNow;expect(before.status()).toBe(201);
@@ -116,7 +125,7 @@ test('verified local M5 comparison follows the selected instruments and frozen c
     if(receipts.length){
       await click('Market Terminal');
       await page.locator('.market-watchlist button').filter({hasText:primarySymbol}).click();
-      await compare.selectOption(peerSymbol);await pair(primarySymbol,peerSymbol);
+      await selectPeer(peerSymbol);await pair(primarySymbol,peerSymbol);
     }
     await click('Bar replay');
     const replay=page.getByLabel('Historical replay');
@@ -155,8 +164,7 @@ test('verified local M5 comparison follows the selected instruments and frozen c
     await route.fulfill({response:await route.fetch()});
   },{times:1});
   const pendingSave=page.waitForResponse(r=>r.url().endsWith('/chart-snapshots')&&r.request().method()==='POST');
-  await save.click();await submitted.promise;await compare.selectOption('none');
-  await expect(compare).toHaveValue('none');
+  await save.click();await submitted.promise;await selectPeer('none');
   await expect.poll(async()=>(await read()).map(series=>series.data.map(ohlc))).toEqual([refs.GBPUSD.bars]);
   finish.resolve();
   const response=await pendingSave;expect(response.status()).toBe(201);

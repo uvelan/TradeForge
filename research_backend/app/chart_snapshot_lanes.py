@@ -50,11 +50,25 @@ def selected_receipt(bar, timeframe, cutoff=None):
     return receipt
 
 
+def _chart_values(bar):
+    """Project a pinned row exactly as ChartBar does when a snapshot is saved."""
+    try:
+        values = ChartBar.model_validate(bar, strict=True).model_dump()
+    except ValueError as exc:
+        raise HTTPException(409, "Invalid archived chart values") from exc
+    if any(bar[key] != value for key, value in values.items()):
+        raise HTTPException(409, "Archived chart values lose precision")
+    return values
+
+
 def record_selected(selected, bar):
     """Check complete archived rows, including receipt and finality, before OHLC projection."""
     prior = selected.setdefault(bar["time"], bar)
-    if not same_archived_candle(prior, bar):
-        raise HTTPException(409, "Conflicting selected chart bars")
+    if prior is not bar:
+        # The retained row is projected below. Validate discarded duplicates too.
+        _chart_values(bar)
+        if not same_archived_candle(prior, bar):
+            raise HTTPException(409, "Conflicting selected chart bars")
 
 
 def verified_lanes(db, request, signal=None):
@@ -104,7 +118,7 @@ def verified_lanes(db, request, signal=None):
             except (OSError, ValueError, RuntimeError) as exc:
                 raise HTTPException(409, f"{lane.role} partition {part.id}: {exc}") from exc
         plotted = [bar.model_dump() for bar in lane.bars]
-        archived = [{key:observed[t][key] for key in ChartBar.model_fields} for t in times if t in observed]
+        archived = [_chart_values(observed[t]) for t in times if t in observed]
         if archived != plotted:
             raise HTTPException(409, f"{lane.role} plotted OHLC differs from pinned archive")
         result.append({**lane.model_dump(exclude={"bars"}), "bar_times":times, "last_bar":plotted[-1],
@@ -157,7 +171,7 @@ def reconstruct_lane(db, lane, *, provider=None, cutoff=None):
         except (ValueError,OSError,RuntimeError) as exc:
             raise HTTPException(409, "Original chart partition cannot be reconstructed") from exc
     bars = [selected[t] for t in wanted if t in selected]
-    values = [{k:b[k] for k in ("time","open","high","low","close")} for b in bars]
+    values = [_chart_values(bar) for bar in bars]
     digest = sha256(json.dumps(values,sort_keys=True,separators=(",",":")).encode()).hexdigest()
     if set(selected)!=wanted_set or digest!=lane.get("ohlc_sha256"):
         raise HTTPException(409, "Original chart selection is incomplete or its OHLC digest differs")
