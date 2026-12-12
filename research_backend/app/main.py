@@ -651,7 +651,7 @@ def captured_replay(request:ReplayRequest,symbol:str,timeframe:str,cutoff:int,ca
         if request.range_domain != "UTC":
             start = start//step*step
             end = (end+step-1)//step*step
-        if request.source != "MT5_SAVED":
+        if request.source != "MT5_SAVED" and request.range_domain != "UTC":
             end = min(end, cutoff//step*step)
         if end <= start:
             raise HTTPException(422,"No completed window for this replay timeframe")

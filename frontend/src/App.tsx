@@ -305,7 +305,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     if(!savedSource)return undefined;
     if(selectedRange?.coverage_selection && (source!=='DUKASCOPY_SAVED'||forexSymbol!=='EURUSD'||
         timeframe!=='M5'||comparisonSymbol!=='GBPUSD')){
-      return {start:selectedRange.start,end:selectedRange.end};
+      return {start:selectedRange.start,end:selectedRange.end,range_domain:"UTC" as const};
     }
     return selectedRange;
   },[savedSource,selectedRange,source,forexSymbol,timeframe,comparisonSymbol]);
@@ -1124,7 +1124,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
             disabled={name==='Replay'&&replayActive} onChange={event=>update(event.target.checked?'on':'off')}/>{name}</label>)}</div>
         </details>}
         {!replayArchive&&range?.coverage_selection&&<p>Coverage chart feed · {range.coverage_selection.feed_id}</p>}
-        {savedSource&&!replayArchive&&<SavedRange range={range} onChange={next=>setRange(next && source==="MT5_SAVED" ? {...next,range_domain:"UTC"} : next && next.start===range?.start && next.end===range?.end ? range : next)}
+        {savedSource&&!replayArchive&&<SavedRange range={range} onChange={next=>setRange(next && {...(next.start===range?.start && next.end===range?.end ? range : next),...next,range_domain:"UTC"})}
           onFreeze={()=>void loadReplay('archive')} freezeBusy={Boolean(replayBusy)} onEdit={invalidateReplayLoad}/>}
         {!replayActive&&savedSource&&(resumeReplay||replayBusy==='archive'||replayBusy==='resume'||
           replayError?.kind==='archive'||replayError?.kind==='resume')&&<div className="research-controls archive-replay-status">

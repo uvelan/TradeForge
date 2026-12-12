@@ -73,7 +73,7 @@ def saved_mt5_fixture(kind: str = "winter", companion: bool = False, delayed: bo
         write_partition("MT5",feed,symbol,"candles","M1","BID",earlier)
     if utc_native:
         bars = [dict(b,time=b["time"]-offset,available_at=b["available_at"]-offset) for b in bars]
-        feed = "utc-control"
+        feed = "dukascopy-bi5-v2"
     return write_partition("DUKASCOPY" if utc_native else "MT5",feed,symbol,"candles","M1",event["provenance"]["primary"]["price_basis"],
                            bars) | {"feed_id":feed,"bars":bars}
 

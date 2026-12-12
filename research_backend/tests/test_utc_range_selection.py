@@ -94,3 +94,30 @@ def test_operator_utc_quick_keeps_request_end_when_capture_is_later(client,monke
         r=client.post(URL,json=dict(symbol="EURUSD",source="MT5_SAVED",timeframe="M1",start=start,end=end,range_domain="UTC"))
         assert r.status_code==201,r.text
         assert [b["time"] for b in r.json()["market"]["candles"]]==[b["time"] for b in bars[:count]]
+
+
+@pytest.mark.parametrize("provider,offset",[("MT5",7200),("DUKASCOPY",0)])
+@pytest.mark.parametrize("start,end,now,prices",[
+    (0,600,4200,[16]), (0,660,4200,[16,17]), (0,720,4200,[16,17]),
+    (0,900,4200,[16,17,18]), (0,900,659,[16]), (0,900,660,[16,17]),
+    (60,660,4200,[17]), (0,240,4200,[]), (600,900,500,[])])
+def test_exact_m5_deadline(client,monkeypatch,provider,offset,start,end,now,prices):
+    origin=CLOSE-600
+    for mod in (main,saved_history):
+        monkeypatch.setattr(mod,"datetime",clock(origin+now))
+    bars=[dict(time=origin+offset+i*300,open=16+i,high=17+i,low=15+i,close=16+i,
+               available_at=origin+offset+t) for i,t in enumerate([300,660,900])]
+    pin=storage.write_partition(provider,FEED if offset else "dukascopy-bi5-v2","EURUSD","candles","M5","BID",bars)
+    params=dict(symbol="EURUSD",source=provider+"_SAVED",timeframe="M5",range_domain="UTC",start=origin+start,end=origin+end)
+    responses=[client.get("/api/market/candles",params=params),client.post(URL,json=params),client.post(URL,json=params|dict(window_bars=5000))]
+    for r in responses:
+        if not prices:
+            assert r.status_code in (404,409,422)
+            continue
+        assert r.is_success,r.text
+        pane=r.json().get("market",r.json())
+        assert pane["partitions"][0]["id"]==pin["id"]
+        assert [b["open"] for b in pane["candles"]]==prices
+        for b in pane["candles"]:
+            expected=bars[int(b["open"])-16]
+            assert all(b[k]==v for k,v in expected.items())

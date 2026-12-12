@@ -106,6 +106,14 @@ async function savePlan(page:import('@playwright/test').Page){
 }
 
 const selections=[
+ ...['quick','freeze'].flatMap(action=>[
+  {name:'switch winter '+action,kind:'winter',action,switching:true},
+  {name:'switch winter decoy '+action,kind:'winter',action,switching:true,decoy:true},
+  {name:'switch summer '+action,kind:'summer',action,switching:true,decoy:true},
+  {name:'reverse '+action,kind:'winter',action,switching:true,duka:true},
+  {name:'limited Dukascopy '+action,kind:'winter',action,duka:true,limited:true},
+  {name:'full Dukascopy '+action,kind:'winter',action,duka:true},
+ ]),
  {name:'winter single',kind:'winter',action:'freeze'},
  {name:'winter decoy',kind:'winter',action:'freeze',decoy:true},
  {name:'winter bounded quick before receipt',kind:'winter',action:'quick',decoy:true,early:true},
@@ -114,16 +122,17 @@ const selections=[
  {name:'Dukascopy UTC',kind:'winter',action:'freeze',duka:true},
 ];
 for(const example of selections)test('UTC range '+example.name,async({page})=>{
- const {kind,action,decoy,early,duka}=example;
+ const {kind,action,decoy,early,duka,limited,switching}=example;
  const api='/research/api';
  const source=duka?'DUKASCOPY_SAVED':'MT5_SAVED',symbol=kind==='summer'?'GBPUSD':'EURUSD';
  const day=kind==='summer'?'2026-06-11':'2026-12-09';
- const start=Date.parse(day+'T10:20:00Z')/1000,end=start+660;
+ const start=Date.parse(day+'T10:20:00Z')/1000,end=start+(limited?600:660);
  const seed=await (await page.request.post(api+'/test/saved-mt5-fixture?'+new URLSearchParams({
   kind,delayed:'true',same_day:'true',decoy:String(!!decoy),before_receipt:String(!!early),utc_native:String(!!duka)
  }))).json();
- const expected=seed.bars.slice(0,early?9:10).map(({time,open,high,low,close}:any)=>({time,open,high,low,close}));
- const utcCutoff=early?start+540:end;
+ if(switching)await page.request.post(api+'/test/saved-mt5-fixture?delayed=true&same_day=true&kind='+kind+'&utc_native='+!duka);
+ const expected=seed.bars.slice(0,early||limited?9:10).map(({time,open,high,low,close}:any)=>({time,open,high,low,close}));
+ const utcCutoff=early||(limited&&action==='quick')?start+540:end;
  const displayed=new Date(utcCutoff*1000).toISOString();
  await page.addInitScript(({source,symbol})=>{
   for(const [k,v] of Object.entries({page:'terminal',source,timeframe:'M1','forex-symbol':symbol,'chart-comparison':'none'}))
@@ -136,16 +145,39 @@ for(const example of selections)test('UTC range '+example.name,async({page})=>{
   (window as any).plotted=()=>[...charts].flatMap(c=>c.panes().flatMap((p:any)=>p.getSeries()
    .filter((series:any)=>series.seriesType()==='Candlestick').map((series:any)=>series.data()
    .map(({time,open,high,low,close}:any)=>({time,open,high,low,close})))));
- },{source,symbol});
+ },{source:switching?(duka?'MT5_SAVED':'DUKASCOPY_SAVED'):source,symbol});
  await page.goto('/');
  const range=page.getByRole('form',{name:'Saved archive range'});
  await range.getByLabel('From UTC',{exact:true}).fill(day);
  await range.getByLabel('From time (UTC)',{exact:true}).fill('10:20');
  await range.getByLabel('Until UTC (exclusive)',{exact:true}).fill(day);
- await range.getByLabel('Until time (UTC)',{exact:true}).fill('10:31');
+ await range.getByLabel('Until time (UTC)',{exact:true}).fill(limited?'10:30':'10:31');
+ const delayed=example.name==='switch winter decoy quick';
+ let release=()=>{};
+ const gate=new Promise<void>(resolve=>{release=resolve});
+ let signalReady=()=>{};
+ const ready=new Promise<void>(resolve=>{signalReady=resolve});
+ if(delayed)await page.route('**/market/candles?*',async route=>{
+  const params=new URL(route.request().url()).searchParams;
+  if(params.get('source')!=='DUKASCOPY_SAVED'||!params.has('start'))return route.continue();
+  const response=await route.fetch();
+  signalReady();
+  await gate;
+  await route.fulfill({response});
+ });
  const loading=page.waitForResponse(r=>r.url().includes('/market/candles?')&&r.url().includes('start='+start)&&r.url().includes('end='+end));
  await range.getByRole('button',{name:'Load saved range'}).click();
- const loaded=await loading;
+ if(delayed)await ready;
+ let loaded=delayed?undefined:await loading;
+ if(switching){
+  const changed=page.waitForResponse(r=>r.url().includes('/market/candles?')&&r.url().includes('source='+source)&&r.url().includes('start='+start));
+  await page.getByLabel('Market data source',{exact:true}).selectOption(source);
+  loaded=await changed;
+  release();
+  await loading;
+ }
+ if(!loaded)throw Error('Missing selected market response');
+ expect(new URL(loaded.url()).searchParams.get('range_domain')).toBe('UTC');
  expect(loaded.status(),await loaded.text()).toBe(200);
  expect((await loaded.json()).partitions).toEqual([{id:seed.id,sha256:seed.sha256}]);
  const plotted=()=>page.evaluate(()=>(window as any).plotted());
@@ -154,12 +186,18 @@ for(const example of selections)test('UTC range '+example.name,async({page})=>{
  await page.getByRole('button',{name:action==='freeze'?'Freeze range for replay':'Bar replay',exact:true}).click();
  const created=await creating;
  expect(created.status(),await created.text()).toBe(201);
- expect(created.request().postDataJSON()).toMatchObject({start,end});
+ expect(created.request().postDataJSON()).toMatchObject({start,end,range_domain:'UTC'});
  const session=await created.json(), replay=page.getByRole('region',{name:'Historical replay'});
  await replay.getByRole('slider').press('End');
  await expect(replay.locator('output')).toContainText(displayed);
  await expect.poll(plotted).toContainEqual(expected);
  expect(session.market.partitions).toEqual([{id:seed.id,sha256:seed.sha256}]);
+ const last=(session.market.replay_cutoffs??session.market.candles).length-1;
+ await replay.getByRole('button',{name:'Save replay position'}).click();
+ await expect(replay.getByText('Replay position saved')).toBeVisible();
+ const restored=await (await page.request.get(api+'/replay/sessions/'+session.id)).json();
+ expect(restored.checkpoint.position).toBe(last);
+ expect(restored.market.candles.map((b:any)=>b.session_utc_open??b.time)).toEqual(expected.map((_:any,i:number)=>start+i*60));
  const saving=page.waitForResponse(r=>r.url().endsWith('/chart-snapshots')&&r.request().method()==='POST');
  await page.getByRole('button',{name:'Save chart evidence',exact:true}).click();
  const response=await saving;
@@ -177,5 +215,5 @@ for(const example of selections)test('UTC range '+example.name,async({page})=>{
  await page.goto('/?practice&trade='+saved.id+'&v=1');
  await expect.poll(plotted).toContainEqual(expected);
  console.log('FORM_UTC',JSON.stringify({example,start,end,load:loaded.url(),request:created.request().postDataJSON(),status:[loaded.status(),created.status(),response.status()],
-  native:session.market.coverage,partition:session.market.partitions,displayed,plotted:expected,snapshot,plan:reopened,manifest:zip,review}));
+  checkpoint:last,native:session.market.coverage,partition:session.market.partitions,displayed,plotted:expected,snapshot,plan:reopened,manifest:zip,review}));
 });

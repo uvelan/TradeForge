@@ -6,7 +6,7 @@ from itertools import groupby
 import re
 
 from .mt5_session_clock import SESSION_ZONES, broker_wall_label, received_by, wall_label_utc
-from .indicator_coverage import replay_availability
+from .indicator_coverage import closed_candle_receipt, replay_availability
 from .db import rows
 from .storage import iter_complete_partition, read_partition, read_partition_tail
 
@@ -79,6 +79,7 @@ def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int
         start, end, feed = mt5_native_range(query, symbol, timeframe, start, end)
         feed_filter = "AND feed_id=?"
         args.append(feed)
+    requested_end = end
     if range_domain == "UTC":
         # Only fully contained candle slots can contribute to an operator-selected interval.
         start, end = (start+step-1)//step*step, end//step*step
@@ -97,7 +98,7 @@ def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int
     feed = partitions[0]["feed_id"]
     capture_end = broker_wall_label(now, feed) if provider == "MT5" else now
     # Native range clients select opens and can inspect later receipts through capture.
-    receipt_limit = min(end, capture_end) if range_domain == "UTC" else capture_end
+    receipt_limit = min(requested_end, capture_end) if range_domain == "UTC" else capture_end
     if clip:
         end = min(end, capture_end // step * step)
         if start >= end:
@@ -118,7 +119,7 @@ def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int
             timestamp = bar["time"]
             if not start <= timestamp < end:
                 continue
-            available = replay_availability(bar, step)
+            available = closed_candle_receipt(bar, step) if range_domain == "UTC" else replay_availability(bar, step)
             if type(available) is not int:
                 raise ValueError("Invalid saved candle receipt timestamp")
             observed = received_by(available, now, feed) if provider == "MT5" else available <= now
