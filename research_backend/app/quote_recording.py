@@ -10,16 +10,17 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
-from . import db, recording_source
+from . import db, recording_source, recording_worker, tick_capture
+from .recording_lease import LEASE_MS, write_batch, expire as _expire, publish, snapshot
 from .arrival_capture import CaptureClock, CaptureConfig
 
 router = APIRouter(prefix="/api/market/recordings")
-LEASE_MS = 45_000
 MAX_OUTAGES = 3
 log = logging.getLogger(__name__)
 
 
 class RecordingConfig(BaseModel, extra="forbid", strict=True):
+    mode: Literal["SAMPLES", "TICKS"] = "SAMPLES"
     symbols: list[str] = Field(min_length=1, max_length=8)
     interval_seconds: Literal[1, 2, 5, 10] = 1
     minutes: int = Field(default=30, ge=1, le=480)
@@ -41,14 +42,7 @@ def now_ms():
     return time_ns() // 1_000_000
 
 
-def _expire(conn, now):
-    # Never claim the time after a crash as observed coverage.
-    conn.execute("""UPDATE quote_recordings SET state='INTERRUPTED', reason='LEASE_EXPIRED',
-                    ended_ms=heartbeat_ms WHERE state='RUNNING' AND heartbeat_ms<=?""",
-                 (now - LEASE_MS,))
-
-
-def claim(config):
+def claim(config, parent=None):
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
         now = now_ms()
@@ -56,10 +50,19 @@ def claim(config):
         if conn.execute("SELECT 1 FROM quote_recordings WHERE state='RUNNING'").fetchone():
             raise HTTPException(409, "A quote recording is already running")
         key = uuid4().hex
+        if parent:
+            source, until = tick_capture.recovery_source(conn, parent, now)
+            symbols, interval, feed = source["symbols"], source["interval_seconds"], source["feed_id"]
+            start = source["cursor_ms"]
+        else:
+            symbols, interval, feed = json.dumps(config.symbols), config.interval_seconds, None
+            start, until = now, now+config.minutes*60_000
         conn.execute("""INSERT INTO quote_recordings
-            (id,symbols,interval_seconds,started_ms,deadline_ms,heartbeat_ms,state)
-            VALUES(?,?,?,?,?,?,'RUNNING')""",
-            (key, json.dumps(config.symbols), config.interval_seconds, now, now+config.minutes*60_000, now))
+            (id,symbols,interval_seconds,started_ms,deadline_ms,heartbeat_ms,state,feed_id)
+            VALUES(?,?,?,?,?,?,'RUNNING',?)""", (key,symbols,interval,now,until,now,feed))
+        if parent or config.mode == "TICKS":
+            conn.execute("""INSERT INTO tick_runs(recording_id,parent_id,from_ms,until_ms,cursor_ms)
+                            VALUES(?,?,?,?,?)""", (key,parent,start,until,start))
     return key
 
 
@@ -76,7 +79,7 @@ def finish(key, state, reason=None):
         _finish(conn, key, state, reason, now)
 
 
-def append_batch(key, feed, batch, missed, exhausted):
+def append_batch(key, feed, batch, missed, exhausted, *, cancelled=None):
     """Fence late reads from a stopped, expired or replaced worker in the write transaction."""
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
@@ -96,16 +99,17 @@ def append_batch(key, feed, batch, missed, exhausted):
         missing = sum(item["quality"] == "UNAVAILABLE" for item in batch)
         if missing != len(batch) and not feed:
             raise ValueError("Missing quote identity")
+        conn.execute("SAVEPOINT publication")
         conn.executemany("""INSERT INTO quote_samples
              (recording_id,sequence,symbol,received_utc_ms,broker_ms,market_utc_ms,bid,ask,quality)
              VALUES(:key,:seq,:symbol,:received_utc_ms,:broker_ms,:market_utc_ms,:bid,:ask,:quality)""",
              (dict(item, key=key, seq=row["samples"] + i) for i, item in enumerate(batch, 1)))
-        conn.execute("""UPDATE quote_recordings SET heartbeat_ms=?, feed_id=COALESCE(feed_id,?),
+        conn.execute("""UPDATE quote_recordings SET heartbeat_ms=max(heartbeat_ms,?), feed_id=COALESCE(feed_id,?),
                         samples=samples+?, unavailable=unavailable+?, missed_polls=missed_polls+? WHERE id=?""",
                      (now, feed, len(batch), missing, missed, key))
         if exhausted:
             _finish(conn, key, "FAILED", "NO_QUOTES", now)
-        return not exhausted
+        return publish(conn, row['heartbeat_ms'], now, now_ms(), cancelled) and not exhausted
 
 
 class QuoteRecorder:
@@ -113,8 +117,11 @@ class QuoteRecorder:
         self.tasks = {}
         self.closing = False
 
-    async def start(self, config):
-        key = await asyncio.to_thread(claim, config)
+    async def start(self, config, parent=None):
+        key = await asyncio.to_thread(claim, config, parent)
+        if parent:
+            info = await asyncio.to_thread(detail, key)
+            config = RecordingConfig(mode="TICKS", symbols=info["symbols"], interval_seconds=info["interval_seconds"])
         if self.closing:
             await asyncio.to_thread(finish, key, "INTERRUPTED", "SHUTDOWN")
             raise HTTPException(503, "API shutting down")
@@ -124,11 +131,11 @@ class QuoteRecorder:
         return key
 
     async def stop(self, key):
-        await asyncio.to_thread(finish, key, "STOPPED")
         task = self.tasks.get(key)
         if task:
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
+        await asyncio.to_thread(finish, key, "STOPPED")
 
     async def shutdown(self):
         self.closing = True
@@ -144,6 +151,9 @@ class QuoteRecorder:
         due = loop.time()
         outages = missed = 0
         try:
+            if config.mode == "TICKS":
+                await tick_capture.run(key, config.interval_seconds)
+                return
             end = due + config.minutes * 60
             while True:
                 clock.sample()
@@ -151,8 +161,7 @@ class QuoteRecorder:
                     await asyncio.to_thread(finish, key, "COMPLETE")
                     return
                 try:
-                    feed, batch = await asyncio.wait_for(
-                        asyncio.to_thread(recording_source.read_quotes, config.symbols), timeout=12)
+                    feed, batch = await recording_worker.request(key, "samples", config.symbols)
                 except recording_source.FeedChanged:
                     await asyncio.to_thread(finish, key, "FAILED", "FEED_CHANGED")
                     return
@@ -163,7 +172,7 @@ class QuoteRecorder:
                     batch = [recording_source.unavailable(symbol) for symbol in config.symbols]
                 clock.sample()
                 outages = outages + 1 if all(b["quality"] == "UNAVAILABLE" for b in batch) else 0
-                if not await asyncio.to_thread(append_batch, key, feed, batch, missed, outages >= MAX_OUTAGES):
+                if not await write_batch(append_batch, key, feed, batch, missed, outages >= MAX_OUTAGES):
                     return
                 due += config.interval_seconds
                 lag = loop.time() - due
@@ -181,18 +190,17 @@ class QuoteRecorder:
 def _summary(row):
     item = dict(row)
     item["symbols"] = json.loads(item["symbols"])
-    if item["state"] == "RUNNING" and item["heartbeat_ms"] <= now_ms() - LEASE_MS:
-        item.update(state="INTERRUPTED", reason="LEASE_EXPIRED", ended_ms=item["heartbeat_ms"])
     return item
 
 
 def detail(key):
-    with db.transaction() as conn:
-        conn.execute("BEGIN")
+    with snapshot(now_ms) as conn:
         row = conn.execute("SELECT * FROM quote_recordings WHERE id=?", (key,)).fetchone()
         if row is None:
             raise HTTPException(404, "Unknown recording")
         info = _summary(row)
+        if tick_capture.attach(conn, info):
+            return info
         latest = conn.execute("""SELECT * FROM quote_samples WHERE recording_id=?
                                  ORDER BY sequence DESC LIMIT ?""", (key, len(info["symbols"]))).fetchall()
         return dict(info, latest=[dict(r) for r in reversed(latest)])
@@ -207,8 +215,12 @@ async def start_recording(config: RecordingConfig, request: Request):
 @router.get("")
 def recordings(before: int | None = Query(None, ge=1, le=2**63-1)):
     clause = "WHERE rowid<?" if before else ""
-    rows = db.rows(f"SELECT rowid AS cursor,* FROM quote_recordings {clause} ORDER BY rowid DESC LIMIT 21",
-                   (before,) if before else ())
+    with snapshot(now_ms) as conn:
+        rows = conn.execute(f"""SELECT rowid AS cursor,*,
+                   CASE WHEN EXISTS(SELECT 1 FROM tick_runs WHERE recording_id=quote_recordings.id)
+                        THEN 'TICKS' ELSE 'SAMPLES' END AS mode
+                   FROM quote_recordings {clause} ORDER BY rowid DESC LIMIT 21""",
+                   (before,) if before else ()).fetchall()
     return dict(items=[_summary(row) for row in rows[:20]], next_cursor=rows[19]["cursor"] if len(rows)>20 else None)
 
 
@@ -230,9 +242,46 @@ def sample_page(key, after, through, limit):
 
 @router.get("/{key}/samples")
 def samples(key: str, after: int = Query(0, ge=0, le=2**63-1), limit: int = Query(250, ge=1, le=1000)):
-    total = detail(key)["samples"]
+    info = detail(key)
+    if "ticks" in info:
+        raise HTTPException(409, "Use the tick history endpoint")
+    total = info["samples"]
     page = sample_page(key, after, total, limit)
     return dict(items=page, through=total, next_cursor=page[-1]["sequence"] if page and page[-1]["sequence"]<total else None)
+
+
+@router.post("/{key}/recover", status_code=201)
+async def recover(key: str, request: Request):
+    child = await request.app.state.quote_recorder.start(None, parent=key)
+    return await asyncio.to_thread(detail, child)
+
+
+def tick_page(key, after, through, limit):
+    return db.rows("""SELECT * FROM recorded_ticks WHERE recording_id=? AND sequence>? AND sequence<=?
+                      ORDER BY sequence LIMIT ?""", (key, after, through, limit))
+
+
+@router.get("/{key}/ticks")
+@router.get("/{key}/windows")
+def tick_history(request: Request, key: str, after: int = Query(0, ge=0, le=2**63-1),
+                 limit: int = Query(250, ge=1, le=1000)):
+    info = detail(key)
+    if "ticks" not in info:
+        raise HTTPException(409, "This recording contains sampled quotes")
+    if request.url.path.endswith("/windows"):
+        through = info["ticks"]["attempts"]
+        page = db.rows("""SELECT * FROM tick_windows LEFT JOIN tick_window_audit
+                          USING(recording_id,attempt) WHERE recording_id=? AND attempt>? AND attempt<=?
+                          ORDER BY attempt LIMIT ?""", (key, after, through, limit))
+        for row in page:
+            row["empty_symbols"] = json.loads(row["empty_symbols"])
+        field = "attempt"
+    else:
+        through = info["samples"]
+        page = tick_page(key, after, through, limit)
+        field = "sequence"
+    cursor = page[-1][field] if page else through
+    return dict(items=page, through=through, next_cursor=cursor if cursor < through else None)
 
 
 @router.get("/{key}/download")
@@ -241,12 +290,20 @@ def download(key: str):
     if info["state"] == "RUNNING":
         raise HTTPException(409, "Stop recording before downloading")
     info.pop("latest")
+    # Recovery links are mutable navigation metadata, never part of the original evidence.
+    info.pop("recover_until_ms", None)
+    info.pop("recovered_by", None)
+
+    is_tick = "ticks" in info
+    kind = "ticks" if is_tick else "quotes"
+    reader = tick_page if is_tick else sample_page
+    schema = "tradeforge.ticks.v1" if is_tick else "tradeforge.quote-samples.v1"
 
     def lines():
-        yield json.dumps(dict(format="tradeforge.quote-samples.v1", source="MT5", recording=info)) + "\n"
+        yield json.dumps(dict(format=schema, source="MT5", recording=info)) + "\n"
         for offset in range(0, info["samples"], 500):
-            page = sample_page(key, offset, info["samples"], 500)
+            page = reader(key, offset, info["samples"], 500)
             yield "".join(json.dumps(item, allow_nan=False) + "\n" for item in page)
 
     return StreamingResponse(lines(), media_type="application/x-ndjson",
-                             headers={"Content-Disposition": f'attachment; filename="quotes-{key}.jsonl"'})
+                             headers={"Content-Disposition": f'attachment; filename="{kind}-{key}.jsonl"'})

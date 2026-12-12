@@ -1,4 +1,5 @@
 """Read-only MT5 sampling. A poll is an observation, never a complete tick stream."""
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from hashlib import sha256
 from time import time_ns
@@ -25,9 +26,11 @@ def unavailable(symbol):
                 broker_ms=None, market_utc_ms=None, bid=None, ask=None, quality="UNAVAILABLE")
 
 
-def _read_symbol(mt5, symbol, server, feed):
+def _read_symbol(mt5, symbol, server, feed, check):
+    check()
     if not mt5.symbol_select(symbol, True):
         return unavailable(symbol)
+    check()
     tick = mt5.symbol_info_tick(symbol)
     received = time_ns() // 1_000_000
     if any(type(getattr(tick, key, None)) not in (int, float) for key in ("bid", "ask")):
@@ -47,7 +50,9 @@ def _read_symbol(mt5, symbol, server, feed):
                 market_utc_ms=market_ms, bid=quote["bid"], ask=quote["ask"], quality=quality)
 
 
-def read_quotes(symbols):
+@contextmanager
+def terminal_feed():
+    """Keep the source pinned across all symbols in a single MT5 request."""
     try:
         import MetaTrader5 as mt5
     except ImportError as exc:
@@ -58,14 +63,24 @@ def read_quotes(symbols):
         if not mt5.initialize(timeout=2500):
             raise RuntimeError("MT5 unavailable")
         server, feed = _feed(mt5)
-        batch = []
-        for symbol in symbols:
-            try:
-                batch.append(_read_symbol(mt5, symbol, server, feed))
-            except (RuntimeError, ValueError, TypeError, OverflowError, OSError):
-                batch.append(unavailable(symbol))
+        yield mt5, server, feed
         if _feed(mt5)[0] != server:
             raise FeedChanged
-        return feed, batch
     finally:
         MT5_LOCK.release()
+
+
+def read_quotes(symbols, *, check=lambda: None):
+    with terminal_feed() as (mt5, server, feed):
+        batch = []
+        for symbol in symbols:
+            check()
+            if _feed(mt5)[0] != server:
+                raise FeedChanged
+            try:
+                batch.append(_read_symbol(mt5, symbol, server, feed, check))
+            except TimeoutError:
+                raise
+            except (RuntimeError, ValueError, TypeError, OverflowError, OSError):
+                batch.append(unavailable(symbol))
+    return feed, batch

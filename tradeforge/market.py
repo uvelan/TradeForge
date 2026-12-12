@@ -7,7 +7,46 @@ from math import sin
 from threading import Lock
 from typing import Any, Callable, Protocol, TypeVar
 
-MT5_LOCK = Lock()
+
+class TerminalLock:
+    """Serialize native access, including a child awaiting OS termination."""
+    def __init__(self):
+        self._lock = Lock()
+        self._helper = None
+
+    def supervise(self, process):
+        # Called by the owner before its first cancellable wait.
+        self._helper = process
+
+    def acquire(self, blocking=True, timeout=-1):
+        if not self._lock.acquire(blocking, timeout):
+            return False
+        try:
+            if self._helper is not None:
+                if self._helper.poll() is None:
+                    raise RuntimeError("MT5 unavailable pending recorder cleanup")
+                self._helper = None
+        except BaseException:
+            self._lock.release()
+            raise
+        return True
+
+    def locked(self):
+        return self._lock.locked()
+
+    def release(self):
+        self._lock.release()
+
+    def __enter__(self):
+        self.acquire()
+        return self
+
+    def __exit__(self, *exc):
+        self.release()
+
+
+MT5_LOCK = TerminalLock()
+
 
 class Timeframe(StrEnum):
     M1 = "M1"

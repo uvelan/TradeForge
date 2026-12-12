@@ -22,6 +22,11 @@ def terminal(monkeypatch, server="MetaQuotes-Demo", bid=1.08, ask=1.0802, offset
         account_info=lambda: SimpleNamespace(server=server, login=123),
         symbol_select=lambda symbol, select: symbol != "MISSING",
         symbol_info_tick=lambda symbol: SimpleNamespace(bid=bid, ask=ask, time_msc=NOW+offset*1000))
+    # Explicit local adapters keep this fixture's injected Python objects in process.
+    from research_backend.app import tick_history
+    quotes, ticks = source.read_quotes, tick_history.read_ticks
+    monkeypatch.setattr(source, "read_quotes", lambda *args: quotes(*args))
+    monkeypatch.setattr(tick_history, "read_ticks", lambda *args: ticks(*args))
     monkeypatch.setitem(sys.modules, "MetaTrader5", terminal)
     monkeypatch.setattr(source, "time_ns", lambda: NOW * 1_000_000)
     return terminal
