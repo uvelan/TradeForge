@@ -36,6 +36,21 @@ class FrozenChartLane(ChartLane):
     bars: list[ChartBar] = Field(min_length=1, max_length=MAX_WINDOW)
 
 
+def selected_receipt(bar, timeframe, cutoff=None):
+    """A plotted row must itself be final, even before applying a plan's earlier cutoff."""
+    from .indicator_coverage import closed_candle_receipt
+
+    if timeframe not in FRAME_MIN or bar.get("closed", True) is not True:
+        raise HTTPException(409, "Plotted archive candle is not closed or timeframe is unknown")
+    try:
+        receipt = closed_candle_receipt(bar, FRAME_MIN[timeframe] * 60)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    if cutoff is not None and receipt > cutoff:
+        raise HTTPException(409, "Plotted archive bar unavailable at cutoff")
+    return receipt
+
+
 def verified_lanes(db, request, signal=None):
     primary = request.lanes[0]
     peer = request.lanes[1] if len(request.lanes)==2 else None
@@ -77,12 +92,8 @@ def verified_lanes(db, request, signal=None):
                     t = bar["time"]
                     if t not in wanted:
                         continue
-                    available = bar.get("available_at")
-                    if available is None:
-                        available = t + FRAME_MIN[lane.timeframe] * 60
+                    available = selected_receipt(bar, lane.timeframe, request.cutoff)
                     latest_availability = available if latest_availability is None else max(latest_availability, available)
-                    if request.cutoff is not None and available > request.cutoff:
-                        raise HTTPException(409, "Plotted archive bar unavailable at cutoff")
                     values = {key:bar[key] for key in ChartBar.model_fields}
                     if t in observed and observed[t] != values:
                         raise HTTPException(409, "Conflicting plotted archive bars")
@@ -99,7 +110,7 @@ def verified_lanes(db, request, signal=None):
     return result
 
 
-def reconstruct_lane(db, lane, *, provider=None):
+def reconstruct_lane(db, lane, *, provider=None, cutoff=None):
     """Reconcile a frozen selection before applying any decision-time exclusions."""
     import pyarrow.parquet as pq
     from .storage import verified_partition_file
@@ -113,7 +124,7 @@ def reconstruct_lane(db, lane, *, provider=None):
     encoded = decoded = parquet_bytes = rows = 0
     for pin in pins:
         row = db.execute("SELECT * FROM datasets WHERE id=?", (pin["id"],)).fetchone()
-        if (row is None or row["sha256"] != pin["sha256"] or
+        if (row is None or row["kind"] != "candles" or row["sha256"] != pin["sha256"] or
                 provider is not None and row["provider"] != provider or
                 any(row[k] != lane.get(k) for k in ("symbol","timeframe","feed_id","price_basis"))):
             raise HTTPException(409, "Original chart partition unavailable or changed")
@@ -137,6 +148,7 @@ def reconstruct_lane(db, lane, *, provider=None):
                     for bar in batch.to_pylist():
                         if bar["time"] not in wanted_set:
                             continue
+                        selected_receipt(bar, lane["timeframe"], cutoff)
                         prior = selected.get(bar["time"])
                         if prior is not None and prior != bar:
                             raise ValueError("Conflicting selected chart bars")

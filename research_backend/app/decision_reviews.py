@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from .db import transaction
 from .domain import resolve_signal, resolve_snapshot, validate_snapshot_clock, snapshot_clock_metadata
-from .market import FRAME_MIN
+from .chart_snapshot_lanes import selected_receipt
 from .plan_paper import history
 from .schemas import SignalReference
 from .storage import read_partition
@@ -93,7 +93,9 @@ def pinned_lane(db, lane, timeframe, cutoff, wanted=None, start=None, end=None):
             raise HTTPException(409, f"Original candle archive unavailable: {exc}") from exc
         for bar in data:
             t = bar["time"]
-            available = bar.get("available_at")
+            if (start is not None and t < start) or (end is not None and t >= end):
+                continue
+            available = selected_receipt(bar, timeframe)
             if row["provider"] == "MT5":
                 dated = live_session_candles([bar],timeframe,dict(row))["candles"][0]
                 if dated.get("session_utc_open") is None:
@@ -101,11 +103,7 @@ def pinned_lane(db, lane, timeframe, cutoff, wanted=None, start=None, end=None):
                 available = archived_availability(bar,timeframe,dict(row))
                 if available is None:
                     raise HTTPException(409, "Original MT5 review availability clock is unverified")
-            if available is None:
-                available = t + FRAME_MIN[timeframe] * 60
             if available > cutoff or (wanted is not None and t not in wanted):
-                continue
-            if (start is not None and t < start) or (end is not None and t >= end):
                 continue
             value = {k: bar[k] for k in ("time", "open", "high", "low", "close")}
             value["available_at"] = available

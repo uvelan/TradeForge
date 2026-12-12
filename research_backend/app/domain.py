@@ -124,6 +124,10 @@ def quick_primary_selection(db, meta):
 
 def snapshot_clock_metadata(db, meta):
     # Projection is read-side. The original row, identifier and PNG remain immutable.
+    if meta.get("source") == "DUKASCOPY_SAVED":
+        from .chart_snapshot_lanes import reconstruct_lane
+        for lane in meta.get("lanes", []):
+            reconstruct_lane(db, lane, provider="DUKASCOPY", cutoff=meta.get("cutoff"))
     if meta.get("source") != "MT5_SAVED" or meta.get("cutoff") is None:
         return meta
     from .mt5_session_clock import live_session_candles, archived_availability
@@ -218,6 +222,8 @@ def validate_snapshot_clock(db, meta):
 
 def validate_plan_snapshot(db,plan:TradePlan):
     capture=resolve_snapshot(db,plan.snapshot_id)
+    if capture and capture[0].get("lanes"):
+        snapshot_clock_metadata(db, capture[0])
     if capture is not None and (capture[0]["symbol"]!=plan.symbol or capture[0]["timeframe"]!=plan.timeframe):
         # A captured comparison or numbered pane can be the instrument being planned.
         bookmark = capture[0].get("decision_replay")
