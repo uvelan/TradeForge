@@ -95,6 +95,18 @@ def closed_candle_receipt(bar, step):
     return available
 
 
+def same_archived_candle(left: dict, right: dict) -> bool:
+    """Compare validated rows using only the writer's optional field defaults.
+
+    Arrow fills absent fields when another row supplies them. Compare with
+    those defaults without altering stored rows or modeling a supplied receipt.
+    """
+    if left is right or left == right:
+        return True
+    defaults = {"closed": True, "available_at": None}
+    return (defaults | left) == (defaults | right)
+
+
 def aggregate_ohlc(bars):
     """OHLC of chronologically ordered, nonempty child bars on one price basis."""
     return {"open": bars[0].open, "high": max(bar.high for bar in bars),

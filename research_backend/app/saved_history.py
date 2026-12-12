@@ -6,7 +6,7 @@ from itertools import groupby
 import re
 
 from .mt5_session_clock import SESSION_ZONES, broker_wall_label, received_by, wall_label_utc
-from .indicator_coverage import candle_closed, closed_candle_receipt, replay_availability
+from .indicator_coverage import candle_closed, closed_candle_receipt, replay_availability, same_archived_candle
 from .db import rows
 from .storage import iter_complete_partition, read_partition, read_partition_tail
 
@@ -127,17 +127,22 @@ def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int
                 continue
             if timestamp % step:
                 raise ValueError("Saved candle falls outside the UTC timeframe grid")
+            # Validate each contributor before Python can equate 1 with True or 1.0.
+            if range_domain == "UTC":
+                available = closed_candle_receipt(bar, step)
+            else:
+                candle_closed(bar)
+                available = replay_availability(bar, step)
+                if type(available) is not int:
+                    raise ValueError("Invalid saved candle receipt timestamp")
             if timestamp in records:
-                if records[timestamp] != bar:
+                if not same_archived_candle(records[timestamp], bar):
                     raise ValueError("Conflicting candles in overlapping partitions")
                 duplicates += 1
                 continue
             records[timestamp] = bar
-            available = closed_candle_receipt(bar, step) if range_domain == "UTC" else replay_availability(bar, step)
-            if type(available) is not int:
-                raise ValueError("Invalid saved candle receipt timestamp")
             observed = received_by(available, now, feed) if provider == "MT5" else available <= now
-            if not candle_closed(bar) or not observed or available > receipt_limit:
+            if not bar.get("closed", True) or not observed or available > receipt_limit:
                 continue
             candles[timestamp] = bar
     ordered = sorted(candles)

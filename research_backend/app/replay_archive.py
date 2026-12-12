@@ -5,7 +5,7 @@ from io import SEEK_END
 
 from . import db, storage
 from .archive_provenance import require_market_partition
-from .indicator_coverage import closed_candle_receipt, replay_availability
+from .indicator_coverage import closed_candle_receipt, replay_availability, same_archived_candle
 from .mt5_session_clock import SESSION_ZONES, broker_wall_label, received_by
 
 MAX_WINDOW = 5_000
@@ -151,8 +151,9 @@ def saved_replay_window(catalog, provider, symbol, timeframe, start, end, step, 
                     previous = timestamp
                     if timestamp >= end or (explicit and timestamp < start):
                         continue
+                    available = closed_candle_receipt(bar, step)
                     if timestamp in records:
-                        if bar != records[timestamp]:
+                        if not same_archived_candle(records[timestamp], bar):
                             raise ValueError("Conflicting candles in overlapping replay partitions")
                         if origins[timestamp][-1] != len(pins):
                             origins[timestamp].append(len(pins))
@@ -160,7 +161,6 @@ def saved_replay_window(catalog, provider, symbol, timeframe, start, end, step, 
                         continue
                     records[timestamp] = bar
                     origins[timestamp] = [len(pins)]
-                    available = closed_candle_receipt(bar, step)
                     if provider == "MT5" and not received_by(available, capture_utc, part["feed_id"]):
                         continue
                     if available <= (cutoff if observed_by is None else observed_by) and bar.get("closed", True):

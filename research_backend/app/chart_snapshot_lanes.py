@@ -6,6 +6,7 @@ from typing import Literal
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, FiniteFloat
 
+from .indicator_coverage import closed_candle_receipt, same_archived_candle
 from .indicator_engine import Partition
 from .market import FRAME_MIN
 from .replay_archive import MAX_FILES, MAX_ROWS, MAX_WINDOW
@@ -38,8 +39,6 @@ class FrozenChartLane(ChartLane):
 
 def selected_receipt(bar, timeframe, cutoff=None):
     """A plotted row must itself be final, even before applying a plan's earlier cutoff."""
-    from .indicator_coverage import closed_candle_receipt
-
     if timeframe not in FRAME_MIN or bar.get("closed", True) is not True:
         raise HTTPException(409, "Plotted archive candle is not closed or timeframe is unknown")
     try:
@@ -54,7 +53,7 @@ def selected_receipt(bar, timeframe, cutoff=None):
 def record_selected(selected, bar):
     """Check complete archived rows, including receipt and finality, before OHLC projection."""
     prior = selected.setdefault(bar["time"], bar)
-    if prior != bar:
+    if not same_archived_candle(prior, bar):
         raise HTTPException(409, "Conflicting selected chart bars")
 
 

@@ -94,3 +94,19 @@ def long_selected_fixture(count: int = 2010):
 def review_step_count(trade: str):
     from research_backend.app import db
     return db.one("SELECT count(*) AS count FROM decision_review_steps WHERE trade_id=?",(trade,))
+
+
+@main.app.post("/api/test/overlap-fixture")
+def overlap_fixture(broker: bool):
+    from research_backend.app import saved_history, storage
+
+    # Separate day from the existing December 9 fixtures in this shared browser catalog.
+    close = stamp("2026-12-08T10:30")
+    main.datetime = saved_history.datetime = clock(close+60)
+    native = close + (7200 if broker else 0)
+    provider, feed = ("MT5", "mt5-34f7bdfcb4b6") if broker else ("DUKASCOPY", "dukascopy-bi5-v2")
+    bars = [dict(time=native-600+60*i, open=16.+i, high=17.+i, low=15.+i, close=16.+i) for i in range(10)]
+    bars[-1]["available_at"] = native+60
+    pins = [storage.write_partition(provider, feed, "EURUSD", "candles", "M1", "BID", batch)
+            for batch in (bars, bars[:1])]
+    return [{k:p[k] for k in ("id","sha256")} for p in pins]

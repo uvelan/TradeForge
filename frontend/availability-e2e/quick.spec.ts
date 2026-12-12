@@ -405,3 +405,64 @@ test('CSV evidence keeps both imported panes at the same quick checkpoint',async
  const review=await (await page.request.get(api+'/learning/reviews/'+saved.id+'/1')).json();
  expect(review.prompt.lanes.map((l:any)=>l.bars)).toEqual(expected.map(rows=>rows.map(b=>({...b,available_at:b.time+300}))));
 });
+
+for(const source of ['DUKASCOPY_SAVED','MT5_SAVED'])test('overlap defaults through blind review '+source,async({page})=>{
+ const api='/research/api',day='2026-12-08',broker=source==='MT5_SAVED';
+ const start=Date.parse(day+'T10:20Z')/1000, offset=broker?7200:0;
+ const seeded=await page.request.post(api+'/test/overlap-fixture?broker='+broker);
+ expect(seeded.ok(),await seeded.text()).toBe(true);
+ const pins=await seeded.json();
+ const expected=Array.from({length:9},(_,i)=>({time:start+offset+60*i,open:16+i,high:17+i,low:15+i,close:16+i}));
+ await installProbe(page);
+ await page.addInitScript(source=>{
+  for(const [key,value] of Object.entries({page:'terminal',source,timeframe:'M1','forex-symbol':'EURUSD','chart-comparison':'none'}))
+   localStorage.setItem('tradeforge.workspace.'+key,value);
+ },source);
+ const plotted=()=>page.evaluate(()=>(window as any).workspaceProbe.bars()[0]
+   ?.map(({time,open,high,low,close}:any)=>({time,open,high,low,close})));
+ await page.goto('/');
+ const form=page.getByRole('form',{name:'Saved archive range'});
+ for(const [label,value] of Object.entries({'From UTC':day,'From time (UTC)':'10:20','Until UTC (exclusive)':day,'Until time (UTC)':'10:30'}))
+  await form.getByLabel(label,{exact:true}).fill(value);
+ await form.getByText('Load saved range').click();
+ await expect.poll(plotted).toEqual(expected);
+ const pending=page.waitForResponse(r=>r.url().endsWith('/replay/sessions')&&r.request().method()==='POST');
+ await page.getByRole('button',{name:'Bar replay',exact:true}).click();
+ const session=await (await pending).json();
+ expect(session.market.coverage.duplicate_bars).toBe(1);
+ expect(session.market.partitions).toHaveLength(2);
+ expect(session.market.partitions).toEqual(expect.arrayContaining(pins));
+ const replay=page.getByRole('region',{name:'Historical replay'});
+ await replay.getByRole('slider').press('End');
+ await expect(replay.locator('output')).toContainText('10:29:00.000Z');
+ await expect.poll(plotted).toEqual(expected);
+ const saving=page.waitForResponse(r=>r.url().endsWith('/chart-snapshots')&&r.request().method()==='POST');
+ await page.getByRole('button',{name:'Save chart evidence',exact:true}).click();
+ const response=await saving;
+ expect(response.status(),await response.text()).toBe(201);
+ const snapshot=await response.json();
+ expect(snapshot.lanes[0].partitions).toEqual(session.market.partitions);
+ const {saved,reopened,zip}=await savePlan(page);
+ expect(reopened.versions[0].plan.snapshot_id).toBe(snapshot.id);
+ expect(Date.parse(zip.knowledge_cutoff_utc)).toBe((start+540)*1000);
+ expect((await page.request.post(api+'/trades/'+saved.id+'/decline',{data:{reason:'Overlap review'}})).ok()).toBe(true);
+ const url=api+'/learning/reviews/'+saved.id+'/1';
+ const review=await (await page.request.get(url)).json();
+ expect(review.prompt.cutoff).toBe(start+540);
+ expect(review.prompt.lanes[0].partitions).toEqual(session.market.partitions);
+ expect(review.prompt.lanes[0].bars).toEqual(expected.map(b=>expect.objectContaining({...b,available_at:b.time-offset+60})));
+ await page.goto('/?practice&trade='+saved.id+'&v=1');
+ await expect.poll(plotted).toEqual(expected);
+ const slider=page.getByRole('region',{name:'Historical replay'}).getByRole('slider');
+ await slider.press('Home');
+ await expect.poll(plotted).toEqual(expected.slice(0,1));
+ await slider.press('End');
+ await expect.poll(plotted).toEqual(expected);
+ const steps=async()=> (await (await page.request.get(api+'/test/review-step-count/'+saved.id)).json()).count;
+ expect(await steps()).toBe(0);
+ const assessment=await page.request.post(url+'/assess',{data:{prompt_hash:review.prompt_hash,assessment:'Verify overlap'}});
+ expect(assessment.status()).toBe(200);
+ expect(await steps()).toBe(1);
+ console.log('OVERLAP',JSON.stringify({source,pins,session:session.id,snapshot:snapshot.id,trade:saved.id,zip:zip.knowledge_cutoff_utc,
+  hash:review.prompt_hash,plotted:expected}));
+});
