@@ -10,7 +10,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
-from . import db, recording_source, recording_worker, tick_capture
+from . import db, recording_candles, recording_source, recording_worker, tick_capture
 from .recording_lease import LEASE_MS, write_batch, expire as _expire, publish, snapshot
 from .arrival_capture import CaptureClock, CaptureConfig
 
@@ -282,6 +282,12 @@ def tick_history(request: Request, key: str, after: int = Query(0, ge=0, le=2**6
         field = "sequence"
     cursor = page[-1][field] if page else through
     return dict(items=page, through=through, next_cursor=cursor if cursor < through else None)
+
+
+@router.get("/{key}/candles")
+def recorded_candles(key: str, symbol: str = Query(min_length=1, max_length=32),
+                     timeframe: Literal["M1", "M5"] = "M1"):
+    return recording_candles.preview(detail(key), symbol, timeframe)
 
 
 @router.get("/{key}/download")
