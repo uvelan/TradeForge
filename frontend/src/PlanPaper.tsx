@@ -1,3 +1,5 @@
+import {dukascopyBid} from './snapshotLanes';
+import {Input} from './FormControls';
 import {useEffect,useState} from 'react';
 import {api} from './api';
 import type {Plan} from './types';
@@ -25,7 +27,9 @@ export function PlanPaper({trade,version,plan,active=false}:{trade:string;versio
       .then(([result,meta])=>{
         if(!current)return;
         setEvents(result.events);
-        setEligible(meta?.source==='DUKASCOPY_SAVED'&&meta?.cutoff!=null&&['dukascopy-bi5-v2','dukascopy-web-m1-v1'].includes(meta?.lanes?.[0]?.feed_id??'')&&meta?.lanes?.[0]?.price_basis==='BID');
+        const primary=meta?.lanes?.[0];
+        setEligible(meta?.source==='DUKASCOPY_SAVED'&&meta?.cutoff!=null&&dukascopyBid(primary)&&
+          ['dukascopy-bi5-v2','dukascopy-web-m1-v1'].includes(primary?.feed_id??''));
         const t=meta?.cutoff==null?undefined:meta.cutoff*1000;
         setCutoff(t);
         const last=result.events.at(-1)?.quote.time_ms??t;
@@ -64,8 +68,8 @@ export function PlanPaper({trade,version,plan,active=false}:{trade:string;versio
     {!busy&&!first&&<p>No paper orders for this plan. A fill requires continuous, independently verified EURUSD BI5 quote coverage.</p>}
     {plan&&correctRevision&&!first&&!usable&&!busy&&<p>Entry requires an active long EURUSD plan, supported opening cash, and a frozen chart linked to registered Dukascopy BID evidence.</p>}
     {plan&&usable&&<div className="research-controls">
-      <label>Decision time (UTC)<input type="datetime-local" step="0.001" value={at} onChange={e=>setAt(e.target.value)}/></label>
-      <label>Quantity (EUR)<input type="number" min="1" step="1" value={quantity} onChange={e=>setQuantity(e.target.value)}/></label>
+      <label>Decision time (UTC)<Input type="datetime-local" step="0.001" value={at} onChange={e=>setAt(e.target.value)}/></label>
+      <label>Quantity (EUR)<Input type="number" min="1" step="1" value={quantity} onChange={e=>setQuantity(e.target.value)}/></label>
       {overPlannedRisk&&<p role="alert">Requested quantity exceeds planned USD risk at the declared entry.</p>}
       <button disabled={overPlannedRisk||busy||!at||!Number.isSafeInteger(Number(quantity))||Number(quantity)<1} onClick={()=>void action(first?'REDUCE':'ENTRY')}>{first?'Reduce paper position':'Submit paper buy'}</button>
       {first&&<button disabled={busy||!at} onClick={()=>void action('CLOSE')}>Close remaining paper position</button>}

@@ -1,0 +1,727 @@
+{
+  "description": "Controlled tests only. CSV uses UTC. Writer tests use native timestamps (+7200 seconds on winter MT5), UTC request ends, and status/visible lists ordered Load, quick, Freeze.",
+  "csv": [
+    {
+      "frame": "M1",
+      "action": "Bar replay",
+      "session": "cf8176031495aa30e46f5835538815b4db1fa331ba99aebe010078462b94c2ce",
+      "pins": [
+        {
+          "id": "27d2b9fb1c58769caa46b11e43afe22b07f66a3cff06fd63b962656367274ec9",
+          "sha256": "02063d0f2ee01c23d06c0c84240f2675b42cfd4f71e7769c585ecfdecd807da8"
+        }
+      ],
+      "snapshot": "b9c8a99e1320f4986dab2dca5a075f878d18b751c51a89c2f040583a44247641",
+      "trade": "TD-C1F82086123D",
+      "plan": "2025-01-02T10:30:00.000Z",
+      "zip": "2025-01-02T10:30:00+00:00",
+      "cutoff": 1735813800,
+      "hash": "fa117b031f05519913a1dfee1b5aa300138d25ee18752683f2dce5d5fdac670d",
+      "bars": [
+        {
+          "time": 1735813200,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813260
+        },
+        {
+          "time": 1735813260,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813320
+        },
+        {
+          "time": 1735813320,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813380
+        },
+        {
+          "time": 1735813380,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813440
+        },
+        {
+          "time": 1735813440,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813500
+        },
+        {
+          "time": 1735813500,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813560
+        },
+        {
+          "time": 1735813560,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813620
+        },
+        {
+          "time": 1735813620,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813680
+        },
+        {
+          "time": 1735813680,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813740
+        },
+        {
+          "time": 1735813740,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813800
+        }
+      ]
+    },
+    {
+      "frame": "M1",
+      "action": "Freeze range for replay",
+      "session": "f145e6d5fb1b93da6c27a681e83c10c0996c93bc3ca2c323e3e2c556cf7dbb3a",
+      "pins": [
+        {
+          "id": "27d2b9fb1c58769caa46b11e43afe22b07f66a3cff06fd63b962656367274ec9",
+          "sha256": "02063d0f2ee01c23d06c0c84240f2675b42cfd4f71e7769c585ecfdecd807da8"
+        }
+      ],
+      "snapshot": "6f2a4cd89c57990bbab73637d3630cceb1c6f886d484eba15c48fc3db4439d3b",
+      "trade": "TD-628C8A050A2C",
+      "plan": "2025-01-02T10:30:00.000Z",
+      "zip": "2025-01-02T10:30:00+00:00",
+      "cutoff": 1735813800,
+      "hash": "1b846b34a0cf4dfe0270f197af0ba14a303e56c1ccbb908785780f1bbcb8855c",
+      "bars": [
+        {
+          "time": 1735813200,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813260
+        },
+        {
+          "time": 1735813260,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813320
+        },
+        {
+          "time": 1735813320,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813380
+        },
+        {
+          "time": 1735813380,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813440
+        },
+        {
+          "time": 1735813440,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813500
+        },
+        {
+          "time": 1735813500,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813560
+        },
+        {
+          "time": 1735813560,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813620
+        },
+        {
+          "time": 1735813620,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813680
+        },
+        {
+          "time": 1735813680,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813740
+        },
+        {
+          "time": 1735813740,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735813800
+        }
+      ]
+    },
+    {
+      "frame": "M5",
+      "action": "Bar replay",
+      "session": "806e79cc17f4eef7873752035f216abf754e8b950b2b2897f5e7c97ca1d27904",
+      "pins": [
+        {
+          "id": "d805f9a121ac56de8239634ca43b1977be053bf77718cbf140a06953671fcf4d",
+          "sha256": "db788004faeceb83e3976772819c02e27c1e7c6a95cf89511bf70fa9e6cd23a3"
+        }
+      ],
+      "snapshot": "fe12f27f0beefcfd640cce34ef21b029f4a484e1f3bff83ed10988400409d55a",
+      "trade": "TD-34974B8702B1",
+      "plan": "2025-01-03T10:50:00.000Z",
+      "zip": "2025-01-03T10:50:00+00:00",
+      "cutoff": 1735901400,
+      "hash": "dc8f8c6dc30f6bb6a620faf566bfab594111c5d0502cf4ff3468832697024e8e",
+      "bars": [
+        {
+          "time": 1735899600,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735899900
+        },
+        {
+          "time": 1735899900,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735900200
+        },
+        {
+          "time": 1735900200,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735900500
+        },
+        {
+          "time": 1735900500,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735900800
+        },
+        {
+          "time": 1735900800,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735901100
+        },
+        {
+          "time": 1735901100,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735901400
+        }
+      ]
+    },
+    {
+      "frame": "M5",
+      "action": "Freeze range for replay",
+      "session": "9b2e38ee7b0adef6262094c41ebb0258d30b3578c736f13c8cf4e139392f1a21",
+      "pins": [
+        {
+          "id": "d805f9a121ac56de8239634ca43b1977be053bf77718cbf140a06953671fcf4d",
+          "sha256": "db788004faeceb83e3976772819c02e27c1e7c6a95cf89511bf70fa9e6cd23a3"
+        }
+      ],
+      "snapshot": "1c35ea039b4e7569e47b20c28267b31af62e0f170815eeeb2e7a059693131e18",
+      "trade": "TD-6546FF8DFE78",
+      "plan": "2025-01-03T10:50:00.000Z",
+      "zip": "2025-01-03T10:50:00+00:00",
+      "cutoff": 1735901400,
+      "hash": "41977d5dbb83dd1a8270761529438e49143436a1763cdffd48facc96f84b8fb4",
+      "bars": [
+        {
+          "time": 1735899600,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735899900
+        },
+        {
+          "time": 1735899900,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735900200
+        },
+        {
+          "time": 1735900200,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735900500
+        },
+        {
+          "time": 1735900500,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735900800
+        },
+        {
+          "time": 1735900800,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735901100
+        },
+        {
+          "time": 1735901100,
+          "open": 1.10001,
+          "high": 1.10003,
+          "low": 1.1,
+          "close": 1.10002,
+          "available_at": 1735901400
+        }
+      ]
+    }
+  ],
+  "writer": [
+    {
+      "provider": "MT5",
+      "case": "receipt",
+      "feed": "mt5-34f7bdfcb4b6",
+      "pins": [
+        {
+          "id": "3f08e65b2fdb183330ff333a0b5485847833f658fc6e3f8061fad4ae2873341d",
+          "sha256": "e432be1c4787d9500845468e5f5d11b7e4f59c1616ce14d1d90a4949b5ac7b97",
+          "last": {
+            "time": 1796819340,
+            "open": 25.0,
+            "high": 26.0,
+            "low": 24.0,
+            "close": 25.0,
+            "available_at": 1796819460
+          }
+        }
+      ],
+      "requests": [
+        {
+          "end": 1796812200,
+          "status": [
+            200,
+            201,
+            201
+          ],
+          "visible": [
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "end": 1796812260,
+          "status": [
+            200,
+            201,
+            201
+          ],
+          "visible": [
+            10,
+            10,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "MT5",
+      "case": "closed",
+      "feed": "mt5-34f7bdfcb4b6",
+      "pins": [
+        {
+          "id": "c12b22833a38fc0dfb3d3f520d5498a4e3ab21343deb7af444c3da8a2dc2a88d",
+          "sha256": "b3426ba4ff1158f6dd237da6907b076b81487e44a5d95a4ebfd91179c7370ba5",
+          "last": {
+            "time": 1796819340,
+            "open": 25.0,
+            "high": 26.0,
+            "low": 24.0,
+            "close": 25.0,
+            "available_at": 1796819400,
+            "closed": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "end": 1796812200,
+          "status": [
+            200,
+            201,
+            201
+          ],
+          "visible": [
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "end": 1796812260,
+          "status": [
+            200,
+            201,
+            201
+          ],
+          "visible": [
+            9,
+            9,
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "MT5",
+      "case": "first_only",
+      "feed": "mt5-34f7bdfcb4b6",
+      "pins": [
+        {
+          "id": "446d02c861c0180d01c0a3b927be0b2e8822c5d4ce6fc8a7426f388e6e69fb8f",
+          "sha256": "ee0edf3b9cbc1961e197fb5eee346672da5c5f4a1b7ddfcd538d7ed3fd0f84a1",
+          "last": {
+            "time": 1796819340,
+            "open": 25.0,
+            "high": 26.0,
+            "low": 24.0,
+            "close": 25.0,
+            "available_at": 1796819400,
+            "closed": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "end": 1796812200,
+          "status": [
+            200,
+            201,
+            201
+          ],
+          "visible": [
+            10,
+            10,
+            10
+          ]
+        },
+        {
+          "end": 1796812260,
+          "status": [
+            200,
+            201,
+            201
+          ],
+          "visible": [
+            10,
+            10,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "MT5",
+      "case": "conflict",
+      "feed": "mt5-34f7bdfcb4b6",
+      "pins": [
+        {
+          "id": "0c0413e3f3835cc664a21f2d7f6e518810795e93a08e6add473dcca2fb783955",
+          "sha256": "ed8f728a25e058f12b991290c622c6fa35a045d61357b118fd55c3e50b410851",
+          "last": {
+            "time": 1796819340,
+            "open": 25.0,
+            "high": 26.0,
+            "low": 24.0,
+            "close": 25.0,
+            "available_at": 1796819400
+          }
+        },
+        {
+          "id": "ff0a7b47c9e39dd8dcdf28109ea6478cf9cd32c6a638d831d76e7369628e6cb1",
+          "sha256": "fc2e09e32c6a6c55fc002a451fbf15b684bd997d75520aebe31937694a21c707",
+          "last": {
+            "time": 1796819340,
+            "open": 25.0,
+            "high": 26.0,
+            "low": 24.0,
+            "close": 25.0,
+            "available_at": 1796819460
+          }
+        }
+      ],
+      "requests": [
+        {
+          "end": 1796812200,
+          "status": [
+            409,
+            409,
+            409
+          ],
+          "visible": []
+        },
+        {
+          "end": 1796812260,
+          "status": [
+            409,
+            409,
+            409
+          ],
+          "visible": []
+        }
+      ]
+    },
+    {
+      "provider": "DUKASCOPY",
+      "case": "receipt",
+      "feed": "dukascopy-bi5-v2",
+      "pins": [
+        {
+          "id": "449e4e6569f8e27ffcd4286952af0aac8de155f032dbdb2728b028f02f5274b7",
+          "sha256": "aaf19e1fe7ab08b0dc5bfd7d4a9e32ca505898c3b0489e2d55eb0f9d3ae3a33e",
+          "last": {
+            "time": 1796812140,
+            "open": 25.0,
+            "high": 26.0,
+            "low": 24.0,
+            "close": 25.0,
+            "available_at": 1796812260
+          }
+        }
+      ],
+      "requests": [
+        {
+          "end": 1796812200,
+          "status": [
+            200,
+            201,
+            201
+          ],
+          "visible": [
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "end": 1796812260,
+          "status": [
+            200,
+            201,
+            201
+          ],
+          "visible": [
+            10,
+            10,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "DUKASCOPY",
+      "case": "closed",
+      "feed": "dukascopy-bi5-v2",
+      "pins": [
+        {
+          "id": "d9d9c8b5038027a4c867b6954872c830e239def8ef86625c76a2bf2cc1f07d43",
+          "sha256": "3110e606fd2f3a0b3239897c565cb34a50304a39b3390e9259cbb9294fc1c097",
+          "last": {
+            "time": 1796812140,
+            "open": 25.0,
+            "high": 26.0,
+            "low": 24.0,
+            "close": 25.0,
+            "available_at": 1796812200,
+            "closed": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "end": 1796812200,
+          "status": [
+            200,
+            201,
+            201
+          ],
+          "visible": [
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "end": 1796812260,
+          "status": [
+            200,
+            201,
+            201
+          ],
+          "visible": [
+            9,
+            9,
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "DUKASCOPY",
+      "case": "first_only",
+      "feed": "dukascopy-bi5-v2",
+      "pins": [
+        {
+          "id": "c0c4e05547241e86095db8583296146822d3cb6d0be3f14ab79884e1b91dc496",
+          "sha256": "ee9e8adbbce75e0165681755166ca2f34d7b0299acdec0833a88007d0f51dd30",
+          "last": {
+            "time": 1796812140,
+            "open": 25.0,
+            "high": 26.0,
+            "low": 24.0,
+            "close": 25.0,
+            "available_at": 1796812200,
+            "closed": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "end": 1796812200,
+          "status": [
+            200,
+            201,
+            201
+          ],
+          "visible": [
+            10,
+            10,
+            10
+          ]
+        },
+        {
+          "end": 1796812260,
+          "status": [
+            200,
+            201,
+            201
+          ],
+          "visible": [
+            10,
+            10,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "provider": "DUKASCOPY",
+      "case": "conflict",
+      "feed": "dukascopy-bi5-v2",
+      "pins": [
+        {
+          "id": "a016b6301586158e30dd3bee9eb987895574fa9faddcd72b0f9acd7755071287",
+          "sha256": "9b03d4b5d6ed59794be95f50b98332ae9eb064fd7f69508705685d75ad368534",
+          "last": {
+            "time": 1796812140,
+            "open": 25.0,
+            "high": 26.0,
+            "low": 24.0,
+            "close": 25.0,
+            "available_at": 1796812200
+          }
+        },
+        {
+          "id": "8c13a39796ddf4def11a4d30e27108ed0978466f172ad1191f77a1fb78765b76",
+          "sha256": "9b4fe069b823e01bbee8716216101db268a2fea69b1e1c4945cf5b68364dc1cb",
+          "last": {
+            "time": 1796812140,
+            "open": 25.0,
+            "high": 26.0,
+            "low": 24.0,
+            "close": 25.0,
+            "available_at": 1796812260
+          }
+        }
+      ],
+      "requests": [
+        {
+          "end": 1796812200,
+          "status": [
+            409,
+            409,
+            409
+          ],
+          "visible": []
+        },
+        {
+          "end": 1796812260,
+          "status": [
+            409,
+            409,
+            409
+          ],
+          "visible": []
+        }
+      ]
+    }
+  ]
+}

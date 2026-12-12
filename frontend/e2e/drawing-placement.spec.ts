@@ -1,4 +1,5 @@
-import { drawingLayer, selectedDrawing, selectDrawing } from './drawing-layers.mjs';
+import {openInspector} from './inspector';
+import { chooseDrawingTool, clearDemoDrawingFixture, drawingLayer, selectedDrawing, selectDrawing } from './drawing-layers.mjs';
 import {expect,test,type Locator,type Page} from "@playwright/test";
 
 test.use({trace:"on"});
@@ -14,14 +15,21 @@ async function coloredPixels(canvas:Locator,color:number[]){
   },color);
 }
 
+async function expectDrawingCount(page: Page, expected: number) {
+  const count = page.locator('#terminal-drawings .inspector-settings > summary small');
+  await expect(count).toBeVisible();
+  await expect(count).toHaveText(String(expected));
+}
+
 async function openTool(page:Page,kind:string){
   await page.getByRole("button",{name:"Market Terminal",exact:true}).click();
   await page.getByRole("combobox",{name:"Market data source"}).selectOption("DEMO");
-  await page.getByText(/^Drawing toolbox/).click();
-  await page.getByRole("combobox",{name:"Drawing tool",exact:true}).selectOption(kind);
+  await openInspector(page, 'Drawing layers');
+  await chooseDrawingTool(page, kind);
   await expect(page.getByRole("button",{name:"Draw",exact:true})).toBeEnabled();
-  const title=page.getByText(/^Drawing toolbox/);
-  const prior=Number((await title.innerText()).match(/\((\d+)\)/)?.[1]??0);
+  const count = page.locator('#terminal-drawings .inspector-settings > summary small');
+  await expect(count).toHaveText(/^\d+$/);
+  const prior = Number(await count.innerText());
   await page.getByRole("button",{name:"Draw",exact:true}).click();
   const canvas=page.locator(".primary-chart canvas").first();
   await canvas.evaluate(element=>element.scrollIntoView({block:"center",inline:"center"}));
@@ -42,7 +50,7 @@ for(const viewport of [{width:1366,height:768},{width:1920,height:1080}]){
     const cursorCanvas=canvas.locator("xpath=following-sibling::canvas[1]");
     await expect.poll(()=>coloredPixels(cursorCanvas,[255,220,134])).toBeGreaterThan(0);
     await page.mouse.up();
-    await expect(page.getByText('Drawing toolbox ('+(prior+1)+')',{exact:true})).toBeVisible();
+    await expectDrawingCount(page, prior+1);
     await expect.poll(()=>coloredPixels(canvas,[85,217,181])).toBeGreaterThan(0);
     await page.screenshot({path:info.outputPath("draw-result.png")});
 
@@ -57,7 +65,7 @@ test("touch places a horizontal drawing and its persisted anchor can be edited",
     const {point,canvas,prior}=await openTool(page,"horizontal");
     const a=point(.48,.50);
     await page.touchscreen.tap(a.x,a.y);
-    await expect(page.getByText('Drawing toolbox ('+(prior+1)+')',{exact:true})).toBeVisible();
+    await expectDrawingCount(page, prior+1);
     await expect.poll(()=>coloredPixels(canvas,[85,217,181])).toBeGreaterThan(0);
     const id=await selectedDrawing(page).getAttribute("data-drawing-id");
     await selectedDrawing(page).click();
@@ -73,7 +81,7 @@ test("touch places a horizontal drawing and its persisted anchor can be edited",
     const saved=await (await response).json();
     const edited=saved.items.find((item:{id:string})=>item.id===id);
     await page.reload();
-    await expect(page.getByLabel("Drawing tool", {exact:true})).toBeVisible();
+    await expect(page.getByLabel("Choose drawing tool")).toBeVisible();
     await expect(drawingLayer(page, id)).toHaveAttribute("title", new RegExp(edited.anchors[0].price));
   }finally{await context.close();}
 });
@@ -85,7 +93,7 @@ test("rejects outside release and Escape then saves a rectangle with two clicks"
   const a=point(.42,.38),b=point(.62,.62),outside=point(.55,1.025);
   await page.mouse.move(a.x,a.y);await page.mouse.down();
   await page.mouse.move(outside.x,outside.y,{steps:6});await page.mouse.up();
-  await expect(page.getByText('Drawing toolbox ('+prior+')',{exact:true})).toBeVisible();
+  await expectDrawingCount(page, prior);
   await page.mouse.click(a.x,a.y);
   await expect(page.getByText(/Rectangle.*select 2/)).toBeVisible();
   await page.keyboard.press("Escape");
@@ -95,7 +103,7 @@ test("rejects outside release and Escape then saves a rectangle with two clicks"
   const box=(await canvas.boundingBox())!;
   await page.mouse.click(box.x+box.width*.42,box.y+box.height*.38);
   await page.mouse.click(box.x+box.width*.62,box.y+box.height*.62);
-  await expect(page.getByText('Drawing toolbox ('+(prior+1)+')',{exact:true})).toBeVisible();
+  await expectDrawingCount(page, prior+1);
   await expect.poll(()=>coloredPixels(canvas,[85,217,181])).toBeGreaterThan(0);
 });
 
@@ -103,7 +111,9 @@ test("risk/reward commits valid prices after zoom and excludes the comparison ax
   await page.setViewportSize({width:1920,height:1080});
   await page.goto("/");
   const {prior}=await openTool(page,"risk-reward");
+  await openInspector(page, 'Evidence');
   await page.getByLabel("SMT comparison",{exact:true}).selectOption("GBPUSD");
+  await page.getByRole('button', {name: 'Close Evidence settings'}).click();
   await expect(page.getByLabel("Comparison placement")).toHaveValue("Overlay");
   const plot=page.locator(".primary-chart .chart-input canvas").locator("visible=true");
   await expect.poll(()=>plot.count()).toBeGreaterThan(4);
@@ -128,7 +138,7 @@ test("risk/reward commits valid prices after zoom and excludes the comparison ax
   expect(item.kind).toBe("risk-reward");
   expect(Number(item.anchors[1].price)).toBeLessThan(Number(item.anchors[0].price));
   expect(Number(item.anchors[2].price)).toBeGreaterThan(Number(item.anchors[0].price));
-  await expect(page.getByText('Drawing toolbox ('+(prior+1)+')',{exact:true})).toBeVisible();
+  await expectDrawingCount(page, prior+1);
   await page.screenshot({path:info.outputPath("risk-reward-result.png")});
   await page.getByLabel("Comparison placement").selectOption("New pane");
   await expect(page.getByLabel("Comparison placement")).toHaveValue("New pane");
@@ -150,7 +160,7 @@ test("a stale drawing save reports 409 and reload preserves the competing scene"
   expect((await response).status()).toBe(409);
   await expect(page.getByRole("button",{name:"Reload drawings"})).toBeVisible();
   await page.getByRole("button",{name:"Reload drawings"}).click();
-  await expect(page.getByText('Drawing toolbox ('+(prior+1)+')',{exact:true})).toBeVisible();
+  await expectDrawingCount(page, prior+1);
   await expect(drawingLayer(page, other.id)).toHaveCount(1);
 });
 
@@ -168,16 +178,16 @@ test("blank chart space and a secondary plot cannot save into the primary scope"
   const box=(await primary.boundingBox())!;
   await page.mouse.click(box.x+box.width-2,box.y+box.height*.40);
   await expect(page.getByText(/Horizontal line.*select 1/)).toBeVisible();
-  await expect(page.getByText('Drawing toolbox ('+prior+')',{exact:true})).toBeVisible();
+  await expectDrawingCount(page, prior);
   await page.mouse.click(box.x+box.width*.48,box.y+box.height*.40);
-  await expect(page.getByText('Drawing toolbox ('+(prior+1)+')',{exact:true})).toBeVisible();
+  await expectDrawingCount(page, prior+1);
 });
 
 type AnchorRecord={time:number;price:string};
 type DrawingRecord={id:string;kind:string;anchors:AnchorRecord[]};
 type Scene={revision:number;items:DrawingRecord[]};
 const endpoint=(frame="M5")=>"/research/api/drawings?scope="+encodeURIComponent("DEMO:EURUSD:"+frame);
-const savedScene=async(page:Page,frame?:string):Promise<Scene>=>(await page.request.get(endpoint(frame))).json();
+const savedScene=async(page:Page,frame?:string):Promise<Scene>=>(await page.request.get(endpoint(frame)+'&shared=true')).json();
 const postDrawing=(page:Page)=>page.waitForResponse(res=>res.url().includes("/drawings?")&&res.request().method()==="POST");
 
 async function primaryPlot(page:Page){
@@ -253,7 +263,7 @@ for(const {kind,points} of placementCases){
     const reloaded=page.waitForResponse(res=>res.url().includes(endpoint())&&res.request().method()==="GET");
     await page.reload();
     expect(await (await reloaded).json()).toEqual(previous);
-    await expect(page.getByLabel("Drawing tool", {exact:true})).toBeVisible();
+    await expect(page.getByLabel("Choose drawing tool")).toBeVisible();
     await expect(drawingLayer(page, item.id)).toHaveCount(1);
   });
 }
@@ -315,7 +325,7 @@ test("previews and saves both position directions and rejects an invalid edit",a
   const reloaded=page.waitForResponse(res=>res.url().includes(endpoint())&&res.request().method()==="GET");
   await page.reload();
   expect(await (await reloaded).json()).toEqual(expectedScene);
-  await expect(page.getByLabel("Drawing tool", {exact:true})).toBeVisible();
+  await expect(page.getByLabel("Choose drawing tool")).toBeVisible();
   for(const id of createdIds)
     await expect(drawingLayer(page, id)).toHaveCount(1);
 });
@@ -349,7 +359,7 @@ test("releases pointer ownership on candle refresh and scope remount",async ({pa
   await page.setViewportSize({width:1366,height:768});
   await page.goto("/");
   await openTool(page,"trend");
-  const prior=await savedScene(page), other=await savedScene(page,"M15");
+  const prior=await savedScene(page), other=await (await page.request.get(endpoint("M15"))).json();
   const presses:string[]=[];
   page.on("request",request=>{
     if(request.method()==="POST"&&request.url().includes("/drawings?"))
@@ -406,14 +416,15 @@ test("releases pointer ownership on candle refresh and scope remount",async ({pa
   await page.mouse.up();
   expect(presses).toEqual(["DEMO:EURUSD:M5"]);
   expect(await savedScene(page)).toEqual(saved);
-  expect(await savedScene(page,"M15")).toEqual(other);
+  expect(await (await page.request.get(endpoint("M15"))).json()).toEqual(other);
 
   await page.getByRole("button",{name:"Draw",exact:true}).click();
   await clickPlot(page,.40,.36);
   const nextResponse=postDrawing(page);
   await clickPlot(page,.62,.64);
   const nextScene=await savedChange(nextResponse);
-  expect(nextScene.revision).toBe(other.revision+1);
+  expect(nextScene.revision).toBe(saved.revision+1);
+  expect((await (await page.request.get(endpoint("M15"))).json()).revision).toBe(other.revision+1);
   expect(presses).toEqual(["DEMO:EURUSD:M5","DEMO:EURUSD:M15"]);
   await page.screenshot({path:info.outputPath("scope-remount.png")});
 });
@@ -449,7 +460,9 @@ test("maps anchors across fullscreen and resized plots with a left comparison sc
   });
   await openTool(page,"horizontal");
   const {candles}=await (await primaryData).json() as {candles:{time:number;open:number;high:number;low:number;close:number}[]};
+  await openInspector(page, 'Evidence');
   await page.getByLabel("SMT comparison",{exact:true}).selectOption("GBPUSD");
+  await page.getByRole('button', {name: 'Close Evidence settings'}).click();
   await expect(page.getByLabel("Comparison placement")).toHaveValue("Overlay");
   const surface=page.locator(".primary-chart .chart-surface");
   const full=surface.getByRole("button",{name:"Fullscreen chart",exact:true});
@@ -528,7 +541,9 @@ test("a horizontal drawing drag uses the release candle and price after zoom and
   await openTool(page,"horizontal");
   const {candles}=await (await data).json() as {candles:{time:number;open:number;high:number;low:number;close:number}[]};
   const scene=await savedScene(page);
+  await openInspector(page, 'Evidence');
   await page.getByLabel("SMT comparison",{exact:true}).selectOption("GBPUSD");
+  await page.getByRole('button', {name: 'Close Evidence settings'}).click();
   await expect(page.getByLabel("Comparison placement")).toHaveValue("Overlay");
   await page.getByLabel("Chart layout",{exact:true}).selectOption("2");
   await page.setViewportSize({width:1536,height:900});
@@ -578,7 +593,7 @@ test("Alt+H and the rail discard rectangle and risk/reward draft anchors",async 
   expect(await savedScene(page)).toEqual(before);
   expect(await localLevels(page)).toHaveLength(1);
 
-  await page.getByRole("combobox",{name:"Drawing tool",exact:true}).selectOption("risk-reward");
+  await chooseDrawingTool(page, "risk-reward");
   await page.getByRole("button",{name:"Draw",exact:true}).click();
   await clickPlot(page,.41,.49);
   await clickPlot(page,.62,.70);
@@ -595,7 +610,7 @@ test("toolbox activation clears other modes and repeated switches save only the 
   const before=await savedScene(page);
   const rail=page.getByTitle("Place horizontal level (Alt+H)",{exact:true});
   await rail.click();
-  await page.getByRole("combobox",{name:"Drawing tool",exact:true}).selectOption("trend");
+  await chooseDrawingTool(page, "trend");
   await page.getByRole("button",{name:"Draw",exact:true}).click();
   await clickPlot(page,.41,.37);
   await expect(page.getByText(/Trendline.*select 2/)).toBeVisible();
@@ -603,11 +618,11 @@ test("toolbox activation clears other modes and repeated switches save only the 
   await page.getByRole("button",{name:"Select plan levels",exact:true}).click();
   await clickPlot(page,.51,.43);
   await expect(page.getByText("Click primary price for stop")).toBeVisible();
-  await page.getByRole("combobox",{name:"Drawing tool",exact:true}).selectOption("rectangle");
+  await chooseDrawingTool(page, "rectangle");
   await page.getByRole("button",{name:"Draw",exact:true}).click();
   await expect(page.getByText("Click primary price for stop")).toHaveCount(0);
   await clickPlot(page,.42,.35);
-  await page.getByRole("combobox",{name:"Drawing tool",exact:true}).selectOption("trend");
+  await chooseDrawingTool(page, "trend");
   await page.getByRole("button",{name:"Draw",exact:true}).click();
   await clickPlot(page,.43,.37);
   const response=postDrawing(page);
@@ -626,6 +641,7 @@ test("toolbox activation clears other modes and repeated switches save only the 
 });
 
 test("Escape cancels all armed modes and an active drag cannot complete in a replacement mode",async ({page})=>{
+  await clearDemoDrawingFixture(page.request);
   await page.goto("/");
   await openTool(page,"trend");
   const response=postDrawing(page);
@@ -720,10 +736,12 @@ test("negative chart prices are rejected and navigation still pans and zooms",as
   await page.goto("/");
   await openTool(page,"horizontal");
   const prior=await savedScene(page);
-  await page.getByRole("combobox",{name:"Drawing tool",exact:true}).focus();
+  await page.getByLabel("Choose drawing tool").focus();
   await page.keyboard.press("Escape");
   await expect(page.getByText(/Horizontal line.*select 1/)).toHaveCount(0);
+  await openInspector(page, 'Evidence');
   await page.getByLabel("SMT comparison",{exact:true}).selectOption("GBPUSD");
+  await page.getByRole('button', {name: 'Close Evidence settings'}).click();
   await expect(page.getByLabel("Comparison placement")).toHaveValue("Overlay");
   const legend=page.locator(".primary-chart .chart-legend-row").first();
   const center=await plotPoint(page,.52,.48);

@@ -1,3 +1,4 @@
+import {openInspector} from './inspector';
 import { drawingLayers, drawingLayer, selectDrawing } from './drawing-layers.mjs';
 import { expect, test, type Page } from "@playwright/test";
 
@@ -95,7 +96,7 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
 
   await page.goto("/");
   await expect(page.getByRole("region", { name: "Primary chart" }).locator("canvas").first()).toBeVisible();
-  await page.getByText(/^Drawing toolbox/).click();
+  await openInspector(page, 'Drawing layers');
   // Existing book reopened
   await expect(drawingLayer(page, '00000000-0000-4000-8000-000000000099')).toHaveCount(1);
 
@@ -158,7 +159,7 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
 
   // Lock prevents Move/Delete actions
   const lockPost = page.waitForResponse(r => r.request().method() === "POST" && r.url().includes("/drawings?"));
-  await page.getByRole("button", { name: "Lock", exact: true }).click();
+  await page.locator(".drawing-layer-list li.selected").getByRole("button",{name:/^Lock layer /}).click();
   await lockPost;
   await expect(page.getByRole("button", { name: "Move drawing", exact: true })).toBeDisabled();
 
@@ -175,7 +176,7 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
 
   // Place Ray via toolbar, drag its handle directly, and descend Fib anchors cleanly
   const unlockPost = page.waitForResponse(r => r.request().method() === "POST" && r.url().includes("/drawings?"));
-  await page.getByRole("button", { name: "Unlock", exact: true }).click();
+  await page.locator(".drawing-layer-list li.selected").getByRole("button",{name:/^Unlock layer /}).click();
   await unlockPost;
 
   await page.getByLabel("Choose drawing tool").click();
@@ -223,8 +224,9 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
 
   // Stale revision returns 409 and blocks further writes
   force409 = true;
+  await openInspector(page, 'Drawing layers');
   await selectDrawing(page, descFib.id);
-  await page.getByRole("button", { name: "Hide", exact: true }).click();
+  await page.locator(".drawing-layer-list li.selected").getByRole("button",{name:/^Hide layer /}).click();
   await expect(page.getByRole("alert")).toContainText("Drawings changed");
   await page.getByLabel("Choose drawing tool").click();
   await expect(fibBtn).toBeDisabled();

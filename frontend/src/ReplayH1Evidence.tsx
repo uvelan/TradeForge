@@ -1,3 +1,4 @@
+import {Input, SelectControl} from './FormControls';
 import {useEffect, useState} from 'react';
 import {api} from './api';
 import type {CandleResponse, ReplaySession, Timeframe} from './types';
@@ -59,9 +60,9 @@ export function ReplayH1Evidence({session, cutoff, symbol, timeframe, linkedView
     <h3>H1 replay evidence</h3>
     <p>M5 replay cutoff {utc(cutoff)}</p>
     {lanes.length > 1 && <div className="research-controls">
-      <label>H1 chart pane <select value={lane.view} onChange={event => setPreferred(event.target.value)}>
+      <label>H1 chart pane <SelectControl value={lane.view} onChange={event => setPreferred(event.target.value)}>
         {lanes.map(({view, symbol: name}) => <option key={view} value={view}>{laneLabel(view)} · {name}</option>)}
-      </select></label>
+      </SelectControl></label>
     </div>}
     <LaneEvidence key={lane.view} sessionId={session.id} cutoff={cutoff} lane={lane}/>
   </section>;
@@ -85,16 +86,16 @@ function LaneEvidence({sessionId, cutoff, lane}: {sessionId: string; cutoff: num
     new URLSearchParams({view: lane.view, cutoff: String(cutoff), hour_start: String(start)});
   return <>
     <div className="research-controls">
-      {browseByDay && <label>H1 UTC date <input type="date" value={utc(selectedDay).slice(0, 10)}
+      {browseByDay && <label>H1 UTC date <Input type="date" value={utc(selectedDay).slice(0, 10)}
         min={utc(first).slice(0, 10)} max={utc(last).slice(0, 10)} onChange={event => {
           const chosenDay = event.target.valueAsNumber / 1000;
           if (chosenDay >= dayAt(first) && chosenDay <= dayAt(last)) setPicked(Math.max(first, chosenDay));
         }}/></label>}
-      <label>H1 interval <select value={selected ?? ''} onChange={event =>
+      <label>H1 interval <SelectControl value={selected ?? ''} onChange={event =>
         setPicked(event.target.value ? Number(event.target.value) : undefined)}>
         <option value="">Latest elapsed hour or current forming hour</option>
         {hours.map(value => <option key={value} value={value}>{utc(value)} – {utc(value + hour)}</option>)}
-      </select></label>
+      </SelectControl></label>
     </div>
     <CandleEvidence key={url} url={url}/>
   </>;

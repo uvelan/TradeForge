@@ -15,7 +15,7 @@ from .indicator_engine import Partition
 from .indicator_history import load_reference
 from .indicators import swing_points
 from .market import FRAME_MIN
-from .smt import divergence_leader, nearest_peer, pivots, signed_change
+from .smt import comparison_swing, crossed_before_pivot, crosses_level, default_relationship, divergence_leader, nearest_peer, pivots, signed_change
 from .strategy_evidence import (
     REFERENCE_VERSION, SOURCE_FIELDS, SMT_ALGORITHM_VERSION as ALGORITHM_VERSION,
     VERSION as TIMING_VERSION, SmtUncertainty, fingerprint,
@@ -73,7 +73,7 @@ class StrictSmtRequest(BaseModel, extra="forbid"):
     primary: FrozenFeed
     comparison: FrozenFeed
     availability_mode: Literal["STRICT_RECORDED", "HISTORICAL_SIMULATION"] = RECORDED_MODE
-    relationship: Literal["POSITIVE"] = "POSITIVE"
+    relationship: Literal["POSITIVE", "INVERSE"] | None = None
     period: int = Field(default=3, ge=2, le=20)
     alignment_bars: int = Field(default=2, ge=0, le=10)
     tolerance_bps: float = Field(default=0.5, ge=0, le=100, allow_inf_nan=False)
@@ -85,6 +85,9 @@ class StrictSmtRequest(BaseModel, extra="forbid"):
 
     @model_validator(mode="after")
     def independent_sources(self):
+        if self.relationship is None:
+            self.relationship = default_relationship(self.primary.model_dump(include={"symbol", "source"}),
+                                                     self.comparison.model_dump(include={"symbol", "source"}))
         if self.primary.symbol.casefold() == self.comparison.symbol.casefold():
             raise ValueError("SMT requires two different instruments")
         if self.expiry_bars < self.confirmation_bars:
@@ -201,10 +204,8 @@ def _lifecycle(match, laggard, reference, sign, policy, step, slots, series, can
     candidate_at = match.closure
     own = series[laggard]
     laggard_pivot = (match.primary, match.comparison)[laggard]
-    extreme = "high" if sign == 1 else "low"
-
     def breaks(bar):
-        return signed_change(getattr(bar, extreme), reference, sign) > tolerance
+        return crosses_level(bar, reference, sign, tolerance)
 
     offset = bisect_left(slots, laggard_pivot.time + step)
     # Delayed matching may leave already-closed laggard bars between the
@@ -315,7 +316,8 @@ def _coverage(feed, rows, slots, cutoff, step):
             "unrecorded_observations": unknown, "symbol": feed.symbol}
 
 
-def evaluate_strict_smt(request, loader=load_reference, *, coordinator=None, family_sink=None):
+def evaluate_strict_smt(request, loader=load_reference, *, coordinator=None, family_sink=None,
+                        require_uncrossed_prior_pivots=True):
     feeds = (request.primary, request.comparison)
     step = FRAME_MIN[request.primary.timeframe]*60
     rule_keys = {"relationship", "period", "alignment_bars", "tolerance_bps", "confirmation_bars", "expiry_bars"}
@@ -326,6 +328,10 @@ def evaluate_strict_smt(request, loader=load_reference, *, coordinator=None, fam
              "lifecycle_version": LIFECYCLE_VERSION, "availability_mode": request.availability_mode,
              "availability_mode_version": MODE_VERSIONS[request.availability_mode],
              "delay_seconds": [feed.delay_seconds for feed in feeds] if simulated else None}
+    # The frozen positive-pair policy predates this key. Its exact rule map identifies
+    # every downstream evidence reference, decision and execution receipt.
+    if require_uncrossed_prior_pivots:
+        rules["require_uncrossed_prior_pivots"] = True
     config = fingerprint(rules)
     reply = {**rules, "cutoff": request.cutoff, "events": [], "current": [], "sources": {}, "alerts": []}
 
@@ -377,6 +383,7 @@ def evaluate_strict_smt(request, loader=load_reference, *, coordinator=None, fam
         histories.append({**history, "rows": tuple(entry for entry in history["rows"] if entry[0].time in shared_slots)})
 
     series = [_usable(history["rows"]) for history in histories]
+    candles = [[bar for bar, _ in feed.values()] for feed in series]
     unrecorded = [{bar.time for bar, _ in history["rows"] if bar.available_at is None} for history in histories]
     candle_ids = [{stamp: fingerprint(bar.model_dump(mode="json")) for stamp, (bar, _) in feed.items()}
                   for feed in series]
@@ -405,15 +412,22 @@ def evaluate_strict_smt(request, loader=load_reference, *, coordinator=None, fam
         sign = 1 if label == "Swing high" else -1
         direction = "bearish" if sign == 1 else "bullish"
         tol = request.tolerance_bps
-        for previous, match in _matches(left[1][label], right[1][label], intervals, frontiers, candle_ids, request, step):
+        peer_label = comparison_swing(label, request.relationship)
+        peer_sign = 1 if peer_label == "Swing high" else -1
+        for previous, match in _matches(left[1][label], right[1][peer_label], intervals, frontiers, candle_ids, request, step):
             leader = divergence_leader(
                 signed_change(match.primary.price, previous.primary.price, sign),
-                signed_change(match.comparison.price, previous.comparison.price, sign), tol)
+                signed_change(match.comparison.price, previous.comparison.price, peer_sign), tol)
             if leader is None:
+                continue
+            if require_uncrossed_prior_pivots and (
+                crossed_before_pivot(candles[0], previous.primary, match.primary, sign, tol)
+                or crossed_before_pivot(candles[1], previous.comparison, match.comparison, peer_sign, tol)
+            ):
                 continue
             laggard = int(leader == "primary")
             reference = (previous.primary, previous.comparison)[laggard].price
-            changes, boundaries = _lifecycle(match, laggard, reference, sign, request, step, slots, series,
+            changes, boundaries = _lifecycle(match, laggard, reference, peer_sign if laggard else sign, request, step, slots, series,
                                              candle_ids, unrecorded, coordinator.charge_work)
             if not changes:
                 unresolved_activations += 1

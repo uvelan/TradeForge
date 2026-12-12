@@ -1,27 +1,32 @@
 export type SymbolName='EURUSD'|'GBPUSD'|'USDJPY'|'XAUUSD';
 export type Timeframe='M1'|'M3'|'M5'|'M15'|'M30'|'H1'|'H4'|'D1';
+export const frameMinutes: Record<Timeframe, number> = {M1:1,M3:3,M5:5,M15:15,M30:30,H1:60,H4:240,D1:1440};
 export type SourceName='DEMO'|'MT5'|'MT5_SAVED'|'DUKASCOPY_SAVED';
 export type ChartSource=SourceName|'BINANCE_SPOT';
 export type ChartSymbol=SymbolName|'BTCUSDT';
-export interface Candle {time:number;available_at?:number;open:number;high:number;low:number;close:number;volume?:number;
+export interface Candle {time:number;session_utc_available_at?:number|null;session_utc_open?:number|null;available_at?:number;open:number;high:number;low:number;close:number;volume?:number;
   availability_basis?:'ARCHIVE_SUPPLIED'|'MODELED_NOMINAL_CLOSE';source_partition_indexes?:number[]}
 export type CoverageSelection = {feed_id:string;EURUSD:string;GBPUSD:string};
-export type CandleRange = {start:number;end:number;coverage_selection?:CoverageSelection};
+export type CandleRange = {start:number;end:number;range_domain?:"UTC";coverage_selection?:CoverageSelection};
 export interface CandleCoverage extends CandleRange {gaps:CandleRange[];duplicate_bars:number;truncated:boolean;
   slot_start?:number;slot_end?:number}
 export interface ArchiveOrigin {file_observations?:string;source_completeness:string;reconstruction:string;source_sha256?:string;start?:number;end?:number;checked_bars?:number;missing_slots?:number[]}
-export interface CandleResponse {source_completeness?:"UNVERIFIED";origin?:ArchiveOrigin;source:ChartSource;synthetic:boolean;price_basis:string;candles:Candle[];replay_cutoffs?:number[];dataset_id?:string;feed_id?:string;latest_unconfirmed?:boolean;coverage?:CandleCoverage;partitions?:{id:string;sha256:string}[]}
+export interface CandleResponse {symbol?:string;timeframe?:Timeframe;clock_domain?:"MT5_BROKER_LABEL";forex_currencies?:[string,string];is_forex?:boolean;session_clock_zone?:string;timestamp_policy?:string;source_completeness?:"UNVERIFIED";origin?:ArchiveOrigin;source:ChartSource;synthetic:boolean;price_basis:string;candles:Candle[];replay_cutoffs?:number[];replay_cutoffs_utc?:(number|null)[];dataset_id?:string;feed_id?:string;latest_unconfirmed?:boolean;coverage?:CandleCoverage;partitions?:{id:string;sha256:string}[]}
 export interface BrokerSymbol {name:string;description:string;digits:number}
 export type SignalReference={event_key:string;status:import("./SignalExplorer").SignalStatus};
+export type StrategyPlanReference={run_id:string;case_id:string;at:number};
+export type StrategyPlanEvidence=StrategyPlanReference&{strategy_id:string;version:number;version_id:string;
+ input_kind:'historical'|'fixture'|'unrecognized';recorded_input_kind?:string;thesis?:{invalidation:string;management:string};variant:'strict'|'baseline';replay:string;entry:number;stop:number;target:number;planned_R:number};
 export interface Plan {
+ strategy_reference?:StrategyPlanReference;
  knowledge_cutoff_utc?:string;
  snapshot_id?:string;
  signal_reference?:SignalReference;
- symbol:SymbolName; direction:'BUY'|'SELL';strategy:string;session:'ASIA'|'LONDON'|'NEW_YORK'|'OTHER';timeframe:Timeframe;
+ symbol:SymbolName|'AUDUSD'; direction:'BUY'|'SELL';strategy:string;session:'ASIA'|'LONDON'|'NEW_YORK'|'OTHER';timeframe:Timeframe;
  context:string;observation:string;evidence:string;hypothesis:string;setup:string;trigger:string;invalidation:string;management:string;
  entry:string;stop:string;target:string;equity_usd:string;risk_percent:string;pip_value_per_lot_usd:string;
 }
-export interface Trade {id:string;symbol:SymbolName;direction:'BUY'|'SELL';status:string;created_at:string;updated_at:string;version?:number;versions?:{id:string;version:number;plan:Plan;created_at:string}[];plan:Plan;outcome?:{pnl_usd:string;result_r:string;recorded_at?:string}|null;chart_action?:'REPLAY'|'INSTRUMENT'}
+export interface Trade {verified_input_kind?:string;strategy_evidence?:StrategyPlanEvidence;id:string;symbol:SymbolName;direction:'BUY'|'SELL';status:string;created_at:string;updated_at:string;version?:number;versions?:{id:string;version:number;plan:Plan;created_at:string}[];plan:Plan;outcome?:{pnl_usd:string;result_r:string;recorded_at?:string}|null;chart_action?:'REPLAY'|'INSTRUMENT'}
 export interface Risk {stop_pips:string;maximum_planned_loss_usd:string;theoretical_lots:string;illustrative_lots:string;reward_risk:string;limitations:string[]}
 export interface Analytics {trades:number;active_plans:number;closed:number;win_rate:number|null;expectancy_r:number|null;net_pnl_usd:string;profit_factor:number|null;note:string}
 export interface Dataset {id:string;sha256?:string;provider:string;symbol:string;kind:string;timeframe:string|null;rows_count:number;created_at:string;relative_path:string;price_basis:string}
@@ -39,7 +44,7 @@ export type ReplayViewId = 'primary' | 'comparison' | '2' | '3' | '4';
 export type ReplaySelection = {view: ReplayViewId; time: number};
 export type DecisionReplay = ReplaySelection & {session_id:string;position:number;comparison_placement?:'Overlay'|'New pane'};
 export interface ReplaySession {signal_rules?:import('./smt').SmtRules;id:string;market:CandleResponse;views:Record<string,ReplayPane>;
- request?:{london_origin?:{session_id:string;signal_reference:SignalReference;cutoff:number};smt_rules?:import('./smt').SmtRules;start?:number|null;end?:number|null;window_bars?:number|null};
+ request?:{range_domain?:"UTC";symbol?:string;timeframe?:Timeframe;source?:ChartSource;london_origin?:{session_id:string;signal_reference:SignalReference;cutoff:number};smt_rules?:import('./smt').SmtRules;start?:number|null;end?:number|null;window_bars?:number|null};
  checkpoint:{position:number;bookmarks:number[];selected?:ReplaySelection|null}|null}
 export interface ReplayViewRequest {view:string;symbol:string;timeframe:Timeframe}
 

@@ -13,8 +13,9 @@ from pydantic import BaseModel, Field
 from .db import one, rows, transaction, utc_now
 from .chart_snapshot_lanes import ChartLane, FrozenChartLane, verified_lanes
 from .indicator_coverage import replay_availability
-from .domain import journal_detail, resolve_signal, resolve_snapshot, verified_decision_session
+from .domain import snapshot_clock_metadata, validate_snapshot_clock, journal_detail, resolve_signal, resolve_snapshot, verified_decision_session
 from .market import FRAME_MIN
+from .smt_clock import chronological_time, project_clock, transition_instant
 from .schemas import SignalReference
 
 router = APIRouter()
@@ -26,7 +27,7 @@ def search_workspace(q:str=Query(min_length=2,max_length=80),offset:int=Query(0,
     keyword=q.strip().lower()
     if len(keyword)<2:
         return {"items":[],"next_offset":None}
-    matches=rows("""
+    matches=rows(f"""
         WITH records AS (
           SELECT 'plan' AS type,id,symbol||' / '||direction||' / '||id AS label,NULL AS status,updated_at AS sort
             FROM trades
@@ -40,7 +41,7 @@ def search_workspace(q:str=Query(min_length=2,max_length=80),offset:int=Query(0,
                  'SMT / '||json_extract(history.payload,'$.direction')||' / '||
                   json_extract(history.payload,'$.provenance.primary.symbol')||' / '||
                   json_extract(history.payload,'$.provenance.comparison.symbol'),
-                 history.status,printf('%020d',history.event_time)
+                 history.status,printf('%020d',{chronological_time("history.event_time","history.payload")})
           FROM smt_event_history history
           WHERE history.status='SMT_CONFIRMED' AND NOT EXISTS (
             SELECT 1 FROM smt_source_corrections corrected WHERE corrected.event_key=history.event_key)
@@ -87,7 +88,10 @@ class ChartSnapshotRequest(BaseModel):
     timeframe: str = Field(min_length=2,max_length=4)
     source: str = Field(min_length=1,max_length=30)
     signal_reference: SignalReference | None = None
+    # A frozen cutoff is a UTC knowledge instant. A chart coordinate is for navigation only.
     cutoff: int | None = Field(default=None,ge=0)
+    chart_cutoff_native: int | None = Field(default=None,ge=0)
+    clock_replay_session_id: str | None = Field(default=None,pattern=r"^[0-9a-f]{64}$")
 
 
 def validate_decision_replay(db, request, ref):
@@ -172,11 +176,23 @@ def create_snapshot(request:ChartSnapshotRequest):
     except (Base64Error,ValueError) as error:
         raise HTTPException(422,"Malformed PNG encoding") from error
     width,height=validate_chart_png(png)
-    metadata=request.model_dump(mode="json",exclude={"png","lanes","decision_replay","replay_lanes"})
+    metadata=request.model_dump(mode="json",exclude={"png","lanes","decision_replay","replay_lanes","chart_cutoff_native","clock_replay_session_id"})
+    if request.chart_cutoff_native is not None:
+        if request.source not in ("MT5","MT5_SAVED") or request.cutoff is None:
+            raise HTTPException(422, "A broker chart coordinate requires an MT5 snapshot and a verified UTC cutoff")
+        metadata["chart_cutoff_native"] = request.chart_cutoff_native
+    if request.clock_replay_session_id is not None:
+        metadata["clock_replay_session_id"] = request.clock_replay_session_id
     metadata.update(width=width,height=height,authority="USER_CHART_CAPTURE")
     with transaction() as db:
+        validate_snapshot_clock(db, metadata)
+        if request.source in ("MT5","MT5_SAVED") and request.cutoff is not None and (request.source=="MT5" or request.chart_cutoff_native is not None):
+            metadata["cutoff_domain"] = "UTC"
         if request.replay_lanes is not None and (request.decision_replay is None or request.lanes is not None):
             raise HTTPException(422, "Replay lane references require a bookmark and cannot be mixed with uploaded bars")
+        utc_request_cutoff = request.cutoff
+        if request.chart_cutoff_native is not None:
+            request = request.model_copy(update={"cutoff": request.chart_cutoff_native})
         if request.decision_replay is not None:
             request, gap = validate_decision_replay(db, request, request.decision_replay)
             if gap:
@@ -194,12 +210,15 @@ def create_snapshot(request:ChartSnapshotRequest):
                                if t["status"] == request.signal_reference.status), None)
             if transition is None:
                 raise HTTPException(409, "Signal revision has no matching transition")
-            if request.cutoff is not None and transition["time"] > request.cutoff:
+            known = transition_instant(signal)
+            if request.cutoff is not None and (known is None or known > utc_request_cutoff):
                 raise HTTPException(409, "Signal revision unavailable at chart cutoff")
             metadata["signal_transition_at"] = transition["time"]
             metadata["chart_context"] = "FROZEN" if request.cutoff is not None else "RETROSPECTIVE"
             if request.lanes is not None:
                 metadata["chart_evidence_through"] = max(lane["latest_bar_available_at"] for lane in metadata["lanes"])
+        if request.source == "MT5_SAVED" and request.clock_replay_session_id and not request.decision_replay:
+            metadata = snapshot_clock_metadata(db, metadata)
         data=json.dumps(metadata,sort_keys=True,separators=(",",":"))
         snapshot_id=sha256(data.encode()+png).hexdigest()
         db.execute("INSERT INTO chart_snapshots VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING",
@@ -221,6 +240,21 @@ def list_snapshots(event_key:str=Query(pattern=r"^[0-9a-f]{64}$"),
 def snapshot_metadata(snapshot_id:str, verify_replay:bool=False):
     with transaction() as db:
         metadata, _, _ = resolve_snapshot(db, snapshot_id)
+        try:
+            if metadata.get('source') == 'MT5_SAVED':
+                metadata = snapshot_clock_metadata(db, metadata)
+        except HTTPException as exc:
+            metadata = dict(metadata, clock_validation_error=exc.detail)
+        if metadata.get("source") == "MT5" and metadata.get("signal_reference") and metadata.get("signal_transition_at") is not None:
+            signal = project_clock(resolve_signal(db, SignalReference(**metadata["signal_reference"])))
+            metadata["signal_knowledge_available_at_utc"] = transition_instant(signal)
+            if metadata.get("cutoff") is not None:
+                metadata.setdefault("cutoff_domain", "LEGACY_UNVERIFIED")
+            if signal["status"] == "SMT_SOURCE_CORRECTED":
+                metadata["signal_transition_at_utc"] = metadata["signal_transition_at"]
+            if signal.get("clock_domain") and signal["status"] != "SMT_SOURCE_CORRECTED":
+                metadata["signal_transition_clock"] = signal["clock_domain"]
+                metadata["signal_transition_at_utc"] = signal["chart_times_utc"].get(str(metadata["signal_transition_at"]))
         if verify_replay and metadata.get("decision_replay"):
             verified_decision_session(db, metadata["decision_replay"]["session_id"])
     return {"id":snapshot_id, **metadata}

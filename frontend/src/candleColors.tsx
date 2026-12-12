@@ -1,3 +1,4 @@
+import {Input} from './FormControls';
 import {createContext,useContext,type ReactNode} from "react";
 import {useWorkspacePreference} from "./useWorkspacePreference";
 
@@ -35,7 +36,7 @@ export function CandleColorSettings(){
     <legend>Candle colors</legend>
     {fields.map(([key,label])=><label key={key}>
       <span>{label}</span>
-      <input type="color" aria-label={label} value={colors[key]} onChange={event=>setColor(key,event.target.value)}/>
+      <Input type="color" aria-label={label} value={colors[key]} onChange={event=>setColor(key,event.target.value)}/>
       <code aria-hidden="true">{colors[key].toUpperCase()}</code>
     </label>)}
     <button type="button" className="btn btn-outline" onClick={()=>fields.forEach(([key])=>setColor(key,defaults[key]))}>

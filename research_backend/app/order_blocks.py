@@ -340,6 +340,6 @@ class OrderBlockStream:
         return {"ob_formations":list(self.formations.events),"ob_revisions":list(self.revisions.events),
                 "ob_page":{"snapshot":snapshot,"formations":self.formations.finish(snapshot),
                            "revisions":self.revisions.finish(snapshot)},
-                "current_obs":{"snapshot":snapshot,**self.current.finish(snapshot),
+                "current_obs":{"snapshot":snapshot,"evaluated_through":self.previous_time,**self.current.finish(snapshot),
                                "items":list(reversed(self.current.events))},
                 "rejections":dict(self.rejections),"identity_policy_version":IDENTITY_VERSION}

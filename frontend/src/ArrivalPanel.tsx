@@ -1,3 +1,4 @@
+import {Input, SelectControl} from './FormControls';
 import {useEffect, useRef, useState} from 'react';
 import {api} from './api';
 import {Badge, Card, Notice, SectionTitle} from './components';
@@ -156,15 +157,15 @@ export function ArrivalPanel({datasets}:{datasets:Dataset[]}) {
       {capture.warning && <span> · {capture.warning}</span>}</p>}
     <div className="two-column">
       <div>
-        <label className="field">MT5 symbols <input disabled={Boolean(running)} value={symbols} onChange={event=>setSymbols(event.target.value)}/></label>
-        <label className="field">Capture timeframe <select disabled={Boolean(running)} value={frame} onChange={event=>setFrame(event.target.value)}>
+        <label className="field">MT5 symbols <Input disabled={Boolean(running)} value={symbols} onChange={event=>setSymbols(event.target.value)}/></label>
+        <label className="field">Capture timeframe <SelectControl disabled={Boolean(running)} value={frame} onChange={event=>setFrame(event.target.value)}>
           <option>M1</option><option>M5</option>
-        </select></label>
-        <label className="field">Market hours <select value={schedule} onChange={event=>selectionChanged(
+        </SelectControl></label>
+        <label className="field">Market hours <SelectControl value={schedule} onChange={event=>selectionChanged(
           value=>setSchedule(value as Calendar['kind']),event.target.value)}>
           <option value="forex_weekly">Forex weekly · New York</option><option value="continuous">Continuous</option>
           <option value="unknown">Unknown</option>
-        </select></label>
+        </SelectControl></label>
         {running ? <button type="button" className="btn btn-secondary" disabled={busy}
           onClick={()=>void run(async()=>setCapture(await api.post<Capture>(endpoint+'/capture/stop',{})))}>Stop candle capture</button> :
           <button type="button" className="btn btn-primary" disabled={busy || !symbols.trim() || schedule==='unknown'}
@@ -185,7 +186,7 @@ export function ArrivalPanel({datasets}:{datasets:Dataset[]}) {
         </div>)}
       </div>
       <div>
-        <label className="field">Availability mode <select value={mode} onChange={event=>{
+        <label className="field">Availability mode <SelectControl value={mode} onChange={event=>{
           selection.current++;
           setMode(event.target.value as Mode); setPrimary(''); setSecondary(''); setCutoff('');
           setAssessment(undefined); setAnalysis(undefined);
@@ -193,11 +194,11 @@ export function ArrivalPanel({datasets}:{datasets:Dataset[]}) {
           <option value="LEGACY_RESEARCH">Legacy research</option>
           <option value="STRICT_RECORDED">Strict recorded</option>
           <option value="HISTORICAL_SIMULATION">Historical simulation · assumed availability</option>
-        </select></label>
-        <label className="field">Primary frozen evidence <select value={primary}
+        </SelectControl></label>
+        <label className="field">Primary frozen evidence <SelectControl value={primary}
           onChange={event=>selectionChanged(setPrimary,event.target.value)}>
           <option value="">Choose evidence</option>{options.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}
-        </select></label>
+        </SelectControl></label>
         {selectedManifest?.timeframe==='M1' && selectedManifest.provider==='MT5' &&
           selectedManifest.availability_policy==='SERVER_RECORDED_ARRIVAL_V2' &&
           <button type="button" className="small-tool" disabled={busy}
@@ -208,18 +209,18 @@ export function ArrivalPanel({datasets}:{datasets:Dataset[]}) {
           <ul>{selectedManifest.aggregation_sources?.map(source=><li key={source.id}>
             {source.id} · source cutoff {new Date(source.cutoff*1000).toISOString()}</li>)}</ul>
         </details>}
-        {mode!=='LEGACY_RESEARCH' && <label className="field">Comparison frozen evidence <select value={secondary}
+        {mode!=='LEGACY_RESEARCH' && <label className="field">Comparison frozen evidence <SelectControl value={secondary}
           onChange={event=>selectionChanged(setSecondary,event.target.value)}>
           <option value="">No comparison</option>{options.filter(item=>item.id!==primary).map(item=>
             <option key={item.id} value={item.id}>{item.label}</option>)}
-        </select></label>}
+        </SelectControl></label>}
         {mode==='HISTORICAL_SIMULATION' && <>
-          <label className="field">Primary modeled delay (seconds) <input type="number" min={0} max={86400}
+          <label className="field">Primary modeled delay (seconds) <Input type="number" min={0} max={86400}
             value={delay} onChange={event=>selectionChanged(setDelay,event.target.value)}/></label>
-          {secondary && <label className="field">Comparison modeled delay (seconds) <input type="number" min={0} max={86400}
+          {secondary && <label className="field">Comparison modeled delay (seconds) <Input type="number" min={0} max={86400}
             value={secondDelay} onChange={event=>selectionChanged(setSecondDelay,event.target.value)}/></label>}
         </>}
-        <label className="field">As-of cutoff (UTC epoch seconds) <input type="number" min={0} value={cutoff}
+        <label className="field">As-of cutoff (UTC epoch seconds) <Input type="number" min={0} value={cutoff}
           onChange={event=>selectionChanged(setCutoff,event.target.value)} placeholder="Frozen cutoff"/></label>
         <button type="button" className="small-tool" disabled={busy || !primary || !validDelay}
           onClick={()=>void run(()=>examine(false))}>Assess data readiness</button>

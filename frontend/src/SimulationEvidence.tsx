@@ -1,3 +1,4 @@
+import {SelectControl} from './FormControls';
 import {useEffect,useState} from 'react';
 import {useTimestampFormat} from './timezone';
 import type {BacktestResult,BacktestRun,Timeframe} from './types';
@@ -68,11 +69,11 @@ export function SimulationEvidence({result,run}: {result:BacktestResult;run?:Bac
     {Boolean(result.candle_gaps?.length)&&<details><summary>{result.candle_gaps?.length} archive gaps</summary>
       <ul>{result.candle_gaps?.map(gap=><li key={gap.start}>{format(gap.start*1000)} to {format(gap.end*1000)}</li>)}</ul>
     </details>}
-    {result.trades.length>0&&<label className="field">Inspect a trade<select value={selected??''}
+    {result.trades.length>0&&<label className="field">Inspect a trade<SelectControl value={selected??''}
       onChange={event=>{setSelected(event.target.value===''?undefined:Number(event.target.value));setOffset(undefined);setQuotes(undefined);setQuoteError('');setReplayIndex(undefined);}}>
       <option value="">Select a sample trade</option>
       {result.trades.map((item,index)=><option key={index} value={index}>{format(item.entry_time*1000)} · {item.side} · {item.result_r.toFixed(2)} R</option>)}
-    </select></label>}
+    </SelectControl></label>}
     {trade&&entryVisible&&<dl className="evidence-grid">
       <div><dt>Entry time / price</dt><dd>{format(trade.entry_time*1000)} · {trade.entry}</dd></div>
       <div><dt>Stop / target</dt><dd>{trade.stop} / {trade.target}</dd></div>

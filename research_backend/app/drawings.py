@@ -51,25 +51,75 @@ class Drawing(BaseModel):
         return self
 
 
+class LayerUpdate(Drawing):
+    origin_frame: str | None = None
+
+
 class DrawingUpdate(BaseModel):
     schema_version: Literal[1] = 1
     revision: int = Field(ge=0, le=2**31-2)
-    items: list[Drawing] = Field(max_length=100)
+    items: list[LayerUpdate] = Field(max_length=100 * len(FRAME_MIN))
+
+
+def instrument_books(db, scope):
+    instrument = scope.rsplit(":", 1)[0]
+    # Read only the latest immutable snapshot of each timeframe.
+    books = {}
+    for key in FRAME_MIN:
+        row = db.execute("SELECT revision,payload FROM chart_drawing_versions WHERE scope=? ORDER BY revision DESC LIMIT 1",
+                         (f"{instrument}:{key}",)).fetchone()
+        books[key] = (row["revision"], json.loads(row["payload"])) if row else (0, [])
+    return books
+
+
+def instrument_snapshot(books, frame):
+    return {"schema_version": 1, "revision": sum(rev for rev, _ in books.values()),
+            "items": [{**item, "origin_frame": key} for key, (_, items) in books.items()
+                      if key != frame for item in items] + books[frame][1]}
 
 
 @router.get("")
-def get_drawings(scope: Scope):
-    if scope.rsplit(":", 1)[-1] not in FRAME_MIN:
+def get_drawings(scope: Scope, shared: bool = False):
+    frame = scope.rsplit(":", 1)[-1]
+    if frame not in FRAME_MIN:
         raise HTTPException(422, "Unknown drawing timeframe")
+    if shared:
+        with transaction() as db:
+            db.execute("BEGIN")
+            return instrument_snapshot(instrument_books(db, scope), frame)
     row = one("SELECT revision,payload FROM chart_drawing_versions WHERE scope=? ORDER BY revision DESC LIMIT 1", (scope,))
     return {"schema_version": 1, "revision": row["revision"] if row else 0, "items": json.loads(row["payload"]) if row else []}
 
 
 @router.post("")
-def save_drawings(scope: Scope, update: DrawingUpdate):
-    if scope.rsplit(":", 1)[-1] not in FRAME_MIN:
+def save_drawings(scope: Scope, update: DrawingUpdate, shared: bool = False):
+    instrument, frame = scope.rsplit(":", 1)
+    if frame not in FRAME_MIN:
         raise HTTPException(422, "Unknown drawing timeframe")
-    items = [item.model_dump() for item in update.items]
+    if shared:
+        with transaction() as db:
+            db.execute("BEGIN IMMEDIATE")
+            books = instrument_books(db, scope)
+            if sum(rev for rev, _ in books.values()) != update.revision:
+                raise HTTPException(409, "Drawings changed in another window. Reload the drawing toolbox.")
+            groups = {key: [] for key in FRAME_MIN}
+            for item in update.items:
+                key = item.origin_frame or frame
+                if key not in groups:
+                    raise HTTPException(422, "Unknown drawing timeframe")
+                groups[key].append(item.model_dump(exclude={"origin_frame"}))
+            for key, items in groups.items():
+                if len(items) > 100 or len({item["id"] for item in items}) != len(items):
+                    raise HTTPException(422, "Each timeframe supports up to 100 distinct drawings")
+                revision, previous = books[key]
+                if previous != items:
+                    db.execute("INSERT INTO chart_drawing_versions VALUES(?,?,?,?)",
+                               (f"{instrument}:{key}", revision+1, json.dumps(items, separators=(",",":")), utc_now()))
+                    books[key] = (revision+1, items)
+            return instrument_snapshot(books, frame)
+    if len(update.items) > 100 or any(item.origin_frame for item in update.items):
+        raise HTTPException(422, "Invalid single-timeframe drawing list")
+    items = [item.model_dump(exclude={"origin_frame"}) for item in update.items]
     if len(set(item["id"] for item in items)) != len(items):
         raise HTTPException(422, "Duplicate drawing identity")
     with transaction() as db:

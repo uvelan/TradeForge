@@ -1,5 +1,6 @@
 import {describe,expect,it} from 'vitest';
-import type {Drawing} from './Drawings';
+import {DrawingLayer,type Drawing} from './Drawings';
+import type {IChartApi,ISeriesApi} from 'lightweight-charts';
 import {FIBONACCI_LEVELS,bodyDistance,fibonacciPercentLabel,fibonacciPrice,handlesFor,sameAnchors,transformDrawing} from './drawingGeometry';
 
 const drawing=(kind:Drawing['kind'],points:[number,string][]):Drawing=>({
@@ -73,4 +74,30 @@ describe('direct drawing geometry',()=>{
     expect(bodyDistance('ray',{x:0,y:50},[{x:10,y:50},{x:30,y:50}])).toBe(10);
     expect(transformDrawing(ray,{timeIndex:1,priceIndex:1},at(360,1.09),at(180,1.08),5,()=>true)).toBeUndefined();
   });
+});
+
+it('hits painted drawing interiors and captions and clears them when hidden',()=>{
+  const scale={timeToIndex:(time:number)=>time,logicalToCoordinate:(index:number)=>index};
+  const chart={timeScale:()=>scale} as unknown as IChartApi;
+  const series={priceToCoordinate:(price:number)=>price} as unknown as ISeriesApi<'Candlestick'>;
+  const bars=[20,80].map(time=>({time,open:1,high:1,low:1,close:1}));
+  const layer=new DrawingLayer(chart,series,()=>bars,60);
+  const box=drawing('liquidity',[[20,'20'],[80,'80']]);
+  const note={...drawing('text',[[20,'20']]),id:'note',label:'note'};
+  const noop=()=>{};
+  const frame={mediaSize:{width:100,height:100},context:{save:noop,restore:noop,fillRect:noop,
+    strokeRect:noop,fillText:noop,measureText:()=>({width:30})}};
+  const renderer=layer.paneViews()[0].renderer();
+  const target={useMediaCoordinateSpace:(draw:(area:typeof frame)=>void)=>draw(frame)};
+  function paint(items:Drawing[]){
+    layer.update(items);
+    renderer.draw(target as unknown as Parameters<typeof renderer.draw>[0]);
+  }
+  paint([box,note]);
+  expect(layer.hoveredDrawing(50,50)).toBe(box.id);
+  expect(layer.hoveredDrawing(35,13)).toBe(note.id);
+  expect(layer.hoveredDrawing(95,50)).toBeUndefined();
+  paint([{...box,visible:false}]);
+  expect(layer.hoveredDrawing(50,50)).toBeUndefined();
+  expect(layer.hoveredDrawing(35,13)).toBeUndefined();
 });

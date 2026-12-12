@@ -1,0 +1,157 @@
+{
+  "corrected_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+  "as_of_correction": {
+    "1": [],
+    "9": [
+      {
+        "status": "SMT_CONFIRMED",
+        "knowledge_available_at_utc": 1796812209
+      }
+    ],
+    "89": [
+      {
+        "status": "SMT_CONFIRMED",
+        "knowledge_available_at_utc": 1796812209
+      }
+    ],
+    "90": [
+      {
+        "status": "SMT_SOURCE_CORRECTED",
+        "knowledge_available_at_utc": 1796812290
+      }
+    ],
+    "91": [
+      {
+        "status": "SMT_SOURCE_CORRECTED",
+        "knowledge_available_at_utc": 1796812290
+      }
+    ]
+  },
+  "correction_snapshots": {
+    "89": {
+      "post": 409,
+      "detail": "Signal revision unavailable at chart cutoff"
+    },
+    "90": {
+      "post": 201,
+      "detail": null,
+      "fields": {
+        "cutoff": 1796812290,
+        "cutoff_domain": "UTC",
+        "signal_transition_at_utc": 1796812290,
+        "signal_knowledge_available_at_utc": 1796812290
+      }
+    }
+  },
+  "historical": {
+    "trusted-alert": {
+      "known": {
+        "8": [],
+        "9": [
+          {
+            "status": "SMT_CONFIRMED",
+            "knowledge_available_at_utc": 1796812209
+          }
+        ],
+        "74": [
+          {
+            "status": "SMT_CONFIRMED",
+            "knowledge_available_at_utc": 1796812209
+          }
+        ],
+        "75": [
+          {
+            "status": "SMT_CONFIRMED",
+            "knowledge_available_at_utc": 1796812209
+          }
+        ]
+      },
+      "unchanged_bytes": true
+    },
+    "missing-receipt": {
+      "known": {
+        "8": [],
+        "9": [],
+        "74": [],
+        "75": []
+      },
+      "unchanged_bytes": true
+    },
+    "delayed-publication": {
+      "known": {
+        "8": [],
+        "9": [],
+        "74": [],
+        "75": [
+          {
+            "status": "SMT_CONFIRMED",
+            "knowledge_available_at_utc": 1796812275
+          }
+        ]
+      },
+      "unchanged_bytes": true
+    },
+    "missing-capture": {
+      "known": {
+        "8": [],
+        "9": [
+          {
+            "status": "SMT_CONFIRMED",
+            "knowledge_available_at_utc": 1796812209
+          }
+        ],
+        "74": [
+          {
+            "status": "SMT_CONFIRMED",
+            "knowledge_available_at_utc": 1796812209
+          }
+        ],
+        "75": [
+          {
+            "status": "SMT_CONFIRMED",
+            "knowledge_available_at_utc": 1796812209
+          }
+        ]
+      },
+      "review": {
+        "http": 409,
+        "detail": "Original SMT capture unavailable"
+      },
+      "unchanged_bytes": true
+    },
+    "corrupt-capture": {
+      "known": {
+        "8": [],
+        "9": [
+          {
+            "status": "SMT_CONFIRMED",
+            "knowledge_available_at_utc": 1796812209
+          }
+        ],
+        "74": [
+          {
+            "status": "SMT_CONFIRMED",
+            "knowledge_available_at_utc": 1796812209
+          }
+        ],
+        "75": [
+          {
+            "status": "SMT_CONFIRMED",
+            "knowledge_available_at_utc": 1796812209
+          }
+        ]
+      },
+      "review": {
+        "http": 409,
+        "detail": "Recorded evidence checksum mismatch in comparison capture"
+      },
+      "unchanged_bytes": true
+    }
+  },
+  "legacy_snapshot": {
+    "id": "f39b5b68a21fb58b1af49e4956a63332af57fb8ea75ba1df041e674b5a566d8f",
+    "clock": "LEGACY_UNVERIFIED",
+    "image_matches": true,
+    "original_metadata_matches": true
+  }
+}

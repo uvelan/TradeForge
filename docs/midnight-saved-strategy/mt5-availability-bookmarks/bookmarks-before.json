@@ -1,0 +1,93 @@
+{
+  "revision": "0d9b8e37dbd48c5fcd83874ee343bad675e8cfb8",
+  "cases": [
+    {
+      "session": "715eedafb91c53bd11ad5b9c6c533e0d3ef2b24820a068ebae7c3890efe7f5ed",
+      "rows": [
+        {
+          "i": 0,
+          "text": "2026-12-09T12:20:00.000Z\n9 Dec, 17:50 \u00b7 Asia/Kolkata\nOpen\n16.00000\nHigh\n16.20000\nLow\n15.80000\nClose\n16.00000\nSelected candle source",
+          "confirmation": "Bookmarked EURUSD M1 (Primary chart) \u00b7 candle 2026-12-09T10:20:00.000Z \u00b7 cutoff 9 Dec, 16:01 \u00b7 Asia/Kolkata",
+          "stored": [
+            {
+              "id": "715eedafb91c53bd11ad5b9c6c533e0d3ef2b24820a068ebae7c3890efe7f5ed:10:primary:1796818800",
+              "session_id": "715eedafb91c53bd11ad5b9c6c533e0d3ef2b24820a068ebae7c3890efe7f5ed",
+              "source": "MT5_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "position": 10,
+              "view": "primary",
+              "instrument": "EURUSD",
+              "candle_timeframe": "M1",
+              "time": 1796818800,
+              "cutoff": 1796819460,
+              "utc_time": 1796812140,
+              "created_at": "2026-12-11T11:10:55.454Z"
+            }
+          ],
+          "checkpoint": {
+            "position": 10,
+            "bookmarks": [
+              10
+            ],
+            "selected": {
+              "view": "primary",
+              "time": 1796818800
+            }
+          }
+        },
+        {
+          "i": 1,
+          "text": "2026-12-09T12:21:00.000Z\n9 Dec, 17:51 \u00b7 Asia/Kolkata\nOpen\n18.00000\nHigh\n18.20000\nLow\n17.80000\nClose\n18.00000\nSelected candle source",
+          "confirmation": "Bookmarked EURUSD M1 (Primary chart) \u00b7 candle 2026-12-09T10:21:00.000Z \u00b7 cutoff 9 Dec, 16:01 \u00b7 Asia/Kolkata",
+          "stored": [
+            {
+              "id": "715eedafb91c53bd11ad5b9c6c533e0d3ef2b24820a068ebae7c3890efe7f5ed:10:primary:1796818860",
+              "session_id": "715eedafb91c53bd11ad5b9c6c533e0d3ef2b24820a068ebae7c3890efe7f5ed",
+              "source": "MT5_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "position": 10,
+              "view": "primary",
+              "instrument": "EURUSD",
+              "candle_timeframe": "M1",
+              "time": 1796818860,
+              "cutoff": 1796819460,
+              "utc_time": 1796812140,
+              "created_at": "2026-12-11T11:11:01.133Z"
+            },
+            {
+              "id": "715eedafb91c53bd11ad5b9c6c533e0d3ef2b24820a068ebae7c3890efe7f5ed:10:primary:1796818800",
+              "session_id": "715eedafb91c53bd11ad5b9c6c533e0d3ef2b24820a068ebae7c3890efe7f5ed",
+              "source": "MT5_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "position": 10,
+              "view": "primary",
+              "instrument": "EURUSD",
+              "candle_timeframe": "M1",
+              "time": 1796818800,
+              "cutoff": 1796819460,
+              "utc_time": 1796812140,
+              "created_at": "2026-12-11T11:10:55.454Z"
+            }
+          ],
+          "checkpoint": {
+            "position": 10,
+            "bookmarks": [
+              10
+            ],
+            "selected": {
+              "view": "primary",
+              "time": 1796818860
+            }
+          }
+        }
+      ],
+      "list": [
+        "EURUSD M1 \u00b7 Primary chart \u00b7 9 Dec, 17:51Open",
+        "EURUSD M1 \u00b7 Primary chart \u00b7 9 Dec, 17:50Open"
+      ]
+    }
+  ]
+}

@@ -174,7 +174,7 @@ test("MT5 live SSE pushes same-bar revisions, new bars, and quotes, falls back w
 
   // Enter frozen replay -> EventSource closes and late SSE frames are isolated
   const frozenBeforeReplay = await page.locator(".terminal-head-price").innerText();
-  await page.getByRole("button", { name: "Bar replay" }).click();
+  await page.getByRole("button", { name: "Bar replay", exact: true }).click();
   await expect(page.getByRole("region", { name: "Historical replay" })).toBeVisible();
   const isClosedDuringReplay = await page.evaluate(() => (window as any).__mockMt5Sse.instances.every((i: any) => i.closed));
   expect(isClosedDuringReplay).toBe(true);

@@ -1,0 +1,46 @@
+{
+  "implementation": "5d71dcd9c6bb19c04e53e7f89549a05e4126ddbd",
+  "dataset": "fixture",
+  "quote_manifest_sha256": "ab8e3e661dc87d7543bd527bb3ba6b2be20f01e04240c6e2d9f6e41e6ac09569",
+  "link": "/?midnight=GBPUSD/2026-06-08/strict&case=46784a119dd5b99fd057&at=1780899120&run=0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b&strategy=ST-8d5e5a878e1640ce89136b3df72b9933&version=1&strategy_run=636db3cb2116a4824bc8d21ab18f90edda972cb180e0177300dcc14d2bb4f6d6",
+  "pin": {
+    "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "id": "0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b",
+    "normalized_sha256": "8bcc15a2050505e1714de0c27eff736bc1e4ade0fbbee3ab23d16cf2e370ef4f",
+    "quote_manifest_sha256": "ab8e3e661dc87d7543bd527bb3ba6b2be20f01e04240c6e2d9f6e41e6ac09569",
+    "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+    "version": 2
+  },
+  "first": {
+    "status": 200,
+    "response_sha256": "065538cf03ac5b31bbb3dff3f3ec18d3325cb44e3996b456cbabd038b8ed0281",
+    "run_id": "636db3cb2116a4824bc8d21ab18f90edda972cb180e0177300dcc14d2bb4f6d6",
+    "cutoff": 1780899120,
+    "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "case_id": "46784a119dd5b99fd057",
+    "case_sha256": "3dbf51a550ebaf496f6efe25fe6267377f9473687f6fc29568a7a680b18478fb",
+    "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+    "candles": 44,
+    "candles_sha256": "9029b64df036026d1ed59601ef4b173d4a274ec673e3cd0ea4baed34b9b94f56"
+  },
+  "trade_id": "TD-0A9D3DE0ECC6",
+  "before_reads": {
+    "trades": 1,
+    "journal_entries": 0,
+    "plan_paper_events": 0,
+    "midnight_operator_decisions": 0,
+    "strategy_midnight_runs": 2
+  },
+  "noisy": {
+    "status": 409,
+    "response_sha256": "dfba61b451570c092ae8ac2f2d02f2510b1af9fba64bd96ce7666b6390f5ef6f",
+    "detail": "Pinned Midnight inputs unavailable: Unknown calendar schema"
+  },
+  "after_reads": {
+    "trades": 1,
+    "journal_entries": 0,
+    "plan_paper_events": 0,
+    "midnight_operator_decisions": 0,
+    "strategy_midnight_runs": 2
+  }
+}

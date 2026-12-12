@@ -57,6 +57,32 @@ def test_calendar_dst_and_unexpected_open_minute(close,reopen,zone):
     assert continuity_reason(close-60,reopen+60,60,schedule)=="MISSING_OPEN_CANDLES"
 
 
+@pytest.mark.parametrize(("friday","monday"),[
+    ("2026-03-26T22:00","2026-03-29T21:00"),
+    ("2026-10-22T21:00","2026-10-25T22:00"),
+    ("2026-11-05T22:00","2026-11-08T22:00"),
+])
+def test_broker_daily_continuity_across_weekend(friday,monday):
+    schedule=MarketSchedule(kind="broker_weekdays",timezone="Europe/Helsinki")
+    previous,current=stamp(friday),stamp(monday)
+    assert continuity_reason(previous,current,86400,schedule)=="SCHEDULED_CLOSURE"
+    assert continuity_reason(previous,current+86400,86400,schedule)=="MISSING_OPEN_CANDLES"
+
+
+@pytest.mark.parametrize(("last","reopen","expected"),[
+    ("2024-12-30T22:00","2025-01-01T22:00","SCHEDULED_CLOSURE"),
+    ("2025-12-23T22:00","2025-12-25T22:00","SCHEDULED_CLOSURE"),
+    ("2025-12-30T22:00","2026-01-01T22:00","SCHEDULED_CLOSURE"),
+    # Also omit the open Friday after Christmas, before the weekend.
+    ("2025-12-23T22:00","2025-12-28T22:00","MISSING_OPEN_CANDLES"),
+    ("2025-12-08T22:00","2025-12-10T22:00","MISSING_OPEN_CANDLES"),
+])
+def test_eurusd_daily_holiday_gap(last,reopen,expected):
+    schedule=MarketSchedule(kind="broker_weekdays",timezone="Europe/Helsinki",
+                            holiday_calendar="metaquotes_demo_eurusd")
+    assert continuity_reason(stamp(last),stamp(reopen),86400,schedule)==expected
+
+
 @pytest.mark.parametrize(("prices","split","kind","direction","level","close"),[
     (UP,7,"BOS","BULLISH",14,15),
     ([30-x for x in UP],7,"BOS","BEARISH",16,15),

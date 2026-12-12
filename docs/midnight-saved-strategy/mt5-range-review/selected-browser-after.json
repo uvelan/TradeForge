@@ -1,0 +1,1020 @@
+[
+  {
+    "count": 10,
+    "offset": 0,
+    "partition": {
+      "id": "30b6b9f5e041f314ff7a94809338780bd2632cce049667dab90999e7fb0415c5",
+      "provider": "MT5",
+      "symbol": "EURUSD",
+      "rows": 10,
+      "relative_path": "mt5\\feed=mt5-34f7bdfcb4b6\\symbol=EURUSD\\candles\\year=2026\\month=12\\timeframe=M1\\part-30b6b9f5e041f314ff7a94809338780bd2632cce049667dab90999e7fb0415c5.parquet",
+      "sha256": "f9eb5ce15f045a45248b700df18c4533009a2afdd1b74f9f4b524edfd957dea8"
+    },
+    "replay": "ac9b2a074c374e885d7a35481afcf0db7afb6885fac007ad7c38055bfbac36ef",
+    "selected": [
+      {
+        "close": 16,
+        "high": 16.2,
+        "low": 15.8,
+        "open": 16,
+        "time": 1796818800
+      },
+      {
+        "close": 18,
+        "high": 18.2,
+        "low": 17.8,
+        "open": 18,
+        "time": 1796818860
+      },
+      {
+        "close": 22,
+        "high": 22.2,
+        "low": 21.8,
+        "open": 22,
+        "time": 1796818920
+      },
+      {
+        "close": 18,
+        "high": 18.2,
+        "low": 17.8,
+        "open": 18,
+        "time": 1796818980
+      },
+      {
+        "close": 16,
+        "high": 16.2,
+        "low": 15.8,
+        "open": 16,
+        "time": 1796819040
+      },
+      {
+        "close": 18,
+        "high": 18.2,
+        "low": 17.8,
+        "open": 18,
+        "time": 1796819100
+      },
+      {
+        "close": 25,
+        "high": 25.2,
+        "low": 24.8,
+        "open": 25,
+        "time": 1796819160
+      },
+      {
+        "close": 18,
+        "high": 18.2,
+        "low": 17.8,
+        "open": 18,
+        "time": 1796819220
+      },
+      {
+        "close": 16,
+        "high": 16.2,
+        "low": 15.8,
+        "open": 16,
+        "time": 1796819280
+      },
+      {
+        "close": 18,
+        "high": 18.2,
+        "low": 17.8,
+        "open": 18,
+        "time": 1796819340
+      }
+    ],
+    "review": {
+      "prompt": {
+        "plan_version_id": "PLAN-1C49CACA4FC8",
+        "plan": {
+          "symbol": "EURUSD",
+          "direction": "BUY",
+          "strategy": "Selected replay review",
+          "context": "Recorded context",
+          "observation": "Recorded observation",
+          "evidence": "Recorded evidence",
+          "hypothesis": "Recorded hypothesis",
+          "setup": "Recorded setup",
+          "trigger": "Recorded trigger",
+          "invalidation": "Recorded invalidation",
+          "entry": "1.12",
+          "stop": "1.11",
+          "target": "1.14",
+          "equity_usd": "10000",
+          "risk_percent": "0.5",
+          "management": "Recorded management"
+        },
+        "cutoff": 1796812200,
+        "lanes": [
+          {
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "30b6b9f5e041f314ff7a94809338780bd2632cce049667dab90999e7fb0415c5",
+                "sha256": "f9eb5ce15f045a45248b700df18c4533009a2afdd1b74f9f4b524edfd957dea8"
+              }
+            ],
+            "bars": [
+              {
+                "time": 1796818800,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796811660
+              },
+              {
+                "time": 1796818860,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811720
+              },
+              {
+                "time": 1796818920,
+                "open": 22,
+                "high": 22.2,
+                "low": 21.8,
+                "close": 22,
+                "available_at": 1796811780
+              },
+              {
+                "time": 1796818980,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811840
+              },
+              {
+                "time": 1796819040,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796811900
+              },
+              {
+                "time": 1796819100,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811960
+              },
+              {
+                "time": 1796819160,
+                "open": 25,
+                "high": 25.2,
+                "low": 24.8,
+                "close": 25,
+                "available_at": 1796812020
+              },
+              {
+                "time": 1796819220,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812080
+              },
+              {
+                "time": 1796819280,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796812140
+              },
+              {
+                "time": 1796819340,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812200
+              }
+            ]
+          }
+        ],
+        "snapshot_id": "8eee29a6d8e6a2e9ceec5da01416d72a90936045298f06bb83907a0f430c6cad",
+        "signal_reference": null
+      },
+      "prompt_hash": "9ea666c8e202fb214ecc6fabc4211db1d409a3c1cf77063d790c56d024b0ef26",
+      "phase": "BLIND"
+    },
+    "assessed": {
+      "prompt": {
+        "plan_version_id": "PLAN-1C49CACA4FC8",
+        "plan": {
+          "symbol": "EURUSD",
+          "direction": "BUY",
+          "strategy": "Selected replay review",
+          "context": "Recorded context",
+          "observation": "Recorded observation",
+          "evidence": "Recorded evidence",
+          "hypothesis": "Recorded hypothesis",
+          "setup": "Recorded setup",
+          "trigger": "Recorded trigger",
+          "invalidation": "Recorded invalidation",
+          "entry": "1.12",
+          "stop": "1.11",
+          "target": "1.14",
+          "equity_usd": "10000",
+          "risk_percent": "0.5",
+          "management": "Recorded management"
+        },
+        "cutoff": 1796812200,
+        "lanes": [
+          {
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "30b6b9f5e041f314ff7a94809338780bd2632cce049667dab90999e7fb0415c5",
+                "sha256": "f9eb5ce15f045a45248b700df18c4533009a2afdd1b74f9f4b524edfd957dea8"
+              }
+            ],
+            "bars": [
+              {
+                "time": 1796818800,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796811660
+              },
+              {
+                "time": 1796818860,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811720
+              },
+              {
+                "time": 1796818920,
+                "open": 22,
+                "high": 22.2,
+                "low": 21.8,
+                "close": 22,
+                "available_at": 1796811780
+              },
+              {
+                "time": 1796818980,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811840
+              },
+              {
+                "time": 1796819040,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796811900
+              },
+              {
+                "time": 1796819100,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811960
+              },
+              {
+                "time": 1796819160,
+                "open": 25,
+                "high": 25.2,
+                "low": 24.8,
+                "close": 25,
+                "available_at": 1796812020
+              },
+              {
+                "time": 1796819220,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812080
+              },
+              {
+                "time": 1796819280,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796812140
+              },
+              {
+                "time": 1796819340,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812200
+              }
+            ]
+          }
+        ],
+        "snapshot_id": "8eee29a6d8e6a2e9ceec5da01416d72a90936045298f06bb83907a0f430c6cad",
+        "signal_reference": null
+      },
+      "prompt_hash": "9ea666c8e202fb214ecc6fabc4211db1d409a3c1cf77063d790c56d024b0ef26",
+      "phase": "ASSESSED",
+      "assessment": "Assess the complete frozen selection"
+    }
+  },
+  {
+    "count": 2010,
+    "offset": 0,
+    "partition": {
+      "id": "404f3c4ef6be0abdf71ad2c79345318fc4263d80b254d91b75ed1f62d6ef0e35",
+      "provider": "MT5",
+      "symbol": "EURUSD",
+      "rows": 2010,
+      "relative_path": "mt5\\feed=mt5-34f7bdfcb4b6\\symbol=EURUSD\\candles\\year=2026\\month=12\\timeframe=M1\\part-404f3c4ef6be0abdf71ad2c79345318fc4263d80b254d91b75ed1f62d6ef0e35.parquet",
+      "sha256": "8c5e5e75b2a369e165d5788831ac164e955ec9b5727546f4b5ed4d4051e3d4ed"
+    },
+    "replay": "622f4ca99795b49e06e10088bc8c9875847cd2cc0b2c2706363d2da447e64554",
+    "selected": [
+      {
+        "close": 16,
+        "high": 16.2,
+        "low": 15.8,
+        "open": 16,
+        "time": 1796818800
+      },
+      {
+        "close": 18,
+        "high": 18.2,
+        "low": 17.8,
+        "open": 18,
+        "time": 1796818860
+      },
+      {
+        "close": 22,
+        "high": 22.2,
+        "low": 21.8,
+        "open": 22,
+        "time": 1796818920
+      },
+      {
+        "close": 18,
+        "high": 18.2,
+        "low": 17.8,
+        "open": 18,
+        "time": 1796818980
+      },
+      {
+        "close": 16,
+        "high": 16.2,
+        "low": 15.8,
+        "open": 16,
+        "time": 1796819040
+      },
+      {
+        "close": 18,
+        "high": 18.2,
+        "low": 17.8,
+        "open": 18,
+        "time": 1796819100
+      },
+      {
+        "close": 25,
+        "high": 25.2,
+        "low": 24.8,
+        "open": 25,
+        "time": 1796819160
+      },
+      {
+        "close": 18,
+        "high": 18.2,
+        "low": 17.8,
+        "open": 18,
+        "time": 1796819220
+      },
+      {
+        "close": 16,
+        "high": 16.2,
+        "low": 15.8,
+        "open": 16,
+        "time": 1796819280
+      },
+      {
+        "close": 18,
+        "high": 18.2,
+        "low": 17.8,
+        "open": 18,
+        "time": 1796819340
+      }
+    ],
+    "review": {
+      "prompt": {
+        "plan_version_id": "PLAN-9DD149681307",
+        "plan": {
+          "symbol": "EURUSD",
+          "direction": "BUY",
+          "strategy": "Selected replay review",
+          "context": "Recorded context",
+          "observation": "Recorded observation",
+          "evidence": "Recorded evidence",
+          "hypothesis": "Recorded hypothesis",
+          "setup": "Recorded setup",
+          "trigger": "Recorded trigger",
+          "invalidation": "Recorded invalidation",
+          "entry": "1.12",
+          "stop": "1.11",
+          "target": "1.14",
+          "equity_usd": "10000",
+          "risk_percent": "0.5",
+          "management": "Recorded management"
+        },
+        "cutoff": 1796812200,
+        "lanes": [
+          {
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "404f3c4ef6be0abdf71ad2c79345318fc4263d80b254d91b75ed1f62d6ef0e35",
+                "sha256": "8c5e5e75b2a369e165d5788831ac164e955ec9b5727546f4b5ed4d4051e3d4ed"
+              },
+              {
+                "id": "30b6b9f5e041f314ff7a94809338780bd2632cce049667dab90999e7fb0415c5",
+                "sha256": "f9eb5ce15f045a45248b700df18c4533009a2afdd1b74f9f4b524edfd957dea8"
+              }
+            ],
+            "bars": [
+              {
+                "time": 1796818800,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796811660
+              },
+              {
+                "time": 1796818860,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811720
+              },
+              {
+                "time": 1796818920,
+                "open": 22,
+                "high": 22.2,
+                "low": 21.8,
+                "close": 22,
+                "available_at": 1796811780
+              },
+              {
+                "time": 1796818980,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811840
+              },
+              {
+                "time": 1796819040,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796811900
+              },
+              {
+                "time": 1796819100,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811960
+              },
+              {
+                "time": 1796819160,
+                "open": 25,
+                "high": 25.2,
+                "low": 24.8,
+                "close": 25,
+                "available_at": 1796812020
+              },
+              {
+                "time": 1796819220,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812080
+              },
+              {
+                "time": 1796819280,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796812140
+              },
+              {
+                "time": 1796819340,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812200
+              }
+            ]
+          }
+        ],
+        "snapshot_id": "a9ec7c0d1067ce4e663884284b46095d78c7728f6be1ebefe350917f016f6e98",
+        "signal_reference": null
+      },
+      "prompt_hash": "e0d3e3376f8e32bb02d923208fc157ea51041b99cc9ba860184c8da1c93eddb7",
+      "phase": "BLIND"
+    },
+    "assessed": {
+      "prompt": {
+        "plan_version_id": "PLAN-9DD149681307",
+        "plan": {
+          "symbol": "EURUSD",
+          "direction": "BUY",
+          "strategy": "Selected replay review",
+          "context": "Recorded context",
+          "observation": "Recorded observation",
+          "evidence": "Recorded evidence",
+          "hypothesis": "Recorded hypothesis",
+          "setup": "Recorded setup",
+          "trigger": "Recorded trigger",
+          "invalidation": "Recorded invalidation",
+          "entry": "1.12",
+          "stop": "1.11",
+          "target": "1.14",
+          "equity_usd": "10000",
+          "risk_percent": "0.5",
+          "management": "Recorded management"
+        },
+        "cutoff": 1796812200,
+        "lanes": [
+          {
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "404f3c4ef6be0abdf71ad2c79345318fc4263d80b254d91b75ed1f62d6ef0e35",
+                "sha256": "8c5e5e75b2a369e165d5788831ac164e955ec9b5727546f4b5ed4d4051e3d4ed"
+              },
+              {
+                "id": "30b6b9f5e041f314ff7a94809338780bd2632cce049667dab90999e7fb0415c5",
+                "sha256": "f9eb5ce15f045a45248b700df18c4533009a2afdd1b74f9f4b524edfd957dea8"
+              }
+            ],
+            "bars": [
+              {
+                "time": 1796818800,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796811660
+              },
+              {
+                "time": 1796818860,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811720
+              },
+              {
+                "time": 1796818920,
+                "open": 22,
+                "high": 22.2,
+                "low": 21.8,
+                "close": 22,
+                "available_at": 1796811780
+              },
+              {
+                "time": 1796818980,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811840
+              },
+              {
+                "time": 1796819040,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796811900
+              },
+              {
+                "time": 1796819100,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811960
+              },
+              {
+                "time": 1796819160,
+                "open": 25,
+                "high": 25.2,
+                "low": 24.8,
+                "close": 25,
+                "available_at": 1796812020
+              },
+              {
+                "time": 1796819220,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812080
+              },
+              {
+                "time": 1796819280,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796812140
+              },
+              {
+                "time": 1796819340,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812200
+              }
+            ]
+          }
+        ],
+        "snapshot_id": "a9ec7c0d1067ce4e663884284b46095d78c7728f6be1ebefe350917f016f6e98",
+        "signal_reference": null
+      },
+      "prompt_hash": "e0d3e3376f8e32bb02d923208fc157ea51041b99cc9ba860184c8da1c93eddb7",
+      "phase": "ASSESSED",
+      "assessment": "Assess the complete frozen selection"
+    }
+  },
+  {
+    "count": 2010,
+    "offset": 5,
+    "partition": {
+      "id": "404f3c4ef6be0abdf71ad2c79345318fc4263d80b254d91b75ed1f62d6ef0e35",
+      "provider": "MT5",
+      "symbol": "EURUSD",
+      "rows": 2010,
+      "relative_path": "mt5\\feed=mt5-34f7bdfcb4b6\\symbol=EURUSD\\candles\\year=2026\\month=12\\timeframe=M1\\part-404f3c4ef6be0abdf71ad2c79345318fc4263d80b254d91b75ed1f62d6ef0e35.parquet",
+      "sha256": "8c5e5e75b2a369e165d5788831ac164e955ec9b5727546f4b5ed4d4051e3d4ed"
+    },
+    "replay": "a4753bc84ca3fb34f5cd7a986ed5e6e6fad070b63c7af46f27bbf09270f7bf11",
+    "selected": [
+      {
+        "close": 18,
+        "high": 18.2,
+        "low": 17.8,
+        "open": 18,
+        "time": 1796819100
+      },
+      {
+        "close": 25,
+        "high": 25.2,
+        "low": 24.8,
+        "open": 25,
+        "time": 1796819160
+      },
+      {
+        "close": 18,
+        "high": 18.2,
+        "low": 17.8,
+        "open": 18,
+        "time": 1796819220
+      },
+      {
+        "close": 16,
+        "high": 16.2,
+        "low": 15.8,
+        "open": 16,
+        "time": 1796819280
+      },
+      {
+        "close": 18,
+        "high": 18.2,
+        "low": 17.8,
+        "open": 18,
+        "time": 1796819340
+      },
+      {
+        "close": 16,
+        "high": 16.2,
+        "low": 15.8,
+        "open": 16,
+        "time": 1796819400
+      },
+      {
+        "close": 18,
+        "high": 18.2,
+        "low": 17.8,
+        "open": 18,
+        "time": 1796819460
+      },
+      {
+        "close": 22,
+        "high": 22.2,
+        "low": 21.8,
+        "open": 22,
+        "time": 1796819520
+      },
+      {
+        "close": 18,
+        "high": 18.2,
+        "low": 17.8,
+        "open": 18,
+        "time": 1796819580
+      },
+      {
+        "close": 16,
+        "high": 16.2,
+        "low": 15.8,
+        "open": 16,
+        "time": 1796819640
+      }
+    ],
+    "review": {
+      "prompt": {
+        "plan_version_id": "PLAN-5EED64658986",
+        "plan": {
+          "symbol": "EURUSD",
+          "direction": "BUY",
+          "strategy": "Selected replay review",
+          "context": "Recorded context",
+          "observation": "Recorded observation",
+          "evidence": "Recorded evidence",
+          "hypothesis": "Recorded hypothesis",
+          "setup": "Recorded setup",
+          "trigger": "Recorded trigger",
+          "invalidation": "Recorded invalidation",
+          "entry": "1.12",
+          "stop": "1.11",
+          "target": "1.14",
+          "equity_usd": "10000",
+          "risk_percent": "0.5",
+          "management": "Recorded management"
+        },
+        "cutoff": 1796812500,
+        "lanes": [
+          {
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "404f3c4ef6be0abdf71ad2c79345318fc4263d80b254d91b75ed1f62d6ef0e35",
+                "sha256": "8c5e5e75b2a369e165d5788831ac164e955ec9b5727546f4b5ed4d4051e3d4ed"
+              },
+              {
+                "id": "30b6b9f5e041f314ff7a94809338780bd2632cce049667dab90999e7fb0415c5",
+                "sha256": "f9eb5ce15f045a45248b700df18c4533009a2afdd1b74f9f4b524edfd957dea8"
+              }
+            ],
+            "bars": [
+              {
+                "time": 1796819100,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811960
+              },
+              {
+                "time": 1796819160,
+                "open": 25,
+                "high": 25.2,
+                "low": 24.8,
+                "close": 25,
+                "available_at": 1796812020
+              },
+              {
+                "time": 1796819220,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812080
+              },
+              {
+                "time": 1796819280,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796812140
+              },
+              {
+                "time": 1796819340,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812200
+              },
+              {
+                "time": 1796819400,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796812260
+              },
+              {
+                "time": 1796819460,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812320
+              },
+              {
+                "time": 1796819520,
+                "open": 22,
+                "high": 22.2,
+                "low": 21.8,
+                "close": 22,
+                "available_at": 1796812380
+              },
+              {
+                "time": 1796819580,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812440
+              },
+              {
+                "time": 1796819640,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796812500
+              }
+            ]
+          }
+        ],
+        "snapshot_id": "2de05fb1516c0d0a138aeab69ddb8bf5c20b941e569ef2f48770a10212616f8a",
+        "signal_reference": null
+      },
+      "prompt_hash": "b34ed7361c87dd5f58e435d0f3a1923e4b0a22642242b691d3a3d34954757fb9",
+      "phase": "BLIND"
+    },
+    "assessed": {
+      "prompt": {
+        "plan_version_id": "PLAN-5EED64658986",
+        "plan": {
+          "symbol": "EURUSD",
+          "direction": "BUY",
+          "strategy": "Selected replay review",
+          "context": "Recorded context",
+          "observation": "Recorded observation",
+          "evidence": "Recorded evidence",
+          "hypothesis": "Recorded hypothesis",
+          "setup": "Recorded setup",
+          "trigger": "Recorded trigger",
+          "invalidation": "Recorded invalidation",
+          "entry": "1.12",
+          "stop": "1.11",
+          "target": "1.14",
+          "equity_usd": "10000",
+          "risk_percent": "0.5",
+          "management": "Recorded management"
+        },
+        "cutoff": 1796812500,
+        "lanes": [
+          {
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "404f3c4ef6be0abdf71ad2c79345318fc4263d80b254d91b75ed1f62d6ef0e35",
+                "sha256": "8c5e5e75b2a369e165d5788831ac164e955ec9b5727546f4b5ed4d4051e3d4ed"
+              },
+              {
+                "id": "30b6b9f5e041f314ff7a94809338780bd2632cce049667dab90999e7fb0415c5",
+                "sha256": "f9eb5ce15f045a45248b700df18c4533009a2afdd1b74f9f4b524edfd957dea8"
+              }
+            ],
+            "bars": [
+              {
+                "time": 1796819100,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796811960
+              },
+              {
+                "time": 1796819160,
+                "open": 25,
+                "high": 25.2,
+                "low": 24.8,
+                "close": 25,
+                "available_at": 1796812020
+              },
+              {
+                "time": 1796819220,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812080
+              },
+              {
+                "time": 1796819280,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796812140
+              },
+              {
+                "time": 1796819340,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812200
+              },
+              {
+                "time": 1796819400,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796812260
+              },
+              {
+                "time": 1796819460,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812320
+              },
+              {
+                "time": 1796819520,
+                "open": 22,
+                "high": 22.2,
+                "low": 21.8,
+                "close": 22,
+                "available_at": 1796812380
+              },
+              {
+                "time": 1796819580,
+                "open": 18,
+                "high": 18.2,
+                "low": 17.8,
+                "close": 18,
+                "available_at": 1796812440
+              },
+              {
+                "time": 1796819640,
+                "open": 16,
+                "high": 16.2,
+                "low": 15.8,
+                "close": 16,
+                "available_at": 1796812500
+              }
+            ]
+          }
+        ],
+        "snapshot_id": "2de05fb1516c0d0a138aeab69ddb8bf5c20b941e569ef2f48770a10212616f8a",
+        "signal_reference": null
+      },
+      "prompt_hash": "b34ed7361c87dd5f58e435d0f3a1923e4b0a22642242b691d3a3d34954757fb9",
+      "phase": "ASSESSED",
+      "assessment": "Assess the complete frozen selection"
+    }
+  }
+]

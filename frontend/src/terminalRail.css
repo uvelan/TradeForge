@@ -2,21 +2,20 @@
 .terminal-shell { --tf-border-default:#30414a; --tf-bg-surface:#111b23; --tf-accent:#35dbac; font-variant-numeric:tabular-nums }
 .terminal-suite-header {clip-path:inset(50%);position:absolute;width:1px;height:1px;overflow:hidden}
 .terminal-suite :is(.replay-card,.terminal-surface) h2 {font-size:15px;line-height:1.3;margin:0 0 10px;font-weight:600}
-.terminal-suite .terminal-pair select {background:transparent;color:inherit;font-size:16px;font-weight:650;max-width:11rem}
+.terminal-suite .terminal-pair select {max-width:11rem}
 .terminal-head-price small {color:var(--tf-text-secondary);font-size:10px}
 .chart-tool-rail {position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:3px;flex:0 0 42px;background:#101923}
-.terminal-suite .chart-tool-rail:has(.rail-picker[open]) {z-index:8}
-.chart-tool-rail details {margin:0}.chart-tool-rail summary {cursor:pointer;list-style:none}
-.rail-picker summary,.chart-tool-rail .rail-tool {display:grid;place-items:center;width:34px;min-height:33px;border:1px solid transparent;border-radius:6px;background:transparent;color:#acbfca}
-.rail-picker summary span {font-size:10px}.chart-tool-rail [aria-pressed=true],.rail-picker[open] summary {color:#47e7b9;background:#193932;border-color:#336557}
+.chart-tool-rail .rail-tool {display:grid;place-items:center;width:34px;min-height:33px;border:1px solid transparent;border-radius:6px;background:transparent;color:#acbfca}
+.chart-tool-rail [aria-pressed=true] {color:#47e7b9;background:#193932;border-color:#336557}
 .terminal-shell :is(button,summary,select,input):focus-visible {outline:2px solid #55e7bf;outline-offset:2px}
 .terminal-action-strip .research-controls {margin:0;padding:0;gap:5px;align-items:center}
 .terminal-action-strip .research-controls small,.terminal-action-strip .research-controls p {max-width:25ch;font-size:10px;margin:0}
 @media(min-width:801px){
  .terminal-shell .page-content {padding:8px 14px}
- .terminal-suite .panel-workspace .terminal-layout {position:relative;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) 5px var(--panel-dock-width,320px);grid-template-rows:auto auto minmax(0,1fr) minmax(140px,25%);height:calc(100dvh - 75px);gap:6px;align-items:stretch;background:transparent;border:0;box-shadow:none;--left:1;--mid:2;--split:3;--right:4}
+ .terminal-suite .panel-workspace .terminal-layout {position:relative;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) 5px var(--panel-dock-width,320px);grid-template-rows:auto auto minmax(0,1fr) auto;container-type:size;--bottom-default-height:max(140px,25cqh);height:calc(100dvh - 75px);gap:6px;align-items:stretch;background:transparent;border:0;box-shadow:none;--left:1;--mid:2;--split:3;--right:4}
  .terminal-suite .panel-workspace[data-dock-side=left] .terminal-layout {grid-template-columns:var(--panel-dock-width,320px) 5px minmax(0,1.45fr) minmax(0,1fr);--left:3;--mid:4;--split:2;--right:1}
- .terminal-suite .panel-workspace.hide-inspector .terminal-layout {grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) 0 minmax(185px,.7fr);--left:1;--mid:2;--split:3;--right:4}
+ .terminal-suite .panel-workspace.empty-side .terminal-layout {grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(185px,.7fr);--left:1;--mid:2;--right:3}
+ .terminal-suite .panel-workspace.empty-side :is(.terminal-identity,.terminal-controls,.terminal-action-strip,.terminal-chart-zone) {grid-column:1/-1}
  .terminal-suite .terminal-core {display:contents}
  .terminal-suite .terminal-identity,.terminal-suite .terminal-controls {grid-row:1;grid-column:var(--left)/span 2;align-self:stretch;margin:0}
  .terminal-suite .terminal-identity {display:flex;justify-content:space-between;padding:8px 12px;background:#14212a;border:1px solid var(--tf-border-default);border-radius:8px}
@@ -32,7 +31,7 @@
    grid-template-columns:repeat(2,minmax(0,1fr));
    grid-auto-rows:minmax(0,1fr);
  }
- .terminal-suite .terminal-layout:has(.multi-chart) {grid-template-rows:auto auto minmax(0,1fr) minmax(100px,16%)}
+ .terminal-suite .terminal-layout:has(.multi-chart) {--bottom-default-height:max(100px,16cqh)}
  .terminal-suite .terminal-chart-columns.multi-chart > * {display:flex;flex-direction:column;min-height:0}
  .terminal-suite .terminal-chart-columns.multi-chart .chart-surface:not(:fullscreen) {height:0!important;min-height:0;flex:1 1 0}
  .terminal-suite .multi-chart .secondary-chart {
@@ -56,17 +55,20 @@
  .terminal-dock {display:flex;flex-direction:column;height:auto;max-height:none}
  .terminal-surface[aria-label=Inspector]:not(:modal) .terminal-dock {overflow:visible}
  .terminal-dock nav {position:sticky;top:0;z-index:2;order:-2}
- #terminal-watchlist {order:-1;max-height:170px;overflow:auto;border-bottom:1px solid var(--tf-border-default)}
  .terminal-suite .market-watchlist {width:100%;display:block;position:static;max-height:none}
  .terminal-suite .watch-head,.terminal-suite .watch-detail,.terminal-suite .watch-shortcuts {display:none}
  .terminal-suite .terminal-surface[aria-label="Session settings"]:not(:modal) {grid-column:var(--left);grid-row:4}
  .terminal-suite .replay-card {grid-column:var(--mid);grid-row:4}
  .terminal-suite .terminal-surface[aria-label="Indicators & layers"]:not(:modal) {grid-column:var(--right);grid-row:4}
+ .terminal-surface[aria-label="Indicators & layers"]:not(:modal) .indicator-controls {padding-inline:0}
+ .terminal-surface[aria-label="Indicators & layers"]:not(:modal) .indicator-controls :is(label,select,input,details,fieldset) {min-width:0;max-width:100%}
+ .terminal-surface[aria-label="Indicators & layers"]:not(:modal) .indicator-library[open] {width:100%;grid-template-columns:minmax(0,1fr)}
+ .terminal-surface[aria-label="Indicators & layers"]:not(:modal) .indicator-library label {flex-wrap:wrap}
 }
 @media(max-width:800px){
  .terminal-suite .chart-tool-rail{display:flex;width:44px;flex-basis:44px}
- .terminal-suite .chart-tool-rail>.rail-tool:not(.drawing-sidebar-trigger) {display:none}
- .chart-tool-rail .drawing-sidebar-trigger {width:44px;min-height:44px}
+ .terminal-suite .chart-tool-rail>.rail-tool:not(.drawing-sidebar-trigger,.rail-draw) {display:none}
+ .chart-tool-rail :is(.drawing-sidebar-trigger,.rail-draw) {width:44px;min-height:44px}
  .terminal-suite .rail-picker summary,.rail-menu button {min-width:44px;min-height:44px}
  .terminal-suite .replay-card {padding:10px;min-width:0}
  .terminal-suite .terminal-action-strip .research-controls{flex-wrap:wrap}
@@ -75,29 +77,92 @@
 .terminal-suite .session-strip {display:grid;gap:3px;border:0;padding:0}
 .terminal-suite .session-strip span {display:grid;grid-template-columns:1fr 1.1fr 1fr;align-items:center;padding:5px 8px;border:1px solid #294139;border-radius:4px;color:#beccc9;background-color:#101d20}
 .session-strip b {text-align:right}
-.rail-picker summary b {display:none}
-.rail-picker summary span {max-width:38px;overflow:hidden;text-overflow:ellipsis}
 @media(min-width:801px){
  .terminal-suite .chart-tool-rail {flex-shrink:0}
  .terminal-suite .terminal-chart-columns:not(.multi-chart) .chart-surface:not(:fullscreen){height:0!important;min-height:0;flex:1 1 0}
  .terminal-suite .replay-card .terminal-control-right {display:flex;flex-wrap:wrap;gap:4px}
  .replay-card .terminal-control-right select {max-width:140px}
- .terminal-suite .terminal-pair select {border:0}
  .terminal-suite .session-strip span small {font:inherit;color:#b4c9c5}
 }
-@media(max-width:800px){.rail-picker summary span {display:none}.rail-picker summary b {display:block;font-size:11px}}
+/* Keep the drawing choices in view while the plot resizes beneath them. */
+.terminal-suite .terminal-chart-zone {position:relative;flex-direction:column}
+.terminal-plot-row {display:flex;flex:1;min-width:0;min-height:0}
+.terminal-suite .chart-tool-rail {min-height:0;overflow-y:auto;overflow-x:hidden}
+.chart-tool-rail > button {flex-shrink:0}
+.drawing-strip {display:flex;align-items:center;flex-wrap:wrap;gap:2px;padding:3px 6px;background:var(--tf-bg-shell);border-bottom:1px solid var(--tf-border-default)}
+.hide-tools .drawing-strip {display:none}
+.drawing-strip > button,.drawing-strip .rail-picker > summary {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:30px;padding:3px 7px;
+  border:1px solid transparent;border-radius:4px;background:transparent;color:var(--tf-text-primary);font-size:12px;font-weight:500;cursor:pointer;
+}
+.drawing-strip .rail-picker {position:static;margin:0;padding:0 4px 0 0;border:0;border-right:1px solid var(--tf-border-subtle);background:transparent}
+.drawing-strip .rail-picker > summary {list-style:none}
+.drawing-strip summary::-webkit-details-marker {display:none}
+.drawing-strip > button:disabled {opacity:.5;cursor:default}
+.drawing-strip > button:hover:enabled,.drawing-strip summary:hover {background:var(--tf-bg-surface-hover)}
+.drawing-strip > button[aria-pressed=true],.drawing-strip .rail-picker[open] > summary {color:var(--tf-accent);background:var(--tf-accent-soft)}
+.drawing-strip .rail-menu {left:5px;top:auto;max-height:calc(100% - 50px)}
+@media(max-width:800px){
+ .drawing-strip {padding:2px;gap:0}
+ .drawing-strip > button,.drawing-strip .rail-picker > summary {min-height:44px;padding-inline:5px}
+}
+
 
 @media(min-width:801px){
  .terminal-suite .market-watchlist {width:var(--panel-watchlist,100%);max-width:100%}
 }
 
 #terminal-layout-slot {position:relative}
-#terminal-layout-slot .workspace-panel-bar {display:flex;align-items:center}
-#terminal-layout-slot summary {padding:7px 10px;color:#c9d7db;border:1px solid #344650;border-radius:6px;list-style:none;font-weight:600}
-#terminal-layout-slot .workspace-panel-options {margin:0}
-#terminal-layout-slot details[open]>div {display:grid;position:absolute;right:0;top:calc(100% + 8px);width:min(380px,86vw);max-height:calc(100dvh - 72px);overflow:auto;z-index:30;background:#14202a;border:1px solid #344650;border-radius:7px;padding:10px}
-#terminal-layout-slot .workspace-dock-controls {display:flex;flex-wrap:wrap;gap:4px}
-@media(max-width:800px){#terminal-layout-slot {margin-left:auto} #terminal-layout-slot summary {min-height:44px;display:grid;align-items:center} #terminal-layout-slot details[open]>div {position:fixed;top:52px;right:6px} #terminal-layout-slot .workspace-dock-controls{display:none}}
+.layout-trigger {
+  anchor-name:--terminal-layout;
+  display:inline-flex;align-items:center;gap:7px;padding:6px 9px;min-height:30px;
+  border:1px solid var(--tf-border-default);border-radius:6px;background:var(--tf-bg-surface);
+  color:var(--tf-text-primary);font:600 12px var(--tf-font-sans);cursor:pointer;
+}
+.layout-trigger svg:last-child {color:var(--tf-text-secondary)}
+#terminal-layout-slot:has(:popover-open) .layout-trigger {background:var(--tf-accent-soft);border-color:var(--tf-accent);color:var(--tf-accent)}
+#terminal-layout-slot:has(:popover-open) .layout-trigger svg:last-child {transform:rotate(180deg);color:inherit}
+
+.layout-popover {
+  position:fixed;inset:48px 12px auto auto;margin:0;padding:0;
+  width:min(340px,calc(100vw - 16px));max-height:calc(100dvh - 64px);box-sizing:border-box;
+  border:1px solid #354550;border-radius:12px;background:var(--tf-bg-surface);color:var(--tf-text-primary);
+  box-shadow:0 12px 36px rgb(0 0 0 / 38%);font:500 13px/1.4 var(--tf-font-sans);text-align:left;
+}
+@supports (top:anchor(bottom)) {
+  .layout-popover {position-anchor:--terminal-layout;top:calc(anchor(bottom) + 7px);right:clamp(8px,anchor(right),calc(100vw - 348px))}
+}
+.layout-popover:popover-open {display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.layout-popover button {display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;cursor:pointer;font:inherit}
+.layout-heading,.layout-dock {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.layout-heading {padding:10px 12px 10px 16px;border-bottom:1px solid var(--tf-border-subtle)}
+.layout-heading h2 {margin:0;font-size:15px;font-weight:650;letter-spacing:-.02em}
+.layout-close,.layout-reset {background:transparent;color:var(--tf-text-secondary);border-radius:5px}
+.layout-close {width:30px;height:30px;padding:0}
+.layout-popover :is(.layout-close,.layout-reset):hover {background:var(--tf-bg-input);color:var(--tf-text-primary)}
+.layout-body {padding:12px 16px 0;overflow:auto;overscroll-behavior:contain}
+.layout-columns,.layout-row {display:grid;grid-template-columns:minmax(0,1fr) 108px;align-items:center;gap:12px}
+.layout-columns {margin-bottom:4px;color:var(--tf-text-secondary);font-size:11px;font-weight:600}
+.layout-row {border:0;padding:4px 0;margin:0;min-width:0}
+.layout-row label {display:flex;align-items:center;gap:9px;min-height:34px;cursor:pointer}
+.layout-size {position:relative;min-width:0}
+.layout-dock {margin-top:10px;padding:12px 0;border-top:1px solid var(--tf-border-subtle)}
+.layout-dock [role=group] {display:inline-flex;gap:2px;padding:2px;border:1px solid var(--tf-border-default);border-radius:7px;background:var(--tf-bg-input)}
+.layout-dock button {min-height:27px;padding:3px 9px;border-radius:4px;background:transparent;color:var(--tf-text-secondary);font-size:12px}
+.layout-dock button[aria-pressed=true] {background:var(--tf-accent-soft);color:var(--tf-accent)}
+.layout-popover footer {padding:6px 10px;border-top:1px solid var(--tf-border-subtle)}
+.layout-reset {padding:6px;font-size:12px}
+@media(max-width:800px){
+  #terminal-layout-slot {margin-left:auto}
+  .layout-trigger {min-height:44px}
+  .layout-trigger svg:first-child {display:none}
+  .layout-popover {inset:52px 8px auto auto}
+  .layout-row label,.layout-size select,.layout-close,.layout-reset,.layout-dock button,.layout-size option {min-height:44px}
+  .layout-close {width:44px}
+}
+@media(forced-colors:active){
+  .layout-dock button[aria-pressed=true] {outline:1px solid Highlight}
+}
 
 .chart-plot-area {display:contents}
 .terminal-suite .chart-surface:not(:fullscreen) .chart-plot-area {display:block;position:relative;flex:1;min-height:0}
@@ -121,7 +186,7 @@
 }
 
 @media(min-width:801px) and (max-width:1100px){
- .terminal-suite .terminal-layout:has(.multi-chart) {grid-template-rows:auto auto minmax(0,1fr) minmax(84px,14%)}
+ .terminal-suite .terminal-layout:has(.multi-chart) {--bottom-default-height:max(84px,14cqh)}
  .terminal-suite .terminal-chart-columns.multi-chart {grid-template-columns:minmax(0,1.18fr) minmax(0,1fr)}
  .terminal-suite .multi-chart .chart-viewport-actions .snapshot-btn {padding-inline:3px;font-size:10px}
  .terminal-suite .multi-chart .chart-surface:not(:fullscreen) .save-chart-evidence > svg {display:block}

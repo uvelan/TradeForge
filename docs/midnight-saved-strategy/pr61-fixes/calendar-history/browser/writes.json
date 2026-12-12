@@ -1,0 +1,16 @@
+{
+  "after_browsing": {
+    "journal_entries": 0,
+    "midnight_operator_decisions": 0,
+    "plan_paper_events": 0,
+    "strategy_midnight_runs": 101,
+    "trades": 0
+  },
+  "before_browsing": {
+    "journal_entries": 0,
+    "midnight_operator_decisions": 0,
+    "plan_paper_events": 0,
+    "strategy_midnight_runs": 101,
+    "trades": 0
+  }
+}

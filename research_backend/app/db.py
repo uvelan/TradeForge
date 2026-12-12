@@ -56,11 +56,17 @@ CREATE TABLE IF NOT EXISTS smt_monitor_lease (
 );
 CREATE TABLE IF NOT EXISTS trades (
     id TEXT PRIMARY KEY,
-    symbol TEXT NOT NULL CHECK(symbol IN ('EURUSD','GBPUSD','USDJPY','XAUUSD')),
+    symbol TEXT NOT NULL CHECK(symbol IN ('EURUSD','GBPUSD','AUDUSD','USDJPY','XAUUSD')),
     direction TEXT NOT NULL CHECK(direction IN ('BUY','SELL')),
     status TEXT NOT NULL CHECK(status IN ('PLANNED','REVIEWED','CANCELLED','CLOSED')) DEFAULT 'PLANNED',
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS strategy_plan_origins (
+    run_id TEXT NOT NULL, case_id TEXT NOT NULL, cutoff INTEGER NOT NULL,
+    trade_id TEXT NOT NULL UNIQUE REFERENCES trades(id),
+    evidence TEXT NOT NULL CHECK(json_valid(evidence)),
+    PRIMARY KEY(run_id,case_id,cutoff)
 );
 CREATE TABLE IF NOT EXISTS strategy_versions (
     strategy_id TEXT NOT NULL,
@@ -72,6 +78,13 @@ CREATE TABLE IF NOT EXISTS strategy_versions (
     definition TEXT NOT NULL CHECK(json_valid(definition)),
     PRIMARY KEY(strategy_id,version)
 );
+CREATE TABLE IF NOT EXISTS strategy_midnight_runs (
+    id TEXT PRIMARY KEY,
+    strategy_version_id TEXT NOT NULL REFERENCES strategy_versions(version_id),
+    created_at TEXT NOT NULL,
+    payload TEXT NOT NULL CHECK(json_valid(payload))
+);
+CREATE INDEX IF NOT EXISTS strategy_midnight_version ON strategy_midnight_runs(strategy_version_id, created_at);
 CREATE TABLE IF NOT EXISTS strategy_evaluations (
     id TEXT PRIMARY KEY,
     strategy_version_id TEXT NOT NULL REFERENCES strategy_versions(version_id),
@@ -376,13 +389,16 @@ CREATE TABLE IF NOT EXISTS arrival_partitions (
 );
 '''
 
-IMMUTABLE_TABLES = ['ai_review_integrity','recorded_package_sources','statement_versions','statement_traces','statement_reports','month_replay_manifests','month_replay_steps','decision_review_steps','plan_paper_events','plan_versions', 'trade_events', 'ai_packages', 'ai_reviews', 'ai_review_originals', 'ai_review_decisions', 'imported_fills', 'journal_entries', 'smt_event_history', 'smt_source_corrections', 'smt_alerts', 'journal_signal_links', 'chart_drawing_versions', 'backtest_runs', 'replay_sessions', 'chart_snapshots', 'journal_entry_context']
+IMMUTABLE_TABLES = ['strategy_plan_origins','ai_review_integrity','recorded_package_sources','statement_versions','statement_traces','statement_reports','month_replay_manifests','month_replay_steps','decision_review_steps','plan_paper_events','plan_versions', 'trade_events', 'ai_packages', 'ai_reviews', 'ai_review_originals', 'ai_review_decisions', 'imported_fills', 'journal_entries', 'smt_event_history', 'smt_source_corrections', 'smt_alerts', 'journal_signal_links', 'chart_drawing_versions', 'backtest_runs', 'replay_sessions', 'chart_snapshots', 'journal_entry_context']
 IMMUTABLE_TABLES += ["replay_confluence_receipts", "learning_attempts", "arrival_sessions", "arrival_observations", "arrival_receipts",
-                     "arrival_publications", "arrival_manifests", "arrival_partitions", "historical_imports", "historical_bi5_sources", "recorded_strategy_checkpoints", "strategy_versions", "strategy_evaluations", "strategy_decisions"]
+                     "arrival_publications", "arrival_manifests", "arrival_partitions", "historical_imports", "historical_bi5_sources", "recorded_strategy_checkpoints", "strategy_versions", "strategy_evaluations", "strategy_decisions", "strategy_midnight_runs"]
 
 
 def connect():
     db = sqlite3.connect(str(DATABASE), timeout=10, check_same_thread=False)
+    from .smt_clock import paired_instant, knowledge_time
+    db.create_function("smt_knowledge_time", 6, knowledge_time, deterministic=True)
+    db.create_function("smt_paired_instant", 3, paired_instant, deterministic=True)
     db.row_factory = sqlite3.Row
     db.execute('PRAGMA synchronous=FULL')
     db.execute('PRAGMA foreign_keys=ON')
@@ -427,11 +443,40 @@ def upgrade_package_subject(db):
         db.execute("PRAGMA foreign_keys=ON")
 
 
+def upgrade_trade_symbols(db):
+    """Widen the parent CHECK while keeping existing trade IDs and child references."""
+    def current():
+        sql = db.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='trades'").fetchone()[0]
+        return "'AUDUSD'" in sql
+
+    if current():
+        return
+    db.execute("PRAGMA foreign_keys=OFF")
+    try:
+        db.execute("BEGIN IMMEDIATE")
+        if not current():
+            start = SCHEMA.index("CREATE TABLE IF NOT EXISTS trades (")
+            ddl = SCHEMA[start:SCHEMA.index(";", start)]
+            db.execute(ddl.replace("IF NOT EXISTS trades", "trades_new"))
+            columns = "id,symbol,direction,status,created_at,updated_at"
+            db.execute(f"INSERT INTO trades_new({columns}) SELECT {columns} FROM trades")
+            db.execute("DROP TABLE trades")
+            db.execute("ALTER TABLE trades_new RENAME TO trades")
+            db.execute("CREATE INDEX idx_trades_time ON trades(created_at DESC)")
+            if db.execute("PRAGMA foreign_key_check").fetchone():
+                raise RuntimeError("Trade symbol upgrade found an invalid reference")
+        db.commit()
+    finally:
+        db.rollback()
+        db.execute("PRAGMA foreign_keys=ON")
+
+
 def initialize():
     with transaction() as db:
         db.execute('PRAGMA journal_mode=WAL')
         db.execute('PRAGMA synchronous=FULL')
         db.executescript(SCHEMA)
+        upgrade_trade_symbols(db)
         upgrade_package_subject(db)
         from .historical_strategy_store import install
         install(db)

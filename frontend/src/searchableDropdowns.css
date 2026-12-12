@@ -1,0 +1,97 @@
+.tf-options-popup:popover-open {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--tf-border-default, #344454);
+  border-radius: 12px;
+  background: var(--tf-bg-surface, #141d25);
+  color: var(--tf-text-primary, #edf3f7);
+  font: 500 13px/1.4 var(--tf-font-sans, 'DM Sans', sans-serif);
+  box-shadow: 0 12px 32px -8px #0009;
+}
+.tf-options-search {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--tf-border-default, #344454);
+  color: var(--tf-text-muted, #a6b4c1);
+}
+
+.tf-options-search input::placeholder, .tf-options-empty {color: var(--tf-text-muted, #a6b4c1)}
+.tf-options-list {min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 6px}
+.tf-options-list [role=option] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.tf-options-list [data-active=true], .tf-options-list [role=option]:hover {background: var(--tf-bg-surface-hover, #273746)}
+.tf-options-list [aria-selected=true] {color: var(--tf-accent, #43dbb0)}
+.tf-options-list [aria-disabled=true] {opacity: .5; cursor: default}
+.tf-options-list svg {flex: none}
+.tf-option-copy {flex: 1; min-width: 0}
+.tf-option-copy > span {font-weight: 600}
+.tf-option-copy small {display: block; color: var(--tf-text-muted, #a6b4c1); font-size: 12px}
+:is(.tf-options-list,.rail-menu) mark {background: var(--tf-accent-soft, #184137); color: var(--tf-accent, #43dbb0); border-radius: 2px}
+.tf-option-box {
+  display: grid; place-items: center; flex: none; width: 17px; height: 17px;
+  border: 1px solid var(--tf-border-strong, #526173); border-radius: 5px;
+}
+[aria-selected=true] > .tf-option-box {background: var(--tf-accent); border-color: var(--tf-accent); color: var(--tf-text-on-accent)}
+.tf-options-footer {display: flex; flex: none; align-items: center; gap: 2px; padding: 5px 8px; border-top: 1px solid var(--tf-border-default)}
+.tf-options-footer > span {flex: 1; color: var(--tf-text-muted); font-size: 12px}
+.tf-options-popup .tf-options-footer button {
+  color: var(--tf-accent); border: 0; border-radius: 6px; background: transparent;
+  padding: 5px 6px; min-height: 30px; font: inherit; font-weight: 600;
+}
+.tf-options-footer button:hover:enabled {background: var(--tf-accent-soft)}
+.tf-options-footer button:disabled {opacity: .45}
+.tf-multi-field {display: grid; gap: 4px; min-width: 0; color: var(--tf-text-secondary); font-size: 13px}
+.tf-multi-trigger {
+  display: grid; align-items: center; min-width: 0; border: 1px solid var(--tf-border-default);
+  border-radius: 9px; background: var(--tf-bg-input);
+}
+.tf-multi-trigger > * {grid-area: 1 / 1; min-width: 0}
+.tf-multi-trigger > [role=combobox] {
+  align-self: stretch; display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 10px;
+  border: 0; border-radius: inherit; background: transparent; color: var(--tf-text-secondary); text-align: left;
+}
+.tf-multi-trigger > [role=combobox] svg {margin-inline-start: auto; flex: none}
+.tf-multi-trigger[data-open=true] > button svg {transform: rotate(180deg)}
+.tf-selection-chips {display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 5px 32px 5px 6px; pointer-events: none}
+.tf-selection-chip,.tf-extra-count {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%;
+  min-height: 24px; border: 0; border-radius: 6px; padding: 2px 7px; font-size: 12px;
+  color: var(--tf-accent); background: var(--tf-accent-soft);
+}
+.tf-selection-chips .tf-selection-chip button {
+  display: grid; place-items: center; flex: none; pointer-events: auto;
+  min-width: 22px; min-height: 22px; margin: 0 -4px 0 0; padding: 0;
+  background: transparent; color: inherit; border: 0; border-radius: 4px;
+}
+.tf-selection-chip button:hover {background: var(--tf-accent-soft)}
+.tf-selection-chip > span {overflow: hidden; white-space: nowrap; text-overflow: ellipsis}
+.tf-selection-chips svg {flex: none}
+.tf-extra-count {color: var(--tf-text-secondary); background: var(--tf-bg-surface-elevated)}
+.tf-multi-trigger:focus-within,.tf-multi-trigger[data-open=true] {
+  border-color: var(--tf-accent, #43dbb0); box-shadow: 0 0 0 2px var(--tf-accent-soft, #184137);
+}
+.tf-options-search:focus-within {color: var(--tf-accent, #43dbb0)}
+
+.tf-options-empty {padding: 6px 12px 14px}
+@media (pointer: coarse) {
+  .tf-options-list [role=option] {min-height: 44px}
+  .tf-options-popup .tf-options-search input {font-size: 16px}
+}

@@ -1,3 +1,4 @@
+import {SearchableDropdowns} from './SearchableDropdowns';
 import './local-fonts.css';
 import './scrollbars.css';
 import React from 'react';
@@ -7,4 +8,6 @@ import App from './App';
 import DecisionReview from './DecisionReview';
 import {TimezoneProvider} from './timezone';
 import {CandleColorsProvider} from './candleColors';
-createRoot(document.getElementById('root')!).render(<React.StrictMode><TimezoneProvider><CandleColorsProvider>{new URLSearchParams(location.search).has('practice') ? <DecisionReview/> : <App/>}</CandleColorsProvider></TimezoneProvider></React.StrictMode>);
+import './formControls.css';
+
+createRoot(document.getElementById('root')!).render(<React.StrictMode><TimezoneProvider><CandleColorsProvider><SearchableDropdowns/>{new URLSearchParams(location.search).has('practice') ? <DecisionReview/> : <App/>}</CandleColorsProvider></TimezoneProvider></React.StrictMode>);

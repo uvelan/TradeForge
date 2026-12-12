@@ -1,3 +1,5 @@
+import {openInspector} from './inspector';
+import {stageIndicator} from './indicator-picker';
 import {expect, test} from '@playwright/test';
 
 test('strict SMT ignores stale pair responses and rewinds a frozen pair', async ({page}, info) => {
@@ -43,6 +45,7 @@ test('strict SMT ignores stale pair responses and rewinds a frozen pair', async 
   await page.getByRole('button', {name: 'Market Terminal', exact: true}).click();
   await page.getByRole('combobox', {name: 'Market data source'}).selectOption('DUKASCOPY_SAVED');
   await page.getByRole('button', {name:'M5', exact:true}).click();
+  await openInspector(page, 'Evidence');
   const compare = page.getByRole('combobox', {name: 'SMT comparison'});
   await compare.selectOption('GBPUSD');
   await page.getByText('SMT monitor', {exact: true}).click();
@@ -75,16 +78,18 @@ test('strict SMT ignores stale pair responses and rewinds a frozen pair', async 
   await expect(monitor).toContainText('SMT_CANDIDATE');
   await expect(monitor).not.toContainText('SMT_CONFIRMED');
 
-  await page.getByText('Indicator library', {exact: true}).click();
   for (const [query, id] of [
     ['fair value gap', 'fair_value_gap'], ['order block', 'order_blocks'], ['candle range', 'candle_range_theory'],
   ]) {
     const evaluated = page.waitForResponse(response => response.ok() && response.url().endsWith('/indicators/evaluate')
       && response.request().postDataJSON().indicators.some((item: {id: string}) => item.id === id));
-    await page.getByLabel('Search indicators').fill(query);
-    await page.getByLabel('Add indicator').selectOption(id);
+    await page.getByRole('button',{name:'Close Evidence settings'}).click();
+    await page.getByText('Indicator library',{exact:true}).click();
+    await stageIndicator(page, id, query);
     await page.getByRole('button', {name: 'Enable indicator', exact: true}).click();
     await evaluated;
+    await page.getByRole('button',{name:'Close indicator settings',exact:true}).click();
+    await openInspector(page, 'Evidence');
     await expect(monitor).toContainText('SMT_CANDIDATE');
   }
 });
@@ -110,6 +115,7 @@ test('background SMT labels degraded coverage and ignores a stale poll', async (
   });
   await page.goto('/');
   await page.getByRole('button', {name: 'Market Terminal', exact: true}).click();
+  await openInspector(page, 'Evidence');
   const monitor = page.locator('details').filter({hasText: /^(SMT monitor|Background SMT)/});
   await monitor.locator('summary').click();
   await expect(monitor.getByRole('status')).toContainText('Polling');

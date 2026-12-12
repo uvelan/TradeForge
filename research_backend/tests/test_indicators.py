@@ -51,6 +51,24 @@ def test_indicator_api_rejects_nonordered_candles(client):
     assert client.post("/api/indicators/calculate", json=body).status_code == 422
 
 
+def test_broker_session_chart_uses_configured_overnight_window(client):
+    # London's 23:00 is 22:00 UTC and 01:00 the next day on the July broker axis.
+    from datetime import UTC, datetime
+    start = int(datetime(2026, 7, 7, 1, 0, tzinfo=UTC).timestamp())
+    candles = [dict(time=start + i * 3600, open=v, high=v + 1, low=v - 1, close=v)
+               for i, v in enumerate((10, 15, 30))]
+    body = {"indicator": "session_london", "source": "MT5", "feed_id": "mt5:MetaQuotes-Demo", "timeframe": "H1", "candles": candles,
+            "session": {"timezone": "Europe/London", "start": "23:00", "end": "01:00"}}
+    result = client.post("/api/indicators/calculate", json=body)
+    assert result.status_code == 200
+    assert result.json()["authority"] == "CLIENT_SUPPLIED_UNVERIFIED"
+    assert result.json()["series"] == {
+        "High": [{"time": start, "value": 11, "developing": True},
+                 {"time": start + 3600, "value": 16, "developing": False}],
+        "Low": [{"time": start, "value": 9, "developing": True},
+                {"time": start + 3600, "value": 9, "developing": False}]}
+
+
 def test_new_indicator_hand_calculated_goldens():
     data = bars([10, 12, 14, 16, 12, 7])
     periods = 2

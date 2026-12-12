@@ -1,0 +1,155 @@
+{
+  "revision": "c750fc6365e0cc61999cbc70482a32941d8f561a",
+  "classification": "controlled MT5 adapter, disposable SQLite",
+  "fixture_sha256": {
+    "comparison": "5d719ce23d26a2b6b81e4d72c0f40d0a6a2337c2cbab1f3c0b026d65ae52c2fd",
+    "primary": "69a53f0adbd2c6e6c0ec7e0bf6ee4c460cbe7323b2019d6b8319f92f36ec2845"
+  },
+  "alert": {
+    "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+    "confirmed_at": 1796819400,
+    "confirmed_at_utc": 1796812200,
+    "available_at": 1796812200,
+    "observed_at_utc": 1796812209,
+    "alert_recorded_at": 1796812209,
+    "confirmation_bar_time": 1796819340
+  },
+  "event_search": [
+    "SMT_CONFIRMED"
+  ],
+  "as_of": {
+    "1": [
+      "SMT_CONFIRMED"
+    ],
+    "8": [
+      "SMT_CONFIRMED"
+    ],
+    "9": [
+      "SMT_CONFIRMED"
+    ],
+    "10": [
+      "SMT_CONFIRMED"
+    ]
+  },
+  "snapshots": [
+    {
+      "cutoff": 1796812201,
+      "status": 409,
+      "writes": 0,
+      "saved": {
+        "detail": "Signal revision unavailable at chart cutoff"
+      },
+      "read": {}
+    },
+    {
+      "cutoff": 1796812260,
+      "status": 409,
+      "writes": 0,
+      "saved": {
+        "detail": "Signal revision unavailable at chart cutoff"
+      },
+      "read": {}
+    }
+  ],
+  "decision_reviews": [
+    {
+      "cutoff": 1796812201,
+      "status": 409,
+      "detail": "Original candle pin unavailable",
+      "lanes": [],
+      "visible_reference": null,
+      "prompt_hash": null,
+      "package_http": 201,
+      "package_detail": null,
+      "package_writes": 1
+    },
+    {
+      "cutoff": 1796812209,
+      "status": 409,
+      "detail": "Original candle pin unavailable",
+      "lanes": [],
+      "visible_reference": null,
+      "prompt_hash": null,
+      "package_http": 201,
+      "package_detail": null,
+      "package_writes": 1
+    },
+    {
+      "cutoff": 1796812260,
+      "status": 409,
+      "detail": "Original candle pin unavailable",
+      "lanes": [],
+      "visible_reference": null,
+      "prompt_hash": null,
+      "package_http": 201,
+      "package_detail": null,
+      "package_writes": 1
+    }
+  ],
+  "paper": [
+    {
+      "cutoff": 1796812201,
+      "http": 200,
+      "detail": null,
+      "paper_status": "PAPER_FILLED",
+      "writes": 1
+    },
+    {
+      "cutoff": 1796812209,
+      "http": 200,
+      "detail": null,
+      "paper_status": "PAPER_FILLED",
+      "writes": 1
+    }
+  ],
+  "paper_ledger_size": 2,
+  "browser": {
+    "session_id": "5b73abaf8fc8337930cceac2c0642c4449fa066ab5c48cd5de7bd9f7d42931d5",
+    "session_event": {
+      "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+      "status": "SMT_CONFIRMED"
+    },
+    "ordinary": {
+      "position": 1,
+      "native": 1796818860,
+      "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-12-09T12:21:00.000Z \u00b7 Cutoff 2026-12-09T12:22:00.000Z",
+      "output": "2 / 10 2026-12-09T12:22:00.000Z",
+      "bookmarks": []
+    },
+    "confirmation": {
+      "position": 9,
+      "native": 1796819340,
+      "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-12-09T12:29:00.000Z \u00b7 Cutoff 2026-12-09T12:30:00.000Z",
+      "output": "10 / 10 2026-12-09T12:30:00.000Z",
+      "bookmarks": [
+        "Choose candle",
+        "2026-12-09T12:21:00.000Z"
+      ]
+    },
+    "reopened": {
+      "id": "5b73abaf8fc8337930cceac2c0642c4449fa066ab5c48cd5de7bd9f7d42931d5",
+      "event": {
+        "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+        "status": "SMT_CONFIRMED"
+      },
+      "position": 9,
+      "native": 1796819340,
+      "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-12-09T12:29:00.000Z \u00b7 Cutoff 2026-12-09T12:30:00.000Z",
+      "output": "10 / 10 2026-12-09T12:30:00.000Z",
+      "bookmarks": [
+        "Choose candle",
+        "2026-12-09T12:21:00.000Z"
+      ]
+    },
+    "bookmarked": {
+      "position": 1,
+      "native": 1796818860,
+      "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-12-09T12:21:00.000Z \u00b7 Cutoff 2026-12-09T12:22:00.000Z",
+      "output": "2 / 10 2026-12-09T12:22:00.000Z",
+      "bookmarks": [
+        "Choose candle",
+        "2026-12-09T12:21:00.000Z"
+      ]
+    }
+  }
+}

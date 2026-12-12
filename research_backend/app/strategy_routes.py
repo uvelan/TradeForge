@@ -9,6 +9,7 @@ from starlette.concurrency import run_in_threadpool
 from .db import one, rows, transaction, utc_now
 from .strategy_catalog import DEFAULT_POLICY, INTEGRITY_DEFAULT_POLICY, VERSIONS, capability_catalog
 from .strategy_definitions import Contract, validate_definition
+from .strategy_midnight import FRAMES as MIDNIGHT_FRAMES, METHOD as MIDNIGHT_METHOD, midnight_template
 
 
 router = APIRouter(prefix="/api/strategies/v1")
@@ -195,14 +196,22 @@ def template_v2(direction):
 
 
 @router.get("/capabilities")
-def capabilities(schema_version: int = Query(2, ge=1, le=2)):
+def capabilities(schema_version: int = Query(2, ge=1, le=3)):
+    if schema_version == 3:
+        return {"schema_version": 3, "method": MIDNIGHT_METHOD, "timeframes": MIDNIGHT_FRAMES,
+                "variants": ["strict", "baseline"], "purposes": ["HISTORICAL_SIMULATION"]}
     return capability_catalog(schema_version)
 
 
 @router.get("/templates")
 def templates():
-    return [{"id":direction,"definition":(result:=validated(template_v2(direction)))["definition"],
-             "unresolved":result["unresolved"]} for direction in ("bearish","bullish")]
+    options = [(direction, template_v2(direction)) for direction in ("bearish", "bullish")]
+    midnight = validate_submission(midnight_template())
+    existing = [{"id": key, "definition": (result := validated(value))["definition"],
+                 "unresolved": result["unresolved"]} for key, value in options]
+    if midnight["valid"]:
+        existing.append({"id": "midnight-fvg", "definition": midnight["definition"], "unresolved": []})
+    return existing
 
 
 @router.post("/validate")

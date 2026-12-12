@@ -7,6 +7,21 @@ for(const width of [1376,320,375,768,1440]){
   await page.addInitScript(()=>{localStorage.setItem('tradeforge.workspace.page','terminal');localStorage.setItem('tradeforge.workspace.source','DEMO');});
   await page.goto('/');await expect(page.locator('.primary-chart canvas').first()).toBeVisible();await page.evaluate(()=>document.fonts.ready);
   await page.waitForFunction(()=>document.querySelector('.primary-chart .chart-input')!.clientWidth>0);
+  const shortcuts=page.getByRole('toolbar',{name:'Drawing shortcuts'});
+  for(const name of ['Trendline','Rectangle','Horizontal line']){
+    const tool=shortcuts.getByRole('button',{name,exact:true});
+    await expect(tool).toBeVisible();
+    const hit=await tool.evaluate(el=>{
+      const box=el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
+    });
+    expect(hit).toBe(true);
+  }
+  const rectangle=shortcuts.getByRole('button',{name:'Rectangle',exact:true});
+  await rectangle.click();
+  await expect(rectangle).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.primary-chart .drawing-prompt')).toBeVisible();
+  await page.keyboard.press('Escape');
   if(width>=1000){
    const geometry=await page.evaluate(()=>{
     const rect=(selector:string)=>document.querySelector(selector)!.getBoundingClientRect();
@@ -27,6 +42,55 @@ for(const width of [1376,320,375,768,1440]){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
  });
 }
+test('collapsed inspector gives the chart its full row and keeps the indicator selector inside its panel', async ({page}) => {
+  await page.setViewportSize({width: 1024, height: 768});
+  await page.addInitScript(() => {
+    localStorage.setItem('tradeforge.workspace.page', 'terminal');
+    localStorage.setItem('tradeforge.workspace.source', 'DEMO');
+  });
+  await page.goto('/');
+  await page.getByText('Layout', {exact:true}).click();
+  await page.getByRole('checkbox', {name:'Show Evidence Inspector'}).uncheck();
+  await page.keyboard.press('Escape');
+  const grid = page.locator('.terminal-layout');
+  const library = page.getByRole('region', {name:'Indicators & layers', exact:true});
+  await expect(library.getByText('Indicator library',{exact:true})).toBeVisible();
+  const bounds = (await grid.boundingBox())!;
+  for (const selector of ['.terminal-chart-zone', '.terminal-action-strip', '.terminal-identity']) {
+    const item = (await grid.locator(selector).boundingBox())!;
+    expect(item.x).toBeCloseTo(bounds.x, 0);
+    expect(item.width).toBeCloseTo(bounds.width, 0);
+  }
+  expect(await library.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await library.locator('.indicator-library > summary').click();
+  await expect(library.getByLabel('Add indicator')).toBeVisible();
+  expect(await library.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+test('layout popover dismisses by close button, Escape, and outside click', async ({page}) => {
+  await page.setViewportSize({width:320,height:568});
+  await page.addInitScript(()=>localStorage.setItem('tradeforge.workspace.page','terminal'));
+  await page.goto('/');
+  const trigger=page.getByRole('button',{name:'Layout',exact:true});
+  const layout=page.getByRole('dialog',{name:'Workspace layout'});
+  await trigger.click();
+  const bounds=(await layout.boundingBox())!;
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x+bounds.width).toBeLessThanOrEqual(320);
+  await layout.getByRole('button',{name:'Close layout'}).click();
+  await expect(layout).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await trigger.press('Enter');
+  await layout.getByLabel('Show Drawing toolbar').focus();
+  await page.keyboard.press('Escape');
+  await expect(layout).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(layout).toBeVisible();
+  await page.mouse.click(2,100);
+  await expect(layout).toBeHidden();
+});
+
 for (const width of [320, 1440]) {
   test('keyboard drawing selection keeps focus at '+width,async({page})=>{
     await page.setViewportSize({width,height:768});
@@ -71,7 +135,7 @@ for (const width of [320, 1440]) {
 }
 
 for (const width of [390, 1440]) {
-  test('drawing controls open in the chart inspector at '+width, async ({page}, info)=>{
+  test('inspector manages layers and the toolbar starts drawings at '+width, async ({page}, info)=>{
     await page.setViewportSize({width,height:850});
     await page.addInitScript(()=>{
       localStorage.setItem('tradeforge.workspace.page','terminal');
@@ -80,14 +144,16 @@ for (const width of [390, 1440]) {
     await page.goto('/');
     const plot=page.locator('.primary-chart .chart-input');
     await expect(plot).toBeVisible();
-    await page.getByRole('button',{name:'Drawing options',exact:true}).click();
+    await page.getByRole('button',{name:'Drawing layers',exact:true}).click();
     const toolbox=page.getByRole('complementary',{name:'Chart workspace inspector'}).getByRole('region',{name:'Drawings'});
-    const summary=toolbox.getByText(/^Drawing toolbox/);
-    await expect(toolbox.getByRole('combobox',{name:'Select drawing'})).toHaveCount(0);
+    const summary=toolbox.locator('.inspector-settings > summary');
     const scrollPane=width<801?page.getByRole('complementary',{name:'Chart workspace inspector'}):page.getByRole('region',{name:'Inspector',exact:true});
     await expect(scrollPane).toHaveCSS('scrollbar-width','none');
-    await expect(summary).toBeFocused();
-    await expect(toolbox.getByLabel('Drawing tool',{exact:true})).toBeVisible();
+    const settings=toolbox.getByRole('dialog',{name:'Drawing layers settings'});
+    await expect(settings).toBeVisible();
+    await expect(settings.getByLabel('Snap to wick')).toBeVisible();
+    await expect(toolbox.getByRole('combobox')).toHaveCount(0);
+    await expect(toolbox.getByRole('button',{name:'Draw',exact:true})).toHaveCount(0);
     await expect(page.locator('.terminal-chart-zone .terminal-drawing-tools')).toHaveCount(0);
     if(width<801)await expect(page.getByRole('dialog',{name:'Inspector'})).toBeVisible();
     else await expect(page.getByRole('dialog',{name:'Inspector'})).toHaveCount(0);
@@ -97,8 +163,25 @@ for (const width of [390, 1440]) {
     const summaryBounds=await summary.boundingBox();
     expect(summaryBounds!.y).toBeGreaterThanOrEqual(navBounds!.y+navBounds!.height);
     await page.screenshot({path:info.outputPath('drawing-sidebar.png')});
-
-    const draw=toolbox.getByRole('button',{name:'Draw',exact:true});
+    await settings.getByRole('button',{name:'Close Drawing layers settings'}).click();
+    await expect(summary).toBeFocused();
+    await expect(settings).toBeHidden();
+    await page.getByRole('navigation',{name:'Inspector views'}).getByRole('button',{name:'Evidence',exact:true}).click();
+    const evidence=page.getByRole('dialog',{name:'Evidence settings'});
+    await expect(evidence.getByLabel('SMT comparison')).toBeVisible();
+    if(width>=801){
+      const before=await evidence.boundingBox();
+      await evidence.locator('.indicator-titlebar').press('ArrowLeft');
+      expect((await evidence.boundingBox())!.x).toBeLessThan(before!.x);
+      const popup=page.waitForEvent('popup');
+      await evidence.getByRole('button',{name:'Open in separate window'}).click();
+      const window=await popup;
+      await window.getByLabel('SMT comparison').selectOption('GBPUSD');
+      await window.getByRole('button',{name:'Close Evidence settings'}).click();
+      await expect(page.locator('#terminal-evidence summary').first()).toContainText('GBPUSD');
+    }else await evidence.getByRole('button',{name:'Close Evidence settings'}).click();
+    if(width<801)await page.getByRole('button',{name:'Close Inspector'}).click();
+    const draw=page.getByRole('toolbar',{name:'Chart drawing tools'}).getByRole('button',{name:'Draw',exact:true});
     await expect(draw).toBeEnabled();
     await draw.press('Enter');
     await expect(plot).toBeFocused();
@@ -108,6 +191,42 @@ for (const width of [390, 1440]) {
     await expect(page.locator('.primary-chart .drawing-prompt')).toHaveCount(0);
   });
 }
+
+test('Depth, Provenance and Journal open movable details from their rows and shortcuts',async({page})=>{
+  await page.setViewportSize({width:1440,height:850});
+  await page.addInitScript(()=>{
+    localStorage.setItem('tradeforge.workspace.page','terminal');
+    localStorage.setItem('tradeforge.workspace.source','MT5');
+  });
+  await page.route('**/market/mt5/depth?*',route=>route.fulfill({json:{
+    supported:true,bids:[],asks:[],digits:5,as_of:'2026-12-04T09:00:00Z',
+  }}));
+  await page.goto('/');
+  const nav=page.getByRole('navigation',{name:'Inspector views'});
+  for(const name of ['Depth','Provenance','Journal']){
+    const row=page.locator('#terminal-'+name.toLowerCase()+' .inspector-settings > summary');
+    const popup=page.getByRole('dialog',{name:name+' settings',exact:true});
+    await expect(popup).toBeHidden();
+    await row.click();
+    await expect(popup).toBeVisible();
+    if(name==='Depth')await expect(popup.getByRole('button',{name:'Refresh depth'})).toBeVisible();
+    if(name==='Provenance')await expect(popup.getByText(/Candle evidence · MT5/)).toBeVisible();
+    if(name==='Journal')await expect(popup.getByText('No journal entries with a chart capture.')).toBeVisible();
+    const before=(await popup.boundingBox())!;
+    const grip=(await popup.locator('.indicator-titlebar').boundingBox())!;
+    await page.mouse.move(grip.x+10,grip.y+10);
+    await page.mouse.down();
+    await page.mouse.move(grip.x-30,grip.y-20);
+    await page.mouse.up();
+    expect((await popup.boundingBox())!.x).toBeCloseTo(before.x-40,0);
+    await popup.getByRole('button',{name:'Close '+name+' settings'}).click();
+    await expect(row).toBeFocused();
+    await nav.getByRole('button',{name,exact:true}).click();
+    await expect(popup).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(popup).toBeHidden();
+  }
+});
 
 test('grouped drawing tools and layer actions use the current drawing book', async ({page, request}, info)=>{
   const endpoint='/research/api/drawings?scope=DEMO%3AGBPUSD%3AM5';
@@ -130,7 +249,7 @@ test('grouped drawing tools and layer actions use the current drawing book', asy
   });
   await page.goto('/');
   await expect(page.locator('.primary-chart .chart-input')).toBeVisible();
-  await page.getByRole('button',{name:'Drawing options',exact:true}).click();
+  await page.getByRole('button',{name:'Drawing layers',exact:true}).click();
   const toolbox=page.getByRole('region',{name:'Drawings'});
   const selectRectangle=toolbox.getByRole('button',{name:'Rectangle 1',exact:true});
   const hideEntry=toolbox.getByRole('button',{name:'Hide layer Entry Line',exact:true});
@@ -170,4 +289,106 @@ test('grouped drawing tools and layer actions use the current drawing book', asy
   await menu.hover();
   await page.mouse.wheel(0,400);
   await expect.poll(()=>menu.evaluate(element=>element.scrollTop)).toBeGreaterThan(0);
+});
+
+for (const width of [390, 1440]) {
+  test('Watchlist is a standalone panel with independent visibility at '+width, async ({page}) => {
+    await page.setViewportSize({width, height: 850});
+    await page.addInitScript(() => {
+      localStorage.setItem('tradeforge.workspace.page', 'terminal');
+      localStorage.setItem('tradeforge.workspace.source', 'DEMO');
+    });
+    await page.goto('/');
+    const layout = page.getByRole('button', {name: 'Layout', exact: true});
+    const toggle = page.getByRole('checkbox', {name: 'Show Watchlist'});
+    const inspector = page.getByRole('complementary', {name: 'Chart workspace inspector'});
+    const panel = page.getByRole('region', {name:'Watchlist panel'});
+    async function verifyInspector(shown: boolean) {
+      await expect(inspector.locator('#terminal-watchlist')).toHaveCount(0);
+      await expect(inspector.getByRole('button', {name:'Watchlist',exact:true})).toHaveCount(0);
+      if(shown)await expect(panel.locator('.watch-row').first()).toBeVisible();
+      else await expect(page.locator('#terminal-watchlist')).toBeHidden();
+    }
+    await verifyInspector(true);
+    await layout.click();
+    await toggle.uncheck();
+    await page.getByRole('button', {name: 'Close layout'}).click();
+    await verifyInspector(false);
+    await page.reload();
+    await verifyInspector(false);
+    await layout.click();
+    await expect(toggle).not.toBeChecked();
+    await toggle.check();
+    await page.getByRole('button', {name: 'Close layout'}).click();
+    await verifyInspector(true);
+  });
+}
+
+test('opening Layout dismisses the drawing picker and hiding the toolbar keeps layers available', async ({page}) => {
+  await page.setViewportSize({width:1440,height:850});
+  await page.addInitScript(()=>{
+    localStorage.setItem('tradeforge.workspace.page','terminal');
+    localStorage.setItem('tradeforge.workspace.source','DEMO');
+  });
+  await page.goto('/');
+  const picker=page.getByLabel('Choose drawing tool');
+  const layout=page.getByRole('button',{name:'Layout',exact:true});
+  await picker.click();
+  await expect(page.getByRole('button',{name:'Draw Rectangle',exact:true})).toBeVisible();
+  await layout.click();
+  await expect(page.locator('.rail-picker')).not.toHaveAttribute('open','');
+  await page.getByLabel('Show Drawing toolbar').uncheck();
+  await page.getByRole('button',{name:'Close layout'}).click();
+  await expect(picker).toBeHidden();
+  await page.getByRole('navigation',{name:'Inspector views'}).getByRole('button',{name:'Drawings'}).click();
+  const settings = page.getByRole('dialog',{name:'Drawing layers settings'});
+  await expect(settings.getByRole('button',{name:'Open in separate window'})).toBeFocused();
+  await expect(settings.getByRole('button',{name:'Undo drawing edit'})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#terminal-drawings .inspector-settings > summary')).toBeFocused();
+});
+
+test('workspace panels minimize, restore, close, dock and persist individually',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.addInitScript(()=>{localStorage.setItem('tradeforge.workspace.page','terminal');localStorage.setItem('tradeforge.workspace.source','DEMO');});
+  await page.goto('/');
+  const layout=page.getByRole('button',{name:'Layout',exact:true});
+  const chart=page.getByRole('region',{name:'Primary chart',exact:true});
+  for(const name of ['Sessions','Indicators','Bar Replay','Watchlist','Evidence Inspector','Toolbar','Drawing toolbar']){
+    const minimize=page.getByRole('button',{name:'Minimize '+name,exact:true});
+    await minimize.click();
+    await expect(minimize).toBeHidden();
+    await page.getByRole('button',{name:'Restore '+name,exact:true}).click();
+    await page.getByRole('button',{name:'Close '+name,exact:true}).click();
+    await layout.click();
+    const toggle=page.getByRole('checkbox',{name:'Show '+name,exact:true});
+    await expect(toggle).not.toBeChecked();
+    await toggle.check();
+    await page.getByRole('button',{name:'Close layout'}).click();
+    await expect(minimize).toBeVisible();
+    await expect(chart).toBeVisible();
+  }
+  await layout.click();
+  await page.getByRole('checkbox',{name:'Show Evidence Inspector'}).uncheck();
+  await page.getByRole('button',{name:'Close layout'}).click();
+  await page.getByRole('button',{name:'Inspect evidence',exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'Inspector',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Close Inspector',exact:true}).click();
+  await layout.click();
+  await page.getByLabel('Sessions position',{exact:true}).selectOption('side');
+  await page.getByLabel('Evidence Inspector position',{exact:true}).selectOption('bottom');
+  await page.getByRole('button',{name:'Close layout'}).click();
+  await expect(page.locator('.workspace-side-panels .tile-sessions')).toBeVisible();
+  await expect(page.locator('.workspace-bottom-panels .tile-inspector')).toBeVisible();
+  await page.getByRole('button',{name:'Minimize Indicators',exact:true}).click();
+  await page.getByRole('button',{name:'Close Watchlist',exact:true}).click();
+  await page.reload();
+  await expect(page.locator('.workspace-side-panels .tile-sessions')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Restore Indicators',exact:true})).toBeVisible();
+  await expect(page.locator('#terminal-watchlist')).toBeHidden();
+  await layout.click();
+  await page.getByRole('button',{name:'Reset layout'}).click();
+  await page.getByRole('button',{name:'Close layout'}).click();
+  await expect(page.locator('.workspace-side-panels .tile-inspector')).toBeVisible();
+  await expect(page.locator('#terminal-watchlist')).toBeVisible();
 });

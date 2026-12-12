@@ -77,6 +77,8 @@ def record_smt(events: list[dict], scope: str, provenance: dict, rules: dict, *,
             )}
             snapshot = {k: v for k, v in event.items() if k != "capture"}
             snapshot.update(event_key=key, provenance=provenance, rules=rules, version=2)
+            if provenance.get("authority") == "VERIFIED_MT5_CAPTURE" and observed_at is not None:
+                snapshot["observed_at_utc"] = observed_at
             for index, transition in enumerate(event["transitions"]):
                 status, time = transition["status"], transition["time"]
                 if status in existing:
@@ -105,6 +107,11 @@ def record_smt(events: list[dict], scope: str, provenance: dict, rules: dict, *,
                     (key, scope, status, time, json.dumps(evidence, sort_keys=True)),
                 )
                 existing[status] = evidence
+            if provenance.get("authority") == "VERIFIED_MT5_CAPTURE":
+                revision = existing.get(event["status"], {})
+                event["observed_at_utc"] = revision.get("observed_at_utc")
+                if "watch_published_at" in revision:
+                    event["watch_published_at"] = revision["watch_published_at"]
             confirmed = existing.get("SMT_CONFIRMED")
             if (confirmed and (monitor_lease or ("SMT_INVALIDATED" not in existing and event["status"] == "SMT_CONFIRMED"))
                     and alert_after is not None

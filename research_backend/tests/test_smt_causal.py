@@ -77,6 +77,21 @@ def test_positive_divergence_preserves_wicks_and_exact_producers(client, left, r
 
 
 @pytest.mark.parametrize("side", ["primary", "comparison"])
+def test_prior_wick_crossing_prevents_strict_inverse_candidate(client, side):
+    left = bars([10, 11, 14, 11, 10, 10, 10, 10, 10, 11, 16, 11, 10, 11])
+    right = bars([38, 36, 31, 36, 38, 38, 38, 38, 38, 36, 33, 36, 38, 36])
+    def candidates():
+        response = query(client, archive(left, right, end=len(left)*60, relationship="INVERSE"))
+        return [item for item in response["events"] if item["direction"] == "bearish"]
+    assert len(candidates()) == 1
+    if side == "primary":
+        left[6]["high"] = 15.5
+    else:
+        right[6]["low"] = 29.5
+    assert candidates() == []
+
+
+@pytest.mark.parametrize("side", ["primary", "comparison"])
 def test_delayed_constituent_and_post_activation_bar(client, side):
     kwargs = {side: {"delayed": {4: 15, 8: 10, 10: 25}}}
     body = archive(bars(LEFT, **kwargs.get("primary", {})), bars(RIGHT, **kwargs.get("comparison", {})))
@@ -149,7 +164,7 @@ def test_straddling_wick_excluded_from_post_activation_lifecycle(client):
     assert entry["current_reason"] == "AMBIGUOUS_ACTIVATION_WICK"
 
 
-@pytest.mark.parametrize("relationship", ["INVERSE", "AUTO"])
+@pytest.mark.parametrize("relationship", ["UNKNOWN", "AUTO"])
 def test_rejects_undefined_relationship(client, relationship):
     body = archive(bars(LEFT), bars(RIGHT), relationship=relationship)
     assert client.post(URL, json=body).status_code == 422
@@ -346,3 +361,39 @@ def test_exact_aliases_isolate_identical_ids_and_non_smt_consumers():
     normal.publish(fvg, "fvg", scopes["primary"], "f", predicate="FORMATION",
                    producer_references=[foreign["evidence_reference"]])
     assert not registry.eligible(fvg, 900)
+
+def test_inverse_strict_smt_matches_and_monitors_opposite_wick(client):
+    right = [60-x for x in RIGHT]
+    right[10] = 28  # Break the previous comparison low after confirmation.
+    result = query(client, archive(bars(LEFT), bars(right), relationship="INVERSE"))
+    e = event(result)
+    assert result["relationship"] == "INVERSE"
+    assert e["leader"] == "primary"
+    assert [e["pivots"]["comparison"][p]["price"] for p in ("previous", "current")] == [30, 32]
+    assert e["confirmed_at"] == 600
+    assert e["current_state"] == "SMT_INVALIDATED"
+
+
+def test_frozen_strategy_and_uncrossed_watch_keep_distinct_evidence(client):
+    from types import SimpleNamespace
+
+    from research_backend.app.strategy_catalog import effective_settings
+    from research_backend.app.strategy_definitions import IndicatorDependency
+    from research_backend.app.strategy_evaluation_sources import collect
+
+    left = bars(LEFT)
+    left[5]["high"] = 16  # Sweeps the previous high of 15 before the next pivot at 17.
+    pair = archive(left, bars(RIGHT), recorded=False)
+    selection = {"series": {side.upper() + ":M1": pair[side] for side in ("primary", "comparison")}}
+    rules = {"period": 2, "alignment_bars": 0}
+    legacy = effective_settings("SMT", rules, {"kind": "continuous"})
+    assert effective_settings("SMT", {**rules, "require_uncrossed_prior_pivots": False}, {"kind": "continuous"}) == legacy
+    assert "require_uncrossed_prior_pivots" not in legacy
+    strict = effective_settings("SMT", {**rules, "require_uncrossed_prior_pivots": True}, {"kind": "continuous"})
+    deps = [IndicatorDependency(id=name, indicator="SMT", role="PAIR", algorithm_version=2, timeframe="M1", settings=settings)
+            for name, settings in (("legacy", legacy), ("uncrossed", strict))]
+    graph = collect(SimpleNamespace(indicators=deps), selection, cutoff=720, evaluation_start=300)
+    old, new = (graph.views[dep.id].snapshot for dep in deps)
+    assert old != new
+    assert any(event["state"] == "SMT_CONFIRMED" for event in graph.events[old]["smt"][1])
+    assert not graph.events[new].get("smt", ((), ()))[1]

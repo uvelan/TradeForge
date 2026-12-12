@@ -1,8 +1,10 @@
+import {Input, SelectControl} from './FormControls';
+import {SearchableDropdowns} from './SearchableDropdowns';
 import './local-fonts.css';
 import './scrollbars.css';
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Alert, Box, Button, Chip, CssBaseline, FormControl, InputLabel, MenuItem, Paper, Select, Stack, TextField, ThemeProvider, Typography, createTheme } from "@mui/material";
+import { Alert, Box, Button, Chip, CssBaseline, Paper, Stack, ThemeProvider, Typography, createTheme } from "@mui/material";
 import { ArrowLeft } from "lucide-react";
 import { CandlestickSeries, ColorType, createChart } from "lightweight-charts";
 import { chartPoints, timeframes, type Dataset, type Series, type Timeframe } from "./series";
@@ -132,31 +134,29 @@ function Terminal() {
     <Typography color="text.secondary" sx={{ mb: 3, fontSize: 14 }}>Generate persisted synthetic EURUSD fixtures or import bounded MT5 history into fixed-point datasets.</Typography>
     {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
     <Paper variant="outlined" sx={{ p: { xs: 2, md: 3 } }}>
-      <Stack direction={{ xs: "column", sm: "row" }} sx={{ mb: 3, gap: 2 }}>
-        <FormControl size="small" sx={{ minWidth: 140 }}>
-          <InputLabel id="timeframe">Timeframe</InputLabel>
-          <Select labelId="timeframe" label="Timeframe" value={timeframe} onChange={event => setTimeframe(event.target.value as Timeframe)}>
-            {timeframes.map(value => <MenuItem key={value} value={value}>{value}</MenuItem>)}
-          </Select>
-        </FormControl>
+      <Stack direction={{ xs: "column", sm: "row" }} className="catalog-fields" sx={{ mb: 3, gap: 2 }}>
+        <label className="tf-field"><span id="timeframe">Timeframe</span>
+          <SelectControl aria-labelledby="timeframe" value={timeframe} onChange={event => setTimeframe(event.target.value as Timeframe)}>
+            {timeframes.map(value => <option key={value} value={value}>{value}</option>)}
+          </SelectControl>
+        </label>
         <Button disabled={busy} variant="contained" onClick={() => void run(() => createDataset("simulation", { timeframe }))}>Generate EURUSD simulation</Button>
-        {datasets.length > 0 && <FormControl size="small" sx={{ minWidth: 230 }}>
-          <InputLabel id="dataset">Saved dataset</InputLabel>
-          <Select disabled={busy} labelId="dataset" label="Saved dataset" value={series?.dataset.id ?? ""} onChange={event => void run(() => open(event.target.value))}>
-            {datasets.map(data => <MenuItem key={data.id} value={data.id}>{data.symbol} · {data.timeframe} · {data.provider} · {data.id.slice(0, 8)}</MenuItem>)}
-          </Select>
-        </FormControl>}
+        {datasets.length > 0 && <label className="tf-field"><span id="dataset">Saved dataset</span>
+          <SelectControl disabled={busy} aria-labelledby="dataset" value={series?.dataset.id ?? ""} onChange={event => void run(() => open(event.target.value))}>
+            {datasets.map(data => <option key={data.id} value={data.id}>{data.symbol} · {data.timeframe} · {data.provider} · {data.id.slice(0, 8)}</option>)}
+          </SelectControl>
+        </label>}
       </Stack>
-      <Stack component="form" direction={{ xs: "column", md: "row" }} sx={{ gap: 2, mb: 3 }}
+      <Stack component="form" direction={{ xs: "column", md: "row" }} className="catalog-fields" sx={{ gap: 2, mb: 3 }}
         onSubmit={event => {
           event.preventDefault();
           void run(() => createDataset("mt5", {
             symbol: symbol.trim(), timeframe, start: Date.parse(start) / 1000, end: Date.parse(end) / 1000,
           }));
         }}>
-        <TextField required size="small" label="MT5 symbol" value={symbol} onChange={event => setSymbol(event.target.value)} />
-        <TextField required size="small" type="date" label="From (UTC)" value={start} onChange={event => setStart(event.target.value)} slotProps={{ inputLabel: { shrink: true } }} />
-        <TextField required size="small" type="date" label="Until (UTC, exclusive)" value={end} onChange={event => setEnd(event.target.value)} slotProps={{ inputLabel: { shrink: true } }} />
+        <label className="tf-field"><span>MT5 symbol</span><Input required value={symbol} onChange={event => setSymbol(event.target.value)}/></label>
+        <label className="tf-field"><span>From (UTC)</span><Input required type="date" value={start} onChange={event => setStart(event.target.value)}/></label>
+        <label className="tf-field"><span>Until (UTC, exclusive)</span><Input required type="date" value={end} onChange={event => setEnd(event.target.value)}/></label>
         <Button type="submit" disabled={busy || timeframes.indexOf(timeframe) > timeframes.indexOf("M30")} variant="outlined">Import MT5 candles</Button>
       </Stack>
       {series ? <>
@@ -173,4 +173,7 @@ function Terminal() {
   </Box>;
 }
 
-createRoot(document.getElementById("root")!).render(<ThemeProvider theme={theme}><CssBaseline /><TimezoneProvider><CandleColorsProvider><Terminal /></CandleColorsProvider></TimezoneProvider></ThemeProvider>);
+import './tokens.css';
+import './formControls.css';
+
+createRoot(document.getElementById("root")!).render(<ThemeProvider theme={theme}><CssBaseline /><TimezoneProvider><CandleColorsProvider><SearchableDropdowns/><Terminal /></CandleColorsProvider></TimezoneProvider></ThemeProvider>);

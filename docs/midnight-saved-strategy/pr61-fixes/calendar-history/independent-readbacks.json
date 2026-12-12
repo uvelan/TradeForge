@@ -1,0 +1,366 @@
+{
+  "reviewer": "Independent AI reviewer",
+  "hashing": "SHA-256 over sorted compact UTF-8 JSON. Each original and reopened response was compared in the same database. Before and after use separate databases and have separate run IDs.",
+  "reviewed_calendar": {
+    "implementation": "5d71dcd9c6bb19c04e53e7f89549a05e4126ddbd",
+    "fixture": {
+      "mode": "fixture",
+      "link": "/?midnight=GBPUSD/2026-06-08/strict&case=46784a119dd5b99fd057&at=1780899120&run=0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b&strategy=ST-6861a06bafae4637a5dbf0959833f28b&version=1&strategy_run=5a5e17aa6497a5fcca378b5462caf8cc6ab8f252f559dbdd6017cc43e5e8548f",
+      "pin": {
+        "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+        "id": "0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b",
+        "normalized_sha256": "8bcc15a2050505e1714de0c27eff736bc1e4ade0fbbee3ab23d16cf2e370ef4f",
+        "quote_manifest_sha256": "ab8e3e661dc87d7543bd527bb3ba6b2be20f01e04240c6e2d9f6e41e6ac09569",
+        "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+        "version": 2
+      },
+      "initial": {
+        "http": 200,
+        "response_hash": "67ab591656827222a0432cee23f3a1bcb21a4fb3f441d6e1612ac2f9e38453c3",
+        "candle_count": 44,
+        "candle_hash": "9029b64df036026d1ed59601ef4b173d4a274ec673e3cd0ea4baed34b9b94f56",
+        "case_hash": "025cf69de7a7359b6174ccf2ba133bc16cbe04fb56a527fbf9d6f8eb60c9fda7",
+        "gates_hash": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+        "run_id": "5a5e17aa6497a5fcca378b5462caf8cc6ab8f252f559dbdd6017cc43e5e8548f",
+        "cutoff": 1780899120,
+        "kind": "fixture",
+        "calendar": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+        "first_blocker": null
+      },
+      "trade_id": "TD-D7E938382EB2",
+      "absent": {
+        "http": 200,
+        "calendar": null
+      },
+      "unsupported_first_same_process": {
+        "http": 409,
+        "error": "Pinned Midnight inputs unavailable: Unknown calendar schema",
+        "same_full_response": false
+      },
+      "malformed_plus_unsupported_same_process": {
+        "http": 409,
+        "error": "Pinned Midnight inputs unavailable: Unknown calendar schema",
+        "same_full_response": false
+      },
+      "restart_direct": {
+        "http": 409,
+        "error": "Pinned Midnight inputs unavailable: Unknown calendar schema",
+        "same_full_response": false
+      },
+      "restart_plan": {
+        "http": 409,
+        "error": "Pinned Midnight inputs unavailable: Unknown calendar schema",
+        "same_full_response": false
+      },
+      "changed_a_same_process": {
+        "http": 409,
+        "error": "Pinned Midnight inputs unavailable: Unknown calendar schema"
+      },
+      "missing_a_restart": {
+        "http": 409,
+        "error": "Pinned Midnight inputs unavailable: Unknown calendar schema"
+      }
+    },
+    "historical": {
+      "mode": "historical",
+      "link": "/?midnight=GBPUSD/2026-06-08/strict&case=9943bf8fd1e2e68f4cf1&at=1780900560&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-bb623921c8a6408290345b72c2fc9693&version=1&strategy_run=2df56c9b1c2fd5581cabf956c8871d76310353281b7797b56cd0086f0d7a0387",
+      "pin": {
+        "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+        "id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+        "normalized_sha256": "8bcc15a2050505e1714de0c27eff736bc1e4ade0fbbee3ab23d16cf2e370ef4f",
+        "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+        "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+        "version": 2
+      },
+      "initial": {
+        "http": 200,
+        "response_hash": "5e2306cf28eace19e82790427a03ce76955a0297cc18f804e882759562966134",
+        "candle_count": 52,
+        "candle_hash": "7159277ca457b2e4a0dd0a96f3a34f576ea9d534c3b3fcdfdd0d7c84bcc7f0de",
+        "case_hash": "8ced80efd6b0baf80df6c728bed39f96584a3cbcba2d1733760b579e06b713a3",
+        "gates_hash": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+        "run_id": "2df56c9b1c2fd5581cabf956c8871d76310353281b7797b56cd0086f0d7a0387",
+        "cutoff": 1780900560,
+        "kind": "historical",
+        "calendar": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+        "first_blocker": "INSUFFICIENT_REWARD"
+      },
+      "absent": {
+        "http": 200,
+        "calendar": null
+      },
+      "legacy": {
+        "http": 409,
+        "calendar": null
+      },
+      "unsupported_first_same_process": {
+        "http": 409,
+        "error": "Pinned Midnight inputs unavailable: Unknown calendar schema",
+        "same_full_response": false
+      },
+      "malformed_plus_unsupported_same_process": {
+        "http": 409,
+        "error": "Pinned Midnight inputs unavailable: Unknown calendar schema",
+        "same_full_response": false
+      },
+      "restart_direct": {
+        "http": 409,
+        "error": "Pinned Midnight inputs unavailable: Unknown calendar schema",
+        "same_full_response": false
+      },
+      "changed_a_same_process": {
+        "http": 409,
+        "error": "Pinned Midnight inputs unavailable: Unknown calendar schema"
+      },
+      "missing_a_restart": {
+        "http": 409,
+        "error": "Pinned Midnight inputs unavailable: Unknown calendar schema"
+      }
+    }
+  },
+  "corrected_calendar": {
+    "implementation": "648913fcd4093853547ca2332ed6347258af3b7a",
+    "fixture": {
+      "mode": "fixture",
+      "link": "/?midnight=GBPUSD/2026-06-08/strict&case=46784a119dd5b99fd057&at=1780899120&run=0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b&strategy=ST-626a091aae6849c6b6336a56637225c3&version=1&strategy_run=07869b18a3e584bf53a61fd5e849bd7e7338615095079c65b374e5905ae7b8ec",
+      "pin": {
+        "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+        "id": "0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b",
+        "normalized_sha256": "8bcc15a2050505e1714de0c27eff736bc1e4ade0fbbee3ab23d16cf2e370ef4f",
+        "quote_manifest_sha256": "ab8e3e661dc87d7543bd527bb3ba6b2be20f01e04240c6e2d9f6e41e6ac09569",
+        "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+        "version": 2
+      },
+      "initial": {
+        "http": 200,
+        "response_hash": "1e4e5688f702ab7adbe579c2d5ad11053e0c26c6140d77a00636580e1499e5f2",
+        "candle_count": 44,
+        "candle_hash": "9029b64df036026d1ed59601ef4b173d4a274ec673e3cd0ea4baed34b9b94f56",
+        "case_hash": "83246d57ac1ff7112ff826dc6c32a8590ca551ecfe0fa78df701a035e734f2ed",
+        "gates_hash": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+        "run_id": "07869b18a3e584bf53a61fd5e849bd7e7338615095079c65b374e5905ae7b8ec",
+        "cutoff": 1780899120,
+        "kind": "fixture",
+        "calendar": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+        "first_blocker": null
+      },
+      "trade_id": "TD-7C68048BD9D7",
+      "absent": {
+        "http": 200,
+        "calendar": null
+      },
+      "unsupported_first_same_process": {
+        "http": 200,
+        "response_hash": "1e4e5688f702ab7adbe579c2d5ad11053e0c26c6140d77a00636580e1499e5f2",
+        "same_full_response": true
+      },
+      "malformed_plus_unsupported_same_process": {
+        "http": 200,
+        "response_hash": "1e4e5688f702ab7adbe579c2d5ad11053e0c26c6140d77a00636580e1499e5f2",
+        "same_full_response": true
+      },
+      "restart_direct": {
+        "http": 200,
+        "response_hash": "1e4e5688f702ab7adbe579c2d5ad11053e0c26c6140d77a00636580e1499e5f2",
+        "same_full_response": true
+      },
+      "restart_plan": {
+        "http": 200,
+        "response_hash": "1e4e5688f702ab7adbe579c2d5ad11053e0c26c6140d77a00636580e1499e5f2",
+        "same_full_response": true
+      },
+      "changed_a_same_process": {
+        "http": 409,
+        "error": "Pinned Midnight inputs unavailable: Pinned calendar b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56 is unavailable or has changed"
+      },
+      "missing_a_restart": {
+        "http": 409,
+        "error": "Pinned Midnight inputs unavailable: Pinned calendar b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56 is unavailable or has changed"
+      }
+    },
+    "historical": {
+      "mode": "historical",
+      "link": "/?midnight=GBPUSD/2026-06-08/strict&case=9943bf8fd1e2e68f4cf1&at=1780900560&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-34035e7175f6466aba11fdf6e30f74bb&version=1&strategy_run=3529d49d2e03e110079e54e6cd155fdbfbbfe1edde53ac12b7c354254319ec9e",
+      "pin": {
+        "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+        "id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+        "normalized_sha256": "8bcc15a2050505e1714de0c27eff736bc1e4ade0fbbee3ab23d16cf2e370ef4f",
+        "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+        "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+        "version": 2
+      },
+      "initial": {
+        "http": 200,
+        "response_hash": "035a3422819183326d3680585f167e3bb7302f881d8c2916e7607783e2faa384",
+        "candle_count": 52,
+        "candle_hash": "7159277ca457b2e4a0dd0a96f3a34f576ea9d534c3b3fcdfdd0d7c84bcc7f0de",
+        "case_hash": "4a7bbbd58c5450fc5aaa135d97079b4a857e9f7ebb89f41571c472ff1e0b20fa",
+        "gates_hash": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+        "run_id": "3529d49d2e03e110079e54e6cd155fdbfbbfe1edde53ac12b7c354254319ec9e",
+        "cutoff": 1780900560,
+        "kind": "historical",
+        "calendar": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+        "first_blocker": "INSUFFICIENT_REWARD"
+      },
+      "historical_R": {
+        "reward_points": 18,
+        "risk_points": 44,
+        "planned_R": 0.4090909090909091
+      },
+      "absent": {
+        "http": 200,
+        "calendar": null
+      },
+      "legacy": {
+        "http": 200,
+        "calendar": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+        "first_blocker": "INSUFFICIENT_REWARD"
+      },
+      "unsupported_first_same_process": {
+        "http": 200,
+        "response_hash": "035a3422819183326d3680585f167e3bb7302f881d8c2916e7607783e2faa384",
+        "same_full_response": true
+      },
+      "malformed_plus_unsupported_same_process": {
+        "http": 200,
+        "response_hash": "035a3422819183326d3680585f167e3bb7302f881d8c2916e7607783e2faa384",
+        "same_full_response": true
+      },
+      "restart_direct": {
+        "http": 200,
+        "response_hash": "035a3422819183326d3680585f167e3bb7302f881d8c2916e7607783e2faa384",
+        "same_full_response": true
+      },
+      "changed_a_same_process": {
+        "http": 409,
+        "error": "Pinned Midnight inputs unavailable: Pinned calendar b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56 is unavailable or has changed"
+      },
+      "missing_a_restart": {
+        "http": 409,
+        "error": "Pinned Midnight inputs unavailable: Pinned calendar b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56 is unavailable or has changed"
+      }
+    }
+  },
+  "reviewed_browser": {
+    "implementation": "5d71dcd9c6bb19c04e53e7f89549a05e4126ddbd",
+    "kind": "fixture",
+    "strategy_id": "ST-c91e3f459eb94c18a0535e3347f2a499",
+    "version": 1,
+    "run_id_oldest": "3a4418d885325d99a772d517b81d4cf6bea6c0e81316552af2c9dbd75dbc0494",
+    "distinct_seeded": 101,
+    "legacy_api_maximum": 100,
+    "oldest_omitted_by_maximum": true,
+    "oldest_by_id_http": 200,
+    "browser": {
+      "first_page_count": 50,
+      "oldest_present_on_first": false,
+      "page_counts": [
+        50
+      ],
+      "visible_paging_controls": 0
+    },
+    "writes_before": {
+      "strategy_midnight_runs": 101,
+      "trades": 0,
+      "plan_versions": 0,
+      "journal_entries": 0,
+      "midnight_operator_decisions": 0,
+      "plan_paper_events": 0
+    },
+    "writes_after": {
+      "strategy_midnight_runs": 101,
+      "trades": 0,
+      "plan_versions": 0,
+      "journal_entries": 0,
+      "midnight_operator_decisions": 0,
+      "plan_paper_events": 0
+    }
+  },
+  "corrected_browser": {
+    "implementation": "648913fcd4093853547ca2332ed6347258af3b7a",
+    "kind": "fixture",
+    "strategy_id": "ST-fde7b3509b944aa29a1b31f3638ebcfd",
+    "version": 1,
+    "run_id_oldest": "66f57699c7b7b6dbd3e701270e0d5f272f01e7ea58c3960b7a9e51d6aa0cf07c",
+    "distinct_seeded": 101,
+    "legacy_api_maximum": 100,
+    "oldest_omitted_by_maximum": true,
+    "oldest_by_id_http": 200,
+    "browser": {
+      "first_page_count": 50,
+      "oldest_present_on_first": false,
+      "page_counts": [
+        50,
+        50,
+        1
+      ],
+      "before_chart": {
+        "pair": "GBPUSD",
+        "day": "2026-06-08",
+        "run_id": "66f57699c7b7b6dbd3e701270e0d5f272f01e7ea58c3960b7a9e51d6aa0cf07c",
+        "selected_case": "46784a119dd5b99fd057",
+        "version": "Evaluate saved strategy\nv1 \u00b7 Owner strict"
+      },
+      "candle": {
+        "url": "/?midnight=GBPUSD%2F2026-06-08%2Fstrict&case=46784a119dd5b99fd057&at=1780899120&run=0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b&strategy=ST-fde7b3509b944aa29a1b31f3638ebcfd&version=1&strategy_run=66f57699c7b7b6dbd3e701270e0d5f272f01e7ea58c3960b7a9e51d6aa0cf07c&tf=3",
+        "cutoff": "1780899120",
+        "selected": "46784a119dd5b99fd057"
+      },
+      "browser_mutations": []
+    },
+    "writes_before": {
+      "strategy_midnight_runs": 101,
+      "trades": 0,
+      "plan_versions": 0,
+      "journal_entries": 0,
+      "midnight_operator_decisions": 0,
+      "plan_paper_events": 0
+    },
+    "writes_after": {
+      "strategy_midnight_runs": 101,
+      "trades": 0,
+      "plan_versions": 0,
+      "journal_entries": 0,
+      "midnight_operator_decisions": 0,
+      "plan_paper_events": 0
+    }
+  },
+  "api_history": {
+    "implementation": "51ae9ba5cb1b927601dd3c2d01dc66a08041f482",
+    "kind": "synthetic generated quotes and absent-calendar baseline; all 522 real date and instrument combinations exercised for history retrieval",
+    "same_timestamp_originals": 101,
+    "exact_boundary": [
+      50,
+      50
+    ],
+    "empty": {
+      "items": [],
+      "next_cursor": null
+    },
+    "originals_with_new_insert": [
+      50,
+      50,
+      1
+    ],
+    "originals_all_once": true,
+    "newer_id_excluded_from_pinned_traversal": "36a2a807b3d318da52ee82968b8d9d21affc511d470bf572519e955d6be3e1b8",
+    "isolation_and_validation": {
+      "cross_strategy": 422,
+      "cross_version": 422,
+      "malformed": 422,
+      "unknown": 422,
+      "legacy_list_cursor": 422
+    },
+    "full_population": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      22
+    ],
+    "distinct": 522,
+    "sorted_returned_ids_hash": "efea23bc055481234153c8d5635a2951e813e4889e919bbc5785f239c71f55ae",
+    "sorted_inserted_ids_hash": "efea23bc055481234153c8d5635a2951e813e4889e919bbc5785f239c71f55ae"
+  }
+}

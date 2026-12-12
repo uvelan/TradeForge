@@ -1,3 +1,4 @@
+import {Input, SelectControl} from './FormControls';
 import {useState} from 'react';
 import {api} from './api';
 import {Badge, Card, Notice, SectionTitle, Spinner} from './components';
@@ -85,8 +86,8 @@ export function ForexCoverage({openReplay,imported}:{openReplay:(range:CandleRan
     <SectionTitle eyebrow="DUKASCOPY COVERAGE" title="Forex history"/>
     <p className="muted">Dukascopy · M5 BID chart candles and recorded EURUSD bid/ask ticks. Select up to 31 completed UTC days.</p>
     <form onSubmit={e=>{e.preventDefault();void act(()=>load(true));}}><fieldset disabled={busy} className="coverage-fields">
-      <label>Start date (UTC)<input type="date" required value={start} onChange={e=>{setStart(e.target.value);update();}}/></label>
-      <label>Exclusive end date (UTC)<input type="date" required value={end} max={dateOf(today)} onChange={e=>{setEnd(e.target.value);update();}}/></label>
+      <label>Start date (UTC)<Input type="date" required value={start} onChange={e=>{setStart(e.target.value);update();}}/></label>
+      <label>Exclusive end date (UTC)<Input type="date" required value={end} max={dateOf(today)} onChange={e=>{setEnd(e.target.value);update();}}/></label>
       <button className="btn btn-primary">Inspect coverage</button></fieldset></form>
     {busy&&<div className="loading-zone" role="status"><Spinner/><span>Checking archive evidence…</span></div>}{error&&<Notice tone="red">{error}</Notice>}{receipt&&<p className="success-row" role="status">{receipt}</p>}
     {report&&totals&&<><p className="muted small">{start} 00:00 to {end} 00:00 UTC, end exclusive (05:30 IST on each date).</p>
@@ -96,7 +97,7 @@ export function ForexCoverage({openReplay,imported}:{openReplay:(range:CandleRan
         <div><dt>Paired UTC opens</dt><dd className="mono">{totals[2]}</dd></div>
         <div><dt>EURUSD quotes</dt><dd className="mono">{totals[3]}</dd></div>
       </dl>
-      <div className="research-controls"><label>UTC day <select value={day} disabled={busy} onChange={e=>{setDay(e.target.value);setHour(undefined);setReceipt('');}}>{days.map(d=><option key={d}>{d}</option>)}</select></label></div>
+      <div className="research-controls"><label>UTC day <SelectControl value={day} disabled={busy} onChange={e=>{setDay(e.target.value);setHour(undefined);setReceipt('');}}>{days.map(d=><option key={d}>{d}</option>)}</SelectControl></label></div>
       <div className="table-scroll"><table><thead><tr><th>Hour</th><th>IST start</th><th>Open slots</th><th>EURUSD</th><th>GBPUSD</th><th>Paired</th><th>Bid/ask ticks</th><th>Coverage</th></tr></thead>
         <tbody>{report.hours.filter(h=>dateOf(h.start)===day).map(h=><tr key={h.start}><td><button type="button" className="small-tool" aria-expanded={h.start===hour} disabled={busy}
           onClick={()=>{setHour(h.start);setFile(undefined);setReceipt('');setError('');}}>{utcClock(h.start)} UTC</button></td>
@@ -112,9 +113,9 @@ export function ForexCoverage({openReplay,imported}:{openReplay:(range:CandleRan
       {selected.paired>0&&!selected.pair_error&&!selected.paired_ranges.length&&<p>Paired candles arrived after this replay interval closed.</p>}
       {selected.paired_ranges.map(([a,b],index)=><button className="btn btn-secondary" key={a} onClick={()=>openReplay({start:a,end:b,coverage_selection:selected.chart_selections[index]})}>Open paired replay · {utcClock(a)}–{utcClock(b)} UTC</button>)}
       {selected.expected>0&&<fieldset className="coverage-fields" disabled={busy}><legend>Recover this interval</legend>
-        <label>Import instrument<select value={symbol} onChange={e=>setSymbol(e.target.value as typeof symbol)}><option>EURUSD</option><option>GBPUSD</option></select></label>
+        <label>Import instrument<SelectControl value={symbol} onChange={e=>setSymbol(e.target.value as typeof symbol)}><option>EURUSD</option><option>GBPUSD</option></SelectControl></label>
         <p>For an hourly BI5 file, verify the instrument and UTC date against your download. Its filename identifies only the hour.</p>
-        <label>Local BID M1 CSV (day) or BI5 (hour)<input key={selected.start} type="file" accept=".csv,.bi5" onChange={e=>setFile(e.target.files?.[0])}/></label>
+        <label>Local BID M1 CSV (day) or BI5 (hour)<Input key={selected.start} type="file" accept=".csv,.bi5" onChange={e=>setFile(e.target.files?.[0])}/></label>
         <button className="btn btn-secondary" disabled={!file} onClick={()=>void act(()=>recover(false))}>Import local file</button>
         {!selected.quotes.registered&&<button className="btn btn-secondary" onClick={()=>void act(()=>recover(true))}>Retry missing EURUSD hour</button>}
         {!selected.quotes.registered&&<button className="btn btn-secondary" onClick={()=>void act(()=>recover(true,true))}>Resume up to four missing hours today</button>}</fieldset>}

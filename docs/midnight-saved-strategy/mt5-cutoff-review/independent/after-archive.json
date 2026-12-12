@@ -1,0 +1,76 @@
+{
+  "extras": {
+    "archive_lanes": [
+      {
+        "symbol": "EURUSD",
+        "bars": 10,
+        "partitions": [
+          {
+            "id": "586be1e517fb4a6e763cf2ecc48679a980a6d67b372fe07a7b4bedb2e349d265",
+            "sha256": "9e01343d5abbaa021219a24ca9339adb188530ac652f5aa6e903ad78dd4d81ff"
+          }
+        ]
+      },
+      {
+        "symbol": "GBPUSD",
+        "bars": 10,
+        "partitions": [
+          {
+            "id": "4ce8c35a17c1d5cd532153d1cfc5be205620897e87ceee56f77941bf027d458d",
+            "sha256": "8a32c1e371a757f7c29668e366e27f9bf361885e94af99b6d2b37e77bf440ae6"
+          }
+        ]
+      }
+    ]
+  },
+  "control": "archive",
+  "expected_nominal": 1781173800,
+  "native": 1781173800,
+  "session_id": "27e217973062fd66a80414190eb45355b3a68beba0fe4674cf72bc658f503be0",
+  "session_event": {
+    "event_key": "e11c632fed4f0c78389280c3b46b17a9110d386da7636896596d7ed10eb57f10",
+    "status": "SMT_CONFIRMED"
+  },
+  "ordinary": {
+    "position": 1,
+    "native": 1781173260,
+    "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-06-11T10:21:00.000Z \u00b7 Cutoff 2026-06-11T10:22:00.000Z",
+    "output": "2 / 10 2026-06-11T10:22:00.000Z",
+    "bookmarks": []
+  },
+  "confirmation": {
+    "position": 9,
+    "native": 1781173740,
+    "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-06-11T10:29:00.000Z \u00b7 Cutoff 2026-06-11T10:30:00.000Z",
+    "output": "10 / 10 2026-06-11T10:30:00.000Z",
+    "bookmarks": [
+      "Choose candle",
+      "2026-06-11T10:21:00.000Z"
+    ]
+  },
+  "reopened": {
+    "id": "27e217973062fd66a80414190eb45355b3a68beba0fe4674cf72bc658f503be0",
+    "event": {
+      "event_key": "e11c632fed4f0c78389280c3b46b17a9110d386da7636896596d7ed10eb57f10",
+      "status": "SMT_CONFIRMED"
+    },
+    "position": 9,
+    "native": 1781173740,
+    "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-06-11T10:29:00.000Z \u00b7 Cutoff 2026-06-11T10:30:00.000Z",
+    "output": "10 / 10 2026-06-11T10:30:00.000Z",
+    "bookmarks": [
+      "Choose candle",
+      "2026-06-11T10:21:00.000Z"
+    ]
+  },
+  "bookmarked": {
+    "position": 1,
+    "native": 1781173260,
+    "banner": "Primary pane \u00b7 EURUSD / GBPUSD M1 \u00b7 Candle 2026-06-11T10:21:00.000Z \u00b7 Cutoff 2026-06-11T10:22:00.000Z",
+    "output": "2 / 10 2026-06-11T10:22:00.000Z",
+    "bookmarks": [
+      "Choose candle",
+      "2026-06-11T10:21:00.000Z"
+    ]
+  }
+}

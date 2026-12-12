@@ -1,0 +1,1926 @@
+{
+  "revision": "66a82fc4d27ad818f25bd727ce9b5e00ed7ff745",
+  "initial_git_status_porcelain": "",
+  "source_fixture_sha256": "44a899784246212fd5e79ebc932034539cbe7656083d3353b609899592c2a362",
+  "old_origin": "28ac322c2c705690700a2b1f2228a5c16db9db1f",
+  "chart_identity": {
+    "snapshot_id": "3b54baa6f496f4af8e71bb3fe2dcb13725a7314ac95681b51370567d149530f5",
+    "raw_metadata_sha256": "af3ae67b7a2673199deabfbebd22e87f7c3b8c8b17b2497b53b94d2b944f7d52",
+    "png_sha256": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+    "metadata": {
+      "id": "3b54baa6f496f4af8e71bb3fe2dcb13725a7314ac95681b51370567d149530f5",
+      "authority": "USER_CHART_CAPTURE",
+      "chart_context": "FROZEN",
+      "chart_cutoff_native": 1796819400,
+      "cutoff": 1796819400,
+      "cutoff_domain": "UTC",
+      "height": 1,
+      "signal_reference": {
+        "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+        "status": "SMT_CONFIRMED"
+      },
+      "signal_transition_at": 1796819400,
+      "source": "MT5",
+      "symbol": "EURUSD",
+      "timeframe": "M1",
+      "width": 1,
+      "signal_knowledge_available_at_utc": 1796812209,
+      "signal_transition_clock": "MT5_BROKER_LABEL",
+      "signal_transition_at_utc": 1796812200
+    },
+    "old_package_sha256": "f8f86f9303e88329926399beffa90ce07764d9b6e59d497e884b45aefe10cfb1",
+    "old_package_id": "PKG-D48EE54A94B2"
+  },
+  "partition": {
+    "id": "30b6b9f5e041f314ff7a94809338780bd2632cce049667dab90999e7fb0415c5",
+    "sha256": "f9eb5ce15f045a45248b700df18c4533009a2afdd1b74f9f4b524edfd957dea8",
+    "feed_id": "mt5-34f7bdfcb4b6",
+    "timeframe": "M1",
+    "price_basis": "BID",
+    "rows_count": 10
+  },
+  "reopened_historical_assessment": {
+    "trade": "TD-0DA5A83FEB74",
+    "storage_payload_sha256": "7ee41c887b151499f27159cf8a02f1e8c3265b815453d14ec9c9b8f065e3bb9a",
+    "created_at": "2026-12-11T07:36:25.598464+00:00",
+    "prompt_hash": "266686c532bc858afb93f06224a32f45cabe9829eb8b350854039e99e3d4c54c",
+    "phase": "ASSESSED"
+  },
+  "reexport_before_decline": {
+    "http": 422,
+    "response": {
+      "detail": "Broker chart coordinate and UTC cutoff disagree or have an unverified clock"
+    }
+  },
+  "blind": [
+    {
+      "action": "open",
+      "http": 409,
+      "response": {
+        "detail": "Broker chart coordinate and UTC cutoff disagree or have an unverified clock"
+      },
+      "new_steps": 0
+    },
+    {
+      "action": "assess",
+      "http": 409,
+      "response": {
+        "detail": "Broker chart coordinate and UTC cutoff disagree or have an unverified clock"
+      },
+      "new_steps": 0
+    },
+    {
+      "action": "retry",
+      "http": 409,
+      "response": {
+        "detail": "Broker chart coordinate and UTC cutoff disagree or have an unverified clock"
+      },
+      "new_steps": 0
+    }
+  ],
+  "review_steps_delta": 0,
+  "valid_controls": {
+    "exact_snapshot": [
+      {
+        "action": "open",
+        "http": 200,
+        "response": {
+          "prompt": {
+            "plan_version_id": "PLAN-7371E215D7D3",
+            "plan": {
+              "symbol": "EURUSD",
+              "direction": "BUY",
+              "strategy": "Independent frozen chart verification",
+              "context": "Independent controlled practice",
+              "observation": "Independent controlled practice",
+              "evidence": "Independent controlled practice",
+              "hypothesis": "Independent controlled practice",
+              "setup": "Independent controlled practice",
+              "trigger": "Independent controlled practice",
+              "invalidation": "Independent controlled practice",
+              "entry": "1.12000",
+              "stop": "1.11900",
+              "target": "1.12200",
+              "equity_usd": "10000",
+              "risk_percent": "1",
+              "management": "Review at planned levels; no automatic execution."
+            },
+            "cutoff": 1796812209,
+            "lanes": [
+              {
+                "chart_open_utc": {
+                  "1796818800": 1796811600,
+                  "1796818860": 1796811660,
+                  "1796818920": 1796811720,
+                  "1796818980": 1796811780,
+                  "1796819040": 1796811840,
+                  "1796819100": 1796811900,
+                  "1796819160": 1796811960,
+                  "1796819220": 1796812020,
+                  "1796819280": 1796812080,
+                  "1796819340": 1796812140
+                },
+                "symbol": "EURUSD",
+                "timeframe": "M1",
+                "feed_id": "mt5:MetaQuotes-Demo",
+                "price_basis": "BID",
+                "capture_sha256": "69a53f0adbd2c6e6c0ec7e0bf6ee4c460cbe7323b2019d6b8319f92f36ec2845",
+                "revision_available_at_utc": 1796812209,
+                "availability_basis": "CAPTURED_WITH_REVISION",
+                "bars": [
+                  {
+                    "close": 16.0,
+                    "high": 16.2,
+                    "low": 15.8,
+                    "open": 16.0,
+                    "time": 1796818800
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796818860
+                  },
+                  {
+                    "close": 22.0,
+                    "high": 22.2,
+                    "low": 21.8,
+                    "open": 22.0,
+                    "time": 1796818920
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796818980
+                  },
+                  {
+                    "close": 16.0,
+                    "high": 16.2,
+                    "low": 15.8,
+                    "open": 16.0,
+                    "time": 1796819040
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796819100
+                  },
+                  {
+                    "close": 25.0,
+                    "high": 25.2,
+                    "low": 24.8,
+                    "open": 25.0,
+                    "time": 1796819160
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796819220
+                  },
+                  {
+                    "close": 16.0,
+                    "high": 16.2,
+                    "low": 15.8,
+                    "open": 16.0,
+                    "time": 1796819280
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796819340
+                  }
+                ],
+                "partitions": []
+              },
+              {
+                "chart_open_utc": {
+                  "1796818800": 1796811600,
+                  "1796818860": 1796811660,
+                  "1796818920": 1796811720,
+                  "1796818980": 1796811780,
+                  "1796819040": 1796811840,
+                  "1796819100": 1796811900,
+                  "1796819160": 1796811960,
+                  "1796819220": 1796812020,
+                  "1796819280": 1796812080,
+                  "1796819340": 1796812140
+                },
+                "symbol": "GBPUSD",
+                "timeframe": "M1",
+                "feed_id": "mt5:MetaQuotes-Demo",
+                "price_basis": "BID",
+                "capture_sha256": "5d719ce23d26a2b6b81e4d72c0f40d0a6a2337c2cbab1f3c0b026d65ae52c2fd",
+                "revision_available_at_utc": 1796812209,
+                "availability_basis": "CAPTURED_WITH_REVISION",
+                "bars": [
+                  {
+                    "close": 44.0,
+                    "high": 44.2,
+                    "low": 43.8,
+                    "open": 44.0,
+                    "time": 1796818800
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796818860
+                  },
+                  {
+                    "close": 51.0,
+                    "high": 51.2,
+                    "low": 50.8,
+                    "open": 51.0,
+                    "time": 1796818920
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796818980
+                  },
+                  {
+                    "close": 44.0,
+                    "high": 44.2,
+                    "low": 43.8,
+                    "open": 44.0,
+                    "time": 1796819040
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796819100
+                  },
+                  {
+                    "close": 48.0,
+                    "high": 48.2,
+                    "low": 47.8,
+                    "open": 48.0,
+                    "time": 1796819160
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796819220
+                  },
+                  {
+                    "close": 44.0,
+                    "high": 44.2,
+                    "low": 43.8,
+                    "open": 44.0,
+                    "time": 1796819280
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796819340
+                  }
+                ],
+                "partitions": []
+              }
+            ],
+            "snapshot_id": "f30c813d5a063a2a543bd40148fdbd32e23cca1e9d0a441e0706c8d751dfa6a0",
+            "signal_reference": {
+              "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+              "status": "SMT_CONFIRMED"
+            }
+          },
+          "prompt_hash": "4385df652169de22e572d3ee0702e448b41e357759d738c923f01e8d8b8ba410",
+          "phase": "BLIND"
+        },
+        "new_steps": 0
+      },
+      {
+        "action": "assess",
+        "http": 200,
+        "response": {
+          "prompt": {
+            "plan_version_id": "PLAN-7371E215D7D3",
+            "plan": {
+              "symbol": "EURUSD",
+              "direction": "BUY",
+              "strategy": "Independent frozen chart verification",
+              "context": "Independent controlled practice",
+              "observation": "Independent controlled practice",
+              "evidence": "Independent controlled practice",
+              "hypothesis": "Independent controlled practice",
+              "setup": "Independent controlled practice",
+              "trigger": "Independent controlled practice",
+              "invalidation": "Independent controlled practice",
+              "entry": "1.12000",
+              "stop": "1.11900",
+              "target": "1.12200",
+              "equity_usd": "10000",
+              "risk_percent": "1",
+              "management": "Review at planned levels; no automatic execution."
+            },
+            "cutoff": 1796812209,
+            "lanes": [
+              {
+                "chart_open_utc": {
+                  "1796818800": 1796811600,
+                  "1796818860": 1796811660,
+                  "1796818920": 1796811720,
+                  "1796818980": 1796811780,
+                  "1796819040": 1796811840,
+                  "1796819100": 1796811900,
+                  "1796819160": 1796811960,
+                  "1796819220": 1796812020,
+                  "1796819280": 1796812080,
+                  "1796819340": 1796812140
+                },
+                "symbol": "EURUSD",
+                "timeframe": "M1",
+                "feed_id": "mt5:MetaQuotes-Demo",
+                "price_basis": "BID",
+                "capture_sha256": "69a53f0adbd2c6e6c0ec7e0bf6ee4c460cbe7323b2019d6b8319f92f36ec2845",
+                "revision_available_at_utc": 1796812209,
+                "availability_basis": "CAPTURED_WITH_REVISION",
+                "bars": [
+                  {
+                    "close": 16.0,
+                    "high": 16.2,
+                    "low": 15.8,
+                    "open": 16.0,
+                    "time": 1796818800
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796818860
+                  },
+                  {
+                    "close": 22.0,
+                    "high": 22.2,
+                    "low": 21.8,
+                    "open": 22.0,
+                    "time": 1796818920
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796818980
+                  },
+                  {
+                    "close": 16.0,
+                    "high": 16.2,
+                    "low": 15.8,
+                    "open": 16.0,
+                    "time": 1796819040
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796819100
+                  },
+                  {
+                    "close": 25.0,
+                    "high": 25.2,
+                    "low": 24.8,
+                    "open": 25.0,
+                    "time": 1796819160
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796819220
+                  },
+                  {
+                    "close": 16.0,
+                    "high": 16.2,
+                    "low": 15.8,
+                    "open": 16.0,
+                    "time": 1796819280
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796819340
+                  }
+                ],
+                "partitions": []
+              },
+              {
+                "chart_open_utc": {
+                  "1796818800": 1796811600,
+                  "1796818860": 1796811660,
+                  "1796818920": 1796811720,
+                  "1796818980": 1796811780,
+                  "1796819040": 1796811840,
+                  "1796819100": 1796811900,
+                  "1796819160": 1796811960,
+                  "1796819220": 1796812020,
+                  "1796819280": 1796812080,
+                  "1796819340": 1796812140
+                },
+                "symbol": "GBPUSD",
+                "timeframe": "M1",
+                "feed_id": "mt5:MetaQuotes-Demo",
+                "price_basis": "BID",
+                "capture_sha256": "5d719ce23d26a2b6b81e4d72c0f40d0a6a2337c2cbab1f3c0b026d65ae52c2fd",
+                "revision_available_at_utc": 1796812209,
+                "availability_basis": "CAPTURED_WITH_REVISION",
+                "bars": [
+                  {
+                    "close": 44.0,
+                    "high": 44.2,
+                    "low": 43.8,
+                    "open": 44.0,
+                    "time": 1796818800
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796818860
+                  },
+                  {
+                    "close": 51.0,
+                    "high": 51.2,
+                    "low": 50.8,
+                    "open": 51.0,
+                    "time": 1796818920
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796818980
+                  },
+                  {
+                    "close": 44.0,
+                    "high": 44.2,
+                    "low": 43.8,
+                    "open": 44.0,
+                    "time": 1796819040
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796819100
+                  },
+                  {
+                    "close": 48.0,
+                    "high": 48.2,
+                    "low": 47.8,
+                    "open": 48.0,
+                    "time": 1796819160
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796819220
+                  },
+                  {
+                    "close": 44.0,
+                    "high": 44.2,
+                    "low": 43.8,
+                    "open": 44.0,
+                    "time": 1796819280
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796819340
+                  }
+                ],
+                "partitions": []
+              }
+            ],
+            "snapshot_id": "f30c813d5a063a2a543bd40148fdbd32e23cca1e9d0a441e0706c8d751dfa6a0",
+            "signal_reference": {
+              "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+              "status": "SMT_CONFIRMED"
+            }
+          },
+          "prompt_hash": "4385df652169de22e572d3ee0702e448b41e357759d738c923f01e8d8b8ba410",
+          "phase": "ASSESSED",
+          "assessment": "Reviewed the frozen evidence and recorded my decision."
+        },
+        "new_steps": 1
+      },
+      {
+        "action": "retry",
+        "http": 200,
+        "response": {
+          "prompt": {
+            "plan_version_id": "PLAN-7371E215D7D3",
+            "plan": {
+              "symbol": "EURUSD",
+              "direction": "BUY",
+              "strategy": "Independent frozen chart verification",
+              "context": "Independent controlled practice",
+              "observation": "Independent controlled practice",
+              "evidence": "Independent controlled practice",
+              "hypothesis": "Independent controlled practice",
+              "setup": "Independent controlled practice",
+              "trigger": "Independent controlled practice",
+              "invalidation": "Independent controlled practice",
+              "entry": "1.12000",
+              "stop": "1.11900",
+              "target": "1.12200",
+              "equity_usd": "10000",
+              "risk_percent": "1",
+              "management": "Review at planned levels; no automatic execution."
+            },
+            "cutoff": 1796812209,
+            "lanes": [
+              {
+                "chart_open_utc": {
+                  "1796818800": 1796811600,
+                  "1796818860": 1796811660,
+                  "1796818920": 1796811720,
+                  "1796818980": 1796811780,
+                  "1796819040": 1796811840,
+                  "1796819100": 1796811900,
+                  "1796819160": 1796811960,
+                  "1796819220": 1796812020,
+                  "1796819280": 1796812080,
+                  "1796819340": 1796812140
+                },
+                "symbol": "EURUSD",
+                "timeframe": "M1",
+                "feed_id": "mt5:MetaQuotes-Demo",
+                "price_basis": "BID",
+                "capture_sha256": "69a53f0adbd2c6e6c0ec7e0bf6ee4c460cbe7323b2019d6b8319f92f36ec2845",
+                "revision_available_at_utc": 1796812209,
+                "availability_basis": "CAPTURED_WITH_REVISION",
+                "bars": [
+                  {
+                    "close": 16.0,
+                    "high": 16.2,
+                    "low": 15.8,
+                    "open": 16.0,
+                    "time": 1796818800
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796818860
+                  },
+                  {
+                    "close": 22.0,
+                    "high": 22.2,
+                    "low": 21.8,
+                    "open": 22.0,
+                    "time": 1796818920
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796818980
+                  },
+                  {
+                    "close": 16.0,
+                    "high": 16.2,
+                    "low": 15.8,
+                    "open": 16.0,
+                    "time": 1796819040
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796819100
+                  },
+                  {
+                    "close": 25.0,
+                    "high": 25.2,
+                    "low": 24.8,
+                    "open": 25.0,
+                    "time": 1796819160
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796819220
+                  },
+                  {
+                    "close": 16.0,
+                    "high": 16.2,
+                    "low": 15.8,
+                    "open": 16.0,
+                    "time": 1796819280
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796819340
+                  }
+                ],
+                "partitions": []
+              },
+              {
+                "chart_open_utc": {
+                  "1796818800": 1796811600,
+                  "1796818860": 1796811660,
+                  "1796818920": 1796811720,
+                  "1796818980": 1796811780,
+                  "1796819040": 1796811840,
+                  "1796819100": 1796811900,
+                  "1796819160": 1796811960,
+                  "1796819220": 1796812020,
+                  "1796819280": 1796812080,
+                  "1796819340": 1796812140
+                },
+                "symbol": "GBPUSD",
+                "timeframe": "M1",
+                "feed_id": "mt5:MetaQuotes-Demo",
+                "price_basis": "BID",
+                "capture_sha256": "5d719ce23d26a2b6b81e4d72c0f40d0a6a2337c2cbab1f3c0b026d65ae52c2fd",
+                "revision_available_at_utc": 1796812209,
+                "availability_basis": "CAPTURED_WITH_REVISION",
+                "bars": [
+                  {
+                    "close": 44.0,
+                    "high": 44.2,
+                    "low": 43.8,
+                    "open": 44.0,
+                    "time": 1796818800
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796818860
+                  },
+                  {
+                    "close": 51.0,
+                    "high": 51.2,
+                    "low": 50.8,
+                    "open": 51.0,
+                    "time": 1796818920
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796818980
+                  },
+                  {
+                    "close": 44.0,
+                    "high": 44.2,
+                    "low": 43.8,
+                    "open": 44.0,
+                    "time": 1796819040
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796819100
+                  },
+                  {
+                    "close": 48.0,
+                    "high": 48.2,
+                    "low": 47.8,
+                    "open": 48.0,
+                    "time": 1796819160
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796819220
+                  },
+                  {
+                    "close": 44.0,
+                    "high": 44.2,
+                    "low": 43.8,
+                    "open": 44.0,
+                    "time": 1796819280
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796819340
+                  }
+                ],
+                "partitions": []
+              }
+            ],
+            "snapshot_id": "f30c813d5a063a2a543bd40148fdbd32e23cca1e9d0a441e0706c8d751dfa6a0",
+            "signal_reference": {
+              "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+              "status": "SMT_CONFIRMED"
+            }
+          },
+          "prompt_hash": "4385df652169de22e572d3ee0702e448b41e357759d738c923f01e8d8b8ba410",
+          "phase": "ASSESSED",
+          "assessment": "Reviewed the frozen evidence and recorded my decision."
+        },
+        "new_steps": 0
+      }
+    ],
+    "signal_only": [
+      {
+        "action": "open",
+        "http": 200,
+        "response": {
+          "prompt": {
+            "plan_version_id": "PLAN-5C809BEFE5BF",
+            "plan": {
+              "symbol": "EURUSD",
+              "direction": "BUY",
+              "strategy": "Independent frozen chart verification",
+              "context": "Independent controlled practice",
+              "observation": "Independent controlled practice",
+              "evidence": "Independent controlled practice",
+              "hypothesis": "Independent controlled practice",
+              "setup": "Independent controlled practice",
+              "trigger": "Independent controlled practice",
+              "invalidation": "Independent controlled practice",
+              "entry": "1.12000",
+              "stop": "1.11900",
+              "target": "1.12200",
+              "equity_usd": "10000",
+              "risk_percent": "1",
+              "management": "Review at planned levels; no automatic execution."
+            },
+            "cutoff": 1796812209,
+            "lanes": [
+              {
+                "chart_open_utc": {
+                  "1796818800": 1796811600,
+                  "1796818860": 1796811660,
+                  "1796818920": 1796811720,
+                  "1796818980": 1796811780,
+                  "1796819040": 1796811840,
+                  "1796819100": 1796811900,
+                  "1796819160": 1796811960,
+                  "1796819220": 1796812020,
+                  "1796819280": 1796812080,
+                  "1796819340": 1796812140
+                },
+                "symbol": "EURUSD",
+                "timeframe": "M1",
+                "feed_id": "mt5:MetaQuotes-Demo",
+                "price_basis": "BID",
+                "capture_sha256": "69a53f0adbd2c6e6c0ec7e0bf6ee4c460cbe7323b2019d6b8319f92f36ec2845",
+                "revision_available_at_utc": 1796812209,
+                "availability_basis": "CAPTURED_WITH_REVISION",
+                "bars": [
+                  {
+                    "close": 16.0,
+                    "high": 16.2,
+                    "low": 15.8,
+                    "open": 16.0,
+                    "time": 1796818800
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796818860
+                  },
+                  {
+                    "close": 22.0,
+                    "high": 22.2,
+                    "low": 21.8,
+                    "open": 22.0,
+                    "time": 1796818920
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796818980
+                  },
+                  {
+                    "close": 16.0,
+                    "high": 16.2,
+                    "low": 15.8,
+                    "open": 16.0,
+                    "time": 1796819040
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796819100
+                  },
+                  {
+                    "close": 25.0,
+                    "high": 25.2,
+                    "low": 24.8,
+                    "open": 25.0,
+                    "time": 1796819160
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796819220
+                  },
+                  {
+                    "close": 16.0,
+                    "high": 16.2,
+                    "low": 15.8,
+                    "open": 16.0,
+                    "time": 1796819280
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796819340
+                  }
+                ],
+                "partitions": []
+              },
+              {
+                "chart_open_utc": {
+                  "1796818800": 1796811600,
+                  "1796818860": 1796811660,
+                  "1796818920": 1796811720,
+                  "1796818980": 1796811780,
+                  "1796819040": 1796811840,
+                  "1796819100": 1796811900,
+                  "1796819160": 1796811960,
+                  "1796819220": 1796812020,
+                  "1796819280": 1796812080,
+                  "1796819340": 1796812140
+                },
+                "symbol": "GBPUSD",
+                "timeframe": "M1",
+                "feed_id": "mt5:MetaQuotes-Demo",
+                "price_basis": "BID",
+                "capture_sha256": "5d719ce23d26a2b6b81e4d72c0f40d0a6a2337c2cbab1f3c0b026d65ae52c2fd",
+                "revision_available_at_utc": 1796812209,
+                "availability_basis": "CAPTURED_WITH_REVISION",
+                "bars": [
+                  {
+                    "close": 44.0,
+                    "high": 44.2,
+                    "low": 43.8,
+                    "open": 44.0,
+                    "time": 1796818800
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796818860
+                  },
+                  {
+                    "close": 51.0,
+                    "high": 51.2,
+                    "low": 50.8,
+                    "open": 51.0,
+                    "time": 1796818920
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796818980
+                  },
+                  {
+                    "close": 44.0,
+                    "high": 44.2,
+                    "low": 43.8,
+                    "open": 44.0,
+                    "time": 1796819040
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796819100
+                  },
+                  {
+                    "close": 48.0,
+                    "high": 48.2,
+                    "low": 47.8,
+                    "open": 48.0,
+                    "time": 1796819160
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796819220
+                  },
+                  {
+                    "close": 44.0,
+                    "high": 44.2,
+                    "low": 43.8,
+                    "open": 44.0,
+                    "time": 1796819280
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796819340
+                  }
+                ],
+                "partitions": []
+              }
+            ],
+            "snapshot_id": null,
+            "signal_reference": {
+              "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+              "status": "SMT_CONFIRMED"
+            }
+          },
+          "prompt_hash": "19e687fe2c6c435a9ac0409624c3637738005f257bafc234097fe15a7ab540c7",
+          "phase": "BLIND"
+        },
+        "new_steps": 0
+      },
+      {
+        "action": "assess",
+        "http": 200,
+        "response": {
+          "prompt": {
+            "plan_version_id": "PLAN-5C809BEFE5BF",
+            "plan": {
+              "symbol": "EURUSD",
+              "direction": "BUY",
+              "strategy": "Independent frozen chart verification",
+              "context": "Independent controlled practice",
+              "observation": "Independent controlled practice",
+              "evidence": "Independent controlled practice",
+              "hypothesis": "Independent controlled practice",
+              "setup": "Independent controlled practice",
+              "trigger": "Independent controlled practice",
+              "invalidation": "Independent controlled practice",
+              "entry": "1.12000",
+              "stop": "1.11900",
+              "target": "1.12200",
+              "equity_usd": "10000",
+              "risk_percent": "1",
+              "management": "Review at planned levels; no automatic execution."
+            },
+            "cutoff": 1796812209,
+            "lanes": [
+              {
+                "chart_open_utc": {
+                  "1796818800": 1796811600,
+                  "1796818860": 1796811660,
+                  "1796818920": 1796811720,
+                  "1796818980": 1796811780,
+                  "1796819040": 1796811840,
+                  "1796819100": 1796811900,
+                  "1796819160": 1796811960,
+                  "1796819220": 1796812020,
+                  "1796819280": 1796812080,
+                  "1796819340": 1796812140
+                },
+                "symbol": "EURUSD",
+                "timeframe": "M1",
+                "feed_id": "mt5:MetaQuotes-Demo",
+                "price_basis": "BID",
+                "capture_sha256": "69a53f0adbd2c6e6c0ec7e0bf6ee4c460cbe7323b2019d6b8319f92f36ec2845",
+                "revision_available_at_utc": 1796812209,
+                "availability_basis": "CAPTURED_WITH_REVISION",
+                "bars": [
+                  {
+                    "close": 16.0,
+                    "high": 16.2,
+                    "low": 15.8,
+                    "open": 16.0,
+                    "time": 1796818800
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796818860
+                  },
+                  {
+                    "close": 22.0,
+                    "high": 22.2,
+                    "low": 21.8,
+                    "open": 22.0,
+                    "time": 1796818920
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796818980
+                  },
+                  {
+                    "close": 16.0,
+                    "high": 16.2,
+                    "low": 15.8,
+                    "open": 16.0,
+                    "time": 1796819040
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796819100
+                  },
+                  {
+                    "close": 25.0,
+                    "high": 25.2,
+                    "low": 24.8,
+                    "open": 25.0,
+                    "time": 1796819160
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796819220
+                  },
+                  {
+                    "close": 16.0,
+                    "high": 16.2,
+                    "low": 15.8,
+                    "open": 16.0,
+                    "time": 1796819280
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796819340
+                  }
+                ],
+                "partitions": []
+              },
+              {
+                "chart_open_utc": {
+                  "1796818800": 1796811600,
+                  "1796818860": 1796811660,
+                  "1796818920": 1796811720,
+                  "1796818980": 1796811780,
+                  "1796819040": 1796811840,
+                  "1796819100": 1796811900,
+                  "1796819160": 1796811960,
+                  "1796819220": 1796812020,
+                  "1796819280": 1796812080,
+                  "1796819340": 1796812140
+                },
+                "symbol": "GBPUSD",
+                "timeframe": "M1",
+                "feed_id": "mt5:MetaQuotes-Demo",
+                "price_basis": "BID",
+                "capture_sha256": "5d719ce23d26a2b6b81e4d72c0f40d0a6a2337c2cbab1f3c0b026d65ae52c2fd",
+                "revision_available_at_utc": 1796812209,
+                "availability_basis": "CAPTURED_WITH_REVISION",
+                "bars": [
+                  {
+                    "close": 44.0,
+                    "high": 44.2,
+                    "low": 43.8,
+                    "open": 44.0,
+                    "time": 1796818800
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796818860
+                  },
+                  {
+                    "close": 51.0,
+                    "high": 51.2,
+                    "low": 50.8,
+                    "open": 51.0,
+                    "time": 1796818920
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796818980
+                  },
+                  {
+                    "close": 44.0,
+                    "high": 44.2,
+                    "low": 43.8,
+                    "open": 44.0,
+                    "time": 1796819040
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796819100
+                  },
+                  {
+                    "close": 48.0,
+                    "high": 48.2,
+                    "low": 47.8,
+                    "open": 48.0,
+                    "time": 1796819160
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796819220
+                  },
+                  {
+                    "close": 44.0,
+                    "high": 44.2,
+                    "low": 43.8,
+                    "open": 44.0,
+                    "time": 1796819280
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796819340
+                  }
+                ],
+                "partitions": []
+              }
+            ],
+            "snapshot_id": null,
+            "signal_reference": {
+              "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+              "status": "SMT_CONFIRMED"
+            }
+          },
+          "prompt_hash": "19e687fe2c6c435a9ac0409624c3637738005f257bafc234097fe15a7ab540c7",
+          "phase": "ASSESSED",
+          "assessment": "Reviewed the frozen evidence and recorded my decision."
+        },
+        "new_steps": 1
+      },
+      {
+        "action": "retry",
+        "http": 200,
+        "response": {
+          "prompt": {
+            "plan_version_id": "PLAN-5C809BEFE5BF",
+            "plan": {
+              "symbol": "EURUSD",
+              "direction": "BUY",
+              "strategy": "Independent frozen chart verification",
+              "context": "Independent controlled practice",
+              "observation": "Independent controlled practice",
+              "evidence": "Independent controlled practice",
+              "hypothesis": "Independent controlled practice",
+              "setup": "Independent controlled practice",
+              "trigger": "Independent controlled practice",
+              "invalidation": "Independent controlled practice",
+              "entry": "1.12000",
+              "stop": "1.11900",
+              "target": "1.12200",
+              "equity_usd": "10000",
+              "risk_percent": "1",
+              "management": "Review at planned levels; no automatic execution."
+            },
+            "cutoff": 1796812209,
+            "lanes": [
+              {
+                "chart_open_utc": {
+                  "1796818800": 1796811600,
+                  "1796818860": 1796811660,
+                  "1796818920": 1796811720,
+                  "1796818980": 1796811780,
+                  "1796819040": 1796811840,
+                  "1796819100": 1796811900,
+                  "1796819160": 1796811960,
+                  "1796819220": 1796812020,
+                  "1796819280": 1796812080,
+                  "1796819340": 1796812140
+                },
+                "symbol": "EURUSD",
+                "timeframe": "M1",
+                "feed_id": "mt5:MetaQuotes-Demo",
+                "price_basis": "BID",
+                "capture_sha256": "69a53f0adbd2c6e6c0ec7e0bf6ee4c460cbe7323b2019d6b8319f92f36ec2845",
+                "revision_available_at_utc": 1796812209,
+                "availability_basis": "CAPTURED_WITH_REVISION",
+                "bars": [
+                  {
+                    "close": 16.0,
+                    "high": 16.2,
+                    "low": 15.8,
+                    "open": 16.0,
+                    "time": 1796818800
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796818860
+                  },
+                  {
+                    "close": 22.0,
+                    "high": 22.2,
+                    "low": 21.8,
+                    "open": 22.0,
+                    "time": 1796818920
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796818980
+                  },
+                  {
+                    "close": 16.0,
+                    "high": 16.2,
+                    "low": 15.8,
+                    "open": 16.0,
+                    "time": 1796819040
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796819100
+                  },
+                  {
+                    "close": 25.0,
+                    "high": 25.2,
+                    "low": 24.8,
+                    "open": 25.0,
+                    "time": 1796819160
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796819220
+                  },
+                  {
+                    "close": 16.0,
+                    "high": 16.2,
+                    "low": 15.8,
+                    "open": 16.0,
+                    "time": 1796819280
+                  },
+                  {
+                    "close": 18.0,
+                    "high": 18.2,
+                    "low": 17.8,
+                    "open": 18.0,
+                    "time": 1796819340
+                  }
+                ],
+                "partitions": []
+              },
+              {
+                "chart_open_utc": {
+                  "1796818800": 1796811600,
+                  "1796818860": 1796811660,
+                  "1796818920": 1796811720,
+                  "1796818980": 1796811780,
+                  "1796819040": 1796811840,
+                  "1796819100": 1796811900,
+                  "1796819160": 1796811960,
+                  "1796819220": 1796812020,
+                  "1796819280": 1796812080,
+                  "1796819340": 1796812140
+                },
+                "symbol": "GBPUSD",
+                "timeframe": "M1",
+                "feed_id": "mt5:MetaQuotes-Demo",
+                "price_basis": "BID",
+                "capture_sha256": "5d719ce23d26a2b6b81e4d72c0f40d0a6a2337c2cbab1f3c0b026d65ae52c2fd",
+                "revision_available_at_utc": 1796812209,
+                "availability_basis": "CAPTURED_WITH_REVISION",
+                "bars": [
+                  {
+                    "close": 44.0,
+                    "high": 44.2,
+                    "low": 43.8,
+                    "open": 44.0,
+                    "time": 1796818800
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796818860
+                  },
+                  {
+                    "close": 51.0,
+                    "high": 51.2,
+                    "low": 50.8,
+                    "open": 51.0,
+                    "time": 1796818920
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796818980
+                  },
+                  {
+                    "close": 44.0,
+                    "high": 44.2,
+                    "low": 43.8,
+                    "open": 44.0,
+                    "time": 1796819040
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796819100
+                  },
+                  {
+                    "close": 48.0,
+                    "high": 48.2,
+                    "low": 47.8,
+                    "open": 48.0,
+                    "time": 1796819160
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796819220
+                  },
+                  {
+                    "close": 44.0,
+                    "high": 44.2,
+                    "low": 43.8,
+                    "open": 44.0,
+                    "time": 1796819280
+                  },
+                  {
+                    "close": 46.0,
+                    "high": 46.2,
+                    "low": 45.8,
+                    "open": 46.0,
+                    "time": 1796819340
+                  }
+                ],
+                "partitions": []
+              }
+            ],
+            "snapshot_id": null,
+            "signal_reference": {
+              "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+              "status": "SMT_CONFIRMED"
+            }
+          },
+          "prompt_hash": "19e687fe2c6c435a9ac0409624c3637738005f257bafc234097fe15a7ab540c7",
+          "phase": "ASSESSED",
+          "assessment": "Reviewed the frozen evidence and recorded my decision."
+        },
+        "new_steps": 0
+      }
+    ]
+  },
+  "browser": {
+    "journeys": [
+      {
+        "attached": false,
+        "session_id": "9d3176524d3e82aca1c007f5188670965bad20b8f175e8d2a19cfa139831c2ef",
+        "session_reference": null,
+        "last_candle": {
+          "available_at": 1796819400,
+          "close": 18,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18,
+          "time": 1796819340,
+          "session_utc_open": 1796812140
+        },
+        "checkpoint": {
+          "position": 9,
+          "bookmarks": [
+            9
+          ]
+        },
+        "slider": "9",
+        "replay_output": "10 / 10 2026-12-09T10:30:00.000Z",
+        "bookmark_labels": [
+          "Choose candle",
+          "2026-12-09T10:29:00.000Z"
+        ],
+        "inspector_cutoff": "Replay cutoff 9 Dec, 16:00 \u00b7 Asia/Kolkata",
+        "inspector_datetime": "2026-12-09T10:30:00.000Z",
+        "draft_cutoff": "2026-12-09T10:30:00.000Z",
+        "displayed_draft_cutoff": "2026-12-09T10:30:00.000Z",
+        "submission": {
+          "symbol": "EURUSD",
+          "direction": "BUY",
+          "strategy": "CRT / Market Structure",
+          "session": "LONDON",
+          "timeframe": "M1",
+          "context": "Independent replay review Context",
+          "observation": "Independent replay review Observation",
+          "evidence": "Independent replay review Evidence",
+          "hypothesis": "Independent replay review Hypothesis",
+          "setup": "Independent replay review Setup",
+          "trigger": "Independent replay review Trigger",
+          "invalidation": "Independent replay review Invalidation",
+          "management": "No automatic execution. Manual exit at planned levels.",
+          "entry": "1.12000",
+          "stop": "1.11900",
+          "target": "1.12200",
+          "equity_usd": "10000",
+          "risk_percent": "0.5",
+          "pip_value_per_lot_usd": "10",
+          "knowledge_cutoff_utc": "2026-12-09T10:30:00.000Z"
+        },
+        "http": 201,
+        "response": {
+          "id": "TD-32CA9D734F92",
+          "symbol": "EURUSD",
+          "direction": "BUY",
+          "status": "PLANNED",
+          "created_at": "2026-12-11T08:07:34.701Z",
+          "updated_at": "2026-12-11T08:07:34.701Z",
+          "versions": [
+            {
+              "id": "PLAN-E87E59DF10D5",
+              "version": 1,
+              "plan": {
+                "context": "Independent replay review Context",
+                "direction": "BUY",
+                "entry": "1.12000",
+                "equity_usd": "10000",
+                "evidence": "Independent replay review Evidence",
+                "hypothesis": "Independent replay review Hypothesis",
+                "invalidation": "Independent replay review Invalidation",
+                "knowledge_cutoff_utc": "2026-12-09T10:30:00.000Z",
+                "management": "No automatic execution. Manual exit at planned levels.",
+                "observation": "Independent replay review Observation",
+                "pip_value_per_lot_usd": "10",
+                "risk_percent": "0.5",
+                "session": "LONDON",
+                "setup": "Independent replay review Setup",
+                "signal_reference": null,
+                "snapshot_id": null,
+                "stop": "1.11900",
+                "strategy": "CRT / Market Structure",
+                "symbol": "EURUSD",
+                "target": "1.12200",
+                "timeframe": "M1",
+                "trigger": "Independent replay review Trigger"
+              },
+              "created_at": "2026-12-11T08:07:34.701Z"
+            }
+          ],
+          "plan": {
+            "context": "Independent replay review Context",
+            "direction": "BUY",
+            "entry": "1.12000",
+            "equity_usd": "10000",
+            "evidence": "Independent replay review Evidence",
+            "hypothesis": "Independent replay review Hypothesis",
+            "invalidation": "Independent replay review Invalidation",
+            "knowledge_cutoff_utc": "2026-12-09T10:30:00.000Z",
+            "management": "No automatic execution. Manual exit at planned levels.",
+            "observation": "Independent replay review Observation",
+            "pip_value_per_lot_usd": "10",
+            "risk_percent": "0.5",
+            "session": "LONDON",
+            "setup": "Independent replay review Setup",
+            "signal_reference": null,
+            "snapshot_id": null,
+            "stop": "1.11900",
+            "strategy": "CRT / Market Structure",
+            "symbol": "EURUSD",
+            "target": "1.12200",
+            "timeframe": "M1",
+            "trigger": "Independent replay review Trigger"
+          },
+          "events": [
+            {
+              "id": "EVENT-A1B8EFC03143",
+              "trade_id": "TD-32CA9D734F92",
+              "sequence": 1,
+              "kind": "PLAN_CREATED",
+              "payload": {
+                "plan_version": 1
+              },
+              "at": "2026-12-11T08:07:34.701Z"
+            }
+          ],
+          "reviews": [],
+          "outcome": null
+        },
+        "persisted_version": {
+          "id": "PLAN-E87E59DF10D5",
+          "version": 1,
+          "plan": {
+            "context": "Independent replay review Context",
+            "direction": "BUY",
+            "entry": "1.12000",
+            "equity_usd": "10000",
+            "evidence": "Independent replay review Evidence",
+            "hypothesis": "Independent replay review Hypothesis",
+            "invalidation": "Independent replay review Invalidation",
+            "knowledge_cutoff_utc": "2026-12-09T10:30:00.000Z",
+            "management": "No automatic execution. Manual exit at planned levels.",
+            "observation": "Independent replay review Observation",
+            "pip_value_per_lot_usd": "10",
+            "risk_percent": "0.5",
+            "session": "LONDON",
+            "setup": "Independent replay review Setup",
+            "signal_reference": null,
+            "snapshot_id": null,
+            "stop": "1.11900",
+            "strategy": "CRT / Market Structure",
+            "symbol": "EURUSD",
+            "target": "1.12200",
+            "timeframe": "M1",
+            "trigger": "Independent replay review Trigger"
+          },
+          "created_at": "2026-12-11T08:07:34.701Z"
+        },
+        "export_http": 201,
+        "export_response": {
+          "package_id": "PKG-A51711E7D4A8",
+          "sha256": "31485200adbb08b088556eb44c8f483c392438a1ad4b2a6e100b16ec7451a50a",
+          "download_url": "/research/api/ai/packages/PKG-A51711E7D4A8/download"
+        },
+        "zip_manifest": {
+          "schema_version": "1.0.0",
+          "package_id": "PKG-A51711E7D4A8",
+          "trade_decision_id": "TD-32CA9D734F92",
+          "plan_version": 1,
+          "review_type": "PRE_TRADE",
+          "knowledge_cutoff_utc": "2026-12-09T10:30:00+00:00",
+          "evidence_refs": [
+            "PLAN",
+            "RISK",
+            "TIMELINE"
+          ],
+          "generated_at": "2026-12-11T08:07:34.820Z",
+          "source": "Local plan only; no verified historical analogs",
+          "evidence_snapshot": {
+            "policy": "SQLITE_READ_SNAPSHOT_V1",
+            "through_event_sequence": 1,
+            "components_sha256": {
+              "AI_CONTEXT.md": "5c8d3112af5ff06f88c2338fa23cdf2f3dec8b58bb92c768256a5a47b455ee97",
+              "data/trade_plan.json": "3e7ee256d80540821329597717fd3d476beb6b89be44b6c06d4af1f3af237c1a",
+              "data/risk_metrics.json": "184bf85fbc23f8d676b242f41c71d8a8f3a77713e788ad1ed91be12bd4d0aaf9",
+              "data/timeline.jsonl": "95411d7c47faa654e459739380b2f34ca5b24788f45cc03ca5fe439b1391fd4f",
+              "response/AI_REVIEW_TEMPLATE.json": "1f4da8683f16f199d0d16592960e3f5f02a0dd619c10bb996cf74c11a29ac945"
+            }
+          }
+        },
+        "zip_members": {
+          "AI_CONTEXT.md": "5c8d3112af5ff06f88c2338fa23cdf2f3dec8b58bb92c768256a5a47b455ee97",
+          "data/trade_plan.json": "3e7ee256d80540821329597717fd3d476beb6b89be44b6c06d4af1f3af237c1a",
+          "data/risk_metrics.json": "184bf85fbc23f8d676b242f41c71d8a8f3a77713e788ad1ed91be12bd4d0aaf9",
+          "data/timeline.jsonl": "95411d7c47faa654e459739380b2f34ca5b24788f45cc03ca5fe439b1391fd4f",
+          "response/AI_REVIEW_TEMPLATE.json": "1f4da8683f16f199d0d16592960e3f5f02a0dd619c10bb996cf74c11a29ac945",
+          "manifest.json": "c65c3f8dc64b536c8c61298bce40d94f143c1b47c8a729d8daaab3abf4c3fe90"
+        }
+      },
+      {
+        "attached": true,
+        "session_id": "9d3176524d3e82aca1c007f5188670965bad20b8f175e8d2a19cfa139831c2ef",
+        "session_reference": null,
+        "last_candle": {
+          "available_at": 1796819400,
+          "close": 18,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18,
+          "time": 1796819340,
+          "session_utc_open": 1796812140
+        },
+        "checkpoint": {
+          "position": 9,
+          "bookmarks": [
+            9
+          ]
+        },
+        "slider": "9",
+        "replay_output": "10 / 10 2026-12-09T10:30:00.000Z",
+        "bookmark_labels": [
+          "Choose candle",
+          "2026-12-09T10:29:00.000Z"
+        ],
+        "inspector_cutoff": "Replay cutoff 9 Dec, 16:00 \u00b7 Asia/Kolkata",
+        "inspector_datetime": "2026-12-09T10:30:00.000Z",
+        "chart_submission": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "MT5_SAVED",
+          "cutoff": 1796812200,
+          "chart_cutoff_native": 1796819400,
+          "clock_replay_session_id": "9d3176524d3e82aca1c007f5188670965bad20b8f175e8d2a19cfa139831c2ef"
+        },
+        "reopened_snapshot": {
+          "id": "0f4178badb6454095600e9d45287279b0f28063c992e5bba507d7ec02406e9f3",
+          "authority": "USER_CHART_CAPTURE",
+          "chart_cutoff_native": 1796819400,
+          "clock_replay_session_id": "9d3176524d3e82aca1c007f5188670965bad20b8f175e8d2a19cfa139831c2ef",
+          "cutoff": 1796812200,
+          "cutoff_domain": "UTC",
+          "height": 520,
+          "signal_reference": null,
+          "source": "MT5_SAVED",
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "width": 1266
+        },
+        "chart_png_sha256": "c7cbb24297da878839744d4d82215f3d090744d5cd4d49a93671a39bc6d37b9e",
+        "draft_cutoff": "2026-12-09T10:30:00.000Z",
+        "displayed_draft_cutoff": "2026-12-09T10:30:00.000Z",
+        "submission": {
+          "symbol": "EURUSD",
+          "direction": "BUY",
+          "strategy": "CRT / Market Structure",
+          "session": "LONDON",
+          "timeframe": "M1",
+          "context": "Independent replay review Context",
+          "observation": "Independent replay review Observation",
+          "evidence": "Independent replay review Evidence",
+          "hypothesis": "Independent replay review Hypothesis",
+          "setup": "Independent replay review Setup",
+          "trigger": "Independent replay review Trigger",
+          "invalidation": "Independent replay review Invalidation",
+          "management": "No automatic execution. Manual exit at planned levels.",
+          "entry": "1.12000",
+          "stop": "1.11900",
+          "target": "1.12200",
+          "equity_usd": "10000",
+          "risk_percent": "0.5",
+          "pip_value_per_lot_usd": "10",
+          "snapshot_id": "0f4178badb6454095600e9d45287279b0f28063c992e5bba507d7ec02406e9f3",
+          "knowledge_cutoff_utc": "2026-12-09T10:30:00.000Z"
+        },
+        "http": 201,
+        "response": {
+          "id": "TD-6169D821502D",
+          "symbol": "EURUSD",
+          "direction": "BUY",
+          "status": "PLANNED",
+          "created_at": "2026-12-11T08:07:37.444Z",
+          "updated_at": "2026-12-11T08:07:37.444Z",
+          "versions": [
+            {
+              "id": "PLAN-2AD1FC3402A9",
+              "version": 1,
+              "plan": {
+                "context": "Independent replay review Context",
+                "direction": "BUY",
+                "entry": "1.12000",
+                "equity_usd": "10000",
+                "evidence": "Independent replay review Evidence",
+                "hypothesis": "Independent replay review Hypothesis",
+                "invalidation": "Independent replay review Invalidation",
+                "knowledge_cutoff_utc": "2026-12-09T10:30:00.000Z",
+                "management": "No automatic execution. Manual exit at planned levels.",
+                "observation": "Independent replay review Observation",
+                "pip_value_per_lot_usd": "10",
+                "risk_percent": "0.5",
+                "session": "LONDON",
+                "setup": "Independent replay review Setup",
+                "signal_reference": null,
+                "snapshot_id": "0f4178badb6454095600e9d45287279b0f28063c992e5bba507d7ec02406e9f3",
+                "stop": "1.11900",
+                "strategy": "CRT / Market Structure",
+                "symbol": "EURUSD",
+                "target": "1.12200",
+                "timeframe": "M1",
+                "trigger": "Independent replay review Trigger"
+              },
+              "created_at": "2026-12-11T08:07:37.444Z"
+            }
+          ],
+          "plan": {
+            "context": "Independent replay review Context",
+            "direction": "BUY",
+            "entry": "1.12000",
+            "equity_usd": "10000",
+            "evidence": "Independent replay review Evidence",
+            "hypothesis": "Independent replay review Hypothesis",
+            "invalidation": "Independent replay review Invalidation",
+            "knowledge_cutoff_utc": "2026-12-09T10:30:00.000Z",
+            "management": "No automatic execution. Manual exit at planned levels.",
+            "observation": "Independent replay review Observation",
+            "pip_value_per_lot_usd": "10",
+            "risk_percent": "0.5",
+            "session": "LONDON",
+            "setup": "Independent replay review Setup",
+            "signal_reference": null,
+            "snapshot_id": "0f4178badb6454095600e9d45287279b0f28063c992e5bba507d7ec02406e9f3",
+            "stop": "1.11900",
+            "strategy": "CRT / Market Structure",
+            "symbol": "EURUSD",
+            "target": "1.12200",
+            "timeframe": "M1",
+            "trigger": "Independent replay review Trigger"
+          },
+          "events": [
+            {
+              "id": "EVENT-9C1B18B764A7",
+              "trade_id": "TD-6169D821502D",
+              "sequence": 1,
+              "kind": "PLAN_CREATED",
+              "payload": {
+                "plan_version": 1
+              },
+              "at": "2026-12-11T08:07:37.444Z"
+            }
+          ],
+          "reviews": [],
+          "outcome": null
+        },
+        "persisted_version": {
+          "id": "PLAN-2AD1FC3402A9",
+          "version": 1,
+          "plan": {
+            "context": "Independent replay review Context",
+            "direction": "BUY",
+            "entry": "1.12000",
+            "equity_usd": "10000",
+            "evidence": "Independent replay review Evidence",
+            "hypothesis": "Independent replay review Hypothesis",
+            "invalidation": "Independent replay review Invalidation",
+            "knowledge_cutoff_utc": "2026-12-09T10:30:00.000Z",
+            "management": "No automatic execution. Manual exit at planned levels.",
+            "observation": "Independent replay review Observation",
+            "pip_value_per_lot_usd": "10",
+            "risk_percent": "0.5",
+            "session": "LONDON",
+            "setup": "Independent replay review Setup",
+            "signal_reference": null,
+            "snapshot_id": "0f4178badb6454095600e9d45287279b0f28063c992e5bba507d7ec02406e9f3",
+            "stop": "1.11900",
+            "strategy": "CRT / Market Structure",
+            "symbol": "EURUSD",
+            "target": "1.12200",
+            "timeframe": "M1",
+            "trigger": "Independent replay review Trigger"
+          },
+          "created_at": "2026-12-11T08:07:37.444Z"
+        },
+        "export_http": 201,
+        "export_response": {
+          "package_id": "PKG-63608B34246E",
+          "sha256": "35931f06e5d94a33675981fe3cd0f48ec53d72d5c0a843f9d3d9ef7c62d9b515",
+          "download_url": "/research/api/ai/packages/PKG-63608B34246E/download"
+        },
+        "zip_manifest": {
+          "schema_version": "1.0.0",
+          "package_id": "PKG-63608B34246E",
+          "trade_decision_id": "TD-6169D821502D",
+          "plan_version": 1,
+          "review_type": "PRE_TRADE",
+          "knowledge_cutoff_utc": "2026-12-09T10:30:00+00:00",
+          "evidence_refs": [
+            "PLAN",
+            "RISK",
+            "TIMELINE",
+            "CHART_CAPTURE"
+          ],
+          "generated_at": "2026-12-11T08:07:37.578Z",
+          "source": "Local plan only; no verified historical analogs",
+          "evidence_snapshot": {
+            "policy": "SQLITE_READ_SNAPSHOT_V1",
+            "through_event_sequence": 1,
+            "components_sha256": {
+              "data/chart.png": "c7cbb24297da878839744d4d82215f3d090744d5cd4d49a93671a39bc6d37b9e",
+              "data/chart_metadata.json": "ce35530463a1b86961a45d05ddbd07d38d1e8d930e9442e0ba8731554798e105",
+              "AI_CONTEXT.md": "ab88cac3fb3f1590e4ff5a243275869c589cf6875951184d3fc49a298c0f16dd",
+              "data/trade_plan.json": "4ad59fccbbbb215d80dd65b20a045db642b1179fa561718b93b0d4ca3d944b02",
+              "data/risk_metrics.json": "184bf85fbc23f8d676b242f41c71d8a8f3a77713e788ad1ed91be12bd4d0aaf9",
+              "data/timeline.jsonl": "4e2b2727a5a12e2c8bb001090d376105b6a8abeb7469c13a981d52f2d4360d23",
+              "response/AI_REVIEW_TEMPLATE.json": "ee88c2d71796ba971bdfd1d90c42e8a2e99fe0d026f014e3586f6bc5dea491b7"
+            }
+          }
+        },
+        "zip_members": {
+          "data/chart.png": "c7cbb24297da878839744d4d82215f3d090744d5cd4d49a93671a39bc6d37b9e",
+          "data/chart_metadata.json": "ce35530463a1b86961a45d05ddbd07d38d1e8d930e9442e0ba8731554798e105",
+          "AI_CONTEXT.md": "ab88cac3fb3f1590e4ff5a243275869c589cf6875951184d3fc49a298c0f16dd",
+          "data/trade_plan.json": "4ad59fccbbbb215d80dd65b20a045db642b1179fa561718b93b0d4ca3d944b02",
+          "data/risk_metrics.json": "184bf85fbc23f8d676b242f41c71d8a8f3a77713e788ad1ed91be12bd4d0aaf9",
+          "data/timeline.jsonl": "4e2b2727a5a12e2c8bb001090d376105b6a8abeb7469c13a981d52f2d4360d23",
+          "response/AI_REVIEW_TEMPLATE.json": "ee88c2d71796ba971bdfd1d90c42e8a2e99fe0d026f014e3586f6bc5dea491b7",
+          "manifest.json": "6cc7b627c8bfb758550ed06d9c5db2e553989186213fc7c1272e8e03d18139b6"
+        },
+        "zip_chart": {
+          "authority": "USER_CHART_CAPTURE",
+          "chart_cutoff_native": 1796819400,
+          "clock_replay_session_id": "9d3176524d3e82aca1c007f5188670965bad20b8f175e8d2a19cfa139831c2ef",
+          "cutoff": 1796812200,
+          "cutoff_domain": "UTC",
+          "height": 520,
+          "signal_reference": null,
+          "source": "MT5_SAVED",
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "width": 1266
+        }
+      }
+    ],
+    "review": {
+      "http": 409,
+      "visible": "PRACTICE / BLIND DECISION REVIEW\nReview TD-FA008C25A442 \u00b7 v1\n\nAssess the frozen historical plan and chart before revealing the recorded outcome.\n\nBroker chart coordinate and UTC cutoff disagree or have an unverified clock",
+      "assessment_buttons": 0
+    }
+  },
+  "after_server_restart": "266686c532bc858afb93f06224a32f45cabe9829eb8b350854039e99e3d4c54c",
+  "chart_identity_after": {
+    "snapshot_id": "3b54baa6f496f4af8e71bb3fe2dcb13725a7314ac95681b51370567d149530f5",
+    "raw_metadata_sha256": "af3ae67b7a2673199deabfbebd22e87f7c3b8c8b17b2497b53b94d2b944f7d52",
+    "png_sha256": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+    "metadata": {
+      "id": "3b54baa6f496f4af8e71bb3fe2dcb13725a7314ac95681b51370567d149530f5",
+      "authority": "USER_CHART_CAPTURE",
+      "chart_context": "FROZEN",
+      "chart_cutoff_native": 1796819400,
+      "cutoff": 1796819400,
+      "cutoff_domain": "UTC",
+      "height": 1,
+      "signal_reference": {
+        "event_key": "f1487505691371573a4dc931cc04a5fe1f184c3585974202e3c116650ae50108",
+        "status": "SMT_CONFIRMED"
+      },
+      "signal_transition_at": 1796819400,
+      "source": "MT5",
+      "symbol": "EURUSD",
+      "timeframe": "M1",
+      "width": 1,
+      "signal_knowledge_available_at_utc": 1796812209,
+      "signal_transition_clock": "MT5_BROKER_LABEL",
+      "signal_transition_at_utc": 1796812200
+    },
+    "old_package_sha256": "f8f86f9303e88329926399beffa90ce07764d9b6e59d497e884b45aefe10cfb1",
+    "old_package_id": "PKG-D48EE54A94B2"
+  }
+}

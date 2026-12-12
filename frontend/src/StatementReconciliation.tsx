@@ -1,3 +1,4 @@
+import {Input, SelectControl} from './FormControls';
 import {useEffect,useState} from 'react';
 import {api} from './api';
 import {Badge, Card, Notice, SectionTitle} from './components';
@@ -24,10 +25,10 @@ export default function StatementReconciliation(){
     <SectionTitle eyebrow="LEDGER AUDIT" title="Broker statement reconciliation" action={<a className="small-tool" href="/examples/controlled-statement.json" download>Download controlled example</a>}/>
     <p className="muted">Import redacted statement JSON with a local account alias. Amounts use the statement currency.</p>
     <div className="research-controls">
-      <label>Redacted statement <input type="file" accept=".json" disabled={busy} onChange={e=>{
+      <label>Redacted statement <Input type="file" accept=".json" disabled={busy} onChange={e=>{
         const file=e.target.files?.[0];e.target.value='';if(file)void act(async()=>{const v=await api.statementFile<Receipt>(file);setVersions(await api.get('/statements'));await show(v)})}}/></label>
-      <label>Reporting period and revision <select disabled={busy} value={receipt?.id??''} onChange={e=>{const id=e.target.value;void act(async()=>show(await api.get('/statements/'+id)))}}>
-        <option value="" disabled>Select a statement</option>{versions.map(v=><option key={v.id} value={v.id}>{v.book} · {v.start.slice(0,10)} · v{v.version}</option>)}</select></label>
+      <label>Reporting period and revision <SelectControl disabled={busy} value={receipt?.id??''} onChange={e=>{const id=e.target.value;void act(async()=>show(await api.get('/statements/'+id)))}}>
+        <option value="" disabled>Select a statement</option>{versions.map(v=><option key={v.id} value={v.id}>{v.book} · {v.start.slice(0,10)} · v{v.version}</option>)}</SelectControl></label>
     </div>
     {error&&<Notice tone="red">{error}</Notice>}
     {receipt&&<><p className="mono">{receipt.mode} · {receipt.start} to {receipt.end} · {receipt.cursor}/{receipt.total} rows committed</p>

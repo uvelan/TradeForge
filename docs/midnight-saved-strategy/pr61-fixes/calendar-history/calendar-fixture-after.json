@@ -1,0 +1,96 @@
+{
+  "implementation": "51ae9ba5cb1b927601dd3c2d01dc66a08041f482",
+  "dataset": "fixture",
+  "quote_manifest_sha256": "ab8e3e661dc87d7543bd527bb3ba6b2be20f01e04240c6e2d9f6e41e6ac09569",
+  "link": "/?midnight=GBPUSD/2026-06-08/strict&case=46784a119dd5b99fd057&at=1780899120&run=0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b&strategy=ST-526bd70c0c74422594c6ef2a417a6f57&version=1&strategy_run=95d5d6d526b0a9e23a3e50ca93637f7c73e1ccdc3b32a46c15a74dfa7e292fae",
+  "pin": {
+    "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "id": "0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b",
+    "normalized_sha256": "8bcc15a2050505e1714de0c27eff736bc1e4ade0fbbee3ab23d16cf2e370ef4f",
+    "quote_manifest_sha256": "ab8e3e661dc87d7543bd527bb3ba6b2be20f01e04240c6e2d9f6e41e6ac09569",
+    "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+    "version": 2
+  },
+  "first": {
+    "status": 200,
+    "response_sha256": "af3832b2cf89a18d0485dec062781251cdaf210c2343ca395165e10b2b4d07db",
+    "run_id": "95d5d6d526b0a9e23a3e50ca93637f7c73e1ccdc3b32a46c15a74dfa7e292fae",
+    "cutoff": 1780899120,
+    "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "case_id": "46784a119dd5b99fd057",
+    "case_sha256": "c6f00e3fdf284c6977224938b49bdf8c3e1a6ea49e932ecab86f6d333acff196",
+    "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+    "candles": 44,
+    "candles_sha256": "9029b64df036026d1ed59601ef4b173d4a274ec673e3cd0ea4baed34b9b94f56"
+  },
+  "trade_id": "TD-1E087AE62378",
+  "before_reads": {
+    "trades": 1,
+    "journal_entries": 0,
+    "plan_paper_events": 0,
+    "midnight_operator_decisions": 0,
+    "strategy_midnight_runs": 2
+  },
+  "noisy": {
+    "status": 200,
+    "response_sha256": "af3832b2cf89a18d0485dec062781251cdaf210c2343ca395165e10b2b4d07db",
+    "run_id": "95d5d6d526b0a9e23a3e50ca93637f7c73e1ccdc3b32a46c15a74dfa7e292fae",
+    "cutoff": 1780899120,
+    "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "case_id": "46784a119dd5b99fd057",
+    "case_sha256": "c6f00e3fdf284c6977224938b49bdf8c3e1a6ea49e932ecab86f6d333acff196",
+    "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+    "candles": 44,
+    "candles_sha256": "9029b64df036026d1ed59601ef4b173d4a274ec673e3cd0ea4baed34b9b94f56"
+  },
+  "default_B_sha256": "3b49aa74e361f40c6013e37639a6203ffa503f755aa28a72b95869bfaad31bca",
+  "after_restart": {
+    "status": 200,
+    "response_sha256": "af3832b2cf89a18d0485dec062781251cdaf210c2343ca395165e10b2b4d07db",
+    "run_id": "95d5d6d526b0a9e23a3e50ca93637f7c73e1ccdc3b32a46c15a74dfa7e292fae",
+    "cutoff": 1780899120,
+    "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "case_id": "46784a119dd5b99fd057",
+    "case_sha256": "c6f00e3fdf284c6977224938b49bdf8c3e1a6ea49e932ecab86f6d333acff196",
+    "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+    "candles": 44,
+    "candles_sha256": "9029b64df036026d1ed59601ef4b173d4a274ec673e3cd0ea4baed34b9b94f56"
+  },
+  "from_plan": {
+    "status": 200,
+    "response_sha256": "af3832b2cf89a18d0485dec062781251cdaf210c2343ca395165e10b2b4d07db",
+    "run_id": "95d5d6d526b0a9e23a3e50ca93637f7c73e1ccdc3b32a46c15a74dfa7e292fae",
+    "cutoff": 1780899120,
+    "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "case_id": "46784a119dd5b99fd057",
+    "case_sha256": "c6f00e3fdf284c6977224938b49bdf8c3e1a6ea49e932ecab86f6d333acff196",
+    "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+    "candles": 44,
+    "candles_sha256": "9029b64df036026d1ed59601ef4b173d4a274ec673e3cd0ea4baed34b9b94f56"
+  },
+  "absent_pin": {
+    "calendar_sha256": null,
+    "id": "d2489b1ac8e7ce88a1dfae9acb9c85c8cb55e2ad280d58e0b049d1cf43081bdd",
+    "normalized_sha256": null,
+    "quote_manifest_sha256": "ab8e3e661dc87d7543bd527bb3ba6b2be20f01e04240c6e2d9f6e41e6ac09569",
+    "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+    "version": 2
+  },
+  "changed": {
+    "status": 409,
+    "response_sha256": "1da977363c65427f2fbb506b5f4d58c9d07856286a4b3ab5ebba12330754a32f",
+    "detail": "Pinned Midnight inputs unavailable: Pinned calendar b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56 is unavailable or has changed"
+  },
+  "missing": {
+    "status": 409,
+    "response_sha256": "1da977363c65427f2fbb506b5f4d58c9d07856286a4b3ab5ebba12330754a32f",
+    "detail": "Pinned Midnight inputs unavailable: Pinned calendar b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56 is unavailable or has changed"
+  },
+  "after_reads": {
+    "trades": 1,
+    "journal_entries": 0,
+    "plan_paper_events": 0,
+    "midnight_operator_decisions": 0,
+    "strategy_midnight_runs": 2
+  }
+}

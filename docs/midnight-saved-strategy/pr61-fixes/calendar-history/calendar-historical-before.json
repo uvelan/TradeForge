@@ -1,0 +1,50 @@
+{
+  "implementation": "5d71dcd9c6bb19c04e53e7f89549a05e4126ddbd",
+  "dataset": "historical",
+  "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+  "link": "/?midnight=GBPUSD/2026-06-08/strict&case=9943bf8fd1e2e68f4cf1&at=1780900560&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-ecac4dce16c743778e8e93d4a4dd103f&version=1&strategy_run=62e387d5ef87e5c81b623cf9d9d7fb53ba8601493e7fe1820e9520830b0ee02f",
+  "pin": {
+    "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+    "normalized_sha256": "8bcc15a2050505e1714de0c27eff736bc1e4ade0fbbee3ab23d16cf2e370ef4f",
+    "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+    "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+    "version": 2
+  },
+  "first": {
+    "status": 200,
+    "response_sha256": "b5ff9ac4d85dd39e1a5a2367268d57ae58f6450998728386145a0ae683cc9acc",
+    "run_id": "62e387d5ef87e5c81b623cf9d9d7fb53ba8601493e7fe1820e9520830b0ee02f",
+    "cutoff": 1780900560,
+    "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "case_id": "9943bf8fd1e2e68f4cf1",
+    "case_sha256": "a31a636413384245e3e3d28777fc9efdd469bf5b44f626b312f2f058a8ab11e2",
+    "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+    "candles": 52,
+    "candles_sha256": "7159277ca457b2e4a0dd0a96f3a34f576ea9d534c3b3fcdfdd0d7c84bcc7f0de"
+  },
+  "rejected_plan": {
+    "status": 409,
+    "risk_points": 44,
+    "reward_points": 18
+  },
+  "before_reads": {
+    "trades": 0,
+    "journal_entries": 0,
+    "plan_paper_events": 0,
+    "midnight_operator_decisions": 0,
+    "strategy_midnight_runs": 2
+  },
+  "noisy": {
+    "status": 409,
+    "response_sha256": "dfba61b451570c092ae8ac2f2d02f2510b1af9fba64bd96ce7666b6390f5ef6f",
+    "detail": "Pinned Midnight inputs unavailable: Unknown calendar schema"
+  },
+  "after_reads": {
+    "trades": 0,
+    "journal_entries": 0,
+    "plan_paper_events": 0,
+    "midnight_operator_decisions": 0,
+    "strategy_midnight_runs": 2
+  }
+}

@@ -1,13 +1,17 @@
+import {smtTime,smtInstant} from './smtClock';
+import {Input, SearchInput, SelectControl, Textarea} from './FormControls';
+import { MatchText } from './SearchableDropdowns';
+import {StrategyDraftSource} from './MidnightStrategy';
 import {MidnightReplay, MidnightJournalLink} from './MidnightReplay';
 import {LondonSetup} from './LondonSetup';
 import StatementReconciliation from './StatementReconciliation';
 import {JournalPaper} from './PlanPaper';
-import {snapshotLane} from './snapshotLanes';
+import {dukascopyBid,snapshotLane} from './snapshotLanes';
 import {type DecisionLocation,SnapshotDetails,ReopenCapture,useCaptureSelection} from './SnapshotDetails';
 import LearningDrill from './LearningDrill';
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
-import { Crosshair, Eraser,   ListFilter,  Minus,  Activity,Archive,ArrowDownToLine,ArrowRight,ArrowUpRight,BarChart3,BookOpen,BrainCircuit,CalendarClock,CheckCircle2,ChevronRight,Clock3,CloudOff,Database,Download,ExternalLink,FileCheck2,FileText,FlaskConical,FolderOpen,LayoutDashboard,Menu,MoreHorizontal,Plus,Radio,RefreshCw,Settings,ShieldCheck,ShieldAlert,Search,Target,TrendingUp,Upload, X, Zap} from 'lucide-react';
-import {api} from './api';
+import { Crosshair, Eraser,   ListFilter,  Minus,  Activity,Archive,ArrowDownToLine,ArrowRight,ArrowUpRight,BarChart3,BookOpen,BrainCircuit,CalendarClock,CheckCircle2,ChevronRight,Clock3,CloudOff,Database,Download,ExternalLink,FileCheck2,FileText,FlaskConical,FolderOpen,Layers,LayoutDashboard,Menu,MoreHorizontal,Plus,Radio,RefreshCw,Settings,ChevronDown,ShieldCheck,ShieldAlert,Target,TrendingUp,Upload, X, Zap} from 'lucide-react';
+import {api,ApiError} from './api';
 import {type ComparisonPlacement,Badge,CandleChart,Card,Empty,Metric,Notice,PriceChange,SectionTitle,Select,Spinner,Success,TextArea,TextField} from './components';
 import type {BacktestResult,BacktestRun,BacktestRunSummary,ReplaySelection,ReplaySession,ReplayViewRequest,BrokerSymbol,CandleRange,CandleResponse,ChartSource,Dataset,JournalEntry,JournalContext,Overview,Package,Plan,Review,SourceName,SymbolName,Timeframe,Trade} from './types';
 import {SavedRange} from './SavedRange';
@@ -18,7 +22,9 @@ import './terminalWorkspace.css';
 import './terminalRail.css';
 import './drawingTools.css';
 import './obsidian.css';
+import './workspaceDock.css';
 import {TerminalSurface, ChartJournal, ChartPassEditor, DecisionTags} from './TerminalSurface';
+import {InspectorSettingsRow} from './IndicatorPanel';
 import {useStableCandles} from './candleSeriesSync';
 import {TERMINAL_DRAWING_SHORTCUTS,TERMINAL_SHORTCUT_GUIDE,isEditableOrModalElement,resolveTerminalShortcut} from './terminalKeyboard';
 import {mergeMt5Candles,subscribeMt5Live,type Mt5TransportMode} from './mt5Stream';
@@ -27,18 +33,19 @@ import {CandleColorSettings} from './candleColors';
 import {useWorkspacePreference} from './useWorkspacePreference';
 import {ChartView,frameMinutes,useViewCandles} from './chartViews';
 import {useChartIndicator} from './indicators';
-import {smtCoverageNotice,smtFeed,useSmt} from './smt';
+import {comparisonLabels,prependSmtHistory,smtCoverageNotice,smtFeed,useComparisonMode,useSmt,type SmtRules} from './smt';
 import {SmtMonitor} from './SmtMonitor';
 import {FrozenSmtReceipt} from './FrozenSmtReceipt';
 import {ReplayEvidencePanels} from './ReplayEvidencePanels';
 import {ArchiveSmtWatch} from './ArchiveSmtWatch';
 import {ArrivalPanel} from './ArrivalPanel';
+import {replayAvailability,replayTime} from './replayClock';
 import {ReplayControls, visibleAt} from './ReplayControls';
 import {archiveViewIds, FrozenReplayCoverage, ReplayCandleInspector, replayPaneName, type ArchivePane, type ArchiveViewId} from './ArchiveReplay';
 import {SignalExplorer,signalSummary,type SignalRecord} from './SignalExplorer';
 import {DataTrust} from './DataTrust';
 import {CommandPalette,CommandSettings,type CommandTarget} from './CommandPalette';
-import {WorkspacePanels,WorkspaceSplitter} from './WorkspacePanels';
+import {DockPanel,PanelActions,PanelDeck,WorkspacePanels,WorkspaceSplitter} from './WorkspacePanels';
 import {WorkspacePresets} from './WorkspacePresets';
 import {SessionIntelligence} from './SessionIntelligence';
 import {SimulationEvidence} from './SimulationEvidence';
@@ -78,7 +85,7 @@ function loadDraft():Plan|null {
   try {
     const saved=JSON.parse(localStorage.getItem(draftKey)??'null') as Plan|null;
     if(saved&&Object.entries(initialPlan).every(([key,value])=>typeof saved[key as keyof Plan]===typeof value)
-      &&['EURUSD','GBPUSD','USDJPY','XAUUSD'].includes(saved.symbol))return saved;
+      &&(['EURUSD','GBPUSD','USDJPY','XAUUSD'].includes(saved.symbol)||(saved.symbol==='AUDUSD'&&Boolean(saved.strategy_reference))))return saved;
   }catch{/* Invalid drafts require a new plan. */}
   return null;
 }
@@ -105,6 +112,13 @@ function App(){
   }
   const [reviewPlan,setReviewPlan]=useState("");
   const [planLocation,setPlanLocation]=useState<{id:string;version?:number}>();
+  useEffect(()=>{
+    const query=new URLSearchParams(location.search);
+    const id=query.get('plan'), version=Number(query.get('plan_version'));
+    if(!query.has('midnight')&&id&&/^[A-Za-z0-9_-]{1,100}$/.test(id)&&Number.isSafeInteger(version)&&version>0){
+      setPlanLocation({id,version});setSection('plans');
+    }
+  },[]);
   const [journalLocation,setJournalLocation]=useState<JournalEntry>();
   const [dataLocation,setDataLocation]=useState<Dataset>();
   const [chartLocation,setChartLocation]=useState<ChartLocation>();
@@ -186,7 +200,7 @@ function App(){
           />
           <div id="terminal-tab-content" role="tabpanel" aria-labelledby={`terminal-tab-${terminalTab}`}>
             <ChartTabPanel active={terminalTab==='chart'}>
-              {midnight?<MidnightReplay onClose={()=>{const url=new URL(location.href);for(const k of ['midnight','at','case','tf'])url.searchParams.delete(k);history.replaceState(null,'',url);setMidnight(false);}}/>:<><button className="small-tool" onClick={()=>setMidnight(true)}>Midnight FVG playbook</button><Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/></>}
+              {midnight?<MidnightReplay onClose={()=>{const url=new URL(location.href);for(const k of ['midnight','at','case','tf','run','strategy','version','strategy_run'])url.searchParams.delete(k);history.replaceState(null,'',url);setMidnight(false);}}/>:<><button className="small-tool" onClick={()=>setMidnight(true)}>Midnight FVG playbook</button><Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/></>}
             </ChartTabPanel>
             {terminalTab==='evidence'&&(
               <EvidenceSmtMatrix
@@ -213,7 +227,9 @@ function App(){
       )}
       {section==='signals'&&<SignalExplorer onTerminal={openChart} selected={selectedSignal} onSelect={selectSignal} onOpenPlan={(id,version)=>{setPlanLocation({id,version});go("plans");}} onJournal={(signal,snapshot_id)=>journalFrom({snapshot_id},signal)} onPlan={(signal,snapshot_id)=>{
         const {primary,timeframe}=signal.provenance;
-        planFromChart({symbol:primary.symbol as SymbolName,timeframe,strategy:'SMT research',snapshot_id,knowledge_cutoff_utc:snapshot_id?undefined:new Date(signal.transitions.at(-1)!.time*1000).toISOString(),
+        const last=signal.transitions.at(-1)!;
+        const cutoff=signal.clock_domain==='MT5_BROKER_LABEL'?signal.knowledge_available_at_utc:smtInstant(signal,last.time,last.status);
+        planFromChart({symbol:primary.symbol as SymbolName,timeframe,strategy:'SMT research',snapshot_id,knowledge_cutoff_utc:snapshot_id||cutoff==null?undefined:new Date(cutoff*1000).toISOString(),
           context:`${primary.source} · ${primary.feed_id} · ${primary.price_basis}`,
           evidence:signalSummary(signal),signal_reference:{event_key:signal.event_key,status:signal.status}});
       }}/>}
@@ -223,7 +239,7 @@ function App(){
         </TerminalSurface>:planner)}
       {section==='ai'&&<AIPage refresh={refresh} initialTrade={reviewPlan}/>}
       {section==='lab'&&<div className="strategy-builder"><MonthReplay/><HistoricalResearch openChart={openChart}/><StrategyLab/></div>}
-      {section==='builder'&&<StrategyBuilder openChart={openChart}/>}
+      {section==='builder'&&<StrategyBuilder openChart={openChart} onPlan={planFromChart}/>}
       {section==='journal'&&<Journal onReturn={openChart} refresh={refresh} initialEntry={journalLocation} incoming={journalSignal} initialContext={journalContext}
         clearLink={()=>{setJournalSignal(undefined);setJournalContext(undefined);}}
         openPlan={(id,version)=>{setPlanLocation({id,version});go('plans');}}
@@ -248,13 +264,13 @@ const evidenceBookmarksKey='tradeforge.workspace.evidence-bookmarks.v1';
 type EvidenceBookmark={
   id:string; session_id:string; source:ChartSource; symbol:string; timeframe:Timeframe;
   position:number; view:ArchiveViewId; instrument:string; candle_timeframe:Timeframe;
-  time:number; cutoff:number; created_at:string;
+  time:number; cutoff:number; utc_time?:number|null; created_at:string;
 };
 function loadEvidenceBookmarks():EvidenceBookmark[]{
   try{
     const parsed:unknown=JSON.parse(localStorage.getItem(evidenceBookmarksKey)??'[]');
     if(Array.isArray(parsed))return parsed.filter((item):item is EvidenceBookmark=>
-      Boolean(item&&typeof item.id==='string'&&typeof item.session_id==='string'&&typeof item.time==='number'&&typeof item.cutoff==='number')).slice(0,25);
+      Boolean(item&&typeof item.id==='string'&&typeof item.session_id==='string'&&typeof item.time==='number'&&typeof item.cutoff==='number')).slice(0,25).map(item=>item.source==='MT5'||item.source==='MT5_SAVED'?{...item,utc_time:null}:item);
   }catch{}
   return [];
 }
@@ -264,7 +280,6 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const [mobileControls,setMobileControls]=useState(false);
   const [surface,setSurface]=useState<'layers'|'sessions'|'decision'|'inspector'>();
   useLayoutEffect(()=>{if(!active)setSurface(undefined);},[active]);
-  const [journalVisible,setJournalVisible]=useState(false);
   const [journalRevision,setJournalRevision]=useState(0);
   const captureButton=useRef<HTMLButtonElement>(null);
   const terminalClock=useTimestampFormat();
@@ -279,7 +294,9 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const [timeframe,setTimeframe]=useWorkspacePreference<Timeframe>('timeframe','M5',chartTimeframes);
   const [source,setSource]=useWorkspacePreference<ChartSource>('source','MT5',chartSources);
   const [selectedRange,setRange]=useState<CandleRange|undefined>(initialLocation?.range);
+  const [draftDirty,setDraftDirty]=useState(false);
   const savedSource=source==='MT5_SAVED'||source==='DUKASCOPY_SAVED';
+  const rangeDirty=savedSource&&draftDirty;
   const isBinance=source==='BINANCE_SPOT';
   const [brokerSymbol,setBrokerSymbol]=useWorkspacePreference<string>('broker-symbol','EURUSD');
   const symbol=isBinance?'BTCUSDT':source==='MT5'?brokerSymbol:forexSymbol;
@@ -290,7 +307,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     if(!savedSource)return undefined;
     if(selectedRange?.coverage_selection && (source!=='DUKASCOPY_SAVED'||forexSymbol!=='EURUSD'||
         timeframe!=='M5'||comparisonSymbol!=='GBPUSD')){
-      return {start:selectedRange.start,end:selectedRange.end};
+      return {start:selectedRange.start,end:selectedRange.end,range_domain:"UTC" as const};
     }
     return selectedRange;
   },[savedSource,selectedRange,source,forexSymbol,timeframe,comparisonSymbol]);
@@ -308,7 +325,6 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     if(initialLocation.symbol)setSymbol(initialLocation.symbol);
   },[initialLocation]);
   const [instruments,setInstruments]=useState<BrokerSymbol[]>([]);
-  const [symbolQuery,setSymbolQuery]=useState('');
   const [symbolError,setSymbolError]=useState('');
   const [pollError,setPollError]=useState('');
   const [sessionZones,setSessionZones]=useState<Record<string,Drawing>>({});
@@ -342,7 +358,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const [levels,setLevels]=useState<ChartLevel[]>([]);
   const [levelHistory,setLevelHistory]=useState<{undo:ChartLevel[][];redo:ChartLevel[][]}>({undo:[],redo:[]});
   const [replayIndex,setReplayIndex]=useState<number|null>(null);
-  const [loadedReplay,setLoadedReplay]=useState<{generation:object;session:ReplaySession}>();
+  const [loadedReplay,setLoadedReplay]=useState<{generation:object;session:ReplaySession;comparisonOverride?:'Auto'|'Positive'|'Inverse'}>();
   const [londonNote,setLondonNote]=useState<{session:string;at:number;open:number;note:string;side:string;eligible:boolean}>();
   const [replaySelection,setReplaySelection]=useState<ReplaySelection>();
   const [evidenceBookmarks,setEvidenceBookmarks]=useState<EvidenceBookmark[]>(loadEvidenceBookmarks);
@@ -351,7 +367,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const [restoreSequence,setRestoreSequence]=useState(0);
   const checkpointPending=useRef(false);
   const [replayBusy,setReplayBusy]=useState<ReplayLoadKind>();
-  const [replayError,setReplayError]=useState<{kind:ReplayLoadKind;message:string}>();
+  const [replayError,setReplayError]=useState<{kind:ReplayLoadKind;message:string;recovery?:ReplayViewRequest[]}>();
   const replayLoadSequence=useRef(0);
   const replayPending=useRef(false);
   const [savedReplays,setSavedReplays]=useState<{id:string;position:number;updated_at:string}[]>([]);
@@ -365,6 +381,9 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const replaySession=loadedReplay?.generation===primaryLoadGeneration ? loadedReplay.session : undefined;
   const replayData=replaySession?.market;
   const replayActive=replayIndex!==null&&Boolean(replayData);
+  const restoredRequest=replayActive?replaySession?.request:undefined;
+  const restoredBounds=restoredRequest&&((restoredRequest.start??undefined)!==range?.start||
+    (restoredRequest.end??undefined)!==range?.end||restoredRequest.range_domain!==range?.range_domain);
   const replayArchive=replayActive&&Boolean(replaySession?.request?.window_bars);
   const invalidateReplayLoad=useCallback(()=>{
     replayLoadSequence.current++;
@@ -399,6 +418,15 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const visibleCandles=useStableCandles(rawVisibleCandles);
   const cutoff=archiveCutoff??(replayActive?visibleCandles.reduce((known,bar)=>
     Math.max(known,bar.time+replayStep,bar.available_at??0),0):undefined);
+  const brokerReplay=(source==='MT5'||source==='MT5_SAVED') && replayActive;
+  const boundaryBar=visibleCandles.at(-1);
+  // Chart coordinates remain native. A missing projection cannot authorize a frozen decision.
+  const decisionCutoff=brokerReplay ? archiveCutoff!==undefined&&replayIndex!==null
+    ? replayData?.replay_cutoffs_utc?.[replayIndex]??null
+    : replayAvailability(boundaryBar,replayStep,true) : cutoff;
+  const unverifiedDecision=brokerReplay && decisionCutoff==null;
+  const cutoffLabel=unverifiedDecision && cutoff!=null ? replayTime(undefined,cutoff,true)
+    : decisionCutoff!=null ? terminalClock(decisionCutoff*1000)+' · '+zone : '';
   const companionScope=(view:'2'|'3'|'4')=>{
     const pane=replayArchive?replaySession?.views[view]:undefined;
     return {scope:pane&&'candles' in pane?`${source}:${pane.symbol}:${pane.timeframe}`:'',
@@ -530,7 +558,10 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const indicatorCandles=!replayActive&&data?.latest_unconfirmed?visibleCandles.slice(0,-1):visibleCandles;
   const last=visibleCandles.at(-1);const first=visibleCandles[0];
   const change=last&&first?(last.close-first.open)/first.open*100:0;
-  const canReplay=expanded&&!isBinance&&!busy&&!error&&Boolean(data&&data.candles.length>(data.latest_unconfirmed?1:0));
+  const previewReady=loadedPrimaryGeneration===primaryLoadGeneration&&!busy&&!error;
+  // Freeze verifies the applied bounds independently, including ranges too large to preview.
+  const canFreeze=!rangeDirty&&Boolean(range);
+  const canReplay=!rangeDirty&&previewReady&&expanded&&!isBinance&&Boolean(data&&data.candles.length>(data.latest_unconfirmed?1:0));
   const replayOptions=useCallback(()=>{
     if(!expanded||isBinance)return;
     const sequence=++replayListSequence.current;
@@ -543,14 +574,14 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     replayOptions();
     return ()=>{replayListSequence.current++;};
   },[replayOptions]);
-  async function loadReplay(kind:ReplayLoadKind,id?:string){
-    if(replayPending.current)return;
+  async function loadReplay(kind:ReplayLoadKind,id?:string,recovery?:ReplayViewRequest[]){
+    if(replayPending.current||rangeDirty||(kind==='quick'&&!canReplay)||(kind==='archive'&&!canFreeze))return;
     const sequence=++replayLoadSequence.current;
     const isCurrent=()=>replayLoadSequence.current===sequence;
     replayPending.current=true;
     setReplayBusy(kind);setReplayError(undefined);
+    const views:ReplayViewRequest[]=[];
     try{
-      const views:ReplayViewRequest[]=[];
       if(compare)views.push({view:'comparison',symbol:compare,timeframe});
       if(kind==='archive'||linkReplay==='on')for(let number=2;number<=Number(viewCount);number++){
         const preference=(key:string)=>{try{return localStorage.getItem('tradeforge.workspace.'+key);}catch{return null;}};
@@ -560,8 +591,8 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
         views.push({view:String(number),symbol:linkInstrument==='on'||!options.includes(saved)?symbol:saved,
           timeframe:linkTimeframe==='on'?timeframe:frame});
       }
-      const session=id?await api.replay(id):await api.startReplay(symbol,timeframe,source,views,range,
-        kind==='archive'?archiveReplayLimit:undefined,compare&&validRules?rules:undefined);
+      const session=id?await api.replay(id):await api.startReplay(symbol,timeframe,source,recovery??views,range,
+        kind==='archive'?archiveReplayLimit:undefined,compare&&validRules?baseRules:undefined);
       if(!isCurrent())return;
       if(!session.market.candles.length)throw new Error('No completed replay candles in this range.');
       if(kind==='archive'&&(session.request?.window_bars!==archiveReplayLimit||!session.market.replay_cutoffs?.length)){
@@ -572,7 +603,8 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
       setReplaySelection(session.checkpoint?.selected??undefined);
       setReplayIndex(session.checkpoint?.position??(session.request?.window_bars ? lastIndex : Math.floor(lastIndex*.6)));
     }catch(failure){
-      if(isCurrent())setReplayError({kind,message:(failure as Error).message});
+      if(isCurrent())setReplayError({kind,message:(failure as Error).message,
+        recovery:kind==='quick'&&range&&failure instanceof ApiError&&failure.replayError==='NON_PREFIX_RECEIPTS'?views:undefined});
     }finally{
       if(isCurrent()){
         replayPending.current=false;
@@ -621,16 +653,33 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     .filter(zone=>drawingBook.eligible(zone.anchors))],[drawingBook.items,drawingBook.eligible,sessionZones]);
   const [armedTool,setArmedTool]=useState<DrawingTool>();
   useLayoutEffect(()=>{if(activeBook?.interaction.mode!=='navigate')setArmedTool(undefined);},[activeBook?.interaction.mode]);
-  const [lastTool,setLastTool]=useState<DrawingTool>('trend');
+  const [lastTool,setLastTool]=useWorkspacePreference<DrawingTool>('drawing-tool','trend',Object.keys(drawingTools) as DrawingTool[]);
   const railPicker=useRef<HTMLDetailsElement>(null);
+  const [toolQuery,setToolQuery]=useState('');
+  const toolGroups=drawingToolGroups.map(group=>({...group,tools:group.tools.filter(kind=>
+    (group.label+' '+drawingTools[kind][0]).toLowerCase().includes(toolQuery.trim().toLowerCase()))})).filter(group=>group.tools.length);
   const chartZone=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const picker=railPicker.current;
+    if(!picker)return;
+    const dismiss=(event:Event)=>{
+      if(picker.open && event.target instanceof Node && !picker.contains(event.target))picker.open=false;
+    };
+    document.addEventListener('pointerdown',dismiss);
+    document.addEventListener('focusin',dismiss);
+    return ()=>{
+      document.removeEventListener('pointerdown',dismiss);
+      document.removeEventListener('focusin',dismiss);
+    };
+  },[]);
+  const cannotDraw=!activeBook?.current||activeBook.saving||activeBook.conflict||activeBook.atCapacity;
   function armTool(kind:DrawingTool){
     activeBook?.setEdit(undefined);setLastTool(kind);setArmedTool(kind);
     if(railPicker.current)railPicker.current.open=false;
   }
   function paneTool(view:Exclude<ArchiveViewId,'comparison'>){
     const book=drawingBooks[view];
-    return armedTool&&book.current&&!book.saving&&!book.conflict&&book.current.items.length<100?
+    return armedTool&&book.current&&!book.saving&&!book.conflict&&!book.atCapacity?
       {kind:armedTool,claim:(time:number)=>{setArmedTool(undefined);if(replayArchive)setReplaySelection({view,time});}}:undefined;
   }
   function inspectPlot(view:ArchiveViewId,time:number){
@@ -640,10 +689,20 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   useEffect(()=>{setArmedTool(undefined);},[source,symbol,timeframe,replaySession?.id]);
   const primaryProps=drawingChartProps(drawingBook,digits,drawingView==='primary',paneTool('primary'));
   const indicatorFeed=replayActive?replayData:data;
-  const indicatorCutoff=cutoff??Math.min(Math.floor(Date.now()/1000),Math.max(
+  const strictSmtCutoff=cutoff??Math.min(Math.floor(Date.now()/1000),Math.max(
     (indicatorCandles.at(-1)?.time??0)+frameMinutes[timeframe]*60,indicatorCandles.at(-1)?.available_at??0));
   const indicator=useChartIndicator(expanded&&!isBinance&&(replayActive||!busy&&!error&&indicatorScope===loadedIndicatorScope),indicatorCandles,source,timeframe,
-    symbol,indicatorCutoff,indicatorFeed??undefined,replayActive,initialLocation);
+    symbol,cutoff,indicatorFeed??undefined,replayActive,initialLocation);
+  const sessionRows=indicator.sessionInput?.rows??indicatorCandles;
+  const sessionAxis=indicator.sessionInput?.chartTimes;
+  const drawSessionZone=useCallback((id:string,drawing?:Drawing)=>{
+    if(!drawing || !sessionAxis)return updateZone(id,drawing);
+    const anchors=drawing.anchors.flatMap(anchor=>{
+      const time=sessionAxis.get(anchor.time);
+      return time===undefined?[]:[{...anchor,time}];
+    });
+    updateZone(id,anchors.length===drawing.anchors.length?{...drawing,anchors}:undefined);
+  },[sessionAxis,updateZone]);
   const options=[...new Set([symbol,...(isBinance?[]:source==='MT5'?(instruments.length?instruments.map(item=>item.name):watchSymbols):watchSymbols)])];
   const returningToDecision=initialLocation?.decision&&initialLocation.symbol===symbol&&initialLocation.source===source&&initialLocation.timeframe===timeframe;
   const compare=replaySession?replaySession.views.comparison?.symbol??'':
@@ -657,13 +716,40 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     initialLocation.decision.comparison_placement:undefined;
   const displayedPlacement=frozenPlacement??placement;
   const decisionTime=inspectedTime===undefined?inspectionCandles.at(-1)?.time:selectedVisibleTime;
+  const bookmarkIdentity=evidenceBookmarks.map(item=>item.id).join('|');
+  useEffect(()=>{
+    let current=true;
+    const pending=new Map<string,Promise<ReplaySession>>();
+    const resolve=(id:string)=>{
+      if(replaySession?.id===id)return Promise.resolve(replaySession);
+      if(!pending.has(id))pending.set(id,api.replay(id));
+      return pending.get(id)!;
+    };
+    void Promise.all(evidenceBookmarks.map(async item=>{
+      if(item.source!=='MT5'&&item.source!=='MT5_SAVED')return item;
+      try{
+        const session=await resolve(item.session_id);
+        const pane=item.view==='primary'?session.market:session.views[item.view];
+        const context=item.view==='primary'?{symbol:session.request?.symbol??session.market.symbol,
+          timeframe:session.request?.timeframe??session.market.timeframe}:session.views[item.view];
+        const bar=pane&&context&&'candles' in pane&&context.symbol===item.instrument&&context.timeframe===item.candle_timeframe
+          ?pane.candles.find(b=>b.time===item.time):undefined;
+        return {...item,utc_time:bar?.session_utc_open??null};
+      }catch{return {...item,utc_time:null};}
+    })).then(items=>{
+      if(!current)return;
+      setEvidenceBookmarks(items);
+      try{localStorage.setItem(evidenceBookmarksKey,JSON.stringify(items));}catch{}
+    });
+    return ()=>{current=false;};
+  },[bookmarkIdentity,replaySession]);
   const decisionReplay=replayArchive&&replaySession&&replayIndex!==null&&inspectedPane&&decisionTime!==undefined?
     {session_id:replaySession.id,position:replayIndex,view:inspectedPane.view,time:decisionTime,...(compare?{comparison_placement:displayedPlacement}:{})}:undefined;
   const captureKey=JSON.stringify([symbol,timeframe,source,range,refreshCount,expanded,
     exactEvidence?initialLocation:undefined,feedIdentity(isBinance?undefined:indicatorFeed),
     compare,feedIdentity(comparison.feed),Boolean(comparison.candles?.length),placement,chartViewCount,
-    replayActive,replaySession?.id,replayIndex,cutoff,decisionReplay]);
-  const canSaveCapture=(!replayArchive||Boolean(decisionReplay))&&(replayActive||loadedPrimaryGeneration===primaryLoadGeneration&&!busy&&!error)&&!replayBusy&&
+    replayActive,replaySession?.id,loadedReplay?.comparisonOverride,replayIndex,cutoff,decisionReplay]);
+  const canSaveCapture=!rangeDirty&&(!replayArchive||Boolean(decisionReplay))&&(replayActive||loadedPrimaryGeneration===primaryLoadGeneration&&!busy&&!error)&&!replayBusy&&
     (Boolean(decisionReplay)||!compare||(savedSource?Boolean(comparison.feed&&comparison.candles?.length):Boolean(comparison.feed||comparison.error)));
   const captureGeneration=useMemo(()=>({}),[captureKey,primaryLoadGeneration,canSaveCapture]);
   useLayoutEffect(()=>{
@@ -674,18 +760,24 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const chartCapture=currentCapture?.id;
   async function saveChartEvidence(png:string) {
     if(liveCaptureGeneration.current!==captureGeneration)return;
+    if(rangeDirty||unverifiedDecision)return;
     const sequence=++captureSequence.current;
     const isCurrent=()=>liveCaptureGeneration.current===captureGeneration&&captureSequence.current===sequence;
     setCaptureState({generation:captureGeneration,saving:true,id:chartCapture});
     try {
-      const lanes=!decisionReplay&&savedSource&&(compare||(cutoff!=null&&indicatorFeed?.feed_id==='dukascopy-bi5-v2'))?[
-        snapshotLane('primary',symbol,timeframe,indicatorFeed??undefined,visibleCandles),
+      const quickSaved=replayActive&&savedSource&&!replayArchive;
+      if(quickSaved&&source==='DUKASCOPY_SAVED'&&!compare&&!dukascopyBid(replayData)){
+        throw new Error('Cannot verify the saved Dukascopy BID feed. Reload the imported range before saving.');
+      }
+      const lanes=!decisionReplay&&savedSource&&(compare||quickSaved)?[
+        snapshotLane('primary',symbol,timeframe,quickSaved?replayData:indicatorFeed??undefined,visibleCandles),
         ...(compare?[snapshotLane('comparison',compare,timeframe,comparison.feed,comparison.candles??[])]:[]),
       ]:undefined;
       const replayLanes:('primary'|'comparison')[]=['primary'];
       if(compare&&comparison.candles?.length)replayLanes.push('comparison');
-      const saved=await api.saveSnapshot(png,symbol,timeframe,source,cutoff,undefined,lanes,decisionReplay,
-        decisionReplay?replayLanes:undefined);
+      const native=brokerReplay?cutoff:undefined;
+      const saved=await api.saveSnapshot(png,symbol,timeframe,source,decisionCutoff??undefined,undefined,lanes,decisionReplay,
+        decisionReplay?replayLanes:undefined,native,native!==undefined?replaySession?.id:undefined);
       if(isCurrent())setCaptureState({generation:captureGeneration,saving:false,id:saved.id,status:'Chart capture saved'});
     } catch(error) {
       if(isCurrent())setCaptureState({generation:captureGeneration,saving:false,id:chartCapture,
@@ -719,7 +811,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
       id:`${replaySession.id}:${replayIndex}:${targetView}:${targetTime}`,
       session_id:replaySession.id,source,symbol,timeframe,position:replayIndex,
       view:targetView,instrument:targetInstrument,candle_timeframe:targetFrame,
-      time:targetTime,cutoff:targetCutoff,created_at:new Date().toISOString(),
+      time:targetTime,cutoff:targetCutoff,...(brokerReplay?{utc_time:(replayArchive?inspectionCandles:visibleCandles).find(bar=>bar.time===targetTime)?.session_utc_open??null}:{}),created_at:new Date().toISOString(),
     };
     try {await storeCheckpoint(replaySession,replayIndex,[replayIndex],nextSelection);}
     catch(reason){setBookmarkStatus(reason instanceof Error?reason.message:'Bookmark could not be saved');return;}
@@ -728,7 +820,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
       try{localStorage.setItem(evidenceBookmarksKey,JSON.stringify(updated));}catch{}
       return updated;
     });
-    setBookmarkStatus(`Bookmarked ${targetInstrument} ${targetFrame} (${replayPaneName(targetView)}) · candle ${terminalClock(targetTime*1000)} · cutoff ${terminalClock(targetCutoff*1000)}`);
+    setBookmarkStatus(`Bookmarked ${targetInstrument} ${targetFrame} (${replayPaneName(targetView)}) · candle ${brokerReplay?replayTime((replayArchive?inspectionCandles:visibleCandles).find(bar=>bar.time===targetTime),targetTime,true):terminalClock(targetTime*1000)} · cutoff ${cutoffLabel}`);
   }
   useEffect(()=>{
     if(!expanded||!active)return;
@@ -736,7 +828,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
       const {insideModal,insideEditable,hasOpenModalDialog}=isEditableOrModalElement(e.target);
       const focusedView=link.focused(drawingView)??'primary';
       const focusedPaneFrozen=replayActive||(focusedView!=='primary'&&linkTimeframe==='on');
-      const canDraw=Boolean(activeBook&&!activeBook.saving&&!activeBook.conflict&&activeBook.current&&activeBook.current.items.length<100);
+      const canDraw=Boolean(activeBook&&!activeBook.saving&&!activeBook.conflict&&activeBook.current&&!activeBook.atCapacity);
       const action=resolveTerminalShortcut({
         defaultPrevented:e.defaultPrevented,repeat:e.repeat,key:e.key,
         altKey:e.altKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,shiftKey:e.shiftKey,
@@ -761,8 +853,20 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);
   },[expanded,active,activeBook,drawingView,link,linkTimeframe,replayActive,toggleLevel,bookmarkEvidence,setTimeframe]);
   const pinnedRules=replaySession?.request?.smt_rules??replaySession?.signal_rules;
-  const rules=pinnedRules??{period:Number(smtWidth),alignment_bars:Number(smtAlignment),
+  const [manualRelationship,setComparisonMode]=useComparisonMode(source,symbol,compare);
+  const baseRules:SmtRules=pinnedRules??{...(manualRelationship?{relationship:manualRelationship}:{}),period:Number(smtWidth),alignment_bars:Number(smtAlignment),
     tolerance_bps:Number(smtTolerance),confirmation_bars:Number(smtConfirmation)};
+  const canOverrideComparison=replayActive&&source==='MT5'&&Boolean(replaySession?.request?.smt_rules)&&
+    !replaySession?.signal_rules&&!replaySession?.request?.london_origin;
+  const override=canOverrideComparison?loadedReplay?.comparisonOverride:undefined;
+  const savedMode=baseRules.relationship?comparisonLabels[baseRules.relationship]:'Auto';
+  const rules:SmtRules=override?{...baseRules,relationship:override==='Auto'?undefined:override==='Positive'?'POSITIVE':'INVERSE'}:baseRules;
+  function changeComparisonMode(mode:string){
+    if(!canOverrideComparison){if(!pinnedRules)setComparisonMode(mode);return;}
+    if(mode!=='Auto'&&mode!=='Positive'&&mode!=='Inverse')return;
+    setLoadedReplay(current=>current&&current.session===replaySession
+      ?{...current,comparisonOverride:mode===savedMode?undefined:mode}:current);
+  }
   const ruleInputs=[
     ['Swing width',String(pinnedRules?.period??smtWidth),setSmtWidth,2,20,1],
     ['UTC match (bars)',String(pinnedRules?.alignment_bars??smtAlignment),setSmtAlignment,0,10,1],
@@ -789,41 +893,31 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
       smtUnaligned ? 'Strict SMT unavailable. Archive boundaries must align with the chart timeframe.' : undefined;
   const smt=useSmt(indicatorCandles,comparison.candles,timeframe,showSmt==='on'&&!legacySmtLimit&&Boolean(compare)&&(replayActive||!busy&&!error)&&validRules&&
     (source==='DEMO'||Boolean(firstFeed&&secondFeed)),rules,firstFeed,secondFeed,replayActive,refreshCount,frameMinutes[timeframe]*60);
+  const primaryPlotCandles=useMemo(()=>prependSmtHistory(visibleCandles,smt.prefix?.primary),
+    [visibleCandles,smt.prefix?.primary]);
+  const comparisonPlotCandles=useMemo(()=>comparison.candles&&prependSmtHistory(comparison.candles,smt.prefix?.comparison),
+    [comparison.candles,smt.prefix?.comparison]);
   const peerTimes=useMemo(()=>new Set(comparison.candles?.map(bar=>bar.time)),[comparison.candles]);
   const missingPeer=showSmt==='on'&&compare&&comparison.candles&&rules.alignment_bars===0&&indicatorCandles.find(bar=>!peerTimes.has(bar.time));
   const precisionFor=(name:string)=>instruments.find(item=>item.name===name)?.digits ?? (name==='BTCUSDT'?2:name==='USDJPY'||name==='XAUUSD'?3:5);
 
   const pairText=symbol==='XAUUSD'?'Gold / US Dollar':`${symbol.slice(0,3)} / ${symbol.slice(3)}`;
   const label=isBinance?`BINANCE SPOT · ${live?.status ?? 'Connecting'}`:source==='DEMO'?'SYNTHETIC · NOT LIVE':source==='MT5'?'MT5 BROKER FEED':source.replaceAll('_',' ')+' · ARCHIVED';
-  const matchedSymbols=useMemo(()=>{
-    const query=symbolQuery.trim().toLowerCase();
-    return instruments.filter(item=>{
-      const alias=['USTEC','USTECH100M'].includes(item.name)?' Nasdaq 100':'';
-      return `${item.name} ${item.description}${alias}`.toLowerCase().includes(query);
-    });
-  },[instruments,symbolQuery]);
-  const preferredPairs=['EURUSD','GBPUSD','USDJPY','USDCHF','AUDUSD','USDCAD','NZDUSD','USTEC','USTECH100M','XAUUSD','XAGUSD'];
-  const rankedSymbols=matchedSymbols.slice().sort((a,b)=>{
+  const brokerDirectory=useMemo(()=>{
+    const preferred=['EURUSD','GBPUSD','USDJPY','USDCHF','AUDUSD','USDCAD','NZDUSD','USTEC','USTECH100M','XAUUSD','XAGUSD'];
     const rank=(name:string)=>{
-      const index=preferredPairs.findIndex(pair=>name.toUpperCase().includes(pair));
-      return index<0?preferredPairs.length:index;
+      const index=preferred.findIndex(pair=>name.toUpperCase().includes(pair));
+      return index<0?preferred.length:index;
     };
-    if(symbolQuery.trim()) {
-      const prefix=symbolQuery.trim().toUpperCase();
-      return Number(!a.name.toUpperCase().startsWith(prefix))-Number(!b.name.toUpperCase().startsWith(prefix));
-    }
-    return rank(a.name)-rank(b.name);
-  });
-  const brokerOptions=[brokerSymbol,...rankedSymbols.filter(item=>item.name!==brokerSymbol).slice(0,100).map(item=>item.name)];
+    const names=instruments.map(item=>item.name).sort((a,b)=>rank(a)-rank(b));
+    const keywords=new Map(instruments.map(item=>[item.name,item.description+
+      (['USTEC','USTECH100M'].includes(item.name)?' Nasdaq 100':'')]));
+    return {names,keywords};
+  },[instruments]);
+  const brokerOptions=useMemo(()=>[brokerSymbol,...brokerDirectory.names.filter(name=>name!==brokerSymbol)],[brokerSymbol,brokerDirectory]);
   const brokerPicker=source==='MT5'&&<div className="broker-picker">
-    <label className="broker-search">
-      <Search size={15} aria-hidden="true"/>
-      <input aria-label="Search broker symbols" placeholder="Search forex, indices, metals" value={symbolQuery} onChange={event=>setSymbolQuery(event.target.value)}/>
-    </label>
-    <Select label="Broker instrument" value={brokerSymbol} options={brokerOptions} onChange={setBrokerSymbol}/>
-    {(symbolQuery.trim() || symbolError)&&<small className="broker-search-status" role="status">
-      {symbolError||(matchedSymbols.length===0?'No matching instruments':`${matchedSymbols.length.toLocaleString()} matches${matchedSymbols.length>100?' · showing first 100':''}`)}
-    </small>}
+    <Select label="Broker instrument" value={brokerSymbol} options={brokerOptions} keywords={brokerDirectory.keywords} onChange={setBrokerSymbol}/>
+    {symbolError&&<small className="broker-search-status" role="status">{symbolError}</small>}
   </div>;
   const primaryOptions=source==='MT5'?brokerOptions:Array.from(new Set([symbol,...options]));
   const watchTrend=(instrument:string)=>{
@@ -833,18 +927,18 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     return closes.length>=2&&<Sparkline values={closes} positive={closes.at(-1)!>=closes[0]} width={46} height={16}/>;
   };
   const latestNotice=!replayActive&&data?.latest_unconfirmed?(mt5Transport==='sse'?'Latest MT5 bar · close unconfirmed · live stream':mt5Transport==='polling'?'Latest MT5 bar · close unconfirmed · polling fallback':'Latest MT5 bar · close unconfirmed'):'';
-  const resumeReplay=savedReplays.length>0&&<label>Resume saved replay <select value="" disabled={Boolean(replayBusy)}
+  const resumeReplay=savedReplays.length>0&&<label>Resume saved replay <SelectControl value="" disabled={rangeDirty||Boolean(replayBusy)}
     onChange={event=>{if(event.target.value)void loadReplay('resume',event.target.value);}}>
     <option value="">Choose checkpoint</option>{savedReplays.map(item=><option key={item.id} value={item.id}>
       {new Date(item.updated_at).toLocaleString()} · replay step {item.position+1}
     </option>)}
-  </select></label>;
+  </SelectControl></label>;
   const resumeFeedback=<>
     {replayBusy==='resume'&&<span role="status">Loading saved replay…</span>}
     {replayError?.kind==='resume'&&<span role="alert">{replayError.message}</span>}
   </>;
-  const replayControls=replayActive&&replayData&&replaySession&&<ReplayControls key={replaySession.id}
-    active={active} pauseRequested={Boolean(surface)} candles={replayData.candles} cutoffs={replayData.replay_cutoffs} index={replayIndex!} onSeek={setReplayIndex}
+  const replayControls=replayActive&&replayData&&replaySession&&<ReplayControls brokerClock={brokerReplay} key={replaySession.id}
+    active={active} pauseRequested={Boolean(surface)} candles={replayData.candles} cutoffs={replayData.replay_cutoffs} utcCutoffs={replayData.replay_cutoffs_utc} index={replayIndex!} onSeek={setReplayIndex}
     onExit={()=>{if(initialLocation?.decision)onLeaveDecision?.();setReplayIndex(null);setLoadedReplay(undefined);setReplaySelection(undefined);}}
     onCheckpoint={async(position,bookmarks)=>{
       const selection = replaySelection && selectedVisibleTime === undefined ? null : replaySelection;
@@ -870,13 +964,13 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const counterpart=inspectedPane?.view==='comparison'?symbol:compare;
   const closeSurface=()=>setSurface(undefined);
   function inspectSection(id:string){
-    if(id==='terminal-journal'){setJournalVisible(true);setJournalRevision(value=>value+1);}
+    if(id==='terminal-journal')setJournalRevision(value=>value+1);
     const section=document.getElementById(id);
     if(!section)return;
     if(window.matchMedia('(max-width: 800px)').matches||section.closest('.hide-inspector'))setSurface('inspector');
     else if(surface==='layers')closeSurface();
     requestAnimationFrame(()=>{
-      const toolbox=id==='terminal-drawings'?section.querySelector('details'):null;
+      const toolbox=section.querySelector<HTMLDetailsElement>('details.inspector-settings');
       if(toolbox){
         toolbox.open=true;
         toolbox.querySelector('summary')?.focus({preventScroll:true});
@@ -891,7 +985,7 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   }
   function placeFromToolbox(keyboard:boolean){
     if(surface==='inspector')closeSurface();
-    if(keyboard)requestAnimationFrame(()=>chartZone.current?.querySelector<HTMLElement>('.chart-input[tabindex="0"]')?.focus());
+    requestAnimationFrame(()=>chartZone.current?.querySelector<HTMLElement>('.chart-input[tabindex="0"]')?.focus({preventScroll:!keyboard}));
   }
   const decisionActions=(onPlan&&watchSymbols.includes(decisionSymbol as SymbolName)&&<div className="research-controls">
           <button className="small-tool" disabled={!primaryDecision||!visibleCandles.length||!replayActive&&(busy||Boolean(error))} onClick={()=>{
@@ -901,8 +995,8 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
           }}>{picking?'Cancel level selection':'Select plan levels'}</button>
           {!primaryDecision&&<small id="manual-plan-levels">Enter {decisionSymbol} levels in the trade plan. Chart picking is available on the primary pane.</small>}
           {primaryDecision&&picking&&<span role="status">Click primary price for {['entry','stop','target'][picked.length]}</span>}
-          <button className="small-tool" aria-describedby={primaryDecision?undefined:'manual-plan-levels'} disabled={playbook?.eligible===false||replayArchive&&!chartCapture||!replayActive&&(busy||Boolean(error))} onClick={()=>{closeSurface();onPlan({
-            ...(visibleOrigin?{signal_reference:visibleOrigin.signal_reference}:{}),...(playbook?{strategy:'London CISD v1',setup:playbook.note,direction:playbook.side==='bearish'?'SELL' as const:'BUY' as const}:{}),symbol:decisionSymbol as SymbolName,timeframe:decisionFrame,snapshot_id:chartCapture,knowledge_cutoff_utc:cutoff==null?undefined:new Date(cutoff*1000).toISOString(),context:`${decisionFeed?.source??source} · ${decisionFeed?.feed_id??'unverified feed'} · ${decisionFeed?.price_basis??'unverified basis'}`,
+          <button className="small-tool" aria-describedby={primaryDecision?undefined:'manual-plan-levels'} disabled={rangeDirty||replayBusy!==undefined||(!replayActive&&!previewReady)||unverifiedDecision||playbook?.eligible===false||replayArchive&&!chartCapture} onClick={()=>{if(rangeDirty||replayBusy||(!replayActive&&!previewReady))return;closeSurface();onPlan({
+            ...(visibleOrigin?{signal_reference:visibleOrigin.signal_reference}:{}),...(playbook?{strategy:'London CISD v1',setup:playbook.note,direction:playbook.side==='bearish'?'SELL' as const:'BUY' as const}:{}),symbol:decisionSymbol as SymbolName,timeframe:decisionFrame,snapshot_id:chartCapture,knowledge_cutoff_utc:decisionCutoff==null?undefined:new Date(decisionCutoff*1000).toISOString(),context:`${decisionFeed?.source??source} · ${decisionFeed?.feed_id??'unverified feed'} · ${decisionFeed?.price_basis??'unverified basis'}`,
             entry:inspectedPane&&inspectedPane.view!=='primary'?'':picked[0]??'',stop:inspectedPane&&inspectedPane.view!=='primary'?'':picked[1]??'',target:inspectedPane&&inspectedPane.view!=='primary'?'':picked[2]??'',
           });}}>Create trade plan</button>
           {replayArchive&&compare&&!comparison.candles?.length&&<p role="status">{compare} · {comparison.error?
@@ -914,56 +1008,77 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     <div className="terminal-suite-header"><h1>Market Terminal</h1><span className="terminal-hint"><ShieldCheck size={14}/> Local research</span></div>
     <WorkspacePanels><div className="terminal-layout">
       <section className="terminal-core" data-mobile-controls={mobileControls}>
-        <div className="terminal-identity"><div className="terminal-pair"><div className="pair-badge">{symbol.slice(0,3)}</div><div><select aria-label="Primary instrument" value={symbol} disabled={replayArchive||isBinance}
+        <div className="terminal-identity"><div className="terminal-pair"><div className="pair-badge">{symbol.slice(0,3)}</div><div><SelectControl aria-label="Primary instrument" value={symbol} disabled={replayArchive||isBinance}
           onChange={event=>source==='MT5'?setBrokerSymbol(event.target.value):setSymbol(event.target.value as SymbolName)}>
-          {primaryOptions.map(value=><option key={value} value={value}>{value===symbol?pairText:value}</option>)}
-        </select><span>{label}{replayArchive?' · Archive replay':source==='MT5'?' · Read-only feed':''}</span><small>{latestNotice} {pollError&&'Stale · '+pollError}</small></div></div><div className="terminal-head-price">{last?<><small>Latest visible close</small><strong>{last.close.toFixed(digits)}</strong><PriceChange value={change}/></>:<span>—</span>}</div></div>
+          {primaryOptions.map(value=><option key={value} value={value} data-keywords={brokerDirectory.keywords.get(value)}>{value===symbol?pairText:value}</option>)}
+        </SelectControl><span>{label}{replayArchive?' · Archive replay':source==='MT5'?' · Read-only feed':''}</span><small>{latestNotice} {pollError&&'Stale · '+pollError}</small></div></div><div className="terminal-head-price">{last?<><small>Latest visible close</small><strong>{last.close.toFixed(digits)}</strong><PriceChange value={change}/></>:<span>—</span>}</div></div>
         <button className="workspace-overflow" aria-expanded={mobileControls} onClick={()=>setMobileControls(!mobileControls)}>Chart settings · {timeframe}</button>
-        <div className="terminal-controls"><div className="timeframe-buttons">{(['M1','M3','M5','M15','M30','H1','H4','D1'] as Timeframe[]).map(t=><button key={t} className={timeframe===t?'on':''} onClick={()=>setTimeframe(t)}>{t}</button>)}</div></div>
+        <div className="terminal-controls"><div className="timeframe-buttons">{(['M1','M3','M5','M15','M30','H1','H4','D1'] as Timeframe[]).map(t=><button key={t} className={timeframe===t?'on':''} onClick={()=>setTimeframe(t)}>{t}</button>)}</div><PanelActions id="toolbar"/></div>
 
         <div className="terminal-action-strip">{surface!=='decision'&&decisionActions}
+          {unverifiedDecision&&<small role="status">The broker clock is unverified. Saving frozen chart evidence or a trade plan requires a verified UTC cutoff.</small>}
           <button disabled={!indicator.controls} title={!indicator.controls?'Indicator evidence requires a supported chart feed with loaded candles':undefined} onClick={()=>setSurface('layers')}>Indicators &amp; layers</button>
           <button disabled={!last} onClick={()=>setSurface('sessions')}>Sessions</button>
           <button onClick={()=>inspectSection('terminal-evidence')}>Inspect evidence</button>
           <button className="decision-trigger" onClick={()=>setSurface('decision')}>Record decision</button>
         </div>
-        <div className="terminal-chart-zone" ref={chartZone}><div className="chart-tool-rail" role="toolbar" aria-label="Chart drawing tools">
-          <button className="rail-tool" title="Crosshair (Esc)" aria-label="Cursor" aria-pressed={!armedTool&&!activeBook?.edit} onClick={()=>{setArmedTool(undefined);activeBook?.setEdit(undefined);}}><Crosshair size={18}/></button>
-          <details className="rail-picker" ref={railPicker} onKeyDown={event=>{
+        <div className="terminal-chart-zone" ref={chartZone}>
+          <div className="drawing-strip" role="toolbar" aria-label="Drawing shortcuts">
+          <details className="rail-picker" ref={railPicker} onToggle={event=>{
+            if(event.currentTarget.open)event.currentTarget.querySelector('input')?.focus({preventScroll:true});
+            else setToolQuery('');
+          }} onKeyDown={event=>{
             if(event.key==='Escape'&&event.currentTarget.open){event.currentTarget.open=false;event.currentTarget.querySelector('summary')?.focus();}
           }}><summary title={'Choose drawing tool · '+drawingTools[lastTool][0]} aria-label="Choose drawing tool">
-              <DrawingToolIcon tool={armedTool??lastTool} size={18}/><span>{drawingTools[armedTool??lastTool][0]}</span><b>Draw</b>
+              All tools <ChevronDown size={14} aria-hidden="true"/>
             </summary>
             <div className="rail-menu" role="group" aria-label="Drawing tools">
-              <strong className="rail-menu-title">Drawing Tools</strong>
-              {drawingToolGroups.map(group=><div className="rail-menu-group" key={group.label} role="group" aria-label={group.label}>
+              <SearchInput className="rail-tool-search" aria-label="Search drawing tools" placeholder="Search drawing tools…" value={toolQuery}
+                onValueChange={setToolQuery}/>
+              {!toolGroups.length&&<div className="tf-options-empty" role="status">No matching tools</div>}
+              {toolGroups.map(group=><div className="rail-menu-group" key={group.label} role="group" aria-label={group.label}>
                 <span>{group.label}</span>
                 {group.tools.map(kind=><button type="button" key={kind}
-                  disabled={!activeBook?.current||activeBook.saving||activeBook.conflict||activeBook.current.items.length>=100}
-                  aria-label={'Draw '+drawingTools[kind][0]} aria-pressed={(armedTool??lastTool)===kind} onClick={event=>{
+                  disabled={cannotDraw}
+                  data-tool={kind} aria-label={'Draw '+drawingTools[kind][0]} aria-pressed={(armedTool??lastTool)===kind} onClick={event=>{
                     armTool(kind);
                     if(event.detail===0)railPicker.current?.querySelector('summary')?.focus();
-                  }}><DrawingToolIcon tool={kind}/>{drawingTools[kind][0]}</button>)}
+                  }}><DrawingToolIcon tool={kind}/><span><MatchText text={drawingTools[kind][0]} query={toolQuery}/></span>
+                    {(armedTool??lastTool)===kind && <CheckCircle2 size={14} className="rail-tool-check" aria-hidden="true"/>}</button>)}
               </div>)}
             </div>
           </details>
+            {(['trend','rectangle','horizontal'] as const).map(kind=>
+              <button type="button" key={kind} disabled={cannotDraw}
+                aria-pressed={(armedTool??(activeBook?.interaction.mode==='place'?activeBook.edit?.kind:undefined))===kind}
+                onClick={()=>armTool(kind)}><DrawingToolIcon tool={kind}/>{drawingTools[kind][0]}</button>)}
+            <PanelActions id="tools"/>
+          </div>
+          <div className="terminal-plot-row"><div className="chart-tool-rail" role="toolbar" aria-label="Chart drawing tools">
+          <button className="rail-tool" title="Crosshair (Esc)" aria-label="Cursor" aria-pressed={!armedTool&&!activeBook?.edit} onClick={()=>{setArmedTool(undefined);activeBook?.setEdit(undefined);}}><Crosshair size={18}/></button>
+          <button type="button" className="rail-tool rail-draw" aria-label="Draw" title={'Draw '+drawingTools[lastTool][0]}
+            disabled={cannotDraw} aria-pressed={Boolean(armedTool||activeBook?.interaction.mode==='place')}
+            onClick={event=>{setArmedTool(undefined);activeBook?.begin(lastTool);placeFromToolbox(event.detail===0);}}>
+            <DrawingToolIcon tool={lastTool} size={18}/>
+          </button>
+
           <button className="rail-tool" title="Snap to wick" aria-label="Toggle wick snapping" disabled={!activeBook} aria-pressed={activeBook?.snap??false} onClick={()=>activeBook?.setSnap(!activeBook.snap)}><Activity size={18}/></button>
           <button className="rail-tool" title="Undo drawing edit" aria-label="Undo" disabled={!activeBook?.canUndo||activeBook.saving} onClick={()=>activeBook&&void activeBook.save(activeBook.history.undo.at(-1)!,'undo')}>↶</button>
           <button className="rail-tool" title="Redo drawing edit" aria-label="Redo" disabled={!activeBook?.canRedo||activeBook.saving} onClick={()=>activeBook&&void activeBook.save(activeBook.history.redo.at(-1)!,'redo')}>↷</button>
           <button className="rail-tool" title="Place horizontal level (Alt+H)" disabled={levels.length>=50} onClick={toggleLevel}><Minus size={18}/></button>
           <button className="rail-tool" title="Remove all saved levels" disabled={!levels.length} onClick={clearLevels}><Eraser size={17}/></button>
-          {activeBook&&<button type="button" className="rail-tool drawing-sidebar-trigger" title="Drawing options"
-            aria-label="Drawing options" aria-controls="terminal-drawings" onClick={()=>inspectSection('terminal-drawings')}>
-            <MoreHorizontal size={18}/>
+          {activeBook&&<button type="button" className="rail-tool drawing-sidebar-trigger" title="Drawing layers"
+            aria-label="Drawing layers" aria-controls="terminal-drawings" onClick={()=>inspectSection('terminal-drawings')}>
+            <Layers size={18}/>
           </button>}
         </div>
         <div className={'terminal-chart-columns '+(chartViewCount>1?'multi-chart':'')}>
-          <div className="primary-chart" role="region" aria-label="Primary chart" data-inspecting={inspectedPane?.view==='primary'||undefined}><div className="pane-label"><span className="dot green"/>{symbol} · {timeframe} <span className="muted">{replayActive?'REPLAY':exactEvidence?'FROZEN STRATEGY EVIDENCE':'PRICE'}</span></div>{!replayActive&&busy?<div className="chart-loading"><Spinner/> Loading candles</div>:!replayActive&&error?<div className="chart-loading error-text"><CloudOff/> {error}</div>:visibleCandles.length?<CandleChart key={`${symbol}-${timeframe}-${source}`} active={active} candles={visibleCandles} focus={exactEvidence&&!replayArchive&&initialLocation?.timestamp!==undefined?
+          <div className="primary-chart" role="region" aria-label="Primary chart" data-inspecting={inspectedPane?.view==='primary'||undefined}><div className="pane-label"><span className="dot green"/>{symbol} · {timeframe} <span className="muted">{replayActive?'REPLAY':exactEvidence?'FROZEN STRATEGY EVIDENCE':'PRICE'}</span></div>{!replayActive&&busy?<div className="chart-loading"><Spinner/> Loading candles</div>:!replayActive&&error?<div className="chart-loading error-text"><CloudOff/> {error}</div>:visibleCandles.length?<CandleChart key={`${symbol}-${timeframe}-${source}`} active={active} brokerClock={brokerReplay} candles={primaryPlotCandles} focus={exactEvidence&&!replayArchive&&initialLocation?.timestamp!==undefined?
             {epoch:initialLocation.timestamp,sequence:initialLocation.sequence}:undefined} link={link} linkId="primary" height={chartViewCount>1?360:510} onSetTimeframe={replayActive?undefined:setTimeframe}
             replayCandleTime={inspectedPane?.view==='primary'||inspectedPane?.view==='comparison'?selectedVisibleTime:undefined}
-            onReplayCandleSelect={replayArchive?time=>inspectPlot('primary',time):undefined} timeframe={timeframe} comparison={compare&&comparison.candles?.length?{symbol:compare,candles:comparison.candles,precision:precisionFor(compare),placement:displayedPlacement,fixedPlacement:Boolean(frozenPlacement),onPlacementChange:setPlacement,smt:smt.events,hideUnconfirmedSmt:replayActive,smtWindowOnly:savedSource&&replayActive}:undefined} symbol={symbol} precision={digits} indicators={indicator.data} levels={levels} drawings={primaryDrawings}
+            onReplayCandleSelect={replayArchive?time=>inspectPlot('primary',time):undefined} timeframe={timeframe} comparison={compare&&comparisonPlotCandles?.length?{symbol:compare,candles:comparisonPlotCandles,precision:precisionFor(compare),placement:displayedPlacement,fixedPlacement:Boolean(frozenPlacement),onPlacementChange:setPlacement,smt:smt.events,smtMode:rules.relationship?'Manual':'Auto',smtWindowOnly:savedSource&&replayActive}:undefined} symbol={symbol} precision={digits} indicators={indicator.chartData} levels={levels} drawings={primaryDrawings}
             {...primaryProps} drawingPrompt={picking?`Select ${['entry','stop','target'][picked.length]}`:primaryProps.drawingPrompt}
-            captureButtonRef={captureButton} onSaveSnapshot={canSaveCapture?saveChartEvidence:undefined} savingSnapshot={currentCapture?.saving??false} snapshotStatus={currentCapture?.status}
+            captureButtonRef={captureButton} onSaveSnapshot={canSaveCapture||rangeDirty?saveChartEvidence:undefined} snapshotDisabled={rangeDirty||unverifiedDecision} savingSnapshot={currentCapture?.saving??false} snapshotStatus={currentCapture?.status}
             onSmtSelect={!replayActive&&onSignal?event=>{
               if(event.event_key)void onSignal({event_key:event.event_key,status:event.status}).catch(reason=>setPollError(reason.message));
             }:undefined}
@@ -982,8 +1097,16 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
               armedDrawing={replayArchive?paneTool(view):undefined} drawingBook={replayArchive?drawingBooks[view]:undefined} inspecting={inspecting} selectedCandle={inspecting?selectedVisibleTime:undefined}
               onCandleSelect={replayArchive?time=>inspectPlot(view,time):undefined} onConfigurationChange={invalidateReplayLoad}/>;
           })}
-        </div></div>
-        <section className="replay-card"><h2>Bar Replay</h2><div className="terminal-control-right">{expanded&&!replayActive&&<button className="small-tool" onClick={()=>{
+        </div></div></div>
+        </section>
+      <WorkspaceSplitter/>
+      <PanelDeck>
+        <DockPanel id="watchlist"><section id="terminal-watchlist" tabIndex={-1}><aside className="market-watchlist"><div className="watch-head"><div><span className="eyebrow">INSTRUMENTS</span><h3>Watchlist</h3></div><ListFilter size={17}/></div><div className="watch-columns"><span>PAIR</span><span>{replayActive?'CLOSE':isBinance?'LAST':'BID'}</span></div>{isBinance&&<div className='watch-row current'><strong>BTCUSDT</strong><span>{last?.close.toFixed(2)??'—'}</span></div>}{(isBinance?[]:watchSymbols).map(w=><button key={w} className={'watch-row '+((source==='MT5'?symbol===w||symbol.toUpperCase().includes(w):symbol===w)?'current':'')} onClick={()=>source==='MT5'?setBrokerSymbol(instruments.find(item=>item.name.toUpperCase().includes(w))?.name ?? w):setSymbol(w)}><span className="watch-symbol"><strong>{w}</strong><small>{w==='XAUUSD'?'Spot gold':w.slice(0,3)+' / '+w.slice(3)}</small></span>{watchTrend(w)}<span className="watch-price">{(replayActive?(w===symbol?visibleCandles.at(-1)?.close:w===compare?comparison.candles?.at(-1)?.close:undefined):quotes[w])?.toFixed(precisionFor(w))??'—'}</span></button>)}
+        <div className="watch-detail"><span className="eyebrow">ACTIVE WORKSPACE</span><div><span>Feed</span><strong>{source}</strong></div><div><span>Instrument</span><strong>{symbol}</strong></div><div><span>Session clock</span><strong>{zone}</strong></div><p>{source==='DEMO'?'All displayed demo quotes are synthetic and are not suitable for market decisions.':'Broker/data availability is not guaranteed. Confirm quote freshness before use.'}</p></div>
+        <div className="watch-shortcuts"><strong>Keyboard</strong>{TERMINAL_SHORTCUT_GUIDE.map(([binding,action])=><span key={binding}>{binding} <em>{action}</em></span>)}</div>
+      </aside>
+          </section></DockPanel>
+        <DockPanel id="replay"><section className="replay-card"><div className="terminal-control-right">{expanded&&!replayActive&&<button className="small-tool" onClick={()=>{
           setSymbol('EURUSD');setTimeframe('M5');setComparisonSymbol('GBPUSD');setSmtAlignment('0');setShowSmt('on');setSource('DUKASCOPY_SAVED');
         }}>Forex M5 workspace</button>}<Select label="Market data source" value={source} options={chartSources} onChange={s=>setSource(s as ChartSource)}/><Select label="Chart layout" value={String(chartViewCount)} options={['1','2','3','4']} disabled={replayArchive} onChange={value=>setViewCount(value as typeof viewCount)}/><button className="small-tool" onClick={()=>setRefreshCount(n=>n+1)} title="Refresh candles"><RefreshCw size={16}/></button></div>{brokerPicker}{replayArchive&&<div className="archive-replay-transport">{replayControls}</div>}
         <div className="terminal-replay">
@@ -993,7 +1116,10 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
             {!savedSource&&resumeReplay}
             {!savedSource&&resumeFeedback}
             {replayBusy==='quick'&&<span role="status">Loading bar replay…</span>}
-            {replayError?.kind==='quick'&&<span role="alert">{replayError.message}</span>}
+            {replayError?.kind==='quick'&&<span role="alert">{replayError.message}
+              {replayError.recovery&&<> Candles arrived out of order. <button disabled={!canFreeze||!!replayBusy}
+                onClick={()=>void loadReplay('archive',undefined,replayError.recovery)}>Freeze this range</button></>}
+            </span>}
           </div>)}
           <div className="terminal-footer-info">{zone} · {visibleCandles.length} bars · {(replayData??data)?.price_basis||'unverified'}</div>
         </div>
@@ -1010,12 +1136,15 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
             ['Crosshair',linkCrosshair,setLinkCrosshair],['Time range',linkRange,setLinkRange],['Zoom',linkZoom,setLinkZoom],
             ['Instrument',linkInstrument,setLinkInstrument],['Timeframe',linkTimeframe,setLinkTimeframe],
             ['Replay',linkReplay,setLinkReplay],
-          ] as const).map(([name,value,update])=><label key={name}><input type="checkbox" checked={name==='Replay'?replayLinked:value==='on'}
+          ] as const).map(([name,value,update])=><label key={name}><Input type="checkbox" checked={name==='Replay'?replayLinked:value==='on'}
             disabled={name==='Replay'&&replayActive} onChange={event=>update(event.target.checked?'on':'off')}/>{name}</label>)}</div>
         </details>}
         {!replayArchive&&range?.coverage_selection&&<p>Coverage chart feed · {range.coverage_selection.feed_id}</p>}
-        {savedSource&&!replayArchive&&<SavedRange range={range} onChange={next=>setRange(next && next.start===range?.start && next.end===range?.end ? range : next)}
-          onFreeze={()=>void loadReplay('archive')} freezeBusy={Boolean(replayBusy)} onEdit={invalidateReplayLoad}/>}
+        {savedSource&&restoredBounds&&<span role="status">Restored replay · {restoredRequest.start!=null&&restoredRequest.end!=null
+          ? [new Date(restoredRequest.start*1000).toISOString(),new Date(restoredRequest.end*1000).toISOString()].join(' – ')+(restoredRequest.range_domain?' UTC':' (native labels)')
+          :'recent archive'}</span>}
+        {savedSource&&!replayArchive&&!restoredBounds&&<SavedRange key={JSON.stringify([range?.start,range?.end,restoreSequence])} range={range} onDirty={setDraftDirty} onChange={next=>setRange(next && {...(next.start===range?.start && next.end===range?.end ? range : next),...next,range_domain:"UTC"})}
+          onFreeze={()=>void loadReplay('archive')} freezeBusy={!canFreeze||Boolean(replayBusy)} onEdit={()=>{captureSequence.current++;invalidateReplayLoad()}}/>}
         {!replayActive&&savedSource&&(resumeReplay||replayBusy==='archive'||replayBusy==='resume'||
           replayError?.kind==='archive'||replayError?.kind==='resume')&&<div className="research-controls archive-replay-status">
           {resumeReplay}
@@ -1027,36 +1156,50 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
           {data.coverage.gaps.length} UTC coverage gaps · {data.coverage.duplicate_bars} duplicate bars · {data.coverage.truncated?'Showing latest 600 candles':'Requested range loaded'}
         </div>}
         </section>
-        <TerminalSurface title="Indicators & layers" active={surface==='layers'} close={closeSurface} inline>
-          {surface==='layers'&&<section><label>Find a layer<input type="search" value={indicator.search} onChange={e=>indicator.searchLayers(e.target.value)}/></label>
-            {activeBook?.items.filter(d=>(d.label+' '+d.kind+' drawing').toLowerCase().includes(indicator.search.toLowerCase())).map(d=><button key={d.id}
-              onClick={()=>{activeBook.setSelected(d.id);inspectSection('terminal-drawings');}}>{d.label||d.kind} · {drawingDestination}</button>)}
-            {'evidence provenance'.includes(indicator.search.toLowerCase())&&<button onClick={()=>setSurface('inspector')}>Inspect candle evidence</button>}</section>}
-          <h2>Indicator Library</h2>{indicator.controls??<p>Load supported candles to inspect indicators.</p>}
+        </DockPanel>
+        <DockPanel id="indicators" expanded={surface==='layers'}><TerminalSurface title="Indicators & layers" active={surface==='layers'} close={closeSurface} inline>
+          {surface==='layers'&&<section className="layer-search-row"><label htmlFor="layer-search">Find a layer</label>
+            <div className="layer-search-actions"><SearchInput id="layer-search" placeholder="Search layers…" value={indicator.search} onValueChange={indicator.searchLayers}/>
+              {'evidence provenance'.includes(indicator.search.toLowerCase())&&<button onClick={()=>setSurface('inspector')}>Inspect candle evidence</button>}
+            </div>
+            <div className="layer-search-results">
+              {activeBook?.items.filter(d=>(d.label+' '+d.kind+' drawing').toLowerCase().includes(indicator.search.toLowerCase())).map(d=><button key={d.id}
+                onClick={()=>{activeBook.setSelected(d.id);inspectSection('terminal-drawings');}}>{d.label||d.kind} · {drawingDestination}</button>)}
+            </div></section>}
+          {indicator.controls??<p>Load supported candles to inspect indicators.</p>}
         </TerminalSurface>
-        <TerminalSurface title="Session settings" active={surface==='sessions'} close={closeSurface} inline>
-        <h2>Sessions · Asia/Kolkata</h2>
+        </DockPanel>
+        <DockPanel id="sessions" title="Sessions · Asia/Kolkata" expanded={surface==='sessions'}><TerminalSurface title="Session settings" active={surface==='sessions'} close={closeSurface} inline>
         {last&&<div className="session-strip" aria-label="Session hours at chart time" ref={setStrip}/>}
-        {last&&<SessionIntelligence rows={indicatorCandles} step={frameMinutes[timeframe]*60}
-          cutoff={cutoff??Math.min(Date.now()/1000,(indicatorCandles.at(-1)?.time??last.time)+frameMinutes[timeframe]*60)} digits={digits} onZone={updateZone} strip={strip} indicatorWindows={indicator.sessionWindows}/>}
+        {last&&<SessionIntelligence rows={sessionRows} step={frameMinutes[timeframe]*60}
+          cutoff={cutoff??Math.min(Date.now()/1000,(sessionRows.at(-1)?.time??Date.now()/1000)+frameMinutes[timeframe]*60)} digits={digits} onZone={drawSessionZone} strip={strip} indicatorWindows={indicator.sessionWindows}/>}
         </TerminalSurface>
-      </section>
-      <WorkspaceSplitter />
-      <TerminalSurface title="Inspector" active={surface==='inspector'} close={closeSurface} inline>
+      </DockPanel>
+      <DockPanel id="inspector" expanded={surface==='inspector'}><TerminalSurface title="Inspector" active={surface==='inspector'} close={closeSurface} inline>
         <aside className="terminal-dock" aria-label="Chart workspace inspector">
-          <nav aria-label="Inspector views">{['Evidence','Watchlist',...(activeBook?['Drawings']:[]),...(!replayActive&&source==='MT5'?['Depth']:[]),'Provenance','Journal'].map(name=><button key={name} className={name==='Drawings'?'drawing-inspector-tab':undefined}
-            onClick={()=>inspectSection('terminal-'+name.toLowerCase())}>{name}</button>)}</nav>
-          {!replayActive&&source==='MT5'&&<section id="terminal-depth" tabIndex={-1}>
-            <MarketDepth symbol={symbol}/>
+          <nav aria-label="Inspector views">{['Evidence',...(activeBook?['Drawings']:[]),...(!replayActive&&source==='MT5'?['Depth']:[]),'Provenance','Journal'].map(name=><button key={name} className={name==='Drawings'?'drawing-inspector-tab':undefined}
+            aria-controls={'terminal-'+name.toLowerCase()} onClick={()=>inspectSection('terminal-'+name.toLowerCase())}>{name}</button>)}</nav>
+          {!replayActive&&source==='MT5'&&<section id="terminal-depth" tabIndex={-1} aria-label="Depth">
+            <InspectorSettingsRow label="Depth" icon={<Activity size={15}/>} value={symbol} keepMounted={false}>
+              <MarketDepth symbol={symbol}/>
+            </InspectorSettingsRow>
           </section>}
           {activeBook&&<section id="terminal-drawings" className="terminal-drawing-tools" aria-label="Drawings" tabIndex={-1}>
-            <DrawingToolbox key={drawingView} book={activeBook} destination={drawingDestination} onPlacement={placeFromToolbox}/>
+            <DrawingToolbox key={drawingView} book={activeBook} destination={drawingDestination} onPlacement={placeFromToolbox}
+              onFocus={drawing=>{
+                if(!link.focusDrawing(drawingView,drawing))return false;
+                setArmedTool(undefined);
+                activeBook.setEdit(undefined);
+                if(surface==='inspector')closeSurface();
+                return true;
+              }}/>
           </section>}
-          <section id="terminal-evidence" tabIndex={-1}><h2>Evidence</h2>
+          <section id="terminal-evidence" tabIndex={-1} aria-label="Evidence">
+          <InspectorSettingsRow label="Evidence" icon={<FileText size={15}/>} value={compare||undefined}>
           {replayActive&&<div className="evidence-bookmark-bar"><button type="button" className="small-tool" onClick={bookmarkEvidence}>Bookmark candle (E)</button>{bookmarkStatus&&<small role="status">{bookmarkStatus}</small>}</div>}
           {!replayActive&&bookmarkStatus&&<small role="status">{bookmarkStatus}</small>}
-          {evidenceBookmarks.length>0&&<details className="data-trust"><summary>Evidence bookmarks ({evidenceBookmarks.length})</summary>{evidenceBookmarks.map(item=><div key={item.id} className="evidence-bookmark-row"><span><strong>{item.instrument} {item.candle_timeframe}</strong> · {replayPaneName(item.view)} · {terminalClock(item.time*1000)}</span><button type="button" className="small-tool" onClick={()=>{setSource(item.source as ChartSource);setSymbol(item.symbol as SymbolName);setTimeframe(item.timeframe as Timeframe);restoreRequest.current=item;setRestoreSequence(value=>value+1);}}>Open</button></div>)}</details>}
-          {cutoff!=null&&<p className="cutoff-readout">Replay cutoff <time dateTime={new Date(cutoff*1000).toISOString()}>{terminalClock(cutoff*1000)} · {zone}</time></p>}
+          {evidenceBookmarks.length>0&&<details className="data-trust"><summary>Evidence bookmarks ({evidenceBookmarks.length})</summary>{evidenceBookmarks.map(item=><div key={item.id} className="evidence-bookmark-row"><span><strong>{item.instrument} {item.candle_timeframe}</strong> · {replayPaneName(item.view)} · {item.source!=='MT5'&&item.source!=='MT5_SAVED'?terminalClock(item.time*1000):item.utc_time!=null?terminalClock(item.utc_time*1000):replayTime({time:item.time},item.time,true)}</span><button type="button" className="small-tool" onClick={()=>{setSource(item.source as ChartSource);setSymbol(item.symbol as SymbolName);setTimeframe(item.timeframe as Timeframe);restoreRequest.current=item;setRestoreSequence(value=>value+1);}}>Open</button></div>)}</details>}
+          {cutoff!=null&&<p className="cutoff-readout">Replay cutoff <time dateTime={decisionCutoff==null?undefined:new Date(decisionCutoff*1000).toISOString()}>{cutoffLabel}</time></p>}
         {inspectedPane&&<ReplayCandleInspector panes={archivePanes} pane={inspectedPane} candles={inspectionCandles}
           selectedTime={inspectedTime} precision={precisionFor(inspectedPane.data.symbol)} onView={selectInspectionPane}
           onCandle={time=>setReplaySelection({view:inspectedPane.view,time})}/>}
@@ -1073,34 +1216,48 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
               {result.coverage&&<p>{result.coverage.confirmation_status} · {result.coverage.status}</p>}
             </section>)}
           </details>}
-          <div className="indicator-controls comparison-controls"><label>SMT comparison
+          <div className="indicator-controls comparison-controls smt-evidence-form">
+          <div className="smt-pair-controls"><label>SMT comparison
           <Select label="SMT comparison" value={compare||'none'} options={['none',...options.filter(item=>item!==symbol)]} onChange={setComparisonSymbol}/>
-          </label>{compare&&<label><input className="smt-toggle" type="checkbox" checked={showSmt==='on'}
-            onChange={event=>setShowSmt(event.target.checked?'on':'off')}/> Mark SMT</label>}
+          </label>{compare&&<label><Input className="smt-toggle" type="checkbox" checked={showSmt==='on'}
+            onChange={event=>setShowSmt(event.target.checked?'on':'off')}/> Mark SMT</label>}</div>
           {compare&&showSmt==='on'&&<details><summary>SMT rules</summary><div className="smt-rules">
-            {ruleInputs.map(([label,value,setValue,min,max,step])=><label key={label}>{label}
-              <input type="number" value={value} disabled={Boolean(pinnedRules)} min={min} max={max} step={step} onChange={event=>setValue(event.target.value)}/>
-            </label>)}
+            <div className="smt-relationship-setting">
+              <label>Comparison mode
+                <Select label="SMT comparison mode" value={rules.relationship?comparisonLabels[rules.relationship]:'Auto'}
+                  options={['Auto','Positive','Inverse']} onChange={changeComparisonMode} disabled={Boolean(pinnedRules)&&!canOverrideComparison}/>
+              </label>
+              {canOverrideComparison&&<small>Changes apply to this replay view. Saved mode is {savedMode}.</small>}
+              <small role="status">{smt.relationship
+                ? <><strong>{rules.relationship?'Using':'Auto selected'} {comparisonLabels[smt.relationship.effective]}.</strong>{' '}
+                    {rules.relationship&&`Auto selects ${comparisonLabels[smt.relationship.automatic]}. `}{smt.relationship.reason}</>
+                : smt.pending?'Checking comparison mode…':'Waiting for comparison data.'}</small>
+            </div>
+            <div className="smt-rule-inputs">{ruleInputs.map(([label,value,setValue,min,max,step])=><label key={label}>{label}
+              <Input type="number" value={value} disabled={Boolean(pinnedRules)} min={min} max={max} step={step} onChange={event=>setValue(event.target.value)}/>
+            </label>)}</div>
             {replayActive&&!pinnedRules&&<small>Legacy replay · workspace rules are shown because this session did not record SMT settings.</small>}
             {!validRules&&<small role="status">Enter values within the displayed limits.</small>}
           </div></details>}
-          {compare&&showSmt==='on'&&<button type="button" className="small-tool"
-            disabled={!validRules||busy||replayActive} onClick={refreshCandles}
-            title={replayActive?'Exit replay to refresh market data':undefined}>
-            <RefreshCw size={15}/> Refresh SMT data
-          </button>}
           <SmtMonitor watch={source==='MT5'&&compare&&validRules&&!replayActive
             ? {primary_symbol:symbol,comparison_symbol:compare,timeframe,...rules} : undefined}
             strict={compare&&validRules&&(source==='MT5_SAVED'||source==='DUKASCOPY_SAVED')
               ? {primary:replayActive||!busy&&indicatorScope===loadedIndicatorScope ? firstFeed : undefined,
                 comparison:replayActive&&!replaySession?.views.comparison ? undefined : secondFeed,
-                timeframe,cutoff:indicatorCutoff,rules,unavailable:strictSmtLimit} : undefined}/>
+                timeframe,cutoff:strictSmtCutoff,rules,unavailable:strictSmtLimit} : undefined}/>
+          <div className="smt-data-status">
+          {compare&&showSmt==='on'&&<button type="button" className="small-tool"
+            disabled={!validRules||busy||replayActive} onClick={refreshCandles}
+            title={replayActive?'Exit replay to refresh market data':undefined}>
+            <RefreshCw size={15}/> Refresh SMT data
+          </button>}
           <small role="status">{legacySmtLimit || smt.error || comparison.error || smtCoverageNotice(smt.coverage) || (smt.authority==='VERIFIED_MT5_CAPTURE'?'SMT · verified MT5 candles':smt.authority==='VERIFIED_SAVED_DATASET'?'SMT · verified archive evidence':smt.authority==='CLIENT_SUPPLIED_UNVERIFIED'?'SMT preview · unverified candle input':undefined) || (missingSmtFeed ? 'SMT requires an identified feed and price basis for both instruments' : compare ? busy ? 'Refreshing chart data…' : smt.pending ? 'Recalculating SMT…' : comparison.candles?.length ? `${compare} · closed candles` : 'Waiting for comparison candles' : 'Compare instruments on the same chart')}</small>
           {missingPeer?<small role="status">Missing peer candle · {compare} · {new Date(missingPeer.time*1000).toISOString()}</small>:
             smt.events&&!smtCoverageNotice(smt.coverage)&&<small role="status">{smt.events.length?
               `${smt.events.length} SMT divergence${smt.events.length===1?'':'s'} in paired candles`:
               'No SMT divergence in the paired candles at this cutoff'}</small>}
-          {!replayActive&&smt.alert?.confirmed_at&&<strong role="status">{(smt.pending || smt.error || smtCoverageNotice(smt.coverage)) ? 'Saved SMT_CONFIRMED' : 'SMT_CONFIRMED'} · {smt.alert.direction} · {symbol} / {compare} · {new Date(smt.alert.confirmed_at*1000).toISOString()}</strong>}
+          </div>
+          {!replayActive&&smt.alert?.confirmed_at&&<strong role="status">{(smt.pending || smt.error || smtCoverageNotice(smt.coverage)) ? 'Saved SMT_CONFIRMED' : 'SMT_CONFIRMED'} · {smt.alert.direction} · {symbol} / {compare} · {smtTime(smt.alert,smt.alert.confirmed_at)}</strong>}
           {!replayActive&&smt.alert?.event_key&&onSignal&&<button className="small-tool" onClick={()=>void onSignal({
             event_key:smt.alert!.event_key!,status:'SMT_CONFIRMED'
           }).catch(reason=>setPollError(reason.message))}>Inspect alert evidence</button>}
@@ -1111,13 +1268,10 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
             linkedViews={replayLinked ? chartViewCount : 1}/>}
         {savedSource&&cutoff!=null&&firstFeed&&(!compare||secondFeed)&&
           <FrozenSmtReceipt cutoff={cutoff} timeframe={timeframe} primary={firstFeed} comparison={compare?secondFeed:undefined}/>}
+          </InspectorSettingsRow>
           </section>
-          <section id="terminal-watchlist" tabIndex={-1}>      <aside className="market-watchlist"><div className="watch-head"><div><span className="eyebrow">INSTRUMENTS</span><h3>Watchlist</h3></div><ListFilter size={17}/></div><div className="watch-columns"><span>PAIR</span><span>{replayActive?'CLOSE':isBinance?'LAST':'BID'}</span></div>{isBinance&&<div className='watch-row current'><strong>BTCUSDT</strong><span>{last?.close.toFixed(2)??'—'}</span></div>}{(isBinance?[]:watchSymbols).map(w=><button key={w} className={'watch-row '+((source==='MT5'?symbol===w||symbol.toUpperCase().includes(w):symbol===w)?'current':'')} onClick={()=>source==='MT5'?setBrokerSymbol(instruments.find(item=>item.name.toUpperCase().includes(w))?.name ?? w):setSymbol(w)}><span className="watch-symbol"><strong>{w}</strong><small>{w==='XAUUSD'?'Spot gold':w.slice(0,3)+' / '+w.slice(3)}</small></span>{watchTrend(w)}<span className="watch-price">{(replayActive?(w===symbol?visibleCandles.at(-1)?.close:w===compare?comparison.candles?.at(-1)?.close:undefined):quotes[w])?.toFixed(precisionFor(w))??'—'}</span></button>)}
-        <div className="watch-detail"><span className="eyebrow">ACTIVE WORKSPACE</span><div><span>Feed</span><strong>{source}</strong></div><div><span>Instrument</span><strong>{symbol}</strong></div><div><span>Session clock</span><strong>{zone}</strong></div><p>{source==='DEMO'?'All displayed demo quotes are synthetic and are not suitable for market decisions.':'Broker/data availability is not guaranteed. Confirm quote freshness before use.'}</p></div>
-        <div className="watch-shortcuts"><strong>Keyboard</strong>{TERMINAL_SHORTCUT_GUIDE.map(([binding,action])=><span key={binding}>{binding} <em>{action}</em></span>)}</div>
-      </aside>
-          </section>
-          <section id="terminal-provenance" tabIndex={-1}><h2>Provenance</h2>
+          <section id="terminal-provenance" tabIndex={-1} aria-label="Provenance">
+          <InspectorSettingsRow label="Provenance" icon={<Database size={15}/>} value={source}>
             <p>Candle evidence · {source}. Executable bid/ask quote coverage is available in Data Library.</p>
         {replayArchive&&replaySession&&cutoff!=null&&symbol==='EURUSD'&&timeframe==='M1'&&<LondonSetup session={replaySession.id} cutoff={cutoff} cutoffs={replaySession.market.replay_cutoffs??[]}
           decide={(open,at,note,side,eligible)=>{
@@ -1135,17 +1289,25 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
             symbol={inspectedPane?.data.symbol??symbol} timeframe={inspectedPane?.data.timeframe??timeframe}
             error={replayActive?undefined:error||pollError}/>
         </div>
+          </InspectorSettingsRow>
           </section>
-          <section id="terminal-journal" tabIndex={-1}><h2>Journal</h2>
-            {journalVisible?<ChartJournal revision={journalRevision} onReturn={location=>{closeSurface();onJournalReturn?.(location);}}/>:<button onClick={()=>setJournalVisible(true)}>Show chart decisions</button>}
+          <section id="terminal-journal" tabIndex={-1} aria-label="Journal">
+            <InspectorSettingsRow label="Journal" icon={<BookOpen size={15}/>} keepMounted={false}>
+              <ChartJournal revision={journalRevision} onReturn={location=>{
+                const journal=document.querySelector<HTMLDetailsElement>('#terminal-journal .inspector-settings');
+                if(journal)journal.open=false;
+                closeSurface();onJournalReturn?.(location);
+              }}/>
+            </InspectorSettingsRow>
           </section>
         </aside>
       </TerminalSurface>
+      </DockPanel></PanelDeck>
       <TerminalSurface title="Record decision" active={surface==='decision'} close={closeSurface}>
         <p>{decisionSymbol} · {decisionFrame}{openTime!==undefined&&' · Candle '+terminalClock(openTime*1000)+' '+zone}</p>
-        {cutoff!=null&&<p>Decision cutoff · {terminalClock(cutoff*1000)} {zone}</p>}
+        {cutoff!=null&&<p>Decision cutoff · {cutoffLabel}</p>}
         {playbook&&<p>{playbook.note}</p>}{visibleOrigin&&<p>Originating scan revision · {visibleOrigin.signal_reference.event_key} · {visibleOrigin.signal_reference.status}</p>}
-        {!chartCapture&&<button disabled={!canSaveCapture||!visibleCandles.length||currentCapture?.saving} onClick={()=>captureButton.current?.click()}>Attach chart capture</button>}
+        {!chartCapture&&<button disabled={unverifiedDecision||!canSaveCapture||!visibleCandles.length||currentCapture?.saving} onClick={()=>captureButton.current?.click()}>Attach chart capture</button>}
         {surface==='decision'&&currentCapture?.status&&<p role="status">{currentCapture.status}</p>}
         {surface==='decision'&&decisionActions}
         {chartCapture&&<ChartPassEditor key={chartCapture} snapshot={chartCapture} symbol={decisionSymbol} initialReason={playbook?.note} reference={visibleOrigin?.signal_reference}
@@ -1262,12 +1424,14 @@ function Planner({refresh,incoming,onConsume,onReview,initialLocation,onLesson,o
   </section></div>}
   {closeId&&<div className="modal-shade" onMouseDown={()=>setCloseId('')}><div className="small-modal" role="dialog" aria-label="Record outcome" onMouseDown={e=>e.stopPropagation()}><div className="modal-top"><h2>Record outcome</h2><button className="icon-btn" aria-label="Close record outcome" onClick={()=>setCloseId('')}><X/></button></div><p className="muted">Manual journal result; this is not broker-reconciled execution accounting.</p><TextField label="Realized P&L (USD)" value={outcome.pnl} onChange={v=>setOutcome(s=>({...s,pnl:v}))}/><TextField label="Result in R" value={outcome.r} onChange={v=>setOutcome(s=>({...s,r:v}))}/><TextArea label="Review notes" value={outcome.notes} onChange={v=>setOutcome(s=>({...s,notes:v}))}/><button className="btn btn-primary full" disabled={busy} onClick={()=>void finalize()}>Save immutable outcome</button></div></div>}
   {formOpen&&<div className="drawer-overlay" onMouseDown={()=>setFormOpen(false)}><div className="drawer" role="dialog" aria-label="Trade plan builder" onMouseDown={e=>e.stopPropagation()}><div className="drawer-heading"><div><span className="eyebrow">PLAN BUILDER / V1</span><h2>{revision?`Revise ${revision.id} · from v${revision.version}`:'New trade hypothesis'}</h2><p>Complete each evidence field to create an auditable plan.</p></div><button className="icon-btn" aria-label="Close trade plan builder" onClick={()=>setFormOpen(false)}><X size={20}/></button></div><div className="drawer-body">
-    <div className="research-controls"><label><input type="checkbox" checked={guided}
+    <div className="research-controls"><label><Input type="checkbox" checked={guided}
       onChange={event=>setGuided(event.target.checked)}/> Guided planner</label>
       {guided&&['Context and evidence','Levels and risk'].map((label,index)=><button className="small-tool" key={label}
         aria-pressed={step===index} onClick={()=>setStep(index)}>{label}</button>)}</div>
+    {plan.knowledge_cutoff_utc&&<p>Decision cutoff · <time dateTime={plan.knowledge_cutoff_utc}>{plan.knowledge_cutoff_utc}</time></p>}
+    {plan.strategy_reference&&<StrategyDraftSource reference={plan.strategy_reference}/>}
     <section hidden={guided&&step!==0}>
-    <div className="form-subtitle">Market parameters</div><div className="form-grid three"><label className="field"><span>Instrument</span><Select value={plan.symbol} onChange={v=>modify('symbol',v as SymbolName)} options={['EURUSD','GBPUSD','USDJPY','XAUUSD']}/></label><label className="field"><span>Direction</span><Select value={plan.direction} onChange={v=>modify('direction',v as 'BUY'|'SELL')} options={['BUY','SELL']}/></label><label className="field"><span>Timeframe</span><Select value={plan.timeframe} onChange={v=>modify('timeframe',v as Timeframe)} options={['M1','M3','M5','M15','M30','H1','H4','D1']}/></label></div>
+    <div className="form-subtitle">Market parameters</div><div className="form-grid three"><label className="field"><span>Instrument</span><Select value={plan.symbol} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('symbol',v as SymbolName)} options={plan.strategy_reference?[plan.symbol]:['EURUSD','GBPUSD','USDJPY','XAUUSD']}/></label><label className="field"><span>Direction</span><Select value={plan.direction} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('direction',v as 'BUY'|'SELL')} options={['BUY','SELL']}/></label><label className="field"><span>Timeframe</span><Select value={plan.timeframe} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('timeframe',v as Timeframe)} options={['M1','M3','M5','M15','M30','H1','H4','D1']}/></label></div>
     <div className="form-grid"><TextField label="Strategy / model" value={plan.strategy} onChange={v=>modify('strategy',v)}/><label className="field"><span>Session</span><Select value={plan.session} onChange={v=>modify('session',v as Plan['session'])} options={['ASIA','LONDON','NEW_YORK','OTHER']}/></label></div>
     {plan.snapshot_id&&<p><a href={`/research/api/chart-snapshots/${plan.snapshot_id}/image`} target="_blank" rel="noreferrer">Open linked chart capture</a>
       <button className="text-button" onClick={()=>modify('snapshot_id',undefined)}>Remove chart capture</button></p>}
@@ -1326,8 +1490,8 @@ function AIPage({refresh,initialTrade}:{refresh:()=>void;initialTrade:string}){
  return <><PageHeading eyebrow="INTELLIGENCE / FRONTIER AI" title="AI Review Center" subtitle="Export complete evidence. Challenge your thesis in your preferred frontier chat AI. Bring the review back." action={<Badge tone="blue"><CloudOff size={13}/> NO API REQUIRED</Badge>}/>
   <div className="ai-feature"><div className="ai-feature-icon"><BrainCircuit size={28}/></div><div><span className="eyebrow">HUMAN-IN-THE-LOOP INTELLIGENCE</span><h2>Evidence goes out. Critical thinking comes back.</h2><p>Versioned Markdown and JSON packages preserve your plan, rationale, risk calculations and review cutoff.</p></div><div className="ai-feature-path"><span>01 EXPORT</span><ArrowRight size={15}/><span>02 REVIEW</span><ArrowRight size={15}/><span>03 IMPORT</span></div></div>
   {error&&<Notice tone="red">{error}</Notice>}{result&&<Success>{result}</Success>}
-  <div className="two-column"><Card><SectionTitle eyebrow="STEP 01" title="Generate review package"/><p className="muted">Open plans without paper fills are eligible. Each export freezes the selected version.</p><label className="field"><span>Trade decision</span><div className="select-wrap"><select value={chosen} onChange={e=>setChosen(e.target.value)}><option value="">{trades.length?'Select trade plan':'No eligible trade plans'}</option>{trades.map(t=><option key={t.id} value={t.id}>{t.id} · {t.symbol} {t.direction} · v{t.version}</option>)}</select></div></label><div className="export-checks"><div><CheckCircle2 size={17}/> Immutable plan snapshot</div><div><CheckCircle2 size={17}/> Local risk calculation</div><div><CheckCircle2 size={17}/> Cutoff-filtered event timeline</div><div><CheckCircle2 size={17}/> Versioned response template</div></div><button className="btn btn-primary full" disabled={!selectedTrade||busy} onClick={()=>void exportPackage()}><Download size={17}/> Generate & Download ZIP</button><Notice tone="blue">Current exports include local plans and risk evidence. Historical analogs are not invented or automatically attached.</Notice></Card>
-  <Card><SectionTitle eyebrow="STEP 02 + 03" title="Import frontier AI review"/><p className="muted">Upload the package manually to a chat AI. Paste its structured JSON response here.</p><label className="field"><span>AI response (JSON)</span><textarea className="json-area" value={input} onChange={e=>setInput(e.target.value)} placeholder={'{\n  "package_id": "PKG-...",\n  "assessment": "INSUFFICIENT_DATA",\n  "findings": []\n}'} rows={10}/></label><div className="split-buttons"><button className="btn btn-outline" disabled={!packages.length} onClick={()=>example()}>Load example template</button><button className="btn btn-primary" disabled={!input.trim()||busy} onClick={()=>void importResponse()}><Upload size={16}/> Validate & Import</button></div><small className="muted">The importer checks IDs, schema and evidence references, but cannot independently verify free-text claims.</small></Card></div>
+  <div className="two-column"><Card><SectionTitle eyebrow="STEP 01" title="Generate review package"/><p className="muted">Open plans without paper fills are eligible. Each export freezes the selected version.</p><label className="field"><span>Trade decision</span><div className="select-wrap"><SelectControl value={chosen} onChange={e=>setChosen(e.target.value)}><option value="">{trades.length?'Select trade plan':'No eligible trade plans'}</option>{trades.map(t=><option key={t.id} value={t.id}>{t.id} · {t.symbol} {t.direction} · v{t.version}</option>)}</SelectControl></div></label><div className="export-checks"><div><CheckCircle2 size={17}/> Immutable plan snapshot</div><div><CheckCircle2 size={17}/> Local risk calculation</div><div><CheckCircle2 size={17}/> Cutoff-filtered event timeline</div><div><CheckCircle2 size={17}/> Versioned response template</div></div><button className="btn btn-primary full" disabled={!selectedTrade||busy} onClick={()=>void exportPackage()}><Download size={17}/> Generate & Download ZIP</button><Notice tone="blue">Current exports include local plans and risk evidence. Historical analogs are not invented or automatically attached.</Notice></Card>
+  <Card><SectionTitle eyebrow="STEP 02 + 03" title="Import frontier AI review"/><p className="muted">Upload the package manually to a chat AI. Paste its structured JSON response here.</p><label className="field"><span>AI response (JSON)</span><Textarea className="json-area" value={input} onChange={e=>setInput(e.target.value)} placeholder={'{\n  "package_id": "PKG-...",\n  "assessment": "INSUFFICIENT_DATA",\n  "findings": []\n}'} rows={10}/></label><div className="split-buttons"><button className="btn btn-outline" disabled={!packages.length} onClick={()=>example()}>Load example template</button><button className="btn btn-primary" disabled={!input.trim()||busy} onClick={()=>void importResponse()}><Upload size={16}/> Validate & Import</button></div><small className="muted">The importer checks IDs, schema and evidence references, but cannot independently verify free-text claims.</small></Card></div>
   <Card><SectionTitle eyebrow="HISTORY" title="Review packages"/><div className="table-scroll"><table><thead><tr><th>PACKAGE</th><th>TRADE DECISION</th><th>PLAN</th><th>CREATED</th><th>ACTION</th></tr></thead><tbody>{packages.map(p=><tr key={p.id}><td className="mono">{p.id}</td><td className="mono">{p.trade_id}</td><td>v{p.plan_version}</td><td>{formatDate(p.created_at)}</td><td><a className="text-button" href={`/research/api/ai/packages/${p.id}/download`} target="_blank" rel="noreferrer"><Download size={14}/> Download</a></td></tr>)}</tbody></table>{!packages.length&&<Empty icon={<FolderOpen/>} title="No exported packages" body="Export your first trade plan to begin a versioned AI review thread."/>}</div></Card>
   {reviews.length>0&&<Card><SectionTitle eyebrow="REVIEW RESULTS" title="Imported assessments"/><div className="review-list">{reviews.map(r=><div className="review-item" key={r.id}><div><strong>{r.assessment}</strong><small>{r.id} · {formatDate(r.created_at)}</small></div><Badge tone="amber">CONTENT UNVERIFIED</Badge>{r.original_integrity==='DUPLICATE_JSON_KEY'&&<><strong>Ambiguous original · duplicate JSON key {r.duplicate_key}</strong><button className="small-tool" onClick={async()=>{if(r.recorded_package){try{const p=await api.get<{template:object}>('/ai/packages/'+r.package_id+'/recorded');setInput(JSON.stringify({...p.template,corrects_review_id:r.id},null,2))}catch(e){setError(String(e))}}else{const p=packages.find(p=>p.id===r.package_id);if(p)example(p,r.id)}}}>Prepare linked correction</button></>}{r.corrects_review_id&&<small>Corrects original {r.corrects_review_id}</small>}{!!r.recorded_package&&<a className="text-button" href={`/research/api/ai/packages/${r.package_id}/recorded`} target="_blank" rel="noreferrer">Frozen replay evidence</a>}{r.has_original&&<a className="text-button" href={`/research/api/ai/reviews/${encodeURIComponent(r.id)}/original`}><Download size={14}/> Original JSON</a>}</div>)}</div></Card>}
  </>
@@ -1375,21 +1539,21 @@ function StrategyLab(){
  }
  const comparisonRun=runs.find(item=>item.id===compareRun);
  const currentRun=runs.find(item=>item.id===savedRun?.id);
- return <><PageHeading eyebrow="QUANT RESEARCH / LAB" title="Strategy laboratory" subtitle="Reproducible testing without look-ahead or misleading certainty."/><Notice tone="amber">This laboratory tests one breakout rule. Bid/ask replay supports slippage and commission. OHLC simulation excludes execution costs.</Notice><div className="two-column lab-layout"><Card><SectionTitle eyebrow="SIMULATION SETUP" title="Research parameters"/><label className="field"><span>Instrument</span><Select value={symbol} onChange={v=>setSymbol(v as SymbolName)} options={['EURUSD','GBPUSD','USDJPY','XAUUSD']}/></label><label className="field"><span>Timeframe</span><Select value={timeframe} onChange={v=>setTimeframe(v as Timeframe)} options={['M1','M3','M5','M15','M30','H1','H4','D1']}/></label><label className="field"><span>Data source</span><Select value={source} onChange={v=>setSource(v as SourceName)} options={['DEMO','MT5','MT5_SAVED','DUKASCOPY_SAVED']}/></label>{source.endsWith('_SAVED')&&<SavedRange range={range} onChange={setRange}/>}{saved&&<label className="field"><span>Execution data</span><div className="select-wrap"><select value={tick?.id??""} onChange={event=>setTickId(event.target.value)}>
+ return <><PageHeading eyebrow="QUANT RESEARCH / LAB" title="Strategy laboratory" subtitle="Reproducible testing without look-ahead or misleading certainty."/><Notice tone="amber">This laboratory tests one breakout rule. Bid/ask replay supports slippage and commission. OHLC simulation excludes execution costs.</Notice><div className="two-column lab-layout"><Card><SectionTitle eyebrow="SIMULATION SETUP" title="Research parameters"/><label className="field"><span>Instrument</span><Select value={symbol} onChange={v=>setSymbol(v as SymbolName)} options={['EURUSD','GBPUSD','USDJPY','XAUUSD']}/></label><label className="field"><span>Timeframe</span><Select value={timeframe} onChange={v=>setTimeframe(v as Timeframe)} options={['M1','M3','M5','M15','M30','H1','H4','D1']}/></label><label className="field"><span>Data source</span><Select value={source} onChange={v=>setSource(v as SourceName)} options={['DEMO','MT5','MT5_SAVED','DUKASCOPY_SAVED']}/></label>{source.endsWith('_SAVED')&&<SavedRange range={range} onChange={setRange}/>}{saved&&<label className="field"><span>Execution data</span><div className="select-wrap"><SelectControl value={tick?.id??""} onChange={event=>setTickId(event.target.value)}>
     <option value="">OHLC candles</option><option value="archive-range">Bid/ask ticks across saved range</option>{choices.map(dataset=><option key={dataset.id} value={dataset.id}>Bid/ask ticks · {dataset.rows_count.toLocaleString()} · {dataset.id.slice(0,8)}</option>)}
-  </select></div></label>}
-  {tick&&<div className="two-column"><label className="field"><span>Slippage per side (bps)</span><input type="number" min="0" max="100" step="any" value={slippage} onChange={event=>setSlippage(event.target.value)}/></label><label className="field"><span>Commission per side (bps)</span><input type="number" min="0" max="100" step="any" value={commission} onChange={event=>setCommission(event.target.value)}/></label><label className="field"><span>Maximum quote gap (seconds)</span><input type="number" min="1" max="60" step="1" value={maxGap} onChange={event=>setMaxGap(event.target.value)}/></label></div>}
+  </SelectControl></div></label>}
+  {tick&&<div className="two-column"><label className="field"><span>Slippage per side (bps)</span><Input type="number" min="0" max="100" step="any" value={slippage} onChange={event=>setSlippage(event.target.value)}/></label><label className="field"><span>Commission per side (bps)</span><Input type="number" min="0" max="100" step="any" value={commission} onChange={event=>setCommission(event.target.value)}/></label><label className="field"><span>Maximum quote gap (seconds)</span><Input type="number" min="1" max="60" step="1" value={maxGap} onChange={event=>setMaxGap(event.target.value)}/></label></div>}
   <div className="lab-model"><strong>Mechanical baseline</strong><p>Previous-bar breakout → enter at next bar open → 2R target → stop at recent extreme → max 12 bars. Ambiguous exits contribute to expectancy bounds.</p></div><button className="btn btn-primary full" disabled={loading||Boolean(tick&&(!validCosts||!validGap))} onClick={()=>void run()}>{loading?<Spinner/>:<Zap size={17}/>} Run historical simulation</button></Card>
  <Card className="lab-results"><SectionTitle eyebrow="RESEARCH OUTPUT" title="Simulation summary"/>{result?<><div className="lab-metrics"><div><span>Eligible signals</span><strong>{result.eligible_signals}</strong></div><div><span>Win rate</span><strong>{result.win_rate==null?'—':result.win_rate+'%'}</strong></div><div><span>Expectancy</span><strong className={result.expectancy_r!=null&&result.expectancy_r>=0?'positive':'negative'}>{result.expectancy_r==null?'—':`${result.expectancy_r} R`}</strong></div><div><span>Ambiguous exits</span><strong>{result.ambiguous_excluded}{result.ambiguous_rate==null?'':` (${result.ambiguous_rate}%)`}</strong></div></div><Badge tone={result.synthetic?'amber':'blue'}>{result.synthetic?'SYNTHETIC · NOT EVIDENCE':'BROKER/DATASET SOURCE'}</Badge><p className="muted small">{result.data_note}</p>{result.unresolved_outcomes?.map(outcome=><Notice key={outcome.signal_time}>Replay stopped at {new Date(outcome.signal_time*1000).toISOString()}. {outcome.reason.toLowerCase().replaceAll('_',' ')}.</Notice>)}{Boolean(result.candle_gaps?.length)&&<Notice>The selected range has candle gaps. Only verified individual trades are shown.</Notice>}{result.ambiguous_excluded>0&&result.expectancy_bounds_r&&<Notice>Expectancy is indeterminate from OHLC. Bounds: {result.expectancy_bounds_r.worst} to {result.expectancy_bounds_r.best} R per signal. Tick replay is required.</Notice>}</>:<Empty icon={<FlaskConical/>} title="No simulation results" body="Choose a dataset and run the mechanical baseline to inspect its limitations."/>}</Card></div>
  {error&&<Notice tone="red">{error}</Notice>}<Card><SectionTitle title="Saved simulation runs"/>
    {archiveError&&<Notice tone="red">{archiveError}</Notice>}
    {runs.length>0?<div className="research-controls">
-     <label>Open saved run<select value={savedRun?.id??''} disabled={loading} onChange={event=>void openRun(event.target.value)}>
+     <label>Open saved run<SelectControl value={savedRun?.id??''} disabled={loading} onChange={event=>void openRun(event.target.value)}>
        <option value="">Choose a run</option>{runs.map(item=><option key={item.id} value={item.id}>{item.symbol} · {item.timeframe} · {item.model} · {formatDate(item.created_at)}</option>)}
-     </select></label>
-     {currentRun&&<label>Compare with<select value={compareRun===currentRun.id?'':compareRun} onChange={event=>setCompareRun(event.target.value)}>
+     </SelectControl></label>
+     {currentRun&&<label>Compare with<SelectControl value={compareRun===currentRun.id?'':compareRun} onChange={event=>setCompareRun(event.target.value)}>
        <option value="">Choose another run</option>{runs.filter(item=>item.id!==currentRun.id).map(item=><option key={item.id} value={item.id}>{item.symbol} · {item.model} · {formatDate(item.created_at)}</option>)}
-     </select></label>}
+     </SelectControl></label>}
    </div>:!archiveError&&<p className="muted">No saved simulations yet.</p>}
    {currentRun&&comparisonRun&&currentRun.id!==comparisonRun.id&&<div className="evidence-pairs">
      {[currentRun,comparisonRun].map(item=><section key={item.id}><h3>{item.symbol} · {item.timeframe} · {item.model}</h3>
@@ -1468,11 +1632,11 @@ function Journal({refresh,incoming,clearLink,openSignal,initialEntry,initialCont
        const values=new Set([...(loaded?.page.choices[k]??[]),...(extras[k]?.items??[])]);
        if(filters[field])values.add(filters[field]);
        const after=extras[k]?extras[k]?.next:page?.choice_after[k];
-       return <span key={k}><label>{filterLabels[k]}<select aria-label={filterLabels[k]} value={filters[field]} onChange={e=>changeFilter(field,e.target.value)}>
-         <option value="">All</option>{[...values].map(v=><option key={v}>{v}</option>)}</select></label>
+       return <span key={k}><label>{filterLabels[k]}<SelectControl aria-label={filterLabels[k]} value={filters[field]} onChange={e=>changeFilter(field,e.target.value)}>
+         <option value="">All</option>{[...values].map(v=><option key={v}>{v}</option>)}</SelectControl></label>
          {after&&<button disabled={Boolean(loadingFacet)} className="small-tool" onClick={()=>void moreChoices(k,after)}>More {filterLabels[k].toLowerCase()} choices</button>}</span>;
      })}
-     <label>Search journal<input value={filters.q} maxLength={256} onChange={e=>changeFilter('q',e.target.value)}/></label>
+     <SearchInput label="Search journal" type="text" placeholder="Search journal…" value={filters.q} maxLength={256} onValueChange={value=>changeFilter('q',value)}/>
      {optionsError&&<span role="alert">{optionsError}</span>}
    </div><SectionTitle eyebrow="CUMULATIVE TIMELINE" title="Learning history" action={page&&<Badge tone="neutral">{page.matching} of {page.total} entries</Badge>}/>
    {listError?<p role="alert">{listError} <button onClick={load}>Retry journal</button></p>:!page&&<p role="status">Loading journal…</p>}
@@ -1530,23 +1694,23 @@ function DataLibrary({refresh,initialDataset,openReplay}:{refresh:()=>void;initi
  <ForexCoverage openReplay={openReplay} imported={()=>{void load();refresh();}}/>
  <Card><SectionTitle title="Register a reviewed local archive"/>
  <p>Choose an EURUSD BI5 hour from 13 November 2025 (13:00 or 14:00 UTC), or the EURUSD or GBPUSD M5 BID Parquet partition from 13 November 2026. Each file is identified by checksum. To resume an interrupted import, choose the same file again.</p>
- <label className="field">Reviewed archive file<input type="file" accept=".bi5,.parquet" onChange={e=>setReviewedFile(e.target.files?.[0]??null)}/></label>
+ <label className="field">Reviewed archive file<Input type="file" accept=".bi5,.parquet" onChange={e=>setReviewedFile(e.target.files?.[0]??null)}/></label>
  <button className="btn btn-secondary" disabled={busy||!reviewedFile} onClick={()=>void registerReviewed()}>Register or resume file</button></Card>
  <ArchiveSmtWatch datasets={datasets}/><ArrivalPanel datasets={datasets}/>
  <Card><SectionTitle eyebrow="PROVENANCE INSPECTION" title="Inspect archived candle coverage"/>
-   <label className="field"><span>Candle partition</span><div className="select-wrap"><select value={inspected?.id??''}
+   <label className="field"><span>Candle partition</span><div className="select-wrap"><SelectControl value={inspected?.id??''}
      onChange={event=>setInspected(datasets.find(item=>item.id===event.target.value)??(initialDataset?.id===event.target.value?initialDataset:undefined))}>
        <option value="">Choose a candle partition</option>{[...new Map([...(initialDataset?[initialDataset]:[]),...datasets].map(item=>[item.id,item])).values()].filter(item=>item.kind==='candles').map(item=>
          <option key={item.id} value={item.id}>{item.symbol} · {item.timeframe} · {item.id.slice(0,12)}</option>)}
-   </select></div></label>
+   </SelectControl></div></label>
    {inspected?.timeframe&&<DataTrust data={trust} symbol={inspected.symbol} timeframe={inspected.timeframe as Timeframe} error={trustError}/>}
  </Card>
  <div className="two-column"><Card><SectionTitle eyebrow="PRIMARY SOURCE" title="Import from MetaTrader 5"/><p className="muted">Read-only import of completed broker bars through the local Windows MT5 terminal.</p><label className="field"><span>Instrument</span><Select value={symbol} onChange={v=>setSymbol(v as SymbolName)} options={['EURUSD','GBPUSD','USDJPY','XAUUSD']}/></label><label className="field"><span>Timeframe</span><Select value={timeframe} onChange={v=>setTimeframe(v as Timeframe)} options={['M1','M3','M5','M15','M30','H1','H4','D1']}/></label><button className="btn btn-primary full" disabled={busy} onClick={()=>void importMT5()}><ArrowDownToLine size={17}/> Import last 500 completed bars</button><small className="muted">Requires MT5 terminal, connected broker account, MetaTrader5 package and pyarrow on Windows.</small></Card>
- <Card><SectionTitle eyebrow="SECONDARY SOURCE" title="Import Dukascopy .bi5"/><p className="muted">Import an existing daily or legacy hourly Dukascopy tick file. No paid bucket access is initiated.</p><label className="field"><span>Source date (UTC)</span><input type="date" value={day} onChange={e=>setDay(e.target.value)}/></label><label className="field"><span>Legacy hourly file? Hour 0–23 (leave blank for daily)</span><input type="number" min="0" max="23" value={hour} onChange={e=>setHour(e.target.value)}/></label><label className="field"><span>Compressed .bi5 file</span><input type="file" accept=".bi5" onChange={e=>setFile(e.target.files?.[0]||null)}/></label><button className="btn btn-secondary full" disabled={!file||busy} onClick={()=>void importBi5()}><Upload size={17}/> Validate & import file</button><small className="muted">Current Dukascopy documented bulk S3 access may incur requester-pays fees. Browser import is free after you obtain a file.</small></Card></div>
+ <Card><SectionTitle eyebrow="SECONDARY SOURCE" title="Import Dukascopy .bi5"/><p className="muted">Import an existing daily or legacy hourly Dukascopy tick file. No paid bucket access is initiated.</p><label className="field"><span>Source date (UTC)</span><Input type="date" value={day} onChange={e=>setDay(e.target.value)}/></label><label className="field"><span>Legacy hourly file? Hour 0–23 (leave blank for daily)</span><Input type="number" min="0" max="23" value={hour} onChange={e=>setHour(e.target.value)}/></label><label className="field"><span>Compressed .bi5 file</span><Input type="file" accept=".bi5" onChange={e=>setFile(e.target.files?.[0]||null)}/></label><button className="btn btn-secondary full" disabled={!file||busy} onClick={()=>void importBi5()}><Upload size={17}/> Validate & import file</button><small className="muted">Current Dukascopy documented bulk S3 access may incur requester-pays fees. Browser import is free after you obtain a file.</small></Card></div>
  <Card><SectionTitle eyebrow="LOCAL ARCHIVE" title="Verified dataset catalog" action={<Badge tone="blue">{datasets.length} partitions</Badge>}/>{datasetsLoading?<div className="loading-zone" role="status"><Spinner/><span>Loading dataset catalog…</span></div>:<div className="table-scroll"><table><thead><tr><th>SOURCE</th><th>INSTRUMENT</th><th>TYPE</th><th>TIMEFRAME</th><th>RECORDS</th><th>IMPORTED</th></tr></thead><tbody>{datasets.map(d=><tr key={d.id}><td><Badge tone="blue">{d.provider}</Badge></td><td><strong>{d.symbol}</strong></td><td>{d.kind}</td><td>{d.timeframe||'tick'}</td><td>{d.rows_count.toLocaleString()}</td><td>{formatDate(d.created_at)}</td></tr>)}</tbody></table>{!datasets.length&&<Empty icon={<Database/>} title="No real datasets imported" body="Add MT5 candles or a Dukascopy .bi5 file to begin persistent historical research."/>}</div>}</Card>
  </>
 }
 
-function SettingsPage({density,onDensity}:{density:"compact"|"comfortable";onDensity:(value:"compact"|"comfortable")=>void}){return <><PageHeading eyebrow="LOCAL ENVIRONMENT / CONFIG" title="Platform settings" subtitle="A minimal, auditable setup that runs on one Windows computer."/><div className="two-column"><Card><SectionTitle eyebrow="RUNTIME" title="Application configuration"/><TimezonePicker/><label>Workspace density <select value={density} onChange={e=>onDensity(e.target.value==="comfortable"?"comfortable":"compact")}><option value="compact">Compact</option><option value="comfortable">Comfortable</option></select></label><CandleColorSettings/><WorkspacePresets/><CommandSettings/><div className="settings-list"><div><span>Persistence</span><strong>SQLite (WAL)</strong></div><div><span>Market archive</span><strong>Parquet · Zstandard</strong></div><div><span>Network binding</span><strong>127.0.0.1</strong></div><div><span>AI workflow</span><strong>Manual ZIP / JSON</strong></div><div><span>Order execution</span><Badge tone="green">DISABLED</Badge></div></div></Card><Card><SectionTitle eyebrow="DATA SAFETY" title="Important operational notes"/><div className="settings-notes"><div><ShieldCheck size={18}/><span>Live trading functions are intentionally unavailable.</span></div><div><Archive size={18}/><span>Copy data directory and verify database recovery on a separate storage device.</span></div><div><CloudOff size={18}/><span>Historical research and journal work offline once datasets are imported.</span></div><div><BookOpen size={18}/><span>AI findings are untrusted until checked against source evidence.</span></div></div><a href="http://127.0.0.1:8000/research/docs" className="btn btn-outline full" target="_blank" rel="noreferrer">Open API documentation <ExternalLink size={15}/></a></Card></div></>}
+function SettingsPage({density,onDensity}:{density:"compact"|"comfortable";onDensity:(value:"compact"|"comfortable")=>void}){return <><PageHeading eyebrow="LOCAL ENVIRONMENT / CONFIG" title="Platform settings" subtitle="A minimal, auditable setup that runs on one Windows computer."/><div className="two-column"><Card><SectionTitle eyebrow="RUNTIME" title="Application configuration"/><TimezonePicker/><label>Workspace density <SelectControl value={density} onChange={e=>onDensity(e.target.value==="comfortable"?"comfortable":"compact")}><option value="compact">Compact</option><option value="comfortable">Comfortable</option></SelectControl></label><CandleColorSettings/><WorkspacePresets/><CommandSettings/><div className="settings-list"><div><span>Persistence</span><strong>SQLite (WAL)</strong></div><div><span>Market archive</span><strong>Parquet · Zstandard</strong></div><div><span>Network binding</span><strong>127.0.0.1</strong></div><div><span>AI workflow</span><strong>Manual ZIP / JSON</strong></div><div><span>Order execution</span><Badge tone="green">DISABLED</Badge></div></div></Card><Card><SectionTitle eyebrow="DATA SAFETY" title="Important operational notes"/><div className="settings-notes"><div><ShieldCheck size={18}/><span>Live trading functions are intentionally unavailable.</span></div><div><Archive size={18}/><span>Copy data directory and verify database recovery on a separate storage device.</span></div><div><CloudOff size={18}/><span>Historical research and journal work offline once datasets are imported.</span></div><div><BookOpen size={18}/><span>AI findings are untrusted until checked against source evidence.</span></div></div><a href="http://127.0.0.1:8000/research/docs" className="btn btn-outline full" target="_blank" rel="noreferrer">Open API documentation <ExternalLink size={15}/></a></Card></div></>}
 
 export default App;

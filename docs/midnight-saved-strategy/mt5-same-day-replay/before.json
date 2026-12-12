@@ -1,0 +1,467 @@
+{
+  "malformed_native_receipt": 1796819355,
+  "malformed_range": {
+    "request": {
+      "symbol": "EURUSD",
+      "timeframe": "M1",
+      "source": "MT5_SAVED",
+      "start": 1796818800,
+      "end": 1796819460,
+      "window_bars": 5000
+    },
+    "status": 409,
+    "result": {
+      "detail": "Replay availability precedes candle close or has an invalid timestamp"
+    }
+  },
+  "malformed_quick": {
+    "request": {
+      "symbol": "EURUSD",
+      "timeframe": "M1",
+      "source": "MT5_SAVED"
+    },
+    "status": 201,
+    "result": [
+      1796818800,
+      1796818860,
+      1796818920,
+      1796818980,
+      1796819040,
+      1796819100,
+      1796819160,
+      1796819220,
+      1796819280,
+      1796819340
+    ]
+  },
+  "same_day": [
+    {
+      "case": "winter",
+      "capture_utc": 1796812259,
+      "quick": {
+        "request": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "MT5_SAVED"
+        },
+        "status": 409,
+        "result": {
+          "detail": "Use an aligned, completed UTC range"
+        }
+      },
+      "explicit": {
+        "request": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "MT5_SAVED",
+          "start": 1796818800,
+          "end": 1796819460,
+          "window_bars": 5000
+        },
+        "status": 422,
+        "result": {
+          "detail": "No complete M1 candle slot in the requested UTC range at the capture cutoff"
+        }
+      }
+    },
+    {
+      "case": "summer",
+      "capture_utc": 1781173859,
+      "quick": {
+        "request": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "MT5_SAVED"
+        },
+        "status": 409,
+        "result": {
+          "detail": "Use an aligned, completed UTC range"
+        }
+      },
+      "explicit": {
+        "request": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "MT5_SAVED",
+          "start": 1781184000,
+          "end": 1781184660,
+          "window_bars": 5000
+        },
+        "status": 422,
+        "result": {
+          "detail": "No complete M1 candle slot in the requested UTC range at the capture cutoff"
+        }
+      }
+    },
+    {
+      "case": "UTC control",
+      "capture_utc": 1796812259,
+      "quick": {
+        "request": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "DUKASCOPY_SAVED"
+        },
+        "status": 201,
+        "result": [
+          1796811600,
+          1796811660,
+          1796811720,
+          1796811780,
+          1796811840,
+          1796811900,
+          1796811960,
+          1796812020,
+          1796812080
+        ]
+      },
+      "explicit": {
+        "request": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "DUKASCOPY_SAVED",
+          "start": 1796811600,
+          "end": 1796812260,
+          "window_bars": 5000
+        },
+        "status": 201,
+        "result": [
+          1796811600,
+          1796811660,
+          1796811720,
+          1796811780,
+          1796811840,
+          1796811900,
+          1796811960,
+          1796812020,
+          1796812080
+        ]
+      }
+    },
+    {
+      "case": "winter",
+      "capture_utc": 1796812260,
+      "quick": {
+        "request": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "MT5_SAVED"
+        },
+        "status": 409,
+        "result": {
+          "detail": "Use an aligned, completed UTC range"
+        }
+      },
+      "explicit": {
+        "request": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "MT5_SAVED",
+          "start": 1796818800,
+          "end": 1796819460,
+          "window_bars": 5000
+        },
+        "status": 422,
+        "result": {
+          "detail": "No complete M1 candle slot in the requested UTC range at the capture cutoff"
+        }
+      }
+    },
+    {
+      "case": "summer",
+      "capture_utc": 1781173860,
+      "quick": {
+        "request": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "MT5_SAVED"
+        },
+        "status": 409,
+        "result": {
+          "detail": "Use an aligned, completed UTC range"
+        }
+      },
+      "explicit": {
+        "request": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "MT5_SAVED",
+          "start": 1781184000,
+          "end": 1781184660,
+          "window_bars": 5000
+        },
+        "status": 422,
+        "result": {
+          "detail": "No complete M1 candle slot in the requested UTC range at the capture cutoff"
+        }
+      }
+    },
+    {
+      "case": "UTC control",
+      "capture_utc": 1796812260,
+      "quick": {
+        "request": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "DUKASCOPY_SAVED"
+        },
+        "status": 201,
+        "result": [
+          1796811600,
+          1796811660,
+          1796811720,
+          1796811780,
+          1796811840,
+          1796811900,
+          1796811960,
+          1796812020,
+          1796812080,
+          1796812140
+        ]
+      },
+      "explicit": {
+        "request": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "DUKASCOPY_SAVED",
+          "start": 1796811600,
+          "end": 1796812260,
+          "window_bars": 5000
+        },
+        "status": 201,
+        "result": [
+          1796811600,
+          1796811660,
+          1796811720,
+          1796811780,
+          1796811840,
+          1796811900,
+          1796811960,
+          1796812020,
+          1796812080,
+          1796812140
+        ]
+      }
+    },
+    {
+      "case": "winter",
+      "capture_utc": 1796819460,
+      "quick": {
+        "request": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "MT5_SAVED"
+        },
+        "status": 201,
+        "result": [
+          1796818800,
+          1796818860,
+          1796818920,
+          1796818980,
+          1796819040,
+          1796819100,
+          1796819160,
+          1796819220,
+          1796819280,
+          1796819340
+        ]
+      },
+      "explicit": {
+        "request": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "MT5_SAVED",
+          "start": 1796818800,
+          "end": 1796819460,
+          "window_bars": 5000
+        },
+        "status": 201,
+        "result": [
+          1796818800,
+          1796818860,
+          1796818920,
+          1796818980,
+          1796819040,
+          1796819100,
+          1796819160,
+          1796819220,
+          1796819280,
+          1796819340
+        ]
+      }
+    },
+    {
+      "case": "summer",
+      "capture_utc": 1781181060,
+      "quick": {
+        "request": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "MT5_SAVED"
+        },
+        "status": 409,
+        "result": {
+          "detail": "Use an aligned, completed UTC range"
+        }
+      },
+      "explicit": {
+        "request": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "MT5_SAVED",
+          "start": 1781184000,
+          "end": 1781184660,
+          "window_bars": 5000
+        },
+        "status": 422,
+        "result": {
+          "detail": "No complete M1 candle slot in the requested UTC range at the capture cutoff"
+        }
+      }
+    },
+    {
+      "case": "UTC control",
+      "capture_utc": 1796819460,
+      "quick": {
+        "request": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "DUKASCOPY_SAVED"
+        },
+        "status": 201,
+        "result": [
+          1796811600,
+          1796811660,
+          1796811720,
+          1796811780,
+          1796811840,
+          1796811900,
+          1796811960,
+          1796812020,
+          1796812080,
+          1796812140
+        ]
+      },
+      "explicit": {
+        "request": {
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "source": "DUKASCOPY_SAVED",
+          "start": 1796811600,
+          "end": 1796812260,
+          "window_bars": 5000
+        },
+        "status": 201,
+        "result": [
+          1796811600,
+          1796811660,
+          1796811720,
+          1796811780,
+          1796811840,
+          1796811900,
+          1796811960,
+          1796812020,
+          1796812080,
+          1796812140
+        ]
+      }
+    }
+  ],
+  "blind_reviews": [
+    {
+      "session": "10d8aa7c6baa6f0eb666f377fd56a0a3da2c7862e06b91a73c3d7c71445f7473",
+      "snapshot": {
+        "id": "1ac07da3bd0f3872453a496e72d9dcb3e7971ada78e6f042c64e839743d2766e",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5_SAVED",
+        "signal_reference": null,
+        "cutoff": 1796812140,
+        "chart_cutoff_native": 1796819340,
+        "clock_replay_session_id": "10d8aa7c6baa6f0eb666f377fd56a0a3da2c7862e06b91a73c3d7c71445f7473",
+        "width": 1,
+        "height": 1,
+        "authority": "USER_CHART_CAPTURE",
+        "cutoff_domain": "UTC"
+      },
+      "trade": "TD-009009503E91",
+      "review": {
+        "prompt": {
+          "plan_version_id": "PLAN-8D556AB21A87",
+          "plan": {
+            "symbol": "EURUSD",
+            "direction": "BUY",
+            "strategy": "CRT candidate",
+            "context": "Higher timeframe trend is bullish",
+            "observation": "Prior session low was swept",
+            "evidence": "An M5 bar closed back in range",
+            "hypothesis": "Price may reverse into range",
+            "setup": "Sweep and range reclaim conditions",
+            "trigger": "Wait for M5 close above range",
+            "invalidation": "Below the swept session low",
+            "entry": "1.08500",
+            "stop": "1.08300",
+            "target": "1.08900",
+            "equity_usd": "10000",
+            "risk_percent": "0.5",
+            "management": "Do not move stop prematurely"
+          },
+          "cutoff": 1796812140,
+          "lanes": [],
+          "snapshot_id": "1ac07da3bd0f3872453a496e72d9dcb3e7971ada78e6f042c64e839743d2766e",
+          "signal_reference": null
+        },
+        "prompt_hash": "f9d57f19dad7643d9db0f8c6216f3e5599ffa79df7e0b01ffc6632091c61863e",
+        "phase": "BLIND"
+      }
+    },
+    {
+      "session": "10d8aa7c6baa6f0eb666f377fd56a0a3da2c7862e06b91a73c3d7c71445f7473",
+      "snapshot": {
+        "id": "d531a5ab4d73dcdcf01c0a9edfd607576222eddaa6c95bc8fdcb5be78a9d10af",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5_SAVED",
+        "signal_reference": null,
+        "cutoff": 1796812260,
+        "chart_cutoff_native": 1796819460,
+        "clock_replay_session_id": "10d8aa7c6baa6f0eb666f377fd56a0a3da2c7862e06b91a73c3d7c71445f7473",
+        "width": 1,
+        "height": 1,
+        "authority": "USER_CHART_CAPTURE",
+        "cutoff_domain": "UTC"
+      },
+      "trade": "TD-ACD8C1A5A6EF",
+      "review": {
+        "prompt": {
+          "plan_version_id": "PLAN-00998CDEA339",
+          "plan": {
+            "symbol": "EURUSD",
+            "direction": "BUY",
+            "strategy": "CRT candidate",
+            "context": "Higher timeframe trend is bullish",
+            "observation": "Prior session low was swept",
+            "evidence": "An M5 bar closed back in range",
+            "hypothesis": "Price may reverse into range",
+            "setup": "Sweep and range reclaim conditions",
+            "trigger": "Wait for M5 close above range",
+            "invalidation": "Below the swept session low",
+            "entry": "1.08500",
+            "stop": "1.08300",
+            "target": "1.08900",
+            "equity_usd": "10000",
+            "risk_percent": "0.5",
+            "management": "Do not move stop prematurely"
+          },
+          "cutoff": 1796812260,
+          "lanes": [],
+          "snapshot_id": "d531a5ab4d73dcdcf01c0a9edfd607576222eddaa6c95bc8fdcb5be78a9d10af",
+          "signal_reference": null
+        },
+        "prompt_hash": "6ea31e3ca8de8a3844b3f3959f8e27fa0145d9ee7879385b63f18688559b5fa4",
+        "phase": "BLIND"
+      }
+    }
+  ],
+  "restart": []
+}

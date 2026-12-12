@@ -1,5 +1,5 @@
 """Coverage of UTC reference periods under explicitly declared market hours."""
-from datetime import UTC, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -7,17 +7,22 @@ from pydantic import BaseModel, Field, model_validator
 
 DAY = 86400
 WEEK = DAY * 7
+# Full broker-local closures verified against EURUSD D1 and H1 on MetaQuotes-Demo.
+METAQUOTES_EURUSD_CLOSURES = (date(2025, 1, 1), date(2025, 12, 25), date(2026, 1, 1))
 
 
 class MarketSchedule(BaseModel):
-    kind: Literal["continuous", "forex_weekly", "unknown"]
+    kind: Literal["continuous", "forex_weekly", "broker_weekdays", "unknown"]
+    holiday_calendar: Literal["metaquotes_demo_eurusd"] | None = Field(default=None, exclude_if=lambda value: value is None)
     timezone: str = Field(default="America/New_York", max_length=64)
     sunday_open: str = Field(default="17:00", pattern=r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$")
     friday_close: str = Field(default="17:00", pattern=r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$")
 
     @model_validator(mode="after")
     def validate_timezone(self):
-        if self.kind == "forex_weekly":
+        if self.holiday_calendar and (self.kind != "broker_weekdays" or self.timezone != "Europe/Helsinki"):
+            raise ValueError("The MetaQuotes-Demo EURUSD calendar uses Helsinki broker weekdays")
+        if self.kind in {"forex_weekly", "broker_weekdays"}:
             try:
                 ZoneInfo(self.timezone)
             except (ValueError, ZoneInfoNotFoundError) as error:
@@ -41,8 +46,10 @@ def open_intervals(start: int, end: int, schedule: MarketSchedule):
     intervals = []
     while datetime.combine(sunday, time(), zone).timestamp() < end:
         bounds = []
-        for date, clock in ((sunday, schedule.sunday_open),
-                            (sunday + timedelta(days=5), schedule.friday_close)):
+        boundaries = ((sunday, schedule.sunday_open), (sunday + timedelta(days=5), schedule.friday_close))
+        if schedule.kind == "broker_weekdays":
+            boundaries = ((sunday + timedelta(days=1), "00:00"), (sunday + timedelta(days=6), "00:00"))
+        for date, clock in boundaries:
             local = datetime.combine(date, time.fromisoformat(clock))
             candidates = {int(local.replace(tzinfo=zone, fold=fold).timestamp()) for fold in (0, 1)}
             valid = {stamp for stamp in candidates
@@ -51,6 +58,16 @@ def open_intervals(start: int, end: int, schedule: MarketSchedule):
                 return None
             bounds.append(valid.pop())
         left, right = max(start, bounds[0]), min(end, bounds[1])
+        if schedule.holiday_calendar:
+            for holiday in METAQUOTES_EURUSD_CLOSURES:
+                if not sunday < holiday < sunday + timedelta(days=6):
+                    continue
+                holiday_start = int(datetime.combine(holiday, time(), zone).timestamp())
+                holiday_end = int(datetime.combine(holiday + timedelta(days=1), time(), zone).timestamp())
+                if left < holiday_end and holiday_start < right:
+                    if left < holiday_start:
+                        intervals.append((left, holiday_start))
+                    left = holiday_end
         if left < right:
             intervals.append((left, right))
         sunday += timedelta(days=7)
@@ -61,6 +78,33 @@ def replay_availability(bar, step):
     """Saved charts use nominal close when the source supplied no availability instant."""
     value = bar.get("available_at")
     return bar["time"] + step if value is None else value
+
+
+def candle_closed(bar):
+    closed = bar.get("closed", True)
+    if type(closed) is not bool:
+        raise ValueError("Invalid archived closed status: expected a boolean or omitted field")
+    return closed
+
+
+def closed_candle_receipt(bar, step):
+    candle_closed(bar)
+    available = replay_availability(bar, step)
+    if type(available) is not int or available < bar["time"] + step:
+        raise ValueError("Replay availability precedes candle close or has an invalid timestamp")
+    return available
+
+
+def same_archived_candle(left: dict, right: dict) -> bool:
+    """Compare validated rows using only the writer's optional field defaults.
+
+    Arrow fills absent fields when another row supplies them. Compare with
+    those defaults without altering stored rows or modeling a supplied receipt.
+    """
+    if left is right or left == right:
+        return True
+    defaults = {"closed": True, "available_at": None}
+    return (defaults | left) == (defaults | right)
 
 
 def aggregate_ohlc(bars):

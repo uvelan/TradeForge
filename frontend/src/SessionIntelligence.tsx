@@ -1,3 +1,4 @@
+import {Input} from './FormControls';
 import {sessionLevels} from './sessionLevels';
 import {createPortal} from 'react-dom';
 import {useEffect,useMemo,useState} from 'react';
@@ -83,20 +84,20 @@ function SessionRow({session,rows,step,cutoff,digits,onZone,strip,indicatorWindo
     <small className="session-indicator-window" data-kill-state={killZone.state}>{killLabel}</small>
     {hasDifferentIndicatorWindow&&<small className="session-indicator-window">Range indicator · {indicatorBounds?istClock(indicatorBounds[0])+'–'+istClock(indicatorBounds[1])+' IST':'Hours unavailable'}</small>}
     </span>,strip)}<h3>{session.name}</h3>
-    <label>{session.zone} hours <input value={hours} maxLength={11} onChange={event=>save(event.target.value)}/></label>
+    <label>{session.zone} hours <Input value={hours} maxLength={11} onChange={event=>save(event.target.value)}/></label>
     <p>{bounds?`${format(bounds[0]*1000)} to ${format(bounds[1]*1000)} · ${duration}`:weekend?'Weekend closure':'Use same-day HH:MM-HH:MM hours outside DST ambiguity.'}</p>
     {hasDifferentIndicatorWindow&&<p>Chart range indicator · {indicatorBounds?format(indicatorBounds[0]*1000)+" to "+format(indicatorBounds[1]*1000):"Hours unavailable"}</p>}
     <p>Observed high / low · {rangeText(observed,digits)}</p>
     <p>Previous observed window{previous.length&&previousBounds?` (${format(previousBounds[0]*1000)})`:''} · {rangeText(previous,digits)}</p>
-    <label><input type="checkbox" checked={showLevels==='on'} onChange={e=>setShowLevels(e.target.checked?'on':'off')}/> Track completed session high and low</label>
+    <label><Input type="checkbox" checked={showLevels==='on'} onChange={e=>setShowLevels(e.target.checked?'on':'off')}/> Track completed session high and low</label>
     {showLevels==='on'&&(levels?<div>{(['high','low'] as const).map(side=>{
       const level=levels[side];
       return <p key={side}>{session.name} {side} · {level.price.toFixed(digits)} · {level.state} · anchor {format(level.anchor*1000)}
         {level.available!==undefined&&' · first known '+format(level.available*1000)}</p>;
     })}</div>:<p>Complete session candles unavailable at this cutoff.</p>)}
-    <label>Kill zone (local) <input value={kill} maxLength={11} onChange={event=>saveKill(event.target.value)}/></label>
+    <label>Kill zone (local) <Input value={kill} maxLength={11} onChange={event=>saveKill(event.target.value)}/></label>
     <p>{killLabel}</p>
-    <label><input type="checkbox" checked={overlay==='on'} onChange={event=>setOverlay(event.target.checked?'on':'off')}/> Show kill zone</label>
+    <label><Input type="checkbox" checked={overlay==='on'} onChange={event=>setOverlay(event.target.checked?'on':'off')}/> Show kill zone</label>
   </section>;
 }
 

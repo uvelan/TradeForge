@@ -29,10 +29,10 @@ test('captures and resets density and panel preferences while accepting older pr
   await page.goto('/');
   const navigate=(name:string)=>page.locator('.sidebar').getByRole('button',{name,exact:true}).click();
   const density=page.locator('select').filter({has:page.locator('option[value=comfortable]')});
-  const layout=page.locator('#terminal-layout-slot summary');
+  const layout=page.getByRole('button',{name:'Layout',exact:true});
   await navigate('Market Terminal');
   await layout.click();
-  await page.getByLabel('Inspector dock side',{exact:true}).selectOption('left');
+  await page.getByRole('button',{name:'Dock inspector left'}).click();
   await page.getByLabel('Evidence Inspector size',{exact:true}).selectOption('380');
   await layout.press('Escape');
   await navigate('Settings');
@@ -45,7 +45,7 @@ test('captures and resets density and panel preferences while accepting older pr
   await expect(density).toHaveValue('compact');
   await navigate('Market Terminal');
   await layout.click();
-  await expect(page.getByLabel('Inspector dock side',{exact:true})).toHaveValue('right');
+  await expect(page.getByRole('button',{name:'Dock inspector right'})).toHaveAttribute('aria-pressed','true');
   await expect(page.getByLabel('Evidence Inspector size',{exact:true})).toHaveValue('auto');
   await layout.press('Escape');
   await navigate('Settings');
@@ -55,7 +55,7 @@ test('captures and resets density and panel preferences while accepting older pr
   await expect(density).toHaveValue('comfortable');
   await navigate('Market Terminal');
   await layout.click();
-  await expect(page.getByLabel('Inspector dock side',{exact:true})).toHaveValue('left');
+  await expect(page.getByRole('button',{name:'Dock inspector left'})).toHaveAttribute('aria-pressed','true');
   await expect(page.getByLabel('Evidence Inspector size',{exact:true})).toHaveValue('380');
   await layout.press('Escape');
   await navigate('Settings');
@@ -89,9 +89,9 @@ for(const [width,height] of [[1440,900],[1366,768]])test(`Layout actions and all
       return plot.top>=clip.top&&plot.bottom<=clip.bottom+1&&el.contains(hit);
     })).toBe(true);
   }
-  const layout=page.locator('#terminal-layout-slot summary');
+  const layout=page.getByRole('button',{name:'Layout',exact:true});
   await layout.click();
-  const buttons=page.getByRole('group',{name:'Desktop panel controls'}).getByRole('button');
+  const buttons=page.getByRole('dialog',{name:'Workspace layout'}).getByRole('button');
   await expect(buttons).toHaveCount(4);
   for(const button of await buttons.all()){
     const box=await button.boundingBox();

@@ -1,0 +1,2112 @@
+{
+  "revision": "0d8118077c542c27e6a8c205b02cdf9e7b2f0c83",
+  "cases": [
+    {
+      "equal": false,
+      "companion": false,
+      "partition": {
+        "id": "ea9be221b12be3f2a976f52e9973dbf2ccb18c45c5cc00831d1b9094da5d1d20",
+        "provider": "MT5",
+        "symbol": "EURUSD",
+        "rows": 10,
+        "relative_path": "mt5\\feed=mt5-34f7bdfcb4b6\\symbol=EURUSD\\candles\\year=2026\\month=12\\timeframe=M1\\part-ea9be221b12be3f2a976f52e9973dbf2ccb18c45c5cc00831d1b9094da5d1d20.parquet",
+        "sha256": "ef11bf09f030cbf43aa576002fa83d519188eccf8617484675cf48c1cccbbb87",
+        "feed_id": "mt5-34f7bdfcb4b6",
+        "bars": [
+          {
+            "close": 16,
+            "high": 16.2,
+            "low": 15.8,
+            "open": 16,
+            "time": 1796818800,
+            "available_at": 1796818860
+          },
+          {
+            "close": 18,
+            "high": 18.2,
+            "low": 17.8,
+            "open": 18,
+            "time": 1796818860,
+            "available_at": 1796818920
+          },
+          {
+            "close": 22,
+            "high": 22.2,
+            "low": 21.8,
+            "open": 22,
+            "time": 1796818920,
+            "available_at": 1796818980
+          },
+          {
+            "close": 18,
+            "high": 18.2,
+            "low": 17.8,
+            "open": 18,
+            "time": 1796818980,
+            "available_at": 1796819040
+          },
+          {
+            "close": 16,
+            "high": 16.2,
+            "low": 15.8,
+            "open": 16,
+            "time": 1796819040,
+            "available_at": 1796819100
+          },
+          {
+            "close": 18,
+            "high": 18.2,
+            "low": 17.8,
+            "open": 18,
+            "time": 1796819100,
+            "available_at": 1796819160
+          },
+          {
+            "close": 25,
+            "high": 25.2,
+            "low": 24.8,
+            "open": 25,
+            "time": 1796819160,
+            "available_at": 1796819220
+          },
+          {
+            "close": 18,
+            "high": 18.2,
+            "low": 17.8,
+            "open": 18,
+            "time": 1796819220,
+            "available_at": 1796819280
+          },
+          {
+            "close": 16,
+            "high": 16.2,
+            "low": 15.8,
+            "open": 16,
+            "time": 1796819280,
+            "available_at": 1796819460
+          },
+          {
+            "close": 18,
+            "high": 18.2,
+            "low": 17.8,
+            "open": 18,
+            "time": 1796819340,
+            "available_at": 1796819400
+          }
+        ]
+      },
+      "session": "88b1c0c80d1174f0b66df4e67fe1396f91cf177d428f7a59aed1c6a1dddf50ff",
+      "review": {
+        "prompt": {
+          "plan_version_id": "PLAN-B5098EE81F1E",
+          "plan": {
+            "symbol": "EURUSD",
+            "direction": "BUY",
+            "strategy": "Arrival playback",
+            "context": "Recorded context",
+            "observation": "Recorded observation",
+            "evidence": "Recorded evidence",
+            "hypothesis": "Recorded hypothesis",
+            "setup": "Recorded setup",
+            "trigger": "Recorded trigger",
+            "invalidation": "Recorded invalidation",
+            "entry": "1.12",
+            "stop": "1.11",
+            "target": "1.14",
+            "equity_usd": "10000",
+            "risk_percent": "0.5",
+            "management": "Recorded management"
+          },
+          "cutoff": 1796812260,
+          "lanes": [
+            {
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "ea9be221b12be3f2a976f52e9973dbf2ccb18c45c5cc00831d1b9094da5d1d20",
+                  "sha256": "ef11bf09f030cbf43aa576002fa83d519188eccf8617484675cf48c1cccbbb87"
+                }
+              ],
+              "bars": [
+                {
+                  "time": 1796818800,
+                  "open": 16,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16,
+                  "available_at": 1796811660,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811600
+                },
+                {
+                  "time": 1796818860,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796811720,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811660
+                },
+                {
+                  "time": 1796818920,
+                  "open": 22,
+                  "high": 22.2,
+                  "low": 21.8,
+                  "close": 22,
+                  "available_at": 1796811780,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811720
+                },
+                {
+                  "time": 1796818980,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796811840,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811780
+                },
+                {
+                  "time": 1796819040,
+                  "open": 16,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16,
+                  "available_at": 1796811900,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811840
+                },
+                {
+                  "time": 1796819100,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796811960,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811900
+                },
+                {
+                  "time": 1796819160,
+                  "open": 25,
+                  "high": 25.2,
+                  "low": 24.8,
+                  "close": 25,
+                  "available_at": 1796812020,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811960
+                },
+                {
+                  "time": 1796819220,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796812080,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812020
+                },
+                {
+                  "time": 1796819280,
+                  "open": 16,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16,
+                  "available_at": 1796812260,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812080
+                },
+                {
+                  "time": 1796819340,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796812200,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812140
+                }
+              ]
+            }
+          ],
+          "snapshot_id": "a3b0a0b3b26e00983de3dc52ad9187448f5e4a3dd76fbd48c5da610468617fb6",
+          "signal_reference": null
+        },
+        "prompt_hash": "5f88d2387685b791a1b0d1213b9394ad6fe11168de80cd4275105ccef57bf225",
+        "phase": "BLIND"
+      },
+      "states": [
+        {
+          "label": "initial",
+          "output": "10 / 10 2026-12-09T10:31:00.000Z",
+          "cutoff": 1796812260,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819280,
+              1796819340
+            ]
+          ]
+        },
+        {
+          "label": "restart",
+          "output": "1 / 10 2026-12-09T10:21:00.000Z",
+          "cutoff": 1796811660,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800
+            ]
+          ]
+        },
+        {
+          "label": "forward 1",
+          "output": "2 / 10 2026-12-09T10:22:00.000Z",
+          "cutoff": 1796811720,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860
+            ]
+          ]
+        },
+        {
+          "label": "forward 2",
+          "output": "3 / 10 2026-12-09T10:23:00.000Z",
+          "cutoff": 1796811780,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920
+            ]
+          ]
+        },
+        {
+          "label": "forward 3",
+          "output": "4 / 10 2026-12-09T10:24:00.000Z",
+          "cutoff": 1796811840,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980
+            ]
+          ]
+        },
+        {
+          "label": "forward 4",
+          "output": "5 / 10 2026-12-09T10:25:00.000Z",
+          "cutoff": 1796811900,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040
+            ]
+          ]
+        },
+        {
+          "label": "forward 5",
+          "output": "6 / 10 2026-12-09T10:26:00.000Z",
+          "cutoff": 1796811960,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100
+            ]
+          ]
+        },
+        {
+          "label": "forward 6",
+          "output": "7 / 10 2026-12-09T10:27:00.000Z",
+          "cutoff": 1796812020,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160
+            ]
+          ]
+        },
+        {
+          "label": "forward 7",
+          "output": "8 / 10 2026-12-09T10:28:00.000Z",
+          "cutoff": 1796812080,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220
+            ]
+          ]
+        },
+        {
+          "label": "10:28",
+          "output": "8 / 10 2026-12-09T10:28:00.000Z",
+          "cutoff": 1796812080,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220
+            ]
+          ]
+        },
+        {
+          "label": "10:30",
+          "output": "9 / 10 2026-12-09T10:30:00.000Z",
+          "cutoff": 1796812200,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819340
+            ]
+          ]
+        },
+        {
+          "label": "final",
+          "output": "10 / 10 2026-12-09T10:31:00.000Z",
+          "cutoff": 1796812260,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819280,
+              1796819340
+            ]
+          ]
+        },
+        {
+          "label": "rewind",
+          "output": "9 / 10 2026-12-09T10:30:00.000Z",
+          "cutoff": 1796812200,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819340
+            ]
+          ]
+        },
+        {
+          "label": "seek",
+          "output": "9 / 10 2026-12-09T10:30:00.000Z",
+          "cutoff": 1796812200,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819340
+            ]
+          ]
+        },
+        {
+          "label": "final after rewind",
+          "output": "10 / 10 2026-12-09T10:31:00.000Z",
+          "cutoff": 1796812260,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819280,
+              1796819340
+            ]
+          ]
+        }
+      ],
+      "assessed": {
+        "prompt": {
+          "plan_version_id": "PLAN-B5098EE81F1E",
+          "plan": {
+            "symbol": "EURUSD",
+            "direction": "BUY",
+            "strategy": "Arrival playback",
+            "context": "Recorded context",
+            "observation": "Recorded observation",
+            "evidence": "Recorded evidence",
+            "hypothesis": "Recorded hypothesis",
+            "setup": "Recorded setup",
+            "trigger": "Recorded trigger",
+            "invalidation": "Recorded invalidation",
+            "entry": "1.12",
+            "stop": "1.11",
+            "target": "1.14",
+            "equity_usd": "10000",
+            "risk_percent": "0.5",
+            "management": "Recorded management"
+          },
+          "cutoff": 1796812260,
+          "lanes": [
+            {
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "ea9be221b12be3f2a976f52e9973dbf2ccb18c45c5cc00831d1b9094da5d1d20",
+                  "sha256": "ef11bf09f030cbf43aa576002fa83d519188eccf8617484675cf48c1cccbbb87"
+                }
+              ],
+              "bars": [
+                {
+                  "time": 1796818800,
+                  "open": 16,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16,
+                  "available_at": 1796811660,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811600
+                },
+                {
+                  "time": 1796818860,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796811720,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811660
+                },
+                {
+                  "time": 1796818920,
+                  "open": 22,
+                  "high": 22.2,
+                  "low": 21.8,
+                  "close": 22,
+                  "available_at": 1796811780,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811720
+                },
+                {
+                  "time": 1796818980,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796811840,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811780
+                },
+                {
+                  "time": 1796819040,
+                  "open": 16,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16,
+                  "available_at": 1796811900,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811840
+                },
+                {
+                  "time": 1796819100,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796811960,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811900
+                },
+                {
+                  "time": 1796819160,
+                  "open": 25,
+                  "high": 25.2,
+                  "low": 24.8,
+                  "close": 25,
+                  "available_at": 1796812020,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811960
+                },
+                {
+                  "time": 1796819220,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796812080,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812020
+                },
+                {
+                  "time": 1796819280,
+                  "open": 16,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16,
+                  "available_at": 1796812260,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812080
+                },
+                {
+                  "time": 1796819340,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796812200,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812140
+                }
+              ]
+            }
+          ],
+          "snapshot_id": "a3b0a0b3b26e00983de3dc52ad9187448f5e4a3dd76fbd48c5da610468617fb6",
+          "signal_reference": null
+        },
+        "prompt_hash": "5f88d2387685b791a1b0d1213b9394ad6fe11168de80cd4275105ccef57bf225",
+        "phase": "ASSESSED",
+        "assessment": "Assess the unchanged evidence after navigation"
+      }
+    },
+    {
+      "equal": false,
+      "companion": true,
+      "partition": {
+        "id": "ea9be221b12be3f2a976f52e9973dbf2ccb18c45c5cc00831d1b9094da5d1d20",
+        "provider": "MT5",
+        "symbol": "EURUSD",
+        "rows": 10,
+        "relative_path": "mt5\\feed=mt5-34f7bdfcb4b6\\symbol=EURUSD\\candles\\year=2026\\month=12\\timeframe=M1\\part-ea9be221b12be3f2a976f52e9973dbf2ccb18c45c5cc00831d1b9094da5d1d20.parquet",
+        "sha256": "ef11bf09f030cbf43aa576002fa83d519188eccf8617484675cf48c1cccbbb87",
+        "feed_id": "mt5-34f7bdfcb4b6",
+        "bars": [
+          {
+            "close": 16,
+            "high": 16.2,
+            "low": 15.8,
+            "open": 16,
+            "time": 1796818800,
+            "available_at": 1796818860
+          },
+          {
+            "close": 18,
+            "high": 18.2,
+            "low": 17.8,
+            "open": 18,
+            "time": 1796818860,
+            "available_at": 1796818920
+          },
+          {
+            "close": 22,
+            "high": 22.2,
+            "low": 21.8,
+            "open": 22,
+            "time": 1796818920,
+            "available_at": 1796818980
+          },
+          {
+            "close": 18,
+            "high": 18.2,
+            "low": 17.8,
+            "open": 18,
+            "time": 1796818980,
+            "available_at": 1796819040
+          },
+          {
+            "close": 16,
+            "high": 16.2,
+            "low": 15.8,
+            "open": 16,
+            "time": 1796819040,
+            "available_at": 1796819100
+          },
+          {
+            "close": 18,
+            "high": 18.2,
+            "low": 17.8,
+            "open": 18,
+            "time": 1796819100,
+            "available_at": 1796819160
+          },
+          {
+            "close": 25,
+            "high": 25.2,
+            "low": 24.8,
+            "open": 25,
+            "time": 1796819160,
+            "available_at": 1796819220
+          },
+          {
+            "close": 18,
+            "high": 18.2,
+            "low": 17.8,
+            "open": 18,
+            "time": 1796819220,
+            "available_at": 1796819280
+          },
+          {
+            "close": 16,
+            "high": 16.2,
+            "low": 15.8,
+            "open": 16,
+            "time": 1796819280,
+            "available_at": 1796819460
+          },
+          {
+            "close": 18,
+            "high": 18.2,
+            "low": 17.8,
+            "open": 18,
+            "time": 1796819340,
+            "available_at": 1796819400
+          }
+        ]
+      },
+      "session": "daa40db6e339afc2b57bab9a045dad94a9cb269a0189f8df368f54633c0448ba",
+      "review": {
+        "prompt": {
+          "plan_version_id": "PLAN-824DBD562693",
+          "plan": {
+            "symbol": "EURUSD",
+            "direction": "BUY",
+            "strategy": "Arrival playback",
+            "context": "Recorded context",
+            "observation": "Recorded observation",
+            "evidence": "Recorded evidence",
+            "hypothesis": "Recorded hypothesis",
+            "setup": "Recorded setup",
+            "trigger": "Recorded trigger",
+            "invalidation": "Recorded invalidation",
+            "entry": "1.12",
+            "stop": "1.11",
+            "target": "1.14",
+            "equity_usd": "10000",
+            "risk_percent": "0.5",
+            "management": "Recorded management"
+          },
+          "cutoff": 1796812260,
+          "lanes": [
+            {
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "ea9be221b12be3f2a976f52e9973dbf2ccb18c45c5cc00831d1b9094da5d1d20",
+                  "sha256": "ef11bf09f030cbf43aa576002fa83d519188eccf8617484675cf48c1cccbbb87"
+                }
+              ],
+              "bars": [
+                {
+                  "time": 1796818800,
+                  "open": 16,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16,
+                  "available_at": 1796811660,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811600
+                },
+                {
+                  "time": 1796818860,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796811720,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811660
+                },
+                {
+                  "time": 1796818920,
+                  "open": 22,
+                  "high": 22.2,
+                  "low": 21.8,
+                  "close": 22,
+                  "available_at": 1796811780,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811720
+                },
+                {
+                  "time": 1796818980,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796811840,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811780
+                },
+                {
+                  "time": 1796819040,
+                  "open": 16,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16,
+                  "available_at": 1796811900,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811840
+                },
+                {
+                  "time": 1796819100,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796811960,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811900
+                },
+                {
+                  "time": 1796819160,
+                  "open": 25,
+                  "high": 25.2,
+                  "low": 24.8,
+                  "close": 25,
+                  "available_at": 1796812020,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811960
+                },
+                {
+                  "time": 1796819220,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796812080,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812020
+                },
+                {
+                  "time": 1796819280,
+                  "open": 16,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16,
+                  "available_at": 1796812260,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812080
+                },
+                {
+                  "time": 1796819340,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796812200,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812140
+                }
+              ]
+            },
+            {
+              "symbol": "GBPUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "159e09c132d647b81cac63915030a1df43d29910c15a47a651129c1270dced60",
+                  "sha256": "7a3014532cec6a70f4b83a9605ec8f8488cb946707921df4e72d520888c819e5"
+                }
+              ],
+              "bars": [
+                {
+                  "time": 1796819340,
+                  "open": 1.19,
+                  "high": 1.2,
+                  "low": 1.18,
+                  "close": 1.19,
+                  "available_at": 1796812200,
+                  "availability_basis": "MODELED_NOMINAL_CLOSE",
+                  "session_utc_open": 1796812140
+                },
+                {
+                  "time": 1796819400,
+                  "open": 1.2,
+                  "high": 1.21,
+                  "low": 1.19,
+                  "close": 1.2,
+                  "available_at": 1796812260,
+                  "availability_basis": "MODELED_NOMINAL_CLOSE",
+                  "session_utc_open": 1796812200
+                }
+              ]
+            }
+          ],
+          "snapshot_id": "fb5ca40e5b6d76777dbc0abd276ea3e394317359ad699d3d9c5c3bd0e5ecd1de",
+          "signal_reference": null
+        },
+        "prompt_hash": "aa0869254faf0973eabab602e5e650e662b6e947f5f6b5bdca0fd62eed4653cd",
+        "phase": "BLIND"
+      },
+      "states": [
+        {
+          "label": "initial",
+          "output": "10 / 10 2026-12-09T10:31:00.000Z",
+          "cutoff": 1796812260,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819280,
+              1796819340
+            ],
+            [
+              1796819340,
+              1796819400
+            ]
+          ]
+        },
+        {
+          "label": "restart",
+          "output": "1 / 10 2026-12-09T10:21:00.000Z",
+          "cutoff": 1796811660,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800
+            ],
+            []
+          ]
+        },
+        {
+          "label": "forward 1",
+          "output": "2 / 10 2026-12-09T10:22:00.000Z",
+          "cutoff": 1796811720,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860
+            ],
+            []
+          ]
+        },
+        {
+          "label": "forward 2",
+          "output": "3 / 10 2026-12-09T10:23:00.000Z",
+          "cutoff": 1796811780,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920
+            ],
+            []
+          ]
+        },
+        {
+          "label": "forward 3",
+          "output": "4 / 10 2026-12-09T10:24:00.000Z",
+          "cutoff": 1796811840,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980
+            ],
+            []
+          ]
+        },
+        {
+          "label": "forward 4",
+          "output": "5 / 10 2026-12-09T10:25:00.000Z",
+          "cutoff": 1796811900,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040
+            ],
+            []
+          ]
+        },
+        {
+          "label": "forward 5",
+          "output": "6 / 10 2026-12-09T10:26:00.000Z",
+          "cutoff": 1796811960,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100
+            ],
+            []
+          ]
+        },
+        {
+          "label": "forward 6",
+          "output": "7 / 10 2026-12-09T10:27:00.000Z",
+          "cutoff": 1796812020,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160
+            ],
+            []
+          ]
+        },
+        {
+          "label": "forward 7",
+          "output": "8 / 10 2026-12-09T10:28:00.000Z",
+          "cutoff": 1796812080,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220
+            ],
+            []
+          ]
+        },
+        {
+          "label": "10:28",
+          "output": "8 / 10 2026-12-09T10:28:00.000Z",
+          "cutoff": 1796812080,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220
+            ],
+            []
+          ]
+        },
+        {
+          "label": "10:30",
+          "output": "9 / 10 2026-12-09T10:30:00.000Z",
+          "cutoff": 1796812200,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819340
+            ],
+            [
+              1796819340
+            ]
+          ]
+        },
+        {
+          "label": "final",
+          "output": "10 / 10 2026-12-09T10:31:00.000Z",
+          "cutoff": 1796812260,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819280,
+              1796819340
+            ],
+            [
+              1796819340,
+              1796819400
+            ]
+          ]
+        },
+        {
+          "label": "rewind",
+          "output": "9 / 10 2026-12-09T10:30:00.000Z",
+          "cutoff": 1796812200,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819340
+            ],
+            [
+              1796819340
+            ]
+          ]
+        },
+        {
+          "label": "seek",
+          "output": "9 / 10 2026-12-09T10:30:00.000Z",
+          "cutoff": 1796812200,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819340
+            ],
+            [
+              1796819340
+            ]
+          ]
+        },
+        {
+          "label": "final after rewind",
+          "output": "10 / 10 2026-12-09T10:31:00.000Z",
+          "cutoff": 1796812260,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819280,
+              1796819340
+            ],
+            [
+              1796819340,
+              1796819400
+            ]
+          ]
+        }
+      ],
+      "assessed": {
+        "prompt": {
+          "plan_version_id": "PLAN-824DBD562693",
+          "plan": {
+            "symbol": "EURUSD",
+            "direction": "BUY",
+            "strategy": "Arrival playback",
+            "context": "Recorded context",
+            "observation": "Recorded observation",
+            "evidence": "Recorded evidence",
+            "hypothesis": "Recorded hypothesis",
+            "setup": "Recorded setup",
+            "trigger": "Recorded trigger",
+            "invalidation": "Recorded invalidation",
+            "entry": "1.12",
+            "stop": "1.11",
+            "target": "1.14",
+            "equity_usd": "10000",
+            "risk_percent": "0.5",
+            "management": "Recorded management"
+          },
+          "cutoff": 1796812260,
+          "lanes": [
+            {
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "ea9be221b12be3f2a976f52e9973dbf2ccb18c45c5cc00831d1b9094da5d1d20",
+                  "sha256": "ef11bf09f030cbf43aa576002fa83d519188eccf8617484675cf48c1cccbbb87"
+                }
+              ],
+              "bars": [
+                {
+                  "time": 1796818800,
+                  "open": 16,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16,
+                  "available_at": 1796811660,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811600
+                },
+                {
+                  "time": 1796818860,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796811720,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811660
+                },
+                {
+                  "time": 1796818920,
+                  "open": 22,
+                  "high": 22.2,
+                  "low": 21.8,
+                  "close": 22,
+                  "available_at": 1796811780,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811720
+                },
+                {
+                  "time": 1796818980,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796811840,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811780
+                },
+                {
+                  "time": 1796819040,
+                  "open": 16,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16,
+                  "available_at": 1796811900,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811840
+                },
+                {
+                  "time": 1796819100,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796811960,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811900
+                },
+                {
+                  "time": 1796819160,
+                  "open": 25,
+                  "high": 25.2,
+                  "low": 24.8,
+                  "close": 25,
+                  "available_at": 1796812020,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811960
+                },
+                {
+                  "time": 1796819220,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796812080,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812020
+                },
+                {
+                  "time": 1796819280,
+                  "open": 16,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16,
+                  "available_at": 1796812260,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812080
+                },
+                {
+                  "time": 1796819340,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796812200,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812140
+                }
+              ]
+            },
+            {
+              "symbol": "GBPUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "159e09c132d647b81cac63915030a1df43d29910c15a47a651129c1270dced60",
+                  "sha256": "7a3014532cec6a70f4b83a9605ec8f8488cb946707921df4e72d520888c819e5"
+                }
+              ],
+              "bars": [
+                {
+                  "time": 1796819340,
+                  "open": 1.19,
+                  "high": 1.2,
+                  "low": 1.18,
+                  "close": 1.19,
+                  "available_at": 1796812200,
+                  "availability_basis": "MODELED_NOMINAL_CLOSE",
+                  "session_utc_open": 1796812140
+                },
+                {
+                  "time": 1796819400,
+                  "open": 1.2,
+                  "high": 1.21,
+                  "low": 1.19,
+                  "close": 1.2,
+                  "available_at": 1796812260,
+                  "availability_basis": "MODELED_NOMINAL_CLOSE",
+                  "session_utc_open": 1796812200
+                }
+              ]
+            }
+          ],
+          "snapshot_id": "fb5ca40e5b6d76777dbc0abd276ea3e394317359ad699d3d9c5c3bd0e5ecd1de",
+          "signal_reference": null
+        },
+        "prompt_hash": "aa0869254faf0973eabab602e5e650e662b6e947f5f6b5bdca0fd62eed4653cd",
+        "phase": "ASSESSED",
+        "assessment": "Assess the unchanged evidence after navigation"
+      }
+    },
+    {
+      "equal": true,
+      "companion": true,
+      "partition": {
+        "id": "bb0d504df004c5afaf6f31e1ba42b4284d55972128cb6b7dd04cb822dbca3fcd",
+        "provider": "MT5",
+        "symbol": "XAUUSD",
+        "rows": 10,
+        "relative_path": "mt5\\feed=mt5-34f7bdfcb4b6\\symbol=XAUUSD\\candles\\year=2026\\month=12\\timeframe=M1\\part-bb0d504df004c5afaf6f31e1ba42b4284d55972128cb6b7dd04cb822dbca3fcd.parquet",
+        "sha256": "11f7e10f4341a055177709ced82a690372531d752a140bb1756d9dc733843e17",
+        "feed_id": "mt5-34f7bdfcb4b6",
+        "bars": [
+          {
+            "close": 16,
+            "high": 16.2,
+            "low": 15.8,
+            "open": 16,
+            "time": 1796818800,
+            "available_at": 1796818860
+          },
+          {
+            "close": 18,
+            "high": 18.2,
+            "low": 17.8,
+            "open": 18,
+            "time": 1796818860,
+            "available_at": 1796818920
+          },
+          {
+            "close": 22,
+            "high": 22.2,
+            "low": 21.8,
+            "open": 22,
+            "time": 1796818920,
+            "available_at": 1796818980
+          },
+          {
+            "close": 18,
+            "high": 18.2,
+            "low": 17.8,
+            "open": 18,
+            "time": 1796818980,
+            "available_at": 1796819040
+          },
+          {
+            "close": 16,
+            "high": 16.2,
+            "low": 15.8,
+            "open": 16,
+            "time": 1796819040,
+            "available_at": 1796819100
+          },
+          {
+            "close": 18,
+            "high": 18.2,
+            "low": 17.8,
+            "open": 18,
+            "time": 1796819100,
+            "available_at": 1796819160
+          },
+          {
+            "close": 25,
+            "high": 25.2,
+            "low": 24.8,
+            "open": 25,
+            "time": 1796819160,
+            "available_at": 1796819220
+          },
+          {
+            "close": 18,
+            "high": 18.2,
+            "low": 17.8,
+            "open": 18,
+            "time": 1796819220,
+            "available_at": 1796819280
+          },
+          {
+            "close": 16,
+            "high": 16.2,
+            "low": 15.8,
+            "open": 16,
+            "time": 1796819280,
+            "available_at": 1796819460
+          },
+          {
+            "close": 18,
+            "high": 18.2,
+            "low": 17.8,
+            "open": 18,
+            "time": 1796819340,
+            "available_at": 1796819460
+          }
+        ]
+      },
+      "session": "1004702447f53f73c58423030380587d3d7295ec0b130c0fd71d51b3ca153f39",
+      "review": {
+        "prompt": {
+          "plan_version_id": "PLAN-E6F813AF5C52",
+          "plan": {
+            "symbol": "XAUUSD",
+            "direction": "BUY",
+            "strategy": "Arrival playback",
+            "context": "Recorded context",
+            "observation": "Recorded observation",
+            "evidence": "Recorded evidence",
+            "hypothesis": "Recorded hypothesis",
+            "setup": "Recorded setup",
+            "trigger": "Recorded trigger",
+            "invalidation": "Recorded invalidation",
+            "entry": "1.12",
+            "stop": "1.11",
+            "target": "1.14",
+            "equity_usd": "10000",
+            "risk_percent": "0.5",
+            "management": "Recorded management"
+          },
+          "cutoff": 1796812260,
+          "lanes": [
+            {
+              "symbol": "XAUUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "bb0d504df004c5afaf6f31e1ba42b4284d55972128cb6b7dd04cb822dbca3fcd",
+                  "sha256": "11f7e10f4341a055177709ced82a690372531d752a140bb1756d9dc733843e17"
+                }
+              ],
+              "bars": [
+                {
+                  "time": 1796818800,
+                  "open": 16,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16,
+                  "available_at": 1796811660,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811600
+                },
+                {
+                  "time": 1796818860,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796811720,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811660
+                },
+                {
+                  "time": 1796818920,
+                  "open": 22,
+                  "high": 22.2,
+                  "low": 21.8,
+                  "close": 22,
+                  "available_at": 1796811780,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811720
+                },
+                {
+                  "time": 1796818980,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796811840,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811780
+                },
+                {
+                  "time": 1796819040,
+                  "open": 16,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16,
+                  "available_at": 1796811900,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811840
+                },
+                {
+                  "time": 1796819100,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796811960,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811900
+                },
+                {
+                  "time": 1796819160,
+                  "open": 25,
+                  "high": 25.2,
+                  "low": 24.8,
+                  "close": 25,
+                  "available_at": 1796812020,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811960
+                },
+                {
+                  "time": 1796819220,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796812080,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812020
+                },
+                {
+                  "time": 1796819280,
+                  "open": 16,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16,
+                  "available_at": 1796812260,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812080
+                },
+                {
+                  "time": 1796819340,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796812260,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812140
+                }
+              ]
+            },
+            {
+              "symbol": "GBPUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "159e09c132d647b81cac63915030a1df43d29910c15a47a651129c1270dced60",
+                  "sha256": "7a3014532cec6a70f4b83a9605ec8f8488cb946707921df4e72d520888c819e5"
+                }
+              ],
+              "bars": [
+                {
+                  "time": 1796819340,
+                  "open": 1.19,
+                  "high": 1.2,
+                  "low": 1.18,
+                  "close": 1.19,
+                  "available_at": 1796812200,
+                  "availability_basis": "MODELED_NOMINAL_CLOSE",
+                  "session_utc_open": 1796812140
+                },
+                {
+                  "time": 1796819400,
+                  "open": 1.2,
+                  "high": 1.21,
+                  "low": 1.19,
+                  "close": 1.2,
+                  "available_at": 1796812260,
+                  "availability_basis": "MODELED_NOMINAL_CLOSE",
+                  "session_utc_open": 1796812200
+                }
+              ]
+            }
+          ],
+          "snapshot_id": "2550a5dad5e00d5888b6ecccabdaa49e23367af269979afecfc070d386576aa6",
+          "signal_reference": null
+        },
+        "prompt_hash": "f1e7be38d7b454715942feb0155f611209ad95f87be6608577ab5c43614f7a72",
+        "phase": "BLIND"
+      },
+      "states": [
+        {
+          "label": "initial",
+          "output": "10 / 10 2026-12-09T10:31:00.000Z",
+          "cutoff": 1796812260,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819280,
+              1796819340
+            ],
+            [
+              1796819340,
+              1796819400
+            ]
+          ]
+        },
+        {
+          "label": "restart",
+          "output": "1 / 10 2026-12-09T10:21:00.000Z",
+          "cutoff": 1796811660,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800
+            ],
+            []
+          ]
+        },
+        {
+          "label": "forward 1",
+          "output": "2 / 10 2026-12-09T10:22:00.000Z",
+          "cutoff": 1796811720,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860
+            ],
+            []
+          ]
+        },
+        {
+          "label": "forward 2",
+          "output": "3 / 10 2026-12-09T10:23:00.000Z",
+          "cutoff": 1796811780,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920
+            ],
+            []
+          ]
+        },
+        {
+          "label": "forward 3",
+          "output": "4 / 10 2026-12-09T10:24:00.000Z",
+          "cutoff": 1796811840,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980
+            ],
+            []
+          ]
+        },
+        {
+          "label": "forward 4",
+          "output": "5 / 10 2026-12-09T10:25:00.000Z",
+          "cutoff": 1796811900,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040
+            ],
+            []
+          ]
+        },
+        {
+          "label": "forward 5",
+          "output": "6 / 10 2026-12-09T10:26:00.000Z",
+          "cutoff": 1796811960,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100
+            ],
+            []
+          ]
+        },
+        {
+          "label": "forward 6",
+          "output": "7 / 10 2026-12-09T10:27:00.000Z",
+          "cutoff": 1796812020,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160
+            ],
+            []
+          ]
+        },
+        {
+          "label": "forward 7",
+          "output": "8 / 10 2026-12-09T10:28:00.000Z",
+          "cutoff": 1796812080,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220
+            ],
+            []
+          ]
+        },
+        {
+          "label": "10:28",
+          "output": "8 / 10 2026-12-09T10:28:00.000Z",
+          "cutoff": 1796812080,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220
+            ],
+            []
+          ]
+        },
+        {
+          "label": "10:30",
+          "output": "9 / 10 2026-12-09T10:30:00.000Z",
+          "cutoff": 1796812200,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220
+            ],
+            [
+              1796819340
+            ]
+          ]
+        },
+        {
+          "label": "final",
+          "output": "10 / 10 2026-12-09T10:31:00.000Z",
+          "cutoff": 1796812260,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819280,
+              1796819340
+            ],
+            [
+              1796819340,
+              1796819400
+            ]
+          ]
+        },
+        {
+          "label": "rewind",
+          "output": "9 / 10 2026-12-09T10:30:00.000Z",
+          "cutoff": 1796812200,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220
+            ],
+            [
+              1796819340
+            ]
+          ]
+        },
+        {
+          "label": "seek",
+          "output": "9 / 10 2026-12-09T10:30:00.000Z",
+          "cutoff": 1796812200,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220
+            ],
+            [
+              1796819340
+            ]
+          ]
+        },
+        {
+          "label": "final after rewind",
+          "output": "10 / 10 2026-12-09T10:31:00.000Z",
+          "cutoff": 1796812260,
+          "review_steps": 0,
+          "plotted": [
+            [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819280,
+              1796819340
+            ],
+            [
+              1796819340,
+              1796819400
+            ]
+          ]
+        }
+      ],
+      "assessed": {
+        "prompt": {
+          "plan_version_id": "PLAN-E6F813AF5C52",
+          "plan": {
+            "symbol": "XAUUSD",
+            "direction": "BUY",
+            "strategy": "Arrival playback",
+            "context": "Recorded context",
+            "observation": "Recorded observation",
+            "evidence": "Recorded evidence",
+            "hypothesis": "Recorded hypothesis",
+            "setup": "Recorded setup",
+            "trigger": "Recorded trigger",
+            "invalidation": "Recorded invalidation",
+            "entry": "1.12",
+            "stop": "1.11",
+            "target": "1.14",
+            "equity_usd": "10000",
+            "risk_percent": "0.5",
+            "management": "Recorded management"
+          },
+          "cutoff": 1796812260,
+          "lanes": [
+            {
+              "symbol": "XAUUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "bb0d504df004c5afaf6f31e1ba42b4284d55972128cb6b7dd04cb822dbca3fcd",
+                  "sha256": "11f7e10f4341a055177709ced82a690372531d752a140bb1756d9dc733843e17"
+                }
+              ],
+              "bars": [
+                {
+                  "time": 1796818800,
+                  "open": 16,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16,
+                  "available_at": 1796811660,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811600
+                },
+                {
+                  "time": 1796818860,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796811720,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811660
+                },
+                {
+                  "time": 1796818920,
+                  "open": 22,
+                  "high": 22.2,
+                  "low": 21.8,
+                  "close": 22,
+                  "available_at": 1796811780,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811720
+                },
+                {
+                  "time": 1796818980,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796811840,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811780
+                },
+                {
+                  "time": 1796819040,
+                  "open": 16,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16,
+                  "available_at": 1796811900,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811840
+                },
+                {
+                  "time": 1796819100,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796811960,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811900
+                },
+                {
+                  "time": 1796819160,
+                  "open": 25,
+                  "high": 25.2,
+                  "low": 24.8,
+                  "close": 25,
+                  "available_at": 1796812020,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811960
+                },
+                {
+                  "time": 1796819220,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796812080,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812020
+                },
+                {
+                  "time": 1796819280,
+                  "open": 16,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16,
+                  "available_at": 1796812260,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812080
+                },
+                {
+                  "time": 1796819340,
+                  "open": 18,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18,
+                  "available_at": 1796812260,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812140
+                }
+              ]
+            },
+            {
+              "symbol": "GBPUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "159e09c132d647b81cac63915030a1df43d29910c15a47a651129c1270dced60",
+                  "sha256": "7a3014532cec6a70f4b83a9605ec8f8488cb946707921df4e72d520888c819e5"
+                }
+              ],
+              "bars": [
+                {
+                  "time": 1796819340,
+                  "open": 1.19,
+                  "high": 1.2,
+                  "low": 1.18,
+                  "close": 1.19,
+                  "available_at": 1796812200,
+                  "availability_basis": "MODELED_NOMINAL_CLOSE",
+                  "session_utc_open": 1796812140
+                },
+                {
+                  "time": 1796819400,
+                  "open": 1.2,
+                  "high": 1.21,
+                  "low": 1.19,
+                  "close": 1.2,
+                  "available_at": 1796812260,
+                  "availability_basis": "MODELED_NOMINAL_CLOSE",
+                  "session_utc_open": 1796812200
+                }
+              ]
+            }
+          ],
+          "snapshot_id": "2550a5dad5e00d5888b6ecccabdaa49e23367af269979afecfc070d386576aa6",
+          "signal_reference": null
+        },
+        "prompt_hash": "f1e7be38d7b454715942feb0155f611209ad95f87be6608577ab5c43614f7a72",
+        "phase": "ASSESSED",
+        "assessment": "Assess the unchanged evidence after navigation"
+      }
+    }
+  ]
+}

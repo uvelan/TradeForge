@@ -1,3 +1,4 @@
+import {Input, SelectControl} from './FormControls';
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {api} from './api';
 import type {ReplayCrtPage, ReplayCrtReceipt, ReplayCrtRevision} from './replayCrtTypes';
@@ -38,11 +39,11 @@ export function ReplayCrtEvidence({session, cutoff, symbol, timeframe, linkedVie
     <summary>{title}</summary>
     {open === 'on' && <section aria-label={title}>
       {lanes.length > 1 && <div className="research-controls">
-        <label>CRT chart pane <select value={lane.view} onChange={event => setPreferred(event.target.value)}>
+        <label>CRT chart pane <SelectControl value={lane.view} onChange={event => setPreferred(event.target.value)}>
           {lanes.map(choice => <option key={choice.view} value={choice.view}>
             {replayLaneLabel(choice.view)} · {choice.symbol}
           </option>)}
-        </select></label>
+        </SelectControl></label>
       </div>}
       <CrtClock key={cutoff} sessionId={session.id} replayCutoff={cutoff} start={start} lane={lane}
         cutoff={restoreCutoff ? exactCutoff : cutoff} onCutoff={stamp =>
@@ -65,7 +66,7 @@ function CrtClock({sessionId, replayCutoff, start, lane, cutoff, onCutoff}: {
       const stamp = Date.parse(draft + 'Z') / 1000;
       if (Number.isSafeInteger(stamp) && stamp >= start && stamp <= replayCutoff) onCutoff(stamp);
     }}>
-      <label>CRT as of (UTC) <input type="datetime-local" step={1} required value={draft}
+      <label>CRT as of (UTC) <Input type="datetime-local" step={1} required value={draft}
         min={inputTime(start)} max={inputTime(replayCutoff)} onChange={event => setDraft(event.target.value)}/></label>
       <button type="submit" className="small-tool">Inspect CRT cutoff</button>
       {cutoff !== replayCutoff && <button type="button" className="small-tool" onClick={() => {
@@ -123,7 +124,7 @@ function CrtRanges({sessionId, cutoff, lane, id, onSelect}: {
   return <>
     <p>{page.symbol} H1 from M5 · {page.price_basis} · {page.feed_id} · Research only</p>
     <div className="research-controls">
-      <label>CRT H1 reference <select value={id} onChange={event => onSelect(event.target.value)}>
+      <label>CRT H1 reference <SelectControl value={id} onChange={event => onSelect(event.target.value)}>
         <option value="">Choose a completed H1 reference</option>
         {id && !page.ranges.some(range => range.range_id === id) && <option value={id} disabled={!selected}>
           {selected ? rangeLabel(selected) : pending ? 'Loading selected CRT range…' : 'Selected CRT range unavailable'}
@@ -131,7 +132,7 @@ function CrtRanges({sessionId, cutoff, lane, id, onSelect}: {
         {[...page.ranges].reverse().map(range => <option key={range.range_id} value={range.range_id}>
           {rangeLabel(range)}
         </option>)}
-      </select></label>
+      </SelectControl></label>
       {page.previous_before != null && <button type="button" className="small-tool" disabled={pending}
         onClick={() => setBefore(page.previous_before ?? undefined)}>Older CRT ranges</button>}
       {before != null && <button type="button" className="small-tool" onClick={() => setBefore(undefined)}>

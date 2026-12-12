@@ -1,3 +1,4 @@
+import {SearchInput, SelectControl} from './FormControls';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { TickMarkType, type Time } from "lightweight-charts";
 import { useWorkspacePreference } from "./useWorkspacePreference";
@@ -27,10 +28,10 @@ export function TimezonePicker() {
   const [query, setQuery] = useState("");
   const matches = choices.filter(value => value === preference || (value === "auto" ? "system timezone" : value.replaceAll("_", " ")).toLowerCase().includes(query.trim().toLowerCase()));
   return <div className="timezone-picker">
-    <label className="field"><span>Search timezones</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>
-    <label className="field"><span>Display timezone</span><select value={preference} onChange={event => setZone(event.target.value)}>
+    <SearchInput label="Search timezones" placeholder="Search timezones…" value={query} onValueChange={setQuery}/>
+    <label className="field"><span>Display timezone</span><SelectControl value={preference} onChange={event => setZone(event.target.value)}>
       {matches.map(value => <option key={value} value={value}>{value === "auto" ? "System timezone" : value.replaceAll("_", " ")}</option>)}
-    </select></label>
+    </SelectControl></label>
     <small>{new Intl.DateTimeFormat("en-IN", {timeZone: zone, timeStyle: "short"}).format(new Date())} · {zone}</small>
   </div>;
 }
@@ -46,15 +47,23 @@ export function useTimestampFormat() {
   }, [zone]);
 }
 
-export function chartTimeOptions(zone: string) {
+export function chartTimeOptions(zone: string, utc:(time:number)=>number|null=time=>time) {
   const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", {timeZone: zone, ...options});
   const time = format({hour: "2-digit", minute: "2-digit", hourCycle: "h23"});
   const seconds = format({hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"});
   const day = format({day: "numeric", month: "short"});
   const full = format({dateStyle: "medium", timeStyle: "short", hourCycle: "h23"});
   return {
-    tick: (value: Time, type: TickMarkType) => typeof value !== "number" ? null :
-      (type === TickMarkType.Time ? time : type === TickMarkType.TimeWithSeconds ? seconds : day).format(value * 1000),
-    crosshair: (value: Time) => typeof value === "number" ? full.format(value * 1000) : String(value),
+    tick: (value: Time, type: TickMarkType) => {
+      if(typeof value !== "number")return null;
+      const instant=utc(value);
+      if(instant==null)return new Date(value*1000).toISOString().slice(11,16)+' broker';
+      return (type === TickMarkType.Time ? time : type === TickMarkType.TimeWithSeconds ? seconds : day).format(instant*1000);
+    },
+    crosshair: (value: Time) => {
+      if(typeof value !== "number")return String(value);
+      const instant=utc(value);
+      return instant==null?new Date(value*1000).toISOString().slice(0,-1)+' broker time (UTC unverified)':full.format(instant*1000);
+    },
   };
 }

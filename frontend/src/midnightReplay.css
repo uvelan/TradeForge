@@ -13,3 +13,8 @@
 .midnight-evidence code {overflow-wrap:anywhere;}
 .midnight-evidence pre {max-height:300px;overflow:auto;font-size:11px;} .midnight-actions {margin-top:12px;} .midnight-actions input {max-width:110px;}
 @media(max-width:820px){.midnight-grid{grid-template-columns:minmax(0,1fr)}.midnight-replay{padding:8px}.midnight-toolbar label{max-width:100%}}
+
+.midnight-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.midnight-heading h1 {font-size:19px;margin:0;}
+.midnight-evidence .table-scroll {max-width:100%;overflow-x:auto;}
+.midnight-evidence .table-scroll :is(td,th) {white-space:normal;overflow-wrap:anywhere;}

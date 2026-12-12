@@ -3,13 +3,13 @@ import { useEffect, useState } from "react";
 export function useWorkspacePreference<T extends string>(
   key: string,
   fallback: T,
-  allowed?: readonly T[],
+  allowed?: readonly T[] | ((value:T)=>boolean),
 ) {
   const storageKey = `tradeforge.workspace.${key}`;
   const [value, setValue] = useState<T>(() => {
     try {
       const saved = localStorage.getItem(storageKey) as T | null;
-      if (saved && (allowed ? allowed.includes(saved) : saved.length <= 64)) return saved;
+      if (saved && (typeof allowed==='function' ? allowed(saved) : allowed ? allowed.includes(saved) : saved.length <= 64)) return saved;
     } catch {
       // The workspace also works when browser storage is unavailable.
     }

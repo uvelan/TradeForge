@@ -1,3 +1,4 @@
+import {SelectControl} from './FormControls';
 import {useEffect, useState} from 'react';
 import type {smtFeed, SmtRules} from './smt';
 import type {Timeframe} from './types';
@@ -31,7 +32,7 @@ type SmtEvidence = {
   revisions: Revision[];
 };
 type Result = {
-  status: string; reason?: string; matching_status?: string; sources: Record<string, Source>; events: SmtEvidence[];
+  relationship: "POSITIVE" | "INVERSE"; status: string; reason?: string; matching_status?: string; sources: Record<string, Source>; events: SmtEvidence[];
   current: {id: string; state: string; current_eligible: boolean; reason?: string; direction: string}[];
   delivery?: {next_cursor: string | null; total: number};
 };
@@ -50,19 +51,19 @@ export function StrictSmtEvidence({context}: {context: StrictSmtContext}) {
   const primary = frozen(context.primary, context.timeframe, calendar);
   const comparison = frozen(context.comparison, context.timeframe, calendar);
   const body = !context.unavailable && primary && comparison && calendar !== 'unknown' ? JSON.stringify({
-    primary, comparison, relationship: 'POSITIVE', cutoff: context.cutoff, ...context.rules,
+    primary, comparison, cutoff: context.cutoff, ...context.rules,
   }) : '';
 
   return <section className="smt-rules" aria-label="Strict causal SMT">
-    <small>Positive relationship · {context.timeframe} · cutoff {utc(context.cutoff)}</small>
+    <small>{context.timeframe} · cutoff {utc(context.cutoff)}</small>
     {context.unavailable ? <small role="status">{context.unavailable}</small> :
       !primary || !comparison ? <small role="status">Select two compatible saved archives. Replay requires both frozen instruments.</small> :
       <label>Shared SMT market hours
-        <select value={calendar} onChange={event => setCalendar(event.target.value as Calendar)}>
+        <SelectControl value={calendar} onChange={event => setCalendar(event.target.value as Calendar)}>
           <option value="unknown">Select market hours</option>
           <option value="forex_weekly">Forex · Sunday to Friday, 17:00 New York</option>
           <option value="continuous">Continuous · 24 hours</option>
-        </select>
+        </SelectControl>
       </label>}
     {body && <StrictSnapshot key={body} body={body}/>}
   </section>;
@@ -96,7 +97,7 @@ function StrictSnapshot({body}: {body: string}) {
     {page?.error && cursor && <button type="button" onClick={() => setCursor(null)}>Return to latest SMT evidence</button>}
   </>;
   return <>
-    <small role="status">{data.status}{data.reason && ` · ${data.reason}`}</small>
+    <small role="status">{data.relationship==='INVERSE'?'Inverse':'Positive'} relationship · {data.status}{data.reason && ` · ${data.reason}`}</small>
     {data.matching_status && <small>Matching · {data.matching_status}</small>}
     {Object.entries(data.sources).map(([side, source]) => <small key={side}>
       {side} · {source.symbol} · {source.source} · {source.feed_id} · {source.price_basis} · {source.authority}

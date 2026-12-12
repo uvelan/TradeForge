@@ -1,3 +1,4 @@
+import {Input, Textarea} from './FormControls';
 import { useEffect, useState } from 'react';
 import { api } from './api';
 import { Badge, Card, Notice, SectionTitle, Spinner } from './components';
@@ -63,11 +64,11 @@ export default function LearningDrill({saved, openJournal}: {
       </> : <form onSubmit={submit}>
         <fieldset className="drill-choices"><legend>{lesson.prompt}</legend>{lesson.choices.map(option =>
           <label className="field drill-choice" key={option.id}><span>
-            <input type="radio" name="learning-hypothesis" value={option.id}
+            <Input type="radio" name="learning-hypothesis" value={option.id}
               checked={choice === option.id} onChange={() => setChoice(option.id)} required/> {option.label}
           </span></label>)}</fieldset>
         <label className="field"><span>Your reasoning (10–1,000 characters)</span>
-          <textarea value={explanation} onChange={e => setExplanation(e.target.value)}
+          <Textarea value={explanation} onChange={e => setExplanation(e.target.value)}
             rows={3} minLength={10} maxLength={1000} required/>
         </label>
         <button className="btn btn-primary" disabled={busy || !choice || explanation.trim().length < 10}>

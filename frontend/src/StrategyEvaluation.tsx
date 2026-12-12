@@ -1,3 +1,4 @@
+import {Input} from './FormControls';
 import {useEffect,useRef,useState} from 'react';
 import {api} from './api';
 import {Choice} from './StrategyRules';
@@ -135,10 +136,10 @@ export function StrategyEvaluation({record,openChart}:{record:RecordVersion;open
         onChange={id=>{const next=catalog.find(item=>item.id===id);if(next)choose(next);}}/>}
       <div className="strategy-fields">
         {!run&&<>
-          <label>Warm-up starts (UTC)<input type="datetime-local" step="1" value={warmup} onChange={e=>setWarmup(e.target.value)}/></label>
-          <label>Evaluation starts (UTC)<input type="datetime-local" step="1" value={start} onChange={e=>setStart(e.target.value)}/></label>
+          <label>Warm-up starts (UTC)<Input type="datetime-local" step="1" value={warmup} onChange={e=>setWarmup(e.target.value)}/></label>
+          <label>Evaluation starts (UTC)<Input type="datetime-local" step="1" value={start} onChange={e=>setStart(e.target.value)}/></label>
         </>}
-        <label>Decision cutoff (UTC)<input type="datetime-local" step="1" value={cutoff} onChange={e=>setCutoff(e.target.value)}/></label>
+        <label>Decision cutoff (UTC)<Input type="datetime-local" step="1" value={cutoff} onChange={e=>setCutoff(e.target.value)}/></label>
       </div>
       <div className="strategy-actions">
         {!run?<button type="button" className="btn btn-primary" disabled={!selection||![warmup,start,cutoff].every(v=>Number.isFinite(epoch(v)))}

@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable
 
 from .market import FRAME_MIN, mt5_quote, mt5_rates
+from .mt5_session_clock import live_session_candles
 
 MT5_STREAM_CADENCE_SECONDS = 1.0
 MT5_CACHE_TTL_SECONDS = 0.75
@@ -130,7 +131,7 @@ class Mt5StreamHub:
                     "source": "MT5",
                     "synthetic": False,
                     "price_basis": provenance.get("price_basis", "BROKER_BARS_UNSPECIFIED"),
-                    "candles": candles,
+                    **live_session_candles(candles, timeframe, provenance),
                     "latest_unconfirmed": include_latest and bool(candles),
                     **provenance,
                 }

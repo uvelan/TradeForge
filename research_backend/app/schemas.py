@@ -20,8 +20,15 @@ class PlanReference(BaseModel):
     version: int = Field(ge=1)
 
 
+class StrategyPlanReference(BaseModel, extra='forbid'):
+    run_id: str = Field(min_length=1, max_length=150)
+    case_id: str = Field(pattern=r'^[0-9a-f]{20}$')
+    at: StrictInt = Field(ge=0)
+
+
 class TradePlan(BaseModel):
-    symbol: Symbol
+    symbol: Symbol | Literal['AUDUSD']
+    strategy_reference: StrategyPlanReference | None = Field(default=None, exclude_if=lambda value: value is None)
     direction: Direction
     strategy: str = Field(default='CRT / Market Structure',min_length=2,max_length=120)
     session: Literal['ASIA','LONDON','NEW_YORK','OTHER']='LONDON'

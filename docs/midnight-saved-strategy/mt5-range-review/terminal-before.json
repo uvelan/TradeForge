@@ -1,0 +1,17 @@
+{
+  "revision": "e61cd85a552d6fac8f97a35cc15b4bfb0f11b1b1",
+  "source": "MT5_SAVED",
+  "symbol": "EURUSD",
+  "timeframe": "M1",
+  "start": 1796818800,
+  "end": 1796819460,
+  "window_bars": 5000,
+  "candles": 10,
+  "positions": 11,
+  "error": [
+    "[WebServer] 2:46:05 pm [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading 'session_utc_open')",
+    "[WebServer]     3  |  export function replayInstant(bar:Pick<Candle,'time'|'session_utc_open'>, label:number, broker:boolean) {",
+    "[WebServer]     4  |    return broker ? bar.session_utc_open==null ? null : bar.session_utc_open+label-bar.time : label;",
+    "    Error: element(s) not found"
+  ]
+}

@@ -1,5 +1,7 @@
+import {smtTime} from './smtClock';
+import {SelectControl} from './FormControls';
 import {useEffect, useRef, useState} from 'react';
-import {smtCoverageNotice, type SmtCoverage, type SmtEvent, type SmtRules} from './smt';
+import {comparisonLabels, smtCoverageNotice, type SmtCoverage, type SmtEvent, type SmtRules} from './smt';
 import type {Timeframe} from './types';
 import {StrictSmtEvidence, type StrictSmtContext} from './StrictSmtEvidence';
 
@@ -60,24 +62,36 @@ export function SmtMonitor({watch, strict}: {watch?:Watch; strict?:StrictSmtCont
   }
 
   const active = status?.configuration;
+  const displayedWatch = active ?? watch;
   const coverageNotice = smtCoverageNotice(status?.coverage);
-  const matches = watch && active && (Object.keys(watch) as (keyof Watch)[]).every(key => watch[key] === active[key]);
+  const matches = watch && active && watch.relationship === active.relationship && (Object.keys(watch) as (keyof Watch)[]).every(key => watch[key] === active[key]);
   if (!watch && !active && !strict) return null;
   return <details>
     <summary>{strict ? 'SMT monitor' : 'Background SMT'}</summary>
-    {strict && <label>SMT evidence mode <select value={mode}
+    {strict && <label>SMT evidence mode <SelectControl value={mode}
       onChange={event => setMode(event.target.value === 'strict' ? 'strict' : 'legacy')}>
       <option value="legacy">Legacy research SMT</option>
       <option value="strict">Strict causal SMT</option>
-    </select></label>}
-    {mode === 'strict' && strict ? <StrictSmtEvidence context={strict}/> : <div className="smt-rules">
+    </SelectControl></label>}
+    {mode === 'strict' && strict ? <StrictSmtEvidence context={strict}/> : <div className="smt-rules smt-monitor-body">
       <small role="status">{error || status?.error || coverageNotice || (active
-        ? `${active.primary_symbol} / ${active.comparison_symbol} · ${active.timeframe} · ${status?.last_poll_at ? 'Polling' : 'Starting'}`
+        ? status?.last_poll_at ? 'Polling' : 'Starting'
         : status ? 'Monitoring off' : 'Checking monitor status…')}</small>
+      {displayedWatch && <dl className="smt-rule-inputs smt-monitor-values">
+        <div><dt>{active ? 'Monitored chart' : 'Current chart'}</dt>
+          <dd>{displayedWatch.primary_symbol} / {displayedWatch.comparison_symbol} · {displayedWatch.timeframe}</dd></div>
+        <div><dt>Comparison mode</dt><dd>{displayedWatch.relationship ? comparisonLabels[displayedWatch.relationship] : 'Auto'}</dd></div>
+        <div><dt>Swing width</dt><dd>{displayedWatch.period}</dd></div>
+        <div><dt>UTC match (bars)</dt><dd>{displayedWatch.alignment_bars}</dd></div>
+        <div><dt>Tolerance (bps)</dt><dd>{displayedWatch.tolerance_bps}</dd></div>
+        <div><dt>Confirmation bars</dt><dd>{displayedWatch.confirmation_bars}</dd></div>
+      </dl>}
+      {(active || watch) && <div className="smt-monitor-actions">
       {watch && !matches && <button type="button" className="small-tool" disabled={saving || !status}
         onClick={()=>void save(watch,true)}>{active?'Use current chart and rules':'Start monitoring'}</button>}
       {active && <button type="button" className="small-tool" disabled={saving} onClick={()=>void save(active,false)}>Stop monitoring</button>}
-      {status?.latest_alert?.confirmed_at && <small>{coverageNotice ? 'Saved SMT_CONFIRMED' : 'SMT_CONFIRMED'} · {status.latest_alert.direction} · {new Date(status.latest_alert.confirmed_at*1000).toISOString()}</small>}
+      </div>}
+      {status?.latest_alert?.confirmed_at && <small>{coverageNotice ? 'Saved SMT_CONFIRMED' : 'SMT_CONFIRMED'} · {status.latest_alert.direction} · {smtTime(status.latest_alert,status.latest_alert.confirmed_at)}</small>}
       {status?.latest_correction && <small>SMT_SOURCE_CORRECTED · {new Date(status.latest_correction.source_correction.observed_at*1000).toISOString()} · {status.latest_correction.source_correction.changes.length} changed observations</small>}
     </div>}
   </details>;

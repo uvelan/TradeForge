@@ -1,4 +1,6 @@
-import { drawingLayer, selectedDrawing } from './drawing-layers.mjs';
+import {openInspector} from './inspector';
+import {stageIndicator,addIndicator} from './indicator-picker';
+import { chooseDrawingTool, clearDemoDrawingFixture, drawingLayer, selectedDrawing } from './drawing-layers.mjs';
 import {writeFile} from "node:fs/promises";
 import {expect,test,type Page} from "@playwright/test";
 
@@ -8,7 +10,8 @@ type Anchor={time:number;price:string};
 type Drawing={id:string;kind:string;anchors:Anchor[];locked:boolean;visible:boolean;label:string;color:string;created_at:number;updated_at:number};
 type Scene={revision:number;schema_version:number;items:Drawing[]};
 type Point={x:number;y:number};
-const path=(frame="M3")=>"/research/api/drawings?scope="+encodeURIComponent("DEMO:EURUSD:"+frame);
+const path=(frame?:string)=>"/research/api/drawings?scope="+encodeURIComponent("DEMO:EURUSD:"+(frame??"M3"))+
+  (frame===undefined?"&shared=true":"");
 const scene=async(page:Page,frame?:string):Promise<Scene>=>(await page.request.get(path(frame))).json();
 const posted=(page:Page)=>page.waitForResponse(res=>res.request().method()==="POST"&&res.url().includes("/drawings?"));
 async function saved(response:ReturnType<typeof posted>):Promise<Scene>{
@@ -96,6 +99,7 @@ async function drag(page:Page,start:Point,end:Point){
 function shifted(start:Point,x:number,y:number){return {x:start.x+x,y:start.y+y};}
 
 async function setup(page:Page,kind:string,points:number[][],withEma=false,frame="M3"){
+  await clearDemoDrawingFixture(page.request);
   await instrument(page);
   await page.setViewportSize({width:1536,height:900});
   await page.goto("/");
@@ -104,12 +108,12 @@ async function setup(page:Page,kind:string,points:number[][],withEma=false,frame
   await page.getByRole("button",{name:frame,exact:true}).click();
   if(withEma){
     const evaluated=page.waitForResponse(res=>res.url().endsWith("/indicators/evaluate"));
-    await page.getByRole("combobox",{name:"Indicator",exact:true}).selectOption("ema");
+    await addIndicator(page,'ema');
     const response=await evaluated;
     expect((await response.json()).results[0].series.EMA.length).toBeGreaterThan(0);
   }
-  await page.getByText(/^Drawing toolbox/).click();
-  await page.getByRole("combobox",{name:"Drawing tool",exact:true}).selectOption(kind);
+  await openInspector(page, 'Drawing layers');
+  await chooseDrawingTool(page, kind);
   await page.getByRole("button",{name:"Draw",exact:true}).click();
   for(const [x,y] of points.slice(0,-1))await clickAt(page,x,y);
   const response=posted(page);
@@ -173,7 +177,7 @@ test("select, move and resize a trendline; reload and undo/redo exact revisions"
   expect(await scene(page)).toEqual(previous);
   await writeFile(info.outputPath("persisted-trendline.json"),JSON.stringify({before:created,after:previous},null,2)+"\n");
   await page.reload();
-  await expect(page.getByLabel("Drawing tool", {exact:true})).toBeVisible();
+  await expect(page.getByLabel("Choose drawing tool")).toBeVisible();
   await expect(drawingLayer(page, item.id)).toHaveCount(1);
   expect(await scene(page)).toEqual(previous);
 });
@@ -226,7 +230,9 @@ for(const direction of ["long","short"]){
 
 test("vertical horizontal edit works after zoom, resize and fullscreen with left scale and comparison pane",async ({page},info)=>{
   const {created,item}=await setup(page,"horizontal",[[.47,.42]]);
+  await openInspector(page, 'Evidence');
   await page.getByLabel("SMT comparison",{exact:true}).selectOption("GBPUSD");
+  await page.getByRole('button', {name: 'Close Evidence settings'}).click();
   await expect(page.getByLabel("Comparison placement")).toHaveValue("Overlay");
   await page.getByLabel("Chart layout").selectOption("2");
   await page.setViewportSize({width:1920,height:1080});
@@ -261,13 +267,13 @@ test("overlapping strokes prefer the later item; locked and hidden drawings cann
   await expect(selectedDrawing(page)).toHaveAttribute("data-drawing-id", top.id);
 
   const lock=posted(page);
-  await page.getByRole("button",{name:"Lock",exact:true}).click();
+  await page.locator(".drawing-layer-list li.selected").getByRole("button",{name:/^Lock layer /}).click();
   const locked=await saved(lock);
   const [lockedHandle]=await handles(page,1);
   await drag(page,lockedHandle,shifted(lockedHandle,0,40));
   expect(await scene(page)).toEqual(locked);
   const hide=posted(page);
-  await page.getByRole("button",{name:"Hide",exact:true}).click();
+  await page.locator(".drawing-layer-list li.selected").getByRole("button",{name:/^Hide layer /}).click();
   const hidden=await saved(hide);
   expect(itemAt(hidden,top.id).visible).toBe(false);
   await clickAt(page,.77,.15);
@@ -361,15 +367,15 @@ test("a canonical EMA overlay leaves creating and editing a drawing functional",
 
 test("market structure overlays preserve ownership of a saved drawing handle",async ({page})=>{
   const {created,item}=await setup(page,"horizontal",[[.49,.55]]);
+  await page.getByRole('button',{name:'Close Drawing layers settings'}).click();
   await page.getByText("Indicator library",{exact:true}).click();
-  await page.getByLabel("Search indicators").fill("confirmed market structure");
-  await page.getByRole("combobox",{name:"Add indicator",exact:true}).selectOption("market_structure");
+  await stageIndicator(page, "market_structure", "confirmed market structure");
   const calculated=page.waitForResponse(res=>res.url().endsWith("/indicators/evaluate")&&
     res.request().postDataJSON().indicators.some((entry:{id:string})=>entry.id==="market_structure"));
   await page.getByRole("button",{name:"Enable indicator",exact:true}).click();
   expect((await (await calculated).json()).results[0].pivots.length).toBeGreaterThan(0);
   await expect(page.getByLabel("Recent structure events")).toBeVisible();
-  await page.getByText("Indicator library",{exact:true}).click();
+  await page.getByRole('button',{name:'Close indicator settings',exact:true}).click();
   const [start]=await handles(page,1);
   const postedEdit=posted(page);
   await drag(page,start,shifted(start,0,30));
@@ -403,9 +409,9 @@ test(title+" overlays preserve a saved drawing handle gesture",async ({page})=>{
     }}));
   }
   const {created,item}=await setup(page,"horizontal",[[.49,.55]],false,id==="candle_range_theory"?"M5":"M3");
+  await page.getByRole('button',{name:'Close Drawing layers settings'}).click();
   await page.getByText("Indicator library",{exact:true}).click();
-  await page.getByLabel("Search indicators").fill(query);
-  await page.getByRole("combobox",{name:"Add indicator",exact:true}).selectOption(id);
+  await stageIndicator(page, id, query);
   await page.getByRole("button",{name:"Enable indicator",exact:true}).click();
   const evidence=page.getByLabel(title+" evidence",{exact:true});
   if(id==="order_blocks"){
@@ -418,7 +424,7 @@ test(title+" overlays preserve a saved drawing handle gesture",async ({page})=>{
   }else{
     await expect(evidence).toBeVisible();
   }
-  await page.getByText("Indicator library",{exact:true}).click();
+  await page.getByRole('button',{name:'Close indicator settings',exact:true}).click();
   const [start]=await handles(page,1);
   const postedEdit=posted(page);
   await drag(page,start,shifted(start,0,30));

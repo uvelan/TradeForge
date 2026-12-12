@@ -1,0 +1,11 @@
+{
+  "name": "Historical June owner review 1796569170264",
+  "strategy": "ST-291d95eaafef4b9b990e48c9fd61f793",
+  "strict": "414c0afa40b68569dc0dae2b5ac17c831b381ff894075e11e2cb9e09cb9ee8ab",
+  "absent": "8572e7bc2365e1e640824a104f1c6dd91ba3ad15c7b84fae40cb9910e32e1202",
+  "baseline": "67619680f050567250d545e21d59bd84808c058b9c7f183d9e2eac319eb31913",
+  "case": "9943bf8fd1e2e68f4cf1",
+  "replay": "/?midnight=GBPUSD%2F2026-06-08%2Fstrict&case=9943bf8fd1e2e68f4cf1&at=1780900560&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-291d95eaafef4b9b990e48c9fd61f793&version=1&strategy_run=414c0afa40b68569dc0dae2b5ac17c831b381ff894075e11e2cb9e09cb9ee8ab",
+  "trades_before": 0,
+  "trades_after": 0
+}

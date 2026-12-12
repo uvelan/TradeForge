@@ -1,0 +1,2770 @@
+{
+  "revision": "a9ab07b91c602efbf066ab6b746c670d3fb36211",
+  "utc_cases": [
+    {
+      "inputs": {
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5_SAVED",
+        "start": 1796811600,
+        "end": 1796812260,
+        "range_domain": "UTC"
+      },
+      "native": [
+        1796818800,
+        1796819460
+      ],
+      "decoy": false,
+      "capture_utc": 1796812260,
+      "status": [
+        200,
+        201,
+        201
+      ],
+      "partitions": [
+        {
+          "id": "ef5d90ee4cb332e74e9699d70b846bf1754e4b767afb1153ef35c51b761a6d68",
+          "sha256": "5dc020ac4ac5ab20baa2b3503e418b78b2c35e6dbe92e5d67a5e2f0150091800"
+        }
+      ],
+      "selected": [
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796818860,
+          "close": 16.0,
+          "high": 16.2,
+          "low": 15.8,
+          "open": 16.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796818800,
+          "session_utc_open": 1796811600,
+          "session_utc_available_at": 1796811660
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796818920,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796818860,
+          "session_utc_open": 1796811660,
+          "session_utc_available_at": 1796811720
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796818980,
+          "close": 22.0,
+          "high": 22.2,
+          "low": 21.8,
+          "open": 22.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796818920,
+          "session_utc_open": 1796811720,
+          "session_utc_available_at": 1796811780
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796819040,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796818980,
+          "session_utc_open": 1796811780,
+          "session_utc_available_at": 1796811840
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796819100,
+          "close": 16.0,
+          "high": 16.2,
+          "low": 15.8,
+          "open": 16.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796819040,
+          "session_utc_open": 1796811840,
+          "session_utc_available_at": 1796811900
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796819160,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796819100,
+          "session_utc_open": 1796811900,
+          "session_utc_available_at": 1796811960
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796819220,
+          "close": 25.0,
+          "high": 25.2,
+          "low": 24.8,
+          "open": 25.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796819160,
+          "session_utc_open": 1796811960,
+          "session_utc_available_at": 1796812020
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796819280,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796819220,
+          "session_utc_open": 1796812020,
+          "session_utc_available_at": 1796812080
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796819340,
+          "close": 16.0,
+          "high": 16.2,
+          "low": 15.8,
+          "open": 16.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796819280,
+          "session_utc_open": 1796812080,
+          "session_utc_available_at": 1796812140
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796819460,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796819340,
+          "session_utc_open": 1796812140,
+          "session_utc_available_at": 1796812260
+        }
+      ],
+      "cutoff": 1796812260,
+      "snapshot": {
+        "id": "8fc51d51c0c2c8e34edaa8fa8a376bb1668ff990199924716ac310b2821de394",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5_SAVED",
+        "signal_reference": null,
+        "cutoff": 1796812260,
+        "chart_cutoff_native": 1796819460,
+        "clock_replay_session_id": "9fbbb1ea3f0b08295f96639df42697b761769be7ac48a0f32d6671bbe0fe097d",
+        "width": 1,
+        "height": 1,
+        "authority": "USER_CHART_CAPTURE",
+        "cutoff_domain": "UTC",
+        "decision_replay": {
+          "session_id": "9fbbb1ea3f0b08295f96639df42697b761769be7ac48a0f32d6671bbe0fe097d",
+          "position": 9,
+          "view": "primary",
+          "time": 1796819340
+        },
+        "lane_schema_version": 1,
+        "lanes": [
+          {
+            "role": "primary",
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "ef5d90ee4cb332e74e9699d70b846bf1754e4b767afb1153ef35c51b761a6d68",
+                "sha256": "5dc020ac4ac5ab20baa2b3503e418b78b2c35e6dbe92e5d67a5e2f0150091800"
+              }
+            ],
+            "bar_times": [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819280,
+              1796819340
+            ],
+            "last_bar": {
+              "time": 1796819340,
+              "open": 18.0,
+              "high": 18.2,
+              "low": 17.8,
+              "close": 18.0
+            },
+            "ohlc_sha256": "f8506590f39275fe90c8d8474c2ae5ce9bcd20e50753a61ea5a3cab2b2cab1d4"
+          }
+        ]
+      },
+      "plan": {
+        "id": "TD-9405E71D44AD",
+        "symbol": "EURUSD",
+        "direction": "BUY",
+        "status": "CANCELLED",
+        "created_at": "2026-12-11T15:46:31.675Z",
+        "updated_at": "2026-12-11T15:46:31.702Z",
+        "versions": [
+          {
+            "id": "PLAN-E86B8259BE95",
+            "version": 1,
+            "plan": {
+              "context": "Higher timeframe trend is bullish",
+              "direction": "BUY",
+              "entry": "1.08500",
+              "equity_usd": "10000",
+              "evidence": "An M5 bar closed back in range",
+              "hypothesis": "Price may reverse into range",
+              "invalidation": "Below the swept session low",
+              "knowledge_cutoff_utc": "2026-12-09T10:31:00+00:00",
+              "management": "Do not move stop prematurely",
+              "observation": "Prior session low was swept",
+              "pip_value_per_lot_usd": "10",
+              "risk_percent": "0.5",
+              "session": "LONDON",
+              "setup": "Sweep and range reclaim conditions",
+              "signal_reference": null,
+              "snapshot_id": "8fc51d51c0c2c8e34edaa8fa8a376bb1668ff990199924716ac310b2821de394",
+              "stop": "1.08300",
+              "strategy": "CRT candidate",
+              "symbol": "EURUSD",
+              "target": "1.08900",
+              "timeframe": "M1",
+              "trigger": "Wait for M5 close above range"
+            },
+            "created_at": "2026-12-11T15:46:31.675Z"
+          }
+        ],
+        "plan": {
+          "context": "Higher timeframe trend is bullish",
+          "direction": "BUY",
+          "entry": "1.08500",
+          "equity_usd": "10000",
+          "evidence": "An M5 bar closed back in range",
+          "hypothesis": "Price may reverse into range",
+          "invalidation": "Below the swept session low",
+          "knowledge_cutoff_utc": "2026-12-09T10:31:00+00:00",
+          "management": "Do not move stop prematurely",
+          "observation": "Prior session low was swept",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "0.5",
+          "session": "LONDON",
+          "setup": "Sweep and range reclaim conditions",
+          "signal_reference": null,
+          "snapshot_id": "8fc51d51c0c2c8e34edaa8fa8a376bb1668ff990199924716ac310b2821de394",
+          "stop": "1.08300",
+          "strategy": "CRT candidate",
+          "symbol": "EURUSD",
+          "target": "1.08900",
+          "timeframe": "M1",
+          "trigger": "Wait for M5 close above range"
+        },
+        "events": [
+          {
+            "id": "EVENT-318E816BFDD2",
+            "trade_id": "TD-9405E71D44AD",
+            "sequence": 1,
+            "kind": "PLAN_CREATED",
+            "payload": {
+              "plan_version": 1
+            },
+            "at": "2026-12-11T15:46:31.675Z"
+          },
+          {
+            "id": "EVENT-15D0BC084D6C",
+            "trade_id": "TD-9405E71D44AD",
+            "sequence": 2,
+            "kind": "NO_TRADE",
+            "payload": {
+              "reason": "Controlled UTC selection"
+            },
+            "at": "2026-12-11T15:46:31.702Z"
+          }
+        ],
+        "reviews": [],
+        "outcome": null
+      },
+      "blind": {
+        "prompt": {
+          "plan_version_id": "PLAN-E86B8259BE95",
+          "plan": {
+            "symbol": "EURUSD",
+            "direction": "BUY",
+            "strategy": "CRT candidate",
+            "context": "Higher timeframe trend is bullish",
+            "observation": "Prior session low was swept",
+            "evidence": "An M5 bar closed back in range",
+            "hypothesis": "Price may reverse into range",
+            "setup": "Sweep and range reclaim conditions",
+            "trigger": "Wait for M5 close above range",
+            "invalidation": "Below the swept session low",
+            "entry": "1.08500",
+            "stop": "1.08300",
+            "target": "1.08900",
+            "equity_usd": "10000",
+            "risk_percent": "0.5",
+            "management": "Do not move stop prematurely"
+          },
+          "cutoff": 1796812260,
+          "lanes": [
+            {
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "ef5d90ee4cb332e74e9699d70b846bf1754e4b767afb1153ef35c51b761a6d68",
+                  "sha256": "5dc020ac4ac5ab20baa2b3503e418b78b2c35e6dbe92e5d67a5e2f0150091800"
+                }
+              ],
+              "bars": [
+                {
+                  "time": 1796818800,
+                  "open": 16.0,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16.0,
+                  "available_at": 1796811660,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811600
+                },
+                {
+                  "time": 1796818860,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1796811720,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811660
+                },
+                {
+                  "time": 1796818920,
+                  "open": 22.0,
+                  "high": 22.2,
+                  "low": 21.8,
+                  "close": 22.0,
+                  "available_at": 1796811780,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811720
+                },
+                {
+                  "time": 1796818980,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1796811840,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811780
+                },
+                {
+                  "time": 1796819040,
+                  "open": 16.0,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16.0,
+                  "available_at": 1796811900,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811840
+                },
+                {
+                  "time": 1796819100,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1796811960,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811900
+                },
+                {
+                  "time": 1796819160,
+                  "open": 25.0,
+                  "high": 25.2,
+                  "low": 24.8,
+                  "close": 25.0,
+                  "available_at": 1796812020,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811960
+                },
+                {
+                  "time": 1796819220,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1796812080,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812020
+                },
+                {
+                  "time": 1796819280,
+                  "open": 16.0,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16.0,
+                  "available_at": 1796812140,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812080
+                },
+                {
+                  "time": 1796819340,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1796812260,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812140
+                }
+              ]
+            }
+          ],
+          "snapshot_id": "8fc51d51c0c2c8e34edaa8fa8a376bb1668ff990199924716ac310b2821de394",
+          "signal_reference": null
+        },
+        "prompt_hash": "3d5b950b4af3aba771040a115b80fdac0c0a5ba91e8b297323fc47e1bec85735",
+        "phase": "BLIND"
+      }
+    },
+    {
+      "inputs": {
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5_SAVED",
+        "start": 1796811600,
+        "end": 1796812260,
+        "range_domain": "UTC"
+      },
+      "native": [
+        1796818800,
+        1796819460
+      ],
+      "decoy": true,
+      "capture_utc": 1796812260,
+      "status": [
+        200,
+        201,
+        201
+      ],
+      "partitions": [
+        {
+          "id": "ef5d90ee4cb332e74e9699d70b846bf1754e4b767afb1153ef35c51b761a6d68",
+          "sha256": "5dc020ac4ac5ab20baa2b3503e418b78b2c35e6dbe92e5d67a5e2f0150091800"
+        }
+      ],
+      "selected": [
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796818860,
+          "close": 16.0,
+          "high": 16.2,
+          "low": 15.8,
+          "open": 16.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796818800,
+          "session_utc_open": 1796811600,
+          "session_utc_available_at": 1796811660
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796818920,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796818860,
+          "session_utc_open": 1796811660,
+          "session_utc_available_at": 1796811720
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796818980,
+          "close": 22.0,
+          "high": 22.2,
+          "low": 21.8,
+          "open": 22.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796818920,
+          "session_utc_open": 1796811720,
+          "session_utc_available_at": 1796811780
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796819040,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796818980,
+          "session_utc_open": 1796811780,
+          "session_utc_available_at": 1796811840
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796819100,
+          "close": 16.0,
+          "high": 16.2,
+          "low": 15.8,
+          "open": 16.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796819040,
+          "session_utc_open": 1796811840,
+          "session_utc_available_at": 1796811900
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796819160,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796819100,
+          "session_utc_open": 1796811900,
+          "session_utc_available_at": 1796811960
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796819220,
+          "close": 25.0,
+          "high": 25.2,
+          "low": 24.8,
+          "open": 25.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796819160,
+          "session_utc_open": 1796811960,
+          "session_utc_available_at": 1796812020
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796819280,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796819220,
+          "session_utc_open": 1796812020,
+          "session_utc_available_at": 1796812080
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796819340,
+          "close": 16.0,
+          "high": 16.2,
+          "low": 15.8,
+          "open": 16.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796819280,
+          "session_utc_open": 1796812080,
+          "session_utc_available_at": 1796812140
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796819460,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796819340,
+          "session_utc_open": 1796812140,
+          "session_utc_available_at": 1796812260
+        }
+      ],
+      "cutoff": 1796812260,
+      "snapshot": {
+        "id": "8fc51d51c0c2c8e34edaa8fa8a376bb1668ff990199924716ac310b2821de394",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5_SAVED",
+        "signal_reference": null,
+        "cutoff": 1796812260,
+        "chart_cutoff_native": 1796819460,
+        "clock_replay_session_id": "9fbbb1ea3f0b08295f96639df42697b761769be7ac48a0f32d6671bbe0fe097d",
+        "width": 1,
+        "height": 1,
+        "authority": "USER_CHART_CAPTURE",
+        "cutoff_domain": "UTC",
+        "decision_replay": {
+          "session_id": "9fbbb1ea3f0b08295f96639df42697b761769be7ac48a0f32d6671bbe0fe097d",
+          "position": 9,
+          "view": "primary",
+          "time": 1796819340
+        },
+        "lane_schema_version": 1,
+        "lanes": [
+          {
+            "role": "primary",
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "ef5d90ee4cb332e74e9699d70b846bf1754e4b767afb1153ef35c51b761a6d68",
+                "sha256": "5dc020ac4ac5ab20baa2b3503e418b78b2c35e6dbe92e5d67a5e2f0150091800"
+              }
+            ],
+            "bar_times": [
+              1796818800,
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819280,
+              1796819340
+            ],
+            "last_bar": {
+              "time": 1796819340,
+              "open": 18.0,
+              "high": 18.2,
+              "low": 17.8,
+              "close": 18.0
+            },
+            "ohlc_sha256": "f8506590f39275fe90c8d8474c2ae5ce9bcd20e50753a61ea5a3cab2b2cab1d4"
+          }
+        ]
+      },
+      "plan": {
+        "id": "TD-B1707D1F314E",
+        "symbol": "EURUSD",
+        "direction": "BUY",
+        "status": "CANCELLED",
+        "created_at": "2026-12-11T15:46:32.082Z",
+        "updated_at": "2026-12-11T15:46:32.109Z",
+        "versions": [
+          {
+            "id": "PLAN-AFB88DFFC0C5",
+            "version": 1,
+            "plan": {
+              "context": "Higher timeframe trend is bullish",
+              "direction": "BUY",
+              "entry": "1.08500",
+              "equity_usd": "10000",
+              "evidence": "An M5 bar closed back in range",
+              "hypothesis": "Price may reverse into range",
+              "invalidation": "Below the swept session low",
+              "knowledge_cutoff_utc": "2026-12-09T10:31:00+00:00",
+              "management": "Do not move stop prematurely",
+              "observation": "Prior session low was swept",
+              "pip_value_per_lot_usd": "10",
+              "risk_percent": "0.5",
+              "session": "LONDON",
+              "setup": "Sweep and range reclaim conditions",
+              "signal_reference": null,
+              "snapshot_id": "8fc51d51c0c2c8e34edaa8fa8a376bb1668ff990199924716ac310b2821de394",
+              "stop": "1.08300",
+              "strategy": "CRT candidate",
+              "symbol": "EURUSD",
+              "target": "1.08900",
+              "timeframe": "M1",
+              "trigger": "Wait for M5 close above range"
+            },
+            "created_at": "2026-12-11T15:46:32.082Z"
+          }
+        ],
+        "plan": {
+          "context": "Higher timeframe trend is bullish",
+          "direction": "BUY",
+          "entry": "1.08500",
+          "equity_usd": "10000",
+          "evidence": "An M5 bar closed back in range",
+          "hypothesis": "Price may reverse into range",
+          "invalidation": "Below the swept session low",
+          "knowledge_cutoff_utc": "2026-12-09T10:31:00+00:00",
+          "management": "Do not move stop prematurely",
+          "observation": "Prior session low was swept",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "0.5",
+          "session": "LONDON",
+          "setup": "Sweep and range reclaim conditions",
+          "signal_reference": null,
+          "snapshot_id": "8fc51d51c0c2c8e34edaa8fa8a376bb1668ff990199924716ac310b2821de394",
+          "stop": "1.08300",
+          "strategy": "CRT candidate",
+          "symbol": "EURUSD",
+          "target": "1.08900",
+          "timeframe": "M1",
+          "trigger": "Wait for M5 close above range"
+        },
+        "events": [
+          {
+            "id": "EVENT-28ED95D11967",
+            "trade_id": "TD-B1707D1F314E",
+            "sequence": 1,
+            "kind": "PLAN_CREATED",
+            "payload": {
+              "plan_version": 1
+            },
+            "at": "2026-12-11T15:46:32.082Z"
+          },
+          {
+            "id": "EVENT-3D912FD61546",
+            "trade_id": "TD-B1707D1F314E",
+            "sequence": 2,
+            "kind": "NO_TRADE",
+            "payload": {
+              "reason": "Controlled UTC selection"
+            },
+            "at": "2026-12-11T15:46:32.109Z"
+          }
+        ],
+        "reviews": [],
+        "outcome": null
+      },
+      "blind": {
+        "prompt": {
+          "plan_version_id": "PLAN-AFB88DFFC0C5",
+          "plan": {
+            "symbol": "EURUSD",
+            "direction": "BUY",
+            "strategy": "CRT candidate",
+            "context": "Higher timeframe trend is bullish",
+            "observation": "Prior session low was swept",
+            "evidence": "An M5 bar closed back in range",
+            "hypothesis": "Price may reverse into range",
+            "setup": "Sweep and range reclaim conditions",
+            "trigger": "Wait for M5 close above range",
+            "invalidation": "Below the swept session low",
+            "entry": "1.08500",
+            "stop": "1.08300",
+            "target": "1.08900",
+            "equity_usd": "10000",
+            "risk_percent": "0.5",
+            "management": "Do not move stop prematurely"
+          },
+          "cutoff": 1796812260,
+          "lanes": [
+            {
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "ef5d90ee4cb332e74e9699d70b846bf1754e4b767afb1153ef35c51b761a6d68",
+                  "sha256": "5dc020ac4ac5ab20baa2b3503e418b78b2c35e6dbe92e5d67a5e2f0150091800"
+                }
+              ],
+              "bars": [
+                {
+                  "time": 1796818800,
+                  "open": 16.0,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16.0,
+                  "available_at": 1796811660,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811600
+                },
+                {
+                  "time": 1796818860,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1796811720,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811660
+                },
+                {
+                  "time": 1796818920,
+                  "open": 22.0,
+                  "high": 22.2,
+                  "low": 21.8,
+                  "close": 22.0,
+                  "available_at": 1796811780,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811720
+                },
+                {
+                  "time": 1796818980,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1796811840,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811780
+                },
+                {
+                  "time": 1796819040,
+                  "open": 16.0,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16.0,
+                  "available_at": 1796811900,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811840
+                },
+                {
+                  "time": 1796819100,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1796811960,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811900
+                },
+                {
+                  "time": 1796819160,
+                  "open": 25.0,
+                  "high": 25.2,
+                  "low": 24.8,
+                  "close": 25.0,
+                  "available_at": 1796812020,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796811960
+                },
+                {
+                  "time": 1796819220,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1796812080,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812020
+                },
+                {
+                  "time": 1796819280,
+                  "open": 16.0,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16.0,
+                  "available_at": 1796812140,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812080
+                },
+                {
+                  "time": 1796819340,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1796812260,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1796812140
+                }
+              ]
+            }
+          ],
+          "snapshot_id": "8fc51d51c0c2c8e34edaa8fa8a376bb1668ff990199924716ac310b2821de394",
+          "signal_reference": null
+        },
+        "prompt_hash": "2cb41a010d06429badbbf89fda88841f6011cbe49d1a375d5b8ca88615436ff3",
+        "phase": "BLIND"
+      }
+    },
+    {
+      "inputs": {
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5_SAVED",
+        "start": 1781173200,
+        "end": 1781173860,
+        "range_domain": "UTC"
+      },
+      "native": [
+        1781184000,
+        1781184660
+      ],
+      "decoy": true,
+      "capture_utc": 1781173860,
+      "status": [
+        200,
+        201,
+        201
+      ],
+      "partitions": [
+        {
+          "id": "cb6af633e8cd497435c1c2cc5c1d5867ec765db128c746b0d84d47ed1dd23551",
+          "sha256": "1b2c7cc49793dcc956e5c0a96da5ca9b954d5163afc8a4ee8216ce42a62a1317"
+        }
+      ],
+      "selected": [
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1781184060,
+          "close": 16.0,
+          "high": 16.2,
+          "low": 15.8,
+          "open": 16.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1781184000,
+          "session_utc_open": 1781173200,
+          "session_utc_available_at": 1781173260
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1781184120,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1781184060,
+          "session_utc_open": 1781173260,
+          "session_utc_available_at": 1781173320
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1781184180,
+          "close": 22.0,
+          "high": 22.2,
+          "low": 21.8,
+          "open": 22.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1781184120,
+          "session_utc_open": 1781173320,
+          "session_utc_available_at": 1781173380
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1781184240,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1781184180,
+          "session_utc_open": 1781173380,
+          "session_utc_available_at": 1781173440
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1781184300,
+          "close": 16.0,
+          "high": 16.2,
+          "low": 15.8,
+          "open": 16.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1781184240,
+          "session_utc_open": 1781173440,
+          "session_utc_available_at": 1781173500
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1781184360,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1781184300,
+          "session_utc_open": 1781173500,
+          "session_utc_available_at": 1781173560
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1781184420,
+          "close": 25.0,
+          "high": 25.2,
+          "low": 24.8,
+          "open": 25.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1781184360,
+          "session_utc_open": 1781173560,
+          "session_utc_available_at": 1781173620
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1781184480,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1781184420,
+          "session_utc_open": 1781173620,
+          "session_utc_available_at": 1781173680
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1781184540,
+          "close": 16.0,
+          "high": 16.2,
+          "low": 15.8,
+          "open": 16.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1781184480,
+          "session_utc_open": 1781173680,
+          "session_utc_available_at": 1781173740
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1781184660,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1781184540,
+          "session_utc_open": 1781173740,
+          "session_utc_available_at": 1781173860
+        }
+      ],
+      "cutoff": 1781173860,
+      "snapshot": {
+        "id": "23247363beda0475427d4164813e139c4ec6cc52f6813383f93feb2a8f2e20fe",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "MT5_SAVED",
+        "signal_reference": null,
+        "cutoff": 1781173860,
+        "chart_cutoff_native": 1781184660,
+        "clock_replay_session_id": "5cc8c915a5495d3c23326645a29593864f5a727a6d3d29d136489f1e489911b1",
+        "width": 1,
+        "height": 1,
+        "authority": "USER_CHART_CAPTURE",
+        "cutoff_domain": "UTC",
+        "decision_replay": {
+          "session_id": "5cc8c915a5495d3c23326645a29593864f5a727a6d3d29d136489f1e489911b1",
+          "position": 9,
+          "view": "primary",
+          "time": 1781184540
+        },
+        "lane_schema_version": 1,
+        "lanes": [
+          {
+            "role": "primary",
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "cb6af633e8cd497435c1c2cc5c1d5867ec765db128c746b0d84d47ed1dd23551",
+                "sha256": "1b2c7cc49793dcc956e5c0a96da5ca9b954d5163afc8a4ee8216ce42a62a1317"
+              }
+            ],
+            "bar_times": [
+              1781184000,
+              1781184060,
+              1781184120,
+              1781184180,
+              1781184240,
+              1781184300,
+              1781184360,
+              1781184420,
+              1781184480,
+              1781184540
+            ],
+            "last_bar": {
+              "time": 1781184540,
+              "open": 18.0,
+              "high": 18.2,
+              "low": 17.8,
+              "close": 18.0
+            },
+            "ohlc_sha256": "4a8e1d431de11742ae4864fa34da21bc1411e91c83df285b4ee2a0e0c3c565af"
+          }
+        ]
+      },
+      "plan": {
+        "id": "TD-DAD4548F9AED",
+        "symbol": "EURUSD",
+        "direction": "BUY",
+        "status": "CANCELLED",
+        "created_at": "2026-12-11T15:46:32.483Z",
+        "updated_at": "2026-12-11T15:46:32.513Z",
+        "versions": [
+          {
+            "id": "PLAN-8551683CF72A",
+            "version": 1,
+            "plan": {
+              "context": "Higher timeframe trend is bullish",
+              "direction": "BUY",
+              "entry": "1.08500",
+              "equity_usd": "10000",
+              "evidence": "An M5 bar closed back in range",
+              "hypothesis": "Price may reverse into range",
+              "invalidation": "Below the swept session low",
+              "knowledge_cutoff_utc": "2026-06-11T10:31:00+00:00",
+              "management": "Do not move stop prematurely",
+              "observation": "Prior session low was swept",
+              "pip_value_per_lot_usd": "10",
+              "risk_percent": "0.5",
+              "session": "LONDON",
+              "setup": "Sweep and range reclaim conditions",
+              "signal_reference": null,
+              "snapshot_id": "23247363beda0475427d4164813e139c4ec6cc52f6813383f93feb2a8f2e20fe",
+              "stop": "1.08300",
+              "strategy": "CRT candidate",
+              "symbol": "EURUSD",
+              "target": "1.08900",
+              "timeframe": "M1",
+              "trigger": "Wait for M5 close above range"
+            },
+            "created_at": "2026-12-11T15:46:32.483Z"
+          }
+        ],
+        "plan": {
+          "context": "Higher timeframe trend is bullish",
+          "direction": "BUY",
+          "entry": "1.08500",
+          "equity_usd": "10000",
+          "evidence": "An M5 bar closed back in range",
+          "hypothesis": "Price may reverse into range",
+          "invalidation": "Below the swept session low",
+          "knowledge_cutoff_utc": "2026-06-11T10:31:00+00:00",
+          "management": "Do not move stop prematurely",
+          "observation": "Prior session low was swept",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "0.5",
+          "session": "LONDON",
+          "setup": "Sweep and range reclaim conditions",
+          "signal_reference": null,
+          "snapshot_id": "23247363beda0475427d4164813e139c4ec6cc52f6813383f93feb2a8f2e20fe",
+          "stop": "1.08300",
+          "strategy": "CRT candidate",
+          "symbol": "EURUSD",
+          "target": "1.08900",
+          "timeframe": "M1",
+          "trigger": "Wait for M5 close above range"
+        },
+        "events": [
+          {
+            "id": "EVENT-AEB604DACE84",
+            "trade_id": "TD-DAD4548F9AED",
+            "sequence": 1,
+            "kind": "PLAN_CREATED",
+            "payload": {
+              "plan_version": 1
+            },
+            "at": "2026-12-11T15:46:32.483Z"
+          },
+          {
+            "id": "EVENT-57B23B680AEA",
+            "trade_id": "TD-DAD4548F9AED",
+            "sequence": 2,
+            "kind": "NO_TRADE",
+            "payload": {
+              "reason": "Controlled UTC selection"
+            },
+            "at": "2026-12-11T15:46:32.513Z"
+          }
+        ],
+        "reviews": [],
+        "outcome": null
+      },
+      "blind": {
+        "prompt": {
+          "plan_version_id": "PLAN-8551683CF72A",
+          "plan": {
+            "symbol": "EURUSD",
+            "direction": "BUY",
+            "strategy": "CRT candidate",
+            "context": "Higher timeframe trend is bullish",
+            "observation": "Prior session low was swept",
+            "evidence": "An M5 bar closed back in range",
+            "hypothesis": "Price may reverse into range",
+            "setup": "Sweep and range reclaim conditions",
+            "trigger": "Wait for M5 close above range",
+            "invalidation": "Below the swept session low",
+            "entry": "1.08500",
+            "stop": "1.08300",
+            "target": "1.08900",
+            "equity_usd": "10000",
+            "risk_percent": "0.5",
+            "management": "Do not move stop prematurely"
+          },
+          "cutoff": 1781173860,
+          "lanes": [
+            {
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "feed_id": "mt5-34f7bdfcb4b6",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "cb6af633e8cd497435c1c2cc5c1d5867ec765db128c746b0d84d47ed1dd23551",
+                  "sha256": "1b2c7cc49793dcc956e5c0a96da5ca9b954d5163afc8a4ee8216ce42a62a1317"
+                }
+              ],
+              "bars": [
+                {
+                  "time": 1781184000,
+                  "open": 16.0,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16.0,
+                  "available_at": 1781173260,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1781173200
+                },
+                {
+                  "time": 1781184060,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1781173320,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1781173260
+                },
+                {
+                  "time": 1781184120,
+                  "open": 22.0,
+                  "high": 22.2,
+                  "low": 21.8,
+                  "close": 22.0,
+                  "available_at": 1781173380,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1781173320
+                },
+                {
+                  "time": 1781184180,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1781173440,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1781173380
+                },
+                {
+                  "time": 1781184240,
+                  "open": 16.0,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16.0,
+                  "available_at": 1781173500,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1781173440
+                },
+                {
+                  "time": 1781184300,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1781173560,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1781173500
+                },
+                {
+                  "time": 1781184360,
+                  "open": 25.0,
+                  "high": 25.2,
+                  "low": 24.8,
+                  "close": 25.0,
+                  "available_at": 1781173620,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1781173560
+                },
+                {
+                  "time": 1781184420,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1781173680,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1781173620
+                },
+                {
+                  "time": 1781184480,
+                  "open": 16.0,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16.0,
+                  "available_at": 1781173740,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1781173680
+                },
+                {
+                  "time": 1781184540,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1781173860,
+                  "availability_basis": "ARCHIVE_SUPPLIED",
+                  "session_utc_open": 1781173740
+                }
+              ]
+            }
+          ],
+          "snapshot_id": "23247363beda0475427d4164813e139c4ec6cc52f6813383f93feb2a8f2e20fe",
+          "signal_reference": null
+        },
+        "prompt_hash": "4f2acce98ec3c633d7467f483439d24427e8ee7f028067c5d332b2f9c76ca252",
+        "phase": "BLIND"
+      }
+    },
+    {
+      "inputs": {
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "DUKASCOPY_SAVED",
+        "start": 1796811600,
+        "end": 1796812260,
+        "range_domain": "UTC"
+      },
+      "native": [
+        1796811600,
+        1796812260
+      ],
+      "decoy": false,
+      "capture_utc": 1796812260,
+      "status": [
+        200,
+        201,
+        201
+      ],
+      "partitions": [
+        {
+          "id": "323eecd28ac1cdcca54b84bbe649360675634284973e010d9b86a4c1c33d10cc",
+          "sha256": "0a2f7d2d27f2070a2388833ad2ca44c6e6fe362d9ca6485ee32dd26c8d35409d"
+        }
+      ],
+      "selected": [
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796811660,
+          "close": 16.0,
+          "high": 16.2,
+          "low": 15.8,
+          "open": 16.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796811600
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796811720,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796811660
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796811780,
+          "close": 22.0,
+          "high": 22.2,
+          "low": 21.8,
+          "open": 22.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796811720
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796811840,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796811780
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796811900,
+          "close": 16.0,
+          "high": 16.2,
+          "low": 15.8,
+          "open": 16.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796811840
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796811960,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796811900
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796812020,
+          "close": 25.0,
+          "high": 25.2,
+          "low": 24.8,
+          "open": 25.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796811960
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796812080,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796812020
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796812140,
+          "close": 16.0,
+          "high": 16.2,
+          "low": 15.8,
+          "open": 16.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796812080
+        },
+        {
+          "availability_basis": "ARCHIVE_SUPPLIED",
+          "available_at": 1796812260,
+          "close": 18.0,
+          "high": 18.2,
+          "low": 17.8,
+          "open": 18.0,
+          "source_partition_indexes": [
+            0
+          ],
+          "time": 1796812140
+        }
+      ],
+      "cutoff": 1796812260,
+      "snapshot": {
+        "id": "6b8d17263ac4e1f296f95f756a2a841b8165d609d2854e303d8889c99af8c5df",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "source": "DUKASCOPY_SAVED",
+        "signal_reference": null,
+        "cutoff": 1796812260,
+        "width": 1,
+        "height": 1,
+        "authority": "USER_CHART_CAPTURE",
+        "decision_replay": {
+          "session_id": "7ba6a5da48c31332ae280177a764f2180fc0066eee206508fd6e3daa348e08db",
+          "position": 9,
+          "view": "primary",
+          "time": 1796812140
+        },
+        "lane_schema_version": 1,
+        "lanes": [
+          {
+            "role": "primary",
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "feed_id": "utc-control",
+            "price_basis": "BID",
+            "partitions": [
+              {
+                "id": "323eecd28ac1cdcca54b84bbe649360675634284973e010d9b86a4c1c33d10cc",
+                "sha256": "0a2f7d2d27f2070a2388833ad2ca44c6e6fe362d9ca6485ee32dd26c8d35409d"
+              }
+            ],
+            "bar_times": [
+              1796811600,
+              1796811660,
+              1796811720,
+              1796811780,
+              1796811840,
+              1796811900,
+              1796811960,
+              1796812020,
+              1796812080,
+              1796812140
+            ],
+            "last_bar": {
+              "time": 1796812140,
+              "open": 18.0,
+              "high": 18.2,
+              "low": 17.8,
+              "close": 18.0
+            },
+            "ohlc_sha256": "1a6147fafd2a5bbd718007b24b7af997ff752d9fb99523b456d85fe84533cbb3"
+          }
+        ]
+      },
+      "plan": {
+        "id": "TD-C3D76F84F549",
+        "symbol": "EURUSD",
+        "direction": "BUY",
+        "status": "CANCELLED",
+        "created_at": "2026-12-11T15:46:33.016Z",
+        "updated_at": "2026-12-11T15:46:33.051Z",
+        "versions": [
+          {
+            "id": "PLAN-A9F0F40CF64A",
+            "version": 1,
+            "plan": {
+              "context": "Higher timeframe trend is bullish",
+              "direction": "BUY",
+              "entry": "1.08500",
+              "equity_usd": "10000",
+              "evidence": "An M5 bar closed back in range",
+              "hypothesis": "Price may reverse into range",
+              "invalidation": "Below the swept session low",
+              "knowledge_cutoff_utc": "2026-12-09T10:31:00+00:00",
+              "management": "Do not move stop prematurely",
+              "observation": "Prior session low was swept",
+              "pip_value_per_lot_usd": "10",
+              "risk_percent": "0.5",
+              "session": "LONDON",
+              "setup": "Sweep and range reclaim conditions",
+              "signal_reference": null,
+              "snapshot_id": "6b8d17263ac4e1f296f95f756a2a841b8165d609d2854e303d8889c99af8c5df",
+              "stop": "1.08300",
+              "strategy": "CRT candidate",
+              "symbol": "EURUSD",
+              "target": "1.08900",
+              "timeframe": "M1",
+              "trigger": "Wait for M5 close above range"
+            },
+            "created_at": "2026-12-11T15:46:33.016Z"
+          }
+        ],
+        "plan": {
+          "context": "Higher timeframe trend is bullish",
+          "direction": "BUY",
+          "entry": "1.08500",
+          "equity_usd": "10000",
+          "evidence": "An M5 bar closed back in range",
+          "hypothesis": "Price may reverse into range",
+          "invalidation": "Below the swept session low",
+          "knowledge_cutoff_utc": "2026-12-09T10:31:00+00:00",
+          "management": "Do not move stop prematurely",
+          "observation": "Prior session low was swept",
+          "pip_value_per_lot_usd": "10",
+          "risk_percent": "0.5",
+          "session": "LONDON",
+          "setup": "Sweep and range reclaim conditions",
+          "signal_reference": null,
+          "snapshot_id": "6b8d17263ac4e1f296f95f756a2a841b8165d609d2854e303d8889c99af8c5df",
+          "stop": "1.08300",
+          "strategy": "CRT candidate",
+          "symbol": "EURUSD",
+          "target": "1.08900",
+          "timeframe": "M1",
+          "trigger": "Wait for M5 close above range"
+        },
+        "events": [
+          {
+            "id": "EVENT-916450FF087A",
+            "trade_id": "TD-C3D76F84F549",
+            "sequence": 1,
+            "kind": "PLAN_CREATED",
+            "payload": {
+              "plan_version": 1
+            },
+            "at": "2026-12-11T15:46:33.016Z"
+          },
+          {
+            "id": "EVENT-6D5645DA4D83",
+            "trade_id": "TD-C3D76F84F549",
+            "sequence": 2,
+            "kind": "NO_TRADE",
+            "payload": {
+              "reason": "Controlled UTC selection"
+            },
+            "at": "2026-12-11T15:46:33.051Z"
+          }
+        ],
+        "reviews": [],
+        "outcome": null
+      },
+      "blind": {
+        "prompt": {
+          "plan_version_id": "PLAN-A9F0F40CF64A",
+          "plan": {
+            "symbol": "EURUSD",
+            "direction": "BUY",
+            "strategy": "CRT candidate",
+            "context": "Higher timeframe trend is bullish",
+            "observation": "Prior session low was swept",
+            "evidence": "An M5 bar closed back in range",
+            "hypothesis": "Price may reverse into range",
+            "setup": "Sweep and range reclaim conditions",
+            "trigger": "Wait for M5 close above range",
+            "invalidation": "Below the swept session low",
+            "entry": "1.08500",
+            "stop": "1.08300",
+            "target": "1.08900",
+            "equity_usd": "10000",
+            "risk_percent": "0.5",
+            "management": "Do not move stop prematurely"
+          },
+          "cutoff": 1796812260,
+          "lanes": [
+            {
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "feed_id": "utc-control",
+              "price_basis": "BID",
+              "partitions": [
+                {
+                  "id": "323eecd28ac1cdcca54b84bbe649360675634284973e010d9b86a4c1c33d10cc",
+                  "sha256": "0a2f7d2d27f2070a2388833ad2ca44c6e6fe362d9ca6485ee32dd26c8d35409d"
+                }
+              ],
+              "bars": [
+                {
+                  "time": 1796811600,
+                  "open": 16.0,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16.0,
+                  "available_at": 1796811660
+                },
+                {
+                  "time": 1796811660,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1796811720
+                },
+                {
+                  "time": 1796811720,
+                  "open": 22.0,
+                  "high": 22.2,
+                  "low": 21.8,
+                  "close": 22.0,
+                  "available_at": 1796811780
+                },
+                {
+                  "time": 1796811780,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1796811840
+                },
+                {
+                  "time": 1796811840,
+                  "open": 16.0,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16.0,
+                  "available_at": 1796811900
+                },
+                {
+                  "time": 1796811900,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1796811960
+                },
+                {
+                  "time": 1796811960,
+                  "open": 25.0,
+                  "high": 25.2,
+                  "low": 24.8,
+                  "close": 25.0,
+                  "available_at": 1796812020
+                },
+                {
+                  "time": 1796812020,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1796812080
+                },
+                {
+                  "time": 1796812080,
+                  "open": 16.0,
+                  "high": 16.2,
+                  "low": 15.8,
+                  "close": 16.0,
+                  "available_at": 1796812140
+                },
+                {
+                  "time": 1796812140,
+                  "open": 18.0,
+                  "high": 18.2,
+                  "low": 17.8,
+                  "close": 18.0,
+                  "available_at": 1796812260
+                }
+              ]
+            }
+          ],
+          "snapshot_id": "6b8d17263ac4e1f296f95f756a2a841b8165d609d2854e303d8889c99af8c5df",
+          "signal_reference": null
+        },
+        "prompt_hash": "f7cf12c6bf5d64723a4919560991c077c579160f761b726b7eda83e760b9011b",
+        "phase": "BLIND"
+      }
+    }
+  ],
+  "native_bounded": [
+    {
+      "capture_utc": 1796812259,
+      "replies": [
+        {
+          "request": {
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "source": "MT5_SAVED"
+          },
+          "status": 201,
+          "result": {
+            "candles": [
+              {
+                "available_at": 1796818860,
+                "close": 16.0,
+                "high": 16.2,
+                "low": 15.8,
+                "open": 16.0,
+                "time": 1796818800,
+                "session_utc_open": 1796811600,
+                "session_utc_available_at": 1796811660
+              },
+              {
+                "available_at": 1796818920,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "time": 1796818860,
+                "session_utc_open": 1796811660,
+                "session_utc_available_at": 1796811720
+              },
+              {
+                "available_at": 1796818980,
+                "close": 22.0,
+                "high": 22.2,
+                "low": 21.8,
+                "open": 22.0,
+                "time": 1796818920,
+                "session_utc_open": 1796811720,
+                "session_utc_available_at": 1796811780
+              },
+              {
+                "available_at": 1796819040,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "time": 1796818980,
+                "session_utc_open": 1796811780,
+                "session_utc_available_at": 1796811840
+              },
+              {
+                "available_at": 1796819100,
+                "close": 16.0,
+                "high": 16.2,
+                "low": 15.8,
+                "open": 16.0,
+                "time": 1796819040,
+                "session_utc_open": 1796811840,
+                "session_utc_available_at": 1796811900
+              },
+              {
+                "available_at": 1796819160,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "time": 1796819100,
+                "session_utc_open": 1796811900,
+                "session_utc_available_at": 1796811960
+              },
+              {
+                "available_at": 1796819220,
+                "close": 25.0,
+                "high": 25.2,
+                "low": 24.8,
+                "open": 25.0,
+                "time": 1796819160,
+                "session_utc_open": 1796811960,
+                "session_utc_available_at": 1796812020
+              },
+              {
+                "available_at": 1796819280,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "time": 1796819220,
+                "session_utc_open": 1796812020,
+                "session_utc_available_at": 1796812080
+              },
+              {
+                "available_at": 1796819340,
+                "close": 16.0,
+                "high": 16.2,
+                "low": 15.8,
+                "open": 16.0,
+                "time": 1796819280,
+                "session_utc_open": 1796812080,
+                "session_utc_available_at": 1796812140
+              }
+            ],
+            "coverage": {
+              "duplicate_bars": 0,
+              "end": 1796819400,
+              "gaps": [
+                {
+                  "end": 1796819400,
+                  "start": 1796819340
+                }
+              ],
+              "start": 1796818800,
+              "truncated": false
+            },
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "latest_unconfirmed": false,
+            "partitions": [
+              {
+                "id": "ef5d90ee4cb332e74e9699d70b846bf1754e4b767afb1153ef35c51b761a6d68",
+                "sha256": "5dc020ac4ac5ab20baa2b3503e418b78b2c35e6dbe92e5d67a5e2f0150091800"
+              }
+            ],
+            "price_basis": "BID",
+            "source": "MT5_SAVED",
+            "source_completeness": "UNVERIFIED",
+            "symbol": "EURUSD",
+            "synthetic": false,
+            "timeframe": "M1",
+            "session_clock_zone": "Europe/Helsinki",
+            "clock_domain": "MT5_BROKER_LABEL"
+          }
+        },
+        {
+          "request": {
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "source": "MT5_SAVED",
+            "start": 1796818800,
+            "end": 1796819460
+          },
+          "status": 201,
+          "result": {
+            "candles": [
+              {
+                "available_at": 1796818860,
+                "close": 16.0,
+                "high": 16.2,
+                "low": 15.8,
+                "open": 16.0,
+                "time": 1796818800,
+                "session_utc_open": 1796811600,
+                "session_utc_available_at": 1796811660
+              },
+              {
+                "available_at": 1796818920,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "time": 1796818860,
+                "session_utc_open": 1796811660,
+                "session_utc_available_at": 1796811720
+              },
+              {
+                "available_at": 1796818980,
+                "close": 22.0,
+                "high": 22.2,
+                "low": 21.8,
+                "open": 22.0,
+                "time": 1796818920,
+                "session_utc_open": 1796811720,
+                "session_utc_available_at": 1796811780
+              },
+              {
+                "available_at": 1796819040,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "time": 1796818980,
+                "session_utc_open": 1796811780,
+                "session_utc_available_at": 1796811840
+              },
+              {
+                "available_at": 1796819100,
+                "close": 16.0,
+                "high": 16.2,
+                "low": 15.8,
+                "open": 16.0,
+                "time": 1796819040,
+                "session_utc_open": 1796811840,
+                "session_utc_available_at": 1796811900
+              },
+              {
+                "available_at": 1796819160,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "time": 1796819100,
+                "session_utc_open": 1796811900,
+                "session_utc_available_at": 1796811960
+              },
+              {
+                "available_at": 1796819220,
+                "close": 25.0,
+                "high": 25.2,
+                "low": 24.8,
+                "open": 25.0,
+                "time": 1796819160,
+                "session_utc_open": 1796811960,
+                "session_utc_available_at": 1796812020
+              },
+              {
+                "available_at": 1796819280,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "time": 1796819220,
+                "session_utc_open": 1796812020,
+                "session_utc_available_at": 1796812080
+              },
+              {
+                "available_at": 1796819340,
+                "close": 16.0,
+                "high": 16.2,
+                "low": 15.8,
+                "open": 16.0,
+                "time": 1796819280,
+                "session_utc_open": 1796812080,
+                "session_utc_available_at": 1796812140
+              }
+            ],
+            "coverage": {
+              "duplicate_bars": 0,
+              "end": 1796819400,
+              "gaps": [
+                {
+                  "end": 1796819400,
+                  "start": 1796819340
+                }
+              ],
+              "start": 1796818800,
+              "truncated": false
+            },
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "latest_unconfirmed": false,
+            "partitions": [
+              {
+                "id": "ef5d90ee4cb332e74e9699d70b846bf1754e4b767afb1153ef35c51b761a6d68",
+                "sha256": "5dc020ac4ac5ab20baa2b3503e418b78b2c35e6dbe92e5d67a5e2f0150091800"
+              }
+            ],
+            "price_basis": "BID",
+            "source": "MT5_SAVED",
+            "source_completeness": "UNVERIFIED",
+            "symbol": "EURUSD",
+            "synthetic": false,
+            "timeframe": "M1",
+            "session_clock_zone": "Europe/Helsinki",
+            "clock_domain": "MT5_BROKER_LABEL"
+          }
+        },
+        {
+          "request": {
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "source": "MT5_SAVED",
+            "start": 1796818800,
+            "end": 1796819460,
+            "window_bars": 5000
+          },
+          "status": 201,
+          "result": {
+            "candles": [
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796818860,
+                "close": 16.0,
+                "high": 16.2,
+                "low": 15.8,
+                "open": 16.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796818800,
+                "session_utc_open": 1796811600,
+                "session_utc_available_at": 1796811660
+              },
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796818920,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796818860,
+                "session_utc_open": 1796811660,
+                "session_utc_available_at": 1796811720
+              },
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796818980,
+                "close": 22.0,
+                "high": 22.2,
+                "low": 21.8,
+                "open": 22.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796818920,
+                "session_utc_open": 1796811720,
+                "session_utc_available_at": 1796811780
+              },
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796819040,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796818980,
+                "session_utc_open": 1796811780,
+                "session_utc_available_at": 1796811840
+              },
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796819100,
+                "close": 16.0,
+                "high": 16.2,
+                "low": 15.8,
+                "open": 16.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796819040,
+                "session_utc_open": 1796811840,
+                "session_utc_available_at": 1796811900
+              },
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796819160,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796819100,
+                "session_utc_open": 1796811900,
+                "session_utc_available_at": 1796811960
+              },
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796819220,
+                "close": 25.0,
+                "high": 25.2,
+                "low": 24.8,
+                "open": 25.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796819160,
+                "session_utc_open": 1796811960,
+                "session_utc_available_at": 1796812020
+              },
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796819280,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796819220,
+                "session_utc_open": 1796812020,
+                "session_utc_available_at": 1796812080
+              },
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796819340,
+                "close": 16.0,
+                "high": 16.2,
+                "low": 15.8,
+                "open": 16.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796819280,
+                "session_utc_open": 1796812080,
+                "session_utc_available_at": 1796812140
+              }
+            ],
+            "coverage": {
+              "duplicate_bars": 0,
+              "end": 1796819460,
+              "gaps": [
+                {
+                  "end": 1796819400,
+                  "start": 1796819340
+                }
+              ],
+              "slot_end": 1796819400,
+              "slot_start": 1796818800,
+              "start": 1796818800,
+              "truncated": false
+            },
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "latest_unconfirmed": false,
+            "partitions": [
+              {
+                "id": "ef5d90ee4cb332e74e9699d70b846bf1754e4b767afb1153ef35c51b761a6d68",
+                "sha256": "5dc020ac4ac5ab20baa2b3503e418b78b2c35e6dbe92e5d67a5e2f0150091800"
+              }
+            ],
+            "price_basis": "BID",
+            "replay_cutoffs": [
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819280,
+              1796819340,
+              1796819459
+            ],
+            "source": "MT5_SAVED",
+            "source_completeness": "UNVERIFIED",
+            "symbol": "EURUSD",
+            "synthetic": false,
+            "terminal_cutoff": 1796819459,
+            "timeframe": "M1",
+            "session_clock_zone": "Europe/Helsinki",
+            "clock_domain": "MT5_BROKER_LABEL",
+            "replay_cutoffs_utc": [
+              1796811660,
+              1796811720,
+              1796811780,
+              1796811840,
+              1796811900,
+              1796811960,
+              1796812020,
+              1796812080,
+              1796812140,
+              1796812259
+            ]
+          }
+        },
+        {
+          "request": {
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "source": "MT5_SAVED",
+            "start": 1796819520,
+            "end": 1796819640
+          },
+          "status": 404,
+          "result": {
+            "detail": "No saved candle partitions for this range"
+          }
+        }
+      ]
+    },
+    {
+      "capture_utc": 1796812260,
+      "replies": [
+        {
+          "request": {
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "source": "MT5_SAVED"
+          },
+          "status": 201,
+          "result": {
+            "candles": [
+              {
+                "available_at": 1796818860,
+                "close": 16.0,
+                "high": 16.2,
+                "low": 15.8,
+                "open": 16.0,
+                "time": 1796818800,
+                "session_utc_open": 1796811600,
+                "session_utc_available_at": 1796811660
+              },
+              {
+                "available_at": 1796818920,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "time": 1796818860,
+                "session_utc_open": 1796811660,
+                "session_utc_available_at": 1796811720
+              },
+              {
+                "available_at": 1796818980,
+                "close": 22.0,
+                "high": 22.2,
+                "low": 21.8,
+                "open": 22.0,
+                "time": 1796818920,
+                "session_utc_open": 1796811720,
+                "session_utc_available_at": 1796811780
+              },
+              {
+                "available_at": 1796819040,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "time": 1796818980,
+                "session_utc_open": 1796811780,
+                "session_utc_available_at": 1796811840
+              },
+              {
+                "available_at": 1796819100,
+                "close": 16.0,
+                "high": 16.2,
+                "low": 15.8,
+                "open": 16.0,
+                "time": 1796819040,
+                "session_utc_open": 1796811840,
+                "session_utc_available_at": 1796811900
+              },
+              {
+                "available_at": 1796819160,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "time": 1796819100,
+                "session_utc_open": 1796811900,
+                "session_utc_available_at": 1796811960
+              },
+              {
+                "available_at": 1796819220,
+                "close": 25.0,
+                "high": 25.2,
+                "low": 24.8,
+                "open": 25.0,
+                "time": 1796819160,
+                "session_utc_open": 1796811960,
+                "session_utc_available_at": 1796812020
+              },
+              {
+                "available_at": 1796819280,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "time": 1796819220,
+                "session_utc_open": 1796812020,
+                "session_utc_available_at": 1796812080
+              },
+              {
+                "available_at": 1796819340,
+                "close": 16.0,
+                "high": 16.2,
+                "low": 15.8,
+                "open": 16.0,
+                "time": 1796819280,
+                "session_utc_open": 1796812080,
+                "session_utc_available_at": 1796812140
+              },
+              {
+                "available_at": 1796819460,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "time": 1796819340,
+                "session_utc_open": 1796812140,
+                "session_utc_available_at": 1796812260
+              }
+            ],
+            "coverage": {
+              "duplicate_bars": 0,
+              "end": 1796819400,
+              "gaps": [],
+              "start": 1796818800,
+              "truncated": false
+            },
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "latest_unconfirmed": false,
+            "partitions": [
+              {
+                "id": "ef5d90ee4cb332e74e9699d70b846bf1754e4b767afb1153ef35c51b761a6d68",
+                "sha256": "5dc020ac4ac5ab20baa2b3503e418b78b2c35e6dbe92e5d67a5e2f0150091800"
+              }
+            ],
+            "price_basis": "BID",
+            "source": "MT5_SAVED",
+            "source_completeness": "UNVERIFIED",
+            "symbol": "EURUSD",
+            "synthetic": false,
+            "timeframe": "M1",
+            "session_clock_zone": "Europe/Helsinki",
+            "clock_domain": "MT5_BROKER_LABEL"
+          }
+        },
+        {
+          "request": {
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "source": "MT5_SAVED",
+            "start": 1796818800,
+            "end": 1796819460
+          },
+          "status": 201,
+          "result": {
+            "candles": [
+              {
+                "available_at": 1796818860,
+                "close": 16.0,
+                "high": 16.2,
+                "low": 15.8,
+                "open": 16.0,
+                "time": 1796818800,
+                "session_utc_open": 1796811600,
+                "session_utc_available_at": 1796811660
+              },
+              {
+                "available_at": 1796818920,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "time": 1796818860,
+                "session_utc_open": 1796811660,
+                "session_utc_available_at": 1796811720
+              },
+              {
+                "available_at": 1796818980,
+                "close": 22.0,
+                "high": 22.2,
+                "low": 21.8,
+                "open": 22.0,
+                "time": 1796818920,
+                "session_utc_open": 1796811720,
+                "session_utc_available_at": 1796811780
+              },
+              {
+                "available_at": 1796819040,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "time": 1796818980,
+                "session_utc_open": 1796811780,
+                "session_utc_available_at": 1796811840
+              },
+              {
+                "available_at": 1796819100,
+                "close": 16.0,
+                "high": 16.2,
+                "low": 15.8,
+                "open": 16.0,
+                "time": 1796819040,
+                "session_utc_open": 1796811840,
+                "session_utc_available_at": 1796811900
+              },
+              {
+                "available_at": 1796819160,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "time": 1796819100,
+                "session_utc_open": 1796811900,
+                "session_utc_available_at": 1796811960
+              },
+              {
+                "available_at": 1796819220,
+                "close": 25.0,
+                "high": 25.2,
+                "low": 24.8,
+                "open": 25.0,
+                "time": 1796819160,
+                "session_utc_open": 1796811960,
+                "session_utc_available_at": 1796812020
+              },
+              {
+                "available_at": 1796819280,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "time": 1796819220,
+                "session_utc_open": 1796812020,
+                "session_utc_available_at": 1796812080
+              },
+              {
+                "available_at": 1796819340,
+                "close": 16.0,
+                "high": 16.2,
+                "low": 15.8,
+                "open": 16.0,
+                "time": 1796819280,
+                "session_utc_open": 1796812080,
+                "session_utc_available_at": 1796812140
+              },
+              {
+                "available_at": 1796819460,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "time": 1796819340,
+                "session_utc_open": 1796812140,
+                "session_utc_available_at": 1796812260
+              }
+            ],
+            "coverage": {
+              "duplicate_bars": 0,
+              "end": 1796819460,
+              "gaps": [
+                {
+                  "end": 1796819460,
+                  "start": 1796819400
+                }
+              ],
+              "start": 1796818800,
+              "truncated": false
+            },
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "latest_unconfirmed": false,
+            "partitions": [
+              {
+                "id": "ef5d90ee4cb332e74e9699d70b846bf1754e4b767afb1153ef35c51b761a6d68",
+                "sha256": "5dc020ac4ac5ab20baa2b3503e418b78b2c35e6dbe92e5d67a5e2f0150091800"
+              }
+            ],
+            "price_basis": "BID",
+            "source": "MT5_SAVED",
+            "source_completeness": "UNVERIFIED",
+            "symbol": "EURUSD",
+            "synthetic": false,
+            "timeframe": "M1",
+            "session_clock_zone": "Europe/Helsinki",
+            "clock_domain": "MT5_BROKER_LABEL"
+          }
+        },
+        {
+          "request": {
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "source": "MT5_SAVED",
+            "start": 1796818800,
+            "end": 1796819460,
+            "window_bars": 5000
+          },
+          "status": 201,
+          "result": {
+            "candles": [
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796818860,
+                "close": 16.0,
+                "high": 16.2,
+                "low": 15.8,
+                "open": 16.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796818800,
+                "session_utc_open": 1796811600,
+                "session_utc_available_at": 1796811660
+              },
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796818920,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796818860,
+                "session_utc_open": 1796811660,
+                "session_utc_available_at": 1796811720
+              },
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796818980,
+                "close": 22.0,
+                "high": 22.2,
+                "low": 21.8,
+                "open": 22.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796818920,
+                "session_utc_open": 1796811720,
+                "session_utc_available_at": 1796811780
+              },
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796819040,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796818980,
+                "session_utc_open": 1796811780,
+                "session_utc_available_at": 1796811840
+              },
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796819100,
+                "close": 16.0,
+                "high": 16.2,
+                "low": 15.8,
+                "open": 16.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796819040,
+                "session_utc_open": 1796811840,
+                "session_utc_available_at": 1796811900
+              },
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796819160,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796819100,
+                "session_utc_open": 1796811900,
+                "session_utc_available_at": 1796811960
+              },
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796819220,
+                "close": 25.0,
+                "high": 25.2,
+                "low": 24.8,
+                "open": 25.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796819160,
+                "session_utc_open": 1796811960,
+                "session_utc_available_at": 1796812020
+              },
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796819280,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796819220,
+                "session_utc_open": 1796812020,
+                "session_utc_available_at": 1796812080
+              },
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796819340,
+                "close": 16.0,
+                "high": 16.2,
+                "low": 15.8,
+                "open": 16.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796819280,
+                "session_utc_open": 1796812080,
+                "session_utc_available_at": 1796812140
+              },
+              {
+                "availability_basis": "ARCHIVE_SUPPLIED",
+                "available_at": 1796819460,
+                "close": 18.0,
+                "high": 18.2,
+                "low": 17.8,
+                "open": 18.0,
+                "source_partition_indexes": [
+                  0
+                ],
+                "time": 1796819340,
+                "session_utc_open": 1796812140,
+                "session_utc_available_at": 1796812260
+              }
+            ],
+            "coverage": {
+              "duplicate_bars": 0,
+              "end": 1796819460,
+              "gaps": [
+                {
+                  "end": 1796819460,
+                  "start": 1796819400
+                }
+              ],
+              "start": 1796818800,
+              "truncated": false
+            },
+            "feed_id": "mt5-34f7bdfcb4b6",
+            "latest_unconfirmed": false,
+            "partitions": [
+              {
+                "id": "ef5d90ee4cb332e74e9699d70b846bf1754e4b767afb1153ef35c51b761a6d68",
+                "sha256": "5dc020ac4ac5ab20baa2b3503e418b78b2c35e6dbe92e5d67a5e2f0150091800"
+              }
+            ],
+            "price_basis": "BID",
+            "replay_cutoffs": [
+              1796818860,
+              1796818920,
+              1796818980,
+              1796819040,
+              1796819100,
+              1796819160,
+              1796819220,
+              1796819280,
+              1796819340,
+              1796819460
+            ],
+            "source": "MT5_SAVED",
+            "source_completeness": "UNVERIFIED",
+            "symbol": "EURUSD",
+            "synthetic": false,
+            "timeframe": "M1",
+            "session_clock_zone": "Europe/Helsinki",
+            "clock_domain": "MT5_BROKER_LABEL",
+            "replay_cutoffs_utc": [
+              1796811660,
+              1796811720,
+              1796811780,
+              1796811840,
+              1796811900,
+              1796811960,
+              1796812020,
+              1796812080,
+              1796812140,
+              1796812260
+            ]
+          }
+        },
+        {
+          "request": {
+            "symbol": "EURUSD",
+            "timeframe": "M1",
+            "source": "MT5_SAVED",
+            "start": 1796819520,
+            "end": 1796819640
+          },
+          "status": 404,
+          "result": {
+            "detail": "No saved candle partitions for this range"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import {smtInstant} from './smtClock';
 import type {SignalRecord} from './SignalExplorer';
 import type {Scan} from './smtScans';
 
@@ -12,7 +13,7 @@ export function exportSignalPage(format:'csv'|'json',scan:Scan,items:SignalRecor
   const rows=[['event_key','revision','direction','state','primary','peer','timeframe','primary_feed','peer_feed','last_transition_utc']];
   for(const record of items){
     const {primary,comparison,timeframe}=record.provenance;
-    const transition=record.transitions.find(t=>t.status===record.status)?.time;
+    const transition=smtInstant(record,record.transitions.find(t=>t.status===record.status)?.time,record.status);
     rows.push([record.event_key,record.strategy_revision?.id??'',record.direction,record.status,primary.symbol,comparison.symbol,timeframe,
       primary.feed_id,comparison.feed_id,transition==null?'':new Date(transition*1000).toISOString()]);
   }

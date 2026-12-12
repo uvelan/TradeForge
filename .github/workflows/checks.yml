@@ -44,6 +44,18 @@ jobs:
           npx playwright install chromium
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           npm run e2e
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx playwright test --config playwright.mt5-clock.config.ts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx playwright test --config playwright.recorded-clock.config.ts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx playwright test --config playwright.availability.config.ts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx playwright test --config playwright.bookmarks.config.ts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx playwright test --config playwright.playback.config.ts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx playwright test --config playwright.receipt.config.ts
       - name: Upload TF-D01 browser evidence
         if: always()
         uses: actions/upload-artifact@v6

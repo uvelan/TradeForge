@@ -1,3 +1,4 @@
+import {openInspector} from './inspector';
 import {expect,test} from '@playwright/test';
 
 test.use({timezoneId:'America/New_York'});
@@ -42,6 +43,7 @@ for(const {season,month,utcHour} of [
 
     await page.goto('/');
     await page.getByLabel('Resume saved replay').selectOption(id);
+    await openInspector(page, 'Provenance');
     await page.getByText('London CISD v1 · EURUSD',{exact:true}).click();
     await page.getByText('Backtest London dates on this frozen archive',{exact:true}).click();
     await page.getByLabel('First London date').fill(dates[0]);

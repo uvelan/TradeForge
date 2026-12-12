@@ -1,4 +1,4 @@
-import { drawingLayer, selectedDrawing, selectDrawing } from '../e2e/drawing-layers.mjs';
+import { chooseDrawingTool, drawingLayer, selectedDrawing, selectDrawing } from '../e2e/drawing-layers.mjs';
 import assert from 'node:assert/strict';
 import {expect} from '@playwright/test';
 
@@ -38,10 +38,10 @@ export async function place(page, details, view, kind, fractions, sourceBar) {
   const scope = scopeOf(details, view);
   const before = await scene(page, scope);
   await selectPane(page, view);
-  await page.getByLabel('Drawing tool', {exact: true}).selectOption(kind);
+  await chooseDrawingTool(page, kind);
   await page.getByRole('button', {name:'Draw', exact:true}).click();
   const expected = [];
-  if(sourceBar)await page.getByLabel('Snap to wick').check();
+  if(sourceBar)await page.getByRole('button',{name:'Toggle wick snapping',pressed:false}).click();
   const after = await save(page, scope, async () => {
     for (const [x,y] of fractions) {
       let coords;
@@ -58,7 +58,7 @@ export async function place(page, details, view, kind, fractions, sourceBar) {
       await page.mouse.click(coords.x, coords.y);
     }
   });
-  if(sourceBar)await page.getByLabel('Snap to wick').uncheck();
+  if(sourceBar)await page.getByRole('button',{name:'Toggle wick snapping',pressed:true}).click();
   assert.equal(after.revision, before.revision + 1);
   assert.deepEqual(after.items.slice(0,-1), before.items);
   const item = after.items.at(-1);
@@ -68,7 +68,7 @@ export async function place(page, details, view, kind, fractions, sourceBar) {
   return {view,scope,kind,id:item.id,anchors:expected,revision:after.revision};
 }
 export async function drawingJourney(page, details, verifySelection) {
-  await page.getByText(/^Drawing toolbox/).click();
+  await page.getByText(/^Drawing layers/).click();
   const creations = [];
   creations.push(await place(page, details, 'primary', 'horizontal', [[.40,.46]], details.panes.primary.candles.at(-10)));
   const view = '2', scope = scopeOf(details, view);
@@ -120,7 +120,7 @@ export async function drawingJourney(page, details, verifySelection) {
   await page.route(routePattern,hold);
   let late;
   try {
-    await page.getByLabel('Drawing tool',{exact:true}).selectOption('vertical');
+    await chooseDrawingTool(page, 'vertical');
     await page.getByRole('button',{name:'Draw',exact:true}).click();
     const at = await point(page,lateView,.54,.47);
     await page.mouse.click(at.x,at.y);
@@ -161,7 +161,7 @@ export async function drawingJourney(page, details, verifySelection) {
 }
 
 export async function verifyReopenedDrawings(page,details,journey) {
-  await page.getByText(/^Drawing toolbox/).click();
+  await page.getByText(/^Drawing layers/).click();
   for (const {view,scope,id} of journey.creations) {
     await selectPane(page,view);
     assert.equal(scope,scopeOf(details,view));

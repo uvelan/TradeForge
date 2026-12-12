@@ -1,0 +1,454 @@
+{
+  "baseline_run_id": "ccc423a37ebc906a6829c229adc5602cd7650a3e4d20f3c9483e2a5d1419567d",
+  "case": {
+    "arm": 1780899840,
+    "bias_bars": [
+      {
+        "c": 133394,
+        "h": 133455,
+        "l": 133376,
+        "o": 133409,
+        "t": 1780891200,
+        "v": 2131
+      },
+      {
+        "c": 133277,
+        "h": 133485,
+        "l": 133251,
+        "o": 133394,
+        "t": 1780894800,
+        "v": 5026
+      }
+    ],
+    "branch": "short",
+    "calendar_decision": {
+      "as_of": 1780900560,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "coverage": [
+        {
+          "complete": true,
+          "currency": "GBP",
+          "end": 1780963200,
+          "id": "2026-06-08-GBP",
+          "published": 1780866187,
+          "source": "ff-20260607210307-xml",
+          "start": 1780876800
+        },
+        {
+          "complete": true,
+          "currency": "USD",
+          "end": 1780963200,
+          "id": "2026-06-08-USD",
+          "published": 1780866187,
+          "source": "ff-20260607210307-xml",
+          "start": 1780876800
+        }
+      ],
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "events": [],
+      "missing": [],
+      "reason": "All required currencies have cutoff-visible full-population coverage",
+      "sources": [
+        {
+          "cdx_digest": "Q4E2NHSTOE3KH7CNS4DIP7IVUXA7R3AN",
+          "id": "ff-20260607210307-xml",
+          "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+          "published": 1780866187,
+          "retrieved_utc": "2026-12-06T12:02:47+00:00",
+          "sha256": "021108a7d803af39b3274d3958e160aceea431c641dd4d6215314187d8d256c3",
+          "timezone": "UTC",
+          "url": "https://web.archive.org/web/20260607210307id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+          "week": "2026-06-07"
+        }
+      ],
+      "status": "PASS",
+      "superseded": [],
+      "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+      "uncertain": [],
+      "window": [
+        1780898760,
+        1780902360
+      ]
+    },
+    "calendar_scan": {
+      "as_of": 1780899660,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "coverage": [
+        {
+          "complete": true,
+          "currency": "GBP",
+          "end": 1780963200,
+          "id": "2026-06-08-GBP",
+          "published": 1780866187,
+          "source": "ff-20260607210307-xml",
+          "start": 1780876800
+        },
+        {
+          "complete": true,
+          "currency": "USD",
+          "end": 1780963200,
+          "id": "2026-06-08-USD",
+          "published": 1780866187,
+          "source": "ff-20260607210307-xml",
+          "start": 1780876800
+        }
+      ],
+      "covered": [
+        "GBP",
+        "USD"
+      ],
+      "events": [],
+      "missing": [],
+      "reason": "All required currencies have cutoff-visible full-population coverage",
+      "sources": [
+        {
+          "cdx_digest": "Q4E2NHSTOE3KH7CNS4DIP7IVUXA7R3AN",
+          "id": "ff-20260607210307-xml",
+          "original": "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+          "published": 1780866187,
+          "retrieved_utc": "2026-12-06T12:02:47+00:00",
+          "sha256": "021108a7d803af39b3274d3958e160aceea431c641dd4d6215314187d8d256c3",
+          "timezone": "UTC",
+          "url": "https://web.archive.org/web/20260607210307id_/https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+          "week": "2026-06-07"
+        }
+      ],
+      "status": "PASS",
+      "superseded": [],
+      "taxonomy": "Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
+      "uncertain": [],
+      "window": [
+        1780897860,
+        1780901460
+      ]
+    },
+    "config_hash": "99411c30855ee17266f9fafd0c510df4b8aca38015a54b266ec7161b87c6641c",
+    "context": {
+      "asian_high": 133485,
+      "asian_low": 133251,
+      "london_high": 133298,
+      "london_low": 133221,
+      "previous_high": 134829,
+      "previous_low": 133299
+    },
+    "day": "2026-06-08",
+    "decision": 1780900560,
+    "decision_quote": {
+      "age_ms": 2522,
+      "ask": 133204,
+      "bid": 133198,
+      "ms": 1780900557478,
+      "row": 27439,
+      "spread": 6
+    },
+    "entry_gap": {
+      "hi": 133277,
+      "known": 1780900560,
+      "lo": 133269,
+      "side": "short",
+      "sources": [
+        1780900020,
+        1780900200,
+        1780900380
+      ]
+    },
+    "events": [
+      {
+        "at": 1780899840,
+        "state": "armed"
+      },
+      {
+        "at": 1780900560,
+        "state": "mss"
+      },
+      {
+        "at": 1780900560,
+        "reason": "INSUFFICIENT_REWARD",
+        "state": "rejected"
+      }
+    ],
+    "extreme": 133308,
+    "feed": "mt5:MetaQuotes-Demo",
+    "first_blocker": "INSUFFICIENT_REWARD",
+    "gates": {
+      "bias": "PASS",
+      "calendar": "PASS",
+      "reaction": "PASS",
+      "spread": "PASS",
+      "sweep": "PASS"
+    },
+    "hypothesis": {
+      "at": 1780899660,
+      "bias": "short",
+      "level": "london_high",
+      "price": 133298,
+      "side": "short",
+      "stand_aside": "close beyond named extreme"
+    },
+    "id": "9943bf8fd1e2e68f4cf1",
+    "impulse": {
+      "body": 68,
+      "median_body": 16.5,
+      "overlap": 30,
+      "passed": true,
+      "width": 71
+    },
+    "inspect_at": 1780900560,
+    "midnight": 133409,
+    "mss": {
+      "at": 1780900560,
+      "bar": {
+        "c": 133198,
+        "h": 133269,
+        "l": 133198,
+        "o": 133266,
+        "t": 1780900380,
+        "v": 321
+      },
+      "broken": 133221
+    },
+    "partition": "6d20cf9d28982310a850db3cd71f0f40d86ce4b2c6992328df9a3dd308100fe5",
+    "plan": {
+      "entry": 133269,
+      "planned_R": 0.4090909090909091,
+      "risk": 44,
+      "size": {
+        "budget_usd": 50.0,
+        "conversion_to_usd": 1,
+        "equity": 10000,
+        "raw_units": 113636.36363636363,
+        "risk_pct": 0.5,
+        "risk_usd": 49.72,
+        "units": 113000
+      },
+      "spread_risk": 0.13636363636363635,
+      "stop": 133313,
+      "target": 133251,
+      "target_source": "asian_low"
+    },
+    "process_grade": "NO_TRADE",
+    "reaction": {
+      "hi": 133326,
+      "known": 1780899300,
+      "lo": 133298,
+      "side": "short",
+      "sources": [
+        1780896600,
+        1780897500,
+        1780898400
+      ]
+    },
+    "replay": "/?midnight=GBPUSD/2026-06-08/strict&case=9943bf8fd1e2e68f4cf1&at=1780900560&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+    "rule_version": "midnight-fvg-1",
+    "run_id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+    "scan_quote": {
+      "age_ms": 72,
+      "ask": 133280,
+      "bid": 133274,
+      "ms": 1780899659928,
+      "row": 25945,
+      "spread": 6
+    },
+    "session": "GBPUSD/2026-06-08/strict",
+    "source_session_id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad/GBPUSD/2026-06-08/strict",
+    "split": "development",
+    "steps": {
+      "context": "PASS",
+      "displacement": "PASS",
+      "entry_gap": "PASS",
+      "hypothesis": "PASS",
+      "management": "SKIPPED",
+      "mss": "PASS",
+      "plan": "FAIL",
+      "reaction": "PASS",
+      "size": "NOT_ADMITTED",
+      "sweep": "PASS",
+      "tradability": "PASS",
+      "volume": "PASS"
+    },
+    "strategy_replay": "/?midnight=GBPUSD/2026-06-08/strict&case=9943bf8fd1e2e68f4cf1&at=1780900560&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-3c6a10f15ab8454daf9f85ac4023efad&version=1&strategy_run=46143e7e793460bbcc6ecded0990e22730d8d519fb5544ceec1d11e5ccfd76be",
+    "strategy_run_id": "46143e7e793460bbcc6ecded0990e22730d8d519fb5544ceec1d11e5ccfd76be",
+    "sweep": {
+      "at": 1780899840,
+      "extreme": 133308,
+      "reclaimed": true
+    },
+    "swing": {
+      "known": 1780899120,
+      "price": 133221,
+      "t": 1780898580
+    },
+    "symbol": "GBPUSD",
+    "trigger_ids": [
+      "MSS-1780900380",
+      "FVG-1780900020-1780900380"
+    ],
+    "variant": "strict",
+    "volume": {
+      "from_t": 1780896780,
+      "median": 319.5,
+      "passed": true,
+      "value": 321
+    },
+    "weakest_evidence": "plan: FAIL",
+    "zone": {
+      "hi": 133326,
+      "known": 1780899300,
+      "lo": 133298,
+      "side": "short",
+      "sources": [
+        1780896600,
+        1780897500,
+        1780898400
+      ]
+    }
+  },
+  "case_id": "9943bf8fd1e2e68f4cf1",
+  "cutoff": 1780900560,
+  "day": "2026-06-08",
+  "kind": "historical",
+  "pin": {
+    "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+    "normalized_sha256": "8bcc15a2050505e1714de0c27eff736bc1e4ade0fbbee3ab23d16cf2e370ef4f",
+    "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+    "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+    "version": 2
+  },
+  "plan_draft_status": 409,
+  "rejection": {
+    "detail": "Only the exact qualified decision can create a strategy plan"
+  },
+  "replay": "/?midnight=GBPUSD/2026-06-08/strict&case=9943bf8fd1e2e68f4cf1&at=1780900560&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-3c6a10f15ab8454daf9f85ac4023efad&version=1&strategy_run=46143e7e793460bbcc6ecded0990e22730d8d519fb5544ceec1d11e5ccfd76be",
+  "restart_and_rewind": [
+    {
+      "case_events": [
+        {
+          "at": 1780899840,
+          "state": "armed"
+        },
+        {
+          "at": 1780900560,
+          "state": "mss"
+        },
+        {
+          "at": 1780900560,
+          "reason": "INSUFFICIENT_REWARD",
+          "state": "rejected"
+        }
+      ],
+      "cutoff": 1780900560,
+      "last_candle": {
+        "available_at": 1780900560,
+        "close": 1.33198,
+        "high": 1.33269,
+        "low": 1.33198,
+        "open": 1.33266,
+        "time": 1780900380,
+        "volume": 321
+      },
+      "plan": {
+        "entry": 133269,
+        "planned_R": 0.4090909090909091,
+        "risk": 44,
+        "size": {
+          "budget_usd": 50.0,
+          "conversion_to_usd": 1,
+          "equity": 10000,
+          "raw_units": 113636.36363636363,
+          "risk_pct": 0.5,
+          "risk_usd": 49.72,
+          "units": 113000
+        },
+        "spread_risk": 0.13636363636363635,
+        "stop": 133313,
+        "target": 133251,
+        "target_source": "asian_low"
+      }
+    },
+    {
+      "case_events": [
+        {
+          "at": 1780899840,
+          "state": "armed"
+        }
+      ],
+      "cutoff": 1780900559,
+      "last_candle": {
+        "available_at": 1780900380,
+        "close": 1.33266,
+        "high": 1.33294,
+        "low": 1.33239,
+        "open": 1.33294,
+        "time": 1780900200,
+        "volume": 323
+      },
+      "plan": null
+    },
+    {
+      "case_events": [
+        {
+          "at": 1780899840,
+          "state": "armed"
+        },
+        {
+          "at": 1780900560,
+          "state": "mss"
+        },
+        {
+          "at": 1780900560,
+          "reason": "INSUFFICIENT_REWARD",
+          "state": "rejected"
+        }
+      ],
+      "cutoff": 1780900560,
+      "last_candle": {
+        "available_at": 1780900560,
+        "close": 1.33198,
+        "high": 1.33269,
+        "low": 1.33198,
+        "open": 1.33266,
+        "time": 1780900380,
+        "volume": 321
+      },
+      "plan": {
+        "entry": 133269,
+        "planned_R": 0.4090909090909091,
+        "risk": 44,
+        "size": {
+          "budget_usd": 50.0,
+          "conversion_to_usd": 1,
+          "equity": 10000,
+          "raw_units": 113636.36363636363,
+          "risk_pct": 0.5,
+          "risk_usd": 49.72,
+          "units": 113000
+        },
+        "spread_risk": 0.13636363636363635,
+        "stop": 133313,
+        "target": 133251,
+        "target_source": "asian_low"
+      }
+    }
+  ],
+  "run_id": "46143e7e793460bbcc6ecded0990e22730d8d519fb5544ceec1d11e5ccfd76be",
+  "second_version_id": "SV-a95a951343194968b7ee6376880a5e70",
+  "strategy_id": "ST-3c6a10f15ab8454daf9f85ac4023efad",
+  "symbol": "GBPUSD",
+  "version_id": "SV-5bcbd77e987848929f113a6c8ec1b940",
+  "writes_after": {
+    "journal_entries": 0,
+    "midnight_operator_decisions": 0,
+    "plan_paper_events": 0,
+    "trades": 0
+  },
+  "writes_before": {
+    "journal_entries": 0,
+    "midnight_operator_decisions": 0,
+    "plan_paper_events": 0,
+    "trades": 0
+  }
+}

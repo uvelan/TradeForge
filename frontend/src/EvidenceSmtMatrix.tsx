@@ -1,3 +1,4 @@
+import {smtTime} from './smtClock';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
@@ -358,7 +359,7 @@ export default function EvidenceSmtMatrix({
         ),
         leader: sig.leader,
         time: sig.confirmed_at
-          ? new Date(sig.confirmed_at * 1000).toISOString().slice(11, 16) + ' UTC'
+          ? smtTime(sig,sig.confirmed_at,ms=>new Date(ms).toISOString().slice(11,16)+' UTC')
           : 'Pending',
       })),
     [displaySignals]
@@ -659,17 +660,7 @@ export default function EvidenceSmtMatrix({
                   onClick={() => toggleChecklist(item.id)}
                   aria-pressed={item.checked}
                   disabled={!observation}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 10,
-                    textAlign: 'left',
-                    padding: '10px 12px',
-                    borderRadius: 'var(--tf-radius-sm)',
-                    border: '1px solid var(--tf-border-micro)',
-                    background: 'var(--tf-bg-surface-container)',
-                    color: 'var(--tf-text-primary)',
-                  }}
+                  className="tf-control tf-checklist-item"
                 >
                   <span style={{ color: item.checked ? 'var(--tf-accent)' : 'var(--tf-text-muted)', marginTop: 2 }}>
                     {item.checked ? <CheckSquare size={16} /> : <Square size={16} />}

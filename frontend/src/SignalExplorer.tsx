@@ -1,3 +1,6 @@
+import {replayTime} from './replayClock';
+import {smtTime} from './smtClock';
+import {Input, SelectControl} from './FormControls';
 import type {DecisionLocation} from './SnapshotDetails';
 import {downloadSignalPage} from './smtScanExport';
 import {emptyFilters, columnViews, readScan, scanParams, savedScans, saveScan, type Scan, type ColumnView} from './smtScans';
@@ -114,9 +117,9 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan,on
     return()=>{active=false;};
   },[query,cursor,reload]);
   function selectFilter(key:keyof typeof emptyFilters,label:string,options:[string,string][]) {
-    return <label>{label}<select value={draft[key]} onChange={e=>setDraft({...draft,[key]:e.target.value})}>
+    return <label>{label}<SelectControl value={draft[key]} onChange={e=>setDraft({...draft,[key]:e.target.value})}>
       <option value="">All</option>{options.map(([value,text])=><option key={value} value={value}>{text}</option>)}
-    </select></label>;
+    </SelectControl></label>;
   }
   return <section className="signal-page" onKeyDown={event=>{
     if(event.key==='Escape'&&!event.defaultPrevented&&!compact&&selected){
@@ -128,28 +131,28 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan,on
       <div className="research-controls">{['Confirmed','Bullish','Bearish'].map(label=><button key={label} className="small-tool" onClick={()=>{
         setName('');apply({...scan,filters:{...emptyFilters,...(label==='Confirmed'?{status:'SMT_CONFIRMED'}:{direction:label.toLowerCase()})}});
       }}>{label} SMT</button>)}
-      <label>Saved scans<select value="" onChange={e=>{const item=saved.find(x=>x.name===e.target.value);if(item){apply(item.scan);setName(item.name);}}}>
-        <option value="">Open saved scan</option>{saved.map(s=><option key={s.name}>{s.name}</option>)}</select></label></div>
+      <label>Saved scans<SelectControl value="" onChange={e=>{const item=saved.find(x=>x.name===e.target.value);if(item){apply(item.scan);setName(item.name);}}}>
+        <option value="">Open saved scan</option>{saved.map(s=><option key={s.name}>{s.name}</option>)}</SelectControl></label></div>
       <div className="research-controls">{Object.entries(scan.filters).filter(([,v])=>v).map(([key,value])=><button className="small-tool" key={key}
         aria-label={'Remove '+key+' '+value} onClick={()=>apply({...scan,filters:{...scan.filters,[key]:''}})}>{key} · {value} ×</button>)}
       <button className="small-tool" onClick={()=>apply({...scan,filters:{...emptyFilters}})}>Reset filters</button></div>
     </section>
     <details className="card scan-options" open><summary>More filters</summary>
     <form className="research-controls signal-filter-grid" onSubmit={event=>{event.preventDefault();apply({...scan,filters:draft});}}>
-      <label>Signal, dataset or trade ID<input value={draft.q} maxLength={128} placeholder="e.g. SIG-2024 or EURUSD" onChange={e=>setDraft({...draft,q:e.target.value})}/></label>
-      <label>Instrument<input value={draft.instrument} maxLength={64} placeholder="EURUSD" onChange={e=>setDraft({...draft,instrument:e.target.value})}/></label>
+      <label>Signal, dataset or trade ID<Input value={draft.q} maxLength={128} placeholder="e.g. SIG-2024 or EURUSD" onChange={e=>setDraft({...draft,q:e.target.value})}/></label>
+      <label>Instrument<Input value={draft.instrument} maxLength={64} placeholder="EURUSD" onChange={e=>setDraft({...draft,instrument:e.target.value})}/></label>
       {selectFilter('direction','Direction',[['bullish','Bullish'],['bearish','Bearish']])}
       {selectFilter('status','Current state',Object.entries(labels))}
       {selectFilter('timeframe','Timeframe',Object.keys(frameMinutes).map(value=>[value,value]))}
       {selectFilter('source','Source',[['MT5','MT5'],['MT5_SAVED','MT5 archive'],['DUKASCOPY_SAVED','Dukascopy archive']])}
-      <label>From UTC<input type="datetime-local" value={draft.start} onChange={e=>setDraft({...draft,start:e.target.value})}/></label>
-      <label>Until UTC<input type="datetime-local" value={draft.end} onChange={e=>setDraft({...draft,end:e.target.value})}/></label>
+      <label>From UTC<Input type="datetime-local" value={draft.start} onChange={e=>setDraft({...draft,start:e.target.value})}/></label>
+      <label>Until UTC<Input type="datetime-local" value={draft.end} onChange={e=>setDraft({...draft,end:e.target.value})}/></label>
       <button className="btn btn-primary" type="submit">Search signals</button>
     </form></details>
-    <div className="research-controls scan-toolbar"><label>Transition order<select value={scan.sort} onChange={e=>apply({...scan,filters:draft,sort:e.target.value as Scan['sort']})}>
-      <option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label><label>Columns<select value={scan.view} onChange={e=>apply({...scan,filters:draft,view:e.target.value as ColumnView})}>
-      {Object.keys(columnViews).map(v=><option key={v}>{v}</option>)}</select></label>
-      <label>Scan name<input maxLength={80} value={name} onChange={e=>{setName(e.target.value);setSaveMessage('');}}/></label>
+    <div className="research-controls scan-toolbar"><label>Transition order<SelectControl value={scan.sort} onChange={e=>apply({...scan,filters:draft,sort:e.target.value as Scan['sort']})}>
+      <option value="newest">Newest first</option><option value="oldest">Oldest first</option></SelectControl></label><label>Columns<SelectControl value={scan.view} onChange={e=>apply({...scan,filters:draft,view:e.target.value as ColumnView})}>
+      {Object.keys(columnViews).map(v=><option key={v}>{v}</option>)}</SelectControl></label>
+      <label>Scan name<Input maxLength={80} value={name} onChange={e=>{setName(e.target.value);setSaveMessage('');}}/></label>
       <button className="small-tool" disabled={!name.trim()||!result||!!error||JSON.stringify(draft)!==JSON.stringify(scan.filters)} onClick={()=>{
         try{setSaved(saveScan(name.trim(),scan));setSaveMessage('Saved '+name.trim());}catch{setSaveMessage('Unable to store the scan on this profile.');}
       }}>Save scan</button><span role="status">{saveMessage}</span></div>
@@ -167,8 +170,8 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan,on
             {c==='Latest transition'?<button onClick={()=>apply({...scan,filters:draft,sort:scan.sort==='newest'?'oldest':'newest'})}>{c} {scan.sort==='newest'?'↓':'↑'}</button>:c}</th>)}</tr></thead>
           <tbody>{result.items.map(record=>{
             const p=record.provenance, fields:Record<string,string>={Pair:p.primary.symbol+' / '+p.comparison.symbol,Direction:record.direction,
-              Timeframe:p.timeframe,Source:p.primary.source,State:labels[record.status],'Confirmed at':record.confirmed_at==null?'—':format(record.confirmed_at*1000),
-              'Latest transition':format(record.transitions.at(-1)!.time*1000)};
+              Timeframe:p.timeframe,Source:p.primary.source,State:labels[record.status],'Confirmed at':record.confirmed_at==null?'—':smtTime(record,record.confirmed_at,format),
+              'Latest transition':smtTime(record,record.transitions.at(-1)!.time,format,record.status)};
             return <tr key={record.event_key}>{columnViews[scan.view].map(c=><td key={c} data-label={c}>
               {c==='Pair'?<><button className="signal-row" aria-pressed={selected?.event_key===record.event_key}
                 onKeyDown={e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();
@@ -180,7 +183,7 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan,on
                 api.get<SignalRecord>('/indicators/signals/'+record.event_key+'?status='+t.status)
                   .then(item=>{if(selectionRequest.current===token)choose(item);})
                   .catch(e=>{if(selectionRequest.current===token)setError(e.message);});}}>
-              {labels[t.status]} · {format(t.time*1000)}</button>)}</div>}</>:fields[c]}</td>)}</tr>;
+              {labels[t.status]} · {smtTime(record,t.time,format,t.status)}</button>)}</div>}</>:fields[c]}</td>)}</tr>;
           })}</tbody></table></div>}
         <div className="research-controls">
           <button className="small-tool" disabled={!previous.length} onClick={()=>{setCursor(previous.at(-1)??'');setPrevious(previous.slice(0,-1));}}>Previous page</button>
@@ -249,14 +252,18 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal
   const cutoff=bar?(bar.available_at??bar.time+step):undefined;
   const left=capture?(cutoff===undefined?capture.primary:visibleAt(capture.primary,cutoff,step)):[];
   const right=capture?(cutoff===undefined?capture.comparison:visibleAt(capture.comparison,cutoff,step)):undefined;
+  const brokerReplay=authority==='VERIFIED_MT5_CAPTURE';
   const archiveWatch=signal.chart_cutoff!=null && Boolean(signal.strategy_revision);
-  const calculated=useSmt(left,right,timeframe,replay&&!archiveWatch,signal.rules,undefined,undefined,true,0,step);
+  const captureFeed=(feed:SignalFeed)=>feed.source==='MT5'?{...feed,source:'MT5' as const}:undefined;
+  const recordedRules:SmtRules={...signal.rules,relationship:signal.relationship??signal.rules.relationship??'POSITIVE'};
+  const calculated=useSmt(left,right,timeframe,replay&&!archiveWatch,recordedRules,captureFeed(primary),captureFeed(comparison),true,0,step);
   const transitions=signal.transitions.filter((t):t is SmtEvent['transitions'][number]=>
     t.status!=='SMT_SOURCE_CORRECTED' && (cutoff===undefined || t.time<=cutoff));
   const latest=transitions.at(-1);
   const confirmation=transitions.find(t=>t.status==='SMT_CONFIRMED');
   const recorded:SmtEvent|undefined=signal.status!=='SMT_SOURCE_CORRECTED' && latest ? {
-    id:signal.id, event_key:signal.event_key, direction:signal.direction, leader:signal.leader,
+    ...signal,
+    relationship:signal.relationship, pivot_fields:signal.pivot_fields,
     primary:signal.primary, comparison:signal.comparison, status:latest.status, transitions, timing:signal.timing,
     confirmed_at:confirmation?.time??null, confirmation_bar_time:confirmation?confirmation.time-step:null,
   } : undefined;
@@ -299,7 +306,8 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal
     finally{setLoading(false);}
   }
   const move=(epoch:number)=>setFocus(previous=>({epoch,sequence:(previous?.sequence??0)+1}));
-  const moveLabel=(epoch:number)=>capture?<button className="text-button" onClick={()=>move(epoch)}>{at(epoch)}</button>:at(epoch);
+  const chartAt=(label:number|null|undefined)=>smtTime(signal,label,format);
+  const moveLabel=(epoch:number)=>capture?<button className="text-button" onClick={()=>move(epoch)}>{chartAt(epoch)}</button>:chartAt(epoch);
   const eligible=['EURUSD','GBPUSD','USDJPY','XAUUSD'].includes(primary.symbol);
   const shownStatus=replay?visibleEvent?.status:signal.status;
   return <aside className="card signal-evidence" aria-label="Evidence Inspector">
@@ -310,7 +318,7 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal
       <button className="btn btn-primary" disabled={!exactAvailable||loading} onClick={()=>void replayEvidence(true)}>Open exact replay</button>
       {!exactAvailable&&<p>Exact replay unavailable. {exactClock==null?'This historical revision has no recorded decision cutoff.':transition?.time!==exactClock?'The recorded chart cutoff does not match this revision’s transition.':'A pinned archive lane is missing.'}</p>}
     </section>}
-    {replay&&bar&&<p role="status">Primary pane · {primary.symbol} / {comparison.symbol} {timeframe} · Candle {new Date(bar.time*1000).toISOString()} · Cutoff {new Date(cutoff!*1000).toISOString()}</p>}
+    {replay&&bar&&<p role="status">Primary pane · {primary.symbol} / {comparison.symbol} {timeframe} · Candle {replayTime(bar,bar.time,brokerReplay)} · {brokerReplay?'Market close':'Cutoff'} {replayTime(bar,cutoff!,brokerReplay)}{brokerReplay&&` · Revision known at ${signal.knowledge_available_at_utc==null?'unverified time':new Date(signal.knowledge_available_at_utc*1000).toISOString()}`}</p>}
     {onTerminal&&frozenReplay&&replay&&exactAvailable&&cutoff===exactClock&&primary.symbol==='EURUSD'&&comparison.symbol==='GBPUSD'&&
       <LondonWorkspaceLink key={frozenReplay.id} id={frozenReplay.id} onOpen={onTerminal}/>}
     <div className="research-controls">
@@ -329,30 +337,30 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal
         <div><dt>Last contributing candle open</dt><dd>{at(signal.chart_cutoff!-step)}</dd></div>
         <div><dt>Modeled availability</dt><dd>{at(signal.strategy_revision.available_at)}</dd></div></>}
       <div><dt>Leading instrument</dt><dd>{(signal.leader==='primary'?primary:comparison).symbol}</dd></div>
-      <div><dt>Confirmed at ({zone})</dt><dd>{signal.confirmed_at==null?'—':capture?<button className="text-button" onClick={()=>move(signal.confirmed_at!-step)}>{at(signal.confirmed_at)}</button>:at(signal.confirmed_at)}</dd></div>
-      <div><dt>Matching window closed</dt><dd>{at(signal.transitions[0]?.time)}</dd></div>
-      <div><dt>Invalidated / corrected</dt><dd>{at(signal.transitions.find(t=>t.status==='SMT_INVALIDATED'||t.status==='SMT_SOURCE_CORRECTED')?.time)}</dd></div>
+      <div><dt>Confirmed at ({zone})</dt><dd>{signal.confirmed_at==null?'—':capture?<button className="text-button" onClick={()=>move(signal.confirmed_at!-step)}>{chartAt(signal.confirmed_at)}</button>:chartAt(signal.confirmed_at)}</dd></div>
+      <div><dt>Matching window closed</dt><dd>{chartAt(signal.transitions[0]?.time)}</dd></div>
+      <div><dt>Invalidated / corrected</dt><dd>{signal.source_correction?at(signal.source_correction.observed_at):chartAt(signal.transitions.find(t=>t.status==='SMT_INVALIDATED')?.time)}</dd></div>
       <div><dt>Allowed / actual offsets</dt><dd>{signal.rules.alignment_bars} / {Math.abs(signal.primary.previous.time-signal.comparison.previous.time)/step}, {Math.abs(signal.primary.current.time-signal.comparison.current.time)/step} bars</dd></div>
       <div><dt>Authority / rule version</dt><dd>{authority.replaceAll('_',' ')} · v{signal.version}</dd></div>
     </dl>
     <div className="evidence-pairs">{(['primary','comparison'] as const).map(side=>{
       const market=signal.provenance[side];const pivots=signal[side];
-      const relationship=(pivots.current.price>pivots.previous.price?'Higher ':'Lower ')+(signal.direction==='bearish'?'high':'low');
+      const relationship=(pivots.current.price>pivots.previous.price?'Higher ':'Lower ')+(signal.pivot_fields?.[side]??(signal.direction==='bearish'?'high':'low'));
       return <section key={side}><h3>{market.symbol} · {relationship}</h3>
         <p className="muted small">{market.source} · {market.feed_id} · {market.price_basis}</p>
         {(['previous','current'] as const).map(point=><p key={point}>
-          {point==='previous'?'Previous':'Current'} <span className="mono">{pivots[point].price}</span> · {moveLabel(pivots[point].time)} · pivot confirmed {at(pivots[point].confirmed_at)}
+          {point==='previous'?'Previous':'Current'} <span className="mono">{pivots[point].price}</span> · {moveLabel(pivots[point].time)} · pivot confirmed {chartAt(pivots[point].confirmed_at)}
         </p>)}
         {(market.partitions??(market.dataset_id?[{id:market.dataset_id,sha256:market.sha256}]:[])).map(part=><details key={part.id}><summary>Dataset {part.id.slice(0,12)}</summary><p className="evidence-id">{part.id}<br/>{part.sha256}</p></details>)}
       </section>;
     })}</div></>}
     {!replay&&signal.source_correction&&<details><summary>Changed source observations</summary>
       <pre>{JSON.stringify(signal.source_correction.changes,null,2)}</pre></details>}
-    {!replay&&captures.length>0&&<label className="field"><span>Chart capture evidence</span><div className="select-wrap"><select value={snapshot??''}
+    {!replay&&captures.length>0&&<label className="field"><span>Chart capture evidence</span><div className="select-wrap"><SelectControl value={snapshot??''}
       onChange={event=>setSnapshot(event.target.value||undefined)}>
       <option value="">Choose a capture to attach</option>
       {captures.map(item=><option key={item.id} value={item.id}>{format(item.created_at)} · {item.id.slice(0,12)}</option>)}
-    </select></div></label>}
+    </SelectControl></div></label>}
     {!replay&&snapshot&&<><p><a className="text-button" href={`/research/api/chart-snapshots/${snapshot}/image`} target="_blank" rel="noreferrer">Open saved chart capture</a></p><SnapshotDetails id={snapshot}/></>}
     {!replay&&<details onToggle={event=>{if(event.currentTarget.open)openRelated();}}>
       <summary>Related plans</summary>
@@ -364,7 +372,7 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal
       {!replay&&signal.chart_cutoff==null&&primary.source.endsWith('_SAVED')&&<p>Retrospective archive chart. Signal transition: {at(signal.transitions.at(-1)?.time)}.</p>}
       <div className="research-controls">
         {!replay&&<button className="small-tool" disabled={loading} onClick={()=>void replayEvidence()}>Replay recorded evidence</button>}
-        <label><input type="checkbox" checked={showLines} onChange={e=>setShowLines(e.target.checked)}/> SMT lines</label>
+        <label><Input type="checkbox" checked={showLines} onChange={e=>setShowLines(e.target.checked)}/> SMT lines</label>
         {replay&&<span role="status">{visibleEvent?labels[visibleEvent.status]:archiveWatch?'No visible signal at this cutoff':'No visible confirmation at this cutoff'}</span>}
       </div>
       <CandleChart onSaveSnapshot={replay?undefined:async png=>{
@@ -377,7 +385,7 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal
         setCaptures(items=>[{id:saved.id,created_at:new Date().toISOString()},...items.filter(item=>item.id!==saved.id)]);
       }} candles={left} symbol={primary.symbol} timeframe={timeframe} focus={focus} height={360}
         comparison={{symbol:comparison.symbol,candles:right??[],placement:'New pane',precision:comparison.symbol.includes('JPY')?3:5,onPlacementChange:()=>{},fixedPlacement:true,smt:events}}/>
-      {replay&&<ReplayControls candles={capture.primary} index={index!} onSeek={seek} onExit={()=>seek(undefined)} step={step} initialBookmarks={frozenReplay?.checkpoint?.bookmarks}
+      {replay&&<ReplayControls brokerClock={brokerReplay} candles={capture.primary} index={index!} onSeek={seek} onExit={()=>seek(undefined)} step={step} initialBookmarks={frozenReplay?.checkpoint?.bookmarks}
         onCheckpoint={frozenReplay?async(position,bookmarks)=>{
           await api.saveCheckpoint(frozenReplay.id,position,bookmarks);
         }:undefined}

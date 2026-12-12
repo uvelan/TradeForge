@@ -1,0 +1,292 @@
+{
+  "reviewer": "Independent AI reviewer",
+  "schema": "Hashes use SHA-256 of sorted, compact UTF-8 JSON with ensure_ascii=false. Runs in separate databases have separate strategy and run IDs. Within each database the replay and direct plan link are compared to the original entire response.",
+  "before": {
+    "implementation": "cc9b43651ee0bb94365efee64f1ce92a3b1ebbb3",
+    "original_replay": "/?midnight=GBPUSD/2026-06-08/strict&case=46784a119dd5b99fd057&at=1780899120&run=0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b&strategy=ST-752363f4c2cd4b45a1a15532dffb20b1&version=1&strategy_run=a80b876e68a07c6c68f59ac76820edddb33f1ccd5b4a0fcb830d8746b8e3e9a5",
+    "original_frame": {
+      "cutoff": 1780899120,
+      "calendar": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "candle_count": 44,
+      "candles_sha256": "9029b64df036026d1ed59601ef4b173d4a274ec673e3cd0ea4baed34b9b94f56",
+      "decision_sha256": "acc048c047318f335d9c0f8ef08c4392eff2de3c38e19b8f06982be6cb86ad8f",
+      "frame_sha256": "84194179c1c125f9b3b05289556e356f23a56810a317c359937ea068d7f28146",
+      "run_id": "a80b876e68a07c6c68f59ac76820edddb33f1ccd5b4a0fcb830d8746b8e3e9a5"
+    },
+    "calendar_A": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "calendar_B": "7c3782da61e42472c11889c72f6581c548c853a51a42828ee8120c6249df5a2c",
+    "version_2_run_calendar": "7c3782da61e42472c11889c72f6581c548c853a51a42828ee8120c6249df5a2c",
+    "replay_after_rotation": [
+      {
+        "channel": "decision",
+        "status": 409,
+        "same_frame": false,
+        "readback": {
+          "detail": "Pinned Midnight inputs unavailable: The saved version's inputs differ from the available manifest or calendar"
+        }
+      },
+      {
+        "channel": "saved_plan",
+        "status": 409,
+        "same_frame": false,
+        "readback": {
+          "detail": "Pinned Midnight inputs unavailable: The saved version's inputs differ from the available manifest or calendar"
+        }
+      }
+    ],
+    "uncached_old_version": {
+      "http": 409,
+      "pin": null
+    },
+    "missing_A": {
+      "http": 409,
+      "readback": {
+        "detail": "Pinned Midnight inputs unavailable: The saved version's inputs differ from the available manifest or calendar"
+      }
+    },
+    "explicit_absent_digest": null,
+    "persisted_plan": {
+      "trade_id": "TD-591128719E06",
+      "operator_entry": "1.33039",
+      "source_entry": 133040,
+      "same_evidence": true,
+      "version_count": 1
+    },
+    "original_plan": {
+      "input_kind": "fixture",
+      "entry": 133040,
+      "protective_stop": 133105,
+      "target": 132912,
+      "thesis": null,
+      "label": "Midnight FVG Â· Owner strict",
+      "context": "GBPUSD Â· New York session 2026-06-08 Â· fixture",
+      "invalidation": "Original protective stop 1.33105.",
+      "management": "Original target 1.32912 (1.9692R)."
+    },
+    "journal": [
+      "# Forex Intraday Trading â€” Master Learning Journal",
+      "## Q-00001 Â· café · 風",
+      true
+    ],
+    "export": [
+      "# TRADEFORGE Â· PRE-TRADE REVIEW",
+      true,
+      [
+        "- 2026-12-06T15:00:31.974Z: PLAN_CREATED â€” {'plan_version': 1}"
+      ]
+    ],
+    "coverage": [
+      [
+        "AUDUSD",
+        "2025-12-01",
+        100,
+        8634,
+        true,
+        null,
+        0
+      ],
+      [
+        "AUDUSD",
+        "2025-12-25",
+        0,
+        0,
+        false,
+        1766638800,
+        0
+      ],
+      [
+        "GBPUSD",
+        "2026-10-27",
+        5,
+        12473,
+        false,
+        1793074500,
+        0
+      ]
+    ],
+    "historical_rejection_draft_http": 409,
+    "relocated_historical": {
+      "kind": "fixture",
+      "same_run_id": false,
+      "uncached_kind": "fixture"
+    },
+    "unknown": [
+      "fixture",
+      200,
+      "fixture",
+      "HISTORICAL_SIMULATION"
+    ]
+  },
+  "after": {
+    "implementation": "81cd4e7e6b57bd2109ca127482acf0802b294828",
+    "original_replay": "/?midnight=GBPUSD/2026-06-08/strict&case=46784a119dd5b99fd057&at=1780899120&run=0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b&strategy=ST-f34ee6d4c43e42ee8d401b52cf7126e9&version=1&strategy_run=d15f41c17b336f3ab85cf4fd924821e28d46475b5ccaff3d8860d372dbf1afa3",
+    "original_frame": {
+      "cutoff": 1780899120,
+      "calendar": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "candle_count": 44,
+      "candles_sha256": "9029b64df036026d1ed59601ef4b173d4a274ec673e3cd0ea4baed34b9b94f56",
+      "decision_sha256": "4fded0811bc18e602b35505c20c6d0327b57dbf1b233a6f9a824e717108ef55b",
+      "frame_sha256": "57c7dc81314313cd4a318de589b8d416af641444ec3810c8bf29c9f6776711d7",
+      "run_id": "d15f41c17b336f3ab85cf4fd924821e28d46475b5ccaff3d8860d372dbf1afa3"
+    },
+    "calendar_A": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "calendar_B": "7c3782da61e42472c11889c72f6581c548c853a51a42828ee8120c6249df5a2c",
+    "version_2_run_calendar": "7c3782da61e42472c11889c72f6581c548c853a51a42828ee8120c6249df5a2c",
+    "replay_after_rotation": [
+      {
+        "channel": "decision",
+        "status": 200,
+        "same_frame": true,
+        "readback": {
+          "cutoff": 1780899120,
+          "calendar": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+          "candle_count": 44,
+          "candles_sha256": "9029b64df036026d1ed59601ef4b173d4a274ec673e3cd0ea4baed34b9b94f56",
+          "decision_sha256": "4fded0811bc18e602b35505c20c6d0327b57dbf1b233a6f9a824e717108ef55b",
+          "frame_sha256": "57c7dc81314313cd4a318de589b8d416af641444ec3810c8bf29c9f6776711d7",
+          "run_id": "d15f41c17b336f3ab85cf4fd924821e28d46475b5ccaff3d8860d372dbf1afa3"
+        }
+      },
+      {
+        "channel": "saved_plan",
+        "status": 200,
+        "same_frame": true,
+        "readback": {
+          "cutoff": 1780899120,
+          "calendar": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+          "candle_count": 44,
+          "candles_sha256": "9029b64df036026d1ed59601ef4b173d4a274ec673e3cd0ea4baed34b9b94f56",
+          "decision_sha256": "4fded0811bc18e602b35505c20c6d0327b57dbf1b233a6f9a824e717108ef55b",
+          "frame_sha256": "57c7dc81314313cd4a318de589b8d416af641444ec3810c8bf29c9f6776711d7",
+          "run_id": "d15f41c17b336f3ab85cf4fd924821e28d46475b5ccaff3d8860d372dbf1afa3"
+        }
+      }
+    ],
+    "uncached_old_version": {
+      "http": 200,
+      "pin": {
+        "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+        "id": "0922fe46efe7d89a3ebd205ab50fdd87d1bd90aae44f31a0c23c0864c4383a0b",
+        "normalized_sha256": "8bcc15a2050505e1714de0c27eff736bc1e4ade0fbbee3ab23d16cf2e370ef4f",
+        "quote_manifest_sha256": "ab8e3e661dc87d7543bd527bb3ba6b2be20f01e04240c6e2d9f6e41e6ac09569",
+        "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+        "version": 2
+      }
+    },
+    "missing_A": {
+      "http": 409,
+      "readback": {
+        "detail": "Pinned Midnight inputs unavailable: Pinned run inputs are unavailable or have changed"
+      }
+    },
+    "explicit_absent_digest": null,
+    "persisted_plan": {
+      "trade_id": "TD-1CD1C517CA1E",
+      "operator_entry": "1.33039",
+      "source_entry": 133040,
+      "same_evidence": true,
+      "version_count": 1
+    },
+    "original_plan": {
+      "input_kind": "fixture",
+      "entry": 133040,
+      "protective_stop": 133105,
+      "target": 132912,
+      "thesis": {
+        "timeframe": "M3",
+        "price_basis": "BID",
+        "close_operator": ">",
+        "sweep_extreme": 133100,
+        "far_gap_edge": 133076,
+        "pending": "THESIS_INVALID",
+        "open_position": "THESIS_EXIT",
+        "invalidation": "The short thesis fails when a completed M3 bid candle closes strictly above either the sweep extreme 1.33100 or the far gap edge 1.33076. A close equal to a level only invalidates if it crossed the other level.",
+        "management": "Buffered protective stop 1.33105. Structural target 1.32912 (1.9692R). On a thesis break, cancel the pending limit before a fill or exit the open position on the next executable ask. For an open position the stop and target take precedence. A missing closing minute at an M3 boundary also invalidates the thesis."
+      },
+      "label": "Midnight FVG · Owner strict",
+      "context": "GBPUSD · New York session 2026-06-08 · fixture",
+      "invalidation": "The short thesis fails when a completed M3 bid candle closes strictly above either the sweep extreme 1.33100 or the far gap edge 1.33076. A close equal to a level only invalidates if it crossed the other level.",
+      "management": "Buffered protective stop 1.33105. Structural target 1.32912 (1.9692R). On a thesis break, cancel the pending limit before a fill or exit the open position on the next executable ask. For an open position the stop and target take precedence. A missing closing minute at an M3 boundary also invalidates the thesis."
+    },
+    "journal": [
+      "# Forex Intraday Trading — Master Learning Journal",
+      "## Q-00001 · café · 風",
+      true
+    ],
+    "export": [
+      "# TRADEFORGE · PRE-TRADE REVIEW",
+      true,
+      [
+        "- 2026-12-06T15:00:31.140Z: PLAN_CREATED — {'plan_version': 1}"
+      ]
+    ],
+    "coverage": [
+      [
+        "AUDUSD",
+        "2025-12-01",
+        100,
+        8634,
+        true,
+        null,
+        0
+      ],
+      [
+        "AUDUSD",
+        "2025-12-25",
+        0,
+        0,
+        false,
+        1766638800,
+        0
+      ],
+      [
+        "GBPUSD",
+        "2026-10-27",
+        5,
+        12473,
+        false,
+        1793074500,
+        0
+      ]
+    ],
+    "historical_rejection_draft_http": 409,
+    "relocated_historical": {
+      "kind": "historical",
+      "same_run_id": true,
+      "uncached_kind": "historical"
+    },
+    "unknown": [
+      "unrecognized",
+      200,
+      "unrecognized",
+      "HISTORICAL_SIMULATION"
+    ]
+  },
+  "upgraded_original_plan": {
+    "run_id": "a9277e6a3744b2fc1696f2b4747fc1ffe57a67f1e62313ed41270c95f265299e",
+    "reused_legacy_run_id": true,
+    "saved_label": "fixture",
+    "corrected_label": "historical",
+    "annotated_original": "fixture",
+    "replay_label": "historical",
+    "plan_preserves_original_source": true,
+    "verified_plan_label": "historical",
+    "historical_versions_unchanged": true,
+    "version_count": 2,
+    "legacy_locator_readable": true,
+    "configuration_fingerprint_unchanged": true
+  },
+  "historical_rejection_after_rotation": {
+    "status": 200,
+    "case_id": "9943bf8fd1e2e68f4cf1",
+    "run_id": "24bc4e7cfb87d4573ed6120b75a7a1a4065a4ee43cb462284678fa3186240dd5",
+    "replay": "/?midnight=GBPUSD/2026-06-08/strict&case=9943bf8fd1e2e68f4cf1&at=1780900560&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-b2813e89d9ef419e86ef4f6c7d8172fd&version=1&strategy_run=24bc4e7cfb87d4573ed6120b75a7a1a4065a4ee43cb462284678fa3186240dd5",
+    "cutoff": 1780900560,
+    "first_blocker": "INSUFFICIENT_REWARD",
+    "source_calendar": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "candle_count": 52,
+    "candles_sha256": "7159277ca457b2e4a0dd0a96f3a34f576ea9d534c3b3fcdfdd0d7c84bcc7f0de",
+    "decision_sha256": "975205ffc7f6b48a514ebb53bd7062e035452a62e70b2ee67d0001e7cce5e435",
+    "full_response_identical": true
+  }
+}

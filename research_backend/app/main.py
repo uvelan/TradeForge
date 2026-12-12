@@ -1,4 +1,4 @@
-"""TradeForge — localhost-only API, no execution/trading authority."""
+"""TradeForge â€” localhost-only API, no execution/trading authority."""
 from __future__ import annotations
 from datetime import date
 from contextlib import asynccontextmanager, nullcontext
@@ -19,6 +19,7 @@ from . import binance
 from .db import initialize, rows, one, transaction, utc_now
 from .market import mt5_connection, mt5_rates, mt5_recent_deals,mt5_quote,mt5_depth,mt5_symbols,demo_candles,BASE,FRAME_MIN
 from .mt5_stream import mt5_stream_hub
+from .mt5_session_clock import live_session_candles
 from .storage import write_partition, read_partition
 from .historical_import import import_bi5
 from .reviewed_archives import import_reviewed, candle_origin
@@ -43,6 +44,7 @@ from .forex_coverage import CoverageSelection, pinned_pane, router as forex_cove
 from .month_replay import router as month_router
 from .decision_reviews import router as decision_review_router
 from .strategy_routes import router as strategy_router
+from .strategy_midnight_runs import router as saved_midnight_router
 from .strategy_evaluation_routes import router as strategy_evaluation_router
 from .historical_strategy_routes import router as historical_strategy_router
 from .historical_strategy_worker import supervise as supervise_strategy_history
@@ -92,6 +94,7 @@ app.include_router(month_router)
 app.include_router(forex_coverage_router)
 app.include_router(historical_package_router)
 app.include_router(strategy_router)
+app.include_router(saved_midnight_router)
 app.include_router(strategy_evaluation_router)
 app.include_router(historical_strategy_router)
 app.add_middleware(CORSMiddleware,allow_origins=['http://127.0.0.1:5173','http://localhost:5173','http://127.0.0.1:4180','http://localhost:4180'],allow_credentials=False,allow_methods=['GET','POST'],allow_headers=['Content-Type'])
@@ -115,7 +118,8 @@ def market_status():return {'mt5':mt5_connection(),'dukascopy':{'available':'MAN
 
 @app.get('/api/market/candles')
 def market_candles(symbol:str='EURUSD',timeframe:str='M5',source:str='DEMO',limit:int=Query(180,ge=10,le=1000),
-                   include_latest:bool=False,start:int|None=None,end:int|None=None):
+                   include_latest:bool=False,start:int|None=None,end:int|None=None,
+                   range_domain:Literal["UTC"]|None=None):
     if (start is None) != (end is None) or (start is not None and source not in ("MT5_SAVED", "DUKASCOPY_SAVED")):
         raise HTTPException(422, "Provide both start and end UTC epoch seconds for a saved source")
     if source == "BINANCE_SPOT":
@@ -126,26 +130,32 @@ def market_candles(symbol:str='EURUSD',timeframe:str='M5',source:str='DEMO',limi
         except (httpx.HTTPError, ValueError) as error:
             raise HTTPException(503, "Binance Spot candle history unavailable") from error
         return {"source": source, "synthetic": False, "price_basis": "SPOT_TRADE_OHLC", "candles": candles}
-    if timeframe not in FRAME_MIN or (source != 'MT5' and symbol not in BASE):
+    broker_week = source == 'MT5' and timeframe == 'W1'
+    if (timeframe not in FRAME_MIN and not broker_week) or (source != 'MT5' and symbol not in BASE):
         raise HTTPException(422,'Unsupported instrument or timeframe')
     if source=='DEMO': return {'source':'DEMO','synthetic':True,'price_basis':'SIMULATED','feed_id':'demo-v1','candles':demo_candles(symbol,timeframe,limit)}
     if source=='MT5':
         provenance = {}
         try: candles=mt5_rates(symbol,timeframe,limit,include_latest=include_latest,provenance=provenance)
         except (RuntimeError,ValueError) as ex:raise HTTPException(503,str(ex)) from ex
-        return {'source':'MT5','synthetic':False,'price_basis':'BROKER_BARS_UNSPECIFIED','candles':candles,
+        return {'source':'MT5','synthetic':False,'price_basis':'BROKER_BARS_UNSPECIFIED',**live_session_candles(candles,timeframe,provenance),
                 'latest_unconfirmed':include_latest and bool(candles), **provenance}
     if source in ('MT5_SAVED','DUKASCOPY_SAVED'):
-        provider=source.split('_')[0]
-        try:
-            step = FRAME_MIN[timeframe] * 60
-            result = chart_range(provider, symbol, timeframe, start, end, step, limit)
-        except FileNotFoundError as error:
-            raise HTTPException(404, str(error)) from error
-        except (ValueError, RuntimeError, OSError) as error:
-            raise HTTPException(409, str(error)) from error
-        return {"source":source, "synthetic":False, "source_completeness":"UNVERIFIED", **result}
+        return saved_market_candles(symbol,timeframe,source,limit,start,end,range_domain)
     raise HTTPException(422,'Unsupported source')
+
+
+def saved_market_candles(symbol,timeframe,source,limit,start,end,range_domain=None,clip_at=None):
+    provider=source.split('_')[0]
+    try:
+        step = FRAME_MIN[timeframe] * 60
+        result = chart_range(provider, symbol, timeframe, start, end, step, limit, range_domain=range_domain, clip_at=clip_at)
+    except FileNotFoundError as error:
+        raise HTTPException(404, str(error)) from error
+    except (ValueError, RuntimeError, OSError) as error:
+        raise HTTPException(409, str(error)) from error
+    return {"source":source, "synthetic":False, "source_completeness":"UNVERIFIED", **result,
+            **(live_session_candles(result["candles"],timeframe,result) if source=="MT5_SAVED" else {})}
 
 
 @app.get('/api/market/quote')
@@ -211,6 +221,14 @@ async def stream_mt5_market(
 
 @app.get('/api/trades')
 def trades(pre_trade_eligible: bool = False):return list_trades(pre_trade_eligible)
+
+
+@app.get('/api/midnight-strategy-plan/draft')
+def midnight_plan_draft(run_id: str = Query(min_length=1, max_length=150),
+                        case_id: str = Query(pattern=r'^[0-9a-f]{20}$'), at: int = Query(ge=0)):
+    from .strategy_plan import draft
+    from .schemas import StrategyPlanReference
+    return draft(StrategyPlanReference(run_id=run_id, case_id=case_id, at=at))
 
 
 @app.post('/api/trades',status_code=201)
@@ -584,6 +602,7 @@ class ReplayView(BaseModel):
 
 
 class ReplayRequest(BaseModel):
+    range_domain: Literal["UTC"] | None = None
     smt_rules: SmtParameters | None = None
     symbol: str = Field(min_length=1,max_length=64)
     timeframe: str = Field(min_length=2,max_length=4)
@@ -629,9 +648,11 @@ def captured_replay(request:ReplayRequest,symbol:str,timeframe:str,cutoff:int,ca
     step = FRAME_MIN[timeframe]*60
     start,end=request.start,request.end
     if start is not None and catalog is None:
-        start = start//step*step
-        end = (end+step-1)//step*step
-        end = min(end, cutoff//step*step)
+        if request.range_domain != "UTC":
+            start = start//step*step
+            end = (end+step-1)//step*step
+        if request.source != "MT5_SAVED" and request.range_domain != "UTC":
+            end = min(end, cutoff//step*step)
         if end <= start:
             raise HTTPException(422,"No completed window for this replay timeframe")
     if catalog is not None:
@@ -640,7 +661,7 @@ def captured_replay(request:ReplayRequest,symbol:str,timeframe:str,cutoff:int,ca
             return pinned_pane(catalog,symbol,start,end,selection.feed_id,getattr(selection,symbol),request.window_bars)
         try:
             result = saved_replay_window(catalog, request.source.removesuffix("_SAVED"), symbol, timeframe,
-                                         start, end, step, request.window_bars, cutoff)
+                                         start, end, step, request.window_bars, cutoff, range_domain=request.range_domain)
         except WindowTooLarge:
             raise
         except NoCompleteSlot as error:
@@ -651,14 +672,30 @@ def captured_replay(request:ReplayRequest,symbol:str,timeframe:str,cutoff:int,ca
             raise HTTPException(409, str(error)) from error
         return {**result, "source": request.source, "source_completeness": "UNVERIFIED", "synthetic": False,
                 "latest_unconfirmed": False, "symbol": symbol, "timeframe": timeframe}
-    market=market_candles(symbol,timeframe,request.source,limit=600,include_latest=(request.source=="MT5"),
-                          start=start,end=end)
+    if start is not None and request.source.endswith("_SAVED"):
+        market = saved_market_candles(symbol, timeframe, request.source, 600, start, end,
+                                 range_domain=request.range_domain, clip_at=cutoff)
+    else:
+        market=market_candles(symbol,timeframe,request.source,limit=600,include_latest=(request.source=="MT5"),
+                              start=start,end=end)
+    if request.source == "MT5_SAVED":
+        market = {k:v for k,v in market.items() if k != "session_clock_zone"}
+        market["candles"] = [{k:v for k,v in bar.items() if k != "session_utc_open"} for bar in market["candles"]]
+    from .indicator_coverage import closed_candle_receipt
+    from .mt5_session_clock import received_by
     bars = []
     for bar in market["candles"]:
-        available = replay_availability(bar, step)
-        if available <= cutoff:
+        if request.source.endswith("_SAVED"):
+            available = closed_candle_receipt(bar, step)
+            if not bar.get("closed", True):
+                continue
+        else:
+            available = replay_availability(bar, step)
+        observed = (received_by(available, cutoff, market.get("feed_id"))
+                    if request.source == "MT5_SAVED" else available <= cutoff)
+        if observed:
             bars.append({**bar, "available_at": available})
-    if any(right["time"]<=left["time"] or right["available_at"]<left["available_at"]
+    if any(right["time"]<=left["time"]
            for left,right in zip(bars,bars[1:])):
         raise HTTPException(409,"Replay candle timestamps are inconsistent")
     return {**market,"candles":bars,"latest_unconfirmed":False,"symbol":symbol,"timeframe":timeframe}
@@ -707,7 +744,19 @@ def create_replay(request:ReplayRequest):
             raise HTTPException(409, str(error)) from error
     if not market["candles"]:
         raise HTTPException(422,"No completed replay candles")
+    if not request.window_bars and not request.signal_reference:
+        # Validate every pane and the primary size before suggesting arrival playback.
+        for pane in (market, *panes.values()):
+            bars = pane.get("candles", [])
+            if any(b["available_at"] < a["available_at"] for a,b in zip(bars,bars[1:])):
+                recoverable = (request.start is not None and request.source.endswith("_SAVED")
+                               and not any(p.get("error") or p.get("coverage", {}).get("truncated")
+                                           for p in panes.values()))
+                headers = {"X-Replay-Error":"NON_PREFIX_RECEIPTS"} if recoverable else None
+                raise HTTPException(409,"Replay candle timestamps are inconsistent",headers=headers)
     settings = request.model_dump(exclude={"window_bars"} if request.window_bars is None else set())
+    if request.range_domain is None:
+        settings.pop("range_domain")
     if request.smt_rules is None:
         settings.pop("smt_rules")
     if request.coverage_selection is None:
@@ -783,6 +832,7 @@ def replay_session(session_id:str):
     checkpoint=one("""SELECT c.position,c.bookmarks,s.view,s.candle_time FROM replay_checkpoints c
                    LEFT JOIN replay_selections s USING(session_id) WHERE c.session_id=?""",(session_id,))
     session = json.loads(row["payload"])
+    domain.validate_saved_replay(session)
     if checkpoint:
         selected = checkpoint.pop("view")
         time = checkpoint.pop("candle_time")
@@ -791,11 +841,31 @@ def replay_session(session_id:str):
             available = selection_available_at(session, selected, time)
             if available is not None and available <= checkpoint_cutoff(session["market"], checkpoint["position"]):
                 checkpoint["selected"] = {"view": selected, "time": time}
+    if session["request"].get("source", session["market"].get("source")) == "MT5_SAVED":
+        for pane in (session["market"], *session["views"].values()):
+            if pane.get("candles"):
+                pane.update(live_session_candles(pane["candles"], pane["timeframe"], pane))
+                from .mt5_session_clock import archived_availability
+                pane["candles"] = [dict(b,session_utc_available_at=archived_availability(b,pane["timeframe"],pane)) for b in pane["candles"]]
+                pane["clock_domain"] = "MT5_BROKER_LABEL"
+                if pane.get("replay_cutoffs"):
+                    from .mt5_session_clock import replay_position_utc
+                    pane["replay_cutoffs_utc"] = [replay_position_utc(pane,t) for t in pane["replay_cutoffs"]]
     reference = session["request"].get("signal_reference")
     if reference:
         revision = signal_revision(reference["event_key"], reference["status"])
+        if revision.get("provenance", {}).get("authority") == "VERIFIED_MT5_CAPTURE":
+            # Derive display metadata after validating the original bytes. Session IDs and checkpoints stay stable.
+            session["signal_knowledge_available_at_utc"] = revision.get("knowledge_available_at_utc")
+            for pane in (session["market"], session["views"]["comparison"]):
+                pane.update(live_session_candles(pane["candles"], pane["timeframe"], pane))
+                pane["clock_domain"] = "MT5_BROKER_LABEL"
         if revision.get("rules"):
-            session["signal_rules"] = revision["rules"]
+            rules = revision["rules"]
+            if "relationship" not in rules:
+                # Pin the recorded convention even when today's automatic choice differs.
+                rules = {**rules, "relationship": revision.get("relationship", "POSITIVE")}
+            session["signal_rules"] = rules
     return {"id": session_id, **session, "checkpoint": checkpoint}
 
 

@@ -1,0 +1,38 @@
+{
+  "input_kind": "historical",
+  "feed": "mt5:MetaQuotes-Demo",
+  "manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+  "reviewed": "5d71dcd9c6bb19c04e53e7f89549a05e4126ddbd",
+  "corrected": "648913fcd4093853547ca2332ed6347258af3b7a",
+  "reviewed_command": "python -m scripts.verify_midnight_run_history --reviewed --data K:/Projects/TradeForge/storage/midnight-fvg-quotes-v1 --out C:/Users/Uday/AppData/Local/Temp/pr61-history-source-1796571802008-evidence",
+  "reviewed_environment": "Reviewed API, UI, scripts, and evidence sources were extracted with git archive. Only the verification driver, Playwright config and spec were copied from the correction. Vite used the installed project node_modules.",
+  "corrected_command": "python -m scripts.verify_midnight_run_history --data K:/Projects/TradeForge/storage/midnight-fvg-quotes-v1 --out C:/Users/Uday/AppData/Local/Temp/pr61-history-648913-1796571913894",
+  "checks": {
+    "reviewed_chromium": "1 passed",
+    "corrected_chromium": "2 passed",
+    "frontend_unit": {
+      "command": "npm.cmd test -- --maxWorkers=2",
+      "passed": 50,
+      "files": 12
+    },
+    "typescript": {
+      "command": "node node_modules/typescript/bin/tsc --noEmit",
+      "exit": 0
+    },
+    "production_build": {
+      "command": "npm.cmd run build",
+      "exit": 0
+    }
+  },
+  "inputs_and_outputs": {
+    "browser-history.json": "d163b1be70f3605e7ba947752793557e288c6d5e0b4018ab718e5c0a3e673515",
+    "history-final-page.png": "3612de90e5a7c685175b7af55715bd32bb7da8a02d1ceafa230341291d6274aa",
+    "history-race.json": "b17df3ea6eb296b4da66e540056320ff6d6c44f559186a27e4b2799e395e5d26",
+    "history-reopened-candle.png": "424071eb356e9ba09ac08e56ac6d11ef45f3d15c5d1b619663105f35c6e7320f",
+    "reviewed-browser.json": "188051b7731aacd1625ec269a949af1fe5343dd154c9925d646a18abae79c384",
+    "reviewed-seed.json": "d0fc379eb20224f17d0f52b2832b002431f3e4a2e336b955b4dd1f303b465fe3",
+    "reviewed-writes.json": "531d61366dc904305da74f6270edeae6eb6121a6f2b84b66601863d7178f5eda",
+    "seed.json": "973bedee4c314fd1fbe6903323fb75513efe38004a0740ae2ea92ccf832493dd",
+    "writes.json": "531d61366dc904305da74f6270edeae6eb6121a6f2b84b66601863d7178f5eda"
+  }
+}

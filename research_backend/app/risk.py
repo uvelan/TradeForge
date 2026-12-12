@@ -2,7 +2,7 @@
 from decimal import Decimal, ROUND_DOWN
 from .schemas import TradePlan
 
-PIP_SIZE = {'EURUSD':Decimal('0.0001'),'GBPUSD':Decimal('0.0001'),'USDJPY':Decimal('0.01'),'XAUUSD':Decimal('0.1')}
+PIP_SIZE = {'EURUSD':Decimal('0.0001'),'GBPUSD':Decimal('0.0001'),'AUDUSD':Decimal('0.0001'),'USDJPY':Decimal('0.01'),'XAUUSD':Decimal('0.1')}
 
 def evaluate(plan: TradePlan) -> dict:
     point = PIP_SIZE[plan.symbol]

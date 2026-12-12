@@ -1,3 +1,4 @@
+import {Input, SelectControl, Textarea} from './FormControls';
 import {useEffect,useRef,useState} from 'react';
 import {api} from './api';
 
@@ -59,13 +60,13 @@ export function RecordedPackageReview({route,initialCutoff}:{route:string;initia
   const selected=reviews.find(r=>r.id===review);
   return <section aria-label="Recorded replay evidence"><h3>Recorded replay evidence</h3>
     <fieldset className="strategy-edit-fields" disabled={busy}><div className="strategy-fields">
-    <label>Evidence cutoff (UTC ISO timestamp)<input value={cutoff} onChange={e=>setCutoff(e.target.value)}/></label>
+    <label>Evidence cutoff (UTC ISO timestamp)<Input value={cutoff} onChange={e=>setCutoff(e.target.value)}/></label>
     <button className="small-tool" onClick={()=>void work(async()=>{const ms=Date.parse(cutoff);
       if(!Number.isFinite(ms)||new Date(ms).toISOString()!==cutoff)throw Error('Use YYYY-MM-DDTHH:mm:ss.sssZ');
       const result=await api.post<{package_id:string}>(route+'/packages?cutoff_ms='+ms,{});
       setHistory(await api.get(route+'/packages'));await open(result.package_id)})}>Export recorded evidence</button>
-    <label>Saved evidence package<select value={pkg?.manifest.package_id??''} onChange={e=>void work(()=>open(e.target.value))}>
-      <option disabled value="">Select package</option>{history.map(p=><option key={p.id} value={p.id}>{p.knowledge_cutoff} · {p.id}</option>)}</select></label>
+    <label>Saved evidence package<SelectControl value={pkg?.manifest.package_id??''} onChange={e=>void work(()=>open(e.target.value))}>
+      <option disabled value="">Select package</option>{history.map(p=><option key={p.id} value={p.id}>{p.knowledge_cutoff} · {p.id}</option>)}</SelectControl></label>
     </div>
     {pkg&&<><p className="muted">Simulated execution · recorded BID/ASK · modeled zero delivery delay</p>
     <a className="text-button" href={'/research/api/ai/packages/'+pkg.manifest.package_id+'/download'}>Download evidence ZIP</a>
@@ -77,12 +78,12 @@ export function RecordedPackageReview({route,initialCutoff}:{route:string;initia
     {verified&&<output className="success-row">{verified}</output>}
     {Object.entries(pkg.evidence.unavailable).map(([k,v])=><p key={k}>{k} · {v}</p>)}
     <details><summary>Frozen manifest, metric IDs and quote records</summary><pre>{JSON.stringify({manifest:pkg.manifest,evidence:pkg.evidence},null,2)}</pre></details>
-    <label className="field"><span>Local review JSON</span><textarea className="json-area" value={input} onChange={e=>setInput(e.target.value)} rows={6}/></label>
+    <label className="field"><span>Local review JSON</span><Textarea className="json-area" value={input} onChange={e=>setInput(e.target.value)} rows={6}/></label>
     <div className="research-controls">
       <button className="btn btn-primary" onClick={()=>void work(()=>upload(input))}>Import recorded review</button>
-      <label>Upload original review file<input type="file" accept=".json" onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void work(()=>upload(file))}}/></label>
+      <label>Upload original review file<Input type="file" accept=".json" onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void work(()=>upload(file))}}/></label>
     </div>
-    {reviews.length>0&&<><label className="field"><span>Imported review</span><select value={review} onChange={e=>void work(()=>chooseReview(pkg.manifest.package_id,e.target.value,reviews))}><option disabled value="">Select review</option>{reviews.map(r=><option key={r.id} value={r.id}>{r.assessment} · {r.id}</option>)}</select></label>
+    {reviews.length>0&&<><label className="field"><span>Imported review</span><SelectControl value={review} onChange={e=>void work(()=>chooseReview(pkg.manifest.package_id,e.target.value,reviews))}><option disabled value="">Select review</option>{reviews.map(r=><option key={r.id} value={r.id}>{r.assessment} · {r.id}</option>)}</SelectControl></label>
     {selected?.original_integrity==='DUPLICATE_JSON_KEY'&&<><p role="alert" className="notice notice-amber">Ambiguous historical original · duplicate JSON key {selected.duplicate_key}</p>
     <button className="small-tool" onClick={()=>setInput(JSON.stringify({...pkg.template as object,corrects_review_id:review},null,2))}>Prepare linked correction</button></>}
     {selected?.corrects_review_id&&<p>Corrects original {selected.corrects_review_id}</p>}
@@ -90,8 +91,8 @@ export function RecordedPackageReview({route,initialCutoff}:{route:string;initia
     {current&&<><a className="text-button" href={'/research/api/ai/reviews/'+review+'/original'}>Original review bytes</a>
     {current.decisions.map(d=><p key={d.sequence}>{d.sequence} · {d.decision} · {d.rationale}</p>)}
     <div className="research-controls">
-      <label>Operator decision<select value={choice} onChange={e=>setChoice(e.target.value)}>{['ACCEPTED','REJECTED','NEEDS_FOLLOW_UP'].map(s=><option key={s}>{s}</option>)}</select></label>
-      <label>Decision rationale<input value={rationale} onChange={e=>setRationale(e.target.value)}/></label>
+      <label>Operator decision<SelectControl value={choice} onChange={e=>setChoice(e.target.value)}>{['ACCEPTED','REJECTED','NEEDS_FOLLOW_UP'].map(s=><option key={s}>{s}</option>)}</SelectControl></label>
+      <label>Decision rationale<Input value={rationale} onChange={e=>setRationale(e.target.value)}/></label>
       <button className="small-tool" disabled={!review||!rationale.trim()} onClick={()=>void work(async()=>{await api.post('/ai/reviews/'+review+'/decisions',{decision:choice,rationale,expected_sequence:current.seq});await chooseReview(pkg.manifest.package_id,review,reviews)})}>Record operator decision</button>
     </div></>}</>}</>}
     </fieldset>{error&&<p role="alert" className="notice notice-red">{error}</p>}</section>;

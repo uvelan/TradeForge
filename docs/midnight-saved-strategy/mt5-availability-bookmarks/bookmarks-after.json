@@ -1,0 +1,357 @@
+{
+  "revision": "7fde7f1174e92919a24005a97a669d85abfcdc16",
+  "cases": [
+    {
+      "source": "MT5_SAVED",
+      "session": "f18b765fdeacbb661b593ba4b21da44a967b019bf6b5532907c927db9511615f",
+      "rows": [
+        {
+          "i": 0,
+          "text": "2026-12-09T10:20:00.000Z\n9 Dec, 15:50 \u00b7 Asia/Kolkata\nOpen\n16.00000\nHigh\n16.20000\nLow\n15.80000\nClose\n16.00000\nSelected candle source\nAvailable at (UTC)\n2026-12-09T10:21:00.000Z\nAvailability basis\nModeled nominal close\nPartition 30b6b9f5e041f314ff7a94809338780bd2632cce049667dab90999e7fb0415c5\nSHA-256 f9eb5ce15f045a45248b700df18c4533009a2afdd1b74f9f4b524edfd957dea8",
+          "confirmation": "Bookmarked EURUSD M1 (Primary chart) \u00b7 candle 2026-12-09T10:20:00.000Z \u00b7 cutoff 9 Dec, 16:01 \u00b7 Asia/Kolkata",
+          "stored": [
+            {
+              "id": "f18b765fdeacbb661b593ba4b21da44a967b019bf6b5532907c927db9511615f:10:primary:1796818800",
+              "session_id": "f18b765fdeacbb661b593ba4b21da44a967b019bf6b5532907c927db9511615f",
+              "source": "MT5_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "position": 10,
+              "view": "primary",
+              "instrument": "EURUSD",
+              "candle_timeframe": "M1",
+              "time": 1796818800,
+              "cutoff": 1796819460,
+              "utc_time": 1796811600,
+              "created_at": "2026-12-11T11:26:20.985Z"
+            }
+          ],
+          "checkpoint": {
+            "position": 10,
+            "bookmarks": [
+              10
+            ],
+            "selected": {
+              "view": "primary",
+              "time": 1796818800
+            }
+          }
+        },
+        {
+          "i": 1,
+          "text": "2026-12-09T10:21:00.000Z\n9 Dec, 15:51 \u00b7 Asia/Kolkata\nOpen\n18.00000\nHigh\n18.20000\nLow\n17.80000\nClose\n18.00000\nSelected candle source\nAvailable at (UTC)\n2026-12-09T10:22:00.000Z\nAvailability basis\nModeled nominal close\nPartition 30b6b9f5e041f314ff7a94809338780bd2632cce049667dab90999e7fb0415c5\nSHA-256 f9eb5ce15f045a45248b700df18c4533009a2afdd1b74f9f4b524edfd957dea8",
+          "confirmation": "Bookmarked EURUSD M1 (Primary chart) \u00b7 candle 2026-12-09T10:21:00.000Z \u00b7 cutoff 9 Dec, 16:01 \u00b7 Asia/Kolkata",
+          "stored": [
+            {
+              "id": "f18b765fdeacbb661b593ba4b21da44a967b019bf6b5532907c927db9511615f:10:primary:1796818860",
+              "session_id": "f18b765fdeacbb661b593ba4b21da44a967b019bf6b5532907c927db9511615f",
+              "source": "MT5_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "position": 10,
+              "view": "primary",
+              "instrument": "EURUSD",
+              "candle_timeframe": "M1",
+              "time": 1796818860,
+              "cutoff": 1796819460,
+              "utc_time": 1796811660,
+              "created_at": "2026-12-11T11:26:21.959Z"
+            },
+            {
+              "id": "f18b765fdeacbb661b593ba4b21da44a967b019bf6b5532907c927db9511615f:10:primary:1796818800",
+              "session_id": "f18b765fdeacbb661b593ba4b21da44a967b019bf6b5532907c927db9511615f",
+              "source": "MT5_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "position": 10,
+              "view": "primary",
+              "instrument": "EURUSD",
+              "candle_timeframe": "M1",
+              "time": 1796818800,
+              "cutoff": 1796819460,
+              "utc_time": 1796811600,
+              "created_at": "2026-12-11T11:26:20.985Z"
+            }
+          ],
+          "checkpoint": {
+            "position": 10,
+            "bookmarks": [
+              10
+            ],
+            "selected": {
+              "view": "primary",
+              "time": 1796818860
+            }
+          }
+        }
+      ],
+      "legacy": [
+        {
+          "id": "f18b765fdeacbb661b593ba4b21da44a967b019bf6b5532907c927db9511615f:10:primary:1796818860",
+          "session_id": "f18b765fdeacbb661b593ba4b21da44a967b019bf6b5532907c927db9511615f",
+          "source": "MT5_SAVED",
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "position": 10,
+          "view": "primary",
+          "instrument": "EURUSD",
+          "candle_timeframe": "M1",
+          "time": 1796818860,
+          "cutoff": 1796819460,
+          "utc_time": 1796812140,
+          "created_at": "2026-12-11T11:26:21.959Z"
+        },
+        {
+          "id": "f18b765fdeacbb661b593ba4b21da44a967b019bf6b5532907c927db9511615f:10:primary:1796818800",
+          "session_id": "f18b765fdeacbb661b593ba4b21da44a967b019bf6b5532907c927db9511615f",
+          "source": "MT5_SAVED",
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "position": 10,
+          "view": "primary",
+          "instrument": "EURUSD",
+          "candle_timeframe": "M1",
+          "time": 1796818800,
+          "cutoff": 1796819460,
+          "created_at": "2026-12-11T11:26:20.985Z"
+        },
+        {
+          "id": "unavailable-session",
+          "session_id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "source": "MT5_SAVED",
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "position": 10,
+          "view": "primary",
+          "instrument": "EURUSD",
+          "candle_timeframe": "M1",
+          "time": 1796818860,
+          "cutoff": 1796819460,
+          "utc_time": 1796812140,
+          "created_at": "2026-12-11T11:26:21.959Z"
+        }
+      ],
+      "migrated": [
+        {
+          "id": "f18b765fdeacbb661b593ba4b21da44a967b019bf6b5532907c927db9511615f:10:primary:1796818860",
+          "session_id": "f18b765fdeacbb661b593ba4b21da44a967b019bf6b5532907c927db9511615f",
+          "source": "MT5_SAVED",
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "position": 10,
+          "view": "primary",
+          "instrument": "EURUSD",
+          "candle_timeframe": "M1",
+          "time": 1796818860,
+          "cutoff": 1796819460,
+          "utc_time": 1796811660,
+          "created_at": "2026-12-11T11:26:21.959Z"
+        },
+        {
+          "id": "f18b765fdeacbb661b593ba4b21da44a967b019bf6b5532907c927db9511615f:10:primary:1796818800",
+          "session_id": "f18b765fdeacbb661b593ba4b21da44a967b019bf6b5532907c927db9511615f",
+          "source": "MT5_SAVED",
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "position": 10,
+          "view": "primary",
+          "instrument": "EURUSD",
+          "candle_timeframe": "M1",
+          "time": 1796818800,
+          "cutoff": 1796819460,
+          "created_at": "2026-12-11T11:26:20.985Z",
+          "utc_time": 1796811600
+        },
+        {
+          "id": "unavailable-session",
+          "session_id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "source": "MT5_SAVED",
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "position": 10,
+          "view": "primary",
+          "instrument": "EURUSD",
+          "candle_timeframe": "M1",
+          "time": 1796818860,
+          "cutoff": 1796819460,
+          "utc_time": null,
+          "created_at": "2026-12-11T11:26:21.959Z"
+        }
+      ],
+      "list": [
+        "EURUSD M1 \u00b7 Primary chart \u00b7 9 Dec, 15:51Open",
+        "EURUSD M1 \u00b7 Primary chart \u00b7 9 Dec, 15:50Open",
+        "EURUSD M1 \u00b7 Primary chart \u00b7 2026-12-09T12:21:00.000 broker time (UTC unverified)Open"
+      ],
+      "reopenedRows": [
+        "2026-12-09T10:20:00.000Z\n9 Dec, 15:50 \u00b7 Asia/Kolkata\nOpen\n16.00000\nHigh\n16.20000\nLow\n15.80000\nClose\n16.00000\nSelected candle source",
+        "2026-12-09T10:21:00.000Z\n9 Dec, 15:51 \u00b7 Asia/Kolkata\nOpen\n18.00000\nHigh\n18.20000\nLow\n17.80000\nClose\n18.00000\nSelected candle source"
+      ],
+      "companion": {
+        "id": "f18b765fdeacbb661b593ba4b21da44a967b019bf6b5532907c927db9511615f:10:comparison:1796819400",
+        "session_id": "f18b765fdeacbb661b593ba4b21da44a967b019bf6b5532907c927db9511615f",
+        "source": "MT5_SAVED",
+        "symbol": "EURUSD",
+        "timeframe": "M1",
+        "position": 10,
+        "view": "comparison",
+        "instrument": "GBPUSD",
+        "candle_timeframe": "M1",
+        "time": 1796819400,
+        "cutoff": 1796819460,
+        "utc_time": 1796812200,
+        "created_at": "2026-12-11T11:26:27.270Z"
+      }
+    },
+    {
+      "source": "DUKASCOPY_SAVED",
+      "session": "a2c9d36d4a654b62a0fab2a4b1253f1b6cb8d4b5cf5a77b37f91509f9b640b5c",
+      "rows": [
+        {
+          "i": 0,
+          "text": "2026-12-09T10:20:00.000Z\n9 Dec, 15:50 \u00b7 Asia/Kolkata\nOpen\n16.00000\nHigh\n16.20000\nLow\n15.80000\nClose\n16.00000\nSelected candle source\nAvailable at (UTC)\n2026-12-09T10:21:00.000Z\nAvailability basis\nModeled nominal close\nPartition 5b553bb14d172d53b0bf3a709e2cd4b823698380b59e9fc6c78b542dded6ad75\nSHA-256 119452e2fc3165a3cd472f23c407c8ffb77054e03aa87de390f06cd61682c6e3",
+          "confirmation": "Bookmarked EURUSD M1 (Primary chart) \u00b7 candle 9 Dec, 15:50 \u00b7 cutoff 9 Dec, 16:01 \u00b7 Asia/Kolkata",
+          "stored": [
+            {
+              "id": "a2c9d36d4a654b62a0fab2a4b1253f1b6cb8d4b5cf5a77b37f91509f9b640b5c:10:primary:1796811600",
+              "session_id": "a2c9d36d4a654b62a0fab2a4b1253f1b6cb8d4b5cf5a77b37f91509f9b640b5c",
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "position": 10,
+              "view": "primary",
+              "instrument": "EURUSD",
+              "candle_timeframe": "M1",
+              "time": 1796811600,
+              "cutoff": 1796812260,
+              "created_at": "2026-12-11T11:26:33.556Z"
+            }
+          ],
+          "checkpoint": {
+            "position": 10,
+            "bookmarks": [
+              10
+            ],
+            "selected": {
+              "view": "primary",
+              "time": 1796811600
+            }
+          }
+        },
+        {
+          "i": 1,
+          "text": "2026-12-09T10:21:00.000Z\n9 Dec, 15:51 \u00b7 Asia/Kolkata\nOpen\n18.00000\nHigh\n18.20000\nLow\n17.80000\nClose\n18.00000\nSelected candle source\nAvailable at (UTC)\n2026-12-09T10:22:00.000Z\nAvailability basis\nModeled nominal close\nPartition 5b553bb14d172d53b0bf3a709e2cd4b823698380b59e9fc6c78b542dded6ad75\nSHA-256 119452e2fc3165a3cd472f23c407c8ffb77054e03aa87de390f06cd61682c6e3",
+          "confirmation": "Bookmarked EURUSD M1 (Primary chart) \u00b7 candle 9 Dec, 15:51 \u00b7 cutoff 9 Dec, 16:01 \u00b7 Asia/Kolkata",
+          "stored": [
+            {
+              "id": "a2c9d36d4a654b62a0fab2a4b1253f1b6cb8d4b5cf5a77b37f91509f9b640b5c:10:primary:1796811660",
+              "session_id": "a2c9d36d4a654b62a0fab2a4b1253f1b6cb8d4b5cf5a77b37f91509f9b640b5c",
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "position": 10,
+              "view": "primary",
+              "instrument": "EURUSD",
+              "candle_timeframe": "M1",
+              "time": 1796811660,
+              "cutoff": 1796812260,
+              "created_at": "2026-12-11T11:26:34.426Z"
+            },
+            {
+              "id": "a2c9d36d4a654b62a0fab2a4b1253f1b6cb8d4b5cf5a77b37f91509f9b640b5c:10:primary:1796811600",
+              "session_id": "a2c9d36d4a654b62a0fab2a4b1253f1b6cb8d4b5cf5a77b37f91509f9b640b5c",
+              "source": "DUKASCOPY_SAVED",
+              "symbol": "EURUSD",
+              "timeframe": "M1",
+              "position": 10,
+              "view": "primary",
+              "instrument": "EURUSD",
+              "candle_timeframe": "M1",
+              "time": 1796811600,
+              "cutoff": 1796812260,
+              "created_at": "2026-12-11T11:26:33.556Z"
+            }
+          ],
+          "checkpoint": {
+            "position": 10,
+            "bookmarks": [
+              10
+            ],
+            "selected": {
+              "view": "primary",
+              "time": 1796811660
+            }
+          }
+        }
+      ],
+      "legacy": [
+        {
+          "id": "a2c9d36d4a654b62a0fab2a4b1253f1b6cb8d4b5cf5a77b37f91509f9b640b5c:10:primary:1796811660",
+          "session_id": "a2c9d36d4a654b62a0fab2a4b1253f1b6cb8d4b5cf5a77b37f91509f9b640b5c",
+          "source": "DUKASCOPY_SAVED",
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "position": 10,
+          "view": "primary",
+          "instrument": "EURUSD",
+          "candle_timeframe": "M1",
+          "time": 1796811660,
+          "cutoff": 1796812260,
+          "created_at": "2026-12-11T11:26:34.426Z"
+        },
+        {
+          "id": "a2c9d36d4a654b62a0fab2a4b1253f1b6cb8d4b5cf5a77b37f91509f9b640b5c:10:primary:1796811600",
+          "session_id": "a2c9d36d4a654b62a0fab2a4b1253f1b6cb8d4b5cf5a77b37f91509f9b640b5c",
+          "source": "DUKASCOPY_SAVED",
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "position": 10,
+          "view": "primary",
+          "instrument": "EURUSD",
+          "candle_timeframe": "M1",
+          "time": 1796811600,
+          "cutoff": 1796812260,
+          "created_at": "2026-12-11T11:26:33.556Z"
+        }
+      ],
+      "migrated": [
+        {
+          "id": "a2c9d36d4a654b62a0fab2a4b1253f1b6cb8d4b5cf5a77b37f91509f9b640b5c:10:primary:1796811660",
+          "session_id": "a2c9d36d4a654b62a0fab2a4b1253f1b6cb8d4b5cf5a77b37f91509f9b640b5c",
+          "source": "DUKASCOPY_SAVED",
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "position": 10,
+          "view": "primary",
+          "instrument": "EURUSD",
+          "candle_timeframe": "M1",
+          "time": 1796811660,
+          "cutoff": 1796812260,
+          "created_at": "2026-12-11T11:26:34.426Z"
+        },
+        {
+          "id": "a2c9d36d4a654b62a0fab2a4b1253f1b6cb8d4b5cf5a77b37f91509f9b640b5c:10:primary:1796811600",
+          "session_id": "a2c9d36d4a654b62a0fab2a4b1253f1b6cb8d4b5cf5a77b37f91509f9b640b5c",
+          "source": "DUKASCOPY_SAVED",
+          "symbol": "EURUSD",
+          "timeframe": "M1",
+          "position": 10,
+          "view": "primary",
+          "instrument": "EURUSD",
+          "candle_timeframe": "M1",
+          "time": 1796811600,
+          "cutoff": 1796812260,
+          "created_at": "2026-12-11T11:26:33.556Z"
+        }
+      ],
+      "list": [
+        "EURUSD M1 \u00b7 Primary chart \u00b7 9 Dec, 15:51Open",
+        "EURUSD M1 \u00b7 Primary chart \u00b7 9 Dec, 15:50Open"
+      ],
+      "reopenedRows": [
+        "2026-12-09T10:20:00.000Z\n9 Dec, 15:50 \u00b7 Asia/Kolkata\nOpen\n16.00000\nHigh\n16.20000\nLow\n15.80000\nClose\n16.00000\nSelected candle source",
+        "2026-12-09T10:21:00.000Z\n9 Dec, 15:51 \u00b7 Asia/Kolkata\nOpen\n18.00000\nHigh\n18.20000\nLow\n17.80000\nClose\n18.00000\nSelected candle source"
+      ]
+    }
+  ]
+}

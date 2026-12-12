@@ -1,0 +1,164 @@
+{
+  "fixture": {
+    "dataset": "fixture",
+    "quote_manifest_sha256": "ab8e3e661dc87d7543bd527bb3ba6b2be20f01e04240c6e2d9f6e41e6ac09569",
+    "first": {
+      "status": 200,
+      "response_sha256": "5ed06eb3899eb7c4aff1a9fc5a21d5698d9350aec957253680b7b7a75126df7d",
+      "run_id": "39da5db116bdb984ff2904155efd57abb506813037b7933cd593bcb1d8212e60",
+      "cutoff": 1780899120,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "case_id": "46784a119dd5b99fd057",
+      "case_sha256": "96dea4251c8c04ea63a7335ac7cc73d9bff28c0c377c663541350a9d5c601719",
+      "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+      "candles": 44,
+      "candles_sha256": "9029b64df036026d1ed59601ef4b173d4a274ec673e3cd0ea4baed34b9b94f56"
+    },
+    "noisy": {
+      "status": 200,
+      "response_sha256": "5ed06eb3899eb7c4aff1a9fc5a21d5698d9350aec957253680b7b7a75126df7d",
+      "run_id": "39da5db116bdb984ff2904155efd57abb506813037b7933cd593bcb1d8212e60",
+      "cutoff": 1780899120,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "case_id": "46784a119dd5b99fd057",
+      "case_sha256": "96dea4251c8c04ea63a7335ac7cc73d9bff28c0c377c663541350a9d5c601719",
+      "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+      "candles": 44,
+      "candles_sha256": "9029b64df036026d1ed59601ef4b173d4a274ec673e3cd0ea4baed34b9b94f56"
+    },
+    "after_restart": {
+      "status": 200,
+      "response_sha256": "5ed06eb3899eb7c4aff1a9fc5a21d5698d9350aec957253680b7b7a75126df7d",
+      "run_id": "39da5db116bdb984ff2904155efd57abb506813037b7933cd593bcb1d8212e60",
+      "cutoff": 1780899120,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "case_id": "46784a119dd5b99fd057",
+      "case_sha256": "96dea4251c8c04ea63a7335ac7cc73d9bff28c0c377c663541350a9d5c601719",
+      "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+      "candles": 44,
+      "candles_sha256": "9029b64df036026d1ed59601ef4b173d4a274ec673e3cd0ea4baed34b9b94f56"
+    },
+    "absent_pin": {
+      "calendar_sha256": null,
+      "id": "d2489b1ac8e7ce88a1dfae9acb9c85c8cb55e2ad280d58e0b049d1cf43081bdd",
+      "normalized_sha256": null,
+      "quote_manifest_sha256": "ab8e3e661dc87d7543bd527bb3ba6b2be20f01e04240c6e2d9f6e41e6ac09569",
+      "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+      "version": 2
+    },
+    "changed": {
+      "status": 409,
+      "response_sha256": "1da977363c65427f2fbb506b5f4d58c9d07856286a4b3ab5ebba12330754a32f",
+      "detail": "Pinned Midnight inputs unavailable: Pinned calendar b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56 is unavailable or has changed"
+    },
+    "missing": {
+      "status": 409,
+      "response_sha256": "1da977363c65427f2fbb506b5f4d58c9d07856286a4b3ab5ebba12330754a32f",
+      "detail": "Pinned Midnight inputs unavailable: Pinned calendar b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56 is unavailable or has changed"
+    }
+  },
+  "historical": {
+    "dataset": "historical",
+    "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+    "first": {
+      "status": 200,
+      "response_sha256": "48d23d3c85e3de68d0b1ab8013f8738507681ab460876f518d08867b533b34bc",
+      "run_id": "6ca1e0fc66f9cf1577cd3566e54786bd976fc75fb8aa5b0a737619b856fae582",
+      "cutoff": 1780900560,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "case_id": "9943bf8fd1e2e68f4cf1",
+      "case_sha256": "aadcf43f594d7b5b8099cb522e7d2fa2a99013dea9cfa9d38b1592b38a8f195c",
+      "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+      "candles": 52,
+      "candles_sha256": "7159277ca457b2e4a0dd0a96f3a34f576ea9d534c3b3fcdfdd0d7c84bcc7f0de"
+    },
+    "noisy": {
+      "status": 200,
+      "response_sha256": "48d23d3c85e3de68d0b1ab8013f8738507681ab460876f518d08867b533b34bc",
+      "run_id": "6ca1e0fc66f9cf1577cd3566e54786bd976fc75fb8aa5b0a737619b856fae582",
+      "cutoff": 1780900560,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "case_id": "9943bf8fd1e2e68f4cf1",
+      "case_sha256": "aadcf43f594d7b5b8099cb522e7d2fa2a99013dea9cfa9d38b1592b38a8f195c",
+      "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+      "candles": 52,
+      "candles_sha256": "7159277ca457b2e4a0dd0a96f3a34f576ea9d534c3b3fcdfdd0d7c84bcc7f0de"
+    },
+    "after_restart": {
+      "status": 200,
+      "response_sha256": "48d23d3c85e3de68d0b1ab8013f8738507681ab460876f518d08867b533b34bc",
+      "run_id": "6ca1e0fc66f9cf1577cd3566e54786bd976fc75fb8aa5b0a737619b856fae582",
+      "cutoff": 1780900560,
+      "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+      "case_id": "9943bf8fd1e2e68f4cf1",
+      "case_sha256": "aadcf43f594d7b5b8099cb522e7d2fa2a99013dea9cfa9d38b1592b38a8f195c",
+      "gates_sha256": "4414888072b5100e91f9a7e6326756603b201c6ac69b4aa2804d425177d3b231",
+      "candles": 52,
+      "candles_sha256": "7159277ca457b2e4a0dd0a96f3a34f576ea9d534c3b3fcdfdd0d7c84bcc7f0de"
+    },
+    "absent_pin": {
+      "calendar_sha256": null,
+      "id": "5abc47b7762faedfd6684fb9dd1dc106ab1e84847c080565f76dafd546e0dd2f",
+      "normalized_sha256": null,
+      "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+      "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+      "version": 2
+    },
+    "changed": {
+      "status": 409,
+      "response_sha256": "1da977363c65427f2fbb506b5f4d58c9d07856286a4b3ab5ebba12330754a32f",
+      "detail": "Pinned Midnight inputs unavailable: Pinned calendar b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56 is unavailable or has changed"
+    },
+    "missing": {
+      "status": 409,
+      "response_sha256": "1da977363c65427f2fbb506b5f4d58c9d07856286a4b3ab5ebba12330754a32f",
+      "detail": "Pinned Midnight inputs unavailable: Pinned calendar b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56 is unavailable or has changed"
+    }
+  },
+  "pagination": {
+    "browser-history": {
+      "strategy": "ST-3564edd386984ae58ec83230ff583680",
+      "version": 1,
+      "run_id": "4ef0d80803608055ca1a46743b1c7dfa612822cf6e87d06438b218a8ee52908a",
+      "pair": "GBPUSD",
+      "ny_session": "2026-06-08",
+      "case": "9943bf8fd1e2e68f4cf1",
+      "cutoff": 1780900560,
+      "page_counts": [
+        50,
+        50,
+        1
+      ],
+      "ids_exactly_once": true,
+      "replay": "/?midnight=GBPUSD/2026-06-08/strict&case=9943bf8fd1e2e68f4cf1&at=1780900560&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-3564edd386984ae58ec83230ff583680&version=1&strategy_run=4ef0d80803608055ca1a46743b1c7dfa612822cf6e87d06438b218a8ee52908a",
+      "write_requests": []
+    },
+    "history-race": {
+      "recovered_page": 2,
+      "late_responses": [
+        "older page",
+        "first page",
+        "open existing run",
+        "reevaluate existing cached run"
+      ],
+      "current_version": 2,
+      "current_items": 0
+    },
+    "writes": {
+      "after_browsing": {
+        "journal_entries": 0,
+        "midnight_operator_decisions": 0,
+        "plan_paper_events": 0,
+        "strategy_midnight_runs": 101,
+        "trades": 0
+      },
+      "before_browsing": {
+        "journal_entries": 0,
+        "midnight_operator_decisions": 0,
+        "plan_paper_events": 0,
+        "strategy_midnight_runs": 101,
+        "trades": 0
+      }
+    }
+  }
+}

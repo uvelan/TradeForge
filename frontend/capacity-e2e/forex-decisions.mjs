@@ -123,8 +123,12 @@ export async function verifyDecisions(origin,restart){
               const overlay=dialog.getByLabel('Show kill zone').first();
               const initial=await overlay.isChecked();await overlay.setChecked(!initial);await overlay.setChecked(initial);
             }else{
-              const indicator=dialog.getByLabel('Indicator',{exact:true});
-              const initial=await indicator.inputValue();await indicator.selectOption({index:1});await indicator.selectOption(initial);
+              await dialog.getByRole('combobox',{name:'Add indicator',exact:true}).click();
+              const options=dialog.getByRole('listbox',{name:'Add indicator'});
+              const candidate=options.getByRole('option',{selected:false}).first();
+              await candidate.click();
+              await options.getByRole('option',{selected:true}).first().click();
+              await dialog.getByRole('button',{name:'Done',exact:true}).click();
             }
             if(process.env.TF_TERMINAL_SHOTS)await page.screenshot({path:join(process.env.TF_TERMINAL_SHOTS,file+'.png')});
             await page.keyboard.press('Escape');await expect(button(name)).toBeFocused();await expect(timeline).toHaveValue(String(12+index));

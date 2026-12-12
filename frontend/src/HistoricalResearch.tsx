@@ -1,3 +1,4 @@
+import {Input, SelectControl, Textarea} from './FormControls';
 import {useEffect,useRef,useState} from 'react';
 import {RecordedReplay} from './RecordedReplay';
 import {api} from './api';
@@ -147,24 +148,24 @@ export function HistoricalResearch({openChart}:{openChart:(location:EvidenceChar
     {!available.length&&<p>Save a ready historical strategy in Strategy Builder to begin.</p>}
     <fieldset className="strategy-edit-fields" disabled={busy||!available.length}>
       <div className="strategy-fields">
-        <label>Strategy version<select value={version} onChange={event=>{setVersion(event.target.value);chooseRun('');}}>
+        <label>Strategy version<SelectControl value={version} onChange={event=>{setVersion(event.target.value);chooseRun('');}}>
           {available.map(item=><option key={item.version_id} value={item.version_id}>{item.name} · revision {item.version}</option>)}
-        </select></label>
-        <label>Frozen source<select value={source} onChange={event=>pickSource(event.target.value)}>
+        </SelectControl></label>
+        <label>Frozen source<SelectControl value={source} onChange={event=>pickSource(event.target.value)}>
           {sources.map(item=><option key={item.id} value={item.id}>{item.id}</option>)}
           <option value="WORKSPACE">Verified workspace partitions</option>
-        </select></label>
-        {source==='WORKSPACE'&&<label>Workspace partition IDs<textarea value={parts} onChange={event=>setParts(event.target.value)}/></label>}
-        <label>Warm-up start (UTC)<input type="datetime-local" step="1" value={warmup} onChange={event=>setWarmup(event.target.value)}/></label>
-        <label>Evaluation start (UTC)<input type="datetime-local" step="1" value={start} onChange={event=>setStart(event.target.value)}/></label>
-        <label>Evaluation end (UTC)<input type="datetime-local" step="1" value={end} onChange={event=>setEnd(event.target.value)}/></label>
-        <label>Rearm policy<select value={rearm} onChange={event=>setRearm(event.target.value)}>
+        </SelectControl></label>
+        {source==='WORKSPACE'&&<label>Workspace partition IDs<Textarea value={parts} onChange={event=>setParts(event.target.value)}/></label>}
+        <label>Warm-up start (UTC)<Input type="datetime-local" step="1" value={warmup} onChange={event=>setWarmup(event.target.value)}/></label>
+        <label>Evaluation start (UTC)<Input type="datetime-local" step="1" value={start} onChange={event=>setStart(event.target.value)}/></label>
+        <label>Evaluation end (UTC)<Input type="datetime-local" step="1" value={end} onChange={event=>setEnd(event.target.value)}/></label>
+        <label>Rearm policy<SelectControl value={rearm} onChange={event=>setRearm(event.target.value)}>
           <option value="SINGLE_ATTEMPT">Single attempt</option><option value="NEW_CONTEXT_FAMILY">New context family</option>
-        </select></label>
+        </SelectControl></label>
         {rearm==='NEW_CONTEXT_FAMILY'&&<>
           <p className="muted">Successor evaluation supports EURUSD M5 FVG and bounded short EURUSD/GBPUSD M5 CRT/SMT with 0s primary and 20s comparison delay. Other producer combinations use single attempt.</p>
-          <label>Required context alias<input value={alias} onChange={event=>setAlias(event.target.value)}/></label>
-          <label>Maximum attempts<input type="number" min={1} max={32} value={maxAttempts} onChange={event=>setMaxAttempts(+event.target.value)}/></label>
+          <label>Required context alias<Input value={alias} onChange={event=>setAlias(event.target.value)}/></label>
+          <label>Maximum attempts<Input type="number" min={1} max={32} value={maxAttempts} onChange={event=>setMaxAttempts(+event.target.value)}/></label>
         </>}
       </div>
       <div className="strategy-actions">
@@ -172,10 +173,10 @@ export function HistoricalResearch({openChart}:{openChart:(location:EvidenceChar
         <button className="btn btn-primary" disabled={!valid} onClick={()=>submit(false)}>Queue historical evaluation</button>
       </div>
     </fieldset>
-    {saved.length>0&&<label>Saved historical run<select value={runId} onChange={event=>chooseRun(event.target.value)}>
+    {saved.length>0&&<label>Saved historical run<SelectControl value={runId} onChange={event=>chooseRun(event.target.value)}>
       <option value="">Choose a run</option>
       {saved.map(item=><option key={item.run_id} value={item.run_id}>{item.frontier===null?'Awaiting frontier':utc(item.frontier)} · {human(item.state)}</option>)}
-    </select></label>}
+    </SelectControl></label>}
     {notice&&<p role="status">{notice}</p>}
     {problem&&<p role="alert" className="error-banner">{problem}</p>}
     {run&&<>

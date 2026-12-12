@@ -9,7 +9,9 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 from .indicators import Bar, REGISTRY, calculate
+from .midnight_indicator import midnight_series
 from .market import FRAME_MIN
+from .mt5_session_clock import SESSION_ZONES, session_utc_open
 from .causal_timing import STRICT, TimingMode, strategy_eligible
 from .arrival_policy import AvailabilityMode, LEGACY_MODE, MODE_VERSIONS, SIMULATION_MODE, availability_mode
 from .analysis_evidence import AnalysisCoordinator, AnalysisKey, EvidenceIndex, ResourceLimit, SCOPE_FIELDS, canonical, digest
@@ -91,6 +93,7 @@ class Partition(BaseModel):
 
 
 class Evaluation(BaseModel):
+    broker_session_axis: bool = False
     timing_policy: TimingMode = "LEGACY_RESEARCH"
     availability_mode: AvailabilityMode | None = None
     availability_start: int | None = Field(default=None, ge=0, le=32_503_680_000)
@@ -154,6 +157,13 @@ def catalog() -> list[IndicatorDefinition]:
             "parameters": {"session": dict(zip(("timezone", "start", "end"), session[1:]))} if session else
             {"schedule": ["continuous", "forex_weekly", "unknown"]},
         })
+    definitions.append({
+        "id": "midnight_open", "label": "New York Midnight Open", "version": 1,
+        "render": "overlay", "period": None, "warmup_bars": None, "parameters": {},
+        "price_source": "open", "required_fields": ["open"], "unit": "price",
+        "timeframes": [name for name, minutes in FRAME_MIN.items() if minutes <= 60],
+        "instruments": "any_valid_ohlc",
+    })
     defaults = StructureRules()
     definitions.append({
         "id": "market_structure", "label": "Confirmed market structure", "version": 2,
@@ -205,7 +215,7 @@ def boundary(day: date, clock: str, zone: ZoneInfo) -> int | None:
 
 
 def range_series(rows: list[tuple[EvidenceBar, int]], step: int, key: str,
-                 spec: IndicatorSpec, cutoff: int, *, on_reference=None) -> tuple[dict, list[str]]:
+                 spec: IndicatorSpec, cutoff: int, *, on_reference=None, broker_zone: ZoneInfo | None = None) -> tuple[dict, list[str]]:
     session = SESSIONS.get(key)
     window = spec.session or Window(timezone=session[1], start=session[2], end=session[3])
     zone = ZoneInfo(window.timezone)
@@ -213,7 +223,11 @@ def range_series(rows: list[tuple[EvidenceBar, int]], step: int, key: str,
     boundaries = {}
     warnings = set()
     for bar, available in rows:
-        instant = datetime.fromtimestamp(bar.time, UTC)
+        utc = session_utc_open(bar.time, step, broker_zone) if broker_zone else bar.time
+        if utc is None:
+            warnings.add("INDETERMINATE_BROKER_INTERVAL")
+            continue
+        instant = datetime.fromtimestamp(utc, UTC)
         local = instant.astimezone(zone)
         overnight = window.end < window.start
         day = local.date()
@@ -226,20 +240,25 @@ def range_series(rows: list[tuple[EvidenceBar, int]], step: int, key: str,
         if start is None or end is None:
             warnings.add("AMBIGUOUS_OR_NONEXISTENT_SESSION_BOUNDARY")
             continue
-        if start <= bar.time and bar.time + step <= end:
+        if start <= utc and utc + step <= end:
             windows.setdefault((start, end), []).append((bar, available))
 
     series = {"High": [], "Low": []}
-    for (start, end), members in windows.items():
+    for (utc_start, utc_end), members in windows.items():
+        start, end = utc_start, utc_end
+        if broker_zone:
+            # Only the published coordinates and cutoff are on the chart's native axis.
+            start, end = (int(datetime.fromtimestamp(t, broker_zone).replace(tzinfo=UTC).timestamp())
+                          for t in (utc_start, utc_end))
         high, low = float("-inf"), float("inf")
-        complete = len(members) * step == end - start and members[0][0].time == start
+        complete = len(members) * step == utc_end - utc_start and members[0][0].time == start
         # Strictly nonoverlapping bars and the containment check prove full coverage.
         if not complete and end <= cutoff:
             warnings.add("INCOMPLETE_RANGE_COVERAGE")
         if on_reference is not None:
             on_reference({"reference_start": start, "reference_end": end,
                           "status": "COMPLETE" if complete else "INCOMPLETE_RANGE_COVERAGE",
-                          "expected_candles": (end-start)//step, "observed_candles": len(members),
+                          "expected_candles": (utc_end-utc_start)//step, "observed_candles": len(members),
                           "candidate_high": max(bar.high for bar, _ in members),
                           "candidate_low": min(bar.low for bar, _ in members),
                           "available_at": max(stamp for _, stamp in members)}, members, False)
@@ -516,7 +535,12 @@ def evaluate(request: Evaluation, history_loader=None, *, coordinator=None) -> d
             stream=OrderBlockStream(rules,structure,provenance,step,delivery,
                                     on_formation=forms.append if track_context else None,
                                     timing_cutoff=request.cutoff if strict else None, registry=coordinator.evidence)
-            consumer=stream.observe
+            chart_breaks=[]
+            def observe(bar,available,index,gap,pivots,breaks,fingerprint,source):
+                if public and bar.time in availability:
+                    chart_breaks.extend({key:event[key] for key in ("break_time","direction","type")}
+                                        for event in breaks if event["status"]=="confirmed" and event["type"] in {"BOS","CHOCH"})
+                stream.observe(bar,available,index,gap,pivots,breaks,fingerprint,source)
             metadata=None
             if rules.include_context:
                 schedule=structure.market_schedule or MarketSchedule(kind="unknown")
@@ -563,8 +587,10 @@ def evaluate(request: Evaluation, history_loader=None, *, coordinator=None) -> d
             if strict:
                 stream.registry=coordinator.evidence_for("order_blocks",history,provenance,
                     [step,structure_key(structure),rules.model_dump(),options.model_dump(),metadata,request.frozen])
-            detected=structure_result(history,structure,provenance,StructureDelivery(pivot_limit=0,break_limit=0),consumer,stream.registry if strict else None)
+            detected=structure_result(history,structure,provenance,StructureDelivery(pivot_limit=0,break_limit=0),observe,stream.registry if strict else None)
             result=stream.finish(detected["event_page"]["snapshot"],context_snapshot=digest(metadata) if metadata is not None else None)
+            if public:
+                result["chart_breaks"]=chart_breaks
             if metadata is not None:
                 result["context_configuration"]=metadata
             return result,forms,detected
@@ -586,6 +612,10 @@ def evaluate(request: Evaluation, history_loader=None, *, coordinator=None) -> d
             kind="continuous" if request.source in {"DEMO","BINANCE_SPOT"} else "unknown")
         params=({"schedule":schedule.model_dump()} if spec.id in PERIODS else
                 {"session":spec.session.model_dump() if spec.session else definitions[spec.id]["parameters"]["session"]})
+        broker_axis = request.source == "MT5" and request.broker_session_axis and spec.id in SESSIONS
+        broker_zone = SESSION_ZONES.get(request.feed_id) if broker_axis else None
+        if broker_axis:
+            params["broker_session_zone"] = broker_zone.key if broker_zone else None
         key=(spec.id,id(history),id(observed),load_external,canonical(params),canonical(origin))
 
         def calculate_level():
@@ -619,7 +649,11 @@ def evaluate(request: Evaluation, history_loader=None, *, coordinator=None) -> d
                 series,notes,coverage=previous_levels(history,step,length,schedule,request.cutoff,anchor,
                                                       on_reference=record_reference)
             else:
-                series,notes=range_series(observed,step,spec.id,spec,request.cutoff,on_reference=record_reference)
+                if broker_axis and broker_zone is None:
+                    series,notes={"High": [], "Low": []},["UNKNOWN_BROKER_TIMEZONE"]
+                else:
+                    series,notes=range_series(observed,step,spec.id,spec,request.cutoff,
+                                              on_reference=record_reference,broker_zone=broker_zone)
                 coverage=None
             manifest=sorted(origin.get("partitions",[]),key=lambda part:part["id"])
             history_identity={name:value for name,value in origin.items()
@@ -769,6 +803,12 @@ def evaluate(request: Evaluation, history_loader=None, *, coordinator=None) -> d
             result_warnings = []
             if len(bars) < result["warmup_bars"]:
                 result_warnings.append("INSUFFICIENT_WARMUP")
+        elif spec.id == "midnight_open":
+            series, result_warnings, reference = midnight_series(request, caller_effective, step, history_loader)
+            result = {"id": spec.id, "version": 1, "render": "overlay", "warmup_bars": None,
+                      "series": series, "parameters": {"timezone": "America/New_York", "start": "00:00"}}
+            if reference:
+                result["opening_reference"] = reference
         elif spec.id in {"market_structure","liquidity_sweeps"}:
             rules=spec.structure or StructureRules()
             history,provenance=resolved(rules)
@@ -893,6 +933,8 @@ def evaluate(request: Evaluation, history_loader=None, *, coordinator=None) -> d
                 [contract["indicator"],contract["algorithm_version"],contract["identity_policy_version"],
                  contract["parameters"]])
         # Context-only settings must not alter stable engine reference fingerprints.
+        if spec.id == "midnight_open":
+            snapshot = digest([fingerprint.hexdigest(), result["series"], result.get("opening_reference")])
         calculation_id=digest([contract,snapshot or fingerprint.hexdigest()])
         result["analysis"]={**contract,"calculation_id":calculation_id,
                             "configuration_fingerprint":configured,

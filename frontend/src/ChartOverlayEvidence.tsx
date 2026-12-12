@@ -1,3 +1,4 @@
+import {Input, SelectControl} from './FormControls';
 import {useId,useState} from 'react';
 
 export type ChartAnnotation = {
@@ -39,14 +40,14 @@ export function ChartOverlayEvidence({annotations,precision,at,candle}:{annotati
       onClick={()=>setExpanded(value=>!value)}>Overlay evidence</button>
     {expanded&&<section id={panelId} className="chart-overlay-popover" aria-label="Overlay evidence">
       <div className="chart-overlay-filters">
-        <label>Layer <select value={activeOwner} onChange={event=>{setOwner(event.target.value);setPicked('');}}>
+        <label>Layer <SelectControl value={activeOwner} onChange={event=>{setOwner(event.target.value);setPicked('');}}>
           <option value="">All layers</option>{owners.map(name=><option key={name}>{name}</option>)}
-        </select></label>
-        {candle!==undefined&&<label><input type="checkbox" checked={onCandle} onChange={event=>setOnCandle(event.target.checked)}/> Selected candle</label>}
+        </SelectControl></label>
+        {candle!==undefined&&<label><Input type="checkbox" checked={onCandle} onChange={event=>setOnCandle(event.target.checked)}/> Selected candle</label>}
       </div>
-      {selected?<><label>Annotation <select value={selected.id} onChange={event=>setPicked(event.target.value)}>
+      {selected?<><label>Annotation <SelectControl value={selected.id} onChange={event=>setPicked(event.target.value)}>
         {results.map(item=><option key={item.id} value={item.id}>{item.owner} · {words(item.state)} · {at(item.marker)}</option>)}
-      </select></label>
+      </SelectControl></label>
       <dl>
         <dt>Layer</dt><dd>{selected.owner}</dd>
         <dt>State</dt><dd>{words(selected.state)}{selected.reason&&' · '+words(selected.reason)}</dd>

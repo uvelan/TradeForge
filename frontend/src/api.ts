@@ -1,12 +1,12 @@
 import type {BrokerSymbol,CandleRange,ChartSource,Plan,SourceName,SymbolName,Timeframe} from './types';
 
-export class ApiError extends Error {constructor(public status:number,message:string){super(message);this.name='ApiError'}}
+export class ApiError extends Error {constructor(public status:number,message:string,public replayError?:string){super(message);this.name='ApiError'}}
 
 async function request<T>(url:string,options?:RequestInit):Promise<T> {
   let response:Response;
   try {response=await fetch('/research/api'+url,{...options,headers:{...(options?.body instanceof FormData?{}:{'Content-Type':'application/json'}),...options?.headers}})}
   catch {throw new ApiError(0,'Backend unreachable. Start FastAPI on 127.0.0.1:8000.');}
-  if(!response.ok){let message=`Request failed (${response.status})`;try{const body=await response.json();message=typeof body.detail==='string'?body.detail:JSON.stringify(body.detail||body)}catch{}throw new ApiError(response.status,message)}
+  if(!response.ok){let message=`Request failed (${response.status})`;try{const body=await response.json();message=typeof body.detail==='string'?body.detail:JSON.stringify(body.detail||body)}catch{}throw new ApiError(response.status,message,response.headers?.get("X-Replay-Error")??undefined)}
   return response.json() as Promise<T>;
 }
 const post=<T>(url:string,payload:unknown)=>request<T>(url,{method:'POST',body:JSON.stringify(payload)});
@@ -22,7 +22,7 @@ export const api={
     })) :
     request<import('./types').CandleResponse>('/market/candles?'+new URLSearchParams({
       symbol,timeframe,source,limit:String(limit),include_latest:String(includeLatest),
-      ...(range?{start:String(range.start),end:String(range.end)}:{}),
+      ...(range?{start:String(range.start),end:String(range.end),...(range.range_domain?{range_domain:range.range_domain}:{})}:{}),
     })),
   quote:(symbol:string,source:'MT5'|'DEMO')=>request<import('./types').MarketQuote>(`/market/quote?symbol=${encodeURIComponent(symbol)}&source=${source}`),
   marketDepth:(symbol:string)=>request<import('./types').MarketDepth>(`/market/mt5/depth?symbol=${encodeURIComponent(symbol)}`),
@@ -67,7 +67,7 @@ export const api={
   saveCheckpoint:(id:string,position:number,bookmarks:number[],selected?:import('./types').ReplaySelection|null)=>
     post('/replay/sessions/'+encodeURIComponent(id)+'/checkpoint',{position,bookmarks,...(selected === undefined ? {} : {selected})}),
   saveSnapshot:(png:string,symbol:string,timeframe:Timeframe,source:string,cutoff?:number,
-    signal_reference?:import('./types').SignalReference,lanes?:import('./snapshotLanes').SnapshotLane[],decision_replay?:import('./types').DecisionReplay,replay_lanes?:('primary'|'comparison')[])=>post<{id:string}>('/chart-snapshots',{png,symbol,timeframe,source,cutoff,signal_reference,lanes,decision_replay,replay_lanes}),
+    signal_reference?:import('./types').SignalReference,lanes?:import('./snapshotLanes').SnapshotLane[],decision_replay?:import('./types').DecisionReplay,replay_lanes?:('primary'|'comparison')[],chart_cutoff_native?:number,clock_replay_session_id?:string)=>post<{id:string}>('/chart-snapshots',{png,symbol,timeframe,source,cutoff,signal_reference,lanes,decision_replay,replay_lanes,chart_cutoff_native,clock_replay_session_id}),
   importMt5:(symbol:SymbolName,timeframe:Timeframe,limit:number)=>post('/market/import/mt5',{symbol,timeframe,limit}),
   importCoverageHour:(symbol:string,hour:number,file:File)=>{
     const body=new FormData();body.append('file',file);

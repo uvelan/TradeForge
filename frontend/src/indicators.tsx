@@ -1,11 +1,18 @@
+import {Input, SelectControl} from './FormControls';
 import { useEffect, useMemo, useState } from "react";
 import { api } from "./api";
 import { isValidIndicatorPeriod, loadIndicatorCatalog, periodBounds, type CatalogParameters } from "./indicatorCatalog";
 import type { Candle, CandleResponse, ChartSource, Timeframe } from "./types";
+import { frameMinutes } from "./types";
+import { useStableCandles } from "./candleSeriesSync";
+import { MultiChoiceField } from "./SearchableDropdowns";
+import {IndicatorPanel,type IndicatorRow} from './IndicatorPanel';
+import {useBrokerStudyPlots,type BrokerStudy} from './brokerStudyPlots';
+import {useBrokerPeriodLevels} from './brokerPeriodLevels';
 import { useWorkspacePreference } from "./useWorkspacePreference";
 
 export type IndicatorSessionWindow = { timezone: string; start: string; end: string };
-type Schedule = {kind: "continuous" | "forex_weekly" | "unknown"; timezone?: string;
+type Schedule = {kind: "continuous" | "forex_weekly" | "broker_weekdays" | "unknown"; timezone?: string;
   sunday_open?: string; friday_close?: string};
 type Structure = {algorithm_version?: 1 | 2; market_schedule?: Schedule; left: number; right: number; price_source: "wick" | "close";
   ties: "strict" | "earliest"; tolerance_bps: number; break_bps: number; wick_candidates: boolean; history_bars?:2000|10000;history_start?:number|null};
@@ -77,22 +84,25 @@ export type StructureEvent = {
   break_time?: number; break_price?: number; level_time?: number; level_price?: number;
 };
 const structureVisibility: StructureVisibility = {swings: true, breaks: true, candidates: true};
+const isStructureStudy=(id:string)=>id==="order_blocks"||id==="market_structure";
 
-type Definition = { id: string; label: string; period: number | null; timeframes: Timeframe[];
+type Definition = { id: string; label: string; period: number | null; unit:IndicatorResult['unit']; timeframes: Timeframe[];
   parameters: CatalogParameters & { session?: IndicatorSessionWindow; schedule?: Schedule["kind"][]; structure?: Structure; liquidity?: Liquidity; fvg?: FvgRules; ob?: ObRules; crt?:CrtRules;crt_frames?:Partial<Record<Timeframe,NonNullable<CrtRules['reference_frame']>[]>> } };
 type Settings = { id: string; period?: string; session?: IndicatorSessionWindow; schedules?: Record<string, Schedule>; structure?: Structure; visibility?: StructureVisibility; liquidity?: Liquidity; liquidityVisibility?: LiquidityVisibility; fvg?: FvgRules; fvgVisibility?: FvgVisibility; ob?: ObRules; obVisibility?:ObVisibility; crt?:CrtRules;crtVisibility?:CrtVisibility; contextPolicy?:ContextPolicy; tickSize?: Record<string,{size:number;reference:string}> };
-type Point = { time: number; value: number; pivot_time?: number; status: "confirmed" | "provisional" };
+type Point = { time: number; value: number; reference_start?: number; pivot_time?: number; status: "confirmed" | "provisional" | "broker_closed" };
 export type IndicatorResult = {
   id: string;
   render: "overlay" | "pane" | "markers";
   warmup_bars: number | null;
-  unit: "price" | "percent";
+  unit: "price" | "percent" | "index";
   warnings: string[];
   pivots?: StructureEvent[];
   breaks?: StructureEvent[];
+  chart_breaks?: {break_time:number; direction:"BULLISH"|"BEARISH"; type:"BOS"|"CHOCH"}[];
   structure_state?: string;
   event_page?: {snapshot: string; pivots: PageInfo; breaks: PageInfo};
   provenance?: {context_authority?: string};
+  analysis?: {history?:{mode?:string;caller_last?:number|null}};
   continuity?: {schedule_authority: string; counts: Record<string, number>};
   visibility?: StructureVisibility;
   liquidityVisibility?: LiquidityVisibility;
@@ -109,7 +119,7 @@ export type IndicatorResult = {
   context_configuration?:ContextConfiguration;
   ob_formations?:ObEvent[];
   ob_revisions?:ObEvent[];
-  current_obs?:PageInfo & {items:ObEvent[]};
+  current_obs?:PageInfo & {items:ObEvent[];evaluated_through?:number|null};
   ob_page?:{formations:PageInfo;revisions:PageInfo};
   rejections?:Record<string,number>;
   formations?: FvgEvent[];
@@ -138,6 +148,26 @@ const coverageLabels: Record<string, string> = {
   SCHEDULE_MISMATCH: "Observed bars conflict with the selected schedule",
 };
 
+// Only plotted candle anchors use broker labels. Evidence availability and confirmation stay in UTC.
+function structureOnBrokerAxis(result:IndicatorResult,times:ReadonlyMap<number,number>):IndicatorResult{
+  const lookup=(time?:number|null)=>time==null?undefined:times.get(time);
+  if(result.id==='market_structure'){
+    const project=(e:StructureEvent)=>({...e,pivot_time:lookup(e.pivot_time),
+      confirmation_bar_time:lookup(e.confirmation_bar_time),level_time:lookup(e.level_time),break_time:lookup(e.break_time)});
+    return {...result,pivots:result.pivots?.map(project),breaks:result.breaks?.map(project)};
+  }
+  const projectBlock=(e:ObEvent)=>{
+    const candidate_time=lookup(e.candidate_time),observation_time=lookup(e.observation_time),break_time=lookup(e.break_time);
+    return candidate_time===undefined||observation_time===undefined||break_time===undefined?[]:
+      [{...e,candidate_time,observation_time,break_time}];
+  };
+  return {...result,chart_breaks:result.chart_breaks?.flatMap(e=>{
+    const time=lookup(e.break_time);
+    return time===undefined?[]:[{...e,break_time:time}];
+  }),ob_revisions:result.ob_revisions?.flatMap(projectBlock),current_obs:result.current_obs&&{...result.current_obs,
+    evaluated_through:lookup(result.current_obs.evaluated_through),items:result.current_obs.items.flatMap(projectBlock)}};
+}
+
 const preference = "tradeforge.workspace.indicators-v1";
 const emptyResults: IndicatorResult[] = [];
 const candleInputLimit = 2000;
@@ -151,8 +181,58 @@ function stored(key: string): Settings[] {
   return [];
 }
 
+function useObservedCandles(inputCandles:Candle[], timeframe:Timeframe, evaluating:boolean, replayCutoff?:number) {
+  // A quote tick can rerender the chart while the closed-bar evidence stays identical.
+  // Advance live evidence only when a bar has both closed and become available.
+  const [releaseTick,wakeAtRelease]=useState(0);
+  const {observed,cutoff,nextRelease}=useMemo(()=>{
+    if(replayCutoff!==undefined || !evaluating)return {observed:inputCandles,cutoff:replayCutoff,nextRelease:Infinity};
+    const now=Math.floor(Date.now()/1000);
+    const observed:Candle[]=[];
+    let cutoff:number|undefined;
+    let nextRelease=Infinity;
+    for(const bar of inputCandles){
+      const release=Math.max(bar.time+frameMinutes[timeframe]*60,bar.available_at??0);
+      if(release<=now){
+        observed.push(bar);
+        cutoff=Math.max(cutoff??0,release);
+      }else nextRelease=Math.min(nextRelease,release);
+    }
+    return {observed,cutoff,nextRelease};
+  },[inputCandles,timeframe,replayCutoff,evaluating,releaseTick]);
+  useEffect(()=>{
+    if(!Number.isFinite(nextRelease))return;
+    const timer=window.setTimeout(()=>wakeAtRelease(n=>n+1),Math.min(2_147_483_647,Math.max(0,nextRelease*1000-Date.now())));
+    return ()=>window.clearTimeout(timer);
+  },[nextRelease,releaseTick]);
+  return {observed,cutoff};
+}
+
+function useIndicatorEvaluation(body:string) {
+  const [response, setResponse] = useState<{key: string; results?: IndicatorResult[]; error?: string}>();
+  useEffect(() => {
+    if (!body) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const result = await fetch("/research/api/indicators/evaluate", {
+          method: "POST", headers: {"Content-Type": "application/json"}, body, signal: controller.signal,
+        });
+        const data = await result.json();
+        if (!result.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Invalid indicator settings");
+        if (!controller.signal.aborted) setResponse({key: body, results: data.results});
+      } catch (error) {
+        if (!controller.signal.aborted) setResponse({key: body, error: (error as Error).message});
+      }
+    }, 80);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [body]);
+
+  return response?.key === body ? response : undefined;
+}
+
 export function useChartIndicator(enabled: boolean, candles: Candle[], source: ChartSource, timeframe: Timeframe,
-  symbol: string, cutoff: number, feed?: CandleResponse, frozen = false, request?: {indicator?: string; sequence: number}, pane = "") {
+  symbol: string, replayCutoff: number|undefined, feed?: CandleResponse, frozen = false, request?: {indicator?: string; sequence: number}, pane = "") {
   const scope = pane ? pane+"-" : "";
   const libraryKey = pane ? preference+"-"+pane : preference;
   const [timingPreference,setTimingPreference]=useWorkspacePreference<TimingPolicy>(scope+"analytical-timing","LEGACY_RESEARCH");
@@ -161,7 +241,7 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
   const [periodText, setPeriod] = useWorkspacePreference<string>(scope+"indicator-period", "");
   const [settings, setSettings] = useState(()=>stored(libraryKey));
   const [search, setSearch] = useState("");
-  const [candidate, setCandidate] = useState("");
+  const [candidates, setCandidates] = useState<string[]>([]);
   const [definitions, setDefinitions] = useState<Definition[]>([]);
   const [libraryError, setLibraryError] = useState("");
   const [older, setOlder] = useState<OlderPage>();
@@ -171,7 +251,6 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
   const [selectedOb,setSelectedOb]=useState<{key:string;id:string}>();
   const [selectedFvg,setSelectedFvg]=useState<{key:string;id:string}>();
   const [selectedLiquidity,setSelectedLiquidity]=useState<{key:string; id:string}>();
-  const [response, setResponse] = useState<{key: string; results?: IndicatorResult[]; error?: string}>();
   useEffect(() => { if (request?.indicator) { setSelected(request.indicator); setPeriod(""); } },
     [request, setSelected, setPeriod]);
   useEffect(() => {
@@ -181,6 +260,12 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
   const scheduleScope = JSON.stringify([source, symbol, feed?.feed_id, feed?.price_basis]);
   const fvgSelectionScope = JSON.stringify([scheduleScope,timeframe,feed?.dataset_id,frozen,timingPolicy]);
   const primary = definitions.find(item => item.id === selected && item.period !== null);
+  const liveBroker=source==='MT5' && feed?.source==='MT5' && !frozen && replayCutoff===undefined;
+  const utcStructure=liveBroker && Boolean(feed?.session_clock_zone);
+  const dailySchedule=useMemo<Schedule|undefined>(()=>utcStructure && timeframe==='D1' &&
+    feed?.feed_id==='mt5:MetaQuotes-Demo' && ['EURUSD','GBPUSD','USDJPY'].includes(symbol)
+    ? {kind:'broker_weekdays',timezone:feed.session_clock_zone}:undefined,
+    [utcStructure,timeframe,feed?.feed_id,feed?.session_clock_zone,symbol]);
   const active = useMemo(() => {
     const config = primary ? [{id: primary.id, period: periodText}, ...settings.filter(item => item.id !== primary.id)] : settings;
     return config.slice(0, 8).flatMap(item => {
@@ -192,8 +277,13 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
       if (session && (!session.timezone || !session.start || !session.end || session.start === session.end)) return [];
       const schedule = definition.parameters.schedule ? item.schedules?.[scheduleScope] : undefined;
       const structure=item.structure??(definition.parameters.ob?definition.parameters.structure:undefined);
+      const brokerDay=isStructureStudy(item.id)?dailySchedule:undefined;
+      const marketSchedule=item.schedules?.[scheduleScope]??brokerDay;
+      const useEurusdHolidays=brokerDay && symbol==='EURUSD' && marketSchedule?.kind==='broker_weekdays' &&
+        marketSchedule.timezone==='Europe/Helsinki';
       const structureInput=structure?{...structure,
-        ...(structure.algorithm_version===2?{market_schedule:item.schedules?.[scheduleScope]}:{}),
+        ...(structure.algorithm_version===2?{market_schedule:useEurusdHolidays?
+          {...marketSchedule,holiday_calendar:'metaquotes_demo_eurusd'}:marketSchedule}:{}),
         ...(definition.parameters.ob&&!source.endsWith("_SAVED")?{history_bars:2000 as const,history_start:null}:{}),
       }:undefined;
       const crt=definition.parameters.crt?{...definition.parameters.crt,...item.crt}:undefined;
@@ -219,15 +309,48 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
           tick_size:item.tickSize?.[scheduleScope]?.size&&item.tickSize?.[scheduleScope]?.reference?item.tickSize[scheduleScope].size:undefined,
           tick_size_reference:item.tickSize?.[scheduleScope]?.size&&item.tickSize?.[scheduleScope]?.reference?item.tickSize[scheduleScope].reference:undefined}}:{})}];
     });
-  }, [definitions, periodText, primary, scheduleScope, settings, source, timeframe]);
+  }, [definitions, periodText, primary, scheduleScope, settings, source, timeframe,dailySchedule,symbol]);
   const replayLimit = feed?.replay_cutoffs ?
     candles.length > candleInputLimit ? 'Indicators unavailable at this cutoff. Evaluation accepts up to 2,000 candles.' :
       (feed.partitions?.length ?? 0) > partitionInputLimit ?
         'Indicators unavailable for this archive. Evaluation accepts up to 500 source partitions.' : undefined : undefined;
-  const body = useMemo(() => enabled && !replayLimit && active.length && (candles.length || active.some(item => item.id.startsWith("previous_")))
+  const inputCandles=useStableCandles(candles);
+  const evaluating=enabled && active.length>0 && !replayLimit;
+  const brokerSessions=liveBroker || (source==='MT5' && feed?.source==='MT5' && Boolean(feed.session_clock_zone));
+  const sessionInput=useMemo(()=>{
+    if(!brokerSessions)return undefined;
+    const rows:Candle[]=[], chartTimes=new Map<number,number>();
+    for(const bar of inputCandles){
+      const utc=bar.session_utc_open;
+      if(typeof utc!=='number' || !feed?.session_clock_zone)continue;
+      chartTimes.set(utc,bar.time);
+      rows.push({...bar,time:utc});
+    }
+    return {rows,chartTimes};
+  },[brokerSessions,inputCandles,feed?.session_clock_zone]);
+  // Midnight consumes broker-axis candles and checks their close against a UTC cutoff.
+  const liveMidnight=liveBroker && active.some(s=>s.id==="midnight_open") && Boolean(feed?.session_clock_zone);
+  const regularSpecs=useMemo(()=>active.filter(s=>!(liveMidnight&&s.id==="midnight_open")&&!(brokerSessions&&s.session)&&!(utcStructure&&isStructureStudy(s.id))),[active,brokerSessions,utcStructure,liveMidnight]);
+  const sharedSessionContext=brokerSessions && regularSpecs.some(s=>s.crt?.include_context && s.context?.policy==='shared');
+  const sessionSpecs=useMemo(()=>active.filter(s=>(brokerSessions&&s.session)||(utcStructure&&isStructureStudy(s.id))),[active,brokerSessions,utcStructure]);
+  const {observed,cutoff}=useObservedCandles(inputCandles,timeframe,evaluating && regularSpecs.length>0,replayCutoff);
+  const utc=useObservedCandles(sessionInput?.rows??inputCandles,timeframe,evaluating && (sessionSpecs.length>0 || liveMidnight),replayCutoff);
+  const regularBody = useMemo(() => evaluating && regularSpecs.length && cutoff!==undefined && (observed.length || regularSpecs.some(item => item.id.startsWith("previous_")))
     ? JSON.stringify({source, timeframe, symbol, cutoff, frozen, timing_policy:timingPolicy, load_reference: true, feed_id: feed?.feed_id,
-        dataset_id: feed?.dataset_id, partitions: feed?.partitions, price_basis: feed?.price_basis, indicators: active, candles: candles.slice(-candleInputLimit)})
-    : "", [active, candles, cutoff, enabled, frozen, feed?.dataset_id, feed?.feed_id, feed?.price_basis, feed?.partitions, source, symbol, timeframe,timingPolicy,replayLimit]);
+        ...(brokerSessions?{broker_session_axis:true}:{}), dataset_id: feed?.dataset_id, partitions: feed?.partitions,
+        price_basis: feed?.price_basis, indicators: sharedSessionContext?active:regularSpecs, candles: observed.slice(-candleInputLimit)})
+    : "", [regularSpecs, sharedSessionContext, active, brokerSessions, observed, cutoff, evaluating, frozen, feed?.dataset_id, feed?.feed_id, feed?.price_basis, feed?.partitions, source, symbol, timeframe,timingPolicy]);
+  const sessionBody=useMemo(()=>evaluating && sessionSpecs.length && utc.cutoff!==undefined
+    ? JSON.stringify({source,timeframe,symbol,cutoff:utc.cutoff,frozen,timing_policy:timingPolicy,feed_id:feed?.feed_id,
+        price_basis:feed?.price_basis,indicators:sessionSpecs.some(s=>s.context?.policy==='shared')?active:sessionSpecs,candles:utc.observed.slice(-candleInputLimit)})
+    : "",[evaluating,sessionSpecs,active,utc.observed,utc.cutoff,frozen,source,timeframe,symbol,timingPolicy,feed?.feed_id,feed?.price_basis]);
+  const current=useIndicatorEvaluation(regularBody);
+  const sessions=useIndicatorEvaluation(sessionBody);
+  const midnightBody=useMemo(()=>evaluating && liveMidnight && utc.cutoff!==undefined
+    ? JSON.stringify({source,symbol,timeframe,frozen,cutoff:utc.cutoff,load_reference:true,timing_policy:timingPolicy,
+        feed_id:feed?.feed_id,price_basis:feed?.price_basis,indicators:[{id:"midnight_open"}],candles:inputCandles.slice(-candleInputLimit)})
+    : "",[evaluating,liveMidnight,utc.cutoff,source,symbol,timeframe,frozen,timingPolicy,feed?.feed_id,feed?.price_basis,inputCandles]);
+  const midnight=useIndicatorEvaluation(midnightBody);
 
   useEffect(() => {
     if (!enabled) return;
@@ -244,25 +367,11 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
     setOlder(undefined);
     setPageRequest(undefined);
     setPageError("");
-    if (!body) return;
-    const controller = new AbortController();
-    const timer = window.setTimeout(async () => {
-      try {
-        const result = await fetch("/research/api/indicators/evaluate", {
-          method: "POST", headers: {"Content-Type": "application/json"}, body, signal: controller.signal,
-        });
-        const data = await result.json();
-        if (!result.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Invalid indicator settings");
-        if (!controller.signal.aborted) setResponse({key: body, results: data.results});
-      } catch (error) {
-        if (!controller.signal.aborted) setResponse({key: body, error: (error as Error).message});
-      }
-    }, 80);
-    return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [body]);
+  }, [regularBody,sessionBody]);
 
   useEffect(() => {
-    if (!body || pageRequest?.key !== body) return;
+    const body=pageRequest?.key;
+    if (!pageRequest || !body || (body!==regularBody && body!==sessionBody)) return;
     const controller = new AbortController();
     const {collection, cursor}=pageRequest;
     const input=JSON.parse(body);
@@ -313,27 +422,73 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
       }
     })();
     return ()=>controller.abort();
-  },[body,pageRequest]);
+  },[regularBody,sessionBody,pageRequest]);
 
-  const current = response?.key === body ? response : undefined;
+  const sessionData=useMemo(()=>{
+    if(!sessions?.results || !sessionInput)return emptyResults;
+    return sessions.results.filter(r=>sessionSpecs.some(s=>s.id===r.id)).map(result=>({...result,series:Object.fromEntries(
+      Object.entries(result.series).map(([key,points])=>[key,points.flatMap(point=>{
+        const time=sessionInput.chartTimes.get(point.time);
+        return time===undefined?[]:[{...point,time}];
+      })])
+    )}));
+  },[sessions,sessionInput,sessionSpecs]);
   const visibility = settings.find(item => item.id === "market_structure")?.visibility ?? structureVisibility;
   const liquidVisibility=settings.find(item=>item.id==="liquidity_sweeps")?.liquidityVisibility??liquidityVisibility;
   const rangeVisibility=settings.find(item=>item.id==="candle_range_theory")?.crtVisibility??crtVisibility;
   const blockVisibility=settings.find(item=>item.id==="order_blocks")?.obVisibility??obVisibility;
   const gapVisibility=settings.find(item=>item.id==="fair_value_gap")?.fvgVisibility??fvgVisibility;
-  const data = useMemo(() => current?.results?.map(item => item.id === "market_structure" ?
-    {...item, visibility} : item.id==="liquidity_sweeps"?{...item,liquidityVisibility:liquidVisibility}:item.id==="fair_value_gap"?{...item,fvgVisibility:gapVisibility}:item.id==="order_blocks"?{...item,obVisibility:blockVisibility}:item.id==="candle_range_theory"?{...item,crtVisibility:rangeVisibility}:item) ?? emptyResults,
-    [current, visibility, liquidVisibility, gapVisibility,blockVisibility,rangeVisibility]);
+  const data = useMemo(() => [...(current?.results??[]).filter(r=>regularSpecs.some(s=>s.id===r.id)),...sessionData,...(midnight?.results??[])].map(item => item.id === "market_structure" ?
+    {...item, visibility} : item.id==="liquidity_sweeps"?{...item,liquidityVisibility:liquidVisibility}:item.id==="fair_value_gap"?{...item,fvgVisibility:gapVisibility}:item.id==="order_blocks"?{...item,obVisibility:blockVisibility}:item.id==="candle_range_theory"?{...item,crtVisibility:rangeVisibility}:item),
+    [current, regularSpecs, sessionData, midnight, visibility, liquidVisibility, gapVisibility,blockVisibility,rangeVisibility]);
   const warnings = [...new Set(data.filter(row => !row.coverage).flatMap(row => row.warnings))];
-  const choices = definitions.filter(item => item.timeframes.includes(timeframe) && item.id !== selected &&
-    !settings.some(config => config.id === item.id) && (item.label + " " + item.id).toLowerCase().includes(search.toLowerCase()));
+  const brokerClock=evaluating && !frozen && replayCutoff===undefined && source==='MT5' &&
+    feed?.timestamp_policy==='UNVERIFIED_TIMESTAMP_DOMAIN' && observed.length<inputCandles.length &&
+    inputCandles.every(bar=>bar.available_at===undefined);
+  const studies=useMemo(()=>active.flatMap<BrokerStudy>(item=>{
+    const def=definitions.find(d=>d.id===item.id);
+    return def?.period && item.period ? [{id:item.id,period:item.period,unit:def.unit}] : [];
+  }),[active,definitions]);
+  const plots=useBrokerStudyPlots(brokerClock?inputCandles:undefined,timeframe,scheduleScope,studies,data);
+  const usesBrokerPeriods=(id:string)=>liveBroker && (id==='previous_day'||id==='previous_week') &&
+    (settings.find(s=>s.id===id)?.schedules?.[scheduleScope]?.kind??'unknown')==='unknown';
+  const indicatorLabel=(definition:Definition)=>usesBrokerPeriods(definition.id)
+    ? (definition.id==='previous_day'?'Previous broker day':'Previous broker week') : definition.label;
+  // Only the opening time of the forming bar is used to place an already-known level.
+  const formingTime=feed?.latest_unconfirmed?feed.candles.at(-1)?.time:undefined;
+  const chartTimes=useMemo(()=>{
+    const times=inputCandles.map(b=>b.time);
+    if(formingTime!==undefined && formingTime>(times.at(-1)??0))times.push(formingTime);
+    return times;
+  },[inputCandles,formingTime]);
+  const brokerRange=(id:string)=>evaluating && usesBrokerPeriods(id) && active.some(s=>s.id===id);
+  const day=useBrokerPeriodLevels('D1',brokerRange('previous_day'),chartTimes,symbol,feed?.feed_id,feed?.price_basis);
+  const week=useBrokerPeriodLevels('W1',brokerRange('previous_week'),chartTimes,symbol,feed?.feed_id,feed?.price_basis);
+  const chartData=useMemo(()=>{
+    const rows=plots.data.filter(r=>!(day.enabled && r.id==='previous_day') && !(week.enabled && r.id==='previous_week'))
+      .map(r=>utcStructure && sessionInput && isStructureStudy(r.id)?structureOnBrokerAxis(r,sessionInput.chartTimes):r);
+    if(day.levels)rows.push(day.levels);
+    if(week.levels)rows.push(week.levels);
+    return rows;
+  },[plots.data,day.enabled,day.levels,week.enabled,week.levels,utcStructure,sessionInput]);
+  const choices = definitions.map(item => {
+    const enabled = item.id === primary?.id || settings.some(config => config.id === item.id);
+    const unsupported = !item.timeframes.includes(timeframe);
+    const description = [enabled && "Already enabled", unsupported &&
+      `Unavailable on ${timeframe}. Supported timeframes: ${item.timeframes.join(', ')}.`].filter(Boolean).join(". ");
+    return {value:item.id, label:indicatorLabel(item), description, disabled:enabled || unsupported,
+      searchOnly:enabled || unsupported};
+  });
+  const extraPrimarySlot=primary && !settings.some(item=>item.id===primary.id) ? 1 : 0;
+  const slots=Math.max(0,8-settings.length-extraPrimarySlot);
+  const pending=candidates.filter(id=>choices.some(item=>item.value===id && !item.disabled)).slice(0,slots);
   function contextSettings(item:Settings,result:IndicatorResult|undefined,label:string) {
     return <>
-      <label>{label} context policy <select value={item.contextPolicy??"independent"}
+      <label>{label} context policy <SelectControl value={item.contextPolicy??"independent"}
         onChange={e=>update(item.id,{contextPolicy:e.target.value as ContextPolicy})}>
         <option value="independent">Independent documented rules</option>
         <option value="shared">Share selected indicator settings</option>
-      </select></label>
+      </SelectControl></label>
       {result?.context_configuration&&<details>
         <summary>{label} effective context · {result.context_configuration.status.replaceAll("_"," ").toLowerCase()}</summary>
         <pre style={{maxHeight:"14rem",overflow:"auto"}}>{JSON.stringify(result.context_configuration,null,2)}</pre>
@@ -343,51 +498,54 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
   function update(id: string, patch: Partial<Settings>) {
     setSettings(items => items.map(item => item.id === id ? {...item, ...patch} : item));
   }
-  const controls = enabled && <div className="indicator-controls">
-    <label>Indicator <select aria-label="Indicator" value={primary ? selected : "none"} onChange={event => {
-      setSelected(event.target.value); setPeriod("");
-    }}>
-      <option value="none">None</option>
-      {definitions.filter(item => item.period !== null).map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
-    </select></label>
-    {primary && <label>Period <input type="number" {...periodBounds(primary)} step={1}
-      value={periodText} placeholder={String(primary.period)} onChange={event => setPeriod(event.target.value)}/></label>}
-    <details className="indicator-library">
-      <summary>Indicator library</summary>
-      <label>Evidence timing policy <select value={timingPolicy}
+  const library = <>
+      <label>Evidence timing policy <SelectControl value={timingPolicy}
         onChange={event=>setTimingPreference(event.target.value as TimingPolicy)}>
         <option value="LEGACY_RESEARCH">Legacy research</option>
         <option value="STRICT_CAUSAL">Strict causal</option>
-      </select></label>
+      </SelectControl></label>
       <p role="status">{timingPolicy==="LEGACY_RESEARCH"?"Research-only evidence":
         "Strict causal evidence · eligibility is evaluated per observation"}</p>
-      <label>Search indicators <input type="search" value={search} onChange={event => {setSearch(event.target.value); setCandidate("");}} /></label>
-      <label>Add indicator <select value={candidate} onChange={event => setCandidate(event.target.value)}>
-        <option value="">Choose indicator</option>
-        {choices.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
-      </select></label>
-      <button type="button" className="small-tool" disabled={!choices.some(item => item.id === candidate) || settings.length + Number(Boolean(primary)) >= 8}
-        onClick={() => { setSettings(items => [...items, {id: candidate}]); setCandidate(""); }}>Enable indicator</button>
-      {settings.filter(item => item.id !== selected).map(item => {
+      <MultiChoiceField label="Add indicator" options={choices}
+        values={pending} max={slots} setValues={setCandidates} initial={search}/>
+      <button type="button" className="small-tool" disabled={!pending.length}
+        onClick={()=>{setSettings(items=>[...items,...pending.map(id=>({id}))]);setCandidates([]);}}>
+        {pending.length>1?`Enable ${pending.length} indicators`:'Enable indicator'}</button>
+    </>;
+  function removeIndicator(id:string){
+    setSettings(items=>items.filter(item=>item.id!==id));
+    if(id===selected){setSelected('none');setPeriod('');}
+  }
+  const rows:IndicatorRow[]=[];
+  if(primary)rows.push({id:primary.id,label:primary.label,value:periodText||String(primary.period),
+    renderEditor:()=><fieldset key={primary.id}><legend>{primary.label}</legend>
+        <label>Period <Input type="number" {...periodBounds(primary)} step={1}
+          value={periodText} placeholder={String(primary.period)} onChange={event=>setPeriod(event.target.value)}/></label>
+        <button type="button" className="small-tool" onClick={()=>removeIndicator(primary.id)}>Disable {primary.label}</button></fieldset>});
+  for(const item of settings.filter(item=>item.id!==selected)){
+        const body=sessionSpecs.some(s=>s.id===item.id)?sessionBody:regularBody;
         const definition = definitions.find(row => row.id === item.id);
-        if (!definition) return null;
+        if (!definition) continue;
         const session = item.session ?? definition.parameters.session;
         const schedule: Schedule = item.schedules?.[scheduleScope] ?? {kind: source === "DEMO" || source === "BINANCE_SPOT" ? "continuous" : "unknown"};
         const updateSchedule = (patch: Partial<Schedule>) => update(item.id,
           {schedules:{...item.schedules,[scheduleScope]:{...schedule,...patch}}});
-        return <fieldset key={item.id}>
-          <legend>{definition.label}</legend>
-          {definition.period !== null && <label>Period <input type="number" {...periodBounds(definition)} step={1}
+        const value=!definition.timeframes.includes(timeframe)?'Unavailable':session?session.start+'–'+session.end:
+          definition.period!==null?item.period||String(definition.period):undefined;
+        rows.push({id:item.id,label:indicatorLabel(definition),value,renderEditor:()=><fieldset key={item.id}>
+          <legend>{indicatorLabel(definition)}</legend>
+          {item.id === "midnight_open" && <small>Opening price at 00:00 America/New_York, shown after the opening candle closes.</small>}
+          {definition.period !== null && <label>Period <Input type="number" {...periodBounds(definition)} step={1}
             value={item.period ?? ""} placeholder={String(definition.period)} onChange={event => update(item.id,{period:event.target.value})}/></label>}
           {session && <>
-            <label>Timezone <input value={session.timezone} onChange={event => update(item.id, {session:{...session, timezone:event.target.value}})}/></label>
-            <label>Start <input type="time" value={session.start} onChange={event => update(item.id, {session:{...session, start:event.target.value}})}/></label>
-            <label>End <input type="time" value={session.end} onChange={event => update(item.id, {session:{...session, end:event.target.value}})}/></label>
+            <label>Timezone <Input value={session.timezone} onChange={event => update(item.id, {session:{...session, timezone:event.target.value}})}/></label>
+            <label>Start <Input type="time" value={session.start} onChange={event => update(item.id, {session:{...session, start:event.target.value}})}/></label>
+            <label>End <Input type="time" value={session.end} onChange={event => update(item.id, {session:{...session, end:event.target.value}})}/></label>
           </>}
           {definition.parameters.structure && (() => {
             const rules=item.structure ?? definition.parameters.structure;
             const version=rules.algorithm_version??1;
-            const market=item.schedules?.[scheduleScope] ?? {kind:"unknown"} as Schedule;
+            const market=item.schedules?.[scheduleScope] ?? (isStructureStudy(item.id)?dailySchedule:undefined) ?? {kind:"unknown"} as Schedule;
             const setMarket=(patch:Partial<Schedule>)=>update(item.id,
               {schedules:{...item.schedules,[scheduleScope]:{...market,...patch}}});
             const patch=(value: Partial<Structure>)=>update(item.id,{structure:{...rules,...value}});
@@ -399,45 +557,46 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
             const recent=[...(result?.pivots??[]),...(result?.breaks??[])]
               .sort((left,right)=>right.available_at-left.available_at).slice(0,6);
             return <>
-              <label>Structure algorithm <select value={version}
+              <label>Structure algorithm <SelectControl value={version}
                 onChange={event=>patch({algorithm_version:Number(event.target.value) as 1|2})}>
                 <option value={1}>v1 · reset at every gap</option><option value={2}>v2 · calendar continuity</option>
-              </select></label>
+              </SelectControl></label>
               {version===2 && <>
-                <label>Structure market schedule <select value={market.kind}
-                  onChange={event=>setMarket({kind:event.target.value as Schedule["kind"]})}>
+                <label>Structure market schedule <SelectControl value={market.kind}
+                  onChange={event=>setMarket(event.target.value==='broker_weekdays'&&dailySchedule?dailySchedule:{kind:event.target.value as Schedule["kind"]})}>
+                  {(dailySchedule||market.kind==='broker_weekdays')&&<option value="broker_weekdays">Broker weekdays · {dailySchedule?.timezone??market.timezone}</option>}
                   <option value="unknown">Unknown</option><option value="continuous">Continuous (24/7)</option>
                   <option value="forex_weekly">Configured Sunday–Friday</option>
-                </select></label>
+                </SelectControl></label>
                 {market.kind==="forex_weekly" && <>
-                  <label>Structure timezone <input value={market.timezone??"America/New_York"}
+                  <label>Structure timezone <Input value={market.timezone??"America/New_York"}
                     onChange={event=>setMarket({timezone:event.target.value})}/></label>
-                  <label>Structure Sunday open <input type="time" value={market.sunday_open??"17:00"}
+                  <label>Structure Sunday open <Input type="time" value={market.sunday_open??"17:00"}
                     onChange={event=>setMarket({sunday_open:event.target.value})}/></label>
-                  <label>Structure Friday close <input type="time" value={market.friday_close??"17:00"}
+                  <label>Structure Friday close <Input type="time" value={market.friday_close??"17:00"}
                     onChange={event=>setMarket({friday_close:event.target.value})}/></label>
                 </>}
               </>}
               {numbers.map(([key,label,min,max])=><label key={key}>{label}
-                <input type="number" min={min} max={max} step={min===1?1:0.1} value={rules[key]}
+                <Input type="number" min={min} max={max} step={min===1?1:0.1} value={rules[key]}
                   onChange={event=>{const value=event.target.valueAsNumber;
                     if(value>=min&&value<=max)patch({[key]:value});}}/>
               </label>)}
-              {definition.parameters.ob&&source.endsWith("_SAVED")&&<label>OB archive start (UTC) <input type="datetime-local"
+              {definition.parameters.ob&&source.endsWith("_SAVED")&&<label>OB archive start (UTC) <Input type="datetime-local"
                 value={rules.history_start!=null?new Date(rules.history_start*1000).toISOString().slice(0,16):""}
                 onChange={event=>{const start=event.target.valueAsNumber/1000;patch(Number.isFinite(start)?
                   {history_bars:10000,history_start:start}:{history_bars:2000,history_start:null});}}/></label>}
-              <label>Pivot price <select value={rules.price_source}
+              <label>Pivot price <SelectControl value={rules.price_source}
                 onChange={event=>patch({price_source:event.target.value as Structure["price_source"]})}>
                 <option value="wick">Wick</option><option value="close">Close</option>
-              </select></label>
-              <label>Pivot ties <select value={rules.ties} onChange={event=>patch({ties:event.target.value as Structure["ties"]})}>
+              </SelectControl></label>
+              <label>Pivot ties <SelectControl value={rules.ties} onChange={event=>patch({ties:event.target.value as Structure["ties"]})}>
                 <option value="strict">Strict</option><option value="earliest">Earliest</option>
-              </select></label>
-              {!definition.parameters.liquidity && <label><input type="checkbox" checked={rules.wick_candidates}
+              </SelectControl></label>
+              {!definition.parameters.liquidity && <label><Input type="checkbox" checked={rules.wick_candidates}
                 onChange={event=>patch({wick_candidates:event.target.checked})}/> Calculate wick candidates</label>}
               {!definition.parameters.liquidity && !definition.parameters.ob && (["swings","breaks","candidates"] as const).map(key=><label key={key}>
-                <input type="checkbox" checked={visibility[key]}
+                <Input type="checkbox" checked={visibility[key]}
                   onChange={event=>update(item.id,{visibility:{...visibility,[key]:event.target.checked}})}/>
                 Show {key}
               </label>)}
@@ -502,12 +661,12 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
             ];
             return <>
               {parameters.map(([key,label,min,max])=><label key={key}>{label}
-                <input type="number" min={min} max={max} step={min===0?0.1:1} value={rules[key]}
+                <Input type="number" min={min} max={max} step={min===0?0.1:1} value={rules[key]}
                   onChange={event=>{const value=event.target.valueAsNumber;
                     if(value>=min&&value<=max)update(item.id,{liquidity:{...rules,[key]:value}});}}/>
               </label>)}
               {(["zones","sweeps","candidates","terminal"] as const).map(key=><label key={key}>
-                <input type="checkbox" checked={liquidVisibility[key]}
+                <Input type="checkbox" checked={liquidVisibility[key]}
                   onChange={event=>update(item.id,{liquidityVisibility:{...liquidVisibility,[key]:event.target.checked}})}/>
                 Show liquidity {key}
               </label>)}
@@ -574,40 +733,40 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
               ["min_reclaim","CRT minimum reclaim",0,Infinity,false],
             ];
             return <>
-              <label>CRT reference timeframe <select value={rules.reference_frame&&frames.includes(rules.reference_frame)?rules.reference_frame:""}
+              <label>CRT reference timeframe <SelectControl value={rules.reference_frame&&frames.includes(rules.reference_frame)?rules.reference_frame:""}
                 onChange={e=>patch({reference_frame:(e.target.value||null) as CrtRules["reference_frame"]})}>
-                <option value="">Default ({frames[0]})</option>{frames.map(frame=><option key={frame}>{frame}</option>)}</select></label>
+                <option value="">Default ({frames[0]})</option>{frames.map(frame=><option key={frame}>{frame}</option>)}</SelectControl></label>
               {source.endsWith("_SAVED")&&<>
-                <label>CRT archive start (UTC) <input type="datetime-local" value={rules.history_start===null?"":utc(rules.history_start).slice(0,16)}
+                <label>CRT archive start (UTC) <Input type="datetime-local" value={rules.history_start===null?"":utc(rules.history_start).slice(0,16)}
                   onChange={e=>{const stamp=e.target.valueAsNumber/1000;patch(Number.isFinite(stamp)?
                     {history_start:stamp,history_bars:10000}:{history_start:null,history_bars:2000,reference_mode:"aggregated"});}}/></label>
-                {rules.history_start!==null&&<label>CRT reference source <select value={rules.reference_mode}
+                {rules.history_start!==null&&<label>CRT reference source <SelectControl value={rules.reference_mode}
                   onChange={e=>patch({reference_mode:e.target.value as CrtRules["reference_mode"]})}>
-                  <option value="aggregated">Aggregate observations</option><option value="native">Match provider-native reference</option></select></label>}
+                  <option value="aggregated">Aggregate observations</option><option value="native">Match provider-native reference</option></SelectControl></label>}
               </>}
-              <label>CRT fixed reference start (UTC) <input type="datetime-local" value={rules.reference_start===null?"":utc(rules.reference_start).slice(0,16)}
+              <label>CRT fixed reference start (UTC) <Input type="datetime-local" value={rules.reference_start===null?"":utc(rules.reference_start).slice(0,16)}
                 onChange={e=>{const stamp=e.target.valueAsNumber/1000;patch({reference_start:Number.isFinite(stamp)?stamp:null});}}/></label>
               {(rules.reference_frame??frames[0])==="D1"&&<>
-                <label>CRT daily timezone <input value={rules.daily_timezone} onChange={e=>patch({daily_timezone:e.target.value})}/></label>
-                <label>CRT daily boundary <input type="time" value={rules.daily_boundary} onChange={e=>patch({daily_boundary:e.target.value})}/></label>
+                <label>CRT daily timezone <Input value={rules.daily_timezone} onChange={e=>patch({daily_timezone:e.target.value})}/></label>
+                <label>CRT daily boundary <Input type="time" value={rules.daily_boundary} onChange={e=>patch({daily_boundary:e.target.value})}/></label>
               </>}
-              <label>CRT market schedule <select value={schedule.kind} onChange={e=>setSchedule({kind:e.target.value as Schedule["kind"]})}>
+              <label>CRT market schedule <SelectControl value={schedule.kind} onChange={e=>setSchedule({kind:e.target.value as Schedule["kind"]})}>
                 <option value="unknown">Unknown</option><option value="continuous">Continuous</option><option value="forex_weekly">Configured Sunday–Friday</option>
-              </select></label>
+              </SelectControl></label>
               {schedule.kind==="forex_weekly"&&<>
-                <label>CRT schedule timezone <input value={schedule.timezone??"America/New_York"} onChange={e=>setSchedule({timezone:e.target.value})}/></label>
-                <label>CRT Sunday open <input type="time" value={schedule.sunday_open??"17:00"} onChange={e=>setSchedule({sunday_open:e.target.value})}/></label>
-                <label>CRT Friday close <input type="time" value={schedule.friday_close??"17:00"} onChange={e=>setSchedule({friday_close:e.target.value})}/></label>
+                <label>CRT schedule timezone <Input value={schedule.timezone??"America/New_York"} onChange={e=>setSchedule({timezone:e.target.value})}/></label>
+                <label>CRT Sunday open <Input type="time" value={schedule.sunday_open??"17:00"} onChange={e=>setSchedule({sunday_open:e.target.value})}/></label>
+                <label>CRT Friday close <Input type="time" value={schedule.friday_close??"17:00"} onChange={e=>setSchedule({friday_close:e.target.value})}/></label>
               </>}
-              {nums.map(([key,label,min,max,integer])=><label key={key}>{label}<input type="number" min={min}
+              {nums.map(([key,label,min,max,integer])=><label key={key}>{label}<Input type="number" min={min}
                 max={Number.isFinite(max)?max:undefined} step={integer?1:"any"} value={rules[key]}
                 onChange={e=>{const value=e.target.valueAsNumber;if(value>=min&&value<=max&&(!integer||Number.isInteger(value)))patch({[key]:value});}}/></label>)}
-              <label>CRT close invalidation <select value={rules.invalidate} onChange={e=>patch({invalidate:e.target.value as CrtRules["invalidate"]})}>
+              <label>CRT close invalidation <SelectControl value={rules.invalidate} onChange={e=>patch({invalidate:e.target.value as CrtRules["invalidate"]})}>
                 <option value="sweep_extreme">Beyond sweep extreme</option><option value="reference_boundary">Beyond reference boundary</option>
-                <option value="none">Disabled</option></select></label>
-              <label><input type="checkbox" checked={rules.include_context} onChange={e=>patch({include_context:e.target.checked})}/> Include CRT context</label>
+                <option value="none">Disabled</option></SelectControl></label>
+              <label><Input type="checkbox" checked={rules.include_context} onChange={e=>patch({include_context:e.target.checked})}/> Include CRT context</label>
               {rules.include_context&&contextSettings(item,result,"CRT")}
-              {(Object.keys(crtVisibility) as (keyof CrtVisibility)[]).map(key=><label key={key}><input type="checkbox"
+              {(Object.keys(crtVisibility) as (keyof CrtVisibility)[]).map(key=><label key={key}><Input type="checkbox"
                 checked={rangeVisibility[key]} onChange={e=>update(item.id,{crtVisibility:{...rangeVisibility,[key]:e.target.checked}})}/> Show CRT {key}</label>)}
               {result?.crt_page&&<section aria-label="CRT evidence">
                 <p>{result.reference_frame} → {timeframe} · Current ranges {result.current_crt?.returned} / {result.current_crt?.total} · {result.provenance?.context_authority}</p>
@@ -658,22 +817,22 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
             };
             const utc=(time:number)=>new Date(time*1000).toISOString();
             return <>
-              {numeric.map(([key,label,min,max,step])=><label key={key}>{label}<input type="number" min={min}
+              {numeric.map(([key,label,min,max,step])=><label key={key}>{label}<Input type="number" min={min}
                 max={Number.isFinite(max)?max:undefined} step={step} value={rules[key]} onChange={event=>{
                   const value=event.target.valueAsNumber;
                   if(value>=min&&value<=max&&(step!==1||Number.isInteger(value)))patch({[key]:value});
                 }}/></label>)}
-              <label>OB geometry <select value={rules.geometry} onChange={event=>patch({geometry:event.target.value as ObRules["geometry"]})}>
-                <option value="wick">Wick</option><option value="body">Body</option></select></label>
-              <label>OB mitigation <select value={rules.mitigation} onChange={event=>patch({mitigation:event.target.value as ObRules["mitigation"]})}>
-                <option value="wick">Wick</option><option value="close">Close</option></select></label>
-              <label><input type="checkbox" checked={rules.allow_choch}
+              <label>OB geometry <SelectControl value={rules.geometry} onChange={event=>patch({geometry:event.target.value as ObRules["geometry"]})}>
+                <option value="wick">Wick</option><option value="body">Body</option></SelectControl></label>
+              <label>OB mitigation <SelectControl value={rules.mitigation} onChange={event=>patch({mitigation:event.target.value as ObRules["mitigation"]})}>
+                <option value="wick">Wick</option><option value="close">Close</option></SelectControl></label>
+              <label><Input type="checkbox" checked={rules.allow_choch}
                 onChange={event=>patch({allow_choch:event.target.checked})}/> Allow confirmed CHOCH</label>
-              <label><input type="checkbox" checked={rules.include_context}
+              <label><Input type="checkbox" checked={rules.include_context}
                 onChange={event=>patch({include_context:event.target.checked})}/> Include FVG and liquidity context</label>
               {rules.include_context&&contextSettings(item,result,"OB")}
               {(Object.keys(obVisibility) as (keyof ObVisibility)[]).map(key=><label key={key}>
-                <input type="checkbox" checked={blockVisibility[key]}
+                <Input type="checkbox" checked={blockVisibility[key]}
                   onChange={event=>update(item.id,{obVisibility:{...blockVisibility,[key]:event.target.checked}})}/> Show OB {key}</label>)}
               {result?.ob_page&&<section aria-label="Order block evidence">
                 <p>Current order blocks {result.current_obs?.returned} / {result.current_obs?.total} · {result.provenance?.context_authority}</p>
@@ -733,35 +892,35 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
             };
             const utc=(time:number)=>new Date(time*1000).toISOString();
             return <>
-              {values.map(([key,name,min,max,step])=><label key={key}>{name}<input type="number" min={min} max={max} step={step}
+              {values.map(([key,name,min,max,step])=><label key={key}>{name}<Input type="number" min={min} max={max} step={step}
                 value={rules[key]} onChange={event=>{const value=event.target.valueAsNumber;if(value>=min&&value<=max)change({[key]:value});}}/></label>)}
               {rules.min_ticks>0&&<>
-                <label>Declared tick size <input type="number" min={0} step="any" value={tick?.size||""}
+                <label>Declared tick size <Input type="number" min={0} step="any" value={tick?.size||""}
                   onChange={event=>update(item.id,{tickSize:{...item.tickSize,[scheduleScope]:{
                     size:event.target.valueAsNumber||0,reference:tick?.reference??""}}})}/></label>
-                <label>Tick source reference <input value={tick?.reference??""} maxLength={120}
+                <label>Tick source reference <Input value={tick?.reference??""} maxLength={120}
                   onChange={event=>update(item.id,{tickSize:{...item.tickSize,[scheduleScope]:{
                     size:tick?.size??0,reference:event.target.value}}})}/></label>
               </>}
-              {source.endsWith("_SAVED")&&<label>FVG archive start (UTC) <input type="datetime-local"
+              {source.endsWith("_SAVED")&&<label>FVG archive start (UTC) <Input type="datetime-local"
                 value={rules.history_start!=null?new Date(rules.history_start*1000).toISOString().slice(0,16):""}
                 onChange={event=>{const stamp=event.target.valueAsNumber/1000;
                   change(Number.isFinite(stamp)?{history_bars:10000,history_start:stamp}:{history_bars:2000,history_start:null});}}/></label>}
-              <label>FVG displacement <select value={rules.displacement} onChange={event=>change({displacement:event.target.value as FvgRules["displacement"]})}>
+              <label>FVG displacement <SelectControl value={rules.displacement} onChange={event=>change({displacement:event.target.value as FvgRules["displacement"]})}>
                 <option value="none">None</option><option value="directional_body_bps_v1">Directional body v1</option>
-              </select></label>
-              <label>FVG mitigation <select value={rules.mitigation} onChange={event=>change({mitigation:event.target.value as FvgRules["mitigation"]})}>
+              </SelectControl></label>
+              <label>FVG mitigation <SelectControl value={rules.mitigation} onChange={event=>change({mitigation:event.target.value as FvgRules["mitigation"]})}>
                 <option value="wick">Wick</option><option value="close">Close</option>
-              </select></label>
-              <label>FVG market schedule <select value={schedule.kind} onChange={event=>setSchedule({kind:event.target.value as Schedule["kind"]})}>
+              </SelectControl></label>
+              <label>FVG market schedule <SelectControl value={schedule.kind} onChange={event=>setSchedule({kind:event.target.value as Schedule["kind"]})}>
                 <option value="unknown">Unknown</option><option value="continuous">Continuous</option><option value="forex_weekly">Configured Sunday–Friday</option>
-              </select></label>
+              </SelectControl></label>
               {schedule.kind==="forex_weekly"&&<>
-                <label>FVG schedule timezone <input value={schedule.timezone??"America/New_York"} onChange={event=>setSchedule({timezone:event.target.value})}/></label>
-                <label>FVG Sunday open <input type="time" value={schedule.sunday_open??"17:00"} onChange={event=>setSchedule({sunday_open:event.target.value})}/></label>
-                <label>FVG Friday close <input type="time" value={schedule.friday_close??"17:00"} onChange={event=>setSchedule({friday_close:event.target.value})}/></label>
+                <label>FVG schedule timezone <Input value={schedule.timezone??"America/New_York"} onChange={event=>setSchedule({timezone:event.target.value})}/></label>
+                <label>FVG Sunday open <Input type="time" value={schedule.sunday_open??"17:00"} onChange={event=>setSchedule({sunday_open:event.target.value})}/></label>
+                <label>FVG Friday close <Input type="time" value={schedule.friday_close??"17:00"} onChange={event=>setSchedule({friday_close:event.target.value})}/></label>
               </>}
-              {(Object.keys(fvgVisibility) as (keyof FvgVisibility)[]).map(key=><label key={key}><input type="checkbox" checked={gapVisibility[key]}
+              {(Object.keys(fvgVisibility) as (keyof FvgVisibility)[]).map(key=><label key={key}><Input type="checkbox" checked={gapVisibility[key]}
                 onChange={event=>update(item.id,{fvgVisibility:{...gapVisibility,[key]:event.target.checked}})}/> Show FVG {key}</label>)}
               {gap?.fvg_page && <section aria-label="FVG evidence">
                 <p>Current FVGs {gap.current_fvgs?.returned} / {gap.current_fvgs?.total}
@@ -794,40 +953,48 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
             </>;
           })()}
           {definition.parameters.schedule && <>
-            <label>Market schedule <select value={schedule.kind}
+            <label>Market schedule <SelectControl value={schedule.kind}
               onChange={event => updateSchedule({kind:event.target.value as Schedule["kind"]})}>
-              <option value="unknown">Unknown</option>
+              <option value="unknown">{liveBroker && (item.id==='previous_day'||item.id==='previous_week')?'Broker periods (chart)':'Unknown'}</option>
               <option value="continuous">Continuous (24/7)</option>
               <option value="forex_weekly">Configured Sunday–Friday</option>
-            </select></label>
+            </SelectControl></label>
             {schedule.kind === "forex_weekly" && <>
-              <label>Market timezone <input value={schedule.timezone ?? "America/New_York"}
+              <label>Market timezone <Input value={schedule.timezone ?? "America/New_York"}
                 onChange={event => updateSchedule({timezone:event.target.value})} /></label>
-              <label>Sunday open <input type="time" value={schedule.sunday_open ?? "17:00"}
+              <label>Sunday open <Input type="time" value={schedule.sunday_open ?? "17:00"}
                 onChange={event => updateSchedule({sunday_open:event.target.value})} /></label>
-              <label>Friday close <input type="time" value={schedule.friday_close ?? "17:00"}
+              <label>Friday close <Input type="time" value={schedule.friday_close ?? "17:00"}
                 onChange={event => updateSchedule({friday_close:event.target.value})} /></label>
             </>}
           </>}
           {!definition.timeframes.includes(timeframe) && <small>Unavailable on {timeframe}</small>}
-          <button className="small-tool" type="button" onClick={() => setSettings(items => items.filter(row => row.id !== item.id))}>Disable {definition.label}</button>
-        </fieldset>;
-      })}
-    </details>
+          <button className="small-tool" type="button" onClick={()=>removeIndicator(item.id)}>Disable {indicatorLabel(definition)}</button>
+        </fieldset>});
+  }
+  const controls = enabled && <IndicatorPanel rows={rows} activeCount={active.length} library={library} onRemove={removeIndicator}
+    warning={Boolean(libraryError||current?.error||sessions?.error||midnight?.error||warnings.length||plots.failed?.length||brokerClock||active.length&&replayLimit)} status={<>
+    {brokerClock && <small role="status">Broker time is unverified. Chart studies use closed broker bars. Timed evidence uses the UTC cutoff.</small>}
+    {sessionSpecs.some(s=>s.session) && <small role="status">{feed?.session_clock_zone
+      ? 'Session hours use UTC converted from '+feed.session_clock_zone+' broker time.'
+      : 'Session levels unavailable: broker timezone unknown.'}</small>}
+    {plots.failed?.length ? <small role="status">Broker chart calculation unavailable for {plots.failed.join(', ')}.</small>:null}
+    {[day,week].filter(range=>range.enabled).map(range=><small key={range.id} role="status">
+      {range.id==='previous_day'?'Previous broker day':'Previous broker week'} · {range.status}</small>)}
     {data.flatMap(row => {
-      if (!row.coverage) return [];
+      if (!row.coverage || usesBrokerPeriods(row.id)) return [];
       const label = definitions.find(item => item.id === row.id)?.label ?? row.id;
       const status = coverageLabels[row.coverage.status] ?? row.coverage.status;
       return <small key={row.id} role="status">{label} · {status}
         {row.coverage.confirmation_status === "provisional" && " · provisional evidence"}</small>;
     })}
-    <small role="status">{libraryError || (active.length && replayLimit) || current?.error || (warnings.length ? warnings.map(value => value.toLowerCase().replaceAll("_", " ")).join(" · ") :
-      selected === "swings" ? "Markers appear at the pivot after confirmation" : active.length ? "Closed candles · dashed session levels are developing" : "")}</small>
-  </div>;
+    <small role="status">{libraryError || (active.length && replayLimit) || current?.error || sessions?.error || midnight?.error || ((regularSpecs.length>0 || (sessionSpecs.length>0 && feed?.session_clock_zone)) && cutoff===undefined && utc.cutoff===undefined && "Waiting for an available closed candle") || (warnings.length ? warnings.map(value => value.toLowerCase().replaceAll("_", " ")).join(" · ") :
+      selected === "swings" ? "Markers appear at the pivot after confirmation" : active.length ? (active.some(item=>item.session) ? "Closed candles · dashed session levels are developing" : "Closed candles") : "")}</small>
+  </>}/>;
   const sessionWindows = definitions.flatMap(definition => {
     const configured = settings.find(item => item.id === definition.id);
     const window = configured?.session ?? definition.parameters.session;
     return window ? [{id: definition.id, window, enabled: enabled && Boolean(configured)}] : [];
   });
-  return {data, controls, sessionWindows, search, searchLayers:(value:string)=>{setSearch(value);setCandidate("");}};
+  return {data, chartData, controls, sessionWindows, sessionInput, search, searchLayers:(value:string)=>{setSearch(value);setCandidates([]);}};
 }

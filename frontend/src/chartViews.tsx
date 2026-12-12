@@ -8,9 +8,10 @@ import { api } from "./api";
 import {useChartIndicator} from "./indicators";
 import { CandleChart, Select } from "./components";
 import type { CandleRange, CandleResponse, ChartSource, ReplayPane, Timeframe } from "./types";
+import {frameMinutes} from './types';
 import { useWorkspacePreference } from "./useWorkspacePreference";
 
-export const frameMinutes: Record<Timeframe, number> = {M1:1,M3:3,M5:5,M15:15,M30:30,H1:60,H4:240,D1:1440};
+export {frameMinutes} from './types';
 
 export function useViewCandles(symbol: string, frame: Timeframe, source: ChartSource, refresh: number, cutoff?: number, follow=false, range?:CandleRange, frozen?:ReplayPane) {
   const key = JSON.stringify([symbol, frame, source, refresh,range]);
@@ -79,8 +80,7 @@ export function ChartView({number, active=true, mainSymbol, source, options, ref
   const [showIndicators,setShowIndicators]=useState(false);
   const closed = feed?.latest_unconfirmed && !frozen ? candles?.filter(bar=>bar.time!==feed.candles.at(-1)?.time) : candles;
   const last=closed?.at(-1);
-  const asOf=cutoff??Math.min(Math.floor(Date.now()/1000),Math.max((last?.time??0)+frameMinutes[frame]*60,last?.available_at??0));
-  const indicators=useChartIndicator(Boolean(last)&&source!=="BINANCE_SPOT",closed??[],source,frame,symbol,asOf,feed,Boolean(frozen),undefined,"view-"+number);
+  const indicators=useChartIndicator(Boolean(last)&&source!=="BINANCE_SPOT",closed??[],source,frame,symbol,cutoff,feed,Boolean(frozen),undefined,"view-"+number);
   return <section className="secondary-chart" aria-label={`Chart view ${number}`} data-inspecting={inspecting||undefined}>
     <div className="pane-label view-controls">
       {(frozen||linkedSymbol)?<span>{symbol}</span>:<Select label={`View ${number} instrument`} value={symbol} options={options} onChange={value=>{
@@ -95,7 +95,7 @@ export function ChartView({number, active=true, mainSymbol, source, options, ref
     <details onToggle={e=>setShowIndicators(e.currentTarget.open)}><summary>View {number} indicators</summary>
       {showIndicators&&indicators.controls}</details>
     {candles?.length ? <CandleChart key={`${symbol}-${frame}-${source}`} active={active} candles={candles} height={360}
-      symbol={symbol} timeframe={frame} indicators={indicators.data} precision={precision(symbol)} link={link} linkId={String(number)}
+      symbol={symbol} timeframe={frame} indicators={indicators.chartData} precision={precision(symbol)} link={link} linkId={String(number)}
       onSetTimeframe={frozen||linkedFrame?undefined:value=>{onConfigurationChange?.();setFrame(value);}}
       {...(drawingBook?drawingChartProps(drawingBook,precision(symbol),Boolean(inspecting),armedDrawing):undefined)} drawings={drawingBook?.items}
       replayCandleTime={selectedCandle} onReplayCandleSelect={onCandleSelect} showSnapshot showDataLegend startLegendCollapsed/> :

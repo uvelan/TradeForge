@@ -1,3 +1,4 @@
+import {Input, SelectControl} from './FormControls';
 import {useEffect,useRef,useState} from 'react';
 import {api} from './api';
 
@@ -56,15 +57,15 @@ export function RecordedReplay({runId,start,end}:{runId:string;start:number;end:
     <p className="muted">Local Dukascopy bid/ask · zero modeled delivery delay · normalized position quantities</p>
     <div className="research-controls">
     {options.length>0&&receipt&&<>
-      <label>Recorded session and layout<select value={receipt.session_id} disabled={busy} onChange={e=>{
+      <label>Recorded session and layout<SelectControl value={receipt.session_id} disabled={busy} onChange={e=>{
         localStorage.setItem(preference,e.target.value);setSelection({session:e.target.value,time:''});
       }}>{[...new Map(options.map(o=>[o.session_id,o])).values()].map(o=><option key={o.session_id} value={o.session_id}>
-        {o.session_id} · {stamp(o.start*1000)} to {stamp(o.end*1000)}</option>)}</select></label>
-      <label>Inspect saved checkpoint<select disabled={busy} value={selection.time} onChange={e=>setSelection({session:receipt.session_id,time:e.target.value})}>
+        {o.session_id} · {stamp(o.start*1000)} to {stamp(o.end*1000)}</option>)}</SelectControl></label>
+      <label>Inspect saved checkpoint<SelectControl disabled={busy} value={selection.time} onChange={e=>setSelection({session:receipt.session_id,time:e.target.value})}>
         <option value="">Furthest committed</option>{options.filter(o=>o.session_id===receipt.session_id).map(o=>
-          <option key={o.cutoff_ms} value={o.cutoff_ms}>{stamp(o.cutoff_ms)} UTC</option>)}</select></label>
+          <option key={o.cutoff_ms} value={o.cutoff_ms}>{stamp(o.cutoff_ms)} UTC</option>)}</SelectControl></label>
     </>}
-    <label>Replay through (UTC)<input type="datetime-local" step="0.001" value={through}
+    <label>Replay through (UTC)<Input type="datetime-local" step="0.001" value={through}
       onChange={e=>setThrough(e.target.value)}/></label>
     <button className="small-tool" disabled={busy||!Number.isFinite(cutoff)||cutoff<(receipt?.cutoff_ms??start*1000)
       ||cutoff>(receipt?.binding.end??end)*1000} onClick={()=>void advance()}>

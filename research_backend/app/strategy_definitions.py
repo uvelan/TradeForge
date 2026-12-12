@@ -586,6 +586,9 @@ def validate_attempt(definition, audit, unresolved, dependencies):
 
 
 def validate_definition(payload):
+    if isinstance(payload, dict) and type(payload.get("schema_version")) is int and payload["schema_version"] == 3:
+        from .strategy_midnight import validate_midnight
+        return validate_midnight(payload)
     if isinstance(payload,dict) and type(payload.get("schema_version")) is not int:
         return {"valid":False,"status":"INVALID_STRATEGY_DEFINITION","unresolved":[],
                 "errors":[{"path":"schema_version","condition_id":None,"code":"UNSUPPORTED_SCHEMA_VERSION",

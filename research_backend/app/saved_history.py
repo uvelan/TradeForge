@@ -5,6 +5,9 @@ from heapq import merge
 from itertools import groupby
 import re
 
+from .mt5_session_clock import SESSION_ZONES, broker_wall_label, received_by, wall_label_utc
+from .chart_bar import archived_chart_bar
+from .indicator_coverage import candle_closed, closed_candle_receipt, replay_availability, same_archived_candle
 from .db import rows
 from .storage import iter_complete_partition, read_partition, read_partition_tail
 
@@ -25,28 +28,91 @@ def recent_archive_range(provider: str, symbol: str, timeframe: str, step: int, 
             resolver.resolve_mapping(part)
     start = min(int(datetime.fromisoformat(part["first_time"]).timestamp()) for part in compatible)
     end = int(datetime.fromisoformat(latest["last_time"]).timestamp()) + step
-    return start, end
+    now = int(datetime.now(UTC).timestamp())
+    current = broker_wall_label(now, latest["feed_id"]) if provider == "MT5" else now
+    return start, min(end, current // step * step)
 
 
-def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int, step: int, limit: int, *, resolver=None, query=rows) -> dict:
+def mt5_native_range(query, symbol, timeframe, start, end, step, capture):
+    """Resolve a UTC selection using the feed that owns the overlapping native partitions."""
+    feeds = query("""SELECT DISTINCT feed_id FROM datasets WHERE provider='MT5'
+        AND kind='candles' AND symbol=? AND timeframe=?""", (symbol, timeframe))
+    matches = []
+    unknown = False
+    for row in feeds:
+        feed = row["feed_id"]
+        zone = SESSION_ZONES.get(feed)
+        if zone is None:
+            unknown = True
+            continue
+        lower, upper = (broker_wall_label(t, feed) for t in (start, end))
+        if wall_label_utc(lower, zone) != start or wall_label_utc(upper, zone) != end or lower >= upper:
+            raise ValueError("UTC selection crosses an ambiguous broker clock boundary")
+        first = (lower + step - 1) // step * step
+        stop = broker_wall_label(min(capture, end), feed) // step * step
+        if first >= stop:
+            continue
+        bounds = tuple(datetime.fromtimestamp(t, UTC).isoformat() for t in (first, stop))
+        if query("""SELECT 1 FROM datasets WHERE provider='MT5' AND kind='candles'
+                AND symbol=? AND timeframe=? AND feed_id=? AND last_time>=? AND first_time<? LIMIT 1""",
+                 (symbol, timeframe, feed, *bounds)):
+            matches.append((lower, upper, feed))
+    if len(matches) == 1:
+        return matches[0]
+    if matches:
+        raise ValueError("UTC selection matches multiple MT5 archive feeds")
+    if unknown:
+        raise ValueError("UTC selection cannot be verified on an undocumented MT5 feed")
+    raise FileNotFoundError("No saved candle partitions for the requested UTC range")
+
+
+def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int, step: int, limit: int, *, resolver=None, query=rows, range_domain=None, clip_at=None) -> dict:
     def iso(timestamp: int) -> str:
         return datetime.fromtimestamp(timestamp, UTC).isoformat()
 
-    if not 0 <= start < end <= int(datetime.now(UTC).timestamp()) or start % step or end % step:
-        raise ValueError("Use an aligned, completed UTC range")
+    now = int(datetime.now(UTC).timestamp())
+    if clip_at is not None:
+        now = min(now, clip_at)
+    clip = clip_at is not None or range_domain == "UTC"
+    if not 0 <= start < end:
+        raise ValueError("Use an ordered saved range")
     query = resolver.rows if resolver else query
     columns = "rowid AS _snapshot_rowid, *" if resolver else "*"
+    feed_filter = ""
+    args = [provider, symbol, timeframe]
+    if range_domain == "UTC" and provider == "MT5":
+        start, end, feed = mt5_native_range(query, symbol, timeframe, start, end, step, now)
+        feed_filter = "AND feed_id=?"
+        args.append(feed)
+    requested_end = end
+    if range_domain == "UTC":
+        # Only fully contained candle slots can contribute to an operator-selected interval.
+        deadline = broker_wall_label(now, feed) if provider == "MT5" else now
+        start, end = (start+step-1)//step*step, min(end, deadline)//step*step
+    if not 0 <= start < end or start % step or end % step or (not clip and provider != "MT5" and end > now):
+        raise ValueError("Use an aligned, completed UTC range")
     partitions = query(f"""SELECT {columns} FROM datasets
         WHERE provider=? AND symbol=? AND timeframe=? AND kind='candles' AND (provider<>'DUKASCOPY' OR price_basis='BID')
-        AND last_time>=? AND first_time<?
-        ORDER BY first_time, id LIMIT 51""", (provider, symbol, timeframe, iso(start), iso(end)))
+        {feed_filter} AND last_time>=? AND first_time<?
+        ORDER BY first_time, id LIMIT 51""", (*args, iso(start), iso(end)))
     if not partitions:
         raise FileNotFoundError("No saved candle partitions for this range")
     if len(partitions) > 50:
         raise ValueError("Range spans more than 50 partitions")
     if len({(item["feed_id"], item["price_basis"]) for item in partitions}) != 1:
         raise ValueError("Range contains incompatible feeds or price bases")
+    feed = partitions[0]["feed_id"]
+    capture_end = broker_wall_label(now, feed) if provider == "MT5" else now
+    # Native range clients select opens and can inspect later receipts through capture.
+    receipt_limit = min(requested_end, capture_end) if range_domain == "UTC" else capture_end
+    if clip:
+        end = min(end, capture_end // step * step)
+        if start >= end:
+            raise ValueError("No completed candle in the requested range")
+    if end > capture_end:
+        raise ValueError("Use an aligned, completed range on the saved feed clock")
     candles = {}
+    records = {}
     duplicates = 0
     for partition in partitions:
         if resolver:
@@ -62,12 +128,26 @@ def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int
                 continue
             if timestamp % step:
                 raise ValueError("Saved candle falls outside the UTC timeframe grid")
-            if timestamp in candles:
-                if candles[timestamp] != bar:
+            # Validate each contributor before Python can equate 1 with True or 1.0.
+            if range_domain == "UTC":
+                available = closed_candle_receipt(bar, step)
+            else:
+                candle_closed(bar)
+                available = replay_availability(bar, step)
+                if type(available) is not int:
+                    raise ValueError("Invalid saved candle receipt timestamp")
+            # Validate every contributor before duplicate equality can hide a bad price.
+            archived_chart_bar(bar)
+            if timestamp in records:
+                if not same_archived_candle(records[timestamp], bar):
                     raise ValueError("Conflicting candles in overlapping partitions")
                 duplicates += 1
-            else:
-                candles[timestamp] = bar
+                continue
+            records[timestamp] = bar
+            observed = received_by(available, now, feed) if provider == "MT5" else available <= now
+            if not bar.get("closed", True) or not observed or available > receipt_limit:
+                continue
+            candles[timestamp] = bar
     ordered = sorted(candles)
     gaps = []
     cursor = start
@@ -82,7 +162,7 @@ def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int
                          "truncated": len(ordered) > limit}}
 
 
-def chart_range(provider, symbol, timeframe, start, end, step, limit):
+def chart_range(provider, symbol, timeframe, start, end, step, limit, *, range_domain=None, clip_at=None):
     from tradeforge.shadow_reads import manifest_path, open_resolver
     from . import db, storage
 
@@ -91,14 +171,14 @@ def chart_range(provider, symbol, timeframe, start, end, step, limit):
         with open_resolver(path, "research", db.DATABASE, storage.MARKET_DIR) as resolver:
             if start is None:
                 start, end = recent_archive_range(provider, symbol, timeframe, step, resolver=resolver)
-            return saved_range(provider, symbol, timeframe, start, end, step, limit, resolver=resolver)
+            return saved_range(provider, symbol, timeframe, start, end, step, limit, resolver=resolver, range_domain=range_domain, clip_at=clip_at)
     with db.transaction() as reader:
         reader.execute("BEGIN")
         def query(sql, args):
             return [dict(row) for row in reader.execute(sql, args)]
         if start is None:
             start, end = recent_archive_range(provider, symbol, timeframe, step, query=query)
-        return saved_range(provider, symbol, timeframe, start, end, step, limit, query=query)
+        return saved_range(provider, symbol, timeframe, start, end, step, limit, query=query, range_domain=range_domain, clip_at=clip_at)
 
 
 TICK_REPLAY_LIMIT = 500_000

@@ -1,3 +1,4 @@
+import {SelectControl} from './FormControls';
 import {useState, type ReactNode} from 'react';
 import {EvidenceDisclosure, ReplayReceiptFields, ReplaySourcePins, ReplaySourceTable, evidenceWords as words, replayUtc as utc,
   useReplayEndpoint, type ReplaySourceCandle} from './ReplayEvidenceSources';
@@ -27,15 +28,15 @@ export function ReplayZoneEvidence({session, cutoff, symbol, timeframe, linkedVi
     {open === 'on' && <section aria-label={title}>
       <p>M5 replay cutoff {utc(cutoff)}</p>
       <div className="research-controls">
-        {lanes.length > 1 && <label>Zone chart pane <select value={lane.view} onChange={event => setPreferred(event.target.value)}>
+        {lanes.length > 1 && <label>Zone chart pane <SelectControl value={lane.view} onChange={event => setPreferred(event.target.value)}>
           {lanes.map(choice => <option key={choice.view} value={choice.view}>
             {replayLaneLabel(choice.view)} · {choice.symbol}
           </option>)}
-        </select></label>}
-        <label>Zone mitigation <select value={mitigation} onChange={event => setMitigation(event.target.value as ReplayZoneMitigation)}>
+        </SelectControl></label>}
+        <label>Zone mitigation <SelectControl value={mitigation} onChange={event => setMitigation(event.target.value as ReplayZoneMitigation)}>
           <option value="wick">Wick</option>
           <option value="close">Close</option>
-        </select></label>
+        </SelectControl></label>
       </div>
       {lanes.map(choice => <ZoneSelection key={choice.view + ':' + mitigation} sessionId={session.id}
         cutoff={cutoff} lane={choice} active={choice.view === lane.view} mitigation={mitigation}/>)}
@@ -72,13 +73,13 @@ function ZoneResults({sessionId, cutoff, lane, mitigation, id, onSelect}: Query 
   return <>
     <p>{page.symbol} {page.timeframe} · {page.price_basis} · {page.feed_id} · Research only</p>
     <div className="research-controls">
-      <label>Replay zone <select value={id} onChange={event => onSelect(event.target.value)}>
+      <label>Replay zone <SelectControl value={id} onChange={event => onSelect(event.target.value)}>
         <option value="">Choose FVG or order block</option>
         {id && !page.zones.some(zone => zone.zone_id === id) && <option value={id} disabled={!selected}>
           {selected ? zoneLabel(selected) : pending ? 'Loading selected zone…' : 'Selected zone unavailable'}
         </option>}
         {[...page.zones].reverse().map(zone => <option key={zone.zone_id} value={zone.zone_id}>{zoneLabel(zone)}</option>)}
-      </select></label>
+      </SelectControl></label>
       {page.previous_before != null && <button type="button" className="small-tool" disabled={pending}
         onClick={() => setBefore(page.previous_before ?? undefined)}>Older replay zones</button>}
       {before != null && <button type="button" className="small-tool" onClick={() => setBefore(undefined)}>

@@ -1,3 +1,4 @@
+import {stageIndicator} from '../e2e/indicator-picker';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {expect, test, type Locator, type Page} from '@playwright/test';
@@ -66,10 +67,11 @@ function assertSession(session: ReplaySession) {
 }
 
 async function indicators(scope: Page | Locator) {
-  await select(scope, 'Indicator').selectOption('cci');
   const library = scope.locator('.indicator-library');
   await library.locator('summary').click();
-  await select(library, 'Add indicator').selectOption('stochastic');
+  await stageIndicator(library, 'cci');
+  await library.getByRole('button',{name:'Enable indicator',exact:true}).click();
+  await stageIndicator(library, 'stochastic');
   await button(library, 'Enable indicator').click();
   await library.locator('summary').click();
 }

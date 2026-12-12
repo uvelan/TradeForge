@@ -262,9 +262,12 @@ def collect(definition, selection, cutoff, evaluation_start, *, check_budget=Non
             coordinator.last_views.clear()
             if dep.indicator=="SMT":
                 data = [feeds[key] for key in keys]
+                rules = dict(settings)
+                require_uncrossed = rules.pop("require_uncrossed_prior_pivots", False)
                 request = StrictSmtRequest(primary=data[0],comparison=data[1],cutoff=cutoff,
-                                           availability_mode=SIMULATION_MODE,limit=0,**dep.settings)
-                output = evaluate_strict_smt(request,coordinator=coordinator)
+                                           availability_mode=SIMULATION_MODE,limit=0,**rules)
+                output = evaluate_strict_smt(request, coordinator=coordinator,
+                                             require_uncrossed_prior_pivots=require_uncrossed)
                 if output.get("status") not in {"VERIFIED", "EVALUATED", None} and not coordinator.last_views.get("smt"):
                     raise ValueError(f"SMT evidence unavailable: {output.get('reason',output.get('status'))}")
             else:

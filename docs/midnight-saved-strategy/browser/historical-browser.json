@@ -1,0 +1,10 @@
+{
+  "strategy": "ST-ec367e854ed5481b986e11783b6d444c",
+  "strict": "57e8493659c4d903cfac6221821c84ca83dd296f9e88f76c93264298bee79b5e",
+  "absent": "3578832916b9c2a352cd0358713f038d35db95cb44c3179ec6511c81b4ef51db",
+  "baseline": "3d24374e943f1ab5f2d6eaac9ccfd09c437517910001886d7207d3b22e0b5d85",
+  "case": "9943bf8fd1e2e68f4cf1",
+  "replay": "/?midnight=GBPUSD%2F2026-06-08%2Fstrict&case=9943bf8fd1e2e68f4cf1&at=1780900560&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-ec367e854ed5481b986e11783b6d444c&version=1&strategy_run=57e8493659c4d903cfac6221821c84ca83dd296f9e88f76c93264298bee79b5e",
+  "trades_before": 0,
+  "trades_after": 0
+}

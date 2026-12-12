@@ -31,7 +31,18 @@ def run(specs):
         bars.append(dict(time=START+i*300,open=o,high=h,low=l,close=c))
     result=evaluate(Evaluation(source="DEMO",symbol="EURUSD",feed_id="demo-v1",price_basis="SIMULATED",
                      timeframe="M5",cutoff=START+1800*300,candles=bars,indicators=specs))
-    return [{key:value for key,value in item.items() if key!="analysis"} for item in result["results"]]
+    records = [{key:value for key,value in item.items() if key!="analysis"} for item in result["results"]]
+    for record in records:
+        if record["id"] == "order_blocks":
+            # The fourth candle breaks the previous swing high in each eight-candle cycle.
+            expected_breaks = [{"break_time": bars[index]["time"], "direction": "BULLISH", "type": "BOS"}
+                               for index in range(3, len(bars), len(market))]
+            assert record.pop("chart_breaks") == expected_breaks
+            observations = dict(record["current_obs"])
+            assert observations.pop("evaluated_through") == bars[-1]["time"]
+            # Hash the original TF-I07 schema after checking its two later additions above.
+            record["current_obs"] = observations
+    return records
 
 
 def digest(value):

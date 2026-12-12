@@ -1,0 +1,79 @@
+{
+  "fixture": true,
+  "reviewed_sha": "2fecf9ea89387b6cd7d704557212fb00baf1f310",
+  "implementation": "97f8b2385924b564fe6969dec0114e52c8842d5b",
+  "before": {
+    "SMT_RECEIPT": {
+      "fixture": true,
+      "first": "SMT_CONFIRMED · bearish · EURUSD / GBPUSD · 2026-12-09T12:30:00.000Z",
+      "second": "SMT_CONFIRMED · bearish · 2026-12-09T12:30:00.000Z",
+      "marker": 1796819340,
+      "event_key": "3994e33d729acb103effadd79ca1e9bcef706d9f9dfa41c41960825b00027682",
+      "confirmed_at": 1796819400,
+      "available_at": 1796819400,
+      "observed": 1796812204,
+      "durable_count": 1,
+      "repoll_alerts": 0
+    },
+    "LEVEL_RECEIPT": {
+      "fixture": true,
+      "full": {
+        "time": 1796800200,
+        "value": 1.2345,
+        "available_at": 1796793060,
+        "reference_start": 1796799600,
+        "status": "confirmed"
+      },
+      "cropped": [],
+      "warnings": [
+        "HISTORY_UNAVAILABLE",
+        "MISSING_NEW_YORK_MIDNIGHT_CANDLE"
+      ]
+    }
+  },
+  "after": {
+    "SMT_RECEIPT": {
+      "fixture": true,
+      "first": "SMT_CONFIRMED · bearish · EURUSD / GBPUSD · 2026-12-09T10:30:00.000Z",
+      "second": "SMT_CONFIRMED · bearish · 2026-12-09T10:30:00.000Z",
+      "markerSeries": [
+        {
+          "value": 16,
+          "time": 1796819160
+        },
+        {
+          "value": 11,
+          "time": 1796819340
+        }
+      ],
+      "marker": 1796819340,
+      "event_key": "3994e33d729acb103effadd79ca1e9bcef706d9f9dfa41c41960825b00027682",
+      "confirmed_at": 1796819400,
+      "confirmed_at_utc": 1796812200,
+      "available_at": 1796812200,
+      "observed": 1796812204,
+      "durable_count": 1,
+      "repoll_alerts": 0
+    },
+    "LEVEL_RECEIPT": {
+      "fixture": true,
+      "full": {
+        "time": 1796800200,
+        "value": 1.2345,
+        "available_at": 1796793060,
+        "reference_start": 1796799600,
+        "status": "confirmed"
+      },
+      "cropped": [
+        {
+          "time": 1796800200,
+          "value": 1.2345,
+          "available_at": 1796793060,
+          "reference_start": 1796799600,
+          "status": "confirmed"
+        }
+      ],
+      "warnings": []
+    }
+  }
+}

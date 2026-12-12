@@ -1,3 +1,4 @@
+import {SearchInput, SelectControl} from './FormControls';
 import {useEffect,useRef,useState} from 'react';
 import {api} from './api';
 import {TERMINAL_SHORTCUT_GUIDE} from './terminalKeyboard';
@@ -14,9 +15,9 @@ export function CommandSettings(){
   useEffect(()=>{window.dispatchEvent(new Event('tradeforge-command-shortcut'));},[value]);
   return <section className="card data-trust">
     <h2>Keyboard shortcuts</h2>
-    <label className="field">Command palette<select value={value} onChange={event=>{
+    <label className="field">Command palette<SelectControl value={value} onChange={event=>{
       setValue(event.target.value as Shortcut);
-    }}>{shortcuts.map(shortcut=><option key={shortcut}>{shortcut}</option>)}</select></label>
+    }}>{shortcuts.map(shortcut=><option key={shortcut}>{shortcut}</option>)}</SelectControl></label>
     <dl className="evidence-grid">
       {TERMINAL_SHORTCUT_GUIDE.map(([binding, action])=><div key={binding}><dt>{binding}</dt><dd>{action}</dd></div>)}
     </dl>
@@ -100,12 +101,12 @@ export function CommandPalette({commands,onTarget}: {commands:{id:string;label:s
     <button className="small-tool" onClick={open}>Commands <kbd>{shortcut}</kbd></button>
     <dialog ref={dialog} className="command-palette" onClose={()=>setVisible(false)}>
       <form onSubmit={event=>{event.preventDefault();if(results[active])run(results[active]);}}>
-        <label>Search workspace commands<input autoFocus value={query} onChange={event=>{setQuery(event.target.value);setActive(0);setOffset(0);setRemote([]);setNext(null);setFailure('');}}
+        <SearchInput label="Search workspace commands" placeholder="Search commands…" type="text" autoFocus value={query} onValueChange={value=>{setQuery(value);setActive(0);setOffset(0);setRemote([]);setNext(null);setFailure('');}}
           onKeyDown={event=>{
             if(event.key==='ArrowDown'||event.key==='ArrowUp'){
               event.preventDefault();setActive(Math.max(0,Math.min(results.length-1,active+(event.key==='ArrowDown'?1:-1))));
             }
-          }}/></label>
+          }}/>
         {results.length?<ul>{results.map((command,index)=><li key={command.id}>
           <button type="button" className="signal-row" aria-current={index===active} onClick={()=>run(command)}>{command.label}</button>
         </li>)}</ul>:<p>No matching commands.</p>}

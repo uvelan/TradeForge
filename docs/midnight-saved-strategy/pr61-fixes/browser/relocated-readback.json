@@ -1,0 +1,16 @@
+{
+  "run_id": "414c0afa40b68569dc0dae2b5ac17c831b381ff894075e11e2cb9e09cb9ee8ab",
+  "input_pin": {
+    "calendar_sha256": "b5a9de3d968ab4abfb29b476c06e86000b8b5ac522cf5ece62b5662143c5af56",
+    "id": "3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad",
+    "normalized_sha256": "8bcc15a2050505e1714de0c27eff736bc1e4ade0fbbee3ab23d16cf2e370ef4f",
+    "quote_manifest_sha256": "77948be61a09441ec809f898a1035d82a72fa5ec37139874b72b3c720d522041",
+    "rules_sha256": "4273b616a0da8d72aa6c087b2a0f16a5f90efdb7d68499a4d36d3d7069f2ad15",
+    "version": 2
+  },
+  "case": "9943bf8fd1e2e68f4cf1",
+  "cutoff": 1780900560,
+  "replay": "/?midnight=GBPUSD%2F2026-06-08%2Fstrict&case=9943bf8fd1e2e68f4cf1&at=1780900560&run=3da4e164a0a91f1e1d4178ace09940805fb9729a8ce0d8f46675e148b91db8ad&strategy=ST-291d95eaafef4b9b990e48c9fd61f793&version=1&strategy_run=414c0afa40b68569dc0dae2b5ac17c831b381ff894075e11e2cb9e09cb9ee8ab",
+  "identical_candles": 52,
+  "status": 200
+}

@@ -34,6 +34,30 @@ def test_saved_drawings_are_scoped_versioned_and_conflict_checked(client):
     assert client.post(path,params=params,json={**saved_v2.json(),"items":[bad_ray]}).status_code==422
 
 
+def test_shared_drawing_books_keep_owners_and_reject_stale_revisions(client):
+    path = "/api/drawings"
+    m5 = {"scope": "MT5:EURUSD:M5"}
+    m3 = {"scope": "MT5:EURUSD:M3"}
+    drawing = {"id":"1"*36,"kind":"horizontal","anchors":[{"time":300,"price":"1.10123"}],
+               "label":"M5 level","color":"#52dfb5","created_at":10,"updated_at":10}
+    other = {**drawing, "label":"M3 level"}
+    for params, item in [(m5,drawing),(m3,other)]:
+        assert client.post(path,params=params,json={"revision":0,"items":[item]}).status_code == 200
+    shared = {**m3, "shared":True}
+    before = client.get(path,params=shared).json()
+    assert {(row.get("origin_frame","M3"),row["label"]) for row in before["items"]} == {
+        ("M5","M5 level"),("M3","M3 level")}
+    updated = [{**row,"locked":True} for row in before["items"] if row.get("origin_frame") == "M5"]
+    response = client.post(path,params=shared,json={**before,"items":updated})
+    assert response.status_code == 200
+    assert client.get(path,params=m3).json()["items"] == []
+    original = client.get(path,params=m5).json()["items"][0]
+    assert original["locked"] and original["anchors"] == drawing["anchors"]
+    assert client.post(path,params=shared,json=before).status_code == 409
+    for scope in ("MT5:EURUSD.r:M3","DEMO:EURUSD:M3","MT5:GBPUSD:M5"):
+        assert client.get(path,params={"scope":scope,"shared":True}).json()["items"] == []
+
+
 def test_replay_manifest_keeps_completed_peer_and_checkpoints(client,monkeypatch):
     from research_backend.app import main
 
