@@ -1,3 +1,4 @@
+import {dukascopyBid} from './snapshotLanes';
 import {Input} from './FormControls';
 import {useEffect,useState} from 'react';
 import {api} from './api';
@@ -26,7 +27,7 @@ export function PlanPaper({trade,version,plan,active=false}:{trade:string;versio
       .then(([result,meta])=>{
         if(!current)return;
         setEvents(result.events);
-        setEligible(meta?.source==='DUKASCOPY_SAVED'&&meta?.cutoff!=null&&['dukascopy-bi5-v2','dukascopy-web-m1-v1'].includes(meta?.lanes?.[0]?.feed_id??'')&&meta?.lanes?.[0]?.price_basis==='BID');
+        setEligible(meta?.source==='DUKASCOPY_SAVED'&&meta?.cutoff!=null&&dukascopyBid(meta.lanes?.[0]));
         const t=meta?.cutoff==null?undefined:meta.cutoff*1000;
         setCutoff(t);
         const last=result.events.at(-1)?.quote.time_ms??t;

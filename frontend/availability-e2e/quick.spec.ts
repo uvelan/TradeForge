@@ -1,3 +1,4 @@
+import {installProbe} from '../e2e/workspace-probe';
 import {inflateRawSync} from 'node:zlib';
 import {expect,test} from '@playwright/test';
 import {openInspector} from '../e2e/inspector';
@@ -257,4 +258,150 @@ for(const example of selections)test('UTC range '+example.name,async({page})=>{
  await expect.poll(plotted).toContainEqual(expected);
  console.log('FORM_UTC',JSON.stringify({example,start,end,load:loaded.url(),request:created.request().postDataJSON(),status:[loaded.status(),created.status(),response.status()],
   checkpoint:last,native:session.market.coverage,partition:session.market.partitions,displayed,plotted:expected,snapshot,plan:reopened,manifest:zip,review}));
+});
+
+for (const [frame, day, minutes, count] of [
+  ['M1', '2025-01-02', 10, 10],
+  ['M5', '2025-01-03', 30, 6],
+] as const) {
+  for (const action of ['Bar replay', 'Freeze range for replay']) {
+    test('CSV evidence '+frame+' via '+action, async ({page}) => {
+      const api = '/research/api';
+      const until = '10:' + (20 + minutes);
+      const csv = ['Etc/UTC,Open,High,Low,Close,Volume', ...Array.from({length:minutes}, (_,i) =>
+        day+'T10:'+(20+i)+':00+00:00,1.10001,1.10003,1.1,1.10002,12500')].join('\n')+'\n';
+      const imported = await page.request.post(api+'/forex/candles?symbol=EURUSD&day='+day, {
+        multipart:{file:{name:'EUR-USD_1Minute_BID_'+day+'_00_00-23_59_Etc_UTC.csv',
+          mimeType:'text/csv',buffer:Buffer.from(csv)}}
+      });
+      expect(imported.ok(), await imported.text()).toBeTruthy();
+      await installProbe(page);
+      await page.addInitScript(timeframe => {
+        const prefs = {page:'terminal',source:'DUKASCOPY_SAVED',timeframe,
+          'forex-symbol':'EURUSD','chart-comparison':'none'};
+        for (const [k,v] of Object.entries(prefs)) localStorage.setItem('tradeforge.workspace.'+k,v);
+      }, frame);
+      await page.goto('/');
+      const form = page.getByRole('form',{name:'Saved archive range'});
+      const fields = {'From UTC':day,'From time (UTC)':'10:20','Until UTC (exclusive)':day,'Until time (UTC)':until};
+      for (const [label,value] of Object.entries(fields)) await form.getByLabel(label,{exact:true}).fill(value);
+      const loaded = page.waitForResponse(r => r.url().includes('market/candles?') && r.url().includes('start='));
+      await form.getByText('Load saved range').click();
+      expect((await loaded).ok()).toBeTruthy();
+      const creating = page.waitForResponse(r => r.url().endsWith('/replay/sessions') && r.request().method()==='POST');
+      await page.getByRole('button',{name:action,exact:true}).click();
+      const session = await (await creating).json();
+      expect(session.market.feed_id).toBe('dukascopy-web-m1-v1');
+      expect(session.market.candles).toHaveLength(count);
+      const controls = page.getByRole('region',{name:'Historical replay'});
+      const plot=()=>page.evaluate(()=>(window as any).workspaceProbe.bars()[0]
+        ?.map(({time,open,high,low,close}:any)=>({time,open,high,low,close})));
+      const start=Date.parse(day+'T10:20Z')/1000, step=frame==='M1'?60:300;
+      const series=Array.from({length:count},(_,i)=>({time:start+i*step,open:1.10001,high:1.10003,low:1.1,close:1.10002}));
+      const slider=controls.getByRole('slider');
+      if(action==='Bar replay'){
+        await slider.press('Home');
+        await expect.poll(plot).toEqual(series.slice(0,1));
+        await slider.press('End');
+        await expect.poll(plot).toEqual(series);
+        for(let i=0;i<count/2;i++)await slider.press('ArrowLeft');
+        await expect.poll(plot).toEqual(series.slice(0,count/2));
+        await controls.getByText('Save replay position').click();
+        await expect(controls.getByText('Replay position saved')).toBeVisible();
+        await page.reload();
+        await page.getByLabel('Resume saved replay').selectOption(session.id);
+        await expect.poll(plot).toEqual(series.slice(0,count/2));
+        for(const size of [count/2,1]){
+          if(size===1)await controls.getByText('Restart',{exact:true}).click();
+          await expect.poll(plot).toEqual(series.slice(0,size));
+          const pending=page.waitForResponse(r=>r.url().endsWith('/chart-snapshots')&&r.request().method()==='POST');
+          await page.getByRole('button',{name:'Save chart evidence',exact:true}).click();
+          const frozen=await pending;
+          expect(frozen.status(),await frozen.text()).toBe(201);
+          expect(frozen.request().postDataJSON().lanes[0].bars).toEqual(series.slice(0,size));
+          expect((await frozen.json()).cutoff).toBe(start+size*step);
+        }
+      }
+      await controls.getByRole('slider').press('End');
+      await expect.poll(plot).toEqual(series);
+      await expect(controls.locator('output')).toContainText(until+':00.000Z');
+      const saving = page.waitForResponse(r => r.url().endsWith('/chart-snapshots') && r.request().method()==='POST');
+      await page.getByRole('button',{name:'Save chart evidence',exact:true}).click();
+      const response = await saving;
+      expect(response.status(),await response.text()).toBe(201);
+      const snap = await response.json();
+      const {saved,reopened,zip} = await savePlan(page);
+      expect(reopened.versions[0].plan.snapshot_id).toBe(snap.id);
+      expect(Date.parse(zip.knowledge_cutoff_utc)).toBe(Date.parse(day+'T'+until+':00Z'));
+      const declined = await page.request.post(api+'/trades/'+saved.id+'/decline',{data:{reason:'Check CSV evidence'}});
+      expect(declined.ok()).toBeTruthy();
+      const review = await (await page.request.get(api+'/learning/reviews/'+saved.id+'/1')).json();
+      expect(review.prompt.lanes).toHaveLength(1);
+      const expected = session.market.candles.map(({time,open,high,low,close,available_at}:any) =>
+        expect.objectContaining({time,open,high,low,close,available_at}));
+      expect(review.prompt.lanes[0].bars).toEqual(expected);
+      expect(snap.lanes[0].partitions).toEqual(session.market.partitions);
+      expect(review.prompt.lanes[0].bars).toEqual(series.map(b=>({...b,available_at:b.time+step})));
+      expect(review.prompt.snapshot_id).toBe(snap.id);
+      expect(review.prompt.cutoff).toBe(start+count*step);
+      const steps=async()=> (await (await page.request.get(api+'/test/review-step-count/'+saved.id)).json()).count;
+      expect(await steps()).toBe(0);
+      const url=api+'/learning/reviews/'+saved.id+'/1';
+      const assessed=await page.request.post(url+'/assess',{data:{prompt_hash:review.prompt_hash,assessment:'Check imported candles'}});
+      expect(assessed.status()).toBe(200);
+      expect(await steps()).toBe(1);
+      expect((await (await page.request.get(url)).json()).prompt_hash).toBe(review.prompt_hash);
+      console.log('CSV_RESULT',JSON.stringify({frame,action,session:session.id,pins:snap.lanes[0].partitions,
+        snapshot:snap.id,trade:saved.id,plan:reopened.versions[0].plan.knowledge_cutoff_utc,zip:zip.knowledge_cutoff_utc,
+        cutoff:review.prompt.cutoff,hash:review.prompt_hash,bars:review.prompt.lanes[0].bars}));
+    });
+  }
+}
+
+test('CSV evidence keeps both imported panes at the same quick checkpoint',async({page})=>{
+ const day='2025-01-06',api='/research/api';
+ const start=Date.parse(day+'T10:20Z')/1000;
+ const expected=[];
+ for(const [symbol,price] of [['EURUSD',1.1],['GBPUSD',1.3]] as const){
+  const rows=Array.from({length:30},(_,i)=>day+'T10:'+(20+i)+':00+00:00,'+
+    [price,(price+0.002).toFixed(5),(price-0.002).toFixed(5),(price+0.001).toFixed(5),12500].join(','));
+  const csv=['Etc/UTC,Open,High,Low,Close,Volume',...rows].join('\n')+'\n';
+  const imported=await page.request.post(api+'/forex/candles?symbol='+symbol+'&day='+day,{
+   multipart:{file:{name:symbol.slice(0,3)+'-USD_1Minute_BID_'+day+'_00_00-23_59_Etc_UTC.csv',
+    mimeType:'text/csv',buffer:Buffer.from(csv)}}});
+  expect(imported.ok(),await imported.text()).toBeTruthy();
+  expected.push(Array.from({length:3},(_,i)=>({time:start+300*i,open:price,
+   high:Number((price+0.002).toFixed(5)),low:Number((price-0.002).toFixed(5)),close:Number((price+0.001).toFixed(5))})));
+ }
+ await installProbe(page);
+ await page.addInitScript(()=>{
+  for(const [key,value] of Object.entries({page:'terminal',source:'DUKASCOPY_SAVED',timeframe:'M5',
+   'forex-symbol':'EURUSD','chart-comparison':'GBPUSD'}))localStorage.setItem('tradeforge.workspace.'+key,value);
+ });
+ await page.goto('/');
+ const form=page.getByRole('form',{name:'Saved archive range'});
+ for(const [label,value] of Object.entries({'From UTC':day,'From time (UTC)':'10:20','Until UTC (exclusive)':day,'Until time (UTC)':'10:50'}))
+  await form.getByLabel(label,{exact:true}).fill(value);
+ await form.getByText('Load saved range').click();
+ const pending=page.waitForResponse(r=>r.url().endsWith('/replay/sessions')&&r.request().method()==='POST');
+ await page.getByRole('button',{name:'Bar replay',exact:true}).click();
+ const session=await (await pending).json();
+ const slider=page.getByRole('region',{name:'Historical replay'}).getByRole('slider');
+ await slider.press('Home');
+ await slider.press('ArrowRight');
+ await slider.press('ArrowRight');
+ await expect.poll(()=>page.evaluate(()=>(window as any).workspaceProbe.comparisonSeries()
+   .map((s:any)=>s.data.map(({time,open,high,low,close}:any)=>({time,open,high,low,close}))))).toEqual(expected);
+ const saving=page.waitForResponse(r=>r.url().endsWith('/chart-snapshots')&&r.request().method()==='POST');
+ await page.getByRole('button',{name:'Save chart evidence',exact:true}).click();
+ const response=await saving;
+ expect(response.status(),await response.text()).toBe(201);
+ const snapshot=await response.json();
+ expect(snapshot.lanes.map((l:any)=>l.partitions)).toEqual([session.market.partitions,session.views.comparison.partitions]);
+ const {saved,reopened,zip}=await savePlan(page);
+ expect(reopened.versions[0].plan.snapshot_id).toBe(snapshot.id);
+ expect(Date.parse(zip.knowledge_cutoff_utc)).toBe((start+900)*1000);
+ expect((await page.request.post(api+'/trades/'+saved.id+'/decline',{data:{reason:'CSV comparison'}})).ok()).toBe(true);
+ const review=await (await page.request.get(api+'/learning/reviews/'+saved.id+'/1')).json();
+ expect(review.prompt.lanes.map((l:any)=>l.bars)).toEqual(expected.map(rows=>rows.map(b=>({...b,available_at:b.time+300}))));
 });

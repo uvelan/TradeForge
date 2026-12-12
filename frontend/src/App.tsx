@@ -6,7 +6,7 @@ import {MidnightReplay, MidnightJournalLink} from './MidnightReplay';
 import {LondonSetup} from './LondonSetup';
 import StatementReconciliation from './StatementReconciliation';
 import {JournalPaper} from './PlanPaper';
-import {snapshotLane} from './snapshotLanes';
+import {dukascopyBid,snapshotLane} from './snapshotLanes';
 import {type DecisionLocation,SnapshotDetails,ReopenCapture,useCaptureSelection} from './SnapshotDetails';
 import LearningDrill from './LearningDrill';
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
@@ -765,8 +765,12 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     const isCurrent=()=>liveCaptureGeneration.current===captureGeneration&&captureSequence.current===sequence;
     setCaptureState({generation:captureGeneration,saving:true,id:chartCapture});
     try {
-      const lanes=!decisionReplay&&savedSource&&(compare||(brokerReplay&&source==='MT5_SAVED')||(cutoff!=null&&indicatorFeed?.feed_id==='dukascopy-bi5-v2'))?[
-        snapshotLane('primary',symbol,timeframe,indicatorFeed??undefined,visibleCandles),
+      const quickSaved=replayActive&&savedSource&&!replayArchive;
+      if(quickSaved&&source==='DUKASCOPY_SAVED'&&!compare&&!dukascopyBid(replayData)){
+        throw new Error('Cannot verify the saved Dukascopy BID feed. Reload the imported range before saving.');
+      }
+      const lanes=!decisionReplay&&savedSource&&(compare||quickSaved)?[
+        snapshotLane('primary',symbol,timeframe,quickSaved?replayData:indicatorFeed??undefined,visibleCandles),
         ...(compare?[snapshotLane('comparison',compare,timeframe,comparison.feed,comparison.candles??[])]:[]),
       ]:undefined;
       const replayLanes:('primary'|'comparison')[]=['primary'];
