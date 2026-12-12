@@ -332,6 +332,37 @@ CREATE INDEX IF NOT EXISTS idx_trades_time ON trades(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_datasets_lookup ON datasets(provider,symbol,kind,timeframe);
 CREATE INDEX IF NOT EXISTS idx_fills_symbol ON imported_fills(symbol);
 CREATE INDEX IF NOT EXISTS idx_journal_time ON journal_entries(created_at DESC);
+CREATE TABLE IF NOT EXISTS quote_recordings (
+    id TEXT PRIMARY KEY,
+    symbols TEXT NOT NULL CHECK(json_valid(symbols)),
+    interval_seconds INTEGER NOT NULL,
+    started_ms INTEGER NOT NULL,
+    deadline_ms INTEGER NOT NULL,
+    heartbeat_ms INTEGER NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('RUNNING','STOPPED','COMPLETE','INTERRUPTED','FAILED')),
+    reason TEXT,
+    ended_ms INTEGER,
+    feed_id TEXT,
+    samples INTEGER NOT NULL DEFAULT 0,
+    unavailable INTEGER NOT NULL DEFAULT 0,
+    missed_polls INTEGER NOT NULL DEFAULT 0
+);
+CREATE UNIQUE INDEX IF NOT EXISTS quote_recording_owner ON quote_recordings(state) WHERE state='RUNNING';
+CREATE TABLE IF NOT EXISTS quote_samples (
+    recording_id TEXT NOT NULL REFERENCES quote_recordings(id),
+    sequence INTEGER NOT NULL CHECK(sequence > 0),
+    symbol TEXT NOT NULL,
+    received_utc_ms INTEGER NOT NULL,
+    broker_ms INTEGER,
+    market_utc_ms INTEGER,
+    bid REAL,
+    ask REAL,
+    quality TEXT NOT NULL CHECK(quality IN ('CURRENT','STALE','CLOCK_UNKNOWN','UNAVAILABLE')),
+    CHECK((quality='UNAVAILABLE' AND bid IS NULL AND ask IS NULL AND broker_ms IS NULL AND market_utc_ms IS NULL)
+       OR (quality!='UNAVAILABLE' AND bid IS NOT NULL AND ask IS NOT NULL AND bid>0 AND ask>=bid
+           AND broker_ms IS NOT NULL AND (market_utc_ms IS NULL)=(quality='CLOCK_UNKNOWN'))),
+    PRIMARY KEY(recording_id,sequence)
+) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS arrival_sessions (
     id TEXT PRIMARY KEY,
     provider TEXT NOT NULL,
@@ -390,7 +421,7 @@ CREATE TABLE IF NOT EXISTS arrival_partitions (
 '''
 
 IMMUTABLE_TABLES = ['strategy_plan_origins','ai_review_integrity','recorded_package_sources','statement_versions','statement_traces','statement_reports','month_replay_manifests','month_replay_steps','decision_review_steps','plan_paper_events','plan_versions', 'trade_events', 'ai_packages', 'ai_reviews', 'ai_review_originals', 'ai_review_decisions', 'imported_fills', 'journal_entries', 'smt_event_history', 'smt_source_corrections', 'smt_alerts', 'journal_signal_links', 'chart_drawing_versions', 'backtest_runs', 'replay_sessions', 'chart_snapshots', 'journal_entry_context']
-IMMUTABLE_TABLES += ["replay_confluence_receipts", "learning_attempts", "arrival_sessions", "arrival_observations", "arrival_receipts",
+IMMUTABLE_TABLES += ["quote_samples", "replay_confluence_receipts", "learning_attempts", "arrival_sessions", "arrival_observations", "arrival_receipts",
                      "arrival_publications", "arrival_manifests", "arrival_partitions", "historical_imports", "historical_bi5_sources", "recorded_strategy_checkpoints", "strategy_versions", "strategy_evaluations", "strategy_decisions", "strategy_midnight_runs"]
 
 

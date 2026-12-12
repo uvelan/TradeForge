@@ -1,0 +1,33 @@
+import {expect, test} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
+
+test('recording survives navigation and exports the same sampled quotes after stop',async ({page},info)=>{
+  const click=(name:string)=>page.getByRole('button',{name,exact:true}).click();
+  await page.goto('/');
+  await click('Data Library');
+  const recorder=page.locator('.quote-recorder');
+  await recorder.getByLabel('Quote symbols').fill('EURUSD, eurusd');
+  await expect(recorder.getByRole('button',{name:'Start recording'})).toBeDisabled();
+  await recorder.getByLabel('Quote symbols').fill('EURUSD, GBPUSD');
+  await click('Start recording');
+  const quotes=recorder.getByRole('table',{name:'Latest recorded quotes'});
+  await expect(quotes.getByText('1.0812')).toHaveCount(2);
+  await expect(quotes.getByText('1.0814')).toHaveCount(2);
+  await recorder.screenshot({path:info.outputPath('running.png')});
+  await click('Market Terminal');
+  await click('Data Library');
+  await expect(recorder.getByText('RUNNING',{exact:true})).toBeVisible();
+  await click('Stop recording');
+  await expect(recorder.getByText('STOPPED',{exact:true})).toBeVisible();
+  const href=await recorder.getByText('Download JSONL').getAttribute('href');
+  await page.reload();
+  await click('Data Library');
+  await expect(recorder.getByText('Download JSONL')).toHaveAttribute('href',href!);
+  const download=page.waitForEvent('download');
+  await recorder.getByText('Download JSONL').click();
+  const body=await readFile(await (await download).path(),'utf8');
+  const [header,...rows]=body.trim().split('\n').map(line=>JSON.parse(line));
+  expect(header.recording.samples).toBe(rows.length);
+  expect(rows.slice(0,2).map(r=>r.symbol)).toEqual(['EURUSD','GBPUSD']);
+  expect(rows.every((r,i)=>r.sequence===i+1 && r.bid===1.0812 && r.ask===1.0814)).toBe(true);
+});

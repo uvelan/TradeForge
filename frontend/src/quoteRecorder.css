@@ -1,0 +1,14 @@
+.quote-recorder .quote-fields,
+.quote-recorder .quote-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-block: 12px;
+}
+.quote-recorder .field { margin: 0; min-width: 0; flex: 1 1 150px; }
+.quote-recorder .field:first-child,
+.quote-recorder .quote-actions .field { flex: 3 1 270px; }
+.quote-recorder .field select { width: 100%; }
+.quote-recorder .table-scroll { overflow-x: auto; }
+.quote-recorder table { width: 100%; white-space: nowrap; font-variant-numeric: tabular-nums; }

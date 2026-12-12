@@ -15,6 +15,8 @@ npm --prefix frontend ci
 
 In another PowerShell window run `.\start-terminal.ps1`. Open <http://127.0.0.1:4180> for the research dashboard. To generate and persist a fixture, select **Data Library → Open fixed-point catalog → Generate EURUSD simulation**. Data lives under `storage` by default, with research data under `storage/research`. Set `TRADEFORGE_STORAGE` before starting the API to change that base. `TRADEFORGE_MT5_TERMINAL` selects an installed terminal for the fixed-point catalog.
 
+To sample live MT5 bid and ask prices, open **Data Library → Live quote recorder**. Choose the exact broker symbols, interval and duration, then select **Start recording**. The API continues recording when you navigate away. Stop and download a JSONL file from recording history. See [recording limits, clock quality and verification](docs/LIVE_QUOTE_RECORDING.md).
+
 The MT5 status probe uses the current terminal configuration. Synthetic candles are fixed fixtures and independently generated for each timeframe. Use them to exercise the application workflow.
 
 Select **Binance Spot** in the Market Terminal to chart BTC/USDT. The app requests completed history through the public REST API and subscribes to live chart updates in the browser. The source label reports the connection state. This feed is for chart viewing and requires no API key.
