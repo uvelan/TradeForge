@@ -111,6 +111,7 @@ const selections=[
   {name:'switch winter decoy '+action,kind:'winter',action,switching:true,decoy:true},
   {name:'switch summer '+action,kind:'summer',action,switching:true,decoy:true},
   {name:'reverse '+action,kind:'winter',action,switching:true,duka:true},
+  {name:'limited MT5 '+action,kind:'winter',action,limited:true},
   {name:'limited Dukascopy '+action,kind:'winter',action,duka:true,limited:true},
   {name:'full Dukascopy '+action,kind:'winter',action,duka:true},
  ]),
@@ -169,7 +170,7 @@ for(const example of selections)test('UTC range '+example.name,async({page})=>{
    await expect(barReplay).toBeDisabled();
    await range.getByLabel('From time (UTC)',{exact:true}).fill('10:20');
   }
-  if(limited){
+  if(limited&&duka){
    await range.getByText('Use recent archive').click();
    for(const field of await range.locator('input').all())await expect(field).toHaveValue('');
    await range.getByLabel('From UTC',{exact:true}).fill(day);

@@ -63,3 +63,9 @@ def test_slot_selection(client, monkeypatch, provider, offset, case, reverse):
         check(results())
         freeze(monkeypatch,CLOSE+60)
         assert [r.status_code for r in results()]==[409]*3
+        freeze(monkeypatch,CLOSE)
+        # An unrelated future feed must not consume identity or file budgets.
+        storage.write_partition(provider,"another-feed","EURUSD","candles","M1","BID",[second])
+        check(results())
+        freeze(monkeypatch,CLOSE+60)
+        assert [r.status_code for r in results()]==[409]*3

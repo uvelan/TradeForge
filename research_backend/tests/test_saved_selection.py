@@ -28,6 +28,8 @@ def test_selected_receipt(client, monkeypatch, role, change, status):
     lanes = []
     for side, symbol in [("primary","EURUSD"), ("comparison","GBPUSD")]:
         bars = candles()
+        if side != role:
+            bars = bars[:-1]
         if side == role:
             if "closed" in change:
                 for bar in bars:
@@ -82,3 +84,51 @@ def test_invalid_legacy_evidence(client, plan):
     assert not db.rows("SELECT * FROM decision_review_steps")
     assert len(db.rows("SELECT * FROM plan_versions"))==1
     assert db.one("SELECT metadata,png FROM chart_snapshots WHERE id=?",(sid,))==dict(metadata=raw,png=image)
+
+
+@pytest.mark.parametrize("count",[9,10])
+def test_delayed_selection_restart(client, plan, count):
+    import os
+    import subprocess
+    import sys
+
+    bars = candles()
+    bars[-1]["available_at"] = CLOSE+60
+    pin = storage.write_partition("DUKASCOPY",DUKA,"EURUSD","candles","M1","BID",bars)
+    lane = dict(role="primary",symbol="EURUSD",timeframe="M1",feed_id=DUKA,price_basis="BID",
+                partitions=[{k:pin[k] for k in ("id","sha256")}],bars=bars)
+    snapshot = client.post("/api/chart-snapshots", json=dict(symbol="EURUSD",source="DUKASCOPY_SAVED",
+        timeframe="M1",cutoff=CLOSE+60,lanes=[lane],png=base64.b64encode(png_bytes()).decode()))
+    assert snapshot.status_code==201
+    cutoff = CLOSE+60 if count==10 else CLOSE
+    saved = client.post("/api/trades",json=plan|dict(timeframe="M1",knowledge_cutoff_utc=iso(cutoff),
+                                                    snapshot_id=snapshot.json()["id"]))
+    assert saved.status_code==201
+    tid = saved.json()["id"]
+    if count==10:
+        assert client.post("/api/ai/exports/"+tid).status_code==201
+    assert client.post("/api/trades/"+tid+"/decline",json=dict(reason="Delayed selection fixture")).is_success
+    url = "/api/learning/reviews/"+tid+"/1"
+    review = client.get(url).json()
+    assert review["prompt"]["lanes"][0]["bars"]==bars[:count]
+    script = """
+import sys
+from pathlib import Path
+from fastapi.testclient import TestClient
+from research_backend.app import db, storage
+from research_backend.app.main import app
+db.DATABASE = Path(sys.argv[1])
+storage.MARKET_DIR = Path(sys.argv[2])
+with TestClient(app) as api:
+    response = api.get(sys.argv[3])
+    response.raise_for_status()
+    print(response.json()["prompt_hash"])
+"""
+    def reopen():
+        return subprocess.check_output([sys.executable,"-c",script,str(db.DATABASE),str(storage.MARKET_DIR),url],
+            env={**os.environ,"TRADEFORGE_DATA_DIR":str(db.DATABASE.parent)},text=True).strip().splitlines()[-1]
+    assert reopen()==review["prompt_hash"]
+    assert not db.rows("SELECT * FROM decision_review_steps")
+    assert client.post(url+"/assess",json=dict(prompt_hash=review["prompt_hash"],assessment="Reviewed")).status_code==200
+    assert reopen()==review["prompt_hash"]
+    assert len(db.rows("SELECT * FROM decision_review_steps"))==1
