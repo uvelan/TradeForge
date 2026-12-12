@@ -832,7 +832,7 @@ def replay_session(session_id:str):
     checkpoint=one("""SELECT c.position,c.bookmarks,s.view,s.candle_time FROM replay_checkpoints c
                    LEFT JOIN replay_selections s USING(session_id) WHERE c.session_id=?""",(session_id,))
     session = json.loads(row["payload"])
-    domain.validate_saved_receipts(session)
+    domain.validate_saved_replay(session)
     if checkpoint:
         selected = checkpoint.pop("view")
         time = checkpoint.pop("candle_time")

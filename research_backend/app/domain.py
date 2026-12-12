@@ -58,19 +58,23 @@ def resolve_snapshot(db, snapshot_id:str|None):
     return json.loads(row["metadata"]),row["png"],row["created_at"]
 
 
-def validate_saved_receipts(session):
+def validate_saved_replay(session):
+    from .chart_bar import archived_chart_bar
+    from .indicator_coverage import closed_candle_receipt
     from .market import FRAME_MIN
     settings = session["request"]
-    if settings.get("source") in ("MT5_SAVED", "DUKASCOPY_SAVED") and not (settings.get("window_bars") or settings.get("signal_reference")):
-        from .indicator_coverage import closed_candle_receipt
-        for pane in (session["market"], *session["views"].values()):
-            for bar in pane.get("candles", []):
-                try:
+    if settings.get("source") not in ("MT5_SAVED", "DUKASCOPY_SAVED") or settings.get("signal_reference"):
+        return
+    for pane in (session["market"], *session["views"].values()):
+        for bar in pane.get("candles", []):
+            try:
+                archived_chart_bar(bar)
+                if not settings.get("window_bars"):
                     closed_candle_receipt(bar, FRAME_MIN[pane["timeframe"]] * 60)
-                except ValueError as exc:
-                    raise HTTPException(409, str(exc)) from exc
-                if not bar.get("closed", True):
-                    raise HTTPException(409, "Saved replay contains an unclosed candle")
+                    if not bar.get("closed", True):
+                        raise ValueError("Saved replay contains an unclosed candle")
+            except ValueError as exc:
+                raise HTTPException(409, str(exc)) from exc
 
 
 def verified_decision_session(db, session_id):
@@ -78,7 +82,7 @@ def verified_decision_session(db, session_id):
     if row is None or hashlib.sha256(row["payload"].encode()).hexdigest() != session_id:
         raise HTTPException(409, "Decision replay unavailable or changed")
     session = json.loads(row["payload"])
-    validate_saved_receipts(session)
+    validate_saved_replay(session)
     return session
 
 
@@ -95,7 +99,7 @@ def quick_primary_selection(db, meta):
     market = session["market"]
     if market.get("replay_cutoffs") or "comparison" in session["views"]:
         return None
-    from .chart_snapshot_lanes import ChartBar
+    from .chart_bar import ChartBar
     from .indicator_coverage import closed_candle_receipt, replay_availability
     from .market import FRAME_MIN
     bars = market["candles"]

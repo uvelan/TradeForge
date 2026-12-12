@@ -6,6 +6,7 @@ from itertools import groupby
 import re
 
 from .mt5_session_clock import SESSION_ZONES, broker_wall_label, received_by, wall_label_utc
+from .chart_bar import archived_chart_bar
 from .indicator_coverage import candle_closed, closed_candle_receipt, replay_availability, same_archived_candle
 from .db import rows
 from .storage import iter_complete_partition, read_partition, read_partition_tail
@@ -135,6 +136,8 @@ def saved_range(provider: str, symbol: str, timeframe: str, start: int, end: int
                 available = replay_availability(bar, step)
                 if type(available) is not int:
                     raise ValueError("Invalid saved candle receipt timestamp")
+            # Validate every contributor before duplicate equality can hide a bad price.
+            archived_chart_bar(bar)
             if timestamp in records:
                 if not same_archived_candle(records[timestamp], bar):
                     raise ValueError("Conflicting candles in overlapping partitions")

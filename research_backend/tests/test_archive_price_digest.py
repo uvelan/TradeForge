@@ -11,7 +11,7 @@ from datetime import datetime
 
 import pytest
 
-from test_candle_overlap_integrity import PROVIDERS
+from test_candle_overlap_integrity import PROVIDERS, reads
 from test_saved_selection import DUKA, candles, freeze, legacy_partition
 from test_same_day_replay import CLOSE, URL, db, iso, png_bytes, storage
 
@@ -182,3 +182,75 @@ def test_mixed_comparison_preserves_both_pins_and_requires_both_files(client, pl
     assert client.get(url).status_code == 409
     assert len(db.rows("SELECT * FROM trades")) == 1
     assert not db.rows("SELECT * FROM decision_review_steps")
+
+
+@pytest.mark.parametrize("provider,feed,offset", PROVIDERS)
+@pytest.mark.parametrize("bad", [True, "1", None, 2**53+1, float("nan"), float("inf")])
+def test_invalid_price_cannot_enter_saved_chart_or_replay(client, monkeypatch, provider, feed, offset, bad):
+    freeze(monkeypatch, CLOSE+60)
+    row = candles(offset)[4] | dict(open=bad)
+    legacy_partition(provider, feed, "EURUSD", [row])
+    responses = reads(client, provider, CLOSE)
+    assert [r.status_code for r in responses] == [409, 409, 409]
+    assert not db.rows("SELECT * FROM replay_sessions")
+
+
+@pytest.mark.parametrize("provider,feed,offset", PROVIDERS)
+@pytest.mark.parametrize("bad_first", [True, False])
+def test_validate_price_before_discarding_equal_duplicate(client, monkeypatch, provider, feed, offset, bad_first):
+    freeze(monkeypatch, CLOSE+60)
+    rows = candles(offset)
+    rows[4].update(open=1., low=.5)
+    bad = rows[4] | dict(open=True)
+    # A wider file sorts first for both the ascending and descending archive readers.
+    if bad_first:
+        # Both extra rows lie outside the requested interval.
+        invalid = [bad | dict(time=t, available_at=t+60)
+                   for t in (CLOSE+offset-660, bad["time"], CLOSE+offset)]
+        valid = rows
+    else:
+        invalid, valid = [bad], rows
+    legacy_partition(provider, feed, "EURUSD", invalid)
+    storage.write_partition(provider, feed, "EURUSD", "candles", "M1", "BID", valid)
+    responses = reads(client, provider, CLOSE)
+    assert [r.status_code for r in responses] == [409, 409, 409]
+    assert not db.rows("SELECT * FROM replay_sessions")
+    # The bad duplicate is outside this shorter selection, even if its file overlaps.
+    earlier = reads(client, provider, CLOSE-360)
+    assert [r.status_code for r in earlier] == [200, 201, 201]
+    for response in earlier:
+        data = response.json()
+        assert [b["time"] for b in data.get("market", data)["candles"]] == [b["time"] for b in rows[:4]]
+
+
+@pytest.mark.parametrize("bad", [True, "1", 2**53+1])
+def test_uploaded_prices_must_not_coerce_to_pinned_price(client, bad):
+    price = float(bad)
+    row = dict(time=CLOSE-60, open=price, high=price+2, low=.5, close=1.)
+    pin = storage.write_partition("DUKASCOPY", DUKA, "EURUSD", "candles", "M1", "BID", [row])
+    result = capture(client, [lane(DUKA, [pin], [row | dict(open=bad)])])
+    assert result.status_code == 422
+    assert not db.rows("SELECT * FROM chart_snapshots")
+
+
+@pytest.mark.parametrize("native", [False, True])
+def test_legacy_replay_with_invalid_price_cannot_reopen(client, monkeypatch, native):
+    freeze(monkeypatch, CLOSE+60)
+    storage.write_partition("DUKASCOPY", DUKA, "EURUSD", "candles", "M1", "BID", candles())
+    request = dict(symbol="EURUSD", timeframe="M1", source="DUKASCOPY_SAVED",
+                   start=CLOSE-600, end=CLOSE, range_domain="UTC")
+    if native:
+        request["window_bars"] = 5000
+    original = client.post(URL, json=request)
+    assert original.status_code == 201, original.text
+    session_id = original.json()["id"]
+    session = json.loads(db.one("SELECT payload FROM replay_sessions WHERE id=?", (session_id,))["payload"])
+    session["market"]["candles"][-1]["close"] = True
+    encoded = json.dumps(session, sort_keys=True, separators=(",", ":"))
+    legacy_id = hashlib.sha256(encoded.encode()).hexdigest()
+    with db.transaction() as conn:
+        conn.execute("INSERT INTO replay_sessions VALUES(?,?,?,?,?,?)",
+                     (legacy_id, "EURUSD", "M1", "DUKASCOPY_SAVED", encoded, iso(CLOSE+60)))
+    assert client.get(URL+"/"+legacy_id).status_code == 409
+    assert db.one("SELECT payload FROM replay_sessions WHERE id=?", (legacy_id,))["payload"] == encoded
+    assert client.get(URL+"/"+session_id).status_code == 200

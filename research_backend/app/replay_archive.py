@@ -5,6 +5,7 @@ from io import SEEK_END
 
 from . import db, storage
 from .archive_provenance import require_market_partition
+from .chart_bar import archived_chart_bar
 from .indicator_coverage import closed_candle_receipt, replay_availability, same_archived_candle
 from .mt5_session_clock import SESSION_ZONES, broker_wall_label, received_by
 
@@ -152,6 +153,8 @@ def saved_replay_window(catalog, provider, symbol, timeframe, start, end, step, 
                     if timestamp >= end or (explicit and timestamp < start):
                         continue
                     available = closed_candle_receipt(bar, step)
+                    # Validate every contributor before duplicate equality can hide a bad price.
+                    archived_chart_bar(bar)
                     if timestamp in records:
                         if not same_archived_candle(records[timestamp], bar):
                             raise ValueError("Conflicting candles in overlapping replay partitions")

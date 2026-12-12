@@ -4,21 +4,14 @@ import json
 from typing import Literal
 
 from fastapi import HTTPException
-from pydantic import BaseModel, Field, FiniteFloat
+from pydantic import BaseModel, Field
 
+from .chart_bar import ChartBar, archived_chart_bar
 from .indicator_coverage import closed_candle_receipt, same_archived_candle
 from .indicator_engine import Partition
 from .market import FRAME_MIN
 from .replay_archive import MAX_FILES, MAX_ROWS, MAX_WINDOW
 from .storage import iter_complete_partition, read_partition
-
-
-class ChartBar(BaseModel):
-    time: int
-    open: FiniteFloat
-    high: FiniteFloat
-    low: FiniteFloat
-    close: FiniteFloat
 
 
 class ChartLane(BaseModel):
@@ -53,12 +46,9 @@ def selected_receipt(bar, timeframe, cutoff=None):
 def _chart_values(bar):
     """Project a pinned row exactly as ChartBar does when a snapshot is saved."""
     try:
-        values = ChartBar.model_validate(bar, strict=True).model_dump()
+        return archived_chart_bar(bar).model_dump()
     except ValueError as exc:
-        raise HTTPException(409, "Invalid archived chart values") from exc
-    if any(bar[key] != value for key, value in values.items()):
-        raise HTTPException(409, "Archived chart values lose precision")
-    return values
+        raise HTTPException(409, str(exc)) from exc
 
 
 def record_selected(selected, bar):
