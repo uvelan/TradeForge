@@ -365,6 +365,14 @@ CREATE TABLE IF NOT EXISTS tick_windows (
     empty_symbols TEXT NOT NULL CHECK(json_valid(empty_symbols)),
     PRIMARY KEY(recording_id,attempt)
 ) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS tick_window_audit (
+    recording_id TEXT NOT NULL, attempt INTEGER NOT NULL,
+    requested_until_ms INTEGER NOT NULL, subdivisions INTEGER NOT NULL,
+    returned_rows INTEGER NOT NULL, rejected_rows INTEGER NOT NULL,
+    late_count INTEGER NOT NULL, remaining_ms INTEGER NOT NULL,
+    PRIMARY KEY(recording_id,attempt),
+    FOREIGN KEY(recording_id,attempt) REFERENCES tick_windows(recording_id,attempt)
+) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS recorded_ticks (
     recording_id TEXT NOT NULL, sequence INTEGER NOT NULL, attempt INTEGER NOT NULL,
     symbol TEXT NOT NULL, market_utc_ms INTEGER NOT NULL, broker_ms INTEGER NOT NULL,
@@ -449,7 +457,7 @@ CREATE TABLE IF NOT EXISTS arrival_partitions (
 '''
 
 IMMUTABLE_TABLES = ['strategy_plan_origins','ai_review_integrity','recorded_package_sources','statement_versions','statement_traces','statement_reports','month_replay_manifests','month_replay_steps','decision_review_steps','plan_paper_events','plan_versions', 'trade_events', 'ai_packages', 'ai_reviews', 'ai_review_originals', 'ai_review_decisions', 'imported_fills', 'journal_entries', 'smt_event_history', 'smt_source_corrections', 'smt_alerts', 'journal_signal_links', 'chart_drawing_versions', 'backtest_runs', 'replay_sessions', 'chart_snapshots', 'journal_entry_context']
-IMMUTABLE_TABLES += ["tick_windows", "recorded_ticks", "quote_samples", "replay_confluence_receipts", "learning_attempts", "arrival_sessions", "arrival_observations", "arrival_receipts",
+IMMUTABLE_TABLES += ["tick_window_audit", "tick_windows", "recorded_ticks", "quote_samples", "replay_confluence_receipts", "learning_attempts", "arrival_sessions", "arrival_observations", "arrival_receipts",
                      "arrival_publications", "arrival_manifests", "arrival_partitions", "historical_imports", "historical_bi5_sources", "recorded_strategy_checkpoints", "strategy_versions", "strategy_evaluations", "strategy_decisions", "strategy_midnight_runs"]
 
 

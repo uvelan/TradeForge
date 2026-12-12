@@ -26,9 +26,11 @@ def unavailable(symbol):
                 broker_ms=None, market_utc_ms=None, bid=None, ask=None, quality="UNAVAILABLE")
 
 
-def _read_symbol(mt5, symbol, server, feed):
+def _read_symbol(mt5, symbol, server, feed, check):
+    check()
     if not mt5.symbol_select(symbol, True):
         return unavailable(symbol)
+    check()
     tick = mt5.symbol_info_tick(symbol)
     received = time_ns() // 1_000_000
     if any(type(getattr(tick, key, None)) not in (int, float) for key in ("bid", "ask")):
@@ -68,12 +70,17 @@ def terminal_feed():
         MT5_LOCK.release()
 
 
-def read_quotes(symbols):
+def read_quotes(symbols, *, check=lambda: None):
     with terminal_feed() as (mt5, server, feed):
         batch = []
         for symbol in symbols:
+            check()
+            if _feed(mt5)[0] != server:
+                raise FeedChanged
             try:
-                batch.append(_read_symbol(mt5, symbol, server, feed))
+                batch.append(_read_symbol(mt5, symbol, server, feed, check))
+            except TimeoutError:
+                raise
             except (RuntimeError, ValueError, TypeError, OverflowError, OSError):
                 batch.append(unavailable(symbol))
     return feed, batch

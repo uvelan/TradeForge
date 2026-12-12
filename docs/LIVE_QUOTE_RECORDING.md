@@ -25,6 +25,14 @@ A local clock jump, a changed server feed, a source timeout, or three consecutiv
 
 One recording can own a research database at a time. Each poll commits all symbols together. A stop targets one recording ID, and late writes cannot reopen stopped sessions. Normal API shutdown interrupts an active recording. After a crash, a session with no heartbeat for 45 seconds becomes interrupted. Start a new session to continue. Never infer continuous coverage through downtime. Each run is bounded. Storage across runs grows until the operator manages the research database.
 
+### Ownership, shutdown and timeouts
+
+The API persists lease expiry as `INTERRUPTED / LEASE_EXPIRED` under the same SQLite writer lock used for starts, stops and batch publication. A healthy status read uses a read snapshot. A reader observing expiry discards its snapshot and rechecks under the writer lock. If the writer stays busy for one second, retry HTTP 503. An active session returns HTTP 409 on download. The writer checks the prior heartbeat and cancellation after staging the batch. A lost lease rolls back all staged observations, window statistics and cursor changes. Once stopped, complete, interrupted or failed, the original recording stays final. Export streams up to 500 rows per page against the final count.
+
+Run a single local API instance for a terminal. Each native recorder request uses a fresh Python helper under the shared terminal lock. A 12-second monotonic budget covers lock acquisition (up to three seconds), startup, initialization, symbol reads and response handling. A busy terminal counts as unavailable. The helper checks database ownership and the deadline between symbols. Replies must match the run, request and mode and fit within 24 MiB. The API terminates only its helper on timeout or cancellation, waits up to two seconds for exit and blocks further native access if cleanup is still pending. The child also watches for a closed parent pipe. Windows virtual environments launch the underlying interpreter directly. The helper does not run the application server or close the desktop terminal.
+
+Process startup adds latency and may cost polls. The deadline assumes a responsive OS and local filesystem. A native library can allocate its source array before Python can check the row count. Other terminal clients outside this API do not share its lock. After a timeout, inspect the last committed cursor before choosing recovery.
+
 ## Tick history and recovery
 
 Select **Tick history** before starting. The recorder uses the existing MetaQuotes-Demo broker clock mapping. Unsupported servers and ambiguous daylight saving intervals fail closed. Verify broker behavior separately before relying on the timestamps. This release does not establish feed completeness, exchange arrival order or real-time execution quality.
@@ -40,6 +48,8 @@ Select **Tick history** before starting. The recorder uses the existing MetaQuot
 - The recorder requests up to 30 seconds of new history per read and rechecks up to two seconds of prior history. It commits all symbols, the window audit and the new cursor in one transaction. Rows arriving later than this overlap can be missed. Any changed or missing stored occurrence inside the overlap stops the run with `HISTORY_CHANGED`.
 - Within a recording, `symbol`, `market_utc_ms` and zero-based occurrence `ordinal` identify a tick. Equal prices and identical events at the same millisecond are retained. Each batch is sorted by market time with configured symbol order breaking ties. Sequence records append order. Late additions have `late=1` and can precede earlier rows in market time.
 - `received_utc_ms` records when the API obtained that symbol's history. Recovery does not reconstruct original arrival times. `broker_ms` preserves the raw label. Each row includes bid, ask, last, volume, real volume and flags. Tick JSONL uses `tradeforge.ticks.v1` and the header's `samples` counts stored ticks. Inspect the separate windows endpoint for the full request audit.
+- If a request exceeds 50,000 rows, the recorder halves the unread whole-second span while retaining the overlap and lower bound. It makes at most five reductions per window and continues from each accepted exclusive end toward the original target. Reductions do not count as outages. `SOURCE_CAPACITY` means even the first unread second with overlap and rounded boundaries exceeded capacity. `TICK_LIMIT` means the recording cannot store the next complete batch. Neither advances the cursor. A changed overlap remains a separate integrity failure.
+- For new windows, compare `from_ms` (including overlap), `cursor_ms` (first unread), `requested_until_ms` and effective `until_ms`. The audit records `subdivisions`, `rejected_rows` counted before abandoning oversized reads, `returned_rows` on the final attempt, `added`, `duplicates`, `late_count` and `remaining_ms` to the session target. Failed attempts keep the previous cursor. Older windows have null extension fields. The JSONL schemas are unchanged.
 - Five consecutive unavailable reads stop the session. A 12-second read timeout, changed feed, invalid history, clock error or capacity breach stops it immediately. Limits are 50,000 returned rows across all symbols per request including boundary rows, and 2,000,000 stored ticks per recording. A rejected batch contributes zero ticks.
 - The recording tables are independent of replay, order execution and strategy evidence. Stop both recording and recovery before rolling back. Retain the database if you need to reopen tick evidence after upgrading again.
 
@@ -69,6 +79,11 @@ The backend tests substitute controlled MT5 observations. The specialized browse
 $env:TRADEFORGE_STORAGE = Join-Path $env:TEMP ("tf-ticks-" + [guid]::NewGuid().ToString("N"))
 $env:TRADEFORGE_DATA_DIR = Join-Path $env:TRADEFORGE_STORAGE "research"
 $env:TRADEFORGE_E2E_PYTHON = (Get-Command python).Source
+$guard = Join-Path $env:TRADEFORGE_STORAGE "offline-only"
+New-Item -ItemType Directory -Path $guard -Force | Out-Null
+'import sys; sys.modules["MetaTrader5"] = None' | Set-Content "$guard/sitecustomize.py" -Encoding ascii
+$env:PYTHONPATH = "$guard;$PWD"
+python -m pytest -q research_backend/tests/test_recording_leases.py research_backend/tests/test_recorder_worker.py research_backend/tests/test_dense_recording.py
 python -m pytest -q research_backend/tests/test_tick_recording.py research_backend/tests/test_quote_recording.py
 python -m pytest -q -rs
 Set-Location frontend
@@ -86,4 +101,6 @@ Retain exit codes, logs, the two recorder screenshots and skip reasons. Verify t
 
 Keep this step out of offline verification. For a separately authorized Windows smoke test use an isolated data directory and a read-only demo terminal during active market hours. Record two symbols for one minute. Check quotes against the terminal, stop from a second tab, restart the API and compare the downloaded rows with the stored sample pages. Repeat with automatic stop. For Tick history, compare the same UTC range and both symbols with an independent terminal history read. Include millisecond occurrences, raw labels and flags. Verify recovery starts at the original cursor and preserves the original export hash. Record discrepancies and empty intervals explicitly. Do not place orders or use the operator's production database.
 
-Rollback by deploying the previous API and UI together after stopping the recorder. The additive tables can remain in the database. Preserve the database and its journal files together.
+## Rollback
+
+Download finalized evidence and shut down the local API. Back up the closed database before switching versions. The previous release lacks the publication and timeout protections, so keep recording disabled on that version. Roll back by deploying the previous API and UI together after stopping the recorder. The additive tables can remain in the database. Preserve the database and its journal files together.

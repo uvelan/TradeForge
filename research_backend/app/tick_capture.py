@@ -1,17 +1,17 @@
 """Transactional checkpoints, overlap reconciliation and bounded tick backfill."""
 import asyncio
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from time import time_ns
 
 from fastapi import HTTPException
 
-from . import db, tick_history
+from . import db, recording_worker, tick_history
 from .arrival_capture import CaptureClock
 from .recording_source import FeedChanged
+from .recording_lease import LEASE_MS, write_batch, expire, publish
 from .tick_history import OVERLAP_MS, WINDOW_MS, TickIntegrityError
 
-LEASE_MS = 45_000
 MAX_FAILURES = 5
 MAX_SESSION_TICKS = 2_000_000
 
@@ -71,6 +71,9 @@ class Window:
     attempt: int
     retry: bool
     catchup: bool
+    requested_end: int
+    subdivisions: int = 0
+    rejected_rows: int = 0
 
 
 def next_window(key, now):
@@ -86,7 +89,18 @@ def next_window(key, now):
         raise ValueError("CLOCK_DISCONTINUITY")
     end = min(target, cursor+WINDOW_MS)
     return Window(key, json.loads(row["symbols"]), row["feed_id"], max(row["from_ms"], cursor-OVERLAP_MS),
-                  cursor, end, row["attempts"]+1, bool(row["retries"]), end < target)
+                  cursor, end, row["attempts"]+1, bool(row["retries"]), end < target, end)
+
+
+def smaller(window, count):
+    # MT5 rounds both bounds out to seconds. Keep the entire reconciliation
+    # prefix, halving only the unread seconds. At most five splits for 31 s.
+    first = window.cursor // 1000
+    seconds = (window.end + 999) // 1000 - first
+    if seconds <= 1:
+        return None
+    return replace(window, end=(first + seconds//2)*1000, catchup=True,
+                   subdivisions=window.subdivisions+1, rejected_rows=window.rejected_rows+count)
 
 
 def _novel(conn, window, ticks):
@@ -94,6 +108,8 @@ def _novel(conn, window, ticks):
     for symbol in window.symbols:
         for row in conn.execute("""SELECT * FROM recorded_ticks WHERE recording_id=? AND symbol=?
                 AND market_utc_ms>=? AND market_utc_ms<?""", (window.key, symbol, window.start, window.cursor)):
+            if len(previous) >= tick_history.MAX_TICKS:
+                raise TickIntegrityError("HISTORY_CHANGED")
             previous[symbol, row["market_utc_ms"], row["ordinal"]] = tuple(row[k] for k in
                 ("broker_ms", "bid", "ask", "last", "volume", "volume_real", "flags"))
     new = []
@@ -110,7 +126,7 @@ def _novel(conn, window, ticks):
     return new
 
 
-def commit(window, feed, ticks, error=None):
+def commit(window, feed, ticks, error=None, *, cancelled=None):
     """Publish a whole multi-symbol read or record a failed attempt with no cursor movement."""
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
@@ -120,9 +136,9 @@ def commit(window, feed, ticks, error=None):
         if not row or row["attempts"]+1 != window.attempt or row["cursor_ms"] != window.cursor:
             return False
         if now-row["heartbeat_ms"] >= LEASE_MS:
-            conn.execute("""UPDATE quote_recordings SET state='INTERRUPTED', reason='LEASE_EXPIRED',
-                ended_ms=heartbeat_ms WHERE id=?""", (window.key,))
+            expire(conn, now)
             return False
+        conn.execute("SAVEPOINT publication")
         if not error and (not feed or row["feed_id"] and row["feed_id"] != feed):
             error = "FEED_CHANGED"
         new = []
@@ -147,7 +163,14 @@ def commit(window, feed, ticks, error=None):
              volume_real,flags,received_utc_ms,late) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             ((window.key,row["samples"]+i,window.attempt,*tick.identity,*tick.values,
               tick.received_utc_ms,int(tick.market_utc_ms < window.cursor)) for i,tick in enumerate(new,1)))
-        retries = row["retries"]+1 if error else 0
+        conn.execute("""INSERT INTO tick_window_audit
+            (recording_id,attempt,requested_until_ms,subdivisions,returned_rows,rejected_rows,late_count,remaining_ms)
+            VALUES(?,?,?,?,?,?,?,?)""",
+            (window.key,window.attempt,window.requested_end,window.subdivisions,
+             getattr(ticks, "returned", len(ticks)),window.rejected_rows,
+             sum(t.market_utc_ms < window.cursor for t in new),
+             row["until_ms"]-(window.cursor if error else window.end)))
+        retries = row["retries"]+1 if error=="SOURCE_UNAVAILABLE" else 0
         cursor = window.cursor if error else window.end
         conn.execute("""UPDATE tick_runs SET cursor_ms=?, attempts=?, retries=?, last_error=?,
                 recovered_windows=recovered_windows+?, duplicates=duplicates+?, empty_reads=empty_reads+?
@@ -158,10 +181,10 @@ def commit(window, feed, ticks, error=None):
             state = "FAILED"
         elif cursor == row["until_ms"]:
             state = "COMPLETE"
-        conn.execute("""UPDATE quote_recordings SET heartbeat_ms=?,feed_id=COALESCE(feed_id,?),
+        conn.execute("""UPDATE quote_recordings SET heartbeat_ms=max(heartbeat_ms,?),feed_id=COALESCE(feed_id,?),
                 samples=samples+?,state=?,reason=?,ended_ms=? WHERE id=?""", (now, None if error else feed,
                 len(new),state,error if state=="FAILED" else None,None if state=="RUNNING" else now,window.key))
-        return state == "RUNNING"
+        return publish(conn, row["heartbeat_ms"], now, time_ns() // 1_000_000, cancelled) and state == "RUNNING"
 
 
 async def run(key, interval):
@@ -177,8 +200,20 @@ async def run(key, interval):
             return
         feed, ticks, error = None, [], None
         try:
-            feed, ticks = await asyncio.wait_for(asyncio.to_thread(
-                tick_history.read_ticks, window.symbols, window.start, window.end, window.feed), timeout=12)
+            while True:
+                try:
+                    feed, ticks = await recording_worker.request(
+                        key, "ticks", window.symbols, window.start, window.end, window.feed)
+                    break
+                except tick_history.RequestLimit as exc:
+                    reduced = smaller(window, exc.count)
+                    if reduced is None:
+                        ticks = tick_history.TickBatch([], exc.count)
+                        error = "SOURCE_CAPACITY"
+                        break
+                    clock.sample()
+                    window = reduced
+                    await asyncio.sleep(0)
         except FeedChanged:
             error = "FEED_CHANGED"
         except TickIntegrityError as exc:
@@ -188,7 +223,7 @@ async def run(key, interval):
         except (OSError, RuntimeError):
             error = "SOURCE_UNAVAILABLE"
         after, _ = clock.sample()
-        if not await asyncio.to_thread(commit, window, feed, ticks, error):
+        if not await write_batch(commit, window, feed, ticks, error):
             return
         if error:
             await asyncio.sleep(min(interval, 2))

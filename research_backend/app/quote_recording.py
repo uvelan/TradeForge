@@ -10,8 +10,8 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
-from . import db, recording_source, tick_capture
-from .tick_capture import LEASE_MS
+from . import db, recording_source, recording_worker, tick_capture
+from .recording_lease import LEASE_MS, write_batch, expire as _expire, publish, snapshot
 from .arrival_capture import CaptureClock, CaptureConfig
 
 router = APIRouter(prefix="/api/market/recordings")
@@ -40,13 +40,6 @@ class RecordingConfig(BaseModel, extra="forbid", strict=True):
 
 def now_ms():
     return time_ns() // 1_000_000
-
-
-def _expire(conn, now):
-    # Never claim the time after a crash as observed coverage.
-    conn.execute("""UPDATE quote_recordings SET state='INTERRUPTED', reason='LEASE_EXPIRED',
-                    ended_ms=heartbeat_ms WHERE state='RUNNING' AND heartbeat_ms<=?""",
-                 (now - LEASE_MS,))
 
 
 def claim(config, parent=None):
@@ -86,7 +79,7 @@ def finish(key, state, reason=None):
         _finish(conn, key, state, reason, now)
 
 
-def append_batch(key, feed, batch, missed, exhausted):
+def append_batch(key, feed, batch, missed, exhausted, *, cancelled=None):
     """Fence late reads from a stopped, expired or replaced worker in the write transaction."""
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
@@ -106,16 +99,17 @@ def append_batch(key, feed, batch, missed, exhausted):
         missing = sum(item["quality"] == "UNAVAILABLE" for item in batch)
         if missing != len(batch) and not feed:
             raise ValueError("Missing quote identity")
+        conn.execute("SAVEPOINT publication")
         conn.executemany("""INSERT INTO quote_samples
              (recording_id,sequence,symbol,received_utc_ms,broker_ms,market_utc_ms,bid,ask,quality)
              VALUES(:key,:seq,:symbol,:received_utc_ms,:broker_ms,:market_utc_ms,:bid,:ask,:quality)""",
              (dict(item, key=key, seq=row["samples"] + i) for i, item in enumerate(batch, 1)))
-        conn.execute("""UPDATE quote_recordings SET heartbeat_ms=?, feed_id=COALESCE(feed_id,?),
+        conn.execute("""UPDATE quote_recordings SET heartbeat_ms=max(heartbeat_ms,?), feed_id=COALESCE(feed_id,?),
                         samples=samples+?, unavailable=unavailable+?, missed_polls=missed_polls+? WHERE id=?""",
                      (now, feed, len(batch), missing, missed, key))
         if exhausted:
             _finish(conn, key, "FAILED", "NO_QUOTES", now)
-        return not exhausted
+        return publish(conn, row['heartbeat_ms'], now, now_ms(), cancelled) and not exhausted
 
 
 class QuoteRecorder:
@@ -137,11 +131,11 @@ class QuoteRecorder:
         return key
 
     async def stop(self, key):
-        await asyncio.to_thread(finish, key, "STOPPED")
         task = self.tasks.get(key)
         if task:
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
+        await asyncio.to_thread(finish, key, "STOPPED")
 
     async def shutdown(self):
         self.closing = True
@@ -167,8 +161,7 @@ class QuoteRecorder:
                     await asyncio.to_thread(finish, key, "COMPLETE")
                     return
                 try:
-                    feed, batch = await asyncio.wait_for(
-                        asyncio.to_thread(recording_source.read_quotes, config.symbols), timeout=12)
+                    feed, batch = await recording_worker.request(key, "samples", config.symbols)
                 except recording_source.FeedChanged:
                     await asyncio.to_thread(finish, key, "FAILED", "FEED_CHANGED")
                     return
@@ -179,7 +172,7 @@ class QuoteRecorder:
                     batch = [recording_source.unavailable(symbol) for symbol in config.symbols]
                 clock.sample()
                 outages = outages + 1 if all(b["quality"] == "UNAVAILABLE" for b in batch) else 0
-                if not await asyncio.to_thread(append_batch, key, feed, batch, missed, outages >= MAX_OUTAGES):
+                if not await write_batch(append_batch, key, feed, batch, missed, outages >= MAX_OUTAGES):
                     return
                 due += config.interval_seconds
                 lag = loop.time() - due
@@ -197,14 +190,11 @@ class QuoteRecorder:
 def _summary(row):
     item = dict(row)
     item["symbols"] = json.loads(item["symbols"])
-    if item["state"] == "RUNNING" and item["heartbeat_ms"] <= now_ms() - LEASE_MS:
-        item.update(state="INTERRUPTED", reason="LEASE_EXPIRED", ended_ms=item["heartbeat_ms"])
     return item
 
 
 def detail(key):
-    with db.transaction() as conn:
-        conn.execute("BEGIN")
+    with snapshot(now_ms) as conn:
         row = conn.execute("SELECT * FROM quote_recordings WHERE id=?", (key,)).fetchone()
         if row is None:
             raise HTTPException(404, "Unknown recording")
@@ -225,11 +215,12 @@ async def start_recording(config: RecordingConfig, request: Request):
 @router.get("")
 def recordings(before: int | None = Query(None, ge=1, le=2**63-1)):
     clause = "WHERE rowid<?" if before else ""
-    rows = db.rows(f"""SELECT rowid AS cursor,*,
+    with snapshot(now_ms) as conn:
+        rows = conn.execute(f"""SELECT rowid AS cursor,*,
                    CASE WHEN EXISTS(SELECT 1 FROM tick_runs WHERE recording_id=quote_recordings.id)
                         THEN 'TICKS' ELSE 'SAMPLES' END AS mode
                    FROM quote_recordings {clause} ORDER BY rowid DESC LIMIT 21""",
-                   (before,) if before else ())
+                   (before,) if before else ()).fetchall()
     return dict(items=[_summary(row) for row in rows[:20]], next_cursor=rows[19]["cursor"] if len(rows)>20 else None)
 
 
@@ -279,7 +270,8 @@ def tick_history(request: Request, key: str, after: int = Query(0, ge=0, le=2**6
         raise HTTPException(409, "This recording contains sampled quotes")
     if request.url.path.endswith("/windows"):
         through = info["ticks"]["attempts"]
-        page = db.rows("""SELECT * FROM tick_windows WHERE recording_id=? AND attempt>? AND attempt<=?
+        page = db.rows("""SELECT * FROM tick_windows LEFT JOIN tick_window_audit
+                          USING(recording_id,attempt) WHERE recording_id=? AND attempt>? AND attempt<=?
                           ORDER BY attempt LIMIT ?""", (key, after, through, limit))
         for row in page:
             row["empty_symbols"] = json.loads(row["empty_symbols"])

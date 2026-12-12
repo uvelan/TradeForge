@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {api} from './api';
 import {Badge, Card, Notice, SectionTitle} from './components';
 import {Input, SelectControl} from './FormControls';
@@ -31,7 +31,8 @@ const reasons:Record<string,string> = {
   TICK_CLOCK_MISMATCH:'The broker timestamps do not match the requested interval.',
   INVALID_TICK:'An invalid tick was returned. The affected interval was not saved.',
   UNORDERED_TICKS:'The terminal returned ticks out of order.',
-  TICK_LIMIT:'The tick recording limit was reached.',
+  TICK_LIMIT:'Recording storage limit reached. No part of the rejected window was saved.',
+  SOURCE_CAPACITY:'Request capacity exhausted at the smallest whole-second window including overlap. The cursor did not advance.',
   HISTORY_CHANGED:'Previously recorded ticks changed or disappeared. Existing evidence is preserved.',
   SOURCE_UNAVAILABLE:'Tick history is unavailable. Check the connection and exact broker symbols.',
   NO_QUOTES:'No quotes for three polls. Check the MT5 terminal, connection and symbol spelling.',
@@ -57,46 +58,62 @@ export function QuoteRecorder() {
   const [older,setOlder] = useState<Run[]>([]);
   const [cursor,setCursor] = useState<number|null>(null);
   const [loadingMore,setLoadingMore] = useState(false);
+  const generation = useRef(0);
   const names = symbols.split(',').map(s=>s.trim());
   const valid = names.length<=8 && names.every(s=>/^[A-Za-z0-9][A-Za-z0-9._#+-]{0,31}$/.test(s))
     && new Set(names.map(s=>s.toLowerCase())).size===names.length;
   const running = run?.state==='RUNNING';
   const ticks = run?.ticks;
+  const selecting = !!selected && !run;
+  const remaining = ticks ? Math.max(0, (run?.recover_until_ms ?? ticks.until_ms)-ticks.cursor_ms) : 0;
+  const status = running && ticks?.retries ? 'RETRYING' : running && ticks?.parent_id ? 'RECOVERING' : run?.state;
   const tickMode = running ? !!ticks : mode==='TICKS';
 
   useEffect(()=>{
     if(busy)return;
-    let active=true;
+    const current=++generation.current;
+    const active=()=>generation.current===current;
     let timer:number;
     async function refresh(){
       let delay=5000;
       try {
         const page=await api.get<History>(root);
-        if(!active)return;
+        if(!active())return;
         const owner=page.items.find(item=>item.state==='RUNNING');
         const key=owner?.id || selected || page.items[0]?.id;
         const detail=key ? await api.get<Detail>(root+'/'+key) : undefined;
-        if(!active)return;
+        if(!active())return;
         setHistory(page);
         setRun(detail);
         setOffline(false);
         if(detail?.state==='RUNNING')delay=1000;
-      } catch {if(active)setOffline(true);}
-      if(active)timer=window.setTimeout(refresh,delay);
+      } catch {if(active())setOffline(true);}
+      if(active())timer=window.setTimeout(refresh,delay);
     }
     void refresh();
-    return ()=>{active=false;window.clearTimeout(timer);};
+    return ()=>{generation.current++;window.clearTimeout(timer);};
   },[selected,busy]);
 
-  async function change(recover=false){
+  function selectRecording(id:string){
+    if(id===run?.id)return;
+    generation.current++;
+    setSelected(id);
+    setRun(undefined);
+    setError('');
+  }
+
+  async function change(action:'start'|'stop'|'recover'){
+    if(busy||selecting||loadingMore)return;
+    if(action==='start' ? running : !run)return;
+    if(action==='stop' && !running)return;
+    if(action==='recover' && (running||!run?.recover_until_ms))return;
+    generation.current++;
     setBusy(true);
     setError('');
     try {
-      const result=recover && run
-        ? await api.post<Detail>(root+'/'+run.id+'/recover',{})
-        : running
-        ? await api.post<Detail>(root+'/'+run.id+'/stop',{})
-        : await api.post<Detail>(root,{mode,symbols:names,interval_seconds:seconds,minutes:Number(minutes)});
+      const result=action==='start'
+        ? await api.post<Detail>(root,{mode,symbols:names,interval_seconds:seconds,minutes:Number(minutes)})
+        : await api.post<Detail>(root+'/'+run!.id+'/'+action,{});
       setSelected(result.id);
       setRun(result);
       setOlder([]);
@@ -120,7 +137,7 @@ export function QuoteRecorder() {
 
   return <Card className="quote-recorder">
     <SectionTitle eyebrow="Read-only MT5" title="Live quote recorder" action={
-      <Badge tone={offline||run?.reason?'amber':running?'green':'neutral'}>{offline?'OFFLINE':run?.state??'IDLE'}</Badge>}/>
+      <Badge tone={offline||run?.reason?'amber':running?'green':'neutral'}>{offline?'OFFLINE':selecting?'LOADING':status??'IDLE'}</Badge>}/>
     <p>{tickMode?'Read MT5 tick history between polls. Requires a verified server clock. A successful read cannot prove the broker supplied every tick.':
       'Sample bid and ask while the API runs. Polls can repeat a price or miss ticks.'} For research only.</p>
     {!running && <div className="quote-fields">
@@ -136,17 +153,17 @@ export function QuoteRecorder() {
         onChange={e=>setMinutes(e.target.value)}/></label>
     </div>}
     <div className="quote-actions">
-      <button className="btn btn-primary" disabled={busy||loadingMore||(!running&&(!history||offline||!valid||
-        !Number.isInteger(Number(minutes))||Number(minutes)<1||Number(minutes)>480))} onClick={()=>void change()}>
+      <button key={running?run.id:"start"} className="btn btn-primary" disabled={busy||selecting||loadingMore||(!running&&(!history||offline||!valid||
+        !Number.isInteger(Number(minutes))||Number(minutes)<1||Number(minutes)>480))} onClick={()=>void change(running?'stop':'start')}>
         {running?'Stop recording':'Start recording'}</button>
       {!running && choices.size>0 && <label className="field">Recording history (UTC)
-        <SelectControl disabled={busy} value={run?.id??''} onChange={e=>setSelected(e.target.value)}>
+        <SelectControl disabled={busy} value={run?.id??selected} onChange={e=>selectRecording(e.target.value)}>
           {[...choices.values()].sort((a,b)=>b.started_ms-a.started_ms).map(item=>
             <option key={item.id} value={item.id}>{item.mode==='TICKS'?'Ticks':'Samples'} · {utc(item.started_ms)} · {item.symbols.join(', ')} · {item.id.slice(0,6)}</option>)}
         </SelectControl></label>}
       {!running && next && <button className="btn btn-secondary" disabled={loadingMore||busy} onClick={()=>void more()}>Older recordings</button>}
       {run?.recover_until_ms&&!running&&<button className="btn btn-secondary" disabled={busy||offline||loadingMore}
-        onClick={()=>void change(true)}>Recover unread interval</button>}
+        onClick={()=>void change('recover')}>Recover unread interval</button>}
       {run&&!running&&<a className="btn btn-secondary" download href={'/research/api'+root+'/'+run.id+'/download'}>Download JSONL</a>}
     </div>
     {offline&&<Notice>Recorder status unavailable. Displayed values may be out of date.</Notice>}
@@ -159,9 +176,15 @@ export function QuoteRecorder() {
           {' · '}{ticks.empty_reads} empty symbol reads{run.feed_id?' · '+run.feed_id:''}</p>
         <p>Read interval (UTC) · {millis(ticks.from_ms)} to {millis(ticks.cursor_ms)} (exclusive)
           {ticks.parent_id?' · Recovery of '+ticks.parent_id.slice(0,8):''}</p>
-        {run.recovered_by&&<p>Linked recovery · {run.recovered_by.slice(0,8)}</p>}
-        {run.recover_until_ms&&<p>Unread until {millis(run.recover_until_ms)} UTC. Recovery creates a separate recording on the same feed.</p>}
-        {running&&ticks.last_error&&<Notice>History unavailable. Retrying from the last saved interval ({ticks.retries}/5).</Notice>}
+        {running&&<p>Committed UTC cursor · {millis(ticks.cursor_ms)} · {remaining} ms to target
+          {ticks.parent_id?' · '+Math.floor(100*(ticks.cursor_ms-ticks.from_ms)/(ticks.until_ms-ticks.from_ms))+'% recovered':''}</p>}
+        {!running&&<p>Tick history reflects returned events. Broker coverage is unverified.</p>}
+        {!running&&ticks.parent_id&&<button className="btn btn-secondary" disabled={busy}
+          onClick={()=>selectRecording(ticks.parent_id!)}>Open original recording</button>}
+        {run.recovered_by&&<button className="btn btn-secondary" disabled={busy}
+          onClick={()=>selectRecording(run.recovered_by!)}>Linked recovery · {run.recovered_by.slice(0,8)}</button>}
+        {run.recover_until_ms&&<p>Unread interval · {millis(ticks.cursor_ms)} to {millis(run.recover_until_ms)} UTC ({remaining} ms). Recovery creates a separate recording on the same feed.</p>}
+        {running&&ticks.last_error&&<Notice>Source unavailable. Retrying from the last saved interval ({ticks.retries}/5).</Notice>}
         {ticks.empty_reads>0&&<Notice>Some intervals returned no new ticks. Coverage is unverified.</Notice>}
       </> : <p>{run.samples} observations · {run.unavailable} unavailable · {run.missed_polls} missed polls
         {run.feed_id?' · '+run.feed_id:''}</p>}
