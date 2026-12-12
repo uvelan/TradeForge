@@ -3,7 +3,7 @@ import type {Candle,Timeframe} from './types';
 type Pin={id:string;sha256:string};
 type Feed={feed_id?:string;price_basis:string;partitions?:Pin[];dataset_id?:string;sha256?:string};
 export function dukascopyBid(feed?:Pick<Feed,'feed_id'|'price_basis'>){
-  return feed?.price_basis==='BID'&&['dukascopy-bi5-v2','dukascopy-web-m1-v1'].includes(feed.feed_id??'');
+  return feed?.price_basis==='BID'&&Boolean(feed.feed_id);
 }
 
 export function snapshotLane(role:'primary'|'comparison',symbol:string,timeframe:Timeframe,feed:Feed|undefined,candles:Candle[]){
