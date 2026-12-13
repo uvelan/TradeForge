@@ -1,0 +1,34 @@
+# Forward testing with paper accounts
+
+Open **Market Terminal → Paper trading → Forward testing**. This desk reads the local tick recorder's committed windows. It never starts a feed or connects to a broker, submits broker orders, reads account credentials or changes a terminal account. A forward account is a simulation. The separate Data Library recorder needs an available MT5 source to record real observations. Use the offline fixtures for verification.
+
+## Operator workflow
+
+1. Select **New account**. An empty desk already displays the form. Select an original Tick history recording with EURUSD, GBPUSD or both. Sampled quotes, backfill children and other instruments are excluded.
+2. For a historical baseline, select **Backtest** and a completed recording. Choose one to four ready schema 2 MT5 saved BID strategies with the default weekly calendar and zero modeled delay. **Save and select MT5 example** creates an editable M1 gap retest version. Strategies need fixed protection, valid reward multiples and sufficient warm-up. Use zero strategy-level modeled costs. The account applies the executable spread, slippage and commission.
+3. For ongoing observation, select **Forward** and a running recording that has published current prices. One forward account can attach to a recording. Start after the first complete poll with at least 30 seconds remaining plus strategy warm-up. Leave strategies empty for manual entry. Verify capital, risk limits and all cost assumptions before starting. All accounts are independent USD simulations.
+4. Optionally select an earlier completed backtest with at least one closed trade. Feed, ordered symbols, strategy versions and account settings must match. The historical window must finish before forward observation starts. The comparison uses a fixed snapshot of that account's ledger hash and metrics.
+5. Use **New paper order → Preview risk** to estimate quantities, margin and levels. Submit a market, limit or stop order. Preview values can change. Sizing runs again on submission and fill. Review active orders, cancel, reduce or request closure. Any operator action marks the run as managed and disables automatic drift alerts.
+6. **Pause entries** cancels outstanding orders and suppresses new entries while quotes and protective exits continue. Resume requires a synchronized feed. **Emergency stop** permanently disables new orders, cancels pending entries and seeks liquidation on subsequent valid quotes. The recorder remains independent.
+7. The desk shows bid/ask, processing progress, fill history, equity, exposure, fees, daily loss, drawdown and the last 100 closed-trade changes in cumulative net. **Reconcile ledger** reads the original committed windows and recomputes every checkpoint. The receipt applies to the indicated revision. A busy account can subsequently advance.
+8. Check **Forex Lab → Inbox and health** for local entry, close, rejection, halt, drift and terminal notices. Forward and backtest ledgers remain separate from historical BI5 accounts and the normal journal.
+
+## Execution policy and limitations
+
+- The forward decision clock starts at the attached recorder cursor. Backtests start after the first full poll containing all instruments. The last on-time quote for each instrument seeds the account. The seed is never traded. Overlap additions marked late are counted and excluded. Window bounds are half-open. Decision features use completed BID candles in UTC. Strict arrival attestation is unavailable.
+- Automated intent cannot fill on its observation batch. A subsequent tick must be strictly later than the recorded submission and, for forward automation, publication fence. Processing or restart delay may therefore change results relative to a backtest. Simulated fills use the [paper account rules](PAPER_PORTFOLIOS.md), including adverse slippage and protective checks. Missing ticks, financing, market impact, partial liquidity and actual execution latency remain limitations.
+- Entry stops 30 seconds before the recording deadline. Each position seeks a closing quote during that final interval. A feed error or a quote gap over 30 seconds disarms the account. A missing final executable quote leaves **UNPRICED** exposure visible. No exit price or realized result is invented. Early stops without open exposure can end **INTERRUPTED**. Start a fresh recording for another forward account.
+- Worker checkpoints use an immutable source binding, append-only steps and events, revision-checked atomic writes and idempotent operator commands. Live and historical workers run separately. Recovery resumes from the last committed checkpoint if the original recorder is still valid. A stopped recorder cannot silently switch to a different feed. An integrity error blocks publication. Retain the original database and follow the [backup and restore procedure](FOREX_LAB.md#backup-recovery-and-rollback) with both services stopped.
+- Drift compares mean net USD per closed trade. An alert fires when the forward mean moves below the baseline with at least 30 closed trades on each side and no manual intervention. This is a descriptive threshold chosen for this version. It cannot establish statistical significance or predict profitability. Durations and market regimes may differ.
+- The selector lists the latest 100 eligible source recordings and up to 100 catalog versions. Account history is paginated. The desk updates while the API runs. Host-level scheduling, broker routing and automatic reconnection are outside this feature.
+
+## Windows Codex verification
+
+Use the exact draft PR head in a clean detached worktree with full history. Confirm the PR head remotely before and after. Verify the base is an ancestor. Follow [local verification](LOCAL_VERIFICATION.md) for the locked Python and npm environments, pinned browser and all three approved read-only inputs. Use fresh disposable storage with MT5 disabled. Run one consolidated cycle.
+
+```powershell
+python scripts/verify_changes.py --base eeb91c81d307382747b6a4f0c45aeb1c7144c182 --full --jobs 2
+if ($LASTEXITCODE -ne 0) { throw 'Inspect the verification report' }
+```
+
+Inspect the XML for test_forward.py and the recording browser results for forward-desk.spec.ts. Check the controlled 50,000-unit entry, emergency exit, $9,990 balance, ledger verification, reload and 320-pixel layout. Confirm the independent process recovery, late tick exclusion, rollback, worker races, risk checks, historical and forward strategy match, and rejection of incompatible baselines. Check all Forex Lab, portfolio, recording and saved replay regressions. Keep the report, logs, XML, version details, source inventories, cleanup checks and any first-attempt failure artifacts. Report PASS, FAIL or BLOCKED. Do not edit code, merge, connect to a terminal, inspect GitHub Actions or increase timeouts.

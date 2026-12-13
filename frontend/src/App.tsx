@@ -41,7 +41,7 @@ import {ArchiveSmtWatch} from './ArchiveSmtWatch';
 import {ArrivalPanel} from './ArrivalPanel';
 import {QuoteRecorder} from './QuoteRecorder';
 import {ForexLab, DesktopAlerts} from './ForexLab';
-import {PaperPortfolio} from './PaperPortfolio';
+import {PaperWorkspace} from './ForwardDesk';
 import {RecordingHub} from './RecordingHub';
 import {replayAvailability,replayTime} from './replayClock';
 import {ReplayControls, visibleAt} from './ReplayControls';
@@ -212,7 +212,7 @@ function App(){
               {midnight?<MidnightReplay onClose={()=>{const url=new URL(location.href);for(const k of ['midnight','at','case','tf','run','strategy','version','strategy_run'])url.searchParams.delete(k);history.replaceState(null,'',url);setMidnight(false);}}/>:<><button className="small-tool" onClick={()=>setMidnight(true)}>Midnight FVG playbook</button><Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/></>}
             </ChartTabPanel>
             {terminalTab==='lab'&&<ForexLab paper={()=>setTerminalTab('paper')}/>}
-            {terminalTab==='paper'&&<PaperPortfolio/>}
+            {terminalTab==='paper'&&<PaperWorkspace/>}
             {terminalTab==='recordings'&&<RecordingHub selected={recording} select={setRecording} library={()=>go('data')}/>}
             {terminalTab==='evidence'&&(
               <EvidenceSmtMatrix

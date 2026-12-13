@@ -161,7 +161,7 @@ def instructions(model):
     }
 
 
-def bind(conn, config):
+def bind(conn, config, *, instrument_source="DUKASCOPY_SAVED"):
     versions = []
     for key in config.versions:
         row = conn.execute(
@@ -172,7 +172,7 @@ def bind(conn, config):
         if not row:
             raise ValueError("Unknown or archived strategy")
         row = dict(row, definition=json.loads(row["definition"]))
-        model = validate(row, instrument_source="DUKASCOPY_SAVED")
+        model = validate(row, instrument_source=instrument_source)
         if model.instruments.calendar.model_dump() != MarketSchedule(kind="forex_weekly").model_dump():
             raise ValueError("Use the default forex weekly calendar")
         lanes = requirements(model, False)
@@ -221,7 +221,7 @@ def add_bar(bar, quote):
     )
 
 
-def signals(state, versions, stamp):
+def signals(state, versions, stamp, *, recording=None):
     from .strategy_definitions import StrategyDefinitionV2
 
     minutes = {k: {int(t): bar for t, bar in v.items()} for k, v in state["minutes"].items()}
@@ -239,6 +239,8 @@ def signals(state, versions, stamp):
             "policy": VERSION,
             "until_ms": state["end_ms"],
         }
+        if recording is not None:
+            rec.update(recording)
         trace = evaluate(
             model,
             rec,
@@ -248,7 +250,7 @@ def signals(state, versions, stamp):
             stamp // 1000,
             deadline(),
             state["strategies"][key],
-            bi5=True,
+            bi5=recording is None,
         )
         if trace["terminal"]:
             state["strategies"][key] = stamp // 1000

@@ -5,13 +5,13 @@ import { Card, Notice, SectionTitle } from './components';
 import './paperPortfolio.css';
 
 const root = '/paper/portfolios';
-const usd = (v: number) => (v / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-const price = (p: number) => (p / 100000).toFixed(5);
+export const usd = (v: number) => (v / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+export const price = (p: number) => (p / 100000).toFixed(5);
 const stamp = (t: number) => new Date(t).toISOString().slice(0, -1);
-const utc = (t: number) => stamp(t).replace('T', ' ') + ' UTC';
+export const utc = (t: number) => stamp(t).replace('T', ' ') + ' UTC';
 const id = () => crypto.randomUUID();
 type Source = { symbol: string; first_ms: number; last_ms: number };
-type Version = { name: string; version_id: string; version: number; status: string; schema_version: number };
+export type Version = { name: string; version_id: string; version: number; status: string; schema_version: number };
 type Session = { cursor: number; id: string; name: string; status: string; created_at: string };
 type Quote = { ms: number; bid: number; ask: number };
 type Sizing = {
@@ -31,7 +31,7 @@ type Pending = {
   expires: number;
   preview: Sizing;
 };
-type Snapshot = {
+export type Snapshot = {
   revision: number;
   chain: string;
   error?: string;
@@ -66,7 +66,7 @@ type Snapshot = {
     notional: number;
   };
 };
-type Event = {
+export type Event = {
   seq: number;
   ms: number;
   kind: string;
@@ -80,9 +80,9 @@ type Event = {
   net?: number;
   journal_id?: string;
 };
-type Audit = { chain: string; revision: number; fills: number; events: number; cash: number };
+export type Audit = { chain: string; revision: number; fills: number; events: number; cash: number };
 
-const riskLabels = {
+export const riskLabels = {
   capital_cents: 'Starting USD',
   trade_bps: 'Per trade %',
   portfolio_bps: 'Portfolio %',
@@ -93,7 +93,7 @@ const riskLabels = {
   slippage_points: 'Slippage (points)',
   fee_cents_per_lot: 'USD fee / lot / side',
 };
-const defaults = {
+export const defaults = {
   capital_cents: '10000',
   trade_bps: '0.5',
   portfolio_bps: '1.5',
@@ -104,13 +104,13 @@ const defaults = {
   slippage_points: '0',
   fee_cents_per_lot: '0',
 };
-function units(raw: string, multiplier = 1) {
+export function units(raw: string, multiplier = 1) {
   const n = Number(raw) * multiplier;
   if (!raw.trim() || !Number.isSafeInteger(Math.round(n)) || Math.abs(n - Math.round(n)) > 0.000001)
     throw Error('Enter all values at the supported precision.');
   return Math.round(n);
 }
-function fields(
+export function fields(
   labels: Record<string, string>,
   values: Record<string, string>,
   change: (name: string, value: string) => void,
@@ -121,6 +121,12 @@ function fields(
       <input type="number" min="0" step="any" value={values[k]} onChange={(e) => change(k, e.target.value)} />
     </label>
   ));
+}
+
+export function encodeLimits(risk: Record<string, string>) {
+  return Object.fromEntries(
+    Object.entries(risk).map(([k, v]) => [k, units(v, k === 'leverage' || k.endsWith('_points') ? 1 : 100)]),
+  );
 }
 
 function Create({ open }: { open: (key: string) => void }) {
@@ -153,12 +159,7 @@ function Create({ open }: { open: (key: string) => void }) {
         refresh((n) => n + 1);
         return;
       }
-      const limits = Object.fromEntries(
-        Object.entries(risk).map(([k, v]) => [
-          k,
-          units(v, k === 'leverage' || k.endsWith('_points') ? 1 : 100),
-        ]),
-      );
+      const limits = encodeLimits(risk);
       const body = {
         name,
         symbols: pair.split(','),
@@ -285,7 +286,7 @@ const orderLabels = {
   partial_bps: 'Reduce by %',
   time_seconds: 'Time exit (s)',
 };
-function Ticket({ url, snap, act }: { url: string; snap: Snapshot; act: Action }) {
+export function Ticket({ url, snap, act }: { url: string; snap: {revision:number;state:Pick<Snapshot["state"],"quotes">}; act: Action }) {
   const symbols = Object.keys(snap.state.quotes);
   const [symbol, pick] = useState(symbols[0]);
   const [side, direction] = useState('BUY');
@@ -451,7 +452,7 @@ function Ledger({ url, revision }: { url: string; revision: number }) {
   );
 }
 
-function Holding({ p, act, paused }: { p: Position; act: Action; paused: boolean }) {
+export function Holding({ p, act, paused }: { p: Position; act: Action; paused: boolean }) {
   const [qty, set] = useState('1000');
   return (
     <div className="pf-box">

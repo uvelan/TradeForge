@@ -357,6 +357,25 @@ CREATE TABLE IF NOT EXISTS tick_runs (
     empty_reads INTEGER NOT NULL DEFAULT 0, last_error TEXT,
     CHECK(from_ms<until_ms AND cursor_ms BETWEEN from_ms AND until_ms)
 );
+CREATE TABLE IF NOT EXISTS forward_runs (
+    id TEXT PRIMARY KEY, request_id TEXT UNIQUE NOT NULL, recording TEXT NOT NULL REFERENCES tick_runs(recording_id),
+    mode TEXT NOT NULL, spec TEXT NOT NULL, root TEXT NOT NULL, created TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS forward_once ON forward_runs(recording) WHERE mode='FORWARD';
+CREATE TABLE IF NOT EXISTS forward_heads (
+    run TEXT PRIMARY KEY REFERENCES forward_runs(id), revision INTEGER NOT NULL, status TEXT NOT NULL,
+    state TEXT NOT NULL, digest TEXT NOT NULL, chain TEXT NOT NULL, updated INTEGER NOT NULL, error TEXT
+);
+CREATE INDEX IF NOT EXISTS forward_active ON forward_heads(status,updated);
+CREATE TABLE IF NOT EXISTS forward_steps (
+    run TEXT NOT NULL REFERENCES forward_runs(id), revision INTEGER NOT NULL,
+    request_id TEXT, instruction TEXT NOT NULL, source_hash TEXT NOT NULL, digest TEXT NOT NULL,
+    chain TEXT NOT NULL, PRIMARY KEY(run,revision), UNIQUE(run,request_id)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS forward_events (
+    run TEXT NOT NULL, seq INTEGER NOT NULL, revision INTEGER NOT NULL, payload TEXT NOT NULL,
+    PRIMARY KEY(run,seq), FOREIGN KEY(run,revision) REFERENCES forward_steps(run,revision)
+) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS paper_sessions (
     id TEXT PRIMARY KEY, command_id TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL,
     config TEXT NOT NULL, manifest TEXT NOT NULL, versions TEXT NOT NULL, root TEXT NOT NULL
@@ -626,6 +645,7 @@ CREATE TRIGGER IF NOT EXISTS notify_recording_event AFTER INSERT ON recording_al
 '''
 
 IMMUTABLE_TABLES = ['strategy_plan_origins','ai_review_integrity','recorded_package_sources','statement_versions','statement_traces','statement_reports','month_replay_manifests','month_replay_steps','decision_review_steps','plan_paper_events','plan_versions', 'trade_events', 'ai_packages', 'ai_reviews', 'ai_review_originals', 'ai_review_decisions', 'imported_fills', 'journal_entries', 'smt_event_history', 'smt_source_corrections', 'smt_alerts', 'journal_signal_links', 'chart_drawing_versions', 'backtest_runs', 'replay_sessions', 'chart_snapshots', 'journal_entry_context']
+IMMUTABLE_TABLES += ["forward_runs", "forward_steps", "forward_events"]
 IMMUTABLE_TABLES += ["lab_studies","lab_trials","lab_reports","lab_lessons","lab_watches","lab_occurrences","lab_notices","lab_ack"]
 IMMUTABLE_TABLES += ["paper_sessions", "paper_blocks", "paper_commands", "paper_events"]
 IMMUTABLE_TABLES += ["automation_policies", "automation_minutes", "automation_decisions",
