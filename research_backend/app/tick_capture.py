@@ -9,6 +9,7 @@ from fastapi import HTTPException
 from . import db, recording_worker, tick_history
 from .arrival_capture import CaptureClock
 from .recording_source import FeedChanged
+from .recording_engine import update_minutes, watch_close
 from .recording_lease import LEASE_MS, write_batch, expire, publish
 from .tick_history import OVERLAP_MS, WINDOW_MS, TickIntegrityError
 
@@ -170,6 +171,10 @@ def commit(window, feed, ticks, error=None, *, cancelled=None):
              getattr(ticks, "returned", len(ticks)),window.rejected_rows,
              sum(t.market_utc_ms < window.cursor for t in new),
              row["until_ms"]-(window.cursor if error else window.end)))
+        if not error and new:
+            update_minutes(conn, window.key, row["samples"], new, window.cursor)
+        if not error:
+            watch_close(conn, window, row["from_ms"], now)
         retries = row["retries"]+1 if error=="SOURCE_UNAVAILABLE" else 0
         cursor = window.cursor if error else window.end
         conn.execute("""UPDATE tick_runs SET cursor_ms=?, attempts=?, retries=?, last_error=?,

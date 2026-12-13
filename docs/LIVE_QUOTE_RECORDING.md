@@ -1,5 +1,7 @@
 # Live market data and recording · MT5 quotes and tick history
 
+See the [Market Data Engine](MARKET_DATA_ENGINE.md) for synchronized monitoring, playback, retention and the [combined Windows check](MARKET_DATA_WINDOWS.md).
+
 ## Operator workflow
 
 Open **Data Library → Live quote recorder**. Enter one to eight distinct MT5 symbols separated by commas. Use the broker's exact spelling, including any suffix. Choose a polling interval of 1, 2, 5 or 10 seconds and a duration of 1–480 minutes. Select **Start recording**. The research API owns the session, so changing pages or closing the browser leaves it running. The selected instruments may be added to MT5 Market Watch.

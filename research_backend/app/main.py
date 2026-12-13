@@ -36,6 +36,7 @@ from .review_integrity import ReviewUploadRoute
 from .drawings import router as drawing_router
 from .arrival_capture import CaptureManager
 from .quote_recording import QuoteRecorder, router as recording_router
+from .recording_hub import router as recording_hub_router, supervise as supervise_recordings
 from .arrival_routes import router as arrival_router
 from .ai_review_decisions import router as review_decision_router
 from .workspace_routes import router as workspace_router
@@ -68,6 +69,7 @@ async def lifespan(app:FastAPI):
     app.state.arrival_capture = CaptureManager()
     app.state.quote_recorder = QuoteRecorder()
     stop = asyncio.Event()
+    schedule = asyncio.create_task(supervise_recordings(app.state.quote_recorder, stop))
     monitor = asyncio.create_task(run_smt_monitor(stop, app.state.smt_monitor))
     history = asyncio.create_task(supervise_strategy_history(stop))
     try:
@@ -75,6 +77,7 @@ async def lifespan(app:FastAPI):
     finally:
         stop.set()
         await app.state.quote_recorder.shutdown()
+        await schedule
         await app.state.arrival_capture.stop()
         await monitor
         await history
@@ -84,6 +87,7 @@ app.include_router(paper_router)
 app.include_router(indicator_router)
 app.include_router(arrival_router)
 app.include_router(recording_router)
+app.include_router(recording_hub_router)
 app.include_router(review_decision_router)
 app.include_router(drawing_router)
 app.include_router(workspace_router)

@@ -46,23 +46,28 @@ def claim(config, parent=None):
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
         now = now_ms()
-        _expire(conn, now)
-        if conn.execute("SELECT 1 FROM quote_recordings WHERE state='RUNNING'").fetchone():
-            raise HTTPException(409, "A quote recording is already running")
-        key = uuid4().hex
-        if parent:
-            source, until = tick_capture.recovery_source(conn, parent, now)
-            symbols, interval, feed = source["symbols"], source["interval_seconds"], source["feed_id"]
-            start = source["cursor_ms"]
-        else:
-            symbols, interval, feed = json.dumps(config.symbols), config.interval_seconds, None
-            start, until = now, now+config.minutes*60_000
-        conn.execute("""INSERT INTO quote_recordings
-            (id,symbols,interval_seconds,started_ms,deadline_ms,heartbeat_ms,state,feed_id)
-            VALUES(?,?,?,?,?,?,'RUNNING',?)""", (key,symbols,interval,now,until,now,feed))
-        if parent or config.mode == "TICKS":
-            conn.execute("""INSERT INTO tick_runs(recording_id,parent_id,from_ms,until_ms,cursor_ms)
-                            VALUES(?,?,?,?,?)""", (key,parent,start,until,start))
+        return claim_locked(conn, config, parent, now)
+
+
+def claim_locked(conn, config, parent, now):
+    """Caller holds the SQLite writer lock, including for scheduled claims."""
+    _expire(conn, now)
+    if conn.execute("SELECT 1 FROM quote_recordings WHERE state='RUNNING'").fetchone():
+        raise HTTPException(409, "A quote recording is already running")
+    key = uuid4().hex
+    if parent:
+        source, until = tick_capture.recovery_source(conn, parent, now)
+        symbols, interval, feed = source["symbols"], source["interval_seconds"], source["feed_id"]
+        start = source["cursor_ms"]
+    else:
+        symbols, interval, feed = json.dumps(config.symbols), config.interval_seconds, None
+        start, until = now, now+config.minutes*60_000
+    conn.execute("""INSERT INTO quote_recordings
+        (id,symbols,interval_seconds,started_ms,deadline_ms,heartbeat_ms,state,feed_id)
+        VALUES(?,?,?,?,?,?,'RUNNING',?)""", (key,symbols,interval,now,until,now,feed))
+    if parent or config.mode == "TICKS":
+        conn.execute("""INSERT INTO tick_runs(recording_id,parent_id,from_ms,until_ms,cursor_ms)
+                        VALUES(?,?,?,?,?)""", (key,parent,start,until,start))
     return key
 
 
@@ -122,6 +127,9 @@ class QuoteRecorder:
         if parent:
             info = await asyncio.to_thread(detail, key)
             config = RecordingConfig(mode="TICKS", symbols=info["symbols"], interval_seconds=info["interval_seconds"])
+        return await self.launch(key, config)
+
+    async def launch(self, key, config):
         if self.closing:
             await asyncio.to_thread(finish, key, "INTERRUPTED", "SHUTDOWN")
             raise HTTPException(503, "API shutting down")
@@ -195,15 +203,19 @@ def _summary(row):
 
 def detail(key):
     with snapshot(now_ms) as conn:
-        row = conn.execute("SELECT * FROM quote_recordings WHERE id=?", (key,)).fetchone()
-        if row is None:
-            raise HTTPException(404, "Unknown recording")
-        info = _summary(row)
-        if tick_capture.attach(conn, info):
-            return info
-        latest = conn.execute("""SELECT * FROM quote_samples WHERE recording_id=?
-                                 ORDER BY sequence DESC LIMIT ?""", (key, len(info["symbols"]))).fetchall()
-        return dict(info, latest=[dict(r) for r in reversed(latest)])
+        return read_detail(conn, key)
+
+
+def read_detail(conn, key):
+    row = conn.execute("SELECT * FROM quote_recordings WHERE id=?", (key,)).fetchone()
+    if row is None:
+        raise HTTPException(404, "Unknown recording")
+    info = _summary(row)
+    if tick_capture.attach(conn, info):
+        return info
+    latest = conn.execute("""SELECT * FROM quote_samples WHERE recording_id=?
+                             ORDER BY sequence DESC LIMIT ?""", (key, len(info["symbols"]))).fetchall()
+    return dict(info, latest=[dict(r) for r in reversed(latest)])
 
 
 @router.post("", status_code=201)
@@ -295,21 +307,24 @@ def download(key: str):
     info = detail(key)
     if info["state"] == "RUNNING":
         raise HTTPException(409, "Stop recording before downloading")
+    kind = "ticks" if "ticks" in info else "quotes"
+    return StreamingResponse(export_lines(info), media_type="application/x-ndjson",
+                             headers={"Content-Disposition": f'attachment; filename="{kind}-{key}.jsonl"'})
+
+
+def export_lines(summary):
+    info = summary.copy()
+    key = info["id"]
     info.pop("latest")
     # Recovery links are mutable navigation metadata, never part of the original evidence.
     info.pop("recover_until_ms", None)
     info.pop("recovered_by", None)
 
     is_tick = "ticks" in info
-    kind = "ticks" if is_tick else "quotes"
     reader = tick_page if is_tick else sample_page
     schema = "tradeforge.ticks.v1" if is_tick else "tradeforge.quote-samples.v1"
 
-    def lines():
-        yield json.dumps(dict(format=schema, source="MT5", recording=info)) + "\n"
-        for offset in range(0, info["samples"], 500):
-            page = reader(key, offset, info["samples"], 500)
-            yield "".join(json.dumps(item, allow_nan=False) + "\n" for item in page)
-
-    return StreamingResponse(lines(), media_type="application/x-ndjson",
-                             headers={"Content-Disposition": f'attachment; filename="{kind}-{key}.jsonl"'})
+    yield json.dumps(dict(format=schema, source="MT5", recording=info)) + "\n"
+    for offset in range(0, info["samples"], 500):
+        page = reader(key, offset, info["samples"], 500)
+        yield "".join(json.dumps(item, allow_nan=False) + "\n" for item in page)

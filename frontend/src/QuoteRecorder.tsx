@@ -45,7 +45,7 @@ const reasons:Record<string,string> = {
   RECORDER_ERROR:'Recording stopped unexpectedly. Check the API log.',
 };
 
-export function QuoteRecorder() {
+export function QuoteRecorder({onRecording}:{onRecording:(key:string)=>void}) {
   const [symbols,setSymbols] = useState('EURUSD, GBPUSD');
   const [mode,setMode] = useState<Mode>('SAMPLES');
   const [seconds,setSeconds] = useState(1);
@@ -165,6 +165,8 @@ export function QuoteRecorder() {
       {!running && next && <button className="btn btn-secondary" disabled={loadingMore||busy} onClick={()=>void more()}>Older recordings</button>}
       {run?.recover_until_ms&&!running&&<button className="btn btn-secondary" disabled={busy||offline||loadingMore}
         onClick={()=>void change('recover')}>Recover unread interval</button>}
+      {ticks&&run&&<button className="btn btn-secondary" disabled={busy} onClick={()=>onRecording(run.id)}>
+        {running?'Monitor in terminal':'Replay in terminal'}</button>}
       {run&&!running&&<a className="btn btn-secondary" download href={'/research/api'+root+'/'+run.id+'/download'}>Download JSONL</a>}
     </div>
     {offline&&<Notice>Recorder status unavailable. Displayed values may be out of date.</Notice>}

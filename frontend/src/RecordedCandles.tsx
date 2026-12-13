@@ -1,12 +1,13 @@
 import {useEffect, useRef, useState} from 'react';
-import {CandlestickSeries, ColorType, createChart, type IChartApi, type ISeriesApi, type UTCTimestamp} from 'lightweight-charts';
+import {LineSeries,CandlestickSeries, ColorType, createChart, type IChartApi, type ISeriesApi, type UTCTimestamp} from 'lightweight-charts';
 import {api} from './api';
 import {Badge, Notice} from './components';
 import {SelectControl} from './FormControls';
 
-type Side = 'bid'|'ask';
+export type Side = 'bid'|'ask';
 type Prices = Record<'open'|'high'|'low'|'close',number>;
-type Slot = {
+export type Slot = {
+  closed?:boolean; sma5?:number|null; sma10?:number|null;
   open_ms:number; status:'EMPTY'|'PARTIAL'|'OBSERVED'; clipped:boolean;
   minutes_with_ticks:number; tick_count:number; late_count:number;
   bid:Prices|null; ask:Prices|null;
@@ -21,9 +22,9 @@ function PriceCell({value}:{value?:number}){
   return <td title={value?.toString()}>{value===undefined?'—':Number(value.toPrecision(10))}</td>;
 }
 
-function PriceChart({slots,side}:{slots:Slot[];side:Side}){
+export function PriceChart({slots,side,averages=false}:{slots:Slot[];side:Side;averages?:boolean}){
   const host=useRef<HTMLDivElement>(null);
-  const plot=useRef<{chart:IChartApi;series:ISeriesApi<'Candlestick'>;fitted:boolean}|null>(null);
+  const plot=useRef<{chart:IChartApi;series:ISeriesApi<'Candlestick'>;lines:ISeriesApi<'Line'>[];previous:Slot[];side?:Side;fitted:boolean}|null>(null);
   useEffect(()=>{
     if(!host.current)return;
     const chart=createChart(host.current,{
@@ -37,24 +38,49 @@ function PriceChart({slots,side}:{slots:Slot[];side:Side}){
       borderVisible:false,priceLineVisible:false,lastValueVisible:false,
       priceFormat:{type:'custom',minMove:0.00000001,formatter:(value:number)=>String(Number(value.toFixed(8)))},
     });
-    plot.current={chart,series,fitted:false};
+    const lines=averages?['#6bbaff','#bc99ff'].map(color=>chart.addSeries(LineSeries,{
+      color,lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,
+    })):[];
+    plot.current={chart,series,lines,previous:[],fitted:false};
     return ()=>{plot.current=null;chart.remove();};
-  },[]);
+  },[averages]);
   useEffect(()=>{
     const current=plot.current;
     if(!current)return;
-    current.series.setData(slots.map(slot=>{
+    const candle=(slot:Slot)=>{
       const time=slot.open_ms/1000 as UTCTimestamp;
       const prices=slot[side];
       if(!prices)return {time};
       const style=slot.status==='PARTIAL'?{color:'#f3b449',wickColor:'#f3b449'}:{};
       return {time,...prices,...style};
-    }));
+    };
+    const previous=current.previous;
+    const contiguous=current.side===side && previous.length>0 && slots.length>=previous.length &&
+      previous[0].open_ms===slots[0].open_ms && previous.slice(0,-1).every((v,i)=>{
+        const next=slots[i];
+        return v.tick_count===next.tick_count && v.status===next.status;
+      });
+    const line=(slot:Slot,i:number)=>{
+      const time=slot.open_ms/1000 as UTCTimestamp;
+      const value=i===0?slot.sma5:slot.sma10;
+      return value==null?{time}:{time,value};
+    };
+    if(contiguous){
+      for(const slot of slots.slice(previous.length-1)){
+        current.series.update(candle(slot));
+        current.lines.forEach((series,i)=>series.update(line(slot,i)));
+      }
+    }else{
+      current.series.setData(slots.map(candle));
+      current.lines.forEach((series,i)=>series.setData(slots.map(slot=>line(slot,i))));
+    }
+    current.previous=slots;
+    current.side=side;
     if(!current.fitted){
       current.chart.timeScale().fitContent();
       current.fitted=true;
     }
-  },[slots,side]);
+  },[slots,side,averages]);
   return <div ref={host} className="tick-preview-chart" role="img" aria-label={'Recorded '+side+' candles in UTC'}/>;
 }
 

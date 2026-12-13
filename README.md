@@ -17,6 +17,8 @@ In another PowerShell window run `.\start-terminal.ps1`. Open <http://127.0.0.1:
 
 Open **Data Library → Live quote recorder** to sample MT5 bid and ask prices or select **Tick history** for overlapping reads and recovery on a supported feed. Choose the exact broker symbols, interval and duration, then select **Start recording**. The API continues recording when you navigate away. Stop and download a JSONL file from recording history. For a finished tick session, choose **Preview candles** to inspect M1 or M5 bid and ask prices, late ticks and missing intervals. See [recording limits, clock quality and verification](docs/LIVE_QUOTE_RECORDING.md).
 
+Open **Market Terminal → Recordings** to monitor live tick sessions, replay synchronized symbols, inspect gaps and M1–H4 candles, and manage opt-in scheduling and historical archives. See the [Market Data Engine guide](docs/MARKET_DATA_ENGINE.md).
+
 The MT5 status probe uses the current terminal configuration. Synthetic candles are fixed fixtures and independently generated for each timeframe. Use them to exercise the application workflow.
 
 Select **Binance Spot** in the Market Terminal to chart BTC/USDT. The app requests completed history through the public REST API and subscribes to live chart updates in the browser. The source label reports the connection state. This feed is for chart viewing and requires no API key.
