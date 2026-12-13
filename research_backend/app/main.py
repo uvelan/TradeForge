@@ -37,7 +37,7 @@ from .drawings import router as drawing_router
 from .arrival_capture import CaptureManager
 from .quote_recording import QuoteRecorder, router as recording_router
 from .recording_alerts import router as recording_alerts_router
-from . import forward_routes, lab_routes, lab_worker, operations, portfolio_routes
+from . import forward_review, forward_routes, lab_routes, lab_worker, operations, portfolio_routes
 from .automation_routes import router as automation_router
 from .automation_worker import supervise as supervise_automation
 from .recording_watch import supervise as supervise_watches
@@ -108,6 +108,7 @@ app.include_router(recording_hub_router)
 app.include_router(automation_router)
 app.include_router(portfolio_routes.router)
 app.include_router(lab_routes.router)
+app.include_router(forward_review.router)
 app.include_router(forward_routes.router)
 app.include_router(operations.router)
 app.include_router(recording_alerts_router)

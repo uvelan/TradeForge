@@ -376,6 +376,11 @@ CREATE TABLE IF NOT EXISTS forward_events (
     run TEXT NOT NULL, seq INTEGER NOT NULL, revision INTEGER NOT NULL, payload TEXT NOT NULL,
     PRIMARY KEY(run,seq), FOREIGN KEY(run,revision) REFERENCES forward_steps(run,revision)
 ) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS forward_lessons (
+    run TEXT NOT NULL, seq INTEGER NOT NULL, revision INTEGER NOT NULL,
+    journal_id TEXT NOT NULL UNIQUE REFERENCES journal_entries(id), payload TEXT NOT NULL,
+    PRIMARY KEY(run,seq,revision), FOREIGN KEY(run,seq) REFERENCES forward_events(run,seq)
+) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS paper_sessions (
     id TEXT PRIMARY KEY, command_id TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL,
     config TEXT NOT NULL, manifest TEXT NOT NULL, versions TEXT NOT NULL, root TEXT NOT NULL
@@ -665,7 +670,7 @@ CREATE TRIGGER IF NOT EXISTS notify_recording_event AFTER INSERT ON recording_al
 
 IMMUTABLE_TABLES = ['strategy_plan_origins','ai_review_integrity','recorded_package_sources','statement_versions','statement_traces','statement_reports','month_replay_manifests','month_replay_steps','decision_review_steps','plan_paper_events','plan_versions', 'trade_events', 'ai_packages', 'ai_reviews', 'ai_review_originals', 'ai_review_decisions', 'imported_fills', 'journal_entries', 'smt_event_history', 'smt_source_corrections', 'smt_alerts', 'journal_signal_links', 'chart_drawing_versions', 'backtest_runs', 'replay_sessions', 'chart_snapshots', 'journal_entry_context']
 IMMUTABLE_TABLES += ["ops_policies", "ops_captures", "ops_starts"]
-IMMUTABLE_TABLES += ["forward_runs", "forward_steps", "forward_events"]
+IMMUTABLE_TABLES += ["forward_runs", "forward_steps", "forward_events", "forward_lessons"]
 IMMUTABLE_TABLES += ["lab_studies","lab_trials","lab_reports","lab_lessons","lab_watches","lab_occurrences","lab_notices","lab_ack"]
 IMMUTABLE_TABLES += ["paper_sessions", "paper_blocks", "paper_commands", "paper_events"]
 IMMUTABLE_TABLES += ["automation_policies", "automation_minutes", "automation_decisions",

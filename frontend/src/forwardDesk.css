@@ -48,3 +48,54 @@
   height: 100px;
   margin-block: 10px;
 }
+.fr-review .pf-bar select {
+  width: auto;
+}
+.fr-review .pf-bar h3 {
+  margin: 0;
+}
+.fr-review .fr-row {
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  border: 0;
+  border-top: 1px solid #2b3941;
+  background: transparent;
+  font: inherit;
+  white-space: normal;
+  cursor: pointer;
+}
+.fr-review .fr-row:hover,
+.fr-review .fr-row[aria-expanded='true'] {
+  background: #15312e;
+}
+.fr-row strong {
+  color: #63eac8;
+}
+.fr-row .fr-loss {
+  color: #ff9292;
+}
+.fr-session {
+  padding: 10px 0;
+  border-bottom: 1px solid #2b3941;
+  margin-bottom: 10px;
+}
+.fr-detail textarea {
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px;
+  color: #eef5fa;
+  background: #0d171f;
+  border: 1px solid #374955;
+  border-radius: 6px;
+  resize: vertical;
+}
+.fr-detail .pf-entry {
+  margin-block: 6px;
+}
+.fr-review .pf-entry > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

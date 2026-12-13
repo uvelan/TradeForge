@@ -27,6 +27,8 @@ To import broker history, select M1, M5, M15, or M30, enter the exact symbol sho
 
 Open **Market Terminal → Paper trading → Forward testing** for [paper execution against recorded ticks](docs/FORWARD_TESTING.md). Open **Market Terminal → Recordings → Operations** for [feed health, optional recovery, scheduled paper accounts and verified backups](docs/OPERATIONS.md).
 
+Open **Market Terminal → Paper trading → Forward review** to [compare reconciled sessions, inspect fills and save lessons](docs/FORWARD_REVIEW.md).
+
 ## Verify
 
 For a clean checkout with dependencies installed, preview the [local verification runner](docs/LOCAL_VERIFICATION.md) with `python scripts/verify_changes.py --base <previously-tested-commit> --plan`. Remove `--plan` to run the selected checks. Use `--full` for the automated regression suite.

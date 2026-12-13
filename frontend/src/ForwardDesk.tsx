@@ -1,3 +1,4 @@
+import { Curve } from './ForwardCurve';
 import { useEffect, useRef, useState } from 'react';
 import { api } from './api';
 import { Card, Notice, SectionTitle } from './components';
@@ -18,6 +19,7 @@ import {
   type Event,
   type Audit,
 } from './PaperPortfolio';
+import { ForwardReview } from './ForwardReview';
 import './forwardDesk.css';
 
 const root = '/paper/forward';
@@ -247,41 +249,6 @@ function Ledger({ url, sequence }: { url: string; sequence: number }) {
         )}
       </div>
     </>
-  );
-}
-
-function Curve({ points, closed }: { points: number[]; closed: number }) {
-  if (points.length < 2) return null;
-  const low = Math.min(...points, 0),
-    high = Math.max(...points, 0);
-  const y = (v: number) => (high === low ? 50 : 94 - ((v - low) * 88) / (high - low));
-  const path = points.map((p, i) => [(i * 600) / (points.length - 1), y(p)].join(',')).join(' ');
-  return (
-    <div className="pf-box">
-      <strong>
-        Cumulative net · last {points.length - 1} of {closed} closed trades
-      </strong>
-      <svg
-        className="fw-curve"
-        viewBox="0 0 600 100"
-        preserveAspectRatio="none"
-        role="img"
-        aria-label="Cumulative closed trade net in USD"
-      >
-        <line x1="0" x2="600" y1={y(0)} y2={y(0)} stroke="#74818e" strokeDasharray="5 4" />
-        <polyline
-          points={path}
-          vectorEffect="non-scaling-stroke"
-          fill="none"
-          stroke={points[points.length - 1] >= 0 ? '#4ed8b5' : '#ff9292'}
-          strokeWidth="2"
-        />
-      </svg>
-      <div>
-        Start {usd(points[0])} · End {usd(points[points.length - 1])} · Range {usd(Math.min(...points))} to{' '}
-        {usd(Math.max(...points))}
-      </div>
-    </div>
   );
 }
 
@@ -556,22 +523,25 @@ function Desk() {
 }
 
 export function PaperWorkspace() {
-  const [forward, set] = useState(() => sessionStorage.getItem('tradeforge.paper.view') === 'forward');
-  function change(value: boolean) {
+  const [view, set] = useState(() => sessionStorage.getItem('tradeforge.paper.view') ?? 'historical');
+  function change(value: string) {
     set(value);
-    sessionStorage.setItem('tradeforge.paper.view', value ? 'forward' : 'historical');
+    sessionStorage.setItem('tradeforge.paper.view', value);
   }
   return (
     <>
       <div className="pf-bar fw-switch">
-        <button className="small-tool" aria-pressed={!forward} onClick={() => change(false)}>
-          Historical accounts
-        </button>
-        <button className="small-tool" aria-pressed={forward} onClick={() => change(true)}>
-          Forward testing
-        </button>
+        {Object.entries({
+          historical: 'Historical accounts',
+          forward: 'Forward testing',
+          review: 'Forward review',
+        }).map(([key, label]) => (
+          <button key={key} className="small-tool" aria-pressed={view === key} onClick={() => change(key)}>
+            {label}
+          </button>
+        ))}
       </div>
-      {forward ? <Desk /> : <PaperPortfolio />}
+      {view === 'review' ? <ForwardReview /> : view === 'forward' ? <Desk /> : <PaperPortfolio />}
     </>
   );
 }

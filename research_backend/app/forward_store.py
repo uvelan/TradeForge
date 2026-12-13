@@ -405,56 +405,64 @@ def audit(key):
     with db.transaction() as conn:
         conn.execute("BEGIN")
         row, spec, actual = read(conn, key)
-        cfg = spec["config"]
-        if (
-            anchor(conn, row["recording"], cfg["symbols"], cfg["start_ms"])
-            != spec["anchors"]
-        ):
-            raise ValueError("Opening evidence changed")
-        state = initial(spec)
-        chain = row["root"]
-        event_rows = iter(
-            conn.execute(
-                "SELECT seq,revision,payload FROM forward_events WHERE run=? ORDER BY seq",
-                (key,),
-            )
+        return reconcile(conn, row, spec, actual)
+
+
+def reconcile(conn, row, spec, actual, on_event=None):
+    """Replay a single read snapshot. Consumers only receive matched events."""
+    key = row["id"]
+    cfg = spec["config"]
+    if (
+        anchor(conn, row["recording"], cfg["symbols"], cfg["start_ms"])
+        != spec["anchors"]
+    ):
+        raise ValueError("Opening evidence changed")
+    state = initial(spec)
+    chain = row["root"]
+    event_rows = iter(
+        conn.execute(
+            "SELECT seq,revision,payload FROM forward_events WHERE run=? ORDER BY seq",
+            (key,),
         )
-        count = 0
-        for item in conn.execute(
-            "SELECT * FROM forward_steps WHERE run=? ORDER BY revision", (key,)
+    )
+    count = 0
+    for item in conn.execute(
+        "SELECT * FROM forward_steps WHERE run=? ORDER BY revision", (key,)
+    ):
+        count += 1
+        action = json.loads(item["instruction"])
+        data = (
+            windows(conn, row["recording"], state, action["count"])
+            if action["kind"] == "WINDOW"
+            else []
+        )
+        events = transition(key, spec, state, action, data)
+        digest, tape, chain = checksum(
+            chain, count, action, tape_digest(data), state, events
+        )
+        if (digest, tape, chain, count) != (
+            item["digest"],
+            item["source_hash"],
+            item["chain"],
+            item["revision"],
         ):
-            count += 1
-            action = json.loads(item["instruction"])
-            data = (
-                windows(conn, row["recording"], state, action["count"])
-                if action["kind"] == "WINDOW"
-                else []
-            )
-            events = transition(key, spec, state, action, data)
-            digest, tape, chain = checksum(
-                chain, count, action, tape_digest(data), state, events
-            )
-            if (digest, tape, chain, count) != (
-                item["digest"],
-                item["source_hash"],
-                item["chain"],
-                item["revision"],
-            ):
-                raise ValueError("Step reconciliation failed")
-            for e in events:
-                entry = next(event_rows, None)
-                if not entry or tuple(entry) != (e["seq"], count, canonical(e)):
-                    raise ValueError("Ledger reconciliation failed")
-        if (
-            next(event_rows, None)
-            or actual != state
-            or chain != row["chain"]
-            or count != row["revision"]
-        ):
-            raise ValueError("Head reconciliation failed")
-        return {
-            "chain": chain,
-            "revision": count,
-            "events": state["sequence"],
-            "cash": state["cash"],
-        }
+            raise ValueError("Step reconciliation failed")
+        for e in events:
+            entry = next(event_rows, None)
+            if not entry or tuple(entry) != (e["seq"], count, canonical(e)):
+                raise ValueError("Ledger reconciliation failed")
+            if on_event:
+                on_event(e)
+    if (
+        next(event_rows, None)
+        or actual != state
+        or chain != row["chain"]
+        or count != row["revision"]
+    ):
+        raise ValueError("Head reconciliation failed")
+    return {
+        "chain": chain,
+        "revision": count,
+        "events": state["sequence"],
+        "cash": state["cash"],
+    }
