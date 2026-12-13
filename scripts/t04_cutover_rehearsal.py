@@ -20,7 +20,7 @@ def readonly(path):
     return closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True))
 
 
-def inventory(root):
+def inventory(root, *, sizes_only=False):
     result = {}
     for directory in ROOTS:
         base = root / directory
@@ -30,7 +30,7 @@ def inventory(root):
             if path.is_symlink() or path.resolve() != path.absolute():
                 raise ValueError("Unexpected archive link")
             if path.is_file():
-                result[path.relative_to(root).as_posix()] = digest(path)
+                result[path.relative_to(root).as_posix()] = path.stat().st_size if sizes_only else digest(path)
     return result
 
 

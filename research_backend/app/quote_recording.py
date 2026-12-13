@@ -69,6 +69,8 @@ def claim_locked(conn, config, parent, now):
         conn.execute("""INSERT INTO tick_runs(recording_id,parent_id,from_ms,until_ms,cursor_ms)
                         VALUES(?,?,?,?,?)""", (key,parent,start,until,start))
         if not parent:
+            from .ops_policy import bind_capture
+            bind_capture(conn, key)
             from .automation_worker import subscribe
             subscribe(conn, key, config.symbols, start)
             # Freeze the policy in the same transaction as the session, including scheduled starts.

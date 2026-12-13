@@ -5,7 +5,7 @@ import json
 import shutil
 import sqlite3
 from contextlib import closing
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
@@ -82,14 +82,16 @@ def verify(directory):
     return manifest
 
 
-def create(source, parent):
+def create(source, parent, *, daily: date | None = None):
     source, parent = source.resolve(), parent.resolve()
     name = datetime.now(UTC).strftime("tf-%Y%m%dT%H%M%SZ-") + uuid4().hex[:10]
+    if daily is not None:
+        name = "tf-daily-" + daily.isoformat()
     target = parent / name
     independent(source, target)
     parent.mkdir(parents=True, exist_ok=True)
     required = sum((source / name).stat().st_size for name in DATABASES) + sum(
-        (source / name).stat().st_size for name in inventory(source)
+        inventory(source, sizes_only=True).values()
     )
     if shutil.disk_usage(parent).free < required + 16 * 1024 * 1024:
         raise ValueError("Insufficient free space for backup")

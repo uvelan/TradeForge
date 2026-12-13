@@ -25,6 +25,8 @@ Select **Binance Spot** in the Market Terminal to chart BTC/USDT. The app reques
 
 To import broker history, select M1, M5, M15, or M30, enter the exact symbol shown in MT5, choose a UTC date range with an exclusive end, and select **Import MT5 candles**. M1 accepts up to six full UTC days per request. A coverage notice appears when the broker returns fewer candles than the requested interval contains.
 
+Open **Market Terminal → Paper trading → Forward testing** for [paper execution against recorded ticks](docs/FORWARD_TESTING.md). Open **Market Terminal → Recordings → Operations** for [feed health, optional recovery, scheduled paper accounts and verified backups](docs/OPERATIONS.md).
+
 ## Verify
 
 For a clean checkout with dependencies installed, preview the [local verification runner](docs/LOCAL_VERIFICATION.md) with `python scripts/verify_changes.py --base <previously-tested-commit> --plan`. Remove `--plan` to run the selected checks. Use `--full` for the automated regression suite.
