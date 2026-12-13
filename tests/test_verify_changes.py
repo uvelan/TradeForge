@@ -1,0 +1,120 @@
+"""Regression tests for the local verifier, with no terminal or operational storage."""
+
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
+
+from scripts import verify_changes as runner
+
+
+def test_pr65_correction_includes_both_workflows():
+    mode, jobs = runner.select([
+        "frontend/recording-e2e/recorder.ts", "frontend/src/RecordingHub.tsx",
+        "frontend/comparison-e2e/recorded-pair.spec.ts", "scripts/verify_paired_snapshot_restart.py",
+        "docs/MARKET_DATA_WINDOWS.md",
+    ])
+    assert mode == "targeted"
+    assert len(jobs) == len(set(jobs)) == 5
+    assert set(jobs) == {"recording", "offline", "unit", "build", "paired"}
+
+
+@pytest.mark.parametrize("path", ["research_backend/app/db.py", "frontend/src/App.tsx",
+                                  "requirements.lock", "frontend/package-lock.json", "unknown"])
+def test_shared_and_unknown_files_expand_coverage(path):
+    assert runner.select(["frontend/src/RecordingHub.tsx", path]) == ("full", runner.FULL)
+
+
+def test_explicit_full_includes_pinned_data():
+    mode, jobs = runner.select(["README.md"], full=True)
+    assert mode == "full"
+    assert {"backend", "midnight", "paired", "restart", *runner.BROWSERS} <= set(jobs)
+    assert runner.select(["README.md"]) == ("diff-only", ())
+
+
+def test_engine_change_checks_restart_and_browser():
+    _, jobs = runner.select(["research_backend/app/recording_engine.py"])
+    assert set(jobs) == {"recorder-backend", "restart", "recording", "offline"}
+
+
+def test_rename_cannot_hide_removed_backend_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "ROOT", tmp_path)
+
+    def git(*args):
+        return runner.git("-c", "user.name=Local Test", "-c", "user.email=test@example.invalid",
+                          "-c", "commit.gpgsign=false", *args)
+
+    git("init", "-q")
+    (tmp_path / "shared.py").write_text("data = 1\n")
+    git("add", "shared.py")
+    git("commit", "-qm", "base")
+    base = runner.clean_head()
+    git("mv", "shared.py", "README.md")
+    with pytest.raises(ValueError, match="clean worktree"):
+        runner.clean_head()
+    git("commit", "-qm", "rename")
+    head = runner.clean_head()
+    _, paths = runner.changes(base, head)
+    assert set(paths) == {"shared.py", "README.md"}
+    assert runner.select(paths)[0] == "full"
+    with pytest.raises(subprocess.CalledProcessError):
+        runner.changes(head, base)
+    with pytest.raises(ValueError, match="No changes"):
+        runner.changes(head, head)
+
+
+def test_browser_settings_and_output_isolation(tmp_path):
+    pairs = runner.allocate_ports(8)
+    assert len({port for pair in pairs for port in pair}) == 16
+    for job in (*runner.BROWSERS, "offline"):
+        _, command = runner.command(job, tmp_path / job, 3)
+        assert "--workers=1" in command and "--retries=0" in command
+        assert str(tmp_path / job / "playwright") in command
+        assert ("--repeat-each=3" in command) == (job == "recording")
+
+
+def test_real_child_is_offline_and_isolated(tmp_path, monkeypatch):
+    monkeypatch.setenv("TRADEFORGE_MT5_TERMINAL", "operator")
+    monkeypatch.setenv("TRADEFORGE_STORAGE", "operator")
+    monkeypatch.setenv("TRADEFORGE_T10_CHART", "1")
+    monkeypatch.setenv("PYTEST_ADDOPTS", "-k nothing")
+    env = runner.environment(tmp_path, ("8020", "4190"))
+    assert Path(env["TRADEFORGE_STORAGE"]) == tmp_path / "offline"
+    assert env["TRADEFORGE_E2E_PYTHON"] == sys.executable
+    assert not {"TRADEFORGE_MT5_TERMINAL", "TRADEFORGE_T10_CHART", "PYTEST_ADDOPTS"} & env.keys()
+    subprocess.run([sys.executable, "-c",
+                    "import sys; assert 'MetaTrader5' in sys.modules and sys.modules['MetaTrader5'] is None"],
+                   env=env, check=True)
+    assert os.environ["TRADEFORGE_STORAGE"] == "operator"
+
+
+@pytest.mark.parametrize("job", ["paired", "midnight"])
+def test_missing_source_is_blocked(job, tmp_path, monkeypatch):
+    monkeypatch.delenv(runner.SOURCES[job], raising=False)
+    row = runner.execute(job, tmp_path, ("8020", "4190"), 1)
+    assert runner.SOURCES[job] in row["reason"]
+    assert runner.verdict([row, {"status": "PASS"}]) == "BLOCKED"
+
+
+def test_failure_is_preserved_with_log(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "command", lambda *args: (
+        tmp_path, [sys.executable, "-c", "print('first failure'); raise SystemExit(7)"]))
+    failed = runner.execute("probe", tmp_path, ("8020", "4190"), 1)
+    assert failed["exit_code"] == 7
+    assert "first failure" in (tmp_path / "probe/run.log").read_text()
+    assert runner.verdict([failed, {"status": "BLOCKED"}, {"status": "PASS"}]) == "FAIL"
+
+
+def test_missing_numerical_inputs_cannot_pass(tmp_path):
+    report = tmp_path / "test.xml"
+    report.write_text('<testsuite><testcase><skipped message="missing inputs"/></testcase></testsuite>')
+    assert runner.test_counts(report) == (1, ["missing inputs"], ["missing inputs"])
+
+
+def test_missing_test_results_cannot_pass(tmp_path):
+    report = tmp_path / "test.xml"
+    report.write_text("<testsuite/>")
+    with pytest.raises(ValueError, match="No tests"):
+        runner.test_counts(report)
