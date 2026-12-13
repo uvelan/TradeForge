@@ -518,7 +518,13 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
         ctx.strokeRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));ctx.fillStyle=item.color;
       }
       let label=item.label;
-      if(['horizontal','entry','stop','target'].includes(item.kind)){line(0,y,width,y);label||=tools[item.kind][0];}
+      if(['horizontal','entry','stop','target'].includes(item.kind)){
+        // Center the stroke on a physical pixel, independent of pane size and display density.
+        // Preserve the original price coordinate for anchors and editor calculations.
+        const {d,f}=ctx.getTransform();
+        const center=d?(Math.floor(y*d+f)+0.5-f)/d:y;
+        line(0,center,width,center);label||=tools[item.kind][0];
+      }
       else if(item.kind==='vertical'&&x!==null)line(x,0,x,height);
       else if(item.kind==='text'&&x!==null){
         if('executionMarker' in item && item.executionMarker){

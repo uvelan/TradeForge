@@ -1,6 +1,7 @@
 """Optimistic publication. Evaluation and source reads never hold the SQLite writer lock."""
 
 import json
+from hashlib import sha256
 from time import time_ns
 from uuid import uuid4
 
@@ -105,107 +106,112 @@ def baseline(conn, ref, config, feed, start):
 
 
 def create(req: Request):
-    live = req.mode == "FORWARD"
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
-        prior = conn.execute(
-            "SELECT id,spec FROM forward_runs WHERE request_id=?", (req.command_id,)
+        return create_locked(conn, req)
+
+
+def create_locked(conn, req: Request):
+    """The caller holds the writer lock, including when scheduled attachment wins."""
+    live = req.mode == "FORWARD"
+    prior = conn.execute(
+        "SELECT id,spec FROM forward_runs WHERE request_id=?", (req.command_id,)
+    ).fetchone()
+    if prior:
+        if json.loads(prior["spec"])["request"] != req.model_dump():
+            raise ValueError("Creation ID already used")
+        return {"id": prior["id"]}
+    rec = source(conn, req.recording)
+    symbols = json.loads(rec["symbols"])
+    if not set(symbols) <= {"EURUSD", "GBPUSD"}:
+        raise ValueError("Use only EURUSD and GBPUSD")
+    if live:
+        if conn.execute(
+            "SELECT 1 FROM forward_runs WHERE mode='FORWARD' AND recording=?",
+            (req.recording,),
+        ).fetchone():
+            raise ValueError("This recording already has a forward account")
+        start = rec["cursor_ms"]
+        if (
+            rec["state"] != "RUNNING"
+            or rec["last_error"]
+            or not 0 <= now() - start <= GAP
+        ):
+            raise ValueError("Forward testing requires an active current feed")
+        attempt = rec["attempts"]
+    else:
+        if rec["state"] != "COMPLETE" or not req.versions or req.benchmark:
+            raise ValueError(
+                "Backtest requires a completed recording and saved strategies"
+            )
+        # Seed from the first poll containing all instruments, without trading the seed.
+        first = conn.execute(
+            """SELECT attempt,until_ms FROM tick_windows WHERE recording_id=? AND
+            status IN ('READ','RECOVERED') AND empty_symbols='[]' ORDER BY attempt LIMIT 1""",
+            (req.recording,),
         ).fetchone()
-        if prior:
-            if json.loads(prior["spec"])["request"] != req.model_dump():
-                raise ValueError("Creation ID already used")
-            return {"id": prior["id"]}
-        rec = source(conn, req.recording)
-        symbols = json.loads(rec["symbols"])
-        if not set(symbols) <= {"EURUSD", "GBPUSD"}:
-            raise ValueError("Use only EURUSD and GBPUSD")
-        if live:
-            if conn.execute(
-                "SELECT 1 FROM forward_runs WHERE mode='FORWARD' AND recording=?",
-                (req.recording,),
-            ).fetchone():
-                raise ValueError("This recording already has a forward account")
-            start = rec["cursor_ms"]
-            if (
-                rec["state"] != "RUNNING"
-                or rec["last_error"]
-                or not 0 <= now() - start <= GAP
-            ):
-                raise ValueError("Forward testing requires an active current feed")
-            attempt = rec["attempts"]
-        else:
-            if rec["state"] != "COMPLETE" or not req.versions or req.benchmark:
-                raise ValueError(
-                    "Backtest requires a completed recording and saved strategies"
-                )
-            # Seed from the first poll containing all instruments, without trading the seed.
-            first = conn.execute(
-                """SELECT attempt,until_ms FROM tick_windows WHERE recording_id=? AND
-                status IN ('READ','RECOVERED') AND empty_symbols='[]' ORDER BY attempt LIMIT 1""",
-                (req.recording,),
-            ).fetchone()
-            if not first:
-                raise ValueError("Missing opening quotes")
-            attempt, start = first
-        seed = conn.execute(
-            "SELECT committed_ms FROM tick_windows WHERE recording_id=? AND attempt=?",
-            (req.recording, attempt),
-        ).fetchone()
-        if not seed:
-            raise ValueError("Wait for the recorder to publish a window")
-        through = conn.execute(
-            "SELECT COALESCE(SUM(added),0) FROM tick_windows WHERE recording_id=? AND attempt<=?",
-            (req.recording, attempt),
-        ).fetchone()[0]
-        if start >= rec["until_ms"] - GAP:
-            raise ValueError("Leave at least 30 seconds for protective exits")
-        quotes = anchor(conn, req.recording, symbols, start)
-        if live and any(now() - q["ms"] > GAP for q in quotes.values()):
-            raise ValueError("Stale opening quotes")
-        cfg = Session(
-            command_id=req.command_id,
-            name=req.name,
-            symbols=symbols,
-            start_ms=start,
-            end_ms=rec["until_ms"] - GAP,
-            limits=req.limits,
-            versions=req.versions,
-        )
-        spec = {
-            "policy": POLICY,
-            "request": req.model_dump(),
-            "config": cfg.model_dump(),
-            "versions": bind(conn, cfg, instrument_source="MT5_SAVED"),
-            "benchmark": baseline(
-                conn, req.benchmark, cfg.model_dump(), rec["feed_id"], start
-            ),
-            "feed": rec["feed_id"],
-            "until": rec["until_ms"],
-            "attempt": attempt,
-            "through": through,
-            "commit": seed[0],
-            "anchors": quotes,
-        }
-        key = "FW-" + uuid4().hex
-        root = fingerprint([key, spec])
-        state = initial(spec)
-        conn.execute(
-            "INSERT INTO forward_runs VALUES(?,?,?,?,?,?,?)",
-            (
-                key,
-                req.command_id,
-                req.recording,
-                req.mode,
-                canonical(spec),
-                root,
-                db.utc_now(),
-            ),
-        )
-        conn.execute(
-            "INSERT INTO forward_heads VALUES(?,0,'RUNNING',?,?,?,?,NULL)",
-            (key, canonical(state), fingerprint(state), root, now()),
-        )
-        return {"id": key}
+        if not first:
+            raise ValueError("Missing opening quotes")
+        attempt, start = first
+    seed = conn.execute(
+        "SELECT committed_ms FROM tick_windows WHERE recording_id=? AND attempt=?",
+        (req.recording, attempt),
+    ).fetchone()
+    if not seed:
+        raise ValueError("Wait for the recorder to publish a window")
+    through = conn.execute(
+        "SELECT COALESCE(SUM(added),0) FROM tick_windows WHERE recording_id=? AND attempt<=?",
+        (req.recording, attempt),
+    ).fetchone()[0]
+    if start >= rec["until_ms"] - GAP:
+        raise ValueError("Leave at least 30 seconds for protective exits")
+    quotes = anchor(conn, req.recording, symbols, start)
+    if live and any(now() - q["ms"] > GAP for q in quotes.values()):
+        raise ValueError("Stale opening quotes")
+    cfg = Session(
+        command_id=req.command_id,
+        name=req.name,
+        symbols=symbols,
+        start_ms=start,
+        end_ms=rec["until_ms"] - GAP,
+        limits=req.limits,
+        versions=req.versions,
+    )
+    spec = {
+        "policy": POLICY,
+        "request": req.model_dump(),
+        "config": cfg.model_dump(),
+        "versions": bind(conn, cfg, instrument_source="MT5_SAVED"),
+        "benchmark": baseline(
+            conn, req.benchmark, cfg.model_dump(), rec["feed_id"], start
+        ),
+        "feed": rec["feed_id"],
+        "until": rec["until_ms"],
+        "attempt": attempt,
+        "through": through,
+        "commit": seed[0],
+        "anchors": quotes,
+    }
+    key = "FW-" + uuid4().hex
+    root = fingerprint([key, spec])
+    state = initial(spec)
+    conn.execute(
+        "INSERT INTO forward_runs VALUES(?,?,?,?,?,?,?)",
+        (
+            key,
+            req.command_id,
+            req.recording,
+            req.mode,
+            canonical(spec),
+            root,
+            db.utc_now(),
+        ),
+    )
+    conn.execute(
+        "INSERT INTO forward_heads VALUES(?,0,'RUNNING',?,?,?,?,NULL)",
+        (key, canonical(state), fingerprint(state), root, now()),
+    )
+    return {"id": key}
 
 
 def windows(conn, recording, state, count):
@@ -230,6 +236,30 @@ def windows(conn, recording, state, count):
         if last - state["through"] >= 10000:
             break
     return result
+
+
+def tape_digest(data):
+    """Hash exactly the v1 canonical JSON in bounded slices, including empty polls."""
+    if sum(len(ticks) for _, ticks in data) <= 512:
+        return fingerprint(data)
+    digest = sha256(b"[")
+    for index, (window, ticks) in enumerate(data):
+        digest.update(b",[" if index else b"[")
+        digest.update(canonical(window).encode())
+        digest.update(b",[")
+        for start in range(0, len(ticks), 512):
+            if start:
+                digest.update(b",")
+            batch = json.dumps(
+                ticks[start : start + 512],
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
+            )
+            digest.update(batch[1:-1].encode())
+        digest.update(b"]]")
+    digest.update(b"]")
+    return digest.hexdigest()
 
 
 def checksum(previous, rev, action, tape, state, events):
@@ -362,7 +392,7 @@ def step(key):
     if not action:
         return False
     events = transition(key, spec, s, action, data)
-    tape = fingerprint(data)
+    tape = tape_digest(data)
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
         if row["mode"] == "FORWARD" and any(e["kind"] == "SUBMIT" for e in events):
@@ -402,7 +432,7 @@ def audit(key):
             )
             events = transition(key, spec, state, action, data)
             digest, tape, chain = checksum(
-                chain, count, action, fingerprint(data), state, events
+                chain, count, action, tape_digest(data), state, events
             )
             if (digest, tape, chain, count) != (
                 item["digest"],

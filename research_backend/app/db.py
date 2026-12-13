@@ -481,6 +481,25 @@ CREATE TABLE IF NOT EXISTS recording_occurrences (
     due_ms INTEGER PRIMARY KEY, revision INTEGER NOT NULL, status TEXT NOT NULL,
     recording_id TEXT REFERENCES tick_runs(recording_id)
 );
+CREATE TABLE IF NOT EXISTS ops_policies (
+    revision INTEGER PRIMARY KEY, profile TEXT NOT NULL, saved_ms INTEGER NOT NULL,
+    recovery INTEGER NOT NULL CHECK(recovery IN (0,1)), backup_utc TEXT,
+    template TEXT REFERENCES forward_runs(id)
+);
+CREATE TABLE IF NOT EXISTS ops_captures (
+    recording TEXT PRIMARY KEY REFERENCES tick_runs(recording_id),
+    revision INTEGER NOT NULL REFERENCES ops_policies(revision), depth INTEGER NOT NULL CHECK(depth BETWEEN 0 AND 3)
+);
+CREATE INDEX IF NOT EXISTS ops_captures_revision ON ops_captures(revision,depth);
+CREATE TABLE IF NOT EXISTS ops_starts (
+    recording TEXT PRIMARY KEY REFERENCES ops_captures(recording), run TEXT UNIQUE REFERENCES forward_runs(id),
+    reason TEXT, at_ms INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS ops_backups (
+    day TEXT PRIMARY KEY, revision INTEGER NOT NULL REFERENCES ops_policies(revision),
+    status TEXT NOT NULL CHECK(status IN ('RUNNING','VERIFIED','FAILED')), attempts INTEGER NOT NULL,
+    token TEXT NOT NULL, updated_ms INTEGER NOT NULL, files INTEGER, detail TEXT
+);
 CREATE TABLE IF NOT EXISTS recording_rollups (
     recording_id TEXT PRIMARY KEY REFERENCES tick_runs(recording_id),
     samples INTEGER NOT NULL
@@ -645,6 +664,7 @@ CREATE TRIGGER IF NOT EXISTS notify_recording_event AFTER INSERT ON recording_al
 '''
 
 IMMUTABLE_TABLES = ['strategy_plan_origins','ai_review_integrity','recorded_package_sources','statement_versions','statement_traces','statement_reports','month_replay_manifests','month_replay_steps','decision_review_steps','plan_paper_events','plan_versions', 'trade_events', 'ai_packages', 'ai_reviews', 'ai_review_originals', 'ai_review_decisions', 'imported_fills', 'journal_entries', 'smt_event_history', 'smt_source_corrections', 'smt_alerts', 'journal_signal_links', 'chart_drawing_versions', 'backtest_runs', 'replay_sessions', 'chart_snapshots', 'journal_entry_context']
+IMMUTABLE_TABLES += ["ops_policies", "ops_captures", "ops_starts"]
 IMMUTABLE_TABLES += ["forward_runs", "forward_steps", "forward_events"]
 IMMUTABLE_TABLES += ["lab_studies","lab_trials","lab_reports","lab_lessons","lab_watches","lab_occurrences","lab_notices","lab_ack"]
 IMMUTABLE_TABLES += ["paper_sessions", "paper_blocks", "paper_commands", "paper_events"]

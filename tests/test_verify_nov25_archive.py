@@ -29,7 +29,8 @@ def run_verifier(unreadable_day):
     actual_scandir = os.scandir
 
     def scandir(path):
-        if unreadable_day != "-" and Path(path) == Path(unreadable_day):
+        # POSIX shutil.rmtree also calls scandir with an open directory descriptor.
+        if unreadable_day != "-" and not isinstance(path, int) and Path(path) == Path(unreadable_day):
             raise PermissionError(f"Test directory is unreadable: {path}")
         return actual_scandir(path)
 

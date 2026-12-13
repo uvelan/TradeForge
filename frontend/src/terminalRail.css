@@ -189,6 +189,9 @@
  .terminal-suite .terminal-layout:has(.multi-chart) {--bottom-default-height:max(84px,14cqh)}
  .terminal-suite .terminal-chart-columns.multi-chart {grid-template-columns:minmax(0,1.18fr) minmax(0,1fr)}
  .terminal-suite .multi-chart .chart-viewport-actions .snapshot-btn {padding-inline:3px;font-size:10px}
+}
+@media(min-width:801px) and (max-width:1400px){
+ /* The full evidence label forces a second toolbar row in a four-pane layout. */
  .terminal-suite .multi-chart .chart-surface:not(:fullscreen) .save-chart-evidence > svg {display:block}
  .terminal-suite .multi-chart .chart-surface:not(:fullscreen) .save-chart-evidence > span {display:none}
 }

@@ -1,0 +1,76 @@
+.ops-center {
+  min-width: 0;
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #28404a;
+  border-radius: 10px;
+  background: #0b141c;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: #d6e1ea;
+  font-variant-numeric: tabular-nums;
+}
+.ops-center .ops-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.ops-grid > div {
+  min-width: 0;
+  padding: 14px;
+  border-radius: 8px;
+  background: #121f29;
+  border: 1px solid #233846;
+}
+.ops-center .ops-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ops-actions h3 {
+  margin: 0 auto 0 0;
+}
+.ops-center fieldset {
+  border: none;
+  padding: 12px 0 0;
+  margin: 16px 0 0;
+  min-width: 0;
+}
+.ops-center legend,
+.ops-grid strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ops-center p,
+.ops-center span {
+  color: #acbdc9;
+  line-height: 1.55;
+}
+.ops-grid label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ops-grid select,
+.ops-grid input[type='time'] {
+  max-width: 100%;
+  min-width: 0;
+  background: #0a1118;
+  color: inherit;
+  border: 1px solid #354d5e;
+  border-radius: 6px;
+  padding: 7px;
+  margin-top: 6px;
+  color-scheme: dark;
+}
+.ops-grid input[type='checkbox'] {
+  accent-color: #26bf9d;
+}
+.ops-actions button {
+  max-width: 100%;
+  white-space: normal;
+}

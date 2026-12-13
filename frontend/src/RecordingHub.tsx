@@ -3,6 +3,7 @@ import { api } from './api';
 import { Badge, Card, Notice, SectionTitle } from './components';
 import { SelectControl } from './FormControls';
 import { PriceChart, type Side, type Slot } from './RecordedCandles';
+import { Operations } from './Operations';
 import { RecordingSchedule } from './RecordingSchedule';
 import { RecordingWatch, type RecordingAlert } from './RecordingWatch';
 import { StrategyAutomation, type DecisionPin } from './StrategyAutomation';
@@ -507,6 +508,7 @@ export function RecordingHub({
   const [decision, replay] = useState<DecisionPin>();
   const [watching, showWatch] = useState(false);
   const [pin, setPin] = useState<RecordingAlert>();
+  const [operations, showOperations] = useState(false);
   const [settings, showSettings] = useState(false);
   const [archived, setArchived] = useState(false);
   const [page, setPage] = useState<Page>();
@@ -642,7 +644,11 @@ export function RecordingHub({
           <button className="small-tool" aria-expanded={settings} onClick={() => showSettings(!settings)}>
             Schedule & retention
           </button>
+          <button className="small-tool" aria-expanded={operations} onClick={() => showOperations(!operations)}>
+            Operations
+          </button>
         </div>
+        {operations && <Operations />}
         {settings && <RecordingSchedule />}
         {unavailable && <Notice>Session list unavailable. Reconnecting…</Notice>}
         {error && <Notice tone="red">{error}</Notice>}
