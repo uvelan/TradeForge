@@ -8,6 +8,8 @@ test('manual and automated paper accounts survive reload and reconcile to the so
   page.on('pageerror', (e) => errors.push(e.message));
   const seeded = await request.post('/api/fixtures/paper-portfolio');
   expect(seeded.ok()).toBeTruthy();
+  const { start } = await seeded.json();
+  const source = 'EURUSD · ' + new Date(start).toISOString().replace('T', ' ').replace('Z', ' UTC');
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
   async function open() {
     await page.goto('/');
@@ -21,10 +23,10 @@ test('manual and automated paper accounts survive reload and reconcile to the so
     const option = page
       .getByLabel('Use imported window')
       .locator('option')
-      .filter({ hasText: 'EURUSD' })
-      .first();
+      .filter({ hasText: source });
     await page.getByLabel('Use imported window').selectOption((await option.getAttribute('value'))!);
   }
+  await click('New session');
   await setup();
   await click('Create paper session');
   await expect(account).toContainText('PAUSED');

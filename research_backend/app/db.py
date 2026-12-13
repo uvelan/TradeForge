@@ -576,9 +576,57 @@ CREATE TABLE IF NOT EXISTS arrival_partitions (
     scope TEXT NOT NULL CHECK(json_valid(scope)),
     sessions TEXT NOT NULL CHECK(json_valid(sessions))
 );
+CREATE TABLE IF NOT EXISTS lab_studies (
+    id TEXT PRIMARY KEY, spec TEXT NOT NULL, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS lab_jobs (
+    study TEXT PRIMARY KEY REFERENCES lab_studies(id), revision INTEGER NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('RUNNING','PAUSED','CANCELLED','FAILED','COMPLETE')),
+    updated_ms INTEGER NOT NULL, error TEXT, current_window INTEGER, candidate TEXT, lease_ms INTEGER
+);
+CREATE INDEX IF NOT EXISTS lab_queue ON lab_jobs(status,updated_ms);
+CREATE TABLE IF NOT EXISTS lab_trials (
+    study TEXT NOT NULL REFERENCES lab_studies(id), idx INTEGER NOT NULL, candidate TEXT NOT NULL,
+    payload TEXT NOT NULL, digest TEXT NOT NULL, PRIMARY KEY(study,idx,candidate)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS lab_reports (
+    study TEXT PRIMARY KEY REFERENCES lab_studies(id), payload TEXT NOT NULL, digest TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS lab_lessons (
+    study TEXT NOT NULL REFERENCES lab_reports(study), subject TEXT NOT NULL, revision INTEGER NOT NULL,
+    journal_id TEXT NOT NULL UNIQUE REFERENCES journal_entries(id), payload TEXT NOT NULL,
+    PRIMARY KEY(study,subject,revision)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS lab_watches (
+    revision INTEGER PRIMARY KEY, config TEXT NOT NULL, after_session INTEGER NOT NULL, created_at TEXT NOT NULL, daily_utc TEXT
+);
+CREATE TABLE IF NOT EXISTS lab_occurrences (
+    revision INTEGER NOT NULL REFERENCES lab_watches(revision), session TEXT NOT NULL REFERENCES paper_sessions(id),
+    study TEXT REFERENCES lab_studies(id), error TEXT, PRIMARY KEY(revision,session)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS lab_notices (
+    id INTEGER PRIMARY KEY, kind TEXT NOT NULL, reference TEXT NOT NULL, message TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS lab_ack (
+    id INTEGER PRIMARY KEY REFERENCES lab_notices(id), acknowledged TEXT NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS notify_paper_event AFTER INSERT ON paper_events
+    WHEN NEW.kind IN ('HALT','CLOSE','REJECT')
+    BEGIN
+        INSERT INTO lab_notices(kind,reference,message) VALUES('PAPER',NEW.session,
+            NEW.kind || ' · ' || coalesce(json_extract(NEW.payload,'$.symbol'),'Account') || ' · ' ||
+            coalesce(json_extract(NEW.payload,'$.reason'),'') || ' · #' || NEW.seq);
+    END;
+CREATE TRIGGER IF NOT EXISTS notify_recording_event AFTER INSERT ON recording_alerts
+    BEGIN
+        INSERT INTO lab_notices(kind,reference,message) VALUES('RECORDING',CAST(NEW.id AS TEXT),
+          NEW.symbol || ' · ' || NEW.direction || ' · recording alert #' || NEW.id);
+    END;
 '''
 
 IMMUTABLE_TABLES = ['strategy_plan_origins','ai_review_integrity','recorded_package_sources','statement_versions','statement_traces','statement_reports','month_replay_manifests','month_replay_steps','decision_review_steps','plan_paper_events','plan_versions', 'trade_events', 'ai_packages', 'ai_reviews', 'ai_review_originals', 'ai_review_decisions', 'imported_fills', 'journal_entries', 'smt_event_history', 'smt_source_corrections', 'smt_alerts', 'journal_signal_links', 'chart_drawing_versions', 'backtest_runs', 'replay_sessions', 'chart_snapshots', 'journal_entry_context']
+IMMUTABLE_TABLES += ["lab_studies","lab_trials","lab_reports","lab_lessons","lab_watches","lab_occurrences","lab_notices","lab_ack"]
 IMMUTABLE_TABLES += ["paper_sessions", "paper_blocks", "paper_commands", "paper_events"]
 IMMUTABLE_TABLES += ["automation_policies", "automation_minutes", "automation_decisions",
                      "automation_steps", "automation_resolutions"]

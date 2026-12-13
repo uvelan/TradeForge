@@ -40,6 +40,7 @@ import {ReplayEvidencePanels} from './ReplayEvidencePanels';
 import {ArchiveSmtWatch} from './ArchiveSmtWatch';
 import {ArrivalPanel} from './ArrivalPanel';
 import {QuoteRecorder} from './QuoteRecorder';
+import {ForexLab, DesktopAlerts} from './ForexLab';
 import {PaperPortfolio} from './PaperPortfolio';
 import {RecordingHub} from './RecordingHub';
 import {replayAvailability,replayTime} from './replayClock';
@@ -102,7 +103,7 @@ function ChartTabPanel({active,children}:{active:boolean;children:React.ReactNod
 
 function App(){
   const {zone}=useTimezone();
-  const [section,setSection]=useWorkspacePreference<Section>('page','overview',menu.map(item=>item.id));const [terminalTab,setTerminalTab]=useWorkspacePreference<'chart'|'evidence'|'watchlist'|'journal'|'recordings'|'paper'>('terminal-tab','chart',['chart','evidence','watchlist','journal','recordings','paper']);const [sidebar,setSidebar]=useState(false);const [reload,setReload]=useState(0);
+  const [section,setSection]=useWorkspacePreference<Section>('page','overview',menu.map(item=>item.id));const [terminalTab,setTerminalTab]=useWorkspacePreference<'chart'|'evidence'|'watchlist'|'journal'|'recordings'|'paper'|'lab'>('terminal-tab','chart',['chart','evidence','watchlist','journal','recordings','paper','lab']);const [sidebar,setSidebar]=useState(false);const [reload,setReload]=useState(0);
   const [recording,setRecording]=useState('');
   const [midnight,setMidnight]=useState(()=>new URLSearchParams(location.search).has('midnight'));
   useEffect(()=>{if(new URLSearchParams(location.search).has('midnight')){setSection('terminal');setTerminalTab('chart');}},[]);
@@ -187,6 +188,7 @@ function App(){
         ]}/><div className="topbar-mode"><span className="dot green"/> LOCAL MODE</div><div className="topbar-sep"/><span className="topbar-date"><CalendarClock size={16}/> {new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:zone})}</span><button className="icon-btn" aria-label="Refresh data" onClick={refresh}><RefreshCw size={17}/></button><div className="top-avatar">U</div></div>
       </header>
       {backendError&&<div className="error-banner" role="alert"><CloudOff size={18}/><span>API offline: {backendError}. Start the API using <code>start-api.ps1</code>.</span><button type="button" className="small-tool" onClick={refresh}>Retry</button></div>}
+      <DesktopAlerts/>
       <div className="page-content" id="workspace-content" tabIndex={-1} key={section}>
       {section==='overview'&&<Dashboard onReplay={openChart} overview={overview} loading={overviewLoading} error={backendError} onRetry={refresh} go={go}/>}
       {section==='terminal'&&(
@@ -199,6 +201,7 @@ function App(){
               {id:'journal',label:'Trade Journal & Analytics'},
               {id:'recordings',label:'Recordings'},
               {id:'paper',label:'Paper trading'},
+              {id:'lab',label:'Forex Lab'},
             ]}
             active={terminalTab}
             onChange={id=>setTerminalTab(id as typeof terminalTab)}
@@ -208,6 +211,7 @@ function App(){
             <ChartTabPanel active={terminalTab==='chart'}>
               {midnight?<MidnightReplay onClose={()=>{const url=new URL(location.href);for(const k of ['midnight','at','case','tf','run','strategy','version','strategy_run'])url.searchParams.delete(k);history.replaceState(null,'',url);setMidnight(false);}}/>:<><button className="small-tool" onClick={()=>setMidnight(true)}>Midnight FVG playbook</button><Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/></>}
             </ChartTabPanel>
+            {terminalTab==='lab'&&<ForexLab paper={()=>setTerminalTab('paper')}/>}
             {terminalTab==='paper'&&<PaperPortfolio/>}
             {terminalTab==='recordings'&&<RecordingHub selected={recording} select={setRecording} library={()=>go('data')}/>}
             {terminalTab==='evidence'&&(
