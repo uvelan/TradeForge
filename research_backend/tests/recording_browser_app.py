@@ -28,3 +28,23 @@ def controlled_ticks(symbols, start, end, expected_feed):
 
 
 tick_history.read_ticks = controlled_ticks
+
+
+@app.post("/api/fixtures/recording-watch")
+def recording_watch_fixture():
+    """Four finished UTC minutes in disposable Playwright storage, including a later reversal."""
+    from research_backend.app import db, quote_recording as rec, tick_capture
+
+    now = rec.now_ms()
+    base = (now // 60000 - 5) * 60000
+    config = rec.RecordingConfig(mode="TICKS", symbols=["EURUSD"], minutes=4)
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        key = rec.claim_locked(conn, config, None, base)
+        conn.execute("UPDATE quote_recordings SET heartbeat_ms=? WHERE id=?", (now, key))
+    for i, bid in enumerate([1.01, 1.07, 1.03, 1.09]):
+        stamp = base + 60000 * i
+        tick = tick_history.Tick("EURUSD", stamp, stamp, stamp + 1, 0, bid, bid + .001, 0., 0, 0., 6)
+        for rows in ([tick], []):
+            tick_capture.commit(tick_capture.next_window(key, now), "fixture-only", rows)
+    return {"id": key}

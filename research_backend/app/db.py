@@ -357,6 +357,35 @@ CREATE TABLE IF NOT EXISTS tick_runs (
     empty_reads INTEGER NOT NULL DEFAULT 0, last_error TEXT,
     CHECK(from_ms<until_ms AND cursor_ms BETWEEN from_ms AND until_ms)
 );
+CREATE TABLE IF NOT EXISTS recording_watches (
+    revision INTEGER PRIMARY KEY, enabled INTEGER NOT NULL CHECK(enabled IN (0,1)),
+    rules TEXT NOT NULL CHECK(json_valid(rules)), saved_ms INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS recording_watch_runs (
+    id INTEGER PRIMARY KEY, recording_id TEXT NOT NULL REFERENCES tick_runs(recording_id),
+    revision INTEGER NOT NULL REFERENCES recording_watches(revision),
+    origin TEXT NOT NULL CHECK(origin IN ('CAPTURE','SCAN')),
+    processed_ms INTEGER NOT NULL, state TEXT NOT NULL CHECK(state IN ('PENDING','COMPLETE','ERROR')),
+    evaluated INTEGER NOT NULL DEFAULT 0, skipped INTEGER NOT NULL DEFAULT 0,
+    last_attempt INTEGER NOT NULL DEFAULT 0, last_position INTEGER NOT NULL DEFAULT 0,
+    UNIQUE(recording_id,revision)
+);
+CREATE INDEX IF NOT EXISTS recording_watch_pending ON recording_watch_runs(state,origin,id);
+CREATE TABLE IF NOT EXISTS recording_alerts (
+    id INTEGER PRIMARY KEY, run_id INTEGER NOT NULL REFERENCES recording_watch_runs(id),
+    rule_index INTEGER NOT NULL, symbol TEXT NOT NULL, direction TEXT NOT NULL CHECK(direction IN ('UP','DOWN')),
+    closed_ms INTEGER NOT NULL, detected_ms INTEGER NOT NULL, attempt INTEGER NOT NULL,
+    position INTEGER NOT NULL, end_ms INTEGER NOT NULL, committed_ms INTEGER NOT NULL,
+    evidence TEXT NOT NULL CHECK(json_valid(evidence)),
+    UNIQUE(run_id,closed_ms,rule_index,symbol)
+);
+CREATE INDEX IF NOT EXISTS recording_alert_symbol ON recording_alerts(symbol,id);
+CREATE TABLE IF NOT EXISTS recording_alert_reviews (
+    alert_id INTEGER NOT NULL REFERENCES recording_alerts(id), revision INTEGER NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('NEW','REVIEWED','DISMISSED')),
+    note TEXT NOT NULL, reviewed_ms INTEGER NOT NULL,
+    PRIMARY KEY(alert_id,revision)
+) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS recording_archives (
     recording_id TEXT PRIMARY KEY REFERENCES tick_runs(recording_id),
     sha256 TEXT NOT NULL, bytes INTEGER NOT NULL, archived_ms INTEGER NOT NULL
@@ -486,6 +515,7 @@ CREATE TABLE IF NOT EXISTS arrival_partitions (
 '''
 
 IMMUTABLE_TABLES = ['strategy_plan_origins','ai_review_integrity','recorded_package_sources','statement_versions','statement_traces','statement_reports','month_replay_manifests','month_replay_steps','decision_review_steps','plan_paper_events','plan_versions', 'trade_events', 'ai_packages', 'ai_reviews', 'ai_review_originals', 'ai_review_decisions', 'imported_fills', 'journal_entries', 'smt_event_history', 'smt_source_corrections', 'smt_alerts', 'journal_signal_links', 'chart_drawing_versions', 'backtest_runs', 'replay_sessions', 'chart_snapshots', 'journal_entry_context']
+IMMUTABLE_TABLES += ["recording_watches", "recording_alerts", "recording_alert_reviews"]
 IMMUTABLE_TABLES += ["recording_breakouts", "recording_archives", "recording_occurrences", "tick_window_audit", "tick_windows", "recorded_ticks", "quote_samples", "replay_confluence_receipts", "learning_attempts", "arrival_sessions", "arrival_observations", "arrival_receipts",
                      "arrival_publications", "arrival_manifests", "arrival_partitions", "historical_imports", "historical_bi5_sources", "recorded_strategy_checkpoints", "strategy_versions", "strategy_evaluations", "strategy_decisions", "strategy_midnight_runs"]
 

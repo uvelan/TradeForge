@@ -264,7 +264,7 @@ def read_frame(conn, info, frame, side, position):
             end = max(previous, tape[0]["market_utc_ms"] + 1)
     lanes = []
     for symbol in info["symbols"]:
-        bars = minutes_for(conn, key, symbol, start, end, total, through)
+        bars = minutes_for(conn, key, symbol, start, end, info.get("source_total", total), through)
         candles = slots(bars, start, end, frame)
         if candles and watermark < end and end % (FRAMES[frame] * MINUTE) == 0:
             candles[-1]["status"] = "PARTIAL" if candles[-1]["tick_count"] else "EMPTY"

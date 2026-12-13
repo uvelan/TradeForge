@@ -4,6 +4,7 @@ import { Badge, Card, Notice, SectionTitle } from './components';
 import { SelectControl } from './FormControls';
 import { PriceChart, type Side, type Slot } from './RecordedCandles';
 import { RecordingSchedule } from './RecordingSchedule';
+import { RecordingWatch, type RecordingAlert } from './RecordingWatch';
 import './recordingHub.css';
 
 const root = '/market/engine/sessions';
@@ -68,6 +69,10 @@ type Frame = {
   retries: number;
   duplicates: number | null;
   recovered_windows: number | null;
+  watch?: {
+    revision: number; state: string; evaluated: number; skipped: number; rule_name: string | null;
+    symbol: string; closed_ms: number; direction: string;
+  };
 };
 
 function countLabel(count: number, singular: string) {
@@ -152,9 +157,11 @@ function LanePanel({ lane, side, frame }: { lane: Lane; side: Side; frame: strin
   );
 }
 
-function Playback({ id, refresh, open }: { id: string; refresh: () => void; open: (id: string) => void }) {
-  const [frame, setFrame] = useState('M1');
-  const [side, setSide] = useState<Side>('bid');
+function Playback({ id, refresh, open, pin }: {
+  id: string; refresh: () => void; open: (id: string) => void; pin?: RecordingAlert;
+}) {
+  const [frame, setFrame] = useState(pin?.rule.frame ?? 'M1');
+  const [side, setSide] = useState<Side>(pin?.rule.side ?? 'bid');
   const [data, setData] = useState<Frame>();
   const [position, seek] = useState<number>();
   const [playing, play] = useState(false);
@@ -175,12 +182,14 @@ function Playback({ id, refresh, open }: { id: string; refresh: () => void; open
     let timer: number;
     async function read() {
       const params = new URLSearchParams({ timeframe: frame, side });
+      if (pin) params.set('alert_id', String(pin.id));
       if (position !== undefined) params.set('position', String(position));
       try {
         const result = await api.get<Frame>(root + '/' + id + '/frame?' + params);
         if (!active) return;
         if (
           result.id !== id ||
+          (pin && (result.state !== 'SNAPSHOT' || result.total !== pin.position || result.end_ms > pin.end_ms)) ||
           result.side !== side ||
           result.timeframe !== frame ||
           (position !== undefined && result.position !== position)
@@ -201,7 +210,7 @@ function Playback({ id, refresh, open }: { id: string; refresh: () => void; open
       active = false;
       window.clearTimeout(timer);
     };
-  }, [id, frame, side, position, retry]);
+  }, [id, frame, side, position, retry, pin]);
   const ready =
     data &&
     data.side === side &&
@@ -285,6 +294,15 @@ function Playback({ id, refresh, open }: { id: string; refresh: () => void; open
           </button>
         )}
       </div>
+      {live && data?.watch && !error && (
+        <div className="engine-line" role="status">
+          <strong>Rules v{data.watch.revision} · {data.watch.state === 'ERROR' ? 'Check signal monitor' : 'Monitoring'}</strong>
+          <span>{data.watch.evaluated} evaluated · {data.watch.skipped} incomplete</span>
+          {data.watch.rule_name && (
+            <span>Latest alert · {data.watch.symbol} {data.watch.direction} · {data.watch.rule_name} · {utc(data.watch.closed_ms)} UTC</span>
+          )}
+        </div>
+      )}
       {stopError && <Notice tone="red">{stopError}</Notice>}
       {error && (
         <Notice tone="red">
@@ -484,6 +502,8 @@ export function RecordingHub({
   select: (id: string) => void;
   library: () => void;
 }) {
+  const [watching, showWatch] = useState(false);
+  const [pin, setPin] = useState<RecordingAlert>();
   const [settings, showSettings] = useState(false);
   const [archived, setArchived] = useState(false);
   const [page, setPage] = useState<Page>();
@@ -549,9 +569,20 @@ export function RecordingHub({
       setBusy(false);
     }
   }
+  const snapshot = pin && (
+    <>
+        <div className="engine-line">
+          <strong>{pin.symbol} · {pin.rule.name} · Rules v{pin.revision}</strong>
+          <button className="small-tool" onClick={() => setPin(undefined)}>Back to alerts</button>
+        </div>
+        <p>Alert replay · {pin.origin === 'SCAN' ? 'Historical scan' : 'Capture'} · {utc(pin.end_ms)} UTC (exclusive)</p>
+        <Playback key={pin.id} id={pin.recording_id} pin={pin} open={select} refresh={() => reload(n => n + 1)} />
+    </>
+  );
   return (
     <div className="recording-hub">
       <Card>
+        {!pin && <>
         <SectionTitle
           eyebrow="MT5 · Research only"
           title="Tick recordings"
@@ -599,6 +630,9 @@ export function RecordingHub({
               {busy ? 'Archiving…' : 'Archive session'}
             </button>
           )}
+          <button className="small-tool" aria-pressed={watching} onClick={() => showWatch(!watching)}>
+            {watching ? 'Back to recording' : 'Signal monitor'}
+          </button>
           <button className="small-tool" aria-expanded={settings} onClick={() => showSettings(!settings)}>
             Schedule & retention
           </button>
@@ -612,7 +646,10 @@ export function RecordingHub({
             {session.sha256}
           </p>
         )}
-        {id ? (
+        </>}
+        {watching ? (
+          <RecordingWatch session={id} running={session?.state === 'RUNNING'} replay={setPin} snapshot={snapshot} />
+        ) : id ? (
           <Playback
             id={id}
             key={id}

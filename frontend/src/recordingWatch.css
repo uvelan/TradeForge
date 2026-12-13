@@ -1,0 +1,39 @@
+.watch-panel {
+  font-size: 13px;
+  color: #b1c3d5;
+  overflow-wrap: anywhere;
+}
+.watch-panel h3 { color: #e8f3ff; }
+.watch-panel fieldset, .watch-runs, .watch-alert {
+  border: 1px solid #283b50;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 10px 0;
+  background: #0d1722;
+  min-width: 0;
+}
+.watch-panel fieldset { background: #101d2a; }
+.watch-panel .field { flex: 1 1 128px; }
+.watch-panel .tf-control { width: 100%; min-width: 0; }
+.watch-panel .watch-rule {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(146px,100%), 1fr));
+  align-items: end;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid #293c51;
+}
+.watch-heading, .watch-enable {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  color: #c9daeb;
+}
+.watch-heading strong, .watch-heading .mono { color: #f1f7ff; font-size: 15px; }
+.watch-heading .mono { margin-right: auto; }
+.watch-panel input[type="checkbox"] { accent-color: #29cfab; }
+.watch-panel a { color: #63d8c1; }
+.watch-alert details[open] summary { color: #74decc; }
+.watch-alert .field { margin-top: 12px; }
+.watch-runs .engine-line { border-top: 1px solid #25354a; padding-top: 10px; }

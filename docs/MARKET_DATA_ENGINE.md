@@ -8,6 +8,7 @@
 4. Stop recording. Use **Rewind**, **Next tick**, **Previous tick**, **Play**, the sequence slider or **Latest**. Step sizes of 1, 10, 100 and 1,000 advance the shared sequence after a 250 ms delay per completed frame. The last 12 visible events show source market time, local receipt time, recorded occurrence and late status. A replay step is an observation, not a wall-clock interval.
 5. On disconnection the UI displays the failure and reconnects. The recorder keeps the existing five-attempt source retry policy, 12-second native timeout and 45-second lease. Check the cursor after interruption. At the latest position, use **Recover unread tail** for an eligible pinned session. It starts a separate same-feed recording. Use the parent and recovery links to inspect both. Changed source rows never overwrite the original.
 6. **Archive session** writes the exact JSONL download to a separate file. **Collection → Archive** reopens the same recording and offers a checksum-verified download. The Data Library retains the full recording history.
+7. Open **Signal monitor** to apply [versioned recording rules](RECORDING_SIGNAL_MONITOR.md), review matches and replay a frozen alert. Automatic monitoring is off by default.
 
 ## Time and evidence
 
