@@ -357,6 +357,29 @@ CREATE TABLE IF NOT EXISTS tick_runs (
     empty_reads INTEGER NOT NULL DEFAULT 0, last_error TEXT,
     CHECK(from_ms<until_ms AND cursor_ms BETWEEN from_ms AND until_ms)
 );
+CREATE TABLE IF NOT EXISTS paper_sessions (
+    id TEXT PRIMARY KEY, command_id TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL,
+    config TEXT NOT NULL, manifest TEXT NOT NULL, versions TEXT NOT NULL, root TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS paper_blocks (
+    session TEXT NOT NULL REFERENCES paper_sessions(id), minute INTEGER NOT NULL, payload BLOB NOT NULL,
+    PRIMARY KEY(session,minute)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS paper_progress (
+    session TEXT PRIMARY KEY REFERENCES paper_sessions(id), revision INTEGER NOT NULL, status TEXT NOT NULL,
+    payload TEXT NOT NULL, digest TEXT NOT NULL, chain TEXT NOT NULL, updated INTEGER NOT NULL, error TEXT
+);
+CREATE INDEX IF NOT EXISTS paper_queue ON paper_progress(status,updated);
+CREATE TABLE IF NOT EXISTS paper_commands (
+    session TEXT NOT NULL REFERENCES paper_sessions(id), revision INTEGER NOT NULL, command_id TEXT NOT NULL,
+    payload TEXT NOT NULL, chain TEXT NOT NULL, digest TEXT NOT NULL, PRIMARY KEY(session,revision), UNIQUE(session,command_id)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS paper_events (
+    session TEXT NOT NULL REFERENCES paper_sessions(id), seq INTEGER NOT NULL, revision INTEGER NOT NULL,
+    kind TEXT NOT NULL, payload TEXT NOT NULL, journal_id TEXT REFERENCES journal_entries(id),
+    PRIMARY KEY(session,seq), FOREIGN KEY(session,revision) REFERENCES paper_commands(session,revision)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS paper_event_kind ON paper_events(session,kind,seq);
 CREATE TABLE IF NOT EXISTS automation_policies (
     revision INTEGER PRIMARY KEY, version_id TEXT NOT NULL REFERENCES strategy_versions(version_id),
     enabled INTEGER NOT NULL CHECK(enabled IN (0,1)), london INTEGER NOT NULL CHECK(london IN (0,1)),
@@ -556,6 +579,7 @@ CREATE TABLE IF NOT EXISTS arrival_partitions (
 '''
 
 IMMUTABLE_TABLES = ['strategy_plan_origins','ai_review_integrity','recorded_package_sources','statement_versions','statement_traces','statement_reports','month_replay_manifests','month_replay_steps','decision_review_steps','plan_paper_events','plan_versions', 'trade_events', 'ai_packages', 'ai_reviews', 'ai_review_originals', 'ai_review_decisions', 'imported_fills', 'journal_entries', 'smt_event_history', 'smt_source_corrections', 'smt_alerts', 'journal_signal_links', 'chart_drawing_versions', 'backtest_runs', 'replay_sessions', 'chart_snapshots', 'journal_entry_context']
+IMMUTABLE_TABLES += ["paper_sessions", "paper_blocks", "paper_commands", "paper_events"]
 IMMUTABLE_TABLES += ["automation_policies", "automation_minutes", "automation_decisions",
                      "automation_steps", "automation_resolutions"]
 IMMUTABLE_TABLES += ["recording_watches", "recording_alerts", "recording_alert_reviews"]

@@ -54,3 +54,9 @@ def recording_watch_fixture():
 def automation_fixture():
     from research_backend.tests.automation_fixture import seed
     return seed()
+
+
+@app.post("/api/fixtures/paper-portfolio")
+def paper_fixture():
+    from research_backend.tests.portfolio_fixture import seed
+    return seed()
