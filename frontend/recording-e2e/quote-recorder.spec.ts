@@ -1,4 +1,5 @@
 import {expect, test} from '@playwright/test';
+import {startRecording, stopRecording} from './recorder';
 import {readFile} from 'node:fs/promises';
 
 test('recording survives navigation and exports the same sampled quotes after stop',async ({page},info)=>{
@@ -9,7 +10,7 @@ test('recording survives navigation and exports the same sampled quotes after st
   await recorder.getByLabel('Quote symbols').fill('EURUSD, eurusd');
   await expect(recorder.getByRole('button',{name:'Start recording'})).toBeDisabled();
   await recorder.getByLabel('Quote symbols').fill('EURUSD, GBPUSD');
-  await click('Start recording');
+  const id=await startRecording(page,'SAMPLES');
   const quotes=recorder.getByRole('table',{name:'Latest recorded quotes'});
   await expect(quotes.getByText('1.0812')).toHaveCount(2);
   await expect(quotes.getByText('1.0814')).toHaveCount(2);
@@ -17,12 +18,10 @@ test('recording survives navigation and exports the same sampled quotes after st
   await click('Market Terminal');
   await click('Data Library');
   await expect(recorder.getByText('RUNNING',{exact:true})).toBeVisible();
-  await click('Stop recording');
-  await expect(recorder.getByText('STOPPED',{exact:true})).toBeVisible();
-  const href=await recorder.getByText('Download JSONL').getAttribute('href');
+  const href=await stopRecording(page,id);
   await page.reload();
   await click('Data Library');
-  await expect(recorder.getByText('Download JSONL')).toHaveAttribute('href',href!);
+  await expect(recorder.getByText('Download JSONL')).toHaveAttribute('href',href);
   const download=page.waitForEvent('download');
   await recorder.getByText('Download JSONL').click();
   const body=await readFile(await (await download).path(),'utf8');
@@ -38,13 +37,11 @@ test('tick history reconciles overlap and recovers the unread tail separately',a
   const panel=page.locator('.quote-recorder');
   const click=(name:string)=>panel.getByRole('button',{name,exact:true}).click();
   await panel.getByLabel('Recording mode').selectOption('TICKS');
-  await click('Start recording');
+  const id=await startRecording(page,'TICKS');
   await expect(panel.getByText(/ticks · [1-9]\d* repeated rows skipped/)).toBeVisible({timeout:10000});
   await panel.screenshot({path:info.outputPath('tick-history.png')});
-  await click('Stop recording');
-  await expect(panel.getByText('STOPPED',{exact:true})).toBeVisible();
-  const url=await panel.getByText('Download JSONL').getAttribute('href');
-  const original=await (await page.request.get(url!)).text();
+  const url=await stopRecording(page,id);
+  const original=await (await page.request.get(url)).text();
   const [header,...rows]=original.trim().split('\n').map(line=>JSON.parse(line));
   expect(header.format).toBe('tradeforge.ticks.v1');
   expect(rows.length).toBeGreaterThan(1);
@@ -60,5 +57,5 @@ test('tick history reconciles overlap and recovers the unread tail separately',a
   expect(run.ticks.parent_id).toBe(header.recording.id);
   expect(run.ticks.from_ms).toBe(header.recording.ticks.cursor_ms);
   expect(run.ticks.until_ms).toBe(header.recording.ended_ms);
-  expect(await (await page.request.get(url!)).text()).toBe(original);
+  expect(await (await page.request.get(url)).text()).toBe(original);
 });

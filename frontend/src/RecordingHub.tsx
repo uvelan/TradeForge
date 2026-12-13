@@ -70,6 +70,10 @@ type Frame = {
   recovered_windows: number | null;
 };
 
+function countLabel(count: number, singular: string) {
+  return `${count.toLocaleString('en-US')} ${singular}${count === 1 ? '' : 's'}`;
+}
+
 function LanePanel({ lane, side, frame }: { lane: Lane; side: Side; frame: string }) {
   const { symbol, signal, slots, gaps, silences } = lane;
   const current = slots.at(-1);
@@ -86,10 +90,10 @@ function LanePanel({ lane, side, frame }: { lane: Lane; side: Side; frame: strin
         <Badge tone={current?.status === 'OBSERVED' ? 'blue' : 'amber'}>{current?.status ?? 'WAITING'}</Badge>
       </div>
       <div className="engine-metrics">
-        <span>{lane.tick_count.toLocaleString('en-US')} ticks</span>
+        <span>{countLabel(lane.tick_count, 'tick')}</span>
         <span>{lane.late_count} late</span>
-        <span>{gaps.length} empty ranges</span>
-        <span>{silences.length} pauses over 60s</span>
+        <span>{countLabel(gaps.length, 'empty range')}</span>
+        <span>{countLabel(silences.length, 'pause')} over 60s</span>
         <span>{lane.last_ms === null ? 'No market time' : utc(lane.last_ms).slice(11) + ' UTC'}</span>
       </div>
       {lane.tick_count ? (
@@ -396,7 +400,7 @@ function Playback({ id, refresh, open }: { id: string; refresh: () => void; open
             ))}
           </div>
           <details className="engine-tape">
-            <summary>M1 bid monitor · {data.events.length} recent breakouts</summary>
+            <summary>M1 bid monitor · {countLabel(data.events.length, 'recent breakout')}</summary>
             <p>
               Compares the bid close with the prior five observed minutes after overlap reconciliation. Recovery
               events use historical prices. Research only.

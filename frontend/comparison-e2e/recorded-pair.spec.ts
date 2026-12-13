@@ -15,7 +15,8 @@ const source='DUKASCOPY_SAVED',feed='dukascopy-web-m1-v1';
 test('verified local M5 comparison follows the selected instruments and frozen cutoff',async({page,request})=>{
   test.setTimeout(90000);
   const day=process.env.TRADEFORGE_COMPARISON_DAY!;
-  const refs:Record<SymbolName,Lane>=JSON.parse(execFileSync(resolve('../.venv/Scripts/python.exe'),
+  const refs:Record<SymbolName,Lane>=JSON.parse(execFileSync(
+    process.env.TRADEFORGE_E2E_PYTHON ?? resolve('../.venv/Scripts/python.exe'),
     ['-m','scripts.u01_comparison_archive',day],{cwd:resolve('..'),encoding:'utf8'}));
   const start=Date.parse(day+'T13:00:00Z')/1000;
   const symbols:SymbolName[]=['EURUSD','GBPUSD'];

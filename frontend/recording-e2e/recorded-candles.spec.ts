@@ -1,6 +1,5 @@
 import {expect, test} from '@playwright/test';
-
-const root='/research/api/market/recordings';
+import {root, startRecording, stopRecording} from './recorder';
 
 test('stopped ticks expose bid and ask previews without changing the export',async ({page})=>{
   await page.goto('/');
@@ -8,12 +7,37 @@ test('stopped ticks expose bid and ask previews without changing the export',asy
   const panel=page.locator('.quote-recorder');
   const click=(name:string)=>panel.getByRole('button',{name,exact:true}).click();
   await panel.getByLabel('Recording mode').selectOption('TICKS');
-  await click('Start recording');
+  // Force a non-empty previous summary even when this test runs alone.
+  const previous=await startRecording(page,'TICKS');
+  await expect(panel.getByText(/[1-9]\d* ticks ·/)).toBeVisible({timeout:10000});
+  await stopRecording(page,previous);
+
+  const release=Promise.withResolvers<void>();
+  await page.route('**'+root,async route=>{
+    if(route.request().method()==='POST')await release.promise;
+    await route.continue();
+  });
+  const [id]=await Promise.all([
+    startRecording(page,'TICKS'),
+    (async ()=>{
+      try {
+        await expect(panel.getByRole('button',{name:'Start recording'})).toBeDisabled();
+        await expect(panel.getByText('Download JSONL')).toHaveAttribute('href',root+'/'+previous+'/download');
+      } finally {
+        release.resolve();
+      }
+    })(),
+  ]);
+  expect(id).not.toBe(previous);
   await expect(panel.getByText(/[1-9]\d* ticks ·/)).toBeVisible({timeout:10000});
   await expect(panel.getByRole('button',{name:'Preview candles'})).toHaveCount(0);
-  await click('Stop recording');
-  const url=await panel.getByText('Download JSONL').getAttribute('href');
-  const original=await (await page.request.get(url!)).text();
+  const url=await stopRecording(page,id);
+  const download=await page.request.get(url);
+  expect(download.ok()).toBe(true);
+  const original=await download.text();
+  const [header,...rows]=original.trim().split('\n').map(line=>JSON.parse(line));
+  expect(header.recording).toMatchObject({id,state:'STOPPED',samples:rows.length});
+  expect(new Set(rows.map(row=>row.symbol))).toEqual(new Set(['EURUSD','GBPUSD']));
   await click('Preview candles');
   const table=panel.getByRole('table',{name:'Recorded candle values'});
   await expect(table).toContainText('1.0812');
@@ -29,7 +53,7 @@ test('stopped ticks expose bid and ask previews without changing the export',asy
   await expect(panel.getByRole('button',{name:'Ask',exact:true})).toHaveAttribute('aria-pressed','true');
   await click('Hide candles');
   await expect(table).toHaveCount(0);
-  expect(await (await page.request.get(url!)).text()).toBe(original);
+  expect(await (await page.request.get(url)).text()).toBe(original);
 });
 
 test('a pending symbol cannot replace the selected candle view',async ({page},info)=>{
