@@ -48,3 +48,9 @@ def recording_watch_fixture():
         for rows in ([tick], []):
             tick_capture.commit(tick_capture.next_window(key, now), "fixture-only", rows)
     return {"id": key}
+
+
+@app.post("/api/fixtures/automation")
+def automation_fixture():
+    from research_backend.tests.automation_fixture import seed
+    return seed()

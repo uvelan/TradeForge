@@ -147,7 +147,8 @@ def qualified_entry_intent(definition,identity,attempt,qualified):
 
 class EvaluationMachine:
     def __init__(self, definition, evidence, identity, start, selection_end, *, check_budget=None,
-                 rearm_rule=None, rearm_after=None, spent_families=()):
+                 rearm_rule=None, rearm_after=None, spent_families=(), simulation_source=SIMULATION_AUTHORITY):
+        self.simulation_source = simulation_source
         self.definition = definition
         self.check_budget = check_budget
         self.observe_candidates = None
@@ -305,7 +306,7 @@ class EvaluationMachine:
                 continue
             if not matches:
                 continue
-            if not record.eligible or event["evidence_reference"]["source_authority"]!=SIMULATION_AUTHORITY:
+            if not record.eligible or event["evidence_reference"]["source_authority"]!=self.simulation_source:
                 uncertainty = uncertainty or event["timing"]["eligibility_reason"]
                 continue
             if current and record.available < max(lower,age_start):
@@ -444,7 +445,7 @@ class EvaluationMachine:
         event = self.events_by_id[view.snapshot][status.revision]
         record = exact_record(self.evidence.registry,event,view.snapshot,cutoff)
         if (record is None or not record.eligible or
-                record.family!=binding.proof.family or record.reference["source_authority"]!=SIMULATION_AUTHORITY):
+                record.family!=binding.proof.family or record.reference["source_authority"]!=self.simulation_source):
             return RuleResult(UNKNOWN,"EXACT_EVIDENCE_INELIGIBLE",verified_at=cutoff)
         proof = BoundEvidence(reference=record.reference,family=record.family,
             market_event_id=event.get("market_event_id") or record.family,

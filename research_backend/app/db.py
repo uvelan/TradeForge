@@ -357,6 +357,47 @@ CREATE TABLE IF NOT EXISTS tick_runs (
     empty_reads INTEGER NOT NULL DEFAULT 0, last_error TEXT,
     CHECK(from_ms<until_ms AND cursor_ms BETWEEN from_ms AND until_ms)
 );
+CREATE TABLE IF NOT EXISTS automation_policies (
+    revision INTEGER PRIMARY KEY, version_id TEXT NOT NULL REFERENCES strategy_versions(version_id),
+    enabled INTEGER NOT NULL CHECK(enabled IN (0,1)), london INTEGER NOT NULL CHECK(london IN (0,1)),
+    feed_id TEXT NOT NULL, symbols TEXT NOT NULL CHECK(json_valid(symbols)), saved_ms INTEGER NOT NULL, policy TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS automation_runs (
+    id INTEGER PRIMARY KEY, recording_id TEXT NOT NULL REFERENCES tick_runs(recording_id),
+    version_id TEXT NOT NULL REFERENCES strategy_versions(version_id), feed_id TEXT NOT NULL,
+    london INTEGER NOT NULL CHECK(london IN (0,1)), origin TEXT NOT NULL CHECK(origin IN ('MONITOR','SCAN')),
+    policy TEXT NOT NULL, revision INTEGER REFERENCES automation_policies(revision),
+    status TEXT NOT NULL CHECK(status IN ('RUNNING','PAUSED','COMPLETE','STOPPED','ERROR','BLOCKED')),
+    processed_ms INTEGER NOT NULL, last_attempt INTEGER NOT NULL DEFAULT 0, last_position INTEGER NOT NULL DEFAULT 0,
+    generation INTEGER NOT NULL DEFAULT 0, rearm_at INTEGER, last_gap INTEGER, reason TEXT,
+    created_ms INTEGER NOT NULL, updated_ms INTEGER NOT NULL,
+    retries INTEGER NOT NULL DEFAULT 0, duplicate_starts INTEGER NOT NULL DEFAULT 0,
+    UNIQUE(recording_id,version_id,london,origin,policy)
+);
+CREATE INDEX IF NOT EXISTS automation_queue ON automation_runs(status,updated_ms,id);
+CREATE TABLE IF NOT EXISTS automation_minutes (
+    run_id INTEGER NOT NULL REFERENCES automation_runs(id), symbol TEXT NOT NULL, minute INTEGER NOT NULL,
+    payload TEXT NOT NULL CHECK(json_valid(payload)), PRIMARY KEY(run_id,symbol,minute)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS automation_decisions (
+    id TEXT PRIMARY KEY, recording_id TEXT NOT NULL REFERENCES tick_runs(recording_id),
+    version_id TEXT NOT NULL REFERENCES strategy_versions(version_id), feed_id TEXT NOT NULL,
+    closed_ms INTEGER NOT NULL, attempt INTEGER NOT NULL, position INTEGER NOT NULL,
+    end_ms INTEGER NOT NULL, committed_ms INTEGER NOT NULL, state TEXT NOT NULL, reason TEXT NOT NULL,
+    payload TEXT NOT NULL CHECK(json_valid(payload)),
+    FOREIGN KEY(recording_id,attempt) REFERENCES tick_windows(recording_id,attempt)
+);
+CREATE TABLE IF NOT EXISTS automation_steps (
+    run_id INTEGER NOT NULL REFERENCES automation_runs(id), closed_ms INTEGER NOT NULL,
+    decision_id TEXT NOT NULL REFERENCES automation_decisions(id), published_ms INTEGER NOT NULL,
+    elapsed_ms INTEGER NOT NULL, PRIMARY KEY(run_id,closed_ms)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS automation_decision_runs ON automation_steps(decision_id);
+CREATE TABLE IF NOT EXISTS automation_resolutions (
+    decision_id TEXT PRIMARY KEY REFERENCES automation_decisions(id),
+    kind TEXT NOT NULL CHECK(kind IN ('PLAN','PASS')), trade_id TEXT UNIQUE REFERENCES trades(id),
+    note TEXT NOT NULL, payload TEXT NOT NULL CHECK(json_valid(payload)), created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS recording_watches (
     revision INTEGER PRIMARY KEY, enabled INTEGER NOT NULL CHECK(enabled IN (0,1)),
     rules TEXT NOT NULL CHECK(json_valid(rules)), saved_ms INTEGER NOT NULL
@@ -515,6 +556,8 @@ CREATE TABLE IF NOT EXISTS arrival_partitions (
 '''
 
 IMMUTABLE_TABLES = ['strategy_plan_origins','ai_review_integrity','recorded_package_sources','statement_versions','statement_traces','statement_reports','month_replay_manifests','month_replay_steps','decision_review_steps','plan_paper_events','plan_versions', 'trade_events', 'ai_packages', 'ai_reviews', 'ai_review_originals', 'ai_review_decisions', 'imported_fills', 'journal_entries', 'smt_event_history', 'smt_source_corrections', 'smt_alerts', 'journal_signal_links', 'chart_drawing_versions', 'backtest_runs', 'replay_sessions', 'chart_snapshots', 'journal_entry_context']
+IMMUTABLE_TABLES += ["automation_policies", "automation_minutes", "automation_decisions",
+                     "automation_steps", "automation_resolutions"]
 IMMUTABLE_TABLES += ["recording_watches", "recording_alerts", "recording_alert_reviews"]
 IMMUTABLE_TABLES += ["recording_breakouts", "recording_archives", "recording_occurrences", "tick_window_audit", "tick_windows", "recorded_ticks", "quote_samples", "replay_confluence_receipts", "learning_attempts", "arrival_sessions", "arrival_observations", "arrival_receipts",
                      "arrival_publications", "arrival_manifests", "arrival_partitions", "historical_imports", "historical_bi5_sources", "recorded_strategy_checkpoints", "strategy_versions", "strategy_evaluations", "strategy_decisions", "strategy_midnight_runs"]

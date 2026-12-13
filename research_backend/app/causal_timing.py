@@ -1,7 +1,7 @@
 """UTC temporal rules and the fail-closed strategy evidence boundary."""
 from dataclasses import dataclass
 from typing import Literal
-from .arrival_policy import RECORDED_AUTHORITY, RECORDED_MODE, SIMULATION_AUTHORITY, SIMULATION_ELIGIBLE
+from .arrival_policy import RECORDED_AUTHORITY, RECORDED_MODE, SIMULATED_AUTHORITIES, SIMULATION_ELIGIBLE
 
 TimingMode = Literal["LEGACY_RESEARCH", "STRICT_CAUSAL"]
 LEGACY = "LEGACY_RESEARCH"
@@ -38,13 +38,13 @@ class TemporalEvidence:
         if decision != "NOT_YET_AVAILABLE" and reason is not None:
             decision = reason
         if decision == "ELIGIBLE":
-            if self.authority not in {RECORDED_AUTHORITY,SIMULATION_AUTHORITY}:
+            if self.authority != RECORDED_AUTHORITY and self.authority not in SIMULATED_AUTHORITIES:
                 decision = "UNVERIFIED_SOURCE"
             elif not self.recorded:
                 decision = "UNVERIFIED_AVAILABILITY"
-            elif self.authority == SIMULATION_AUTHORITY:
+            elif self.authority in SIMULATED_AUTHORITIES:
                 decision = SIMULATION_ELIGIBLE
-        basis = ("MODELED_NOMINAL_CLOSE_PLUS_DELAY" if self.authority == SIMULATION_AUTHORITY and self.recorded
+        basis = ("MODELED_NOMINAL_CLOSE_PLUS_DELAY" if self.authority in SIMULATED_AUTHORITIES and self.recorded
                  else "UNVERIFIED_CANDLE_CLOSE_OR_DECLARED" if self.authority != RECORDED_AUTHORITY
                  else "RECORDED" if self.recorded else "ASSUMED_CANDLE_CLOSE_OR_DEPENDENCY")
         return {"timing_policy":"STRICT_CAUSAL", "timing_policy_version":3,

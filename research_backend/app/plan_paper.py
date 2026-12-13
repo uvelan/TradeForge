@@ -110,6 +110,8 @@ def winning_quote(db, anchor, decision):
 
 
 def apply_action(db,trade,request):
+    if db.execute("SELECT 1 FROM automation_resolutions WHERE trade_id=?", (trade,)).fetchone():
+        raise HTTPException(409, "Recording simulation has no verified BI5 quotes. Paper actions unavailable.")
     cmd=request.model_dump()
     events=history(db,trade)
     if request.sequence<=len(events):

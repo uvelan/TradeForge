@@ -8,7 +8,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, model_validator
 
 from .analysis_evidence import AnalysisCoordinator, ResourceLimit
-from .arrival_policy import MODE_VERSIONS, RECORDED_AUTHORITY, RECORDED_MODE, SIMULATION_AUTHORITY, SIMULATION_MODE
+from .arrival_policy import MODE_VERSIONS, RECORDED_AUTHORITY, RECORDED_MODE, simulation_authority, SIMULATION_MODE
 from .causal_timing import STRICT, TemporalEvidence, strategy_eligible
 from .indicator_coverage import MarketSchedule, open_intervals
 from .indicator_engine import Partition
@@ -317,12 +317,12 @@ def _coverage(feed, rows, slots, cutoff, step):
 
 
 def evaluate_strict_smt(request, loader=load_reference, *, coordinator=None, family_sink=None,
-                        require_uncrossed_prior_pivots=True):
+                        require_uncrossed_prior_pivots=True, archive_model=ArchiveRequest):
     feeds = (request.primary, request.comparison)
     step = FRAME_MIN[request.primary.timeframe]*60
     rule_keys = {"relationship", "period", "alignment_bars", "tolerance_bps", "confirmation_bars", "expiry_bars"}
     simulated = request.availability_mode == SIMULATION_MODE
-    authority = SIMULATION_AUTHORITY if simulated else RECORDED_AUTHORITY
+    authority = simulation_authority(request.primary.source) if simulated else RECORDED_AUTHORITY
     rules = {**request.model_dump(include=rule_keys), "algorithm_version": ALGORITHM_VERSION,
              "timing_policy_version": TIMING_VERSION, "evidence_reference_version": REFERENCE_VERSION,
              "lifecycle_version": LIFECYCLE_VERSION, "availability_mode": request.availability_mode,
@@ -358,7 +358,7 @@ def evaluate_strict_smt(request, loader=load_reference, *, coordinator=None, fam
     scopes = {}
     identities = {}
     for side, feed, bounds in zip(SIDES, feeds, feed_intervals):
-        query = ArchiveRequest(**feed.model_dump(), cutoff=request.cutoff, availability_mode=request.availability_mode)
+        query = archive_model(**feed.model_dump(), cutoff=request.cutoff, availability_mode=request.availability_mode)
         history = coordinator.history(query, feed.start, feed.end, step)
         evidence = history["evidence"]
         scope = {**feed.scope(), "window": [feed.start, feed.end], "manifest": feed.manifest(),

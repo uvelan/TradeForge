@@ -47,12 +47,17 @@ def frame(
     timeframe: Literal["M1", "M5", "M15", "M30", "H1", "H4"] = "M1",
     side: Literal["bid", "ask"] = "bid",
     position: int | None = Query(None, ge=0, le=2_000_000),
+    decision_id: str | None = Query(None, pattern="^[a-f0-9]{64}$"),
     alert_id: int | None = Query(None, ge=1, le=2**63 - 1),
 ):
     with snapshot(rec.now_ms) as conn:
         info = rec.read_detail(conn, key)
-        if alert_id is not None:
-            pin = conn.execute("""SELECT a.attempt,a.position,a.end_ms FROM recording_alerts a
+        if decision_id and alert_id is not None:
+            raise HTTPException(422, "Choose one replay snapshot")
+        if decision_id or alert_id is not None:
+            pin = conn.execute("""SELECT attempt,position,end_ms FROM automation_decisions
+                WHERE id=? AND recording_id=? AND feed_id=?""",
+                (decision_id, key, info["feed_id"])).fetchone() if decision_id else conn.execute("""SELECT a.attempt,a.position,a.end_ms FROM recording_alerts a
                 JOIN recording_watch_runs w ON a.run_id=w.id
                 WHERE a.id=? AND w.recording_id=?""", (alert_id, key)).fetchone()
             if not pin:

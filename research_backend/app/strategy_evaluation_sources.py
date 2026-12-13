@@ -11,7 +11,7 @@ from pydantic import Field, StrictInt
 
 from .analysis_evidence import AnalysisCoordinator, ResourceLimit, canonical
 from .archive_provenance import require_market_partition
-from .arrival_policy import SIMULATED_ARRIVAL, SIMULATION_AUTHORITY, SIMULATION_MODE
+from .arrival_policy import SIMULATED_ARRIVAL, SIMULATION_AUTHORITY, SIMULATION_MODE, simulation_authority
 from .db import one
 from .indicator_coverage import open_intervals
 from .indicator_engine import Evaluation, IndicatorSpec, evaluate
@@ -140,8 +140,8 @@ class AnalyticalEvidence:
 
 
 class StrategyCoordinator(AnalysisCoordinator):
-    def __init__(self, request, replay_archive=None):
-        super().__init__(request,load_reference,event_sink=self.capture,replay_archive=replay_archive)
+    def __init__(self, request, replay_archive=None, *, loader=load_reference):
+        super().__init__(request,loader,event_sink=self.capture,replay_archive=replay_archive)
         self.events = defaultdict(list)
         self.views = {}
         self.last_views = {}
@@ -198,8 +198,8 @@ def indicator_spec(dep, dependencies, calendar):
                          ob_delivery={"formation_limit":0,"revision_limit":0,"current_limit":0})
 
 
-def indicator_request(feed, cutoff, spec):
-    return Evaluation(source=feed.source,symbol=feed.symbol,timeframe=feed.timeframe,feed_id=feed.feed_id,
+def indicator_request(feed, cutoff, spec, model=Evaluation):
+    return model(source=feed.source,symbol=feed.symbol,timeframe=feed.timeframe,feed_id=feed.feed_id,
                       dataset_id=feed.dataset_id,
                       price_basis=feed.price_basis,partitions=feed.partitions,availability_mode=SIMULATION_MODE,
                       availability_start=feed.start,delay_seconds=feed.delay_seconds,calendar=feed.calendar,
@@ -243,6 +243,23 @@ def collect(definition, selection, cutoff, evaluation_start, *, check_budget=Non
             raise ValueError(f"Incomplete required warm-up for {key}")
         coverage[key] = lane
 
+    return produce(definition, feeds, coordinator, coverage, cutoff, evaluation_start, check_budget=check_budget)
+
+
+def producer_minimum(dep, by_id):
+    if dep.indicator == "SMT":
+        return dep.settings["period"] * 2 + 1
+    if dep.indicator == "CRT":
+        return 12
+    if dep.indicator == "FVG":
+        return 5
+    structural = by_id[dep.producers[0]].settings if dep.producers else dep.settings
+    return structural["left"] + structural["right"] + 1
+
+
+def produce(definition, feeds, coordinator, coverage, cutoff, evaluation_start, *, check_budget=None,
+            evaluation_model=Evaluation, archive_model=ArchiveRequest):
+    """Canonical producer graph for prevalidated archive or sealed recording inputs."""
     by_id = {dep.id:dep for dep in definition.indicators}
     computed = {}
     for dep in producer_order(definition.indicators):
@@ -251,9 +268,7 @@ def collect(definition, selection, cutoff, evaluation_start, *, check_budget=Non
         keys = ([f"PRIMARY:{dep.timeframe}",f"COMPARISON:{dep.timeframe}"] if dep.role=="PAIR" else
                 [f"{dep.role}:{dep.timeframe}"])
         settings = dep.settings
-        structural = by_id[dep.producers[0]].settings if dep.producers else settings
-        minimum = (5 if dep.indicator=="FVG" else settings["period"]*2+1 if dep.indicator=="SMT" else
-                   12 if dep.indicator=="CRT" else structural["left"]+structural["right"]+1)
+        minimum = producer_minimum(dep, by_id)
         if any(coverage[key].at(evaluation_start)["observed"]<minimum for key in keys):
             raise ValueError(f"Insufficient producer warm-up for {dep.id}: require {minimum} observed bars")
         identity = (dep.indicator, tuple(keys),canonical(dep.settings),
@@ -266,14 +281,14 @@ def collect(definition, selection, cutoff, evaluation_start, *, check_budget=Non
                 require_uncrossed = rules.pop("require_uncrossed_prior_pivots", False)
                 request = StrictSmtRequest(primary=data[0],comparison=data[1],cutoff=cutoff,
                                            availability_mode=SIMULATION_MODE,limit=0,**rules)
-                output = evaluate_strict_smt(request, coordinator=coordinator,
+                output = evaluate_strict_smt(request, coordinator=coordinator, archive_model=archive_model,
                                              require_uncrossed_prior_pivots=require_uncrossed)
                 if output.get("status") not in {"VERIFIED", "EVALUATED", None} and not coordinator.last_views.get("smt"):
                     raise ValueError(f"SMT evidence unavailable: {output.get('reason',output.get('status'))}")
             else:
                 spec = indicator_spec(dep,by_id,definition.instruments.calendar.model_dump())
-                output = evaluate(indicator_request(feeds[keys[0]],cutoff,spec),load_reference,coordinator=coordinator)
-                if output["results"][0]["provenance"].get("context_authority")!=SIMULATION_AUTHORITY:
+                output = evaluate(indicator_request(feeds[keys[0]],cutoff,spec,evaluation_model),coordinator.loader,coordinator=coordinator)
+                if output["results"][0]["provenance"].get("context_authority")!=simulation_authority(feeds[keys[0]].source):
                     raise ValueError(f"Unsupported producer authority for {dep.id}")
             view = coordinator.last_views.get(VIEW_KIND[dep.indicator])
             if view is None:
