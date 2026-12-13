@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import {api} from './api';
 import {Badge, Card, Notice, SectionTitle} from './components';
 import {Input, SelectControl} from './FormControls';
+import {RecordedCandles} from './RecordedCandles';
 import './quoteRecorder.css';
 
 const root = '/market/recordings';
@@ -196,6 +197,7 @@ export function QuoteRecorder() {
           <td>{ticks?<Badge tone={q.late?'amber':'blue'}>{q.late?'Late arrival':'History'}</Badge>:
             <Badge tone={q.quality==='CURRENT'?'green':'amber'}>{q.quality?.replace('_',' ')}</Badge>}</td></tr>)}</tbody>
       </table></div>}
+      {ticks&&!running&&<RecordedCandles key={run.id} id={run.id} symbols={run.symbols}/>}
     </>}
   </Card>;
 }

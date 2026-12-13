@@ -15,7 +15,7 @@ npm --prefix frontend ci
 
 In another PowerShell window run `.\start-terminal.ps1`. Open <http://127.0.0.1:4180> for the research dashboard. To generate and persist a fixture, select **Data Library → Open fixed-point catalog → Generate EURUSD simulation**. Data lives under `storage` by default, with research data under `storage/research`. Set `TRADEFORGE_STORAGE` before starting the API to change that base. `TRADEFORGE_MT5_TERMINAL` selects an installed terminal for the fixed-point catalog.
 
-Open **Data Library → Live quote recorder** to sample MT5 bid and ask prices or select **Tick history** for overlapping reads and recovery on a supported feed. Choose the exact broker symbols, interval and duration, then select **Start recording**. The API continues recording when you navigate away. Stop and download a JSONL file from recording history. See [recording limits, clock quality and verification](docs/LIVE_QUOTE_RECORDING.md).
+Open **Data Library → Live quote recorder** to sample MT5 bid and ask prices or select **Tick history** for overlapping reads and recovery on a supported feed. Choose the exact broker symbols, interval and duration, then select **Start recording**. The API continues recording when you navigate away. Stop and download a JSONL file from recording history. For a finished tick session, choose **Preview candles** to inspect M1 or M5 bid and ask prices, late ticks and missing intervals. See [recording limits, clock quality and verification](docs/LIVE_QUOTE_RECORDING.md).
 
 The MT5 status probe uses the current terminal configuration. Synthetic candles are fixed fixtures and independently generated for each timeframe. Use them to exercise the application workflow.
 
