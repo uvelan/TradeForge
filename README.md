@@ -27,6 +27,8 @@ To import broker history, select M1, M5, M15, or M30, enter the exact symbol sho
 
 ## Verify
 
+For a clean checkout with dependencies installed, preview the [local verification runner](docs/LOCAL_VERIFICATION.md) with `python scripts/verify_changes.py --base <previously-tested-commit> --plan`. Remove `--plan` to run the selected checks. Use `--full` for the automated regression suite.
+
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 npm --prefix frontend run build
