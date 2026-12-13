@@ -8,7 +8,7 @@ from contextlib import ExitStack, closing
 from pathlib import Path, PureWindowsPath
 
 DATABASES = ("database/trading.sqlite3", "research/tradeforge.sqlite3")
-ROOTS = ("market-data", "research/market", "research/ai-exports", "research/journal")
+ROOTS = ("market-data", "research/market", "research/ai-exports", "research/journal", "research/tick-archives")
 
 
 def digest(path):

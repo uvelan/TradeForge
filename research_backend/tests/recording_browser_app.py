@@ -60,3 +60,9 @@ def automation_fixture():
 def paper_fixture():
     from research_backend.tests.portfolio_fixture import seed
     return seed()
+
+
+@app.post("/api/fixtures/forex-lab")
+def forex_lab_fixture():
+    from research_backend.tests.lab_fixture import window
+    return [window(i) for i in range(8,12)]
