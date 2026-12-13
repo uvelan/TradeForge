@@ -5,6 +5,7 @@ import { SelectControl } from './FormControls';
 import { PriceChart, type Side, type Slot } from './RecordedCandles';
 import { RecordingSchedule } from './RecordingSchedule';
 import { RecordingWatch, type RecordingAlert } from './RecordingWatch';
+import { StrategyAutomation, type DecisionPin } from './StrategyAutomation';
 import './recordingHub.css';
 
 const root = '/market/engine/sessions';
@@ -158,7 +159,7 @@ function LanePanel({ lane, side, frame }: { lane: Lane; side: Side; frame: strin
 }
 
 function Playback({ id, refresh, open, pin }: {
-  id: string; refresh: () => void; open: (id: string) => void; pin?: RecordingAlert;
+  id: string; refresh: () => void; open: (id: string) => void; pin?: RecordingAlert | DecisionPin;
 }) {
   const [frame, setFrame] = useState(pin?.rule.frame ?? 'M1');
   const [side, setSide] = useState<Side>(pin?.rule.side ?? 'bid');
@@ -182,7 +183,7 @@ function Playback({ id, refresh, open, pin }: {
     let timer: number;
     async function read() {
       const params = new URLSearchParams({ timeframe: frame, side });
-      if (pin) params.set('alert_id', String(pin.id));
+      if (pin) params.set(typeof pin.id === 'string' ? 'decision_id' : 'alert_id', String(pin.id));
       if (position !== undefined) params.set('position', String(position));
       try {
         const result = await api.get<Frame>(root + '/' + id + '/frame?' + params);
@@ -502,6 +503,8 @@ export function RecordingHub({
   select: (id: string) => void;
   library: () => void;
 }) {
+  const [automating, automate] = useState(false);
+  const [decision, replay] = useState<DecisionPin>();
   const [watching, showWatch] = useState(false);
   const [pin, setPin] = useState<RecordingAlert>();
   const [settings, showSettings] = useState(false);
@@ -582,7 +585,7 @@ export function RecordingHub({
   return (
     <div className="recording-hub">
       <Card>
-        {!pin && <>
+        {!pin && !decision && <>
         <SectionTitle
           eyebrow="MT5 · Research only"
           title="Tick recordings"
@@ -630,8 +633,11 @@ export function RecordingHub({
               {busy ? 'Archiving…' : 'Archive session'}
             </button>
           )}
-          <button className="small-tool" aria-pressed={watching} onClick={() => showWatch(!watching)}>
+          <button className="small-tool" aria-pressed={watching} onClick={() => { automate(false); showWatch(!watching); }}>
             {watching ? 'Back to recording' : 'Signal monitor'}
+          </button>
+          <button className="small-tool" aria-pressed={automating} onClick={() => { showWatch(false); automate(!automating); }}>
+            {automating ? 'Close automation' : 'Strategy automation'}
           </button>
           <button className="small-tool" aria-expanded={settings} onClick={() => showSettings(!settings)}>
             Schedule & retention
@@ -647,7 +653,13 @@ export function RecordingHub({
           </p>
         )}
         </>}
-        {watching ? (
+        {automating ? (
+          <StrategyAutomation key={id} session={id || ''} replay={replay} snapshot={decision && <>
+            <button className="small-tool" onClick={() => replay(undefined)}>Back to decision</button>
+            <p>Decision replay · {utc(decision.end_ms)} UTC (exclusive)</p>
+            <Playback key={decision.id} id={decision.recording_id} pin={decision} open={select} refresh={() => reload(n => n + 1)} />
+          </>} />
+        ) : watching ? (
           <RecordingWatch session={id} running={session?.state === 'RUNNING'} replay={setPin} snapshot={snapshot} />
         ) : id ? (
           <Playback

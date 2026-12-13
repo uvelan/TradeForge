@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 import json
 from typing import NotRequired, TypedDict
-from .arrival_policy import (RECORDED_AUTHORITY, RECORDED_MODE, SIMULATION_AUTHORITY, SIMULATION_ELIGIBLE,
+from .arrival_policy import (RECORDED_AUTHORITY, RECORDED_MODE, simulation_authority, SIMULATION_ELIGIBLE,
                              SIMULATION_MODE)
 
 from .strategy_current_state import CurrentKind, CurrentState, decisively_terminal
@@ -340,7 +340,14 @@ class EvidenceRegistry:
             }
         simulated = self.purpose == SIMULATION_MODE
         basis = "MODELED_NOMINAL_CLOSE_PLUS_DELAY" if simulated else "RECORDED"
-        authority = SIMULATION_AUTHORITY if simulated else RECORDED_AUTHORITY
+        origin = source[0]
+        if smt_binding:
+            participants = {participant[0] for _, participant in smt_binding.values()}
+            if len(participants) != 1:
+                compatible = False
+            else:
+                origin = next(iter(participants))
+        authority = simulation_authority(origin) if simulated else RECORDED_AUTHORITY
         accepted = SIMULATION_ELIGIBLE if simulated else "ELIGIBLE"
         direct = (shape and temporal and coverage and timing["availability_basis"] == basis and
                   timing["source_authority"] == authority)

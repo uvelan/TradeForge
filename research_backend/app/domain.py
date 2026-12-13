@@ -271,8 +271,17 @@ def prior_strategy_save(db, reference, payload):
     return row["trade_id"] if row else None
 
 
+def insert_initial_plan(db, uid, plan, payload, now):
+    pid=_id("PLAN");eid=_id("EVENT")
+    db.execute('INSERT INTO trades(id,symbol,direction,status,created_at,updated_at) VALUES(?,?,?,?,?,?)',
+        (uid,plan.symbol,plan.direction,'PLANNED',now,now))
+    db.execute('INSERT INTO plan_versions VALUES(?,?,?,?,?)',(pid,uid,1,_json(payload),now))
+    db.execute('INSERT INTO trade_events VALUES(?,?,?,?,?,?)',
+        (eid,uid,1,'PLAN_CREATED',_json({'plan_version':1}),now))
+
+
 def create_trade(plan:TradePlan)->dict:
-    uid=_id('TD');pid=_id('PLAN');eid=_id('EVENT');now=utc_now()
+    uid=_id('TD');now=utc_now()
     payload=plan.model_dump(mode='json')
     source=None
     reference=plan.strategy_reference
@@ -288,11 +297,7 @@ def create_trade(plan:TradePlan)->dict:
                 return get_trade(existing)
         linked_signal(db, plan)
         validate_plan_snapshot(db, plan)
-        db.execute('INSERT INTO trades(id,symbol,direction,status,created_at,updated_at) VALUES(?,?,?,?,?,?)',
-            (uid,plan.symbol,plan.direction,'PLANNED',now,now))
-        db.execute('INSERT INTO plan_versions VALUES(?,?,?,?,?)',(pid,uid,1,_json(payload),now))
-        db.execute('INSERT INTO trade_events VALUES(?,?,?,?,?,?)',
-            (eid,uid,1,'PLAN_CREATED',_json({'plan_version':1}),now))
+        insert_initial_plan(db, uid, plan, payload, now)
         if reference:
             db.execute('INSERT INTO strategy_plan_origins(run_id,case_id,cutoff,trade_id,evidence) VALUES(?,?,?,?,?)',
                        (reference.run_id,reference.case_id,reference.at,uid,_json(source)))
@@ -312,6 +317,9 @@ def get_trade(uid:str)->dict:
         from .strategy_midnight import input_kind
         t['strategy_evidence']=json.loads(origin['evidence'])
         t['verified_input_kind']=input_kind({"quote_manifest_sha256": origin["manifest_digest"]})
+    recording=one("SELECT decision_id FROM automation_resolutions WHERE trade_id=?", (uid,))
+    if recording:
+        t["recording_origin"]=dict(kind="RECORDING_SIMULATION", **recording)
     t['events']=[dict(e,payload=json.loads(e['payload'])) for e in rows('SELECT * FROM trade_events WHERE trade_id=? ORDER BY sequence',(uid,))]
     t['reviews']=rows('''SELECT r.id,r.package_id,r.assessment,r.verification,r.created_at FROM ai_reviews r JOIN ai_packages p ON r.package_id=p.id WHERE p.trade_id=? ORDER BY r.created_at DESC''',(uid,))
     t['outcome']=one('SELECT * FROM trade_outcomes WHERE trade_id=?',(uid,))
@@ -324,6 +332,8 @@ def revise(uid:str,plan:TradePlan,expected_version:int|None=None)->dict:
         trade=db.execute('SELECT status FROM trades WHERE id=?',(uid,)).fetchone()
         if trade is None:raise HTTPException(404,'Trade not found')
         if trade['status'] in ('CLOSED','CANCELLED'):raise HTTPException(409,'Cannot revise a finalized decision')
+        if db.execute("SELECT 1 FROM automation_resolutions WHERE trade_id=?", (uid,)).fetchone():
+            raise HTTPException(409, "Saved recording decisions are immutable")
         previous=db.execute('SELECT MAX(version) FROM plan_versions WHERE trade_id=?',(uid,)).fetchone()[0]
         source=db.execute('SELECT evidence FROM strategy_plan_origins WHERE trade_id=?',(uid,)).fetchone()
         if source:
@@ -372,6 +382,8 @@ def close_trade(uid:str,outcome:Outcome)->dict:
         db.execute("BEGIN IMMEDIATE")
         trade=db.execute("SELECT status FROM trades WHERE id=?",(uid,)).fetchone()
         if trade is None:raise HTTPException(404,"Trade not found")
+        if db.execute("SELECT 1 FROM automation_resolutions WHERE trade_id=?", (uid,)).fetchone():
+            raise HTTPException(409, "Research simulations cannot record realized profit or loss")
         if trade["status"] in ("CANCELLED","CLOSED"):raise HTTPException(409,"Trade already finalized")
         sequence=db.execute("SELECT MAX(sequence)+1 FROM trade_events WHERE trade_id=?",(uid,)).fetchone()[0]
         now=utc_now()
@@ -388,10 +400,13 @@ PRE_TRADE_STATUSES = ("PLANNED", "REVIEWED")
 def list_trades(pre_trade_eligible: bool = False):
     where = """WHERE status IN (?, ?) AND NOT EXISTS (
         SELECT 1 FROM plan_paper_events WHERE trade_id=trades.id
-    )""" if pre_trade_eligible else ""
-    trades=rows(f'SELECT * FROM trades {where} ORDER BY created_at DESC, id DESC LIMIT 200',
+    ) AND NOT EXISTS (SELECT 1 FROM automation_resolutions WHERE trade_id=trades.id)""" if pre_trade_eligible else ""
+    trades=rows(f'SELECT trades.*,a.decision_id FROM trades LEFT JOIN automation_resolutions a ON a.trade_id=trades.id {where} ORDER BY trades.created_at DESC, trades.id DESC LIMIT 200',
                 PRE_TRADE_STATUSES if pre_trade_eligible else ())
     for t in trades:
+        decision=t.pop("decision_id")
+        if decision:
+            t["recording_origin"]=dict(kind="RECORDING_SIMULATION",decision_id=decision)
         p=one('SELECT version,payload FROM plan_versions WHERE trade_id=? ORDER BY version DESC LIMIT 1',(t['id'],))
         t['version']=p['version'];t['plan']=json.loads(p['payload'])
         outcome=one('SELECT pnl_usd,result_r FROM trade_outcomes WHERE trade_id=?',(t['id'],))
@@ -736,6 +751,21 @@ def _render_journal(entries:list[dict])->str:
     return '\n'.join(parts)+'\n'
 
 
+def insert_journal(db, inp):
+    n=db.execute('SELECT COALESCE(MAX(sequence),0)+1 FROM journal_entries WHERE kind=?',(inp.kind,)).fetchone()[0]
+    uid=f'{inp.kind}-{n:05d}';now=utc_now()
+    db.execute('INSERT INTO journal_entries VALUES(?,?,?,?,?,?)',(uid,inp.kind,n,inp.title,inp.content,now))
+    if inp.signal_reference:
+        db.execute('INSERT INTO journal_signal_links VALUES(?,?,?)',
+                   (uid, inp.signal_reference.event_key, inp.signal_reference.status))
+    context=inp.model_dump(mode="json",include={"snapshot_id","plan_reference","supersedes","tags"},exclude_none=True)
+    context["tags"]=sorted(set(context["tags"]))
+    if any(context.values()) or inp.origin:
+        stored = {**context, "journal_origin": inp.origin or "JOURNAL_NOTE"}
+        db.execute("INSERT INTO journal_entry_context VALUES(?,?)",(uid,_json(stored)))
+    return uid,now,context
+
+
 def journal_add(inp:JournalInput)->dict:
     with transaction() as db:
         db.execute("BEGIN IMMEDIATE")
@@ -752,17 +782,7 @@ def journal_add(inp:JournalInput)->dict:
             if db.execute("SELECT 1 FROM journal_entry_context WHERE json_extract(payload,'$.supersedes')=?",
                           (inp.supersedes,)).fetchone():
                 raise HTTPException(409,"Journal entry has already been superseded")
-        n=db.execute('SELECT COALESCE(MAX(sequence),0)+1 FROM journal_entries WHERE kind=?',(inp.kind,)).fetchone()[0]
-        uid=f'{inp.kind}-{n:05d}';now=utc_now()
-        db.execute('INSERT INTO journal_entries VALUES(?,?,?,?,?,?)',(uid,inp.kind,n,inp.title,inp.content,now))
-        if inp.signal_reference:
-            db.execute('INSERT INTO journal_signal_links VALUES(?,?,?)',
-                       (uid, inp.signal_reference.event_key, inp.signal_reference.status))
-        context=inp.model_dump(mode="json",include={"snapshot_id","plan_reference","supersedes","tags"},exclude_none=True)
-        context["tags"]=sorted(set(context["tags"]))
-        if any(context.values()) or inp.origin:
-            stored = {**context, "journal_origin": inp.origin or "JOURNAL_NOTE"}
-            db.execute("INSERT INTO journal_entry_context VALUES(?,?)",(uid,_json(stored)))
+        uid,now,context=insert_journal(db,inp)
     journal_materialize()
     return {'id':uid,'kind':inp.kind,'title':inp.title,'content':inp.content,'created_at':now,
             'signal_reference':inp.signal_reference,**context}

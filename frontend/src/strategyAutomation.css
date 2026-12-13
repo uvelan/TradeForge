@@ -1,0 +1,90 @@
+.sa {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.sa fieldset,
+.sa-panel {
+  border: 1px solid #364550;
+  padding: 14px;
+  border-radius: 10px;
+  min-width: 0;
+  margin: 10px 0;
+}
+.sa legend,
+.sa summary,
+.sa a {
+  color: #64d3b8;
+  cursor: pointer;
+}
+.sa .field {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0;
+  min-width: 0;
+}
+.sa select,
+.sa input:not([type='checkbox']) {
+  width: 100%;
+  min-width: 0;
+  background: #111b22;
+  border: 1px solid #374852;
+  border-radius: 6px;
+  padding: 8px;
+  color: inherit;
+  font: inherit;
+}
+.sa-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 32%) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.sa-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  gap: 8px;
+}
+.sa-steps {
+  display: grid;
+  gap: 6px;
+  max-height: 60vh;
+  overflow: auto;
+  padding: 3px;
+}
+.sa-steps button {
+  display: grid;
+  background: #111b22;
+  text-align: left;
+  border: 1px solid #31404a;
+  color: inherit;
+  padding: 10px;
+  gap: 4px;
+  cursor: pointer;
+  border-radius: 7px;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.sa-steps button[aria-pressed='true'],
+.sa-steps button:hover {
+  background: #14312f;
+  border-color: #36bf9c;
+}
+.sa-steps span {
+  color: #a8bbc6;
+  font-size: 12px;
+}
+.sa pre {
+  max-height: 36vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 12px;
+}
+@media (max-width: 850px) {
+  .sa-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sa-steps {
+    max-height: 30vh;
+  }
+}
