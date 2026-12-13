@@ -1,0 +1,50 @@
+.fw-switch {
+  max-width: 1480px;
+  margin: 12px auto;
+  padding-inline: 4px;
+}
+.fw-switch [aria-pressed='true'] {
+  color: #63eac8;
+  background: #10362f;
+  border-color: #1b977c;
+}
+.fw-desk .fw-stop {
+  margin-inline-start: auto;
+  color: #ffb3b3;
+  border-color: #ce515c;
+  background: #411f29;
+}
+.fw-desk .pf-bar > label {
+  min-width: 0;
+}
+.fw-desk .pf-bar > h3 {
+  margin: 0;
+}
+.fw-desk .pf-grid,
+.fw-desk .pf-metrics {
+  overflow-wrap: anywhere;
+}
+.fw-desk .pf-grid > label {
+  min-width: 0;
+}
+@media (max-width: 520px) {
+  .fw-desk .pf-bar,
+  .fw-switch {
+    gap: 6px;
+  }
+  .fw-desk .fw-stop {
+    margin-inline-start: 0;
+  }
+  .fw-desk .pf-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fw-desk .pf-metrics strong {
+    font-size: 15px;
+  }
+}
+.fw-curve {
+  display: block;
+  width: 100%;
+  height: 100px;
+  margin-block: 10px;
+}

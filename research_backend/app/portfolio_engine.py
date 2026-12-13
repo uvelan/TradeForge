@@ -257,11 +257,14 @@ class Engine:
             self.s["day_open"] = mark(self.s)["equity"]
             self.event("UTC_DAY", equity=self.s["day_open"])
 
+    def minute_signals(self, stamp):
+        return signals(self.s, self.versions, stamp)
+
     def minute(self, stamp):
         self.clock(stamp)
         if self.s["halt"] or stamp >= self.s["end_ms"]:
             return
-        for version, trace, digest in signals(self.s, self.versions, stamp):
+        for version, trace, digest in self.minute_signals(stamp):
             key = version["version_id"]
             self.s["last_signals"][key] = {"ms": stamp, "state": trace["state"], "reason": trace["reason"]}
             self.event(

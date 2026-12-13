@@ -37,7 +37,7 @@ from .drawings import router as drawing_router
 from .arrival_capture import CaptureManager
 from .quote_recording import QuoteRecorder, router as recording_router
 from .recording_alerts import router as recording_alerts_router
-from . import lab_routes, lab_worker, portfolio_routes
+from . import forward_routes, lab_routes, lab_worker, portfolio_routes
 from .automation_routes import router as automation_router
 from .automation_worker import supervise as supervise_automation
 from .recording_watch import supervise as supervise_watches
@@ -74,6 +74,7 @@ async def lifespan(app:FastAPI):
     app.state.arrival_capture = CaptureManager()
     app.state.quote_recorder = QuoteRecorder()
     stop = asyncio.Event()
+    forward = asyncio.create_task(forward_routes.supervise(stop))
     lab = asyncio.create_task(lab_worker.supervise(stop))
     portfolio = asyncio.create_task(portfolio_routes.supervise(stop))
     automation = asyncio.create_task(supervise_automation(stop))
@@ -91,6 +92,7 @@ async def lifespan(app:FastAPI):
         await automation
         await portfolio
         await lab
+        await forward
         await app.state.arrival_capture.stop()
         await monitor
         await history
@@ -104,6 +106,7 @@ app.include_router(recording_hub_router)
 app.include_router(automation_router)
 app.include_router(portfolio_routes.router)
 app.include_router(lab_routes.router)
+app.include_router(forward_routes.router)
 app.include_router(recording_alerts_router)
 app.include_router(review_decision_router)
 app.include_router(drawing_router)
