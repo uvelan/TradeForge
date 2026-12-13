@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
@@ -16,6 +17,7 @@ def main():
         receipts = Path(storage) / "receipts.json"
         env = {**os.environ, "TRADEFORGE_PAIR_STORAGE": storage,
                "TRADEFORGE_PAIR_RECEIPTS": str(receipts), "TRADEFORGE_COMPARISON_DAY": "2026-11-13"}
+        env.setdefault("TRADEFORGE_E2E_PYTHON", sys.executable)
         env.setdefault("TRADEFORGE_E2E_API_PORT", "8537")
         env.setdefault("TRADEFORGE_E2E_UI_PORT", "4537")
         for phase in ("0", "1"):

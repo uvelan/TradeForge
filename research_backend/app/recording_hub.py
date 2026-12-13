@@ -1,0 +1,282 @@
+"""Local recording history, synchronized playback, scheduling and cold archives."""
+
+import asyncio
+import json
+import logging
+import os
+from datetime import UTC, datetime
+from hashlib import file_digest
+from pathlib import Path
+from tempfile import mkstemp
+from threading import Lock
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, ConfigDict, Field
+
+from . import db
+from . import quote_recording as rec
+from .recording_engine import read_frame
+from .recording_lease import snapshot
+
+router = APIRouter(prefix="/api/market/engine")
+log = logging.getLogger(__name__)
+DAY = 86_400_000
+_archive_guard = Lock()
+
+
+@router.get("/sessions")
+def sessions(before: int | None = Query(None, ge=1, le=2**63 - 1), archived: bool = False):
+    sql = """SELECT r.rowid AS cursor,r.id,r.state,r.symbols,r.started_ms,r.samples,r.feed_id,
+        t.from_ms,t.cursor_ms,t.parent_id,a.sha256,a.bytes,a.archived_ms
+        FROM quote_recordings r JOIN tick_runs t ON t.recording_id=r.id
+        LEFT JOIN recording_archives a ON a.recording_id=r.id
+        WHERE (a.recording_id IS NOT NULL)=? AND r.rowid < ?
+        ORDER BY r.rowid DESC LIMIT 31"""
+    with snapshot(rec.now_ms) as conn:
+        items = [dict(r) for r in conn.execute(sql, (archived, before or 2**63 - 1))]
+    for item in items:
+        item["symbols"] = json.loads(item["symbols"])
+    return {"items": items[:30], "next_cursor": items[29]["cursor"] if len(items) > 30 else None}
+
+
+@router.get("/sessions/{key}/frame")
+def frame(
+    key: str,
+    timeframe: Literal["M1", "M5", "M15", "M30", "H1", "H4"] = "M1",
+    side: Literal["bid", "ask"] = "bid",
+    position: int | None = Query(None, ge=0, le=2_000_000),
+):
+    with snapshot(rec.now_ms) as conn:
+        return read_frame(conn, rec.read_detail(conn, key), timeframe, side, position)
+
+
+def _path(key):
+    # Only persisted recording IDs are used as file names.
+    return Path(db.DATABASE).parent / "tick-archives" / (key + ".jsonl")
+
+
+def checked_file(row):
+    try:
+        source = _path(row["recording_id"]).open("rb")
+    except OSError as exc:
+        raise HTTPException(409, "Recording archive unavailable") from exc
+    try:
+        if file_digest(source, "sha256").hexdigest() != row["sha256"]:
+            raise HTTPException(409, "Recording archive checksum mismatch")
+        source.seek(0)
+        return source
+    except BaseException:
+        source.close()
+        raise
+
+
+def _archive(key):
+    info = rec.detail(key)
+    if "ticks" not in info or info["state"] == "RUNNING":
+        raise HTTPException(409, "Select a finished tick recording")
+    old = db.one("SELECT * FROM recording_archives WHERE recording_id=?", (key,))
+    if old:
+        checked_file(old).close()
+        return old
+    # An archive must never certify a truncated or discontinuous source.
+    counts = db.one(
+        """SELECT COUNT(*) AS n, COALESCE(MAX(sequence),0) AS last,
+        COALESCE(MIN(sequence),1) AS first FROM recorded_ticks WHERE recording_id=?""",
+        (key,),
+    )
+    if counts["first"] != 1 or counts["n"] != info["samples"] or counts["last"] != info["samples"]:
+        raise HTTPException(409, "Recording sequence incomplete")
+    target = _path(info["id"])
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, name = mkstemp(dir=target.parent, suffix=".part")
+    temp = Path(name)
+    try:
+        with os.fdopen(fd, "wb") as out:
+            for page in rec.export_lines(info):
+                out.write(page.encode("utf8"))
+            out.flush()
+            os.fsync(out.fileno())
+        with temp.open("rb") as source:
+            digest = file_digest(source, "sha256").hexdigest()
+        # Publication never replaces an existing artifact. A retry after a
+        # crash can finish registering the already published identical file.
+        try:
+            os.link(temp, target)
+        except FileExistsError:
+            checked_file({"recording_id": key, "sha256": digest}).close()
+        with db.transaction() as conn:
+            conn.execute(
+                """INSERT INTO recording_archives VALUES(?,?,?,?)
+                ON CONFLICT(recording_id) DO NOTHING""",
+                (key, digest, temp.stat().st_size, rec.now_ms()),
+            )
+        return db.one("SELECT * FROM recording_archives WHERE recording_id=?", (key,))
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+@router.post("/sessions/{key}/archive")
+def archive(key: str):
+    if not _archive_guard.acquire(blocking=False):
+        raise HTTPException(409, "Another archive is being written")
+    try:
+        return _archive(key)
+    except OSError as exc:
+        raise HTTPException(503, "Cannot write archive. Check storage and filesystem support.") from exc
+    finally:
+        _archive_guard.release()
+
+
+@router.get("/sessions/{key}/archive")
+def download_archive(key: str):
+    row = db.one("SELECT * FROM recording_archives WHERE recording_id=?", (key,))
+    if not row:
+        raise HTTPException(404, "Archive unavailable")
+    source = checked_file(row)
+
+    def chunks():
+        with source:
+            while block := source.read(256 * 1024):
+                yield block
+
+    return StreamingResponse(
+        chunks(),
+        media_type="application/x-ndjson",
+        headers={
+            "Content-Disposition": f'attachment; filename="ticks-{key}.jsonl"',
+            "ETag": '"' + row["sha256"] + '"',
+        },
+    )
+
+
+class Schedule(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    enabled: bool = False
+    utc: str = Field(default="07:00", pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
+    weekdays_only: bool = True
+    recording: rec.RecordingConfig = Field(
+        default_factory=lambda: rec.RecordingConfig(symbols=["EURUSD", "GBPUSD"], mode="TICKS")
+    )
+    archive_after_days: int = Field(default=0, ge=0, le=3650)
+
+
+class ScheduleUpdate(Schedule):
+    revision: int = Field(ge=0, le=2**63 - 2)
+
+
+def _settings(row):
+    return Schedule.model_validate_json(row["settings"]) if row else Schedule()
+
+
+@router.get("/schedule")
+def schedule():
+    row = db.one("SELECT * FROM recording_schedule WHERE id=1")
+    last = db.one("""SELECT o.*,r.state,r.reason FROM recording_occurrences o LEFT JOIN quote_recordings r
+        ON r.id=o.recording_id ORDER BY due_ms DESC LIMIT 1""")
+    return dict(**_settings(row).model_dump(), revision=row["revision"] if row else 0, last=last)
+
+
+@router.post("/schedule")
+def save_schedule(update: ScheduleUpdate):
+    if update.recording.mode != "TICKS":
+        raise HTTPException(422, "Only tick recordings can be scheduled")
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute("SELECT revision FROM recording_schedule WHERE id=1").fetchone()
+        if (row[0] if row else 0) != update.revision:
+            raise HTTPException(409, "Schedule changed. Reopen settings before saving.")
+        conn.execute(
+            """INSERT INTO recording_schedule VALUES(1,?,?,?) ON CONFLICT(id)
+            DO UPDATE SET settings=excluded.settings,revision=excluded.revision,saved_ms=excluded.saved_ms""",
+            (update.model_dump_json(exclude={"revision"}), update.revision + 1, rec.now_ms()),
+        )
+    return schedule()
+
+
+def _due(row, now):
+    if not row:
+        return None
+    cfg = _settings(row)
+    if not cfg.enabled or (cfg.weekdays_only and datetime.fromtimestamp(now / 1000, UTC).weekday() >= 5):
+        return None
+    h, m = map(int, cfg.utc.split(":"))
+    due = now // DAY * DAY + (h * 60 + m) * 60_000
+    if row["saved_ms"] <= now and due <= now < due + 60_000:
+        return due
+    return None
+
+
+def claim_due():
+    row = db.one("SELECT * FROM recording_schedule WHERE id=1")
+    due = _due(row, rec.now_ms())
+    if due is None or db.one("SELECT 1 FROM recording_occurrences WHERE due_ms=?", (due,)):
+        return None
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        current = conn.execute("SELECT * FROM recording_schedule WHERE id=1").fetchone()
+        now = rec.now_ms()
+        if (
+            _due(current, now) != due
+            or conn.execute("SELECT 1 FROM recording_occurrences WHERE due_ms=?", (due,)).fetchone()
+        ):
+            return None
+        config = _settings(current).recording
+        try:
+            key = rec.claim_locked(conn, config, None, now)
+        except HTTPException as exc:
+            if exc.status_code != 409:
+                raise
+            key = None
+        conn.execute(
+            "INSERT INTO recording_occurrences VALUES(?,?,?,?)",
+            (due, current["revision"], "STARTED" if key else "BUSY", key),
+        )
+        return (key, config) if key else None
+
+
+def archive_due():
+    days = _settings(db.one("SELECT * FROM recording_schedule WHERE id=1")).archive_after_days
+    if days:
+        candidate = db.one(
+            """SELECT r.id FROM quote_recordings r JOIN tick_runs t ON t.recording_id=r.id
+            WHERE r.ended_ms<=? AND r.state!='RUNNING' AND NOT EXISTS
+            (SELECT 1 FROM recording_archives a WHERE a.recording_id=r.id)
+            ORDER BY r.ended_ms LIMIT 1""",
+            (rec.now_ms() - days * DAY,),
+        )
+        if candidate:
+            archive(candidate["id"])
+
+
+async def supervise(manager, stop):
+    # A large export must not prevent the next UTC start or delay cancellation
+    # of the active terminal worker during API shutdown.
+    await asyncio.gather(_schedule_loop(manager, stop), _retention_loop(stop))
+
+
+async def _schedule_loop(manager, stop):
+    while not stop.is_set():
+        try:
+            job = await asyncio.to_thread(claim_due)
+            if job:
+                await manager.launch(*job)
+        except Exception:
+            log.exception("Recording schedule check failed")
+        try:
+            await asyncio.wait_for(stop.wait(), 5)
+        except TimeoutError:
+            pass
+
+
+async def _retention_loop(stop):
+    while not stop.is_set():
+        try:
+            await asyncio.to_thread(archive_due)
+        except Exception:
+            log.exception("Automatic recording archive failed")
+        try:
+            await asyncio.wait_for(stop.wait(), 60)
+        except TimeoutError:
+            pass

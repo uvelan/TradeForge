@@ -1,0 +1,125 @@
+.recording-hub {
+  max-width: 1600px;
+  margin: auto;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.recording-hub .card {
+  min-width: 0;
+}
+.recording-hub .engine-tools,
+.engine-transport,
+.engine-settings fieldset,
+.engine-line,
+.engine-metrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block: 12px;
+}
+.recording-hub .engine-tools,
+.engine-settings fieldset {
+  align-items: end;
+}
+.recording-hub .field {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+.recording-hub .engine-session {
+  flex: 1 1 310px;
+}
+.recording-hub select {
+  max-width: 100%;
+}
+.engine-transport input {
+  flex: 1 1 180px;
+  min-width: 0;
+  accent-color: #2cd8ae;
+}
+.engine-transport select {
+  width: auto;
+}
+.engine-settings,
+.engine-transport {
+  padding: 12px;
+  background: #101b27;
+  border-radius: 8px;
+  border: 1px solid #223649;
+}
+.engine-settings fieldset {
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+.engine-settings .field {
+  flex: 1 1 120px;
+}
+.engine-line {
+  justify-content: space-between;
+  color: #bacada;
+  font-size: 13px;
+}
+.engine-line strong {
+  color: #f2f8ff;
+}
+.engine-lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr));
+  gap: 14px;
+  margin-block: 14px;
+}
+.engine-lane {
+  border: 1px solid #26394c;
+  background: #0c1621;
+  border-radius: 12px;
+  min-width: 0;
+  padding: 0 14px 10px;
+}
+.engine-lane .mono {
+  margin-left: auto;
+  font-size: 16px;
+  color: #e5f0fc;
+}
+.engine-metrics {
+  font-size: 12px;
+  color: #a4b9cd;
+  gap: 14px;
+}
+.engine-fast {
+  color: #6bbaff;
+}
+.engine-slow {
+  color: #bc99ff;
+}
+.engine-placeholder {
+  height: 248px;
+  display: grid;
+  place-items: center;
+  background: #080f18;
+  color: #a4b9cd;
+}
+.recording-hub summary {
+  cursor: pointer;
+  color: #bed3e7;
+  font-size: 13px;
+  padding: 6px 0;
+}
+.engine-gaps {
+  font: 12px monospace;
+  max-height: 125px;
+  overflow: auto;
+  color: #f3b449;
+}
+.engine-tape table {
+  white-space: nowrap;
+  width: 100%;
+}
+.engine-tape .table-scroll {
+  max-height: 270px;
+  overflow: auto;
+}
+.engine-hash {
+  overflow-wrap: anywhere;
+}

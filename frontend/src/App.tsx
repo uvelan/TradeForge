@@ -40,6 +40,7 @@ import {ReplayEvidencePanels} from './ReplayEvidencePanels';
 import {ArchiveSmtWatch} from './ArchiveSmtWatch';
 import {ArrivalPanel} from './ArrivalPanel';
 import {QuoteRecorder} from './QuoteRecorder';
+import {RecordingHub} from './RecordingHub';
 import {replayAvailability,replayTime} from './replayClock';
 import {ReplayControls, visibleAt} from './ReplayControls';
 import {archiveViewIds, FrozenReplayCoverage, ReplayCandleInspector, replayPaneName, type ArchivePane, type ArchiveViewId} from './ArchiveReplay';
@@ -100,7 +101,8 @@ function ChartTabPanel({active,children}:{active:boolean;children:React.ReactNod
 
 function App(){
   const {zone}=useTimezone();
-  const [section,setSection]=useWorkspacePreference<Section>('page','overview',menu.map(item=>item.id));const [terminalTab,setTerminalTab]=useWorkspacePreference<'chart'|'evidence'|'watchlist'|'journal'>('terminal-tab','chart',['chart','evidence','watchlist','journal']);const [sidebar,setSidebar]=useState(false);const [reload,setReload]=useState(0);
+  const [section,setSection]=useWorkspacePreference<Section>('page','overview',menu.map(item=>item.id));const [terminalTab,setTerminalTab]=useWorkspacePreference<'chart'|'evidence'|'watchlist'|'journal'|'recordings'>('terminal-tab','chart',['chart','evidence','watchlist','journal','recordings']);const [sidebar,setSidebar]=useState(false);const [reload,setReload]=useState(0);
+  const [recording,setRecording]=useState('');
   const [midnight,setMidnight]=useState(()=>new URLSearchParams(location.search).has('midnight'));
   useEffect(()=>{if(new URLSearchParams(location.search).has('midnight')){setSection('terminal');setTerminalTab('chart');}},[]);
   const [selectedSignal,selectSignal]=useState<SignalRecord>();
@@ -194,6 +196,7 @@ function App(){
               {id:'evidence',label:'Evidence & SMT Matrix'},
               {id:'watchlist',label:'Watchlist & Order Book'},
               {id:'journal',label:'Trade Journal & Analytics'},
+              {id:'recordings',label:'Recordings'},
             ]}
             active={terminalTab}
             onChange={id=>setTerminalTab(id as typeof terminalTab)}
@@ -203,6 +206,7 @@ function App(){
             <ChartTabPanel active={terminalTab==='chart'}>
               {midnight?<MidnightReplay onClose={()=>{const url=new URL(location.href);for(const k of ['midnight','at','case','tf','run','strategy','version','strategy_run'])url.searchParams.delete(k);history.replaceState(null,'',url);setMidnight(false);}}/>:<><button className="small-tool" onClick={()=>setMidnight(true)}>Midnight FVG playbook</button><Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/></>}
             </ChartTabPanel>
+            {terminalTab==='recordings'&&<RecordingHub selected={recording} select={setRecording} library={()=>go('data')}/>}
             {terminalTab==='evidence'&&(
               <EvidenceSmtMatrix
                 onRecordDecision={seed=>planFromChart(seed??{})}
@@ -245,7 +249,7 @@ function App(){
         clearLink={()=>{setJournalSignal(undefined);setJournalContext(undefined);}}
         openPlan={(id,version)=>{setPlanLocation({id,version});go('plans');}}
         openSignal={openSignal}/>}
-      {section==='data'&&<><DataLibrary refresh={refresh} initialDataset={dataLocation} openReplay={range=>openChart({symbol:'EURUSD',timeframe:'M5',source:'DUKASCOPY_SAVED',range,pairedCoverage:true})}/><StatementReconciliation/></>}
+      {section==='data'&&<><DataLibrary onRecording={key=>{setRecording(key);setTerminalTab('recordings');go('terminal');}} refresh={refresh} initialDataset={dataLocation} openReplay={range=>openChart({symbol:'EURUSD',timeframe:'M5',source:'DUKASCOPY_SAVED',range,pairedCoverage:true})}/><StatementReconciliation/></>}
       {section==='settings'&&<SettingsPage density={density} onDensity={setDensity}/>}
       </div>
       <footer className="footer"><span>TRADEFORGE • RESEARCH ENVIRONMENT • SINGLE USER</span><span>Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView</a> · UTC storage · {zone}</span></footer>
@@ -1661,7 +1665,7 @@ function Journal({refresh,incoming,clearLink,openSignal,initialEntry,initialCont
  </>
 }
 
-function DataLibrary({refresh,initialDataset,openReplay}:{refresh:()=>void;initialDataset?:Dataset;openReplay:(range:CandleRange)=>void}){
+function DataLibrary({refresh,initialDataset,openReplay,onRecording}:{onRecording:(key:string)=>void;refresh:()=>void;initialDataset?:Dataset;openReplay:(range:CandleRange)=>void}){
   const formatDate=useTimestampFormat();
  const [datasets,setDatasets]=useState<Dataset[]>([]);const [symbol,setSymbol]=useState<SymbolName>('EURUSD');const [timeframe,setTimeframe]=useState<Timeframe>('M5');const [day,setDay]=useState('2026-11-12');const [hour,setHour]=useState('');const [file,setFile]=useState<File|null>(null);const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [msg,setMsg]=useState('');
  const [inspected,setInspected]=useState<Dataset|undefined>(initialDataset);
@@ -1697,7 +1701,7 @@ function DataLibrary({refresh,initialDataset,openReplay}:{refresh:()=>void;initi
  <p>Choose an EURUSD BI5 hour from 13 November 2025 (13:00 or 14:00 UTC), or the EURUSD or GBPUSD M5 BID Parquet partition from 13 November 2026. Each file is identified by checksum. To resume an interrupted import, choose the same file again.</p>
  <label className="field">Reviewed archive file<Input type="file" accept=".bi5,.parquet" onChange={e=>setReviewedFile(e.target.files?.[0]??null)}/></label>
  <button className="btn btn-secondary" disabled={busy||!reviewedFile} onClick={()=>void registerReviewed()}>Register or resume file</button></Card>
- <QuoteRecorder/><ArchiveSmtWatch datasets={datasets}/><ArrivalPanel datasets={datasets}/>
+ <QuoteRecorder onRecording={onRecording}/><ArchiveSmtWatch datasets={datasets}/><ArrivalPanel datasets={datasets}/>
  <Card><SectionTitle eyebrow="PROVENANCE INSPECTION" title="Inspect archived candle coverage"/>
    <label className="field"><span>Candle partition</span><div className="select-wrap"><SelectControl value={inspected?.id??''}
      onChange={event=>setInspected(datasets.find(item=>item.id===event.target.value)??(initialDataset?.id===event.target.value?initialDataset:undefined))}>
