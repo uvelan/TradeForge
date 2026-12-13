@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { api } from './api';
 import { Badge, Notice } from './components';
 import { Input, SelectControl, Textarea } from './FormControls';
@@ -30,6 +30,7 @@ type Run = {
   id: number; recording_id: string; revision: number; state: string; origin: string;
   processed_ms: number; evaluated: number; skipped: number; matches: number; recording_state: string; symbols: string[];
 };
+type Draft = { note: string; revision: number };
 type Inbox = { items: RecordingAlert[]; runs: Run[]; next_cursor: number | null };
 
 function Rules({ settings, change, busy, save }: {
@@ -100,21 +101,26 @@ function Rules({ settings, change, busy, save }: {
   );
 }
 
-function AlertRow({ item, replay, refresh }: {
+function AlertRow({ item, replay, refresh, draft, edit }: {
   item: RecordingAlert; replay: (item: RecordingAlert) => void; refresh: () => void;
+  draft?: Draft; edit: (draft?: Draft) => void;
 }) {
-  const [note, setNote] = useState(item.note);
+  const note = draft?.note ?? item.note;
+  const conflict = draft !== undefined && draft.revision !== item.review_revision;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const url = root + '/alerts/' + item.id;
   async function review(status: Status) {
+    if (saving || conflict) return;
     setSaving(true);
     setError('');
     try {
-      await api.post(url + '/review', { revision: item.review_revision, status, note });
+      await api.post(url + '/review', { revision: draft?.revision ?? item.review_revision, status, note });
+      edit();
       refresh();
     } catch (e) {
       setError((e as Error).message);
+      refresh();
     } finally {
       setSaving(false);
     }
@@ -144,13 +150,29 @@ function AlertRow({ item, replay, refresh }: {
           <a download href={'/research/api' + url}>Download evidence JSON</a>
         </div>
         <label className="field">Review note
-          <Textarea rows={2} maxLength={1000} value={note} disabled={saving} onChange={e => setNote(e.target.value)} />
+          <Textarea rows={2} maxLength={1000} value={note} disabled={saving} onChange={e => {
+            const value = e.target.value;
+            edit(!conflict && value === item.note ? undefined : {
+              note: value, revision: draft?.revision ?? item.review_revision,
+            });
+          }} />
         </label>
-        {error && <Notice tone="red">{error}</Notice>}
+        {conflict ? (
+          <div role="alert">
+            <p>Review changed elsewhere. The saved note is “{item.note || '(empty)'}”</p>
+            <div className="engine-tools">
+              <button className="small-tool" onClick={() => { setError(''); edit(); }}>Use saved note</button>
+              <button className="small-tool" onClick={() => {
+                setError('');
+                edit({ note, revision: item.review_revision });
+              }}>Keep my draft</button>
+            </div>
+          </div>
+        ) : error && <Notice tone="red">{error}</Notice>}
         <div className="engine-tools">
-          <button className="btn btn-primary" disabled={saving} onClick={() => void review('REVIEWED')}>Save review</button>
-          <button className="small-tool" disabled={saving} onClick={() => void review('DISMISSED')}>Dismiss</button>
-          {item.status !== 'NEW' && <button className="small-tool" disabled={saving} onClick={() => void review('NEW')}>Reopen</button>}
+          <button className="btn btn-primary" disabled={saving || conflict} onClick={() => void review('REVIEWED')}>Save review</button>
+          <button className="small-tool" disabled={saving || conflict} onClick={() => void review('DISMISSED')}>Dismiss</button>
+          {item.status !== 'NEW' && <button className="small-tool" disabled={saving || conflict} onClick={() => void review('NEW')}>Reopen</button>}
         </div>
       </details>
     </article>
@@ -168,7 +190,17 @@ export function RecordingWatch({ session, running, replay, snapshot }: {
   const [error, setError] = useState('');
   const [offline, setOffline] = useState(false);
   const [inbox, setInbox] = useState<Inbox>();
-  const [filter, setFilter] = useState({ status: '', origin: '', symbol: '', scoped: false, before: 0 });
+  const [filter, setFilter] = useState({ status: '', origin: '', symbol: '', scoped: false, before: 0, run: 0 });
+  const [drafts, setDrafts] = useState<Record<number, Draft>>({});
+  const sessionEpoch = useRef(0);
+  useLayoutEffect(() => {
+    // Invalidate the old page before paint, even if the new request never succeeds.
+    sessionEpoch.current++;
+    setInbox(undefined);
+    setOffline(false);
+    setMessage('');
+    setFilter(f => f.before || f.run ? { ...f, before: 0, run: 0 } : f);
+  }, [session]);
   const [generation, reload] = useState(0);
   const paused = Boolean(snapshot);
   const refresh = () => reload(n => n + 1);
@@ -184,7 +216,7 @@ export function RecordingWatch({ session, running, replay, snapshot }: {
     return () => { active = false; };
   }, []);
   useEffect(() => {
-    if (paused) return;
+    if (paused || (filter.scoped && !session)) return;
     let active = true;
     let timer: number;
     const query = new URLSearchParams();
@@ -192,6 +224,7 @@ export function RecordingWatch({ session, running, replay, snapshot }: {
     if (filter.origin) query.set('origin', filter.origin);
     if (filter.symbol.trim()) query.set('symbol', filter.symbol.trim());
     if (filter.scoped && session) query.set('recording', session);
+    if (filter.run) query.set('run_id', String(filter.run));
     if (filter.before) query.set('before', String(filter.before));
     async function read() {
       try {
@@ -211,6 +244,7 @@ export function RecordingWatch({ session, running, replay, snapshot }: {
 
   async function submit(action: 'save' | 'scan' | 'reload' | 'retry', run?: number) {
     if (busy) return;
+    const epoch = sessionEpoch.current;
     setBusy(true);
     setMessage('');
     setError('');
@@ -224,14 +258,17 @@ export function RecordingWatch({ session, running, replay, snapshot }: {
         setMessage('Loaded rules v' + result.revision);
       } else if (action === 'scan' && watch && session) {
         const result = await api.post<Run>(root + '/scan/' + session, { revision: watch.revision });
-        reset({ status: '', symbol: '', scoped: true, origin: '' });
-        setMessage('Opened run #' + result.id);
+        if (epoch !== sessionEpoch.current) return;
+        if (result.recording_id !== session || result.revision !== watch.revision) {
+          throw Error('Scan response does not match this recording and revision.');
+        }
+        reset({ status: '', symbol: '', scoped: true, origin: '', run: result.id });
       } else if (action === 'retry') {
         await api.post(root + '/runs/' + run + '/retry', {});
       }
       refresh();
     } catch (e) {
-      setError((e as Error).message);
+      if (action !== 'scan' || epoch === sessionEpoch.current) setError((e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -256,6 +293,12 @@ export function RecordingWatch({ session, running, replay, snapshot }: {
           onClick={() => void submit('scan')}>Scan selected recording</button>
         <span>{running ? 'Stop to scan this recording.' : 'Repeating a scan reopens the same saved run.'}</span>
       </div>
+      {filter.run > 0 && (
+        <div className="engine-line" role="status">
+          <strong>Opened run #{filter.run}</strong>
+          <button className="small-tool" onClick={() => reset({ run: 0 })}>Show all runs</button>
+        </div>
+      )}
       {offline && <Notice tone="red">Inbox offline. Displayed results may be stale. Reconnecting…</Notice>}
       {inbox?.runs.length ? <details className="watch-runs" open>
         <summary>Recent runs · {inbox.runs.length}</summary>
@@ -265,6 +308,9 @@ export function RecordingWatch({ session, running, replay, snapshot }: {
           <span>{run.recording_state === 'RUNNING' && run.state === 'PENDING' ? 'MONITORING' : run.state}</span>
           <span>{run.evaluated} evaluated · {run.skipped} incomplete</span>
           <span>{run.matches} {run.matches === 1 ? 'match' : 'matches'} · Through {stamp(run.processed_ms)} UTC</span>
+          {!filter.run && run.recording_id === session && (
+            <button className="small-tool" onClick={() => reset({ scoped: true, run: run.id })}>View run #{run.id}</button>
+          )}
           {run.state === 'ERROR' && <button className="small-tool" disabled={busy}
             onClick={() => void submit('retry', run.id)}>Retry run</button>}
         </div>)}
@@ -279,14 +325,26 @@ export function RecordingWatch({ session, running, replay, snapshot }: {
         </SelectControl></label>
         <label className="field">Filter symbol<Input placeholder="All symbols" maxLength={32} value={filter.symbol}
           onChange={e => reset({ symbol: e.target.value })} /></label>
-        {session && <label><input type="checkbox" checked={filter.scoped}
-          onChange={e => reset({ scoped: e.target.checked })} /> Selected session only</label>}
+        {(session || filter.scoped) && <label><input type="checkbox" checked={filter.scoped}
+          onChange={e => reset({ scoped: e.target.checked, run: 0 })} /> Selected session only</label>}
         {filter.before > 0 && <button className="small-tool" onClick={() => reset({})}>Newest alerts</button>}
       </div>
       <h3>Alert inbox</h3>
-      {!inbox && !offline && <p role="status">Loading alerts…</p>}
+      {!inbox && !offline && <p role="status">
+        {filter.scoped && !session ? 'Choose a session or clear the session filter.' : 'Loading alerts…'}
+      </p>}
       {inbox && !inbox.items.length && <p>No alerts for these filters.</p>}
-      {inbox?.items.map(item => <AlertRow key={item.id + '/' + item.review_revision} item={item} replay={replay} refresh={refresh} />)}
+      {inbox?.items.map(item => (
+        <AlertRow key={item.id} item={item} replay={replay} refresh={refresh}
+          draft={drafts[item.id]} edit={draft => setDrafts(previous => {
+            // A delayed save must not remove a newer draft after navigation.
+            if (!draft && previous[item.id] !== drafts[item.id]) return previous;
+            const next = { ...previous };
+            if (draft) next[item.id] = draft;
+            else delete next[item.id];
+            return next;
+          })} />
+      ))}
       {inbox?.next_cursor && <button className="small-tool" onClick={() => reset({ before: inbox.next_cursor! })}>Older alerts</button>}
     </section>
   );

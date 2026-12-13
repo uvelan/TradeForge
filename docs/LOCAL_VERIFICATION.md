@@ -20,11 +20,11 @@ The runner checks Python versions against requirements.lock, frontend package ve
 
 | Changed paths | Checks selected |
 | --- | --- |
-| Recorder browser tests, RecordingHub, RecordingSchedule or recordingHub.css | Recorder, offline outage, frontend units and production build |
-| Recording engine, recording hub API, engine tests or restart verifier | Seven backend recorder files, two-process restart, recorder and outage browser checks |
+| Recorder browser tests, RecordingHub, RecordingSchedule, RecordingWatch or their recorder styles | Recorder, offline outage, frontend units and production build |
+| Recording engine, recording hub, watch and alert APIs, engine and watch tests or restart verifier | Eight backend recorder files, two-process restart, recorder and outage browser checks |
 | Paired replay verifier, capture or reopen spec | Paired capture and reopen |
 | Runner or its tests | Runner tests, recorder and offline outage browsers |
-| Only README.md or the two verification guides | Git diff check only |
+| Only README.md, verification guides or the recording signal monitor guide | Git diff check only |
 | Shared code, dependency locks, unrecognized files or explicit `--full` | Full automated suite |
 
 Changes combine their checks. Both sides of a rename count. Known recorder checks also include the standalone offline outage spec when that file alone changes. Use one verified baseline across a batch of fixes. A non-ancestor, an empty diff or a dirty checkout stops the comparison. To retest the current commit without a baseline use `--full` alone.

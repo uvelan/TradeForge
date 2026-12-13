@@ -118,10 +118,17 @@ def _alert(row):
 @router.get("/inbox")
 def inbox(before: int | None = Query(None, ge=1, le=MAX_ID), status: Status | None = None,
           origin: Literal["CAPTURE", "SCAN"] | None = None, symbol: str | None = Query(None, max_length=32),
-          recording: str | None = Query(None, max_length=64)):
-    conditions, args = [], []
+          recording: str | None = Query(None, max_length=64),
+          run_id: int | None = Query(None, ge=1, le=MAX_ID)):
+    # Scope progress and alerts together. Alert-only filters must not hide a zero-match run.
+    scope = [(column, value) for column, value in (("w.recording_id=?", recording), ("w.id=?", run_id))
+             if value is not None]
+    conditions = [column for column, _ in scope]
+    args = [value for _, value in scope]
+    run_where = " WHERE " + " AND ".join(conditions) if conditions else ""
+    run_args = tuple(args)
     for condition, value in (("a.id<?", before), ("COALESCE(z.status,'NEW')=?", status),
-                             ("w.origin=?", origin), ("a.symbol=?", symbol), ("w.recording_id=?", recording)):
+                             ("w.origin=?", origin), ("a.symbol=?", symbol)):
         if value is not None:
             conditions.append(condition)
             args.append(value)
@@ -131,8 +138,7 @@ def inbox(before: int | None = Query(None, ge=1, le=MAX_ID), status: Status | No
         runs = conn.execute("""SELECT w.*,r.state AS recording_state,r.symbols,r.started_ms,
             (SELECT COUNT(*) FROM recording_alerts a WHERE a.run_id=w.id) AS matches
             FROM recording_watch_runs w JOIN quote_recordings r ON r.id=w.recording_id """
-            + ("WHERE w.recording_id=? " if recording else "") + "ORDER BY w.id DESC LIMIT 8",
-            (recording,) if recording else ()).fetchall()
+            + run_where + " ORDER BY w.id DESC LIMIT 8", run_args).fetchall()
         return dict(items=[_alert(r) for r in items[:25]], next_cursor=items[24]["id"] if len(items) > 25 else None,
                     runs=[dict(dict(r), symbols=json.loads(r["symbols"])) for r in runs])
 

@@ -118,3 +118,15 @@ def test_missing_test_results_cannot_pass(tmp_path):
     report.write_text("<testsuite/>")
     with pytest.raises(ValueError, match="No tests"):
         runner.test_counts(report)
+
+
+def test_alert_fix_runs_watch_regressions_without_repeating_unrelated_suites(tmp_path):
+    paths = ["research_backend/app/recording_alerts.py", "frontend/src/RecordingWatch.tsx",
+             "docs/RECORDING_SIGNAL_MONITOR.md", "research_backend/tests/test_recording_watch.py",
+             "frontend/recording-e2e/inbox.spec.ts", "scripts/verify_changes.py"]
+    mode, jobs = runner.select(paths)
+    assert mode == "targeted"
+    assert set(jobs) == {"runner", "unit", "build", "recording", "offline", "recorder-backend", "restart"}
+    _, args = runner.command("recorder-backend", tmp_path, 1)
+    assert args.count("research_backend/tests/test_recording_watch.py") == 1
+    assert runner.select(paths + ["research_backend/app/main.py"]) == ("full", runner.FULL)

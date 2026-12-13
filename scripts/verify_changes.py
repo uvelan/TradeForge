@@ -22,7 +22,7 @@ BROWSERS = ("default", "recording", "availability", "receipt", "playback",
             "bookmarks", "recorded-clock", "mt5-clock")
 FULL = ("default", "backend", "unit", "build", "restart", *BROWSERS[1:], "paired", "midnight")
 RECORDER = ("recording_engine", "recording_candles", "recording_leases",
-            "dense_recording", "recorder_worker", "tick_recording", "quote_recording")
+            "dense_recording", "recorder_worker", "tick_recording", "quote_recording", "recording_watch")
 SELF_TEST = "tests/test_verify_changes.py"
 SOURCES = {"paired": "TRADEFORGE_COMPARISON_SOURCE_DIR", "midnight": "TRADEFORGE_MIDNIGHT_QUOTES"}
 LOCKS = ("requirements.lock", "frontend/package-lock.json", "frontend/package.json")
@@ -34,7 +34,8 @@ def select(paths, full=False):
         return "full", FULL
     jobs = {}
     for path in paths:
-        if path in {"docs/MARKET_DATA_WINDOWS.md", "docs/LOCAL_VERIFICATION.md", "README.md"}:
+        if path in {"docs/MARKET_DATA_WINDOWS.md", "docs/LOCAL_VERIFICATION.md",
+                    "docs/RECORDING_SIGNAL_MONITOR.md", "README.md"}:
             continue
         if path in {"scripts/verify_changes.py", SELF_TEST}:
             checks = ("runner", "offline", "recording")
@@ -42,11 +43,14 @@ def select(paths, full=False):
                       "frontend/comparison-e2e/reopen.spec.ts", "scripts/verify_paired_snapshot_restart.py"}:
             checks = ("paired",)
         elif path.startswith("frontend/recording-e2e/") or path in {
-            "frontend/src/RecordingHub.tsx", "frontend/src/RecordingSchedule.tsx", "frontend/src/recordingHub.css"
+            "frontend/src/RecordingHub.tsx", "frontend/src/RecordingSchedule.tsx", "frontend/src/recordingHub.css",
+            "frontend/src/RecordingWatch.tsx", "frontend/src/recordingWatch.css",
         }:
             checks = ("recording", "offline", "unit", "build")
         elif path in {"scripts/verify_recording_engine.py", "research_backend/app/recording_engine.py",
-                      "research_backend/app/recording_hub.py", "research_backend/tests/test_recording_engine.py"}:
+                      "research_backend/app/recording_hub.py", "research_backend/tests/test_recording_engine.py",
+                      "research_backend/app/recording_watch.py", "research_backend/app/recording_alerts.py",
+                      "research_backend/tests/test_recording_watch.py"}:
             checks = ("recorder-backend", "restart", "recording", "offline")
         elif path == "frontend/e2e/quote-recording-offline.spec.ts":
             checks = ("offline",)

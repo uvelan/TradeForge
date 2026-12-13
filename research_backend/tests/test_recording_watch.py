@@ -296,3 +296,24 @@ def test_historical_legacy_and_archived_recordings(client, monkeypatch):
     assert [item["direction"] for item in alerts] == ["DOWN", "UP"]
     assert client.get(endpoint + "/archive").content == archive
     assert client.get(endpoint + "/frame", params={"alert_id": alerts[1]["id"]}).json()["total"] == 3
+
+
+def test_inbox_scopes_results_and_progress_to_one_run(client, monkeypatch):
+    monkeypatch.setattr(watch, "pending", lambda: None)
+    key = record(monkeypatch, [1.01, 1.08, 1.02, 1.09])
+    other = record(monkeypatch, [1.01])
+    ids = []
+    for v, level in enumerate((1.05, 1.5), 1):
+        assert save(client, dict(RULE, level=level), enabled=False, revision=v - 1).is_success
+        run = client.post(ROOT + "/scan/" + key, json={"revision": v}).json()
+        ids.append(run["id"])
+        watch.advance(run["id"])
+    empty = inbox(client, recording=key, run_id=ids[1])
+    assert [run["id"] for run in empty["runs"]] == [ids[1]]
+    assert empty["items"] == [] and empty["next_cursor"] is None
+    first = inbox(client, run_id=ids[0], symbol="EURUSD", status="NEW")
+    assert len(first["items"]) == 2 and first["runs"][0]["matches"] == 2
+    assert [a["direction"] for a in inbox(client, run_id=ids[0], before=first["items"][0]["id"])["items"]] == ["UP"]
+    assert inbox(client, recording=other, run_id=ids[0]) == dict(items=[], next_cursor=None, runs=[])
+    assert len(inbox(client, recording=key)["runs"]) == 2
+    assert client.get(ROOT + "/inbox?run_id=0").status_code == 422
