@@ -68,6 +68,11 @@ def claim_locked(conn, config, parent, now):
     if parent or config.mode == "TICKS":
         conn.execute("""INSERT INTO tick_runs(recording_id,parent_id,from_ms,until_ms,cursor_ms)
                         VALUES(?,?,?,?,?)""", (key,parent,start,until,start))
+        if not parent:
+            # Freeze the policy in the same transaction as the session, including scheduled starts.
+            conn.execute("""INSERT INTO recording_watch_runs(recording_id,revision,origin,processed_ms,state)
+                SELECT ?,revision,'CAPTURE',?,'PENDING' FROM recording_watches
+                WHERE enabled=1 AND revision=(SELECT MAX(revision) FROM recording_watches)""", (key, start))
     return key
 
 

@@ -47,9 +47,37 @@ def frame(
     timeframe: Literal["M1", "M5", "M15", "M30", "H1", "H4"] = "M1",
     side: Literal["bid", "ask"] = "bid",
     position: int | None = Query(None, ge=0, le=2_000_000),
+    alert_id: int | None = Query(None, ge=1, le=2**63 - 1),
 ):
     with snapshot(rec.now_ms) as conn:
-        return read_frame(conn, rec.read_detail(conn, key), timeframe, side, position)
+        info = rec.read_detail(conn, key)
+        if alert_id is not None:
+            pin = conn.execute("""SELECT a.attempt,a.position,a.end_ms FROM recording_alerts a
+                JOIN recording_watch_runs w ON a.run_id=w.id
+                WHERE a.id=? AND w.recording_id=?""", (alert_id, key)).fetchone()
+            if not pin:
+                raise HTTPException(404, "Alert does not belong to this recording")
+            if pin["position"] > info["samples"] or pin["end_ms"] > info["ticks"]["cursor_ms"]:
+                raise HTTPException(409, "Alert source is incomplete")
+            # Freeze both clocks. Empty reads can advance time at the same tick position.
+            info = dict(info, source_total=info["samples"], samples=pin["position"], state="SNAPSHOT", reason=None,
+                        recover_until_ms=None, recovered_by=None,
+                        ticks=dict(info["ticks"], attempts=pin["attempt"], cursor_ms=pin["end_ms"], parent_id=None,
+                                   retries=0, duplicates=None, recovered_windows=None, last_error=None))
+        result = read_frame(conn, info, timeframe, side, position)
+        if info["state"] == "RUNNING":
+            monitor = conn.execute("""SELECT w.revision,w.state,w.evaluated,w.skipped,w.processed_ms,
+                    a.id,a.direction,a.closed_ms,a.symbol,a.rule_index,v.rules
+                FROM recording_watch_runs w JOIN recording_watches v USING(revision)
+                LEFT JOIN recording_alerts a ON a.id=(SELECT id FROM recording_alerts
+                    WHERE run_id=w.id ORDER BY closed_ms DESC,rule_index DESC,symbol DESC LIMIT 1)
+                WHERE w.recording_id=? AND w.origin='CAPTURE'""", (key,)).fetchone()
+            if monitor:
+                item = dict(monitor)
+                rules = json.loads(item.pop("rules"))
+                item["rule_name"] = rules[item["rule_index"]]["name"] if item["id"] else None
+                result["watch"] = item
+        return result
 
 
 def _path(key):
