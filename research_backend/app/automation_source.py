@@ -7,7 +7,7 @@ from .arrival_policy import (
     MODE_VERSIONS,
     SIMULATED_ARRIVAL,
     SIMULATION_MODE,
-    TICK_SIMULATION_AUTHORITY,
+    simulation_authority,
 )
 from .indicator_coverage import open_intervals
 from .indicator_engine import Evaluation, EvidenceBar, IndicatorSpec
@@ -45,7 +45,7 @@ class RecordingEvaluation(Evaluation):
     source: Source
 
 
-def validate(row, london=False):
+def validate(row, london=False, *, instrument_source="MT5_SAVED"):
     raw = row["definition"]
     if row["status"] != "READY_FOR_EVALUATION":
         raise ValueError("Choose a ready strategy version")
@@ -60,8 +60,8 @@ def validate(row, london=False):
     for binding in (definition.instruments.primary, definition.instruments.comparison):
         if not binding:
             continue
-        if binding.source != "MT5_SAVED" or binding.price_basis != "BID" or binding.modeled_delay_seconds:
-            raise ValueError("Use MT5 saved BID with zero modeled delay on each instrument")
+        if binding.source != instrument_source or binding.price_basis != "BID" or binding.modeled_delay_seconds:
+            raise ValueError(f"Use {instrument_source.replace('_SAVED', ' saved')} BID with zero modeled delay on each instrument")
     for dep in definition.indicators:
         if dep.settings.get("reference_mode") == "native" or dep.settings.get("history_start") is not None:
             raise ValueError("Only recording-local aggregated history is available")
@@ -98,9 +98,10 @@ def warmup_minutes(definition):
     return needed
 
 
-def freeze(definition, recording, minutes, start, cutoff, london):
+def freeze(definition, recording, minutes, start, cutoff, london, *, source=SOURCE):
     """Hash each contiguous, fully observed prefix before any producer sees its rows."""
     feeds, bars, coverage, pins = {}, {}, {}, {}
+    feed_type = RecordingFeed if source == SOURCE else FrozenFeed
     calendar = definition.instruments.calendar
     for role, frame in requirements(definition, london):
         symbol = binding(definition, role).symbol
@@ -122,8 +123,8 @@ def freeze(definition, recording, minutes, start, cutoff, london):
         )
         digest = fingerprint([b.model_dump() for b, _ in series])
         pin = {"id": f"recording/{recording['recording_id']}/{symbol}/{frame}", "sha256": digest}
-        feed = RecordingFeed(
-            source=SOURCE,
+        feed = feed_type(
+            source=source,
             symbol=symbol,
             timeframe=frame,
             feed_id=recording["feed_id"],
@@ -138,14 +139,14 @@ def freeze(definition, recording, minutes, start, cutoff, london):
         if tuple(t for _, t in series) != due:
             raise ValueError(f"{name} has non-contiguous timestamps")
         provenance = {
-            "context_authority": TICK_SIMULATION_AUTHORITY,
+            "context_authority": simulation_authority(source),
             "context_partitions": [pin],
             "availability_mode": SIMULATION_MODE,
             "availability_mode_version": MODE_VERSIONS[SIMULATION_MODE],
             "simulation_calendar": calendar.model_dump(),
             "delay_seconds": 0,
             "availability_policy": SIMULATED_ARRIVAL,
-            "recording_policy": POLICY,
+            "recording_policy": recording.get("policy", POLICY),
         }
         feeds[name] = feed
         pins[name] = pin
@@ -154,16 +155,18 @@ def freeze(definition, recording, minutes, start, cutoff, london):
     return feeds, bars, coverage, pins
 
 
-def evaluate(definition, recording, minutes, start, first, cutoff, check, after=None):
+def evaluate(definition, recording, minutes, start, first, cutoff, check, after=None, *, bi5=False):
     london = bool(recording["london"])
-    feeds, bars, coverage, pins = freeze(definition, recording, minutes, start, cutoff, london)
+    source = "DUKASCOPY_SAVED" if bi5 else SOURCE
+    model = Evaluation if bi5 else RecordingEvaluation
+    feeds, bars, coverage, pins = freeze(definition, recording, minutes, start, cutoff, london, source=source)
     lanes = {(feed.symbol, feed.timeframe): key for key, feed in feeds.items()}
 
     def load(query, left, right, step, **_):
         key = lanes.get((query.symbol, query.timeframe))
         if (
             not key
-            or query.source != SOURCE
+            or query.source != source
             or query.feed_id != recording["feed_id"]
             or query.price_basis != "BID"
             or query.cutoff != cutoff
@@ -176,7 +179,7 @@ def evaluate(definition, recording, minutes, start, first, cutoff, check, after=
         return {"rows": bars[query.symbol, query.timeframe], "evidence": coverage[key].provenance}
 
     request = indicator_request(
-        next(iter(feeds.values())), cutoff, IndicatorSpec(id="market_structure"), RecordingEvaluation
+        next(iter(feeds.values())), cutoff, IndicatorSpec(id="market_structure"), model
     )
     coordinator = StrategyCoordinator(request, loader=load)
     evidence = produce(
@@ -187,8 +190,8 @@ def evaluate(definition, recording, minutes, start, first, cutoff, check, after=
         cutoff,
         first,
         check_budget=check,
-        evaluation_model=RecordingEvaluation,
-        archive_model=RecordingQuery,
+        evaluation_model=model,
+        archive_model=ArchiveRequest if bi5 else RecordingQuery,
     )
     identity = {
         "strategy_version_id": recording["version_id"],
@@ -198,7 +201,7 @@ def evaluate(definition, recording, minutes, start, first, cutoff, check, after=
         "warmup_start": start,
         "evaluation_start": first,
         "evaluator_version": EVALUATOR_VERSION,
-        "policy": POLICY,
+        "policy": recording.get("policy", POLICY),
         "binding_policy_version": BINDING_POLICY_VERSION,
         "london": london,
     }
@@ -210,11 +213,11 @@ def evaluate(definition, recording, minutes, start, first, cutoff, check, after=
         recording["until_ms"] // 1000,
         check_budget=check,
         rearm_after=after,
-        simulation_source=TICK_SIMULATION_AUTHORITY,
+        simulation_source=simulation_authority(source),
     )
     trace = machine.run(cutoff)
     trace.pop("resource_counts", None)
-    trace.update(inputs=pins, source=SOURCE, simulation=True, coverage_verified=False, identity=identity)
+    trace.update(inputs=pins, source=source, simulation=True, coverage_verified=False, identity=identity)
     role = definition.trade_intent.role
     symbol = binding(definition, role).symbol
     trace["reference_price"] = bars[symbol, definition.timeframes.trigger][-1][0].close
