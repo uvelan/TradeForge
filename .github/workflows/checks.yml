@@ -1,93 +1,112 @@
-name: TradeForge checks
+name: TradeForge Linux checks
 
 on:
   push:
+    branches: [main, codex/forward-review]
   pull_request:
 
 permissions:
   contents: read
 
+concurrency:
+  group: tradeforge-linux-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
 jobs:
-  windows:
-    runs-on: windows-latest
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [backend, build-and-restart, browser-1, browser-2, recording, replay]
     steps:
       - uses: actions/checkout@v5
         with:
-          # Replay historical Phase A writers in the manifest upgrade regressions.
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.13"
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Install locked Linux dependencies and isolate storage
+        run: |
+          grep -vi '^metatrader5==' requirements.lock > "$RUNNER_TEMP/linux.lock"
+          python -m pip install -r "$RUNNER_TEMP/linux.lock"
+          python -m pip check
+          mkdir -p evidence "$RUNNER_TEMP/guard" "$RUNNER_TEMP/scratch"
+          echo 'import sys; sys.modules["MetaTrader5"] = None' > "$RUNNER_TEMP/guard/sitecustomize.py"
+          {
+            echo "PYTHONPATH=$RUNNER_TEMP/guard:$GITHUB_WORKSPACE"
+            echo "TRADEFORGE_STORAGE=$RUNNER_TEMP/profile"
+            echo "TRADEFORGE_DATA_DIR=$RUNNER_TEMP/profile/research"
+            echo "TRADEFORGE_E2E_PYTHON=$(command -v python)"
+            echo "TMPDIR=$RUNNER_TEMP/scratch"
+          } >> "$GITHUB_ENV"
+      - name: Backend and archive regressions
+        if: matrix.suite == 'backend'
+        run: |
+          python -m pytest -v -rs --tb=short --durations=20 --junitxml=evidence/backend.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          for test in ET.parse("evidence/backend.xml").iter("testcase"):
+              if test.find("skipped") is not None and not test.get("classname","").endswith("test_t10_numerical_acceptance"):
+                  raise SystemExit("Unexpected skip: " + test.get("name",""))
+          print("Private T10, paired and original Midnight sources are outside the Linux fixture suite.")
+          PY
       - uses: actions/setup-node@v5
+        if: matrix.suite != 'backend'
         with:
-          node-version: "24"
+          node-version: '24'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Install Python dependencies
-        run: |
-          python -m venv .venv
-          ./.venv/Scripts/python.exe -m pip install -r requirements.lock
-      - name: Backend tests
-        run: ./.venv/Scripts/python.exe -m pytest -q
-      - name: Install frontend dependencies
-        working-directory: frontend
-        run: npm ci
-      - name: Frontend checks
+      - name: Install locked browser
+        if: matrix.suite != 'backend'
         working-directory: frontend
         run: |
-          npm run build
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          npm test
-      - name: Browser tests
-        working-directory: frontend
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Production build, units, recording restart and launcher
+        if: matrix.suite == 'build-and-restart'
         run: |
-          npx playwright install chromium
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          npm run e2e
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          npx playwright test --config playwright.mt5-clock.config.ts
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          npx playwright test --config playwright.recorded-clock.config.ts
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          npx playwright test --config playwright.availability.config.ts
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          npx playwright test --config playwright.bookmarks.config.ts
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          npx playwright test --config playwright.playback.config.ts
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          npx playwright test --config playwright.receipt.config.ts
-      - name: Upload TF-D01 browser evidence
+          npm --prefix frontend run build
+          npm --prefix frontend test
+          python scripts/verify_recording_engine.py
+          python -m scripts.terminal check
+          python -m scripts.terminal background
+          trap 'python -m scripts.terminal stop' EXIT
+          node frontend/scripts/verify-offline-launcher.mjs
+          python -m scripts.terminal stop
+          trap - EXIT
+          backup=$(python -m scripts.forex_backup create "$TRADEFORGE_STORAGE" "$RUNNER_TEMP/backups")
+          python -m scripts.terminal restore-check "$backup"
+      - name: Browser regressions
+        if: matrix.suite != 'backend' && matrix.suite != 'build-and-restart'
+        working-directory: frontend
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          run_suite() {
+            local label="$1"
+            shift
+            PLAYWRIGHT_JUNIT_OUTPUT_FILE="$GITHUB_WORKSPACE/evidence/$label.xml" npx playwright test "$@" --workers=1 --retries=0 --reporter=list,junit --output="$GITHUB_WORKSPACE/evidence/$label"
+          }
+          case "$SUITE" in
+            browser-*) run_suite "$SUITE" --shard="${SUITE#browser-}/2" ;;
+            recording) run_suite recording --config playwright.recording.config.ts ;;
+            replay)
+              failed=0
+              for job in availability receipt playback bookmarks recorded-clock mt5-clock; do
+                run_suite "$job" --config "playwright.$job.config.ts" || failed=1
+              done
+              exit "$failed" ;;
+          esac
+      - name: Preserve test evidence
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: TF-D01-browser-evidence
-          path: frontend/test-results/drawing-placement-*/**
+          name: linux-${{ matrix.suite }}
+          path: evidence/
           if-no-files-found: ignore
-          retention-days: 14
-      - name: Upload TF-D02 browser evidence
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: TF-D02-browser-evidence
-          path: frontend/test-results/drawing-edit-*/**
-          if-no-files-found: ignore
-          retention-days: 14
-
-      - name: Upload TF-I01 browser evidence
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: TF-I01-browser-evidence
-          path: |
-            frontend/test-results/indicator-engine-*/**
-            frontend/test-results/drawing-edit-a-canonical-*/drawing-with-ema.png
-          if-no-files-found: ignore
-          retention-days: 14
-      - name: Upload TF-U01 workspace evidence
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: TF-U01-workspace-evidence
-          path: frontend/test-results/chart-workspace-*/**
-          if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 7
