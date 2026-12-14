@@ -311,6 +311,14 @@ CREATE TABLE IF NOT EXISTS journal_entry_context (
     entry_id TEXT PRIMARY KEY REFERENCES journal_entries(id),
     payload TEXT NOT NULL CHECK(json_valid(payload))
 );
+CREATE TABLE IF NOT EXISTS coach_attempts (
+    skill TEXT NOT NULL, revision INTEGER NOT NULL, request_id TEXT UNIQUE NOT NULL,
+    request TEXT NOT NULL, receipt TEXT NOT NULL, journal_id TEXT UNIQUE NOT NULL REFERENCES journal_entries(id),
+    PRIMARY KEY(skill,revision)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS broker_exercises (
+    id TEXT PRIMARY KEY, request TEXT NOT NULL, digest TEXT NOT NULL, created TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS learning_attempts (
     lesson_id TEXT PRIMARY KEY,
     choice TEXT NOT NULL CHECK(choice IN ('confirmed','not_yet')),
@@ -669,6 +677,7 @@ CREATE TRIGGER IF NOT EXISTS notify_recording_event AFTER INSERT ON recording_al
 '''
 
 IMMUTABLE_TABLES = ['strategy_plan_origins','ai_review_integrity','recorded_package_sources','statement_versions','statement_traces','statement_reports','month_replay_manifests','month_replay_steps','decision_review_steps','plan_paper_events','plan_versions', 'trade_events', 'ai_packages', 'ai_reviews', 'ai_review_originals', 'ai_review_decisions', 'imported_fills', 'journal_entries', 'smt_event_history', 'smt_source_corrections', 'smt_alerts', 'journal_signal_links', 'chart_drawing_versions', 'backtest_runs', 'replay_sessions', 'chart_snapshots', 'journal_entry_context']
+IMMUTABLE_TABLES += ["coach_attempts", "broker_exercises"]
 IMMUTABLE_TABLES += ["ops_policies", "ops_captures", "ops_starts"]
 IMMUTABLE_TABLES += ["forward_runs", "forward_steps", "forward_events", "forward_lessons"]
 IMMUTABLE_TABLES += ["lab_studies","lab_trials","lab_reports","lab_lessons","lab_watches","lab_occurrences","lab_notices","lab_ack"]

@@ -1,3 +1,4 @@
+import { BrokerSimulation } from './BrokerSimulation';
 import { Curve } from './ForwardCurve';
 import { useEffect, useRef, useState } from 'react';
 import { api } from './api';
@@ -535,13 +536,22 @@ export function PaperWorkspace() {
           historical: 'Historical accounts',
           forward: 'Forward testing',
           review: 'Forward review',
+          simulator: 'Broker simulation',
         }).map(([key, label]) => (
           <button key={key} className="small-tool" aria-pressed={view === key} onClick={() => change(key)}>
             {label}
           </button>
         ))}
       </div>
-      {view === 'review' ? <ForwardReview /> : view === 'forward' ? <Desk /> : <PaperPortfolio />}
+      {view === 'simulator' ? (
+        <BrokerSimulation />
+      ) : view === 'review' ? (
+        <ForwardReview />
+      ) : view === 'forward' ? (
+        <Desk />
+      ) : (
+        <PaperPortfolio />
+      )}
     </>
   );
 }

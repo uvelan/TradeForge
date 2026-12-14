@@ -8,6 +8,7 @@ import StatementReconciliation from './StatementReconciliation';
 import {JournalPaper} from './PlanPaper';
 import {dukascopyBid,snapshotLane} from './snapshotLanes';
 import {type DecisionLocation,SnapshotDetails,ReopenCapture,useCaptureSelection} from './SnapshotDetails';
+import LearningCoach from './LearningCoach';
 import LearningDrill from './LearningDrill';
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import { Crosshair, Eraser,   ListFilter,  Minus,  Activity,Archive,ArrowDownToLine,ArrowRight,ArrowUpRight,BarChart3,BookOpen,BrainCircuit,CalendarClock,CheckCircle2,ChevronRight,Clock3,CloudOff,Database,Download,ExternalLink,FileCheck2,FileText,FlaskConical,FolderOpen,Layers,LayoutDashboard,Menu,MoreHorizontal,Plus,Radio,RefreshCw,Settings,ChevronDown,ShieldCheck,ShieldAlert,Target,TrendingUp,Upload, X, Zap} from 'lucide-react';
@@ -1628,6 +1629,8 @@ function Journal({refresh,incoming,clearLink,openSignal,initialEntry,initialCont
  });setMessage(`${e.id} appended to Master Journal`);setTitle('');setContent('');setTags('');setRevisionEntry(undefined);clearLink();await load();refresh()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  return <><PageHeading eyebrow="ACADEMY / REFLECTION" title="Master Learning Journal" subtitle="One cumulative history of questions, chart challenges, mistakes, and corrected reasoning." action={<><a className="btn btn-outline" href="?practice">Review a historical decision</a><a href="/research/api/journal/download" className="btn btn-secondary"><Download size={16}/> Export Markdown</a></>}/>
  <LearningDrill saved={()=>{void load();refresh()}}
+   openJournal={async id=>{setFocusEntry(await api.get<JournalEntry>('/journal/entries/'+encodeURIComponent(id)))}}/>
+ <LearningCoach saved={()=>{void load();refresh()}}
    openJournal={async id=>{setFocusEntry(await api.get<JournalEntry>('/journal/entries/'+encodeURIComponent(id)))}}/>
  <div className="two-column journal-layout"><Card><SectionTitle eyebrow="CAPTURE KNOWLEDGE" title={revisionEntry?'Revision of '+revisionEntry.id:'New journal entry'}/>
  {revisionEntry&&<button className="text-button" onClick={()=>{setRevisionEntry(undefined);setTitle('');setContent('');setTags('');}}>Cancel revision</button>}

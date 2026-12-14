@@ -1,0 +1,114 @@
+.learning-coach {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.learning-coach legend {
+  font-size: 17px;
+  font-weight: 600;
+}
+.learning-coach fieldset {
+  min-width: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.learning-coach summary {
+  color: #68dfc2;
+  cursor: pointer;
+  padding-block: 8px;
+}
+.coach-grid {
+  display: grid;
+  grid-template-columns: minmax(185px, 1fr) minmax(0, 3fr);
+  gap: 20px;
+  margin: 16px 0;
+}
+.coach-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.coach-steps button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  border: 1px solid #2a3c48;
+  padding: 9px;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+}
+.coach-steps button[aria-pressed='true'] {
+  background: #10362f;
+  color: #70f0cf;
+  border-color: #1b977c;
+}
+.coach-steps small {
+  color: #aec3d1;
+}
+.coach-prompt,
+.coach-receipt {
+  background: #101f2a;
+  border-left: 3px solid #4bb799;
+  padding: 14px;
+  margin-block: 12px;
+}
+.coach-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-block: 12px;
+}
+.learning-coach label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 6px 0;
+}
+.learning-coach .coach-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 5px;
+}
+.learning-coach input[type='radio'] {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  accent-color: #29c6a1;
+}
+.learning-coach select,
+.learning-coach textarea {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #374955;
+  border-radius: 6px;
+  padding: 9px;
+  font: inherit;
+  color: #edf5f6;
+  background: #0d171f;
+}
+.learning-coach .btn {
+  white-space: normal;
+  max-width: 100%;
+  height: auto;
+  min-height: 36px;
+}
+@media (max-width: 720px) {
+  .coach-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .coach-steps {
+    max-height: 150px;
+    overflow: auto;
+  }
+}
