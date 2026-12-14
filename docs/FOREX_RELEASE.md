@@ -39,6 +39,10 @@ python -m scripts.terminal restore-check "<backup-directory>"
 
 Startup adds forward lessons, coach attempts, broker exercises, chart exercises, execution studies and lookup indexes. For rollback stop all services, keep the upgraded profile separately and use the [pre-upgrade restore procedure](FOREX_LAB.md#backup-recovery-and-rollback) with the matching old code. Never copy a live database or overwrite an active profile.
 
+### Offline source selection
+
+The single-process launcher marks its main HTML document before the UI starts. The separate development API and UI retain their existing behavior. A fresh offline session or an unavailable live selection offers Saved MT5, Saved Dukascopy and an explicit synthetic demo. The offline source preference is separate from the ordinary workspace preference. Choose only an archive you have imported. Live watchlist, streaming, discovery and new MT5 captures are disabled in this mode. Existing recordings and saved signals remain available. Direct provider requests still encounter the backend guard.
+
 ## One Windows verification
 
 Follow the [combined handoff](PRACTICE_BUNDLE.md#single-windows-codex-handoff) once at the exact published PR head. Use the [runner input table](LOCAL_VERIFICATION.md#full-verification-and-evidence) for all three read-only directories. The full run already includes the earlier milestones. Do not repeat a run per feature.
@@ -48,3 +52,5 @@ python scripts/verify_changes.py --base 3e29dc8d0fadcfc0483e6f4b3aec373da31f47cf
 ```
 
 Retain the first result. Confirm the report includes test_forex_completion.py, test_terminal_launcher.py, test_forex_backup.py, forex-tools.spec.ts and forward-review.spec.ts. In a fresh disposable profile after the build, check background launch, both health routes (/api/health and /research/api/health), the catalog and graceful stop. Verify a disposable backup with restore-check. Do not install over the operational profile. Report the exact SHA, job results, skips, source inventory and cleanup. Keep live terminals, orders, GitHub Actions and merges out of this verification.
+
+From the repository root, load the three approved persistent paths and run `python -m scripts.verification_sources` before the full cycle. After the production build, start the launcher using a new disposable profile. Run `node frontend/scripts/verify-offline-launcher.mjs` while it is listening, then stop the managed instance even if the smoke check fails. This check uses pinned Playwright against the actual loopback launcher. It fails on HTTP errors, browser exceptions, console errors and unexpected live MT5 requests. Keep its log separate from the consolidated result. Verify saved MT5 with an approved populated disposable catalog, never by pointing the launcher at the original or read-only verification snapshots.

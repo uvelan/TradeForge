@@ -132,17 +132,33 @@ def listener():
     return sock
 
 
+def mount_terminal(app, directory):
+    """Declare offline capabilities in the document before any UI effect can run."""
+    from starlette.responses import HTMLResponse
+    from starlette.staticfiles import StaticFiles
+
+    page = (directory / "index.html").read_text(encoding="utf-8")
+    if page.count("<head>") != 1:
+        raise ValueError("Cannot mark terminal offline. Rebuild the frontend.")
+    page = page.replace("<head>", '<head><meta name="tradeforge-mt5" content="disabled">', 1)
+
+    @app.get("/", include_in_schema=False)
+    @app.get("/index.html", include_in_schema=False)
+    def offline_index():
+        return HTMLResponse(page, headers={"Cache-Control": "no-store"})
+
+    app.mount("/", StaticFiles(directory=directory, html=True), name="terminal")
+
+
 def serve(storage, sock, nonce):
     # Set the guard before importing either application or their workers.
     sys.modules["MetaTrader5"] = None
     os.environ["TRADEFORGE_STORAGE"] = str(storage)
     os.environ["TRADEFORGE_DATA_DIR"] = str(storage / "research")
     import uvicorn
-    from starlette.staticfiles import StaticFiles
-
     from tradeforge.api import app
 
-    app.mount("/", StaticFiles(directory=DIST, html=True), name="terminal")
+    mount_terminal(app, DIST)
     server = uvicorn.Server(uvicorn.Config(app, host=HOST, port=PORT, access_log=False))
     control = storage / ".terminal-control"
     control.mkdir(parents=True, exist_ok=True)

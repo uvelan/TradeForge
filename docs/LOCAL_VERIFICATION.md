@@ -46,6 +46,14 @@ python scripts/verify_changes.py --full --plan
 python scripts/verify_changes.py --full --recorder-runs 3
 ```
 
+### Source integrity
+
+For a full cycle, use three separate, read-only snapshots outside the Windows temporary directory. Keep application storage, the worktree and evidence output separate from the snapshots. The PR 73 local staging script sets the three process variables. Retain its private approval inventory and compare it before and after testing. Do not commit local paths or source data.
+
+With the environment configured, run `python -m scripts.verification_sources` from the root to check only the sources. This standalone command does not run tests or certify the release. It reads the two catalog snapshots in immutable mode. Supply checkpointed copies with no uncommitted WAL data. T10 needs its research catalog and reference CSVs. Paired uses its own research catalog. Midnight requires manifest.json and the exact Parquet partition set from the repository's historical manifest.
+
+The verifier now checks required inputs before workers start. A missing or damaged mandatory input blocks a full run immediately. Use `--plan` to inspect selection without those sources. Only the consuming job receives its source variable. The runner checks hashes again before dispatch and after completion. Compare source_preflight and source_final in report.json and the source receipt on each dependent job. These receipts cover the selected files and local path identity. Their digests use a different format from the independent Windows staging inventory. A changed copy is an integrity failure to investigate even if its origin is unknown.
+
 The recorder runs once by default. Use `--recorder-runs 3` for a race recheck. All repetitions count and a failure stays visible. The full plan covers automated checks. Keep manual responsive reviews, dedicated load benchmarks, source inventories and separately authorized demo verification distinct.
 
 The terminal prints the fresh evidence directory. Use `--out` to supply a new directory outside the checkout. Keep report.json, per-job run.log, test XML where generated and failure artifacts. The report identifies the tested revision, baseline, changed files, lock hashes, command arguments, timings and exit codes. Compare the same plan with one and two jobs on the same machine to measure elapsed time.

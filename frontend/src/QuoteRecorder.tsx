@@ -1,3 +1,4 @@
+import { mt5Disabled } from './providerMode';
 import {useEffect, useRef, useState} from 'react';
 import {api} from './api';
 import {Badge, Card, Notice, SectionTitle} from './components';
@@ -154,7 +155,7 @@ export function QuoteRecorder({onRecording}:{onRecording:(key:string)=>void}) {
         onChange={e=>setMinutes(e.target.value)}/></label>
     </div>}
     <div className="quote-actions">
-      <button key={running?run.id:"start"} className="btn btn-primary" disabled={busy||selecting||loadingMore||(!running&&(!history||offline||!valid||
+      <button key={running?run.id:"start"} className="btn btn-primary" disabled={busy||selecting||loadingMore||(!running&&(mt5Disabled||!history||offline||!valid||
         !Number.isInteger(Number(minutes))||Number(minutes)<1||Number(minutes)>480))} onClick={()=>void change(running?'stop':'start')}>
         {running?'Stop recording':'Start recording'}</button>
       {!running && choices.size>0 && <label className="field">Recording history (UTC)
@@ -163,7 +164,7 @@ export function QuoteRecorder({onRecording}:{onRecording:(key:string)=>void}) {
             <option key={item.id} value={item.id}>{item.mode==='TICKS'?'Ticks':'Samples'} · {utc(item.started_ms)} · {item.symbols.join(', ')} · {item.id.slice(0,6)}</option>)}
         </SelectControl></label>}
       {!running && next && <button className="btn btn-secondary" disabled={loadingMore||busy} onClick={()=>void more()}>Older recordings</button>}
-      {run?.recover_until_ms&&!running&&<button className="btn btn-secondary" disabled={busy||offline||loadingMore}
+      {run?.recover_until_ms&&!running&&<button className="btn btn-secondary" disabled={busy||mt5Disabled||offline||loadingMore}
         onClick={()=>void change('recover')}>Recover unread interval</button>}
       {ticks&&run&&<button className="btn btn-secondary" disabled={busy} onClick={()=>onRecording(run.id)}>
         {running?'Monitor in terminal':'Replay in terminal'}</button>}

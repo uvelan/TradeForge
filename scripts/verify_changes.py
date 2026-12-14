@@ -16,6 +16,11 @@ import tempfile
 from time import monotonic
 import xml.etree.ElementTree as ET
 
+if __package__:
+    from .verification_sources import SOURCES, inspect_source, preflight
+else:
+    from verification_sources import SOURCES, inspect_source, preflight
+
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / "frontend"
 BROWSERS = ("default", "recording", "availability", "receipt", "playback",
@@ -24,7 +29,6 @@ FULL = ("default", "backend", "unit", "build", "restart", *BROWSERS[1:], "paired
 RECORDER = ("recording_engine", "recording_candles", "recording_leases",
             "dense_recording", "recorder_worker", "tick_recording", "quote_recording", "recording_watch")
 SELF_TEST = "tests/test_verify_changes.py"
-SOURCES = {"paired": "TRADEFORGE_COMPARISON_SOURCE_DIR", "midnight": "TRADEFORGE_MIDNIGHT_QUOTES"}
 LOCKS = ("requirements.lock", "frontend/package-lock.json", "frontend/package.json")
 
 
@@ -161,13 +165,13 @@ def allocate_ports(count):
             sock.close()
 
 
-def environment(tmp, ports):
+def environment(tmp, ports, job=None):
     # Each server, helper and Python child inherits a guard and its own disposable root.
     (tmp / "sitecustomize.py").write_text('import sys; sys.modules["MetaTrader5"] = None\n')
     env = {k: v for k, v in os.environ.items() if not k.startswith("TRADEFORGE_")}
-    for key in (*SOURCES.values(), "TRADEFORGE_T10_SOURCE_STORAGE"):
-        if os.environ.get(key):
-            env[key] = str(Path(os.environ[key]).resolve())
+    if job in SOURCES:
+        key = SOURCES[job]
+        env[key] = str(Path(os.environ[key]).resolve(strict=True))
     for key in ("PYTEST_ADDOPTS", "PYTHONOPTIMIZE", "PWDEBUG", "PLAYWRIGHT_HTML_OPEN"):
         env.pop(key, None)
     env.update(TMP=str(tmp), TEMP=str(tmp), TMPDIR=str(tmp),
@@ -187,7 +191,7 @@ def test_counts(xml):
     return len(cases), skipped, unexpected
 
 
-def execute(job, evidence, ports, repeats):
+def execute(job, evidence, ports, repeats, receipt=None):
     start = monotonic()
     output = evidence / job
     output.mkdir()
@@ -195,13 +199,11 @@ def execute(job, evidence, ports, repeats):
     print(f"START   {job}", flush=True)
     try:
         if job in SOURCES:
-            key = SOURCES[job]
-            if not os.environ.get(key) or not Path(os.environ[key]).is_dir():
-                raise ValueError(f"Missing approved read-only source {key}")
+            result["source"] = inspect_source(job, receipt)
         cwd, args = command(job, output, repeats)
         result.update(argv=args, cwd=str(cwd))
         with tempfile.TemporaryDirectory(prefix="tf-check-") as scratch, (output / "run.log").open("wb") as log:
-            env = environment(Path(scratch), ports)
+            env = environment(Path(scratch), ports, job)
             if job in (*BROWSERS, "offline"):
                 env["PLAYWRIGHT_JUNIT_OUTPUT_FILE"] = str(output / "tests.xml")
             subprocess.run([sys.executable, "-c",
@@ -251,6 +253,9 @@ def main():
         out = args.out.resolve()
         if out.is_relative_to(ROOT):
             raise ValueError("Keep evidence outside the worktree")
+        for job, key in SOURCES.items():
+            if job in jobs and os.environ.get(key) and out.is_relative_to(Path(os.environ[key]).resolve()):
+                raise ValueError("Keep writable evidence outside verification inputs")
         out.mkdir(parents=True, exist_ok=False)
     else:
         out = Path(tempfile.mkdtemp(prefix="tf-evidence-"))
@@ -265,11 +270,17 @@ def main():
                                       stdout=log, stderr=subprocess.STDOUT)
             report["results"].append(dict(job="diff-check", exit_code=diff.returncode,
                                           status="FAIL" if diff.returncode else "PASS"))
+        receipts = preflight(jobs, out)
+        report["source_preflight"] = receipts
+        summary.write_text(json.dumps(report, indent=2))
         dependencies(jobs)
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-            futures = [pool.submit(execute, job, out, ports, args.recorder_runs)
+            futures = [pool.submit(execute, job, out, ports, args.recorder_runs, receipts.get(job))
                        for job, ports in zip(jobs, allocate_ports(len(jobs)))]
             report["results"].extend(future.result() for future in futures)
+        report["source_final"] = {}
+        for job, receipt in receipts.items():
+            report["source_final"][job] = inspect_source(job, receipt)
         if clean_head() != head:
             raise ValueError("HEAD moved during verification")
         report["status"] = verdict(report["results"])

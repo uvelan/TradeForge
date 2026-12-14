@@ -65,6 +65,26 @@ def test_assessment_uses_only_proven_earlier_results(client, plan, monkeypatch):
     assert not db.rows("select * from journal_entries")
 
 
+def test_match_requires_all_five_plan_dimensions(client, plan, monkeypatch):
+    monkeypatch.setattr(domain, "utc_now", lambda: "2025-01-01T12:00:00.000Z")
+    matched = None
+    for update in (
+        {"strategy": plan["strategy"].swapcase()},
+        {"symbol": "GBPUSD"},
+        {"direction": "SELL", "stop": "1.086", "target": "1.080"},
+        {"timeframe": "M15"},
+        {"session": "ASIA"},
+        {"strategy": "other setup"},
+    ):
+        uid = post(client, "/api/trades", plan | update)["id"]
+        post(client, f"/api/trades/{uid}/close", {"pnl_usd": "-50", "result_r": "-1"})
+        if matched is None:
+            matched = uid
+        data = post(client, "/api/risk/assess", plan | {"knowledge_cutoff_utc": "2025-01-02T00:00:00Z"})
+        assert data["matches"] == 1
+        assert data["history"][0]["trade_id"] == matched
+
+
 def test_assessment_never_manufactures_sample(client, plan):
     data = post(client, "/api/risk/assess", plan | {"context": plan["trigger"]})
     assert not data["checks"][0]["passed"] and not data["checks"][1]["passed"]
@@ -203,6 +223,55 @@ def test_batch_never_reaches_live_path(client, tmp_path, monkeypatch):
     assert len(db.rows("select * from strategy_midnight_runs")) == 1
     assert not db.rows("select * from trades")
 
+    original = manifest.read_bytes()
+    manifest.write_bytes(original + b" ")
+    assert client.post(url, json=req).status_code == 409
+    assert len(db.rows("select * from strategy_midnight_runs")) == 1
+    manifest.write_bytes(original)
+    assert post(client, url, req) == data
+
+
+def test_batch_date_and_symbol_binding(monkeypatch):
+    # Isolate scheduling from market evaluation. Actual archive replay is a separate job.
+    from datetime import date
+    from fastapi import HTTPException
+    from research_backend.app import research_batches as batches
+
+    service = batches.midnight
+    days = [date(2026, 5, 1), date(2026, 5, 31)]
+    monkeypatch.setattr(service, "SPLITS", dict.fromkeys(days))
+    pin = {"id": "pinned"}
+    monkeypatch.setattr(service, "input_kind", lambda _: "fixture")
+    monkeypatch.setattr(service, "ready_version", lambda *_: {
+        "version_id": "v1", "definition": {"input_pin": pin},
+    })
+    calls = []
+
+    def evaluate(_, request):
+        calls.append((request.symbol, request.day))
+        return {"symbol": request.symbol, "day": request.day.isoformat(),
+                "version_id": "v1", "input_pin": pin, "cases": [],
+                "run_id": f"{request.symbol}-{request.day}",
+                "summary": {"complete": True, "quotes": 5 if request.symbol == "GBPUSD" else 7}}
+
+    monkeypatch.setattr(service, "historical_run", evaluate)
+    spec = batches.Batch(version=1, symbols=["GBPUSD", "AUDUSD"], start=days[0], end=days[1])
+    mixed = batches.run_batch("s", spec)
+    assert len({row["run_id"] for row in mixed["sessions"]}) == 4
+    assert mixed == batches.run_batch("s", spec.model_copy(update={"symbols": spec.symbols[::-1]}))
+    for symbol in spec.symbols:
+        separate = batches.run_batch("s", spec.model_copy(update={"symbols": [symbol]}))
+        assert separate["sessions"] == [r for r in mixed["sessions"] if r["symbol"] == symbol]
+    count = len(calls)
+    with pytest.raises(HTTPException) as exc:
+        batches.run_batch("s", spec.model_copy(update={"end": date(2026, 6, 1)}))
+    assert exc.value.status_code == 422 and len(calls) == count
+    for mismatch in ({"version_id": "v2"}, {"input_pin": {"id": "other"}}):
+        monkeypatch.setattr(service, "historical_run", lambda key, body: evaluate(key, body) | mismatch)
+        with pytest.raises(HTTPException) as exc:
+            batches.run_batch("s", spec)
+        assert exc.value.status_code == 409
+
 
 def test_exit_stress_limits_capacity_and_reproduces(tape, client):
     key = finish(tape, client)
@@ -315,6 +384,32 @@ def test_historical_tightening_is_fenced_reproducible_and_cannot_widen(client):
     state = act(client, path, "ADVANCE", seconds=1)
     assert state["closed"] == 1 and not state["positions"]
     assert post(client, path + "/audit", {})["fills"] == 2
+
+
+def test_queued_trailing_improvement_survives_pending_manual_stop(tape, client):
+    from test_forward import ORDER, ROOT, control, store
+
+    tape.start()
+    path = ROOT + "/" + post(client, ROOT, tape.config())["id"]
+    key = path.rsplit("/", 1)[1]
+    order = ORDER | {"trailing_points": 30, "break_even_points": 50}
+    post(client, path + "/commands", control("ORDER", order=order))
+    tape.add()
+    assert store.step(key)
+    position = client.get(path).json()["state"]["positions"]["EURUSD"]
+    tape.now += 500
+    request = control("TIGHTEN", 1, order_id=position["order_id"],
+                      protection={"stop": 109960, "target": 110180})
+    post(client, path + "/commands", request)
+    # The fixture's next market timestamp precedes the request by 400 ms.
+    for bid, target in ((110100, 110210), (110090, 110180)):
+        tape.add(bid)
+        assert store.step(key)
+        active = client.get(path).json()["state"]["positions"]["EURUSD"]
+        assert (active["stop"], active["target"]) == (110070, target)
+    tape.add(110065)
+    assert store.step(key)
+    assert post(client, path + "/audit", {})["cash"] == 1002750
 
 
 def test_forward_tightening_skips_pre_request_ticks(tape, client):

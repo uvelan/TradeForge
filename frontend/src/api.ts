@@ -1,8 +1,10 @@
+import { mt5Disabled, needsLiveMt5, offlineMessage } from './providerMode';
 import type {BrokerSymbol,CandleRange,ChartSource,Plan,SourceName,SymbolName,Timeframe} from './types';
 
 export class ApiError extends Error {constructor(public status:number,message:string,public replayError?:string){super(message);this.name='ApiError'}}
 
 async function request<T>(url:string,options?:RequestInit):Promise<T> {
+  if(mt5Disabled && needsLiveMt5(url)) throw new ApiError(0,offlineMessage);
   let response:Response;
   try {response=await fetch('/research/api'+url,{...options,headers:{...(options?.body instanceof FormData?{}:{'Content-Type':'application/json'}),...options?.headers}})}
   catch {throw new ApiError(0,'Backend unreachable. Start FastAPI on 127.0.0.1:8000.');}

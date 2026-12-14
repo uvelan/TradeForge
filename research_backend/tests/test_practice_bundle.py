@@ -249,7 +249,11 @@ def test_simulator_input_boundaries_and_race(client):
 
 
 def test_restart_preserves_progress_and_simulation(client):
-    receipt = post(client, ROUTE, answer(client))
+    receipts = []
+    for label in ("LOW", "MEDIUM", "HIGH"):
+        receipt = post(client, ROUTE, answer(client) | {"confidence": label})
+        assert receipt["confidence"] == label
+        receipts.insert(0, receipt)
     result = post(client, BROKER, exercise())
     code = """
 import json,sys
@@ -266,4 +270,4 @@ print(json.dumps([broker_exercises.replay(sys.argv[2]),coach.history('context',1
         capture_output=True,
         check=True,
     )
-    assert json.loads(p.stdout) == [result, [receipt]]
+    assert json.loads(p.stdout) == [result, receipts]

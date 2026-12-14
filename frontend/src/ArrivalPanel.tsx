@@ -1,3 +1,4 @@
+import { mt5Disabled } from './providerMode';
 import {Input, SelectControl} from './FormControls';
 import {useEffect, useRef, useState} from 'react';
 import {api} from './api';
@@ -169,7 +170,7 @@ export function ArrivalPanel({datasets}:{datasets:Dataset[]}) {
         </SelectControl></label>
         {running ? <button type="button" className="btn btn-secondary" disabled={busy}
           onClick={()=>void run(async()=>setCapture(await api.post<Capture>(endpoint+'/capture/stop',{})))}>Stop candle capture</button> :
-          <button type="button" className="btn btn-primary" disabled={busy || !symbols.trim() || schedule==='unknown'}
+          <button type="button" className="btn btn-primary" disabled={mt5Disabled || busy || !symbols.trim() || schedule==='unknown'}
             onClick={()=>void run(async()=>setCapture(await api.post<Capture>(endpoint+'/capture/start',{
               symbols:symbols.split(',').map(value=>value.trim()).filter(Boolean),timeframe:frame,calendar:{kind:schedule},
             })))}>Start read-only candle capture</button>}

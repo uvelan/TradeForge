@@ -1,3 +1,4 @@
+import { mt5Disabled, offlineMessage } from './providerMode';
 import {PlanAssessment} from './PlanAssessment';
 import {smtTime,smtInstant} from './smtClock';
 import {Input, SearchInput, SelectControl, Textarea} from './FormControls';
@@ -207,7 +208,7 @@ function App(){
             ]}
             active={terminalTab}
             onChange={id=>setTerminalTab(id as typeof terminalTab)}
-            rightSlot={<span>RESEARCH ONLY</span>}
+            rightSlot={<span>{mt5Disabled?'OFFLINE · MT5 DISABLED':'RESEARCH ONLY'}</span>}
           />
           <div id="terminal-tab-content" role="tabpanel" aria-labelledby={`terminal-tab-${terminalTab}`}>
             <ChartTabPanel active={terminalTab==='chart'}>
@@ -219,11 +220,12 @@ function App(){
             {terminalTab==='evidence'&&(
               <EvidenceSmtMatrix
                 onRecordDecision={seed=>planFromChart(seed??{})}
-                onOpenChart={loc=>openChart(loc)}
+                onOpenChart={mt5Disabled?undefined:loc=>openChart(loc)}
                 onOpenSignal={ref=>void openSignal(ref)}
               />
             )}
             {terminalTab==='watchlist'&&(
+              mt5Disabled ? <Notice>{offlineMessage} Order book and live quotes require the connected terminal.</Notice> :
               <WatchlistMarketDepth
                 onOpenChart={({symbol,timeframe,source})=>openChart({brokerSymbol:symbol,timeframe,source})}
               />
@@ -269,7 +271,8 @@ function App(){
 function PageHeading({eyebrow,title,subtitle,action}:{eyebrow:string;title:string;subtitle:string;action?:React.ReactNode}){return <div className="page-heading"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{subtitle}</p></div>{action&&<div className="page-heading-actions">{action}</div>}</div>}
 
 const watchSymbols:SymbolName[]=['EURUSD','GBPUSD','USDJPY','XAUUSD'];
-const chartSources:ChartSource[]=['MT5','MT5_SAVED','DUKASCOPY_SAVED','BINANCE_SPOT','DEMO'];
+const localSources:SourceName[]=['MT5_SAVED','DUKASCOPY_SAVED','DEMO'];
+const chartSources:ChartSource[]=mt5Disabled?localSources:['MT5','MT5_SAVED','DUKASCOPY_SAVED','BINANCE_SPOT','DEMO'];
 const chartTimeframes:Timeframe[]=['M1','M3','M5','M15','M30','H1','H4','D1'];
 type ChartLevel=import('./components').ChartLevel;
 type ReplayLoadKind='quick'|'archive'|'resume';
@@ -288,8 +291,46 @@ function loadEvidenceBookmarks():EvidenceBookmark[]{
   }catch{}
   return [];
 }
-function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,onChartLesson,onLeaveDecision,onJournalReturn}:{onJournalReturn?:(location:DecisionLocation)=>void;onLeaveDecision?:()=>void;expanded?:boolean;active?:boolean;onPlan?:(seed:Partial<Plan>)=>void;
-  onSignal?:(reference:import('./types').SignalReference)=>Promise<void>; initialLocation?:ChartLocation;onChartLesson?:(snapshot:string)=>void}){
+type TerminalProps = {onJournalReturn?:(location:DecisionLocation)=>void;onLeaveDecision?:()=>void;expanded?:boolean;active?:boolean;onPlan?:(seed:Partial<Plan>)=>void;
+  onSignal?:(reference:import('./types').SignalReference)=>Promise<void>; initialLocation?:ChartLocation;onChartLesson?:(snapshot:string)=>void};
+
+function initialSource(): ChartSource {
+  if (mt5Disabled) {
+    try {
+      const saved = localStorage.getItem('tradeforge.workspace.source');
+      const choice = localSources.find(item => item === saved);
+      if (choice) return choice;
+    } catch { /* Storage is optional. Show the source picker. */ }
+  }
+  return 'MT5';
+}
+
+function Terminal(props: TerminalProps) {
+  // Keep the ordinary terminal preference intact across offline launch and exit.
+  const [source,setSource]=useWorkspacePreference<ChartSource>(
+    mt5Disabled ? 'offline-source' : 'source', initialSource(), chartSources,
+  );
+  const requested=props.initialLocation?.source;
+  useEffect(()=>{
+    if (mt5Disabled && requested) setSource(requested);
+  },[props.initialLocation, requested, setSource]);
+  if (mt5Disabled && !chartSources.includes(source)) {
+    return <section className="card" aria-label="Offline market data" style={{padding:'1rem'}}>
+      <h3>{offlineMessage}</h3>
+      <p>Choose an imported archive or explicitly start a synthetic chart. No live prices are available.</p>
+      <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
+        <button type="button" className="btn btn-secondary" onClick={()=>setSource('MT5_SAVED')}>Saved MT5</button>
+        <button type="button" className="btn btn-secondary" onClick={()=>setSource('DUKASCOPY_SAVED')}>Saved Dukascopy</button>
+        <button type="button" className="btn btn-outline" onClick={()=>setSource('DEMO')}>Use synthetic demo</button>
+      </div>
+      <p className="muted">Use Data Library to inspect imported partitions and their coverage.</p>
+    </section>;
+  }
+  return <TerminalChart {...props} source={source} setSource={setSource}/>;
+}
+
+function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocation,onChartLesson,onLeaveDecision,onJournalReturn,source,setSource}:
+  TerminalProps & {source: ChartSource; setSource: (value: ChartSource) => void}){
   const [strip,setStrip]=useState<HTMLDivElement|null>(null);
   const [mobileControls,setMobileControls]=useState(false);
   const [surface,setSurface]=useState<'layers'|'sessions'|'decision'|'inspector'>();
@@ -306,7 +347,6 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
   const {zone}=useTimezone();
   const [forexSymbol,setSymbol]=useWorkspacePreference<SymbolName>('forex-symbol','EURUSD',watchSymbols);
   const [timeframe,setTimeframe]=useWorkspacePreference<Timeframe>('timeframe','M5',chartTimeframes);
-  const [source,setSource]=useWorkspacePreference<ChartSource>('source','MT5',chartSources);
   const [selectedRange,setRange]=useState<CandleRange|undefined>(initialLocation?.range);
   const [draftDirty,setDraftDirty]=useState(false);
   const savedSource=source==='MT5_SAVED'||source==='DUKASCOPY_SAVED';
@@ -329,8 +369,8 @@ function Terminal({expanded=false,active=true,onPlan,onSignal,initialLocation,on
     initialLocation.timeframe===timeframe&&initialLocation.source===source&&initialLocation.range===range);
   useEffect(()=>{
     if(!initialLocation?.symbol&&!initialLocation?.brokerSymbol)return;
-    if(initialLocation.source)setSource(initialLocation.source);
-    else if(source==='BINANCE_SPOT')setSource('MT5');
+    if(initialLocation.source && !mt5Disabled)setSource(initialLocation.source);
+    else if(!initialLocation.source&&source==='BINANCE_SPOT')setSource('MT5');
     if(initialLocation.timeframe)setTimeframe(initialLocation.timeframe);
     setRange(initialLocation.range);
     if(initialLocation.pairedCoverage)setComparisonSymbol('GBPUSD');
@@ -1515,7 +1555,7 @@ function AIPage({refresh,initialTrade}:{refresh:()=>void;initialTrade:string}){
 function StrategyLab(){
   const formatDate=useTimestampFormat();
   const [range,setRange]=useState<CandleRange>();
- const [symbol,setSymbol]=useState<SymbolName>('EURUSD');const [timeframe,setTimeframe]=useState<Timeframe>('M5');const [source,setSource]=useState<SourceName>('MT5');const [result,setResult]=useState<BacktestResult|null>(null);const [error,setError]=useState('');const [loading,setLoading]=useState(false);
+ const [symbol,setSymbol]=useState<SymbolName>('EURUSD');const [timeframe,setTimeframe]=useState<Timeframe>('M5');const [source,setSource]=useState<SourceName>(mt5Disabled?'MT5_SAVED':'MT5');const [result,setResult]=useState<BacktestResult|null>(null);const [error,setError]=useState('');const [loading,setLoading]=useState(false);
  const [savedRun,setSavedRun]=useState<BacktestRun>();
  const [runs,setRuns]=useState<BacktestRunSummary[]>([]);
  const [compareRun,setCompareRun]=useState('');
@@ -1554,7 +1594,7 @@ function StrategyLab(){
  }
  const comparisonRun=runs.find(item=>item.id===compareRun);
  const currentRun=runs.find(item=>item.id===savedRun?.id);
- return <><PageHeading eyebrow="QUANT RESEARCH / LAB" title="Strategy laboratory" subtitle="Reproducible testing without look-ahead or misleading certainty."/><Notice tone="amber">This laboratory tests one breakout rule. Bid/ask replay supports slippage and commission. OHLC simulation excludes execution costs.</Notice><div className="two-column lab-layout"><Card><SectionTitle eyebrow="SIMULATION SETUP" title="Research parameters"/><label className="field"><span>Instrument</span><Select value={symbol} onChange={v=>setSymbol(v as SymbolName)} options={['EURUSD','GBPUSD','USDJPY','XAUUSD']}/></label><label className="field"><span>Timeframe</span><Select value={timeframe} onChange={v=>setTimeframe(v as Timeframe)} options={['M1','M3','M5','M15','M30','H1','H4','D1']}/></label><label className="field"><span>Data source</span><Select value={source} onChange={v=>setSource(v as SourceName)} options={['DEMO','MT5','MT5_SAVED','DUKASCOPY_SAVED']}/></label>{source.endsWith('_SAVED')&&<SavedRange range={range} onChange={setRange}/>}{saved&&<label className="field"><span>Execution data</span><div className="select-wrap"><SelectControl value={tick?.id??""} onChange={event=>setTickId(event.target.value)}>
+ return <><PageHeading eyebrow="QUANT RESEARCH / LAB" title="Strategy laboratory" subtitle="Reproducible testing without look-ahead or misleading certainty."/><Notice tone="amber">This laboratory tests one breakout rule. Bid/ask replay supports slippage and commission. OHLC simulation excludes execution costs.</Notice><div className="two-column lab-layout"><Card><SectionTitle eyebrow="SIMULATION SETUP" title="Research parameters"/><label className="field"><span>Instrument</span><Select value={symbol} onChange={v=>setSymbol(v as SymbolName)} options={['EURUSD','GBPUSD','USDJPY','XAUUSD']}/></label><label className="field"><span>Timeframe</span><Select value={timeframe} onChange={v=>setTimeframe(v as Timeframe)} options={['M1','M3','M5','M15','M30','H1','H4','D1']}/></label><label className="field"><span>Data source</span><Select value={source} onChange={v=>setSource(v as SourceName)} options={mt5Disabled?localSources:['DEMO','MT5','MT5_SAVED','DUKASCOPY_SAVED']}/></label>{source.endsWith('_SAVED')&&<SavedRange range={range} onChange={setRange}/>}{saved&&<label className="field"><span>Execution data</span><div className="select-wrap"><SelectControl value={tick?.id??""} onChange={event=>setTickId(event.target.value)}>
     <option value="">OHLC candles</option><option value="archive-range">Bid/ask ticks across saved range</option>{choices.map(dataset=><option key={dataset.id} value={dataset.id}>Bid/ask ticks · {dataset.rows_count.toLocaleString()} · {dataset.id.slice(0,8)}</option>)}
   </SelectControl></div></label>}
   {tick&&<div className="two-column"><label className="field"><span>Slippage per side (bps)</span><Input type="number" min="0" max="100" step="any" value={slippage} onChange={event=>setSlippage(event.target.value)}/></label><label className="field"><span>Commission per side (bps)</span><Input type="number" min="0" max="100" step="any" value={commission} onChange={event=>setCommission(event.target.value)}/></label><label className="field"><span>Maximum quote gap (seconds)</span><Input type="number" min="1" max="60" step="1" value={maxGap} onChange={event=>setMaxGap(event.target.value)}/></label></div>}
@@ -1713,7 +1753,7 @@ function DataLibrary({refresh,initialDataset,openReplay,onRecording}:{onRecordin
  <p>Choose an EURUSD BI5 hour from 13 November 2025 (13:00 or 14:00 UTC), or the EURUSD or GBPUSD M5 BID Parquet partition from 13 November 2026. Each file is identified by checksum. To resume an interrupted import, choose the same file again.</p>
  <label className="field">Reviewed archive file<Input type="file" accept=".bi5,.parquet" onChange={e=>setReviewedFile(e.target.files?.[0]??null)}/></label>
  <button className="btn btn-secondary" disabled={busy||!reviewedFile} onClick={()=>void registerReviewed()}>Register or resume file</button></Card>
- <QuoteRecorder onRecording={onRecording}/><ArchiveSmtWatch datasets={datasets}/><ArrivalPanel datasets={datasets}/>
+ {mt5Disabled&&<Notice>{offlineMessage} Saved recordings and imports from local files are available.</Notice>}<QuoteRecorder onRecording={onRecording}/><ArchiveSmtWatch datasets={datasets}/><ArrivalPanel datasets={datasets}/>
  <Card><SectionTitle eyebrow="PROVENANCE INSPECTION" title="Inspect archived candle coverage"/>
    <label className="field"><span>Candle partition</span><div className="select-wrap"><SelectControl value={inspected?.id??''}
      onChange={event=>setInspected(datasets.find(item=>item.id===event.target.value)??(initialDataset?.id===event.target.value?initialDataset:undefined))}>
@@ -1722,7 +1762,7 @@ function DataLibrary({refresh,initialDataset,openReplay,onRecording}:{onRecordin
    </SelectControl></div></label>
    {inspected?.timeframe&&<DataTrust data={trust} symbol={inspected.symbol} timeframe={inspected.timeframe as Timeframe} error={trustError}/>}
  </Card>
- <div className="two-column"><Card><SectionTitle eyebrow="PRIMARY SOURCE" title="Import from MetaTrader 5"/><p className="muted">Read-only import of completed broker bars through the local Windows MT5 terminal.</p><label className="field"><span>Instrument</span><Select value={symbol} onChange={v=>setSymbol(v as SymbolName)} options={['EURUSD','GBPUSD','USDJPY','XAUUSD']}/></label><label className="field"><span>Timeframe</span><Select value={timeframe} onChange={v=>setTimeframe(v as Timeframe)} options={['M1','M3','M5','M15','M30','H1','H4','D1']}/></label><button className="btn btn-primary full" disabled={busy} onClick={()=>void importMT5()}><ArrowDownToLine size={17}/> Import last 500 completed bars</button><small className="muted">Requires MT5 terminal, connected broker account, MetaTrader5 package and pyarrow on Windows.</small></Card>
+ <div className="two-column"><Card><SectionTitle eyebrow="PRIMARY SOURCE" title="Import from MetaTrader 5"/><p className="muted">Read-only import of completed broker bars through the local Windows MT5 terminal.</p><label className="field"><span>Instrument</span><Select value={symbol} onChange={v=>setSymbol(v as SymbolName)} options={['EURUSD','GBPUSD','USDJPY','XAUUSD']}/></label><label className="field"><span>Timeframe</span><Select value={timeframe} onChange={v=>setTimeframe(v as Timeframe)} options={['M1','M3','M5','M15','M30','H1','H4','D1']}/></label><button className="btn btn-primary full" disabled={busy||mt5Disabled} onClick={()=>void importMT5()}><ArrowDownToLine size={17}/> Import last 500 completed bars</button><small className="muted">Requires MT5 terminal, connected broker account, MetaTrader5 package and pyarrow on Windows.</small></Card>
  <Card><SectionTitle eyebrow="SECONDARY SOURCE" title="Import Dukascopy .bi5"/><p className="muted">Import an existing daily or legacy hourly Dukascopy tick file. No paid bucket access is initiated.</p><label className="field"><span>Source date (UTC)</span><Input type="date" value={day} onChange={e=>setDay(e.target.value)}/></label><label className="field"><span>Legacy hourly file? Hour 0–23 (leave blank for daily)</span><Input type="number" min="0" max="23" value={hour} onChange={e=>setHour(e.target.value)}/></label><label className="field"><span>Compressed .bi5 file</span><Input type="file" accept=".bi5" onChange={e=>setFile(e.target.files?.[0]||null)}/></label><button className="btn btn-secondary full" disabled={!file||busy} onClick={()=>void importBi5()}><Upload size={17}/> Validate & import file</button><small className="muted">Current Dukascopy documented bulk S3 access may incur requester-pays fees. Browser import is free after you obtain a file.</small></Card></div>
  <Card><SectionTitle eyebrow="LOCAL ARCHIVE" title="Verified dataset catalog" action={<Badge tone="blue">{datasets.length} partitions</Badge>}/>{datasetsLoading?<div className="loading-zone" role="status"><Spinner/><span>Loading dataset catalog…</span></div>:<div className="table-scroll"><table><thead><tr><th>SOURCE</th><th>INSTRUMENT</th><th>TYPE</th><th>TIMEFRAME</th><th>RECORDS</th><th>IMPORTED</th></tr></thead><tbody>{datasets.map(d=><tr key={d.id}><td><Badge tone="blue">{d.provider}</Badge></td><td><strong>{d.symbol}</strong></td><td>{d.kind}</td><td>{d.timeframe||'tick'}</td><td>{d.rows_count.toLocaleString()}</td><td>{formatDate(d.created_at)}</td></tr>)}</tbody></table>{!datasets.length&&<Empty icon={<Database/>} title="No real datasets imported" body="Add MT5 candles or a Dukascopy .bi5 file to begin persistent historical research."/>}</div>}</Card>
  </>

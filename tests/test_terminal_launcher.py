@@ -37,3 +37,30 @@ def test_disallow_split_profile(monkeypatch, tmp_path):
     monkeypatch.setenv("TRADEFORGE_DATA_DIR", str(tmp_path / "elsewhere"))
     with pytest.raises(ValueError, match="standard research"):
         terminal.profile()
+
+
+def test_launcher_declares_capability_before_ui_boot(tmp_path):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    page = '<html><head><script type="module" src="main.js"></script></head></html>'
+    (tmp_path / "index.html").write_text(page)
+    (tmp_path / "catalog.html").write_text("catalog")
+    app = FastAPI()
+    terminal.mount_terminal(app, tmp_path)
+    with TestClient(app) as client:
+        for path in ("/", "/index.html"):
+            response = client.get(path)
+            assert response.status_code == 200
+            assert response.headers["cache-control"] == "no-store"
+            assert response.text.index('name="tradeforge-mt5" content="disabled"') < response.text.index("<script")
+        assert client.get("/catalog.html").text == "catalog"
+    assert (tmp_path / "index.html").read_text() == page
+
+
+def test_launcher_refuses_an_unmarked_build(tmp_path):
+    from fastapi import FastAPI
+
+    (tmp_path / "index.html").write_text("invalid")
+    with pytest.raises(ValueError, match="mark terminal offline"):
+        terminal.mount_terminal(FastAPI(), tmp_path)
