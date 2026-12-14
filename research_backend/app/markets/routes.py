@@ -20,7 +20,13 @@ async def local(request: Request, response: Response):
     check(request.url.hostname in {"localhost", "127.0.0.1"} and request.client and
           request.client.host in {"127.0.0.1", "::1"}, "Use the local TradeForge terminal", 403)
     if request.method == "POST":
-        check(request.headers.get("origin") in ORIGINS and
+        if getattr(request.app.state, "desk_preview", False):
+            # Keep external calls disabled even when a caller bypasses the preview UI.
+            endpoint = request.scope.get("endpoint")
+            check(endpoint in (import_day, paper, desk.portfolio_run, desk.discover, desk.facts,
+                               desk.screen, desk.analyze), "Offline preview operation unavailable", 403)
+        origins = {"http://127.0.0.1:4196"} if getattr(request.app.state, "desk_preview", False) else ORIGINS
+        check(request.headers.get("origin") in origins and
               request.headers.get("content-type", "").split(";")[0] == "application/json",
               "Use a trusted local terminal tab", 403)
 

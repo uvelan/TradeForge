@@ -87,12 +87,12 @@ def changes(base, head):
     return base, paths
 
 
-def dependencies(jobs):
+def dependencies(jobs, *, without_mt5=False):
     if not jobs:
         return
     for line in (ROOT / "requirements.lock").read_text().splitlines():
         name, pinned = line.split("==")
-        if name.lower() == "metatrader5" and os.name != "nt":
+        if name.lower() == "metatrader5" and (without_mt5 or os.name != "nt"):
             continue
         try:
             installed_version = version(name)

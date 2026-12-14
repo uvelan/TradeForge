@@ -44,12 +44,25 @@ def enabled():
                 all(limit(k) for k in ("MAX_INR","GROSS_INR","DAILY_LOSS_INR")))
 
 
+DAILY_STOP = "Daily loss threshold reached"
+
+
 def freeze(reason="Operator lock"):
+    # The daily stop dominates an operator lock regardless of arrival order.
     with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        current = conn.execute("SELECT payload FROM desk_policy WHERE key='broker_stop'").fetchone()
+        previous = json.loads(current[0]) if current else None
+        now = p.now()
+        lock = {"at": now, "reason": reason}
+        if previous and previous["reason"] == DAILY_STOP:
+            prior_day = datetime.fromtimestamp(previous["at"] / 1000, IST).date()
+            today = datetime.fromtimestamp(now / 1000, IST).date()
+            if reason != DAILY_STOP or prior_day >= today:
+                lock = previous
         conn.execute("UPDATE desk_command SET status='SUPERSEDED' WHERE status='PREVIEW'")
-        conn.execute("INSERT OR REPLACE INTO desk_policy VALUES('broker_stop',?)",
-                     (canonical(dict(at=p.now(),reason=reason)),))
-    return {"blocked": True, "reason":reason}
+        conn.execute("INSERT OR REPLACE INTO desk_policy VALUES('broker_stop',?)", (canonical(lock),))
+    return {"blocked": True, **lock}
 
 
 def locked():
@@ -86,8 +99,8 @@ async def account(client):
             active.append(row)
             unsupported |= row["exchange"] not in cash or row["price"]<=0
             gross += row["price"] * max(0,row["quantity"]-row["filled"])
-    if limit("DAILY_LOSS_INR") and pnl <= -limit("DAILY_LOSS_INR") and not locked():
-        await asyncio.to_thread(freeze,"Daily loss threshold reached")
+    if limit("DAILY_LOSS_INR") and pnl <= -limit("DAILY_LOSS_INR"):
+        await asyncio.to_thread(freeze, DAILY_STOP)
     binding = digest(["KITE",name,p.env("KITE_API_KEY")])
     return dict(binding=binding, user=name, positions=positions, gross=gross, pnl=pnl,
                 unsupported=unsupported, active=active, orders=recent, direct=enabled(),
@@ -96,8 +109,9 @@ async def account(client):
 
 def allow_entry(book, value):
     check(not book["blocked"] and not book["unsupported"], "New risk blocked by account state",409)
-    check(limit("GROSS_INR") and limit("DAILY_LOSS_INR") and
-          book["gross"]+value<=limit("GROSS_INR") and value<=limit("MAX_INR"),
+    check(limit("GROSS_INR") and limit("DAILY_LOSS_INR")
+          and book["pnl"] > -limit("DAILY_LOSS_INR")
+          and book["gross"]+value<=limit("GROSS_INR") and value<=limit("MAX_INR"),
           "Set gross, per-order and daily loss limits and stay within them",409)
 
 
@@ -268,7 +282,7 @@ async def unlock(phrase):
     lock = db.one("SELECT payload FROM desk_policy WHERE key='broker_stop'")
     check(lock,"No lock to clear",409)
     original = json.loads(lock["payload"])
-    if original["reason"].startswith("Daily loss"):
+    if original["reason"] == DAILY_STOP:
         check(datetime.now(IST).date()>datetime.fromtimestamp(original["at"]/1000,IST).date(),
               "Daily loss lock persists through today",409)
     check(p.env("KITE_USER_ID") and phrase=="UNLOCK "+p.env("KITE_USER_ID"),"Confirmation mismatch",409)

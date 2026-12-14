@@ -34,7 +34,7 @@ def profile():
     return storage
 
 
-def install(storage, upgrade):
+def install(storage, upgrade, *, without_mt5=False):
     # Never replace an interpreter or silently alter a user's global Python.
     if (
         sys.prefix == sys.base_prefix
@@ -59,7 +59,7 @@ def install(storage, upgrade):
         backup = create(storage, storage.parent / (storage.name + "-backups"))
         print("Verified pre-upgrade backup", backup, flush=True)
     requirements = (ROOT / "requirements.lock").read_text().splitlines()
-    if os.name != "nt":
+    if without_mt5 or os.name != "nt":
         requirements = [
             line
             for line in requirements
@@ -76,13 +76,13 @@ def install(storage, upgrade):
     subprocess.run([sys.executable, "-m", "pip", "check"], check=True, cwd=ROOT)
     for command in (["ci"], ["run", "build"]):
         subprocess.run([npm, *command], check=True, cwd=FRONTEND)
-    check()
+    check(without_mt5=without_mt5)
 
 
-def check():
+def check(*, without_mt5=False):
     from scripts.verify_changes import dependencies
 
-    dependencies(["build"])
+    dependencies(["build"], without_mt5=without_mt5)
     for name in ("index.html", "catalog.html"):
         if not (DIST / name).is_file():
             raise ValueError("Build the terminal with npm run build in frontend")
@@ -132,7 +132,7 @@ def listener():
     return sock
 
 
-def mount_terminal(app, directory):
+def mount_terminal(app, directory, *, preview=False):
     """Declare offline capabilities in the document before any UI effect can run."""
     from starlette.responses import HTMLResponse
     from starlette.staticfiles import StaticFiles
@@ -141,6 +141,12 @@ def mount_terminal(app, directory):
     if page.count("<head>") != 1:
         raise ValueError("Cannot mark terminal offline. Rebuild the frontend.")
     page = page.replace("<head>", '<head><meta name="tradeforge-mt5" content="disabled">', 1)
+
+    if preview:
+        if preview not in ("public","csv","synthetic"):
+            raise ValueError("Invalid preview mode")
+        page = page.replace("<head>", '<head><meta name="tradeforge-preview" content="isolated">'
+                            f'<meta name="tradeforge-data" content="{preview}">', 1)
 
     @app.get("/", include_in_schema=False)
     @app.get("/index.html", include_in_schema=False)

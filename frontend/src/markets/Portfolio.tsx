@@ -50,7 +50,7 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
     return {...params,filters:parsed};
   }
   const [version,refresh]=useState(0);
-  const sessions=useData<CatalogItem[]>(root+'/sessions?venue='+venue,version);
+  const sessions=useData<(CatalogItem & {session_end:number})[]>(root+'/sessions?venue='+venue,version);
   const accounts=useData<Account[]>(root+'/forward',version,true);
   const saved=useData<{id:string;created:number}[]>(root+'/reports?kind=PORTFOLIO',version);
   const [start,from]=useState(''),[end,to]=useState(''),[holdout,cut]=useState('');
@@ -59,7 +59,8 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
   const [status,note]=useState('');
   const {run,busy,error}=useAction();
   const rows=(sessions?.data??[]).filter(s=>symbols.includes(s.symbol)&&(!start||s.day>=start)&&(!end||s.day<=end));
-  const valid=rows.filter(s=>!s.missing&&s.basis==='TRADE');
+  const valid=rows.filter(s=>!s.missing&&s.basis==='TRADE'&&s.through===s.session_end);
+  const eligible=new Set(valid.map(s=>s.id));
   const ids=valid.filter(s=>selected.includes(s.id)).map(s=>s.id);
   const active=capture?.venue===venue && capture.state==='RUNNING';
   return <section>
@@ -88,9 +89,10 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
           }}>Select newest per stock and day</button><button onClick={()=>choose([])}>Clear</button>
         </div>
         <div className="mx-scroll">{rows.map(s=><label className="mx-check" key={s.id}>
-          <input type="checkbox" disabled={s.missing>0||s.basis!=='TRADE'} checked={ids.includes(s.id)}
+          <input type="checkbox" disabled={!eligible.has(s.id)} checked={ids.includes(s.id)}
             onChange={e=>choose(e.target.checked?[...selected,s.id]:selected.filter(k=>k!==s.id))}/>
           {s.day} · {s.symbol} · {s.provider} · {s.count} bars · {s.missing} missing · {s.id.slice(0,8)}
+          {s.through!==s.session_end?' · unfinished day':''}{s.basis!=='TRADE'?' · sample counts only':''}
         </label>)}</div>
       </details>
       <div className="md-grid">

@@ -1774,4 +1774,16 @@ function DataLibrary({refresh,initialDataset,openReplay,onRecording}:{onRecordin
 
 function SettingsPage({density,onDensity}:{density:"compact"|"comfortable";onDensity:(value:"compact"|"comfortable")=>void}){return <><PageHeading eyebrow="LOCAL ENVIRONMENT / CONFIG" title="Platform settings" subtitle="A minimal, auditable setup that runs on one Windows computer."/><div className="two-column"><Card><SectionTitle eyebrow="RUNTIME" title="Application configuration"/><TimezonePicker/><label>Workspace density <SelectControl value={density} onChange={e=>onDensity(e.target.value==="comfortable"?"comfortable":"compact")}><option value="compact">Compact</option><option value="comfortable">Comfortable</option></SelectControl></label><CandleColorSettings/><WorkspacePresets/><CommandSettings/><div className="settings-list"><div><span>Persistence</span><strong>SQLite (WAL)</strong></div><div><span>Market archive</span><strong>Parquet · Zstandard</strong></div><div><span>Network binding</span><strong>127.0.0.1</strong></div><div><span>AI workflow</span><strong>Manual ZIP / JSON</strong></div><div><span>Order execution</span><Badge tone="green">DISABLED</Badge></div></div></Card><Card><SectionTitle eyebrow="DATA SAFETY" title="Important operational notes"/><div className="settings-notes"><div><ShieldCheck size={18}/><span>Live trading functions are intentionally unavailable.</span></div><div><Archive size={18}/><span>Copy data directory and verify database recovery on a separate storage device.</span></div><div><CloudOff size={18}/><span>Historical research and journal work offline once datasets are imported.</span></div><div><BookOpen size={18}/><span>AI findings are untrusted until checked against source evidence.</span></div></div><a href="http://127.0.0.1:8000/research/docs" className="btn btn-outline full" target="_blank" rel="noreferrer">Open API documentation <ExternalLink size={15}/></a></Card></div></>}
 
-export default App;
+function IsolatedMarketPreview() {
+  return <main style={{padding:'clamp(8px,2vw,28px)',background:'#091419',minHeight:'100vh',height:'100dvh',overflow:'auto'}}>
+    <p role="status" style={{color:'#ffd281',marginBottom:16}}>
+      Isolated preview · saved history and local imports · broker connections disabled ·{' '}
+      <a href="/preview/info" target="_blank" rel="noreferrer">Sources and checksums</a>
+    </p>
+    <Suspense fallback={<p>Loading preview…</p>}><MarketDesk/></Suspense>
+  </main>;
+}
+
+const isolated = typeof document !== 'undefined' &&
+  document.querySelector('meta[name="tradeforge-preview"]')?.getAttribute('content') === 'isolated';
+export default isolated ? IsolatedMarketPreview : App;

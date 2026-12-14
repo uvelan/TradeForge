@@ -97,7 +97,7 @@ export function History({ scope, recording }: { scope: Scope; recording?: string
     <fieldset disabled={busy}>
       <div className="md-inline">
         <label>Session date<input type="date" value={date} onChange={(e) => { setDate(e.target.value); show(undefined); }} /></label>
-        {venue==='FX'&&['MT5','DUKASCOPY'].map(provider=><button key={provider} disabled={!date}
+        {!document.querySelector('meta[name="tradeforge-preview"]')&&venue==='FX'&&['MT5','DUKASCOPY'].map(provider=><button key={provider} disabled={!date}
           onClick={()=>run(async()=>{
             show(undefined);show(await api.post<Day>(root+'/bridge?provider='+provider,{venue,symbol,day:date}));
             cursor(undefined);refresh(v=>v+1);

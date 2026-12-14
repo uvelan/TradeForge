@@ -100,7 +100,7 @@ export function Research({scope}:{scope:Scope}) {
         if(!file||file.size>8000000)throw Error('Choose a JSON file up to 8 MB.');
         await add('/facts',JSON.parse(await file.text()));
       })}>Import records</button>
-      {venue!=='FX'&&<button disabled={busy} onClick={()=>run(()=>add('/notices',{}))}>Refresh RBI releases</button>}
+      {venue!=='FX'&&!document.querySelector('meta[name="tradeforge-preview"]')&&<button disabled={busy} onClick={()=>run(()=>add('/notices',{}))}>Refresh RBI releases</button>}
     </div>
     <details><summary>Import fields</summary><p>Provide an items array. Each item needs venue, symbol, kind, published (ISO with offset),
       source (HTTPS), title and values. Add sector for peer comparisons and occurs for events and splits.</p>

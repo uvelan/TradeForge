@@ -3,7 +3,7 @@
 import hashlib
 import json
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 import httpx
 from pydantic import Field
 
@@ -67,7 +67,11 @@ def live(key:str,symbol:str):
 
 @router.get("/sessions")
 def sessions(venue:Venue):
-    return db.rows("""SELECT id,day,symbol,provider,basis,count,missing,json_extract(payload,'$.through') AS through,
+    # Older digests predate the explicit session end. Match portfolio.load_sessions.
+    return db.rows("""SELECT id,day,symbol,provider,basis,count,missing,
+        json_extract(payload,'$.through') AS through,
+        coalesce(json_extract(payload,'$.end'),json_extract(payload,'$.start')+
+            CASE WHEN venue='FX' THEN 86400000 ELSE 22500000 END) AS session_end,
         created FROM market_hours WHERE venue=? ORDER BY day DESC,rowid DESC LIMIT 3000""",(venue,))
 
 
@@ -127,12 +131,16 @@ def events(key:str,index:int=Query(ge=0,le=1439)):
 
 
 @router.post("/screen")
-async def screen(spec:intelligence.Screen):
+async def screen(spec:intelligence.Screen, request:Request):
+    if getattr(request.app.state,"desk_preview",False):
+        check(spec.scope=="LOCAL","Use saved market data in preview",403)
     return await intelligence.screen(spec)
 
 
 @router.post("/review")
-async def analyze(req:review.Request):
+async def analyze(req:review.Request, request:Request):
+    if getattr(request.app.state,"desk_preview",False):
+        check(not req.use_model,"Model requests are disabled in preview",403)
     return await review.analyze(req)
 
 

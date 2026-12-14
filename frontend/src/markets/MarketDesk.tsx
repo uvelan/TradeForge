@@ -12,10 +12,18 @@ import { RiskDesk, Settings } from './RiskDesk';
 import { Alerts } from './Alerts';
 import './markets.css';
 
-const lists = { BSE: ['RELIANCE','TCS','INFY'], NSE: ['RELIANCE', 'HDFCBANK', 'INFY'], FX: ['EURUSD', 'GBPUSD'] };
+const offlinePreview = typeof document !== 'undefined' &&
+  document.querySelector('meta[name="tradeforge-preview"]')?.getAttribute('content') === 'isolated';
+const mode = offlinePreview ? document.querySelector('meta[name="tradeforge-data"]')?.getAttribute('content') : null;
+const watchKey = (venue: Venue) => mode ? 'markets.preview.' + mode + '.' + venue : 'markets.' + venue;
+const lists = {
+  BSE: mode === 'synthetic' ? ['SIM-DELTA','SIM-ECHO','SIM-FOXTROT'] : ['RELIANCE','TCS','INFY'],
+  NSE: mode === 'synthetic' ? ['SIM-ALPHA','SIM-BETA','SIM-GAMMA'] : ['RELIANCE','HDFCBANK','INFY'],
+  FX: ['EURUSD', 'GBPUSD'],
+};
 function watch(venue: Venue): string[] {
   try {
-    const saved = JSON.parse(localStorage.getItem('markets.' + venue) ?? 'null');
+    const saved = JSON.parse(localStorage.getItem(watchKey(venue)) ?? 'null');
     if (Array.isArray(saved) && saved.length && saved.length <= 12 &&
         saved.every((s) => typeof s === 'string' && /^[A-Z0-9][A-Z0-9&.-]{0,19}$/.test(s))) return saved;
   } catch { /* Use defaults when local storage is disabled. */ }
@@ -72,8 +80,10 @@ function Recording({ id, refresh, scope }: { id: string; refresh: () => void; sc
 }
 
 function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
-  const pages=venue==='FX'?['Feed','Replay','Research','Broker']:['Feed','Replay','Screener','Portfolio','Research','Broker','Settings'];
-  const [tab,switchTab]=useState(()=>{const last=localStorage.getItem('tf.desk.'+venue);return last&&pages.includes(last)?last:'Feed';});
+  const pages=offlinePreview
+    ? (venue==='FX'?['Replay','Research','Feed']:['Replay','Screener','Portfolio','Research','Feed'])
+    : venue==='FX'?['Feed','Replay','Research','Broker']:['Feed','Replay','Screener','Portfolio','Research','Broker','Settings'];
+  const [tab,switchTab]=useState(()=>{const last=localStorage.getItem('tf.desk.'+venue);return last&&pages.includes(last)?last:pages[0];});
   const [compact,toggle]=useState(()=>localStorage.getItem('tf.desk.compact')==='1');
   const prefs=useData<{kite_login:string|null;direct:boolean;locked:boolean;calendar:Record<string,string>[]}>
     (root+'/preferences',0);
@@ -105,7 +115,7 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
     if(!symbols.includes(name)){
       const next=[name,...symbols].slice(0,12);
       setSymbols(next);setDraft(next.join(', '));setReadTime(0);setQuotes([]);
-      localStorage.setItem('markets.'+venue,JSON.stringify(next));
+      localStorage.setItem(watchKey(venue),JSON.stringify(next));
     }
     select(name);navigate('Replay');
   }
@@ -127,7 +137,7 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
       <div className="md-title"><h3>{venue !== 'FX' ? venue+' cash equities · IST' : 'Forex practice · UTC'}</h3>
         <span>{provider.provider} · {provider.configured ? 'Credentials configured' : 'Local files only'}</span>
       </div>
-      <p>{venue !== 'FX'
+      <p>{offlinePreview ? 'Saved sessions and CSV imports only. Live feeds are disabled.' : venue !== 'FX'
         ? 'Kite full stream · switches to sampled quotes during reconnects. The recording follows the saved watchlist.'
         : 'EURUSD, GBPUSD, USDJPY, AUDUSD, USDCHF, USDCAD and NZDUSD. The practice stream can omit intervening prices.'}</p>
       <fieldset disabled={busy} className="md-inline">
@@ -139,7 +149,7 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
           if (!next.length || next.length > 12 || next.some((s) => !/^[A-Z0-9][A-Z0-9&.-]{0,19}$/.test(s)
               || (venue === 'FX' && !['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCHF','USDCAD','NZDUSD'].includes(s))))
             throw Error('Check the symbol list.');
-          localStorage.setItem('markets.' + venue, JSON.stringify(next));
+          localStorage.setItem(watchKey(venue), JSON.stringify(next));
           setSymbols(next); setDraft(next.join(', ')); select(next[0]); setQuotes([]); setReadTime(0);
         })}>Save list</button>
         <button disabled={!provider.configured} onClick={() => run(async () => {
@@ -191,6 +201,10 @@ export default function MarketDesk() {
         <button aria-pressed={venue === 'FX'} onClick={() => select('FX')}>Forex · Practice</button>
       </div>
     </div>
+    {offlinePreview&&<p>{mode==='synthetic' ? 'Synthetic data · 10–14 November 2025. Choose 13 November for a holdout.'
+      : mode==='csv'||venue==='BSE' ? 'Import a local M1 CSV for the selected venue, stock or currency pair and date.'
+      : venue==='FX' ? 'Dukascopy · 13 November 2025, 13:00 UTC where available. See Sources and checksums for missing hours.'
+      : 'Community NSE archive · 1–5 February 2021 · IST. Minute labels assumed to mark the end of each bar. Select a saved session or choose 4 February for a portfolio holdout.'}</p>}
     {capabilities?.data ? <Desk key={venue} venue={venue} provider={capabilities.data[venue]} /> :
       <p>{capabilities?.error || 'Reading local configuration…'}</p>}
   </div>;
