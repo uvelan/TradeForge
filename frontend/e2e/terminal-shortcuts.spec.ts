@@ -122,7 +122,10 @@ test("terminal keyboard shortcuts fit focused pane, bookmark inspected candle ac
   await installRoutes(page1);
   await page1.addInitScript(() => {
     localStorage.setItem("tradeforge.workspace.page", "terminal");
-    localStorage.setItem("tradeforge.workspace.source", "DEMO");
+    // Keep the archive choice made before reload. Init scripts run on every navigation.
+    if (!localStorage.getItem("tradeforge.workspace.source")) {
+      localStorage.setItem("tradeforge.workspace.source", "DEMO");
+    }
     localStorage.setItem("tradeforge.workspace.timeframe", "M5");
     localStorage.setItem("tradeforge.workspace.chart-views", "2");
     localStorage.setItem("tradeforge.workspace.chart-comparison", "none");
@@ -182,10 +185,10 @@ test("terminal keyboard shortcuts fit focused pane, bookmark inspected candle ac
     localStorage.setItem("tradeforge.workspace.timeframe", "M5");
     localStorage.setItem("tradeforge.workspace.chart-views", "2");
   });
-  await page1.reload();
-  // Create/load session directly by triggering Load saved range or resume mock
+  // Seed the checkpoint before the archive boots so its first list query sees it.
   savedCheckpoint = { position: 95, bookmarks: [], selected: { view: "primary", time: eur[95].time } };
   await page1.reload();
+  expect(await page1.evaluate(() => localStorage.getItem("tradeforge.workspace.source"))).toBe("DUKASCOPY_SAVED");
   await page1.getByLabel("Resume saved replay").selectOption(sessionId);
   await openInspector(page1, 'Evidence');
   await expect(page1.getByLabel("Inspection pane")).toHaveValue("primary");
