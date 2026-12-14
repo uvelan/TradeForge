@@ -2,14 +2,14 @@ name: TradeForge Linux checks
 
 on:
   push:
-    branches: [main, codex/forward-review]
+    branches: [main]
   pull_request:
 
 permissions:
   contents: read
 
 concurrency:
-  group: tradeforge-linux-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
+  group: tradeforge-linux-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -47,6 +47,7 @@ jobs:
       - name: Backend and archive regressions
         if: matrix.suite == 'backend'
         run: |
+          git rev-parse HEAD
           python -m pytest -v -rs --tb=short --durations=20 --junitxml=evidence/backend.xml
           python - <<'PY'
           from scripts.verify_changes import test_counts
