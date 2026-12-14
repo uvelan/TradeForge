@@ -399,3 +399,69 @@ def test_damaged_account_is_quarantined(tape, client):
     assert "integrity" in client.get(ROOT).json()[0]["error"]
     assert not worker()
     assert len(db.rows("select * from lab_notices where kind='FORWARD'")) == 1
+
+
+def test_preview_and_submit_recheck_after_worker_catches_up(tape, client, monkeypatch):
+    tape.start()
+    key = post(client, ROOT, tape.config())["id"]
+    path = ROOT + "/" + key
+    tape.add(110015)
+    waits = []
+
+    def catch_up(delay):
+        waits.append(delay)
+        # The worker must be able to publish before the API resumes.
+        assert store.step(key)
+
+    monkeypatch.setattr(forward_routes, "sleep", catch_up)
+    preview = post(client, path + "/preview?revision=0", ORDER)
+    assert preview["entry"] == 110025 and preview["quantity"] == 50000
+    tape.add(110025)
+    order = control("ORDER", order=ORDER)
+    receipt = post(client, path + "/commands", order)
+    assert receipt == post(client, path + "/commands", order)
+    assert len(waits) == 2
+    state = client.get(path).json()["state"]
+    assert not state["positions"] and len(state["orders"]) == 1
+    tape.add(110030)
+    assert store.step(key)
+    assert client.get(path).json()["state"]["positions"]["EURUSD"]["entry"] == 110040
+    post(client, path + "/audit", {})
+
+
+def test_window_wait_honors_concurrent_halt(tape, client, monkeypatch):
+    tape.start()
+    key = post(client, ROOT, tape.config())["id"]
+    path = ROOT + "/" + key
+    tape.add()
+
+    def interrupt(delay):
+        post(client, path + "/commands", control("HALT"))
+
+    monkeypatch.setattr(forward_routes, "sleep", interrupt)
+    response = client.post(path + "/commands", json=control("ORDER", order=ORDER))
+    assert response.status_code == 409
+    state = client.get(path).json()["state"]
+    assert state["halt"] and not state["orders"] and not state["positions"]
+
+
+def test_unresolved_or_multiple_windows_still_block(tape, client, monkeypatch):
+    tape.start()
+    key = post(client, ROOT, tape.config())["id"]
+    path = ROOT + "/" + key
+    tape.now -= 7500
+    tape.add()
+    clock = iter([0.0, 0.1, 1.0])
+    waits = []
+    monkeypatch.setattr(forward_routes, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(forward_routes, "sleep", waits.append)
+    response = client.post(path + "/commands", json=control("ORDER", order=ORDER))
+    assert response.status_code == 409 and "synchronized" in response.text
+    assert len(waits) == 1
+    tape.now -= 7500  # Two pending windows with a still-fresh initial quote.
+    tape.add()
+    monkeypatch.setattr(forward_routes, "monotonic", lambda: 0.0)
+    assert client.post(path + "/preview?revision=0", json=ORDER).status_code == 409
+    assert len(waits) == 1
+    state = client.get(path).json()["state"]
+    assert state["operator"] == 0 and not state["orders"]

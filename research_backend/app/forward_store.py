@@ -317,6 +317,17 @@ def publish(conn, row, state, action, events, tape=None):
     return {"revision": rev, "chain": chain}
 
 
+ENTRY_BLOCK = "Entries blocked. Wait for a current, synchronized feed"
+
+
+class WindowPending(ValueError):
+    """An otherwise eligible account is one recorder commit behind its worker."""
+
+    def __init__(self, attempt):
+        super().__init__(ENTRY_BLOCK)
+        self.attempt = attempt
+
+
 def tradable(row, spec, state, rec, stamp):
     if (
         row["mode"] != "FORWARD"
@@ -324,11 +335,14 @@ def tradable(row, spec, state, rec, stamp):
         or rec["state"] != "RUNNING"
         or rec["last_error"]
         or rec["feed_id"] != spec["feed"]
-        or rec["attempts"] != state["attempt"]
         or not freshness(state, stamp)
         or not state["cursor"] <= stamp < state["end_ms"]
     ):
-        raise ValueError("Entries blocked. Wait for a current, synchronized feed")
+        raise ValueError(ENTRY_BLOCK)
+    if rec["attempts"] == state["attempt"] + 1 and rec["cursor_ms"] <= stamp:
+        raise WindowPending(rec["attempts"])
+    if rec["attempts"] != state["attempt"]:
+        raise ValueError(ENTRY_BLOCK)
 
 
 def command(key, cmd):
