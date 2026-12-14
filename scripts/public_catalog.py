@@ -7,6 +7,7 @@ import json
 import math
 import re
 import sqlite3
+import threading
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
@@ -22,7 +23,12 @@ INDIA = "aswinv90/indian-market-historical-data"
 MEMBERS = "aditya-jha/nse-historical-membership"
 GLOBAL = "VatsalSin/Stock-Market-Indices-Dataset"
 GOLD = "datasets/gold-prices"
+NSE_ARCHIVE = "sanoramv/Sector-Dashboard"
+# These are kept as single-provider series. Never splice a renamed ticker or an EQ
+# instrument onto a REIT series. No volume is supplied by this archive.
+ADDITIONAL = {"BAGMANE", "BIRET", "EMBASSY", "HEGAM", "ICICILIFE"}
 PINS = {
+    NSE_ARCHIVE: "b1dbc6b3a3f2fdffbcf18b988bfda93a9082df8c",
     INDIA: "67693f00971660bbae3e16cda78e0699c13ca9f3",
     MEMBERS: "86933d1e37e31f71fa0879cb1bb18b6bd4236f68",
     GLOBAL: "799aaff3ead8aa935a1faad180d0dd5c06819d0a",
@@ -41,6 +47,7 @@ CREATE TABLE IF NOT EXISTS sources(
 CREATE TABLE IF NOT EXISTS events(
  source TEXT NOT NULL, day TEXT NOT NULL, symbol TEXT NOT NULL, category TEXT NOT NULL,
  title TEXT NOT NULL, published TEXT, link TEXT NOT NULL, PRIMARY KEY(source,day,symbol,category,title,link));
+CREATE INDEX IF NOT EXISTS event_link ON events(source,link);
 CREATE INDEX IF NOT EXISTS event_date ON events(day DESC, symbol);
 CREATE INDEX IF NOT EXISTS event_stock ON events(symbol, day DESC);
 CREATE TABLE IF NOT EXISTS failures(key TEXT PRIMARY KEY, error TEXT NOT NULL);
@@ -135,7 +142,10 @@ def parquet(raw, fields):
 
 
 def series(raw, kind):
-    if kind == "world" or kind == "usd":
+    if kind == "archive":
+        rows = (dict(Date=b["date"], Open=b["open"], High=b["high"], Low=b["low"],
+                     Close=b["close"], Volume=None) for b in raw)
+    elif kind == "world" or kind == "usd":
         rows = csv_rows(raw)
     elif kind == "inr":
         rows = parquet(raw, ["Date", "Gold_24K_10g"])
@@ -229,6 +239,20 @@ def event_rows(raw, key, url):
         yield from calendar()
     elif key == "nse-rss":
         yield from announcements(raw)
+    elif key == "announcements":
+        archive = json.loads(raw)
+        if archive["schemaVersion"] != 1 or archive["source"]["feedUrl"] != NSE_RSS:
+            raise ValueError("Unrecognized NSE announcement archive")
+        for item in archive["items"]:
+            if not item.get("url") or not nse_link(item["url"]) or not item.get("publishedAt"):
+                continue
+            dt = datetime.fromisoformat(item["publishedAt"])
+            if dt.tzinfo and dt <= datetime.now(IST):
+                local = dt.astimezone(IST)
+                title = " · ".join(str(item[k]) for k in ("subject","description") if item.get(k))
+                if title:
+                    yield (local.date().isoformat(), item["symbol"], "Announcement",
+                           title[:500], local.isoformat(), item["url"])
     elif key.startswith("filings/"):
         payload = json.loads(raw)
         if payload["ticker"] != key.split("/")[1]:
@@ -267,15 +291,29 @@ def notices():
     yield "actions", INDIA, "data/CORPORATE_ACTIONS/corporate_actions.csv", "Calendar", "", "events"
     for symbol in FILING_SYMBOLS:
         yield "filings/"+symbol, MEMBERS, f"shareholding_history/data/filings_index/{symbol}.json", "Calendar", "", "events"
+    yield "announcements", NSE_ARCHIVE, "public/data/announcements.json", "Calendar", "", "events"
     yield "nse-rss", "", NSE_RSS, "Calendar", "", "events"
 
 
 def update_ref(client, repo):
-    response, _ = fetch(client, f"https://api.github.com/repos/{repo}/commits/HEAD", limit=8*1024*1024)
-    sha = json.loads(response)["sha"]
+    response, _ = fetch(client, f"https://api.github.com/repos/{repo}/commits?per_page=1", limit=1024*1024)
+    sha = json.loads(response)[0]["sha"]
     if not re.fullmatch("[0-9a-f]{40}", sha):
         raise ValueError("Invalid archive revision")
     return sha
+
+
+def equity_tree(client, revision):
+    """An upstream commit can touch other markets. Skip price blobs that did not change."""
+    try:
+        raw, _ = fetch(client, f"https://api.github.com/repos/{INDIA}/git/trees/{revision}?recursive=1")
+        payload = json.loads(raw)
+        if payload.get("truncated"):
+            return {}
+        return {row["path"]: row["sha"] for row in payload["tree"]
+                if row["type"] == "blob" and row["path"].startswith("data/NSE/")}
+    except (httpx.HTTPError, ValueError, KeyError):
+        return {}  # Fall back to conditional requests for individual files.
 
 
 def save(db, key, url, sha, etag, meta, values, count, rejected):
@@ -293,33 +331,65 @@ def synchronize(profile, group="all", latest=False, symbols=()):
             httpx.Client(timeout=25, follow_redirects=False, trust_env=False) as client:
         lock.execute("BEGIN IMMEDIATE")
         refs = dict(PINS)
+        tree = {}
         if latest:
-            for repo in (INDIA, MEMBERS, GOLD):
-                refs[repo] = update_ref(client, repo)
-        if group in ("equities", "all"):
-            path = "index_history/data/current_snapshot/nifty_500.csv"
-            existing = db.execute("SELECT url FROM sources WHERE key='universe'").fetchone()
-            if symbols and existing and f"/{refs[MEMBERS]}/" not in existing[0]:
-                raise ValueError("Refresh the complete universe before a selective membership change")
+            refs[INDIA] = update_ref(client, INDIA)
+            if group != "benchmarks" and (not symbols or ADDITIONAL.intersection(symbols)):
+                refs[NSE_ARCHIVE] = update_ref(client, NSE_ARCHIVE)
+            if group != "benchmarks" and not symbols:
+                refs[MEMBERS] = update_ref(client, MEMBERS)
+            if group in ("benchmarks","all"):
+                refs[GOLD] = update_ref(client, GOLD)
+            if group in ("equities", "all"):
+                tree = equity_tree(client, refs[INDIA])
         counts = {"updated": 0, "unchanged": 0, "failed": 0}
-        cached = {r["key"]: dict(r) for r in db.execute("SELECT key,url,hash,etag FROM sources")}
+        cached = {r["key"]: dict(r) for r in db.execute("SELECT key,url,hash,etag,meta,rows FROM sources")}
+
+        archive_lock = threading.Lock()
+        archive = {}
+
+        def additional_prices(url, key):
+            with archive_lock:
+                if not archive:
+                    raw, tag = fetch(client, url, limit=64*1024*1024)
+                    payload = json.loads(raw)
+                    archive.update(hash=digest(raw), etag=tag,
+                                   symbols={s:payload.get(s) for s in ADDITIONAL})
+            symbol = key.removeprefix("NSE/")
+            record = archive["symbols"][symbol]
+            if not record or record.get("symbol") != symbol:
+                raise ValueError("Missing archive instrument")
+            return record["bars"], archive["etag"], archive["hash"]
 
         def process(task):
             key, repo, path, category, unit, kind = task
             previous = cached.get(key)
             url = f"https://raw.githubusercontent.com/{repo}/{refs[repo]}/{quote(path)}" if repo else path
-            if previous and previous["url"] == url and key != "nse-rss":
-                return None
-            if key == "schedule":
+            if previous and key != "nse-rss":
+                if not latest or previous["url"] == url:
+                    return None
+                if path in tree and tree[path] == json.loads(previous["meta"]).get("blob"):
+                    return ("same", url, previous["etag"])
+            if kind == "archive":
+                raw, etag, sha = additional_prices(url, key)
+            elif key == "schedule":
                 raw, etag = dumps(list(calendar())).encode(), None
             else:
                 raw, etag = fetch(client, url, previous["etag"] if previous else None)
                 if raw is None:
                     return ("same", url, previous["etag"])
-            sha = digest(raw)
+            if kind != "archive":
+                sha = digest(raw)
             if previous and previous["hash"] == sha:
                 return ("same", url, etag)
             meta = dict(category=category, unit=unit, frequency="Monthly" if kind == "usd" else "Daily")
+            if kind == "archive":
+                meta["note"] = "NSE community archive · unadjusted OHLC · volume unavailable"
+            if kind == "stock":
+                blob = hashlib.sha1(f"blob {len(raw)}\0".encode()+raw, usedforsecurity=False).hexdigest()
+                if path in tree and tree[path] != blob:
+                    raise ValueError("Source blob mismatch")
+                meta["blob"] = blob
             reject = 0
             events = []
             if kind == "license":
@@ -337,7 +407,13 @@ def synchronize(profile, group="all", latest=False, symbols=()):
                 values = None
             else:
                 values, reject = series(raw, kind)
+                if kind == "inr":
+                    meta["frequency"] = "Source dates"
                 meta.update(first=values[0][0], last=values[-1][0])
+                if previous:
+                    old = json.loads(previous["meta"])
+                    if meta["first"] > old["first"] or meta["last"] < old["last"] or len(values) < previous["rows"]:
+                        raise ValueError("Refusing to replace history with a shorter series")
             return ("data", url, sha, etag, meta, values, events, reject)
 
         def run(tasks, required=False):
@@ -362,16 +438,22 @@ def synchronize(profile, group="all", latest=False, symbols=()):
                             if result is None or result[0] == "same":
                                 if result:
                                     db.execute("UPDATE sources SET url=?,etag=? WHERE key=?", (result[1],result[2],key))
-                                db.execute("DELETE FROM failures WHERE key=?", (key,))
+                                    db.execute("DELETE FROM failures WHERE key=?", (key,))
                                 counts["unchanged"] += 1
                                 continue
                             _, url, sha, etag, meta, values, events, rejected = result
                             if events:
-                                if key != "nse-rss":
+                                if key == "nse-rss":
+                                    known = {r[0] for r in db.execute("SELECT link FROM events WHERE source='announcements'")}
+                                    events = [e for e in events if e[-1] not in known]
+                                if key == "announcements":
+                                    db.executemany("DELETE FROM events WHERE source='nse-rss' AND link=?",
+                                                   [(link,) for link in {e[-1] for e in events}])
+                                if key not in ("nse-rss","announcements"):
                                     db.execute("DELETE FROM events WHERE source=?", (key,))
                                 db.executemany("INSERT OR IGNORE INTO events VALUES(?,?,?,?,?,?,?)",
                                                ((key,*event) for event in events))
-                            count = len(events) if events else len(values)
+                            count = len(events) if values is None else len(values)
                             save(db,key,url,sha,etag,meta,values,count,rejected)
                             counts["updated"] += 1
                     if len(tasks)>50 and i%80 == 0:
@@ -383,15 +465,24 @@ def synchronize(profile, group="all", latest=False, symbols=()):
         if group in ("all", "events"):
             run(list(notices()))
         if group in ("all", "equities"):
-            run([("universe", MEMBERS, path, "Metadata", "", "members"),
-                 ("membership", MEMBERS, "index_history/data/index_membership_history.csv",
-                  "Metadata", "", "periods")], True)
+            if not symbols:
+                run([("universe", MEMBERS, "index_history/data/current_snapshot/nifty_500.csv", "Metadata", "", "members"),
+                     ("membership", MEMBERS, "index_history/data/index_membership_history.csv",
+                      "Metadata", "", "periods")], True)
             names = read_blob(db, "universe")
             if set(symbols) - set(names):
                 raise ValueError("Select symbols from the NIFTY 500 snapshot")
-            run([("NSE/"+s, INDIA, f"data/NSE/{s}_NS.parquet", "NIFTY 500 stocks", "INR", "stock")
-                 for s in sorted(set(symbols) or names)])
+            tasks = []
+            for symbol in sorted(set(symbols) or names):
+                if symbol in ADDITIONAL:
+                    repo, source, fmt = NSE_ARCHIVE, "public/data/stocks.json", "archive"
+                else:
+                    repo, source, fmt = INDIA, f"data/NSE/{symbol}_NS.parquet", "stock"
+                tasks.append(("NSE/"+symbol, repo, source, "NIFTY 500 stocks", "INR", fmt))
+            run(tasks)
         summary = stats(db)
+        for row in db.execute("SELECT category, count(*) FROM events GROUP BY category"):
+            print("Calendar coverage", *row, flush=True)
         for section, assets, rows, rejected in db.execute(
                 "SELECT json_extract(meta,'$.category'), count(*),sum(rows),sum(rejected) FROM sources GROUP BY 1"):
             print("Catalog coverage", section, assets, rows, rejected, flush=True)
@@ -400,7 +491,9 @@ def synchronize(profile, group="all", latest=False, symbols=()):
 
 
 def stats(db):
-    return dict(equities=db.execute("SELECT count(*) FROM sources WHERE key LIKE 'NSE/%'").fetchone()[0],
+    companies = read_blob(db, "universe") or {}
+    coverage = sum(1 for r in db.execute("SELECT key FROM sources WHERE key LIKE 'NSE/%'") if r[0][4:] in companies)
+    return dict(equities=coverage,
                 observations=db.execute("SELECT coalesce(sum(rows),0) FROM sources WHERE json_extract(meta,'$.first') IS NOT NULL").fetchone()[0],
                 events=db.execute("SELECT count(*) FROM events").fetchone()[0],
                 unavailable=[r[0] for r in db.execute("SELECT key FROM failures ORDER BY key")])

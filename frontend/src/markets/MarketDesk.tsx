@@ -3,6 +3,7 @@ import { api } from '../api';
 import { useData } from '../useResearchData';
 import { root, price, scale, stamp, useAction } from './model';
 import type { Venue, Quote, Capture, Provider, Scope } from './model';
+import { MarketHistory } from './MarketHistory';
 import { PublicArchives } from './PublicArchives';
 import { History } from './History';
 import { Tickets } from './Tickets';
@@ -82,7 +83,7 @@ function Recording({ id, refresh, scope }: { id: string; refresh: () => void; sc
 
 function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
   const pages=mode==='public'
-    ? ['Public archives','Replay',...(venue==='FX' ? [] : ['Screener','Portfolio']),'Research','Feed']
+    ? ['Public archives','Market history','Calendar','Replay',...(venue==='FX' ? [] : ['Screener','Portfolio']),'Research','Feed']
     : offlinePreview
     ? (venue==='FX'?['Replay','Research','Feed']:['Replay','Screener','Portfolio','Research','Feed'])
     : venue==='FX'?['Feed','Replay','Research','Broker']:['Feed','Replay','Screener','Portfolio','Research','Broker','Settings'];
@@ -134,7 +135,8 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
         }} onClick={()=>navigate(name)}>{name}</button>)}
       <button aria-pressed={compact} onClick={()=>{localStorage.setItem('tf.desk.compact',compact?'0':'1');toggle(!compact);}}>Compact</button>
     </nav>
-    {tab!=='Public archives'&&<div className="mx-strip">{symbols.map(s=><button key={s} aria-pressed={s===symbol} onClick={()=>select(s)}>{s}</button>)}</div>}
+    {!['Public archives','Market history','Calendar'].includes(tab)&&<div className="mx-strip">{symbols.map(s=><button key={s} aria-pressed={s===symbol} onClick={()=>select(s)}>{s}</button>)}</div>}
+    {(tab==='Market history'||tab==='Calendar')&&<MarketHistory calendar={tab==='Calendar'}/>}
     {tab==='Public archives'&&<PublicArchives venue={venue}/>}
     {prefs?.error&&<p role="alert">{prefs.error}</p>}
     {tab==='Feed'&&<section>
@@ -209,7 +211,7 @@ export default function MarketDesk() {
       : mode==='csv' ? 'Import a local M1 CSV for the selected venue, stock or currency pair and date.'
       : venue==='BSE' ? 'SENSEX is available for index replay. Import a separate BSE cash stock CSV in Replay.'
       : venue==='FX' ? 'HistData bid candles and archived bid/ask quotes · 14–16 November 2017 UTC. Additional Dukascopy hours appear when available.'
-      : 'NIFTY 50 index and community NSE stock history. Stocks · 1–5 February 2021 · IST. Minute labels assumed to mark the end of each bar. Select a saved session or choose 4 February for a portfolio holdout.'}</p>}
+      : 'NIFTY 50, Bank Nifty and community NSE stock history. Stocks · 1–5 February 2021 · IST. Minute labels assumed to mark the end of each bar. Select a saved session or choose 4 February for a portfolio holdout.'}</p>}
     {capabilities?.data ? <Desk key={venue} venue={venue} provider={capabilities.data[venue]} /> :
       <p>{capabilities?.error || 'Reading local configuration…'}</p>}
   </div>;
