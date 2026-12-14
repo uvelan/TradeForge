@@ -132,6 +132,8 @@ def forex(client, symbol, expected):
 
 # The provider's index volume aggregates constituents. It is never stock turnover.
 INDEX_ARCHIVES = {
+    "BANKNIFTY": ("NSE", "technovusin/banknifty-historical-data",
+                  "e08646548007ab77bf4ffdfd98a7718e9111fc1e", "90b39e2cd65063580d4c750fa86e0829752715f4"),
     "NIFTY50": ("NSE", "technovusin/nifty50-historical-data",
                 "9160009089741cb12427bcdf53f05b2d27292f4f", "2f7d47e68f085caae4b68a84bac8a5ece143a43b"),
     "SENSEX": ("BSE", "technovusin/sensex-historical-data",

@@ -75,10 +75,12 @@ def prepare(head, mode):
     if any(providers.configured(v) for v in BASKETS):
         raise RuntimeError("Preview profile unexpectedly has provider access")
     db.initialize()
-    records, unavailable = [], []
+    records, unavailable, catalog = [], [], None
     if mode == "public":
         from scripts.public_market_history import load_public
+        from scripts.public_catalog import synchronize
         records, unavailable = load_public()
+        catalog = synchronize(PROFILE)
     elif mode == "synthetic":
         for venue, symbols in BASKETS.items():
             for number, symbol in enumerate(symbols):
@@ -88,7 +90,7 @@ def prepare(head, mode):
     ids = [row["id"] for row in records]
     application(mode)
     receipt = {**build_identity(head), "sessions":len(ids), "data_digest":sha256("".join(ids).encode()).hexdigest(),
-               "data_mode":mode, "sources":records, "unavailable":unavailable,
+               "catalog_at_build":catalog, "data_mode":mode, "sources":records, "unavailable":unavailable,
                "market_paths":sum(k.startswith("/api/markets/") for k in schema["paths"]),
                "python":sys.version.split()[0], "node":subprocess.check_output(["node","--version"],text=True).strip()}
     temp = PROFILE / "build.tmp"
@@ -134,16 +136,26 @@ def application(mode):
     def info():
         return json.loads((PROFILE / "build.json").read_text(encoding="utf-8"))
 
+    if mode == "public":
+        from scripts.public_catalog import mount
+        mount(app, PROFILE)
     mount_terminal(app,DIST,preview=mode)
     return app
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("prepare","start"))
+    parser.add_argument("mode", choices=("prepare","start","sync"))
     parser.add_argument("--expect", required=True, help="Exact commit for this worktree")
     parser.add_argument("--data", choices=("public","synthetic","csv"), help="Preparation only. Defaults to public history")
+    parser.add_argument("--group", choices=("all","equities","benchmarks","events"), default="all")
+    parser.add_argument("--latest", action="store_true", help="Sync updated public history from the same repositories")
+    parser.add_argument("--symbols", nargs="+", help="Sync a subset of the current stock directory")
     args=parser.parse_args()
+    if args.mode!="sync" and (args.latest or args.symbols or args.group!="all"):
+        parser.error("Download filters apply only to sync")
+    if args.symbols and args.group!="equities":
+        parser.error("Use --symbols with --group equities")
     if args.data and args.mode!="prepare":
         parser.error("Choose --data during prepare")
     isolate()
@@ -161,7 +173,7 @@ def main():
     if not PROFILE.exists() and args.mode=="prepare":
         PROFILE.mkdir()
         marker.write_text(head+"/"+mode,encoding="ascii")
-    if args.mode=="start" and marker.is_file():
+    if args.mode!="prepare" and marker.is_file():
         mode=marker.read_text(encoding="ascii").split("/")[-1]
     if mode not in ("public","synthetic","csv") or not marker.is_file() or marker.read_text(encoding="ascii")!=head+"/"+mode:
         raise ValueError("Use a dedicated new virtual environment for this revision")
@@ -176,6 +188,12 @@ def main():
         receipt=json.loads((PROFILE/"build.json").read_text(encoding="utf-8"))
         if receipt.get("data_mode")!=mode or any(receipt.get(k)!=v for k,v in build_identity(head).items()):
             raise ValueError("Preview and checkout differ")
+        if args.mode=="sync":
+            if mode!="public":
+                raise ValueError("This operation requires a public preview")
+            from scripts.public_catalog import synchronize
+            synchronize(PROFILE, args.group, args.latest, [s.upper() for s in args.symbols or []])
+            return
         import uvicorn
         print(f"Offline preview at {ORIGIN} · {mode} history",flush=True)
         uvicorn.run(application(mode),host="127.0.0.1",port=4196,access_log=False)

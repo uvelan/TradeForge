@@ -1,0 +1,459 @@
+"""Personal research catalog. Only the explicit prepare/sync commands can download data."""
+
+import csv
+import hashlib
+import io
+import json
+import math
+import re
+import sqlite3
+import zlib
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from datetime import UTC, date, datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from urllib.parse import quote, urlsplit
+from xml.etree import ElementTree
+
+import httpx
+
+IST = timezone(timedelta(hours=5, minutes=30))
+INDIA = "aswinv90/indian-market-historical-data"
+MEMBERS = "aditya-jha/nse-historical-membership"
+GLOBAL = "VatsalSin/Stock-Market-Indices-Dataset"
+GOLD = "datasets/gold-prices"
+PINS = {
+    INDIA: "67693f00971660bbae3e16cda78e0699c13ca9f3",
+    MEMBERS: "86933d1e37e31f71fa0879cb1bb18b6bd4236f68",
+    GLOBAL: "799aaff3ead8aa935a1faad180d0dd5c06819d0a",
+    GOLD: "fa0bfa2add4966067bf82499f24807c8bbb0d3d5",
+}
+NSE_RSS = "https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml"
+RBI = "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62422"
+FED = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+FILING_SYMBOLS = ("RELIANCE", "INFY", "HDFCBANK", "TCS", "ICICIBANK", "LT", "SBIN", "HINDUNILVR", "ITC", "AXISBANK")
+GROUPS = ("equities", "benchmarks", "events")
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS sources(
+ key TEXT PRIMARY KEY, url TEXT NOT NULL, hash TEXT NOT NULL, loaded TEXT NOT NULL,
+ etag TEXT, rows INTEGER NOT NULL, rejected INTEGER NOT NULL, meta TEXT NOT NULL,
+ data BLOB, checksum TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS events(
+ source TEXT NOT NULL, day TEXT NOT NULL, symbol TEXT NOT NULL, category TEXT NOT NULL,
+ title TEXT NOT NULL, published TEXT, link TEXT NOT NULL, PRIMARY KEY(source,day,symbol,category,title,link));
+CREATE INDEX IF NOT EXISTS event_date ON events(day DESC, symbol);
+CREATE INDEX IF NOT EXISTS event_stock ON events(symbol, day DESC);
+CREATE TABLE IF NOT EXISTS failures(key TEXT PRIMARY KEY, error TEXT NOT NULL);
+"""
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def dumps(value):
+    return json.dumps(value, allow_nan=False, ensure_ascii=False, separators=(",", ":"))
+
+
+def connect(profile, *, writing=False):
+    path = profile / "public-history.sqlite3"
+    uri = path.as_uri() + ("?mode=rwc" if writing else "?mode=ro")
+    db = sqlite3.connect(uri, uri=True, timeout=20)
+    db.row_factory = sqlite3.Row
+    if writing:
+        db.execute("PRAGMA journal_mode=WAL")
+        db.executescript(SCHEMA)
+    return db
+
+
+def read_blob(db, key):
+    row = db.execute("SELECT data,checksum FROM sources WHERE key=?", (key,)).fetchone()
+    if not row:
+        return None
+    if digest(row["data"]) != row["checksum"]:
+        raise ValueError("Invalid local catalog checksum")
+    return json.loads(zlib.decompress(row["data"]))
+
+
+def fetch(client, url, etag=None, limit=12*1024*1024):
+    headers = {"If-None-Match": etag} if etag else {}
+    with client.stream("GET", url, headers=headers) as response:
+        if response.status_code == 304 and etag:
+            return None, etag
+        response.raise_for_status()
+        raw = bytearray()
+        for chunk in response.iter_bytes(65536):
+            if len(raw)+len(chunk) > limit:
+                raise ValueError("Archive exceeds size limit")
+            raw.extend(chunk)
+    if not raw:
+        raise ValueError("Empty source")
+    return bytes(raw), response.headers.get("etag")
+
+
+def csv_rows(raw):
+    return csv.DictReader(io.StringIO(raw.decode("utf-8-sig")), strict=True)
+
+
+def universe(raw):
+    stocks = {}
+    for r in csv_rows(raw):
+        symbol = r["symbol"]
+        if not re.fullmatch(r"[A-Z0-9][A-Z0-9&.-]{0,19}", symbol) or symbol in stocks:
+            raise ValueError("Invalid or duplicate constituent")
+        stocks[symbol] = r["company_name"].strip()
+    if not 480 <= len(stocks) <= 520:
+        raise ValueError("Unexpected NIFTY 500 snapshot size")
+    return stocks
+
+
+def periods(raw):
+    result = {}
+    for r in csv_rows(raw):
+        if r["index_name"] != "Nifty 500":
+            continue
+        start = date.fromisoformat(r["valid_from"]).isoformat()
+        end = date.fromisoformat(r["valid_to"]).isoformat() if r["valid_to"] else None
+        result.setdefault(r["symbol"], []).append([start, end, r["source"]])
+    if not result:
+        raise ValueError("No membership intervals")
+    return result
+
+
+def parquet(raw, fields):
+    import pyarrow.parquet as pq
+
+    file = pq.ParquetFile(io.BytesIO(raw), thrift_string_size_limit=2_000_000,
+                          thrift_container_size_limit=100000)
+    if file.metadata.num_rows > 50000 or file.metadata.num_columns > 40:
+        raise ValueError("Unexpected parquet dimensions")
+    if not set(fields).issubset(file.schema_arrow.names):
+        raise ValueError(f"Missing columns in {file.schema_arrow.names}")
+    if sum(file.metadata.row_group(i).total_byte_size for i in range(file.num_row_groups)) > 32*1024*1024:
+        raise ValueError("Oversized parquet payload")
+    return file.read(columns=fields, use_threads=False).to_pylist()
+
+
+def series(raw, kind):
+    if kind == "world" or kind == "usd":
+        rows = csv_rows(raw)
+    elif kind == "inr":
+        rows = parquet(raw, ["Date", "Gold_24K_10g"])
+    else:
+        rows = parquet(raw, ["Date", "Open", "High", "Low", "Close", "Volume"])
+    accepted, rejected = {}, 0
+    today = datetime.now(IST).date()
+    for r in rows:
+        try:
+            label = str(r["Date"])[:10]
+            day = date.fromisoformat(label + "-01" if kind == "usd" else label)
+            if day > today or day.year < 1800:
+                raise ValueError
+            if kind in ("usd", "inr"):
+                values = [float(r["Price" if kind == "usd" else "Gold_24K_10g"])]
+            else:
+                op, hi, lo, close = [float(r[f]) for f in ("Open", "High", "Low", "Close")]
+                if not lo <= min(op, close) <= max(op, close) <= hi:
+                    raise ValueError
+                values = [close, op, hi, lo]
+            if not all(math.isfinite(v) and 0 < v < 1e10 for v in values):
+                raise ValueError
+            if kind not in ("usd", "inr"):
+                volume = r["Volume"]
+                if volume in (None, "", "null", "NaN"):
+                    volume = None
+                else:
+                    volume = float(volume)
+                    if not (0 <= volume <= 2**53-1 and volume.is_integer()):
+                        raise ValueError
+                    volume = int(volume)
+                values.append(volume)
+        except (ValueError, OverflowError, TypeError):
+            rejected += 1
+            continue
+        if label in accepted and accepted[label] != values:
+            raise ValueError("Conflicting price dates")
+        accepted[label] = values
+    if not accepted:
+        raise ValueError("No usable prices")
+    return [[label, *accepted[label]] for label in sorted(accepted)], rejected
+
+
+def calendar():
+    for url, name, ends, length in (
+        (RBI, "RBI monetary policy meeting", ("2026-04-08","2026-06-05","2026-08-05","2026-10-07",
+                                            "2026-12-04","2027-02-05"), 3),
+        (FED, "US FOMC meeting", ("2026-01-28","2026-03-18","2026-04-29","2026-06-17",
+                                 "2026-07-29","2026-09-16","2026-10-28","2026-12-09"), 2)):
+        for end in ends:
+            for i in range(length):
+                day = date.fromisoformat(end)-timedelta(days=i)
+                yield (day.isoformat(), "", "Schedule", f"{name} · day {length-i} of {length}", None, url)
+
+
+def nse_link(link):
+    address = urlsplit(link)
+    return (address.scheme == "https" and address.hostname in {
+        "nsearchives.nseindia.com", "nsearchives.nseindia.in", "www.nseindia.com", "www.nseindia.in"
+    } and not address.username and not address.password and not link.endswith("/null"))
+
+
+def broadcast(value):
+    # NSE filing metadata uses English month names independent of Windows locale.
+    day, clock = value.split()
+    d, month, year = day.split("-")
+    m = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split().index(month.upper())+1
+    return datetime.fromisoformat(f"{year}-{m:02}-{int(d):02}T{clock}").replace(tzinfo=IST)
+
+
+def announcements(raw):
+    xml = raw.decode("utf-8-sig")
+    if re.search(r"<!DOCTYPE|<!ENTITY", xml, re.I):
+        raise ValueError("Unsupported RSS declaration")
+    for item in ElementTree.fromstring(xml).iter("item"):
+        title = (item.findtext("title") or "").strip()
+        link = (item.findtext("link") or "").strip()
+        try:
+            published = parsedate_to_datetime(item.findtext("pubDate") or "")
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if not title or not nse_link(link) or not published.tzinfo:
+            continue
+        dt = published.astimezone(IST)
+        if dt <= datetime.now(IST):
+            yield (dt.date().isoformat(), "", "Announcement", title[:500], dt.isoformat(), link)
+
+
+def event_rows(raw, key, url):
+    if key == "schedule":
+        yield from calendar()
+    elif key == "nse-rss":
+        yield from announcements(raw)
+    elif key.startswith("filings/"):
+        payload = json.loads(raw)
+        if payload["ticker"] != key.split("/")[1]:
+            raise ValueError("Ticker mismatch")
+        for r in payload["filings"]:
+            if not r.get("broadcast_date") or not nse_link(r["xbrl"]):
+                continue
+            dt = broadcast(r["broadcast_date"])
+            if dt <= datetime.now(IST):
+                yield (dt.date().isoformat(), payload["ticker"], "Disclosure",
+                       f"Shareholding filing · period {r['date']}", dt.isoformat(), r["xbrl"])
+    elif key == "actions":
+        for row in csv_rows(raw):
+            if row["Series"] == "EQ" and row["Ex_Date"]:
+                yield (date.fromisoformat(row["Ex_Date"]).isoformat(), row["Symbol"], "Ex-date",
+                       row["Purpose"][:500] or row["Action_Type"], None, url)
+    elif key == "rates":
+        for row in csv_rows(raw):
+            yield (date.fromisoformat(row["Date"]).isoformat(), "", "Effective date",
+                   f"RBI policy · repo {row['Repo']}% · {row['Event']}", None, url)
+
+
+def benchmarks():
+    for symbol in ("NIFTY_BANK", "NIFTY_IT", "NIFTY_PHARMA", "NIFTY_500", "INDIA_VIX",
+                   "NIFTY_50", "SENSEX", "NIFTY_100", "NIFTY_200", "NIFTY_MIDCAP_50"):
+        yield symbol, INDIA, f"data/INDICES/{symbol}.parquet", "Indian indices", "points", "index"
+    for symbol in ("DJIA", "HSI", "Nikkei 225"):
+        yield symbol, GLOBAL, symbol+".csv", "International indices", "points", "world"
+    yield "Gold 24K", INDIA, "data/COMMODITIES/GOLD_INR.parquet", "Gold", "INR / 10 g", "inr"
+    yield "Gold USD", GOLD, "data/monthly.csv", "Gold", "USD / troy oz", "usd"
+
+
+def notices():
+    yield "schedule", "", RBI, "Calendar", "", "events"
+    yield "rates", INDIA, "data/MACRO/rbi_policy_rates.csv", "Calendar", "", "events"
+    yield "actions", INDIA, "data/CORPORATE_ACTIONS/corporate_actions.csv", "Calendar", "", "events"
+    for symbol in FILING_SYMBOLS:
+        yield "filings/"+symbol, MEMBERS, f"shareholding_history/data/filings_index/{symbol}.json", "Calendar", "", "events"
+    yield "nse-rss", "", NSE_RSS, "Calendar", "", "events"
+
+
+def update_ref(client, repo):
+    response, _ = fetch(client, f"https://api.github.com/repos/{repo}/commits/HEAD", limit=8*1024*1024)
+    sha = json.loads(response)["sha"]
+    if not re.fullmatch("[0-9a-f]{40}", sha):
+        raise ValueError("Invalid archive revision")
+    return sha
+
+
+def save(db, key, url, sha, etag, meta, values, count, rejected):
+    blob = zlib.compress(dumps(values).encode(), 1)
+    now = datetime.now(UTC).isoformat(timespec="seconds")
+    db.execute("INSERT OR REPLACE INTO sources VALUES(?,?,?,?,?,?,?,?,?,?)",
+               (key, url, sha, now, etag, count, rejected, dumps(meta), blob, digest(blob)))
+    db.execute("DELETE FROM failures WHERE key=?", (key,))
+
+
+def synchronize(profile, group="all", latest=False, symbols=()):
+    # The lock is held only by sync processes. WAL readers keep the last committed data.
+    with closing(sqlite3.connect(profile/"public-sync.lock", timeout=0)) as lock, \
+            closing(connect(profile, writing=True)) as db, \
+            httpx.Client(timeout=25, follow_redirects=False, trust_env=False) as client:
+        lock.execute("BEGIN IMMEDIATE")
+        refs = dict(PINS)
+        if latest:
+            for repo in (INDIA, MEMBERS, GOLD):
+                refs[repo] = update_ref(client, repo)
+        if group in ("equities", "all"):
+            path = "index_history/data/current_snapshot/nifty_500.csv"
+            existing = db.execute("SELECT url FROM sources WHERE key='universe'").fetchone()
+            if symbols and existing and f"/{refs[MEMBERS]}/" not in existing[0]:
+                raise ValueError("Refresh the complete universe before a selective membership change")
+        counts = {"updated": 0, "unchanged": 0, "failed": 0}
+        cached = {r["key"]: dict(r) for r in db.execute("SELECT key,url,hash,etag FROM sources")}
+
+        def process(task):
+            key, repo, path, category, unit, kind = task
+            previous = cached.get(key)
+            url = f"https://raw.githubusercontent.com/{repo}/{refs[repo]}/{quote(path)}" if repo else path
+            if previous and previous["url"] == url and key != "nse-rss":
+                return None
+            if key == "schedule":
+                raw, etag = dumps(list(calendar())).encode(), None
+            else:
+                raw, etag = fetch(client, url, previous["etag"] if previous else None)
+                if raw is None:
+                    return ("same", url, previous["etag"])
+            sha = digest(raw)
+            if previous and previous["hash"] == sha:
+                return ("same", url, etag)
+            meta = dict(category=category, unit=unit, frequency="Monthly" if kind == "usd" else "Daily")
+            reject = 0
+            events = []
+            if kind == "license":
+                if "NON-COMMERCIAL RESEARCH AND PERSONAL USE LICENSE" not in raw.decode():
+                    raise ValueError("Review changed data terms before refreshing")
+                values = raw.decode()
+            elif kind == "members":
+                values = universe(raw)
+            elif kind == "periods":
+                values = periods(raw)
+            elif kind == "events":
+                events = list(dict.fromkeys(event_rows(raw, key, url)))
+                if not events:
+                    raise ValueError("No usable events")
+                values = None
+            else:
+                values, reject = series(raw, kind)
+                meta.update(first=values[0][0], last=values[-1][0])
+            return ("data", url, sha, etag, meta, values, events, reject)
+
+        def run(tasks, required=False):
+            # Keep pending downloads bounded even for the entire equity snapshot.
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                for i in range(0, len(tasks), 8):
+                    futures = [(task[0],pool.submit(process,task)) for task in tasks[i:i+8]]
+                    for key, future in futures:
+                        try:
+                            result = future.result()
+                        except (httpx.HTTPError, ValueError, TypeError, KeyError, OSError, csv.Error,
+                                ElementTree.ParseError, OverflowError) as exc:
+                            if required:
+                                raise
+                            error = f"HTTP {exc.response.status_code}" if isinstance(exc, httpx.HTTPStatusError) else type(exc).__name__
+                            print("Catalog unavailable", key, error, flush=True)
+                            counts["failed"] += 1
+                            with db:
+                                db.execute("INSERT OR REPLACE INTO failures VALUES(?,?)", (key,error))
+                            continue
+                        with db:
+                            if result is None or result[0] == "same":
+                                if result:
+                                    db.execute("UPDATE sources SET url=?,etag=? WHERE key=?", (result[1],result[2],key))
+                                db.execute("DELETE FROM failures WHERE key=?", (key,))
+                                counts["unchanged"] += 1
+                                continue
+                            _, url, sha, etag, meta, values, events, rejected = result
+                            if events:
+                                if key != "nse-rss":
+                                    db.execute("DELETE FROM events WHERE source=?", (key,))
+                                db.executemany("INSERT OR IGNORE INTO events VALUES(?,?,?,?,?,?,?)",
+                                               ((key,*event) for event in events))
+                            count = len(events) if events else len(values)
+                            save(db,key,url,sha,etag,meta,values,count,rejected)
+                            counts["updated"] += 1
+                    if len(tasks)>50 and i%80 == 0:
+                        print("Catalog progress", i+len(futures), "/", len(tasks), flush=True)
+
+        run([("terms", INDIA, "LICENSE", "Metadata", "", "license")], True)
+        if group in ("all", "benchmarks"):
+            run(list(benchmarks()))
+        if group in ("all", "events"):
+            run(list(notices()))
+        if group in ("all", "equities"):
+            run([("universe", MEMBERS, path, "Metadata", "", "members"),
+                 ("membership", MEMBERS, "index_history/data/index_membership_history.csv",
+                  "Metadata", "", "periods")], True)
+            names = read_blob(db, "universe")
+            if set(symbols) - set(names):
+                raise ValueError("Select symbols from the NIFTY 500 snapshot")
+            run([("NSE/"+s, INDIA, f"data/NSE/{s}_NS.parquet", "NIFTY 500 stocks", "INR", "stock")
+                 for s in sorted(set(symbols) or names)])
+        summary = stats(db)
+        for section, assets, rows, rejected in db.execute(
+                "SELECT json_extract(meta,'$.category'), count(*),sum(rows),sum(rejected) FROM sources GROUP BY 1"):
+            print("Catalog coverage", section, assets, rows, rejected, flush=True)
+        print("Catalog import", dumps({**counts,**summary}), flush=True)
+        return dict(**summary, **counts)
+
+
+def stats(db):
+    return dict(equities=db.execute("SELECT count(*) FROM sources WHERE key LIKE 'NSE/%'").fetchone()[0],
+                observations=db.execute("SELECT coalesce(sum(rows),0) FROM sources WHERE json_extract(meta,'$.first') IS NOT NULL").fetchone()[0],
+                events=db.execute("SELECT count(*) FROM events").fetchone()[0],
+                unavailable=[r[0] for r in db.execute("SELECT key FROM failures ORDER BY key")])
+
+
+def mount(app, profile):
+    from fastapi import HTTPException, Query
+
+    @app.get("/research/api/markets/catalog")
+    def catalog():
+        with closing(connect(profile)) as db:
+            db.execute("BEGIN")
+            companies = read_blob(db,"universe") or {}
+            assets = []
+            for row in db.execute("SELECT key,url,hash,loaded,rows,rejected,meta FROM sources ORDER BY key"):
+                key = row["key"]
+                if key.startswith("NSE/") and key[4:] not in companies:
+                    continue
+                assets.append({**dict(row),**json.loads(row["meta"])})
+            return dict(assets=assets, names=companies, terms=read_blob(db,"terms"), **stats(db))
+
+    @app.get("/research/api/markets/catalog/series")
+    def prices(key: str, start: date | None = None, end: date | None = None):
+        if start and end and start > end:
+            raise HTTPException(422,"Check the date range")
+        with closing(connect(profile)) as db:
+            db.execute("BEGIN")
+            item = db.execute("SELECT hash,meta FROM sources WHERE key=?", (key,)).fetchone()
+            if not item or "first" not in json.loads(item["meta"]):
+                raise HTTPException(404,"No price history")
+            intervals = None
+            if key.startswith("NSE/"):
+                intervals = (read_blob(db,"membership") or {}).get(key[4:],[])
+            rows = read_blob(db,key)
+            return dict(hash=item["hash"], intervals=intervals,
+                        rows=[r for r in rows if (not start or r[0] >= start.isoformat()[:len(r[0])])
+                              and (not end or r[0] <= end.isoformat()[:len(r[0])])])
+
+    @app.get("/research/api/markets/catalog/events")
+    def events(start: date | None = None, end: date | None = None, category: str = "", symbol: str = "",
+               offset: int = Query(0, ge=0, le=500000)):
+        if start and end and start > end:
+            raise HTTPException(422,"Check the date range")
+        filters = ["day BETWEEN ? AND ?"]
+        args = [str(start or date.min), str(end or date.max)]
+        if category:
+            filters.append("category=?")
+            args.append(category)
+        if symbol:
+            filters.append("symbol=?")
+            args.append(symbol.strip().upper())
+        with closing(connect(profile)) as db:
+            rows = db.execute("SELECT * FROM events WHERE " + " AND ".join(filters) +
+                              " ORDER BY day DESC,published DESC,symbol,source,title,link LIMIT 51 OFFSET ?",
+                              [*args,offset]).fetchall()
+            return dict(items=[dict(r) for r in rows[:50]], more=len(rows)>50)
