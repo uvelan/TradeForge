@@ -54,6 +54,8 @@ def signal(data, request):
 
 
 def calculate(data, req):
+    check(data["basis"] != "INDEX" and data.get("provider") != "DUKASCOPY_MIRROR",
+          "Reference replay only. This source does not support paper fills.", 409)
     bars, scale = data["bars"], data["scale"]
     i = signal(data, req)
     result = dict(status="NO_SIGNAL", decision=i, quantity=0, net=None,

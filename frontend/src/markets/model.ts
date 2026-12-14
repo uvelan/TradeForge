@@ -15,6 +15,7 @@ export type Capture = {
 export type Bar = [number, number, number, number, number, number];
 export type Day = {
   id: string; day: string; venue: Venue; symbol: string; provider: string; basis: string;
+  source?: {ask_close_units?: number[]};
   scale: number; currency: string; missing: number; bars: Bar[]; start: number; through: number;
 };
 export type CatalogItem = Omit<Day,'bars'> & { count: number; cursor: number };

@@ -1,20 +1,23 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { useData } from '../useResearchData';
-import { root, stamp, useAction } from './model';
+import { price, root, stamp, useAction } from './model';
 import type { CatalogItem, Day, Scope } from './model';
 import { Studies } from './Studies';
 
 import { Chart } from './Chart';
 import { Assistant } from './Intelligence';
 
-function Session({ day }: { day: Day }) {
+export function Session({ day }: { day: Day }) {
   const [index, seek] = useState(0);
   const [playing, play] = useState(false);
   const [adjusted, replace] = useState<Day>();
   const {run, busy, error} = useAction();
   const [speed, setSpeed] = useState('500');
   const last = day.bars.length - 1;
+  const isIndex = day.basis === 'INDEX';
+  const bid = day.bars[index][4];
+  const ask = day.provider === 'DUKASCOPY_MIRROR' ? day.source?.ask_close_units?.[index] : undefined;
   useEffect(() => {
     if (!playing) return;
     if (index >= last || day.bars[index+1][0] !== day.bars[index][0] + 60000) {
@@ -36,10 +39,18 @@ function Session({ day }: { day: Day }) {
     return ()=>window.removeEventListener('keydown',key);
   },[index,last]);
   return <>
-    <div className="md-title"><h3>{day.symbol} · {day.day} · {day.currency}</h3>
+    <div className="md-title"><h3>{day.symbol} · {day.day} · {isIndex ? 'index points' : day.currency}</h3>
       <a download href={'/research/api/markets/history/' + day.id + '/candles.csv'}>Export M1 CSV</a>
     </div>
-    <p>{day.provider} · {day.basis} · {day.bars.length} bars · {day.missing} missing minutes through the source cutoff.
+    {isIndex && <p>Reference only · volume combines index constituents. Paper positions are disabled.</p>}
+    {ask != null && <div className="md-readout">
+      <strong>Last quote · {stamp(day.venue,day.bars[index][0])} UTC minute</strong>
+      <span>Bid {price(bid,day.scale)}</span><span>Ask {price(ask,day.scale)}</span>
+      <span>Spread {price(ask-bid,day.scale)}</span><span>{day.bars[index][5]} quotes</span>
+    </div>}
+    <p>{day.provider} · {day.basis} · {day.bars.length} bars · {ask != null
+      ? '13:00–14:00 UTC only. Chart uses bid prices. No receipt timestamps.'
+      : day.missing + ' missing minutes through the source cutoff.'}
       Amber lines mark gaps. Playback pauses at gaps.</p>
     {day.venue!=='FX'&&day.basis==='TRADE'&&<button disabled={busy} onClick={()=>run(async()=>{
       if(adjusted)replace(undefined);
@@ -62,8 +73,8 @@ function Session({ day }: { day: Day }) {
       <span>{index + 1} / {last + 1}</span>
     </div>
     <small>Source digest · {day.id}</small>
-    {!adjusted&&<>
-      <Studies day={day} index={index} pause={() => play(false)} jump={jump} />
+    {!adjusted&&!isIndex&&<>
+      {ask == null && <Studies day={day} index={index} pause={() => play(false)} jump={jump} />}
       <Assistant day={day} index={index} pause={()=>play(false)}/>
     </>}
   </>;

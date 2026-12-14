@@ -3,6 +3,7 @@ import { api } from '../api';
 import { useData } from '../useResearchData';
 import { root, price, scale, stamp, useAction } from './model';
 import type { Venue, Quote, Capture, Provider, Scope } from './model';
+import { PublicArchives } from './PublicArchives';
 import { History } from './History';
 import { Tickets } from './Tickets';
 import { LiveChart } from './Chart';
@@ -19,7 +20,7 @@ const watchKey = (venue: Venue) => mode ? 'markets.preview.' + mode + '.' + venu
 const lists = {
   BSE: mode === 'synthetic' ? ['SIM-DELTA','SIM-ECHO','SIM-FOXTROT'] : ['RELIANCE','TCS','INFY'],
   NSE: mode === 'synthetic' ? ['SIM-ALPHA','SIM-BETA','SIM-GAMMA'] : ['RELIANCE','HDFCBANK','INFY'],
-  FX: ['EURUSD', 'GBPUSD'],
+  FX: mode === 'public' ? ['EURUSD', 'GBPUSD', 'USDJPY'] : ['EURUSD', 'GBPUSD'],
 };
 function watch(venue: Venue): string[] {
   try {
@@ -80,7 +81,9 @@ function Recording({ id, refresh, scope }: { id: string; refresh: () => void; sc
 }
 
 function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
-  const pages=offlinePreview
+  const pages=mode==='public'
+    ? ['Public archives','Replay',...(venue==='FX' ? [] : ['Screener','Portfolio']),'Research','Feed']
+    : offlinePreview
     ? (venue==='FX'?['Replay','Research','Feed']:['Replay','Screener','Portfolio','Research','Feed'])
     : venue==='FX'?['Feed','Replay','Research','Broker']:['Feed','Replay','Screener','Portfolio','Research','Broker','Settings'];
   const [tab,switchTab]=useState(()=>{const last=localStorage.getItem('tf.desk.'+venue);return last&&pages.includes(last)?last:pages[0];});
@@ -131,7 +134,8 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
         }} onClick={()=>navigate(name)}>{name}</button>)}
       <button aria-pressed={compact} onClick={()=>{localStorage.setItem('tf.desk.compact',compact?'0':'1');toggle(!compact);}}>Compact</button>
     </nav>
-    <div className="mx-strip">{symbols.map(s=><button key={s} aria-pressed={s===symbol} onClick={()=>select(s)}>{s}</button>)}</div>
+    {tab!=='Public archives'&&<div className="mx-strip">{symbols.map(s=><button key={s} aria-pressed={s===symbol} onClick={()=>select(s)}>{s}</button>)}</div>}
+    {tab==='Public archives'&&<PublicArchives venue={venue}/>}
     {prefs?.error&&<p role="alert">{prefs.error}</p>}
     {tab==='Feed'&&<section>
       <div className="md-title"><h3>{venue !== 'FX' ? venue+' cash equities · IST' : 'Forex practice · UTC'}</h3>
@@ -202,9 +206,10 @@ export default function MarketDesk() {
       </div>
     </div>
     {offlinePreview&&<p>{mode==='synthetic' ? 'Synthetic data · 10–14 November 2025. Choose 13 November for a holdout.'
-      : mode==='csv'||venue==='BSE' ? 'Import a local M1 CSV for the selected venue, stock or currency pair and date.'
-      : venue==='FX' ? 'HistData · 14–16 November 2017 UTC · bid candles only, volume unavailable. Optional Dukascopy hour · 13 November 2025 at 13:00 UTC.'
-      : 'Community NSE archive · 1–5 February 2021 · IST. Minute labels assumed to mark the end of each bar. Select a saved session or choose 4 February for a portfolio holdout.'}</p>}
+      : mode==='csv' ? 'Import a local M1 CSV for the selected venue, stock or currency pair and date.'
+      : venue==='BSE' ? 'SENSEX is available for index replay. Import a separate BSE cash stock CSV in Replay.'
+      : venue==='FX' ? 'HistData bid candles and archived bid/ask quotes · 14–16 November 2017 UTC. Additional Dukascopy hours appear when available.'
+      : 'NIFTY 50 index and community NSE stock history. Stocks · 1–5 February 2021 · IST. Minute labels assumed to mark the end of each bar. Select a saved session or choose 4 February for a portfolio holdout.'}</p>}
     {capabilities?.data ? <Desk key={venue} venue={venue} provider={capabilities.data[venue]} /> :
       <p>{capabilities?.error || 'Reading local configuration…'}</p>}
   </div>;

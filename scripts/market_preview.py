@@ -129,6 +129,7 @@ def application(mode):
             "object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
         return response
 
+    @app.get("/research/api/markets/public-sources")
     @app.get("/preview/info")
     def info():
         return json.loads((PROFILE / "build.json").read_text(encoding="utf-8"))

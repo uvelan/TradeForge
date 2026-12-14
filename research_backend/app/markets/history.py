@@ -122,9 +122,17 @@ def export(key):
     entry = read(key)
     out = io.StringIO()
     writer = csv.writer(out)
+    mirror = entry["provider"] == "DUKASCOPY_MIRROR"
     column = "observations" if entry["basis"].startswith("SAMPLED") else "volume"
-    writer.writerow(["time", "open", "high", "low", "close", column])
-    for ms, *values, volume in entry["bars"]:
+    if entry["basis"] == "INDEX":
+        column = "constituent_volume"
+    if mirror:
+        writer.writerow(["time", "bid_open", "bid_high", "bid_low", "bid_close", "ask_close", "quote_count"])
+    else:
+        writer.writerow(["time", "open", "high", "low", "close", column])
+    for index, (ms, *values, volume) in enumerate(entry["bars"]):
+        if mirror:
+            values.append(entry["source"]["ask_close_units"][index])
         writer.writerow([datetime.fromtimestamp(ms // 1000, UTC).isoformat(),
                          *(f"{x / entry['scale']:.{len(str(entry['scale'])) - 1}f}" for x in values), volume])
     return out.getvalue()

@@ -49,6 +49,7 @@ FX_REPOSITORY = "riknv/fx-m1-data"
 FX_REVISION = "ed332008dbdd9a853229ed57e9e4f062ff48bd93"
 FX_PINS = {
     "EURUSD": "21629659cc4ec5773e893789078e008fe781e836",
+    "USDJPY": "f2b1042423ba7732c955089ef5000cc4945ef593",
     "GBPUSD": "151bea2353e988f6f853c1ff229b59b3d1d084b4",
 }
 
@@ -94,7 +95,7 @@ def equity(client, day, symbol, expected):
     cutoff = int(end.timestamp()*1000)
     bars = history.normalize(spec,candles,cutoff)
     saved = history.publish(spec,"PUBLIC_NSE_COMMUNITY","TRADE",receipt,bars,cutoff)
-    return dict(venue="NSE",symbol=symbol,day=spec.day,id=saved["id"],bars=len(bars),**receipt)
+    return dict(venue="NSE",provider=saved["provider"],basis=saved["basis"],symbol=symbol,day=spec.day,id=saved["id"],bars=len(bars),**receipt)
 
 
 def forex(client, symbol, expected):
@@ -125,11 +126,123 @@ def forex(client, symbol, expected):
         if any(b[5] for b in bars):
             raise ValueError("Unexpected HistData volume field")
         saved = history.publish(spec, "HISTDATA_COMMUNITY", "BID", receipt, bars, cutoff)
-        yield dict(venue="FX", symbol=symbol, day=day, id=saved["id"], bars=len(bars),
+        yield dict(venue="FX", provider=saved["provider"], symbol=symbol, day=day, id=saved["id"], bars=len(bars),
                    missing=saved["missing"], **receipt)
 
 
+# The provider's index volume aggregates constituents. It is never stock turnover.
+INDEX_ARCHIVES = {
+    "NIFTY50": ("NSE", "technovusin/nifty50-historical-data",
+                "9160009089741cb12427bcdf53f05b2d27292f4f", "2f7d47e68f085caae4b68a84bac8a5ece143a43b"),
+    "SENSEX": ("BSE", "technovusin/sensex-historical-data",
+               "8c47076dc8cff8db947f9a61243f036edf7e79ef", "1682a5f883056d089941c1b41f613f499d75b492"),
+}
+INDEX_DAYS = tuple(f"2026-12-{d:02}" for d in (1, 2, 3, 4, 7, 8, 9, 10, 11, 14))
+MIRROR = "dcor1/dukascopy-data"
+MIRROR_REVISION = "1dc09b1b7d97a4b2650cd2fd779b87793ae68c40"
+QUOTE_PINS = {
+    "GBPUSD": {
+        14: "d44e6e6b34d46a5e391b93885c4b1b4acfcb2e68",
+        15: "7124bd749f6fbb629dd6218a44ae715810eedb12",
+        16: "65b1f2ee5d6b4cf47c496ec4fc6b60dfb8fe74be",
+    },
+    "USDJPY": {
+        14: "a010dfa985c37b7867fa28ec934ab417925a41b2",
+        15: "32a8d1565276fb646c833f895dc9be9d6720e026",
+        16: "ad7e23a51b6b9ce167ee29988c89d079869485b4",
+    },
+}
+
+
+def index_history(client, symbol):
+    venue, repo, revision, pin = INDEX_ARCHIVES[symbol]
+    path = f"1min/2026/{symbol}_1min_2026-12.csv"
+    raw, receipt = download(client, repo, revision, path, pin, 512*1024)
+    receipt.update(time_basis="IST minute opens checked against Unix seconds",
+                   volume="Aggregate constituent volume", basis="INDEX",
+                   attribution="Copyright (c) 2026 Technovus Solutions")
+    reader = csv.reader(io.StringIO(raw.decode("utf-8-sig")), strict=True)
+    if next(reader, []) != ["Epoch", "Timestamp", "Open", "High", "Low", "Close", "Volume"]:
+        raise ValueError(f"Unexpected {symbol} archive columns")
+    groups = {day: [] for day in INDEX_DAYS}
+    for epoch, stamp, *values in reader:
+        local = datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%S").replace(tzinfo=IST)
+        day = local.date().isoformat()
+        if day not in groups or int(epoch) != int(local.timestamp()):
+            raise ValueError(f"Unexpected {symbol} session or timestamp")
+        groups[day].append([local.isoformat(), *values])
+    for day, rows in groups.items():
+        spec = Session(venue=venue, symbol=symbol, day=day)
+        start, end = spec.bounds
+        cutoff = int(end.timestamp()*1000)
+        bars = history.normalize(spec, rows, cutoff)
+        if len(bars) != (end-start)//timedelta(minutes=1):
+            raise ValueError(f"Incomplete {symbol} session on {day}")
+        saved = history.publish(spec, "TECHNOVUS", "INDEX", receipt, bars, cutoff)
+        yield dict(venue=venue, provider=saved["provider"], symbol=symbol, day=day, id=saved["id"], bars=len(bars), **receipt)
+
+
+def mirrored_hour(client, symbol, day, pin, baseline_id):
+    from research_backend.app.storage import canonical_ticks, decode_bi5, fold_ticks
+
+    spec = Session(venue="FX", symbol=symbol, day=day)
+    start = spec.bounds[0].replace(hour=13)
+    # The mirror copies the zero-based Dukascopy month directly into its filename.
+    name = f"{start.year}{start.month-1:02}{start.day:02}_{start.hour:02}h_ticks.bi5"
+    path = f"data/{symbol}/{symbol}_{name}"
+    raw, receipt = download(client, MIRROR, MIRROR_REVISION, path, pin, 512*1024)
+    ticks = list(canonical_ticks(decode_bi5(bytes(raw), symbol, start, start.hour), scale=spec.scale))
+    candles = fold_ticks(ticks, 1)
+    first = int(start.timestamp())*1000
+    cutoff = first + 3600000
+    rows = [[datetime.fromtimestamp(c["time"], UTC).isoformat(),
+             c["open"], c["high"], c["low"], c["close"], c["volume"]] for c in candles]
+    bars = history.normalize(spec, rows, cutoff)
+    if len(bars) != 60 or bars[0][0] != first:
+        raise ValueError(f"Incomplete {symbol} hour on {day}")
+
+    # Cross-check the archive clock independently. Do not fill gaps across providers.
+    reference = history.read(baseline_id)
+    if (reference["symbol"], reference["day"], reference["basis"], reference["scale"]) != (
+            symbol, day, "BID", spec.scale):
+        raise ValueError("Incompatible reference prices")
+    closes = {b[0]: b[4] for b in reference["bars"]}
+    delta = [abs(b[4]-closes[b[0]]) for b in bars if b[0] in closes]
+    if len(delta) != 60 or max(delta) > 10:
+        raise ValueError(f"Unverified mirror clock or prices for {symbol} on {day}")
+    # Keep only the final simultaneous quote at each minute close for display.
+    # A difference between independent candle highs would not represent a spread.
+    last_ask = {}
+    for tick in ticks:
+        last_ask[tick["time_ms"]//60000 * 60000] = tick["ask_units"]
+    receipt.update(time_basis="UTC quote time, zero-based source month", hour_utc=start.hour,
+                   volume="Quote count", basis="BID", ticks=len(ticks), compared_bars=len(delta),
+                   max_bid_difference_points=max(delta), compared_with=baseline_id)
+    source = dict(receipt, ask_close_units=[last_ask[b[0]] for b in bars])
+    saved = history.publish(spec, "DUKASCOPY_MIRROR", "BID", source, bars, cutoff)
+    return dict(venue="FX", provider=saved["provider"], symbol=symbol, day=day, id=saved["id"], bars=len(bars), **receipt)
+
+
+def extra_archives(client, records, unavailable):
+    # Keep network outages separate from integrity failures, which must stop preparation.
+    for symbol, (venue, repo, _, _) in INDEX_ARCHIVES.items():
+        try:
+            records.extend(index_history(client, symbol))
+        except httpx.HTTPError:
+            unavailable.append(dict(provider=repo, venue=venue, symbol=symbol, reason="Index archive unavailable"))
+    baseline = {(r["symbol"], r["day"]): r["id"] for r in records if r["venue"] == "FX"}
+    for symbol, pins in QUOTE_PINS.items():
+        for d, pin in pins.items():
+            day = f"2017-11-{d}"
+            try:
+                records.append(mirrored_hour(client, symbol, day, pin, baseline[symbol, day]))
+            except httpx.HTTPError:
+                unavailable.append(dict(provider=MIRROR, venue="FX", symbol=symbol, day=day,
+                                        hour_utc=13, reason="Quote archive unavailable"))
+
+
 def load_public():
+    unavailable = []
     with httpx.Client(timeout=15,follow_redirects=False,trust_env=False) as client:
         try:
             records = [equity(client,day,symbol,pin) for day,pins in PINS.items()
@@ -139,19 +252,20 @@ def load_public():
 
         for symbol, pin in FX_PINS.items():
             records.extend(forex(client, symbol, pin))
+        extra_archives(client, records, unavailable)
 
     # The preview remains usable if the additional tick archive is unavailable.
     from research_backend.app.dukascopy_source import Hour, fetch_hour
-    unavailable=[]
     for symbol in ("EURUSD","GBPUSD"):
         date = "2025-11-13"
         try:
             result = fetch_hour(Hour(symbol=symbol,day=date,hour=13))
             saved = history.bridge(Session(venue="FX",symbol=symbol,day=date),"DUKASCOPY")
             records.append(dict(venue="FX",symbol=symbol,day=date,id=saved["id"],
+                                provider=saved["provider"],basis=saved["basis"],hour_utc=13,
                                 bars=len(saved["bars"]),ticks=result["quality"]["valid_ticks"],
                                 url=result["source_url"],sha256=result["source"]["sha256"]))
         except HTTPException as error:
-            unavailable.append(dict(provider="DUKASCOPY", symbol=symbol, day=date,
+            unavailable.append(dict(provider="DUKASCOPY", venue="FX", symbol=symbol, day=date,
                                     hour_utc=13, reason=str(error.detail)))
     return records, unavailable

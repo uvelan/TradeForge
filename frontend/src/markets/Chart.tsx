@@ -161,7 +161,7 @@ export function Chart({ day,index }: { day: Day; index: number }) {
       })}
     </div>
     <small>{draft?'Select a later endpoint. ':''}Blue EMA20 · gold weighted typical price · profile bins use bar closes.
-      {day.basis!=='TRADE'?' Volume may represent observations or tick activity.':''} Last interval can be partial.</small>
+      {day.basis==='INDEX'?' Volume combines constituent stocks.':day.basis!=='TRADE'?' Volume may represent observations or tick activity.':''} Last interval can be partial.</small>
   </div>;
 }
 
