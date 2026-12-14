@@ -160,7 +160,7 @@ def execute(key, cmd, *, worker=False):
             return old
         row, state, manifest, _, versions = read(conn, key)
         allowed = {
-            "PAUSED": {"ORDER", "CANCEL", "EXIT", "RUN", "ADVANCE", "HALT"},
+            "PAUSED": {"ORDER", "CANCEL", "EXIT", "TIGHTEN", "RUN", "ADVANCE", "HALT"},
             "RUNNING": {"PAUSE", "HALT"},
             "LIQUIDATING": set(),
         }

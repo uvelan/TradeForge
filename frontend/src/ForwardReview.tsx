@@ -1,3 +1,4 @@
+import { ExecutionStudy } from './ExecutionStudy';
 import { Curve } from './ForwardCurve';
 import { useState } from 'react';
 import { api } from './api';
@@ -240,6 +241,7 @@ function TradeDetail({
           <span>{usd(f.fee)} fee</span>
         </div>
       ))}
+      <ExecutionStudy run={t.run} seq={t.seq} chain={session.receipt.chain} />
       {history.length > 0 && (
         <details>
           <summary>Review history · {history.length}</summary>

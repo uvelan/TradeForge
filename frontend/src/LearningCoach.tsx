@@ -1,3 +1,4 @@
+import { ChartPractice } from './RecordingReview';
 import { useEffect, useRef, useState } from 'react';
 import { api } from './api';
 import { Card, Notice, SectionTitle } from './components';
@@ -345,6 +346,7 @@ function CourseView({ saved, openJournal }: Props) {
 
 export default function LearningCoach(props: Props) {
   const [open, toggle] = useState(false);
+  const [chart, practice] = useState(false);
   return (
     <Card>
       <div className="learning-coach">
@@ -357,6 +359,10 @@ export default function LearningCoach(props: Props) {
         >
           {open ? 'Close coach' : 'Open coach'}
         </button>
+        <button className="btn btn-secondary" aria-expanded={chart} onClick={() => practice(!chart)}>
+          {chart ? 'Close recorded drill' : 'Recorded chart drill'}
+        </button>
+        {chart && <ChartPractice {...props} />}
         {open && <CourseView {...props} />}
       </div>
     </Card>

@@ -345,8 +345,8 @@ def command(key, cmd):
         row, spec, s = read(conn, key)
         stamp = now()
         allowed = {
-            "RUNNING": {"PAUSE", "ORDER", "CANCEL", "HALT", "EXIT"},
-            "PAUSED": {"RUN", "HALT", "EXIT"},
+            "RUNNING": {"PAUSE", "ORDER", "CANCEL", "HALT", "EXIT", "TIGHTEN"},
+            "PAUSED": {"RUN", "HALT", "EXIT", "TIGHTEN"},
         }
         if (
             cmd.action not in allowed.get(s["status"], set())
@@ -355,7 +355,7 @@ def command(key, cmd):
             raise ValueError("Action unavailable")
         if cmd.action != "HALT" and cmd.revision != s["operator"]:
             raise ValueError("Another operator action committed. Refresh first")
-        if cmd.action in ("ORDER", "RUN"):
+        if cmd.action in ("ORDER", "RUN", "TIGHTEN"):
             tradable(row, spec, s, source(conn, row["recording"]), stamp)
         action = {"kind": "CONTROL", "stamp": stamp, "command": cmd.model_dump()}
         events = transition(key, spec, s, action, [])

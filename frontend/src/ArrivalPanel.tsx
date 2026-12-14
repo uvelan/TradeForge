@@ -108,8 +108,9 @@ export function ArrivalPanel({datasets}:{datasets:Dataset[]}) {
     }};
   }
 
-  async function examine(evaluate:boolean) {
+  async function examine(evaluate:boolean,exact=false) {
     const selected = selection.current;
+    setAnalysis(undefined);
     const first = await resolveFeed(primary,delay);
     const second = secondary ? await resolveFeed(secondary,secondDelay):undefined;
     const asOf = cutoff!=='' ? Number(cutoff) : !second ? first.cutoff :
@@ -121,7 +122,7 @@ export function ArrivalPanel({datasets}:{datasets:Dataset[]}) {
     if (!evaluate) return;
     let result:unknown;
     if (second && mode!=='LEGACY_RESEARCH') {
-      result=await api.post('/indicators/smt/strict',{...pair,availability_mode:mode});
+      result=exact?await api.post(endpoint+'/exact-pair',pair):await api.post('/indicators/smt/strict',{...pair,availability_mode:mode});
     } else {
       const {start,end,...feed}=first.feed;
       result=await api.post('/indicators/evaluate',{
@@ -226,6 +227,8 @@ export function ArrivalPanel({datasets}:{datasets:Dataset[]}) {
           onClick={()=>void run(()=>examine(false))}>Assess data readiness</button>
         <button type="button" className="small-tool" disabled={busy || !primary || !validDelay}
           onClick={()=>void run(()=>examine(true))}>Evaluate frozen evidence</button>
+        {mode==='STRICT_RECORDED'&&primary&&secondary&&<button type="button" className="small-tool" disabled={busy} onClick={()=>void run(()=>examine(true,true))}>Scan exact-bar SMT</button>}
+        {analysis!==null&&typeof analysis==='object'&&'eligible' in analysis&&Array.isArray(analysis.eligible)&&<p>Exact-bar SMT · {analysis.eligible.length} currently eligible · strict recorded evidence</p>}
         {assessment && [assessment.primary,assessment.comparison].filter(Boolean).map(item=>item && <div key={item.symbol}>
           <p><strong>{item.symbol} · {item.status}</strong></p>
           {Object.entries(item.modes).map(([key,result])=><small key={key}>{key} · {result.eligible_candles} eligible candles · {

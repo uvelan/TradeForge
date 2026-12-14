@@ -1,3 +1,4 @@
+import {PlanAssessment} from './PlanAssessment';
 import {smtTime,smtInstant} from './smtClock';
 import {Input, SearchInput, SelectControl, Textarea} from './FormControls';
 import { MatchText } from './SearchableDropdowns';
@@ -1469,6 +1470,7 @@ function Planner({refresh,incoming,onConsume,onReview,initialLocation,onLesson,o
     <div className="form-subtitle">Levels and risk</div><div className="form-grid three"><TextField label="Entry" value={plan.entry} onChange={v=>modify('entry',v)}/><TextField label="Stop" value={plan.stop} onChange={v=>modify('stop',v)}/><TextField label="Target" value={plan.target} onChange={v=>modify('target',v)}/></div>
     <div className="form-grid three"><TextField label="Equity USD" value={plan.equity_usd} onChange={v=>modify('equity_usd',v)}/><TextField label="Risk % (max 2)" value={plan.risk_percent} onChange={v=>modify('risk_percent',v)}/><TextField label="Pip value / lot USD" value={plan.pip_value_per_lot_usd} onChange={v=>modify('pip_value_per_lot_usd',v)}/></div>
     <Notice>The pip value and proposed lot step are illustrative; verify broker contract specifications before any real order.</Notice>
+    <PlanAssessment key={JSON.stringify(plan)} plan={plan}/>
     {risk&&<div className="risk-preview"><div><span>Planned maximum loss</span><strong>${risk.maximum_planned_loss_usd}</strong></div><div><span>Illustrative size</span><strong>{risk.illustrative_lots} lots</strong></div><div><span>Reward/risk</span><strong>1 : {risk.reward_risk}</strong></div></div>}
     </section>
     {error&&<Notice tone="red">{error}</Notice>}

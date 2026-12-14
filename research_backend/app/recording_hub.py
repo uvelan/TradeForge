@@ -44,7 +44,7 @@ def sessions(before: int | None = Query(None, ge=1, le=2**63 - 1), archived: boo
 @router.get("/sessions/{key}/frame")
 def frame(
     key: str,
-    timeframe: Literal["M1", "M5", "M15", "M30", "H1", "H4"] = "M1",
+    timeframe: Literal["M1", "M2", "M3", "M5", "M10", "M15", "M30", "H1", "H4"] = "M1",
     side: Literal["bid", "ask"] = "bid",
     position: int | None = Query(None, ge=0, le=2_000_000),
     decision_id: str | None = Query(None, pattern="^[a-f0-9]{64}$"),

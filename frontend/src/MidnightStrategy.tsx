@@ -1,3 +1,4 @@
+import {MidnightBatch} from './MidnightBatch';
 import {Input, SelectControl} from './FormControls';
 import {useEffect,useRef,useState} from 'react';
 import {api} from './api';
@@ -262,6 +263,7 @@ export function MidnightStrategyEvaluation({record,onPlan}:{record:RecordVersion
       <label>New York session<Input type="date" min="2025-12-01" max={nyToday()} value={live?nyToday():day} onChange={e=>{setLive(false);setDay(e.target.value);}}/></label>
       <button className="btn btn-primary" disabled={busy||!day||live} onClick={()=>void evaluate()}>Run saved strategy</button>
       <button className="btn" onClick={()=>live?setLive(false):startLive()}>{live?'Stop live MT5':'Start live MT5'}</button></div>
+    {!live&&<MidnightBatch key={path+record.version} strategy={record.strategy_id} version={record.version} initial={day} open={id=>{refresh(n=>n+1);void evaluate(id)}}/>}
     {live&&<LiveMidnight key={pair} strategyId={record.strategy_id} version={record.version} symbol={pair}/>}
     {error&&<Notice tone="red">{error}</Notice>}{busy&&<p role="status">Loading strategy run…</p>}
     <section aria-label="Saved run history">

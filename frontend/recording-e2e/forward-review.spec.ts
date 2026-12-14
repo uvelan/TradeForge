@@ -79,6 +79,12 @@ test('forward review retains verified fills, corrections and the exported ledger
     await expect(panel.locator('.pf-entry').first()).toContainText('OPERATOR');
     await panel.locator('.fr-row').click();
     await expect(panel.locator('.fr-detail')).toContainText('-$10.00 net');
+    await panel.getByText('Stress test this exit', { exact: true }).click();
+    await click('Run exit study');
+    await expect(panel).toContainText('difference $0.00');
+    await panel.getByLabel('Exit units per tick').fill('10000');
+    await click('Run exit study');
+    await expect(panel).toContainText('UNPRICED · 40000 units remaining');
     await panel.getByLabel('Process review').selectOption('DEVIATION');
     const lesson = panel.getByLabel('Lesson for the next session');
     await lesson.fill('Observe spread before entry');

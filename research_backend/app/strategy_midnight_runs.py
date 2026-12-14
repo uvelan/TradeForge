@@ -123,6 +123,10 @@ def live_run(strategy_id: str, symbol: Literal["AUDUSD", "GBPUSD"], version: int
 def create_run(strategy_id: str, body: SessionInput):
     if body.day == datetime.now(NY).date():
         return observe_live(ready_version(strategy_id, body.version), body.symbol)
+    return historical_run(strategy_id, body)
+
+
+def historical_run(strategy_id: str, body: SessionInput):
     if body.day not in SPLITS:
         raise HTTPException(422, "Choose a scheduled research date or today's New York session")
     version = ready_version(strategy_id, body.version)

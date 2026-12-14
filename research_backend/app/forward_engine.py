@@ -192,6 +192,10 @@ class Desk(Engine):
             self.control(cmd)
         else:
             self.control(cmd)
+            if cmd.action == "TIGHTEN":
+                for p in s["positions"].values():
+                    if p["order_id"] == cmd.order_id:
+                        p["protection"]["after"] = stamp
             if cmd.action == "EXIT":
                 for p in s["positions"].values():
                     if p["order_id"] == cmd.order_id:

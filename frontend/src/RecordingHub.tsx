@@ -1,3 +1,4 @@
+import {RecordingQuality} from './RecordingReview';
 import { useEffect, useRef, useState } from 'react';
 import { api } from './api';
 import { Badge, Card, Notice, SectionTitle } from './components';
@@ -262,7 +263,7 @@ function Playback({ id, refresh, open, pin }: {
               setFrame(e.target.value);
             }}
           >
-            {['M1', 'M5', 'M15', 'M30', 'H1', 'H4'].map((v) => (
+            {['M1', 'M2', 'M3', 'M5', 'M10', 'M15', 'M30', 'H1', 'H4'].map((v) => (
               <option key={v}>{v}</option>
             ))}
           </SelectControl>
@@ -508,6 +509,7 @@ export function RecordingHub({
   const [decision, replay] = useState<DecisionPin>();
   const [watching, showWatch] = useState(false);
   const [pin, setPin] = useState<RecordingAlert>();
+  const [quality, inspect] = useState(false);
   const [operations, showOperations] = useState(false);
   const [settings, showSettings] = useState(false);
   const [archived, setArchived] = useState(false);
@@ -644,10 +646,12 @@ export function RecordingHub({
           <button className="small-tool" aria-expanded={settings} onClick={() => showSettings(!settings)}>
             Schedule & retention
           </button>
+          {session && <button className="small-tool" aria-expanded={quality} onClick={()=>inspect(!quality)}>Tick quality</button>}
           <button className="small-tool" aria-expanded={operations} onClick={() => showOperations(!operations)}>
             Operations
           </button>
         </div>
+        {quality && session && <RecordingQuality key={session.id} session={session.id}/>}
         {operations && <Operations />}
         {settings && <RecordingSchedule />}
         {unavailable && <Notice>Session list unavailable. Reconnecting…</Notice>}

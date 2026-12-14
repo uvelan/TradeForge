@@ -1,4 +1,4 @@
-import {useData} from './useResearchData';
+import { useData } from './useResearchData';
 import { useRef, useState } from 'react';
 import { api } from './api';
 import { Card, Notice, SectionTitle } from './components';
@@ -11,7 +11,13 @@ const stamp = (t: number) => new Date(t).toISOString().slice(0, -1);
 export const utc = (t: number) => stamp(t).replace('T', ' ') + ' UTC';
 const id = () => crypto.randomUUID();
 type Source = { symbol: string; first_ms: number; last_ms: number };
-export type Version = { name: string; version_id: string; version: number; status: string; schema_version: number };
+export type Version = {
+  name: string;
+  version_id: string;
+  version: number;
+  status: string;
+  schema_version: number;
+};
 type Session = { cursor: number; id: string; name: string; status: string; created_at: string };
 type Quote = { ms: number; bid: number; ask: number };
 type Sizing = {
@@ -23,7 +29,14 @@ type Sizing = {
   pip_value_cents: number;
   margin: number;
 };
-type Position = Sizing & { symbol: string; order_id: string; sign: number; net: number; exit: number | null };
+type Position = Sizing & {
+  protection?: { stop: number; target: number };
+  symbol: string;
+  order_id: string;
+  sign: number;
+  net: number;
+  exit: number | null;
+};
 type Pending = {
   symbol: string;
   order_id: string;
@@ -228,8 +241,8 @@ function Create({ open }: { open: (key: string) => void }) {
       </div>
       <h3>Risk and costs</h3>
       <p>
-        Illustrative settings. One point is 0.00001 USD per base unit. Ten points equal one pip. Prices include
-        the observed spread.
+        Illustrative settings. One point is 0.00001 USD per base unit. Ten points equal one pip. Prices
+        include the observed spread.
       </p>
       <div className="pf-grid">{fields(riskLabels, risk, (k, v) => setRisk({ ...risk, [k]: v }))}</div>
       <h3>Automatic entries · optional</h3>
@@ -286,7 +299,15 @@ const orderLabels = {
   partial_bps: 'Reduce by %',
   time_seconds: 'Time exit (s)',
 };
-export function Ticket({ url, snap, act }: { url: string; snap: {revision:number;state:Pick<Snapshot["state"],"quotes">}; act: Action }) {
+export function Ticket({
+  url,
+  snap,
+  act,
+}: {
+  url: string;
+  snap: { revision: number; state: Pick<Snapshot['state'], 'quotes'> };
+  act: Action;
+}) {
   const symbols = Object.keys(snap.state.quotes);
   const [symbol, pick] = useState(symbols[0]);
   const [side, direction] = useState('BUY');
@@ -452,6 +473,50 @@ function Ledger({ url, revision }: { url: string; revision: number }) {
   );
 }
 
+function ProtectionEditor({ p, act }: { p: Position; act: Action }) {
+  const [stop, setStop] = useState(price(p.stop)),
+    [target, setTarget] = useState(price(p.target));
+  const [error, fail] = useState('');
+  function submit() {
+    try {
+      const protection = { stop: units(stop, 100000), target: units(target, 100000) };
+      fail('');
+      void act('TIGHTEN', { order_id: p.order_id, protection });
+    } catch (e) {
+      fail((e as Error).message);
+    }
+  }
+  if (p.protection)
+    return (
+      <p>
+        Pending protection · stop {price(p.protection.stop)} · target {price(p.protection.target)}
+      </p>
+    );
+  return (
+    <details>
+      <summary>Tighten protection</summary>
+      <p>
+        Move the stop or target closer without crossing the current exit price. Changes apply on the next
+        eligible quote.
+      </p>
+      <div className="pf-grid">
+        <label>
+          New stop price
+          <input value={stop} inputMode="decimal" onChange={(e) => setStop(e.target.value)} />
+        </label>
+        <label>
+          New target price
+          <input value={target} inputMode="decimal" onChange={(e) => setTarget(e.target.value)} />
+        </label>
+      </div>
+      <button type="button" className="small-tool" onClick={submit}>
+        Request tighter levels
+      </button>
+      {error && <Notice tone="red">{error}</Notice>}
+    </details>
+  );
+}
+
 export function Holding({ p, act, paused }: { p: Position; act: Action; paused: boolean }) {
   const [qty, set] = useState('1000');
   return (
@@ -462,6 +527,7 @@ export function Holding({ p, act, paused }: { p: Position; act: Action; paused: 
       <p>
         Entry {price(p.entry)} · Stop {price(p.stop)} · Target {price(p.target)} · Net booked {usd(p.net)}
       </p>
+      {paused && !p.exit && <ProtectionEditor key={p.stop + ':' + p.target} p={p} act={act} />}
       {p.exit ? (
         <span>Exit requested · {p.exit} units</span>
       ) : (
@@ -665,8 +731,8 @@ export function PaperPortfolio() {
           }
         />
         <p>
-          Paper only · Verified BI5 replay · USD · EURUSD and GBPUSD. Gaps and costs can increase losses beyond
-          the planned stop.
+          Paper only · Verified BI5 replay · USD · EURUSD and GBPUSD. Gaps and costs can increase losses
+          beyond the planned stop.
         </p>
         {sessions?.error && <Notice tone="red">{sessions.error}</Notice>}
         {creating || (!active && sessions?.data && !before) ? (

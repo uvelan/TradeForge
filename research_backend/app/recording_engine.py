@@ -9,7 +9,7 @@ from fastapi import HTTPException
 from .tick_history import OVERLAP_MS
 
 MINUTE = 60_000
-FRAMES = {"M1": 1, "M5": 5, "M15": 15, "M30": 30, "H1": 60, "H4": 240}
+FRAMES = {"M1": 1, "M2": 2, "M3": 3, "M5": 5, "M10": 10, "M15": 15, "M30": 30, "H1": 60, "H4": 240}
 SIDES = ("bid", "ask")
 
 

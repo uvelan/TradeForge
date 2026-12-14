@@ -31,6 +31,8 @@ Open **Market Terminal → Paper trading → Forward review** to [compare reconc
 
 Open **Learning Journal → Open coach** or **Market Terminal → Paper trading → Broker simulation** for [offline practice and the combined verification guide](docs/PRACTICE_BUNDLE.md).
 
+See the [offline Forex guide](docs/FOREX_RELEASE.md) for draft assessment, recorded chart practice, exact-bar comparisons, batch research, paper exit studies and the optional single-process launcher.
+
 ## Verify
 
 For a clean checkout with dependencies installed, preview the [local verification runner](docs/LOCAL_VERIFICATION.md) with `python scripts/verify_changes.py --base <previously-tested-commit> --plan`. Remove `--plan` to run the selected checks. Use `--full` for the automated regression suite.
