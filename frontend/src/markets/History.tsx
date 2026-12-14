@@ -91,7 +91,7 @@ export function History({ scope, recording }: { scope: Scope; recording?: string
   const rows = catalog?.data ?? [];
   return <section>
     <h3>History and replay · {symbol}</h3>
-    <p>{venue !== 'FX' ? '09:15–15:30 IST · regular weekday cash session' : 'UTC calendar day · midpoint candles'}
+    <p>{venue !== 'FX' ? '09:15–15:30 IST · regular weekday cash session' : 'UTC calendar day · saved sessions show their price basis · CSV uses midpoints'}
       {' '}· completed minutes only. CSV columns in order are time,open,high,low,close,volume.
       Use ISO timestamps with offsets, sorted by minute. One instrument per file.</p>
     <fieldset disabled={busy}>

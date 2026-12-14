@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { useData } from '../useResearchData';
 import { root, price, scale, stamp, useAction } from './model';
-import type { Venue, Quote, Capture, Provider } from './model';
+import type { Venue, Quote, Capture, Provider, Scope } from './model';
 import { History } from './History';
 import { Tickets } from './Tickets';
 import { LiveChart } from './Chart';
