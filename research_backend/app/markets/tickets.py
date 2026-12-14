@@ -3,7 +3,6 @@
 import asyncio
 import json
 import re
-from datetime import datetime, time
 from decimal import Decimal
 from uuid import uuid4
 
@@ -12,8 +11,8 @@ from fastapi import HTTPException
 from pydantic import Field
 
 from .. import db
-from . import providers as feed
-from .contracts import IST, Input, Instrument, MarketSide, Selection, canonical, check, units
+from . import providers as feed, broker, calendar
+from .contracts import Input, Instrument, MarketSide, Selection, canonical, check, units
 
 
 class Ticket(Instrument):
@@ -37,21 +36,22 @@ def number(key):
 def enabled(venue):
     if not feed.configured(venue):
         return False
-    if venue == "NSE":
-        return feed.env("KITE_HANDOFF") == "REVIEW_ONLY" and number("KITE_MAX_INR") > 0
+    if venue != "FX":
+        return bool(feed.env("KITE_HANDOFF") == "REVIEW_ONLY" and number("KITE_MAX_INR")
+                    and broker.limit("GROSS_INR") and broker.limit("DAILY_LOSS_INR")
+                    and feed.env("KITE_USER_ID") and not broker.enabled())
     return (feed.env("OANDA_PRACTICE_ORDERS") == "MANUAL" and
             number("OANDA_MAX_UNITS") > 0 and number("OANDA_MAX_RISK_USD") > 0)
 
 
 def guard(req):
     check(enabled(req.venue), "Order preparation disabled in server settings", 403)
-    if req.venue == "NSE":
+    if req.venue != "FX":
         check(req.stop is None and req.target is None, "Kite limit handoff has no attached protection")
         check(units(req.price, 100) * req.quantity <= 100 * number("KITE_MAX_INR"),
               "Ticket exceeds the configured INR limit")
-        local = datetime.now(IST)
-        check(local.weekday() < 5 and time(9, 15) <= local.time() < time(15, 15),
-              "Outside the desk's regular NSE handoff window", 409)
+        calendar.window(req.venue)
+        check(not broker.locked(), "Broker desk locked",409)
     else:
         check(req.symbol in ("EURUSD", "GBPUSD"), "Practice orders support EURUSD and GBPUSD")
         check(req.quantity <= number("OANDA_MAX_UNITS"), "Practice quantity exceeds server limit")
@@ -65,8 +65,10 @@ def money(price, scale):
 async def validate(req, client):
     guard(req)
     tick = 1
-    if req.venue == "NSE":
-        _, tick = (await feed.instruments(client, [req.symbol]))[req.symbol]
+    if req.venue != "FX":
+        book = await broker.account(client)
+        broker.allow_entry(book, units(req.price,100)*req.quantity)
+        _, tick = (await feed.instruments(client, [req.symbol], req.venue))[req.symbol]
     else:
         account = (await feed.get(client, feed.account_path() + "/summary"))["account"]
         check(account["currency"] == "USD" and not account.get("mt4AccountID"),
@@ -105,7 +107,8 @@ def save_ticket(key, req, q, phrase):
 async def preview(req):
     async with feed.client(req.venue) as client:
         quote = await validate(req, client)
-    phrase = f"{'KITE' if req.venue == 'NSE' else 'DEMO'} {req.side} {req.quantity} {req.symbol}"
+    label = "DEMO" if req.venue == "FX" else "REAL KITE " + req.venue
+    phrase = f"{label} {req.side} {req.quantity} {req.symbol} {req.price}"
     return await asyncio.to_thread(save_ticket, uuid4().hex, req, quote, phrase)
 
 
@@ -124,6 +127,9 @@ def reserve(key, req, q, checked_after):
               and row["created"] <= stamp < row["expires"] and 0 <= stamp - q["observed"] <= 5000,
               "Ticket expired or quote changed. Prepare again.", 409)
         guard(req)
+        if req.venue != "FX":
+            check(not conn.execute("SELECT 1 FROM desk_policy WHERE key='broker_stop'").fetchone(),
+                  "Broker desk locked",409)
         check(not conn.execute("SELECT 1 FROM market_ticket_event WHERE ticket=?", (key,)).fetchone(),
               "Ticket already used. Check the broker before another request.", 409)
         if req.venue == "FX":
@@ -153,7 +159,7 @@ def record(key, phase, evidence):
 
 
 def basket(key, req):
-    return dict(exchange="NSE", tradingsymbol=req.symbol, transaction_type=req.side,
+    return dict(exchange=req.venue, tradingsymbol=req.symbol, transaction_type=req.side,
                 product="MIS", order_type="LIMIT", price=units(req.price, 100) / 100,
                 quantity=req.quantity, validity="DAY", variety="regular", tag=key[:20], readonly=True)
 
@@ -177,7 +183,7 @@ async def confirm(command):
     async with feed.client(req.venue) as client:
         quote = await validate(req, client)
         await asyncio.to_thread(reserve, key, req, quote, checked_after["n"])
-        if req.venue == "NSE":
+        if req.venue != "FX":
             result = await asyncio.to_thread(record, key, "PREPARED", {"tag": key[:20]})
             return dict(result, api_key=feed.env("KITE_API_KEY"), basket=[basket(key, req)])
         # Exactly one dispatch attempt. A network ambiguity blocks further demo dispatches.
@@ -229,7 +235,7 @@ async def reconcile(key):
         matches = [o for o in orders if o.get("tag") == key[:20]]
         check(len(matches) == 1, "No unique match in today's Kite order book. Check Kite directly.", 409)
         order = matches[0]
-        check(order["exchange"] == "NSE" and order["tradingsymbol"] == req.symbol
+        check(order["exchange"] == req.venue and order["tradingsymbol"] == req.symbol
               and order["transaction_type"] == req.side and order["quantity"] == req.quantity
               and order["product"] == "MIS" and order["order_type"] == "LIMIT"
               and units(order["price"], 100) == units(req.price, 100), "Kite ticket mismatch", 409)

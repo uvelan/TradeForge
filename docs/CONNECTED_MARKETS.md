@@ -1,60 +1,94 @@
 # Connected markets
 
-This is an unverified implementation branch. Keep broker dispatch and real order handoff disabled until each workflow has been reviewed. No credential, account, or subscription is bundled.
+**Implementation pending verification.** Use an isolated practice profile. Leave broker permissions unset. Live order operations can affect a real account. No broker connection, dispatch, model invocation, runtime test or load run is part of this implementation handoff.
 
-Open **Market Terminal → Connected markets**. Choose **India · NSE** or **Forex · Practice**. The profile shares the research database and learning journal with the rest of TradeForge. Market prices, recordings, paper studies and broker receipts use separate tables. This preserves the existing MT5 archive and USD portfolio contracts. The connected desk does not submit trades from a chart, a saved strategy, an alert, a schedule or a paper account.
+Open **Market Terminal → Connected markets**. Choose India NSE, India BSE or Forex Practice. Drag workspace tabs to reorder them. Compact mode, tab order, selected view and watchlists persist in the browser. The India workspace has Feed, Replay, Screener, Portfolio, Research, Broker and Settings. FX uses Feed, Replay, Research and Broker. F&O and real-money Forex execution are outside this release.
 
-## First use without credentials
+## Local setup
 
-Use the launcher's normal loopback address at port 4180. Use a separate practice profile. If upgrading an existing profile, stop both services and use the launcher's backup and upgrade procedure first. The terminal disables MT5. The new desk contacts external providers only in response to an explicit provider operation or while a requested recording is running.
+Use the repository's Python 3.13 and Node 24 setup. Reinstall from the updated requirements lock for the WebSocket client. For a new practice profile follow the [Linux startup instructions](../README.md). For an existing profile, shut down the app, back up both databases and use the launcher upgrade procedure. Additive research tables store immutable market data, timestamped evidence, transport switches, paper runs and order records. Restarting or restoring a local profile cannot reverse any broker-side instruction.
 
-1. Save up to twelve comma-separated symbols. Choose the instrument in the watchlist. Lists persist in this browser. Watchlist examples are editable and imply no recommendation.
-2. Choose a day and a local UTF-8 CSV. The header must be `time,open,high,low,close,volume`. Each row must be a completed M1 candle with a unique ascending ISO 8601 open timestamp including its offset. Use one symbol per file. The file has no symbol field, so the selected instrument and date must match its source. Maximum size is 240 KB in the interface. Use prices in currency units and integer volume. A local file is self-declared data.
-3. NSE cash uses IST and standard weekdays from 09:15 up to 15:30 exclusive. Special sessions are outside this version. The desk does not infer exchange holidays from a weekday. Provider availability and market status must be checked separately. FX uses a UTC day. Missing minutes include closures and are never filled. An active minute is excluded.
-4. Replay starts at the first bar. Use **Next**, **Back**, the slider or automatic playback. A missing minute pauses playback. The chart draws the last 80 visible bars. Approximate session VWAP uses typical price weighted by reported shares for NSE trade bars. It is based on observed bars only.
-5. Use **Paper trade and strategy review** to record a decision. Enter capital in the quote currency, risk and stop distance in basis points, a reward multiple scaled by 10,000, a maximum whole-unit quantity, estimated variable costs in basis points and fixed charges per fill in the instrument's smallest price units. Enter a separate adverse price shift per fill for assumed friction. Estimated charges do not constitute an exchange or broker fee schedule.
-6. Manual studies enter at the next available contiguous M1 open after the selected decision candle. The opening-range mode examines the full NSE trade session. It takes the first qualifying close after the 15-minute range, beyond the relevant range boundary and on the correct side of prior volume-weighted typical price. Volume must be at least 1.5 times the preceding mean minute volume. Missing bars before confirmation block the scan. It does not use a future session or future volume.
-7. Position size is bounded by capital without leverage, planned stop loss including estimated costs and the quantity cap. An opening gap through a stop uses the adverse open. If both levels are reached inside one bar with no decisive open, the stop wins. Any remaining position requires the final session close. Missing exit evidence leaves net unavailable. Real stops can slip beyond the planned loss. Closing at the final bar is a model, independent of a broker's intraday square-off cutoff.
-8. Each study saves its terms, source digest, result and a learning journal entry. Repeating identical terms and reasoning on the same input returns the original evidence. Open a saved session to revisit outcomes and jump to the decision bar. The journal Markdown file is derived from the database.
+The local launcher disables MT5 requests. Explicit connected desk actions can contact Kite, OANDA practice, RBI or the loopback model service. This is a single-user application. Run one local process. Never expose the terminal over a public tunnel. Supply credentials in the process environment only. Keep them out of source control and verification artifacts.
 
-## Provider connections
-
-Set credentials only in the environment of the local server process. Never place tokens in frontend configuration, a committed environment file, screenshots, reports or Actions secrets for the load workflow. Replace expired credentials outside the app and restart the server. Use trusted local accounts only. This is a loopback single-user application.
-
-| Server variable | Purpose |
+| Variable | Role |
 |---|---|
-| `TRADEFORGE_KITE_API_KEY` | Kite app key. A prepared handoff passes this public identifier to Kite. |
-| `TRADEFORGE_KITE_ACCESS_TOKEN` | Current Kite access token for the authorized user. |
-| `TRADEFORGE_OANDA_PRACTICE_ACCOUNT` | OANDA practice account identifier. |
-| `TRADEFORGE_OANDA_PRACTICE_TOKEN` | Practice API token. There is no live OANDA host in this desk. |
+| TRADEFORGE_KITE_API_KEY | Public app identifier |
+| TRADEFORGE_KITE_ACCESS_TOKEN | Current externally obtained Kite access token |
+| TRADEFORGE_KITE_USER_ID | Pinned user for interactive login and order permissions |
+| TRADEFORGE_KITE_API_SECRET | Optional server secret for exchanging a one-time request token |
+| TRADEFORGE_OANDA_PRACTICE_ACCOUNT | Practice account ID |
+| TRADEFORGE_OANDA_PRACTICE_TOKEN | Practice token |
+| TRADEFORGE_OLLAMA_MODEL | Optional locally installed model name |
 
-Kite market data requires an eligible subscription. [Zerodha's subscription guide](https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/what-are-the-charges-for-kite-apis) describes the distinction between order access and historical or live data. Use [Kite authentication](https://kite.trade/docs/connect/v3/user/) outside TradeForge. The adapter uses the [instrument list and quote endpoint](https://kite.trade/docs/connect/v3/market-quotes/) and [minute history](https://kite.trade/docs/connect/v3/historical/). It resolves the current exchange symbol before retrieval. It does not reconstruct historical instrument changes or corporate actions. For renamed or delisted instruments use a separately reviewed file.
+With a key, secret and user pin configured, use **Settings → Sign in at Kite**. Complete [Kite authentication](https://kite.trade/docs/connect/v3/user/) and provide the one-time request token from your registered redirect to the local form. The resulting access token stays in server memory. Restarting removes that override. Sign in again after expiry. No automated password or second-factor handling is provided. [Market data access](https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/what-are-the-charges-for-kite-apis) depends on account entitlement.
 
-**Get snapshot** makes one provider request for the saved symbols. **Record saved watchlist** starts a server-side recording lasting 1–480 minutes. One active session is allowed per profile. NSE samples the top of the book, last price and cumulative volume approximately every two seconds plus response time. A simultaneous manual refresh can encounter the shared quote rate limit. FX uses the [OANDA practice pricing stream](https://developer.oanda.com/rest-live-v20/pricing-ep/) for EURUSD, GBPUSD, USDJPY, AUDUSD, USDCHF, USDCAD and NZDUSD. Both feeds are sampled. Neither guarantees every tick.
+## Data and replay
 
-The recorder continues when switching tabs. Each observation has a sequence, provider and receipt clocks, fixed-point prices and a quality flag. Use a divisor of 100 for NSE, 1,000 for USDJPY and 100,000 for the remaining FX pairs. Unavailable and interruption rows have no market price and use the local detection time. Outages use bounded reconnects. A lost recorder lease becomes interrupted. No automatic trade or recording restart occurs. Reopen after restart to inspect the state.
+- Save up to twelve instrument names. Use exact symbols in the selected venue. FX supports EURUSD, GBPUSD, USDJPY, AUDUSD, USDCHF, USDCAD and NZDUSD.
+- A recording lasts 1–480 minutes with one active recording per profile. The [Kite stream](https://kite.trade/docs/connect/v3/websocket/) uses full cash packets for unit-lot instruments. An interruption records an explicit gap and switches to sampled REST snapshots before reconnecting. JSONL preserves the transport timeline. [OANDA practice](https://developer.oanda.com/rest-live-v20/pricing-ep/) provides sampled pricing. Neither source guarantees a complete tick tape. Cross-broker substitution is disabled.
+- Quotes preserve source time, receipt time, order, quality and fixed-point prices. Divisors are 100 for Indian cash, 1,000 for USDJPY and 100,000 for other supported FX. Interruption markers have a detection timestamp and no price. A late or stale price cannot execute a paper entry. A lost recording lease interrupts the session.
+- Live charts use a rolling window of 4,096 observed records capped at 180 M1 bars. The edges can be partial. Top-of-book sizes are displayed when available. Indian volume is derived from changes in the cumulative count. Reconnects and partial windows can lose information. FX volume counts observations.
+- Stop before downloading or saving an M1 snapshot. A saved sampled session records observation counts. It cannot supply equity trade volume for the portfolio lab. **Replay** also accepts completed provider candles, compatible saved MT5 or Dukascopy M1 partitions, and local CSVs up to 240 KB. The archive bridge honors feed metadata, UTC boundaries and receipts. Bars without a unique opening time or timely receipt are withheld.
+- Use UTF-8 CSV with header `time,open,high,low,close,volume`. Provide a single day, ordered unique ISO minute opens with explicit UTC offsets, currency prices and integer volumes. The selected symbol identifies the file. Local input is self-declared.
+- The standard Indian session is 09:15–15:30 IST on weekdays. The original [2026 NSE closure schedule](https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf) is included. Later notices, special sessions, BSE closures and other years need explicit Settings overrides. The exchange notice takes precedence. An override affects subsequent operations, never rewrites prior sessions, and cannot establish current tradability.
+- **Portfolio → Fill history gaps** retrieves up to 90 instrument-days for the watchlist. It skips complete provider days, retains older pinned bars, and rejects conflicting overlapping data. Missing prices stay missing. Snapshot data never substitutes for recorded bid/ask arrivals.
+- Use the slider, Space, arrow keys or playback controls. An amber line marks a gap. Automatic playback stops at a missing minute. Chart grouping is based on visible bars. The final interval may be forming. Relative strength and ATR use 14 bars. MACD shows the 12–26 EMA difference. The regime label uses 20-bar net movement divided by total absolute movement with a 0.4 threshold. It is descriptive.
+- The profile groups volume by bar close. VWAP uses weighted typical prices. Select Anchor VWAP and click a candle to change its start. Draw with Level, Trend, Ray and Fibonacci tools. A two-point drawing needs a later endpoint. Drawings persist per session, symbol and timeframe. Save layout stores display preferences. A split-adjusted chart uses supplied share ratios through today, is separate from raw prices and disables paper decisions and review.
+- Feed alerts are one-shot, server-side price thresholds on future receipts. Notification permission is optional. Desktop notifications require the feed view. Alert triggers can be reviewed after leaving the tab.
 
-Stop before exporting JSONL or choosing **Use stopped recording**. Pick a matching market, symbol and day. Only complete elapsed minutes with usable observations are used. NSE sampled last prices and FX sampled bids retain their own basis. Their counts are observations, never exchange volume. Their CSV export labels that field `observations` to prevent an accidental trade-volume import. Provider FX history uses midpoint candles.
+## Portfolio and forward paper trading
 
-## Broker controls
+Single-session studies under Replay use one manual decision or the first opening-range qualification and the next contiguous open. The separate portfolio engine supports up to 500 complete stock-days per run from one cash exchange, one selected revision per stock and date. All amounts in the portfolio ledger are paise. Position sizes use whole shares without leverage. Slippage is configured in paise per share.
 
-Leave the following settings unset while implementing and reviewing. Market data and local paper features work independently of order permissions.
+The opening range uses the first configured number of minutes. Trend compares a five-bar mean with the full preceding mean. The VWAP rule requires a reclaim of rolling weighted typical price. All signals check direction and volume. Custom conditions use an array of records with field, op and integer threshold. They combine with AND and cannot execute arbitrary code. The fields are return_bps, range_bps, volume_pct, distance_vwap_bps and efficiency_pct. Operators are lt, lte, gt and gte. Thresholds use basis points or whole percentages according to the field name.
 
-| Permission | Additional server settings |
+Entries are sized from the next open before processing that minute's highs and lows. Simultaneous entries use alphabetical priority. The model reserves shared gross exposure and planned stop risk. A gap through the stop uses the open. An unresolved same-bar stop and target uses the stop. A full target takes precedence over an optional half reduction. Trailing improvements first affect a subsequent observation. The daily realized-loss guard blocks new entries and seeks to exit on subsequent prices. Gaps, friction and missing liquidity can exceed the modeled budget. The charge estimate follows the [Zerodha cash intraday schedule](https://zerodha.com/charges/) with separate brokerage, exchange fees, SEBI charges, GST, stamp duty and STT. Per-fill rounding, broker special charges, security group differences and historical rate changes can differ from a contract note.
+
+Holdout dates start with independent capital. Discovery is limited to 100 stock-days. It compares three conditions and three window lengths using development net minus closed drawdown, requiring three closed development trades. Only the selected rules run on the held-out period. A small winning sample does not demonstrate a persistent edge. No survivorship correction is implied by the current stock list.
+
+Live paper accounts follow the symbols in a selected running Indian recording, starting at the next minute boundary. They require a new range of observations and a later eligible bid/ask after signal processing. Persisted recording cursors and conditional updates protect against repeated processing. Up to six accounts can operate concurrently. **Halt** stops entries and requests paper exits on subsequent observations. Unresolved positions at session termination suppress final net. Historical and forward periods can differ in sampling and instruments. Compare matching configurations and inspect the fill ledger.
+
+## Screening, events and coaching
+
+Use saved history without credentials or explicitly scan the Kite watchlist or eligible cash universe. The universe scan is batched and spans different observation times. Inspect the timestamps. It includes selected NSE index snapshots when available. Local change uses the preceding saved close and relative volume uses up to five earlier saved sessions. Sector averages are equal-weighted over available observations. A gap in saved days, incomplete current history, or a corporate action can distort rankings.
+
+**Research** accepts a JSON object with an items array, up to 5,000 records. Each item needs venue, symbol, kind, published, title and a public HTTPS source. Publication times and optional occurs times use ISO 8601 with explicit offsets. Use * as the symbol only for market-wide news, flows or events. The values field is a numeric object. The desk records local ingestion time separately. Source links and supplied publication dates are assertions by the importer.
+
+| Kind | Input |
 |---|---|
-| Manual Kite handoff | `TRADEFORGE_KITE_HANDOFF` must be `REVIEW_ONLY`. `TRADEFORGE_KITE_MAX_INR` sets a positive whole-rupee per-ticket notional cap. |
-| Manual OANDA practice orders | `TRADEFORGE_OANDA_PRACTICE_ORDERS` must be `MANUAL`. `TRADEFORGE_OANDA_MAX_UNITS` and `TRADEFORGE_OANDA_MAX_RISK_USD` must be positive whole numbers. |
+| FINANCIAL | fcf, market_cap, ev, ebitda, debt and cash on the same currency scale. roic1, roic2 and roic3 are annual percentages. Add a sector string for peer medians. |
+| DELIVERY | delivered and traded share quantities |
+| FLOWS | fii_net and dii_net in consistent units |
+| NEWS | Optional numeric values |
+| EVENT | occurs gives the scheduled time |
+| SPLIT | old and new are positive whole shares. occurs gives the effective time. |
 
-A preview expires after 30 seconds. The operator must type the exact confirmation phrase. The server rechecks the quote and limits before consuming a single-use ticket. It rejects missing books, future times, quotes over five seconds old, spreads above 25 basis points and limit or bound prices more than 50 basis points from the relevant side. These are application constraints. They do not establish suitability or eligibility.
+The screener uses the latest dated financials available by its cutoff. It shows FCF yield, EV/EBITDA, the sector median excluding the selected company, three-year mean ROIC, net debt/EBITDA and delivery percentage. Unsupported ratios remain empty. The RBI action requests [public notices](https://rbi.org.in/Scripts/rss.aspx). Corporate data, flow records and calendar events require supplied evidence. Replay can measure the five completed minutes following an event against the prior five. The association cannot prove the cause of a move.
 
-**Kite** prepares one read-only NSE MIS DAY limit ticket during the desk's 09:15–15:15 IST weekday window. A separate browser action sends it to [Kite's offsite basket](https://kite.trade/docs/connect/v3/basket/). Final approval is on Kite. Check the logged-in account, order status, protections, margin, tradability and exit arrangements in Kite. There is no automatic protection or liquidation in this path. A handoff is neither a broker acknowledgement nor a fill. Use the same account and current token to match the unique tag and order terms against [the day's order book](https://kite.trade/docs/connect/v3/orders/). A changed Kite token separates the local ticket view. If in doubt, use Kite directly.
+Decision review uses the visible price prefix and records published by the selected cutoff. Screenshots and user text can independently reveal later information. Local model review sends the plan, bounded evidence and optional image to [Ollama](https://docs.ollama.com/api/chat) on 127.0.0.1:11434. Choose an installed local vision model for PNG or JPEG input. TradeForge stores the screenshot digest, not the image. The model has no tools, broker authority or access to credentials. Review the answer critically. Daily review aggregates overlapping study scenarios separately from realized portfolio performance.
 
-**OANDA practice** supports EURUSD and GBPUSD on flat, non-MT4 USD practice accounts with no pending orders. A [fill-or-kill market order](https://developer.oanda.com/rest-live-v20/order-ep/) includes a worst price, attached stop and target. An ambiguous response stays unresolved and blocks additional practice dispatches for that account. The history view checks the client order ID. There is no automatic resubmission. If no definitive matching response is available, leave dispatch disabled and investigate with the provider. Use the broker to close, cancel or modify positions and verify protective orders. Removing permission and restarting the application cannot cancel a previously submitted order.
+## Broker boundaries
 
-## Verification and rollback
+**Keep these options unset on the unverified branch.** Market data and paper workflows work without execution permissions. Changing a permission requires a server restart.
 
-This branch adds no test cases. Heavy verification is deferred. The manual **TradeForge manual market load** workflow reuses the existing dense recovery, synthetic forward soak and two-process recording checks on isolated Linux storage. Once the workflow is on the default branch, GitHub Actions can dispatch it for a selected revision. It records the commit, logs, elapsed time and memory evidence. It exercises existing fixtures and does not certify new provider integrations. No credentials or private archives belong in those jobs.
+| Variable | Meaning |
+|---|---|
+| TRADEFORGE_KITE_MAX_INR | Whole-rupee per-entry notional cap |
+| TRADEFORGE_KITE_GROSS_INR | Whole-rupee gross exposure cap including working orders |
+| TRADEFORGE_KITE_DAILY_LOSS_INR | Whole-rupee loss threshold for the broker day snapshot |
+| TRADEFORGE_KITE_HANDOFF | REVIEW_ONLY permits an optional [Kite offsite basket](https://kite.trade/docs/connect/v3/basket/). The user submits in Kite. |
+| TRADEFORGE_KITE_DIRECT | MANUAL permits operator-confirmed real order requests and disables basket preparation. |
+| TRADEFORGE_OANDA_PRACTICE_ORDERS | MANUAL permits demonstration orders on flat USD practice accounts. |
+| TRADEFORGE_OANDA_MAX_UNITS and TRADEFORGE_OANDA_MAX_RISK_USD | Positive whole practice limits |
 
-The T10, paired and original Midnight private histories remain subject to their existing source pins. Public data and CSVs cannot verify those pins.
+Both Indian paths require a pinned user and all three limits. Direct [Kite order management](https://kite.trade/docs/connect/v3/orders/) supports regular MIS limits, repricing, cancellation, partial reduction, a separate stop-limit request, tightening an unfilled stop and a full exit request for the selected position. A manual preview expires after 30 seconds. Review account, side, quantity, symbol, trigger and limit before typing the displayed phrase. No background strategy or AI route sends orders. There is no automatic real-money protection, broker-wide flatten or guarantee of a fill. Stops can remain unfilled. Active orders can conflict with exits. Use the broker directly for urgent action.
 
-To roll back, stop captures, resolve outstanding broker activity in the broker interface and stop TradeForge. Preserve the current profile separately. Return to the previous revision and restore the pre-upgrade profile into an empty destination. A profile restore does not undo broker-side actions.
+The broker snapshot and exposure checks run on demand and when preparing or confirming a request. A loss breach or operator lock blocks new risk within TradeForge. It cannot control activity in another application, revoke a basket already sent or cancel outstanding orders. A day-loss lock cannot be reset that day. Unlock requires a flat account with no unresolved requests. Unknown dispatches are never automatically resent. Review broker status directly and use **Refresh and reconcile**. A missing or ambiguous acknowledgement can require manual investigation. Do not delete local state to work around a block.
+
+The FX order path remains OANDA practice only. EURUSD and GBPUSD are eligible with a worst price, stop and target on supported flat USD practice accounts. Use the provider for live position management.
+
+## Delivery and rollback
+
+No new test cases accompany this batch. Heavy load runs stay in the manual GitHub Actions workflow. The earlier branch's green verification does not cover this code. No real-order operation should be enabled on the strength of a source review. Keep existing private source pins intact.
+
+For rollback, stop recording, check any actual orders and positions with the broker and stop the server. Preserve the current profile separately. Restore the earlier code and a pre-upgrade backup in a separate empty directory. Restoring files does not reverse market activity.

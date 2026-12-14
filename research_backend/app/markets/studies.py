@@ -36,8 +36,8 @@ def signal(data, request):
     if request.mode == "MANUAL":
         check(request.index < len(bars), "Select a decision candle")
         return request.index
-    check(data["venue"] == "NSE" and data["basis"] == "TRADE",
-          "The opening range requires NSE trade volume, not quote counts")
+    check(data["venue"] != "FX" and data["basis"] == "TRADE",
+          "The opening range requires Indian trade volume, not quote counts")
     check(len(bars) >= 16 and bars[0][0] == data["start"], "Opening range is missing")
     high, low = max(b[2] for b in bars[:15]), min(b[3] for b in bars[:15])
     weighted = volume = 0
@@ -104,7 +104,7 @@ def calculate(data, req):
             price, reason = stop, "STOP"
         elif sign * (favorable - target) >= 0:
             price, reason = target, "TARGET"
-        elif ms + 60000 == data["start"] + (375 if data["venue"] == "NSE" else 1440) * 60000:
+        elif ms + 60000 == data.get("end", data["start"] + (375 if data["venue"] != "FX" else 1440) * 60000):
             price, reason = close, "SESSION_END"
         else:
             continue

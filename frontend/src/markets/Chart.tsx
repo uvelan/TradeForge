@@ -1,0 +1,176 @@
+import { useId, useMemo, useState } from 'react';
+import { useData } from '../useResearchData';
+import { root, price, stamp } from './model';
+import type { Day, Bar, Scope } from './model';
+
+type Point = { time: number; value: number };
+type Drawing = { tool: string; a: Point; b: Point; cutoff: number; frame: number };
+type Profile = { frame: number; zoom: number; layers: string[] };
+const baseline: Profile = { frame: 1, zoom: 80, layers: ['EMA','VWAP'] };
+const tones = ['#65b5ff','#ebbf72','#a890ed'];
+function restore<T>(key: string, fallback: T): T {
+  try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; }
+}
+function group(bars: Bar[], frame: number, start: number) {
+  const out: Bar[] = [];
+  let prev = 0;
+  for (const [t,o,h,l,c,v] of bars) {
+    const last = out.at(-1);
+    const slot = (ms: number) => Math.floor((ms-start)/(frame*60000));
+    if (last && t-prev===60000 && slot(t)===slot(last[0])) {
+      last[2]=Math.max(last[2],h); last[3]=Math.min(last[3],l); last[4]=c; last[5]+=v;
+    } else out.push([t,o,h,l,c,v]);
+    prev=t;
+  }
+  return out;
+}
+function indicators(bars: Bar[], anchor: number) {
+  let volume=0, weighted=0, ema=0, gain=0, loss=0, atr=0, fast=0, slow=0;
+  return bars.map(([time,,high,low,c,v],i) => {
+    const prev=bars[i-1]?.[4] ?? c;
+    const delta=c-prev;
+    const tr=Math.max(high-low,Math.abs(prev-high),Math.abs(prev-low));
+    if (time >= anchor) { volume+=v; weighted+=(high+low+c)*v/3; }
+    ema=i ? ema+(c-ema)*2/21 : c;
+    fast=i ? fast+(c-fast)*2/13 : c;
+    slow=i ? slow+(c-slow)*2/27 : c;
+    gain=i<=14 ? gain+Math.max(delta,0)/14 : (gain*13+Math.max(delta,0))/14;
+    loss=i<=14 ? loss+Math.max(-delta,0)/14 : (loss*13+Math.max(-delta,0))/14;
+    atr=i<14 ? atr+tr/14 : (atr*13+tr)/14;
+    return { EMA:i>=19?ema:null,VWAP:volume?weighted/volume:null, RSI:i>=14?(gain+loss?100*gain/(gain+loss):50):null,
+      ATR:i>=13?atr:null,MACD:i>=25?fast-slow:null };
+  });
+}
+
+export function Chart({ day,index }: { day: Day; index: number }) {
+  const clip = 'view' + useId().replace(/[^a-z0-9]/gi,'');
+  const [config,set] = useState(() => restore('tf.chart.profile',baseline));
+  const [tool,select] = useState('Inspect');
+  const [hover,point] = useState<number>();
+  const [draft,place] = useState<Point>();
+  const store = 'tf.draw.' + day.id + '.' + day.symbol;
+  const [marks,draw] = useState(() => restore<Drawing[]>(store,[]));
+  const [anchor,anchorAt] = useState(0);
+  const {frame,zoom,layers} = config;
+  const active = (name:string) => layers.includes(name);
+  const prefix = useMemo(() => day.bars.slice(0,index+1),[day,index]);
+  const bars = useMemo(() => group(prefix,frame,day.start),[prefix,frame,day.start]);
+  const values = indicators(bars,anchor);
+  const visible = bars.slice(-zoom), offset=bars.length-visible.length;
+  if (!visible.length) return <p>Waiting for usable prices…</p>;
+  const hi = Math.max(...visible.map(b=>b[2])), lo = Math.min(...visible.map(b=>b[3]));
+  const span = Math.max(1,hi-lo), peak=Math.max(1,...visible.map(b=>b[5]));
+  const step = 822/Math.max(12,visible.length);
+  const x=(i:number)=>14+(i+.5)*step, y=(v:number)=>20+310*(hi-v)/span;
+  const bins=Array<number>(22).fill(0);
+  for (const b of visible) bins[Math.min(21,Math.floor((b[4]-lo)/span*22))]+=b[5];
+  const i=hover===undefined?visible.length-1:Math.min(visible.length-1,hover);
+  const recent=bars.slice(Math.max(0,offset+i-20),offset+i+1);
+  const travel=recent.slice(1).reduce((sum,b,j)=>sum+Math.abs(b[4]-recent[j][4]),0);
+  const move=recent.at(-1)![4]-recent[0][4];
+  const regime=recent.length<21?'Warm-up':travel&&Math.abs(move)/travel>=.4?
+    (move>0?'Directional up':'Directional down'):'Range / mixed';
+  const focus=visible[i], read=values[i+offset];
+  const fixed=(v:number|null)=>price(v,day.scale);
+  const save=(next:Drawing[])=>{draw(next);localStorage.setItem(store,JSON.stringify(next));};
+  const line=(k:'EMA'|'VWAP')=>visible.map((b,n)=>{
+    const v=values[offset+n][k];
+    return v==null?'':(n===0||values[offset+n-1][k]==null||b[0]-visible[n-1][0]>frame*60000?'M':'L')+x(n)+' '+y(v);
+  }).join(' ');
+  const locate=(time:number)=>visible.findIndex(b=>b[0]===time);
+  return <div className="mx-chart">
+    <div className="md-inline">
+      {[1,3,5,15,30,60].map(n=><button key={n} aria-pressed={frame===n} onClick={()=>{place(undefined);set({...config,frame:n});}}>{n===60?'1h':n+'m'}</button>)}
+      {['EMA','VWAP','Profile','FVG'].map(k=><button key={k} aria-pressed={active(k)}
+        onClick={()=>set({...config,layers:active(k)?layers.filter(t=>t!==k):[...layers,k]})}>{k}</button>)}
+      <select value={tool} aria-label="Chart tool" onChange={e=>{select(e.target.value);place(undefined);}}>
+        {['Inspect','Level','Trend','Ray','Fibonacci','Anchor VWAP'].map(k=><option key={k}>{k}</option>)}
+      </select>
+      <button onClick={()=>{if(draft)place(undefined);else save(marks.slice(0,-1));}}>Undo</button>
+      <button onClick={()=>anchorAt(0)}>Reset anchor</button>
+      <button onClick={()=>localStorage.setItem('tf.chart.profile',JSON.stringify(config))}>Save layout</button>
+    </div>
+    <div className="md-readout"><strong>{day.symbol} · {stamp(day.venue,focus[0])}</strong>
+      {['O','H','L','C'].map((k,n)=><span key={k}>{k} {fixed(focus[n+1])}</span>)}
+      <span>Vol {focus[5].toLocaleString('en-IN')}</span><span>RSI 14 · {read.RSI?.toFixed(1)??'—'}</span>
+      <span>ATR 14 · {fixed(read.ATR)}</span><span>MACD · {fixed(read.MACD)}</span><span>20-bar regime · {regime}</span>
+    </div>
+    <div className="mx-plot"><svg className="md-chart" role="img" aria-label={day.symbol+' candle chart'} viewBox="0 0 960 425"
+      onPointerLeave={()=>point(undefined)} onPointerMove={e=>{
+        const rect=e.currentTarget.getBoundingClientRect();
+        point(Math.max(0,Math.floor(((e.clientX-rect.left)*960/rect.width-14)/step)));
+      }} onClick={e=>{
+        const rect=e.currentTarget.getBoundingClientRect();
+        const ix=Math.floor(((e.clientX-rect.left)*960/rect.width-14)/step);
+        const h=(e.clientY-rect.top)*425/rect.height;
+        if(!visible[ix]||h<20||h>330||tool==='Inspect')return;
+        const b={time:visible[ix][0],value:Math.round(hi-(h-20)*span/310)};
+        if(tool==='Anchor VWAP'){anchorAt(b.time);select('Inspect');return;}
+        if(!draft&&tool!=='Level'){place(b);return;}
+        if(draft && (b.time<=draft.time || draft.time>prefix[index][0]))return;
+        save([...marks.slice(-79),{tool,a:draft??b,b,cutoff:prefix[index][0],frame}]);place(undefined);select('Inspect');
+      }}>
+      <defs><clipPath id={clip}><rect x="12" y="10" width="826" height="326"/></clipPath></defs>
+      {[0,.25,.5,.75,1].map(v=><g key={v}><path d={'M12 '+(20+310*v)+' H838'} stroke="#263640"/>
+        <text x={846} y={25+310*v}>{fixed(hi-v*span)}</text></g>)}
+      <g clipPath={'url(#'+clip+')'}>
+      {active('Profile')&&bins.map((v,n)=>{
+        const w=v*140/Math.max(1,...bins);return <rect key={n} x={838-w} y={330-(n+1)*310/22} width={w} height={13} fill="#46759a" opacity=".38"/>;
+      })}
+      {visible.map(([t,o,h,l,c],n)=>{
+        const color=c>=o?'#37c7ac':'#fc7779', width=Math.min(25,step*.68);
+        const gap=n>0&&t-visible[n-1][0]>60000*frame;
+        const ref=visible[n-2];
+        const fvg=ref&&t-ref[0]===120000*frame&&(l>ref[2]||h<ref[3]);
+        return <g key={t}>
+          {gap&&<path d={'M'+(x(n)-step/2)+' 10 v325'} stroke="#fbb659" strokeDasharray="4 4"/>}
+          {active('FVG')&&fvg&&<rect x={x(n-2)} y={y(l>ref[2]?l:ref[3])} width={step*3}
+             height={Math.abs(y(l>ref[2]?l:ref[3])-y(l>ref[2]?ref[2]:h))} fill={color} opacity=".2"/>}
+          <line x1={x(n)} x2={x(n)} y1={y(h)} y2={y(l)} stroke={color}/>
+          <rect x={x(n)-width/2} width={width} y={Math.min(y(c),y(o))} height={Math.max(1.4,Math.abs(y(o)-y(c)))} fill={color}/>
+        </g>;
+      })}
+      {(['EMA','VWAP'] as const).map((k,j)=>active(k)&&<path key={k} d={line(k)} fill="none" stroke={tones[j]} strokeWidth="1.7"/>)}
+      {marks.map(({a,b,tool:k,cutoff,frame:createdFrame},j)=>{
+        if(cutoff>prefix[index][0]||createdFrame!==frame)return null;
+        const from=locate(a.time),to=locate(b.time);
+        if(from<0||to<0)return null;
+        const sy=y(a.value),ey=y(b.value);
+        if(k==='Fibonacci')return <g key={j}>{[0,.236,.382,.5,.618,.786,1].map(f=>{
+          const yy=ey+(sy-ey)*f;return <g key={f}><line x1={x(from)} x2="835" y1={yy} y2={yy} stroke="#ab8fea"/>
+            <text x={x(from)} y={yy-3}>{Math.round(f*1000)/10}%</text></g>;
+        })}</g>;
+        return <line key={j} x1={k==='Level'?10:x(from)} y1={sy} x2={k==='Trend'?x(to):835}
+          y2={k==='Ray'?sy+(ey-sy)*(835-x(from))/(x(to)-x(from)):ey} stroke="#e7b375" strokeWidth={2}/>;
+      })}
+      {draft&&locate(draft.time)>=0&&<circle cx={x(locate(draft.time))} cy={y(draft.value)} r={5} fill="white"/>}
+      {hover!==undefined&&<path d={'M'+x(i)+' 10 V330 M10 '+y(focus[4])+' H838'} stroke="#90a9b9" strokeDasharray="4 4"/>}
+      </g>
+      {visible.map((b,n)=><g key={b[0]}><rect x={x(n)-step*.31} width={step*.62} y={390-b[5]*47/peak}
+        height={b[5]*47/peak} fill={b[4]>=b[1]?'#268378':'#b6505b'}/>
+        {n%Math.ceil(97/step)===0&&<text x={x(n)-7} y={414}>{stamp(day.venue,b[0]).slice(0,5)}</text>}</g>)}
+    </svg></div>
+    <div className="md-inline"><label>Visible bars<input type="range" min={20} max={180} step={10} value={zoom}
+      onChange={e=>set({...config,zoom:Number(e.target.value)})}/></label>
+      {[1,5,15,60].map(n=>{
+        const series=group(prefix,n,day.start);
+        const complete=series.filter((b,j)=>(b[0]-day.start)%(n*60000)===0&&
+          (series[j+1]?.[0]??prefix.at(-1)![0]+60000)-b[0]===n*60000);
+        const m=indicators(complete,0).at(-1);
+        return <span key={n}>{n}m · {m?.EMA!=null?(complete.at(-1)![4]>m.EMA?'Above':'Below'):'—'} EMA20</span>;
+      })}
+    </div>
+    <small>{draft?'Select a later endpoint. ':''}Blue EMA20 · gold weighted typical price · profile bins use bar closes.
+      {day.basis!=='TRADE'?' Volume may represent observations or tick activity.':''} Last interval can be partial.</small>
+  </div>;
+}
+
+export function LiveChart({ scope,id }: { scope: Scope; id:string }) {
+  const data=useData<Day & {current:string;flagged:boolean;depth?:{buy_qty:number;sell_qty:number}}>(
+    root+'/live/'+id+'?symbol='+encodeURIComponent(scope.symbol),0,true);
+  const d=data?.data;
+  if(!d?.bars.length)return <p>{data?.error || 'Awaiting usable quotes…'}</p>;
+  return <><small>{d.current} · rolling 4,096 observations · partial edges
+    {d.flagged?' · interruptions detected':''}{d.depth?' · best bid / ask size '+d.depth.buy_qty+' / '+d.depth.sell_qty:''}</small>
+    <Chart key={id+scope.symbol} day={d} index={d.bars.length-1}/></>;
+}

@@ -1,0 +1,239 @@
+"""Point-in-time research inputs, public notices, cross-sectional screens and event windows."""
+
+import asyncio
+import json
+import math
+from collections import defaultdict
+from datetime import datetime
+from email.utils import parsedate_to_datetime
+from statistics import median
+from typing import Literal
+from urllib.parse import urlparse
+from xml.etree import ElementTree
+
+import httpx
+from fastapi import HTTPException
+from pydantic import Field, model_validator
+
+from .. import db
+from . import providers as p, tape, history
+from .contracts import IST, Input, Venue, canonical, check, digest, timestamp, valid_symbol
+
+
+class Fact(Input):
+    venue: Venue
+    symbol: str
+    kind: Literal["NEWS","EVENT","FINANCIAL","FLOWS","DELIVERY","SPLIT"]
+    published: str
+    source: str = Field(max_length=1024)
+    title: str = Field(min_length=3,max_length=300)
+    sector: str = Field(default="",max_length=60)
+    occurs: str | None = None
+    values: dict[str,float] = Field(default_factory=dict,max_length=30)
+
+    @model_validator(mode="after")
+    def check_fields(self):
+        url = urlparse(self.source)
+        if url.scheme!="https" or not url.hostname or url.username or url.password:
+            raise ValueError("Use a public HTTPS reference")
+        if self.symbol!="*" and not valid_symbol(self.venue,self.symbol):
+            raise ValueError("Invalid fact symbol")
+        if self.symbol=="*" and self.kind not in ("NEWS","EVENT","FLOWS"):
+            raise ValueError("Instrument-specific input required")
+        if self.kind in ("SPLIT","EVENT") and not self.occurs:
+            raise ValueError("Include the effective timestamp")
+        if self.occurs:
+            timestamp(self.occurs)
+        fields = {
+            "FINANCIAL":"fcf market_cap ev ebitda debt cash roic1 roic2 roic3",
+            "DELIVERY":"delivered traded", "SPLIT":"old new", "FLOWS":"fii_net dii_net",
+        }
+        if any(len(k)>48 or not math.isfinite(v) or abs(v)>1e18 for k,v in self.values.items()):
+            raise ValueError("Invalid value")
+        if any(k not in self.values for k in fields.get(self.kind,"").split()):
+            raise ValueError("Missing fields for " + self.kind)
+        if self.kind=="DELIVERY" and not 0<=self.values["delivered"]<=self.values["traded"]:
+            raise ValueError("Invalid delivery quantities")
+        if self.kind=="SPLIT" and not all(0<self.values[k]<=100000 and self.values[k].is_integer()
+                                        for k in ("old","new")):
+            raise ValueError("Invalid share ratio")
+        return self
+
+
+class Batch(Input):
+    items: list[Fact] = Field(min_length=1,max_length=5000)
+
+
+def ingest(batch):
+    now = p.now()
+    with db.transaction() as conn:
+        for fact in batch.items:
+            known = timestamp(fact.published)
+            check(known<=now,"Publication is in the future")
+            body = fact.model_dump()
+            conn.execute("INSERT OR IGNORE INTO desk_fact VALUES(?,?,?,?,?,?,?)",
+                         (digest(body),fact.venue,fact.symbol,fact.kind,known,canonical(body),now))
+        return {"added":conn.total_changes}
+
+
+async def notices():
+    items = []
+    try:
+        async with httpx.AsyncClient(base_url="https://rbi.org.in", timeout=8, trust_env=False) as client:
+            for path in ("/pressreleases_rss.xml","/notifications_rss.xml"):
+                data = await p.read(client,path,limit=2000000)
+                check(b"<!DOCTYPE" not in data.upper() and b"<!ENTITY" not in data.upper(), "Invalid RSS")
+                for node in ElementTree.fromstring(data).iter("item"):
+                    try:
+                        dt = parsedate_to_datetime(node.findtext("pubDate",""))
+                        if dt.tzinfo is None:
+                            dt = dt.replace(tzinfo=IST)
+                        source = node.findtext("link","").strip()
+                        if urlparse(source).hostname not in ("www.rbi.org.in","rbi.org.in"):
+                            continue
+                        for venue in ("NSE","BSE"):
+                            items.append(Fact(venue=venue, symbol="*",kind="NEWS",source=source,
+                                title=node.findtext("title","").strip()[:300],published=dt.isoformat()))
+                    except (TypeError,ValueError,OverflowError):
+                        continue
+    except (ElementTree.ParseError,httpx.HTTPError,TimeoutError):
+        raise HTTPException(502,"RBI feed unavailable. Use cited imports.") from None
+    check(items,"No usable RBI notices",502)
+    return await asyncio.to_thread(ingest,Batch(items=items[:5000]))
+
+
+def ratio(a,b,factor=1):
+    return round(a*factor/b,3) if b>0 else None
+
+
+def fundamentals(v):
+    return dict(fcf_yield=ratio(v["fcf"],v["market_cap"],100), ev_ebitda=ratio(v["ev"],v["ebitda"]),
+                net_debt=ratio(v["debt"]-v["cash"],v["ebitda"]),
+                roic=round((v["roic1"]+v["roic2"]+v["roic3"])/3,3))
+
+
+def facts(venue,at,kind=None,symbol=None):
+    sql = "SELECT * FROM desk_fact WHERE venue=? AND known<=?"
+    args = [venue,at]
+    if kind:
+        sql+=" AND kind=?"
+        args.append(kind)
+    if symbol:
+        sql+=" AND symbol IN (?, '*')"
+        args.append(symbol)
+    rows = db.rows(sql+" ORDER BY known DESC,rowid DESC LIMIT 20000",tuple(args))
+    return [dict(json.loads(r["payload"]),known=r["known"],received=r["received"],id=r["id"]) for r in rows]
+
+
+def enrich(rows,venue,at):
+    latest, deliveries, news = {},{},defaultdict(int)
+    for fact in facts(venue,at):
+        name = fact["symbol"]
+        if fact["kind"]=="FINANCIAL":
+            latest.setdefault(name,fact)
+        elif fact["kind"]=="DELIVERY":
+            deliveries.setdefault(name,fact["values"])
+        elif fact["kind"]=="NEWS" and at-fact["known"]<=86400000:
+            news[name]+=1
+    peers = defaultdict(dict)
+    for s,fact in latest.items():
+        value = fundamentals(fact["values"])["ev_ebitda"]
+        if value is not None and fact["sector"]:
+            peers[fact["sector"]][s] = value
+    for row in rows:
+        s = row["symbol"]
+        f = latest.get(s)
+        d = deliveries.get(s)
+        row.update(sector=f["sector"] if f and f["sector"] else "Unclassified",news=news[s],
+                   delivery=ratio(d["delivered"],d["traded"],100) if d else None)
+        if f:
+            values = [v for k,v in peers[row["sector"]].items() if k!=s]
+            row.update(**fundamentals(f["values"]),peer_median=median(values) if values else None,
+                       source=f["source"],published=f["published"])
+    return rows
+
+
+class Screen(Input):
+    venue: Literal["NSE","BSE"]
+    scope: Literal["LOCAL","WATCH","ALL"]
+    symbols: list[str] = Field(default_factory=list,max_length=12)
+
+
+def local_rows(venue):
+    query = """WITH ranked AS (
+      SELECT id,symbol,day,row_number() OVER (PARTITION BY symbol,day ORDER BY rowid DESC) AS revision
+      FROM market_hours WHERE venue=? AND basis='TRADE'),
+      recent AS (SELECT *,row_number() OVER (PARTITION BY symbol ORDER BY day DESC) AS n
+        FROM ranked WHERE revision=1)
+      SELECT id,symbol FROM recent WHERE n<=6 ORDER BY symbol,n"""
+    values = defaultdict(list)
+    for row in db.rows(query,(venue,)):
+        bars = history.read(row["id"])["bars"]
+        values[row["symbol"]].append((bars[-1][0],bars[-1][4],sum(b[5] for b in bars),bars[0][1]))
+    latest = max((v[0][0] for v in values.values()),default=0)
+    result = []
+    for s,v in values.items():
+        at,last,volume,opening = v[0]
+        if (latest+19800000)//86400000 != (at+19800000)//86400000:
+            continue
+        close = v[1][1] if len(v)>1 else None
+        base = median([b[2] for b in v[1:]]) if len(v)>1 else 0
+        result.append(dict(symbol=s,at=at,last=last/100,volume=volume,
+                     change=ratio(last-close,close,100) if close else None,
+                     gap=ratio(opening-close,close,100) if close else None,relative=ratio(volume,base)))
+    return result,min(p.now(),latest+60000)
+
+
+async def screen(req):
+    if req.scope=="LOCAL":
+        rows, cutoff = await asyncio.to_thread(local_rows,req.venue)
+        return dict(at=cutoff,missing=0,rows=await asyncio.to_thread(enrich,rows,req.venue,cutoff))
+    async with p.client(req.venue) as client:
+        names = await p.universe(client,req.venue)
+        watch = sorted(names) if req.scope=="ALL" else req.symbols
+        check(watch and all(s in names for s in watch),"No valid cash universe")
+        keys = [req.venue+":"+s for s in watch]
+        if req.venue=="NSE":
+            keys += ["NSE:NIFTY 50","NSE:NIFTY BANK","NSE:NIFTY IT","NSE:NIFTY AUTO","NSE:NIFTY PHARMA"]
+        rows = []
+        for i in range(0,len(keys),150):
+            if i:
+                await asyncio.sleep(1.1)
+            await asyncio.to_thread(p.throttle,"kite-quote",1050)
+            quotes = await p.get(client,"/quote",[("i",k) for k in keys[i:i+150]])
+            for k in keys[i:i+150]:
+                q = quotes.get(k)
+                if not q or not q.get("timestamp") or not q.get("last_price"):
+                    continue
+                s = k.split(":",1)[1]
+                close = q["ohlc"]["close"]
+                rows.append(dict(symbol=s, name=names[s][2] if s in names else s,index=s not in names,
+                    at=timestamp(q["timestamp"],IST),last=float(q["last_price"]), volume=q.get("volume"),
+                    change=ratio(q["last_price"]-close,close,100),
+                    gap=ratio(q["ohlc"]["open"]-close,close,100)))
+    cutoff = p.now()
+    return dict(at=cutoff,missing=len(keys)-len(rows),rows=await asyncio.to_thread(enrich,rows,req.venue,cutoff))
+
+
+def events(key, index):
+    data = history.read(key)
+    check(0<=index<len(data["bars"]), "Invalid decision point")
+    bars = data["bars"][:index+1]
+    cutoff = bars[-1][0]+60000
+    inputs = facts(data["venue"],cutoff,symbol=data["symbol"])[:100]
+    for item in inputs:
+        if item["kind"]=="FINANCIAL":
+            item["metrics"]=fundamentals(item["values"])
+        at = timestamp(item["occurs"]) if item["occurs"] else item["known"]
+        item["scheduled"]=at>cutoff
+        if item["kind"] not in ("NEWS","EVENT") or at>cutoff:
+            continue
+        first = next((i for i,b in enumerate(bars) if b[0]>=max(item["known"],at)),None)
+        if first is None or first<5 or first+5>len(bars):
+            continue
+        sample = bars[first-5:first+5]
+        if sample[-1][0]-sample[0][0]!=540000:
+            continue
+        item.update(move_pct=ratio(sample[-1][4]-sample[4][4],sample[4][4],100),
+                    volume_ratio=ratio(sum(b[5] for b in sample[5:]),sum(b[5] for b in sample[:5])))
+    return dict(at=cutoff,items=inputs)

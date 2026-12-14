@@ -3,6 +3,43 @@
 from .. import db
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS desk_report(
+ id TEXT PRIMARY KEY,kind TEXT NOT NULL,created INTEGER NOT NULL,payload TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS desk_report_kind ON desk_report(kind,created);
+CREATE TABLE IF NOT EXISTS desk_forward(
+ id TEXT PRIMARY KEY,session TEXT NOT NULL REFERENCES market_capture(id),
+ config TEXT NOT NULL,state TEXT NOT NULL,cursor INTEGER NOT NULL,created INTEGER NOT NULL,
+ status TEXT NOT NULL, updated INTEGER NOT NULL, UNIQUE(session,config)
+);
+CREATE TABLE IF NOT EXISTS desk_fact(
+ id TEXT PRIMARY KEY,venue TEXT NOT NULL,symbol TEXT NOT NULL,kind TEXT NOT NULL,
+ known INTEGER NOT NULL,payload TEXT NOT NULL,received INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS desk_fact_query ON desk_fact(venue,kind,symbol,known);
+CREATE TABLE IF NOT EXISTS desk_policy(
+ key TEXT PRIMARY KEY, payload TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS desk_command(
+ id TEXT PRIMARY KEY, binding TEXT NOT NULL, created INTEGER NOT NULL,
+ payload TEXT NOT NULL,status TEXT NOT NULL,proof TEXT
+);
+CREATE INDEX IF NOT EXISTS desk_pending ON desk_command(binding,status);
+CREATE TABLE IF NOT EXISTS desk_alert(
+ id TEXT PRIMARY KEY,session TEXT NOT NULL REFERENCES market_capture(id),symbol TEXT NOT NULL,
+ edge TEXT NOT NULL,level INTEGER NOT NULL,after_seq INTEGER NOT NULL,created INTEGER NOT NULL,
+ status TEXT NOT NULL,observed INTEGER,price INTEGER,seq INTEGER
+);
+CREATE INDEX IF NOT EXISTS desk_active_alerts ON desk_alert(session,symbol,status);
+CREATE TABLE IF NOT EXISTS desk_transport(
+ session TEXT NOT NULL,first_seq INTEGER NOT NULL,mode TEXT NOT NULL,stamp INTEGER NOT NULL,
+ PRIMARY KEY(session,first_seq)
+);
+CREATE TABLE IF NOT EXISTS desk_book(
+ session TEXT NOT NULL, seq INTEGER NOT NULL, buy_qty INTEGER NOT NULL, sell_qty INTEGER NOT NULL,
+ PRIMARY KEY(session,seq), FOREIGN KEY(session,seq) REFERENCES market_quote(session,seq)
+) WITHOUT ROWID;
+
 CREATE TABLE IF NOT EXISTS market_capture(
  id TEXT PRIMARY KEY, venue TEXT NOT NULL, provider TEXT NOT NULL, symbols TEXT NOT NULL,
  started INTEGER NOT NULL, deadline INTEGER NOT NULL, heartbeat INTEGER NOT NULL,
@@ -46,7 +83,7 @@ CREATE TABLE IF NOT EXISTS market_throttle(
 
 def install(conn):
     conn.executescript(SCHEMA)
-    for table in ("market_quote", "market_hours", "market_study", "market_ticket", "market_ticket_event"):
+    for table in ("desk_report", "desk_fact", "desk_transport", "desk_book", "market_quote", "market_hours", "market_study", "market_ticket", "market_ticket_event"):
         for operation in ("UPDATE", "DELETE"):
             conn.execute(f"""CREATE TRIGGER IF NOT EXISTS protect_{table}_{operation.lower()}
                 BEFORE {operation} ON {table} BEGIN

@@ -26,18 +26,23 @@ def now():
     return time_ns() // 1_000_000
 
 
+_token = None
+
+
 def env(key):
+    if key == "KITE_ACCESS_TOKEN" and _token is not None:
+        return _token
     return os.environ.get("TRADEFORGE_" + key, "").strip()
 
 
 def configured(venue):
-    if venue == "NSE":
+    if venue != "FX":
         return bool(re.fullmatch("[A-Za-z0-9]+", env("KITE_API_KEY")) and env("KITE_ACCESS_TOKEN"))
     return bool(re.fullmatch("[0-9-]{5,50}", env("OANDA_PRACTICE_ACCOUNT")) and env("OANDA_PRACTICE_TOKEN"))
 
 
 def identity(venue):
-    if venue == "NSE":
+    if venue != "FX":
         return digest([env("KITE_API_KEY"), env("KITE_ACCESS_TOKEN")])
     # Keep unresolved demo submissions fenced through a token rotation.
     return digest(["OANDA_PRACTICE", env("OANDA_PRACTICE_ACCOUNT")])
@@ -52,7 +57,7 @@ def pair(s):
 
 
 def lane(venue):
-    return "KITE_NSE" if venue == "NSE" else "OANDA_PRACTICE"
+    return "KITE_" + venue if venue != "FX" else "OANDA_PRACTICE"
 
 
 def throttle(channel, interval):
@@ -70,7 +75,7 @@ def throttle(channel, interval):
 @asynccontextmanager
 async def client(venue, *, streaming=False):
     check(configured(venue), "Provider credentials are unavailable on this server", 503)
-    if venue == "NSE":
+    if venue != "FX":
         headers = {"X-Kite-Version": "3",
                    "Authorization": "token " + env("KITE_API_KEY") + ":" + env("KITE_ACCESS_TOKEN")}
         base = KITE
@@ -112,18 +117,33 @@ async def get(connection, path, params=None):
     return body
 
 
-async def instruments(connection, wanted):
-    raw = await read(connection, "/instruments/NSE", limit=12_000_000)
+async def universe(connection, venue):
+    check(venue in ("NSE", "BSE"), "Expected a cash exchange")
+    raw = await read(connection, "/instruments/" + venue, limit=16_000_000)
+    return await asyncio.to_thread(parse_instruments, raw, venue)
+
+
+def parse_instruments(raw, venue):
+    from .contracts import valid_symbol
     table = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
     matches = {}
     for row in table:
         s = row["tradingsymbol"]
-        if (s in wanted and row["exchange"] == "NSE" and row["segment"] == "NSE"
+        if (valid_symbol(venue, s) and row["exchange"] == venue and row["segment"] == venue
                 and row["instrument_type"] == "EQ" and int(row["lot_size"]) == 1):
-            check(s not in matches, "Ambiguous instrument", 409)
-            matches[s] = (units(row["instrument_token"], 1), units(row["tick_size"], 100))
-    check(set(wanted) == matches.keys(), "Select listed NSE cash instruments with unit lot size")
+            try:
+                values = (units(row["instrument_token"], 1), units(row["tick_size"], 100), row["name"])
+            except HTTPException:
+                continue
+            check(s not in matches, "Ambiguous trading symbol in instrument list", 409)
+            matches[s] = values
     return matches
+
+
+async def instruments(connection, wanted, venue="NSE"):
+    matches = await universe(connection, venue)
+    check(all(s in matches for s in wanted), "Choose listed unit-lot cash instruments")
+    return {s: matches[s][:2] for s in wanted}
 
 
 def normalized(inst, stamp, receipt, bid, ask, last=None, volume=None):
@@ -150,21 +170,22 @@ def fx_quote(row, receipt):
     return normalized(inst, timestamp(row["time"]), receipt, first("bids"), first("asks"))
 
 
-def nse_quote(s, row, receipt):
+def nse_quote(s, row, receipt, venue="NSE"):
     def best(key):
         levels = row.get("depth", {}).get(key, [])
         return levels[0]["price"] if levels and levels[0]["quantity"] > 0 else None
-    return normalized(Instrument(venue="NSE", symbol=s), timestamp(row["timestamp"], IST),
+    return normalized(Instrument(venue=venue, symbol=s), timestamp(row["timestamp"], IST),
                       receipt, best("buy"), best("sell"), row.get("last_price"), row.get("volume"))
 
 
 async def snapshot(connection, selection):
-    if selection.venue == "NSE":
+    if selection.venue != "FX":
         await asyncio.to_thread(throttle, "kite-quote", 1050)
-        data = await get(connection, "/quote", [("i", "NSE:" + s) for s in selection.symbols])
+        prefix = selection.venue + ":"
+        data = await get(connection, "/quote", [("i", prefix + s) for s in selection.symbols])
         receipt = now()
-        by_symbol = {s: nse_quote(s, data["NSE:" + s], receipt)
-                     for s in selection.symbols if "NSE:" + s in data and data["NSE:" + s].get("timestamp")}
+        by_symbol = {s: nse_quote(s, data[prefix + s], receipt, selection.venue)
+                     for s in selection.symbols if prefix + s in data and data[prefix + s].get("timestamp")}
     else:
         data = await get(connection, account_path() + "/pricing",
                          {"instruments": ",".join(map(pair, selection.symbols))})
@@ -175,12 +196,12 @@ async def snapshot(connection, selection):
 
 
 async def updates(selection):
-    if selection.venue == "NSE":
-        async with client("NSE") as connection:
-            await instruments(connection, selection.symbols)
-            while True:
-                yield await snapshot(connection, selection)
-                await asyncio.sleep(2)
+    if selection.venue != "FX":
+        from .stream import kite
+        async with client(selection.venue) as connection:
+            lookup = await instruments(connection, selection.symbols, selection.venue)
+            async for batch in kite(connection, selection, lookup):
+                yield batch
     else:
         async with client("FX", streaming=True) as connection:
             params = {"instruments": ",".join(map(pair, selection.symbols))}
@@ -202,21 +223,26 @@ async def updates(selection):
 
 
 async def history(spec):
-    start, end = spec.bounds
     async with client(spec.venue) as connection:
-        if spec.venue == "NSE":
-            await asyncio.to_thread(throttle, "kite-history", 500)
-            token, _ = (await instruments(connection, [spec.symbol]))[spec.symbol]
-            data = await get(connection, f"/instruments/historical/{token}/minute", {
-                "from": start.strftime("%Y-%m-%d %H:%M:%S"),
-                "to": (end - timedelta(seconds=1)).strftime("%Y-%m-%d %H:%M:%S"),
-            })
-            return data["candles"]
-        until = min(end, datetime.now(UTC))
-        data = await get(connection, "/instruments/" + pair(spec.symbol) + "/candles", {
-            "granularity": "M1", "price": "M", "from": start.isoformat(), "to": until.isoformat(),
+        return await fetch_history(connection, spec)
+
+
+async def fetch_history(connection, spec, resolved=None):
+    start, end = spec.bounds
+    if spec.venue != "FX":
+        await asyncio.to_thread(throttle, "kite-history", 500)
+        token, _ = resolved or (await instruments(connection, [spec.symbol], spec.venue))[spec.symbol]
+        data = await get(connection, f"/instruments/historical/{token}/minute", {
+            "from": start.strftime("%Y-%m-%d %H:%M:%S"),
+            "to": (end - timedelta(seconds=1)).strftime("%Y-%m-%d %H:%M:%S"),
         })
-        check(data["instrument"] == pair(spec.symbol) and data["granularity"] == "M1",
-              "Instrument or resolution changed", 502)
-        return [[bar["time"], *(bar["mid"][field] for field in "ohlc"), bar["volume"]]
-                for bar in data["candles"] if bar["complete"] is True]
+        return data["candles"]
+    until = min(end, datetime.now(UTC))
+    data = await get(connection, "/instruments/" + pair(spec.symbol) + "/candles", {
+        "granularity": "M1", "price": "M", "from": start.isoformat(), "to": until.isoformat(),
+    })
+    check(data["instrument"] == pair(spec.symbol) and data["granularity"] == "M1",
+          "Instrument or resolution changed", 502)
+    return [[bar["time"], *(bar["mid"][field] for field in "ohlc"), bar["volume"]]
+            for bar in data["candles"] if bar["complete"] is True]
+

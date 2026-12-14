@@ -23,7 +23,7 @@ from .mt5_session_clock import live_session_candles
 from .storage import write_partition, read_partition
 from .historical_import import import_bi5
 from . import dukascopy_source
-from .markets import routes as market_routes
+from .markets import routes as market_routes, forward as connected_forward
 from .markets.capture import Recorder as MarketRecorder
 from .reviewed_archives import import_reviewed, candle_origin
 import errno
@@ -80,6 +80,7 @@ async def lifespan(app:FastAPI):
     app.state.quote_recorder = QuoteRecorder()
     app.state.markets_recorder = MarketRecorder()
     stop = asyncio.Event()
+    connected = asyncio.create_task(connected_forward.supervise(stop))
     forward = asyncio.create_task(forward_routes.supervise(stop))
     lab = asyncio.create_task(lab_worker.supervise(stop))
     portfolio = asyncio.create_task(portfolio_routes.supervise(stop))
@@ -102,6 +103,7 @@ async def lifespan(app:FastAPI):
         await portfolio
         await lab
         await forward
+        await connected
         await app.state.arrival_capture.stop()
         await monitor
         await history

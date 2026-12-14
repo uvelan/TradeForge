@@ -1,6 +1,8 @@
 # TradeForge
 
-Local terminal for Forex research and NSE cash-equity practice. See [Connected markets](docs/CONNECTED_MARKETS.md) for the new market desk, optional data providers and broker controls. This implementation is pending verification. Broker permissions default to disabled.
+Local terminal for Forex research and NSE/BSE cash-equity practice. See [Connected markets](docs/CONNECTED_MARKETS.md) for the new market desk, optional data providers and broker controls. This implementation is pending verification. Broker permissions default to disabled.
+
+Open **Market Terminal → Connected markets** for streaming, chart studies, portfolio backtests, forward paper accounts, screening and local review. The [operator guide](docs/CONNECTED_MARKETS.md) covers data sources, permissions, model assumptions and rollback.
 
 TradeForge supports local research. The main dashboard includes chart replay, trade planning, illustrative risk estimates, manual AI review packages, a learning journal, and local Dukascopy BI5 import. The Data Library links to the fixed-point catalog for persisted synthetic EURUSD candles and bounded MT5 date-range imports.
 

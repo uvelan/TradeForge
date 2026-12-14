@@ -32,7 +32,7 @@ function Kite({ result, expires }: { result: Outcome; expires: number }) {
 
 export function Tickets({ scope }: { scope: Scope }) {
   const { venue, symbol, provider } = scope;
-  const india = venue === 'NSE';
+  const india = venue !== 'FX';
   const [side, select] = useState('BUY');
   const [quantity, size] = useState('');
   const [limit, setLimit] = useState('');
@@ -56,7 +56,7 @@ export function Tickets({ scope }: { scope: Scope }) {
     return () => window.clearTimeout(timer);
   }, [preview]);
   return <section>
-    <h3>{india ? 'Zerodha Kite · NSE cash' : 'OANDA · practice only'}</h3>
+    <h3>{india ? 'Zerodha Kite · ' + venue + ' cash' : 'OANDA · practice only'}</h3>
     <p>Positions are read only on request. Check the broker for the latest status, open exposure and exits.</p>
     <button disabled={!provider.configured || busy} onClick={() => run(async () => {
       display(undefined);

@@ -1,0 +1,161 @@
+import { useState } from 'react';
+import { api } from '../api';
+import { useData } from '../useResearchData';
+import { root, stamp, useAction } from './model';
+import type { Day, Scope } from './model';
+
+type Stock={symbol:string;name?:string;sector:string;index?:boolean;at:number;source?:string;published?:string;news:number;
+  change:number|null;gap:number|null;volume:number|null;last:number;relative?:number;delivery?:number;fcf_yield?:number;
+  roic?:number;ev_ebitda?:number;net_debt?:number;peer_median?:number};
+type Result={at:number;missing:number;rows:Stock[]};
+const fmt=(v?:number|null)=>v==null?'—':v.toLocaleString('en-IN',{maximumFractionDigits:3});
+const columns = {change:'Change %',gap:'Gap %',volume:'Volume',relative:'Volume ×',last:'Last ₹',news:'News',
+  delivery:'Delivery %',fcf_yield:'FCF yield %',ev_ebitda:'EV/EBITDA',peer_median:'Peer median',roic:'ROIC 3Y %',net_debt:'Net debt/EBITDA'};
+type Key=keyof typeof columns;
+const keys=Object.keys(columns) as Key[];
+export function Screener({scope,symbols,open}:{scope:Scope;symbols:string[];open:(symbol:string)=>void}) {
+  const [data,show]=useState<Result>();
+  const [filter,search]=useState(''),[sector,setSector]=useState(''),[sort,rank]=useState<Key>('change');
+  const [reverse,order]=useState(false),[volume,min]=useState(''),[positive,setPositive]=useState(false);
+  const {busy,error,run}=useAction();
+  const [page,go]=useState(0);
+  const rows=(data?.rows??[]).filter(s=>!s.index);
+  const sectors=new Map<string,number[]>();
+  for(const s of rows) {
+    if(!sectors.has(s.sector))sectors.set(s.sector,[]);
+    if(s.change!=null)sectors.get(s.sector)!.push(s.change);
+  }
+  const matches=rows.filter(s=>(!sector||s.sector===sector)&&(!positive||((s.fcf_yield??0)>0&&s.net_debt!=null&&s.net_debt<=2))&&
+    (s.volume??0)>=Number(volume)&&[s.symbol,s.name,s.sector].join(' ').toLowerCase().includes(filter.toLowerCase()))
+    .sort((a,b)=>a[sort]==null?(b[sort]==null?0:1):b[sort]==null?-1:((b[sort]??0)-(a[sort]??0))*(reverse?-1:1));
+  const advances=rows.filter(r=>(r.change??0)>0).length,declines=rows.filter(r=>(r.change??0)<0).length;
+  function scan(kind:string) { void run(async()=>{
+    show(undefined);go(0);setSector('');
+    show(await api.post<Result>(root+'/screen',{venue:scope.venue,scope:kind,symbols}));
+  }); }
+  return <section><div className="md-title"><h3>Market breadth · {scope.venue}</h3>
+    <div className="md-inline"><button disabled={busy} onClick={()=>scan('LOCAL')}>Saved market</button>
+      <button disabled={busy||!scope.provider.configured} onClick={()=>scan('WATCH')}>Kite watchlist</button>
+      <button disabled={busy||!scope.provider.configured} onClick={()=>scan('ALL')}>Scan cash universe</button></div></div>
+    <p>Local change uses the previous saved close. Volume multiple uses up to five previous saved sessions.
+      Live batches can span different quote times. Missing values stay blank.</p>
+    {busy&&<p role="status">Collecting market snapshots…</p>}{error&&<p role="alert">{error}</p>}
+    {data&&<>
+      <div className="mx-kpis">{data.rows.filter(s=>s.index).map(s=><div key={s.symbol}><small>{s.symbol}</small>
+        <strong>{fmt(s.last)} · {fmt(s.change)}%</strong></div>)}
+        <div><small>Advancing / declining</small><strong>{advances} / {declines}</strong></div>
+        <div><small>Received / missing</small><strong>{rows.length} / {data.missing}</strong></div></div>
+      <div className="md-inline">{[...sectors].map(([name,values])=>{
+        const avg=values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
+        return <button key={name} style={{background:avg==null?'#202c37':avg>=0?'#16433c':'#51282f'}}
+          onClick={()=>{go(0);setSector(name===sector?'':name);}}>{name} · {fmt(avg)}% ({values.length})</button>;
+      })}</div>
+      <div className="md-inline">
+        <label className="md-grow">Symbol, company or sector<input type="search" value={filter} onChange={e=>{go(0);search(e.target.value);}}/></label>
+        <label>Min volume<input type="number" min="0" value={volume} onChange={e=>{go(0);min(e.target.value);}}/></label>
+        <label className="mx-check"><input type="checkbox" checked={positive} onChange={e=>{go(0);setPositive(e.target.checked);}}/>Positive FCF and debt ratio ≤ 2</label>
+        <button onClick={()=>{rank('change');order(false);go(0);}}>Gainers</button><button onClick={()=>{rank('change');order(true);go(0);}}>Losers</button>
+        <button onClick={()=>{rank('relative');order(false);go(0);}}>Volume spikes</button>
+        <button onClick={()=>{setSector('');search('');min('');setPositive(false);go(0);}}>Reset filters</button>
+      </div>
+      <div className="md-table"><table><thead><tr><th>Instrument</th><th>Sector</th>
+        {keys.map(k=><th key={k}><button onClick={()=>{order(sort===k&&!reverse);rank(k);go(0);}}>{columns[k]} {sort===k?(reverse?'↑':'↓'):''}</button></th>)}
+        <th>Quote IST</th><th>Financials</th></tr></thead>
+        <tbody>{matches.slice(page*50,page*50+50).map(s=><tr key={s.symbol}>
+          <td><button title={s.name} onClick={()=>open(s.symbol)}>{s.symbol}</button></td><td>{s.sector}</td>
+          {keys.map(k=><td key={k} className={k==='change'?((s.change??0)<0?'mx-down':'mx-up'):''}>{fmt(s[k])}</td>)}
+          <td>{stamp(scope.venue,s.at,true)}</td><td>{s.source&&<a href={s.source} target="_blank" rel="noreferrer">{s.published?.slice(0,10)}</a>}</td></tr>)}</tbody>
+      </table></div>
+      <div className="md-inline"><button disabled={!page} onClick={()=>go(page-1)}>Previous</button>
+        {matches.length} matches · {sector||'All sectors'}
+        <button disabled={(page+1)*50>=matches.length} onClick={()=>go(page+1)}>Next</button>
+      </div></>}
+  </section>;
+}
+
+type Fact={id:string;symbol:string;kind:string;published:string;source:string;title:string;sector:string;
+  occurs?:string;values:Record<string,number>;metrics?:Record<string,number>;move_pct?:number;volume_ratio?:number};
+function Facts({items}:{items:Fact[]}) {
+  return <div className="mx-scroll">{items.map(f=><article key={f.id}>
+    <small>{f.kind} · {f.symbol} · published {f.published} {f.occurs&&' · effective '+f.occurs}</small>
+    <a href={f.source} rel="noreferrer" target="_blank">{f.title}</a>
+    <small>{Object.entries({...f.values,...f.metrics}).map(([k,v])=>k+' '+fmt(v)).join(' · ')}</small>
+    {f.move_pct!=null&&<p>Following 5 minutes · {fmt(f.move_pct)}% · volume vs prior 5 minutes {fmt(f.volume_ratio)}×</p>}
+  </article>)}</div>;
+}
+export function Research({scope}:{scope:Scope}) {
+  const {symbol,venue}=scope;
+  const [rev,bump]=useState(0),[file,pick]=useState<File>(),[msg,note]=useState('');
+  const {busy,error,run}=useAction();
+  const facts=useData<Fact[]>(root+'/facts?venue='+venue+'&symbol='+encodeURIComponent(symbol),rev);
+  async function add(path:string,input:unknown) {
+    const result=await api.post<{added:number}>(root+path,input);note(result.added+' new records');bump(v=>v+1);
+  }
+  return <section><h3>News, events and financials · {symbol}</h3>
+    <p>Use dated public-source records. Global notices are context, not a claim of company impact.
+       Market-wide flows use the wildcard symbol. Values are supplied by the importer.</p>
+    <div className="md-inline">
+      <label>Evidence bundle · JSON<input type="file" accept=".json" onChange={e=>pick(e.target.files?.[0])}/></label>
+      <button disabled={!file||busy} onClick={()=>run(async()=>{
+        if(!file||file.size>8000000)throw Error('Choose a JSON file up to 8 MB.');
+        await add('/facts',JSON.parse(await file.text()));
+      })}>Import records</button>
+      {venue!=='FX'&&<button disabled={busy} onClick={()=>run(()=>add('/notices',{}))}>Refresh RBI releases</button>}
+    </div>
+    <details><summary>Import fields</summary><p>Provide an items array. Each item needs venue, symbol, kind, published (ISO with offset),
+      source (HTTPS), title and values. Add sector for peer comparisons and occurs for events and splits.</p>
+      <p>FINANCIAL · fcf, market_cap, ev, ebitda, debt, cash, roic1, roic2, roic3. DELIVERY · delivered, traded.
+        FLOWS · fii_net, dii_net. SPLIT · old, new. EVENT and NEWS can use empty values.</p></details>
+    <p role="status">{msg}</p>{(error||facts?.error)&&<p role="alert">{error||facts?.error}</p>}
+    <Facts items={facts?.data??[]}/>
+  </section>;
+}
+
+type Review={id:string;cutoff:number;model?:string;review?:string;observations:string[];plan:string};
+type Daily={review?:string;groups:Record<string,{studies:number;closed:number;net:number;fees:number;losses:number;drill:string}>};
+export function Assistant({day,index,pause}:{day:Day;index:number;pause:()=>void}) {
+  const [plan,write]=useState(''),[image,pick]=useState<File>(),[result,show]=useState<Review>();
+  const [events,list]=useState<Fact[]>([]),[daily,totals]=useState<Daily>();
+  const {busy,error,run}=useAction();
+  const model=useData<{model?:string}>(root+'/preferences',0)?.data?.model;
+  const recent=useData<{id:string;created:number}[]>(root+'/reports?kind=REVIEW',result?1:0);
+  const [at,setAt]=useState(-1);
+  const submit=(use_model:boolean)=>run(async()=>{
+    pause();show(undefined);let payload:string|undefined;
+    if(image&&use_model){
+      if(image.size>2200000)throw Error('Maximum image size 2.2 MB.');
+      const bytes=new Uint8Array(await image.arrayBuffer());let raw='';
+      for(let n=0;n<bytes.length;n+=8192)raw+=String.fromCharCode(...bytes.slice(n,n+8192));
+      payload=btoa(raw);
+    }
+    show(await api.post<Review>(root+'/review',{source:day.id,index,plan,image:payload,use_model}));
+  });
+  return <details><summary>Decision review · news and AI</summary>
+    <p>Use only information visible at this candle. Supplied plans and images may contain future facts.
+      Returns around a release do not establish causality. Daily totals reveal outcomes.</p>
+    <label>Plan, reasoning and invalidation<textarea value={plan} maxLength={3500} onChange={e=>write(e.target.value)}/></label>
+    <div className="md-inline">
+      <button disabled={busy} onClick={()=>run(async()=>{
+        pause();setAt(index);list([]);list((await api.get<{items:Fact[]}>(root+'/events/'+day.id+'?index='+index)).items);
+      })}>Evidence at cutoff</button>
+      <button disabled={busy||plan.trim().length<5} onClick={()=>submit(false)}>Check evidence</button>
+      <label>Optional screenshot<input type="file" accept="image/png,image/jpeg" onChange={e=>pick(e.target.files?.[0])}/></label>
+      <button disabled={busy||!model||plan.trim().length<5} onClick={()=>submit(true)}>Review with {model||'local model · disabled'}</button>
+      <button disabled={busy} onClick={()=>run(async()=>{pause();totals(await api.get<Daily>(root+'/daily?venue='+day.venue+'&day='+day.day));})}>Daily practice review</button>
+      {model&&<button disabled={busy} onClick={()=>run(async()=>{
+        pause();totals(await api.post<Daily>(root+'/daily-review?venue='+day.venue+'&day='+day.day,{}));
+      })}>AI daily coaching</button>}
+      <select value="" aria-label="Previous reviews" onChange={e=>{
+        const id=e.target.value;if(id)void run(async()=>show(await api.get<Review>(root+'/reports/'+id)));
+      }}><option value="">Previous reviews</option>{recent?.data?.map(r=><option key={r.id} value={r.id}>{r.id.slice(0,16)}</option>)}</select>
+    </div>
+    {error&&<p role="alert">{error}</p>}{at===index&&<Facts items={events}/>}
+    {result&&<article><strong>Saved review · cutoff {new Date(result.cutoff).toISOString()}</strong>
+      <p>{result.plan}</p><p>{result.observations.join(' · ')||'No rule flags. This is not approval.'}</p>
+      <div className="mx-text">{result.review}</div></article>}
+    {daily&&<article><strong>Paper studies · scenarios can overlap</strong>
+      {daily.review&&<p className="mx-text">{daily.review}</p>}
+      {Object.entries(daily.groups).map(([key,b])=><p key={key}>{key} · {b.closed}/{b.studies} closed · {b.losses} losses · net {fmt(b.net)}
+        {' '}· costs {fmt(b.fees)} · {b.drill}</p>)}</article>}
+  </details>;
+}

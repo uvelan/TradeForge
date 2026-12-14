@@ -45,6 +45,13 @@ def append(key, rows, issue=None):
             conn.execute("""UPDATE market_capture SET state='COMPLETE',ended=?,heartbeat=? WHERE id=?""",
                          (stamp, stamp, key))
             return False
+        if rows:
+            mode = rows[0].get("mode", session["provider"])
+            old = conn.execute("SELECT mode FROM desk_transport WHERE session=? ORDER BY first_seq DESC LIMIT 1",
+                               (key,)).fetchone()
+            if old is None or mode != old[0]:
+                conn.execute("INSERT INTO desk_transport VALUES(?,?,?,?)",
+                             (key, session["observations"] + 1, mode, stamp))
         latest = {}
         seq = session["observations"]
         gaps = session["gaps"]
@@ -65,6 +72,15 @@ def append(key, rows, issue=None):
             conn.execute("INSERT INTO market_quote VALUES(?,?,?,?,?,?,?,?,?,?)",
                          (key, seq, symbol, row["observed"], row["received"], row["bid"],
                           row["ask"], row["last"], row["volume"], quality))
+            px = row["bid"] if session["venue"]=="FX" else row["last"]
+            if quality=="OBSERVED" and px:
+                conn.execute("""UPDATE desk_alert SET status='FIRED',observed=?,price=?,seq=?
+                    WHERE session=? AND symbol=? AND status='ARMED' AND after_seq<? AND created<?
+                    AND ((edge='ABOVE' AND level<=?) OR (edge='BELOW' AND level>=?))""",
+                    (row["observed"],px,seq,key,symbol,seq,row["received"],px,px))
+            if "buy_qty" in row:
+                conn.execute("INSERT INTO desk_book VALUES(?,?,?,?)",
+                             (key, seq, row["buy_qty"], row["sell_qty"]))
         conn.execute("""UPDATE market_capture SET observations=?,gaps=?,heartbeat=?,reason=? WHERE id=?""",
                      (seq, gaps, stamp, issue, key))
         return True
@@ -97,17 +113,22 @@ def detail(key):
                                (key, symbol)).fetchone()
             if row:
                 quotes.append(dict(row))
-        return dict(session, symbols=symbols, quotes=quotes, server_ms=providers.now())
+        mode = conn.execute("SELECT mode FROM desk_transport WHERE session=? ORDER BY first_seq DESC LIMIT 1",
+                            (key,)).fetchone()
+        return dict(session, symbols=symbols, quotes=quotes, server_ms=providers.now(),
+                    mode=mode[0] if mode else session["provider"])
 
 
 def export(key):
     info = detail(key)
     check(info["state"] != "RUNNING", "Stop recording before export", 409)
     def stream():
+        info["transports"] = db.rows("SELECT * FROM desk_transport WHERE session=? ORDER BY first_seq", (key,))
         yield canonical({k: v for k, v in info.items() if k not in ("quotes", "server_ms")}) + "\n"
         cursor = 0
         while cursor < info["observations"]:
-            rows = db.rows("SELECT * FROM market_quote WHERE session=? AND seq>? ORDER BY seq LIMIT 1000",
+            rows = db.rows("""SELECT q.*,b.buy_qty,b.sell_qty FROM market_quote q LEFT JOIN desk_book b
+                           USING(session,seq) WHERE q.session=? AND q.seq>? ORDER BY q.seq LIMIT 1000""",
                            (key, cursor))
             if not rows:
                 raise ValueError("Incomplete capture")

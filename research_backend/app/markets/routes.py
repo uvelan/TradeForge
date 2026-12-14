@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query, Request, Response
 from fastapi.responses import PlainTextResponse, StreamingResponse
 
-from . import capture, history, providers, studies, tickets
+from . import capture, history, providers, studies, tickets, desk
 from .contracts import Selection, Session, Venue, check, valid_symbol
 
 Key = Annotated[str, Path(pattern="^[a-f0-9]{32}$")]
@@ -26,12 +26,13 @@ async def local(request: Request, response: Response):
 
 
 router = APIRouter(prefix="/api/markets", dependencies=[Depends(local)])
+router.include_router(desk.router)
 
 
 @router.get("/capabilities")
 def capabilities():
     return {v: {"provider": providers.lane(v), "configured": providers.configured(v),
-                "tickets": tickets.enabled(v)} for v in ("FX", "NSE")}
+                "tickets": tickets.enabled(v)} for v in ("FX", "NSE", "BSE")}
 
 
 @router.post("/quotes")
@@ -136,11 +137,11 @@ async def reconcile(key: Key):
 @router.post("/positions")
 async def positions(venue: Venue):
     async with providers.client(venue) as client:
-        if venue == "NSE":
+        if venue != "FX":
             book = await providers.get(client, "/portfolio/positions")
             return [dict(symbol=p["tradingsymbol"], product=p["product"], quantity=p["quantity"],
                          average=str(p["average_price"]), pnl=str(p["pnl"]), currency="INR")
-                    for p in book["net"] if p["exchange"] == "NSE" and p["quantity"]]
+                    for p in book["net"] if p["exchange"] == venue and p["quantity"]]
         book = await providers.get(client, providers.account_path() + "/openPositions")
         return [dict(symbol=p["instrument"], product="PRACTICE", quantity=p[side]["units"],
                      average=p[side]["averagePrice"], pnl=p[side]["unrealizedPL"], currency="account currency")

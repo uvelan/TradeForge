@@ -5,9 +5,14 @@ import { root, price, scale, stamp, useAction } from './model';
 import type { Venue, Quote, Capture, Provider } from './model';
 import { History } from './History';
 import { Tickets } from './Tickets';
+import { LiveChart } from './Chart';
+import { Portfolio } from './Portfolio';
+import { Screener, Research } from './Intelligence';
+import { RiskDesk, Settings } from './RiskDesk';
+import { Alerts } from './Alerts';
 import './markets.css';
 
-const lists = { NSE: ['RELIANCE', 'HDFCBANK', 'INFY'], FX: ['EURUSD', 'GBPUSD'] };
+const lists = { BSE: ['RELIANCE','TCS','INFY'], NSE: ['RELIANCE', 'HDFCBANK', 'INFY'], FX: ['EURUSD', 'GBPUSD'] };
 function watch(venue: Venue): string[] {
   try {
     const saved = JSON.parse(localStorage.getItem('markets.' + venue) ?? 'null');
@@ -41,7 +46,7 @@ function Quotes({ venue, symbols, quotes, current, select, clock }: {
   </div>;
 }
 
-function Recording({ id, refresh }: { id: string; refresh: () => void }) {
+function Recording({ id, refresh, scope }: { id: string; refresh: () => void; scope:Scope }) {
   const [poll, setPoll] = useState(true);
   const session = useData<Capture>(root + '/captures/' + id, 0, poll);
   const { busy, error, run } = useAction();
@@ -51,8 +56,12 @@ function Recording({ id, refresh }: { id: string; refresh: () => void }) {
   }, [data]);
   if (!data) return <p>{session?.error || 'Loading recording…'}</p>;
   return <div>
-    <p>{data.state} · {data.observations.toLocaleString()} observations · {data.gaps} flagged · {data.reason}</p>
+    <p>{data.mode} · {data.state} · {data.observations.toLocaleString()} observations · {data.gaps} flagged · {data.reason}</p>
     <Quotes venue={data.venue} symbols={data.symbols} quotes={data.quotes} clock={data.server_ms} />
+    {data.venue===scope.venue&&data.symbols.includes(scope.symbol)&&<>
+      <LiveChart scope={scope} id={id}/>
+      <Alerts scope={scope} capture={data}/>
+    </>}
     {data.state === 'RUNNING'
       ? <button disabled={busy} onClick={() => run(async () => {
           await api.post(root + '/captures/' + id + '/stop', {}); refresh();
@@ -63,6 +72,12 @@ function Recording({ id, refresh }: { id: string; refresh: () => void }) {
 }
 
 function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
+  const pages=venue==='FX'?['Feed','Replay','Research','Broker']:['Feed','Replay','Screener','Portfolio','Research','Broker','Settings'];
+  const [tab,switchTab]=useState(()=>{const last=localStorage.getItem('tf.desk.'+venue);return last&&pages.includes(last)?last:'Feed';});
+  const [compact,toggle]=useState(()=>localStorage.getItem('tf.desk.compact')==='1');
+  const prefs=useData<{kite_login:string|null;direct:boolean;locked:boolean;calendar:Record<string,string>[]}>
+    (root+'/preferences',0);
+  function navigate(name:string) {localStorage.setItem('tf.desk.'+venue,name);switchTab(name);}
   const [symbols, setSymbols] = useState(() => watch(venue));
   const [symbol, select] = useState(symbols[0]);
   const [draft, setDraft] = useState(symbols.join(', '));
@@ -77,13 +92,43 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
   const rows = captures?.data ?? [];
   const selected = session || rows.find((row) => row.state === 'RUNNING')?.id || rows[0]?.id;
   const scope = { venue, symbol, provider };
-  return <>
-    <section>
-      <div className="md-title"><h3>{venue === 'NSE' ? 'Cash equities · IST' : 'Forex practice · UTC'}</h3>
+  const item=rows.find(r=>r.id===selected);
+  const layoutKey='tf.desk.layout.'+venue;
+  const [layout,reorder]=useState<string[]>(()=>{
+    try{
+      const order:string[]=JSON.parse(localStorage.getItem(layoutKey)??'[]');
+      if(order.length===pages.length&&pages.every(p=>order.includes(p)))return order;
+    }catch{}
+    return pages;
+  });
+  function open(name:string){
+    if(!symbols.includes(name)){
+      const next=[name,...symbols].slice(0,12);
+      setSymbols(next);setDraft(next.join(', '));setReadTime(0);setQuotes([]);
+      localStorage.setItem('markets.'+venue,JSON.stringify(next));
+    }
+    select(name);navigate('Replay');
+  }
+  return <div className={'mx-work '+(compact?'mx-compact':'')}>
+    <nav aria-label="Market desk navigation">
+      {layout.map(name=><button key={name} draggable aria-pressed={tab===name}
+        onDragStart={e=>e.dataTransfer.setData('text/plain',name)}
+        onDragOver={e=>e.preventDefault()} onDrop={e=>{
+          e.preventDefault();const from=e.dataTransfer.getData('text/plain');
+          if(!layout.includes(from))return;
+          const next=layout.filter(t=>t!==from);next.splice(layout.indexOf(name),0,from);
+          reorder(next);localStorage.setItem(layoutKey,JSON.stringify(next));
+        }} onClick={()=>navigate(name)}>{name}</button>)}
+      <button aria-pressed={compact} onClick={()=>{localStorage.setItem('tf.desk.compact',compact?'0':'1');toggle(!compact);}}>Compact</button>
+    </nav>
+    <div className="mx-strip">{symbols.map(s=><button key={s} aria-pressed={s===symbol} onClick={()=>select(s)}>{s}</button>)}</div>
+    {prefs?.error&&<p role="alert">{prefs.error}</p>}
+    {tab==='Feed'&&<section>
+      <div className="md-title"><h3>{venue !== 'FX' ? venue+' cash equities · IST' : 'Forex practice · UTC'}</h3>
         <span>{provider.provider} · {provider.configured ? 'Credentials configured' : 'Local files only'}</span>
       </div>
-      <p>{venue === 'NSE'
-        ? 'Use exact NSE trading symbols. Kite recording samples the book every two seconds plus request time.'
+      <p>{venue !== 'FX'
+        ? 'Kite full stream · switches to sampled quotes during reconnects. The recording follows the saved watchlist.'
         : 'EURUSD, GBPUSD, USDJPY, AUDUSD, USDCHF, USDCAD and NZDUSD. The practice stream can omit intervening prices.'}</p>
       <fieldset disabled={busy} className="md-inline">
         <label className="md-grow">Watchlist · up to 12
@@ -120,11 +165,18 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
         <button onClick={refresh}>Refresh</button>
       </fieldset>
       {(error || captures?.error) && <p role="alert">{error || captures?.error}</p>}
-      {selected && <Recording key={selected + ':' + revision} id={selected} refresh={refresh} />}
-    </section>
-    <History key={'day:' + symbol} scope={scope} recording={selected} />
-    <Tickets key={'ticket:' + symbol} scope={scope} />
-  </>;
+      {selected && <Recording key={selected + ':' + revision} id={selected} refresh={refresh} scope={scope} />}
+    </section>}
+    {tab==='Replay'&&<History key={'day:' + symbol} scope={scope} recording={selected} />}
+    {tab==='Screener'&&<Screener scope={scope} symbols={symbols} open={open}/>}
+    {tab==='Portfolio'&&<Portfolio scope={scope} symbols={symbols} capture={item}/>}
+    {tab==='Research'&&<Research key={symbol} scope={scope}/>}
+    {tab==='Broker'&&<>
+      {venue!=='FX'&&<RiskDesk key={symbol} scope={scope}/>}
+      {(venue==='FX'||!prefs?.data?.direct)&&<Tickets key={'ticket:' + symbol} scope={scope} />}
+    </>}
+    {tab==='Settings'&&prefs?.data&&<Settings scope={scope} prefs={prefs.data}/>}
+  </div>;
 }
 
 export default function MarketDesk() {
@@ -135,6 +187,7 @@ export default function MarketDesk() {
       <h2>Connected markets</h2>
       <div className="md-inline">
         <button aria-pressed={venue === 'NSE'} onClick={() => select('NSE')}>India · NSE</button>
+        <button aria-pressed={venue === 'BSE'} onClick={() => select('BSE')}>India · BSE</button>
         <button aria-pressed={venue === 'FX'} onClick={() => select('FX')}>Forex · Practice</button>
       </div>
     </div>

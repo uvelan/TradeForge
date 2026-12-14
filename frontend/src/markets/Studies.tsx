@@ -62,7 +62,7 @@ export function Studies({ day, index, pause, jump }: {
         <label>Decision
           <select value={mode} onChange={(e) => setMode(e.target.value)}>
             <option value="MANUAL">Current close · {stamp(day.venue,day.bars[index][0])}</option>
-            {day.venue === 'NSE' && day.basis === 'TRADE' && <option value="OPENING_RANGE">15-minute opening range</option>}
+            {day.venue !== 'FX' && day.basis === 'TRADE' && <option value="OPENING_RANGE">15-minute opening range</option>}
           </select>
         </label>
         <label>Direction<select value={side} onChange={(e) => direction(e.target.value)}>

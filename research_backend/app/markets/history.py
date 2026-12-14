@@ -46,9 +46,10 @@ def publish(spec, provider, basis, source, bars, cutoff):
     check(bars, "No eligible bars in the selected session", 404)
     start, end = (int(t.timestamp()) * 1000 for t in spec.bounds)
     through = min(end, cutoff // 60000 * 60000)
+    check(start <= bars[0][0] <= bars[-1][0] < through, "Calendar changed during import", 409)
     payload = dict(venue=spec.venue, symbol=spec.symbol, day=spec.day, scale=spec.scale,
                    currency=spec.currency, provider=provider, basis=basis, source=source,
-                   start=start, through=through, missing=(through - start) // 60000 - len(bars), bars=bars)
+                   start=start, end=end, through=through, missing=(through - start) // 60000 - len(bars), bars=bars)
     key = digest(payload)
     with db.transaction() as conn:
         conn.execute("""INSERT INTO market_hours VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING""",
@@ -74,12 +75,12 @@ def from_csv(spec):
         bars = normalize(spec, reader, cutoff)
     except csv.Error as exc:
         raise HTTPException(422, "Malformed candle CSV") from exc
-    return publish(spec, "CSV", "TRADE" if spec.venue == "NSE" else "MID",
+    return publish(spec, "CSV", "TRADE" if spec.venue != "FX" else "MID",
                    hashlib.sha256(spec.csv_text.encode()).hexdigest(), bars, cutoff)
 
 
 def from_provider(spec, rows, cutoff):
-    return publish(spec, providers.lane(spec.venue), "TRADE" if spec.venue == "NSE" else "MID",
+    return publish(spec, providers.lane(spec.venue), "TRADE" if spec.venue != "FX" else "MID",
                    "M1", normalize(spec, rows, cutoff), cutoff)
 
 
@@ -127,3 +128,38 @@ def export(key):
         writer.writerow([datetime.fromtimestamp(ms // 1000, UTC).isoformat(),
                          *(f"{x / entry['scale']:.{len(str(entry['scale'])) - 1}f}" for x in values), volume])
     return out.getvalue()
+
+
+def bridge(spec,provider):
+    """Reuse the archive resolver. Never move a late receipt back to the M1 close."""
+    from ..indicator_coverage import closed_candle_receipt
+    from ..mt5_session_clock import SESSION_ZONES, session_utc_open, archived_availability
+    from ..saved_history import chart_range
+    check(spec.venue=="FX" and provider in ("MT5","DUKASCOPY"), "Choose a saved FX source")
+    first,last=(int(t.timestamp()) for t in spec.bounds)
+    cutoff=min(providers.now()//60000*60,last)
+    try:
+        data=chart_range(provider,spec.symbol,"M1",first,cutoff,60,1440,range_domain="UTC")
+        rows=[]
+        omitted=0
+        for bar in data["candles"]:
+            if provider=="MT5":
+                zone=SESSION_ZONES.get(data["feed_id"])
+                check(zone,"No verified UTC mapping for this feed",409)
+                start=session_utc_open(bar["time"],60,zone)
+                receipt=archived_availability(bar,"M1",data)
+            else:
+                start=bar["time"]
+                receipt=closed_candle_receipt(bar,60)
+            if start is None or receipt!=start+60:
+                omitted+=1
+                continue
+            rows.append([datetime.fromtimestamp(start,UTC).isoformat(),
+                         *(bar[k] for k in ("open","high","low","close")),bar["volume"]])
+        bars=normalize(spec,rows,cutoff*1000)
+        return publish(spec,provider+"_SAVED",data["price_basis"],dict(feed=data["feed_id"],
+            partitions=data["partitions"],excluded_late_or_ambiguous=omitted),bars,cutoff*1000)
+    except FileNotFoundError:
+        raise HTTPException(404,"No matching saved M1 history") from None
+    except (ValueError,OSError,RuntimeError,KeyError):
+        raise HTTPException(409,"Saved source identity, receipt or price could not be verified") from None

@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 IST = timezone(timedelta(hours=5, minutes=30))
 FX = ("EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCHF", "USDCAD", "NZDUSD")
-Venue = Literal["NSE", "FX"]
+Venue = Literal["NSE", "BSE", "FX"]
 MarketSide = Literal["BUY", "SELL"]
 
 
@@ -51,15 +51,15 @@ class Instrument(Input):
 
     @property
     def scale(self):
-        return 100 if self.venue == "NSE" else (1000 if self.symbol.endswith("JPY") else 100000)
+        return 100 if self.venue != "FX" else (1000 if self.symbol.endswith("JPY") else 100000)
 
     @property
     def currency(self):
-        return "INR" if self.venue == "NSE" else self.symbol[-3:]
+        return "INR" if self.venue != "FX" else self.symbol[-3:]
 
     @property
     def zone(self):
-        return IST if self.venue == "NSE" else UTC
+        return IST if self.venue != "FX" else UTC
 
 
 class Selection(Input):
@@ -85,10 +85,9 @@ class Session(Instrument):
         except ValueError as exc:
             raise HTTPException(422, "Invalid session date") from exc
         check(d <= datetime.now(self.zone).date(), "Future session")
-        if self.venue == "NSE":
-            check(d.weekday() < 5, "Only standard weekday cash sessions are supported")
-            start = datetime.combine(d, time(9, 15), IST)
-            return start, start + timedelta(minutes=375)
+        if self.venue != "FX":
+            from .calendar import bounds
+            return bounds(self.venue, d)
         start = datetime.combine(d, time(), UTC)
         return start, start + timedelta(days=1)
 

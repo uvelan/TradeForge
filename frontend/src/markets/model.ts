@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 
 export const root = '/markets';
-export type Venue = 'NSE' | 'FX';
+export type Venue = 'NSE' | 'BSE' | 'FX';
 export type Provider = { provider: string; configured: boolean; tickets: boolean };
 export type Scope = { venue: Venue; symbol: string; provider: Provider };
 export type Quote = {
@@ -10,7 +10,7 @@ export type Quote = {
 };
 export type Capture = {
   id: string; venue: Venue; symbols: string[]; state: string; started: number; deadline: number;
-  observations: number; gaps: number; reason: string | null; quotes: Quote[]; server_ms: number;
+  mode: string; observations: number; gaps: number; reason: string | null; quotes: Quote[]; server_ms: number;
 };
 export type Bar = [number, number, number, number, number, number];
 export type Day = {
@@ -19,11 +19,11 @@ export type Day = {
 };
 export type CatalogItem = Omit<Day,'bars'> & { count: number; cursor: number };
 
-export const scale = (venue: Venue, symbol: string) => venue === 'NSE' ? 100 : symbol.endsWith('JPY') ? 1000 : 100000;
+export const scale = (venue: Venue, symbol: string) => venue !== 'FX' ? 100 : symbol.endsWith('JPY') ? 1000 : 100000;
 export const price = (value: number | null, factor: number) =>
   value == null ? '—' : (value / factor).toFixed(Math.log10(factor));
 export function stamp(venue: Venue, ms: number, day = false) {
-  const zone = venue === 'NSE' ? 'Asia/Kolkata' : 'UTC';
+  const zone = venue !== 'FX' ? 'Asia/Kolkata' : 'UTC';
   return new Date(ms).toLocaleString('en-GB', {
     timeZone: zone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
     ...(day ? { day: '2-digit', month: 'short', year: 'numeric' } : {}),
