@@ -1,0 +1,129 @@
+"""Content-addressed M1 sessions. Preserve missing intervals and quote provenance."""
+
+import csv
+import hashlib
+import io
+import json
+from datetime import UTC, datetime
+
+from fastapi import HTTPException
+from pydantic import Field
+
+from .. import db
+from . import capture, providers
+from .contracts import Session, canonical, check, digest, timestamp, units
+
+
+class CSVDay(Session):
+    csv_text: str = Field(min_length=20, max_length=240000)
+
+
+class RecordedDay(Session):
+    session: str = Field(pattern="^[a-f0-9]{32}$")
+
+
+def normalize(spec, rows, cutoff):
+    start, end = (int(t.timestamp()) * 1000 for t in spec.bounds)
+    bars = []
+    previous = start - 60000
+    for line, row in enumerate(rows, 2):
+        check(len(row) == 6, f"Expected six fields on row {line}")
+        ms = timestamp(row[0])
+        check(datetime.fromisoformat(row[0]).microsecond == 0, "Subsecond candle open")
+        check(ms % 60000 == 0 and start <= ms < end and ms > previous,
+              f"Out of session, duplicate or unordered M1 candle on row {line}")
+        previous = ms
+        opening, high, low, close = (units(x, spec.scale) for x in row[1:5])
+        check(low <= min(opening, close) <= max(opening, close) <= high, f"Inconsistent OHLC on row {line}")
+        volume = units(row[5], 1, zero=True)
+        if ms + 60000 <= cutoff:
+            bars.append([ms, opening, high, low, close, volume])
+    check(bars, "No completed M1 bars in the selected session", 404)
+    return bars
+
+
+def publish(spec, provider, basis, source, bars, cutoff):
+    check(bars, "No eligible bars in the selected session", 404)
+    start, end = (int(t.timestamp()) * 1000 for t in spec.bounds)
+    through = min(end, cutoff // 60000 * 60000)
+    payload = dict(venue=spec.venue, symbol=spec.symbol, day=spec.day, scale=spec.scale,
+                   currency=spec.currency, provider=provider, basis=basis, source=source,
+                   start=start, through=through, missing=(through - start) // 60000 - len(bars), bars=bars)
+    key = digest(payload)
+    with db.transaction() as conn:
+        conn.execute("""INSERT INTO market_hours VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING""",
+                     (key, spec.venue, spec.symbol, spec.day, provider, basis, len(bars),
+                      payload["missing"], canonical(payload), db.utc_now()))
+    return read(key)
+
+
+def read(key):
+    row = db.one("SELECT payload FROM market_hours WHERE id=?", (key,))
+    check(row, "Unknown session", 404)
+    payload = json.loads(row["payload"])
+    check(digest(payload) == key, "Session failed digest validation", 409)
+    return dict(payload, id=key)
+
+
+def from_csv(spec):
+    try:
+        reader = csv.reader(io.StringIO(spec.csv_text.lstrip("\ufeff")), strict=True)
+        check(next(reader, []) == ["time", "open", "high", "low", "close", "volume"],
+              "Expected time,open,high,low,close,volume")
+        cutoff = providers.now()
+        bars = normalize(spec, reader, cutoff)
+    except csv.Error as exc:
+        raise HTTPException(422, "Malformed candle CSV") from exc
+    return publish(spec, "CSV", "TRADE" if spec.venue == "NSE" else "MID",
+                   hashlib.sha256(spec.csv_text.encode()).hexdigest(), bars, cutoff)
+
+
+def from_provider(spec, rows, cutoff):
+    return publish(spec, providers.lane(spec.venue), "TRADE" if spec.venue == "NSE" else "MID",
+                   "M1", normalize(spec, rows, cutoff), cutoff)
+
+
+def from_recording(spec):
+    info = capture.detail(spec.session)
+    check(info["state"] != "RUNNING" and info["venue"] == spec.venue and spec.symbol in info["symbols"],
+          "Select a stopped recording for this instrument", 409)
+    start, end = (int(t.timestamp()) * 1000 for t in spec.bounds)
+    cutoff = min(end, info["ended"], info["heartbeat"], info["deadline"]) // 60000 * 60000
+    first = max(start, (info["started"] + 59999) // 60000 * 60000)
+    bars, interrupted = {}, set()
+    with db.transaction() as conn:
+        for q in conn.execute("""SELECT * FROM market_quote WHERE session=? AND symbol=? ORDER BY seq""",
+                              (spec.session, spec.symbol)):
+            bucket = q["observed"] // 60000 * 60000
+            if q["quality"] != "OBSERVED":
+                interrupted.add(q["received"] // 60000 * 60000)
+                continue
+            if not first <= bucket < cutoff:
+                continue
+            price = q["bid"] if spec.venue == "FX" else q["last"]
+            if price is None:
+                interrupted.add(bucket)
+                continue
+            bar = bars.setdefault(bucket, [bucket, price, price, price, price, 0])
+            bar[2], bar[3], bar[4] = max(bar[2], price), min(bar[3], price), price
+            bar[5] += 1
+    return publish(spec, info["provider"], "SAMPLED_BID" if spec.venue == "FX" else "SAMPLED_LAST",
+                   spec.session, [bars[k] for k in sorted(bars.keys() - interrupted)], cutoff)
+
+
+def catalog(venue, symbol, before):
+    return db.rows("""SELECT rowid AS cursor,id,venue,symbol,day,provider,basis,count,missing,created
+        FROM market_hours WHERE venue=? AND symbol=? AND rowid<? ORDER BY rowid DESC LIMIT 50""",
+        (venue, symbol, before))
+
+
+def export(key):
+    entry = read(key)
+    out = io.StringIO()
+    writer = csv.writer(out)
+    column = "observations" if entry["basis"].startswith("SAMPLED") else "volume"
+    writer.writerow(["time", "open", "high", "low", "close", column])
+    for ms, *values, volume in entry["bars"]:
+        writer.writerow([datetime.fromtimestamp(ms // 1000, UTC).isoformat(),
+                         *(f"{x / entry['scale']:.{len(str(entry['scale'])) - 1}f}" for x in values), volume])
+    return out.getvalue()

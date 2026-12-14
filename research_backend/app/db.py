@@ -786,6 +786,8 @@ def initialize():
         db.execute('PRAGMA journal_mode=WAL')
         db.execute('PRAGMA synchronous=FULL')
         db.executescript(SCHEMA)
+        from .markets import store as markets_store
+        markets_store.install(db)
         upgrade_trade_symbols(db)
         upgrade_package_subject(db)
         from .historical_strategy_store import install

@@ -1,0 +1,183 @@
+"""One bounded recording per profile. A stopped or expired owner cannot append."""
+
+import asyncio
+import json
+from contextlib import aclosing
+from uuid import uuid4
+
+from fastapi import HTTPException
+from pydantic import Field
+
+from .. import db
+from . import providers, store
+from .contracts import Selection, canonical, check
+
+
+class Capture(Selection):
+    minutes: int = Field(ge=1, le=480)
+
+
+def claim(spec):
+    key = uuid4().hex
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        stamp = providers.now()
+        store.expire(conn, stamp)
+        check(not conn.execute("SELECT 1 FROM market_capture WHERE state='RUNNING'").fetchone(),
+              "A connected market recording is already running", 409)
+        conn.execute("""INSERT INTO market_capture
+                        (id,venue,provider,symbols,started,deadline,heartbeat,state)
+                        VALUES(?,?,?,?,?,?,?,'RUNNING')""",
+                     (key, spec.venue, providers.lane(spec.venue), canonical(spec.symbols),
+                      stamp, stamp + spec.minutes * 60000, stamp))
+    return key
+
+
+def append(key, rows, issue=None):
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        stamp = providers.now()
+        store.expire(conn, stamp)
+        session = conn.execute("SELECT * FROM market_capture WHERE id=? AND state='RUNNING'", (key,)).fetchone()
+        if not session:
+            return False
+        if stamp >= session["deadline"]:
+            conn.execute("""UPDATE market_capture SET state='COMPLETE',ended=?,heartbeat=? WHERE id=?""",
+                         (stamp, stamp, key))
+            return False
+        latest = {}
+        seq = session["observations"]
+        gaps = session["gaps"]
+        for row in rows:
+            symbol = row["symbol"]
+            if symbol not in latest:
+                saved = conn.execute("""SELECT observed FROM market_quote WHERE session=? AND symbol=?
+                    AND quality='OBSERVED' ORDER BY seq DESC LIMIT 1""", (key, symbol)).fetchone()
+                latest[symbol] = saved[0] if saved else 0
+            quality = row["quality"]
+            if quality == "OBSERVED":
+                if row["observed"] < latest[symbol]:
+                    quality = "LATE"
+                else:
+                    latest[symbol] = row["observed"]
+            gaps += int(quality != "OBSERVED")
+            seq += 1
+            conn.execute("INSERT INTO market_quote VALUES(?,?,?,?,?,?,?,?,?,?)",
+                         (key, seq, symbol, row["observed"], row["received"], row["bid"],
+                          row["ask"], row["last"], row["volume"], quality))
+        conn.execute("""UPDATE market_capture SET observations=?,gaps=?,heartbeat=?,reason=? WHERE id=?""",
+                     (seq, gaps, stamp, issue, key))
+        return True
+
+
+def list_sessions():
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        store.expire(conn, providers.now())
+        return [dict(r, symbols=json.loads(r["symbols"])) for r in conn.execute(
+            "SELECT * FROM market_capture ORDER BY rowid DESC LIMIT 50")]
+
+
+def detail(key):
+    with db.transaction() as conn:
+        stamp = providers.now()
+        stale = conn.execute("SELECT 1 FROM market_capture WHERE id=? AND state='RUNNING' AND heartbeat<?",
+                             (key, stamp - 45000)).fetchone()
+        if stale:
+            conn.execute("BEGIN IMMEDIATE")
+            store.expire(conn, stamp)
+        else:
+            conn.execute("BEGIN")
+        session = conn.execute("SELECT * FROM market_capture WHERE id=?", (key,)).fetchone()
+        check(session, "Unknown capture", 404)
+        symbols = json.loads(session["symbols"])
+        quotes = []
+        for symbol in symbols:
+            row = conn.execute("SELECT * FROM market_quote WHERE session=? AND symbol=? ORDER BY seq DESC LIMIT 1",
+                               (key, symbol)).fetchone()
+            if row:
+                quotes.append(dict(row))
+        return dict(session, symbols=symbols, quotes=quotes, server_ms=providers.now())
+
+
+def export(key):
+    info = detail(key)
+    check(info["state"] != "RUNNING", "Stop recording before export", 409)
+    def stream():
+        yield canonical({k: v for k, v in info.items() if k not in ("quotes", "server_ms")}) + "\n"
+        cursor = 0
+        while cursor < info["observations"]:
+            rows = db.rows("SELECT * FROM market_quote WHERE session=? AND seq>? ORDER BY seq LIMIT 1000",
+                           (key, cursor))
+            if not rows:
+                raise ValueError("Incomplete capture")
+            for row in rows:
+                cursor += 1
+                if row["seq"] != cursor:
+                    raise ValueError("Missing quote sequence")
+                yield canonical(row) + "\n"
+    return stream()
+
+
+class Recorder:
+    def __init__(self):
+        self.tasks = {}
+        self.closing = False
+
+    async def start(self, spec):
+        check(not self.closing, "Server stopping", 503)
+        check(providers.configured(spec.venue), "Configure provider credentials first", 503)
+        key = await asyncio.to_thread(claim, spec)
+        if self.closing:
+            await asyncio.to_thread(store.finish, key, "INTERRUPTED", "Server stopping", providers.now())
+            raise HTTPException(503, "Server stopping")
+        task = asyncio.create_task(self.run(key, spec))
+        self.tasks[key] = task
+        task.add_done_callback(lambda _: self.tasks.pop(key, None))
+        return {"id": key}
+
+    async def stop(self, key):
+        await asyncio.to_thread(store.finish, key, "STOPPED", "Operator stopped", providers.now())
+        task = self.tasks.get(key)
+        if task:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+        return await asyncio.to_thread(detail, key)
+
+    async def shutdown(self):
+        self.closing = True
+        tasks = dict(self.tasks)
+        for task in tasks.values():
+            task.cancel()
+        await asyncio.gather(*tasks.values(), return_exceptions=True)
+        for key in tasks:
+            await asyncio.to_thread(store.finish, key, "INTERRUPTED", "Server stopped", providers.now())
+
+    async def run(self, key, spec):
+        failures = 0
+        binding = providers.identity(spec.venue)
+        try:
+            while True:
+                try:
+                    async with aclosing(providers.updates(spec)) as source:
+                        async for rows in source:
+                            check(binding == providers.identity(spec.venue), "Provider profile changed", 409)
+                            if not await asyncio.to_thread(append, key, rows):
+                                return
+                            if rows:
+                                failures = 0
+                except HTTPException as exc:
+                    failures += 1
+                    if exc.status_code not in (429, 502, 503, 504) or failures >= 5:
+                        await asyncio.to_thread(store.finish, key, "FAILED", exc.detail, providers.now())
+                        return
+                    stamp = providers.now()
+                    gap = [dict(symbol=s, observed=stamp, received=stamp, quality="INTERRUPTED",
+                                bid=None, ask=None, last=None, volume=None) for s in spec.symbols]
+                    if not await asyncio.to_thread(append, key, gap, "Provider interrupted. Reconnecting"):
+                        return
+                    await asyncio.sleep(2 ** failures)
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            await asyncio.to_thread(store.finish, key, "FAILED", "Capture or storage error", providers.now())

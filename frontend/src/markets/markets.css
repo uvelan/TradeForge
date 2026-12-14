@@ -1,0 +1,67 @@
+.market-desk {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  color: #e1ebef;
+  font: 14px/1.5 Inter, sans-serif;
+  padding: 16px 0 36px;
+  font-variant-numeric: tabular-nums;
+}
+.market-desk * { box-sizing: border-box; }
+.market-desk section, .market-desk article {
+  min-width: 0;
+  padding: clamp(12px, 2vw, 22px);
+  background: #111d25;
+  border: 1px solid #293b46;
+  border-radius: 12px;
+}
+.market-desk article { background: #0c161d; margin-top: 12px; }
+.market-desk h2, .market-desk h3, .market-desk p { margin: 0; }
+.market-desk p, .market-desk small { color: #abbfc9; margin: 10px 0; overflow-wrap: anywhere; }
+.market-desk small { display: block; }
+.market-desk h2 { font-size: 21px; }
+.market-desk h3 { font-size: 16px; }
+.market-desk fieldset { min-width: 0; padding: 0; border: none; margin: 10px 0; }
+.market-desk .md-inline, .market-desk .md-title, .market-desk .md-readout {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: end; min-width: 0; margin: 8px 0;
+}
+.market-desk .md-title { justify-content: space-between; align-items: center; }
+.market-desk .md-title span { color: #8bc8c7; font-size: 12px; }
+.market-desk .md-grow { flex: 1 1 210px; }
+.market-desk .md-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px;
+}
+.market-desk label { display: grid; gap: 5px; min-width: 0; color: #b2cad4; font-size: 12px; }
+.market-desk button, .market-desk input, .market-desk select, .market-desk textarea {
+  min-width: 0; max-width: 100%; min-height: 38px; padding: 8px 12px;
+  background: #0b151c; color: #ecf5f6; font: inherit; border: 1px solid #37505f; border-radius: 7px;
+}
+.market-desk textarea { resize: vertical; margin-bottom: 12px; }
+.market-desk button, .market-desk summary { cursor: pointer; font-weight: 600; }
+.market-desk button:hover:not(:disabled), .market-desk button[aria-pressed=true], .market-desk .md-primary {
+  background: #12403e; border-color: #239b8c; color: #b6f7e4;
+}
+.market-desk a { color: #69deca; text-decoration: underline; }
+.market-desk button:disabled { opacity: .5; cursor: not-allowed; }
+.market-desk :focus-visible { outline: 2px solid #64e2cf; outline-offset: 2px; }
+.market-desk [role=alert] { color: #ff968b; }
+.market-desk .md-warn, .market-desk .md-caution { color: #ffca7b; border-color: #9b743b; }
+.market-desk details { border-top: 1px solid #293b46; margin-top: 16px; padding-top: 12px; }
+.market-desk .md-table { max-width: 100%; overflow: auto; margin: 14px 0; }
+.market-desk table { width: 100%; border-collapse: collapse; }
+.market-desk td, .market-desk th {
+  white-space: nowrap; text-align: right; padding: 8px; border-bottom: 1px solid #23343f; font-size: 13px;
+}
+.market-desk th { color: #a7bfca; font-size: 12px; }
+.market-desk td:first-child, .market-desk th:first-child { text-align: left; }
+.market-desk tr[data-selected=true] { background: #173438; }
+.market-desk .md-chart { width: 100%; display: block; background: #091419; border-radius: 8px; }
+.market-desk .md-chart text { font: 13px monospace; fill: #acc2cc; }
+.market-desk .md-readout { font: 13px/1.5 monospace; color: #a9d1d3; }
+.market-desk .md-seek { width: 100%; accent-color: #44c8ae; padding: 0; cursor: pointer; }
+@media (max-width: 560px) {
+  .market-desk .md-inline > label { flex: 1 1 100%; }
+  .market-desk button { font-size: 13px; }
+  .market-desk .md-chart text { font-size: 16px; }
+}

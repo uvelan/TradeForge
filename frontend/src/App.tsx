@@ -12,7 +12,7 @@ import {dukascopyBid,snapshotLane} from './snapshotLanes';
 import {type DecisionLocation,SnapshotDetails,ReopenCapture,useCaptureSelection} from './SnapshotDetails';
 import LearningCoach from './LearningCoach';
 import LearningDrill from './LearningDrill';
-import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {lazy,Suspense,useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import { Crosshair, Eraser,   ListFilter,  Minus,  Activity,Archive,ArrowDownToLine,ArrowRight,ArrowUpRight,BarChart3,BookOpen,BrainCircuit,CalendarClock,CheckCircle2,ChevronRight,Clock3,CloudOff,Database,Download,ExternalLink,FileCheck2,FileText,FlaskConical,FolderOpen,Layers,LayoutDashboard,Menu,MoreHorizontal,Plus,Radio,RefreshCw,Settings,ChevronDown,ShieldCheck,ShieldAlert,Target,TrendingUp,Upload, X, Zap} from 'lucide-react';
 import {api,ApiError} from './api';
 import {type ComparisonPlacement,Badge,CandleChart,Card,Empty,Metric,Notice,PriceChange,SectionTitle,Select,Spinner,Success,TextArea,TextField} from './components';
@@ -47,6 +47,7 @@ import {DukascopyImport} from './DukascopyImport';
 import {ForexLab, DesktopAlerts} from './ForexLab';
 import {PaperWorkspace} from './ForwardDesk';
 import {RecordingHub} from './RecordingHub';
+const MarketDesk = lazy(() => import('./markets/MarketDesk'));
 import {replayAvailability,replayTime} from './replayClock';
 import {ReplayControls, visibleAt} from './ReplayControls';
 import {archiveViewIds, FrozenReplayCoverage, ReplayCandleInspector, replayPaneName, type ArchivePane, type ArchiveViewId} from './ArchiveReplay';
@@ -107,7 +108,7 @@ function ChartTabPanel({active,children}:{active:boolean;children:React.ReactNod
 
 function App(){
   const {zone}=useTimezone();
-  const [section,setSection]=useWorkspacePreference<Section>('page','overview',menu.map(item=>item.id));const [terminalTab,setTerminalTab]=useWorkspacePreference<'chart'|'evidence'|'watchlist'|'journal'|'recordings'|'paper'|'lab'>('terminal-tab','chart',['chart','evidence','watchlist','journal','recordings','paper','lab']);const [sidebar,setSidebar]=useState(false);const [reload,setReload]=useState(0);
+  const [section,setSection]=useWorkspacePreference<Section>('page','overview',menu.map(item=>item.id));const [terminalTab,setTerminalTab]=useWorkspacePreference<'chart'|'evidence'|'watchlist'|'journal'|'recordings'|'paper'|'lab'|'markets'>('terminal-tab','chart',['chart','evidence','watchlist','journal','recordings','paper','lab','markets']);const [sidebar,setSidebar]=useState(false);const [reload,setReload]=useState(0);
   const [recording,setRecording]=useState('');
   const [midnight,setMidnight]=useState(()=>new URLSearchParams(location.search).has('midnight'));
   useEffect(()=>{if(new URLSearchParams(location.search).has('midnight')){setSection('terminal');setTerminalTab('chart');}},[]);
@@ -206,15 +207,17 @@ function App(){
               {id:'recordings',label:'Recordings'},
               {id:'paper',label:'Paper trading'},
               {id:'lab',label:'Forex Lab'},
+              {id:'markets',label:'Connected markets'},
             ]}
             active={terminalTab}
             onChange={id=>setTerminalTab(id as typeof terminalTab)}
-            rightSlot={<span>{mt5Disabled?'OFFLINE · MT5 DISABLED':'RESEARCH ONLY'}</span>}
+            rightSlot={<span>{terminalTab==='markets'?'EXPLICIT CONNECTIONS':mt5Disabled?'OFFLINE · MT5 DISABLED':'RESEARCH ONLY'}</span>}
           />
           <div id="terminal-tab-content" role="tabpanel" aria-labelledby={`terminal-tab-${terminalTab}`}>
             <ChartTabPanel active={terminalTab==='chart'}>
               {midnight?<MidnightReplay onClose={()=>{const url=new URL(location.href);for(const k of ['midnight','at','case','tf','run','strategy','version','strategy_run'])url.searchParams.delete(k);history.replaceState(null,'',url);setMidnight(false);}}/>:<><button className="small-tool" onClick={()=>setMidnight(true)}>Midnight FVG playbook</button><Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/></>}
             </ChartTabPanel>
+            {terminalTab==='markets'&&<Suspense fallback={<p role="status">Loading market desk…</p>}><MarketDesk/></Suspense>}
             {terminalTab==='lab'&&<ForexLab paper={()=>setTerminalTab('paper')}/>}
             {terminalTab==='paper'&&<PaperWorkspace/>}
             {terminalTab==='recordings'&&<RecordingHub selected={recording} select={setRecording} library={()=>go('data')}/>}

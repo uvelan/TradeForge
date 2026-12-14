@@ -23,6 +23,8 @@ from .mt5_session_clock import live_session_candles
 from .storage import write_partition, read_partition
 from .historical_import import import_bi5
 from . import dukascopy_source
+from .markets import routes as market_routes
+from .markets.capture import Recorder as MarketRecorder
 from .reviewed_archives import import_reviewed, candle_origin
 import errno
 from .legacy_quote_evidence import read_v2_quote_evidence
@@ -76,6 +78,7 @@ async def lifespan(app:FastAPI):
     app.state.smt_monitor = {}
     app.state.arrival_capture = CaptureManager()
     app.state.quote_recorder = QuoteRecorder()
+    app.state.markets_recorder = MarketRecorder()
     stop = asyncio.Event()
     forward = asyncio.create_task(forward_routes.supervise(stop))
     lab = asyncio.create_task(lab_worker.supervise(stop))
@@ -90,6 +93,7 @@ async def lifespan(app:FastAPI):
         yield
     finally:
         stop.set()
+        await app.state.markets_recorder.shutdown()
         await app.state.quote_recorder.shutdown()
         await schedule
         await ops
@@ -126,6 +130,7 @@ app.include_router(plan_assessment.router)
 app.include_router(recording_review.router)
 app.include_router(execution_studies.router)
 app.include_router(dukascopy_source.router)
+app.include_router(market_routes.router)
 app.include_router(broker_exercises.router)
 app.include_router(decision_review_router)
 from .statement_routes import router as statement_router

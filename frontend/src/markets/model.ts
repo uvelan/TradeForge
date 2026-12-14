@@ -1,0 +1,46 @@
+import { useRef, useState } from 'react';
+
+export const root = '/markets';
+export type Venue = 'NSE' | 'FX';
+export type Provider = { provider: string; configured: boolean; tickets: boolean };
+export type Scope = { venue: Venue; symbol: string; provider: Provider };
+export type Quote = {
+  symbol: string; quality: string; bid: number | null; ask: number | null;
+  last: number | null; volume: number | null; observed: number; received: number;
+};
+export type Capture = {
+  id: string; venue: Venue; symbols: string[]; state: string; started: number; deadline: number;
+  observations: number; gaps: number; reason: string | null; quotes: Quote[]; server_ms: number;
+};
+export type Bar = [number, number, number, number, number, number];
+export type Day = {
+  id: string; day: string; venue: Venue; symbol: string; provider: string; basis: string;
+  scale: number; currency: string; missing: number; bars: Bar[]; start: number; through: number;
+};
+export type CatalogItem = Omit<Day,'bars'> & { count: number; cursor: number };
+
+export const scale = (venue: Venue, symbol: string) => venue === 'NSE' ? 100 : symbol.endsWith('JPY') ? 1000 : 100000;
+export const price = (value: number | null, factor: number) =>
+  value == null ? '—' : (value / factor).toFixed(Math.log10(factor));
+export function stamp(venue: Venue, ms: number, day = false) {
+  const zone = venue === 'NSE' ? 'Asia/Kolkata' : 'UTC';
+  return new Date(ms).toLocaleString('en-GB', {
+    timeZone: zone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+    ...(day ? { day: '2-digit', month: 'short', year: 'numeric' } : {}),
+  });
+}
+export function useAction() {
+  const active = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function run(work: () => Promise<void>) {
+    if (active.current) return;
+    active.current = true;
+    setBusy(true);
+    setError('');
+    try { await work(); }
+    catch (e) { setError(e instanceof Error ? e.message : 'Request failed'); }
+    finally { active.current = false; setBusy(false); }
+  }
+  return { busy, error, run };
+}
