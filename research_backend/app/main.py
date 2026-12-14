@@ -22,6 +22,7 @@ from .mt5_stream import mt5_stream_hub
 from .mt5_session_clock import live_session_candles
 from .storage import write_partition, read_partition
 from .historical_import import import_bi5
+from . import dukascopy_source
 from .reviewed_archives import import_reviewed, candle_origin
 import errno
 from .legacy_quote_evidence import read_v2_quote_evidence
@@ -124,6 +125,7 @@ app.include_router(research_batches.router)
 app.include_router(plan_assessment.router)
 app.include_router(recording_review.router)
 app.include_router(execution_studies.router)
+app.include_router(dukascopy_source.router)
 app.include_router(broker_exercises.router)
 app.include_router(decision_review_router)
 from .statement_routes import router as statement_router

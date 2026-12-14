@@ -1,6 +1,10 @@
-import {expect, test} from '@playwright/test';
-import {startRecording, stopRecording} from './recorder';
 import {readFile} from 'node:fs/promises';
+import {expect, test} from '@playwright/test';
+import {startRecording, stopRecording, releaseRecordings} from './recorder';
+
+test.afterEach(async ({page, request}) => {
+  await releaseRecordings(page, request);
+});
 
 test('recording survives navigation and exports the same sampled quotes after stop',async ({page},info)=>{
   const click=(name:string)=>page.getByRole('button',{name,exact:true}).click();

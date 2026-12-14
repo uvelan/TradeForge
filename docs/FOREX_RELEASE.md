@@ -43,14 +43,24 @@ Startup adds forward lessons, coach attempts, broker exercises, chart exercises,
 
 The single-process launcher marks its main HTML document before the UI starts. The separate development API and UI retain their existing behavior. A fresh offline session or an unavailable live selection offers Saved MT5, Saved Dukascopy and an explicit synthetic demo. The offline source preference is separate from the ordinary workspace preference. Choose only an archive you have imported. Live watchlist, streaming, discovery and new MT5 captures are disabled in this mode. Existing recordings and saved signals remain available. Direct provider requests still encounter the backend guard.
 
-## One Windows verification
+## Linux research workflow
 
-Follow the [combined handoff](PRACTICE_BUNDLE.md#single-windows-codex-handoff) once at the exact published PR head. Use the [runner input table](LOCAL_VERIFICATION.md#full-verification-and-evidence) for all three read-only directories. The full run already includes the earlier milestones. Do not repeat a run per feature.
+1. In **Data Library → Download historical Dukascopy ticks**, choose EURUSD, GBPUSD, USDJPY or XAUUSD and a completed UTC hour. Submitting contacts the fixed public archive host over HTTPS. Review the SHA-256, tick count and incomplete M5 bars. A repeated identical import reuses the pinned dataset. Conflicting files are rejected. Empty or missing hours stay missing. An hour can have uncovered minutes even if all existing bars are complete. No local download time is substituted for a market receipt timestamp.
+2. In **Strategy Builder**, choose the saved EURUSD M1 gap retest with fixed LONG or SHORT intent. Both test the first partial close mitigation of either gap direction. Save a version before evaluation. These are research hypotheses. Historical Dukascopy inputs do not satisfy a strict recorded-arrival gate.
+3. In the recording signal monitor, choose the price side and direction. The inside-bar rule requires a strictly nested middle range and a third close beyond the first range. The retest requires a breakout close, a touch without reaching the opposite boundary, and another close beyond the breakout level. The sweep rule requires a one-sided sweep with the middle close inside and then a close beyond the opposite boundary. Alerts never submit orders.
+4. In **Forward review**, select up to 12 compatible, nonoverlapping finished flat sessions. Open **Execution costs and session comparison**. Midpoint P&L less the half-spread on each fill, signed slippage and fees must reconcile to net. The export uses integer half cents for midpoint P&L and spread. Other dollar values use cents. Receipt delays count each fill and can include polling. They cannot measure broker execution latency. When at least two sessions are selected, the second period includes the extra session for odd counts. Empty periods have no expectancy. This descriptive comparison does not constitute out-of-sample validation.
+5. Under **Stress test this exit**, delay exit requests by up to 60,000 milliseconds of market time. Requests share one capacity per recorded tick in arrival order. Adverse quote shift affects triggers. Impact increases with cumulative capacity consumed on that tick, rounding up to a whole point. New requests never borrow an earlier request's fill time. Unfilled units at the original cutoff prevent a net estimate. A neutral scenario retains the original V1 evidence format. The three additional controls select V2 when nonzero.
+6. In **Learning Journal**, review recent errors and reopen the most recent missed answer. Due topics take priority over new material. Among due topics, consecutive misses and then high-confidence errors over the last ten attempts take priority.
 
-```powershell
-python scripts/verify_changes.py --base 3e29dc8d0fadcfc0483e6f4b3aec373da31f47cf --full --jobs 2
+## Linux verification
+
+The Linux workflow runs the backend, build and restart checks, two default browser shards, recorder journeys and specialist replay suites. The build job also checks controlled Midnight creation, reopening after restart, manifest rejection, launcher isolation and backup restoration. Each job uses temporary profiles with MT5 disabled. Download tests use intercepted responses. Live network availability, actual broker fills and trading returns are outside this scope.
+
+To run the repository suites locally after installation, from a clean checkout with the same virtual environment active, run
+
+```bash
+(cd frontend && npx playwright install --with-deps chromium)
+python scripts/verify_changes.py --linux --jobs 2
 ```
 
-Retain the first result. Confirm the report includes test_forex_completion.py, test_terminal_launcher.py, test_forex_backup.py, forex-tools.spec.ts and forward-review.spec.ts. In a fresh disposable profile after the build, check background launch, both health routes (/api/health and /research/api/health), the catalog and graceful stop. Verify a disposable backup with restore-check. Do not install over the operational profile. Report the exact SHA, job results, skips, source inventory and cleanup. Keep live terminals, orders, GitHub Actions and merges out of this verification.
-
-From the repository root, load the three approved persistent paths and run `python -m scripts.verification_sources` before the full cycle. After the production build, start the launcher using a new disposable profile. Run `node frontend/scripts/verify-offline-launcher.mjs` while it is listening, then stop the managed instance even if the smoke check fails. This check uses pinned Playwright against the actual loopback launcher. It fails on HTTP errors, browser exceptions, console errors and unexpected live MT5 requests. Keep its log separate from the consolidated result. Verify saved MT5 with an approved populated disposable catalog, never by pointing the launcher at the original or read-only verification snapshots.
+The runner writes an incremental report after every job. The two T10 numerical cases require the original private storage. The original paired restart and Midnight archive journeys are also outside this fixture scope. The separate `--full` mode continues to require all three verified source directories. Synthetic and public inputs cannot prove parity with those archives.

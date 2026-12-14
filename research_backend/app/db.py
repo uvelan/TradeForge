@@ -705,10 +705,15 @@ def connect():
     db.create_function("smt_knowledge_time", 6, knowledge_time, deterministic=True)
     db.create_function("smt_paired_instant", 3, paired_instant, deterministic=True)
     db.row_factory = sqlite3.Row
-    db.execute('PRAGMA synchronous=FULL')
-    db.execute('PRAGMA foreign_keys=ON')
-    db.execute('PRAGMA busy_timeout=10000')
-    return db
+    try:
+        db.execute('PRAGMA busy_timeout=10000')
+        db.execute('PRAGMA synchronous=FULL')
+        db.execute('PRAGMA foreign_keys=ON')
+        return db
+    except BaseException:
+        # The transaction context manager has not acquired this handle yet.
+        db.close()
+        raise
 
 
 @contextmanager

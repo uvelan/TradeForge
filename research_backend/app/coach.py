@@ -89,6 +89,24 @@ def deviations(conn):
     ]
 
 
+def recent_results(conn, key):
+    receipts = [
+        json.loads(row[0]) for row in conn.execute(
+            "SELECT receipt FROM coach_attempts WHERE skill=? ORDER BY revision DESC LIMIT 10",
+            (key,),
+        )
+    ]
+    misses = [row for row in receipts if not row["correct"]]
+    streak = next((i for i, row in enumerate(receipts) if row["correct"]), len(receipts))
+    return {
+        "attempts": len(receipts),
+        "misses": len(misses),
+        "high_confidence_errors": sum(row["confidence"] == "HIGH" for row in misses),
+        "miss_streak": streak,
+        "last_miss": misses[0]["journal_id"] if misses else None,
+    }
+
+
 @router.get("")
 def overview():
     with db.transaction() as conn:
@@ -105,12 +123,15 @@ def overview():
                     "due": prev["due"] if prev else None,
                     "correct": prev["total_correct"] if prev else 0,
                     "ready": not prev or prev["due"] <= stamp,
+                    "recent": recent_results(conn, key),
                 }
             )
         priority = min(
             skills,
             key=lambda s: (
                 0 if s["revision"] and s["ready"] else 1 if not s["revision"] else 2,
+                -s["recent"]["miss_streak"] if s["ready"] else 0,
+                -s["recent"]["high_confidence_errors"] if s["ready"] else 0,
                 s["due"] or 0,
             ),
         )

@@ -1,5 +1,9 @@
 import {expect, test} from '@playwright/test';
-import {root, startRecording, stopRecording} from './recorder';
+import {root, startRecording, stopRecording, releaseRecordings} from './recorder';
+
+test.afterEach(async ({page, request}) => {
+  await releaseRecordings(page, request);
+});
 
 test('stopped ticks expose bid and ask previews without changing the export',async ({page})=>{
   await page.goto('/');

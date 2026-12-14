@@ -49,10 +49,10 @@ jobs:
         run: |
           python -m pytest -v -rs --tb=short --durations=20 --junitxml=evidence/backend.xml
           python - <<'PY'
-          import xml.etree.ElementTree as ET
-          for test in ET.parse("evidence/backend.xml").iter("testcase"):
-              if test.find("skipped") is not None and not test.get("classname","").endswith("test_t10_numerical_acceptance"):
-                  raise SystemExit("Unexpected skip: " + test.get("name",""))
+          from scripts.verify_changes import test_counts
+          _, skipped, unexpected = test_counts("evidence/backend.xml", fixtures=True)
+          if unexpected or len(skipped) > 2:
+              raise SystemExit(f"Unexpected skips {skipped}")
           print("Private T10, paired and original Midnight sources are outside the Linux fixture suite.")
           PY
       - uses: actions/setup-node@v5
@@ -73,6 +73,7 @@ jobs:
           npm --prefix frontend run build
           npm --prefix frontend test
           python scripts/verify_recording_engine.py
+          python scripts/verify_saved_midnight_browser.py --fixtures-only --out evidence/midnight
           python -m scripts.terminal check
           python -m scripts.terminal background
           trap 'python -m scripts.terminal stop' EXIT
@@ -90,7 +91,14 @@ jobs:
           run_suite() {
             local label="$1"
             shift
-            PLAYWRIGHT_JUNIT_OUTPUT_FILE="$GITHUB_WORKSPACE/evidence/$label.xml" npx playwright test "$@" --workers=1 --retries=0 --reporter=list,junit --output="$GITHUB_WORKSPACE/evidence/$label"
+            PLAYWRIGHT_JUNIT_OUTPUT_FILE="$GITHUB_WORKSPACE/evidence/$label.xml" npx playwright test "$@" --workers=1 --retries=0 --reporter=list,junit --output="$GITHUB_WORKSPACE/evidence/$label" || return 1
+            python - "$GITHUB_WORKSPACE/evidence/$label.xml" <<'PY'
+          from scripts.verify_changes import test_counts
+          import sys
+          _, skipped, _ = test_counts(sys.argv[1])
+          if skipped:
+              raise SystemExit(f"Unexpected browser skips {skipped}")
+          PY
           }
           case "$SUITE" in
             browser-*) run_suite "$SUITE" --shard="${SUITE#browser-}/2" ;;

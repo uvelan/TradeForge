@@ -1,6 +1,7 @@
 """Replay exits over one verified forward trade. Never mutate the source ledger."""
 
 import json
+from collections import deque
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import Field
@@ -26,6 +27,14 @@ class Scenario(Contract):
     financing: int = Field(default=0, ge=-50000, le=50000)
     break_even: int = Field(default=0, ge=0, le=100000)
     trailing: int = Field(default=0, ge=0, le=100000)
+    # Omit neutral settings so saved V1 hashes continue to reproduce.
+    latency_ms: int = Field(default=0, ge=0, le=60000, exclude_if=lambda n: n == 0)
+    impact_points: int = Field(default=0, ge=0, le=500, exclude_if=lambda n: n == 0)
+    widen_points: int = Field(default=0, ge=0, le=500, exclude_if=lambda n: n == 0)
+
+    @property
+    def advanced(self):
+        return bool(self.latency_ms or self.impact_points or self.widen_points)
 
 
 def replay(config, trade, limits, ticks):
@@ -38,6 +47,9 @@ def replay(config, trade, limits, ticks):
     size = entry["quantity"]
     orders = {e["quote"]["sequence"]: e for e in exits}
     pending = gross = carry = best = 0
+    # Constant latency preserves request order. Each unit can be committed only once.
+    waiting = deque()
+    queued = 0
     worst = None
     reason = ""
     fees = entry["fee"]
@@ -62,20 +74,45 @@ def replay(config, trade, limits, ticks):
             carry += boundaries * debit
         last = q["ms"]
         side = q["bid"] if direction > 0 else q["ask"]
+        side -= direction * config.widen_points
+        if side <= 0:
+            raise ValueError("Spread stress exceeds the executable price")
         excursion = direction * (side - price)
         best = max(best, excursion)
         worst = excursion if worst is None else min(worst, excursion)
         original = orders.get(q["sequence"])
-        if (side - stop) * direction <= 0 or (side - target) * direction >= 0:
+        stop_hit = (side - stop) * direction <= 0
+        protected = stop_hit or (side - target) * direction >= 0
+        if config.latency_ms:
+            free = remaining - queued
+            if free and (protected or original):
+                units = free if protected else min(free, original["quantity"])
+                why = ("STOP" if stop_hit else "TARGET") if protected else original["reason"]
+                waiting.append((last + config.latency_ms, units, why))
+                queued += units
+        elif protected:
             pending = remaining
-            reason = "STOP" if (side - stop) * direction <= 0 else "TARGET"
+            reason = "STOP" if stop_hit else "TARGET"
         elif original and pending < remaining:
             pending = min(remaining, pending + original["quantity"])
             reason = original["reason"]
-        if pending:
-            qty = min(pending, config.capacity)
+        capacity = config.capacity
+        while capacity and (pending or (waiting and waiting[0][0] <= last)):
+            if waiting:
+                due, units, reason = waiting.popleft()
+                qty = min(units, capacity)
+                queued -= qty
+                if units > qty:
+                    waiting.appendleft((due, units - qty, reason))
+            else:
+                qty = min(pending, capacity)
+                pending -= qty
+            capacity -= qty
+            # Marginal price of the last unit in this slice, rounded adversely.
+            used = config.capacity - capacity
+            impact = (config.impact_points * used + config.capacity - 1) // config.capacity
             fill = side - direction * (
-                limits["slippage_points"] + config.extra_slippage
+                limits["slippage_points"] + config.extra_slippage + impact
             )
             if fill <= 0:
                 raise ValueError("Slippage exceeds the executable price")
@@ -83,7 +120,6 @@ def replay(config, trade, limits, ticks):
             amount = (fill - price) * direction * (qty // STEP)
             gross += amount
             fees += commission
-            pending -= qty
             remaining -= qty
             ledger.append(
                 {
@@ -97,8 +133,12 @@ def replay(config, trade, limits, ticks):
                     "remaining": remaining,
                 }
             )
-            if not remaining:
-                break
+            if config.advanced:
+                ledger[-1]["impact_points"] = impact
+                if config.latency_ms:
+                    ledger[-1]["requested_ms"] = due - config.latency_ms
+        if not remaining:
+            break
         # The updated stop first applies to the next observation.
         if config.break_even and best >= config.break_even:
             stop = direction * max(direction * stop, direction * price)
@@ -145,7 +185,7 @@ def calculate(config):
         )
         report = replay(config, trade, state["limits"], ticks)
         return {
-            "model": "FORWARD_EXIT_V1",
+            "model": "FORWARD_EXIT_V2" if config.advanced else "FORWARD_EXIT_V1",
             "scenario": config.model_dump(),
             "report": report,
             "order_routing": False,

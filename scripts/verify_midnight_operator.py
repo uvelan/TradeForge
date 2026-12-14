@@ -28,23 +28,26 @@ def free_port():
 
 
 @contextmanager
-def server(repo, data, storage, port=None):
+def server(repo, data, storage, port=None, *, logs=None):
+    logs = logs or storage
     port = port or free_port()
     env=dict(os.environ,TRADEFORGE_STORAGE=str(storage),TRADEFORGE_DATA_DIR=str(storage/"research"),
              TRADEFORGE_MIDNIGHT_QUOTES=str(data))
-    with (storage/"api.log").open("a") as log:
+    (logs / "api-port.txt").write_text(str(port))
+    with (logs/"api.log").open("a") as log:
         proc=subprocess.Popen([sys.executable,"-m","uvicorn","tradeforge.api:app","--port",str(port)],
                               cwd=repo,env=env,stdout=log,stderr=log)
         try:
             with httpx.Client(base_url=f"http://127.0.0.1:{port}",timeout=30,trust_env=False) as cli:
                 for _ in range(300):
                     if proc.poll() is not None:
-                        raise RuntimeError((storage/"api.log").read_text()[-2000:])
+                        raise RuntimeError((logs/"api.log").read_text()[-2000:])
                     try:
                         if cli.get("/api/health").is_success:
                             break
-                    except httpx.ConnectError:
-                        pass
+                    except (httpx.ConnectError, httpx.ReadError) as exc:
+                        with (logs / "api-startup.log").open("a") as trace:
+                            print(type(exc).__name__, str(exc), file=trace)
                     time.sleep(.1)
                 else:
                     raise RuntimeError("API startup timed out")
@@ -55,7 +58,7 @@ def server(repo, data, storage, port=None):
                 subprocess.run(["taskkill","/pid",str(proc.pid),"/t","/f"],capture_output=True)
             else:
                 proc.terminate()
-            proc.wait(timeout=20)
+            (logs / "api-exit.txt").write_text(str(proc.wait(timeout=20)))
 
 
 def count(storage):

@@ -75,6 +75,12 @@ const dimensions = {
 type Dimension = keyof typeof dimensions;
 type Report = {
   digest: string;
+  execution: {
+    fills: number; midpoint_half_cents: number; spread_half_cents: number;
+    slippage_cents: number; fee_cents: number; p95_receipt_ms: number | null;
+    max_receipt_ms: number | null; digest: string;
+    cohorts: (Metrics & { sessions: number; late: number; start: number; through: number })[];
+  };
   sessions: Session[];
   summary: Metrics;
   trades: Trade[];
@@ -100,6 +106,8 @@ function download(report: Report) {
 function Scorecard({ report }: { report: Report }) {
   const [dimension, group] = useState<Dimension>('symbol');
   const m = report.summary;
+  const x = report.execution;
+  const halfCents = (n: number) => '$' + (n / 200).toFixed(3);
   const points = [0];
   for (const t of report.trades) points.push(points[points.length - 1] + t.net);
   const stats = {
@@ -144,6 +152,25 @@ function Scorecard({ report }: { report: Report }) {
         </Notice>
       )}
       <Curve points={points} closed={m.closed} />
+      <details>
+        <summary>Execution costs and session comparison</summary>
+        {x.fills ? <>
+          <p>Midpoint P&amp;L {halfCents(x.midpoint_half_cents)} · spread cost {halfCents(x.spread_half_cents)}
+            {' '}· modeled slippage {usd(x.slippage_cents)} · fees {usd(x.fee_cents)} · reconciled net {usd(m.net)}</p>
+          <p>Quote receipt delay across {x.fills} fills · 95th percentile {x.p95_receipt_ms} ms · maximum {x.max_receipt_ms} ms.
+            This includes polling and clock differences. Multiple fills can use the same quote.</p>
+        </> : <p>No fills to attribute.</p>}
+        {!x.cohorts.length && <p>Select at least two compatible sessions to compare periods.</p>}
+        {x.cohorts.map((c, i) => (
+          <p key={c.start}>
+            <strong>{i ? 'Recent' : 'Earlier'} · {c.sessions} sessions</strong> · {utc(c.start)} to {utc(c.through)}
+            {' '}· {c.closed} closed · net {usd(c.net)} · per trade {amount(c.expectancy)}
+            {' '}· closed drawdown {usd(c.closed_drawdown)} · {c.late} late ticks excluded
+          </p>
+        ))}
+        <p>Descriptive paper results only. Periods are split by session count and can contain different numbers of trades.</p>
+        <small>Cost attribution SHA-256 · {x.digest}</small>
+      </details>
       <details className="pf-box">
         <summary>Verified sessions · {report.sessions.length}</summary>
         {report.sessions.map((s) => (

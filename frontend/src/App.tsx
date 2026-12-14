@@ -43,6 +43,7 @@ import {ReplayEvidencePanels} from './ReplayEvidencePanels';
 import {ArchiveSmtWatch} from './ArchiveSmtWatch';
 import {ArrivalPanel} from './ArrivalPanel';
 import {QuoteRecorder} from './QuoteRecorder';
+import {DukascopyImport} from './DukascopyImport';
 import {ForexLab, DesktopAlerts} from './ForexLab';
 import {PaperWorkspace} from './ForwardDesk';
 import {RecordingHub} from './RecordingHub';
@@ -1753,7 +1754,7 @@ function DataLibrary({refresh,initialDataset,openReplay,onRecording}:{onRecordin
  <p>Choose an EURUSD BI5 hour from 13 November 2025 (13:00 or 14:00 UTC), or the EURUSD or GBPUSD M5 BID Parquet partition from 13 November 2026. Each file is identified by checksum. To resume an interrupted import, choose the same file again.</p>
  <label className="field">Reviewed archive file<Input type="file" accept=".bi5,.parquet" onChange={e=>setReviewedFile(e.target.files?.[0]??null)}/></label>
  <button className="btn btn-secondary" disabled={busy||!reviewedFile} onClick={()=>void registerReviewed()}>Register or resume file</button></Card>
- {mt5Disabled&&<Notice>{offlineMessage} Saved recordings and imports from local files are available.</Notice>}<QuoteRecorder onRecording={onRecording}/><ArchiveSmtWatch datasets={datasets}/><ArrivalPanel datasets={datasets}/>
+ {mt5Disabled&&<Notice>{offlineMessage} Saved recordings and imports from local files are available.</Notice>}<DukascopyImport reload={async()=>{await load();refresh();}}/><QuoteRecorder onRecording={onRecording}/><ArchiveSmtWatch datasets={datasets}/><ArrivalPanel datasets={datasets}/>
  <Card><SectionTitle eyebrow="PROVENANCE INSPECTION" title="Inspect archived candle coverage"/>
    <label className="field"><span>Candle partition</span><div className="select-wrap"><SelectControl value={inspected?.id??''}
      onChange={event=>setInspected(datasets.find(item=>item.id===event.target.value)??(initialDataset?.id===event.target.value?initialDataset:undefined))}>

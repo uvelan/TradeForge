@@ -1,7 +1,7 @@
 """Run offline TradeForge verification against a previously tested Git baseline."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime
 from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, version
@@ -26,6 +26,7 @@ UI = ROOT / "frontend"
 BROWSERS = ("default", "recording", "availability", "receipt", "playback",
             "bookmarks", "recorded-clock", "mt5-clock")
 FULL = ("default", "backend", "unit", "build", "restart", *BROWSERS[1:], "paired", "midnight")
+LINUX = tuple(job for job in FULL if job not in {"paired", "midnight"}) + ("midnight-fixtures",)
 RECORDER = ("recording_engine", "recording_candles", "recording_leases",
             "dense_recording", "recorder_worker", "tick_recording", "quote_recording", "recording_watch")
 SELF_TEST = "tests/test_verify_changes.py"
@@ -126,12 +127,15 @@ def command(job, output, repeats):
             targets = [SELF_TEST]
         if job == "recorder-backend":
             targets = [f"research_backend/tests/test_{name}.py" for name in RECORDER]
-        return ROOT, [python, "-m", "pytest", "-q", "-rs", "--tb=short",
+        return ROOT, [python, "-m", "pytest", "-v", "-rs", "--tb=short", "--durations=15",
                       f"--junitxml={output / 'tests.xml'}", *targets]
     if job == "restart":
         return ROOT, [python, "scripts/verify_recording_engine.py"]
     if job == "paired":
         return ROOT, [python, "scripts/verify_paired_snapshot_restart.py"]
+    if job == "midnight-fixtures":
+        return ROOT, [python, "scripts/verify_saved_midnight_browser.py",
+                      "--fixtures-only", "--out", str(output / "midnight")]
     if job == "midnight":
         return ROOT, [python, "scripts/verify_saved_midnight_browser.py",
                       "--data", os.environ[SOURCES[job]], "--out", str(output / "midnight")]
@@ -174,7 +178,7 @@ def environment(tmp, ports, job=None):
         env[key] = str(Path(os.environ[key]).resolve(strict=True))
     for key in ("PYTEST_ADDOPTS", "PYTHONOPTIMIZE", "PWDEBUG", "PLAYWRIGHT_HTML_OPEN"):
         env.pop(key, None)
-    env.update(TMP=str(tmp), TEMP=str(tmp), TMPDIR=str(tmp),
+    env.update(PYTHONUNBUFFERED="1", TMP=str(tmp), TEMP=str(tmp), TMPDIR=str(tmp),
                PYTHONPATH=os.pathsep.join((str(tmp), str(ROOT))), PYTHONNOUSERSITE="1",
                TRADEFORGE_E2E_PYTHON=sys.executable, TRADEFORGE_STORAGE=str(tmp / "offline"),
                TRADEFORGE_DATA_DIR=str(tmp / "offline/research"),
@@ -182,28 +186,37 @@ def environment(tmp, ports, job=None):
     return env
 
 
-def test_counts(xml):
+def test_counts(xml, fixtures=False):
     cases = ET.parse(xml).findall(".//testcase")
     if not cases:
         raise ValueError("No tests reported")
     skipped = [s.get("message", "") for case in cases for s in case.iter("skipped")]
-    unexpected = [msg for msg in skipped if not (os.name == "nt" and msg == "POSIX FIFO fixture")]
+    unexpected = []
+    for case in cases:
+        for skip in case.iter("skipped"):
+            message = skip.get("message", "")
+            if os.name == "nt" and message == "POSIX FIFO fixture":
+                continue
+            if (fixtures and case.get("classname", "").split(".")[-1] == "test_t10_numerical_acceptance"
+                    and message == "Set TRADEFORGE_T10_SOURCE_STORAGE to the original pinned archive storage root"):
+                continue
+            unexpected.append(message)
     return len(cases), skipped, unexpected
 
 
-def execute(job, evidence, ports, repeats, receipt=None):
+def execute(job, evidence, ports, repeats, receipt=None, fixtures=False):
     start = monotonic()
     output = evidence / job
     output.mkdir()
     result = dict(job=job, started=datetime.now(UTC).isoformat(), ports=ports, status="BLOCKED")
     print(f"START   {job}", flush=True)
     try:
-        if job in SOURCES:
+        if job in SOURCES and not fixtures:
             result["source"] = inspect_source(job, receipt)
         cwd, args = command(job, output, repeats)
         result.update(argv=args, cwd=str(cwd))
         with tempfile.TemporaryDirectory(prefix="tf-check-") as scratch, (output / "run.log").open("wb") as log:
-            env = environment(Path(scratch), ports, job)
+            env = environment(Path(scratch), ports, None if fixtures else job)
             if job in (*BROWSERS, "offline"):
                 env["PLAYWRIGHT_JUNIT_OUTPUT_FILE"] = str(output / "tests.xml")
             subprocess.run([sys.executable, "-c",
@@ -212,7 +225,7 @@ def execute(job, evidence, ports, repeats, receipt=None):
             code = subprocess.run(args, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT).returncode
             result.update(exit_code=code, status="FAIL" if code else "PASS")
             if not code and job in (*BROWSERS, "offline", "backend", "runner", "recorder-backend"):
-                count, skipped, unexpected = test_counts(output / "tests.xml")
+                count, skipped, unexpected = test_counts(output / "tests.xml", fixtures and job == "backend")
                 result.update(tests=count, skipped=skipped)
                 if unexpected:
                     result.update(status="BLOCKED", reason="Unexpected skipped tests")
@@ -228,24 +241,41 @@ def verdict(results):
     return "FAIL" if "FAIL" in states else "BLOCKED" if "BLOCKED" in states else "PASS"
 
 
+def checkpoint(path, report):
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    temp.replace(path)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", help="Previously verified ancestor commit")
-    parser.add_argument("--full", action="store_true", help="Force the full automated regression suite")
+    mode_flags = parser.add_mutually_exclusive_group()
+    mode_flags.add_argument("--full", action="store_true", help="Full suite including approved private archives")
+    mode_flags.add_argument("--linux", action="store_true", help="Linux repository fixtures without private archives")
     parser.add_argument("--plan", action="store_true", help="Only print changes and selected jobs")
     parser.add_argument("--jobs", type=int, choices=(1, 2, 3), default=2)
     parser.add_argument("--recorder-runs", type=int, choices=(1, 2, 3), default=1)
     parser.add_argument("--out", type=Path, help="New evidence directory outside the worktree")
     args = parser.parse_args()
-    if not args.base and not args.full:
-        parser.error("Supply --base or --full")
+    if args.linux and not sys.platform.startswith("linux"):
+        parser.error("--linux requires Linux")
+    if not args.base and not args.full and not args.linux:
+        parser.error("Supply --base, --linux or --full")
     start = monotonic()
     head = clean_head()
     base, paths = changes(args.base, head) if args.base else (None, [])
-    mode, jobs = select(paths, args.full)
+    mode, jobs = ("linux-fixtures", LINUX) if args.linux else select(paths, args.full)
     report = dict(head=head, base=base, changed=paths, mode=mode, jobs=jobs,
                   workers=args.jobs, recorder_runs=args.recorder_runs, python=sys.version,
-                  locks={p: sha256((ROOT / p).read_bytes()).hexdigest() for p in LOCKS})
+                  locks={})
+    def lock_hashes():
+        return {p: sha256((ROOT / p).read_bytes()).hexdigest() for p in LOCKS}
+
+    if args.plan:
+        report["locks"] = lock_hashes()
+    if args.linux:
+        report["not_assessed"] = ["T10 numerical archives", "paired source restart", "original Midnight history"]
     print(json.dumps(report, indent=2))
     if args.plan:
         return 0
@@ -262,7 +292,7 @@ def main():
     print(f"Evidence {out}", flush=True)
     report.update(status="INCOMPLETE", results=[])
     summary = out / "report.json"
-    summary.write_text(json.dumps(report, indent=2))
+    checkpoint(summary, report)
     try:
         if base:
             with (out / "diff-check.log").open("wb") as log:
@@ -270,14 +300,18 @@ def main():
                                       stdout=log, stderr=subprocess.STDOUT)
             report["results"].append(dict(job="diff-check", exit_code=diff.returncode,
                                           status="FAIL" if diff.returncode else "PASS"))
-        receipts = preflight(jobs, out)
+        receipts = {} if args.linux else preflight(jobs, out)
         report["source_preflight"] = receipts
-        summary.write_text(json.dumps(report, indent=2))
+        report["locks"] = lock_hashes()
+        checkpoint(summary, report)
         dependencies(jobs)
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-            futures = [pool.submit(execute, job, out, ports, args.recorder_runs, receipts.get(job))
+            futures = [pool.submit(execute, job, out, ports, args.recorder_runs, receipts.get(job), args.linux)
                        for job, ports in zip(jobs, allocate_ports(len(jobs)))]
-            report["results"].extend(future.result() for future in futures)
+            for future in as_completed(futures):
+                report["results"].append(future.result())
+                report["seconds"] = round(monotonic() - start, 2)
+                checkpoint(summary, report)
         report["source_final"] = {}
         for job, receipt in receipts.items():
             report["source_final"][job] = inspect_source(job, receipt)
@@ -288,7 +322,7 @@ def main():
         report.update(status="FAIL" if verdict(report["results"]) == "FAIL" else "BLOCKED", reason=str(exc))
         print(exc, file=sys.stderr)
     report["seconds"] = round(monotonic() - start, 2)
-    summary.write_text(json.dumps(report, indent=2))
+    checkpoint(summary, report)
     print(f"{mode} {report['status']} in {report['seconds']}s. Report {summary}")
     return {"PASS": 0, "FAIL": 1, "BLOCKED": 2}[report["status"]]
 

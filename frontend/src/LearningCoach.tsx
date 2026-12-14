@@ -17,6 +17,7 @@ type Skill = {
   level: number;
   due: number | null;
   correct: number;
+  recent: { attempts: number; misses: number; high_confidence_errors: number; miss_streak: number; last_miss: string | null };
   ready: boolean;
 };
 type Course = { skills: Skill[]; recommended: string; reviews: { journal_id: string; note: string }[] };
@@ -258,6 +259,7 @@ function History({ card, openJournal }: { card: Skill } & Pick<Props, 'openJourn
 
 function CourseView({ saved, openJournal }: Props) {
   const [epoch, refresh] = useState(0);
+  const [journalError, setJournalError] = useState('');
   const data = useData<Course>(root, epoch);
   const [selection, choose] = useState(''),
     [result, show] = useState<Result>();
@@ -267,6 +269,7 @@ function CourseView({ saved, openJournal }: Props) {
   const card = skills.find((s) => s.skill === (selection || recommended)) ?? skills[0];
   const change = (id: string) => {
     show(undefined);
+    setJournalError('');
     choose(id);
   };
   const update = () => refresh((v) => v + 1);
@@ -279,7 +282,8 @@ function CourseView({ saved, openJournal }: Props) {
         at level 3 or higher
       </p>
       <p>
-        First correct answer schedules tomorrow. Later reviews use 3, 7, 14 and 30 days. Early practice cannot
+        Due topics with consecutive misses come first, then high-confidence errors.
+          First correct answer schedules tomorrow. Later reviews use 3, 7, 14 and 30 days. Early practice cannot
         advance a level. A miss schedules a retry in ten minutes.
       </p>
       <div className="coach-grid">
@@ -332,6 +336,16 @@ function CourseView({ saved, openJournal }: Props) {
                 {card.correct} correct across {card.revision} attempts ·{' '}
                 {card.ready ? 'Review due' : date(card.due!)}
               </p>
+              <p>
+                Last {card.recent.attempts} attempts · {card.recent.misses} missed ·{' '}
+                {card.recent.high_confidence_errors} missed with high confidence · {card.recent.miss_streak} consecutive misses
+              </p>
+              {card.recent.last_miss && (
+                <button className="text-button" onClick={() => void openJournal(card.recent.last_miss!).catch((e) => setJournalError(e.message))}>
+                  Review last mistake
+                </button>
+              )}
+              {journalError && <Notice tone="red">{journalError}</Notice>}
               <History key={card.prompt_id} card={card} openJournal={openJournal} />
             </>
           )}

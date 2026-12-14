@@ -1,6 +1,20 @@
 # TradeForge
 
-Local Windows terminal for forex research. The main dashboard includes chart replay, trade planning, illustrative risk estimates, manual AI review packages, a learning journal, and local Dukascopy BI5 import. The Data Library links to the fixed-point catalog for persisted synthetic EURUSD candles and bounded MT5 date-range imports.
+Local terminal for forex research. The main dashboard includes chart replay, trade planning, illustrative risk estimates, manual AI review packages, a learning journal, and local Dukascopy BI5 import. The Data Library links to the fixed-point catalog for persisted synthetic EURUSD candles and bounded MT5 date-range imports.
+
+## Start on Linux
+
+Use 64-bit Python 3.13 and Node 24 in a clean checkout. The single-process launcher uses loopback and disables MT5. Choose an empty practice profile for a first install.
+
+```bash
+python3.13 -m venv .venv
+source .venv/bin/activate
+export TRADEFORGE_STORAGE="$HOME/.local/share/tradeforge-practice"
+python -m scripts.terminal install
+python -m scripts.terminal start
+```
+
+Open <http://127.0.0.1:4180>. In Data Library, **Download historical Dukascopy ticks** contacts the archive only on submission. The [Forex guide](docs/FOREX_RELEASE.md) covers saved strategies, practice, forward review and Linux checks.
 
 ## Start on Windows
 

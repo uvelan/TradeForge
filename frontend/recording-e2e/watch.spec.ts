@@ -4,7 +4,7 @@ test('save a watch, scan, review, reload and rewind a bounded alert', async ({ p
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   const seed = await request.post('/api/fixtures/recording-watch');
-  expect(seed.ok()).toBe(true);
+  expect(seed.ok(), seed.ok() ? '' : await seed.text()).toBe(true);
   const { id } = await seed.json();
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
   const monitor = page.getByRole('region', { name: 'Recording signal monitor' });
@@ -24,6 +24,10 @@ test('save a watch, scan, review, reload and rewind a bounded alert', async ({ p
   }
   await add.click();
   await monitor.getByLabel('Rule name').fill('Level review ' + id.slice(0, 6));
+  for (const kind of ['BREAK_RETEST', 'INSIDE_BREAK', 'SWEEP_SHIFT']) {
+    await monitor.getByLabel('Condition').selectOption(kind);
+    await expect(monitor.getByLabel('Condition')).toHaveValue(kind);
+  }
   await monitor.getByLabel('Condition').selectOption('LEVEL_CROSS');
   await monitor.getByRole('spinbutton', {name: 'Price level', exact: true}).fill('1.05');
   await monitor.getByLabel('Monitor new tick recordings automatically').uncheck();
@@ -78,7 +82,7 @@ test('automatic watch detects without an open terminal and stays distinct from a
   const { revision } = await saved.json();
   try {
     const result = await request.post('/api/fixtures/recording-watch');
-    expect(result.ok()).toBe(true);
+    expect(result.ok(), result.ok() ? '' : await result.text()).toBe(true);
     const { id } = await result.json();
     await expect.poll(async () => {
       const response = await request.get(root + '/inbox?recording=' + id);

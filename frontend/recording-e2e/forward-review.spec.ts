@@ -75,6 +75,8 @@ test('forward review retains verified fills, corrections and the exported ledger
     await choice.check();
     await click('Verify selection (1)');
     await expect(panel).toContainText('Trade reviews · 0/1');
+    await panel.getByText('Execution costs and session comparison').click();
+    await expect(panel.getByText(/reconciled net/)).toContainText('-$10.00');
     await panel.getByLabel('Group results by').selectOption('reason');
     await expect(panel.locator('.pf-entry').first()).toContainText('OPERATOR');
     await panel.locator('.fr-row').click();
@@ -85,6 +87,9 @@ test('forward review retains verified fills, corrections and the exported ledger
     await panel.getByLabel('Exit units per tick').fill('10000');
     await click('Run exit study');
     await expect(panel).toContainText('UNPRICED · 40000 units remaining');
+    await panel.getByLabel('Exit delay · ms').fill('100');
+    await click('Run exit study');
+    await expect(panel).toContainText('UNPRICED · 50000 units remaining');
     await panel.getByLabel('Process review').selectOption('DEVIATION');
     const lesson = panel.getByLabel('Lesson for the next session');
     await lesson.fill('Observe spread before entry');
@@ -106,6 +111,7 @@ test('forward review retains verified fills, corrections and the exported ledger
     expect(report.summary).toMatchObject({ net: -1000, closed: 1, mean_r: -0.2 });
     expect(report.trades[0].fills.map((f: { kind: string }) => f.kind)).toEqual(['ENTRY', 'CLOSE']);
     expect(report.lessons).toHaveLength(2);
+    expect(report.execution).toMatchObject({ fills: 2, review_digest: report.digest });
     await panel.getByText('Verified sessions · 1').click();
     await panel.getByText('Review history · 2').click();
     await page.setViewportSize({ width: 320, height: 768 });

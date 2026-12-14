@@ -130,3 +130,26 @@ def test_alert_fix_runs_watch_regressions_without_repeating_unrelated_suites(tmp
     _, args = runner.command("recorder-backend", tmp_path, 1)
     assert args.count("research_backend/tests/test_recording_watch.py") == 1
     assert runner.select(paths + ["research_backend/app/main.py"]) == ("full", runner.FULL)
+
+
+def test_linux_scope_excludes_private_inputs_and_keeps_reopen(tmp_path, monkeypatch):
+    assert set(runner.LINUX) == (set(runner.FULL) - {"paired", "midnight"}) | {"midnight-fixtures"}
+    _, command = runner.command("midnight-fixtures", tmp_path, 1)
+    assert "--fixtures-only" in command and "--data" not in command
+    for name in runner.SOURCES.values():
+        monkeypatch.setenv(name, "missing")
+    env = runner.environment(tmp_path, ("8001", "4101"))
+    assert not set(runner.SOURCES.values()).intersection(env)
+
+
+def test_fixture_skip_policy_is_scoped_to_t10(tmp_path):
+    report = tmp_path / "results.xml"
+    report.write_text("""
+    <testsuite>
+      <testcase classname="research_backend.tests.test_t10_numerical_acceptance">
+        <skipped message="Set TRADEFORGE_T10_SOURCE_STORAGE to the original pinned archive storage root"/>
+      </testcase>
+      <testcase classname="tests.test_other"><skipped message="missing"/></testcase>
+    </testsuite>""")
+    assert runner.test_counts(report, fixtures=True)[2] == ["missing"]
+    assert len(runner.test_counts(report)[2]) == 2

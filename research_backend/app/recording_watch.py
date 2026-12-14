@@ -22,7 +22,8 @@ MAX_BATCH_MS = 30 * MINUTE
 class Rule(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True, allow_inf_nan=False)
     name: str = Field(min_length=1, max_length=48)
-    kind: Literal["BREAKOUT", "SMA_CROSS", "FVG", "LEVEL_CROSS", "RECLAIM", "ENGULF"]
+    kind: Literal["BREAKOUT", "SMA_CROSS", "FVG", "LEVEL_CROSS", "RECLAIM", "ENGULF",
+                  "INSIDE_BREAK", "BREAK_RETEST", "SWEEP_SHIFT"]
     symbol: str = Field(default="*", pattern=r"^(\*|[A-Za-z0-9][A-Za-z0-9._#+-]{0,31})$")
     frame: Literal["M1", "M2", "M3", "M5", "M10", "M15", "M30", "H1"] = "M1"
     side: Literal["bid", "ask"] = "bid"
@@ -44,7 +45,8 @@ class Rule(BaseModel):
     def width(self):
         if self.kind == "BREAKOUT":
             return self.lookback + 1
-        return {"SMA_CROSS": 11, "FVG": 3, "LEVEL_CROSS": 2, "RECLAIM": 2, "ENGULF": 2}[self.kind]
+        return {"SMA_CROSS": 11, "FVG": 3, "LEVEL_CROSS": 2, "RECLAIM": 2,
+                "ENGULF": 2, "INSIDE_BREAK": 3, "BREAK_RETEST": 3, "SWEEP_SHIFT": 3}[self.kind]
 
 
 def evaluate(rule, bars):
@@ -68,6 +70,21 @@ def evaluate(rule, bars):
         up = last["open"] < ref["close"] < ref["open"] < close
         down = last["open"] > ref["close"] > ref["open"] > close
         proof = dict(previous_open=ref["open"], previous_close=ref["close"])
+    elif rule.kind in ("INSIDE_BREAK", "BREAK_RETEST", "SWEEP_SHIFT"):
+        ref, middle, _ = prices
+        high, low = ref["high"], ref["low"]
+        proof = dict(high=high, low=low, middle_high=middle["high"],
+                     middle_low=middle["low"], middle_close=middle["close"])
+        if rule.kind == "INSIDE_BREAK":
+            inside = low < middle["low"] <= middle["high"] < high
+            up, down = inside and close > high, inside and close < low
+        elif rule.kind == "BREAK_RETEST":
+            up = middle["close"] > high and low < last["low"] <= high < close
+            down = middle["close"] < low and high > last["high"] >= low > close
+        else:
+            inside = low < middle["close"] < high
+            up = inside and middle["low"] < low and middle["high"] <= high and close > high
+            down = inside and middle["high"] > high and middle["low"] >= low and close < low
     elif rule.kind == "FVG":
         up, down = last["low"] > prices[0]["high"], last["high"] < prices[0]["low"]
         proof = dict(lower=prices[0]["high"] if up else last["high"],

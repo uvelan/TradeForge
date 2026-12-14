@@ -7,6 +7,9 @@ import { price, usd, utc } from './PaperPortfolio';
 const root = '/paper/execution-studies';
 const labels = {
   capacity: 'Exit units per tick',
+  latency_ms: 'Exit delay · ms',
+  impact_points: 'Impact at full capacity · points',
+  widen_points: 'Adverse quote shift · points',
   extra_slippage: 'Additional exit slippage · points',
   extra_fee: 'Extra exit fee · cents per lot',
   rollover_minute: 'UTC rollover minute · 0 to 1439',
@@ -46,6 +49,9 @@ export function ExecutionStudy({ run, chain, seq }: { run: string; chain: string
     [error, fail] = useState('');
   const [config, set] = useState({
     capacity: '10000000',
+    latency_ms: '0',
+    impact_points: '0',
+    widen_points: '0',
     extra_slippage: '0',
     extra_fee: '0',
     rollover_minute: '1320',
@@ -72,7 +78,7 @@ export function ExecutionStudy({ run, chain, seq }: { run: string; chain: string
           });
       if (outcome.scenario.run !== run || outcome.scenario.chain !== chain || outcome.scenario.seq !== seq)
         throw Error('Study belongs to another trade');
-      set(Object.fromEntries(keys.map((k) => [k, String(outcome.scenario[k])])) as typeof config);
+      set(Object.fromEntries(keys.map((k) => [k, String(outcome.scenario[k] ?? 0)])) as typeof config);
       show(outcome);
       refresh((n) => n + 1);
     } catch (e) {
@@ -88,7 +94,7 @@ export function ExecutionStudy({ run, chain, seq }: { run: string; chain: string
         <fieldset disabled={busy}>
           <p>
             Replay the original entry and exit requests against observed quotes through the original close.
-            The assumed exit capacity is a model. No later price is used to clear leftover units.
+            Delay uses market time. Impact grows with units filled per tick. The quote shift also affects triggers. No later price is used to clear leftover units.
           </p>
           <div className="pf-grid">
             {keys.map((k) => (
@@ -151,8 +157,8 @@ export function ExecutionStudy({ run, chain, seq }: { run: string; chain: string
               </p>
               <details>
                 <summary>{result.fills.length} modeled exits</summary>
-                {result.fills.slice(0, 100).map((f) => (
-                  <p key={f.sequence}>
+                {result.fills.slice(0, 100).map((f, i) => (
+                  <p key={f.sequence + '-' + i}>
                     {utc(f.ms)} · {f.quantity} at {price(f.price)} · {f.reason} · {f.remaining} remaining
                   </p>
                 ))}

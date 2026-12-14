@@ -110,7 +110,7 @@ export function StrategyBuilder({openChart,onPlan}:{onPlan?:(plan:Plan)=>void;op
 
   useEffect(()=>{
     let active=true;
-    Promise.allSettled([api.get<Catalog>(endpoint+'/capabilities'),api.get<Template[]>(endpoint+'/templates'),
+    Promise.allSettled([api.get<Catalog>(endpoint+'/capabilities'),api.get<Template[]>(endpoint+'/templates?include_retests=true'),
       api.get<Listed[]>(endpoint+'?limit=40')]).then(([cap,options,items])=>{
         if(!active)return;
         if(cap.status==='fulfilled'&&options.status==='fulfilled'){

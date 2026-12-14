@@ -13,7 +13,7 @@ from . import db, domain
 from . import forward_store as store
 from .analysis_evidence import canonical
 from .forward_engine import comparison
-from .portfolio_risk import Contract
+from .portfolio_risk import Contract, STEP
 from .portfolio_routes import checked
 from .schemas import JournalInput, Tag
 from .strategy_evidence import fingerprint
@@ -183,6 +183,52 @@ def eligible(conn, key):
     return row, spec, state
 
 
+def diagnostics(sessions, trades, digest):
+    """Bridge mid-price P&L to ledger net. Preserve half cents in integer units."""
+    spread = slippage = midpoint = 0
+    lags = []
+    for trade in trades:
+        for fill in trade["fills"]:
+            q = fill["quote"]
+            buy = fill["side"] == "BUY"
+            sign = 1 if buy else -1
+            units = fill["quantity"] // STEP
+            executable = q["ask"] if buy else q["bid"]
+            spread += (q["ask"] - q["bid"]) * units
+            slippage += sign * (fill["price"] - executable) * units
+            midpoint -= sign * (q["ask"] + q["bid"]) * units
+            lags.append(q["received"] - q["ms"])
+    fees = sum(t["fees"] for t in trades)
+    if midpoint - spread - 2 * (slippage + fees) != 2 * sum(t["net"] for t in trades):
+        raise ValueError("Fill cost attribution failed reconciliation")
+    lags.sort()
+    cohorts = []
+    if len(sessions) >= 2:
+        cut = len(sessions) // 2
+        for period in (sessions[:cut], sessions[cut:]):
+            keys = {s["run"] for s in period}
+            cohorts.append({
+                "start": period[0]["start"],
+                "through": period[-1]["through"],
+                "sessions": len(period),
+                "late": sum(s["late"] for s in period),
+                **metrics([t for t in trades if t["run"] in keys]),
+            })
+    result = {
+        "schema": "paper-execution-attribution-v1",
+        "review_digest": digest,
+        "fills": len(lags),
+        "midpoint_half_cents": midpoint,
+        "spread_half_cents": spread,
+        "slippage_cents": slippage,
+        "fee_cents": fees,
+        "p95_receipt_ms": lags[(95 * len(lags) - 1) // 100] if lags else None,
+        "max_receipt_ms": lags[-1] if lags else None,
+        "cohorts": cohorts,
+    }
+    return {**result, "digest": fingerprint(result)}
+
+
 @router.post("")
 def report(selection: Selection):
     with checked(), db.transaction() as conn:
@@ -240,9 +286,11 @@ def report(selection: Selection):
     }
     latest = {(item["run"], item["seq"]): item for item in lessons}
     tags = Counter(tag for item in latest.values() for tag in item["tags"])
+    digest = fingerprint(evidence)
     return {
         **evidence,
-        "digest": fingerprint(evidence),
+        "digest": digest,
+        "execution": diagnostics(sessions, trades, digest),
         "lessons": lessons,
         "reviewed": len(latest),
         "tags": dict(tags.most_common()),

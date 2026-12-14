@@ -12,6 +12,9 @@ const kinds = {
   FVG: 'Three-bar fair value gap',
   RECLAIM: 'Single-sided range sweep and reclaim',
   ENGULF: 'Strict body engulfing',
+  INSIDE_BREAK: 'Inside bar then close outside parent range',
+  BREAK_RETEST: 'Breakout then retest and hold',
+  SWEEP_SHIFT: 'Sweep, reclaim then opposite range break',
   LEVEL_CROSS: 'Price level cross',
 };
 const stamp = (ms: number) => new Date(ms).toISOString().slice(0, 23).replace('T', ' ');
