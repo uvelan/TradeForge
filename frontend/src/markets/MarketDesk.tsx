@@ -203,7 +203,7 @@ export default function MarketDesk() {
     </div>
     {offlinePreview&&<p>{mode==='synthetic' ? 'Synthetic data · 10–14 November 2025. Choose 13 November for a holdout.'
       : mode==='csv'||venue==='BSE' ? 'Import a local M1 CSV for the selected venue, stock or currency pair and date.'
-      : venue==='FX' ? 'Dukascopy · 13 November 2025, 13:00 UTC where available. See Sources and checksums for missing hours.'
+      : venue==='FX' ? 'HistData · 14–16 November 2017 UTC · bid candles only, volume unavailable. Optional Dukascopy hour · 13 November 2025 at 13:00 UTC.'
       : 'Community NSE archive · 1–5 February 2021 · IST. Minute labels assumed to mark the end of each bar. Select a saved session or choose 4 February for a portfolio holdout.'}</p>}
     {capabilities?.data ? <Desk key={venue} venue={venue} provider={capabilities.data[venue]} /> :
       <p>{capabilities?.error || 'Reading local configuration…'}</p>}
