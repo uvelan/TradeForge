@@ -185,6 +185,14 @@ class Engine:
         o = p["order"]
         d = p["sign"]
         price = q["bid"] if d == 1 else q["ask"]
+        pending = p.get("protection")
+        if pending and q["ms"] > pending["after"]:
+            p.pop("protection")
+            # A trailing stop may have improved while the request was in flight.
+            p["stop"] = d * max(d * pending["stop"], d * p["stop"])
+            p["target"] = pending["target"]
+            self.event("PROTECT", order_id=p["order_id"], symbol=p["symbol"], stop=p["stop"],
+                       target=p["target"], reason="MANUAL", quote=q)
         gain = (price - p["entry"]) * d
         reason = None
         if (price - p["stop"]) * d <= 0:
@@ -334,6 +342,21 @@ class Engine:
                 raise ValueError("Order or position no longer active")
             if action == "CANCEL":
                 self.cancel(found["symbol"], "MANUAL")
+            elif action == "TIGHTEN":
+                if found["exit"] or found.get("protection") or self.s["halt"]:
+                    raise ValueError("A position change is already pending")
+                direction = found["sign"]
+                quote = self.s["quotes"][found["symbol"]]
+                current = quote["bid"] if direction == 1 else quote["ask"]
+                stop, target = cmd.protection.stop, cmd.protection.target
+                if (stop <= self.limits["slippage_points"]
+                        or not (direction * found["stop"] <= direction * stop < direction * current
+                                < direction * target <= direction * found["target"])
+                        or (stop, target) == (found["stop"], found["target"])):
+                    raise ValueError("Tighten at least one level without crossing the executable price or widening either level")
+                found["protection"] = {"stop": stop, "target": target, "after": self.s["cursor"]}
+                self.event("PROTECT_REQUEST", symbol=found["symbol"], order_id=found["order_id"],
+                           stop=stop, target=target)
             elif found["exit"] or (cmd.quantity and cmd.quantity > found["quantity"]):
                 raise ValueError("Invalid reduction or exit already requested")
             else:

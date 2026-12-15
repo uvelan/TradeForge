@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+from time import monotonic, sleep
 
 from fastapi import APIRouter, HTTPException, Query
 
@@ -102,20 +103,50 @@ def detail(key: str):
         }
 
 
-@router.post("/{key}/preview")
-def preview(key: str, order: Order, revision: int = Query(ge=0)):
-    with checked(), db.transaction() as conn:
+def synchronized(operation, *args):
+    """Allow one worker cycle before rejecting a single-window publication race.
+
+    WindowPending can only be raised before a mutation. Each attempt releases
+    its transaction before waiting and revalidates the original operator revision,
+    request ID, clock, source and risk rules from a fresh database snapshot.
+    """
+    deadline = monotonic() + 0.8
+    pending = None
+    while True:
+        try:
+            return operation(*args)
+        except store.WindowPending as exc:
+            if pending is not None and pending != exc.attempt:
+                raise
+            pending = exc.attempt
+            if monotonic() + 0.05 > deadline:
+                raise
+            sleep(0.05)
+            if monotonic() >= deadline:
+                raise
+
+
+def preview_snapshot(key, order, revision):
+    with db.transaction() as conn:
         conn.execute("BEGIN")
         row, spec, s = store.read(conn, key)
-        store.tradable(row, spec, s, store.source(conn, row["recording"]), store.now())
         if revision != s["operator"] or s["status"] != "RUNNING":
             raise ValueError("Refresh the account first")
+        store.tradable(row, spec, s, store.source(conn, row["recording"]), store.now())
         return Desk(key, s, spec).preview(order.model_dump(), {})
+
+
+@router.post("/{key}/preview")
+def preview(key: str, order: Order, revision: int = Query(ge=0)):
+    with checked():
+        return synchronized(preview_snapshot, key, order, revision)
 
 
 @router.post("/{key}/commands")
 def command(key: str, cmd: Command):
     with checked():
+        if cmd.action == "ORDER":
+            return synchronized(store.command, key, cmd)
         return store.command(key, cmd)
 
 

@@ -130,3 +130,74 @@ def test_alert_fix_runs_watch_regressions_without_repeating_unrelated_suites(tmp
     _, args = runner.command("recorder-backend", tmp_path, 1)
     assert args.count("research_backend/tests/test_recording_watch.py") == 1
     assert runner.select(paths + ["research_backend/app/main.py"]) == ("full", runner.FULL)
+
+
+def test_linux_scope_excludes_private_inputs_and_keeps_reopen(tmp_path, monkeypatch):
+    assert set(runner.LINUX) == (set(runner.FULL) - {"paired", "midnight"}) | {"midnight-fixtures"}
+    _, command = runner.command("midnight-fixtures", tmp_path, 1)
+    assert "--fixtures-only" in command and "--data" not in command
+    for name in runner.SOURCES.values():
+        monkeypatch.setenv(name, "missing")
+    env = runner.environment(tmp_path, ("8001", "4101"))
+    assert not set(runner.SOURCES.values()).intersection(env)
+
+
+def test_fixture_skip_policy_is_scoped_to_t10(tmp_path):
+    report = tmp_path / "results.xml"
+    report.write_text("""
+    <testsuite>
+      <testcase classname="research_backend.tests.test_t10_numerical_acceptance">
+        <skipped message="Set TRADEFORGE_T10_SOURCE_STORAGE to the original pinned archive storage root"/>
+      </testcase>
+      <testcase classname="tests.test_other"><skipped message="missing"/></testcase>
+    </testsuite>""")
+    assert runner.test_counts(report, fixtures=True)[2] == ["missing"]
+    assert len(runner.test_counts(report)[2]) == 2
+
+
+def test_native_verifier_port_release_and_sqlite_recovery(tmp_path):
+    """A killed offline helper must release its socket, file handles and transaction."""
+    import socket
+    import sqlite3
+    from contextlib import closing
+
+    path=tmp_path/"isolated workspace"/"research"/"tradeforge.sqlite3"
+    path.parent.mkdir(parents=True)
+    with closing(sqlite3.connect(path)) as db:
+        db.execute("PRAGMA journal_mode=WAL")
+        db.execute("CREATE TABLE evidence(id INTEGER PRIMARY KEY)")
+        db.execute("INSERT INTO evidence VALUES(1)")
+        db.commit()
+    child="""
+import os,socket,sqlite3,sys
+assert sys.modules['MetaTrader5'] is None
+db=sqlite3.connect(sys.argv[1])
+db.execute('BEGIN IMMEDIATE')
+db.execute('INSERT INTO evidence VALUES(2)')
+s=socket.socket()
+s.bind(('127.0.0.1',0))
+s.listen()
+print(s.getsockname()[1],flush=True)
+sys.stdin.readline()
+"""
+    proc=subprocess.Popen([sys.executable,"-c",child,str(path)],env=runner.environment(tmp_path,runner.allocate_ports(1)[0]),
+                          stdout=subprocess.PIPE,stdin=subprocess.PIPE,text=True)
+    with proc:
+        try:
+            port=int(proc.stdout.readline())
+            with closing(sqlite3.connect(path,timeout=0)) as other:
+                assert other.execute("SELECT * FROM evidence").fetchall()==[(1,)]
+                with pytest.raises(sqlite3.OperationalError,match="locked"):
+                    other.execute("BEGIN IMMEDIATE")
+        finally:
+            proc.terminate()
+            proc.wait(timeout=10)
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1",port))
+    with closing(sqlite3.connect(path,timeout=0)) as reopened:
+        assert reopened.execute("PRAGMA integrity_check").fetchall()==[("ok",)]
+        assert reopened.execute("SELECT * FROM evidence").fetchall()==[(1,)]
+        reopened.execute("BEGIN IMMEDIATE")
+        reopened.rollback()
+    # On Windows an open SQLite handle would prevent this rename.
+    assert path.rename(path.with_suffix(".restored")).is_file()

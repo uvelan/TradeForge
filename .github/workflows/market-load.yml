@@ -1,0 +1,69 @@
+name: TradeForge manual market load
+
+on:
+  push:
+    branches: [codex/connected-markets-india]
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Workload to run on the selected revision
+        type: choice
+        options: [all, dense-recording, forward-soak, process-restart]
+        default: all
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tradeforge-load-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  load:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Prepare isolated Linux profile
+        run: |
+          mkdir -p evidence "$RUNNER_TEMP/guard"
+          git rev-parse HEAD > evidence/revision.txt
+          grep -vi '^metatrader5==' requirements.lock > "$RUNNER_TEMP/linux.lock"
+          python -m pip install -r "$RUNNER_TEMP/linux.lock"
+          python -m pip check
+          echo 'import sys; sys.modules["MetaTrader5"] = None' > "$RUNNER_TEMP/guard/sitecustomize.py"
+          echo "PYTHONPATH=$RUNNER_TEMP/guard:$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+      - name: Run selected workloads
+        env:
+          SUITE: ${{ inputs.suite || 'all' }}
+        run: |
+          set -euo pipefail
+          status=0
+          workload() {
+            local name="$1"
+            shift
+            if [[ "$SUITE" != all && "$SUITE" != "$name" ]]; then return 0; fi
+            export TRADEFORGE_STORAGE="$RUNNER_TEMP/$name"
+            export TRADEFORGE_DATA_DIR="$TRADEFORGE_STORAGE/research"
+            /usr/bin/time -v -o "evidence/$name.resources" "$@" 2>&1 | tee "evidence/$name.log" || status=1
+          }
+          workload dense-recording python -m pytest research_backend/tests/test_dense_recording.py -v -rs --durations=15 --junitxml=evidence/dense.xml
+          workload forward-soak python -m pytest tests/test_ops_soak.py -v -rs --durations=15 --junitxml=evidence/soak.xml
+          workload market-integrity python -m pytest research_backend/tests/test_market_release.py -v -s --durations=15 --junitxml=evidence/market.xml
+          workload process-restart python scripts/verify_recording_engine.py
+          exit "$status"
+      - name: Save resource and workload evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: market-load-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 7

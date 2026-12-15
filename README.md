@@ -1,6 +1,24 @@
 # TradeForge
 
-Local Windows terminal for forex research. The main dashboard includes chart replay, trade planning, illustrative risk estimates, manual AI review packages, a learning journal, and local Dukascopy BI5 import. The Data Library links to the fixed-point catalog for persisted synthetic EURUSD candles and bounded MT5 date-range imports.
+[Connected markets guide](docs/CONNECTED_MARKETS.md) · Cash strategy versions, provider data, paper execution, walk-forward research and local coaching. Kite is read-only. Legacy live order switches have no effect.
+
+Open **Market Terminal → Connected markets** for streaming, chart studies, portfolio backtests, forward paper accounts, screening and local review. The [operator guide](docs/CONNECTED_MARKETS.md) covers data sources, permissions, model assumptions and rollback.
+
+TradeForge supports local research. The main dashboard includes chart replay, trade planning, illustrative risk estimates, manual AI review packages, a learning journal, and local Dukascopy BI5 import. The Data Library links to the fixed-point catalog for persisted synthetic EURUSD candles and bounded MT5 date-range imports.
+
+## Start on Linux
+
+Use 64-bit Python 3.13 and Node 24 in a clean checkout. The single-process launcher uses loopback and disables MT5. Choose an empty practice profile for a first install.
+
+```bash
+python3.13 -m venv .venv
+source .venv/bin/activate
+export TRADEFORGE_STORAGE="$HOME/.local/share/tradeforge-practice"
+python -m scripts.terminal install
+python -m scripts.terminal start
+```
+
+Open <http://127.0.0.1:4180>. In Data Library, **Download historical Dukascopy ticks** contacts the archive only on submission. The [Forex guide](docs/FOREX_RELEASE.md) covers saved strategies, practice, forward review and Linux checks.
 
 ## Start on Windows
 
@@ -26,6 +44,12 @@ Select **Binance Spot** in the Market Terminal to chart BTC/USDT. The app reques
 To import broker history, select M1, M5, M15, or M30, enter the exact symbol shown in MT5, choose a UTC date range with an exclusive end, and select **Import MT5 candles**. M1 accepts up to six full UTC days per request. A coverage notice appears when the broker returns fewer candles than the requested interval contains.
 
 Open **Market Terminal → Paper trading → Forward testing** for [paper execution against recorded ticks](docs/FORWARD_TESTING.md). Open **Market Terminal → Recordings → Operations** for [feed health, optional recovery, scheduled paper accounts and verified backups](docs/OPERATIONS.md).
+
+Open **Market Terminal → Paper trading → Forward review** to [compare reconciled sessions, inspect fills and save lessons](docs/FORWARD_REVIEW.md).
+
+Open **Learning Journal → Open coach** or **Market Terminal → Paper trading → Broker simulation** for [offline practice and the combined verification guide](docs/PRACTICE_BUNDLE.md).
+
+See the [offline Forex guide](docs/FOREX_RELEASE.md) for draft assessment, recorded chart practice, exact-bar comparisons, batch research, paper exit studies and the optional single-process launcher.
 
 ## Verify
 

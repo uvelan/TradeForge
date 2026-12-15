@@ -1,0 +1,222 @@
+import { DataDesk } from './DataDesk';
+import { useEffect, useState } from 'react';
+import { api } from '../api';
+import { useData } from '../useResearchData';
+import { root, price, scale, stamp, useAction } from './model';
+import type { Venue, Quote, Capture, Provider, Scope } from './model';
+import { MarketHistory } from './MarketHistory';
+import { PublicArchives } from './PublicArchives';
+import { History } from './History';
+import { Tickets } from './Tickets';
+import { LiveChart } from './Chart';
+import { Portfolio } from './Portfolio';
+import { Screener, Research } from './Intelligence';
+import { RiskDesk, Settings } from './RiskDesk';
+import { Alerts } from './Alerts';
+import './markets.css';
+
+const offlinePreview = typeof document !== 'undefined' &&
+  document.querySelector('meta[name="tradeforge-preview"]')?.getAttribute('content') === 'isolated';
+const mode = offlinePreview ? document.querySelector('meta[name="tradeforge-data"]')?.getAttribute('content') : null;
+const watchKey = (venue: Venue) => mode ? 'markets.preview.' + mode + '.' + venue : 'markets.' + venue;
+const lists = {
+  BSE: mode === 'synthetic' ? ['SIM-DELTA','SIM-ECHO','SIM-FOXTROT'] : ['RELIANCE','TCS','INFY'],
+  NSE: mode === 'synthetic' ? ['SIM-ALPHA','SIM-BETA','SIM-GAMMA'] : ['RELIANCE','HDFCBANK','INFY'],
+  FX: mode === 'public' ? ['EURUSD', 'GBPUSD', 'USDJPY'] : ['EURUSD', 'GBPUSD'],
+};
+function watch(venue: Venue): string[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(watchKey(venue)) ?? 'null');
+    if (Array.isArray(saved) && saved.length && saved.length <= 12 &&
+        saved.every((s) => typeof s === 'string' && /^[A-Z0-9][A-Z0-9&.-]{0,19}$/.test(s))) return saved;
+  } catch { /* Use defaults when local storage is disabled. */ }
+  return lists[venue];
+}
+
+function Quotes({ venue, symbols, quotes, current, select, clock }: {
+  venue: Venue; symbols: string[]; quotes: Quote[]; current?: string; select?: (symbol: string) => void; clock: number;
+}) {
+  return <div className="md-table">
+    <table><thead><tr>{['Instrument', 'Bid', 'Ask', 'Last', 'Volume', 'Quote time', 'Receipt lag', 'Quality']
+      .map((t) => <th key={t}>{t}</th>)}</tr></thead>
+      <tbody>{symbols.map((s) => {
+        const q = quotes.find((item) => item.symbol === s);
+        const factor = scale(venue, s);
+        const observed = q !== undefined && !['UNAVAILABLE', 'INTERRUPTED'].includes(q.quality);
+        const stale = q?.quality === 'OBSERVED' && (clock - q.observed > 10000||q.fresh===false);
+        return <tr key={s} data-selected={s === current}>
+          <td>{select ? <button type="button" onClick={() => select(s)}>{s}</button> : s}</td>
+          <td>{price(q?.bid ?? null, factor)} × {q?.buy_qty??"—"}</td><td>{price(q?.ask ?? null, factor)} × {q?.sell_qty??"—"}</td>
+          <td>{price(q?.last ?? null, factor)}</td><td>{q?.volume?.toLocaleString('en-IN') ?? '—'}</td>
+          <td>{observed ? stamp(venue, q.observed, true) : '—'}</td>
+          <td>{observed ? q.received - q.observed + ' ms' : '—'}</td>
+          <td>{stale ? 'STALE' : q?.quality ?? '—'}</td>
+        </tr>;
+      })}</tbody>
+    </table>
+  </div>;
+}
+
+function Recording({ id, refresh, scope }: { id: string; refresh: () => void; scope:Scope }) {
+  const [poll, setPoll] = useState(true);
+  const session = useData<Capture>(root + '/captures/' + id, 0, poll);
+  const { busy, error, run } = useAction();
+  const data = session?.data;
+  useEffect(() => {
+    if (data && data.state !== 'RUNNING') setPoll(false);
+  }, [data]);
+  if (!data) return <p>{session?.error || 'Loading recording…'}</p>;
+  return <div>
+    <p>{data.mode} · {data.state} · {data.observations.toLocaleString()} observations · {data.gaps} flagged · {data.reason}</p>
+    <Quotes venue={data.venue} symbols={data.symbols} quotes={data.quotes} clock={data.server_ms} />
+    {data.venue===scope.venue&&data.symbols.includes(scope.symbol)&&<>
+      <LiveChart scope={scope} id={id}/>
+      <Alerts scope={scope} capture={data}/>
+    </>}
+    {data.state === 'RUNNING'
+      ? <button disabled={busy} onClick={() => run(async () => {
+          await api.post(root + '/captures/' + id + '/stop', {}); refresh();
+        })}>Stop this recording</button>
+      : <a download href={'/research/api/markets/captures/' + id + '/quotes.jsonl'}>Export observations · JSONL</a>}
+    {error && <p role="alert">{error}</p>}
+  </div>;
+}
+
+function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
+  const pages=mode==='public'
+    ? ['Public archives','Market history','Calendar','Replay',...(venue==='FX' ? [] : ['Screener','Portfolio']),'Research','Feed']
+    : offlinePreview
+    ? (venue==='FX'?['Replay','Research','Feed']:['Replay','Screener','Portfolio','Research','Feed'])
+    : venue==='FX'?['Feed','Replay','Research','Broker']:['Feed','Replay','Screener','Portfolio','Research','Broker','Settings'];
+  pages.push('Data and practice');
+  const [tab,switchTab]=useState(()=>{const last=localStorage.getItem('tf.desk.'+venue);return last&&pages.includes(last)?last:pages[0];});
+  const [compact,toggle]=useState(()=>localStorage.getItem('tf.desk.compact')==='1');
+  const prefs=useData<{kite_login:string|null;direct:boolean;locked:boolean;calendar:Record<string,string>[]}>
+    (root+'/preferences',0);
+  function navigate(name:string) {localStorage.setItem('tf.desk.'+venue,name);switchTab(name);}
+  const [symbols, setSymbols] = useState(() => watch(venue));
+  const [symbol, select] = useState(()=>symbols.find(s=>s===localStorage.getItem('tf.selection.'+venue))??symbols[0]);
+  useEffect(()=>{localStorage.setItem('tf.selection.'+venue,symbol);},[venue,symbol]);
+  const [draft, setDraft] = useState(symbols.join(', '));
+  const [quotes, setQuotes] = useState<Quote[]>([]);
+  const [readTime, setReadTime] = useState(0);
+  const [revision, bump] = useState(0);
+  const [minutes, duration] = useState('60');
+  const [session, choose] = useState('');
+  const { busy, error, run } = useAction();
+  const refresh = () => bump((n) => n + 1);
+  const captures = useData<Capture[]>(root + '/captures', revision);
+  const rows = captures?.data ?? [];
+  const selected = session || rows.find((row) => row.state === 'RUNNING')?.id || rows[0]?.id;
+  const scope = { venue, symbol, provider };
+  const item=rows.find(r=>r.id===selected);
+  const layoutKey='tf.desk.layout.'+venue;
+  const [layout,reorder]=useState<string[]>(()=>{
+    try{
+      const order:string[]=JSON.parse(localStorage.getItem(layoutKey)??'[]');
+      if(order.length===pages.length&&pages.every(p=>order.includes(p)))return order;
+    }catch{}
+    return pages;
+  });
+  function open(name:string){
+    if(!symbols.includes(name)){
+      const next=[name,...symbols].slice(0,12);
+      setSymbols(next);setDraft(next.join(', '));setReadTime(0);setQuotes([]);
+      localStorage.setItem(watchKey(venue),JSON.stringify(next));
+    }
+    select(name);navigate('Replay');
+  }
+  return <div className={'mx-work '+(compact?'mx-compact':'')}>
+    <nav aria-label="Market desk navigation">
+      {layout.map(name=><button key={name} draggable aria-pressed={tab===name}
+        onDragStart={e=>e.dataTransfer.setData('text/plain',name)}
+        onDragOver={e=>e.preventDefault()} onDrop={e=>{
+          e.preventDefault();const from=e.dataTransfer.getData('text/plain');
+          if(!layout.includes(from))return;
+          const next=layout.filter(t=>t!==from);next.splice(layout.indexOf(name),0,from);
+          reorder(next);localStorage.setItem(layoutKey,JSON.stringify(next));
+        }} onClick={()=>navigate(name)}>{name}</button>)}
+      <button aria-pressed={compact} onClick={()=>{localStorage.setItem('tf.desk.compact',compact?'0':'1');toggle(!compact);}}>Compact</button>
+    </nav>
+    {!['Public archives','Market history','Calendar'].includes(tab)&&<div className="mx-strip">{symbols.map(s=><button key={s} aria-pressed={s===symbol} onClick={()=>select(s)}>{s}</button>)}</div>}
+    {(tab==='Market history'||tab==='Calendar')&&<MarketHistory calendar={tab==='Calendar'}/>}
+    {tab==='Public archives'&&<PublicArchives venue={venue}/>}
+    {prefs?.error&&<p role="alert">{prefs.error}</p>}
+    {tab==='Data and practice'&&<DataDesk key={symbol} scope={scope} preview={offlinePreview} onCapture={id=>{choose(id);refresh();navigate('Feed');}}/>}
+    {tab==='Feed'&&<section>
+      <div className="md-title"><h3>{venue !== 'FX' ? venue+' cash equities · IST' : 'Forex practice · UTC'}</h3>
+        <span>{provider.provider} · {provider.configured ? 'Credentials configured' : 'Local files only'}</span>
+      </div>
+      <p>{offlinePreview ? 'Saved sessions and CSV imports only. Live feeds are disabled.' : venue !== 'FX'
+        ? 'Kite full stream · switches to sampled quotes during reconnects. The recording follows the saved watchlist.'
+        : 'EURUSD, GBPUSD, USDJPY, AUDUSD, USDCHF, USDCAD and NZDUSD. The practice stream can omit intervening prices.'}</p>
+      <fieldset disabled={busy} className="md-inline">
+        <label className="md-grow">Watchlist · up to 12
+          <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={280} />
+        </label>
+        <button onClick={() => run(async () => {
+          const next = Array.from(new Set(draft.toUpperCase().split(/[,\s]+/).filter(Boolean)));
+          if (!next.length || next.length > 12 || next.some((s) => !/^[A-Z0-9][A-Z0-9&.-]{0,19}$/.test(s)
+              || (venue === 'FX' && !['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCHF','USDCAD','NZDUSD'].includes(s))))
+            throw Error('Check the symbol list.');
+          localStorage.setItem(watchKey(venue), JSON.stringify(next));
+          setSymbols(next); setDraft(next.join(', ')); select(next[0]); setQuotes([]); setReadTime(0);
+        })}>Save list</button>
+        <button disabled={!provider.configured} onClick={() => run(async () => {
+          setQuotes([]); setReadTime(0);
+          const data = await api.post<{ server_ms: number; quotes: Quote[] }>(root + '/quotes', { venue, symbols });
+          setQuotes(data.quotes); setReadTime(data.server_ms);
+        })}>Get snapshot</button>
+      </fieldset>
+      {readTime > 0 && <p>Snapshot at {stamp(venue, readTime, true)} · quality at receipt</p>}
+      <Quotes venue={venue} symbols={symbols} quotes={quotes} clock={readTime} current={symbol} select={select} />
+      <fieldset disabled={busy} className="md-inline">
+        <label>Minutes<input type="number" min="1" max="480" value={minutes} onChange={(e) => duration(e.target.value)} /></label>
+        <button className="md-primary" disabled={!provider.configured} onClick={() => run(async () => {
+          const { id } = await api.post<{id:string}>(root + '/captures', { venue, symbols, minutes: Number(minutes) });
+          choose(id); refresh();
+        })}>Record saved watchlist</button>
+        <label className="md-grow">Recordings · all markets
+          <select value={selected ?? ''} onChange={(e) => choose(e.target.value)}>
+            {!rows.length && <option value="">No recordings</option>}
+            {rows.map((r) => <option key={r.id} value={r.id}>{r.venue} · {stamp(r.venue, r.started, true)} · {r.symbols.join(', ')}</option>)}
+          </select>
+        </label>
+        <button onClick={refresh}>Refresh</button>
+      </fieldset>
+      {(error || captures?.error) && <p role="alert">{error || captures?.error}</p>}
+      {selected && <Recording key={selected + ':' + revision} id={selected} refresh={refresh} scope={scope} />}
+    </section>}
+    {tab==='Replay'&&<History key={'day:' + symbol} scope={scope} recording={selected} />}
+    {tab==='Screener'&&<Screener scope={scope} symbols={symbols} open={open}/>}
+    {tab==='Portfolio'&&<Portfolio scope={scope} symbols={symbols} capture={item}/>}
+    {tab==='Research'&&<Research key={symbol} scope={scope}/>}
+    {tab==='Broker'&&<>
+      {venue!=='FX'&&<RiskDesk key={symbol} scope={scope}/>}
+      {venue==='FX'&&<Tickets key={'ticket:' + symbol} scope={scope} />}
+    </>}
+    {tab==='Settings'&&prefs?.data&&<Settings scope={scope} prefs={prefs.data}/>}
+  </div>;
+}
+
+export default function MarketDesk() {
+  const [venue, select] = useState<Venue>('NSE');
+  const capabilities = useData<Record<Venue, Provider>>(root + '/capabilities', 0);
+  return <div className="market-desk">
+    <div className="md-title">
+      <h2>Connected markets</h2>
+      <div className="md-inline">
+        <button aria-pressed={venue === 'NSE'} onClick={() => select('NSE')}>India · NSE</button>
+        <button aria-pressed={venue === 'BSE'} onClick={() => select('BSE')}>India · BSE</button>
+        <button aria-pressed={venue === 'FX'} onClick={() => select('FX')}>Forex · Practice</button>
+      </div>
+    </div>
+    {offlinePreview&&<p>{mode==='synthetic' ? 'Synthetic data · 10–14 November 2025. Choose 13 November for a holdout.'
+      : mode==='csv' ? 'Import a local M1 CSV for the selected venue, stock or currency pair and date.'
+      : venue==='BSE' ? 'SENSEX is available for index replay. Import a separate BSE cash stock CSV in Replay.'
+      : venue==='FX' ? 'HistData bid candles and archived bid/ask quotes · 14–16 November 2017 UTC. Additional Dukascopy hours appear when available.'
+      : 'NIFTY 50, Bank Nifty and community NSE stock history. Stocks · 1–5 February 2021 · IST. Minute labels assumed to mark the end of each bar. Select a saved session or choose 4 February for a portfolio holdout.'}</p>}
+    {capabilities?.data ? <Desk key={venue} venue={venue} provider={capabilities.data[venue]} /> :
+      <p>{capabilities?.error || 'Reading local configuration…'}</p>}
+  </div>;
+}

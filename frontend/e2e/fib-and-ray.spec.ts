@@ -50,6 +50,25 @@ async function installProbes(page: Page) {
   });
 }
 
+async function stableHandles(page: Page) {
+  // A response can arrive before the canvas has repainted. Return the exact
+  // coordinates we asserted, without a second read across a redraw.
+  let sample: { x: number; y: number }[] = [];
+  await expect.poll(async () => {
+    sample = await page.evaluate(async () => {
+      const read = () => (window as any).drawingHandleProbe() as { x: number; y: number }[];
+      const before = read();
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      const after = read();
+      return before.length === 2 && after.length === 2 &&
+        after.every((p,i) => Number.isFinite(p.x) && Number.isFinite(p.y) &&
+          p.x === before[i].x && p.y === before[i].y) ? after : [];
+    });
+    return sample.length;
+  }).toBe(2);
+  return sample;
+}
+
 test("completes ray and Fibonacci retracement workflows with labels, drag, lock, undo/redo, persistence, and zero stale writes", async ({ page }) => {
   await installProbes(page);
   await page.addInitScript(() => {
@@ -129,18 +148,15 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
 
   await expect.poll(async () => {
     const labels = await page.evaluate(() => (window as any).fibTextProbe() as string[]);
-    return ["0%", "23.6%", "38.2%", "50%", "61.8%", "78.6%", "100%"].every(pct =>
+    return labels.some(t => t.includes(`50% (${((p100 + p0) / 2).toFixed(5)})`)) &&
+      ["0%", "23.6%", "38.2%", "50%", "61.8%", "78.6%", "100%"].every(pct =>
       labels.some(line => line.startsWith(`${pct} (`)),
     );
   }).toBe(true);
 
-  const renderedTexts = await page.evaluate(() => (window as any).fibTextProbe() as string[]);
-  expect(renderedTexts.some(t => t.includes(`50% (${((p100 + p0) / 2).toFixed(5)})`))).toBe(true);
-
   // Direct handle drag on selected Fibonacci retracement
   await selectDrawing(page, createdFib.id);
-  await expect.poll(async () => (await page.evaluate(() => (window as any).drawingHandleProbe())).length).toBe(2);
-  const fibHandles = await page.evaluate(() => (window as any).drawingHandleProbe() as { x: number; y: number }[]);
+  const fibHandles = await stableHandles(page);
   const beforeAnchor2 = createdFib.anchors[1];
   const dragWrite = page.waitForResponse(r => r.request().method() === "POST" && r.url().includes("/drawings?"));
   await page.mouse.move(fibHandles[1].x, fibHandles[1].y);
@@ -192,8 +208,7 @@ test("completes ray and Fibonacci retracement workflows with labels, drag, lock,
   const createdRay = scene.items.find(i => i.kind === "ray")!;
   expect(createdRay).toBeTruthy();
 
-  await expect.poll(async () => (await page.evaluate(() => (window as any).drawingHandleProbe())).length).toBe(2);
-  const rayHandles = await page.evaluate(() => (window as any).drawingHandleProbe() as { x: number; y: number }[]);
+  const rayHandles = await stableHandles(page);
   const rayBefore = createdRay.anchors[1];
   const rayDragPost = page.waitForResponse(r => r.request().method() === "POST" && r.url().includes("/drawings?"));
   await page.mouse.move(rayHandles[1].x, rayHandles[1].y);

@@ -134,12 +134,18 @@ def worker():
 
     from research_backend.app.main import app
 
+    # Publish the synthetic clock windows before the app starts real-time
+    # watchdogs. Keep archive creation and both readbacks under full lifespan.
+    from research_backend.app import db
+    writing = len(sys.argv) == 2
+    if writing:
+        db.initialize()
+        key = populate()
+    else:
+        key = sys.argv[2]
     with TestClient(app) as client:
-        if len(sys.argv) == 2:
-            key = populate()
+        if writing:
             client.post("/api/market/engine/sessions/" + key + "/archive").raise_for_status()
-        else:
-            key = sys.argv[2]
         print(json.dumps(inspect(client, key)))
 
 

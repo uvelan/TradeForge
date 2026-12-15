@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {LineSeries,CandlestickSeries, ColorType, createChart, type IChartApi, type ISeriesApi, type UTCTimestamp} from 'lightweight-charts';
 import {api} from './api';
+import {incrementalStart} from './recordedTail';
 import {Badge, Notice} from './components';
 import {SelectControl} from './FormControls';
 
@@ -55,18 +56,19 @@ export function PriceChart({slots,side,averages=false}:{slots:Slot[];side:Side;a
       return {time,...prices,...style};
     };
     const previous=current.previous;
-    const contiguous=current.side===side && previous.length>0 && slots.length>=previous.length &&
-      previous[0].open_ms===slots[0].open_ms && previous.slice(0,-1).every((v,i)=>{
-        const next=slots[i];
-        return v.tick_count===next.tick_count && v.status===next.status;
-      });
+    const changed=incrementalStart(previous,slots,current.side,side,averages);
     const line=(slot:Slot,i:number)=>{
       const time=slot.open_ms/1000 as UTCTimestamp;
       const value=i===0?slot.sma5:slot.sma10;
       return value==null?{time}:{time,value};
     };
-    if(contiguous){
-      for(const slot of slots.slice(previous.length-1)){
+    if(changed!==null){
+      const removed=previous.length-changed;
+      if(removed){
+        current.series.pop(removed);
+        current.lines.forEach(series=>series.pop(removed));
+      }
+      for(const slot of slots.slice(changed)){
         current.series.update(candle(slot));
         current.lines.forEach((series,i)=>series.update(line(slot,i)));
       }

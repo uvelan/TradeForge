@@ -43,3 +43,16 @@ def test_low_space_never_publishes(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="free space"):
         backup.create(source, target)
     assert list(target.iterdir()) == []
+
+
+def test_disposable_terminal_recovery(tmp_path, monkeypatch, capsys):
+    from scripts import terminal
+
+    source = profile(tmp_path, monkeypatch)
+    snap = backup.create(source, tmp_path / "backups")
+    terminal.recovery_check(snap)
+    assert "restored 3 files" in capsys.readouterr().out
+    (snap / "research/tick-archives/one.jsonl").write_text("broken")
+    with pytest.raises(ValueError, match="inventory mismatch"):
+        terminal.recovery_check(snap)
+    assert (source / "research/tick-archives/one.jsonl").read_text() == "sealed"

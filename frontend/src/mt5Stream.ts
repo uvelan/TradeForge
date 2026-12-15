@@ -1,3 +1,4 @@
+import { mt5Disabled } from './providerMode';
 import { api } from './api';
 import type { CandleResponse, Timeframe } from './types';
 
@@ -56,6 +57,10 @@ export function mt5StreamUrl(options: {
 }
 
 export function subscribeMt5Live(options: Mt5LiveOptions): () => void {
+  if (mt5Disabled) {
+    options.onTransportChange?.('idle');
+    return () => {};
+  }
   const limit = options.limit ?? 10;
   const includeLatest = options.includeLatest ?? true;
   const quoteSymbols = options.quoteSymbols ?? [];

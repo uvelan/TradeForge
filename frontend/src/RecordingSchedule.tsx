@@ -1,3 +1,4 @@
+import { mt5Disabled } from './providerMode';
 import { useEffect, useState } from 'react';
 import { api } from './api';
 import { Input, SelectControl } from './FormControls';
@@ -61,12 +62,13 @@ export function RecordingSchedule() {
       {!settings && !error && <p role="status">Loading schedule…</p>}
       {settings && r && (
         <>
-          <p>Runs while the local API is open. Missed minutes are skipped. A busy recorder keeps its session.</p>
+          <p>{mt5Disabled ? 'Offline terminal · Live MT5 scheduling is unavailable.' : 'Runs while the local API is open. Missed minutes are skipped. A busy recorder keeps its session.'}</p>
           <fieldset disabled={busy}>
             <label>
               <input
                 type="checkbox"
                 checked={settings.enabled}
+                disabled={mt5Disabled && !settings.enabled}
                 onChange={(e) => edit({ enabled: e.target.checked })}
               />{' '}
               Enable daily MT5 tick reads

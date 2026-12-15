@@ -22,6 +22,7 @@ import {
   StatusPill,
   TimeframeChips,
 } from './ObsidianComponents';
+import { mt5Disabled, offlineMessage } from './providerMode';
 import type { SignalRecord } from './SignalExplorer';
 import type { Candle, CandleResponse, Overview, Plan, Timeframe } from './types';
 import { frameMinutes } from './chartViews';
@@ -247,7 +248,10 @@ export default function EvidenceSmtMatrix({
   useEffect(() => {
     let active = true;
     async function load() {
-      const market = api.brokerSymbols().catch(() => []).then(async brokerSymbols => {
+      const market = mt5Disabled ? Promise.resolve({
+        instruments: matrixSymbols.map(symbol => ({symbol, digits: undefined})),
+        candles: [] as PromiseSettledResult<CandleResponse>[],
+      }) : api.brokerSymbols().catch(() => []).then(async brokerSymbols => {
         const instruments = matrixSymbols.map(symbol => {
           const broker = brokerSymbols.find(item => item.name.toUpperCase() === symbol) ??
             brokerSymbols.find(item => item.name.toUpperCase().startsWith(symbol));
@@ -309,7 +313,7 @@ export default function EvidenceSmtMatrix({
   const eurJpy=matchClosedCandles(eurCandles,usdjpyCandles);
   const overview=current?.overview;
   const error=current?.error;
-  const marketWarning=loading?'':!observation?'Matching MT5 candles are unavailable for EURUSD and GBPUSD. Refresh to retry.'
+  const marketWarning=mt5Disabled ? offlineMessage + ' Saved signals remain available.' : loading?'':!observation?'Matching MT5 candles are unavailable for EURUSD and GBPUSD. Refresh to retry.'
     : !usdjpyCandles.length?'MT5 candles are unavailable for USDJPY.':'';
   const checklist=checklistItems.map(item=>({...item,checked:Boolean(observation&&review?.identity===observation.identity&&review.checked.includes(item.id))}));
   const checkedCount = checklist.filter(item => item.checked).length;
@@ -432,7 +436,7 @@ export default function EvidenceSmtMatrix({
           <div className="obsidian-header-badges">
             <Badge tone="green">SMT ENGINE · {current?.catalog.length??0} INDICATORS</Badge>
             <StatusPill
-              label={loading ? 'Loading MT5 candles' : marketWarning ? 'MT5 coverage incomplete' : 'MT5 closed candles'}
+              label={mt5Disabled ? 'Offline · Saved signals' : loading ? 'Loading MT5 candles' : marketWarning ? 'MT5 coverage incomplete' : 'MT5 closed candles'}
               tone={loading || marketWarning ? 'amber' : 'green'}
             />
             <span className="mono muted">

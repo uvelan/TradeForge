@@ -71,10 +71,17 @@ class Order(Contract):
         return self
 
 
+class Protection(Contract):
+    stop: int = Field(gt=0, le=100_000_000)
+    target: int = Field(gt=0, le=100_000_000)
+
+
 class Command(Contract):
+    # Exclude absent amendments to preserve existing command hashes.
+    protection: Protection | None = Field(None, exclude_if=lambda value: value is None)
     command_id: str = Field(pattern=r"^[a-zA-Z0-9_-]{12,80}$")
     revision: int = Field(ge=0, le=2**31 - 1)
-    action: Literal["ORDER", "CANCEL", "EXIT", "ADVANCE", "RUN", "PAUSE", "HALT", "RETRY"]
+    action: Literal["ORDER", "CANCEL", "EXIT", "TIGHTEN", "ADVANCE", "RUN", "PAUSE", "HALT", "RETRY"]
     order: Order | None = None
     order_id: str | None = Field(None, max_length=80)
     quantity: int | None = Field(None, ge=STEP, le=10_000_000, multiple_of=STEP)
@@ -84,7 +91,8 @@ class Command(Contract):
     def check(self):
         if (
             (self.action == "ORDER") != (self.order is not None)
-            or (self.action in ("CANCEL", "EXIT")) != (self.order_id is not None)
+            or (self.action == "TIGHTEN") != (self.protection is not None)
+            or (self.action in ("CANCEL", "EXIT", "TIGHTEN")) != (self.order_id is not None)
             or (self.action == "ADVANCE") != (self.seconds is not None)
             or (self.action != "EXIT" and self.quantity is not None)
         ):

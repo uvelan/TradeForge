@@ -1,3 +1,4 @@
+import { mt5Disabled } from './providerMode';
 import {Input, SelectControl} from './FormControls';
 import {useEffect, useRef, useState} from 'react';
 import {api} from './api';
@@ -108,8 +109,9 @@ export function ArrivalPanel({datasets}:{datasets:Dataset[]}) {
     }};
   }
 
-  async function examine(evaluate:boolean) {
+  async function examine(evaluate:boolean,exact=false) {
     const selected = selection.current;
+    setAnalysis(undefined);
     const first = await resolveFeed(primary,delay);
     const second = secondary ? await resolveFeed(secondary,secondDelay):undefined;
     const asOf = cutoff!=='' ? Number(cutoff) : !second ? first.cutoff :
@@ -121,7 +123,7 @@ export function ArrivalPanel({datasets}:{datasets:Dataset[]}) {
     if (!evaluate) return;
     let result:unknown;
     if (second && mode!=='LEGACY_RESEARCH') {
-      result=await api.post('/indicators/smt/strict',{...pair,availability_mode:mode});
+      result=exact?await api.post(endpoint+'/exact-pair',pair):await api.post('/indicators/smt/strict',{...pair,availability_mode:mode});
     } else {
       const {start,end,...feed}=first.feed;
       result=await api.post('/indicators/evaluate',{
@@ -168,7 +170,7 @@ export function ArrivalPanel({datasets}:{datasets:Dataset[]}) {
         </SelectControl></label>
         {running ? <button type="button" className="btn btn-secondary" disabled={busy}
           onClick={()=>void run(async()=>setCapture(await api.post<Capture>(endpoint+'/capture/stop',{})))}>Stop candle capture</button> :
-          <button type="button" className="btn btn-primary" disabled={busy || !symbols.trim() || schedule==='unknown'}
+          <button type="button" className="btn btn-primary" disabled={mt5Disabled || busy || !symbols.trim() || schedule==='unknown'}
             onClick={()=>void run(async()=>setCapture(await api.post<Capture>(endpoint+'/capture/start',{
               symbols:symbols.split(',').map(value=>value.trim()).filter(Boolean),timeframe:frame,calendar:{kind:schedule},
             })))}>Start read-only candle capture</button>}
@@ -226,6 +228,8 @@ export function ArrivalPanel({datasets}:{datasets:Dataset[]}) {
           onClick={()=>void run(()=>examine(false))}>Assess data readiness</button>
         <button type="button" className="small-tool" disabled={busy || !primary || !validDelay}
           onClick={()=>void run(()=>examine(true))}>Evaluate frozen evidence</button>
+        {mode==='STRICT_RECORDED'&&primary&&secondary&&<button type="button" className="small-tool" disabled={busy} onClick={()=>void run(()=>examine(true,true))}>Scan exact-bar SMT</button>}
+        {analysis!==null&&typeof analysis==='object'&&'eligible' in analysis&&Array.isArray(analysis.eligible)&&<p>Exact-bar SMT · {analysis.eligible.length} currently eligible · strict recorded evidence</p>}
         {assessment && [assessment.primary,assessment.comparison].filter(Boolean).map(item=>item && <div key={item.symbol}>
           <p><strong>{item.symbol} · {item.status}</strong></p>
           {Object.entries(item.modes).map(([key,result])=><small key={key}>{key} · {result.eligible_candles} eligible candles · {

@@ -4,7 +4,7 @@ const endpoint = "/research/api/strategies/v1";
 
 test("validates nested rules and saves immutable strategy revisions", async ({ page }, info) => {
   // Exercise a draft containing the string value emitted by the earlier editor.
-  await page.route("**/strategies/v1/templates",async route=>{
+  await page.route(url => url.pathname === endpoint + "/templates", async route=>{
     const response=await route.fetch();
     const templates=await response.json();
     templates.find((item:{id:string})=>item.id==="bearish").definition.indicators[0].settings.history_bars="2000";
@@ -12,6 +12,11 @@ test("validates nested rules and saves immutable strategy revisions", async ({ p
   });
   await page.goto("/");
   await page.getByRole("button", { name: "Strategy Builder", exact: true }).click();
+  for (const direction of ["LONG", "SHORT"]) {
+    await expect(page.getByRole("button", {
+      name: "Use EURUSD · M1 saved gap retest · " + direction + " template", exact: true,
+    })).toBeVisible();
+  }
   await page.getByRole("button", { name: "Use Bearish CRT / SMT template" }).click();
   const crt = page.locator("details.strategy-subgroup").filter({has: page.locator("summary", {hasText: /^CRT v/})}).first();
   await crt.locator("summary").click();

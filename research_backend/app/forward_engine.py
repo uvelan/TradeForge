@@ -121,6 +121,7 @@ class Desk(Engine):
         super().__init__(key, state, spec["versions"])
         self.spec = spec
         self.observed = 0
+        self.on_executable = None
 
     def event(self, kind, **values):
         if kind == "CLOSE":
@@ -168,6 +169,8 @@ class Desk(Engine):
     def manage(self, p, q):
         if self.s["halt"] and q["ms"] <= self.s["liquidation_after"]:
             return
+        if self.on_executable is not None:
+            self.on_executable(p["order_id"], q["sequence"])
         deferred = p["exit"] if q["ms"] <= p.get("exit_after", 0) else None
         if deferred:
             p["exit"] = None
@@ -192,6 +195,10 @@ class Desk(Engine):
             self.control(cmd)
         else:
             self.control(cmd)
+            if cmd.action == "TIGHTEN":
+                for p in s["positions"].values():
+                    if p["order_id"] == cmd.order_id:
+                        p["protection"]["after"] = stamp
             if cmd.action == "EXIT":
                 for p in s["positions"].values():
                     if p["order_id"] == cmd.order_id:
@@ -273,8 +280,9 @@ def fence_submissions(state, events, stamp):
                 event["published"] = stamp
 
 
-def transition(key, spec, state, action, windows):
+def transition(key, spec, state, action, windows, on_executable=None):
     desk = Desk(key, state, spec)
+    desk.on_executable = on_executable
     if action["kind"] == "CONTROL":
         desk.operator(Command.model_validate(action["command"]), action["stamp"])
     elif action["kind"] == "STOP":

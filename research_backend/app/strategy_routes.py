@@ -204,13 +204,29 @@ def capabilities(schema_version: int = Query(2, ge=1, le=3)):
 
 
 @router.get("/templates")
-def templates():
+def templates(include_retests: bool = False):
     options = [(direction, template_v2(direction)) for direction in ("bearish", "bullish")]
     midnight = validate_submission(midnight_template())
     existing = [{"id": key, "definition": (result := validated(value))["definition"],
                  "unresolved": result["unresolved"]} for key, value in options]
     if midnight["valid"]:
         existing.append({"id": "midnight-fvg", "definition": midnight["definition"], "unresolved": []})
+    if include_retests:
+        # The automation template imports rule() from this module.
+        from .automation_template import starter
+
+        for direction in ("LONG", "SHORT"):
+            value = starter()
+            value["instruments"]["primary"]["source"] = "DUKASCOPY_SAVED"
+            value["trade_intent"]["direction"] = direction
+            value["name"] = f"EURUSD · M1 saved gap retest · {direction}"
+            value["description"] = (
+                f"Fixed {direction} intent on the first partial close mitigation of either "
+                "gap direction. Historical Dukascopy bid candles only."
+            )
+            result = validated(value)
+            existing.append({"id": "gap-retest-" + direction.lower(),
+                             "definition": result["definition"], "unresolved": result["unresolved"]})
     return existing
 
 

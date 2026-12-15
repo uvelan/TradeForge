@@ -66,3 +66,23 @@ def paper_fixture():
 def forex_lab_fixture():
     from research_backend.tests.lab_fixture import window
     return [window(i) for i in range(8,12)]
+
+
+@app.post("/api/fixtures/chart-practice")
+def chart_practice_fixture():
+    """Eight controlled minutes. The seventh minute is withheld until submission."""
+    from research_backend.app import db, quote_recording as rec, tick_capture
+
+    now = rec.now_ms()
+    start = (now // 60_000 - 10) * 60_000
+    config = rec.RecordingConfig(mode="TICKS", symbols=["EURUSD"], minutes=8)
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        key = rec.claim_locked(conn, config, None, start)
+        conn.execute("UPDATE quote_recordings SET heartbeat_ms=? WHERE id=?", (now, key))
+    for i,bid in enumerate([1.01,1.02,1.03,1.02,1.01,1.04,1.09,1.08]):
+        stamp = start+i*60_000
+        tick=tick_history.Tick("EURUSD",stamp,stamp,stamp+1,0,bid,bid+.001,0.,0,0.,6)
+        for batch in ([tick], []):
+            tick_capture.commit(tick_capture.next_window(key,now),"fixture-only",batch)
+    return {"id":key}

@@ -10,6 +10,11 @@ const kinds = {
   BREAKOUT: 'Range breakout',
   SMA_CROSS: 'SMA 5 / 10 cross',
   FVG: 'Three-bar fair value gap',
+  RECLAIM: 'Single-sided range sweep and reclaim',
+  ENGULF: 'Strict body engulfing',
+  INSIDE_BREAK: 'Inside bar then close outside parent range',
+  BREAK_RETEST: 'Breakout then retest and hold',
+  SWEEP_SHIFT: 'Sweep, reclaim then opposite range break',
   LEVEL_CROSS: 'Price level cross',
 };
 const stamp = (ms: number) => new Date(ms).toISOString().slice(0, 23).replace('T', ' ');
@@ -70,7 +75,7 @@ function Rules({ settings, change, busy, save }: {
               onChange={e => update(i, { symbol: e.target.value })} /></label>
             <label className="field">Interval<SelectControl value={rule.frame}
               onChange={e => update(i, { frame: e.target.value })}>
-              {['M1', 'M5', 'M15', 'M30', 'H1'].map(f => <option key={f}>{f}</option>)}
+              {['M1', 'M2', 'M3', 'M5', 'M10', 'M15', 'M30', 'H1'].map(f => <option key={f}>{f}</option>)}
             </SelectControl></label>
             <label className="field">Side<SelectControl value={rule.side}
               onChange={e => update(i, { side: e.target.value as Side })}>

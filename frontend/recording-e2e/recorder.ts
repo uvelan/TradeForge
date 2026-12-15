@@ -1,6 +1,18 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Page, type APIRequestContext } from '@playwright/test';
 
 export const root = '/research/api/market/recordings';
+
+// Track only sessions created by this page. A failed wait must not leak an
+// active lease to the next test or shut down someone else's recording.
+const owned = new WeakMap<Page, Set<string>>();
+
+export async function releaseRecordings(page: Page, request: APIRequestContext) {
+  for (const id of owned.get(page) ?? []) {
+    const stopped = await request.post(root + '/' + id + '/stop');
+    expect(stopped.ok(), 'Failed to release recording ' + id).toBeTruthy();
+  }
+  owned.delete(page);
+}
 
 export async function startRecording(page: Page, mode: 'TICKS' | 'SAMPLES') {
   const panel = page.locator('.quote-recorder');
@@ -11,6 +23,9 @@ export async function startRecording(page: Page, mode: 'TICKS' | 'SAMPLES') {
   expect(response.status()).toBe(201);
   const run = await response.json();
   expect(run.id).toEqual(expect.any(String));
+  const sessions = owned.get(page) ?? new Set<string>();
+  sessions.add(run.id);
+  owned.set(page, sessions);
   expect(run.state).toBe('RUNNING');
   expect(run.mode ?? 'SAMPLES').toBe(mode);
   await expect(panel.getByText('RUNNING', {exact: true})).toBeVisible();
@@ -34,5 +49,6 @@ export async function stopRecording(page: Page, id: string) {
   await expect(panel.getByText('STOPPED', {exact: true})).toBeVisible();
   const url = root + '/' + id + '/download';
   await expect(panel.getByRole('link', {name: 'Download JSONL'})).toHaveAttribute('href', url);
+  owned.get(page)?.delete(id);
   return url;
 }

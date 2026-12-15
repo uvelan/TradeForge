@@ -154,7 +154,17 @@ def test_archive_identity_retention_and_corruption(client, monkeypatch):
     assert client.get(URL + "/" + key + "/download").content == original
 
 
-def test_schedule_is_disabled_and_fenced(client, monkeypatch):
+@pytest.fixture
+def manual_schedule(monkeypatch):
+    # These tests drive claim_due directly. Install before TestClient starts
+    # the lifespan so its poller cannot consume the occurrence under test.
+    async def wait_for_shutdown(manager, stop):
+        await stop.wait()
+
+    monkeypatch.setattr(hub, "_schedule_loop", wait_for_shutdown)
+
+
+def test_schedule_is_disabled_and_fenced(manual_schedule, client, monkeypatch):
     monday = int(datetime(2026, 12, 14, 7, tzinfo=UTC).timestamp() * 1000)
     now = [monday - 2 * hub.DAY]
     monkeypatch.setattr(rec, "now_ms", lambda: now[0])
@@ -206,9 +216,7 @@ def test_silence_across_observed_minutes_and_final_millisecond(client, monkeypat
     assert not b["gaps"] and b["silences"] == [[BASE, BASE + 119000]]
 
 
-def test_scheduler_uses_real_manager_with_controlled_tick_source(client, monkeypatch):
-    from datetime import timedelta
-
+def test_scheduler_uses_real_manager_with_controlled_tick_source(manual_schedule, client, monkeypatch):
     from test_quote_recording import wait_for
 
     from research_backend.app import tick_history
@@ -220,22 +228,26 @@ def test_scheduler_uses_real_manager_with_controlled_tick_source(client, monkeyp
         return FEED, [event(left)]
 
     monkeypatch.setattr(tick_history, "read_ticks", source)
-    # Dispatch through the same atomic claim and launch entry points as the supervisor.
-    due = datetime.now(UTC).replace(second=0, microsecond=0) + timedelta(minutes=1)
-    result = client.post(
-        SCHEDULE,
-        json={
-            "enabled": True,
-            "weekdays_only": False,
-            "revision": 0,
-            "utc": due.strftime("%H:%M"),
-            "recording": CONFIG.model_dump(),
-        },
-    )
-    assert result.status_code == 200
-    with patch.object(hub, "_due", lambda row, now: int(due.timestamp() * 1000)):
+    # Keep save and both claims in one UTC minute, even at a day boundary.
+    # Restore the wall clock before starting the actual recording manager.
+    stamp = rec.now_ms()
+    due = datetime.fromtimestamp(stamp / 1000, UTC)
+    with patch.object(rec, "now_ms", return_value=stamp):
+        result = client.post(
+            SCHEDULE,
+            json={
+                "enabled": True,
+                "weekdays_only": False,
+                "revision": 0,
+                "utc": due.strftime("%H:%M"),
+                "recording": CONFIG.model_dump(),
+            },
+        )
+        assert result.status_code == 200
         job = hub.claim_due()
-    assert job
+        assert job
+        assert hub.claim_due() is None
+    assert len(db.rows("SELECT * FROM recording_occurrences")) == 1
     key = client.portal.call(client.app.state.quote_recorder.launch, *job)
     wait_for(client, key, lambda item: item["samples"] >= 1)
     client.post(URL + "/" + key + "/stop")

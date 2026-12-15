@@ -20,9 +20,12 @@ def main():
         env.setdefault("TRADEFORGE_E2E_PYTHON", sys.executable)
         env.setdefault("TRADEFORGE_E2E_API_PORT", "8537")
         env.setdefault("TRADEFORGE_E2E_UI_PORT", "4537")
-        for phase in ("0", "1"):
-            subprocess.run([npm, "run", "e2e", "--", "--config", "playwright.comparison.config.ts", "--retries=0"],
-                           cwd=frontend, env={**env, "TRADEFORGE_PAIR_REOPEN": phase}, check=True)
+        for phase,name in (("0","capture"),("1","reopen")):
+            args=[npm,"run","e2e","--","--config","playwright.comparison.config.ts","--retries=0"]
+            if folder:=env.get("TRADEFORGE_PRIVATE_EVIDENCE"):
+                env["PLAYWRIGHT_JUNIT_OUTPUT_FILE"]=str(Path(folder)/(name+".xml"))
+                args.extend(["--reporter=list,junit","--output",str(Path(folder)/name)])
+            subprocess.run(args,cwd=frontend,env={**env,"TRADEFORGE_PAIR_REOPEN":phase},check=True)
         signal = json.loads(Path(str(receipts) + ".signal").read_text())
         print("Retrospective", signal["meta"]["id"], signal["meta"]["signal_transition_at"],
               signal["meta"]["chart_evidence_through"], signal["digest"])

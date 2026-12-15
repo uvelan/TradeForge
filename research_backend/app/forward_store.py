@@ -317,6 +317,17 @@ def publish(conn, row, state, action, events, tape=None):
     return {"revision": rev, "chain": chain}
 
 
+ENTRY_BLOCK = "Entries blocked. Wait for a current, synchronized feed"
+
+
+class WindowPending(ValueError):
+    """An otherwise eligible account is one recorder commit behind its worker."""
+
+    def __init__(self, attempt):
+        super().__init__(ENTRY_BLOCK)
+        self.attempt = attempt
+
+
 def tradable(row, spec, state, rec, stamp):
     if (
         row["mode"] != "FORWARD"
@@ -324,11 +335,14 @@ def tradable(row, spec, state, rec, stamp):
         or rec["state"] != "RUNNING"
         or rec["last_error"]
         or rec["feed_id"] != spec["feed"]
-        or rec["attempts"] != state["attempt"]
         or not freshness(state, stamp)
         or not state["cursor"] <= stamp < state["end_ms"]
     ):
-        raise ValueError("Entries blocked. Wait for a current, synchronized feed")
+        raise ValueError(ENTRY_BLOCK)
+    if rec["attempts"] == state["attempt"] + 1 and rec["cursor_ms"] <= stamp:
+        raise WindowPending(rec["attempts"])
+    if rec["attempts"] != state["attempt"]:
+        raise ValueError(ENTRY_BLOCK)
 
 
 def command(key, cmd):
@@ -345,8 +359,8 @@ def command(key, cmd):
         row, spec, s = read(conn, key)
         stamp = now()
         allowed = {
-            "RUNNING": {"PAUSE", "ORDER", "CANCEL", "HALT", "EXIT"},
-            "PAUSED": {"RUN", "HALT", "EXIT"},
+            "RUNNING": {"PAUSE", "ORDER", "CANCEL", "HALT", "EXIT", "TIGHTEN"},
+            "PAUSED": {"RUN", "HALT", "EXIT", "TIGHTEN"},
         }
         if (
             cmd.action not in allowed.get(s["status"], set())
@@ -355,7 +369,7 @@ def command(key, cmd):
             raise ValueError("Action unavailable")
         if cmd.action != "HALT" and cmd.revision != s["operator"]:
             raise ValueError("Another operator action committed. Refresh first")
-        if cmd.action in ("ORDER", "RUN"):
+        if cmd.action in ("ORDER", "RUN", "TIGHTEN"):
             tradable(row, spec, s, source(conn, row["recording"]), stamp)
         action = {"kind": "CONTROL", "stamp": stamp, "command": cmd.model_dump()}
         events = transition(key, spec, s, action, [])
@@ -405,56 +419,64 @@ def audit(key):
     with db.transaction() as conn:
         conn.execute("BEGIN")
         row, spec, actual = read(conn, key)
-        cfg = spec["config"]
-        if (
-            anchor(conn, row["recording"], cfg["symbols"], cfg["start_ms"])
-            != spec["anchors"]
-        ):
-            raise ValueError("Opening evidence changed")
-        state = initial(spec)
-        chain = row["root"]
-        event_rows = iter(
-            conn.execute(
-                "SELECT seq,revision,payload FROM forward_events WHERE run=? ORDER BY seq",
-                (key,),
-            )
+        return reconcile(conn, row, spec, actual)
+
+
+def reconcile(conn, row, spec, actual, on_event=None, on_executable=None):
+    """Replay a single read snapshot. Consumers only receive matched events."""
+    key = row["id"]
+    cfg = spec["config"]
+    if (
+        anchor(conn, row["recording"], cfg["symbols"], cfg["start_ms"])
+        != spec["anchors"]
+    ):
+        raise ValueError("Opening evidence changed")
+    state = initial(spec)
+    chain = row["root"]
+    event_rows = iter(
+        conn.execute(
+            "SELECT seq,revision,payload FROM forward_events WHERE run=? ORDER BY seq",
+            (key,),
         )
-        count = 0
-        for item in conn.execute(
-            "SELECT * FROM forward_steps WHERE run=? ORDER BY revision", (key,)
+    )
+    count = 0
+    for item in conn.execute(
+        "SELECT * FROM forward_steps WHERE run=? ORDER BY revision", (key,)
+    ):
+        count += 1
+        action = json.loads(item["instruction"])
+        data = (
+            windows(conn, row["recording"], state, action["count"])
+            if action["kind"] == "WINDOW"
+            else []
+        )
+        events = transition(key, spec, state, action, data, on_executable)
+        digest, tape, chain = checksum(
+            chain, count, action, tape_digest(data), state, events
+        )
+        if (digest, tape, chain, count) != (
+            item["digest"],
+            item["source_hash"],
+            item["chain"],
+            item["revision"],
         ):
-            count += 1
-            action = json.loads(item["instruction"])
-            data = (
-                windows(conn, row["recording"], state, action["count"])
-                if action["kind"] == "WINDOW"
-                else []
-            )
-            events = transition(key, spec, state, action, data)
-            digest, tape, chain = checksum(
-                chain, count, action, tape_digest(data), state, events
-            )
-            if (digest, tape, chain, count) != (
-                item["digest"],
-                item["source_hash"],
-                item["chain"],
-                item["revision"],
-            ):
-                raise ValueError("Step reconciliation failed")
-            for e in events:
-                entry = next(event_rows, None)
-                if not entry or tuple(entry) != (e["seq"], count, canonical(e)):
-                    raise ValueError("Ledger reconciliation failed")
-        if (
-            next(event_rows, None)
-            or actual != state
-            or chain != row["chain"]
-            or count != row["revision"]
-        ):
-            raise ValueError("Head reconciliation failed")
-        return {
-            "chain": chain,
-            "revision": count,
-            "events": state["sequence"],
-            "cash": state["cash"],
-        }
+            raise ValueError("Step reconciliation failed")
+        for e in events:
+            entry = next(event_rows, None)
+            if not entry or tuple(entry) != (e["seq"], count, canonical(e)):
+                raise ValueError("Ledger reconciliation failed")
+            if on_event:
+                on_event(e)
+    if (
+        next(event_rows, None)
+        or actual != state
+        or chain != row["chain"]
+        or count != row["revision"]
+    ):
+        raise ValueError("Head reconciliation failed")
+    return {
+        "chain": chain,
+        "revision": count,
+        "events": state["sequence"],
+        "cash": state["cash"],
+    }

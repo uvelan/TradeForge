@@ -1,0 +1,41 @@
+name: Connected markets build
+
+on:
+  push:
+    branches: [codex/connected-markets-india]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: markets-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build the isolated preview
+        run: |
+          python -m venv "$RUNNER_TEMP/preview"
+          "$RUNNER_TEMP/preview/bin/python" -m scripts.market_preview prepare --expect "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: connected-build-${{ github.sha }}
+          path: ${{ runner.temp }}/preview/tradeforge-preview/build.json
+          if-no-files-found: error
+          retention-days: 7

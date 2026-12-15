@@ -22,6 +22,9 @@ from .mt5_stream import mt5_stream_hub
 from .mt5_session_clock import live_session_candles
 from .storage import write_partition, read_partition
 from .historical_import import import_bi5
+from . import dukascopy_source
+from .markets import routes as market_routes, forward as connected_forward
+from .markets.capture import Recorder as MarketRecorder
 from .reviewed_archives import import_reviewed, candle_origin
 import errno
 from .legacy_quote_evidence import read_v2_quote_evidence
@@ -37,7 +40,7 @@ from .drawings import router as drawing_router
 from .arrival_capture import CaptureManager
 from .quote_recording import QuoteRecorder, router as recording_router
 from .recording_alerts import router as recording_alerts_router
-from . import forward_routes, lab_routes, lab_worker, operations, portfolio_routes
+from . import forward_review, forward_routes, lab_routes, lab_worker, operations, portfolio_routes
 from .automation_routes import router as automation_router
 from .automation_worker import supervise as supervise_automation
 from .recording_watch import supervise as supervise_watches
@@ -46,6 +49,8 @@ from .arrival_routes import router as arrival_router
 from .ai_review_decisions import router as review_decision_router
 from .workspace_routes import router as workspace_router
 from .learning import router as learning_router
+from . import coach, broker_exercises, plan_assessment, recording_review, execution_studies
+from . import research_batches
 from .historical_packages import HistoricalReview, import_historical, router as historical_package_router
 from .forex_coverage import CoverageSelection, pinned_pane, router as forex_coverage_router
 from .month_replay import router as month_router
@@ -73,7 +78,10 @@ async def lifespan(app:FastAPI):
     app.state.smt_monitor = {}
     app.state.arrival_capture = CaptureManager()
     app.state.quote_recorder = QuoteRecorder()
+    app.state.markets_recorder = MarketRecorder()
     stop = asyncio.Event()
+    connected = asyncio.create_task(connected_forward.supervise(stop))
+    routine = asyncio.create_task(market_routes.automation.supervise(stop))
     forward = asyncio.create_task(forward_routes.supervise(stop))
     lab = asyncio.create_task(lab_worker.supervise(stop))
     portfolio = asyncio.create_task(portfolio_routes.supervise(stop))
@@ -87,6 +95,10 @@ async def lifespan(app:FastAPI):
         yield
     finally:
         stop.set()
+        routine.cancel()
+        await asyncio.gather(routine,return_exceptions=True)
+        await market_routes.safety.monitor.shutdown()
+        await app.state.markets_recorder.shutdown()
         await app.state.quote_recorder.shutdown()
         await schedule
         await ops
@@ -95,6 +107,7 @@ async def lifespan(app:FastAPI):
         await portfolio
         await lab
         await forward
+        await connected
         await app.state.arrival_capture.stop()
         await monitor
         await history
@@ -108,6 +121,7 @@ app.include_router(recording_hub_router)
 app.include_router(automation_router)
 app.include_router(portfolio_routes.router)
 app.include_router(lab_routes.router)
+app.include_router(forward_review.router)
 app.include_router(forward_routes.router)
 app.include_router(operations.router)
 app.include_router(recording_alerts_router)
@@ -116,6 +130,14 @@ app.include_router(drawing_router)
 app.include_router(workspace_router)
 app.include_router(journal_page_router)
 app.include_router(learning_router)
+app.include_router(coach.router)
+app.include_router(research_batches.router)
+app.include_router(plan_assessment.router)
+app.include_router(recording_review.router)
+app.include_router(execution_studies.router)
+app.include_router(dukascopy_source.router)
+app.include_router(market_routes.router)
+app.include_router(broker_exercises.router)
 app.include_router(decision_review_router)
 from .statement_routes import router as statement_router
 app.include_router(statement_router)
