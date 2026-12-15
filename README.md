@@ -2,7 +2,7 @@
 
 [Connected markets guide](docs/CONNECTED_MARKETS.md) · Cash strategy versions, provider data, paper execution, walk-forward research and local coaching. Kite is read-only. Legacy live order switches have no effect.
 
-Open **Market Terminal → Connected markets** for streaming, chart studies, portfolio backtests, forward paper accounts, screening and local review. The [operator guide](docs/CONNECTED_MARKETS.md) covers data sources, permissions, model assumptions and rollback.
+Use the header to switch between **Forex** and **India**. Forex opens the terminal and research suite, with practice feeds under **Market Terminal → Connected markets**. India opens directly to the NSE and BSE desk, with cash strategies and paper accounts under **Portfolio**. See the [feature inventory and gaps](docs/MARKET_WORKSPACES.md). The [operator guide](docs/CONNECTED_MARKETS.md) covers data sources, permissions, model assumptions and rollback.
 
 TradeForge supports local research. The main dashboard includes chart replay, trade planning, illustrative risk estimates, manual AI review packages, a learning journal, and local Dukascopy BI5 import. The Data Library links to the fixed-point catalog for persisted synthetic EURUSD candles and bounded MT5 date-range imports.
 

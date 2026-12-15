@@ -9,7 +9,7 @@ from pydantic import Field, model_validator
 
 from .. import db
 from . import cohorts, imports, sources, providers, financials, tape
-from .contracts import IST, Input, canonical, check, digest
+from .contracts import IST, Input, Venue, canonical, check, digest
 
 router=APIRouter()
 
@@ -149,9 +149,18 @@ def progress(job:str,after:int=-1):
 
 
 @router.post("/archive/queue/{job}/{action}")
-def control(job:str,action:Literal["cancel","resume"]):
+def control(job:str,action:Literal["cancel","resume"],venue:Venue | None = None):
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
+        if venue is not None:
+            # An older batch may span exchanges. Check all pages under the writer
+            # lock before changing either the continuation or any page status.
+            mismatch = conn.execute("""SELECT 1 FROM archive_page WHERE job=? AND
+                CASE json_extract(payload,'$[0]')
+                    WHEN 'fx' THEN 'FX'
+                    ELSE json_extract(payload,'$[1].venue')
+                END IS NOT ? LIMIT 1""", (job, venue)).fetchone()
+            check(not mismatch, "This download includes another venue. Check the job ID.", 409)
         conn.execute("UPDATE archive_follow SET enabled=?,reason=NULL WHERE job=?",(int(action=="resume"),job))
         if action=="cancel":
             conn.execute("UPDATE archive_page SET status='CANCELLED' WHERE job=? AND status IN ('QUEUED','RUNNING')",(job,))

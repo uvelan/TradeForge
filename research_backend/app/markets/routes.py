@@ -63,8 +63,8 @@ async def start(request: Request, spec: capture.Capture):
 
 
 @router.get("/captures")
-def captures():
-    return capture.list_sessions()
+def captures(venue: Venue | None = None):
+    return capture.list_sessions(venue)
 
 
 @router.get("/captures/{key}")

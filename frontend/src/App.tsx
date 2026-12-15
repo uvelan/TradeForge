@@ -26,6 +26,7 @@ import './terminalRail.css';
 import './drawingTools.css';
 import './obsidian.css';
 import './workspaceDock.css';
+import {MarketSwitch, MarketWorkspace, type Market} from './markets/MarketWorkspace';
 import {TerminalSurface, ChartJournal, ChartPassEditor, DecisionTags} from './TerminalSurface';
 import {InspectorSettingsRow} from './IndicatorPanel';
 import {useStableCandles} from './candleSeriesSync';
@@ -52,7 +53,7 @@ const MarketDesk = lazy(() => import('./markets/MarketDesk'));
 import {replayAvailability,replayTime} from './replayClock';
 import {ReplayControls, visibleAt} from './ReplayControls';
 import {archiveViewIds, FrozenReplayCoverage, ReplayCandleInspector, replayPaneName, type ArchivePane, type ArchiveViewId} from './ArchiveReplay';
-import {SignalExplorer,signalSummary,type SignalRecord} from './SignalExplorer';
+import {SignalExplorer,readSignalLink,signalSummary,type SignalRecord} from './SignalExplorer';
 import {DataTrust} from './DataTrust';
 import {CommandPalette,CommandSettings,type CommandTarget} from './CommandPalette';
 import {DockPanel,PanelActions,PanelDeck,WorkspacePanels,WorkspaceSplitter} from './WorkspacePanels';
@@ -107,12 +108,48 @@ function ChartTabPanel({active,children}:{active:boolean;children:React.ReactNod
   return <div hidden={!active} inert={!active}>{children}</div>;
 }
 
+function readForexLink() {
+  const query=new URLSearchParams(location.search);
+  if(query.has('midnight'))return {page:'terminal'} as const;
+  const id=query.get('plan'), version=Number(query.get('plan_version'));
+  if(id && /^[A-Za-z0-9_-]{1,100}$/.test(id) && Number.isSafeInteger(version) && version>0)
+    return {page:'plans',id,version} as const;
+  if(readSignalLink(query))return {page:'signals'} as const;
+}
+
+function clearForexLink(midnightOnly=false) {
+  const url=new URL(location.href);
+  const params=url.searchParams;
+  if(params.has('midnight')){
+    for(const key of ['midnight','at','case','tf','run','strategy','version','strategy_run'])params.delete(key);
+  }
+  if(!midnightOnly){
+    for(const key of ['plan','plan_version','scan.event','scan.revision'])params.delete(key);
+  }
+  if(url.href!==location.href)history.replaceState(history.state,'',url);
+}
+
 function App(){
+  const [market,select]=useWorkspacePreference<Market>('market','forex',['forex','india']);
+  const [link,setLink]=useState(readForexLink);
+  if(market==='india'&&!link)return <MarketWorkspace market="india" select={select}/>;
+  function switchMarket(next:Market) {
+    if(next==='india')clearForexLink();
+    setLink(undefined);
+    select(next);
+  }
+  return <ForexWorkspace select={switchMarket} initialLink={link}/>;
+}
+
+function ForexWorkspace({select,initialLink}:{select:(market:Market)=>void;initialLink:ReturnType<typeof readForexLink>}){
   const {zone}=useTimezone();
   const [section,setSection]=useWorkspacePreference<Section>('page','overview',menu.map(item=>item.id));const [terminalTab,setTerminalTab]=useWorkspacePreference<'chart'|'evidence'|'watchlist'|'journal'|'recordings'|'paper'|'lab'|'markets'>('terminal-tab','chart',['chart','evidence','watchlist','journal','recordings','paper','lab','markets']);const [sidebar,setSidebar]=useState(false);const [reload,setReload]=useState(0);
   const [recording,setRecording]=useState('');
-  const [midnight,setMidnight]=useState(()=>new URLSearchParams(location.search).has('midnight'));
-  useEffect(()=>{if(new URLSearchParams(location.search).has('midnight')){setSection('terminal');setTerminalTab('chart');}},[]);
+  const [midnight,setMidnight]=useState(initialLink?.page==='terminal');
+  useEffect(()=>{
+    if(initialLink)setSection(initialLink.page);
+    if(initialLink?.page==='terminal')setTerminalTab('chart');
+  },[initialLink]);
   const [selectedSignal,selectSignal]=useState<SignalRecord>();
   const [terminalPlan,setTerminalPlan]=useState(false);
   const [incomingPlan,setIncomingPlan]=useState<Plan>();
@@ -122,14 +159,9 @@ function App(){
     setJournalLocation(undefined);setJournalContext(context);setJournalSignal(signal);go('journal');
   }
   const [reviewPlan,setReviewPlan]=useState("");
-  const [planLocation,setPlanLocation]=useState<{id:string;version?:number}>();
-  useEffect(()=>{
-    const query=new URLSearchParams(location.search);
-    const id=query.get('plan'), version=Number(query.get('plan_version'));
-    if(!query.has('midnight')&&id&&/^[A-Za-z0-9_-]{1,100}$/.test(id)&&Number.isSafeInteger(version)&&version>0){
-      setPlanLocation({id,version});setSection('plans');
-    }
-  },[]);
+  const [planLocation,setPlanLocation]=useState<{id:string;version?:number}|undefined>(
+    initialLink?.page==='plans'?initialLink:undefined
+  );
   const [journalLocation,setJournalLocation]=useState<JournalEntry>();
   const [dataLocation,setDataLocation]=useState<Dataset>();
   const [chartLocation,setChartLocation]=useState<ChartLocation>();
@@ -146,7 +178,16 @@ function App(){
   const [overview,setOverview]=useState<Overview|null>(null);const [overviewLoading,setOverviewLoading]=useState(true);const [backendError,setBackendError]=useState('');
   const refresh=useCallback(()=>setReload(v=>v+1),[]);
   useEffect(()=>{let mounted=true;setOverviewLoading(true);api.overview().then(x=>{if(mounted){setOverview(x);setBackendError('')}}).catch(e=>{if(mounted)setBackendError(e.message)}).finally(()=>{if(mounted)setOverviewLoading(false)});return()=>{mounted=false}},[reload]);
-  const go=(s:Section)=>{setSection(s);setSidebar(false);setTerminalPlan(false)};
+  const signalRequest=useRef(0);
+  useLayoutEffect(()=>()=>{signalRequest.current++;},[]);
+  const go=(s:Section)=>{
+    signalRequest.current++;
+    const link=readForexLink();
+    if(link&&link.page!==s)clearForexLink();
+    if(s!=='terminal')setMidnight(false);
+    if(s!=='plans')setPlanLocation(undefined);
+    setSection(s);setSidebar(false);setTerminalPlan(false);
+  };
   function planFromChart(seed:Partial<Plan>) {
     if(loadDraft()&&!window.confirm('Replace the unsaved local draft with this chart context?'))return;
     try{localStorage.removeItem(revisionKey);}catch{}
@@ -154,7 +195,10 @@ function App(){
     if(section==='terminal')setTerminalPlan(true);else go('plans');
   }
   async function openSignal(reference:import('./types').SignalReference) {
+    const request=++signalRequest.current;
     const record=await api.get<SignalRecord>(`/indicators/signals/${reference.event_key}?status=${reference.status}`);
+    if(request!==signalRequest.current)return;
+    clearForexLink();
     const url=new URL(location.href);url.searchParams.set('scan.event',record.event_key);url.searchParams.set('scan.revision',record.status);
     history.replaceState(null,'',url);selectSignal(record);go('signals');
   }
@@ -175,7 +219,7 @@ function App(){
     <a className="skip-workspace" href="#workspace-content">Skip to workspace content</a>
     <aside className={'sidebar '+(sidebar?'side-open':'')}>
       <div className="brand"><div className="brand-mark"><TrendingUp size={20} strokeWidth={2.5}/></div><div><strong>Trade<span>Forge</span></strong><small>RESEARCH TERMINAL</small></div></div>
-      <div className="workspace-name"><div className="workspace-avatar">TF</div><div className="workspace-text"><strong>Personal Workspace</strong><span>Local desktop environment</span></div></div>
+      <div className="workspace-name"><div className="workspace-avatar">TF</div><div className="workspace-text"><strong>Forex workspace</strong><span>Charts and research</span></div></div>
       <div className="nav-category">WORKSPACE</div><nav>{menu.slice(0,6).map(m=><button className={'nav-item '+(section===m.id?'selected':'')} key={m.id} aria-label={m.name} title={m.name} onClick={()=>go(m.id)}><m.icon size={18} strokeWidth={1.8}/><span>{m.name}</span>{m.id==='ai'&&<span className="tiny-pulse"/>}</button>)}</nav>
       <div className="nav-category nav-category-second">LIBRARY & CONFIG</div><nav>{menu.slice(6).map(m=><button className={'nav-item '+(section===m.id?'selected':'')} key={m.id} aria-label={m.name} title={m.name} onClick={()=>go(m.id)}><m.icon size={18} strokeWidth={1.8}/><span>{m.name}</span></button>)}</nav>
       <div className="sidebar-bottom">
@@ -186,7 +230,7 @@ function App(){
     {sidebar&&<button className="mobile-shade" aria-label="Close navigation" onClick={()=>setSidebar(false)}/>}
     <main className="main" tabIndex={0}>
       <header className="topbar">
-        <div className="topbar-start"><button className="icon-btn mobile-menu" onClick={()=>setSidebar(true)} aria-label="Open navigation"><Menu size={21}/></button>{section==='terminal'&&<button className="terminal-nav-switch icon-btn" aria-label={railOpen?'Collapse workspace navigation':'Expand workspace navigation'} aria-expanded={railOpen} onClick={()=>setRailOpen(value=>!value)}><Menu size={18}/></button>}<div className="breadcrumb">Workspace <ChevronRight size={15}/> <strong>{menu.find(m=>m.id===section)?.name}</strong></div></div>
+        <div className="topbar-start"><button className="icon-btn mobile-menu" onClick={()=>setSidebar(true)} aria-label="Open navigation"><Menu size={21}/></button>{section==='terminal'&&<button className="terminal-nav-switch icon-btn" aria-label={railOpen?'Collapse workspace navigation':'Expand workspace navigation'} aria-expanded={railOpen} onClick={()=>setRailOpen(value=>!value)}><Menu size={18}/></button>}<MarketSwitch market="forex" select={select}/><div className="breadcrumb"><ChevronRight size={15}/> <strong>{menu.find(m=>m.id===section)?.name}</strong></div></div>
         <div className="topbar-end">{section==='terminal'&&<div id="terminal-layout-slot" hidden={terminalTab!=='chart'} inert={terminalTab!=='chart'}/>}<CommandPalette onTarget={openCommand} commands={[
           ...menu.map(item=>({id:item.id,label:item.name,run:()=>go(item.id)})),
           ...watchSymbols.map(symbol=>({id:'instrument:'+symbol,label:'Open '+symbol,run:()=>openChart({symbol})})),
@@ -216,12 +260,12 @@ function App(){
           />
           <div id="terminal-tab-content" role="tabpanel" aria-labelledby={`terminal-tab-${terminalTab}`}>
             <ChartTabPanel active={terminalTab==='chart'}>
-              {midnight?<MidnightReplay onClose={()=>{const url=new URL(location.href);for(const k of ['midnight','at','case','tf','run','strategy','version','strategy_run'])url.searchParams.delete(k);history.replaceState(null,'',url);setMidnight(false);}}/>:<><button className="small-tool" onClick={()=>setMidnight(true)}>Midnight FVG playbook</button><Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/></>}
+              {midnight?<MidnightReplay onClose={()=>{clearForexLink(true);setMidnight(false);}}/>:<><button className="small-tool" onClick={()=>setMidnight(true)}>Midnight FVG playbook</button><Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/></>}
             </ChartTabPanel>
             {terminalTab==='markets'&&<Suspense fallback={<p role="status">Loading market desk…</p>}><JournalNavigation.Provider value={async id=>{
               const entry=await api.get<JournalEntry>('/journal/entries/'+encodeURIComponent(id));
               setJournalSignal(undefined);setJournalContext(undefined);setJournalLocation(entry);go('journal');
-            }}><MarketDesk/></JournalNavigation.Provider></Suspense>}
+            }}><MarketDesk market="forex"/></JournalNavigation.Provider></Suspense>}
             {terminalTab==='lab'&&<ForexLab paper={()=>setTerminalTab('paper')}/>}
             {terminalTab==='paper'&&<PaperWorkspace/>}
             {terminalTab==='recordings'&&<RecordingHub selected={recording} select={setRecording} library={()=>go('data')}/>}
@@ -1428,13 +1472,25 @@ function Planner({refresh,incoming,onConsume,onReview,initialLocation,onLesson,o
    } catch{/* The draft remains in memory. */}
  },[plan]);
  const [history,setHistory]=useState<Trade>();
- const [historyVersion,setHistoryVersion]=useState(initialLocation?.version);
+ const [historyVersion,setHistoryVersion]=useState<number>();
+ const historyRequest=useRef(0);
+ function openHistory({id,version}:{id:string;version?:number}){
+   const request=++historyRequest.current;
+   setHistory(undefined);
+   setError('');
+   api.trade(id).then(trade=>{
+     if(request!==historyRequest.current)return;
+     if(version!==undefined&&!trade.versions?.some(item=>item.version===version)){
+       setError('The requested plan version is unavailable.');
+       return;
+     }
+     setHistoryVersion(version);
+     setHistory(trade);
+   }).catch(error=>{if(request===historyRequest.current)setError(error.message);});
+ }
  useEffect(()=>{
-   if(!initialLocation)return;
-   let active=true;
-   api.trade(initialLocation.id).then(trade=>{if(active)setHistory(trade);})
-     .catch(error=>{if(active)setError(error.message);});
-   return ()=>{active=false;};
+   if(initialLocation)openHistory(initialLocation);
+   return ()=>{historyRequest.current++;};
  },[initialLocation]);
  const [declineId,setDeclineId]=useState('');
  const [reason,setReason]=useState('');
@@ -1474,7 +1530,7 @@ function Planner({refresh,incoming,onConsume,onReview,initialLocation,onLesson,o
  return <><PageHeading eyebrow="TRADING / PLANNING" title="Trade planner" subtitle="A trade should exist as a written hypothesis before it exists as a position." action={<button className="btn btn-primary" onClick={()=>{setFormOpen(true);setMessage('');setError('')}}><Plus size={17}/> New Trade Plan</button>}/>
   <div className="pill-guidance"><ShieldCheck size={17}/><div><strong>Evidence-first workflow</strong><span>Context → Observation → Evidence → Hypothesis → Setup → Trigger → Invalidation → Risk → Execution → Review</span></div></div>
   {message&&<Success>{message}</Success>}{savedContext&&<button className="small-tool" onClick={()=>onLesson(savedContext.reference,savedContext.snapshot)}>Journal this plan revision</button>}{savedId&&<button className="small-tool" onClick={()=>onReview(savedId)}>Review saved plan</button>}{error&&<Notice tone="red">{error}</Notice>}
-  <Card><SectionTitle eyebrow="PLANNED DECISIONS" title="Your trade log" action={<Badge tone="neutral">{list.length} records</Badge>}/>{loading?<div className="loading-zone"><Spinner/></div>:list.length?<div className="table-scroll"><table><thead><tr><th>DECISION</th><th>SYMBOL</th><th>STRATEGY</th><th>RISK</th><th>STATUS</th><th>CREATED</th><th>ACTION</th></tr></thead><tbody>{list.map(t=><tr key={t.id}><td className="mono">{t.id}</td><td><strong>{t.symbol}</strong> <span className={t.direction==='BUY'?'positive':'negative'}>{t.direction}</span></td><td>{t.plan.strategy}</td><td>{t.plan.risk_percent}%</td><td><Badge tone={t.status==='CLOSED'?'blue':'green'}>{t.status}</Badge></td><td>{formatDate(t.created_at)}</td><td><button className="text-button" onClick={()=>{setHistoryVersion(undefined);setHistory(undefined);void api.trade(t.id).then(setHistory).catch(reason=>setError(reason.message));}}>Versions</button>
+  <Card><SectionTitle eyebrow="PLANNED DECISIONS" title="Your trade log" action={<Badge tone="neutral">{list.length} records</Badge>}/>{loading?<div className="loading-zone"><Spinner/></div>:list.length?<div className="table-scroll"><table><thead><tr><th>DECISION</th><th>SYMBOL</th><th>STRATEGY</th><th>RISK</th><th>STATUS</th><th>CREATED</th><th>ACTION</th></tr></thead><tbody>{list.map(t=><tr key={t.id}><td className="mono">{t.id}</td><td><strong>{t.symbol}</strong> <span className={t.direction==='BUY'?'positive':'negative'}>{t.direction}</span></td><td>{t.plan.strategy}</td><td>{t.plan.risk_percent}%</td><td><Badge tone={t.status==='CLOSED'?'blue':'green'}>{t.status}</Badge></td><td>{formatDate(t.created_at)}</td><td><button className="text-button" onClick={()=>openHistory({id:t.id})}>Versions</button>
   {t.recording_origin?<span>Research only</span>:t.status==='PLANNED'?<><button className="text-button" onClick={()=>setCloseId(t.id)}>Record outcome <ArrowRight size={14}/></button>
     <button className="text-button" onClick={()=>setDeclineId(t.id)}>No trade</button></>:t.outcome?`${t.outcome.result_r} R`:'—'}</td></tr>)}</tbody></table></div>:<Empty icon={<Target/>} title="Your trade log is empty" body="Start with a structured plan. Your decisions will be versioned and preserved here."/>}</Card>
   {history&&<PlanHistory key={history.id+(history.versions?.[0]?.version??0)} trade={history} onSignal={ref=>void openSignal(ref).catch(e=>setError(e.message))} initialVersion={historyVersion} onRevise={editLatest} onLesson={version=>onLesson({trade_id:history.id,version},history.versions?.find(item=>item.version===version)?.plan.snapshot_id)} onClose={()=>setHistory(undefined)}/>}
@@ -1779,12 +1835,13 @@ function DataLibrary({refresh,initialDataset,openReplay,onRecording}:{onRecordin
 function SettingsPage({density,onDensity}:{density:"compact"|"comfortable";onDensity:(value:"compact"|"comfortable")=>void}){return <><PageHeading eyebrow="LOCAL ENVIRONMENT / CONFIG" title="Platform settings" subtitle="A minimal, auditable setup that runs on one Windows computer."/><div className="two-column"><Card><SectionTitle eyebrow="RUNTIME" title="Application configuration"/><TimezonePicker/><label>Workspace density <SelectControl value={density} onChange={e=>onDensity(e.target.value==="comfortable"?"comfortable":"compact")}><option value="compact">Compact</option><option value="comfortable">Comfortable</option></SelectControl></label><CandleColorSettings/><WorkspacePresets/><CommandSettings/><div className="settings-list"><div><span>Persistence</span><strong>SQLite (WAL)</strong></div><div><span>Market archive</span><strong>Parquet · Zstandard</strong></div><div><span>Network binding</span><strong>127.0.0.1</strong></div><div><span>AI workflow</span><strong>Manual ZIP / JSON</strong></div><div><span>Order execution</span><Badge tone="green">DISABLED</Badge></div></div></Card><Card><SectionTitle eyebrow="DATA SAFETY" title="Important operational notes"/><div className="settings-notes"><div><ShieldCheck size={18}/><span>Live trading functions are intentionally unavailable.</span></div><div><Archive size={18}/><span>Copy data directory and verify database recovery on a separate storage device.</span></div><div><CloudOff size={18}/><span>Historical research and journal work offline once datasets are imported.</span></div><div><BookOpen size={18}/><span>AI findings are untrusted until checked against source evidence.</span></div></div><a href="http://127.0.0.1:8000/research/docs" className="btn btn-outline full" target="_blank" rel="noreferrer">Open API documentation <ExternalLink size={15}/></a></Card></div></>}
 
 function IsolatedMarketPreview() {
+  const [market,select]=useWorkspacePreference<Market>('preview-market','india',['forex','india']);
   return <main style={{padding:'clamp(8px,2vw,28px)',background:'#091419',minHeight:'100vh',height:'100dvh',overflow:'auto'}}>
     <p role="status" style={{color:'#ffd281',marginBottom:16}}>
       Isolated preview · saved history and local imports · broker connections disabled ·{' '}
       <a href="/preview/info" target="_blank" rel="noreferrer">Sources and checksums</a>
     </p>
-    <Suspense fallback={<p>Loading preview…</p>}><MarketDesk/></Suspense>
+    <MarketWorkspace market={market} select={select} preview/>
   </main>;
 }
 

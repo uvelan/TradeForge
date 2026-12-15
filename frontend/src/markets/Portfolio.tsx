@@ -68,7 +68,7 @@ export function Portfolio({scope,symbols,capture,preview=false}: {preview?:boole
   }
   const [version,refresh]=useState(0);
   const sessions=useData<(CatalogItem & {session_end:number;disputed:number})[]>(root+'/sessions?venue='+venue,version);
-  const accounts=useData<Account[]>(root+'/forward',version,true);
+  const accounts=useData<Account[]>(root+'/forward?venue='+venue,version,true);
   const lock=useData<{locked:boolean;blockers:Record<string,string>}>(root+'/paper/lock',version,true);
   const [reason,explain]=useState(''),[reviewer,identify]=useState('');
   const saved=useData<{id:string;created:number}[]>(root+'/reports?kind=PORTFOLIO&venue='+venue,version);
@@ -78,14 +78,21 @@ export function Portfolio({scope,symbols,capture,preview=false}: {preview?:boole
   const [report,view]=useState<Report>();
   const [status,note]=useState('');
   const {run,busy,error}=useAction();
-  const rows=(sessions?.data??[]).filter(s=>symbols.includes(s.symbol)&&(!start||s.day>=start)&&(!end||s.day<=end));
+  const [stockList,setStockList]=useState('');
+  const stocks=stockList.trim()?Array.from(new Set(stockList.toUpperCase().split(/[,\s]+/).filter(Boolean))):symbols;
+  const rows=(sessions?.data??[]).filter(s=>stocks.includes(s.symbol)&&(!start||s.day>=start)&&(!end||s.day<=end));
   const valid=rows.filter(s=>!s.disputed&&!s.missing&&s.basis==='TRADE'&&s.through===s.session_end);
   const eligible=new Set(valid.map(s=>s.id));
   const ids=valid.filter(s=>selected.includes(s.id)).map(s=>s.id);
   const active=capture?.venue===venue && capture.state==='RUNNING';
   return <section>
     <div className="md-title"><h3>Portfolio lab · {venue}</h3><button onClick={()=>refresh(x=>x+1)}>Refresh catalog</button></div>
-    <p>Watchlist · {symbols.join(' · ')}. One position per instrument per day. Shared capital across symbols.
+    {!preview&&<label>Stocks for historical research
+      <input value={stockList} placeholder={symbols.join(', ')} disabled={busy}
+        onChange={e=>{setStockList(e.target.value);choose([]);view(undefined);}}/>
+      Separate stock symbols with commas. Leave blank to use the watchlist. Forward accounts use the recording.
+    </label>}
+    <p>Selected universe · {stocks.join(' · ')}. One position per instrument per day. Shared capital across symbols.
       Estimated charges include brokerage, transaction costs, STT, GST, stamp duty and SEBI fees.</p>
     {!document.querySelector('meta[name="tradeforge-preview"]')&&<div className="md-inline">
       <button className="md-warn" disabled={busy} onClick={()=>run(async()=>{
@@ -108,10 +115,10 @@ export function Portfolio({scope,symbols,capture,preview=false}: {preview?:boole
         <label>First day<input type="date" value={start} onChange={e=>from(e.target.value)}/></label>
         <label>Last day<input type="date" value={end} onChange={e=>to(e.target.value)}/></label>
         <label>Holdout begins<input type="date" value={holdout} onChange={e=>cut(e.target.value)}/></label>
-        <button disabled={!scope.provider.configured||!start||!end} onClick={()=>run(async()=>{
+        <button disabled={!scope.provider.configured||!start||!end||!stocks.length||stocks.length>12} onClick={()=>run(async()=>{
           note('Fetching missing days…');
           try {
-            const data=await api.post<{status:string;symbol:string;day:string;reason?:string}[]>(root+'/fill',{venue,symbols,start,end});
+            const data=await api.post<{status:string;symbol:string;day:string;reason?:string}[]>(root+'/fill',{venue,symbols:stocks,start,end});
             note(data.map(s=>[s.symbol,s.day,s.status,s.reason].filter(Boolean).join(' ')).join(' · '));
           } finally {refresh(x=>x+1);}
         })}>Fill history gaps</button>

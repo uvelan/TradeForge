@@ -1,5 +1,3 @@
-import { Portfolio as CashPortfolio } from './markets/Portfolio';
-import './markets/markets.css';
 import {Input, Textarea} from './FormControls';
 import {useEffect,useRef,useState} from 'react';
 import {api} from './api';
@@ -92,9 +90,6 @@ function VersionHistory({record,history,load,disabled}:{record:Saved;history:His
 }
 
 export function StrategyBuilder({openChart,onPlan}:{onPlan?:(plan:Plan)=>void;openChart?:(location:EvidenceChartLocation)=>void}={}){
-  const [cashOpen,setCashOpen]=useState(false);
-  const [cashVenue,setCashVenue]=useState<'NSE'|'BSE'>('NSE');
-  const [cashSymbols,setCashSymbols]=useState('RELIANCE,HDFCBANK,INFY');
   const [catalog,setCatalog]=useState<Catalog>();
   const [templates,setTemplates]=useState<Template[]>([]);
   const [library,setLibrary]=useState<Listed[]>([]);
@@ -193,19 +188,6 @@ export function StrategyBuilder({openChart,onPlan}:{onPlan?:(plan:Plan)=>void;op
 
   return <div className="strategy-builder">
     <div className="page-heading"><div><span className="eyebrow">LIBRARY / RULES ENGINE</span><h1>Strategy Builder</h1><p>Define reusable rules and compare immutable versions.</p></div></div>
-    <details className="card strategy-block" onToggle={e=>setCashOpen(e.currentTarget.open)}>
-      <summary>Indian cash strategy builder · NSE and BSE</summary>
-      {cashOpen&&<div className="market-desk">
-        <div className="md-inline">
-          <select aria-label="Cash exchange" value={cashVenue} onChange={e=>setCashVenue(e.target.value==='BSE'?'BSE':'NSE')}>
-            <option>NSE</option><option>BSE</option>
-          </select>
-          <label>Stocks<input value={cashSymbols} onChange={e=>setCashSymbols(e.target.value.toUpperCase())}/></label>
-        </div>
-        <CashPortfolio key={cashVenue} scope={{venue:cashVenue,symbol:cashSymbols.split(',')[0].trim(),
-          provider:{tickets:false,configured:false,provider:'Saved'}}} symbols={cashSymbols.split(',').map(s=>s.trim()).filter(Boolean)}/>
-      </div>}
-    </details>
     <section className="card strategy-block" aria-label="Strategy library">
       <SectionTitle eyebrow="ARCHETYPES & VERSIONS" title="Strategy library" action={library.length>0&&<Badge tone="neutral">{library.length} strategies</Badge>}/>
       <div className="strategy-actions">

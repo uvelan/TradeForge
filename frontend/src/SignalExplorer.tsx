@@ -32,6 +32,11 @@ const labels:Record<SignalStatus,string> = {
   SMT_CANDIDATE:'Candidate', SMT_CONFIRMED:'Confirmed', SMT_INVALIDATED:'Invalidated',
   SMT_SOURCE_CORRECTED:'Source corrected',
 };
+export function readSignalLink(params:URLSearchParams) {
+  const key=params.get('scan.event'), status=params.get('scan.revision');
+  if(key && /^[0-9a-f]{64}$/.test(key) && status && Object.hasOwn(labels,status))return {key,status};
+}
+
 const statusTone:Record<SignalStatus,'amber'|'green'|'red'|'blue'> = {
   SMT_CANDIDATE:'amber', SMT_CONFIRMED:'green', SMT_INVALIDATED:'red',
   SMT_SOURCE_CORRECTED:'blue',
@@ -83,8 +88,9 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan,on
   }
   useEffect(()=>{
     function reopen(){
-      const params=new URLSearchParams(location.search),key=params.get('scan.event'),status=params.get('scan.revision');
-      if(!key||!status||!Object.hasOwn(labels,status)||!/^[0-9a-f]{64}$/.test(key))return;
+      const link=readSignalLink(new URLSearchParams(location.search));
+      if(!link)return;
+      const {key,status}=link;
       const token=++selectionRequest.current;
       api.get<SignalRecord>('/indicators/signals/'+key+'?status='+status).then(record=>{if(selectionRequest.current===token)onSelect(record);})
         .catch(e=>{if(selectionRequest.current===token)setError(e.message);});

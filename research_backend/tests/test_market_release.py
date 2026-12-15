@@ -1061,3 +1061,57 @@ def test_audit_live_smt_near_boundary():
     q=dict(observed=at,received=at,symbol="TEST",quality="OBSERVED",last=10000,bid=9999,ask=10001,volume=100)
     forward.apply(state,RULES,q,at,session)
     assert len(state["book"]["fills"])==1 and not lane.get("pending")
+
+
+def test_workspace_venue_filters_before_recording_and_account_limits(monkeypatch):
+    from research_backend.app.markets import capture, desk, routes
+    account(monkeypatch)
+    with db.transaction() as conn:
+        conn.execute("UPDATE market_capture SET state='COMPLETE'")
+        for n in range(55):
+            venue = "FX" if n == 54 else "BSE"
+            key = f"{n:032x}"
+            conn.execute("""INSERT INTO market_capture(id,venue,provider,symbols,started,deadline,heartbeat,state)
+                            VALUES(?,?,?,?,?,?,?,'COMPLETE')""",
+                         (key,venue,"OANDA" if venue=="FX" else "KITE",'["TEST"]',OPEN,OPEN+600000,OPEN))
+            if venue=="BSE":
+                conn.execute("""INSERT INTO desk_forward SELECT ?,?,config,json_set(state,'$.venue','BSE'),
+                                cursor,created+?,status,updated+? FROM desk_forward WHERE id='acct'""",
+                             (key,key,n+1,n+1))
+    assert len(capture.list_sessions()) == 50
+    assert [r["id"] for r in routes.captures("NSE")] == ["a"*32]
+    assert [r["venue"] for r in routes.captures("FX")] == ["FX"]
+    assert len(desk.forward_accounts("BSE")) == 30
+    assert [r["id"] for r in desk.forward_accounts("NSE")] == ["acct"]
+    assert not desk.forward_accounts("FX")
+
+
+def test_workspace_download_control_checks_every_page_before_mutation():
+    from fastapi import FastAPI
+    from research_backend.app.markets import acquisition
+    app = FastAPI()
+    app.include_router(acquisition.router)
+    dates = dict(start="2023-01-03", end="2023-01-03")
+    with TestClient(app) as client:
+        fx = client.post("/archive/queue", json=dict(kind="FX", incremental=True,
+                         fx=dict(symbol="EURUSD", **dates), **dates)).json()["job"]
+        path = "/archive/queue/" + fx
+        assert client.post(path + "/cancel?venue=NSE").status_code == 409
+        result = client.get(path).json()
+        assert result["counts"] == [{"status": "QUEUED", "n": 1}]
+        assert result["follow"]["enabled"] == 1
+        assert client.post(path + "/cancel?venue=FX").status_code == 200
+        assert client.post(path + "/resume?venue=BSE").status_code == 409
+        assert client.get(path).json()["follow"]["enabled"] == 0
+        assert client.post(path + "/resume?venue=FX").status_code == 200
+
+        assets = [dict(venue=v, symbol="TEST", isin="INE000A01001") for v in ("NSE", "BSE")]
+        for rows in [assets[:1], assets]:
+            job = client.post("/archive/queue", json=dict(kind="INDIA", assets=rows, **dates)).json()["job"]
+            path = "/archive/queue/" + job
+            assert client.post(path + "/cancel?venue=BSE").status_code == 409
+            if len(rows) == 2:
+                assert client.post(path + "/cancel?venue=NSE").status_code == 409
+                assert client.post(path + "/cancel").status_code == 200
+            else:
+                assert client.post(path + "/cancel?venue=NSE").status_code == 200

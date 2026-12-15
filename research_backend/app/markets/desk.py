@@ -131,8 +131,8 @@ def start(req:forward.Start):
 
 
 @router.get("/forward")
-def forward_accounts():
-    return forward.accounts()
+def forward_accounts(venue: Venue | None = None):
+    return forward.accounts(venue)
 
 
 @router.post("/forward/{key}/instruction")

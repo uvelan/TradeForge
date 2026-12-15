@@ -112,26 +112,31 @@ export function Research({scope}:{scope:Scope}) {
   const [kind,selectKind]=useState('');
   const facts=useData<Fact[]>(root+'/facts?venue='+venue+'&symbol='+encodeURIComponent(symbol)+(kind?'&kind='+kind:''),rev);
   async function add(path:string,input:unknown) {
-    const result=await api.post<{added:number}>(root+path,input);note(result.added+' new records');bump(v=>v+1);
+    const result=await api.post<{added:number}>(root+path,input);note(result.added===1?'1 new record':result.added+' new records');bump(v=>v+1);
   }
-  return <section><h3>News, events and financials · {symbol}</h3>
-    <p>Use dated public-source records. Global notices are context, not a claim of company impact.
-       Market-wide flows use the wildcard symbol. Values are supplied by the importer.</p>
+  return <section><h3>{venue==='FX'?'News and economic events':'News, events and financials'} · {symbol}</h3>
+    <p>{venue==='FX'?'Use dated news, events and macro releases with an explicit time zone.':
+      'Use dated public-source records. Market-wide flows use the wildcard symbol. Values are supplied by the importer.'}</p>
     <div className="md-inline">
-      <label>Evidence bundle · JSON<input type="file" accept=".json" onChange={e=>pick(e.target.files?.[0])}/></label>
+      <label>Evidence bundle · JSON · {venue} only<input type="file" accept=".json" onChange={e=>pick(e.target.files?.[0])}/></label>
       <button disabled={!file||busy} onClick={()=>run(async()=>{
         if(!file||file.size>8000000)throw Error('Choose a JSON file up to 8 MB.');
-        await add('/facts',JSON.parse(await file.text()));
+        note('');
+        const batch=JSON.parse(await file.text());
+        if(!Array.isArray(batch?.items)||batch.items.some((item:{venue?:string}|null)=>item?.venue!==venue))
+          throw Error('Choose a file with records for '+venue+' only.');
+        await add('/facts',batch);
       })}>Import records</button>
       {venue!=='FX'&&!document.querySelector('meta[name="tradeforge-preview"]')&&<button disabled={busy} onClick={()=>run(()=>add('/notices',{}))}>Refresh RBI releases</button>}
     </div>
     <details><summary>Import fields</summary><p>Provide an items array. Each item needs venue, symbol, kind, published (ISO with offset),
       source (HTTPS), title and values. Add sector for peer comparisons and occurs for events and splits.</p>
+      {venue==='FX'?<p>NEWS and EVENT can have empty values. EVENT requires an effective timestamp in occurs. MACRO accepts a wildcard symbol.</p>:
       <p>FINANCIAL · include frequency (ANNUAL, QUARTERLY or TTM), period, currency, scope and values for fcf, market_cap, ev, ebitda, debt, cash, roic1, roic2, roic3. DELIVERY · delivered, traded.
         FLOWS · fii_net, dii_net. SPLIT · old, new. DIVIDEND · cash_paise, prior_close_paise. RIGHTS · old, offered, price_paise, prior_close_paise.
         Include INR currency, effective timestamp and source for cash distributions and rights. EVENT and NEWS can use empty values. MACRO may use a wildcard.
         For CONSENSUS and EARNINGS provide eps in values and matching period, currency, scope (CONSOLIDATED or STANDALONE)
-        and occurs. Strict surprise uses only estimates received before the release.</p></details>
+        and occurs. Strict surprise uses only estimates received before the release.</p>}</details>
     <p role="status">{msg}</p>{(error||facts?.error)&&<p role="alert">{error||facts?.error}</p>}
     {trends?.error&&<p role="alert">{trends.error}</p>}
     {trends?.data?.map(t=><details key={t.kind}><summary>{t.kind} · {t.observations.length} publication days</summary>
@@ -139,7 +144,7 @@ export function Research({scope}:{scope:Scope}) {
     </details>)}
     <label>Evidence type<select value={kind} onChange={e=>selectKind(e.target.value)}>
       <option value="">All recent records</option>
-      {['FINANCIAL','NEWS','EVENT','FLOWS','DELIVERY','CONSENSUS','EARNINGS','MACRO','SPLIT','RIGHTS','DIVIDEND'].map(k=><option key={k}>{k}</option>)}
+      {(venue==='FX'?['NEWS','EVENT','MACRO']:['FINANCIAL','NEWS','EVENT','FLOWS','DELIVERY','CONSENSUS','EARNINGS','MACRO','SPLIT','RIGHTS','DIVIDEND']).map(k=><option key={k}>{k}</option>)}
     </select></label>
     <p>Showing up to 150 recent matches. Filter by type to see earlier filings and amendments.</p>
     {facts?.data?.length===0&&<p>No published and received evidence for this selection.</p>}

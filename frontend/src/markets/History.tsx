@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { useData } from '../useResearchData';
-import { price, root, stamp, useAction } from './model';
+import { price, readDeskSetting, root, saveDeskSetting, stamp, useAction } from './model';
 import type { CatalogItem, Day, Scope } from './model';
 import { Studies } from './Studies';
 
@@ -32,12 +32,12 @@ function ReplayRule({day,index,pause}:{day:Day;index:number;pause:()=>void}) {
 export function Session({ day }: { day: Day }) {
   const storage='tf.replay.'+day.id;
   const [index, seek] = useState(()=>{
-    const saved=Number(localStorage.getItem(storage));
+    const saved=Number(readDeskSetting(storage));
     return Number.isInteger(saved)&&saved>=0&&saved<day.bars.length?saved:0;
   });
-  const [split,link]=useState(()=>localStorage.getItem(storage+'.split')==='yes');
-  useEffect(()=>{localStorage.setItem(storage+'.split',split?'yes':'no');},[storage,split]);
-  useEffect(()=>{localStorage.setItem(storage,String(index));},[storage,index]);
+  const [split,link]=useState(()=>readDeskSetting(storage+'.split')==='yes');
+  useEffect(()=>{saveDeskSetting(storage+'.split',split?'yes':'no');},[storage,split]);
+  useEffect(()=>{saveDeskSetting(storage,String(index));},[storage,index]);
   const [playing, play] = useState(false);
   const [adjusted, replace] = useState<Day>();
   const {run, busy, error} = useAction();

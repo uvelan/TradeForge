@@ -437,9 +437,12 @@ def marks(state,at):
     return rows
 
 
-def accounts():
+def accounts(venue=None):
     result = []
-    for row in db.rows("SELECT * FROM desk_forward ORDER BY status IN ('RUNNING','EXITING') DESC, created DESC LIMIT 30"):
+    for row in db.rows("""SELECT f.* FROM desk_forward f JOIN market_capture c ON c.id=f.session
+                          WHERE (? IS NULL OR c.venue=?)
+                          ORDER BY f.status IN ('RUNNING','EXITING') DESC, f.created DESC LIMIT 30""",
+                       (venue, venue)):
         try:
             state = json.loads(row.pop("state"))
             book = state["book"]

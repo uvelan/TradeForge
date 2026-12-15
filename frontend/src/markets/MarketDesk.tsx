@@ -2,7 +2,7 @@ import { DataDesk } from './DataDesk';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { useData } from '../useResearchData';
-import { root, price, scale, stamp, useAction } from './model';
+import { readDeskSetting, root, price, saveDeskSetting, scale, stamp, useAction } from './model';
 import type { Venue, Quote, Capture, Provider, Scope } from './model';
 import { MarketHistory } from './MarketHistory';
 import { PublicArchives } from './PublicArchives';
@@ -13,6 +13,8 @@ import { Portfolio } from './Portfolio';
 import { Screener, Research } from './Intelligence';
 import { RiskDesk, Settings } from './RiskDesk';
 import { Alerts } from './Alerts';
+import {useWorkspacePreference} from '../useWorkspacePreference';
+import type {Market} from './MarketWorkspace';
 import './markets.css';
 
 const offlinePreview = typeof document !== 'undefined' &&
@@ -27,7 +29,7 @@ const lists = {
 };
 function watch(venue: Venue): string[] {
   try {
-    const saved = JSON.parse(localStorage.getItem(watchKey(venue)) ?? 'null');
+    const saved = JSON.parse(readDeskSetting(watchKey(venue)) ?? 'null');
     if (Array.isArray(saved) && saved.length && saved.length <= 12 &&
         saved.every((s) => typeof s === 'string' && /^[A-Z0-9][A-Z0-9&.-]{0,19}$/.test(s))) return saved;
   } catch { /* Use defaults when local storage is disabled. */ }
@@ -66,6 +68,7 @@ function Recording({ id, refresh, scope }: { id: string; refresh: () => void; sc
   useEffect(() => {
     if (data && data.state !== 'RUNNING') setPoll(false);
   }, [data]);
+  if (data && data.venue!==scope.venue) return <p role="alert">Recording belongs to another venue.</p>;
   if (!data) return <p>{session?.error || 'Loading recording…'}</p>;
   return <div>
     <p>{data.mode} · {data.state} · {data.observations.toLocaleString()} observations · {data.gaps} flagged · {data.reason}</p>
@@ -85,19 +88,26 @@ function Recording({ id, refresh, scope }: { id: string; refresh: () => void; sc
 
 function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
   const pages=mode==='public'
-    ? ['Public archives','Market history','Calendar','Replay',...(venue==='FX' ? [] : ['Screener','Portfolio']),'Research','Feed']
+    ? venue==='FX' ? ['Public archives','Replay','Research','Feed']
+      : ['Public archives','Market history','Calendar','Replay','Screener','Portfolio','Research','Feed']
     : offlinePreview
     ? (venue==='FX'?['Replay','Research','Feed']:['Replay','Screener','Portfolio','Research','Feed'])
     : venue==='FX'?['Feed','Replay','Research','Broker']:['Feed','Replay','Screener','Portfolio','Research','Broker','Settings'];
   pages.push('Data and practice');
-  const [tab,switchTab]=useState(()=>{const last=localStorage.getItem('tf.desk.'+venue);return last&&pages.includes(last)?last:pages[0];});
-  const [compact,toggle]=useState(()=>localStorage.getItem('tf.desk.compact')==='1');
+  const tabKey=mode?'tf.preview.'+mode+'.desk.'+venue:'tf.desk.'+venue;
+  const [tab,switchTab]=useState(()=>{const last=readDeskSetting(tabKey);return last&&pages.includes(last)?last:pages[0];});
+  const compactKey=tabKey+'.compact';
+  const [compact,toggle]=useState(()=>(readDeskSetting(compactKey)??readDeskSetting('tf.desk.compact'))==='1');
   const prefs=useData<{kite_login:string|null;direct:boolean;locked:boolean;calendar:Record<string,string>[]}>
     (root+'/preferences',0);
-  function navigate(name:string) {localStorage.setItem('tf.desk.'+venue,name);switchTab(name);}
+  const [unsaved,setUnsaved]=useState(false);
+  function remember(key:string,value:string) {
+    if(!saveDeskSetting(key,value))setUnsaved(true);
+  }
+  function navigate(name:string) {remember(tabKey,name);switchTab(name);}
   const [symbols, setSymbols] = useState(() => watch(venue));
-  const [symbol, select] = useState(()=>symbols.find(s=>s===localStorage.getItem('tf.selection.'+venue))??symbols[0]);
-  useEffect(()=>{localStorage.setItem('tf.selection.'+venue,symbol);},[venue,symbol]);
+  const [symbol, select] = useState(()=>symbols.find(s=>s===readDeskSetting('tf.selection.'+venue))??symbols[0]);
+  useEffect(()=>{remember('tf.selection.'+venue,symbol);},[venue,symbol]);
   const [draft, setDraft] = useState(symbols.join(', '));
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [readTime, setReadTime] = useState(0);
@@ -106,15 +116,15 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
   const [session, choose] = useState('');
   const { busy, error, run } = useAction();
   const refresh = () => bump((n) => n + 1);
-  const captures = useData<Capture[]>(root + '/captures', revision);
-  const rows = captures?.data ?? [];
-  const selected = session || rows.find((row) => row.state === 'RUNNING')?.id || rows[0]?.id;
+  const captures = useData<Capture[]>(root + '/captures?venue=' + venue, revision);
+  const rows = (captures?.data ?? []).filter(row=>row.venue===venue);
+  const selected = rows.find(row=>row.id===session)?.id ?? rows.find(row=>row.state==='RUNNING')?.id ?? rows[0]?.id;
   const scope = { venue, symbol, provider };
   const item=rows.find(r=>r.id===selected);
-  const layoutKey='tf.desk.layout.'+venue;
+  const layoutKey=mode?tabKey+'.layout':'tf.desk.layout.'+venue;
   const [layout,reorder]=useState<string[]>(()=>{
     try{
-      const order:string[]=JSON.parse(localStorage.getItem(layoutKey)??'[]');
+      const order:string[]=JSON.parse(readDeskSetting(layoutKey)??'[]');
       if(order.length===pages.length&&pages.every(p=>order.includes(p)))return order;
     }catch{}
     return pages;
@@ -123,11 +133,12 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
     if(!symbols.includes(name)){
       const next=[name,...symbols].slice(0,12);
       setSymbols(next);setDraft(next.join(', '));setReadTime(0);setQuotes([]);
-      localStorage.setItem(watchKey(venue),JSON.stringify(next));
+      remember(watchKey(venue),JSON.stringify(next));
     }
     select(name);navigate('Replay');
   }
   return <div className={'mx-work '+(compact?'mx-compact':'')}>
+    {unsaved&&<p role="status">Browser storage is unavailable. Changes to desk settings may be lost when you leave.</p>}
     <nav aria-label="Market desk navigation">
       {layout.map(name=><button key={name} draggable aria-pressed={tab===name}
         onDragStart={e=>e.dataTransfer.setData('text/plain',name)}
@@ -135,9 +146,9 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
           e.preventDefault();const from=e.dataTransfer.getData('text/plain');
           if(!layout.includes(from))return;
           const next=layout.filter(t=>t!==from);next.splice(layout.indexOf(name),0,from);
-          reorder(next);localStorage.setItem(layoutKey,JSON.stringify(next));
+          reorder(next);remember(layoutKey,JSON.stringify(next));
         }} onClick={()=>navigate(name)}>{name}</button>)}
-      <button aria-pressed={compact} onClick={()=>{localStorage.setItem('tf.desk.compact',compact?'0':'1');toggle(!compact);}}>Compact</button>
+      <button aria-pressed={compact} onClick={()=>{remember(compactKey,compact?'0':'1');toggle(!compact);}}>Compact</button>
     </nav>
     {!['Public archives','Market history','Calendar'].includes(tab)&&<div className="mx-strip">{symbols.map(s=><button key={s} aria-pressed={s===symbol} onClick={()=>select(s)}>{s}</button>)}</div>}
     {(tab==='Market history'||tab==='Calendar')&&<MarketHistory calendar={tab==='Calendar'}/>}
@@ -160,7 +171,7 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
           if (!next.length || next.length > 12 || next.some((s) => !/^[A-Z0-9][A-Z0-9&.-]{0,19}$/.test(s)
               || (venue === 'FX' && !['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCHF','USDCAD','NZDUSD'].includes(s))))
             throw Error('Check the symbol list.');
-          localStorage.setItem(watchKey(venue), JSON.stringify(next));
+          remember(watchKey(venue), JSON.stringify(next));
           setSymbols(next); setDraft(next.join(', ')); select(next[0]); setQuotes([]); setReadTime(0);
         })}>Save list</button>
         <button disabled={!provider.configured} onClick={() => run(async () => {
@@ -177,7 +188,7 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
           const { id } = await api.post<{id:string}>(root + '/captures', { venue, symbols, minutes: Number(minutes) });
           choose(id); refresh();
         })}>Record saved watchlist</button>
-        <label className="md-grow">Recordings · all markets
+        <label className="md-grow">Recordings · {venue}
           <select value={selected ?? ''} onChange={(e) => choose(e.target.value)}>
             {!rows.length && <option value="">No recordings</option>}
             {rows.map((r) => <option key={r.id} value={r.id}>{r.venue} · {stamp(r.venue, r.started, true)} · {r.symbols.join(', ')}</option>)}
@@ -200,17 +211,17 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
   </div>;
 }
 
-export default function MarketDesk() {
-  const [venue, select] = useState<Venue>('NSE');
+export default function MarketDesk({market}: {market: Market}) {
+  const [exchange,select]=useWorkspacePreference<'NSE'|'BSE'>(offlinePreview?'preview-exchange':'india-exchange','NSE',['NSE','BSE']);
+  const venue:Venue=market==='forex'?'FX':exchange;
   const capabilities = useData<Record<Venue, Provider>>(root + '/capabilities', 0);
   return <div className="market-desk">
     <div className="md-title">
-      <h2>Connected markets</h2>
-      <div className="md-inline">
-        <button aria-pressed={venue === 'NSE'} onClick={() => select('NSE')}>India · NSE</button>
-        <button aria-pressed={venue === 'BSE'} onClick={() => select('BSE')}>India · BSE</button>
-        <button aria-pressed={venue === 'FX'} onClick={() => select('FX')}>Forex · Practice</button>
-      </div>
+      <h2>{market==='india'?'Indian equities':offlinePreview?'Forex archives':'Forex practice'}</h2>
+      {market==='india'&&<div className="exchange-choice" role="group" aria-label="Indian exchange">
+        {(['NSE','BSE'] as const).map(code=>
+          <button key={code} aria-pressed={venue===code} onClick={()=>select(code)}>{code}</button>)}
+      </div>}
     </div>
     {offlinePreview&&<p>{mode==='synthetic' ? 'Synthetic data · 10–14 November 2025. Choose 13 November for a holdout.'
       : mode==='csv' ? 'Import a local M1 CSV for the selected venue, stock or currency pair and date.'

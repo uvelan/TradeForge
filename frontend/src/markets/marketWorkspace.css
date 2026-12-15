@@ -1,0 +1,110 @@
+.market-switch {
+  display: inline-flex;
+  flex: none;
+  align-items: stretch;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-bg-input);
+  border: 1px solid var(--tf-border-default);
+}
+.market-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 28px;
+  padding: 0 12px;
+  color: var(--tf-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--tf-radius-sm);
+  font: 600 13px var(--tf-font-sans);
+  cursor: pointer;
+}
+.market-switch button:hover { color: var(--tf-text-primary); background: var(--tf-bg-surface-hover); }
+.market-switch button[aria-pressed=true] { color: var(--tf-accent); background: var(--tf-accent-soft); }
+.market-switch button:focus-visible, .market-journal button:focus-visible {
+  outline: 2px solid var(--tf-focus-ring);
+  outline-offset: 2px;
+}
+.market-workspace {
+  height: 100dvh;
+  overflow: auto;
+  color: var(--tf-text-primary);
+  background: var(--tf-bg-canvas);
+}
+.market-header {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 40px);
+  min-height: var(--tf-topbar-height);
+  border-bottom: 1px solid var(--tf-border-subtle);
+}
+.market-workspace .market-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 0 max(16px, (100% - 1440px) / 2);
+  background: var(--tf-bg-shell);
+}
+.market-wordmark, .market-safety { display: flex; align-items: center; }
+.market-wordmark { font: 700 20px var(--tf-font-display); letter-spacing: -.045em; }
+.market-wordmark svg { margin-right: 8px; }
+.market-wordmark svg, .market-wordmark span, .market-safety svg { color: var(--tf-accent); }
+.market-safety { gap: 7px; margin-left: auto; font-size: 13px; color: var(--tf-text-secondary); }
+.market-body { padding-top: 16px; }
+.market-workspace .market-body { width: min(1440px, 100% - 32px); margin-inline: auto; }
+.market-workspace .market-desk { font-family: var(--tf-font-sans); }
+.market-workspace .market-desk .md-title { margin-block: 0; }
+.market-workspace .market-desk h2 { font: 600 24px var(--tf-font-display); letter-spacing: -.035em; }
+.exchange-choice { display: flex; gap: 6px; }
+.market-journal {
+  width: min(560px, 92vw);
+  max-height: 80dvh;
+  padding: 24px;
+  border: 1px solid var(--tf-border-default);
+  background: var(--tf-bg-surface);
+  color: var(--tf-text-primary);
+  border-radius: var(--tf-radius-lg);
+  overflow-wrap: anywhere;
+}
+.market-journal::backdrop { background: var(--tf-bg-backdrop); }
+.market-journal button { float: right; padding: 8px; color: inherit; background: transparent; cursor: pointer; }
+.market-journal h2 { margin-block: 12px; }
+.market-journal p { white-space: pre-wrap; line-height: 1.6; }
+@media (max-width: 1100px) {
+  .app-shell .topbar .breadcrumb, .app-shell .topbar-mode { display: none; }
+}
+@media (max-width: 800px) {
+  .market-switch button { padding-inline: 9px; min-height: 40px; }
+  .market-switch svg, .market-safety, .app-shell .topbar .top-avatar { display: none; }
+  .market-header { justify-content: space-between; gap: 8px; }
+  .market-workspace .market-desk .mx-work nav { flex-wrap: wrap; }
+  .market-workspace .market-desk .mx-work nav button { min-height: 44px; padding-inline: 9px; }
+  .market-workspace .market-desk .mx-work nav button:last-child { margin-left: 0; }
+}
+@media (max-width: 540px) {
+  .app-shell .topbar-end, .app-shell .topbar-start { gap: 3px; }
+  .app-shell .topbar { gap: 4px; padding-inline: 6px; }
+  .app-shell .topbar .market-switch button { padding-inline: 6px; }
+  .market-workspace .market-body { width: calc(100% - 20px); }
+  .market-header .market-wordmark { font-size: 17px; }
+  .market-workspace .market-desk h2 { font-size: 20px; }
+}
+
+@media (max-width: 420px) {
+  #terminal-layout-slot .layout-trigger {
+    font-size: 0;
+    gap: 0;
+    justify-content: center;
+  }
+  #terminal-layout-slot .layout-trigger svg:first-child { display: block; width: 18px; height: 18px; }
+  #terminal-layout-slot .layout-trigger svg:last-child { display: none; }
+  .app-shell .topbar .command-trigger { padding-inline: 8px; justify-content: center; }
+  .app-shell .topbar .command-trigger span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .app-shell .topbar .command-trigger svg { display: block; }
+}
+@media (min-width: 421px) {
+  .app-shell .topbar .command-trigger svg { display: none; }
+}
