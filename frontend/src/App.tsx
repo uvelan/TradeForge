@@ -108,6 +108,18 @@ function ChartTabPanel({active,children}:{active:boolean;children:React.ReactNod
   return <div hidden={!active} inert={!active}>{children}</div>;
 }
 
+function clearForexLink(midnightOnly=false) {
+  const url=new URL(location.href);
+  const params=url.searchParams;
+  if(params.has('midnight')){
+    for(const key of ['midnight','at','case','tf','run','strategy','version','strategy_run'])params.delete(key);
+  }
+  if(!midnightOnly){
+    for(const key of ['plan','plan_version','scan.event','scan.revision'])params.delete(key);
+  }
+  if(url.href!==location.href)history.replaceState(history.state,'',url);
+}
+
 function App(){
   const [market,select]=useWorkspacePreference<Market>('market','forex',['forex','india']);
   // Explicit links to existing strategy and plan views belong to the Forex terminal.
@@ -116,7 +128,12 @@ function App(){
     return query.has('midnight') || query.has('plan') || query.has('scan.event');
   });
   if(market==='india'&&!linked)return <MarketWorkspace market="india" select={select}/>;
-  return <ForexWorkspace select={next=>{clearLink(false);select(next);}}/>;
+  function switchMarket(next:Market) {
+    if(next==='india')clearForexLink();
+    clearLink(false);
+    select(next);
+  }
+  return <ForexWorkspace select={switchMarket}/>;
 }
 
 function ForexWorkspace({select}:{select:(market:Market)=>void}){
@@ -228,7 +245,7 @@ function ForexWorkspace({select}:{select:(market:Market)=>void}){
           />
           <div id="terminal-tab-content" role="tabpanel" aria-labelledby={`terminal-tab-${terminalTab}`}>
             <ChartTabPanel active={terminalTab==='chart'}>
-              {midnight?<MidnightReplay onClose={()=>{const url=new URL(location.href);for(const k of ['midnight','at','case','tf','run','strategy','version','strategy_run'])url.searchParams.delete(k);history.replaceState(null,'',url);setMidnight(false);}}/>:<><button className="small-tool" onClick={()=>setMidnight(true)}>Midnight FVG playbook</button><Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/></>}
+              {midnight?<MidnightReplay onClose={()=>{clearForexLink(true);setMidnight(false);}}/>:<><button className="small-tool" onClick={()=>setMidnight(true)}>Midnight FVG playbook</button><Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/></>}
             </ChartTabPanel>
             {terminalTab==='markets'&&<Suspense fallback={<p role="status">Loading market desk…</p>}><JournalNavigation.Provider value={async id=>{
               const entry=await api.get<JournalEntry>('/journal/entries/'+encodeURIComponent(id));

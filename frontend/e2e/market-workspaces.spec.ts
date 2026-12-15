@@ -1,4 +1,5 @@
 import {expect, test} from '@playwright/test';
+import {addIndicator, openIndicatorLibrary} from './indicator-picker';
 
 test('switch workspaces, restore Forex and keep venue history separate',async ({page})=>{
   const reads:string[]=[];
@@ -96,4 +97,52 @@ test('public preview switches archives without enabling provider controls',async
   await button('Data and practice').click();
   await expect(page.getByText('Check Kite and Upstox feeds')).toHaveCount(0);
   await expect(page.getByText(/broker connections disabled/)).toBeVisible();
+});
+
+test('Forex chart settings survive a round trip through the Indian cash desk', async ({page}) => {
+  const button = (name:string) => page.getByRole('button', {name, exact:true});
+  await page.goto('/');
+  await button('Market Terminal').click();
+  const source = page.getByRole('combobox', {name:'Market data source'});
+  await source.selectOption('DEMO');
+  await expect(page.locator('.primary-chart .chart-input')).toBeVisible();
+  await addIndicator(page, 'atr');
+  const period = page.getByRole('group', {name:'Average True Range'}).getByLabel('Period');
+  await period.fill('9');
+  await button('India').click();
+  await button('BSE').click();
+  await button('Portfolio').click();
+  await expect(page.getByText('Portfolio lab · BSE')).toBeVisible();
+  await expect(page.locator('.indicator-library')).toHaveCount(0);
+  await button('Forex').click();
+  await expect(source).toHaveValue('DEMO');
+  await openIndicatorLibrary(page);
+  await expect(period).toHaveValue('9');
+  await expect(page.locator('.market-desk')).toHaveCount(0);
+});
+
+test('a saved plan opens its exact Forex revision until the user switches back to India', async ({page}) => {
+  const market = page.getByRole('group', {name:'Market workspace'});
+  await page.goto('/');
+  await market.getByText('India').click();
+  await page.getByRole('button', {name:'BSE', exact:true}).click();
+  await expect(page.getByRole('heading', {name:/BSE cash equities/})).toBeVisible();
+  const versions = [2,1].map(version=>({
+    id:'version-'+version, version, created_at:'2026-02-02T10:00:00Z',
+    plan:{symbol:'EURUSD', hypothesis:'Plan revision '+version},
+  }));
+  await page.route('**/research/api/trades/fixture-plan', route=>route.fulfill({json:{
+    id:'fixture-plan', status:'PLANNED', versions, plan:versions[0].plan,
+    recording_origin:{kind:'RECORDING_SIMULATION', decision_id:'fixture'},
+  }}));
+  await page.goto('/?plan=fixture-plan&plan_version=1&keep=other');
+  const history = page.getByRole('region', {name:'Plan versions'});
+  await expect(history.getByText('Plan revision 1', {exact:true})).toBeVisible();
+  await expect(history.getByRole('button', {name:'Create revision from latest'})).toHaveCount(0);
+  await market.getByText('India').click();
+  await expect(page.getByRole('heading', {name:/BSE cash equities/})).toBeVisible();
+  await page.reload();
+  await expect(market.getByText('India')).toHaveAttribute('aria-pressed','true');
+  await expect(page.getByRole('heading', {name:/BSE cash equities/})).toBeVisible();
+  expect(new URL(page.url()).search).toBe('?keep=other');
 });
