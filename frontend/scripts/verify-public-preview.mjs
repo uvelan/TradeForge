@@ -75,8 +75,21 @@ async function audit() {
   const names = series.filter(a=>a.key.startsWith('NSE/')).map(a=>a.key.slice(4));
   assert.equal(catalog.equities,500);
   assert.deepEqual(names.sort(),Object.keys(catalog.names).sort());
-  assert.equal(series.length,515);
+  const macroKeys=['USDINR','WTI'];
+  assert.equal(series.filter(a=>!macroKeys.includes(a.key)).length,515);
+  for(const key of macroKeys){
+    const found=series.filter(a=>a.key===key);
+    assert.equal(found.length,1-Number(catalog.unavailable.includes(key)),'Missing macro receipt '+key);
+    if(found.length){
+      assert.equal(found[0].category,'Macro');
+      assert.match(found[0].note,/release time unknown/);
+      const feed=await get('/catalog/series?key='+key);
+      assert.equal(feed.hash,found[0].hash);
+      assert(feed.rows.length>1000&&feed.rows.every(([day,value],i)=>value>0&&(!i||feed.rows[i-1][0]<day)));
+    }
+  }
   assert(catalog.observations>=2000000);
+  assert(series.filter(a=>!macroKeys.includes(a.key)).reduce((n,a)=>n+a.rows,0)>=2000000);
   assert.equal(series.reduce((n,a)=>n+a.rows,0),catalog.observations);
   for (const key of ['NSE/RELIANCE','NSE/BAGMANE','NSE/ICICILIFE','NIFTY_BANK','NIFTY_IT','NIFTY_PHARMA',
                       'Gold USD','Gold 24K','Nikkei 225','DJIA','HSI']) {
@@ -122,7 +135,7 @@ async function browserJourney(records) {
   const browser = await chromium.launch({headless:true});
   const problems=[];
   try {
-    const page=await browser.newPage({viewport:{width:1366,height:768},timezoneId:'Asia/Kolkata',serviceWorkers:'block'});
+    const page=await browser.newPage({viewport:{width:1366,height:768},hasTouch:true,timezoneId:'Asia/Kolkata',serviceWorkers:'block'});
     await page.route('**/*',route=>{
       const url=new URL(route.request().url());
       if (url.origin===origin) return route.continue();
@@ -239,8 +252,41 @@ async function browserJourney(records) {
     await expect(page.getByRole('img',{name:'RELIANCE candle chart'})).toHaveCount(2);
     await click('Last');
     await expect(page.getByText(/^INSUFFICIENT_DATA ·/)).toHaveCount(0);
+    const primary=page.locator('.mx-chart').first();
+    await primary.getByRole('button',{name:'1m',exact:true}).click();
+    const readout=primary.locator('.md-readout');
+    const proof=page.waitForResponse(r=>r.url()===api+'/review'&&r.request().method()==='POST');
+    await page.getByText('Decision review · news and AI',{exact:true}).click();
+    await page.getByLabel('Plan, reasoning and invalidation').fill('Review spread, volume and risk before entry.');
+    await click('Check evidence');
+    const reviewed=await (await proof).json();
+    assert.equal(reviewed.index,374);
+    assert.equal(reviewed.symbol,'RELIANCE');
+    for(const [key,label] of Object.entries({EMA:'EMA 20',ATR:'ATR 14',RSI:'RSI 14',MACD:'MACD 12/26',VWAP:'VWAP'})){
+      const expected=reviewed.computed[key];
+      assert(Number.isFinite(expected));
+      const text=await readout.locator('span').filter({hasText:label+' · '}).innerText();
+      assert(Math.abs(Number(text.split(' · ')[1])-expected)<(key==='RSI'?.050001:.005001),label);
+    }
+    await primary.getByRole('img').focus();
+    const previous=await readout.locator('strong').first().innerText();
+    await page.keyboard.press('ArrowLeft');
+    await expect(readout.locator('strong').first()).not.toHaveText(previous);
+    await expect(replay).toHaveValue('374');
+    await page.keyboard.press('Escape');
+    await expect(readout.locator('strong').first()).toHaveText(previous);
+    for(const [width,height] of [[390,844],[844,390]]){
+      await page.setViewportSize({width,height});
+      await button('Back').tap();
+      await expect(replay).toHaveValue('373');
+      await button('Next').tap();
+      await expect(replay).toHaveValue('374');
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      await page.screenshot({path:output.replace(/\.json$/, '-touch-'+width+'.png'),fullPage:true});
+    }
     await layout(390);
     await layout(1366);
+    done('Verified RELIANCE indicators, keyboard inspection and portrait/landscape touch replay');
     done('Saved rule on closed public bars and linked replay cutoff');
     await click('Data and practice');
     await click('Rank prior sessions');

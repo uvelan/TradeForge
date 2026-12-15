@@ -56,14 +56,15 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
   const [draft,place] = useState<Point>();
   const store = 'tf.draw.' + day.id + '.' + day.symbol+(pane?'.'+pane:'');
   const [marks,draw] = useState(() => restore<Drawing[]>(store,[]));
-  const [anchor,anchorAt] = useState(0);
+  const [anchor,anchorAt] = useState(()=>Number(localStorage.getItem(store+'.anchor'))||0);
+  function saveAnchor(time:number){anchorAt(time);localStorage.setItem(store+'.anchor',String(time));}
   const {frame,zoom,layers} = config;
   const active = (name:string) => layers.includes(name);
   const prefix = useMemo(() => day.bars.slice(0,index+1),[day,index]);
   const bars = useMemo(() => group(prefix,frame,day),[prefix,frame,day]);
   const complete=(b:Bar & {count?:number},n:number)=>(b.count??1)===n&&(b[0]-origin(day,b[0]))%(60000*n)===0
     &&!(day.basis==='LIVE'&&b[0]+60000*n>prefix.at(-1)![0]);
-  const values = indicators(bars,anchor);
+  const values = indicators(bars,anchor<=prefix[index][0]?anchor:0);
   const visible = bars.slice(-zoom), offset=bars.length-visible.length;
   if (!visible.length) return <p>Waiting for usable prices…</p>;
   const hi = Math.max(...visible.map(b=>b[2])), lo = Math.min(...visible.map(b=>b[3]));
@@ -85,6 +86,13 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
     const v=values[offset+n][k];
     return v==null?'':(n===0||values[offset+n-1][k]==null||b[0]-visible[n-1][0]>frame*60000?'M':'L')+x(n)+' '+y(v);
   }).join(' ');
+  function mark(b:Point){
+    if(tool==='Inspect')return;
+    if(tool==='Anchor VWAP'){saveAnchor(b.time);select('Inspect');return;}
+    if(!draft&&tool!=='Level'){place(b);return;}
+    if(draft && (b.time<=draft.time || draft.time>prefix[index][0]))return;
+    save([...marks.slice(-79),{tool,a:draft??b,b,cutoff:prefix[index][0],frame}]);place(undefined);select('Inspect');
+  }
   const locate=(time:number)=>visible.findIndex(b=>b[0]===time);
   return <div className="mx-chart">
     <div className="md-inline">
@@ -95,15 +103,22 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
         {['Inspect','Level','Trend','Ray','Fibonacci','Anchor VWAP'].map(k=><option key={k}>{k}</option>)}
       </select>
       <button onClick={()=>{if(draft)place(undefined);else save(marks.slice(0,-1));}}>Undo</button>
-      <button onClick={()=>anchorAt(0)}>Reset anchor</button>
+      <button onClick={()=>saveAnchor(0)}>Reset anchor</button>
       <button onClick={()=>localStorage.setItem(profile,JSON.stringify(config))}>Save layout</button>
     </div>
     <div className="md-readout"><strong>{day.symbol} · {stamp(day.venue,focus[0])}</strong>
       {['O','H','L','C'].map((k,n)=><span key={k}>{k} {fixed(focus[n+1])}</span>)}
       {!complete(focus,frame)&&<strong>Partial · display only</strong>}<span>Vol {focus[5].toLocaleString('en-IN')}</span><span>RSI 14 · {read.RSI?.toFixed(1)??'—'}</span>
-      <span>ATR 14 · {fixed(read.ATR)}</span><span>MACD · {fixed(read.MACD)}</span><span>20-bar regime · {regime}</span>
+      <span>ATR 14 · {fixed(read.ATR)}</span><span>EMA 20 · {fixed(read.EMA)}</span><span>VWAP · {fixed(read.VWAP)}</span><span>MACD 12/26 · {fixed(read.MACD)}</span><span>20-bar regime · {regime}</span>
     </div>
     <div className="mx-plot"><svg className="md-chart" role="img" aria-label={day.symbol+' candle chart'} viewBox="0 0 960 425"
+      tabIndex={0} onKeyDown={e=>{
+        if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+          e.preventDefault();point(Math.min(visible.length-1,Math.max(0,i+(e.key==='ArrowRight'?1:-1))));
+        }
+        if(e.key==='Enter'){e.preventDefault();mark({time:focus[0],value:focus[4]});}
+        if(e.key==='Escape'){place(undefined);point(undefined);select('Inspect');}
+      }} onBlur={()=>point(undefined)}
       onPointerLeave={()=>point(undefined)} onPointerMove={e=>{
         const rect=e.currentTarget.getBoundingClientRect();
         point(Math.max(0,Math.floor(((e.clientX-rect.left)*960/rect.width-14)/step)));
@@ -113,10 +128,7 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
         const h=(e.clientY-rect.top)*425/rect.height;
         if(!visible[ix]||h<20||h>330||tool==='Inspect')return;
         const b={time:visible[ix][0],value:Math.round(hi-(h-20)*span/310)};
-        if(tool==='Anchor VWAP'){anchorAt(b.time);select('Inspect');return;}
-        if(!draft&&tool!=='Level'){place(b);return;}
-        if(draft && (b.time<=draft.time || draft.time>prefix[index][0]))return;
-        save([...marks.slice(-79),{tool,a:draft??b,b,cutoff:prefix[index][0],frame}]);place(undefined);select('Inspect');
+        mark(b);
       }}>
       <defs><clipPath id={clip}><rect x="12" y="10" width="826" height="326"/></clipPath></defs>
       {[0,.25,.5,.75,1].map(v=><g key={v}><path d={'M12 '+(20+310*v)+' H838'} stroke="#263640"/>
@@ -167,7 +179,7 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
         return <span key={n}>{n}m · {m?.EMA!=null?(closed.at(-1)![4]>m.EMA?'Above':'Below'):'—'} EMA20</span>;
       })}
     </div>
-    <small>{draft?'Select a later endpoint. ':''}Blue EMA20 · gold weighted typical price · profile bins use bar closes.
+    <small>{draft?'Select a later endpoint. ':''}Use arrows on the chart to inspect, Enter to mark a close and Escape to cancel. Blue EMA20 · gold weighted typical price · profile bins use bar closes.
       {day.basis==='INDEX'?' Volume combines constituent stocks.':day.basis!=='TRADE'?' Volume may represent observations or tick activity.':''} Last interval can be partial.</small>
   </div>;
 }

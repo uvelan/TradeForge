@@ -8,7 +8,7 @@ export type Gate={pattern:string;minutes:number;lookback:number;comparison:strin
 type Branch={op:'AND'|'OR';children:(Gate|Branch)[]};
 const leaf=():Gate=>({pattern:'BREAK',minutes:5,lookback:3,comparison:''});
 const branch=():Branch=>({op:'AND',children:[leaf()]});
-const patterns=['BREAK','BOS','SWEEP','EQUAL','FVG','BLOCK','CRT','CISD','SMT'];
+const patterns=['BREAK','BOS','SWEEP','EQUAL','FVG','BLOCK','CRT','CISD','SMT','PSP','CHOCH','PRIOR','SESSION'];
 
 function Conditions({node,change,depth=1}:{node:Branch;change:(v:Branch)=>void;depth?:number}) {
   const update=(i:number,next:Gate|Branch)=>change({...node,children:node.children.map((v,j)=>i===j?next:v)});
@@ -23,7 +23,7 @@ function Conditions({node,change,depth=1}:{node:Branch;change:(v:Branch)=>void;d
         <label>Minutes<select value={child.minutes} onChange={e=>update(i,{...child,minutes:Number(e.target.value)})}>
           {[1,3,5,10,15,30,60].map(n=><option key={n}>{n}</option>)}</select></label>
         <label>Lookback<input type="number" min={2} max={30} value={child.lookback} onChange={e=>update(i,{...child,lookback:Number(e.target.value)})}/></label>
-        {child.pattern==='SMT'&&<label>Peer<input value={child.comparison} onChange={e=>update(i,{...child,comparison:e.target.value.toUpperCase()})}/></label>}
+        {['SMT','PSP'].includes(child.pattern)&&<label>Peer<input value={child.comparison} onChange={e=>update(i,{...child,comparison:e.target.value.toUpperCase()})}/></label>}
       </div>}
       <button disabled={node.children.length===1} onClick={()=>change({...node,children:node.children.filter((_,j)=>i!==j)})}>Remove item</button>
     </div>)}
@@ -35,15 +35,15 @@ export type Extras={manual_paper?:boolean;sectors?:Record<string,string>;sector_
 export const extras:Extras={structure:[],depth:false,tariffs:[]};
 
 type Saved<T>={id:string;name:string;revision:number;rules:T & {filters:unknown[]}};
-type Walk={attempted_variants:number;block_stress?:{block:number;p95_drawdown:number;breaches:number};id:string;net:number|null;tested_days:number;unused_tail:string[];
+type Walk={sign_test?:{nonzero:number;wins:number;bonferroni:number|null};dependence?:{simultaneous_worst:number|null;highest:{symbols:string[];days:number;rho:number;joint_losses:number}[]};attempted_variants:number;block_stress?:{block:number;p95_drawdown:number;breaches:number};id:string;net:number|null;tested_days:number;unused_tail:string[];
   simulation:null|{paths:number;p95_drawdown:number;breaches:number;ruin_pct:number};
   folds:{train:string[];test:string[];status:string;sensitivity?:number;deterioration?:number|null;
     selected?:{signal:string;window:number};holdout?:{trades:number;net:number}}[]};
-type Drift={alert?:string;acknowledged?:boolean;account:string;day:string;status:string;delta?:number;baseline?:string};
+type Drift={eligibility?:string;comparable?:boolean;alert?:string;acknowledged?:boolean;account:string;day:string;status:string;delta?:number;baseline?:string};
 const money=(v?:number|null)=>v==null?'—':'₹'+(v/100).toLocaleString('en-IN',{maximumFractionDigits:2});
 
-export function CashLab<T extends Extras>({venue,params,set,configuration,restore,ids,membership}:{
-  venue:string;params:T;set:(value:T)=>void;configuration:()=>unknown;restore:(v:unknown[])=>void;ids:string[];membership:string|null;
+export function CashLab<T extends Extras>({venue,params,set,configuration,restore,ids,membership,registry}:{
+  venue:string;params:T;set:(value:T)=>void;configuration:()=>unknown;restore:(v:unknown[])=>void;ids:string[];registry:string;membership:string|null;
 }) {
   const [name,edit]=useState(''),[current,select]=useState<Saved<T>>(),[revision,bump]=useState(0);
   const saved=useData<Saved<T>[]>(root+'/cash-rules?venue='+venue,revision);
@@ -73,7 +73,9 @@ export function CashLab<T extends Extras>({venue,params,set,configuration,restor
       <details><summary>Market capabilities and evidence</summary>
         <div className="md-table"><table><thead><tr><th>Evidence</th><th>Cash</th><th>Forex</th></tr></thead>
           <tbody><tr><td>Structure</td><td>Range breaks, equal levels, sweeps, gaps, blocks, CRT, CISD</td><td>Recording and saved-chart studies</td></tr>
-          <tr><td>SMT</td><td>Same-feed closed bars. Forward needs a shared recording.</td><td>Strict arrival review needs compatible manifests</td></tr>
+          <tr><td>CHOCH</td><td>Break of the full opposing sequence of highs and lows</td><td>Use the feed-specific structure rules</td></tr>
+          <tr><td>PRIOR / SESSION</td><td>Previous closed interval or first complete intervals since session open or restart after a break</td><td>Feed-specific session anchors</td></tr>
+          <tr><td>SMT / PSP</td><td>Same-feed closed bars. Forward needs a shared recording.</td><td>Strict arrival review needs compatible manifests</td></tr>
           <tr><td>Size and queue</td><td>Displayed best price only. No inferred replenishment on repeat snapshots.</td><td>Paper scenario capacity</td></tr>
           <tr><td>Session</td><td>Exchange calendar and explicit breaks</td><td>Feed-specific trading week</td></tr></tbody></table></div>
         <p>Supply a dated sector map for the tested period. Unmapped symbols block a sector-limited run.</p>
@@ -105,7 +107,7 @@ export function CashLab<T extends Extras>({venue,params,set,configuration,restor
         <label>Minutes<select value={g.minutes} onChange={e=>apply(i,{minutes:Number(e.target.value)})}>
           {[1,3,5,10,15,30,60].map(n=><option key={n}>{n}</option>)}</select></label>
         <label>Lookback<input type="number" min={2} max={30} value={g.lookback} onChange={e=>apply(i,{lookback:Number(e.target.value)})}/></label>
-        {g.pattern==='SMT'&&<label>Peer<input value={g.comparison} onChange={e=>apply(i,{comparison:e.target.value.toUpperCase()})}/></label>}
+        {['SMT','PSP'].includes(g.pattern)&&<label>Peer<input value={g.comparison} onChange={e=>apply(i,{comparison:e.target.value.toUpperCase()})}/></label>}
         <button type="button" onClick={()=>set({...params,structure:gates.filter((_,x)=>i!==x)})}>Remove condition</button>
       </div>)}
       <button type="button" disabled={gates.length>=8} onClick={()=>set({...params,structure:[...gates,
@@ -124,14 +126,14 @@ export function CashLab<T extends Extras>({venue,params,set,configuration,restor
         <label>Training days<input type="number" min="2" max="120" value={train} onChange={e=>training(Number(e.target.value))}/></label>
         <label>Test days<input type="number" min="1" max="60" value={test} onChange={e=>testing(Number(e.target.value))}/></label>
         <button type="button" disabled={!ids.length||params.depth||params.manual_paper||!!params.latency_ms} onClick={()=>run(async()=>{
-          view(undefined);view(await api.post<Walk>(root+'/walk-forward',{ids,rules:configuration(),train,test,membership}));
+          view(undefined);view(await api.post<Walk>(root+'/walk-forward',{ids,rules:configuration(),train,test,registry_id:registry||null,membership}));
         })}>Run rolling validation</button>
         <button type="button" onClick={()=>run(async()=>compare(await api.get<Drift[]>(root+'/drift?venue='+venue)))}>Check forward drift</button>
       </div>
     </fieldset>
     {(error||saved?.error)&&<p role="alert">{error||saved?.error}</p>}
     {drift&&<div className="mx-scroll">{!drift.length&&<p>No recorded forward accounts.</p>}{drift.map(x=>
-      <p key={x.account}>{x.day} · {x.account.slice(0,8)} · {x.status} · expectancy change {money(x.delta)}
+      <p key={x.account}>{x.day} · {x.account.slice(0,8)} · {x.status} · {x.eligibility} {x.comparable===false&&"· incomplete or incompatible recording"} · expectancy change {money(x.delta)}
         {x.alert&&(x.acknowledged?' · acknowledged':<button disabled={busy} onClick={()=>run(async()=>{
           await api.post(root+'/drift/'+x.alert+'/ack?venue='+venue,{});
           compare(await api.get<Drift[]>(root+'/drift?venue='+venue));
@@ -140,6 +142,10 @@ export function CashLab<T extends Extras>({venue,params,set,configuration,restor
       <h4>{report.tested_days} test days · {money(report.net)} · {report.unused_tail.length} unused days</h4>
       <p>Each fold starts with independent capital. Three training trades are required to select a rule.</p>
       <p>{report.attempted_variants} variants attempted across folds. A winning score alone cannot establish an edge.</p>
+      {report.sign_test&&<p>Positive days {report.sign_test.wins} / {report.sign_test.nonzero} excluding ties · one-sided sign test, Bonferroni p {report.sign_test.bonferroni?.toPrecision(3)??'unavailable'}. Independent signs assumed. Serial dependence can invalidate this estimate.</p>}
+      {report.dependence&&<details><summary>Simultaneous worst observed loss per stock · {money(report.dependence.simultaneous_worst)}</summary>
+        <p>Hypothetical sum without portfolio limits. Highest daily net correlations require at least three shared sessions with variation.</p>
+        {report.dependence.highest.map(x=><p key={x.symbols.join()}>{x.symbols.join(' / ')} · {x.days} days · correlation {x.rho} · {x.joint_losses} joint losses</p>)}</details>}
       {report.block_stress&&<p>Clustered loss stress · {report.block_stress.block} session blocks · 95th percentile drawdown {money(report.block_stress.p95_drawdown)} · {report.block_stress.breaches} threshold breaches</p>}
       {report.simulation&&<p>Daily bootstrap · 95th percentile drawdown {money(report.simulation.p95_drawdown)} · {report.simulation.breaches} of {report.simulation.paths} paths lost at least {report.simulation.ruin_pct}% of starting capital. Independent sampling can understate clustered losses.</p>}
       {report.folds.map(f=><p key={f.test[0]}>{f.test[0]} – {f.test.at(-1)} · {f.status} · {f.selected?.signal} {f.selected?.window} · net {money(f.holdout?.net)} · expectancy change {money(f.deterioration)} · score above median {money(f.sensitivity)}</p>)}

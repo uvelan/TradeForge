@@ -11,21 +11,21 @@ import { Assistant } from './Intelligence';
 function ReplayRule({day,index,pause}:{day:Day;index:number;pause:()=>void}) {
   const rules=useData<{id:string;name:string;revision:number}[]>(root+'/cash-rules?venue='+day.venue,0);
   const [version,select]=useState(''),[peers,setPeers]=useState('');
-  const [signal,setSignal]=useState<{version:string;index:number;status:string;cutoff:number}>();
+  const [signal,setSignal]=useState<{version:string;index:number;status:string;cutoff:number;source:string;peers:string[];trace:{reason:string;gates?:(boolean|null)[]}}>();
   const {run,busy,error}=useAction();
   return <details><summary>Replay saved cash rules here</summary>
     <p>Historical close only. Receipt timing and fills are unverified.</p>
     <label>Saved rule<select aria-label="Saved rule" value={version} onChange={e=>{select(e.target.value);setSignal(undefined);}}>
       <option value="">Choose a version</option>{rules?.data?.map(x=><option key={x.id} value={x.id}>{x.name} · v{x.revision}</option>)}
     </select></label>
-    <label>SMT peer session digests, separated by commas<input value={peers} onChange={e=>{setPeers(e.target.value);setSignal(undefined);}}/></label>
+    <label>SMT or PSP peer session digests, separated by commas<input value={peers} onChange={e=>{setPeers(e.target.value);setSignal(undefined);}}/></label>
     <button disabled={!version||busy} onClick={()=>run(async()=>{
       pause();setSignal(undefined);
-      setSignal(await api.post<{version:string;index:number;status:string;cutoff:number}>(root+'/cash-rules/replay',
+      setSignal(await api.post<{version:string;index:number;status:string;cutoff:number;source:string;peers:string[];trace:{reason:string;gates?:(boolean|null)[]}}>(root+'/cash-rules/replay',
         {source:day.id,version,index,peers:peers.split(',').map(s=>s.trim()).filter(Boolean)}));
     })}>Evaluate at closed minute</button>
     {(error||rules?.error)&&<p role="alert">{error||rules?.error}</p>}
-    {signal&&signal.index===index&&signal.version===version&&<p>{signal.status} · {stamp(day.venue,signal.cutoff,true)} · {version.slice(0,12)}</p>}
+    {signal&&signal.source===day.id&&signal.peers.join()===peers.split(',').map(s=>s.trim()).filter(Boolean).join()&&signal.index===index&&signal.version===version&&<p>{signal.status} · {signal.trace.reason} · {signal.trace.gates?.map(x=>x==null?'unknown':x?'pass':'fail').join(" / ")} · {stamp(day.venue,signal.cutoff,true)} · {version.slice(0,12)}</p>}
   </details>;
 }
 
@@ -35,7 +35,8 @@ export function Session({ day }: { day: Day }) {
     const saved=Number(localStorage.getItem(storage));
     return Number.isInteger(saved)&&saved>=0&&saved<day.bars.length?saved:0;
   });
-  const [split,link]=useState(false);
+  const [split,link]=useState(()=>localStorage.getItem(storage+'.split')==='yes');
+  useEffect(()=>{localStorage.setItem(storage+'.split',split?'yes':'no');},[storage,split]);
   useEffect(()=>{localStorage.setItem(storage,String(index));},[storage,index]);
   const [playing, play] = useState(false);
   const [adjusted, replace] = useState<Day>();
@@ -58,7 +59,7 @@ export function Session({ day }: { day: Day }) {
   function jump(n: number) { play(false); seek(n); }
   useEffect(()=>{
     const key = (e:KeyboardEvent) => {
-      if(e.target instanceof HTMLElement && e.target.closest('input,select,textarea,button,[contenteditable]'))return;
+      if(e.target instanceof Element && e.target.closest('input,select,textarea,button,svg,summary,a,[contenteditable]'))return;
       if(e.code==='Space'){e.preventDefault();play(v=>!v);}
       if(e.key==='ArrowLeft')jump(Math.max(0,index-1));
       if(e.key==='ArrowRight')jump(Math.min(last,index+1));
@@ -98,7 +99,7 @@ export function Session({ day }: { day: Day }) {
     <button aria-pressed={split} onClick={()=>link(!split)}>Linked timeframes</button>
     <div style={{display:'grid',gridTemplateColumns:split?'repeat(auto-fit,minmax(min(100%,32rem),1fr))':'minmax(0,1fr)',gap:12}}>
     <Chart key={adjusted?'adjusted':'raw'} day={adjusted?{...adjusted,id:day.id+'.'+adjusted.basis}:day} index={index} />
-    {split&&<Chart key={'linked'+day.id} pane="linked" day={adjusted?{...adjusted,id:day.id+'.'+adjusted.basis}:day} index={index}/>}
+    {split&&<Chart key={'linked'+day.id+(adjusted?.basis??'raw')} pane="linked" day={adjusted?{...adjusted,id:day.id+'.'+adjusted.basis}:day} index={index}/>}
     </div>
     <input className="md-seek" aria-label="Replay M1 bars" type="range" min={0} max={last} value={index}
       onChange={(e) => jump(Number(e.target.value))} />

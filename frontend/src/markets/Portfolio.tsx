@@ -1,3 +1,4 @@
+import { JournalLink } from './JournalLink';
 import { CashLab, extras } from './CashLab';
 import { useState } from 'react';
 import { api } from '../api';
@@ -17,9 +18,9 @@ const defaults = {...extras,capital:100000,risk:50,daily_loss:150,stop:50,reward
 type Summary={trades:number;wins:number;net:number|null;expectancy:number|null;fees:number;drawdown:number;open:number;blocked:number};
 type Fill={at:number;symbol:string;price:number;net:number;quantity:number;side:number;reason:string;fees:Record<string,number>};
 type Period={summary:Summary;fills:Fill[]};
-type Report={warning?:string;selection?:{signal:string;window:number;score:number|null;summary:Summary}[];id:string;venue:string;request:{rules:typeof defaults};periods:Record<string,Period>;
+type Report={matching_version?:string;warning?:string;selection?:{signal:string;window:number;score:number|null;summary:Summary}[];id:string;venue:string;request:{rules:typeof defaults};periods:Record<string,Period>;
   days:{day:string;net:number;balance:number;halted:boolean;period:string}[]};
-type Account=Period & {decisions?:Record<string,string>;id:string;session:string;venue:string;cursor:number;status:string;rules:typeof defaults;ignored:number};
+type Account=Period & {matching_version?:string;marks?:{symbol:string;gross_unrealized:number|null;exposure:number|null}[];traces?:Record<string,{reason:string}|null>;decisions?:Record<string,string>;id:string;session:string;venue:string;cursor:number;status:string;rules:typeof defaults;ignored:number};
 const rupees=(n:number|null)=>n==null?'—':(n/100).toLocaleString('en-IN',{style:'currency',currency:'INR'});
 
 function SummaryCard({value}: {value:Period}) {
@@ -43,6 +44,7 @@ function SummaryCard({value}: {value:Period}) {
 export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[];capture?:Capture}) {
   const {venue}=scope;
   const [params,set]=useState(defaults);
+  const [registry,setRegistry]=useState("");
   const [membership,setMembership]=useState("");
   const [filters,editFilters]=useState('[]');
   function configuration() {
@@ -137,10 +139,11 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
         <label className="mx-check"><input type="checkbox" checked={params.partial} onChange={e=>set({...params,partial:e.target.checked})}/>Reduce half at 1R</label>
         <label className="mx-check"><input type="checkbox" checked={params.trailing} onChange={e=>set({...params,trailing:e.target.checked})}/>Trail by initial stop</label>
       </div>
+      <label>Optional dated ISIN register · Upstox<input value={registry} maxLength={64} onChange={e=>setRegistry(e.target.value.trim())}/></label>
       {venue==='NSE'&&<label>Optional dated membership receipt<input value={membership} maxLength={64}
         onChange={e=>setMembership(e.target.value.trim())}/></label>}
       <p>{membership?'Checks historical membership for each selected stock and day. Unavailable instruments can bias results.':'Selection may contain survivorship bias. A current watchlist cannot establish historical membership.'}</p>
-      <CashLab membership={membership||null} venue={venue} params={params} set={p=>set(p)} configuration={configuration}
+      <CashLab registry={registry} membership={membership||null} venue={venue} params={params} set={p=>set(p)} configuration={configuration}
         restore={v=>editFilters(JSON.stringify(v))} ids={ids}/>
       <details><summary>Custom entry rules</summary>
         <p>All conditions must pass. Use return_bps, range_bps, volume_pct, distance_vwap_bps or efficiency_pct.
@@ -150,11 +153,11 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
       </details>
       <div className="md-inline">
         <button className="md-primary" disabled={params.manual_paper||!ids.length||ids.length>500} onClick={()=>run(async()=>{
-          view(undefined);view(await api.post<Report>(root+'/portfolio',{ids,rules:configuration(),holdout,membership:membership||null}));refresh(x=>x+1);
+          view(undefined);view(await api.post<Report>(root+'/portfolio',{ids,rules:configuration(),holdout,registry_id:registry||null,membership:membership||null}));refresh(x=>x+1);
         })}>Run backtest</button>
         <button disabled={params.manual_paper||!holdout||!ids.length||ids.length>100} onClick={()=>run(async()=>{
           view(undefined);
-          const best=await api.post<Report>(root+'/discover',{ids,rules:configuration(),holdout,membership:membership||null});
+          const best=await api.post<Report>(root+'/discover',{ids,rules:configuration(),holdout,registry_id:registry||null,membership:membership||null});
           view(best);set(best.request.rules);refresh(x=>x+1);
         })}>Compare 9 variants</button>
         <select aria-label="Saved portfolio reports" value="" onChange={e=>{
@@ -172,7 +175,7 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
       })}>Start forward paper account {active?'· '+capture?.symbols.join(', '):'· recording required'}</button>
     </fieldset>
     {(error||sessions?.error||accounts?.error||saved?.error)&&<p role="alert">{error||sessions?.error||accounts?.error||saved?.error}</p>}
-    {report&&<article><h3>{report.venue} · {report.request.rules.signal} · {report.id.slice(0,12)}</h3>
+    {report&&<article><h3>{report.venue} · {report.request.rules.signal} · {report.id.slice(0,12)}</h3>{report.matching_version&&<p>Matching rule version · {report.matching_version}</p>}
       {report.selection&&<details><summary>Development ranking · net minus closed drawdown</summary>
         {report.selection.map(v=><p key={v.signal+v.window}>{v.signal} · {v.window} min · {v.summary.trades} trades · score {rupees(v.score)}</p>)}
         <p>At least three development trades required. A winning rank can still represent a loss.</p></details>}
@@ -191,11 +194,13 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
           })}>Halt and exit on next quotes</button>}</div>
         <small>Sequence {a.cursor} · {a.ignored} excluded</small>
         {a.cursor>0&&<a download href={'/research/api/markets/forward/'+a.id+'/replay?session='+a.session+'&through='+a.cursor}>Recompute frozen ledger</a>}
-        <p>{Object.entries(a.decisions??{}).map(([s,r])=>s+" · "+r).join(" / ")}</p><SummaryCard value={a}/>
+        {a.matching_version&&<p>Matching rule version · {a.matching_version}</p>}
+        <p>{Object.entries(a.decisions??{}).map(([s,r])=>s+" · "+r+" "+(a.traces?.[s]?.reason??"")).join(" / ")}</p><SummaryCard value={a}/>
+        {a.marks?.map(m=><p key={m.symbol}>{m.symbol} · {m.exposure==null?'Unpriced or stale':'Exposure '+rupees(m.exposure)+' · gross unrealized '+rupees(m.gross_unrealized)+' before exit costs'}</p>)}
         {['COMPLETE','HALTED','RECONCILED'].includes(a.status)&&a.summary.trades>0&&
           <button disabled={busy} onClick={()=>run(async()=>showJournal(await api.post<NonNullable<typeof journal>>(root+'/forward/'+a.id+'/journal',{})))}>
             Verify outcome and link to journal</button>}
-        {journal?.account===a.id&&<div><p>Journal entry {journal.journal} · independent paper scenario</p>
+        {journal?.account===a.id&&<div><p><JournalLink id={journal.journal}/> · independent paper scenario</p>
           {journal.flags.map((f,i)=><p key={i}>{f.symbol} · {f.flag} · {f.exercise}</p>)}</div>}
         {compatible&&comparison&&a.summary.expectancy!=null&&comparison.summary.expectancy!=null&&
           <p>Per-trade difference vs selected historical period · {rupees(a.summary.expectancy-comparison.summary.expectancy)}.

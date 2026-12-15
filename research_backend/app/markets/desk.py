@@ -154,7 +154,13 @@ def facts(batch:intelligence.Batch):
 
 @router.get("/facts")
 def list_facts(venue:Venue,symbol:str,cutoff:int|None=None):
-    return intelligence.facts(venue,min(cutoff or providers.now(),providers.now()),symbol=symbol)[:150]
+    items=intelligence.facts(venue,min(cutoff or providers.now(),providers.now()),symbol=symbol)
+    return list(intelligence.announcements(items))[:150]
+
+
+@router.get("/trends")
+def trends(venue:Venue,symbol:str):
+    return intelligence.trends(venue,symbol,providers.now())
 
 
 @router.post("/notices")

@@ -47,6 +47,7 @@ import {DukascopyImport} from './DukascopyImport';
 import {ForexLab, DesktopAlerts} from './ForexLab';
 import {PaperWorkspace} from './ForwardDesk';
 import {RecordingHub} from './RecordingHub';
+import { JournalNavigation } from './markets/JournalLink';
 const MarketDesk = lazy(() => import('./markets/MarketDesk'));
 import {replayAvailability,replayTime} from './replayClock';
 import {ReplayControls, visibleAt} from './ReplayControls';
@@ -217,7 +218,10 @@ function App(){
             <ChartTabPanel active={terminalTab==='chart'}>
               {midnight?<MidnightReplay onClose={()=>{const url=new URL(location.href);for(const k of ['midnight','at','case','tf','run','strategy','version','strategy_run'])url.searchParams.delete(k);history.replaceState(null,'',url);setMidnight(false);}}/>:<><button className="small-tool" onClick={()=>setMidnight(true)}>Midnight FVG playbook</button><Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/></>}
             </ChartTabPanel>
-            {terminalTab==='markets'&&<Suspense fallback={<p role="status">Loading market desk…</p>}><MarketDesk/></Suspense>}
+            {terminalTab==='markets'&&<Suspense fallback={<p role="status">Loading market desk…</p>}><JournalNavigation.Provider value={async id=>{
+              const entry=await api.get<JournalEntry>('/journal/entries/'+encodeURIComponent(id));
+              setJournalSignal(undefined);setJournalContext(undefined);setJournalLocation(entry);go('journal');
+            }}><MarketDesk/></JournalNavigation.Provider></Suspense>}
             {terminalTab==='lab'&&<ForexLab paper={()=>setTerminalTab('paper')}/>}
             {terminalTab==='paper'&&<PaperWorkspace/>}
             {terminalTab==='recordings'&&<RecordingHub selected={recording} select={setRecording} library={()=>go('data')}/>}

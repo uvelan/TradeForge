@@ -15,7 +15,7 @@ type Point = [string,number,number?,number?,number?,number?];
 type History = {hash: string; rows: Point[]; intervals: [string,string|null,string][] | null};
 type Notice = {day: string; category: string; symbol: string; title: string; published: string|null; link: string};
 type Dates = {start: string; end: string};
-const categories = ['NIFTY 500 stocks', 'Indian indices', 'Gold', 'International indices'];
+const categories = ['NIFTY 500 stocks', 'Indian indices', 'Gold', 'International indices', 'Macro'];
 const empty = {start:'',end:''};
 const number = (value?: number|null) => value == null ? '—' : value.toLocaleString('en-IN',{maximumFractionDigits:4});
 const label = (key: string) => key.replace(/^NSE\//,'').replaceAll('_',' ');
@@ -76,7 +76,7 @@ function Prices({asset,dates}: {asset:Asset; dates:Dates}) {
   const {rows,intervals} = series;
   if (!rows.length) return <p>No observations in this date range.</p>;
   const slice = rows.slice().reverse().slice(page*50,page*50+50);
-  const isPrice = asset.category==='Gold';
+  const isPrice = ['Gold','Macro'].includes(asset.category);
   return <>
     <Curve rows={rows} unit={asset.unit}/>
     {intervals && <p>Membership comes from reconstructed intervals. A dash means no matching interval. The directory uses one snapshot and omits some former members.</p>}

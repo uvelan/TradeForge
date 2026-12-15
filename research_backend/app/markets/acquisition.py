@@ -1,20 +1,69 @@
 """Explicit opt-in downloads. Persist bounded pages, never credentials."""
 import asyncio
 import json
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from .. import db
-from . import imports, sources, providers, financials
+from . import imports, sources, providers, financials, tape
 from .contracts import Input, canonical, check, digest
 
 router=APIRouter()
 
 
+class Listing(sources.Stock):
+    start: date = Field(strict=False)
+    end: date | None = Field(default=None,strict=False)
+    source: str = Field(pattern=r"^https://[^ @]+$",max_length=512)
+    provider_id: str | None = Field(default=None,max_length=64)
+
+    @model_validator(mode="before")
+    @classmethod
+    def iso(cls,data):
+        if isinstance(data,dict):
+            for k in ("start","end"):
+                v=data.get(k)
+                if v is not None and (not isinstance(v,str) or date.fromisoformat(v).isoformat()!=v):
+                    raise ValueError("Use ISO calendar dates")
+        return data
+
+
+class Register(Input):
+    listings: list[Listing] = Field(min_length=1,max_length=10000)
+
+    @model_validator(mode="after")
+    def unique(self):
+        for attr in ("symbol","isin","provider_id"):
+            until={}
+            for row in sorted(self.listings,key=lambda x:x.start):
+                if row.venue=="FX" or row.end and row.end<=row.start:
+                    raise ValueError("Use nonempty Indian trading date intervals")
+                if not getattr(row,attr):
+                    continue
+                key=(row.venue,getattr(row,attr))
+                if key in until and row.start<until[key]:
+                    raise ValueError("Overlapping "+attr+" identity")
+                until[key]=row.end or date.max
+        return self
+
+
+@router.post("/archive/register")
+def register(req:Register):
+    return tape.report("LISTINGS",req.model_dump(mode="json"))
+
+
+def active(key,venue,first,last):
+    data=tape.saved(key)
+    check("listings" in data,"Choose a dated listing register",409)
+    return {r["symbol"]:r for r in data["listings"] if r["venue"]==venue and r["start"]<=first
+            and (not r["end"] or last<r["end"])}
+
+
 class Request(Input):
+    registry_id: str | None = Field(default=None,pattern="^[a-f0-9]{64}$")
     kind: Literal["FX","INDIA","ISSUERS"]
     start: str
     end: str
@@ -30,12 +79,26 @@ def enqueue(req:Request):
     start,end=sources.span(req.start,req.end,3660)
     pages=[]
     pin=None
+    if req.registry_id:
+        check(req.kind!="FX","Listing evidence requires cash equities")
+        if req.kind=="ISSUERS" and not req.assets and req.membership:
+            pin=imports.members(req.end)
+            rows=active(req.registry_id,"NSE",req.end,req.end)
+            missing=sorted(set(pin["symbols"])-rows.keys())
+            check(not missing,"Missing dated ISINs for "+str(len(missing))+" symbols including "+", ".join(missing[:5]),409)
+            check(0<len(pin["symbols"])<=500,"Review the reconstructed cohort size",409)
+            req=req.model_copy(update=dict(assets=[sources.Stock(venue="NSE",symbol=s,isin=rows[s]["isin"])
+                                                   for s in pin["symbols"]]))
+        else:
+            registers={v:active(req.registry_id,v,req.start,req.end) for v in {a.venue for a in req.assets}}
+            check(all(registers[a.venue].get(a.symbol,{}).get("isin")==a.isin for a in req.assets),
+                  "Missing listing or identity changed during range. Split at each boundary.",409)
     if req.kind=="FX":
         check(req.fx and not req.assets and req.fx.first_hour<=req.fx.last_hour,"Select FX hours")
     else:
         check(req.assets and len({a.key for a in req.assets})==len(req.assets),"Provide distinct issuer ISINs")
         if req.membership:
-            pin=imports.members(req.end)
+            pin=pin or imports.members(req.end)
             check(all(a.venue=="NSE" and a.symbol in pin["symbols"] for a in req.assets),
                   "Issuer outside reconstructed membership",409)
     if req.kind=="ISSUERS":
@@ -54,7 +117,7 @@ def enqueue(req:Request):
             check(len(pages)<=4000,"Split large universes into smaller batches")
             start=last+timedelta(days=1)
     # Renew an issuer refresh on a later date without re-fetching completed pages in the same batch.
-    job=digest([req.model_dump(),pin and pin["source"]])
+    job=digest([req.model_dump(exclude={"registry_id"} if not req.registry_id else set()),pin and pin["source"]])
     with db.transaction() as conn:
         conn.executemany("INSERT OR IGNORE INTO archive_page(job,page,payload,status) VALUES(?,?,?,'QUEUED')",
                          ((job,i,canonical(page)) for i,page in enumerate(pages)))

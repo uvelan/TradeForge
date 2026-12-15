@@ -519,3 +519,121 @@ def test_manual_chart_entry_cancel_protect_exit(monkeypatch,side):
     assert [entry["price"],exit_fill["price"]]==([10006,9994] if side=="BUY" else [9994,10006])
     fees=sum(sum(f["fees"].values()) for f in (entry,exit_fill))
     assert result["book"]["cash"]==10_000_000-12*entry["quantity"]-fees
+
+
+def test_register_api_interval_integrity():
+    from fastapi import FastAPI
+    from research_backend.app.markets import acquisition as ac, tape
+    app=FastAPI()
+    app.include_router(ac.router)
+    first=dict(venue="NSE",symbol="OLD",isin="INE000A01001",start="2020-01-01",
+               end="2023-01-01",source="https://example.org/rename")
+    second=dict(first,symbol="NEW",start=first["end"],end="2025-01-01")
+    with TestClient(app) as client:
+        def register(*rows):
+            return client.post("/archive/register",json=dict(listings=list(rows)))
+        assert register(first,dict(second,start="2022-12-31")).status_code==422
+        assert register(first,dict(second,start="2023-02-29")).status_code==422
+        assert register(first,dict(second,start=0)).status_code==422
+        pin=register(first,second,dict(first,venue="BSE")).json()["id"]
+        assert set(ac.active(pin,"NSE","2023-01-01","2023-01-01"))=={"NEW"}
+        assert not ac.active(pin,"NSE","2025-01-01","2025-01-01")
+        assert not ac.active(pin,"NSE","2022-12-31","2023-01-01")
+        tape.report("MEMBERSHIP",dict(intervals={"NEW":[["2023-01-01",None,"sample"]]}))
+        request=dict(kind="ISSUERS",registry_id=pin,start="2023-01-01",end="2023-01-01",membership=True,annual=True)
+        result=client.post("/archive/queue",json=request).json()
+        assert result["counts"]==[dict(status="QUEUED",n=2)]
+        assert client.post("/archive/queue",json=dict(request,end="2025-01-01")).status_code==409
+
+
+def test_comparable_windows_and_news(monkeypatch):
+    monkeypatch.setattr(providers,"now",lambda:OPEN)
+    values=dict(fcf=1,market_cap=10,ev=12,ebitda=3,debt=5,cash=2,roic1=10,roic2=12,roic3=14)
+    facts=[]
+    keys={}
+    for symbol,change in (("TEST",5),("ONE",2),("TWO",4),("NIFTY50",1)):
+        spec=Session(venue="NSE",symbol=symbol,day="2026-02-02")
+        bars=[[OPEN+i*60000,100,110,99,100+(change if i>=5 else 0),10] for i in range(10)]
+        basis="INDEX" if symbol=="NIFTY50" else "TRADE"
+        keys[symbol]=history.publish(spec,"TEST",basis,"fixture",bars,OPEN+600000)["id"]
+        if basis=="TRADE":
+            facts.append(intelligence.Fact(venue="NSE",symbol=symbol,kind="FINANCIAL",sector="IT",
+                title="Results",frequency="ANNUAL",scope="STANDALONE" if symbol=="TWO" else "CONSOLIDATED",
+                source="https://example.org",published="2026-01-01T10:00:00+05:30",values=values))
+    intelligence.ingest(intelligence.Batch(items=facts))
+    monkeypatch.setattr(providers,"now",lambda:OPEN+300000)
+    news=dict(venue="NSE",symbol="TEST",kind="NEWS",title="Order announcement",
+              published="2026-02-02T09:20:00+05:30")
+    intelligence.ingest(intelligence.Batch(items=[
+        intelligence.Fact(**news,source="https://example.org/a"),
+        intelligence.Fact(**news,source="https://example.org/b"),
+        intelligence.Fact(**dict(news,kind="DELIVERY"),source="https://example.org/c",
+                          values=dict(delivered=5,traded=10))]))
+    enriched=intelligence.enrich([dict(symbol="TEST")],"NSE",OPEN+300000)[0]
+    assert (enriched["peer_count"],enriched["news"])==(1,1)
+    assert intelligence.trends("NSE","TEST",OPEN+300000)[0]["observations"][0]["values"]["delivery_pct"]==50
+    def inspect(index):
+        return next(r for r in intelligence.events(keys["TEST"],index)["items"] if r["kind"]=="NEWS")
+    assert "window" not in inspect(8)
+    result=inspect(9)
+    assert len(result["copies"])==1 and result["volume_ratio"]==1
+    window=result["window"]
+    assert window["benchmark_excess_pp"]==4 and window["sector_excess_pp"]==2
+    assert window["sample"]==2 and window["standard_error_pp"]==1
+
+
+@pytest.mark.parametrize("pattern",["SESSION","CHOCH","PRIOR","PSP"])
+def test_new_gates_and_missing_invalidation(pattern):
+    rule=structure.Structure(pattern=pattern,lookback=2,minutes=1,comparison="PEER" if pattern=="PSP" else "")
+    bars=[[0,100,104,99,102,10],[60000,101,103,98,99,10],[120000,100,110,99,105,10]]
+    peers={"PEER":[*bars[:2],[120000,104,105,99,100,10]]}
+    assert structure.matches(rule,1,bars,3,peers,"TEST",0)
+    assert not structure.matches(rule,-1,bars,3,peers,"TEST",0)
+    if pattern=="PSP":
+        peers["PEER"].pop()
+        assert structure.matches(rule,1,bars,3,peers,"TEST",0,missing=None) is None
+    data=[[OPEN+i*60000,100,101,99,100,100] for i in range(12)]
+    data[-1][2]=data[-1][4]=105
+    config=RULES.model_copy(update=dict(invalidation=pf.Group(op="AND",children=[rule.model_copy(update=dict(minutes=15))])))
+    trace={}
+    assert pf.signal(config,data,opening=OPEN,trace=trace)==0
+    assert trace["reason"]=="GATE_DATA_MISSING" and trace["gates"]==[None]
+    assert pf.signal(config,data,opening=OPEN,legacy=True)==1
+
+
+def test_joint_stress_and_signs():
+    from research_backend.app.markets import validation as v
+    result=v.significance([10,2,1,0],3)
+    assert result["bonferroni"]==.375 and result["nonzero"]==3
+    assert v.significance([0],10)["bonferroni"] is None
+    risk=v.dependence([dict(A=-1,B=-2),dict(A=-2,B=-4),dict(A=2,B=4)])
+    assert risk["simultaneous_worst"]==-6
+    assert risk["highest"][0]["joint_losses"]==2 and risk["highest"][0]["rho"]==1
+
+
+def test_drill_evidence_and_repeated_startup():
+    from research_backend.app.markets import learning,review
+    from research_backend.app.markets.contracts import digest
+    bars=[[OPEN+i*60000,100,101,99,100,10] for i in range(30)]
+    data=review.indicators(bars,100)
+    assert data==pytest.approx(dict(RSI=50,EMA=1,ATR=.02,MACD=0,VWAP=1))
+    day=history.publish(Session(venue="NSE",symbol="TEST",day="2026-02-02"),
+                        "KITE","TRADE","test",bars,OPEN+1800000)
+    body=dict(result=dict(net=-5,gross=1,planned_loss=10,status="CLOSED",scale=100,currency="INR"),
+              request=dict(side="BUY",note="fixture"))
+    key=digest(body)
+    with db.transaction() as conn:
+        conn.execute("INSERT INTO journal_entries VALUES(?)",("link",))
+        conn.execute("INSERT INTO market_study VALUES(?,?,?,?,?)",(key,day["id"],canonical(body),"link","today"))
+    assert learning.grade(key,"LOSS")["correct"]==0
+    with db.transaction() as conn:
+        store.install(conn)
+    assert learning.grade(key,"FRICTION")["answer"]=="LOSS"
+    weekly=learning.progress("NSE","2026-02-02")["periods"]["weekly"]
+    assert weekly["competency"]["FRICTION"]==dict(attempts=1,correct=0)
+
+
+def test_macro_source_date_exclusions():
+    from scripts.public_catalog import series
+    raw=b"observation_date,DEXINUS\n2025-01-01,\n2025-01-02,85.5\n"
+    assert series(raw,"DEXINUS")==([["2025-01-02",85.5]],1)

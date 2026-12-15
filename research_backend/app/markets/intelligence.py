@@ -6,7 +6,7 @@ import math
 from collections import defaultdict
 from datetime import datetime
 from email.utils import parsedate_to_datetime
-from statistics import median
+from statistics import mean, median, stdev
 from typing import Literal
 from urllib.parse import urlparse
 from xml.etree import ElementTree
@@ -31,6 +31,7 @@ class Fact(Input):
     occurs: str | None = None
     period: str | None = Field(default=None, max_length=24)
     currency: str | None = Field(default=None,pattern="^[A-Z]{3}$")
+    frequency: Literal["ANNUAL","QUARTERLY","TTM"] | None = None
     scope: Literal["STANDALONE","CONSOLIDATED"] | None = None
     reliability: Literal["ISSUER","EXCHANGE","AGGREGATOR","UNVERIFIED"] | None = None
     materiality: Literal["LOW","MEDIUM","HIGH"] | None = None
@@ -90,7 +91,7 @@ def ingest(batch):
             check(known<=now,"Publication is in the future")
             body = fact.model_dump()
             # Preserve identifiers of pre-migration inputs.
-            for field in ("currency","period","scope","reliability","materiality"):
+            for field in ("currency","period","scope","frequency","reliability","materiality"):
                 if body[field] is None:
                     body.pop(field)
             conn.execute("INSERT OR IGNORE INTO desk_fact VALUES(?,?,?,?,?,?,?)",
@@ -156,16 +157,18 @@ def facts(venue,at,kind=None,symbol=None,*,clock="RECEIVED"):
     return [dict(json.loads(r["payload"]),known=r["known"],received=r["received"],id=r["id"]) for r in rows]
 
 
-def latest_facts(venue, kind, at):
+def latest_facts(venue, kind, at,frequency=None,scope=None):
     # Rank only visible facts. Page by symbol so a busy issuer cannot evict peers.
     after=""
     while True:
         page=db.rows("""WITH ranked AS (
             SELECT id,symbol,row_number() OVER (PARTITION BY symbol
                 ORDER BY known DESC,received DESC,id DESC) n
-            FROM desk_fact WHERE venue=? AND kind=? AND symbol>? AND known<=? AND received<=?)
+            FROM desk_fact WHERE venue=? AND kind=? AND symbol>? AND known<=? AND received<=?
+            AND (? IS NULL OR json_extract(payload,'$.frequency')=?)
+            AND (? IS NULL OR json_extract(payload,'$.scope')=?))
             SELECT f.* FROM ranked JOIN desk_fact f USING(id)
-            WHERE n=1 ORDER BY ranked.symbol LIMIT 500""",(venue,kind,after,at,at))
+            WHERE n=1 ORDER BY ranked.symbol LIMIT 500""",(venue,kind,after,at,at,frequency,frequency,scope,scope))
         for row in page:
             yield dict(json.loads(row["payload"]),id=row["id"],received=row["received"])
         if len(page)<500:
@@ -173,17 +176,45 @@ def latest_facts(venue, kind, at):
         after=page[-1]["symbol"]
 
 
-def enrich(rows,venue,at):
-    latest={f["symbol"]:f for f in latest_facts(venue,"FINANCIAL",at)}
+def cohort(f):
+    return tuple(f.get(k) for k in ("sector","frequency","period","scope","currency"))
+
+
+def trends(venue,symbol,at):
+    output=[]
+    for kind,target in (("DELIVERY",symbol),("FLOWS","*")):
+        rows=db.rows("""WITH dated AS (
+            SELECT *,row_number() OVER (PARTITION BY (known+19800000)/86400000
+                ORDER BY known DESC, received DESC, id DESC) AS n
+            FROM desk_fact WHERE venue=? AND kind=? AND symbol=? AND known<=? AND received<=?)
+            SELECT id,payload,known FROM dated WHERE n=1 ORDER BY known DESC LIMIT 20""",
+            (venue,kind,target,at,at))
+        series=[]
+        for row in reversed(rows):
+            item=json.loads(row["payload"])
+            v=item["values"]
+            values=dict(delivery_pct=ratio(v["delivered"],v["traded"],100)) if kind=="DELIVERY" else {
+                k:v[k] for k in ("fii_net","dii_net")}
+            series.append(dict(id=row["id"],published=item["published"],values=values,currency=item.get("currency")))
+        if series:
+            output.append(dict(kind=kind,observations=series))
+    return output
+
+
+def enrich(rows,venue,at,frequency=None,statement=None):
+    latest={f["symbol"]:f for f in latest_facts(venue,"FINANCIAL",at,frequency,statement)}
     deliveries={f["symbol"]:f["values"] for f in latest_facts(venue,"DELIVERY",at)}
-    news={r["symbol"]:r["n"] for r in db.rows("""SELECT symbol,count(*) n FROM desk_fact
+    news={r["symbol"]:r["n"] for r in db.rows("""SELECT symbol,count(DISTINCT
+        CASE WHEN json_extract(payload,'$.title') IS NULL THEN id ELSE
+        json_array(lower(trim(json_extract(payload,'$.title'))),(known+19800000)/86400000,
+                   json_extract(payload,'$.occurs'),json_extract(payload,'$.values')) END) n FROM desk_fact
         WHERE venue=? AND kind='NEWS' AND known BETWEEN ? AND ? AND received<=?
         GROUP BY symbol""",(venue,at-86400000,at,at))}
     peers = defaultdict(dict)
     for s,fact in latest.items():
         value = fundamentals(fact["values"])["ev_ebitda"]
         if value is not None and fact["sector"]:
-            peers[fact["sector"]][s] = value
+            peers[cohort(fact)][s] = value
     for row in rows:
         s = row["symbol"]
         f = latest.get(s)
@@ -191,14 +222,17 @@ def enrich(rows,venue,at):
         row.update(sector=f["sector"] if f and f["sector"] else "Unclassified",news=news.get(s,0),
                    delivery=ratio(d["delivered"],d["traded"],100) if d else None)
         if f:
-            values = [v for k,v in peers[row["sector"]].items() if k!=s]
+            values = [v for k,v in peers[cohort(f)].items() if k!=s]
             row.update(**fundamentals(f["values"]),peer_median=median(values) if values else None,
-                       source=f["source"],published=f["published"],peer_count=len(values),fact_id=f["id"],received=f["received"])
+                       source=f["source"],period=f.get("period"),frequency=f.get("frequency"),
+                       scope=f.get("scope"),currency=f.get("currency"),published=f["published"],peer_count=len(values),fact_id=f["id"],received=f["received"])
     return rows
 
 
 class Screen(Input):
     venue: Literal["NSE","BSE"]
+    frequency: Literal["ANNUAL","QUARTERLY","TTM"] | None = None
+    statement: Literal["STANDALONE","CONSOLIDATED"] | None = None
     scope: Literal["LOCAL","WATCH","ALL"]
     symbols: list[str] = Field(default_factory=list,max_length=12)
 
@@ -233,7 +267,7 @@ def local_rows(venue):
 async def screen(req):
     if req.scope=="LOCAL":
         rows, cutoff = await asyncio.to_thread(local_rows,req.venue)
-        return dict(at=cutoff,missing=0,rows=await asyncio.to_thread(enrich,rows,req.venue,cutoff))
+        return dict(at=cutoff,missing=0,rows=await asyncio.to_thread(enrich,rows,req.venue,cutoff,req.frequency,req.statement))
     async with p.client(req.venue) as client:
         names = await p.universe(client,req.venue)
         watch = sorted(names) if req.scope=="ALL" else req.symbols
@@ -258,7 +292,7 @@ async def screen(req):
                     change=ratio(q["last_price"]-close,close,100),
                     gap=ratio(q["ohlc"]["open"]-close,close,100)))
     cutoff = p.now()
-    return dict(at=cutoff,missing=len(keys)-len(rows),rows=await asyncio.to_thread(enrich,rows,req.venue,cutoff))
+    return dict(at=cutoff,missing=len(keys)-len(rows),rows=await asyncio.to_thread(enrich,rows,req.venue,cutoff,req.frequency,req.statement))
 
 
 def surprise(result):
@@ -277,18 +311,80 @@ def surprise(result):
                 consensus_id=row["id"],received=row["received"])
 
 
+def announcements(items):
+    # Group visible copies only. Keep distinct numbers and event times separate.
+    seen={}
+    for item in items:
+        if item["kind"]!="NEWS" or not item.get("title"):
+            yield item
+            continue
+        key=(item["symbol"],item["title"].strip().lower(),(item["known"]+19800000)//86400000,
+             item.get("occurs"),canonical(item.get("values")))
+        if key not in seen:
+            seen[key]=item
+            item["copies"]=[]
+            yield item
+        else:
+            seen[key]["copies"].append({k:item.get(k) for k in ("id","source","known","received")})
+
+
+def matched(data,sample,move,cache):
+    venue=data["venue"]
+    benchmark="NIFTY50" if venue=="NSE" else "SENSEX"
+    at=sample[5][0]
+    # Freeze sector assignments at the start of each reaction window.
+    firms={f["symbol"]:f for f in latest_facts(venue,"FINANCIAL",at)}
+    target=firms.get(data["symbol"],{})
+    peers=sorted(s for s,f in firms.items() if target.get("sector") and f["sector"]==target["sector"]
+                 and s not in (data["symbol"],benchmark))
+    result=dict(start=at,end=at+300000,benchmark=benchmark,benchmark_excess_pp=None,
+                sector=target.get("sector"),classification=target.get("id"),sector_excess_pp=None,
+                available=len(peers),sample=0,standard_error_pp=None,matched=[])
+    moves=[]
+    for symbol in [benchmark,*peers[:50]]:
+        basis="INDEX" if symbol==benchmark else "TRADE"
+        if symbol not in cache:
+            row=db.one("""SELECT id FROM market_hours h WHERE venue=? AND symbol=? AND day=?
+                AND basis=? AND missing=0 AND (basis='INDEX' OR provider=?)
+                AND NOT EXISTS (SELECT 1 FROM cash_revision r WHERE r.id=h.id AND blocked=1)
+                ORDER BY rowid DESC LIMIT 1""",(venue,symbol,data["day"],basis,data["provider"]))
+            cache[symbol]=(row["id"],{b[0]:b for b in history.read(row["id"])["bars"]}) if row else None
+        if not cache[symbol]:
+            continue
+        key,bars=cache[symbol]
+        if not all(b[0] in bars for b in sample):
+            continue
+        initial=bars[at-60000][4]
+        change=ratio(bars[at+240000][4]-initial,initial,100)
+        if change is None:
+            continue
+        result["matched"].append(dict(symbol=symbol,id=key,move_pct=change,
+                                      classification=firms.get(symbol,{}).get("id")))
+        if symbol==benchmark:
+            result["benchmark_excess_pp"]=round(move-change,3)
+        else:
+            moves.append(change)
+    if moves:
+        result.update(sample=len(moves),sector_excess_pp=round(move-mean(moves),3))
+    if len(moves)>1:
+        result["standard_error_pp"]=round(stdev(moves)/math.sqrt(len(moves)),3)
+    return result
+
+
 def events(key, index, *, clock="RECEIVED"):
     data = history.read(key)
     check(0<=index<len(data["bars"]), "Invalid decision point")
     bars = data["bars"][:index+1]
     cutoff = bars[-1][0]+60000
-    inputs = facts(data["venue"],cutoff,symbol=data["symbol"],clock=clock)[:100]
+    inputs = list(announcements(facts(data["venue"],cutoff,symbol=data["symbol"],clock=clock)))[:100]
+    cache={}
+    windows={}
     for item in inputs:
         if item["kind"]=="EARNINGS" and clock=="RECEIVED":
             item["surprise"]=surprise(item)
         if item["kind"]=="FINANCIAL":
             item["metrics"]=fundamentals(item["values"])
-        at = timestamp(item["occurs"]) if item["occurs"] else item["known"]
+        at = timestamp(item["occurs"]) if item.get("occurs") else item["known"]
         item["scheduled"]=at>cutoff
         if item["kind"] not in ("NEWS","EVENT","EARNINGS","MACRO") or at>cutoff:
             continue
@@ -300,4 +396,8 @@ def events(key, index, *, clock="RECEIVED"):
             continue
         item.update(move_pct=ratio(sample[-1][4]-sample[4][4],sample[4][4],100),
                     volume_ratio=ratio(sum(b[5] for b in sample[5:]),sum(b[5] for b in sample[:5])))
+        if data["basis"]=="TRADE" and data["venue"] in ("NSE","BSE") and item["move_pct"] is not None:
+            if first not in windows:
+                windows[first]=matched(data,sample,item["move_pct"],cache)
+            item["window"]=windows[first]
     return dict(at=cutoff,items=inputs,clock=clock,retrospective=clock=="PUBLISHED")

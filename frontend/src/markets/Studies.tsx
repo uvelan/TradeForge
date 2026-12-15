@@ -1,3 +1,4 @@
+import { JournalLink } from './JournalLink';
 import { useState } from 'react';
 import { api } from '../api';
 import { useData } from '../useResearchData';
@@ -32,7 +33,7 @@ function Receipt({ study, day, jump }: { study: Study; day: Day; jump: (n: numbe
     <p>Gross {money(r.gross)} · costs {money(r.costs)} · net {money(r.net)} {day.currency}</p>
     <div className="md-inline">
       {r.decision !== null && <button onClick={() => jump(r.decision!)}>Go to decision</button>}
-      <span>Learning journal · {study.journal}</span>
+      <JournalLink id={study.journal}/>
     </div>
     <small>Study digest · {study.id}</small>
   </article>;

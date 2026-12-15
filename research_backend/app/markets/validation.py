@@ -4,7 +4,8 @@ import random
 from collections import defaultdict
 from datetime import datetime
 from itertools import product
-from statistics import median
+from statistics import median, correlation
+from math import comb
 from typing import Literal
 
 from fastapi import APIRouter
@@ -84,6 +85,34 @@ def bootstrap(outcomes,capital,paths,ruin_pct,seed,block=1):
                 block=block,model="Circular daily blocks, fixed exposure, no compounding" if block>1 else "IID daily net resampling, fixed exposure, no compounding")
 
 
+def significance(outcomes,trials):
+    # Diagnostic only. Selection never sees out-of-sample results.
+    wins=sum(x>0 for x in outcomes)
+    n=sum(x!=0 for x in outcomes)
+    raw=sum(comb(n,i) for i in range(wins,n+1))/(2**n) if n else None
+    return dict(nonzero=n,wins=wins,trials=trials,one_sided=raw,
+                bonferroni=min(1,raw*trials) if raw is not None else None)
+
+
+def dependence(days):
+    # Net of costs, including zero on observed days without a trade.
+    names=sorted(set().union(*(d.keys() for d in days)))
+    pairs=[]
+    for i,left in enumerate(names):
+        for right in names[i+1:]:
+            shared=[(d[left],d[right]) for d in days if left in d and right in d]
+            if len(shared)<3:
+                continue
+            x,y=zip(*shared)
+            if len(set(x))>1 and len(set(y))>1:
+                pairs.append(dict(symbols=[left,right],days=len(x),rho=round(correlation(x,y),4),
+                                  joint_losses=sum(a<0 and b<0 for a,b in shared)))
+    adverse=sum(min((d[s] for d in days if s in d),default=0) for s in names
+                if any(d.get(s,0)<0 for d in days))
+    return dict(pair_count=len(pairs),highest=sorted(pairs,key=lambda p:-p["rho"])[:10],
+                simultaneous_worst=adverse if days else None)
+
+
 @router.post("/walk-forward")
 def walk(req: Validation):
     check(not req.holdout,"Walk-forward defines its own test windows")
@@ -95,6 +124,7 @@ def walk(req: Validation):
           "Reduce overlapping training days or stocks")
     folds=[]
     results=[]
+    daily=[]
     for offset in starts:
         past=days[offset-req.train:offset]
         future=days[offset:offset+req.test]
@@ -120,9 +150,11 @@ def walk(req: Validation):
                     sensitivity=best["score"]-median(scores),positive_variants=sum(s>0 for s in scores),
                     deterioration=summary["expectancy"]-best["summary"]["expectancy"]
                     if summary["expectancy"] is not None else None)
+        daily.extend(d["by_symbol"] for d in tested["days"])
         results.extend(d["net"] for d in tested["days"])
     request=req.model_dump()
-    return tape.report("WALK",dict(request=request,venue=venue,folds=folds,
+    return tape.report("WALK",dict(version=4,dependence=dependence(daily),
+        sign_test=significance(results,sum(len(f["grid"]) for f in folds)),request=request,venue=venue,folds=folds,
         universe="Reconstructed membership subset" if req.membership else "Selected instruments, survivorship unknown",
         unused_tail=days[starts[-1]+req.test:],tested_days=len(results),
         net=sum(results) if results else None,
@@ -136,7 +168,7 @@ def drift(venue:Literal["NSE","BSE"]):
     baselines={}
     for item in db.rows("SELECT id FROM desk_report WHERE kind='PORTFOLIO' ORDER BY rowid DESC LIMIT 100"):
         report=tape.saved(item["id"])
-        if report.get("quarantined") or report.get("version")!=3 or report["venue"]!=venue:
+        if report.get("quarantined") or report.get("version")!=4 or report["venue"]!=venue:
             continue
         holdout=report["periods"].get("holdout")
         if not holdout or not holdout["summary"]["trades"]:
@@ -146,7 +178,7 @@ def drift(venue:Literal["NSE","BSE"]):
         symbols=sorted(set(s for d in dates for s in d["symbols"]))
         if all(sorted(d["symbols"])==symbols for d in dates):
             identity=digest([config,symbols])
-            baselines.setdefault(identity,[]).append((item["id"],dates[-1]["day"],holdout["summary"]))
+            baselines.setdefault(identity,[]).append((item["id"],dates[-1]["day"],holdout["summary"],len(dates)))
     output=[]
     pools=defaultdict(list)
     for row in db.rows("""SELECT f.*,c.symbols FROM desk_forward f JOIN market_capture c ON c.id=f.session
@@ -158,8 +190,29 @@ def drift(venue:Literal["NSE","BSE"]):
         base=next((v for v in baselines.get(key,[]) if v[1]<day),None)
         observed=pf.metrics(state["book"])
         item=dict(account=row["id"],day=day,forward=observed,status="NO_COMPATIBLE_BASELINE")
-        if base and row["status"] in ("HALTED","COMPLETE") and observed["net"] is not None and observed["trades"]:
-            pools[base[0]].append((day,observed,base[2]))
+        # Only full, gap-free automated sessions with equivalent time coverage can promote.
+        comparable=(state.get("version")==4 and state.get("opening")==state["start"]
+                    and row["status"] in ("COMPLETE","HALTED") and not state.get("ignored") and not state.get("interrupted")
+                    and not config["manual_paper"]
+                    and all(state["lanes"].get(s,{}).get("bars") and
+                            state["lanes"][s]["bars"][0][0]==state["opening"] and
+                            state["lanes"][s].get("last_observed",0)>=state["end"]-60000
+                            for s in json.loads(row["symbols"])))
+        if comparable:
+            from . import forward
+            from fastapi import HTTPException
+            try:
+                proof=forward.replay(row["id"],row["session"],row["cursor"])
+                comparable=all(proof["book"][k]==state["book"][k] for k in ("cash","closed","fills","positions"))
+            except (HTTPException,KeyError,ValueError,TypeError):
+                comparable=False
+        item.update(comparable=comparable,eligibility="RESEARCH_ONLY")
+        if base and comparable and observed["net"] is not None:
+            pools[base[0]].append((day,observed,base[2],base[3],row["id"]))
+            if not observed["trades"]:
+                item.update(baseline=base[0],status="NO_TRADES")
+                output.append(item)
+                continue
             change=observed["expectancy"]-base[2]["expectancy"]
             item.update(baseline=base[0],delta=change,history=base[2],
                         status="SMALL_SAMPLE" if min(observed["trades"],base[2]["trades"])<30
@@ -173,9 +226,14 @@ def drift(venue:Literal["NSE","BSE"]):
             continue
         baseline=items[0][2]
         n=sum(x[1]["trades"] for x in items)
+        if not n:
+            continue
         delta=round(sum(x[1]["net"] for x in items)/n-baseline["expectancy"],2)
-        output.insert(0,dict(account="Pooled "+key,day=f"{len(items)} days",trades=n,delta=delta,
-                             baseline=key,status="SMALL_SAMPLE" if min(n,baseline["trades"])<30
+        enough=min(n,baseline["trades"])>=30 and min(len(items),items[0][3])>=5
+        eligible=enough and delta>=0 and baseline["expectancy"]>0
+        output.insert(0,dict(eligibility="PAPER_ELIGIBLE" if eligible else "DEMOTED" if enough else "RESEARCH_ONLY",
+                             accounts=sorted(x[4] for x in items),account="Pooled "+key,day=f"{len(items)} days",trades=n,delta=delta,
+                             baseline=key,status="SMALL_SAMPLE" if not enough
                              else "DETERIORATION" if delta<0 else "STABLE_OR_HIGHER"))
     for item in output:
         if item["status"]=="DETERIORATION":

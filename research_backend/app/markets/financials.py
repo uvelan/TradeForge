@@ -80,7 +80,7 @@ def fact(req,annuals,sector,recorded):
     return intelligence.Fact(venue=req.venue,symbol=req.symbol,kind="FINANCIAL",sector=sector,
         title="Annual INR statements through "+last[-1]["period"]+" · observation date",
         source=BASE+"key-metrics?symbol="+quote(req.symbol+".NS",safe=""),
-        published=recorded,period=last[-1]["period"],currency="INR",reliability="AGGREGATOR",values=fields)
+        published=recorded,frequency="ANNUAL",period=last[-1]["period"],currency="INR",reliability="AGGREGATOR",values=fields)
 
 
 async def request(client,endpoint,symbol,key):

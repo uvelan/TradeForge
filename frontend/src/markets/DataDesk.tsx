@@ -1,14 +1,15 @@
+import { JournalLink } from './JournalLink';
 import { Routine } from './Routine';
 import { useState } from 'react';
 import { api } from '../api';
 import { root, useAction } from './model';
 import type { Scope } from './model';
 
-type Progress={periods:Record<string,{practice:{topic:string;count:number;exercise:string}[];
-  cases:{id:string;symbol:string;day:string;lesson:string;journal:string}[];
+type Progress={topics:string[];periods:Record<string,{competency:Record<string,{attempts:number;correct:number}>;practice:{topic:string;count:number;exercise:string}[];
+  cases:{answer?:string;correct?:number;note:string;side:string;status:string;net:number|null;scale:number;currency:string;reason?:string;id:string;symbol:string;day:string;lesson:string;journal:string}[];
   outcomes:Record<string,{samples:number;mean_net:number;losses:number}>}>};
 type Ranking={session:string;benchmark:string;index_intraday_pct:number|null;index_range_pct:number|null;
-  sectors:Record<string,{mean_change:number;advances:number;n:number}>;
+  sectors:Record<string,{mean_change:number;relative_pp:number;five_day_mean:number|null;five_day_sample:number;advances:number;n:number}>;
   macro:{source:string;title:string;published:string}[];warning:string;regime:{advances:number;declines:number;median_move:number};
   rows:{symbol:string;sector:string;status:string;reason?:string;live_relative?:number;invalidation?:number;estimated_unit_cost?:number;observed?:number;change:number;volume_ratio:number|null;news:number;baseline:number}[]};
 type Evidence={id?:string;rows?:{status:string}[];unavailable?:Record<string,string>;complete?:boolean};
@@ -19,6 +20,7 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
   const [start,from]=useState(''),[isin,identify]=useState('');
   const [job,setJob]=useState(()=>localStorage.getItem('tf.archive.job')??'');
   const [issuers,setIssuers]=useState(''),[members,limitMembers]=useState(false);
+  const [registry,setRegistry]=useState(''),[annual,setAnnual]=useState(false);
   const [recover,permit]=useState(false);
   const [minutes,setMinutes]=useState(60);
   const [first,setFirst]=useState(0),[last,setLast]=useState(23);
@@ -68,13 +70,23 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
         </div>
         <details><summary>Resumable downloads and issuer watchlists</summary>
           <p>Runs locally while the server is open. Cancellation stops new pages. Existing receipts stay available.</p>
-          {cash&&<><label>Issuer list, one SYMBOL,ISIN per line<textarea value={issuers} onChange={e=>setIssuers(e.target.value.toUpperCase())}/></label>
+          {cash&&<><label>Dated listing evidence · JSON<input type="file" accept=".json" onChange={e=>{
+            const file=e.target.files?.[0];if(!file)return;
+            run(async()=>{if(file.size>8000000)throw Error('Use a register up to 8 MB.');
+              const pin=await api.post<{id:string}>(root+'/archive/register',JSON.parse(await file.text()));
+              setRegistry(pin.id);title('Listing register');result(pin);});
+          }}/></label>
+          <label>Register digest<input value={registry} onChange={e=>setRegistry(e.target.value.trim())}/></label>
+          <p>Use listings with venue, symbol, isin, HTTPS source, start and optional exclusive end. Split renames and delistings at their effective dates.
+            For all dated NIFTY 500 issuers, supply a complete register, enable membership and leave the issuer list blank.</p>
+          {venue==='NSE'&&<label><input type="checkbox" checked={annual} onChange={e=>setAnnual(e.target.checked)}/>Include annual statements with issuer refresh</label>}
+          <label>Issuer list, one SYMBOL,ISIN per line<textarea value={issuers} onChange={e=>setIssuers(e.target.value.toUpperCase())}/></label>
           {venue==='NSE'&&<label><input type="checkbox" checked={members} onChange={e=>limitMembers(e.target.checked)}/>Check reconstructed NIFTY 500 membership on the last day</label>}</>}
           <div className="md-inline">
             {(cash?['INDIA','ISSUERS']:['FX']).map(kind=><button key={kind} disabled={!day||(kind!=='ISSUERS'&&!start)} onClick={()=>run(async()=>{
-              const assets=!cash?[]:issuers.trim()?issuers.trim().split(/\r?\n/).map(s=>{const [symbol,isin]=s.split(',');return {venue,symbol,isin};}):[{venue,symbol,isin}];
+              const assets=!cash||(venue==='NSE'&&kind==='ISSUERS'&&members&&registry&&!issuers.trim())?[]:issuers.trim()?issuers.trim().split(/\r?\n/).map(s=>{const [symbol,isin]=s.split(',');return {venue,symbol,isin};}):[{venue,symbol,isin}];
               const data=await api.post<Evidence & {job:string}>(root+'/archive/queue',{kind,start:kind==='ISSUERS'?day:start,end:day,assets,
-                membership:members,annual:false,recover,fx:cash?null:{symbol,start,end:day,first_hour:first,last_hour:last}});
+                registry_id:cash&&registry?registry:null,membership:venue==='NSE'&&members,annual:venue==='NSE'&&annual,recover,fx:cash?null:{symbol,start,end:day,first_hour:first,last_hour:last}});
               setJob(data.job);localStorage.setItem('tf.archive.job',data.job);title('Download queue');result(data);
             })}>Queue {kind==='ISSUERS'?'issuer refresh':'history'}</button>)}
             <label>Job ID<input value={job} onChange={e=>setJob(e.target.value)}/></label>
@@ -120,7 +132,7 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
       <p>{ranking.benchmark} · intraday {ranking.index_intraday_pct??'—'}% · range {ranking.index_range_pct??'—'}%</p>
       <details><summary>Sector breadth and recent macro releases</summary>
         {Object.entries(ranking.sectors).sort((a,b)=>b[1].mean_change-a[1].mean_change).map(([k,v])=>
-          <p key={k}>{k} · {v.mean_change}% average · {v.advances}/{v.n} advancing</p>)}
+          <p key={k}>{k} · {v.mean_change}% average · {v.advances}/{v.n} advancing · {v.relative_pp} pp vs median · five saved sessions {v.five_day_mean??"—"}% ({v.five_day_sample} stocks)</p>)}
         {ranking.macro.map((x,i)=><p key={i}><a href={x.source} target="_blank" rel="noreferrer">{x.title}</a> · {x.published}</p>)}
       </details>
       <p>{ranking.warning}</p>
@@ -134,7 +146,17 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
         {!v.practice.length&&<p>No flagged decisions.</p>}
         {Object.entries(v.outcomes).map(([ccy,s])=><p key={ccy}>{s.samples} scenarios · {s.losses} losses · mean net {ccy} {s.mean_net}</p>)}
         {v.practice.map(x=><p key={x.topic}><strong>{x.topic} × {x.count}</strong> · {x.exercise}</p>)}
-        <details><summary>Review examples</summary>{v.cases.map(c=><p key={c.id}>{c.day} · {c.symbol} · {c.lesson} · {c.journal}</p>)}</details>
+        {Object.entries(v.competency).map(([topic,s])=><p key={topic}>{topic} · recognized a relevant flag on {s.correct} of {s.attempts} first attempts</p>)}
+        <details><summary>Review examples</summary>{v.cases.map(c=><article key={c.id}>
+          <p>{c.day} · {c.symbol} · {c.side} · {c.reason||c.status} · {c.net==null?'Unpriced':c.currency+' '+c.net/c.scale} · {c.note}</p>
+          {c.answer?<p>{c.answer} · {c.correct?'Recognized':'Review again'} · {c.lesson}</p>:<label>Which risk flag applies?
+            <select value="" disabled={busy} onChange={e=>{
+              const answer=e.target.value;
+              run(async()=>{await api.post(root+'/practice/'+c.id+'?answer='+answer,{});
+                show(await api.get<Progress>(root+'/progress?venue='+venue+'&day='+day));});
+            }}><option value="">Record first attempt</option>{review.topics.map(k=><option key={k}>{k}</option>)}</select>
+          </label>}<JournalLink id={c.journal}/>
+        </article>)}</details>
       </article>)}</>}
   </section>;
 }

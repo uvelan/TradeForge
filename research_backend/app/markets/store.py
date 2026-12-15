@@ -114,6 +114,10 @@ CREATE TABLE IF NOT EXISTS market_study(
  payload TEXT NOT NULL, journal TEXT NOT NULL REFERENCES journal_entries(id), created TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS market_source_studies ON market_study(source);
+CREATE TABLE IF NOT EXISTS study_attempt(
+ study TEXT PRIMARY KEY REFERENCES market_study(id), topic TEXT NOT NULL, answer TEXT NOT NULL,
+ correct INTEGER NOT NULL CHECK(correct IN (0,1)), created INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS market_ticket(
  id TEXT PRIMARY KEY, venue TEXT NOT NULL, binding TEXT NOT NULL,
  payload TEXT NOT NULL, created INTEGER NOT NULL, expires INTEGER NOT NULL
@@ -135,7 +139,7 @@ def install(conn):
     with conn:
         conn.execute("BEGIN IMMEDIATE")
         disputes.migrate(conn)
-    for table in ("paper_journal","drift_ack","paper_batch","cash_conflict","cash_resolution","paper_evaluation","paper_audit","cash_rule","desk_report", "desk_fact", "desk_transport", "desk_book", "market_quote", "market_hours", "market_study", "market_ticket", "market_ticket_event"):
+    for table in ("study_attempt","paper_journal","drift_ack","paper_batch","cash_conflict","cash_resolution","paper_evaluation","paper_audit","cash_rule","desk_report", "desk_fact", "desk_transport", "desk_book", "market_quote", "market_hours", "market_study", "market_ticket", "market_ticket_event"):
         for operation in ("UPDATE", "DELETE"):
             conn.execute(f"""CREATE TRIGGER IF NOT EXISTS protect_{table}_{operation.lower()}
                 BEFORE {operation} ON {table} BEGIN

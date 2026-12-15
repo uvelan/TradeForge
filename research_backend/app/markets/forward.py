@@ -34,7 +34,7 @@ def create(req):
         end_ms = int(end.timestamp()*1000)
         check(at < end_ms - (req.rules.window+3)*60000,"Insufficient market time")
         check(all(f.comparison in json.loads(session["symbols"]) for f in req.rules.gates()
-                  if f.pattern=="SMT"),"SMT requires a peer in this same recording",409)
+                  if f.pattern in ("SMT","PSP")),"SMT requires a peer in this same recording",409)
         check(req.rules.sector_limit_bps==10000 or set(json.loads(session["symbols"]))<=req.rules.sectors.keys(),
               "Provide sectors for the whole recording",409)
         pf.tariff(req.rules,session["venue"],at)
@@ -47,7 +47,8 @@ def create(req):
         key = uuid4().hex
         state = dict(venue=session["venue"], book=pf.new(req.rules), lanes={}, ignored=0,
                      segments=calendar.segments(session["venue"],start.date()),
-                     opening=int(start.timestamp()*1000), version=3, start=max((at//60000+1)*60000,int(start.timestamp()*1000)), end=end_ms)
+                     matching_version=pf.saved_version(session["venue"],req.rules),
+                     opening=int(start.timestamp()*1000), version=4, start=max((at//60000+1)*60000,int(start.timestamp()*1000)), end=end_ms)
         conn.execute("INSERT INTO desk_forward VALUES(?,?,?,?,?,?,?,?)",
                      (key,req.session,settings,canonical(state),session["observations"],at,"RUNNING",at))
     return {"id": key}
@@ -152,6 +153,8 @@ def apply(state, r, q, at, session):
         lane.clear()
         lane["bars"]=[]
     lane.update(last_observed=ms,last_received=q["received"],segment=segment)
+    if state.get("version",0)>=4:
+        lane["mark"]=[ms,q["bid"],q["ask"]]
     if ms < state["start"]:
         lane["volume"] = q["volume"]
         return "WARMUP"
@@ -204,6 +207,8 @@ def apply(state, r, q, at, session):
     before = lane.get("bar")
     closed = tape.aggregate(lane,q,venue)
     if lane.pop("gap",False) or (before and ms//60000 > before[0]//60000+1):
+        if state.get("version",0)>=4:
+            state["interrupted"]=True
         lane["bars"] = []
         lane.pop("pending",None)
         lane["incomplete"] = True
@@ -220,7 +225,7 @@ def apply(state, r, q, at, session):
 
 def evaluate(state,r,at):
     # Either side may finish first. Never read beyond the common completed bar.
-    comparisons={g.comparison for g in r.gates() if g.pattern=="SMT"}
+    comparisons={g.comparison for g in r.gates() if g.pattern in ("SMT","PSP")}
     lanes=state["lanes"]
     for name,lane in lanes.items():
         bars=lane["bars"]
@@ -231,11 +236,19 @@ def evaluate(state,r,at):
             continue
         if at>=last+120000 or any(peer==name or not lanes.get(peer,{}).get("bars")
                 or lanes[peer].get("gap") or lanes[peer]["bars"][-1][0]!=last for peer in comparisons):
+            if state.get("version",0)>=4:
+                lane["trace"]=dict(reason="STALE_OR_PEER_MISALIGNED",cutoff=last+60000)
             lane["result"]="INSUFFICIENT_DATA"
             continue
         peers={peer:lanes[peer]["bars"] for peer in comparisons}
-        direction=pf.signal(r,bars,None,peers,name,state.get("opening",state["end"]-375*60000),lane.get("segment"))
+        trace=dict(cutoff=last+60000) if state.get("version",0)>=4 else None
+        direction=pf.signal(r,bars,None,peers,name,state.get("opening",state["end"]-375*60000),lane.get("segment"),
+                            trace=trace,legacy=trace is None)
         lane.update(evaluated=last,result="SIGNAL" if direction else "NO_SIGNAL")
+        if trace is not None:
+            lane["trace"]=trace
+            if trace["reason"] in ("WARMUP","GAP","GATE_DATA_MISSING","OPENING_MISSING"):
+                lane["result"]="INSUFFICIENT_DATA"
         if direction:
             lane["pending"]=dict(side=direction,after=at,until=last+120000,peers=sorted(comparisons))
 
@@ -323,7 +336,7 @@ def replay(key,session,through):
             if cursor==part["last_seq"]:
                 check(digest(state)==part["result"],"Replayed ledger differs",409)
         check(cursor==through,"Incomplete paper prefix",409)
-        return dict(account=key,session=session,through=cursor,book=state["book"],decisions={
+        return dict(account=key,session=session,through=cursor,book=state["book"],traces={s:l.get("trace") for s,l in state["lanes"].items()},decisions={
             symbol:lane.get("result","WARMUP") for symbol,lane in state["lanes"].items()})
 
 
@@ -343,6 +356,20 @@ def halt(key):
     return {"id":key}
 
 
+def marks(state,at):
+    rows=[]
+    for symbol,pos in state["book"]["positions"].items():
+        lane=state["lanes"].get(symbol,{})
+        mark=lane.get("mark")
+        price=None
+        if mark and not lane.get("gap") and 0<=at-mark[0]<5000:
+            price=mark[1 if pos["side"]==1 else 2]
+        rows.append(dict(symbol=symbol,observed=mark[0] if mark else None,price=price,
+                         exposure=pos["quantity"]*price if price else None,
+                         gross_unrealized=pos["quantity"]*pos["side"]*(price-pos["entry"]) if price else None))
+    return rows
+
+
 def accounts():
     result = []
     for row in db.rows("SELECT * FROM desk_forward ORDER BY status IN ('RUNNING','EXITING') DESC, created DESC LIMIT 30"):
@@ -359,6 +386,7 @@ def accounts():
         row["session"]=state.get("exit_session",row["session"])
         result.append(dict(row, venue=state.get("venue"), summary=pf.metrics(book),ignored=state.get("ignored",0),
                            pending=[s for s,l in state["lanes"].items() if l.get("pending")],
+                           matching_version=state.get("matching_version"),marks=marks(state,providers.now()),traces={s:l.get("trace") for s,l in state["lanes"].items()},
                            decisions={s:l.get("result","WARMUP") for s,l in state["lanes"].items()},
                            fills=book["fills"], positions=book["positions"], rules=json.loads(row.pop("config"))))
     return result

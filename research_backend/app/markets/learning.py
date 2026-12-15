@@ -122,7 +122,38 @@ def verify_sequence(claim,day):
         differences.append("timeframe or cutoff")
     if claim.get("indicators")!=day.get("indicators",{}):
         differences.append("indicator settings")
+    if day.get("computed") is not None:
+        import math
+        readings=claim.get("readings",{})
+        if not isinstance(readings,dict) or set(readings)!=set(day["indicators"]):
+            differences.append("visible indicator names")
+        else:
+            for name,value in readings.items():
+                expected=day["computed"].get(name)
+                tolerance=.050001 if name=="RSI" else .500001/day["scale"]
+                if (type(value) not in (int,float) or expected is None or not math.isfinite(value)
+                        or abs(value-expected)>tolerance):
+                    differences.append(name+" reading")
     return dict(status="MISMATCH" if differences else "MATCHED_SEQUENCE",differences=differences)
+
+
+@router.post("/practice/{key}")
+def grade(key:str,answer:str):
+    check(answer in DRILLS,"Choose a practice topic")
+    row=db.one("SELECT payload,source FROM market_study WHERE id=?",(key,))
+    check(row,"Unknown scenario",404)
+    data=json.loads(row["payload"])
+    check(digest(data)==key,"Changed paper evidence",409)
+    topics=classify(data["result"],history.read(row["source"])["bars"])
+    check(topics,"No flagged scenario",409)
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        check(not conn.execute("SELECT 1 FROM cash_revision WHERE id=? AND blocked=1",(row["source"],)).fetchone(),
+              "Quarantined scenario",409)
+        conn.execute("INSERT OR IGNORE INTO study_attempt VALUES(?,?,?,?,?)",
+                     (key,topics[0],answer,int(answer in topics),providers.now()))
+        result=conn.execute("SELECT * FROM study_attempt WHERE study=?",(key,)).fetchone()
+    return dict(result,exercise=DRILLS[result["topic"]])
 
 
 def progress(venue,day):
@@ -131,7 +162,8 @@ def progress(venue,day):
     except ValueError:
         check(False,"Invalid review day")
     start=end-timedelta(days=6)
-    records=db.rows("""SELECT s.id,s.source,s.payload,s.journal,h.day,h.symbol FROM market_study s
+    records=db.rows("""SELECT s.id,s.source,s.payload,s.journal,h.day,h.symbol,a.answer,a.correct FROM market_study s
+        LEFT JOIN study_attempt a ON a.study=s.id
         JOIN market_hours h ON h.id=s.source WHERE h.venue=? AND h.day BETWEEN ? AND ?
         AND NOT EXISTS (SELECT 1 FROM cash_revision r WHERE r.id=s.source AND blocked=1)
         ORDER BY h.day DESC,s.rowid DESC LIMIT 1001""",(venue,start.isoformat(),end.isoformat()))
@@ -139,6 +171,7 @@ def progress(venue,day):
     periods={}
     for name,since in (("daily",end),("weekly",start)):
         counts=Counter()
+        competency=defaultdict(lambda:dict(attempts=0,correct=0))
         by_currency=defaultdict(list)
         cases=[]
         for row in records:
@@ -149,19 +182,23 @@ def progress(venue,day):
             r=data["result"]
             labels=classify(r,history.read(row["source"])["bars"])
             counts.update(labels)
+            if labels and row["answer"]:
+                score=competency[labels[0]]
+                score["attempts"]+=1
+                score["correct"]+=row["correct"]
             if r["net"] is not None:
                 by_currency[r["currency"]].append(r["net"]/r["scale"])
             if labels and len(cases)<20:
-                cases.append(dict(id=row["id"],journal=row["journal"],symbol=row["symbol"],day=row["day"],
+                cases.append(dict(answer=row["answer"],correct=row["correct"],id=row["id"],journal=row["journal"],symbol=row["symbol"],day=row["day"],
                                   flags=labels,lesson=DRILLS[labels[0]],status=r["status"],
                                   net=r["net"],scale=r["scale"],currency=r["currency"],
                                   side=data["request"]["side"],reason=r.get("reason"),
                                   note=data["request"]["note"][:240]))
-        periods[name]=dict(start=since.isoformat(),end=end.isoformat(),flags=dict(counts),cases=cases,
+        periods[name]=dict(start=since.isoformat(),end=end.isoformat(),flags=dict(counts),cases=cases,competency=dict(competency),
             practice=[dict(topic=k,count=n,exercise=DRILLS[k]) for k,n in counts.most_common(3)],
             outcomes={k:dict(samples=len(v),losses=sum(x<0 for x in v),mean_net=round(sum(v)/len(v),5))
                       for k,v in by_currency.items()})
-    return dict(venue=venue,periods=periods,scope="Overlapping paper studies, not portfolio returns")
+    return dict(venue=venue,topics=sorted(DRILLS),periods=periods,scope="Overlapping paper studies, not portfolio returns")
 
 
 @router.get("/progress")
@@ -201,7 +238,10 @@ def premarket(venue:Venue):
             five_session_change=intel.ratio(last[1]-series[-1][1],series[-1][1],100) if len(series)==6 else None))
     intel.enrich(rows,venue,stamp)
     sectors=defaultdict(list)
+    five=defaultdict(list)
     for row in rows:
+        if row["five_session_change"] is not None:
+            five[row["sector"]].append(row["five_session_change"])
         sectors[row["sector"]].append(row["change"])
         row["status"]="WATCH" if current and not current.closed and row["volume_ratio"] and row["volume_ratio"]>=1.5 and row["news"] and (
             expected and expected.isoformat()==latest) else "NO TRADE"
@@ -212,18 +252,22 @@ def premarket(venue:Venue):
     rows.sort(key=lambda r:(r["status"]=="NO TRADE",-(r["volume_ratio"] or 0),-abs(r["change"]),r["symbol"]))
     benchmark="NIFTY50" if venue=="NSE" else "SENSEX"
     index=db.one("""SELECT id FROM market_hours WHERE symbol=? AND venue=? AND day=?
-              AND basis='INDEX' AND missing=0 ORDER BY rowid DESC LIMIT 1""",(benchmark,venue,latest))
+              AND basis='INDEX' AND missing=0 AND json_extract(payload,'$.through')=json_extract(payload,'$.end')
+              ORDER BY rowid DESC LIMIT 1""",(benchmark,venue,latest))
     index_move=None
     volatility=None
     if index:
         bars=history.read(index["id"])["bars"]
         index_move=intel.ratio(bars[-1][4]-bars[0][1],bars[0][1],100)
         volatility=intel.ratio(max(b[2] for b in bars)-min(b[3] for b in bars),bars[0][1],100)
+    market=median(r["change"] for r in rows) if rows else None
     context=[dict(title=x["title"],source=x["source"],published=x["published"],values=x["values"])
              for x in intel.facts(venue,stamp,symbol="*") if stamp-x["known"]<=7*86400000][:12]
     return dict(asof=stamp,session=latest,rows=rows,benchmark=benchmark,index_intraday_pct=index_move,
         index_range_pct=volatility,macro=context,universe="Saved complete cash sessions",
-        sectors={k:dict(n=len(v),mean_change=round(sum(v)/len(v),3),advances=sum(x>0 for x in v)) for k,v in sectors.items()},
+        sectors={k:dict(n=len(v),relative_pp=round(sum(v)/len(v)-market,3),
+                        five_day_mean=round(sum(five[k])/len(five[k]),3) if five[k] else None,
+                        five_day_sample=len(five[k]),mean_change=round(sum(v)/len(v),3),advances=sum(x>0 for x in v)) for k,v in sectors.items()},
         regime=dict(advances=sum(r["change"]>0 for r in rows),declines=sum(r["change"]<0 for r in rows),
                     median_move=median(r["change"] for r in rows) if rows else None),
         warning="Prior volume and recent headlines only. Require current structure and volume confirmation.")

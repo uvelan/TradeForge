@@ -8,7 +8,7 @@ from .contracts import IST
 from pydantic import Field, model_validator
 
 from . import history, tape
-from .contracts import Input, check, digest
+from .contracts import Input, canonical, check, digest
 
 
 class Condition(Input):
@@ -101,10 +101,23 @@ class Rules(Input):
     filters: list[Condition] = Field(default_factory=list,max_length=12)
 
 
+def saved_version(venue,rules):
+    from .. import db
+    import json
+    # Match by full canonical settings. Edits never inherit a saved identity.
+    row=db.one("""SELECT id,payload FROM cash_rule WHERE venue=? AND json_extract(payload,'$.rules')=?
+                  ORDER BY rowid DESC LIMIT 1""",(venue,canonical(rules.model_dump())))
+    if row:
+        check(digest(json.loads(row["payload"]))==row["id"],"Changed strategy receipt",409)
+        return row["id"]
+    return None
+
+
 class Run(Input):
     ids: list[str] = Field(min_length=1, max_length=500)
     rules: Rules
     holdout: str = ""
+    registry_id: str | None = Field(default=None,pattern="^[a-f0-9]{64}$")
     membership: str | None = Field(default=None,pattern="^[a-f0-9]{64}$")
 
     @model_validator(mode="after")
@@ -152,22 +165,26 @@ def new(rules):
                 drawdown=0, positions={}, fills=[], closed=[], blocked=[], halted=False, used=[])
 
 
-def signal(r, bars, count=None, peers=None, symbol=None, opening=None, segment=None):
+def signal(r, bars, count=None, peers=None, symbol=None, opening=None, segment=None,*,trace=None,legacy=False):
+    def finish(reason,direction=0):
+        if trace is not None:
+            trace.update(reason=reason,side=direction)
+        return direction
     n = len(bars) if count is None else count
     if n <= r.window:
-        return 0
+        return finish("WARMUP")
     last = bars[n-1]
     preceding = bars[n-r.window-1:n-1]
     if any(b[0] != last[0] - (r.window-i)*60000 for i,b in enumerate(preceding)):
-        return 0
+        return finish("GAP")
     vol = sum(b[5] for b in preceding)
     if not vol or last[5]*100*r.window < vol*r.volume_pct:
-        return 0
+        return finish("VOLUME")
     close = last[4]
     vwap = sum((b[2]+b[3]+b[4])*b[5] for b in preceding)
     direction = (close*3*vol > vwap) - (close*3*vol < vwap)
     if direction == 0 or r.side != "BOTH" and direction != (1 if r.side == "BUY" else -1):
-        return 0
+        return finish("SIDE_OR_VWAP")
     if r.filters:
         import operator
         base = preceding[0][4]
@@ -184,11 +201,11 @@ def signal(r, bars, count=None, peers=None, symbol=None, opening=None, segment=N
         for rule in r.filters:
             a,b = features[rule.field]
             if b<=0 or not ops[rule.op](a,b*rule.threshold):
-                return 0
+                return finish("FILTER")
     if r.signal == "RANGE":
         reference = bars[:r.window]
         if opening is not None and any(b[0]!=opening+i*60000 for i,b in enumerate(reference)):
-            return 0
+            return finish("OPENING_MISSING")
         hit = close > max(b[2] for b in reference) if direction > 0 else close < min(b[3] for b in reference)
     elif r.signal == "VWAP":
         hit = direction * (preceding[-1][4]*3*vol - vwap) <= 0
@@ -196,15 +213,26 @@ def signal(r, bars, count=None, peers=None, symbol=None, opening=None, segment=N
         fast = sum(b[4] for b in preceding[-5:]) * r.window
         slow = sum(b[4] for b in preceding) * 5
         hit = direction * (fast-slow) > 0 and direction*(close-preceding[-1][4]) > 0
+    if not hit:
+        return finish("BASE_SIGNAL")
+    checks=[]
     def test(rule):
-        return matches(rule,direction,bars,n,peers,symbol,segment or opening)
-    if not hit or not all(map(test,r.structure)):
-        return 0
-    if r.expression and not r.expression.evaluate(test):
-        return 0
-    if r.invalidation and r.invalidation.evaluate(test):
-        return 0
-    return direction
+        value=matches(rule,direction,bars,n,peers,symbol,segment or opening,
+                      missing=False if legacy else None)
+        checks.append(value)
+        return value
+    required=all([test(rule) for rule in r.structure])
+    expression=not r.expression or r.expression.evaluate(test)
+    invalidated=r.invalidation and r.invalidation.evaluate(test)
+    if trace is not None:
+        trace["gates"]=checks
+    if None in checks:
+        return finish("GATE_DATA_MISSING")
+    if not required or not expression:
+        return finish("STRUCTURE")
+    if invalidated:
+        return finish("INVALIDATED")
+    return finish("SIGNAL",direction)
 
 
 def daily_floor(book, rules):
@@ -346,6 +374,12 @@ def load_sessions(run):
     check(not run.rules.depth and not run.rules.latency_ms,"Latency and displayed size require forward observations",409)
     providers = {}
     membership=None
+    listings={}
+    if run.registry_id:
+        register=tape.saved(run.registry_id)
+        check("listings" in register,"Choose listing evidence",409)
+        for row in register["listings"]:
+            listings.setdefault((row["venue"],row["symbol"]),[]).append(row)
     if run.membership:
         membership=tape.saved(run.membership)
         check("intervals" in membership,"Select a membership receipt",409)
@@ -353,12 +387,17 @@ def load_sessions(run):
         day = history.read(key)
         check(run.rules.sector_limit_bps==10000 or day["symbol"] in run.rules.sectors,
               "Missing sector classification",409)
-        if any(g.pattern=="SMT" for g in run.rules.gates()):
+        if any(g.pattern in ("SMT","PSP") for g in run.rules.gates()):
             check(providers.setdefault(day["day"],day["provider"])==day["provider"],
                   "SMT requires the same provider on both instruments",409)
         check(day["venue"] in ("NSE","BSE") and day["basis"]=="TRADE", "Use cash-equity M1 trade history")
         check(not venue or venue == day["venue"], "Run exchanges separately")
         venue = day["venue"]
+        if run.registry_id:
+            listing=next((r for r in listings.get((venue,day["symbol"]),[]) if r["start"]<=day["day"]
+                         and (not r["end"] or day["day"]<r["end"])),None)
+            check(listing and day["provider"]=="UPSTOX" and day["source"]==venue+"_EQ|"+listing["isin"],
+                  "Session has no matching dated ISIN evidence",409)
         if membership:
             check(venue=="NSE" and any(a<=day["day"] and (not b or day["day"]<b)
                   for a,b,_ in membership["intervals"].get(day["symbol"],[])),
@@ -397,16 +436,17 @@ def replay_signal(source,version,index,comparisons):
         check(all(peer.get(k)==data.get(k) for k in ("day","venue","provider","basis","start","segments"))
               and peer["symbol"] not in peers and peer["symbol"]!=data["symbol"],"Incompatible peer evidence",409)
         peers[peer["symbol"]]=[b for b in peer["bars"] if b[0]<cutoff]
-    names={g.comparison for g in rules.gates() if g.pattern=="SMT"}
+    names={g.comparison for g in rules.gates() if g.pattern in ("SMT","PSP")}
     check(names==set(peers),"Include exactly the configured peers",409)
     aligned=all([b[0] for b in p]==[b[0] for b in bars] for p in peers.values())
     segment=next((a for a,b in data.get("segments",[]) if a<cutoff<=b),data["start"])
-    direction=signal(rules,bars,None,peers,data["symbol"],data["start"],segment) if aligned else 0
+    trace=dict(reason="PEER_MISALIGNED")
+    direction=signal(rules,bars,None,peers,data["symbol"],data["start"],segment,trace=trace) if aligned else 0
     status="BUY" if direction==1 else "SELL" if direction==-1 else "NO_SIGNAL"
-    if not aligned or len(bars)<=rules.window or (rules.signal=="RANGE" and bars[0][0]!=data["start"]):
+    if trace["reason"] in ("GAP","GATE_DATA_MISSING") or not aligned or len(bars)<=rules.window or (rules.signal=="RANGE" and bars[0][0]!=data["start"]):
         status="INSUFFICIENT_DATA"
     return dict(source=source,version=version,index=index,cutoff=cutoff,peers=comparisons,
-                status=status,clock="HISTORICAL_CLOSE",strict_receipts=False,routing=False)
+                status=status,trace=trace,clock="HISTORICAL_CLOSE",strict_receipts=False,routing=False)
 
 
 def simulate(run,venue,sessions):
@@ -419,13 +459,15 @@ def simulate(run,venue,sessions):
         book.update(day_net=0, used=[], halted=False)
         symbols = sorted(group)
         tariff(r,venue,group[symbols[0]][0][0])
-        check(all(x.comparison in group and len(group)>1 for x in r.gates() if x.pattern=="SMT"),
+        check(all(x.comparison in group and len(group)>1 for x in r.gates() if x.pattern in ("SMT","PSP")),
               "Missing same-day SMT comparison",409)
         first = group[symbols[0]]
         check(all(len(g)==len(first) and g[0][0]==first[0][0] for g in group.values()), "Different session boundaries")
         check(all([b[0] for b in series]==[b[0] for b in first] for series in group.values()),
               "Different exchange breaks",409)
         segment=first[0][0]
+        decisions={s:[] for s in symbols}
+        offset=len(book["closed"])
         for i in range(len(first)):
             resumed=i>0 and first[i][0]!=first[i-1][0]+60000
             if resumed:
@@ -436,19 +478,26 @@ def simulate(run,venue,sessions):
                 for s in symbols:
                     if s not in book["used"]:
                         bar = group[s][i]
-                        enter(book,r,venue,s,signal(r,group[s],i,group,s,first[0][0],segment),bar[1],bar[0])
+                        trace={}
+                        side=signal(r,group[s],i,group,s,first[0][0],segment,trace=trace)
+                        decisions[s].append([i,trace["reason"],side,trace.get("gates")])
+                        enter(book,r,venue,s,side,bar[1],bar[0])
             for s in symbols:
                 manage(book,r,venue,s,group[s][i],i==len(first)-1,halt)
         check(not book["positions"], "Unresolved session risk",409)
         rows.append(dict(day=day, period=period, net=book["day_net"], balance=book["cash"],
-                         halted=book["halted"], symbols=symbols))
-    return dict(version=3, venue=venue, request=run.model_dump(),
+                         halted=book["halted"], symbols=symbols,decisions=decisions,
+                         by_symbol={s:sum(c["net"] for c in book["closed"][offset:] if c["symbol"]==s)
+                                    for s in symbols}))
+    return dict(version=4, venue=venue, request=run.model_dump(),
         universe="Reconstructed membership subset" if run.membership else "Selected instruments, survivorship unknown",
         periods={key:dict(summary=metrics(value), **value) for key,value in books.items()}, days=rows)
 
 
 def backtest(run):
-    return tape.report("PORTFOLIO",simulate(run,*load_sessions(run)))
+    result=simulate(run,*load_sessions(run))
+    result["matching_version"]=saved_version(result["venue"],run.rules)
+    return tape.report("PORTFOLIO",result)
 
 
 def select_strategy(run):
@@ -468,4 +517,4 @@ def select_strategy(run):
     best=max(eligible,key=lambda row:row["score"])
     selected=run.rules.model_copy(update=dict(signal=best["signal"],window=best["window"]))
     result=simulate(run.model_copy(update={"rules":selected}),venue,sessions)
-    return tape.report("PORTFOLIO",dict(result,selection=scores))
+    return tape.report("PORTFOLIO",dict(result,selection=scores,matching_version=saved_version(venue,selected)))

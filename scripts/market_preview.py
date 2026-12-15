@@ -120,7 +120,9 @@ def application(mode):
             return JSONResponse({"detail":"Preview is local only"},403)
         if path.startswith("/research/"):
             operation = path.removeprefix("/research/api/markets/")
-            if request.method == "POST" and operation not in allowed:
+            if request.method == "POST" and operation not in allowed and not (
+                    operation.startswith("practice/") and len(operation)==73 and
+                    all(c in "0123456789abcdef" for c in operation[9:])):
                 return JSONResponse({"detail":"Unavailable in the offline preview"},403)
             if request.method not in ("POST","GET","HEAD"):
                 return JSONResponse({"detail":"Unsupported preview method"},405)

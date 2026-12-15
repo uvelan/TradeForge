@@ -152,7 +152,9 @@ def life_history(raw):
 
 
 def series(raw, kind):
-    if kind == "archive":
+    if kind in ("DEXINUS","DCOILWTICO"):
+        rows=({"Date":r["observation_date"],"Price":r[kind]} for r in csv_rows(raw))
+    elif kind == "archive":
         rows = (dict(Date=b["date"], Open=b["open"], High=b["high"], Low=b["low"],
                      Close=b["close"], Volume=None) for b in raw)
     elif kind == "life":
@@ -171,8 +173,8 @@ def series(raw, kind):
             day = date.fromisoformat(label + "-01" if kind == "usd" else label)
             if day > today or day.year < 1800:
                 raise ValueError
-            if kind in ("usd", "inr"):
-                values = [float(r["Price" if kind == "usd" else "Gold_24K_10g"])]
+            if kind in ("usd", "inr","DEXINUS","DCOILWTICO"):
+                values = [float(r["Price" if kind != "inr" else "Gold_24K_10g"])]
             else:
                 op, hi, lo, close = [float(r[f]) for f in ("Open", "High", "Low", "Close")]
                 if not lo <= min(op, close) <= max(op, close) <= hi:
@@ -180,7 +182,7 @@ def series(raw, kind):
                 values = [close, op, hi, lo]
             if not all(math.isfinite(v) and 0 < v < 1e10 for v in values):
                 raise ValueError
-            if kind not in ("usd", "inr"):
+            if kind not in ("usd", "inr","DEXINUS","DCOILWTICO"):
                 volume = r["Volume"]
                 if volume in (None, "", "null", "NaN"):
                     volume = None
@@ -288,6 +290,8 @@ def event_rows(raw, key, url):
 
 
 def benchmarks():
+    for key,code,unit in (("USDINR","DEXINUS","INR / USD"),("WTI","DCOILWTICO","USD / barrel")):
+        yield key,None,"https://fred.stlouisfed.org/graph/fredgraph.csv?id="+code,"Macro",unit,code
     for symbol in ("NIFTY_BANK", "NIFTY_IT", "NIFTY_PHARMA", "NIFTY_500", "INDIA_VIX",
                    "NIFTY_50", "SENSEX", "NIFTY_100", "NIFTY_200", "NIFTY_MIDCAP_50"):
         yield symbol, INDIA, f"data/INDICES/{symbol}.parquet", "Indian indices", "points", "index"
@@ -379,7 +383,7 @@ def synchronize(profile, group="all", latest=False, symbols=()):
             key, repo, path, category, unit, kind = task
             previous = cached.get(key)
             url = f"https://raw.githubusercontent.com/{repo}/{refs[repo]}/{quote(path)}" if repo else path
-            if previous and key != "nse-rss":
+            if previous and key not in ("nse-rss","USDINR","WTI"):
                 if not latest or previous["url"] == url:
                     return None
                 if path in tree and tree[path] == json.loads(previous["meta"]).get("blob"):
@@ -399,6 +403,8 @@ def synchronize(profile, group="all", latest=False, symbols=()):
             meta = dict(category=category, unit=unit, frequency="Monthly" if kind == "usd" else "Daily")
             if kind == "archive":
                 meta["note"] = "NSE community archive · unadjusted OHLC · volume unavailable"
+            if kind in ("DEXINUS","DCOILWTICO"):
+                meta["note"]="FRED observation dates only. Revised series, release time unknown. Context only."
             if kind == "life":
                 meta["note"] = "NSE EQ · INE726G01019 · current symbol only"
             if kind == "stock":
@@ -501,7 +507,7 @@ def synchronize(profile, group="all", latest=False, symbols=()):
         summary = stats(db)
         for row in db.execute("SELECT key,rows,json_extract(meta,'$.first'),json_extract(meta,'$.last') "
                               "FROM sources WHERE key IN ('NSE/ICICILIFE','NSE/BIRET','NSE/BAGMANE','NSE/EMBASSY',"
-                              "'NSE/HEGAM','Gold 24K','Gold USD','DJIA','HSI','Nikkei 225')"):
+                              "'NSE/HEGAM','Gold 24K','Gold USD','DJIA','HSI','Nikkei 225','USDINR','WTI')"):
             print("Series coverage", *row, flush=True)
         for row in db.execute("SELECT category, count(*) FROM events GROUP BY category"):
             print("Calendar coverage", *row, flush=True)

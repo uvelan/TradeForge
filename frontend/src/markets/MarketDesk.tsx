@@ -95,7 +95,8 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
     (root+'/preferences',0);
   function navigate(name:string) {localStorage.setItem('tf.desk.'+venue,name);switchTab(name);}
   const [symbols, setSymbols] = useState(() => watch(venue));
-  const [symbol, select] = useState(symbols[0]);
+  const [symbol, select] = useState(()=>symbols.find(s=>s===localStorage.getItem('tf.selection.'+venue))??symbols[0]);
+  useEffect(()=>{localStorage.setItem('tf.selection.'+venue,symbol);},[venue,symbol]);
   const [draft, setDraft] = useState(symbols.join(', '));
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [readTime, setReadTime] = useState(0);
