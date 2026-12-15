@@ -2,7 +2,7 @@ name: Windows public verification
 
 on:
   push:
-    branches: [codex/connected-markets-india]
+    branches: [codex/connected-markets-india, codex/india-paper-integrity]
   workflow_dispatch:
     inputs:
       extended:

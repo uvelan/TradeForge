@@ -1,6 +1,6 @@
 import { JournalLink } from './JournalLink';
 import { CashLab, extras } from './CashLab';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { useData } from '../useResearchData';
 import { root, stamp, useAction } from './model';
@@ -41,9 +41,12 @@ function SummaryCard({value}: {value:Period}) {
   </>;
 }
 
-export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[];capture?:Capture}) {
+export function Portfolio({scope,symbols,capture,preview=false}: {preview?:boolean;scope:Scope;symbols:string[];capture?:Capture}) {
   const {venue}=scope;
   const [params,set]=useState(defaults);
+  const [description,describe]=useState('');
+  const [suggestion,suggest]=useState<{model:string;changes:Pick<typeof defaults,'signal'|'window'|'side'|'volume_pct'|'structure'>}>();
+  const [audit,inspect]=useState<{account:string;id:string}>();
   const [registry,setRegistry]=useState("");
   const [membership,setMembership]=useState("");
   const [filters,editFilters]=useState('[]');
@@ -54,6 +57,11 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
     return {...params,filters:parsed};
   }
   const [pin,setPin]=useState<{id:string;rules:string}>();
+  const draftRevision=useRef(0);
+  useEffect(()=>{
+    draftRevision.current++;
+    suggest(undefined);
+  },[params,filters,pin,description]);
   function ruleId(){
     try{return pin&&pin.rules===JSON.stringify(configuration())?pin.id:null;}
     catch{return null;}
@@ -150,6 +158,27 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
       <p>{membership?'Checks historical membership for each selected stock and day. Unavailable instruments can bias results.':'Selection may contain survivorship bias. A current watchlist cannot establish historical membership.'}</p>
       <CashLab ruleId={ruleId()} bind={setPin} registry={registry} membership={membership||null} venue={venue} params={params} set={p=>set(p)} configuration={configuration}
         restore={v=>editFilters(JSON.stringify(v))} ids={ids}/>
+      {!preview&&<details><summary>Draft entry rules with a local model</summary>
+        <p>Describe an opening range, trend or VWAP setup. Review the proposed direction, window, volume and structure.
+          Applying replaces those five fields. Existing risk settings and extra filters stay in place.</p>
+        <textarea aria-label="Describe a paper setup" maxLength={1800} value={description} disabled={busy}
+          onChange={e=>{describe(e.target.value);suggest(undefined);}}/>
+        <button disabled={busy||description.trim().length<12||params.manual_paper} onClick={()=>run(async()=>{
+          suggest(undefined);
+          const revision=draftRevision.current;
+          const response=await api.post<NonNullable<typeof suggestion>>(root+'/cash-rules/draft',{description,rules:configuration()});
+          if(revision===draftRevision.current)suggest(response);
+        })}>Draft entry conditions</button>
+        {suggestion&&<div><p>{suggestion.model} · unverified draft</p>
+          <pre className="mx-data">{JSON.stringify(suggestion.changes,null,2)}</pre>
+          <button disabled={busy||params.manual_paper} onClick={()=>{
+            const {signal,side,window,volume_pct,structure}=suggestion.changes;
+            set({...params,signal,side,window,volume_pct,structure});setPin(undefined);view(undefined);suggest(undefined);
+          }}>Apply to editor</button>
+          <button onClick={()=>suggest(undefined)}>Discard</button>
+          <p>Choose a separate holdout, then run a backtest and walk-forward validation before saving.</p>
+        </div>}
+      </details>}
       <details><summary>Custom entry rules</summary>
         <p>All conditions must pass. Use return_bps, range_bps, volume_pct, distance_vwap_bps or efficiency_pct.
           Operators are gt, gte, lt and lte with integer thresholds. Empty brackets disable the extra filter.</p>
@@ -207,6 +236,12 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
         {['COMPLETE','HALTED','RECONCILED'].includes(a.status)&&a.summary.trades>0&&
           <button disabled={busy} onClick={()=>run(async()=>showJournal(await api.post<NonNullable<typeof journal>>(root+'/forward/'+a.id+'/journal',{})))}>
             Verify outcome and link to journal</button>}
+        {!preview&&['COMPLETE','HALTED','RECONCILED'].includes(a.status)&&
+          <button disabled={busy} onClick={()=>run(async()=>inspect(await api.post<NonNullable<typeof audit>>(root+'/forward/'+a.id+'/audit',{})))}>
+            Audit paper fills and feed quality</button>}
+        {audit?.account===a.id&&<details open><summary>Reconciled paper ledger · simulated prices</summary>
+          <a download href={'/research/api/markets/reports/'+audit.id}>Export audit</a>
+          <pre className="mx-data">{JSON.stringify(audit,null,2).slice(0,16000)}</pre></details>}
         {journal?.account===a.id&&<div><p><JournalLink id={journal.journal}/> · independent paper scenario</p>
           {journal.flags.map((f,i)=><p key={i}>{f.symbol} · {f.flag} · {f.exercise}</p>)}</div>}
         {compatible&&comparison&&a.summary.expectancy!=null&&comparison.summary.expectancy!=null&&

@@ -73,6 +73,12 @@ async function audit() {
   assert.equal(Object.keys(catalog.names).length,500);
   const series = catalog.assets.filter(a=>a.first);
   const names = series.filter(a=>a.key.startsWith('NSE/')).map(a=>a.key.slice(4));
+  if (catalog.unavailable.includes('nse-rss')) {
+    const fallback = catalog.announcement_fallback;
+    assert(fallback?.archival && fallback.entries>0 && Date.parse(fallback.latest)<=Date.now());
+    assert.match(fallback.hash,/^[0-9a-f]{64}$/);
+    assert.equal(fallback.hash,catalog.assets.find(row=>row.key==='announcements')?.hash);
+  }
   assert.equal(catalog.equities,500);
   assert.deepEqual(names.sort(),Object.keys(catalog.names).sort());
   const macroKeys=['USDINR','WTI'];
@@ -108,8 +114,16 @@ async function audit() {
   assert.equal(new Set(ids).size,receipt.sessions);
   assert.equal(hash(ids.join('')),receipt.data_digest);
   const fixed = receipt.sources.filter(row=>row.provider!=='DUKASCOPY_SAVED');
-  assert.equal(fixed.length,60);
-  assert.equal(fixed.reduce((n,row)=>n+row.bars,0),30167);
+  assert.equal(fixed.length,95);
+  const equities = fixed.filter(row=>row.provider==='PUBLIC_NSE_COMMUNITY');
+  assert.equal(equities.length,50);
+  assert.equal(new Set(equities.map(row=>row.symbol)).size,10);
+  for (const symbol of new Set(equities.map(row=>row.symbol))) {
+    assert.deepEqual(equities.filter(row=>row.symbol===symbol).map(row=>row.day).sort(),
+      [1,2,3,4,5].map(day=>'2021-02-0'+day),symbol);
+  }
+  assert(equities.every(row=>row.bars===375),'Every public NSE equity session must be complete');
+  assert.equal(fixed.reduce((n,row)=>n+row.bars,0),43292);
   const mirrors = fixed.filter(r=>r.provider==='DUKASCOPY_MIRROR');
   assert.equal(mirrors.length,6);
   assert.equal(mirrors.reduce((n,r)=>n+r.ticks,0),32296);
@@ -120,6 +134,10 @@ async function audit() {
     assert(saved.bars.every(([t,o,h,l,c,v],i)=>t>=saved.start && t<saved.through &&
       (!i || saved.bars[i-1][0]<t) && l>0 && l<=Math.min(o,c) && Math.max(o,c)<=h && v>=0),
       'Invalid historical candle');
+    if (row.provider==='PUBLIC_NSE_COMMUNITY') {
+      const open=Date.parse(row.day+'T09:15:00+05:30');
+      assert(saved.bars.every(([t],i)=>t===open+i*60000),'Missing or shifted NSE minute');
+    }
     if (row.provider==='DUKASCOPY_MIRROR') {
       const asks=saved.source.ask_close_units;
       assert.equal(asks.length,saved.bars.length);
@@ -206,7 +224,7 @@ async function browserJourney(records) {
     await layout(1366);
     done('Stock, gold and international charts, calendar and 320/1366px outer widths');
     await click('Portfolio');
-    await page.getByText(/^0 selected · 15 saved sessions/).waitFor();
+    await page.getByText(/^0 selected · 50 saved sessions/).waitFor();
     await click('Select newest per stock and day');
     await page.getByLabel('Holdout begins').fill('2021-02-04');
     const pending=page.waitForResponse(r=>r.url()===api+'/portfolio' && r.request().method()==='POST');
@@ -214,7 +232,12 @@ async function browserJourney(records) {
     const response=await pending;
     assert.equal(response.status(),200,'Public portfolio rejected');
     const result=await response.json();
-    assert.equal(result.request.ids.length,15);
+    const selected=records.filter(r=>r.provider==='PUBLIC_NSE_COMMUNITY');
+    assert.deepEqual([...result.request.ids].sort(),selected.map(r=>r.id).sort());
+    const stocks=new Set(selected.map(r=>r.symbol));
+    assert.equal(stocks.size,10);
+    assert.equal(result.request.ids.length,50);
+    for (const day of result.days) assert.deepEqual([...day.symbols].sort(),[...stocks].sort());
     assert.deepEqual(result.days.map(d=>d.period),['development','development','development','holdout','holdout']);
     for(const period of Object.values(result.periods)) {
       assert.equal(period.summary.open,0);
@@ -301,7 +324,7 @@ async function browserJourney(records) {
     await layout(1366);
     done('Cash strategy version, two walk-forward windows, premarket ranking and weekly review');
     assert.deepEqual(problems,[]);
-    done('Three-stock portfolio, holdout split and independent cash reconciliation');
+    done(`Portfolio of ${stocks.size} stocks across ${result.request.ids.length} sessions, holdout split and independent cash reconciliation`);
     return result.id;
   } finally {
     await browser.close();

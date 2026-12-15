@@ -8,7 +8,7 @@ from statistics import median, correlation
 from math import comb
 from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import Field
 
 from .. import db
@@ -169,12 +169,12 @@ def sample_key(provider,segments):
     return (provider,tuple((a%86400000,b-a) for a,b in segments))
 
 
-def holdout_key(report,dates):
+def holdout_key(conn,report,dates):
     ids=report["request"]["ids"]
-    rows=db.rows("""SELECT provider,day,json_extract(payload,'$.segments') segments,
+    rows=conn.execute("""SELECT provider,day,json_extract(payload,'$.segments') segments,
         json_extract(payload,'$.start') opening,json_extract(payload,'$.through') closing
         FROM market_hours WHERE id IN (SELECT value FROM json_each(?)) AND day>=?""",
-        (canonical(ids),dates[0]["day"]))
+        (canonical(ids),dates[0]["day"])).fetchall()
     if len(rows)!=sum(len(d["symbols"]) for d in dates):
         return None
     keys={sample_key(r["provider"],json.loads(r["segments"]) if r["segments"] else
@@ -182,11 +182,39 @@ def holdout_key(report,dates):
     return next(iter(keys)) if len(keys)==1 else None
 
 
+def complete_coverage(state, symbols):
+    lanes = state["lanes"]
+    segments = state.get("segments", [])
+    if len(segments) > 1:
+        # Eligibility accepts only in-session observations in increasing time.
+        # Each bucket is counted once, even after a position has closed.
+        expected = sum((end - start) // 60000 for start, end in segments)
+        counts = state.get("observed_minutes", {})
+        return expected > 0 and all(counts.get(symbol) == expected for symbol in symbols)
+    return all(lanes.get(s, {}).get("bars") and
+               isinstance(lanes[s]["bars"], list) and isinstance(lanes[s]["bars"][0], list) and
+               lanes[s]["bars"][0][:1] == [state["opening"]] and
+               lanes[s].get("last_observed", 0) >= state["end"] - 60000 for s in symbols)
+
+
 @router.get("/drift")
 def drift(venue:Literal["NSE","BSE"]):
+    with db.transaction() as conn:
+        conn.execute("BEGIN")
+        try:
+            return drift_snapshot(conn, venue)
+        except (ValueError, TypeError, KeyError, AttributeError, IndexError, OverflowError):
+            raise HTTPException(409, "Invalid stored drift evidence") from None
+
+
+def drift_snapshot(conn, venue):
     baselines={}
-    for item in db.rows("SELECT id FROM desk_report WHERE kind='PORTFOLIO' ORDER BY rowid DESC LIMIT 100"):
-        report=tape.saved(item["id"])
+    for item in conn.execute("""SELECT id FROM desk_report WHERE kind='PORTFOLIO'
+            AND CASE WHEN json_valid(payload) THEN
+                json_extract(payload,'$.venue')=? AND json_type(payload,'$.periods.holdout')='object'
+                ELSE 1 END
+            ORDER BY rowid DESC""", (venue,)):
+        report=tape.read_report(conn, item["id"])
         if report.get("quarantined") or report.get("version")!=4 or report["venue"]!=venue:
             continue
         holdout=report["periods"].get("holdout")
@@ -196,15 +224,15 @@ def drift(venue:Literal["NSE","BSE"]):
         dates=[d for d in report["days"] if d["period"]=="holdout"]
         symbols=sorted(set(s for d in dates for s in d["symbols"]))
         if all(sorted(d["symbols"])==symbols for d in dates):
-            period=holdout_key(report,dates)
+            period=holdout_key(conn,report,dates)
             if not period:
                 continue
             identity=digest([config,symbols,period])
             baselines.setdefault(identity,[]).append((item["id"],dates[-1]["day"],holdout["summary"],len(dates)))
     output=[]
     pools=defaultdict(list)
-    for row in db.rows("""SELECT f.*,c.symbols,c.provider FROM desk_forward f JOIN market_capture c ON c.id=f.session
-            WHERE c.venue=? ORDER BY f.created DESC LIMIT 100""",(venue,)):
+    for row in conn.execute("""SELECT f.*,c.symbols,c.provider FROM desk_forward f JOIN market_capture c ON c.id=f.session
+            WHERE c.venue=? ORDER BY f.created DESC, f.id DESC""",(venue,)):
         from . import safety
         try:
             state=safety.exposure(row)
@@ -222,18 +250,12 @@ def drift(venue:Literal["NSE","BSE"]):
         comparable=(state.get("version")==5 and state.get("opening")==state["start"]
                     and row["status"] in ("COMPLETE","HALTED") and not state.get("ignored") and not state.get("interrupted")
                     and not config["manual_paper"]
-                    and all(state["lanes"].get(s,{}).get("bars") and
-                            isinstance(state["lanes"][s]["bars"],list) and
-                            isinstance(state["lanes"][s]["bars"][0],list) and
-                            state["lanes"][s]["bars"][0][:1]==[state["opening"]] and
-                            state["lanes"][s].get("last_observed",0)>=state["end"]-60000
-                            for s in json.loads(row["symbols"])))
+                    and complete_coverage(state, json.loads(row["symbols"])))
         if comparable:
             from . import forward
-            from fastapi import HTTPException
             try:
-                proof=forward.replay(row["id"],row["session"],row["cursor"])
-                comparable=all(proof["book"][k]==state["book"][k] for k in ("cash","closed","fills","positions"))
+                proof=forward.replay(row["id"],row["session"],row["cursor"],snapshot=conn,final=True)
+                comparable=proof.get("observed_minutes")==state.get("observed_minutes") and all(proof["book"][k]==state["book"][k] for k in ("cash","closed","fills","positions"))
             except (HTTPException,KeyError,ValueError,TypeError):
                 comparable=False
         item.update(comparable=comparable,eligibility="RESEARCH_ONLY")
@@ -268,7 +290,7 @@ def drift(venue:Literal["NSE","BSE"]):
     for item in output:
         if item["status"]=="DETERIORATION":
             key=digest(item)
-            item.update(alert=key,acknowledged=bool(db.one("SELECT 1 FROM drift_ack WHERE id=?",(key,))))
+            item.update(alert=key,acknowledged=bool(conn.execute("SELECT 1 FROM drift_ack WHERE id=?",(key,)).fetchone()))
     return output
 
 
@@ -279,3 +301,35 @@ def acknowledge(key:str,venue:Literal["NSE","BSE"]):
     with db.transaction() as conn:
         conn.execute("INSERT OR IGNORE INTO drift_ack VALUES(?,?,?)",(key,providers.now(),canonical(item)))
     return dict(alert=key,acknowledged=True)
+
+
+
+class DraftRequest(Input):
+    description: str = Field(min_length=12, max_length=1800)
+    rules: pf.Rules
+
+
+class SignalDraft(Input):
+    supported: bool
+    signal: Literal["RANGE", "VWAP", "TREND"]
+    side: Literal["BUY", "SELL", "BOTH"]
+    window: int = Field(ge=5, le=60)
+    volume_pct: int = Field(ge=100, le=1000)
+    structure: list[pf.Structure] = Field(max_length=8)
+
+
+@router.post("/cash-rules/draft")
+async def draft(req: DraftRequest):
+    from . import review
+    check(not req.rules.manual_paper, "Choose an automated paper ruleset")
+    answer = await review.complete({"role": "user", "content": req.description},
+                                   schema=SignalDraft.model_json_schema())
+    try:
+        selection = SignalDraft.model_validate(answer["candidate"])
+        check(selection.supported, "Unsupported or ambiguous setup. Clarify the entry conditions.")
+        changes = selection.model_dump(exclude={"supported"})
+        candidate = pf.Rules.model_validate({**req.rules.model_dump(), **changes})
+    except ValueError:
+        raise HTTPException(422, "Draft rejected. Use supported entry conditions and bounds.") from None
+    return dict(model=answer["model"], rules=candidate.model_dump(), changes=changes,
+                verified=False, routing=False)

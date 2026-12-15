@@ -175,6 +175,7 @@ async def collect(spec,day,phase):
                 return publish(spec,day,phase,token,{},{"calendar":"Closed or unverified"})
             if venue=="NSE":
                 await gather("flows",imports.flows)
+                await gather("announcements",imports.exchange_announcements)
                 previous=calendar.previous_session(venue,datetime.fromisoformat(day).date())
                 if previous:
                     await gather("delivery",imports.activity,previous.isoformat())

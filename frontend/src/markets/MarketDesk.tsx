@@ -21,7 +21,8 @@ const mode = offlinePreview ? document.querySelector('meta[name="tradeforge-data
 const watchKey = (venue: Venue) => mode ? 'markets.preview.' + mode + '.' + venue : 'markets.' + venue;
 const lists = {
   BSE: mode === 'synthetic' ? ['SIM-DELTA','SIM-ECHO','SIM-FOXTROT'] : ['RELIANCE','TCS','INFY'],
-  NSE: mode === 'synthetic' ? ['SIM-ALPHA','SIM-BETA','SIM-GAMMA'] : ['RELIANCE','HDFCBANK','INFY'],
+  NSE: mode === 'synthetic' ? ['SIM-ALPHA','SIM-BETA','SIM-GAMMA'] :
+    mode === 'public' ? ['RELIANCE','HDFCBANK','INFY','AXISBANK','HINDUNILVR','ICICIBANK','ITC','LT','SBIN','TCS'] : ['RELIANCE','HDFCBANK','INFY'],
   FX: mode === 'public' ? ['EURUSD', 'GBPUSD', 'USDJPY'] : ['EURUSD', 'GBPUSD'],
 };
 function watch(venue: Venue): string[] {
@@ -189,7 +190,7 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
     </section>}
     {tab==='Replay'&&<History key={'day:' + symbol} scope={scope} recording={selected} />}
     {tab==='Screener'&&<Screener scope={scope} symbols={symbols} open={open}/>}
-    {tab==='Portfolio'&&<Portfolio scope={scope} symbols={symbols} capture={item}/>}
+    {tab==='Portfolio'&&<Portfolio preview={offlinePreview} scope={scope} symbols={symbols} capture={item}/>}
     {tab==='Research'&&<Research key={symbol} scope={scope}/>}
     {tab==='Broker'&&<>
       {venue!=='FX'&&<RiskDesk key={symbol} scope={scope}/>}
@@ -215,7 +216,7 @@ export default function MarketDesk() {
       : mode==='csv' ? 'Import a local M1 CSV for the selected venue, stock or currency pair and date.'
       : venue==='BSE' ? 'SENSEX is available for index replay. Import a separate BSE cash stock CSV in Replay.'
       : venue==='FX' ? 'HistData bid candles and archived bid/ask quotes · 14–16 November 2017 UTC. Additional Dukascopy hours appear when available.'
-      : 'NIFTY 50, Bank Nifty and community NSE stock history. Stocks · 1–5 February 2021 · IST. Minute labels assumed to mark the end of each bar. Select a saved session or choose 4 February for a portfolio holdout.'}</p>}
+      : 'NIFTY 50, Bank Nifty and community NSE stock history. 10 stocks · 1–5 February 2021 · IST. Minute labels assumed to mark the end of each bar. Select a saved session or choose 4 February for a portfolio holdout.'}</p>}
     {capabilities?.data ? <Desk key={venue} venue={venue} provider={capabilities.data[venue]} /> :
       <p>{capabilities?.error || 'Reading local configuration…'}</p>}
   </div>;

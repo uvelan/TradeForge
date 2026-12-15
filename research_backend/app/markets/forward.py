@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from contextlib import nullcontext
 import logging
 from datetime import datetime
 from uuid import uuid4
@@ -53,6 +54,10 @@ def create(req):
                      segments=calendar.segments(session["venue"],start.date()),
                      matching_version=selected,
                      opening=int(start.timestamp()*1000), version=5, start=max((at//60000+1)*60000,int(start.timestamp()*1000)), end=end_ms)
+        if len(state["segments"]) > 1:
+            # The presence of this field freezes the new semantics into the first
+            # checkpoint. Old batches must replay byte-for-byte as recorded.
+            state["observed_minutes"] = {}
         conn.execute("INSERT INTO desk_forward VALUES(?,?,?,?,?,?,?,?)",
                      (key,req.session,settings,canonical(state),session["observations"],at,"RUNNING",at))
     return {"id": key}
@@ -176,8 +181,19 @@ def apply(state, r, q, at, session):
         return reason
     segment=next((a for a,b in state.get("segments",[]) if a<=ms<b),None)
     if segment and lane.get("segment",segment)!=segment:
+        history = []
+        if "observed_minutes" in state:
+            # An exchange recess resets pending orders and depth. Retain closed
+            # evidence for the opening range, without filling any missing bars.
+            history = lane["bars"]
+            if lane.get("bar") and not lane.get("incomplete") and not lane.get("gap"):
+                history.append(lane["bar"])
         lane.clear()
-        lane["bars"]=[]
+        lane["bars"] = history
+    if "observed_minutes" in state and ms >= state["start"]:
+        counts = state["observed_minutes"]
+        if ms // 60000 != lane.get("last_observed", -1) // 60000:
+            counts[name] = counts.get(name, 0) + 1
     lane.update(last_observed=ms,last_received=q["received"],segment=segment)
     if state.get("version",0)>=4:
         lane["mark"]=[ms,q["bid"],q["ask"]]
@@ -346,12 +362,20 @@ def step(key, clock=None):
                          (cursor,canonical(state),status,at,key))
 
 
-def replay(key,session,through):
+def replay(key,session,through, *, snapshot=None, final=False):
     """Recompute a committed prefix using frozen decision clocks and recorder leases."""
-    with db.transaction() as conn:
-        conn.execute("BEGIN")
+    with (db.transaction() if snapshot is None else nullcontext(snapshot)) as conn:
+        if snapshot is None:
+            conn.execute("BEGIN")
         run=conn.execute("SELECT * FROM desk_forward WHERE id=?",(key,)).fetchone()
         check(run,"Unknown account",404)
+        if final:
+            tail = conn.execute("""SELECT last_seq FROM paper_batch WHERE account=? AND session=?
+                                   ORDER BY first_seq DESC LIMIT 1""", (key, session)).fetchone()
+            capture = conn.execute("SELECT observations,venue FROM market_capture WHERE id=?", (session,)).fetchone()
+            check(tail and capture and through == run["cursor"] == tail[0] <= capture["observations"]
+                  and capture["venue"] == json.loads(run["state"])["venue"],
+                  "Paper cursor or venue differs from frozen recording", 409)
         rules=pf.Rules.model_validate_json(run["config"])
         batch=conn.execute("""SELECT first_seq FROM paper_batch WHERE account=? AND session=?
             AND checkpoint IS NOT NULL AND first_seq<=? ORDER BY first_seq DESC LIMIT 1""",
@@ -377,7 +401,9 @@ def replay(key,session,through):
             if cursor==part["last_seq"]:
                 check(digest(state)==part["result"],"Replayed ledger differs",409)
         check(cursor==through,"Incomplete paper prefix",409)
-        return dict(account=key,session=session,through=cursor,book=state["book"],traces={s:l.get("trace") for s,l in state["lanes"].items()},decisions={
+        return dict(account=key,session=session,through=cursor,book=state["book"],
+                    **({"observed_minutes": state["observed_minutes"]} if "observed_minutes" in state else {}),
+                    traces={s:l.get("trace") for s,l in state["lanes"].items()},decisions={
             symbol:lane.get("result","WARMUP") for symbol,lane in state["lanes"].items()})
 
 

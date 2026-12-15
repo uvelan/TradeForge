@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import Field, model_validator
 
 from .. import db
-from . import imports, sources, providers, financials, tape
+from . import cohorts, imports, sources, providers, financials, tape
 from .contracts import IST, Input, canonical, check, digest
 
 router=APIRouter()
@@ -143,7 +143,9 @@ def progress(job:str,after:int=-1):
     rows=db.rows("""SELECT page,status,attempts,receipt,reason FROM archive_page
         WHERE job=? AND page>? ORDER BY page LIMIT 100""",(job,after))
     follow=db.one("SELECT enabled,through,reason FROM archive_follow WHERE job=?",(job,))
-    return dict(job=job,counts=counts,rows=rows,follow=follow,complete=all(r["status"]=="DONE" for r in counts))
+    cohort=db.one("SELECT selection FROM archive_cohort WHERE job=?", (job,))
+    return dict(job=job,counts=counts,rows=rows,follow=follow,complete=all(r["status"]=="DONE" for r in counts),
+                **({"selection": json.loads(cohort["selection"])} if cohort else {}))
 
 
 @router.post("/archive/queue/{job}/{action}")
@@ -233,3 +235,10 @@ async def consume():
                      (status,providers.now()+60000*(2**page["attempts"]),receipt,reason,
                       page["job"],page["page"],page["lease"]))
     return True
+
+
+
+@router.post("/archive/cohort")
+def cohort(req: cohorts.Cohort):
+    job, count = cohorts.enqueue(req)
+    return dict(progress(job), instruments=count)

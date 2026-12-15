@@ -4,7 +4,7 @@ import json
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 import httpx
 from fastapi import APIRouter, HTTPException
@@ -295,3 +295,36 @@ async def recover(req,rows,start,end):
             item.update(status="UNAVAILABLE",reason=exc.detail)
     return await asyncio.to_thread(tape.report,"RECOVERY",dict(request=req.model_dump(),rows=results,
          primary_results=rows,complete=all(r["status"] in ("READY","RECOVERED","CLOSED") for r in results)))
+
+
+
+class CalendarBatch(Input):
+    days: list[calendar.Override] = Field(min_length=1, max_length=366)
+
+
+@router.post("/calendar/import")
+def import_calendar(req: CalendarBatch):
+    """Pin explicit local schedules. No implicit weekdays or manual overrides."""
+    changes = sorted(req.days, key=lambda item: item.day)
+    venue = changes[0].venue
+    first = date.fromisoformat(changes[0].day)
+    def cited(value):
+        try:
+            url = urlsplit(value)
+            return (url.scheme == "https" and url.hostname and url.username is None
+                    and url.port != 0 and not url.netloc.endswith(":") and "\\" not in value
+                    and url.password is None and not any(c.isspace() for c in value))
+        except ValueError:
+            return False
+
+    check(all(item.venue == venue and (date.fromisoformat(item.day) - first).days == i
+              and not (item.closed and item.breaks) and cited(item.reference)
+              for i, item in enumerate(changes)),
+          "Use one venue, a cited HTTPS notice per day and contiguous dates including closures")
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        for item in changes:
+            conn.execute("INSERT OR REPLACE INTO desk_policy VALUES(?,?)",
+                         ("auto-day/" + venue + "/" + item.day, canonical(item.model_dump())))
+    return tape.report("CALENDAR", dict(venue=venue, start=changes[0].day, end=changes[-1].day,
+                                        days=req.model_dump()["days"], manual_priority=True))

@@ -282,7 +282,8 @@ def premarket(venue:Venue):
     context=[dict(title=x["title"],source=x["source"],published=x["published"],values=x["values"])
              for x in intel.facts(venue,stamp,kind="MACRO",symbol="*",limit=12) if stamp-x["known"]<=7*86400000]
     context.extend(dict(title=x["title"],source=x["source"],published=x["published"],values=x["values"])
-                   for x in intel.facts(venue,stamp,kind="NEWS",symbol="*",limit=12) if stamp-x["known"]<=7*86400000)
+                   for x in intel.facts(venue,stamp,kind="NEWS",symbol="*",limit=12)
+                   if not x.get("archival") and stamp-x["known"]<=7*86400000)
     return dict(asof=stamp,session=latest,rows=rows,benchmark=benchmark,index_intraday_pct=index_move,
         index_range_pct=volatility,macro=context,universe="Saved complete cash sessions",
         sectors={k:dict(n=len(v),relative_pp=round(sum(v)/len(v)-market,3),
@@ -387,9 +388,27 @@ def ledger_flags(book):
     return flags
 
 
+def paper_evidence(row, state):
+    from . import portfolio
+    key, book = row["id"], state["book"]
+    session = state.get("exit_session", row["session"])
+    ledger=digest(book)
+    evidence=dict(account=key,session=session,cursor=row["cursor"],venue=state["venue"],
+                  rules=digest(json.loads(row["config"])),ledger=ledger,trades=book["closed"],
+                  metrics=portfolio.metrics(book),flags=ledger_flags(book))
+    return evidence
+
+
+def paper_note(evidence):
+    session, ledger = evidence["session"], evidence["ledger"]
+    return (f"Recording {session} through sequence {evidence['cursor']}. Ledger {ledger}. "
+                  f"Closed trades {len(evidence['trades'])}. Net paise {evidence['metrics']['net']}. "
+                  "Separate paper scenario. Do not pool with overlapping accounts.")
+
+
 @router.post("/forward/{key}/journal")
 def journal_forward(key:str):
-    from . import forward, safety, portfolio
+    from . import forward, safety
     from .. import domain
     from ..schemas import JournalInput
     row=db.one("SELECT * FROM desk_forward WHERE id=?",(key,))
@@ -401,13 +420,11 @@ def journal_forward(key:str):
     book=state["book"]
     check(not book["positions"] and book["closed"],"Require a closed paper trade",409)
     session=state.get("exit_session",row["session"])
-    proof=forward.replay(key,session,row["cursor"])
+    proof=forward.replay(key,session,row["cursor"],final=True)
     check(proof["book"]["fills"]==book["fills"] and proof["book"]["closed"]==book["closed"]
           and proof["book"]["cash"]==book["cash"],"Replayed outcome differs",409)
-    ledger=digest(book)
-    evidence=dict(account=key,session=session,cursor=row["cursor"],venue=state["venue"],
-                  rules=digest(json.loads(row["config"])),ledger=ledger,trades=book["closed"],
-                  metrics=portfolio.metrics(book),flags=ledger_flags(book))
+    evidence=paper_evidence(row,state)
+    ledger=evidence["ledger"]
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
         current=conn.execute("SELECT * FROM desk_forward WHERE id=?",(key,)).fetchone()
@@ -418,9 +435,7 @@ def journal_forward(key:str):
             journal=existing["journal"]
             evidence=json.loads(existing["evidence"])
         else:
-            text=(f"Recording {session} through sequence {row['cursor']}. Ledger {ledger}. "
-                  f"Closed trades {len(book['closed'])}. Net paise {evidence['metrics']['net']}. "
-                  "Separate paper scenario. Do not pool with overlapping accounts.")
+            text=paper_note(evidence)
             journal=domain.insert_journal(conn,JournalInput(kind="R",title=f"{state['venue']} forward paper {key}",
                                           content=text,tags=["paper","forward",state["venue"].lower()]))[0]
             conn.execute("INSERT INTO paper_journal VALUES(?,?,?,?)",(key,ledger,journal,canonical(evidence)))

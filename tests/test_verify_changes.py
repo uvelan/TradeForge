@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -155,7 +156,60 @@ def test_fixture_skip_policy_is_scoped_to_t10(tmp_path):
     assert len(runner.test_counts(report)[2]) == 2
 
 
-def test_native_verifier_port_release_and_sqlite_recovery(tmp_path):
+def _check_recovery(path, *, windows=os.name == "nt"):
+    import sqlite3
+    from contextlib import closing
+
+    transient = {sqlite3.SQLITE_IOERR_SHMOPEN, sqlite3.SQLITE_IOERR_SHMLOCK,
+                 sqlite3.SQLITE_IOERR_SHMMAP, sqlite3.SQLITE_IOERR_SHMSIZE,
+                 sqlite3.SQLITE_IOERR_LOCK}
+    deadline = time.monotonic() + 2
+    while True:
+        try:
+            with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, timeout=0)) as reopened:
+                assert reopened.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+                assert reopened.execute("SELECT * FROM evidence").fetchall() == [(1,)]
+                reopened.execute("BEGIN IMMEDIATE")
+                reopened.rollback()
+            return
+        except sqlite3.OperationalError as exc:
+            remaining = deadline - time.monotonic()
+            if not windows or getattr(exc, "sqlite_errorcode", None) not in transient or remaining <= 0:
+                exc.add_note(f"SQLite recovery code {getattr(exc, 'sqlite_errorcode', None)} "
+                             f"({getattr(exc, 'sqlite_errorname', None)})")
+                raise
+            print("Awaiting Windows WAL release", exc.sqlite_errorcode)
+            time.sleep(min(0.05, remaining))
+
+
+@pytest.mark.parametrize("windows,code,retry", [
+    (True, "SQLITE_IOERR_SHMOPEN", True), (True, "SQLITE_IOERR_SHMLOCK", True),
+    (True, "SQLITE_IOERR_SHMMAP", True), (True, "SQLITE_IOERR_SHMSIZE", True),
+    (True, "SQLITE_IOERR_LOCK", True), (False, "SQLITE_IOERR_LOCK", False),
+    (True, "SQLITE_IOERR", False), (True, "SQLITE_IOERR_READ", False),
+    (True, "SQLITE_CORRUPT", False),
+])
+def test_recovery_retry_scope(tmp_path, monkeypatch, windows, code, retry):
+    import sqlite3
+    from unittest.mock import Mock
+
+    error = sqlite3.OperationalError("fixture")
+    error.sqlite_errorcode = getattr(sqlite3, code)
+    handle = Mock()
+    handle.execute.side_effect = error
+    connect = Mock(return_value=handle)
+    clock = Mock(side_effect=[0, 1, 3])
+    sleep = Mock()
+    monkeypatch.setattr(sqlite3, "connect", connect)
+    monkeypatch.setattr(sys.modules[__name__], "time", Mock(monotonic=clock, sleep=sleep))
+    with pytest.raises(sqlite3.OperationalError):
+        _check_recovery(tmp_path / "fixture", windows=windows)
+    assert connect.call_count == handle.close.call_count == 1 + int(retry)
+    assert sleep.call_count == int(retry)
+
+
+@pytest.mark.parametrize("attempt", range(3))
+def test_native_verifier_port_release_and_sqlite_recovery(tmp_path, attempt):
     """A killed offline helper must release its socket, file handles and transaction."""
     import socket
     import sqlite3
@@ -177,14 +231,18 @@ db.execute('INSERT INTO evidence VALUES(2)')
 s=socket.socket()
 s.bind(('127.0.0.1',0))
 s.listen()
-print(s.getsockname()[1],flush=True)
+print(os.getpid(),s.getsockname()[1],flush=True)
 sys.stdin.readline()
 """
-    proc=subprocess.Popen([sys.executable,"-c",child,str(path)],env=runner.environment(tmp_path,runner.allocate_ports(1)[0]),
+    # A Windows venv launcher can exit before the interpreter it started.
+    # This stdlib-only helper must own the handles in the process we wait on.
+    executable = sys._base_executable if os.name == "nt" else sys.executable
+    proc=subprocess.Popen([executable,"-c",child,str(path)],env=runner.environment(tmp_path,runner.allocate_ports(1)[0]),
                           stdout=subprocess.PIPE,stdin=subprocess.PIPE,text=True)
     with proc:
         try:
-            port=int(proc.stdout.readline())
+            owner_pid, port = map(int, proc.stdout.readline().split())
+            assert owner_pid == proc.pid, "Must terminate and wait for the socket and SQLite owner"
             with closing(sqlite3.connect(path,timeout=0)) as other:
                 assert other.execute("SELECT * FROM evidence").fetchall()==[(1,)]
                 with pytest.raises(sqlite3.OperationalError,match="locked"):
@@ -194,10 +252,9 @@ sys.stdin.readline()
             proc.wait(timeout=10)
     with socket.socket() as probe:
         probe.bind(("127.0.0.1",port))
-    with closing(sqlite3.connect(path,timeout=0)) as reopened:
-        assert reopened.execute("PRAGMA integrity_check").fetchall()==[("ok",)]
-        assert reopened.execute("SELECT * FROM evidence").fetchall()==[(1,)]
-        reopened.execute("BEGIN IMMEDIATE")
-        reopened.rollback()
+    # On Windows a terminated process can leave its shared memory mapping
+    # pending release after wait(). Reopen only for transient WAL handle errors.
+    # No write, repair or replacement of the killed helper's files is allowed.
+    _check_recovery(path)
     # On Windows an open SQLite handle would prevent this rename.
     assert path.rename(path.with_suffix(".restored")).is_file()

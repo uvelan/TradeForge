@@ -2,7 +2,7 @@ name: TradeForge manual market load
 
 on:
   push:
-    branches: [codex/connected-markets-india]
+    branches: [codex/connected-markets-india, codex/india-paper-integrity]
   workflow_dispatch:
     inputs:
       suite:
@@ -57,7 +57,7 @@ jobs:
           }
           workload dense-recording python -m pytest research_backend/tests/test_dense_recording.py -v -rs --durations=15 --junitxml=evidence/dense.xml
           workload forward-soak python -m pytest tests/test_ops_soak.py -v -rs --durations=15 --junitxml=evidence/soak.xml
-          workload market-integrity python -m pytest research_backend/tests/test_market_release.py -v -s --durations=15 --junitxml=evidence/market.xml
+          workload market-integrity python -m pytest research_backend/tests/test_market_release.py research_backend/tests/test_india_paper_regressions.py -v -s --durations=15 --junitxml=evidence/market.xml
           workload process-restart python scripts/verify_recording_engine.py
           exit "$status"
       - name: Save resource and workload evidence
