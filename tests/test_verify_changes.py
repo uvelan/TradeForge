@@ -175,6 +175,8 @@ def _check_recovery(path, *, windows=os.name == "nt"):
         except sqlite3.OperationalError as exc:
             remaining = deadline - time.monotonic()
             if not windows or getattr(exc, "sqlite_errorcode", None) not in transient or remaining <= 0:
+                exc.add_note(f"SQLite recovery code {getattr(exc, 'sqlite_errorcode', None)} "
+                             f"({getattr(exc, 'sqlite_errorname', None)})")
                 raise
             print("Awaiting Windows WAL release", exc.sqlite_errorcode)
             time.sleep(min(0.05, remaining))
@@ -229,14 +231,18 @@ db.execute('INSERT INTO evidence VALUES(2)')
 s=socket.socket()
 s.bind(('127.0.0.1',0))
 s.listen()
-print(s.getsockname()[1],flush=True)
+print(os.getpid(),s.getsockname()[1],flush=True)
 sys.stdin.readline()
 """
-    proc=subprocess.Popen([sys.executable,"-c",child,str(path)],env=runner.environment(tmp_path,runner.allocate_ports(1)[0]),
+    # A Windows venv launcher can exit before the interpreter it started.
+    # This stdlib-only helper must own the handles in the process we wait on.
+    executable = sys._base_executable if os.name == "nt" else sys.executable
+    proc=subprocess.Popen([executable,"-c",child,str(path)],env=runner.environment(tmp_path,runner.allocate_ports(1)[0]),
                           stdout=subprocess.PIPE,stdin=subprocess.PIPE,text=True)
     with proc:
         try:
-            port=int(proc.stdout.readline())
+            owner_pid, port = map(int, proc.stdout.readline().split())
+            assert owner_pid == proc.pid, "Must terminate and wait for the socket and SQLite owner"
             with closing(sqlite3.connect(path,timeout=0)) as other:
                 assert other.execute("SELECT * FROM evidence").fetchall()==[(1,)]
                 with pytest.raises(sqlite3.OperationalError,match="locked"):
