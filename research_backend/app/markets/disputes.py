@@ -47,14 +47,23 @@ def migrate(conn):
                         ORDER BY x.rowid DESC LIMIT 1)""")
 
 
-def select(conn, key, reviewer, rationale, at):
+def select(conn, key, reviewer, rationale, at, registry_id=None):
     row=conn.execute("SELECT scope FROM cash_revision WHERE id=? AND blocked=1",(key,)).fetchone()
     check(row,"No quarantined revision",409)
     scope=row[0]
     evidence=[dict(x) for x in conn.execute("""SELECT h.id,h.provider,h.day,h.symbol,h.venue
         FROM market_hours h JOIN cash_revision r ON h.id=r.id WHERE scope=? ORDER BY h.id""",(scope,))]
-    check(not conn.execute("SELECT 1 FROM cash_conflict WHERE scope=? AND reason='IDENTITY'",(scope,)).fetchone(),
-          "Check instrument identity before selection",409)
+    if conn.execute("SELECT 1 FROM cash_conflict WHERE scope=? AND reason='IDENTITY'",(scope,)).fetchone():
+        from . import acquisition,history
+        check(registry_id,"A dated listing register is required for an identity dispute",409)
+        day=history.read(key,inspection=True)
+        rows=acquisition.active(registry_id,day["venue"],day["day"],day["day"])
+        mapping=rows.get(day["symbol"])
+        check(mapping and day["provider"]=="UPSTOX" and day["source"]==day["venue"]+"_EQ|"+mapping["isin"],
+              "Selected revision lacks matching venue and ISIN evidence",409)
+        for original in evidence:
+            if original["id"]==key:
+                original.update(registry_id=registry_id,mapping=mapping)
     conn.execute("INSERT INTO cash_resolution VALUES(?,?,?,?,?,?)",
                  (scope,key,reviewer,rationale,at,canonical(evidence)))
     conn.execute("UPDATE cash_revision SET blocked=(id<>?) WHERE scope=?",(key,scope))

@@ -109,7 +109,8 @@ export function Research({scope}:{scope:Scope}) {
   const [rev,bump]=useState(0),[file,pick]=useState<File>(),[msg,note]=useState('');
   const {busy,error,run}=useAction();
   const trends=useData<Trend[]>(root+'/trends?venue='+venue+'&symbol='+encodeURIComponent(symbol),rev);
-  const facts=useData<Fact[]>(root+'/facts?venue='+venue+'&symbol='+encodeURIComponent(symbol),rev);
+  const [kind,selectKind]=useState('');
+  const facts=useData<Fact[]>(root+'/facts?venue='+venue+'&symbol='+encodeURIComponent(symbol)+(kind?'&kind='+kind:''),rev);
   async function add(path:string,input:unknown) {
     const result=await api.post<{added:number}>(root+path,input);note(result.added+' new records');bump(v=>v+1);
   }
@@ -136,6 +137,12 @@ export function Research({scope}:{scope:Scope}) {
     {trends?.data?.map(t=><details key={t.kind}><summary>{t.kind} · {t.observations.length} publication days</summary>
       {t.observations.map(o=><p key={o.id}>{o.published} · {Object.entries(o.values).map(([k,v])=>k+' '+fmt(v)).join(' · ')} {o.currency} · {o.id.slice(0,12)}</p>)}
     </details>)}
+    <label>Evidence type<select value={kind} onChange={e=>selectKind(e.target.value)}>
+      <option value="">All recent records</option>
+      {['FINANCIAL','NEWS','EVENT','FLOWS','DELIVERY','CONSENSUS','EARNINGS','MACRO','SPLIT','RIGHTS','DIVIDEND'].map(k=><option key={k}>{k}</option>)}
+    </select></label>
+    <p>Showing up to 150 recent matches. Filter by type to see earlier filings and amendments.</p>
+    {facts?.data?.length===0&&<p>No published and received evidence for this selection.</p>}
     <Facts items={facts?.data??[]}/>
   </section>;
 }
@@ -147,7 +154,7 @@ export function Assistant({day,index,pause}:{day:Day;index:number;pause:()=>void
   const [events,list]=useState<Fact[]>([]),[daily,totals]=useState<Daily>();
   const {busy,error,run}=useAction();
   const model=useData<{model?:string}>(root+'/preferences',0)?.data?.model;
-  const recent=useData<{id:string;created:number}[]>(root+'/reports?kind=REVIEW',result?1:0);
+  const recent=useData<{id:string;created:number}[]>(root+'/reports?kind=REVIEW&venue='+day.venue,result?1:0);
   const [clock,changeClock]=useState('RECEIVED');
   const [at,setAt]=useState(-1);
   const submit=(use_model:boolean)=>run(async()=>{

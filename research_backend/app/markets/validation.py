@@ -163,6 +163,25 @@ def walk(req: Validation):
         simulation=bootstrap(results,req.rules.capital*100,req.paths,req.ruin_pct,digest(request))))
 
 
+def sample_key(provider,segments):
+    # Capture lanes and historical sources must use the same provider and
+    # the same civil windows. No minute bars are synthesized across breaks.
+    return (provider,tuple((a%86400000,b-a) for a,b in segments))
+
+
+def holdout_key(report,dates):
+    ids=report["request"]["ids"]
+    rows=db.rows("""SELECT provider,day,json_extract(payload,'$.segments') segments,
+        json_extract(payload,'$.start') opening,json_extract(payload,'$.through') closing
+        FROM market_hours WHERE id IN (SELECT value FROM json_each(?)) AND day>=?""",
+        (canonical(ids),dates[0]["day"]))
+    if len(rows)!=sum(len(d["symbols"]) for d in dates):
+        return None
+    keys={sample_key(r["provider"],json.loads(r["segments"]) if r["segments"] else
+                     [[r["opening"],r["closing"]]]) for r in rows}
+    return next(iter(keys)) if len(keys)==1 else None
+
+
 @router.get("/drift")
 def drift(venue:Literal["NSE","BSE"]):
     baselines={}
@@ -177,11 +196,14 @@ def drift(venue:Literal["NSE","BSE"]):
         dates=[d for d in report["days"] if d["period"]=="holdout"]
         symbols=sorted(set(s for d in dates for s in d["symbols"]))
         if all(sorted(d["symbols"])==symbols for d in dates):
-            identity=digest([config,symbols])
+            period=holdout_key(report,dates)
+            if not period:
+                continue
+            identity=digest([config,symbols,period])
             baselines.setdefault(identity,[]).append((item["id"],dates[-1]["day"],holdout["summary"],len(dates)))
     output=[]
     pools=defaultdict(list)
-    for row in db.rows("""SELECT f.*,c.symbols FROM desk_forward f JOIN market_capture c ON c.id=f.session
+    for row in db.rows("""SELECT f.*,c.symbols,c.provider FROM desk_forward f JOIN market_capture c ON c.id=f.session
             WHERE c.venue=? ORDER BY f.created DESC LIMIT 100""",(venue,)):
         from . import safety
         try:
@@ -192,12 +214,12 @@ def drift(venue:Literal["NSE","BSE"]):
             output.append(dict(account=row["id"],day="Unknown",status="INVALID_LEDGER",
                                comparable=False,eligibility="RESEARCH_ONLY"))
             continue
-        key=digest([config,sorted(json.loads(row["symbols"]))])
+        key=digest([config,sorted(json.loads(row["symbols"])),sample_key(row["provider"],state.get("segments",[]))])
         day=datetime.fromtimestamp(state["start"]/1000,IST).date().isoformat()
         base=next((v for v in baselines.get(key,[]) if v[1]<day),None)
         item=dict(account=row["id"],day=day,forward=observed,status="NO_COMPATIBLE_BASELINE")
         # Only full, gap-free automated sessions with equivalent time coverage can promote.
-        comparable=(state.get("version")==4 and state.get("opening")==state["start"]
+        comparable=(state.get("version")==5 and state.get("opening")==state["start"]
                     and row["status"] in ("COMPLETE","HALTED") and not state.get("ignored") and not state.get("interrupted")
                     and not config["manual_paper"]
                     and all(state["lanes"].get(s,{}).get("bars") and

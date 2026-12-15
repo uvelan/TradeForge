@@ -49,6 +49,17 @@ def normalize(spec, rows, cutoff):
     return bars
 
 
+def extend_cash(previous,source,bars):
+    # Only combine compatible pages. Publish contradictory pages as received so
+    # the writer can quarantine both originals, never create a hybrid revision.
+    if previous.get("quarantined") or previous["source"]!=source:
+        return bars
+    known={b[0]:b for b in previous["bars"]}
+    if any(b[0] in known and known[b[0]]!=b for b in bars):
+        return bars
+    return sorted((known|{b[0]:b for b in bars}).values())
+
+
 def publish(spec, provider, basis, source, bars, cutoff):
     check(bars, "No eligible bars in the selected session", 404)
     check(all(b[0]%60000==0 and (not i or b[0]>bars[i-1][0]) for i,b in enumerate(bars)),

@@ -4,7 +4,7 @@ import { useData } from '../useResearchData';
 import { root, useAction } from './model';
 
 type State={calendar?:{reference:string;start:string;end:string;closed:boolean};skip:string;next_due?:string;schedule:{enabled:boolean;refresh_external?:boolean;annual?:boolean;assets?:{symbol:string}[]};
-  jobs:{id:string;day:string;phase:string;failures:string}[]};
+  jobs:{id:string;day:string;phase:string;skip?:string;failures:string}[]};
 export function Routine({venue,symbol,isin}:{venue:string;symbol:string;isin:string}) {
   const [postOpen,refreshOpen]=useState(false),[daily,reviewDaily]=useState(true);
   const [coach,enableCoach]=useState(false);
@@ -36,6 +36,6 @@ export function Routine({venue,symbol,isin}:{venue:string;symbol:string;isin:str
     </fieldset>
     {(error||result?.error)&&<p role="alert">{error||result?.error}</p>}
     {result?.data?.jobs.map(j=><p key={j.id}><a download href={'/research/api/markets/reports/'+j.id}>{j.day} · {j.phase}</a>
-      {j.failures!=='{}'&&' · source issues '+j.failures}</p>)}
+      {j.skip&&' · '+j.skip}{j.failures!=='{}'&&' · source issues '+j.failures}</p>)}
   </details>;
 }

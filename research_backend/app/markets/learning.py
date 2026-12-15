@@ -227,19 +227,36 @@ def premarket(venue:Venue):
         bars=session["bars"]
         quotes[item["symbol"]].append((session["day"],bars[-1][4],sum(b[5] for b in bars),session["id"]))
     latest=max((series[0][0] for series in quotes.values()),default=None)
+    # Require the effective preceding session, not the next available stored
+    # row. A gap truncates the baseline and cannot seed an opening candidate.
+    required=[]
+    day=expected
+    for _ in range(6):
+        if day is None:
+            break
+        required.append(day.isoformat())
+        day=previous_session(venue,day)
     rows=[]
     for symbol,series in quotes.items():
-        if len(series)<2 or latest!=series[0][0]:
-            continue
-        last,prev=series[:2]
-        volume=median([r[2] for r in series[1:]])
-        rows.append(dict(symbol=symbol,session_id=last[3],baseline=len(series)-1,
-            change=intel.ratio(last[1]-prev[1],prev[1],100),volume_ratio=intel.ratio(last[2],volume),
-            five_session_change=intel.ratio(last[1]-series[-1][1],series[-1][1],100) if len(series)==6 else None))
+        last=series[0]
+        consecutive=[]
+        for label,session in zip(required,series):
+            if label!=session[0]:
+                break
+            consecutive.append(session)
+        prior=consecutive[1:]
+        volume=median([r[2] for r in prior]) if prior else 0
+        rows.append(dict(symbol=symbol,session_id=last[3],last_session=last[0],baseline=len(prior),
+            change=intel.ratio(last[1]-prior[0][1],prior[0][1],100) if prior else None,
+            volume_ratio=intel.ratio(last[2],volume),
+            five_session_change=intel.ratio(last[1]-prior[-1][1],prior[-1][1],100) if len(prior)==5 else None))
     intel.enrich(rows,venue,stamp)
     sectors=defaultdict(list)
     five=defaultdict(list)
     for row in rows:
+        if row["change"] is None:
+            row.update(status="NO TRADE",reason="Missing adjacent verified sessions. Last saved "+row["last_session"])
+            continue
         if row["five_session_change"] is not None:
             five[row["sector"]].append(row["five_session_change"])
         sectors[row["sector"]].append(row["change"])
@@ -249,7 +266,7 @@ def premarket(venue:Venue):
                        if row["status"]=="WATCH" else "Missing verified session, prior volume expansion or timely news.")
     if current and not current.closed:
         after_open(rows,venue,date.fromisoformat(today),stamp)
-    rows.sort(key=lambda r:(r["status"]=="NO TRADE",-(r["volume_ratio"] or 0),-abs(r["change"]),r["symbol"]))
+    rows.sort(key=lambda r:(r["status"]=="NO TRADE",-(r["volume_ratio"] or 0),-abs(r["change"] or 0),r["symbol"]))
     benchmark="NIFTY50" if venue=="NSE" else "SENSEX"
     index=db.one("""SELECT id FROM market_hours WHERE symbol=? AND venue=? AND day=?
               AND basis='INDEX' AND missing=0 AND json_extract(payload,'$.through')=json_extract(payload,'$.end')
@@ -260,16 +277,19 @@ def premarket(venue:Venue):
         bars=history.read(index["id"])["bars"]
         index_move=intel.ratio(bars[-1][4]-bars[0][1],bars[0][1],100)
         volatility=intel.ratio(max(b[2] for b in bars)-min(b[3] for b in bars),bars[0][1],100)
-    market=median(r["change"] for r in rows) if rows else None
+    changes=[r["change"] for r in rows if r["change"] is not None]
+    market=median(changes) if changes else None
     context=[dict(title=x["title"],source=x["source"],published=x["published"],values=x["values"])
-             for x in intel.facts(venue,stamp,symbol="*") if stamp-x["known"]<=7*86400000][:12]
+             for x in intel.facts(venue,stamp,kind="MACRO",symbol="*",limit=12) if stamp-x["known"]<=7*86400000]
+    context.extend(dict(title=x["title"],source=x["source"],published=x["published"],values=x["values"])
+                   for x in intel.facts(venue,stamp,kind="NEWS",symbol="*",limit=12) if stamp-x["known"]<=7*86400000)
     return dict(asof=stamp,session=latest,rows=rows,benchmark=benchmark,index_intraday_pct=index_move,
         index_range_pct=volatility,macro=context,universe="Saved complete cash sessions",
         sectors={k:dict(n=len(v),relative_pp=round(sum(v)/len(v)-market,3),
                         five_day_mean=round(sum(five[k])/len(five[k]),3) if five[k] else None,
                         five_day_sample=len(five[k]),mean_change=round(sum(v)/len(v),3),advances=sum(x>0 for x in v)) for k,v in sectors.items()},
-        regime=dict(advances=sum(r["change"]>0 for r in rows),declines=sum(r["change"]<0 for r in rows),
-                    median_move=median(r["change"] for r in rows) if rows else None),
+        regime=dict(advances=sum(v>0 for v in changes),declines=sum(v<0 for v in changes),
+                    excluded=len(rows)-len(changes),median_move=market),
         warning="Prior volume and recent headlines only. Require current structure and volume confirmation.")
 
 
@@ -357,6 +377,10 @@ def ledger_flags(book):
         if trade["net"] < -trade["risk"]:
             flags.append(dict(symbol=trade["symbol"],at=trade["at"],flag="RISK_OVERRUN",
                               exercise="Compare the realized loss, gap and fees against the initial risk."))
+        if trade["reason"]=="MANUAL_EXIT" and 0<=trade["at"]-trade["opened"]<60000:
+            flags.append(dict(symbol=trade["symbol"],at=trade["at"],flag="EARLY_EXIT",
+                              held_ms=trade["at"]-trade["opened"],
+                              exercise="Manual exit within one minute. Compare the exit with the original invalidation."))
         if trade["reason"]=="HALT":
             flags.append(dict(symbol=trade["symbol"],at=trade["at"],flag="HALT_EXIT",
                               exercise="Record why the halt preceded the planned exit."))

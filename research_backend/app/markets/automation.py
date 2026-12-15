@@ -51,23 +51,42 @@ def status(venue: Literal["NSE","BSE"]):
     row=db.one("SELECT payload FROM desk_policy WHERE key=?",("schedule/"+venue,))
     actual=Schedule.model_validate_json(row["payload"]).model_dump() if row else dict(enabled=False,venue=venue)
     jobs=db.rows("""SELECT id,created,json_extract(payload,'$.day') AS day,
-        json_extract(payload,'$.phase') AS phase,json_extract(payload,'$.failures') AS failures
+        json_extract(payload,'$.phase') AS phase,json_extract(payload,'$.skip') AS skip,json_extract(payload,'$.failures') AS failures
         FROM desk_report WHERE kind=? ORDER BY rowid DESC LIMIT 14""",("ROUTINE_"+venue,))
-    now=datetime.now(IST)
+    now=datetime.fromtimestamp(providers.now()/1000,IST)
     item=calendar.schedule(venue,now.date())
     reason="Unknown schedule" if not item else "Exchange closed" if item.closed else ""
     next_due=None
-    for offset in range(32):
+    if not actual["enabled"]:
+        reason="Schedule disabled"
+    for offset in range(32 if actual["enabled"] else 0):
         day=now.date()+timedelta(days=offset)
         candidate=calendar.schedule(venue,day)
         if not candidate:
             break
         if not candidate.closed:
-            start=calendar.bounds(venue,day)[0]
-            if now<start:
-                next_due=(start-timedelta(minutes=30)).isoformat()
+            completed={j["phase"] for j in jobs if j["day"]==day.isoformat()}
+            for name,a,b in windows(candidate):
+                if (name=="OPEN_REVIEW" and not actual.get("post_open")) or name in completed:
+                    continue
+                if now<b:
+                    next_due=max(a,now).isoformat(timespec="seconds")
+                    break
+            if next_due:
                 break
     return dict(schedule=actual,jobs=jobs,calendar=item,skip=reason,next_due=next_due)
+
+
+def windows(item):
+    if item is None or item.closed:
+        return []
+    day=datetime.fromisoformat(item.day).date()
+    def instant(value):
+        return datetime.fromisoformat(day.isoformat()+"T"+value).replace(tzinfo=IST)
+    start=instant(item.start)
+    end=instant(item.breaks[0][0] if item.breaks else item.end)
+    return [("PREMARKET",start-timedelta(minutes=30),start),
+            ("OPEN_REVIEW",start+timedelta(minutes=6),min(start+timedelta(minutes=30),end))]
 
 
 def due(spec,now):
@@ -76,12 +95,9 @@ def due(spec,now):
     phases=[]
     minute=now.hour*60+now.minute
     item=calendar.schedule(spec.venue,now.date())
-    if item and not item.closed:
-        start=calendar.bounds(spec.venue,now.date())[0]
-        if start-timedelta(minutes=30)<=now<start:
-            phases.append("PREMARKET")
-        if spec.post_open and start+timedelta(minutes=6)<=now<min(start+timedelta(minutes=30),calendar.bounds(spec.venue,now.date())[1]):
-            phases.append("OPEN_REVIEW")
+    for phase,a,b in windows(item):
+        if a<=now<b and (phase=="PREMARKET" or spec.post_open):
+            phases.append(phase)
     if spec.learning_review and minute>=1080:
         phases.append("REVIEW")
     return [phase for phase in phases if not db.one("""SELECT 1 FROM desk_report WHERE kind=?
@@ -107,12 +123,22 @@ def claim(spec,day,phase):
 
 def publish(spec,day,phase,token,results,failures):
     kind="ROUTINE_"+spec.venue
-    now=providers.now()
-    payload=dict(phase=phase,day=day,run_at=now,schedule=digest(spec.model_dump()),
-                 results=results,failures=failures,routing=False)
-    key=digest([kind,payload])
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
+        now=providers.now()
+        payload=dict(phase=phase,day=day,run_at=now,schedule=digest(spec.model_dump()),
+                     results=dict(results),failures=failures,routing=False)
+        if phase in ("PREMARKET","OPEN_REVIEW"):
+            item=calendar.schedule(spec.venue,datetime.fromisoformat(day).date())
+            watch=results.get("watchlist",{})
+            asof=watch.get("asof",now)
+            eligible=any(name==phase and a.timestamp()*1000<=asof<=now<b.timestamp()*1000
+                         for name,a,b in windows(item))
+            if not eligible or now-asof>(10000 if phase=="OPEN_REVIEW" else 300000):
+                payload["results"].pop("watchlist",None)
+                payload["skip"]="Market window changed, expired or unverified"
+            payload["calendar"]=item.model_dump() if item else None
+        key=digest([kind,payload])
         current=conn.execute("SELECT payload FROM desk_policy WHERE key=?",("schedule/"+spec.venue,)).fetchone()
         check(current and Schedule.model_validate_json(current[0])==spec and spec.enabled,
               "Schedule changed before publication",409)

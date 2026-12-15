@@ -46,6 +46,10 @@ CREATE TABLE IF NOT EXISTS archive_page(
  PRIMARY KEY(job,page)
 );
 CREATE INDEX IF NOT EXISTS archive_queue ON archive_page(status,lease);
+CREATE TABLE IF NOT EXISTS archive_follow(
+ job TEXT PRIMARY KEY, through TEXT NOT NULL, request TEXT NOT NULL,
+ enabled INTEGER NOT NULL, reason TEXT
+);
 CREATE TABLE IF NOT EXISTS routine_claim(
  venue TEXT NOT NULL, day TEXT NOT NULL, phase TEXT NOT NULL, expires INTEGER NOT NULL,
  attempts INTEGER NOT NULL, token TEXT NOT NULL, receipt TEXT, PRIMARY KEY(venue,day,phase)

@@ -11,13 +11,14 @@ type Progress={topics:string[];periods:Record<string,{competency:Record<string,{
 type Ranking={session:string;benchmark:string;index_intraday_pct:number|null;index_range_pct:number|null;
   sectors:Record<string,{mean_change:number;relative_pp:number;five_day_mean:number|null;five_day_sample:number;advances:number;n:number}>;
   macro:{source:string;title:string;published:string}[];warning:string;regime:{advances:number;declines:number;median_move:number};
-  rows:{symbol:string;sector:string;status:string;reason?:string;live_relative?:number;invalidation?:number;estimated_unit_cost?:number;observed?:number;change:number;volume_ratio:number|null;news:number;baseline:number}[]};
-type Evidence={id?:string;rows?:{status:string}[];unavailable?:Record<string,string>;complete?:boolean};
+  rows:{symbol:string;sector:string;status:string;reason?:string;live_relative?:number;invalidation?:number;estimated_unit_cost?:number;observed?:number;change:number|null;volume_ratio:number|null;news:number;baseline:number}[]};
+type Evidence={id?:string;job?:string;follow?:{enabled:number;through:string;reason?:string};rows?:{status:string;page?:number}[];unavailable?:Record<string,string>;complete?:boolean};
 export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;onCapture:(id:string)=>void}) {
   const {venue,symbol}=scope;
   const cash=venue!=='FX';
   const [day,date]=useState(()=>new Date(Date.now()+(cash?19800000:0)).toISOString().slice(0,10));
   const [start,from]=useState(''),[isin,identify]=useState('');
+  const [incremental,follow]=useState(false),[after,setAfter]=useState(-1);
   const [job,setJob]=useState(()=>localStorage.getItem('tf.archive.job')??'');
   const [issuers,setIssuers]=useState(''),[members,limitMembers]=useState(false);
   const [registry,setRegistry]=useState(''),[annual,setAnnual]=useState(false);
@@ -65,10 +66,12 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
           </>}
           <button disabled={!start||!day||(cash?!ready:!['EURUSD','GBPUSD','USDJPY'].includes(symbol))}
             onClick={()=>execute('History import',cash?'/archive/india':'/archive/fx',
-              cash?{venue,symbol,isin,start,end:day,recover}:{symbol,start,end:day,first_hour:first,last_hour:last})}>
+              cash?{venue,symbol,isin,start,end:day,recover,registry_id:registry||null}:{symbol,start,end:day,first_hour:first,last_hour:last})}>
             {cash?'Download M1 sessions':'Download Dukascopy hours'}</button>
         </div>
         <details><summary>Resumable downloads and issuer watchlists</summary>
+          <label className="mx-check"><input type="checkbox" checked={incremental} onChange={e=>follow(e.target.checked)}/>
+            Continue history through each completed day · explicit list, up to 12 instruments</label>
           <p>Runs locally while the server is open. Cancellation stops new pages. Existing receipts stay available.</p>
           {cash&&<><label>Dated listing evidence · JSON<input type="file" accept=".json" onChange={e=>{
             const file=e.target.files?.[0];if(!file)return;
@@ -78,7 +81,7 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
           }}/></label>
           <label>Register digest<input value={registry} onChange={e=>setRegistry(e.target.value.trim())}/></label>
           <p>Use listings with venue, symbol, isin, HTTPS source, start and optional exclusive end. Split renames and delistings at their effective dates.
-            For all dated NIFTY 500 issuers, supply a complete register, enable membership and leave the issuer list blank.</p>
+            Disable Kite recovery when downloading dated ISIN history. For all dated NIFTY 500 issuers, supply a complete register, enable membership and leave the issuer list blank.</p>
           {venue==='NSE'&&<label><input type="checkbox" checked={annual} onChange={e=>setAnnual(e.target.checked)}/>Include annual statements with issuer refresh</label>}
           <label>Issuer list, one SYMBOL,ISIN per line<textarea value={issuers} onChange={e=>setIssuers(e.target.value.toUpperCase())}/></label>
           {venue==='NSE'&&<label><input type="checkbox" checked={members} onChange={e=>limitMembers(e.target.checked)}/>Check reconstructed NIFTY 500 membership on the last day</label>}</>}
@@ -86,12 +89,12 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
             {(cash?['INDIA','ISSUERS']:['FX']).map(kind=><button key={kind} disabled={!day||(kind!=='ISSUERS'&&!start)} onClick={()=>run(async()=>{
               const assets=!cash||(venue==='NSE'&&kind==='ISSUERS'&&members&&registry&&!issuers.trim())?[]:issuers.trim()?issuers.trim().split(/\r?\n/).map(s=>{const [symbol,isin]=s.split(',');return {venue,symbol,isin};}):[{venue,symbol,isin}];
               const data=await api.post<Evidence & {job:string}>(root+'/archive/queue',{kind,start:kind==='ISSUERS'?day:start,end:day,assets,
-                registry_id:cash&&registry?registry:null,membership:venue==='NSE'&&members,annual:venue==='NSE'&&annual,recover,fx:cash?null:{symbol,start,end:day,first_hour:first,last_hour:last}});
-              setJob(data.job);localStorage.setItem('tf.archive.job',data.job);title('Download queue');result(data);
+                incremental:kind!=='ISSUERS'&&incremental,registry_id:cash&&registry?registry:null,membership:venue==='NSE'&&members,annual:venue==='NSE'&&annual,recover,fx:cash?null:{symbol,start,end:day,first_hour:first,last_hour:last}});
+              setAfter(-1);setJob(data.job);localStorage.setItem('tf.archive.job',data.job);title('Download queue');result(data);
             })}>Queue {kind==='ISSUERS'?'issuer refresh':'history'}</button>)}
-            <label>Job ID<input value={job} onChange={e=>setJob(e.target.value)}/></label>
+            <label>Job ID<input value={job} onChange={e=>{setAfter(-1);setJob(e.target.value);result(undefined);}}/></label>
             {['','cancel','resume'].map(action=><button key={action} disabled={!/^[a-f0-9]{64}$/.test(job)}
-              onClick={()=>execute('Download queue','/archive/queue/'+job+(action?'/'+action:''),action?{}:undefined)}>{action||'Check progress'}</button>)}
+              onClick={()=>{setAfter(-1);execute('Download queue','/archive/queue/'+job+(action?'/'+action:''),action?{}:undefined);}}>{action||'Check progress'}</button>)}
           </div>
         </details>
         <p>Large ranges can take time. Successful partitions persist independently. Reopen Replay after importing. For Dukascopy use the saved archive bridge.</p>
@@ -122,6 +125,12 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
     {busy&&<p role="status">Processing the selected request…</p>}
     {error&&<p role="alert">{error}</p>}
     {out&&<article><h4>{label}</h4>
+      {out.follow&&<p>Daily continuation {out.follow.enabled?'enabled':'paused'} · queued through {out.follow.through} · {out.follow.reason}</p>}
+      {out.job===job&&out.rows&&<div className="md-inline">
+        {[-100,100].map(delta=><button key={delta} disabled={busy||(delta<0?after<0:out.rows!.length<100)}
+          onClick={()=>{const next=Math.max(-1,after+delta);setAfter(next);execute('Download queue','/archive/queue/'+job+'?after='+next);}}>
+          {delta<0?'Previous pages':'Next pages'}</button>)}
+      </div>}
       {out.rows&&<p>{out.rows.length} results · {out.complete?'All requested intervals complete':'Check missing or partial intervals'}</p>}
       {out.unavailable&&Object.keys(out.unavailable).length>0&&<p role="alert">Unavailable · {Object.keys(out.unavailable).join(', ')}</p>}
       {out.id&&<a download href={'/research/api/markets/reports/'+out.id}>Export evidence</a>}
@@ -137,7 +146,7 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
       </details>
       <p>{ranking.warning}</p>
       <div className="md-table"><table><thead><tr>{['Symbol','Sector','Change','Volume','Prior days','News','Review'].map(x=><th key={x}>{x}</th>)}</tr></thead>
-        <tbody>{ranking.rows.slice(0,100).map(r=><tr key={r.symbol}><td>{r.symbol}</td><td>{r.sector}</td><td>{r.change}%</td><td>{r.volume_ratio??'—'}×</td><td>{r.baseline}</td><td>{r.news}</td><td>{r.status} · {r.reason}
+        <tbody>{ranking.rows.slice(0,100).map(r=><tr key={r.symbol}><td>{r.symbol}</td><td>{r.sector}</td><td>{r.change==null?'—':r.change+'%'}</td><td>{r.volume_ratio??'—'}×</td><td>{r.baseline}</td><td>{r.news}</td><td>{r.status} · {r.reason}
             {r.observed&&<small> {new Date(r.observed).toISOString()} · volume {r.live_relative??'—'}× · cost {r.estimated_unit_cost} paise · invalidation {r.invalidation??'—'} paise</small>}</td></tr>)}</tbody>
       </table></div>
     </article>}

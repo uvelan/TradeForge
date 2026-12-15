@@ -77,6 +77,7 @@ def sessions(venue:Venue):
 
 
 class SelectionReview(Input):
+    registry_id: str | None = Field(default=None,pattern="^[a-f0-9]{64}$")
     selected: str = Field(pattern="^[a-f0-9]{64}$")
     reviewer: str = Field(min_length=2,max_length=80)
     rationale: str = Field(min_length=12,max_length=500)
@@ -87,7 +88,7 @@ def resolve_revision(req: SelectionReview):
     from . import disputes
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
-        return disputes.select(conn,req.selected,req.reviewer,req.rationale,providers.now())
+        return disputes.select(conn,req.selected,req.reviewer,req.rationale,providers.now(),req.registry_id)
 
 
 class ReplaySignal(Input):
@@ -113,8 +114,10 @@ def discover(req:portfolio.Run):
 
 
 @router.get("/reports")
-def reports(kind:str):
-    return db.rows("SELECT id,created FROM desk_report WHERE kind=? ORDER BY rowid DESC LIMIT 100",(kind,))
+def reports(kind:str,venue:Venue|None=None):
+    return db.rows("""SELECT id,created FROM desk_report WHERE kind=? AND
+        (? IS NULL OR coalesce(json_extract(payload,'$.venue'),json_extract(payload,'$.request.venue'))=?)
+        ORDER BY rowid DESC LIMIT 100""",(kind,venue,venue))
 
 
 @router.get("/reports/{key}")
@@ -153,8 +156,9 @@ def facts(batch:intelligence.Batch):
 
 
 @router.get("/facts")
-def list_facts(venue:Venue,symbol:str,cutoff:int|None=None):
-    items=intelligence.facts(venue,min(cutoff or providers.now(),providers.now()),symbol=symbol)
+def list_facts(venue:Venue,symbol:str,cutoff:int|None=None,kind:str|None=None):
+    now=providers.now()
+    items=intelligence.facts(venue,now if cutoff is None else min(cutoff,now),kind=kind,symbol=symbol)
     return list(intelligence.announcements(items))[:150]
 
 

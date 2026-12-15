@@ -88,7 +88,9 @@ async def backfill(spec):
                     await asyncio.sleep(.51 if tokens else .15)
                     rows = await p.fetch_history(connection, item, tokens.get(symbol))
                     bars = await asyncio.to_thread(history.normalize, item, rows, cutoff)
-                    if previous:
+                    if previous and tokens:
+                        bars=history.extend_cash(previous,"M1",bars)
+                    elif previous:
                         known = {b[0]: b for b in previous["bars"]}
                         check(all(known.get(b[0], b) == b for b in bars), "Source revision conflicts with saved bars", 409)
                         bars = sorted((known | {b[0]: b for b in bars}).values())

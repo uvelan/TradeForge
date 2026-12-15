@@ -42,7 +42,8 @@ type Walk={sign_test?:{nonzero:number;wins:number;bonferroni:number|null};depend
 type Drift={eligibility?:string;comparable?:boolean;alert?:string;acknowledged?:boolean;account:string;day:string;status:string;delta?:number;baseline?:string};
 const money=(v?:number|null)=>v==null?'—':'₹'+(v/100).toLocaleString('en-IN',{maximumFractionDigits:2});
 
-export function CashLab<T extends Extras>({venue,params,set,configuration,restore,ids,membership,registry}:{
+export function CashLab<T extends Extras>({venue,params,set,configuration,restore,ids,membership,registry,ruleId,bind}:{
+  ruleId:string|null;bind:(pin?:{id:string;rules:string})=>void;
   venue:string;params:T;set:(value:T)=>void;configuration:()=>unknown;restore:(v:unknown[])=>void;ids:string[];registry:string;membership:string|null;
 }) {
   const [name,edit]=useState(''),[current,select]=useState<Saved<T>>(),[revision,bump]=useState(0);
@@ -60,16 +61,18 @@ export function CashLab<T extends Extras>({venue,params,set,configuration,restor
         <label>Name<input value={name} maxLength={72} onChange={e=>edit(e.target.value)}/></label>
         <select value={current?.id??''} aria-label="Saved cash strategy" onChange={e=>{
           const item=saved?.data?.find(x=>x.id===e.target.value);
-          select(item);
+          select(item);bind(item?{id:item.id,rules:JSON.stringify(item.rules)}:undefined);
           if(item){edit(item.name);set(item.rules);restore(item.rules.filters);view(undefined);}
         }}><option value="">Open a version</option>{saved?.data?.map(x=>
           <option value={x.id} key={x.id}>{x.name} · v{x.revision}</option>)}</select>
         <button type="button" disabled={name.trim().length<2} onClick={()=>run(async()=>{
           const item=await api.post<Saved<T>>(root+'/cash-rules',{venue,name,rules:configuration(),
             expected:current?.name===name.trim()?current.revision:0});
-          select(item);edit(item.name);bump(v=>v+1);
+          select(item);edit(item.name);set(item.rules);restore(item.rules.filters);
+          bind({id:item.id,rules:JSON.stringify(item.rules)});bump(v=>v+1);
         })}>Save cash version</button>
       </div>
+      <p>{ruleId?"Pinned strategy · "+ruleId.slice(0,12):"Draft settings · save a version to pin its identity"}</p>
       <details><summary>Market capabilities and evidence</summary>
         <div className="md-table"><table><thead><tr><th>Evidence</th><th>Cash</th><th>Forex</th></tr></thead>
           <tbody><tr><td>Structure</td><td>Range breaks, equal levels, sweeps, gaps, blocks, CRT, CISD</td><td>Recording and saved-chart studies</td></tr>
@@ -126,7 +129,7 @@ export function CashLab<T extends Extras>({venue,params,set,configuration,restor
         <label>Training days<input type="number" min="2" max="120" value={train} onChange={e=>training(Number(e.target.value))}/></label>
         <label>Test days<input type="number" min="1" max="60" value={test} onChange={e=>testing(Number(e.target.value))}/></label>
         <button type="button" disabled={!ids.length||params.depth||params.manual_paper||!!params.latency_ms} onClick={()=>run(async()=>{
-          view(undefined);view(await api.post<Walk>(root+'/walk-forward',{ids,rules:configuration(),train,test,registry_id:registry||null,membership}));
+          view(undefined);view(await api.post<Walk>(root+'/walk-forward',{ids,rule_id:ruleId,rules:configuration(),train,test,registry_id:registry||null,membership}));
         })}>Run rolling validation</button>
         <button type="button" onClick={()=>run(async()=>compare(await api.get<Drift[]>(root+'/drift?venue='+venue)))}>Check forward drift</button>
       </div>

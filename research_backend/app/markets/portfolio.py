@@ -101,9 +101,16 @@ class Rules(Input):
     filters: list[Condition] = Field(default_factory=list,max_length=12)
 
 
-def saved_version(venue,rules):
+def saved_version(venue,rules,requested=None):
     from .. import db
     import json
+    if requested:
+        row=db.one("SELECT payload FROM cash_rule WHERE id=? AND venue=?",(requested,venue))
+        check(row,"Strategy does not belong to this venue",409)
+        body=json.loads(row["payload"])
+        check(digest(body)==requested and body["venue"]==venue and Rules.model_validate(body["rules"])==rules,
+              "Saved strategy changed. Save a revision or run the edited draft.",409)
+        return requested
     # Match by full canonical settings. Edits never inherit a saved identity.
     row=db.one("""SELECT id,payload FROM cash_rule WHERE venue=? AND json_extract(payload,'$.rules')=?
                   ORDER BY rowid DESC LIMIT 1""",(venue,canonical(rules.model_dump())))
@@ -114,6 +121,7 @@ def saved_version(venue,rules):
 
 
 class Run(Input):
+    rule_id: str | None = Field(default=None,pattern="^[a-f0-9]{64}$")
     ids: list[str] = Field(min_length=1, max_length=500)
     rules: Rules
     holdout: str = ""
@@ -413,6 +421,8 @@ def load_sessions(run):
     if run.holdout:
         check(min(sessions)<run.holdout<=max(sessions) and run.holdout in sessions,
               "Choose a held-out session after the first day")
+    if run.rule_id:
+        saved_version(venue,run.rules,run.rule_id)
     return venue,sessions
 
 
@@ -496,7 +506,7 @@ def simulate(run,venue,sessions):
 
 def backtest(run):
     result=simulate(run,*load_sessions(run))
-    result["matching_version"]=saved_version(result["venue"],run.rules)
+    result["matching_version"]=saved_version(result["venue"],run.rules,run.rule_id)
     return tape.report("PORTFOLIO",result)
 
 
@@ -516,5 +526,7 @@ def select_strategy(run):
     check(eligible,"No candidate has three closed development trades. Expand the sample.")
     best=max(eligible,key=lambda row:row["score"])
     selected=run.rules.model_copy(update=dict(signal=best["signal"],window=best["window"]))
-    result=simulate(run.model_copy(update={"rules":selected}),venue,sessions)
-    return tape.report("PORTFOLIO",dict(result,selection=scores,matching_version=saved_version(venue,selected)))
+    derived=run.model_copy(update={"rules":selected,"rule_id":run.rule_id if selected==run.rules else None})
+    result=simulate(derived,venue,sessions)
+    result["development_parent"]=run.rule_id
+    return tape.report("PORTFOLIO",dict(result,selection=scores,matching_version=saved_version(venue,selected,derived.rule_id)))

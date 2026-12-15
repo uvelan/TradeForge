@@ -795,3 +795,267 @@ def test_drift_promotes_only_independent_full_paper_samples(monkeypatch):
     with db.transaction() as conn:
         store.install(conn)
     assert validation.drift("NSE")[0]["acknowledged"]
+
+
+@pytest.mark.parametrize("changed",["volume","isin"])
+def test_audit_provider_correction_at_import(changed):
+    from research_backend.app.markets import acquisition, desk, sources
+    day=datetime.fromtimestamp(OPEN/1000,IST).date()
+    instrument=sources.Stock(venue="NSE",symbol="TEST",isin="INE000A01001")
+    def save(asset,v):
+        return sources.store_days(asset,[["2026-02-02T09:15:00+05:30",100,101,99,100,v]],day,day)[0]
+    first=save(instrument,100)
+    other=save(instrument.model_copy(update=dict(isin="INE000A01002")) if changed=="isin" else instrument,
+               101 if changed=="volume" else 100)
+    assert other["status"]=="CONFLICT"
+    for item in (first,other):
+        with pytest.raises(HTTPException):
+            history.read(item["id"])
+    review=dict(selected=first["id"],reviewer="fixture",rationale="Verified exchange revision")
+    if changed=="isin":
+        with pytest.raises(HTTPException):
+            desk.resolve_revision(desk.SelectionReview(**review))
+        reg=acquisition.register(acquisition.Register(listings=[dict(**instrument.model_dump(),
+            source="https://example.org/identity",start="2025-01-01")]))
+        review["registry_id"]=reg["id"]
+        with pytest.raises(HTTPException):
+            desk.resolve_revision(desk.SelectionReview(**dict(review,selected=other["id"])))
+    desk.resolve_revision(desk.SelectionReview(**review))
+    assert history.read(first["id"])["bars"][0][-1]==100
+    assert save(instrument,100)["id"]==first["id"]
+
+
+@pytest.mark.parametrize("defect",["stale","no_receipt","future","reordered"])
+def test_audit_stale_smt_peer_never_fills(defect):
+    peer=dict(bars=[[OPEN,100,105,95,100,10]],last_received=OPEN+60001,last_observed=OPEN+60000)
+    if defect=="no_receipt":
+        del peer["last_received"]
+    if defect=="future":
+        peer["last_received"]=OPEN+75000
+    if defect=="reordered":
+        peer["last_observed"]=OPEN+61000
+    at=OPEN+(72000 if defect=="stale" else 62000)
+    lane=dict(evaluated=OPEN,bars=[],pending=dict(side=1,after=OPEN+61000,until=OPEN+120000,peers=["PEER"]))
+    state=dict(venue="NSE",book=pf.new(RULES),version=5,start=OPEN,end=OPEN+375*60000,ignored=0,
+               lanes=dict(TEST=lane,PEER=peer))
+    session=dict(state="RUNNING",started=OPEN,heartbeat=at,deadline=state["end"])
+    q=dict(observed=at,received=at,symbol="TEST",quality="OBSERVED",last=10000,bid=9999,ask=10001,volume=100)
+    forward.apply(state,RULES,q,at,session)
+    assert not state["book"]["fills"] and not lane.get("pending")
+    assert lane["result"]=="INSUFFICIENT_DATA"
+
+
+def test_audit_revised_calendar_during_collection(monkeypatch):
+    spec=automation.Schedule(venue="NSE",enabled=True)
+    automation.configure(spec)
+    day="2026-02-02"
+    monkeypatch.setattr(providers,"now",lambda:OPEN-120000)
+    token=automation.claim(spec,day,"PREMARKET")
+    calendar.save(calendar.Override(venue="NSE",day=day,closed=True,reference="Revised notice"))
+    result=automation.publish(spec,day,"PREMARKET",token,dict(watchlist=dict(asof=OPEN-120000,rows=[dict(status="WATCH")])),{})
+    assert not result["results"].get("watchlist") and result["skip"]
+
+
+def test_audit_premarket_rejects_nonconsecutive_days(monkeypatch):
+    from research_backend.app.markets import learning
+    monkeypatch.setattr(providers,"now",lambda:OPEN-120000)
+    for label,vol in (("2026-01-27",10),("2026-01-30",100)):
+        spec=Session(venue="NSE",day=label,symbol="TEST")
+        start=int(spec.bounds[0].timestamp()*1000)
+        bars=[[start+i*60000,100,101,99,100,vol] for i in range(375)]
+        history.publish(spec,"KITE","TRADE","M1",bars,start+375*60000)
+    intelligence.ingest(intelligence.Batch(items=[intelligence.Fact(venue="NSE",symbol="TEST",
+        kind="NEWS",title="Fixture headline",published="2026-02-02T08:00:00+05:30",source="https://example.org/news")]))
+    row=learning.premarket("NSE")["rows"][0]
+    assert row["status"]=="NO TRADE" and row["change"] is None
+
+
+def test_audit_unpriced_manual_exit_and_early_exit():
+    from research_backend.app.markets import learning
+    book=pf.new(RULES)
+    pf.enter(book,RULES,"NSE","TEST",1,10000,OPEN)
+    assert not learning.ledger_flags(book)
+    pf.close(book,RULES,"NSE","TEST",OPEN+1000,10001,"MANUAL_EXIT")
+    assert "EARLY_EXIT" in {f["flag"] for f in learning.ledger_flags(book)}
+
+
+def test_audit_financial_scope_from_join():
+    from research_backend.app.markets import financials
+    from research_backend.app.markets.contracts import Instrument
+    records={}
+    for endpoint,values in (("key-metrics",dict(marketCap=800,enterpriseValue=450,returnOnInvestedCapital=.12)),
+                            ("balance-sheet-statement",dict(totalDebt=25,cashAndCashEquivalents=10)),
+                            ("income-statement",dict(ebitda=60,operatingIncome=20,interestExpense=0,revenue=90)),
+                            ("cash-flow-statement",dict(freeCashFlow=10))):
+        records[endpoint]=[dict(symbol="TEST.NS",date=f"{year}-03-31",reportedCurrency="INR",
+            period="FY",scope="consolidated",**values) for year in (2022,2023,2024)]
+    annual=financials.annual(records,"TEST.NS")
+    f=financials.fact(Instrument(venue="NSE",symbol="TEST"),annual,"IT","2025-01-01T00:00:00Z")
+    assert f.scope=="CONSOLIDATED"
+    records["balance-sheet-statement"][-1]["scope"]="STANDALONE"
+    with pytest.raises(HTTPException):
+        financials.annual(records,"TEST.NS")
+
+
+@pytest.mark.parametrize("venue",["NSE","BSE"])
+def test_audit_filing_ties_and_late_amendments(venue,monkeypatch):
+    from research_backend.app.markets.contracts import digest
+    server=OPEN
+    monkeypatch.setattr(providers,"now",lambda:server)
+    def record(symbol,ev,sector="IT",exchange=venue):
+        return intelligence.Fact(venue=exchange,symbol=symbol,kind="FINANCIAL",sector=sector,
+                    frequency="QUARTERLY",period="2025-Q3",scope="CONSOLIDATED",currency="INR",
+                    title="Quarterly results",published="2025-12-31T12:30:00+05:30",
+                    source="https://example.org/results",values=dict(ev=ev,ebitda=2,fcf=1,
+                        market_cap=0,cash=8,debt=5,roic1=1,roic2=2,roic3=3))
+    facts=[record("TEST",10),record("PEER",8),record("PEER",16),record("EXTRA",700,"Retail"),
+           record("CROSS",900,exchange="NSE" if venue=="BSE" else "BSE")]
+    intelligence.ingest(intelligence.Batch(items=facts))
+    peer=max(facts[1:3],key=lambda f:digest({k:v for k,v in f.model_dump().items()
+                                               if k=="occurs" or v is not None}))
+    server+=1000
+    intelligence.ingest(intelligence.Batch(items=[record("PEER",6)]))
+    def latest(at):
+        return intelligence.enrich([dict(symbol="TEST")],venue,at,"QUARTERLY","CONSOLIDATED")[0]
+    before=latest(OPEN)
+    assert before["peer_median"]==peer.values["ev"]/2 and before["peer_count"]==1
+    assert before["fcf_yield"] is None and latest(server)["peer_median"]==3
+    assert "ev_ebitda" not in intelligence.enrich([dict(symbol="TEST")],venue,server,"ANNUAL")[0]
+
+
+def test_audit_missing_market_day_is_distinct_from_verified_closure():
+    from research_backend.app.markets import sources
+    stock=sources.Stock(venue="NSE",symbol="TEST",isin="INE000A01001")
+    first=datetime(2026,12,24).date()
+    last=datetime(2026,12,25).date()
+    rows=sources.store_days(stock,[],first,last)
+    assert [r["status"] for r in rows]==["NO_DATA","CLOSED"]
+
+
+def test_audit_scheduled_job_cannot_publish_in_expired_window(monkeypatch):
+    spec=automation.Schedule(venue="NSE",enabled=True)
+    automation.configure(spec)
+    now=OPEN-5000
+    monkeypatch.setattr(providers,"now",lambda:now)
+    day="2026-02-02"
+    token=automation.claim(spec,day,"PREMARKET")
+    old=now
+    now=OPEN+1
+    result=automation.publish(spec,day,"PREMARKET",token,dict(watchlist=dict(asof=old,rows=[dict(status="WATCH")])),{})
+    assert "watchlist" not in result["results"] and result["skip"]
+
+
+def test_audit_transport_change_veto_and_frozen_rewind(monkeypatch):
+    account(monkeypatch,delay=3000,observed=2000)
+    with db.transaction() as conn:
+        state=json.loads(conn.execute("SELECT state FROM desk_forward").fetchone()[0])
+        state.update(version=5,transport=0)
+        conn.execute("UPDATE desk_forward SET state=?",(canonical(state),))
+        conn.execute("INSERT INTO desk_transport VALUES(?,?,?,?)",("a"*32,1,"SNAPSHOT",OPEN+1000))
+    forward.step("acct")
+    assert not forward.accounts()[0]["fills"]
+    frozen=forward.replay("acct","a"*32,1)
+    assert frozen["traces"]["TEST"]["reason"]=="TRANSPORT_CHANGE" and not frozen["book"]["fills"]
+
+
+def test_audit_incremental_queue_checkpoint_and_cancel(monkeypatch):
+    from research_backend.app.markets import acquisition as ac,imports
+    from concurrent.futures import ThreadPoolExecutor
+    dates=dict(start="2026-01-29",end="2026-01-29")
+    monkeypatch.setattr(providers,"now",lambda:OPEN)
+    req=ac.Request(kind="FX",incremental=True,fx=imports.FXRange(symbol="EURUSD",**dates),**dates)
+    job=ac.enqueue(req)["job"]
+    with db.transaction() as conn:
+        conn.execute("UPDATE archive_page SET status='DONE' WHERE job=?",(job,))
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        claims=list(pool.map(lambda _:ac.claim(),range(3)))
+    rows=[r for r in claims if r]
+    assert len(rows)==1 and rows[0]["page"]==1
+    assert json.loads(rows[0]["payload"])[1]["start"]=="2026-01-30"
+    ac.control(job,"cancel")
+    with db.transaction() as conn:
+        store.install(conn)
+    assert not ac.progress(job)["follow"]["enabled"] and ac.claim() is None
+    ac.control(job,"resume")
+    assert ac.claim()["page"]==1
+    with db.transaction() as conn:
+        conn.execute("UPDATE archive_page SET status='DONE' WHERE job=?",(job,))
+    assert ac.claim()["page"]==2
+    assert ac.progress(job)["follow"]["through"]=="2026-01-31"
+
+
+def test_audit_mapped_history_does_not_use_current_alias(monkeypatch):
+    import asyncio
+    from research_backend.app.markets import acquisition as ac,sources
+    stock=dict(venue="NSE",symbol="OLD",isin="INE000A01001")
+    mapping=ac.register(ac.Register(listings=[dict(stock,start="2025-01-01",end="2026-02-03",
+        source="https://example.org/rename")]))
+    args=dict(**stock,start="2026-02-02",end="2026-02-02",registry_id=mapping["id"])
+    monkeypatch.setattr(sources,"market_quotes",lambda *_:pytest.fail("current master lookup"))
+    async def fake(path):
+        assert "INE000A01001" in path
+        return {"candles":[["2026-02-02T09:15:00+05:30",100,101,99,100,10]]}
+    monkeypatch.setattr(sources,"fetch",fake)
+    proof=asyncio.run(sources.india(sources.HistoryRange(**args)))
+    assert proof["rows"][0]["status"]=="PARTIAL"
+    assert proof["request"]["registry_id"]==mapping["id"]
+    with pytest.raises(HTTPException):
+        asyncio.run(sources.india(sources.HistoryRange(**dict(args,end="2026-02-03"))))
+    req=ac.Request(assets=[sources.Stock(**stock)],kind="INDIA",start=args["start"],end=args["end"],
+                   incremental=True,registry_id=mapping["id"])
+    job=ac.enqueue(req)["job"]
+    assert json.loads(ac.claim()["payload"])[1]["registry_id"]==mapping["id"]
+    with db.transaction() as conn:
+        conn.execute("UPDATE archive_page SET status='DONE' WHERE job=?",(job,))
+    assert ac.claim() is None and not ac.progress(job)["follow"]["enabled"]
+
+
+def test_audit_exact_rule_identity_and_cross_venue(monkeypatch):
+    from research_backend.app.markets import validation,desk
+    versions=[validation.save(validation.Save(name=n,expected=0,venue="NSE",rules=RULES))["id"]
+              for n in ("Alpha","Beta")]
+    spec=Session(venue="NSE",symbol="TEST",day="2026-02-02")
+    bars=[[OPEN+60000*i,100,101,99,100,10] for i in range(375)]
+    key=history.publish(spec,"KITE","TRADE","fixture",bars,OPEN+375*60000)["id"]
+    run=pf.Run(ids=[key],rules=RULES,rule_id=versions[0])
+    report=pf.backtest(run)
+    assert report["matching_version"]==versions[0] and not desk.reports("PORTFOLIO","BSE")
+    with pytest.raises(HTTPException):
+        pf.backtest(run.model_copy(update=dict(rules=RULES.model_copy(update=dict(window=15)))))
+    with pytest.raises(HTTPException):
+        pf.saved_version("BSE",RULES,versions[0])
+    account(monkeypatch,delay=3000)
+    with db.transaction() as conn:
+        conn.execute("UPDATE desk_forward SET config=?",(canonical(RULES.model_copy(update=dict(window=15)).model_dump()),))
+    start=forward.Start(session="a"*32,rules=RULES,rule_id=versions[0])
+    new=forward.create(start)
+    state=json.loads(db.one("SELECT state FROM desk_forward WHERE id=?",(new["id"],))["state"])
+    assert state["matching_version"]==versions[0] and forward.create(start)==new
+    with pytest.raises(HTTPException):
+        forward.create(start.model_copy(update=dict(rule_id=versions[1])))
+
+
+def test_audit_feed_and_session_comparability():
+    from research_backend.app.markets import validation
+    first=validation.sample_key("KITE_NSE",[[OPEN,OPEN+375*60000]])
+    assert first==validation.sample_key("KITE_NSE",[[OPEN+86400000,OPEN+86400000+375*60000]])
+    assert first!=validation.sample_key("UPSTOX",[[OPEN,OPEN+375*60000]])
+    assert first!=validation.sample_key("KITE_NSE",[[OPEN,OPEN+100*60000],[OPEN+105*60000,OPEN+375*60000]])
+
+
+def test_audit_dated_identity_rejects_noncanonical_dates():
+    from research_backend.app.markets import sources
+    with pytest.raises(HTTPException):
+        sources.span("20260201","20260202",90)
+
+
+def test_audit_live_smt_near_boundary():
+    peer=dict(bars=[[OPEN,100,105,95,100,10]],last_received=OPEN+60001,last_observed=OPEN+60000)
+    at=OPEN+70000
+    lane=dict(evaluated=OPEN,bars=[],pending=dict(side=1,after=OPEN+61000,until=OPEN+120000,peers=["PEER"]))
+    state=dict(venue="NSE",book=pf.new(RULES),version=5,start=OPEN,end=OPEN+375*60000,ignored=0,
+               lanes=dict(TEST=lane,PEER=peer))
+    session=dict(state="RUNNING",started=OPEN,heartbeat=at,deadline=state["end"])
+    q=dict(observed=at,received=at,symbol="TEST",quality="OBSERVED",last=10000,bid=9999,ask=10001,volume=100)
+    forward.apply(state,RULES,q,at,session)
+    assert len(state["book"]["fills"])==1 and not lane.get("pending")

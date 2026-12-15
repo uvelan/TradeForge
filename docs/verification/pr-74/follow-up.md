@@ -1,0 +1,30 @@
+# Independent follow-up audit of PR 74
+
+The starting revision was 444df4e747e6361901729f388f37944713c6dcac. Its five successful workflows missed eleven cases reproduced during this audit. This document records the source and test coverage. The PR body holds the final commit, CI artifacts, counts, exclusions and readiness decision so adding run IDs does not change the tested tree.
+
+## Requirements and evidence
+
+| Brief | Implementation and verification | Scope of the evidence |
+| --- | --- | --- |
+| 1 | Clean isolated branch, exact remote refs and merge-tree comparison. India contains the overlapping forward-review history. | No edits to the original checkout or PR 73. |
+| 2 | Cash preparation and submission reject requests before transport. Connected risk tests cover replacement projection and legacy controls. | Local paper and read-only reconciliation. No order, account mutation or broker activation during verification. |
+| 3 F1 | Worker-time expiry, frozen lease and clock evidence, cumulative depth and protective obligations. Added stale, future, missing and inverted peer receipts plus the valid ten-second edge. | A transport change invalidates staged setups. No retrospective receipt reconstruction. |
+| 3 F2 | Emergency reset reconciles capital, quantities, realized fills, pending instructions and recorder cursor. Tests cover restart, damaged books, partial exits and reviewed continuation. | Recovery of actual exposure requires an eligible observation. |
+| 3 F3 | Exchange segments anchor all seven intervals. Tests cover partial openings, late packets, reopening gaps, terminal minutes and linked replay. | An incomplete live constituent cannot qualify a higher timeframe. |
+| 3 F4 | Both cash import adapters preserve contradictory pages. The audit reproduced discarded same-source corrections and ISIN changes. A dated register is required to resolve identity conflicts. | Tests exercise actual page normalization, blocked direct reads, selection, mismatched registry rejection and retained originals. |
+| 3 F5 | Ranked financial evidence and separate delivery, news, actions and macro reads. Verified ties, late amendments, sector, currency, venue, scope, invalid denominators and the four eviction sizes. | Index plans and workload resource receipts are available in the hosted load run. |
+| 3 F6 | Calendar-aware claims, previous verified exchange sessions, durable retries and publication-time checks. Added revised closure and expired-window rejection. | No automatic market job is authorized by an unknown calendar. Learning review can run on calendar days. |
+| 4 | Neutral Forex exit sequence, latest eligible manual outcomes, replacement exposure and receipt-clock isolation retain their original assertions. | Covered by Forex completion, connected risk and cash validation cases. |
+| 5.1–5.2 | Resumable pages, optional daily continuation with restart and cancellation, holiday versus gap accounting, BSE daily references and feed diagnostics. | Reference-only and missing data remain ineligible. Historical provider coverage depends on access. |
+| 5.3–5.4 | Dated identities pass through the worker to the ISIN endpoint. Membership and issuer queue tests cover rename, delisting, partial coverage and multiple venues. Annual joins reject mixed filing scopes. | Explicit registers and optional filing sources remain necessary. Public snapshots alone cannot establish past identity. |
+| 5.5–5.7 | Consensus vintage, announcement grouping, flow series, matched reactions, uncertainty, macro history, breadth and opening review. Added rejection of a nonconsecutive previous session. | No claim of causal attribution, feed availability or an executable recommendation. |
+| 6.1–6.3 | Synchronized peer validation, capability matrix, nested strategy rules and pinning. Identical saved settings under different names retain the requested version. Cross-venue report and settings mismatch cases reject. | Cash and Forex retain market-specific semantics. Windows preview checks the saved ID on rolling validation and the replay warm-up reason. |
+| 6.4–6.6 | Held-out selection, grid, block and joint-loss stress, sign-test diagnostics, fee and depth models, drift and durable acknowledgement. Added comparable provider and session signatures. | Paper eligibility only. Simulated queue position and stress estimates are model assumptions. |
+| 6.7–6.8 | Journal settlement, similar cases, risk and behavior flags, first-attempt exercises, independent indicator readings and curated model prompts. Added a manual early-exit flag. | Reports distinguish scenarios from realized portfolio metrics. Image label checks cannot authenticate a screenshot. |
+| 7 | Integrated desk navigation, panes, drawing tools, replay state, explicit rule selection, journal links, keyboard and touch checks. | The public journey checks six widths, portrait and landscape. See the prior independent numeric receipt for the pinned seven-frame series. |
+| 8–9 | Locked focused checks, production build and detached Windows preparation. The private runner checks original inputs only. | See the [operating guide](../../INDIA_RELEASE.md) for recovery, handoff and unsupported environments. |
+| 10–11 | Five SHA-bound workflows, exact backend and browser identities, restart hashes, source receipts, final review threads and Git tree. | Current outcomes and owner disposition are recorded in [the PR](https://github.com/uvelan/TradeForge/pull/74). |
+
+## Reproduction
+
+Run the tests named test_audit_ in research_backend/tests/test_market_release.py in a disposable locked environment. The first nine negative cases reproduced two discarded provider corrections, four unsafe peer timing cases, a published watchlist after calendar revision, an invalid historical gap comparison and a missing early-exit flag. Two subsequent cases reproduced lost filing scope and a holiday reported as missing. Positive and boundary cases include dated history without current aliases, transport rewind, independent statement cohorts, pinned strategy identity and concurrent incremental acquisition. The heavy verification stays in GitHub Actions.

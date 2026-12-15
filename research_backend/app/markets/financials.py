@@ -41,6 +41,9 @@ def annual(records,symbol):
     output=[]
     for d in dates:
         metrics,income,balance,cash=(r[d] for r in reports)
+        scopes=[str(row.get("scope") or "").strip().upper() for row in (metrics,income,balance,cash)]
+        check(len(set(scopes)-{""})<=1,"Statement scopes disagree for "+d.isoformat(),409)
+        scope=scopes[0] if len(set(scopes))==1 and scopes[0] in ("CONSOLIDATED","STANDALONE") else None
         raw=dict(market_cap=number(metrics,"marketCap"),ev=number(metrics,"enterpriseValue"),
                  debt=number(balance,"totalDebt"),cash=number(balance,"cashAndCashEquivalents"),
                  ebitda=number(income,"ebitda"),fcf=number(cash,"freeCashFlow"),
@@ -54,7 +57,7 @@ def annual(records,symbol):
             return intelligence.ratio(x,y,scale) if x is not None and y is not None else None
         output.append(dict(period=d.isoformat(),currency="INR",frequency="FY",
                            filing_date=income.get("filingDate"),accepted=income.get("acceptedDate"),
-                           scope=income.get("scope"),values=raw,fcf_yield=quotient("fcf","market_cap",100),
+                           scope=scope,reported_scopes=scopes,values=raw,fcf_yield=quotient("fcf","market_cap",100),
                            ev_ebitda=quotient("ev","ebitda"),margin=quotient("ebit","revenue",100),
                            interest_cover=quotient("ebit","interest"),
                            near_term_debt_over_cash=quotient("short_debt","cash")))
@@ -67,6 +70,7 @@ def fact(req,annuals,sector,recorded):
     last=annuals[-3:]
     check(len(last)==3 and all(330 <= (date.fromisoformat(b["period"])-date.fromisoformat(a["period"])).days <= 400
                               for a,b in zip(last,last[1:])),"Three consecutive full fiscal years required",409)
+    check(len({year.get("scope") for year in last})==1,"Three comparable statement scopes required",409)
     v=last[-1]["values"]
     fields={k:v[k] for k in ("market_cap","ev","fcf","ebitda","debt","cash")}
     fields.update({"roic"+str(i):year["values"]["roic"] for i,year in enumerate(last,1)})
@@ -80,7 +84,7 @@ def fact(req,annuals,sector,recorded):
     return intelligence.Fact(venue=req.venue,symbol=req.symbol,kind="FINANCIAL",sector=sector,
         title="Annual INR statements through "+last[-1]["period"]+" · observation date",
         source=BASE+"key-metrics?symbol="+quote(req.symbol+".NS",safe=""),
-        published=recorded,frequency="ANNUAL",period=last[-1]["period"],currency="INR",reliability="AGGREGATOR",values=fields)
+        published=recorded,frequency="ANNUAL",scope=last[-1].get("scope"),period=last[-1]["period"],currency="INR",reliability="AGGREGATOR",values=fields)
 
 
 async def request(client,endpoint,symbol,key):

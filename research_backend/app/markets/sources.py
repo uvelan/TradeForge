@@ -142,6 +142,7 @@ async def sync_calendar(day:str):
 
 
 class HistoryRange(Stock):
+    registry_id: str | None = Field(default=None,pattern="^[a-f0-9]{64}$")
     start: str
     end: str
     recover: bool = False
@@ -152,7 +153,7 @@ def span(start,end,limit):
         a,b=date.fromisoformat(start),date.fromisoformat(end)
     except ValueError:
         raise HTTPException(422,"Use ISO calendar dates") from None
-    check(0<=(b-a).days<limit and b<=datetime.now(IST).date(),"Invalid or excessive date range")
+    check(a.isoformat()==start and b.isoformat()==end and 0<=(b-a).days<limit and b<=datetime.now(IST).date(),"Invalid or excessive date range")
     return a,b
 
 
@@ -170,7 +171,11 @@ def store_days(req,rows,start,end):
         row=dict(day=spec.day)
         output.append(row)
         if when not in groups:
-            row.update(status="NO_DATA")
+            schedule=calendar.schedule(req.venue,when)
+            if schedule and schedule.closed:
+                row.update(status="CLOSED",reference=schedule.reference)
+            else:
+                row.update(status="NO_DATA")
             continue
         try:
             cutoff=p.now()
@@ -179,10 +184,7 @@ def store_days(req,rows,start,end):
                     AND day=? AND provider='UPSTOX' ORDER BY rowid DESC LIMIT 1""",
                     (req.venue,req.symbol,spec.day)):
                 original=history.read(old["id"],inspection=True)
-                check(original["source"]==req.key,"ISIN changed",409)
-                saved={b[0]:b for b in original["bars"]}
-                check(all(saved.get(b[0],b)==b for b in bars),"Conflicting source revision",409)
-                bars=sorted((saved|{b[0]:b for b in bars}).values())
+                bars=history.extend_cash(original,req.key,bars)
             session=history.publish(spec,"UPSTOX","TRADE",req.key,bars,cutoff)
             row.update(id=session["id"],missing=session["missing"],
                        status="CONFLICT" if session.get("quarantined") else "READY" if not session["missing"] and session["through"]==session["end"] else "PARTIAL")
@@ -197,9 +199,16 @@ async def india(req: HistoryRange):
     check(start>=date(2022,1,1) and end<datetime.now(IST).date(),"Use historical dates from 2022 through yesterday")
     if req.recover:
         check((end-start).days<90 and p.configured(req.venue),"Recovery requires Kite and up to 90 days")
-    # Resolve symbol against the provider's current master quote before saving any bars.
+    # A historical symbol may have disappeared from the current instrument master.
+    # Validate the entire page and never map a retired symbol through a current Kite token.
+    if req.registry_id:
+        from . import acquisition
+        mappings=await asyncio.to_thread(acquisition.active,req.registry_id,req.venue,req.start,req.end)
+        check(mappings.get(req.symbol,{}).get("isin")==req.isin,"No matching listing for this page",409)
+        check(not req.recover,"Historical registers require ISIN-addressed history. Disable Kite recovery.",409)
     try:
-        await market_quotes([req])
+        if not req.registry_id:
+            await market_quotes([req])
     except HTTPException as exc:
         if exc.status_code==409 or not req.recover or not p.configured(req.venue):
             raise
@@ -222,7 +231,7 @@ async def india(req: HistoryRange):
     if req.recover:
         return await recover(req,rows,*span(req.start,req.end,3660))
     return await asyncio.to_thread(tape.report,"DATA_IMPORT",dict(request=req.model_dump(),rows=rows,
-        complete=start>end and all(r["status"]=="READY" for r in rows)))
+        complete=start>end and all(r["status"] in ("READY","CLOSED") for r in rows)))
 
 
 class Compare(Input):
@@ -234,16 +243,19 @@ class Compare(Input):
 @router.post("/archive/compare")
 def compare(req: Compare):
     a,b=(history.read(k,inspection=True) for k in (req.left,req.right))
-    check(a["provider"]!=b["provider"] and all(a[k]==b[k] for k in ("venue","symbol","day","basis","scale","start")),
-          "Choose different providers and identical session, price basis and coverage")
+    check(a["id"]!=b["id"] and all(a.get(k)==b.get(k) for k in ("venue","symbol","day","basis","scale","start","segments")),
+          "Choose different revisions and identical session, price basis and coverage")
     left,right=({r[0]:r[1:] for r in day["bars"]} for day in (a,b))
     overlap=sorted(left.keys()&right.keys())
     check(overlap,"No overlapping bars")
     errors=[(t,max(abs(x-y) for x,y in zip(left[t][:4],right[t][:4]))) for t in overlap]
     mismatches=[r for r in errors if r[1]>req.tolerance]
+    through=max(a["through"],b["through"])
+    minutes=sum(max(0,min(y,through)-x)//60000 for x,y in a.get("segments",[[a["start"],through]]))
     return tape.report("CROSS_CHECK",dict(request=req.model_dump(),overlap=len(overlap),
+        providers=[a["provider"],b["provider"]],sources=[a["source"],b["source"]],
         left_only=len(left)-len(overlap),right_only=len(right)-len(overlap),
-        missing_either=(max(a["through"],b["through"])-a["start"])//60000-len(overlap),
+        missing_either=minutes-len(overlap),
         max_price_difference=max(d for _,d in errors),mismatches=len(mismatches),examples=mismatches[:20],
         volume_differences=sum(left[t][4]!=right[t][4] for t in overlap)))
 
@@ -258,6 +270,13 @@ async def recover(req,rows,start,end):
         base=primary.get(day,{})
         item=dict(day=day,primary=base.get("id"))
         results.append(item)
+        schedule=await asyncio.to_thread(calendar.schedule,req.venue,date.fromisoformat(day))
+        if schedule and schedule.closed and base.get("status") in (None,"CLOSED","NO_DATA"):
+            item.update(status="CLOSED",reference=schedule.reference)
+            continue
+        if base.get("status")=="CONFLICT":
+            item.update(status="CONFLICT")
+            continue
         if base.get("status")=="READY":
             item.update(status="READY",id=base["id"])
             continue
@@ -275,4 +294,4 @@ async def recover(req,rows,start,end):
         except HTTPException as exc:
             item.update(status="UNAVAILABLE",reason=exc.detail)
     return await asyncio.to_thread(tape.report,"RECOVERY",dict(request=req.model_dump(),rows=results,
-         primary_results=rows,complete=all(r["status"] in ("READY","RECOVERED") for r in results)))
+         primary_results=rows,complete=all(r["status"] in ("READY","RECOVERED","CLOSED") for r in results)))

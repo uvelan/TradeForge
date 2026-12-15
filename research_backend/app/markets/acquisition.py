@@ -1,7 +1,7 @@
 """Explicit opt-in downloads. Persist bounded pages, never credentials."""
 import asyncio
 import json
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
@@ -9,7 +9,7 @@ from pydantic import Field, model_validator
 
 from .. import db
 from . import imports, sources, providers, financials, tape
-from .contracts import Input, canonical, check, digest
+from .contracts import IST, Input, canonical, check, digest
 
 router=APIRouter()
 
@@ -63,6 +63,7 @@ def active(key,venue,first,last):
 
 
 class Request(Input):
+    incremental: bool = False
     registry_id: str | None = Field(default=None,pattern="^[a-f0-9]{64}$")
     kind: Literal["FX","INDIA","ISSUERS"]
     start: str
@@ -78,9 +79,14 @@ class Request(Input):
 def enqueue(req:Request):
     start,end=sources.span(req.start,req.end,3660)
     pages=[]
+    if req.incremental:
+        check(req.kind in ("FX","INDIA") and not req.membership,
+              "Daily continuation uses an explicit history list without a fixed membership date")
+        check(len(req.assets)<=12,"Daily continuation supports up to 12 instruments")
     pin=None
     if req.registry_id:
         check(req.kind!="FX","Listing evidence requires cash equities")
+        check(req.kind!="INDIA" or not req.recover,"Disable current-symbol recovery for a pinned listing",409)
         if req.kind=="ISSUERS" and not req.assets and req.membership:
             pin=imports.members(req.end)
             rows=active(req.registry_id,"NSE",req.end,req.end)
@@ -113,12 +119,18 @@ def enqueue(req:Request):
             if req.fx and req.kind=="FX":
                 pages.append(["fx",req.fx.model_dump()|dates])
             else:
-                pages.extend(["india",dict(**a.model_dump(),**dates,recover=req.recover)] for a in req.assets)
+                pages.extend(["india",dict(**a.model_dump(),**dates,recover=req.recover,registry_id=req.registry_id)]
+                             for a in req.assets)
             check(len(pages)<=4000,"Split large universes into smaller batches")
             start=last+timedelta(days=1)
     # Renew an issuer refresh on a later date without re-fetching completed pages in the same batch.
-    job=digest([req.model_dump(exclude={"registry_id"} if not req.registry_id else set()),pin and pin["source"]])
+    omit={field for field in ("registry_id","incremental") if not getattr(req,field)}
+    job=digest([req.model_dump(exclude=omit),pin and pin["source"]])
     with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if req.incremental:
+            conn.execute("INSERT OR IGNORE INTO archive_follow VALUES(?,?,?,1,NULL)",
+                         (job,end.isoformat(),canonical(req.model_dump())))
         conn.executemany("INSERT OR IGNORE INTO archive_page(job,page,payload,status) VALUES(?,?,?,'QUEUED')",
                          ((job,i,canonical(page)) for i,page in enumerate(pages)))
     return progress(job)
@@ -130,12 +142,15 @@ def progress(job:str,after:int=-1):
     check(counts,"Unknown download",404)
     rows=db.rows("""SELECT page,status,attempts,receipt,reason FROM archive_page
         WHERE job=? AND page>? ORDER BY page LIMIT 100""",(job,after))
-    return dict(job=job,counts=counts,rows=rows,complete=all(r["status"]=="DONE" for r in counts))
+    follow=db.one("SELECT enabled,through,reason FROM archive_follow WHERE job=?",(job,))
+    return dict(job=job,counts=counts,rows=rows,follow=follow,complete=all(r["status"]=="DONE" for r in counts))
 
 
 @router.post("/archive/queue/{job}/{action}")
 def control(job:str,action:Literal["cancel","resume"]):
     with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute("UPDATE archive_follow SET enabled=?,reason=NULL WHERE job=?",(int(action=="resume"),job))
         if action=="cancel":
             conn.execute("UPDATE archive_page SET status='CANCELLED' WHERE job=? AND status IN ('QUEUED','RUNNING')",(job,))
         else:
@@ -144,11 +159,48 @@ def control(job:str,action:Literal["cancel","resume"]):
     return progress(job)
 
 
+def advance(conn,now):
+    # The caller holds the same writer lock as cancel/resume. Append at most one
+    # completed date, including after a restart. Failed pages retain their gaps.
+    for row in conn.execute("""SELECT * FROM archive_follow f WHERE enabled=1
+            AND NOT EXISTS (SELECT 1 FROM archive_page a WHERE a.job=f.job AND a.status IN ('QUEUED','RUNNING'))
+            ORDER BY through,job"""):
+        job=row["job"]
+        try:
+            req=Request.model_validate_json(row["request"])
+            day=date.fromisoformat(row["through"])+timedelta(days=1)
+            if day>=datetime.fromtimestamp(now/1000,UTC if req.kind=="FX" else IST).date():
+                continue
+            label=day.isoformat()
+            dates=dict(start=label,end=label)
+            if req.kind=="FX" and req.fx:
+                pages=[["fx",req.fx.model_dump()|dates]]
+            else:
+                check(req.kind=="INDIA" and req.assets,"Invalid follow-up request",409)
+                if req.registry_id:
+                    mappings={v:active(req.registry_id,v,label,label) for v in {a.venue for a in req.assets}}
+                    check(all(mappings[a.venue].get(a.symbol,{}).get("isin")==a.isin for a in req.assets),
+                          "Listing coverage ended. Review the register before continuing.",409)
+                pages=[["india",dict(**a.model_dump(),**dates,registry_id=req.registry_id,recover=req.recover)]
+                       for a in req.assets]
+            offset=conn.execute("SELECT max(page)+1 FROM archive_page WHERE job=?",(job,)).fetchone()[0]
+            check(offset is not None,"Missing initial archive pages",409)
+        except (HTTPException,ValueError,TypeError):
+            conn.execute("UPDATE archive_follow SET enabled=0,reason=? WHERE job=?",
+                         ("Review the saved request and dated listing coverage",job))
+            continue
+        conn.executemany("INSERT INTO archive_page(job,page,payload,status) VALUES(?,?,?,'QUEUED')",
+                         ((job,i+offset,canonical(page)) for i,page in enumerate(pages)))
+        conn.execute("UPDATE archive_follow SET through=? WHERE job=?",(label,job))
+        return
+
+
 def claim():
     now=providers.now()
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
         conn.execute("UPDATE archive_page SET status='FAILED',reason='Interrupted' WHERE status='RUNNING' AND lease<=? AND attempts>=3",(now,))
+        advance(conn,now)
         row=conn.execute("""SELECT * FROM archive_page WHERE status IN ('QUEUED','RUNNING')
             AND lease<=? AND attempts<3 ORDER BY rowid LIMIT 1""",(now,)).fetchone()
         if row:

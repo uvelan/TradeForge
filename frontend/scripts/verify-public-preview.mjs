@@ -238,6 +238,9 @@ async function browserJourney(records) {
     assert.equal(walk.status(),200);
     const validated=await walk.json();
     assert.equal(validated.folds.length,2);
+    assert.equal(validated.request.rule_id,saved.id,'Walk-forward lost the selected strategy revision');
+    assert.equal(validated.attempted_variants,18);
+    assert.equal(validated.sign_test.trials,18);
     for(const fold of validated.folds) assert(fold.train.at(-1)<fold.test[0]);
     await page.getByText('Export rule grid and evidence',{exact:true}).waitFor();
     await click('Public archives');
@@ -248,6 +251,7 @@ async function browserJourney(records) {
     await click('First');
     await click('Evaluate at closed minute');
     await page.getByText(/^INSUFFICIENT_DATA ·/).waitFor();
+    await page.getByText(/^INSUFFICIENT_DATA · WARMUP/).waitFor();
     await click('Linked timeframes');
     await expect(page.getByRole('img',{name:'RELIANCE candle chart'})).toHaveCount(2);
     await click('Last');

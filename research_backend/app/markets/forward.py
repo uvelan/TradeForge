@@ -15,6 +15,7 @@ from .contracts import IST, Input, canonical, check, digest
 
 
 class Start(Input):
+    rule_id: str | None = Field(default=None,pattern="^[a-f0-9]{64}$")
     session: str = Field(pattern=r"^[a-f0-9]{32}$")
     rules: pf.Rules
 
@@ -39,16 +40,19 @@ def create(req):
               "Provide sectors for the whole recording",409)
         pf.tariff(req.rules,session["venue"],at)
         settings = canonical(req.rules.model_dump())
-        for old in conn.execute("SELECT id,config FROM desk_forward WHERE session=?",(req.session,)):
+        selected=pf.saved_version(session["venue"],req.rules,req.rule_id)
+        for old in conn.execute("SELECT id,config,state FROM desk_forward WHERE session=?",(req.session,)):
             if pf.Rules.model_validate_json(old["config"])==req.rules:
+                check(not req.rule_id or json.loads(old["state"]).get("matching_version")==req.rule_id,
+                      "This recording already has the same settings under another version.",409)
                 return {"id":old["id"]}
         check(conn.execute("SELECT count(*) FROM desk_forward WHERE status IN ('RUNNING','EXITING')").fetchone()[0]<6,
               "Six active forward accounts maximum",409)
         key = uuid4().hex
         state = dict(venue=session["venue"], book=pf.new(req.rules), lanes={}, ignored=0,
                      segments=calendar.segments(session["venue"],start.date()),
-                     matching_version=pf.saved_version(session["venue"],req.rules),
-                     opening=int(start.timestamp()*1000), version=4, start=max((at//60000+1)*60000,int(start.timestamp()*1000)), end=end_ms)
+                     matching_version=selected,
+                     opening=int(start.timestamp()*1000), version=5, start=max((at//60000+1)*60000,int(start.timestamp()*1000)), end=end_ms)
         conn.execute("INSERT INTO desk_forward VALUES(?,?,?,?,?,?,?,?)",
                      (key,req.session,settings,canonical(state),session["observations"],at,"RUNNING",at))
     return {"id": key}
@@ -114,6 +118,8 @@ def instruct(key,req):
 
 def eligibility(state, lane, q, at, session):
     observed, received = q["observed"], q["received"]
+    if type(observed) is not int or type(received) is not int:
+        return "CLOCK"
     if (session["state"] != "RUNNING" or not 0 <= at-session["heartbeat"] <= 45000
             or at >= min(session["deadline"], state["end"]) or observed < session["started"]):
         return "INACTIVE"
@@ -130,12 +136,32 @@ def eligibility(state, lane, q, at, session):
     return "ELIGIBLE"
 
 
+def peer_ready(state,lane,at):
+    # Older committed checkpoints replay with their original clock policy.
+    if state.get("version",0)<5 and not state.get("peer_clock"):
+        return True
+    observed,received=lane.get("last_observed"),lane.get("last_received")
+    return (type(observed) is int and type(received) is int and observed<=received<=at
+            and at-observed<=10000 and not lane.get("incomplete"))
+
+
 def apply(state, r, q, at, session):
     """All clocks are epoch milliseconds. Replay supplies the recorded evaluation instant."""
 
     name = q["symbol"]
     book, venue = state["book"], state["venue"]
     lane = state["lanes"].setdefault(name, {"bars":[]})
+    if (state.get("version",0)>=5 or state.get("peer_clock")) and "transport" in q.keys():
+        transport=q["transport"]
+        if state.get("transport",transport)!=transport:
+            # Reconnect or stream/snapshot switch invalidates both sides of a setup.
+            # The position ledger and its outstanding exits survive the reset.
+            state["interrupted"]=True
+            for other in state["lanes"].values():
+                for field in ("bar","pending","evaluated","volume","mark"):
+                    other.pop(field,None)
+                other.update(bars=[],incomplete=True,result="INSUFFICIENT_DATA",trace=dict(reason="TRANSPORT_CHANGE"))
+        state["transport"]=transport
     ms = q["observed"]
     reason = eligibility(state, lane, q, at, session)
     pending = lane.get("pending")
@@ -190,11 +216,14 @@ def apply(state, r, q, at, session):
                 pos["waiting"]=["MANUAL_EXIT",pos["quantity"]]
             pf.manage(book,r,venue,name,[ms,px,px,px,px,0],force=book["halted"],capacity=depth(-pos["side"]))
     pending = lane.get("pending")
-    if pending and any(state["lanes"].get(peer,{}).get("gap") or
+    if pending and any(not peer_ready(state,state["lanes"].get(peer,{}),at)
+                       or state["lanes"].get(peer,{}).get("gap") or
                        not state["lanes"].get(peer,{}).get("bars") or
                        state["lanes"][peer]["bars"][-1][0]!=lane.get("evaluated")
                        for peer in pending.get("peers",[])):
         lane.pop("pending")
+        if state.get("version",0)>=5 or state.get("peer_clock"):
+            lane.update(result="INSUFFICIENT_DATA",trace=dict(reason="PEER_UNAVAILABLE",at=at))
         pending=None
     if pending and ms >= pending["after"]+r.latency_ms and ms > pending["after"] and q["received"] > pending["after"]:
         if at < pending["until"] and not book["halted"]:
@@ -234,8 +263,8 @@ def evaluate(state,r,at):
         last=bars[-1][0]
         if last<=lane.get("evaluated",-1):
             continue
-        if at>=last+120000 or any(peer==name or not lanes.get(peer,{}).get("bars")
-                or lanes[peer].get("gap") or lanes[peer]["bars"][-1][0]!=last for peer in comparisons):
+        if at>=last+120000 or not peer_ready(state,lane,at) or any(peer==name or not lanes.get(peer,{}).get("bars")
+                or not peer_ready(state,lanes[peer],at) or lanes[peer].get("gap") or lanes[peer]["bars"][-1][0]!=last for peer in comparisons):
             if state.get("version",0)>=4:
                 lane["trace"]=dict(reason="STALE_OR_PEER_MISALIGNED",cutoff=last+60000)
             lane["result"]="INSUFFICIENT_DATA"
@@ -265,7 +294,9 @@ def step(key, clock=None):
         state = json.loads(run["state"])
         session_id = state.get("exit_session", run["session"])
         session = conn.execute("SELECT * FROM market_capture WHERE id=?", (session_id,)).fetchone()
-        rows = conn.execute("""SELECT q.*,b.buy_qty,b.sell_qty FROM market_quote q
+        rows = conn.execute("""SELECT q.*,b.buy_qty,b.sell_qty,
+            (SELECT max(first_seq) FROM desk_transport t WHERE t.session=q.session AND t.first_seq<=q.seq) transport
+            FROM market_quote q
             LEFT JOIN desk_book b ON b.session=q.session AND b.seq=q.seq
             WHERE q.session=? AND q.seq>? ORDER BY q.seq LIMIT 256""",
                             (session_id,run["cursor"])).fetchall()
@@ -275,6 +306,13 @@ def step(key, clock=None):
         if conn.execute("SELECT 1 FROM desk_policy WHERE key='paper_stop'").fetchone():
             book["halted"] = True
         if rows:
+            if state.get("version",0)<5 and any(g.pattern in ("SMT","PSP") for g in r.gates()):
+                if not state.get("peer_clock"):
+                    for lane in state["lanes"].values():
+                        lane.pop("pending",None)
+                        lane.update(bars=[],incomplete=True)
+                        lane.pop("bar",None)
+                    state.update(peer_clock=True,interrupted=True)
             previous=conn.execute("SELECT result FROM paper_batch WHERE account=? AND session=? AND last_seq=?",
                                   (key,session_id,cursor)).fetchone()
             # Bound the work to replay a prefix of a dense recording.
@@ -327,7 +365,8 @@ def replay(key,session,through):
             if part["checkpoint"]:
                 state=json.loads(part["checkpoint"])
             lease=json.loads(part["capture"])
-            for q in conn.execute("""SELECT q.*,b.buy_qty,b.sell_qty,e.evaluated,e.reason
+            for q in conn.execute("""SELECT q.*,b.buy_qty,b.sell_qty,e.evaluated,e.reason,
+                (SELECT max(first_seq) FROM desk_transport t WHERE t.session=q.session AND t.first_seq<=q.seq) transport
                 FROM paper_evaluation e JOIN market_quote q USING(session,seq)
                 LEFT JOIN desk_book b USING(session,seq)
                 WHERE e.account=? AND e.session=? AND e.seq BETWEEN ? AND ? ORDER BY e.seq""",

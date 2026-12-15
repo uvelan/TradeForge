@@ -140,7 +140,7 @@ def fundamentals(v):
     return metrics
 
 
-def facts(venue,at,kind=None,symbol=None,*,clock="RECEIVED"):
+def facts(venue,at,kind=None,symbol=None,*,clock="RECEIVED",limit=20000):
     sql = "SELECT * FROM desk_fact WHERE venue=? AND known<=?"
     args = [venue,at]
     check(clock in ("RECEIVED","PUBLISHED"), "Invalid evidence clock")
@@ -153,7 +153,8 @@ def facts(venue,at,kind=None,symbol=None,*,clock="RECEIVED"):
     if symbol:
         sql+=" AND symbol IN (?, '*')"
         args.append(symbol)
-    rows = db.rows(sql+" ORDER BY known DESC,received DESC,id DESC LIMIT 20000",tuple(args))
+    check(1<=limit<=20000,"Invalid evidence limit")
+    rows = db.rows(sql+" ORDER BY known DESC,received DESC,id DESC LIMIT ?",(*args,limit))
     return [dict(json.loads(r["payload"]),known=r["known"],received=r["received"],id=r["id"]) for r in rows]
 
 
