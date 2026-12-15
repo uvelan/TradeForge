@@ -70,7 +70,11 @@ Run from a clean repository with an explicitly verified 40-character candidate S
 pwsh -NoProfile -File scripts/verify-market-candidate.ps1 -ExpectedSha $sha
 ```
 
-The command verifies the remote SHA, installs locked dependencies in a detached checkout, prints the 13 and 14 group plans and runs only private jobs. Exit 2 means blocked, 1 means failed. Missing sources are never synthesized. Keep logs private. After review use git worktree remove on the clean detached verification checkout and archive private-evidence before retiring the disposable environment. The full public matrix belongs in Actions.
+If the environment variables are unset but the approved PR 73 staging root is available, supply that directory as the optional parameter -ApprovedStage. The handoff uses only sources/T10, sources/Paired/research and sources/Midnight inside it. No script from the private stage is executed. Keep the original and staged approval inventories private. Check those hashes before and after running. A missing or invalid source is reported separately. Valid independent sources still run.
+
+The private-only runner requires both original T10 test identities, paired capture and fresh-process reopen, two historical Midnight cases, one relocated-manifest case and the two operator examples on both save and review. All eleven checks require exact JUnit identities with no skips. The operator review starts a new backend and browser using the disposable paper journal. Controlled Midnight fixtures remain in the public and full plans. Final inventory fingerprints cover input contents, timestamps and sidecars. Detailed logs, JUnit, screenshots and diagnostics remain local.
+
+The command verifies the remote SHA, installs locked dependencies in a detached checkout, prints the 13 and 14 group plans and runs only private jobs. Exit 2 means blocked, 1 means failed. Missing sources are never synthesized. Keep logs private. Keep the detached checkout during review. For a disposable run that needs no retained checkout, -RemoveCheckout removes only the verified clean worktree and keeps evidence. Otherwise after review use git worktree remove on the clean detached verification checkout and archive private-evidence before retiring the disposable environment. The full public matrix belongs in Actions.
 
 ## Backup and rollback
 

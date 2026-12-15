@@ -106,3 +106,80 @@ def test_catalog_and_csv_are_pinned(job, tmp_path, monkeypatch):
     (ref if job == "backend" else path).write_bytes(b"corrupt")
     with pytest.raises(ValueError, match="SHA-256 mismatch"):
         sources.inspect_source(job, initial)
+
+
+@pytest.mark.parametrize("job",["backend","paired","midnight"])
+def test_private_phase_evidence_rejects_wrong_names_and_skips(tmp_path,job):
+    from scripts import private_markets as private
+    from xml.etree import ElementTree as ET
+    for phase,names in private.PHASES[job].items():
+        suite=ET.Element("testsuite")
+        for name in names:
+            ET.SubElement(suite,"testcase",name=name)
+        target=tmp_path/(phase+".xml")
+        ET.ElementTree(suite).write(target)
+    assert sum(private.verify_results(job,tmp_path).values())=={"backend":2,"paired":2,"midnight":7}[job]
+    case=suite[0]
+    case.set("name","different test")
+    ET.ElementTree(suite).write(target)
+    with pytest.raises(ValueError):
+        private.verify_results(job,tmp_path)
+    case.set("name",names[0])
+    ET.SubElement(case,"skipped")
+    ET.ElementTree(suite).write(target)
+    with pytest.raises(ValueError):
+        private.verify_results(job,tmp_path)
+
+
+def test_private_runner_does_not_abandon_remaining_jobs(tmp_path,monkeypatch):
+    from scripts import private_markets as private
+    for name in runner.SOURCES.values():
+        monkeypatch.delenv(name,raising=False)
+    source=tmp_path/"approved"
+    source.mkdir()
+    monkeypatch.setenv(runner.SOURCES["paired"],str(source))
+    monkeypatch.setattr(runner,"ROOT",tmp_path/"code")
+    monkeypatch.setattr(runner,"clean_head",lambda:"a"*40)
+    monkeypatch.setattr(runner,"dependencies",lambda jobs:None)
+    monkeypatch.setattr(runner,"LOCKS",())
+    monkeypatch.setattr(runner,"preflight",lambda jobs,out:{"paired":{"files":3}})
+    monkeypatch.setattr(runner,"inspect_source",lambda job,receipt:receipt)
+    inventories=iter(["before","changed"])
+    monkeypatch.setattr(sources,"snapshot_inventory",lambda job:next(inventories))
+    monkeypatch.setattr(private,"verify_results",lambda job,folder:{"capture":1,"reopen":1})
+    def execute(job,*args,**kwargs):
+        assert job=="paired" and kwargs["private_only"]
+        return dict(status="PASS",job=job)
+    monkeypatch.setattr(runner,"execute",execute)
+    out=tmp_path/"evidence"
+    assert private.main(out,"a"*40)==1
+    report=json.loads((out/"report.json").read_bytes())
+    assert [r["status"] for r in report["results"]]==["BLOCKED","FAIL","BLOCKED"]
+    assert "inventory changed" in report["results"][1]["integrity_error"]
+
+
+def test_private_runner_rejects_overlapping_inputs(tmp_path,monkeypatch):
+    from scripts import private_markets as private
+    nested=tmp_path/"research"
+    nested.mkdir()
+    monkeypatch.setenv(runner.SOURCES["backend"],str(tmp_path))
+    monkeypatch.setenv(runner.SOURCES["paired"],str(nested))
+    monkeypatch.delenv(runner.SOURCES["midnight"],raising=False)
+    assert set(private.independent_roots(tmp_path.parent/"results"))==set(runner.SOURCES)
+    with pytest.raises(ValueError,match="evidence"):
+        private.independent_roots(nested/"out")
+
+
+def test_private_inventory_includes_unpinned_additions(tmp_path,monkeypatch):
+    import stat
+    monkeypatch.setenv(runner.SOURCES["paired"],str(tmp_path))
+    file=tmp_path/"archive"
+    file.write_bytes(b"case")
+    file.chmod(stat.S_IREAD)
+    try:
+        initial=sources.snapshot_inventory("paired")
+        assert initial["files"]==1
+    finally:
+        file.chmod(stat.S_IWRITE|stat.S_IREAD)
+    file.unlink()
+    assert sources.snapshot_inventory("paired")!=initial

@@ -177,7 +177,9 @@ def environment(tmp, ports, job=None):
     if job in SOURCES:
         key = SOURCES[job]
         env[key] = str(Path(os.environ[key]).resolve(strict=True))
-    for key in ("PYTEST_ADDOPTS", "PYTHONOPTIMIZE", "PWDEBUG", "PLAYWRIGHT_HTML_OPEN"):
+    for key in ("PYTEST_ADDOPTS", "PYTHONOPTIMIZE", "PWDEBUG", "PLAYWRIGHT_HTML_OPEN",
+                "PLAYWRIGHT_JUNIT_OUTPUT_FILE", "PLAYWRIGHT_JUNIT_OUTPUT_NAME",
+                "PLAYWRIGHT_JUNIT_OUTPUT_DIR", "PLAYWRIGHT_JUNIT_INCLUDE_PROJECT_IN_TEST_NAME"):
         env.pop(key, None)
     env.update(PYTHONUNBUFFERED="1", TMP=str(tmp), TEMP=str(tmp), TMPDIR=str(tmp),
                PYTHONPATH=os.pathsep.join((str(tmp), str(ROOT))), PYTHONNOUSERSITE="1",
@@ -217,15 +219,24 @@ def execute(job, evidence, ports, repeats, receipt=None, fixtures=False, *, priv
         cwd, args = command(job, output, repeats)
         if private_only and job=="backend":
             args.append("research_backend/tests/test_t10_numerical_acceptance.py")
+        if private_only and job=="midnight":
+            args.append("--historical-only")
         result.update(argv=args, cwd=str(cwd))
         with tempfile.TemporaryDirectory(prefix="tf-check-") as scratch, (output / "run.log").open("wb") as log:
             env = environment(Path(scratch), ports, None if fixtures else job)
+            if private_only:
+                env["TRADEFORGE_PRIVATE_EVIDENCE"]=str(output)
             if job in (*BROWSERS, "offline"):
                 env["PLAYWRIGHT_JUNIT_OUTPUT_FILE"] = str(output / "tests.xml")
             subprocess.run([sys.executable, "-c",
                             "import sys; assert 'MetaTrader5' in sys.modules and sys.modules['MetaTrader5'] is None"],
                            cwd=ROOT, env=env, check=True, stdout=log, stderr=subprocess.STDOUT)
             code = subprocess.run(args, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT).returncode
+            if not code and private_only and job=="midnight":
+                manual=[sys.executable,"scripts/verify_midnight_manual.py","--repo",str(ROOT),
+                        "--data",env[SOURCES[job]],"--out",str(output/"operator"),"--mode","after"]
+                result["operator_argv"]=manual
+                code=subprocess.run(manual,cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT).returncode
             result.update(exit_code=code, status="FAIL" if code else "PASS")
             if not code and job in (*BROWSERS, "offline", "backend", "runner", "recorder-backend"):
                 count, skipped, unexpected = test_counts(output / "tests.xml", fixtures and job == "backend")

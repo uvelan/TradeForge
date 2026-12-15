@@ -54,7 +54,7 @@ def frontend_preview(api_port, storage):
             (storage / "vite-exit.txt").write_text(str(proc.wait(timeout=20)))
 
 
-def verify(data, out, fixtures_only=False):
+def verify(data, out, fixtures_only=False, *, historical_only=False):
     if not fixtures_only and (data is None or not data.is_dir()):
         raise ValueError(f"Historical quote directory is missing: {data}")
     if out.exists() and any(out.iterdir()):
@@ -63,7 +63,8 @@ def verify(data, out, fixtures_only=False):
     with tempfile.TemporaryDirectory(prefix="tradeforge-saved-midnight-") as tmp:
         root = Path(tmp)
         phases = ("fixture", "reopen", "unrecognized")
-        for project in (phases if fixtures_only else ("historical", "relocated", *phases)):
+        projects=("historical","relocated") if historical_only else phases if fixtures_only else ("historical","relocated",*phases)
+        for project in projects:
             logs = out / "servers" / project
             logs.mkdir(parents=True)
             # Relaunch the API and browser against the fixture's persisted database for the reopen phase.
@@ -86,12 +87,17 @@ def verify(data, out, fixtures_only=False):
                 url_key = "MIDNIGHT_FIXTURE_BROWSER_URL"
             with fixture_manifest(manifest), server(ROOT, quotes, storage, logs=logs) as api:
                 with frontend_preview(api.base_url.port, logs) as url:
+                    child=dict(os.environ, **{url_key:url}, MIDNIGHT_EVIDENCE_DIR=str(out))
+                    reporter="line"
+                    if folder:=child.get("TRADEFORGE_PRIVATE_EVIDENCE"):
+                        reporter="line,junit"
+                        child["PLAYWRIGHT_JUNIT_OUTPUT_FILE"]=str(Path(folder)/(project+".xml"))
                     subprocess.run(
                         ["node", "node_modules/@playwright/test/cli.js", "test",
                          "--config", "playwright.saved-midnight.config.ts", "--project", project,
-                         "--retries=0", "--reporter=line", "--output", str(out / "playwright" / project)],
+                         "--retries=0", "--reporter="+reporter, "--output", str(out / "playwright" / project)],
                         cwd=FRONTEND, check=True,
-                        env=dict(os.environ, **{url_key: url}, MIDNIGHT_EVIDENCE_DIR=str(out)),
+                        env=child,
                     )
 
 
@@ -101,5 +107,8 @@ if __name__ == "__main__":
     source.add_argument("--data", type=Path, help="Original MetaQuotes-Demo quote directory")
     source.add_argument("--fixtures-only", action="store_true", help="Controlled browser phases only")
     parser.add_argument("--out", required=True, type=Path, help="Fresh directory for screenshots and API readbacks")
+    parser.add_argument("--historical-only",action="store_true",help="Run only original archive phases")
     args = parser.parse_args()
-    verify(args.data.resolve() if args.data else None, args.out.resolve(), args.fixtures_only)
+    if args.historical_only and not args.data:
+        parser.error("--historical-only requires original --data")
+    verify(args.data.resolve() if args.data else None, args.out.resolve(), args.fixtures_only,historical_only=args.historical_only)

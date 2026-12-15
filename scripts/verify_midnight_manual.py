@@ -22,13 +22,13 @@ def verify(repo, data, out, mode, calendar=False):
     out.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         storage=Path(tmp)
-        with (storage/"vite.log").open("w") as log:
+        with (out/"vite.log").open("w") as log:
             vite=subprocess.Popen(["node",str(driver/"node_modules/vite/bin/vite.js"),"--config","e2e/vite.config.ts","--host","127.0.0.1",
                                    "--port",str(ui_port),"--strictPort"],cwd=frontend,env=env,stdout=log,stderr=log)
             try:
                 for _ in range(300):
                     if vite.poll() is not None:
-                        raise RuntimeError((storage/"vite.log").read_text())
+                        raise RuntimeError((out/"vite.log").read_text(errors="replace"))
                     try:
                         if httpx.get(url,trust_env=False).is_success: break
                     except httpx.ConnectError:
@@ -36,14 +36,21 @@ def verify(repo, data, out, mode, calendar=False):
                     time.sleep(.1)
                 else: raise RuntimeError("Vite did not start")
                 for phase in (("calendar",) if calendar else ("save","review")):
-                    with server(repo,data,storage,api_port):
+                    logs=out/phase
+                    logs.mkdir()
+                    with server(repo,data,storage,api_port,logs=logs):
                         before=count(storage)
                         specs=["manual.spec.ts"]
                         if calendar:
                             specs=["calendar.capture.ts"] if mode=="before" else ["calendar.capture.ts","calendar.spec.ts"]
+                        child=dict(env,MIDNIGHT_BROWSER_PHASE=phase)
+                        reporter="line"
+                        if folder:=child.get("TRADEFORGE_PRIVATE_EVIDENCE"):
+                            reporter="line,junit"
+                            child["PLAYWRIGHT_JUNIT_OUTPUT_FILE"]=str(Path(folder)/(phase+".xml"))
                         subprocess.run(["node","node_modules/@playwright/test/cli.js","test",*specs,"--config",
-                            "playwright.midnight-remote.config.ts","--reporter=line","--output",str(storage/"browser")],
-                            cwd=driver,env=dict(env,MIDNIGHT_BROWSER_PHASE=phase),check=True)
+                            "playwright.midnight-remote.config.ts","--retries=0","--reporter="+reporter,"--output",str(logs/"browser")],
+                            cwd=driver,env=child,check=True)
                         after=count(storage)
                         if calendar: assert not any(after.values())
                         else: assert after==dict(midnight_operator_decisions=2,journal_entries=2,plan_paper_events=0)
@@ -51,7 +58,7 @@ def verify(repo, data, out, mode, calendar=False):
                         (out/(phase+"-writes.json")).write_text(json.dumps(dict(before=before,after=after),indent=2)+"\n")
             finally:
                 vite.terminate()
-                vite.wait(timeout=20)
+                (out/"vite-exit.txt").write_text(str(vite.wait(timeout=20)))
 
 
 if __name__=="__main__":

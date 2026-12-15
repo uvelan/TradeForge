@@ -39,6 +39,26 @@ def digest(root, path, expected=None):
     return value
 
 
+def snapshot_inventory(job):
+    """Private-only whole-snapshot fingerprint, including sidecars and metadata."""
+    root = source_root(job)
+    records = []
+    for path in root.rglob("*"):
+        if path.is_symlink() or path.is_junction():
+            raise ValueError("Linked entry in the staged snapshot")
+        if path.is_dir():
+            continue
+        before = path.stat()
+        if not path.is_file() or (os.name == "nt" and not before.st_file_attributes & 1):
+            raise ValueError(f"Expected a read-only staged file for {SOURCES[job]}")
+        checksum = digest(root, path)
+        after = path.stat()
+        if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
+            raise ValueError("Snapshot changed while hashing")
+        records.append((path.relative_to(root).as_posix(), after.st_size, after.st_mtime_ns, checksum))
+    return dict(files=len(records), sha256=sha256(json.dumps(sorted(records)).encode()).hexdigest())
+
+
 def midnight_files(root):
     # Use the repository's pins, never hashes supplied solely by the staged data.
     pin = json.loads(MIDNIGHT_PIN.read_bytes())
@@ -70,6 +90,8 @@ def archive_files(root, include_csv):
     pins = json.loads(t10.ARCHIVE_PIN.read_bytes())["run"]["selection"]["series"]
     csv = json.loads(t10.CSV_PIN.read_bytes()) if include_csv else None
     with closing(sqlite3.connect(catalog.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
+        if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)] or db.execute("PRAGMA foreign_key_check").fetchone():
+            raise ValueError("Staged catalog integrity failure")
         for symbol in t10.SYMBOLS:
             series, = (s for s in pins.values() if s["symbol"] == symbol and s["timeframe"] == "M5")
             part, = series["partitions"]

@@ -1,4 +1,9 @@
-param([Parameter(Mandatory)][ValidatePattern('^[0-9a-f]{40}$')][string]$ExpectedSha)
+# Run in a new pwsh process. No changes to persisted user or machine settings.
+param(
+    [Parameter(Mandatory)][ValidatePattern('^[0-9a-f]{40}$')][string]$ExpectedSha,
+    [string]$ApprovedStage,
+    [switch]$RemoveCheckout
+)
 $ErrorActionPreference='Stop'
 function Invoke-TradeForgeChecked {
     param([string]$Executable,[string[]]$Arguments)
@@ -33,17 +38,42 @@ try {
     Invoke-TradeForgeChecked node @('frontend/node_modules/@playwright/test/cli.js','install','chromium')
     Invoke-TradeForgeChecked $python @('scripts/verify_changes.py','--windows-public','--plan')
     Invoke-TradeForgeChecked $python @('scripts/verify_changes.py','--full','--plan')
-    if ($env:TRADEFORGE_T10_SOURCE_STORAGE -and $env:TRADEFORGE_COMPARISON_SOURCE_DIR -and $env:TRADEFORGE_MIDNIGHT_QUOTES) {
-        Invoke-TradeForgeChecked $python @('-m','scripts.verification_sources')
+    if ($ApprovedStage) {
+        # Use only the three documented directories, never execute a staging script.
+        $sources=Join-Path (Resolve-Path -LiteralPath $ApprovedStage -ErrorAction Stop).Path 'sources'
+        $env:TRADEFORGE_T10_SOURCE_STORAGE=Join-Path $sources 'T10'
+        $env:TRADEFORGE_COMPARISON_SOURCE_DIR=Join-Path $sources 'Paired/research'
+        $env:TRADEFORGE_MIDNIGHT_QUOTES=Join-Path $sources 'Midnight'
     }
-    & $python -m scripts.private_markets --out "$root/private-evidence" *> "$root/verification.log"
+    $preflight=0
+    if ($env:TRADEFORGE_T10_SOURCE_STORAGE -and $env:TRADEFORGE_COMPARISON_SOURCE_DIR -and $env:TRADEFORGE_MIDNIGHT_QUOTES) {
+        & $python -m scripts.verification_sources *> "$root/preflight.log"
+        $preflight=$LASTEXITCODE
+        if ($preflight) { Write-Output "Combined preflight blocked. Checking each source independently." }
+    }
+    & $python -m scripts.private_markets --expected-sha $ExpectedSha --out "$root/private-evidence" *> "$root/verification.log"
     $code=$LASTEXITCODE
     if (Test-Path "$root/private-evidence/report.json") {
         $report=Get-Content -Raw "$root/private-evidence/report.json" | ConvertFrom-Json
+        if ($report.head -cne $ExpectedSha) { throw 'Private evidence SHA mismatch' }
         $report.results | Select-Object job,status,tests | Format-Table | Out-String | Write-Output
+        if ($code -eq 0 -and ($preflight -ne 0 -or $report.status -ne 'PASS' -or $report.results.Count -ne 3)) {
+            $code=2
+        }
     } else { throw 'Missing report. Inspect private verification log.' }
     Write-Output "Private evidence retained in local application data under $(Split-Path $root -Leaf)"
 } finally {
     Pop-Location
+    if ($RemoveCheckout) {
+        $allowed=Join-Path $HOME '.codex/worktrees'
+        $resolved=(Resolve-Path -LiteralPath $src).Path
+        $expected=Join-Path $allowed ((Split-Path $root -Leaf)+'/TradeForge')
+        if ($resolved -ne [IO.Path]::GetFullPath($expected) -or
+            (git -C $resolved rev-parse HEAD) -cne $ExpectedSha -or
+            (git -C $resolved status --porcelain --untracked-files=all)) {
+            throw 'Refusing cleanup of an unexpected or changed checkout'
+        }
+        Invoke-TradeForgeChecked git @('worktree','remove',$resolved)
+    }
 }
 exit $code
