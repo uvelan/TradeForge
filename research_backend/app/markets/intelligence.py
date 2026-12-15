@@ -23,7 +23,7 @@ from .contracts import IST, Input, Venue, canonical, check, digest, timestamp, v
 class Fact(Input):
     venue: Venue
     symbol: str
-    kind: Literal["NEWS","EVENT","FINANCIAL","FLOWS","DELIVERY","SPLIT","CONSENSUS","EARNINGS","MACRO"]
+    kind: Literal["NEWS","EVENT","FINANCIAL","FLOWS","DELIVERY","SPLIT","CONSENSUS","EARNINGS","MACRO","RIGHTS","DIVIDEND"]
     published: str
     source: str = Field(max_length=1024)
     title: str = Field(min_length=3,max_length=300)
@@ -50,11 +50,12 @@ class Fact(Input):
                 raise ValueError("Specify period, currency, statement scope and release instant")
             if self.kind=="EARNINGS" and timestamp(self.published)<timestamp(self.occurs):
                 raise ValueError("Result cannot precede release")
-        if self.kind in ("SPLIT","EVENT") and not self.occurs:
+        if self.kind in ("SPLIT","EVENT","RIGHTS","DIVIDEND") and not self.occurs:
             raise ValueError("Include the effective timestamp")
         if self.occurs:
             timestamp(self.occurs)
         fields = {
+            "RIGHTS":"old offered price_paise prior_close_paise","DIVIDEND":"cash_paise prior_close_paise",
             "CONSENSUS":"eps", "EARNINGS":"eps",
             "FINANCIAL":"fcf market_cap ev ebitda debt cash roic1 roic2 roic3",
             "DELIVERY":"delivered traded", "SPLIT":"old new", "FLOWS":"fii_net dii_net",
@@ -63,6 +64,12 @@ class Fact(Input):
             raise ValueError("Invalid value")
         if any(k not in self.values for k in fields.get(self.kind,"").split()):
             raise ValueError("Missing fields for " + self.kind)
+        if self.kind in ("RIGHTS","DIVIDEND"):
+            if self.venue=="FX" or self.currency!="INR" or not all(
+                    0<x<=10**12 and x.is_integer() for x in self.values.values()):
+                raise ValueError("Require positive whole paise and share counts for Indian actions")
+            if self.values.get("cash_paise",self.values.get("price_paise"))>=self.values["prior_close_paise"]:
+                raise ValueError("Review action direction and prior close")
         if self.kind=="DELIVERY" and not 0<=self.values["delivered"]<=self.values["traded"]:
             raise ValueError("Invalid delivery quantities")
         if self.kind=="SPLIT" and not all(0<self.values[k]<=100000 and self.values[k].is_integer()

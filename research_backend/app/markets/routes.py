@@ -24,7 +24,7 @@ async def local(request: Request, response: Response):
             # Keep external calls disabled even when a caller bypasses the preview UI.
             endpoint = request.scope.get("endpoint")
             check(endpoint in (import_day, paper, desk.portfolio_run, desk.discover, desk.facts,
-                               desk.screen, desk.analyze, validation.save, validation.walk, sources.compare), "Offline preview operation unavailable", 403)
+                               desk.screen, desk.analyze, desk.replay_signal, validation.save, validation.walk, sources.compare), "Offline preview operation unavailable", 403)
         origins = {"http://127.0.0.1:4196"} if getattr(request.app.state, "desk_preview", False) else ORIGINS
         check(request.headers.get("origin") in origins and
               request.headers.get("content-type", "").split(";")[0] == "application/json",

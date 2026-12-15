@@ -8,6 +8,27 @@ import { Studies } from './Studies';
 import { Chart } from './Chart';
 import { Assistant } from './Intelligence';
 
+function ReplayRule({day,index,pause}:{day:Day;index:number;pause:()=>void}) {
+  const rules=useData<{id:string;name:string;revision:number}[]>(root+'/cash-rules?venue='+day.venue,0);
+  const [version,select]=useState(''),[peers,setPeers]=useState('');
+  const [signal,setSignal]=useState<{version:string;index:number;status:string;cutoff:number}>();
+  const {run,busy,error}=useAction();
+  return <details><summary>Replay saved cash rules here</summary>
+    <p>Historical close only. Receipt timing and fills are unverified.</p>
+    <label>Saved rule<select value={version} onChange={e=>{select(e.target.value);setSignal(undefined);}}>
+      <option value="">Choose a version</option>{rules?.data?.map(x=><option key={x.id} value={x.id}>{x.name} · v{x.revision}</option>)}
+    </select></label>
+    <label>SMT peer session digests, separated by commas<input value={peers} onChange={e=>{setPeers(e.target.value);setSignal(undefined);}}/></label>
+    <button disabled={!version||busy} onClick={()=>run(async()=>{
+      pause();setSignal(undefined);
+      setSignal(await api.post<{version:string;index:number;status:string;cutoff:number}>(root+'/cash-rules/replay',
+        {source:day.id,version,index,peers:peers.split(',').map(s=>s.trim()).filter(Boolean)}));
+    })}>Evaluate at closed minute</button>
+    {(error||rules?.error)&&<p role="alert">{error||rules?.error}</p>}
+    {signal&&signal.index===index&&signal.version===version&&<p>{signal.status} · {stamp(day.venue,signal.cutoff,true)} · {version.slice(0,12)}</p>}
+  </details>;
+}
+
 export function Session({ day }: { day: Day }) {
   const storage='tf.replay.'+day.id;
   const [index, seek] = useState(()=>{
@@ -70,11 +91,14 @@ export function Session({ day }: { day: Day }) {
       else replace(await api.get<Day>(root+'/adjust/'+day.id+'?through='+(Date.now()-1000)));
     })}>{adjusted?'Return to raw prices':'View split-adjusted prices'}</button>}
     {error&&<p role="alert">{error}</p>}
-    {adjusted&&<p>Adjusted through today using supplied share ratios. This view can contain future events.</p>}
+    {!adjusted&&day.venue!=='FX'&&day.basis==='TRADE'&&<button disabled={busy} onClick={()=>run(async()=>{
+      play(false);replace(await api.get<Day>(root+'/adjust/'+day.id+'?total=true&through='+(Date.now()-1000)));
+    })}>Include cited dividends and rights</button>}
+    {adjusted&&<p>{adjusted.basis} · retrospective through today. This view can contain future events. Study entry disabled.</p>}
     <button aria-pressed={split} onClick={()=>link(!split)}>Linked timeframes</button>
     <div style={{display:'grid',gridTemplateColumns:split?'repeat(auto-fit,minmax(min(100%,32rem),1fr))':'minmax(0,1fr)',gap:12}}>
-    <Chart key={adjusted?'adjusted':'raw'} day={adjusted?{...adjusted,id:day.id+'.adjusted'}:day} index={index} />
-    {split&&<Chart key={'linked'+day.id} pane="linked" day={adjusted?{...adjusted,id:day.id+'.adjusted'}:day} index={index}/>}
+    <Chart key={adjusted?'adjusted':'raw'} day={adjusted?{...adjusted,id:day.id+'.'+adjusted.basis}:day} index={index} />
+    {split&&<Chart key={'linked'+day.id} pane="linked" day={adjusted?{...adjusted,id:day.id+'.'+adjusted.basis}:day} index={index}/>}
     </div>
     <input className="md-seek" aria-label="Replay M1 bars" type="range" min={0} max={last} value={index}
       onChange={(e) => jump(Number(e.target.value))} />
@@ -90,6 +114,7 @@ export function Session({ day }: { day: Day }) {
       <span>{index + 1} / {last + 1}</span>
     </div>
     <small>Source digest · {day.id}</small>
+    {!adjusted&&day.venue!=='FX'&&day.basis==='TRADE'&&<ReplayRule day={day} index={index} pause={()=>play(false)}/>}
     {!adjusted&&!isIndex&&<>
       {ask == null && <Studies day={day} index={index} pause={() => play(false)} jump={jump} />}
       <Assistant day={day} index={index} pause={()=>play(false)}/>

@@ -43,6 +43,7 @@ function SummaryCard({value}: {value:Period}) {
 export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[];capture?:Capture}) {
   const {venue}=scope;
   const [params,set]=useState(defaults);
+  const [membership,setMembership]=useState("");
   const [filters,editFilters]=useState('[]');
   function configuration() {
     let parsed:unknown;
@@ -58,6 +59,7 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
   const saved=useData<{id:string;created:number}[]>(root+'/reports?kind=PORTFOLIO',version);
   const [start,from]=useState(''),[end,to]=useState(''),[holdout,cut]=useState('');
   const [selected,choose]=useState<string[]>([]);
+  const [journal,showJournal]=useState<{account:string;journal:string;flags:{symbol:string;flag:string;exercise:string}[]}>();
   const [report,view]=useState<Report>();
   const [status,note]=useState('');
   const {run,busy,error}=useAction();
@@ -135,7 +137,10 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
         <label className="mx-check"><input type="checkbox" checked={params.partial} onChange={e=>set({...params,partial:e.target.checked})}/>Reduce half at 1R</label>
         <label className="mx-check"><input type="checkbox" checked={params.trailing} onChange={e=>set({...params,trailing:e.target.checked})}/>Trail by initial stop</label>
       </div>
-      <CashLab venue={venue} params={params} set={p=>set(p)} configuration={configuration}
+      {venue==='NSE'&&<label>Optional dated membership receipt<input value={membership} maxLength={64}
+        onChange={e=>setMembership(e.target.value.trim())}/></label>}
+      <p>{membership?'Checks historical membership for each selected stock and day. Unavailable instruments can bias results.':'Selection may contain survivorship bias. A current watchlist cannot establish historical membership.'}</p>
+      <CashLab membership={membership||null} venue={venue} params={params} set={p=>set(p)} configuration={configuration}
         restore={v=>editFilters(JSON.stringify(v))} ids={ids}/>
       <details><summary>Custom entry rules</summary>
         <p>All conditions must pass. Use return_bps, range_bps, volume_pct, distance_vwap_bps or efficiency_pct.
@@ -144,12 +149,12 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
         <button onClick={()=>editFilters(JSON.stringify([{field:'efficiency_pct',op:'gte',threshold:40}]))}>Insert trend filter</button>
       </details>
       <div className="md-inline">
-        <button className="md-primary" disabled={!ids.length||ids.length>500} onClick={()=>run(async()=>{
-          view(undefined);view(await api.post<Report>(root+'/portfolio',{ids,rules:configuration(),holdout}));refresh(x=>x+1);
+        <button className="md-primary" disabled={params.manual_paper||!ids.length||ids.length>500} onClick={()=>run(async()=>{
+          view(undefined);view(await api.post<Report>(root+'/portfolio',{ids,rules:configuration(),holdout,membership:membership||null}));refresh(x=>x+1);
         })}>Run backtest</button>
-        <button disabled={!holdout||!ids.length||ids.length>100} onClick={()=>run(async()=>{
+        <button disabled={params.manual_paper||!holdout||!ids.length||ids.length>100} onClick={()=>run(async()=>{
           view(undefined);
-          const best=await api.post<Report>(root+'/discover',{ids,rules:configuration(),holdout});
+          const best=await api.post<Report>(root+'/discover',{ids,rules:configuration(),holdout,membership:membership||null});
           view(best);set(best.request.rules);refresh(x=>x+1);
         })}>Compare 9 variants</button>
         <select aria-label="Saved portfolio reports" value="" onChange={e=>{
@@ -160,6 +165,8 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
       </div>
       <p>Forward paper accounts follow the active recording's symbols. Only quotes received after a decision can fill an entry.
         A recording ending with open risk leaves net unavailable.</p>
+      <label className="mx-check"><input type="checkbox" checked={!!params.manual_paper}
+        onChange={e=>set({...params,manual_paper:e.target.checked})}/>Manual paper account · use the Feed chart instead of automatic signals</label>
       <button disabled={!active} onClick={()=>run(async()=>{
         await api.post(root+'/forward',{session:capture?.id,rules:configuration()});refresh(x=>x+1);
       })}>Start forward paper account {active?'· '+capture?.symbols.join(', '):'· recording required'}</button>
@@ -185,6 +192,11 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
         <small>Sequence {a.cursor} · {a.ignored} excluded</small>
         {a.cursor>0&&<a download href={'/research/api/markets/forward/'+a.id+'/replay?session='+a.session+'&through='+a.cursor}>Recompute frozen ledger</a>}
         <p>{Object.entries(a.decisions??{}).map(([s,r])=>s+" · "+r).join(" / ")}</p><SummaryCard value={a}/>
+        {['COMPLETE','HALTED','RECONCILED'].includes(a.status)&&a.summary.trades>0&&
+          <button disabled={busy} onClick={()=>run(async()=>showJournal(await api.post<NonNullable<typeof journal>>(root+'/forward/'+a.id+'/journal',{})))}>
+            Verify outcome and link to journal</button>}
+        {journal?.account===a.id&&<div><p>Journal entry {journal.journal} · independent paper scenario</p>
+          {journal.flags.map((f,i)=><p key={i}>{f.symbol} · {f.flag} · {f.exercise}</p>)}</div>}
         {compatible&&comparison&&a.summary.expectancy!=null&&comparison.summary.expectancy!=null&&
           <p>Per-trade difference vs selected historical period · {rupees(a.summary.expectancy-comparison.summary.expectancy)}.
             Instruments, sampling and dates can differ.</p>}

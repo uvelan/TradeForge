@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { useData } from '../useResearchData';
-import { root, price, stamp } from './model';
+import { api } from '../api';
+import { root, price, stamp, useAction } from './model';
 import type { Day, Bar, Scope } from './model';
 
 type Point = { time: number; value: number };
@@ -171,6 +172,39 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
   </div>;
 }
 
+type PaperAccount={id:string;cursor:number;session:string;status:string;rules:{manual_paper?:boolean};
+  pending:string[];positions:Record<string,{quantity:number;stop:number;manual_exit?:number}>};
+
+function PaperControls({id,symbol}:{id:string;symbol:string}) {
+  const [revision,bump]=useState(0),[stop,edit]=useState(''),[notice,note]=useState('');
+  const accounts=useData<PaperAccount[]>(root+'/forward',revision,true);
+  const {run,busy,error}=useAction();
+  function stage(a:PaperAccount,action:string) {
+    return run(async()=>{
+      note('');
+      await api.post(root+'/forward/'+a.id+'/instruction',{session:id,cursor:a.cursor,symbol,action,
+        stop_paise:action==='TIGHTEN'?Number(stop):null});
+      bump(n=>n+1);note(action==='CANCEL'?'Entry cancelled.':action+' staged for a later eligible quote.');
+    });
+  }
+  return <div>
+    {accounts?.data?.filter(a=>a.session===id&&a.status==='RUNNING'&&a.rules.manual_paper).map(a=>{
+      const pos=a.positions[symbol];
+      return <fieldset key={a.id} disabled={busy} className="md-inline">
+        <legend>Paper only · {a.id.slice(0,8)} · {symbol} · sequence {a.cursor}</legend>
+        {pos?<><span>{pos.quantity} shares · stop {price(pos.stop,100)}</span>
+          <label>New stop in paise<input type="number" min={1} value={stop} onChange={e=>edit(e.target.value)}/></label>
+          <button disabled={!stop||!!pos.manual_exit} onClick={()=>stage(a,'TIGHTEN')}>Tighten paper stop</button>
+          <button disabled={!!pos.manual_exit} onClick={()=>stage(a,'EXIT')}>Exit paper position</button></>:
+          a.pending.includes(symbol)?<button onClick={()=>stage(a,'CANCEL')}>Cancel paper entry</button>:
+          <><button onClick={()=>stage(a,'BUY')}>Stage paper long</button>
+          <button onClick={()=>stage(a,'SELL')}>Stage paper short</button></>}
+      </fieldset>;
+    })}
+    {notice&&<p role="status">{notice}</p>}{(error||accounts?.error)&&<p role="alert">{error||accounts?.error}</p>}
+  </div>;
+}
+
 export function LiveChart({ scope,id }: { scope: Scope; id:string }) {
   const data=useData<Day & {current:string;flagged:boolean;depth?:{buy_qty:number;sell_qty:number}}>(
     root+'/live/'+id+'?symbol='+encodeURIComponent(scope.symbol),0,true);
@@ -178,5 +212,6 @@ export function LiveChart({ scope,id }: { scope: Scope; id:string }) {
   if(!d?.bars.length)return <p>{data?.error || 'Awaiting usable quotes…'}</p>;
   return <><small>{d.current} · rolling 4,096 observations · partial edges
     {d.flagged?' · interruptions detected':''}{d.depth?' · best bid / ask size '+d.depth.buy_qty+' / '+d.depth.sell_qty:''}</small>
+    {scope.venue!=='FX'&&d.current==='RUNNING'&&<PaperControls key={id+scope.symbol} id={id} symbol={scope.symbol}/>}
     <Chart key={id+scope.symbol} day={d} index={d.bars.length-1}/></>;
 }

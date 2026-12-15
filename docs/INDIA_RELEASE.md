@@ -24,6 +24,14 @@ The public BSE daily importer reads final cash bhavcopies by date, equity ticker
 
 Use the calendar API with optional breaks, for example `"breaks":[["11:00","11:30"]]` in IST. Cash sessions freeze their segment boundaries. Post-open review uses the last six closed observed minutes, the latest two-sided observation and a one-share estimated cost. These are sampled indications. A waiting peer, missing receipt or gap cannot establish a new strict decision. Frozen replay starts at the latest committed checkpoint before the requested sequence. Old accounts without these records do not support frozen replay.
 
+Saved cash strategy versions can be checked under Replay at the selected closed minute. This is a historical publication view, separate from strict forward receipt checks. Supply the full synchronized session digests for SMT peers. The optional membership receipt limits portfolio and rolling tests to supported symbol intervals without claiming full index coverage.
+
+Use explicit INR action records for dividends and rights. Cash amounts and prior close use whole paise. The retrospective chart scales pre-event prices by the remaining fraction of prior close for a dividend and the theoretical ex-rights price divided by prior close for a rights issue. Only supplied share splits or bonus ratios change historical volume. Ambiguous simultaneous actions require manual review. No action series can replace an original trading session.
+
+In Portfolio select **Manual paper account** and attach a current Indian recording. Under Feed the chart shows the matching account and its latest processed sequence. Stage a risk-sized long or short, cancel the pending signal, tighten an existing paper stop in paise or request an exit. New risk requires a current reconciled cursor. An instruction cannot fill on its own observation. A stop change cannot widen risk. Emergency halt still applies to every account.
+
+After paper settlement use **Verify outcome and link to journal**. Recomputed fills, closing records and cash must agree. A repeated request returns the same journal identity. Review rapid re-entry, concentrated activity and risk-overrun flags in the context of the original entries. These prompts do not establish motive.
+
 ## Windows acceptance
 
 Run from a clean repository with an explicitly verified 40-character candidate SHA, Python 3.13 x64 and Node 24. Set only the three source variables documented in LOCAL_VERIFICATION.md to independent approved snapshots outside TEMP and outside profiles. Retain before and after inventories privately.

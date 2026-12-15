@@ -8,7 +8,7 @@ from statistics import median
 from fastapi import APIRouter
 from .. import db
 from . import history, intelligence as intel, providers, tape
-from .contracts import IST, Venue, check, digest, units
+from .contracts import IST, Venue, canonical, check, digest, units
 
 router=APIRouter()
 
@@ -292,3 +292,66 @@ def after_open(rows,venue,day,at):
                         reason="Closed five-minute range break with volume expansion. One-share cost estimate.")
         else:
             item.update(reason="No confirmed break, insufficient volume or costs exceed breakout distance.")
+
+
+def ledger_flags(book):
+    """Descriptive prompts, never diagnoses. Keep exact entry times for inspection."""
+    flags=[]
+    entries=[f for f in book["fills"] if f["reason"]=="ENTRY"]
+    for i,entry in enumerate(entries):
+        prior=[t for t in book["closed"] if t["at"]<entry["at"]]
+        if prior and prior[-1]["net"]<0 and entry["at"]-prior[-1]["at"]<=300000:
+            flags.append(dict(symbol=entry["symbol"],at=entry["at"],flag="RAPID_REENTRY",
+                              prior=prior[-1]["at"],exercise="Check for a fresh setup after the preceding loss."))
+        if i>=3 and entry["at"]-entries[i-3]["at"]<=600000:
+            flags.append(dict(symbol=entry["symbol"],at=entry["at"],flag="CLUSTERED_ENTRIES",
+                              exercise="Reconstruct combined risk across four entries inside ten minutes."))
+    for trade in book["closed"]:
+        if trade["net"] < -trade["risk"]:
+            flags.append(dict(symbol=trade["symbol"],at=trade["at"],flag="RISK_OVERRUN",
+                              exercise="Compare the realized loss, gap and fees against the initial risk."))
+        if trade["reason"]=="HALT":
+            flags.append(dict(symbol=trade["symbol"],at=trade["at"],flag="HALT_EXIT",
+                              exercise="Record why the halt preceded the planned exit."))
+    return flags
+
+
+@router.post("/forward/{key}/journal")
+def journal_forward(key:str):
+    from . import forward, safety, portfolio
+    from .. import domain
+    from ..schemas import JournalInput
+    row=db.one("SELECT * FROM desk_forward WHERE id=?",(key,))
+    check(row and row["status"] in ("HALTED","COMPLETE","RECONCILED"),"Finish paper exits before review",409)
+    try:
+        state=safety.exposure(row)
+    except (ValueError,KeyError,TypeError,AttributeError):
+        check(False,"Invalid paper ledger",409)
+    book=state["book"]
+    check(not book["positions"] and book["closed"],"Require a closed paper trade",409)
+    session=state.get("exit_session",row["session"])
+    proof=forward.replay(key,session,row["cursor"])
+    check(proof["book"]["fills"]==book["fills"] and proof["book"]["closed"]==book["closed"]
+          and proof["book"]["cash"]==book["cash"],"Replayed outcome differs",409)
+    ledger=digest(book)
+    evidence=dict(account=key,session=session,cursor=row["cursor"],venue=state["venue"],
+                  rules=digest(json.loads(row["config"])),ledger=ledger,trades=book["closed"],
+                  metrics=portfolio.metrics(book),flags=ledger_flags(book))
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        current=conn.execute("SELECT * FROM desk_forward WHERE id=?",(key,)).fetchone()
+        check(current and dict(current)==row,"Paper account changed during review",409)
+        existing=conn.execute("SELECT * FROM paper_journal WHERE account=?",(key,)).fetchone()
+        if existing:
+            check(existing["ledger"]==ledger,"Linked ledger mismatch",409)
+            journal=existing["journal"]
+            evidence=json.loads(existing["evidence"])
+        else:
+            text=(f"Recording {session} through sequence {row['cursor']}. Ledger {ledger}. "
+                  f"Closed trades {len(book['closed'])}. Net paise {evidence['metrics']['net']}. "
+                  "Separate paper scenario. Do not pool with overlapping accounts.")
+            journal=domain.insert_journal(conn,JournalInput(kind="R",title=f"{state['venue']} forward paper {key}",
+                                          content=text,tags=["paper","forward",state["venue"].lower()]))[0]
+            conn.execute("INSERT INTO paper_journal VALUES(?,?,?,?)",(key,ledger,journal,canonical(evidence)))
+    domain.journal_materialize()
+    return dict(evidence,journal=journal)

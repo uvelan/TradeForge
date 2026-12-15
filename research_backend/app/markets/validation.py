@@ -123,6 +123,7 @@ def walk(req: Validation):
         results.extend(d["net"] for d in tested["days"])
     request=req.model_dump()
     return tape.report("WALK",dict(request=request,venue=venue,folds=folds,
+        universe="Reconstructed membership subset" if req.membership else "Selected instruments, survivorship unknown",
         unused_tail=days[starts[-1]+req.test:],tested_days=len(results),
         net=sum(results) if results else None,
         attempted_variants=sum(len(fold["grid"]) for fold in folds),

@@ -31,7 +31,7 @@ function Conditions({node,change,depth=1}:{node:Branch;change:(v:Branch)=>void;d
     <button disabled={depth>=4||node.children.length>=8} onClick={()=>change({...node,children:[...node.children,branch()]})}>Add subgroup</button>
   </fieldset>;
 }
-export type Extras={sectors?:Record<string,string>;sector_limit_bps?:number;expression?:Branch|null;invalidation?:Branch|null;latency_ms?:number;queue_ahead?:number;structure:Gate[];depth:boolean;tariffs:unknown[]};
+export type Extras={manual_paper?:boolean;sectors?:Record<string,string>;sector_limit_bps?:number;expression?:Branch|null;invalidation?:Branch|null;latency_ms?:number;queue_ahead?:number;structure:Gate[];depth:boolean;tariffs:unknown[]};
 export const extras:Extras={structure:[],depth:false,tariffs:[]};
 
 type Saved<T>={id:string;name:string;revision:number;rules:T & {filters:unknown[]}};
@@ -42,8 +42,8 @@ type Walk={attempted_variants:number;block_stress?:{block:number;p95_drawdown:nu
 type Drift={alert?:string;acknowledged?:boolean;account:string;day:string;status:string;delta?:number;baseline?:string};
 const money=(v?:number|null)=>v==null?'—':'₹'+(v/100).toLocaleString('en-IN',{maximumFractionDigits:2});
 
-export function CashLab<T extends Extras>({venue,params,set,configuration,restore,ids}:{
-  venue:string;params:T;set:(value:T)=>void;configuration:()=>unknown;restore:(v:unknown[])=>void;ids:string[];
+export function CashLab<T extends Extras>({venue,params,set,configuration,restore,ids,membership}:{
+  venue:string;params:T;set:(value:T)=>void;configuration:()=>unknown;restore:(v:unknown[])=>void;ids:string[];membership:string|null;
 }) {
   const [name,edit]=useState(''),[current,select]=useState<Saved<T>>(),[revision,bump]=useState(0);
   const saved=useData<Saved<T>[]>(root+'/cash-rules?venue='+venue,revision);
@@ -123,8 +123,8 @@ export function CashLab<T extends Extras>({venue,params,set,configuration,restor
       <div className="md-inline">
         <label>Training days<input type="number" min="2" max="120" value={train} onChange={e=>training(Number(e.target.value))}/></label>
         <label>Test days<input type="number" min="1" max="60" value={test} onChange={e=>testing(Number(e.target.value))}/></label>
-        <button type="button" disabled={!ids.length||params.depth} onClick={()=>run(async()=>{
-          view(undefined);view(await api.post<Walk>(root+'/walk-forward',{ids,rules:configuration(),train,test}));
+        <button type="button" disabled={!ids.length||params.depth||params.manual_paper||!!params.latency_ms} onClick={()=>run(async()=>{
+          view(undefined);view(await api.post<Walk>(root+'/walk-forward',{ids,rules:configuration(),train,test,membership}));
         })}>Run rolling validation</button>
         <button type="button" onClick={()=>run(async()=>compare(await api.get<Drift[]>(root+'/drift?venue='+venue)))}>Check forward drift</button>
       </div>

@@ -5,6 +5,7 @@ import json
 import logging
 from datetime import datetime
 from uuid import uuid4
+from typing import Literal
 
 from pydantic import Field
 
@@ -52,6 +53,64 @@ def create(req):
     return {"id": key}
 
 
+class Instruction(Input):
+    symbol: str = Field(pattern="^[A-Z0-9][A-Z0-9&.-]{0,19}$")
+    session: str = Field(pattern="^[a-f0-9]{32}$")
+    cursor: int = Field(ge=0,le=2**53-1)
+    action: Literal["BUY","SELL","CANCEL","EXIT","TIGHTEN"]
+    stop_paise: int | None = Field(default=None,ge=1,le=10**12)
+
+
+def instruct(key,req):
+    """Stage a paper decision against a specific committed recording cursor."""
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        run=conn.execute("SELECT * FROM desk_forward WHERE id=?",(key,)).fetchone()
+        check(run and run["status"]=="RUNNING" and run["session"]==req.session
+              and run["cursor"]==req.cursor,"Account changed. Refresh the chart.",409)
+        check(not conn.execute("SELECT 1 FROM desk_policy WHERE key='paper_stop'").fetchone(),
+              "Paper entries locked",409)
+        session=conn.execute("SELECT * FROM market_capture WHERE id=?",(req.session,)).fetchone()
+        at=providers.now()
+        check(session and session["state"]=="RUNNING" and req.symbol in json.loads(session["symbols"])
+              and 0<=at-session["heartbeat"]<=45000 and at<session["deadline"],
+              "Active recording required",409)
+        state=json.loads(run["state"])
+        book=state["book"]
+        rules=pf.Rules.model_validate_json(run["config"])
+        check(rules.manual_paper and not book["halted"],"Choose a manual paper account",409)
+        lane=state["lanes"].setdefault(req.symbol,{"bars":[]})
+        pos=book["positions"].get(req.symbol)
+        if req.action=="CANCEL":
+            check(lane.pop("pending",None),"No pending entry",409)
+        elif req.action=="EXIT":
+            check(pos and not pos.get("manual_exit"),"No position or exit already pending",409)
+            pos["manual_exit"]=at
+        else:
+            check(req.cursor==session["observations"],"Wait for the paper worker to catch up",409)
+            q=conn.execute("""SELECT * FROM market_quote WHERE session=? AND symbol=?
+                     ORDER BY seq DESC LIMIT 1""",(req.session,req.symbol)).fetchone()
+            check(q and eligibility(state,{},q,at,session)=="ELIGIBLE" and at>=state["start"],
+                  "No fresh two-sided observation",409)
+            if req.action=="TIGHTEN":
+                check(pos and req.stop_paise and not pos.get("manual_exit") and not pos.get("tighten"),
+                      "Choose a position without a pending change",409)
+                side=pos["side"]
+                price=q["bid"] if side==1 else q["ask"]
+                check(side*pos["stop"]<side*req.stop_paise<side*price,
+                      "Only tighten protection on the correct side of the quote",409)
+                pos["tighten"]=[at,req.stop_paise]
+            else:
+                check(at<state["end"]-60000 and not pos and not lane.get("pending")
+                      and req.symbol not in book["used"],"No new risk available for this symbol",409)
+                lane["pending"]=dict(side=1 if req.action=="BUY" else -1,after=at,
+                    until=min(at+60000,session["deadline"],state["end"]-60000))
+        conn.execute("UPDATE desk_forward SET state=?,updated=? WHERE id=?",(canonical(state),at,key))
+        conn.execute("INSERT INTO paper_audit(created,account,action,evidence) VALUES(?,?,?,?)",
+                     (at,key,req.action,canonical(req.model_dump())))
+        return dict(account=key,action=req.action,at=at,routing=False)
+
+
 def eligibility(state, lane, q, at, session):
     observed, received = q["observed"], q["received"]
     if (session["state"] != "RUNNING" or not 0 <= at-session["heartbeat"] <= 45000
@@ -63,6 +122,8 @@ def eligibility(state, lane, q, at, session):
         return "NO_BOOK"
     if not observed <= received <= at or at-observed > 10000:
         return "CLOCK"
+    if received > (observed//60000+1)*60000:
+        return "LATE_MINUTE"
     if observed <= lane.get("last_observed", -1) or received < lane.get("last_received", -1):
         return "REORDERED"
     return "ELIGIBLE"
@@ -119,6 +180,11 @@ def apply(state, r, q, at, session):
         pos = book["positions"][name]
         px = q["bid"] if pos["side"]==1 else q["ask"]
         if ms > pos["opened"] and ms > state.get("halt_after",0):
+            if pos.get("tighten") and ms>pos["tighten"][0]:
+                _,stop=pos.pop("tighten")
+                pos["stop"]=pos["side"]*max(pos["side"]*pos["stop"],pos["side"]*stop)
+            if pos.get("manual_exit") and ms>pos["manual_exit"]:
+                pos["waiting"]=["MANUAL_EXIT",pos["quantity"]]
             pf.manage(book,r,venue,name,[ms,px,px,px,px,0],force=book["halted"],capacity=depth(-pos["side"]))
     pending = lane.get("pending")
     if pending and any(state["lanes"].get(peer,{}).get("gap") or
@@ -146,7 +212,8 @@ def apply(state, r, q, at, session):
         if lane.pop("incomplete",False):
             return "PARTIAL"
         lane["bars"].append(closed)
-        evaluate(state,r,at)
+        if not r.manual_paper:
+            evaluate(state,r,at)
 
     return reason
 
@@ -291,6 +358,7 @@ def accounts():
             continue
         row["session"]=state.get("exit_session",row["session"])
         result.append(dict(row, venue=state.get("venue"), summary=pf.metrics(book),ignored=state.get("ignored",0),
+                           pending=[s for s,l in state["lanes"].items() if l.get("pending")],
                            decisions={s:l.get("result","WARMUP") for s,l in state["lanes"].items()},
                            fills=book["fills"], positions=book["positions"], rules=json.loads(row.pop("config"))))
     return result

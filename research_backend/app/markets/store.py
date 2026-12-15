@@ -16,6 +16,10 @@ CREATE TABLE IF NOT EXISTS desk_forward(
  config TEXT NOT NULL,state TEXT NOT NULL,cursor INTEGER NOT NULL,created INTEGER NOT NULL,
  status TEXT NOT NULL, updated INTEGER NOT NULL, UNIQUE(session,config)
 );
+CREATE TABLE IF NOT EXISTS paper_journal(
+ account TEXT PRIMARY KEY REFERENCES desk_forward(id), ledger TEXT NOT NULL,
+ journal TEXT NOT NULL REFERENCES journal_entries(id), evidence TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS paper_evaluation(
  account TEXT NOT NULL REFERENCES desk_forward(id), session TEXT NOT NULL,
  seq INTEGER NOT NULL, evaluated INTEGER NOT NULL, reason TEXT NOT NULL,
@@ -131,7 +135,7 @@ def install(conn):
     with conn:
         conn.execute("BEGIN IMMEDIATE")
         disputes.migrate(conn)
-    for table in ("drift_ack","paper_batch","cash_conflict","cash_resolution","paper_evaluation","paper_audit","cash_rule","desk_report", "desk_fact", "desk_transport", "desk_book", "market_quote", "market_hours", "market_study", "market_ticket", "market_ticket_event"):
+    for table in ("paper_journal","drift_ack","paper_batch","cash_conflict","cash_resolution","paper_evaluation","paper_audit","cash_rule","desk_report", "desk_fact", "desk_transport", "desk_book", "market_quote", "market_hours", "market_study", "market_ticket", "market_ticket_event"):
         for operation in ("UPDATE", "DELETE"):
             conn.execute(f"""CREATE TRIGGER IF NOT EXISTS protect_{table}_{operation.lower()}
                 BEFORE {operation} ON {table} BEGIN

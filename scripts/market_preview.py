@@ -111,7 +111,7 @@ def application(mode):
     app.state.desk_preview = True
     app.include_router(routes.router,prefix="/research")
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
-    allowed = {"history/csv","studies","portfolio","discover","screen","facts","review","cash-rules","walk-forward","archive/compare"}
+    allowed = {"history/csv","studies","portfolio","discover","screen","facts","review","cash-rules","cash-rules/replay","walk-forward","archive/compare"}
 
     @app.middleware("http")
     async def offline(request, call_next):

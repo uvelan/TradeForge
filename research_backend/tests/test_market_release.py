@@ -373,3 +373,149 @@ def test_upgrade_preserves_disputed_originals():
             assert conn.execute("SELECT count(*) FROM cash_revision WHERE blocked").fetchone()[0]==2
             assert conn.execute("SELECT count(*) FROM cash_conflict").fetchone()[0]==1
             assert conn.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+
+
+def test_resume_gap_honors_open_position():
+    # Entry just before the break. The first reopening print crosses the stop.
+    r=RULES.model_copy(update=dict(window=5))
+    bars=[[OPEN+i*60000,10000,10000,10000,10000,100] for i in [0,1,2,3,4,5,6,12,13,14]]
+    bars[5][2]=bars[5][4]=10100
+    bars[6][1:5]=[10100]*4
+    bars[7][1:5]=[9500]*4
+    bars[8][1:5]=bars[9][1:5]=[10100]*4
+    result=pf.simulate(pf.Run(ids=["a"*64],rules=r),"NSE",{"2026-02-02":{"TEST":bars}})
+    fills=result["periods"]["development"]["fills"]
+    assert fills[-1]["at"]==bars[7][0] and fills[-1]["reason"]=="STOP_GAP"
+
+
+def test_smt_late_receipt_cannot_close_a_minute():
+    state=dict(venue="NSE",book=pf.new(RULES),lanes={},start=OPEN,end=OPEN+600000,ignored=0)
+    session=dict(state="RUNNING",started=OPEN,deadline=OPEN+600000,heartbeat=OPEN+60000)
+    for observed,received in [(59999,60001),(60002,60003)]:
+        q=dict(symbol="TEST",observed=OPEN+observed,received=OPEN+received,bid=10000,ask=10005,
+               last=10000,volume=1,quality="OBSERVED")
+        forward.apply(state,RULES,q,OPEN+received,session)
+    assert not state["lanes"]["TEST"]["bars"]
+
+
+def test_version_replay_and_survivorship():
+    from research_backend.app.markets import validation,tape
+    spec=Session(venue="NSE",symbol="TEST",day="2026-02-02")
+    bars=[[OPEN+i*60000,100,101,99,100,100] for i in range(375)]
+    bars[11][2]=bars[11][4]=105
+    key=history.publish(spec,"KITE","TRADE","M1",bars,OPEN+375*60000)["id"]
+    version=validation.save(validation.Save(venue="NSE",name="Saved",expected=0,rules=RULES))["id"]
+    assert pf.replay_signal(key,version,11,[])["status"]=="BUY"
+    assert pf.replay_signal(key,version,10,[])["status"]=="NO_SIGNAL"
+    pin=tape.report("MEMBERSHIP",dict(intervals={"TEST":[["2026-02-03",None,"TEST"]]}))
+    with pytest.raises(HTTPException):
+        pf.load_sessions(pf.Run(ids=[key],membership=pin["id"],rules=RULES))
+
+
+def test_cited_action_adjustment(monkeypatch):
+    from research_backend.app.markets import desk
+    spec=Session(venue="NSE",symbol="TEST",day="2026-02-02")
+    key=history.publish(spec,"KITE","TRADE","M1",[[OPEN,10000,10000,10000,10000,50]],OPEN+60000)["id"]
+    through=OPEN+5*86400000
+    monkeypatch.setattr(providers,"now",lambda:through)
+    facts=[intelligence.Fact(venue="NSE",symbol="TEST",published="2026-02-02T09:20:00+05:30",
+        source="https://example.org",currency="INR",title="Fixture",kind=kind,values=values,
+        occurs=f"2026-02-0{i}T09:15:00+05:30") for i,(kind,values) in enumerate([
+        ("DIVIDEND",dict(cash_paise=100,prior_close_paise=10000)),
+        ("RIGHTS",dict(old=4,offered=1,price_paise=5000,prior_close_paise=10000))],3)]
+    intelligence.ingest(intelligence.Batch(items=facts))
+    assert desk.adjusted(key,through,True)["bars"][0][4:]==[8910,50]
+    assert history.read(key)["bars"][0][4:]==[10000,50]
+
+
+def test_stranded_close_then_journal(monkeypatch):
+    from research_backend.app.markets import learning
+    from research_backend.app import domain
+    account(monkeypatch,status="UNPRICED")
+    safety.emergency()
+    session="a"*32
+    req=safety.Resolution(account="acct",reason="Verified same-venue follow-up recording",session=session)
+    assert safety.resolve(req)["status"]=="EXITING"
+    forward.step("acct")
+    assert len(forward.accounts()[0]["positions"])==1
+    now=OPEN+92000
+    monkeypatch.setattr(providers,"now",lambda:now)
+    with db.transaction() as conn:
+        conn.execute("UPDATE market_capture SET observations=2,heartbeat=?",(now,))
+        conn.execute("INSERT INTO market_quote VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (session,2,"TEST",now-1,now,9999,10001,10000,100,"OBSERVED"))
+    forward.step("acct")
+    forward.step("acct")
+    assert [f["reason"] for f in forward.accounts()[0]["fills"]]==["ENTRY","HALT"]
+    assert safety.reset()["locked"] is False
+    calls=[]
+    def save(conn, entry):
+        calls.append(entry)
+        conn.execute("INSERT INTO journal_entries(id) VALUES('R-00001')")
+        return "R-00001",None,None
+    monkeypatch.setattr(domain,"insert_journal",save)
+    monkeypatch.setattr(domain,"journal_materialize",lambda:None)
+    assert learning.journal_forward("acct")==learning.journal_forward("acct")
+    assert len(calls)==1 and db.one("SELECT * FROM paper_journal")["journal"]=="R-00001"
+
+
+def test_preview_replay_api(tmp_path,monkeypatch):
+    from scripts.market_preview import application
+    from scripts import terminal
+    # Backend-only workers have no bundled UI. Exercise both preview middleware layers.
+    (tmp_path/"index.html").write_text("<html><head></head><body></body></html>")
+    monkeypatch.setattr(terminal,"DIST",tmp_path)
+    from research_backend.app.markets import validation
+    spec=Session(venue="NSE",symbol="TEST",day="2026-02-02")
+    key=history.publish(spec,"KITE","TRADE","M1",[[OPEN,100,101,99,100,100]],OPEN+60000)["id"]
+    version=validation.save(validation.Save(venue="NSE",name="Saved",expected=0,rules=RULES))["id"]
+    origin="http://127.0.0.1:4196"
+    with TestClient(application("public"),base_url=origin,client=("127.0.0.1",2000),headers={"Origin":origin}) as client:
+        data=client.post("/research/api/markets/cash-rules/replay",json=dict(version=version,source=key,index=0))
+        assert data.status_code==200 and data.json()["status"]=="INSUFFICIENT_DATA"
+        assert client.post("/research/api/markets/broker/send",json={}).status_code==403
+
+
+@pytest.mark.parametrize("side",["BUY","SELL"])
+def test_manual_chart_entry_cancel_protect_exit(monkeypatch,side):
+    account(monkeypatch,3000,2000)
+    with db.transaction() as conn:
+        row=conn.execute("SELECT * FROM desk_forward").fetchone()
+        state=json.loads(row["state"])
+        state["lanes"]["TEST"].pop("pending")
+        rules=RULES.model_copy(update=dict(manual_paper=True))
+        conn.execute("UPDATE desk_forward SET config=?,state=?",(canonical(rules.model_dump()),canonical(state)))
+    def stage(n,action,stop=None):
+        return forward.instruct("acct",forward.Instruction(session="a"*32,symbol="TEST",cursor=n,
+                                                          action=action,stop_paise=stop))
+    def advance(n):
+        now=OPEN+n*3000
+        monkeypatch.setattr(providers,"now",lambda:now)
+        with db.transaction() as conn:
+            conn.execute("INSERT INTO market_quote VALUES(?,?,?,?,?,?,?,?,?,?)",
+                ("a"*32,n,"TEST",now-1,now,9999,10001,10000,100,"OBSERVED"))
+            conn.execute("UPDATE market_capture SET observations=?,heartbeat=?",(n,now))
+        forward.step("acct")
+    forward.step("acct")
+    assert not stage(1,side)["routing"]
+    with pytest.raises(HTTPException):
+        stage(1,side)
+    stage(1,"CANCEL")
+    assert not forward.accounts()[0]["fills"]
+    stage(1,side)
+    advance(2)
+    with pytest.raises(HTTPException):
+        stage(2,"TIGHTEN",9000 if side=="BUY" else 11000)
+    stop=9980 if side=="BUY" else 10020
+    stage(2,"TIGHTEN",stop)
+    advance(3)
+    assert forward.accounts()[0]["positions"]["TEST"]["stop"]==stop
+    stage(3,"EXIT")
+    advance(4)
+    result=forward.replay("acct","a"*32,4)
+    assert [f["reason"] for f in result["book"]["fills"]]==["ENTRY","MANUAL_EXIT"]
+    assert not result["book"]["positions"]
+    entry,exit_fill=result["book"]["fills"]
+    assert [entry["price"],exit_fill["price"]]==([10006,9994] if side=="BUY" else [9994,10006])
+    fees=sum(sum(f["fees"].values()) for f in (entry,exit_fill))
+    assert result["book"]["cash"]==10_000_000-12*entry["quantity"]-fees

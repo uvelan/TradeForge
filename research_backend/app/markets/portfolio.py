@@ -8,7 +8,7 @@ from .contracts import IST
 from pydantic import Field, model_validator
 
 from . import history, tape
-from .contracts import Input, check
+from .contracts import Input, check, digest
 
 
 class Condition(Input):
@@ -60,6 +60,7 @@ class Group(Input):
 class Rules(Input):
     expression: Group | None = None
     invalidation: Group | None = None
+    manual_paper: bool = False
     latency_ms: int = Field(default=0,ge=0,le=60000)
     sector_limit_bps: int = Field(default=10000,ge=1,le=10000)
     sectors: dict[str,str] = Field(default_factory=dict,max_length=500)
@@ -104,6 +105,7 @@ class Run(Input):
     ids: list[str] = Field(min_length=1, max_length=500)
     rules: Rules
     holdout: str = ""
+    membership: str | None = Field(default=None,pattern="^[a-f0-9]{64}$")
 
     @model_validator(mode="after")
     def validate_ids(self):
@@ -340,8 +342,13 @@ def load_sessions(run):
     from collections import defaultdict
     sessions = defaultdict(dict)
     venue = None
-    check(not run.rules.depth and not run.rules.latency_ms,"Depth requires a recording with bid and ask sizes",409)
+    check(not run.rules.manual_paper,"Manual paper decisions require a recording",409)
+    check(not run.rules.depth and not run.rules.latency_ms,"Latency and displayed size require forward observations",409)
     providers = {}
+    membership=None
+    if run.membership:
+        membership=tape.saved(run.membership)
+        check("intervals" in membership,"Select a membership receipt",409)
     for key in sorted(run.ids):
         day = history.read(key)
         check(run.rules.sector_limit_bps==10000 or day["symbol"] in run.rules.sectors,
@@ -352,6 +359,10 @@ def load_sessions(run):
         check(day["venue"] in ("NSE","BSE") and day["basis"]=="TRADE", "Use cash-equity M1 trade history")
         check(not venue or venue == day["venue"], "Run exchanges separately")
         venue = day["venue"]
+        if membership:
+            check(venue=="NSE" and any(a<=day["day"] and (not b or day["day"]<b)
+                  for a,b,_ in membership["intervals"].get(day["symbol"],[])),
+                  "Membership not established for "+day["symbol"]+" "+day["day"],409)
         group = sessions[day["day"]]
         check(day["symbol"] not in group, "Duplicate instrument day",409)
         check(not day["missing"] and day["through"] == day.get("end",day["start"]+375*60000),
@@ -364,6 +375,38 @@ def load_sessions(run):
         check(min(sessions)<run.holdout<=max(sessions) and run.holdout in sessions,
               "Choose a held-out session after the first day")
     return venue,sessions
+
+
+def replay_signal(source,version,index,comparisons):
+    from .. import db
+    import json
+    row=db.one("SELECT payload FROM cash_rule WHERE id=?",(version,))
+    check(row,"Unknown strategy version",404)
+    body=json.loads(row["payload"])
+    check(digest(body)==version,"Strategy digest mismatch",409)
+    rules=Rules.model_validate(body["rules"])
+    check(not rules.manual_paper,"Choose an automatic rule for historical replay",409)
+    data=history.read(source)
+    check(body["venue"]==data["venue"] and data["basis"]=="TRADE","Incompatible price series",409)
+    check(0<=index<len(data["bars"]),"Choose a closed minute")
+    bars=data["bars"][:index+1]
+    cutoff=bars[-1][0]+60000
+    peers={}
+    for key in comparisons:
+        peer=history.read(key)
+        check(all(peer.get(k)==data.get(k) for k in ("day","venue","provider","basis","start","segments"))
+              and peer["symbol"] not in peers and peer["symbol"]!=data["symbol"],"Incompatible peer evidence",409)
+        peers[peer["symbol"]]=[b for b in peer["bars"] if b[0]<cutoff]
+    names={g.comparison for g in rules.gates() if g.pattern=="SMT"}
+    check(names==set(peers),"Include exactly the configured peers",409)
+    aligned=all([b[0] for b in p]==[b[0] for b in bars] for p in peers.values())
+    segment=next((a for a,b in data.get("segments",[]) if a<cutoff<=b),data["start"])
+    direction=signal(rules,bars,None,peers,data["symbol"],data["start"],segment) if aligned else 0
+    status="BUY" if direction==1 else "SELL" if direction==-1 else "NO_SIGNAL"
+    if not aligned or len(bars)<=rules.window or (rules.signal=="RANGE" and bars[0][0]!=data["start"]):
+        status="INSUFFICIENT_DATA"
+    return dict(source=source,version=version,index=index,cutoff=cutoff,peers=comparisons,
+                status=status,clock="HISTORICAL_CLOSE",strict_receipts=False,routing=False)
 
 
 def simulate(run,venue,sessions):
@@ -384,12 +427,12 @@ def simulate(run,venue,sessions):
               "Different exchange breaks",409)
         segment=first[0][0]
         for i in range(len(first)):
-            if i and first[i][0]!=first[i-1][0]+60000:
+            resumed=i>0 and first[i][0]!=first[i-1][0]+60000
+            if resumed:
                 segment=first[i][0]
-                continue
             # All entries are sized before the high or low of this minute is examined.
             halt = book["halted"]
-            if i >= r.window + 1 and i < len(first)-1 and not halt:
+            if not resumed and i >= r.window + 1 and i < len(first)-1 and not halt:
                 for s in symbols:
                     if s not in book["used"]:
                         bar = group[s][i]
@@ -400,6 +443,7 @@ def simulate(run,venue,sessions):
         rows.append(dict(day=day, period=period, net=book["day_net"], balance=book["cash"],
                          halted=book["halted"], symbols=symbols))
     return dict(version=3, venue=venue, request=run.model_dump(),
+        universe="Reconstructed membership subset" if run.membership else "Selected instruments, survivorship unknown",
         periods={key:dict(summary=metrics(value), **value) for key,value in books.items()}, days=rows)
 
 

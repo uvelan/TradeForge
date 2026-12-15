@@ -108,7 +108,8 @@ export function Research({scope}:{scope:Scope}) {
     <details><summary>Import fields</summary><p>Provide an items array. Each item needs venue, symbol, kind, published (ISO with offset),
       source (HTTPS), title and values. Add sector for peer comparisons and occurs for events and splits.</p>
       <p>FINANCIAL · fcf, market_cap, ev, ebitda, debt, cash, roic1, roic2, roic3. DELIVERY · delivered, traded.
-        FLOWS · fii_net, dii_net. SPLIT · old, new. EVENT and NEWS can use empty values. MACRO may use a wildcard.
+        FLOWS · fii_net, dii_net. SPLIT · old, new. DIVIDEND · cash_paise, prior_close_paise. RIGHTS · old, offered, price_paise, prior_close_paise.
+        Include INR currency, effective timestamp and source for cash distributions and rights. EVENT and NEWS can use empty values. MACRO may use a wildcard.
         For CONSENSUS and EARNINGS provide eps in values and matching period, currency, scope (CONSOLIDATED or STANDALONE)
         and occurs. Strict surprise uses only estimates received before the release.</p></details>
     <p role="status">{msg}</p>{(error||facts?.error)&&<p role="alert">{error||facts?.error}</p>}

@@ -90,6 +90,18 @@ def resolve_revision(req: SelectionReview):
         return disputes.select(conn,req.selected,req.reviewer,req.rationale,providers.now())
 
 
+class ReplaySignal(Input):
+    source: str = Field(pattern="^[a-f0-9]{64}$")
+    version: str = Field(pattern="^[a-f0-9]{64}$")
+    index: int = Field(ge=0,le=1439)
+    peers: list[str] = Field(default_factory=list,max_length=12)
+
+
+@router.post("/cash-rules/replay")
+def replay_signal(request:ReplaySignal):
+    return portfolio.replay_signal(request.source,request.version,request.index,request.peers)
+
+
 @router.post("/portfolio")
 def portfolio_run(req:portfolio.Run):
     return portfolio.backtest(req)
@@ -118,6 +130,11 @@ def start(req:forward.Start):
 @router.get("/forward")
 def forward_accounts():
     return forward.accounts()
+
+
+@router.post("/forward/{key}/instruction")
+def stage_paper(key:str,request:forward.Instruction):
+    return forward.instruct(key,request)
 
 
 @router.get("/forward/{key}/replay")
@@ -191,24 +208,36 @@ async def submit(req:broker.Permit):
 
 
 @router.get("/adjust/{key}")
-def adjusted(key:str,through:int):
+def adjusted(key:str,through:int,total:bool=False):
     data=history.read(key)
     check(data["venue"]!="FX" and data["basis"]=="TRADE","Only trade history supports splits")
     check(data["through"]<=through<=providers.now(),"Invalid adjustment date")
-    rows=intelligence.facts(data["venue"],through,"SPLIT",data["symbol"])
+    from fractions import Fraction
+    kinds=["SPLIT","RIGHTS","DIVIDEND"] if total else ["SPLIT"]
+    rows=[r for kind in kinds for r in intelligence.facts(data["venue"],through,kind,data["symbol"])]
     actions={}
     for row in rows:
         effective=timestamp(row["occurs"])
         if data["through"]<=effective<=through:
             check(effective not in actions,"Conflicting split evidence",409)
             actions[effective]=row
-    numerator=denominator=1
+    prices=volume=Fraction(1)
     for row in actions.values():
-        numerator*=int(row["values"]["old"])
-        denominator*=int(row["values"]["new"])
-    bars=[[ms,*(round(x*numerator/denominator) for x in values),round(v*denominator/numerator)]
+        values={k:int(v) for k,v in row["values"].items()}
+        if row["kind"]=="SPLIT":
+            factor=Fraction(values["old"],values["new"])
+            prices*=factor
+            volume/=factor
+        elif row["kind"]=="DIVIDEND":
+            prices*=1-Fraction(values["cash_paise"],values["prior_close_paise"])
+        else:
+            old,offered,prior=values["old"],values["offered"],values["prior_close_paise"]
+            prices*=Fraction(old*prior+offered*values["price_paise"],(old+offered)*prior)
+    bars=[[ms,*(round(x*prices) for x in values),round(v*volume)]
           for ms,*values,v in data["bars"]]
-    return dict(data,bars=bars,basis="SPLIT_ADJUSTED",actions=list(actions))
+    check(all(min(b[1:5])>0 and max(b[1:])<2**53 for b in bars),"Adjusted values outside display range",409)
+    return dict(data,bars=bars,basis="ACTION_ADJUSTED" if total else "SPLIT_ADJUSTED",
+                actions=list(actions),references=[v["id"] for v in actions.values()],reference_only=True)
 
 
 class Alert(Input):
