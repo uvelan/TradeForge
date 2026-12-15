@@ -24,10 +24,12 @@ MEMBERS = "aditya-jha/nse-historical-membership"
 GLOBAL = "VatsalSin/Stock-Market-Indices-Dataset"
 GOLD = "datasets/gold-prices"
 NSE_ARCHIVE = "sanoramv/Sector-Dashboard"
+NSE_EOD = "Chaudharyrohit2506/nse-daily-ohlcv"
 # These are kept as single-provider series. Never splice a renamed ticker or an EQ
 # instrument onto a REIT series. No volume is supplied by this archive.
-ADDITIONAL = {"BAGMANE", "BIRET", "EMBASSY", "HEGAM", "ICICILIFE"}
+ADDITIONAL = {"BAGMANE", "BIRET", "EMBASSY", "HEGAM"}
 PINS = {
+    NSE_EOD: "c74045d4b6fff482f30b30a34f2e0508384afa08",
     NSE_ARCHIVE: "b1dbc6b3a3f2fdffbcf18b988bfda93a9082df8c",
     INDIA: "67693f00971660bbae3e16cda78e0699c13ca9f3",
     MEMBERS: "86933d1e37e31f71fa0879cb1bb18b6bd4236f68",
@@ -84,7 +86,7 @@ def read_blob(db, key):
 
 def fetch(client, url, etag=None, limit=12*1024*1024):
     headers = {"If-None-Match": etag} if etag else {}
-    with client.stream("GET", url, headers=headers) as response:
+    with client.stream("GET", url, headers=headers, timeout=8 if url == NSE_RSS else 25) as response:
         if response.status_code == 304 and etag:
             return None, etag
         response.raise_for_status()
@@ -141,10 +143,20 @@ def parquet(raw, fields):
     return file.read(columns=fields, use_threads=False).to_pylist()
 
 
+def life_history(raw):
+    for record in csv_rows(raw):
+        if (record["symbol"], record["series"], record["isin"]) != ("ICICILIFE", "EQ", "INE726G01019"):
+            raise ValueError("Unexpected security in ICICILIFE daily history")
+        yield dict(Date=record["trade_date"], Open=record["open"], High=record["high"],
+                   Low=record["low"], Close=record["close"], Volume=record["volume"])
+
+
 def series(raw, kind):
     if kind == "archive":
         rows = (dict(Date=b["date"], Open=b["open"], High=b["high"], Low=b["low"],
                      Close=b["close"], Volume=None) for b in raw)
+    elif kind == "life":
+        rows = life_history(raw)
     elif kind == "world" or kind == "usd":
         rows = csv_rows(raw)
     elif kind == "inr":
@@ -336,6 +348,8 @@ def synchronize(profile, group="all", latest=False, symbols=()):
             refs[INDIA] = update_ref(client, INDIA)
             if group != "benchmarks" and (not symbols or ADDITIONAL.intersection(symbols)):
                 refs[NSE_ARCHIVE] = update_ref(client, NSE_ARCHIVE)
+            if group in ("equities","all") and (not symbols or "ICICILIFE" in symbols):
+                refs[NSE_EOD] = update_ref(client, NSE_EOD)
             if group != "benchmarks" and not symbols:
                 refs[MEMBERS] = update_ref(client, MEMBERS)
             if group in ("benchmarks","all"):
@@ -385,6 +399,8 @@ def synchronize(profile, group="all", latest=False, symbols=()):
             meta = dict(category=category, unit=unit, frequency="Monthly" if kind == "usd" else "Daily")
             if kind == "archive":
                 meta["note"] = "NSE community archive · unadjusted OHLC · volume unavailable"
+            if kind == "life":
+                meta["note"] = "NSE EQ · INE726G01019 · current symbol only"
             if kind == "stock":
                 blob = hashlib.sha1(f"blob {len(raw)}\0".encode()+raw, usedforsecurity=False).hexdigest()
                 if path in tree and tree[path] != blob:
@@ -474,13 +490,19 @@ def synchronize(profile, group="all", latest=False, symbols=()):
                 raise ValueError("Select symbols from the NIFTY 500 snapshot")
             tasks = []
             for symbol in sorted(set(symbols) or names):
-                if symbol in ADDITIONAL:
+                if symbol == "ICICILIFE":
+                    repo, source, fmt = NSE_EOD, "data/chatgpt/equity/ICICILIFE.csv", "life"
+                elif symbol in ADDITIONAL:
                     repo, source, fmt = NSE_ARCHIVE, "public/data/stocks.json", "archive"
                 else:
                     repo, source, fmt = INDIA, f"data/NSE/{symbol}_NS.parquet", "stock"
                 tasks.append(("NSE/"+symbol, repo, source, "NIFTY 500 stocks", "INR", fmt))
             run(tasks)
         summary = stats(db)
+        for row in db.execute("SELECT key,rows,json_extract(meta,'$.first'),json_extract(meta,'$.last') "
+                              "FROM sources WHERE key IN ('NSE/ICICILIFE','NSE/BIRET','NSE/BAGMANE','NSE/EMBASSY',"
+                              "'NSE/HEGAM','Gold 24K','Gold USD','DJIA','HSI','Nikkei 225')"):
+            print("Series coverage", *row, flush=True)
         for row in db.execute("SELECT category, count(*) FROM events GROUP BY category"):
             print("Calendar coverage", *row, flush=True)
         for section, assets, rows, rejected in db.execute(
