@@ -130,10 +130,13 @@ def detail(key):
         symbols = json.loads(session["symbols"])
         quotes = []
         for symbol in symbols:
-            row = conn.execute("SELECT * FROM market_quote WHERE session=? AND symbol=? ORDER BY seq DESC LIMIT 1",
+            row = conn.execute("""SELECT q.*,b.buy_qty,b.sell_qty FROM market_quote q LEFT JOIN desk_book b
+                               USING(session,seq) WHERE session=? AND symbol=? ORDER BY seq DESC LIMIT 1""",
                                (key, symbol)).fetchone()
             if row:
-                quotes.append(dict(row))
+                quotes.append(dict(row,age_ms=stamp-row["received"],
+                    fresh=row["quality"]=="OBSERVED" and session["state"]=="RUNNING"
+                    and 0<=stamp-row["observed"]<=10000 and stamp<session["deadline"]))
         mode = conn.execute("SELECT mode FROM desk_transport WHERE session=? ORDER BY first_seq DESC LIMIT 1",
                             (key,)).fetchone()
         return dict(session, symbols=symbols, quotes=quotes, server_ms=providers.now(),

@@ -10,7 +10,7 @@ from fastapi import HTTPException
 from pydantic import Field
 
 from .. import db
-from . import capture, providers, disputes
+from . import calendar, capture, providers, disputes
 from .contracts import Session, canonical, check, digest, timestamp, units
 
 
@@ -22,15 +22,22 @@ class RecordedDay(Session):
     session: str = Field(pattern="^[a-f0-9]{32}$")
 
 
+def intervals(spec,start,end):
+    if spec.venue=="FX":
+        return [[start,end]]
+    return calendar.segments(spec.venue,datetime.fromisoformat(spec.day).date())
+
+
 def normalize(spec, rows, cutoff):
     start, end = (int(t.timestamp()) * 1000 for t in spec.bounds)
     bars = []
+    ranges=intervals(spec,start,end)
     previous = start - 60000
     for line, row in enumerate(rows, 2):
         check(len(row) == 6, f"Expected six fields on row {line}")
         ms = timestamp(row[0])
         check(datetime.fromisoformat(row[0]).microsecond == 0, "Subsecond candle open")
-        check(ms % 60000 == 0 and start <= ms < end and ms > previous,
+        check(ms % 60000 == 0 and any(a<=ms<b for a,b in ranges) and ms > previous,
               f"Out of session, duplicate or unordered M1 candle on row {line}")
         previous = ms
         opening, high, low, close = (units(x, spec.scale) for x in row[1:5])
@@ -44,12 +51,19 @@ def normalize(spec, rows, cutoff):
 
 def publish(spec, provider, basis, source, bars, cutoff):
     check(bars, "No eligible bars in the selected session", 404)
+    check(all(b[0]%60000==0 and (not i or b[0]>bars[i-1][0]) for i,b in enumerate(bars)),
+          "Duplicate or unordered session minutes",409)
     start, end = (int(t.timestamp()) * 1000 for t in spec.bounds)
     through = min(end, cutoff // 60000 * 60000)
     check(start <= bars[0][0] <= bars[-1][0] < through, "Calendar changed during import", 409)
+    ranges=intervals(spec,start,end)
+    check(all(any(a<=bar[0]<b for a,b in ranges) for bar in bars),"Bar during exchange break",409)
+    expected=sum(max(0,min(through,b)-a)//60000 for a,b in ranges)
     payload = dict(venue=spec.venue, symbol=spec.symbol, day=spec.day, scale=spec.scale,
                    currency=spec.currency, provider=provider, basis=basis, source=source,
-                   start=start, end=end, through=through, missing=(through - start) // 60000 - len(bars), bars=bars)
+                   start=start, end=end, through=through, missing=expected-len(bars), bars=bars)
+    if len(ranges)>1:
+        payload["segments"]=ranges
     key = digest(payload)
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")

@@ -21,6 +21,10 @@ CREATE TABLE IF NOT EXISTS paper_evaluation(
  seq INTEGER NOT NULL, evaluated INTEGER NOT NULL, reason TEXT NOT NULL,
  PRIMARY KEY(account,session,seq)
 ) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS paper_batch(
+ account TEXT NOT NULL, session TEXT NOT NULL, first_seq INTEGER NOT NULL, last_seq INTEGER NOT NULL,
+ capture TEXT NOT NULL, checkpoint TEXT, result TEXT NOT NULL, PRIMARY KEY(account,session,first_seq)
+);
 CREATE TABLE IF NOT EXISTS paper_audit(
  id INTEGER PRIMARY KEY, created INTEGER NOT NULL, account TEXT NOT NULL, action TEXT NOT NULL,
  evidence TEXT NOT NULL
@@ -50,6 +54,9 @@ CREATE TABLE IF NOT EXISTS desk_command(
  payload TEXT NOT NULL,status TEXT NOT NULL,proof TEXT
 );
 CREATE INDEX IF NOT EXISTS desk_pending ON desk_command(binding,status);
+CREATE TABLE IF NOT EXISTS drift_ack(
+ id TEXT PRIMARY KEY, created INTEGER NOT NULL, evidence TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS desk_alert(
  id TEXT PRIMARY KEY,session TEXT NOT NULL REFERENCES market_capture(id),symbol TEXT NOT NULL,
  edge TEXT NOT NULL,level INTEGER NOT NULL,after_seq INTEGER NOT NULL,created INTEGER NOT NULL,
@@ -121,8 +128,10 @@ CREATE TABLE IF NOT EXISTS market_throttle(
 def install(conn):
     conn.executescript(SCHEMA)
     from . import disputes
-    disputes.migrate(conn)
-    for table in ("cash_conflict","cash_resolution","paper_evaluation","paper_audit","cash_rule","desk_report", "desk_fact", "desk_transport", "desk_book", "market_quote", "market_hours", "market_study", "market_ticket", "market_ticket_event"):
+    with conn:
+        conn.execute("BEGIN IMMEDIATE")
+        disputes.migrate(conn)
+    for table in ("drift_ack","paper_batch","cash_conflict","cash_resolution","paper_evaluation","paper_audit","cash_rule","desk_report", "desk_fact", "desk_transport", "desk_book", "market_quote", "market_hours", "market_study", "market_ticket", "market_ticket_event"):
         for operation in ("UPDATE", "DELETE"):
             conn.execute(f"""CREATE TRIGGER IF NOT EXISTS protect_{table}_{operation.lower()}
                 BEFORE {operation} ON {table} BEGIN

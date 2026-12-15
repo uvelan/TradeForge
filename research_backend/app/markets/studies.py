@@ -127,6 +127,8 @@ def save(req):
     key = digest(payload)
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
+        check(not conn.execute("SELECT 1 FROM cash_revision WHERE id=? AND blocked=1",(req.source,)).fetchone(),
+              "Source disputed while saving study",409)
         row = conn.execute("SELECT journal,payload FROM market_study WHERE id=?", (key,)).fetchone()
         if row:
             check(row["payload"] == canonical(payload), "Study integrity mismatch", 409)

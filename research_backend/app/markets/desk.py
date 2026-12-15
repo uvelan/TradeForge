@@ -120,6 +120,11 @@ def forward_accounts():
     return forward.accounts()
 
 
+@router.get("/forward/{key}/replay")
+def replay_account(key:str,session:str,through:int=Query(ge=1,le=2**53-1)):
+    return forward.replay(key,session,through)
+
+
 @router.post("/forward/{key}/halt")
 def stop(key:str):
     return forward.halt(key)

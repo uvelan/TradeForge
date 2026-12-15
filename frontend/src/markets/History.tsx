@@ -64,7 +64,7 @@ export function Session({ day }: { day: Day }) {
     <p>{day.provider} · {day.basis} · {day.bars.length} bars · {ask != null
       ? '13:00–14:00 UTC only. Chart uses bid prices. No receipt timestamps.'
       : day.missing + ' missing minutes through the source cutoff.'}
-      Amber lines mark gaps. Playback pauses at gaps.</p>
+      {' '}Amber lines mark gaps. Playback pauses at gaps.</p>
     {day.venue!=='FX'&&day.basis==='TRADE'&&<button disabled={busy} onClick={()=>run(async()=>{
       if(adjusted)replace(undefined);
       else replace(await api.get<Day>(root+'/adjust/'+day.id+'?through='+(Date.now()-1000)));
@@ -157,6 +157,7 @@ export function History({ scope, recording }: { scope: Scope; recording?: string
     </fieldset>
     {busy && <p role="status">Reading session…</p>}
     {(error || catalog?.error) && <p role="alert">{error || catalog?.error}</p>}
-    {day && <Session key={day.id} day={day} />}
+    {day?.quarantined&&<p role="alert">Provider conflict. Compare both originals and review the selected revision in Portfolio.</p>}
+    {day && !day.quarantined && <Session key={day.id} day={day} />}
   </section>;
 }

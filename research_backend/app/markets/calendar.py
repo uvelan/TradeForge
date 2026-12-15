@@ -15,6 +15,7 @@ class Override(Input):
     closed: bool
     start: str = "09:15"
     end: str = "15:30"
+    breaks: list[list[str]] = Field(default_factory=list,max_length=6)
     reference: str = Field(min_length=4, max_length=300)
 
     @model_validator(mode="after")
@@ -25,6 +26,12 @@ class Override(Input):
             raise ValueError("Use 24-hour HH:MM in IST")
         if self.start >= self.end:
             raise ValueError("Close must follow open")
+        previous=self.start
+        for pair in self.breaks:
+            if (len(pair)!=2 or any(time.fromisoformat(t).strftime("%H:%M")!=t for t in pair)
+                    or not previous<pair[0]<pair[1]<self.end):
+                raise ValueError("Provide ordered breaks strictly inside session hours")
+            previous=pair[1]
         return self
 
 
@@ -76,6 +83,16 @@ def bounds(venue, day):
     # Historic import convention only. Never authority to schedule a market job.
     check(day.weekday()<5,"Weekend without a special session")
     return datetime.combine(day,time(9,15),IST),datetime.combine(day,time(15,30),IST)
+
+
+def segments(venue,day):
+    first,last=bounds(venue,day)
+    item=schedule(venue,day)
+    times=[first]
+    for pair in item.breaks if item else []:
+        times.extend(datetime.combine(day,time.fromisoformat(t),IST) for t in pair)
+    times.append(last)
+    return [[int(a.timestamp()*1000),int(b.timestamp()*1000)] for a,b in zip(times[::2],times[1::2])]
 
 
 def window(venue, closing=False):

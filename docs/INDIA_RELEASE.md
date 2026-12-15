@@ -16,9 +16,13 @@ Halt locks Indian entries across restarts. A flat account needs a matching signe
 | Dukascopy | Hourly archives, UTC, saved hashes and gaps. The queue pages by day. No assumed receipt clocks. |
 | Upstox company, optional FMP | Explicit symbol and ISIN list, optional reconstructed membership check. Annual INR metrics use observation dates. Retrospective EPS estimates cannot establish pre-release consensus. |
 | Calendar | Manual notices take precedence over synchronized hours and original NSE [2025](https://nsearchives.nseindia.com/content/circulars/CMTR65587.pdf) and [2026](https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf) circulars. Other venue-years require explicit schedules for market jobs. Check revisions before use. |
-| Strategy | Nested AND/OR conditions and signal rejection use closed cash bars. Forward peers share one recording. A missing peer suppresses decisions. Queue assumptions deduct units from each displayed side. Snapshot size can recur. |
+| Strategy | Nested AND/OR conditions and signal rejection use closed cash bars. Forward peers share one recording. A missing peer suppresses decisions. Queue assumptions deduct units from each displayed side. Unchanged displayed size at the same price is not reused within an account. Sector limits require a user-supplied map valid throughout the run. |
 
 Use Data and practice → Resumable downloads. Save the job ID to inspect later. Cancel stops future pages. Resume retries incomplete pages. Download receipts retain individual source failures. Original bar availability and current membership are separate questions. Never infer delisted history or exchange-wide coverage from the available subset.
+
+The public BSE daily importer reads final cash bhavcopies by date, equity ticker and ISIN. [13 November 2025 sample](https://www.bseindia.com/download/BhavCopy/Equity/BhavCopy_BSE_CM_0_0_0_20251113_F_0000.csv) is a daily reference only. Underlying history, provider availability and future archive access are not guaranteed.
+
+Use the calendar API with optional breaks, for example `"breaks":[["11:00","11:30"]]` in IST. Cash sessions freeze their segment boundaries. Post-open review uses the last six closed observed minutes, the latest two-sided observation and a one-share estimated cost. These are sampled indications. A waiting peer, missing receipt or gap cannot establish a new strict decision. Frozen replay starts at the latest committed checkpoint before the requested sequence. Old accounts without these records do not support frozen replay.
 
 ## Windows acceptance
 

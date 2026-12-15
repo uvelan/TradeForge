@@ -52,7 +52,9 @@ def annual(records,symbol):
         def quotient(a,b,scale=1):
             x,y=raw[a],raw[b]
             return intelligence.ratio(x,y,scale) if x is not None and y is not None else None
-        output.append(dict(period=d.isoformat(),values=raw,fcf_yield=quotient("fcf","market_cap",100),
+        output.append(dict(period=d.isoformat(),currency="INR",frequency="FY",
+                           filing_date=income.get("filingDate"),accepted=income.get("acceptedDate"),
+                           scope=income.get("scope"),values=raw,fcf_yield=quotient("fcf","market_cap",100),
                            ev_ebitda=quotient("ev","ebitda"),margin=quotient("ebit","revenue",100),
                            interest_cover=quotient("ebit","interest"),
                            near_term_debt_over_cash=quotient("short_debt","cash")))
@@ -78,7 +80,7 @@ def fact(req,annuals,sector,recorded):
     return intelligence.Fact(venue=req.venue,symbol=req.symbol,kind="FINANCIAL",sector=sector,
         title="Annual INR statements through "+last[-1]["period"]+" · observation date",
         source=BASE+"key-metrics?symbol="+quote(req.symbol+".NS",safe=""),
-        published=recorded,values=fields)
+        published=recorded,period=last[-1]["period"],currency="INR",reliability="AGGREGATOR",values=fields)
 
 
 async def request(client,endpoint,symbol,key):

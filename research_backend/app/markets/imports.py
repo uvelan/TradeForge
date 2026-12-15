@@ -232,3 +232,40 @@ async def flows():
         return await asyncio.to_thread(intel.ingest,intel.Batch(items=[fact]))
     except (httpx.HTTPError,TimeoutError,TypeError,ValueError,KeyError,AttributeError):
         raise HTTPException(502,"Flow feed unavailable. Import dated exchange evidence.") from None
+
+
+class BseDay(sources.Stock):
+    venue: Literal["BSE"]
+    day: str
+
+
+def bse_equity(req,raw):
+    """Official final daily bhavcopy. Never manufacture intraday candles."""
+    rows=[r for r in csv.DictReader(io.StringIO(raw.decode("utf-8-sig"),newline=""))
+          if r["ISIN"]==req.isin and r["TckrSymb"]==req.symbol and r["TradDt"]==req.day
+          and r["Src"]=="BSE" and r["Sgmt"]=="CM" and r["FinInstrmTp"]=="STK"]
+    check(len(rows)==1,"No unique BSE cash security for that date and ISIN",409)
+    row=rows[0]
+    from .contracts import units
+    prices={k:units(row[k],100) for k in ("OpnPric","HghPric","LwPric","ClsPric","PrvsClsgPric")}
+    check(prices["LwPric"]<=prices["OpnPric"]<=prices["HghPric"],"Invalid BSE range",409)
+    return dict(code=row["FinInstrmId"],series=row["SctySrs"],prices_paise=prices,
+                volume=units(row["TtlTradgVol"],1,zero=True))
+
+
+@router.post("/archive/bse-day")
+async def bse_day(req:BseDay):
+    from hashlib import sha256
+    day,_=sources.span(req.day,req.day,1)
+    check(day<datetime.now(IST).date(),"Select a completed BSE date")
+    url="https://www.bseindia.com/download/BhavCopy/Equity/BhavCopy_BSE_CM_0_0_0_"+day.strftime("%Y%m%d")+"_F_0000.csv"
+    await asyncio.to_thread(p.throttle,"bse-daily",1500)
+    try:
+        async with httpx.AsyncClient(trust_env=False,timeout=12,follow_redirects=False) as client:
+            raw=await p.read(client,url,limit=8000000)
+        received=p.now()
+        data=await asyncio.to_thread(bse_equity,req,raw)
+    except (httpx.HTTPError,TimeoutError,UnicodeError,csv.Error,KeyError,ValueError):
+        raise HTTPException(502,"BSE daily archive unavailable or invalid") from None
+    return await asyncio.to_thread(tape.report,"BSE_DAILY",dict(request=req.model_dump(),source=url,
+        sha256=sha256(raw).hexdigest(),received=received,reference_only=True,**data))

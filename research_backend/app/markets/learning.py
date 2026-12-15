@@ -62,6 +62,7 @@ def similar(data,day):
     seen=set()
     for row in db.rows("""SELECT s.* FROM market_study s JOIN market_hours h ON s.source=h.id
         WHERE h.symbol=? AND h.venue=? AND h.basis=? AND h.provider=? AND h.day<?
+        AND NOT EXISTS (SELECT 1 FROM cash_revision r WHERE r.id=s.source AND blocked=1)
         AND s.created<? ORDER BY s.created DESC LIMIT 300""",
         (day["symbol"],day["venue"],day["basis"],day["provider"],day["day"],
          datetime.fromtimestamp(data["cutoff"]/1000,UTC).isoformat(timespec="milliseconds").replace("+00:00","Z"))):
@@ -107,6 +108,23 @@ def verify_claim(claim,day,bar):
     return {"status":"MISMATCH" if mismatch else "MATCHED_LABELS","differences":mismatch}
 
 
+def verify_sequence(claim,day):
+    check(isinstance(claim,dict),"Missing screenshot evidence")
+    bars=day["bars"][-5:]
+    candles=claim.get("candles")
+    check(len(bars)==5 and isinstance(candles,list) and len(candles)==5,"Five labels required")
+    check(bars[-1][0]-bars[0][0]==240000,"Discontinuous screenshot window")
+    differences=[]
+    for index,(label,bar) in enumerate(zip(candles,bars)):
+        result=verify_claim(label,day,bar)
+        differences.extend(str(index+1)+"."+field for field in result["differences"])
+    if claim.get("timeframe")!="M1" or claim.get("cutoff_ms")!=day["cutoff"]:
+        differences.append("timeframe or cutoff")
+    if claim.get("indicators")!=day.get("indicators",{}):
+        differences.append("indicator settings")
+    return dict(status="MISMATCH" if differences else "MATCHED_SEQUENCE",differences=differences)
+
+
 def progress(venue,day):
     try:
         end=date.fromisoformat(day)
@@ -115,6 +133,7 @@ def progress(venue,day):
     start=end-timedelta(days=6)
     records=db.rows("""SELECT s.id,s.source,s.payload,s.journal,h.day,h.symbol FROM market_study s
         JOIN market_hours h ON h.id=s.source WHERE h.venue=? AND h.day BETWEEN ? AND ?
+        AND NOT EXISTS (SELECT 1 FROM cash_revision r WHERE r.id=s.source AND blocked=1)
         ORDER BY h.day DESC,s.rowid DESC LIMIT 1001""",(venue,start.isoformat(),end.isoformat()))
     check(len(records)<=1000,"Too many studies for one weekly report",409)
     periods={}
@@ -153,9 +172,10 @@ def report(venue:Venue,day:str):
 @router.get("/premarket")
 def premarket(venue:Venue):
     check(venue!="FX","Choose Indian cash")
-    from .calendar import previous_session
-    today=datetime.now(IST).date().isoformat()
+    from .calendar import previous_session, schedule
+    today=datetime.fromtimestamp(providers.now()/1000,IST).date().isoformat()
     expected=previous_session(venue,date.fromisoformat(today))
+    current=schedule(venue,date.fromisoformat(today))
     stamp=providers.now()
     history_rows=db.rows("""WITH ranked AS (
        SELECT id,symbol,day,row_number() OVER(PARTITION BY symbol,day ORDER BY rowid DESC) rev
@@ -176,16 +196,20 @@ def premarket(venue:Venue):
             continue
         last,prev=series[:2]
         volume=median([r[2] for r in series[1:]])
-        rows.append(dict(symbol=symbol,source=last[3],baseline=len(series)-1,
+        rows.append(dict(symbol=symbol,session_id=last[3],baseline=len(series)-1,
             change=intel.ratio(last[1]-prev[1],prev[1],100),volume_ratio=intel.ratio(last[2],volume),
             five_session_change=intel.ratio(last[1]-series[-1][1],series[-1][1],100) if len(series)==6 else None))
     intel.enrich(rows,venue,stamp)
     sectors=defaultdict(list)
     for row in rows:
         sectors[row["sector"]].append(row["change"])
-        row["status"]="WATCH" if row["volume_ratio"] and row["volume_ratio"]>=1.5 and row["news"] and (
+        row["status"]="WATCH" if current and not current.closed and row["volume_ratio"] and row["volume_ratio"]>=1.5 and row["news"] and (
             expected and expected.isoformat()==latest) else "NO TRADE"
-    rows.sort(key=lambda r:(r["status"]!="WATCH",-(r["volume_ratio"] or 0),-abs(r["change"]),r["symbol"]))
+        row["reason"]=("Prior relative volume and news. Await closed bars and executable spread."
+                       if row["status"]=="WATCH" else "Missing verified session, prior volume expansion or timely news.")
+    if current and not current.closed:
+        after_open(rows,venue,date.fromisoformat(today),stamp)
+    rows.sort(key=lambda r:(r["status"]=="NO TRADE",-(r["volume_ratio"] or 0),-abs(r["change"]),r["symbol"]))
     benchmark="NIFTY50" if venue=="NSE" else "SENSEX"
     index=db.one("""SELECT id FROM market_hours WHERE symbol=? AND venue=? AND day=?
               AND basis='INDEX' AND missing=0 ORDER BY rowid DESC LIMIT 1""",(benchmark,venue,latest))
@@ -203,3 +227,68 @@ def premarket(venue:Venue):
         regime=dict(advances=sum(r["change"]>0 for r in rows),declines=sum(r["change"]<0 for r in rows),
                     median_move=median(r["change"] for r in rows) if rows else None),
         warning="Prior volume and recent headlines only. Require current structure and volume confirmation.")
+
+
+def after_open(rows,venue,day,at):
+    """Read committed observations only. No network calls or broker actions."""
+    from .calendar import segments
+    from . import portfolio
+    windows=segments(venue,day)
+    if at<windows[0][0]:
+        return
+    opening=next((a for a,b in windows if a<=at<b),None)
+    capture=db.one("""SELECT * FROM market_capture WHERE venue=? AND state='RUNNING'
+        AND heartbeat BETWEEN ? AND ? AND deadline>?""",(venue,at-45000,at,at))
+    cutoff=at//60000*60000
+    for item in rows:
+        if item["status"]!="WATCH":
+            continue
+        item.update(status="NO TRADE",reason="Require six complete minutes and a fresh two-sided recording.")
+        start=cutoff-6*60000
+        if not opening or start<opening or not capture or capture["started"]>start:
+            continue
+        observations=db.rows("""SELECT * FROM market_quote WHERE session=? AND symbol=?
+            AND received>=? AND received<=? ORDER BY seq DESC LIMIT 4097""",
+            (capture["id"],item["symbol"],start,at))
+        if not observations or len(observations)>4096:
+            continue
+        quote=observations[0]
+        if (quote["quality"]!="OBSERVED" or not 0<=at-quote["observed"]<=10000 or
+                not 0<(quote["bid"] or 0)<=(quote["ask"] or 0)):
+            continue
+        bars={}
+        previous=None
+        for q in reversed(observations):
+            ms=q["observed"]//60000*60000
+            if q["quality"]!="OBSERVED" or q["received"]>ms+60000 or not q["last"] or q["volume"] is None:
+                bars.clear()
+                break
+            if start<=ms<cutoff:
+                if previous is not None and q["volume"]<previous:
+                    bars.clear()
+                    break
+                bar=bars.setdefault(ms,[q["last"],q["last"],0,0])
+                bar[0]=max(bar[0],q["last"])
+                bar[1]=min(bar[1],q["last"])
+                bar[2]=q["last"]
+                bar[3]=q["volume"]
+                previous=q["volume"]
+        if sorted(bars)!=list(range(start,cutoff,60000)):
+            continue
+        series=[bars[t] for t in sorted(bars)]
+        baseline=series[4][3]-series[0][3]
+        relative=intel.ratio(series[5][3]-series[4][3],baseline,4)
+        high=max(v[0] for v in series[:5])
+        low=min(v[1] for v in series[:5])
+        last=series[-1][2]
+        side="LONG" if last>high else "SHORT" if last<low else None
+        spread=quote["ask"]-quote["bid"]
+        cost=spread+sum(portfolio.fees(venue,True,quote["ask"]).values())+sum(
+            portfolio.fees(venue,False,quote["bid"]).values())
+        item.update(closed_at=cutoff,live_relative=relative,spread_paise=spread,estimated_unit_cost=cost,
+                    observed=quote["observed"],recording=capture["id"],sequence=quote["seq"])
+        if side and relative and relative>=1.5 and cost<abs(last-(high if side=="LONG" else low)):
+            item.update(status=side,invalidation=high if side=="LONG" else low,
+                        reason="Closed five-minute range break with volume expansion. One-share cost estimate.")
+        else:
+            item.update(reason="No confirmed break, insufficient volume or costs exceed breakout distance.")

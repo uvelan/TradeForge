@@ -23,12 +23,17 @@ from .contracts import IST, Input, Venue, canonical, check, digest, timestamp, v
 class Fact(Input):
     venue: Venue
     symbol: str
-    kind: Literal["NEWS","EVENT","FINANCIAL","FLOWS","DELIVERY","SPLIT"]
+    kind: Literal["NEWS","EVENT","FINANCIAL","FLOWS","DELIVERY","SPLIT","CONSENSUS","EARNINGS","MACRO"]
     published: str
     source: str = Field(max_length=1024)
     title: str = Field(min_length=3,max_length=300)
     sector: str = Field(default="",max_length=60)
     occurs: str | None = None
+    period: str | None = Field(default=None, max_length=24)
+    currency: str | None = Field(default=None,pattern="^[A-Z]{3}$")
+    scope: Literal["STANDALONE","CONSOLIDATED"] | None = None
+    reliability: Literal["ISSUER","EXCHANGE","AGGREGATOR","UNVERIFIED"] | None = None
+    materiality: Literal["LOW","MEDIUM","HIGH"] | None = None
     values: dict[str,float] = Field(default_factory=dict,max_length=30)
 
     @model_validator(mode="after")
@@ -38,13 +43,19 @@ class Fact(Input):
             raise ValueError("Use a public HTTPS reference")
         if self.symbol!="*" and not valid_symbol(self.venue,self.symbol):
             raise ValueError("Invalid fact symbol")
-        if self.symbol=="*" and self.kind not in ("NEWS","EVENT","FLOWS"):
+        if self.symbol=="*" and self.kind not in ("NEWS","EVENT","FLOWS","MACRO"):
             raise ValueError("Instrument-specific input required")
+        if self.kind in ("CONSENSUS","EARNINGS"):
+            if not (self.period and self.currency and self.scope and self.occurs):
+                raise ValueError("Specify period, currency, statement scope and release instant")
+            if self.kind=="EARNINGS" and timestamp(self.published)<timestamp(self.occurs):
+                raise ValueError("Result cannot precede release")
         if self.kind in ("SPLIT","EVENT") and not self.occurs:
             raise ValueError("Include the effective timestamp")
         if self.occurs:
             timestamp(self.occurs)
         fields = {
+            "CONSENSUS":"eps", "EARNINGS":"eps",
             "FINANCIAL":"fcf market_cap ev ebitda debt cash roic1 roic2 roic3",
             "DELIVERY":"delivered traded", "SPLIT":"old new", "FLOWS":"fii_net dii_net",
         }
@@ -71,6 +82,10 @@ def ingest(batch):
             known = timestamp(fact.published)
             check(known<=now,"Publication is in the future")
             body = fact.model_dump()
+            # Preserve identifiers of pre-migration inputs.
+            for field in ("currency","period","scope","reliability","materiality"):
+                if body[field] is None:
+                    body.pop(field)
             conn.execute("INSERT OR IGNORE INTO desk_fact VALUES(?,?,?,?,?,?,?)",
                          (digest(body),fact.venue,fact.symbol,fact.kind,known,canonical(body),now))
         return {"added":conn.total_changes}
@@ -111,7 +126,7 @@ def fundamentals(v):
                 net_debt=ratio(v["debt"]-v["cash"],v["ebitda"]),
                 roic=round((v["roic1"]+v["roic2"]+v["roic3"])/3,3),
                  roic_delta=round(v["roic3"]-v["roic1"],3))
-    for name in ("roic1","roic2","roic3","interest_cover","near_term_debt_over_cash","margin","margin_change_pp"):
+    for name in ("promoter_pct","pledged_pct","debt_due_12m","refinancing_gap","roic1","roic2","roic3","interest_cover","near_term_debt_over_cash","margin","margin_change_pp"):
         if name in v:
             metrics[name]=round(v[name],3)
     return metrics
@@ -184,7 +199,8 @@ class Screen(Input):
 def local_rows(venue):
     query = """WITH ranked AS (
       SELECT id,symbol,day,row_number() OVER (PARTITION BY symbol,day ORDER BY rowid DESC) AS revision
-      FROM market_hours WHERE venue=? AND basis='TRADE'
+      FROM market_hours WHERE venue=? AND basis='TRADE' AND missing=0
+       AND json_extract(payload,'$.through')=json_extract(payload,'$.end')
        AND NOT EXISTS (SELECT 1 FROM cash_revision r WHERE r.id=market_hours.id AND blocked=1)),
       recent AS (SELECT *,row_number() OVER (PARTITION BY symbol ORDER BY day DESC) AS n
         FROM ranked WHERE revision=1)
@@ -238,6 +254,22 @@ async def screen(req):
     return dict(at=cutoff,missing=len(keys)-len(rows),rows=await asyncio.to_thread(enrich,rows,req.venue,cutoff))
 
 
+def surprise(result):
+    release=timestamp(result["occurs"])
+    row=db.one("""SELECT id,payload,known,received FROM desk_fact
+        WHERE venue=? AND symbol=? AND kind='CONSENSUS' AND known<? AND received<?
+        AND json_extract(payload,'$.period')=? AND json_extract(payload,'$.currency')=?
+        AND json_extract(payload,'$.scope')=? AND json_extract(payload,'$.occurs')=?
+        ORDER BY known DESC, received DESC, id DESC LIMIT 1""",
+        (result["venue"],result["symbol"],release,release,result["period"],
+         result["currency"],result["scope"],result["occurs"]))
+    if not row:
+        return None
+    expected=json.loads(row["payload"])["values"]["eps"]
+    return dict(estimate=expected,delta=round(result["values"]["eps"]-expected,6),
+                consensus_id=row["id"],received=row["received"])
+
+
 def events(key, index, *, clock="RECEIVED"):
     data = history.read(key)
     check(0<=index<len(data["bars"]), "Invalid decision point")
@@ -245,11 +277,13 @@ def events(key, index, *, clock="RECEIVED"):
     cutoff = bars[-1][0]+60000
     inputs = facts(data["venue"],cutoff,symbol=data["symbol"],clock=clock)[:100]
     for item in inputs:
+        if item["kind"]=="EARNINGS" and clock=="RECEIVED":
+            item["surprise"]=surprise(item)
         if item["kind"]=="FINANCIAL":
             item["metrics"]=fundamentals(item["values"])
         at = timestamp(item["occurs"]) if item["occurs"] else item["known"]
         item["scheduled"]=at>cutoff
-        if item["kind"] not in ("NEWS","EVENT") or at>cutoff:
+        if item["kind"] not in ("NEWS","EVENT","EARNINGS","MACRO") or at>cutoff:
             continue
         first = next((i for i,b in enumerate(bars) if b[0]>=max(item["known"],at,item["received"] if clock=="RECEIVED" else 0)),None)
         if first is None or first<5 or first+5>len(bars):

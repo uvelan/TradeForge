@@ -11,12 +11,15 @@ const tones = ['#65b5ff','#ebbf72','#a890ed'];
 function restore<T>(key: string, fallback: T): T {
   try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; }
 }
-function group(bars: Bar[], frame: number, start: number) {
+function origin(day:Day,t:number) {
+  return day.segments?.find(([a,b])=>a<=t&&t<b)?.[0]??day.start;
+}
+function group(bars: Bar[], frame: number, day:Day) {
   const out: (Bar & {count?:number})[] = [];
   let prev = 0;
   for (const [t,o,h,l,c,v] of bars) {
     const last = out.at(-1);
-    const slot = (ms: number) => Math.floor((ms-start)/(frame*60000));
+    const slot = (ms: number) => Math.floor((ms-origin(day,ms))/(frame*60000));
     if (last && t-prev===60000 && slot(t)===slot(last[0])) {
       last.count=(last.count??1)+1;
       last[2]=Math.max(last[2],h); last[3]=Math.min(last[3],l); last[4]=c; last[5]+=v;
@@ -56,8 +59,8 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
   const {frame,zoom,layers} = config;
   const active = (name:string) => layers.includes(name);
   const prefix = useMemo(() => day.bars.slice(0,index+1),[day,index]);
-  const bars = useMemo(() => group(prefix,frame,day.start),[prefix,frame,day.start]);
-  const complete=(b:Bar & {count?:number},n:number)=>(b.count??1)===n&&(b[0]-day.start)%(60000*n)===0
+  const bars = useMemo(() => group(prefix,frame,day),[prefix,frame,day]);
+  const complete=(b:Bar & {count?:number},n:number)=>(b.count??1)===n&&(b[0]-origin(day,b[0]))%(60000*n)===0
     &&!(day.basis==='LIVE'&&b[0]+60000*n>prefix.at(-1)![0]);
   const values = indicators(bars,anchor);
   const visible = bars.slice(-zoom), offset=bars.length-visible.length;
@@ -157,7 +160,7 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
     <div className="md-inline"><label>Visible bars<input type="range" min={20} max={180} step={10} value={zoom}
       onChange={e=>set({...config,zoom:Number(e.target.value)})}/></label>
       {[1,5,15,60].map(n=>{
-        const series=group(prefix,n,day.start);
+        const series=group(prefix,n,day);
         const closed=series.filter(b=>complete(b,n));
         const m=indicators(closed,0).at(-1);
         return <span key={n}>{n}m · {m?.EMA!=null?(closed.at(-1)![4]>m.EMA?'Above':'Below'):'—'} EMA20</span>;

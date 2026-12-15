@@ -4,13 +4,13 @@ import json
 import logging
 from datetime import datetime, timedelta
 from typing import Literal
+from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException
 from pydantic import Field, model_validator
 
 from .. import db
-from uuid import uuid4
-from . import acquisition, calendar, financials, imports, learning, providers, sources, tape, validation, review
+from . import acquisition, calendar, financials, imports, learning, providers, sources, validation, review
 from .contracts import IST, Input, canonical, check, digest
 
 router=APIRouter()
@@ -23,6 +23,8 @@ class Schedule(Input):
     refresh_external: bool=False
     annual: bool=False
     coach: bool=False
+    post_open: bool=False
+    learning_review: bool=True
 
     @model_validator(mode="after")
     def scope(self):
@@ -47,7 +49,7 @@ def configure(spec: Schedule):
 @router.get("/schedule")
 def status(venue: Literal["NSE","BSE"]):
     row=db.one("SELECT payload FROM desk_policy WHERE key=?",("schedule/"+venue,))
-    actual=json.loads(row["payload"]) if row else dict(enabled=False,venue=venue)
+    actual=Schedule.model_validate_json(row["payload"]).model_dump() if row else dict(enabled=False,venue=venue)
     jobs=db.rows("""SELECT id,created,json_extract(payload,'$.day') AS day,
         json_extract(payload,'$.phase') AS phase,json_extract(payload,'$.failures') AS failures
         FROM desk_report WHERE kind=? ORDER BY rowid DESC LIMIT 14""",("ROUTINE_"+venue,))
@@ -78,7 +80,9 @@ def due(spec,now):
         start=calendar.bounds(spec.venue,now.date())[0]
         if start-timedelta(minutes=30)<=now<start:
             phases.append("PREMARKET")
-    if minute>=1080:
+        if spec.post_open and start+timedelta(minutes=6)<=now<min(start+timedelta(minutes=30),calendar.bounds(spec.venue,now.date())[1]):
+            phases.append("OPEN_REVIEW")
+    if spec.learning_review and minute>=1080:
         phases.append("REVIEW")
     return [phase for phase in phases if not db.one("""SELECT 1 FROM desk_report WHERE kind=?
         AND json_extract(payload,'$.day')=? AND json_extract(payload,'$.phase')=? LIMIT 1""",
@@ -109,6 +113,9 @@ def publish(spec,day,phase,token,results,failures):
     key=digest([kind,payload])
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
+        current=conn.execute("SELECT payload FROM desk_policy WHERE key=?",("schedule/"+spec.venue,)).fetchone()
+        check(current and Schedule.model_validate_json(current[0])==spec and spec.enabled,
+              "Schedule changed before publication",409)
         check(conn.execute("""UPDATE routine_claim SET receipt=? WHERE venue=? AND day=?
             AND phase=? AND token=? AND receipt IS NULL AND expires>?""",
             (key,spec.venue,day,phase,token,now)).rowcount,"Routine lease expired",409)
@@ -131,8 +138,11 @@ async def collect(spec,day,phase):
             failures[name]=str(exc.detail)[:160]
         except Exception:
             failures[name]="No usable response"
-    if phase=="PREMARKET":
-        if spec.refresh_external:
+    if phase in ("PREMARKET","OPEN_REVIEW"):
+        current=calendar.schedule(venue,datetime.fromisoformat(day).date())
+        if not current or current.closed:
+            return publish(spec,day,phase,token,{},{"calendar":"Closed or unverified"})
+        if spec.refresh_external and phase=="PREMARKET":
             await gather("calendar",sources.sync_calendar,day)
             current=calendar.schedule(venue,datetime.fromisoformat(day).date())
             if not current or current.closed:
@@ -146,7 +156,7 @@ async def collect(spec,day,phase):
                     failures["delivery"]="No verified preceding session"
             for asset in spec.assets:
                 current=await asyncio.to_thread(db.one,"SELECT payload FROM desk_policy WHERE key=?",("schedule/"+venue,))
-                if not current or json.loads(current["payload"])!=spec.model_dump():
+                if not current or Schedule.model_validate_json(current["payload"])!=spec:
                     failures["schedule"]="Changed during refresh"
                     break
                 await gather(asset.symbol,imports.company,asset)

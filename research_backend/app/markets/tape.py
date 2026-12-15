@@ -19,6 +19,12 @@ class Range(Selection):
 def report(kind, payload):
     key = digest([kind, payload])
     with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if kind in ("PORTFOLIO","WALK","REVIEW"):
+            keys=[payload["source"]] if kind=="REVIEW" else payload["request"]["ids"]
+            check(not conn.execute("""SELECT 1 FROM cash_revision WHERE blocked=1 AND id IN
+                 (SELECT value FROM json_each(?)) LIMIT 1""",(canonical(keys),)).fetchone(),
+                 "Source disputed during analysis",409)
         conn.execute("INSERT OR IGNORE INTO desk_report VALUES(?,?,?,?)",
                      (key, kind, p.now(), canonical(payload)))
     return dict(payload, id=key)
@@ -30,6 +36,8 @@ def saved(key):
     result = json.loads(row["payload"])
     check(digest([row["kind"], result]) == key, "Report digest mismatch", 409)
     ids=result.get("request",{}).get("ids",[])
+    if row["kind"]=="REVIEW" and result.get("source"):
+        ids=[result["source"]]
     if ids and db.one("""SELECT 1 FROM cash_revision WHERE blocked=1 AND id IN
                          (SELECT value FROM json_each(?)) LIMIT 1""",(canonical(ids),)):
         result=dict(result,warning="Quarantined source. Historical inspection only.",quarantined=True)
@@ -66,7 +74,7 @@ async def backfill(spec):
                         WHERE venue=? AND symbol=? AND day=? AND provider=?
                         ORDER BY rowid DESC LIMIT 1""", (spec.venue, symbol, item.day, p.lane(spec.venue)))
                     previous = await asyncio.to_thread(history.read, old["id"], inspection=True) if old else None
-                    if previous and previous["through"] == through and not previous["missing"]:
+                    if previous and previous["through"] == through == previous.get("end") and not previous["missing"]:
                         state.update(status="CONFLICT" if previous.get("quarantined") else "CACHED", id=old["id"])
                         continue
                     await asyncio.sleep(.51 if tokens else .15)
@@ -134,11 +142,13 @@ def live(key, symbol):
     anchor = bars[0][0] if bars else row["started"]
     start = (anchor//86400000*86400000 if inst.venue=="FX"
              else (anchor+19800000)//86400000*86400000+13500000)
+    segments=[]
     if inst.venue!="FX":
-        from .calendar import bounds
+        from .calendar import bounds, segments as schedule_segments
         from datetime import datetime
+        segments=schedule_segments(inst.venue,datetime.fromtimestamp(anchor/1000,inst.zone).date())
         start=int(bounds(inst.venue,datetime.fromtimestamp(anchor/1000,inst.zone).date())[0].timestamp()*1000)
     return dict(id=key, symbol=symbol, venue=inst.venue, scale=inst.scale, currency=inst.currency,start=start,
                 bars=bars[-180:], missing=None, provider=row["provider"], basis="LIVE",
-                current=row["state"], partial=True, flagged=bool(state.get("gap")),
+                segments=segments, current=row["state"], partial=True, flagged=bool(state.get("gap")),
                 depth=depth if depth and rows[0]["seq"] == depth["seq"] else None)

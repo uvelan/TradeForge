@@ -43,10 +43,10 @@ function Quotes({ venue, symbols, quotes, current, select, clock }: {
         const q = quotes.find((item) => item.symbol === s);
         const factor = scale(venue, s);
         const observed = q !== undefined && !['UNAVAILABLE', 'INTERRUPTED'].includes(q.quality);
-        const stale = q?.quality === 'OBSERVED' && clock - q.observed > 10000;
+        const stale = q?.quality === 'OBSERVED' && (clock - q.observed > 10000||q.fresh===false);
         return <tr key={s} data-selected={s === current}>
           <td>{select ? <button type="button" onClick={() => select(s)}>{s}</button> : s}</td>
-          <td>{price(q?.bid ?? null, factor)}</td><td>{price(q?.ask ?? null, factor)}</td>
+          <td>{price(q?.bid ?? null, factor)} × {q?.buy_qty??"—"}</td><td>{price(q?.ask ?? null, factor)} × {q?.sell_qty??"—"}</td>
           <td>{price(q?.last ?? null, factor)}</td><td>{q?.volume?.toLocaleString('en-IN') ?? '—'}</td>
           <td>{observed ? stamp(venue, q.observed, true) : '—'}</td>
           <td>{observed ? q.received - q.observed + ' ms' : '—'}</td>

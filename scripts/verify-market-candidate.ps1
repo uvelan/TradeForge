@@ -40,7 +40,7 @@ try {
     $code=$LASTEXITCODE
     if (Test-Path "$root/private-evidence/report.json") {
         $report=Get-Content -Raw "$root/private-evidence/report.json" | ConvertFrom-Json
-        $report.results | Select-Object job,status,tests
+        $report.results | Select-Object job,status,tests | Format-Table | Out-String | Write-Output
     } else { throw 'Missing report. Inspect private verification log.' }
     Write-Output "Private evidence retained in local application data under $(Split-Path $root -Leaf)"
 } finally {

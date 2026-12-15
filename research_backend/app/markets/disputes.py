@@ -15,6 +15,7 @@ def index(conn, key, day):
     if not conn.execute("INSERT OR IGNORE INTO cash_revision VALUES(?,?,0)",(key,scope)).rowcount:
         return
     bars={b[0]:b[1:] for b in day["bars"]}
+    disputed=False
     for row in conn.execute("""SELECT h.id,h.payload FROM cash_revision r JOIN market_hours h ON h.id=r.id
                               WHERE r.scope=? AND r.id<>?""",(scope,key)):
         old=json.loads(row["payload"])
@@ -23,9 +24,10 @@ def index(conn, key, day):
         identity_changed=(old["provider"]==day["provider"]=="UPSTOX" and a!=b)
         mismatch=next((bar[0] for bar in old["bars"] if bar[0] in bars and bars[bar[0]]!=bar[1:]),None)
         if identity_changed or mismatch is not None:
+            disputed=True
             conn.execute("INSERT INTO cash_conflict VALUES(?,?,?,?)",
                          (scope,row["id"],key,"IDENTITY" if identity_changed else str(mismatch)))
-    if conn.execute("SELECT 1 FROM cash_conflict WHERE scope=?",(scope,)).fetchone():
+    if disputed:
         conn.execute("UPDATE cash_revision SET blocked=1 WHERE scope=?",(scope,))
 
 

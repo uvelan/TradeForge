@@ -245,4 +245,3 @@ async def fetch_history(connection, spec, resolved=None):
           "Instrument or resolution changed", 502)
     return [[bar["time"], *(bar["mid"][field] for field in "ohlc"), bar["volume"]]
             for bar in data["candles"] if bar["complete"] is True]
-

@@ -6,11 +6,11 @@ import type { Day, Scope } from './model';
 
 type Stock={symbol:string;name?:string;sector:string;index?:boolean;at:number;source?:string;published?:string;news:number;
   change:number|null;gap:number|null;volume:number|null;last:number;relative?:number;delivery?:number;fcf_yield?:number;
-  roic1?:number;roic2?:number;roic3?:number;peer_count?:number;roic?:number;ev_ebitda?:number;net_debt?:number;peer_median?:number;roic_delta?:number;interest_cover?:number;near_term_debt_over_cash?:number;margin_change_pp?:number};
+  promoter_pct?:number;pledged_pct?:number;debt_due_12m?:number;refinancing_gap?:number;roic1?:number;roic2?:number;roic3?:number;peer_count?:number;roic?:number;ev_ebitda?:number;net_debt?:number;peer_median?:number;roic_delta?:number;interest_cover?:number;near_term_debt_over_cash?:number;margin_change_pp?:number};
 type Result={at:number;missing:number;rows:Stock[]};
 const fmt=(v?:number|null)=>v==null?'—':v.toLocaleString('en-IN',{maximumFractionDigits:3});
 const columns = {change:'Change %',gap:'Gap %',volume:'Volume',relative:'Volume ×',last:'Last ₹',news:'News',
-  roic1:'ROIC Y1 %',roic2:'ROIC Y2 %',roic3:'ROIC Y3 %',peer_count:'Eligible peers',roic_delta:'ROIC change · pp',interest_cover:'Interest cover',near_term_debt_over_cash:'Short debt / cash',margin_change_pp:'Margin change · pp',delivery:'Delivery %',fcf_yield:'FCF yield %',ev_ebitda:'EV/EBITDA',peer_median:'Peer median',roic:'ROIC 3Y %',net_debt:'Net debt/EBITDA'};
+  promoter_pct:'Promoter %',pledged_pct:'Pledged %',debt_due_12m:'Debt due within year',refinancing_gap:'Refinancing gap',roic1:'ROIC Y1 %',roic2:'ROIC Y2 %',roic3:'ROIC Y3 %',peer_count:'Eligible peers',roic_delta:'ROIC change · pp',interest_cover:'Interest cover',near_term_debt_over_cash:'Short debt / cash',margin_change_pp:'Margin change · pp',delivery:'Delivery %',fcf_yield:'FCF yield %',ev_ebitda:'EV/EBITDA',peer_median:'Peer median',roic:'ROIC 3Y %',net_debt:'Net debt/EBITDA'};
 type Key=keyof typeof columns;
 const keys=Object.keys(columns) as Key[];
 export function Screener({scope,symbols,open}:{scope:Scope;symbols:string[];open:(symbol:string)=>void}) {
@@ -73,13 +73,16 @@ export function Screener({scope,symbols,open}:{scope:Scope;symbols:string[];open
   </section>;
 }
 
-type Fact={id:string;symbol:string;kind:string;published:string;source:string;title:string;sector:string;
+type Fact={surprise?:{estimate:number;delta:number;consensus_id:string}|null;currency?:string;period?:string;scope?:string;materiality?:string;reliability?:string;id:string;symbol:string;kind:string;published:string;source:string;title:string;sector:string;
   occurs?:string;values:Record<string,number>;metrics?:Record<string,number>;move_pct?:number;volume_ratio?:number};
 function Facts({items}:{items:Fact[]}) {
   return <div className="mx-scroll">{items.map(f=><article key={f.id}>
     <small>{f.kind} · {f.symbol} · published {f.published} {f.occurs&&' · effective '+f.occurs}</small>
     <a href={f.source} rel="noreferrer" target="_blank">{f.title}</a>
     <small>{Object.entries({...f.values,...f.metrics}).map(([k,v])=>k+' '+fmt(v)).join(' · ')}</small>
+    <small>{[f.period,f.currency,f.scope,f.reliability,f.materiality].filter(Boolean).join(' · ')}</small>
+    {f.surprise&&<p>Pre-release EPS estimate {f.surprise.estimate} · difference {f.surprise.delta} · {f.surprise.consensus_id.slice(0,12)}</p>}
+    {f.surprise===null&&<p>No comparable estimate received before release.</p>}
     {f.move_pct!=null&&<p>Following 5 minutes · {fmt(f.move_pct)}% · volume vs prior 5 minutes {fmt(f.volume_ratio)}×</p>}
   </article>)}</div>;
 }
@@ -105,13 +108,15 @@ export function Research({scope}:{scope:Scope}) {
     <details><summary>Import fields</summary><p>Provide an items array. Each item needs venue, symbol, kind, published (ISO with offset),
       source (HTTPS), title and values. Add sector for peer comparisons and occurs for events and splits.</p>
       <p>FINANCIAL · fcf, market_cap, ev, ebitda, debt, cash, roic1, roic2, roic3. DELIVERY · delivered, traded.
-        FLOWS · fii_net, dii_net. SPLIT · old, new. EVENT and NEWS can use empty values.</p></details>
+        FLOWS · fii_net, dii_net. SPLIT · old, new. EVENT and NEWS can use empty values. MACRO may use a wildcard.
+        For CONSENSUS and EARNINGS provide eps in values and matching period, currency, scope (CONSOLIDATED or STANDALONE)
+        and occurs. Strict surprise uses only estimates received before the release.</p></details>
     <p role="status">{msg}</p>{(error||facts?.error)&&<p role="alert">{error||facts?.error}</p>}
     <Facts items={facts?.data??[]}/>
   </section>;
 }
 
-type Review={process?:{missing:string[]};similar?:{id:string;day:string;side:string;net:number;scale:number;distance:number}[];image_check?:{status:string;differences?:string[]};id:string;cutoff:number;model?:string;review?:string;observations:string[];plan:string};
+type Review={source:string;index:number;warning?:string;process?:{missing:string[]};similar?:{id:string;day:string;side:string;net:number;scale:number;distance:number}[];image_check?:{status:string;differences?:string[]};id:string;cutoff:number;model?:string;review?:string;observations:string[];plan:string};
 type Daily={review?:string;groups:Record<string,{studies:number;closed:number;net:number;fees:number;losses:number;drill:string}>};
 export function Assistant({day,index,pause}:{day:Day;index:number;pause:()=>void}) {
   const [plan,write]=useState(''),[image,pick]=useState<File>(),[result,show]=useState<Review>();
@@ -134,7 +139,7 @@ export function Assistant({day,index,pause}:{day:Day;index:number;pause:()=>void
   return <details><summary>Decision review · news and AI</summary>
     <p>Use only information visible at this candle. Supplied plans and images may contain future facts.
       Returns around a release do not establish causality. Daily totals reveal outcomes.</p>
-    <label>Event display<select value={clock} onChange={e=>{changeClock(e.target.value);list([]);setAt(-1);}}>
+    <label>Event display<select disabled={busy} value={clock} onChange={e=>{changeClock(e.target.value);list([]);setAt(-1);}}>
       <option value="RECEIVED">Strict · published and received</option>
       <option value="PUBLISHED">Retrospective · publication only</option></select></label>
     <p>Decision reviews always use the strict clock. Retrospective events may have arrived later.</p>
@@ -155,13 +160,13 @@ export function Assistant({day,index,pause}:{day:Day;index:number;pause:()=>void
       }}><option value="">Previous reviews</option>{recent?.data?.map(r=><option key={r.id} value={r.id}>{r.id.slice(0,16)}</option>)}</select>
     </div>
     {error&&<p role="alert">{error}</p>}{at===index&&<Facts items={events}/>}
-    {result&&<article><strong>Saved review · cutoff {new Date(result.cutoff).toISOString()}</strong>
+    {result&&result.source===day.id&&result.index<=index&&<article>{result.warning&&<p role="alert">{result.warning}</p>}<strong>Saved review · cutoff {new Date(result.cutoff).toISOString()}</strong>
       <p>{result.plan}</p><p>{result.observations.join(' · ')||'No rule flags. This is not approval.'}</p>
       {result.process&&<p>Topics missing from the plan · {result.process.missing.join(', ')||'None detected'} · text coverage only</p>}
       {result.image_check&&<p>Screenshot labels · {result.image_check.status} {result.image_check.differences?.join(', ')}. Matching labels cannot verify the whole image.</p>}
       {result.similar&&<details><summary>Earlier comparable studies · {result.similar.length}</summary>
         {result.similar.map(s=><p key={s.id}>{s.day} · {s.side} · net {s.net/s.scale} · distance {s.distance} · {s.id.slice(0,10)}</p>)}</details>}
-      <div className="mx-text">{result.review}</div></article>}
+      {result.review&&<div className="mx-text">Unverified local commentary · {result.review}</div>}</article>}
     {daily&&<article><strong>Paper studies · scenarios can overlap</strong>
       {daily.review&&<p className="mx-text">{daily.review}</p>}
       {Object.entries(daily.groups).map(([key,b])=><p key={key}>{key} · {b.closed}/{b.studies} closed · {b.losses} losses · net {fmt(b.net)}

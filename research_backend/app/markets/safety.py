@@ -2,15 +2,14 @@
 import asyncio
 import json
 from collections import defaultdict
+from datetime import datetime
 
 from fastapi import APIRouter, HTTPException
 from pydantic import Field
 
 from .. import db
 from . import broker, providers, calendar, portfolio as pf
-from datetime import datetime
-from .contracts import IST
-from .contracts import Input, canonical, check
+from .contracts import IST, Input, canonical, check
 
 router = APIRouter()
 
@@ -122,6 +121,11 @@ def exposure(row):
     state = json.loads(row["state"])
     book = state["book"]
     positions = book["positions"]
+    pf.Rules.model_validate_json(row["config"])
+    if not all(k in book for k in ("initial","cash","closed","halted","used","blocked")):
+        raise ValueError("incomplete account")
+    if not (0<=row["cursor"] and state["start"]<state["end"]):
+        raise ValueError("invalid account cursor or session")
     if not isinstance(positions,dict) or not isinstance(book["fills"],list):
         raise ValueError("incomplete paper book")
     net = defaultdict(int)
@@ -129,6 +133,8 @@ def exposure(row):
         if fill["side"] not in (-1,1) or type(fill["quantity"]) is not int or fill["quantity"]<=0:
             raise ValueError("invalid fill")
         net[fill["symbol"]] += fill["side"]*fill["quantity"]
+    if book["initial"]+sum(f["net"] for f in book["fills"])!=book["cash"]:
+        raise ValueError("cash ledger mismatch")
     if {s:n for s,n in net.items() if n} != {s:p["side"]*p["quantity"] for s,p in positions.items()}:
         raise ValueError("unreconciled ledger")
     if not isinstance(state["lanes"],dict) or any(not isinstance(l,dict) for l in state["lanes"].values()):
@@ -143,7 +149,11 @@ def blockers(conn):
     for row in conn.execute("SELECT * FROM desk_forward"):
         try:
             state = exposure(row)
-            if state["book"]["positions"]:
+            session=conn.execute("SELECT observations,venue FROM market_capture WHERE id=?",
+                                 (state.get("exit_session",row["session"]),)).fetchone()
+            if not session or session["venue"]!=state["venue"] or not 0<=row["cursor"]<=session["observations"]:
+                result[row["id"]]="Recording cursor or venue mismatch"
+            elif state["book"]["positions"]:
                 result[row["id"]] = "Open paper exposure or pending exit"
             elif any(l.get("pending") for l in state["lanes"].values()):
                 result[row["id"]] = "Pending entry"
@@ -219,7 +229,7 @@ def resolve(req: Resolution):
             check(start.timestamp()*1000<=now<end.timestamp()*1000,"Outside market hours",409)
             pf.tariff(pf.Rules.model_validate_json(row["config"]),state["venue"],now)
             cursor=session["observations"]
-            state.update(exit_session=req.session,halt_after=now,start=now,end=int(end.timestamp()*1000),lanes={})
+            state.update(exit_session=req.session,halt_after=now,start=now,segments=calendar.segments(state["venue"],start.date()),end=int(end.timestamp()*1000),lanes={})
             state["book"]["halted"]=True
             status="EXITING"
         audit(conn,row["id"],status,dict(prior=dict(row),request=req.model_dump()))

@@ -183,6 +183,7 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
             await api.post(root+'/forward/'+a.id+'/halt',{});refresh(x=>x+1);
           })}>Halt and exit on next quotes</button>}</div>
         <small>Sequence {a.cursor} · {a.ignored} excluded</small>
+        {a.cursor>0&&<a download href={'/research/api/markets/forward/'+a.id+'/replay?session='+a.session+'&through='+a.cursor}>Recompute frozen ledger</a>}
         <p>{Object.entries(a.decisions??{}).map(([s,r])=>s+" · "+r).join(" / ")}</p><SummaryCard value={a}/>
         {compatible&&comparison&&a.summary.expectancy!=null&&comparison.summary.expectancy!=null&&
           <p>Per-trade difference vs selected historical period · {rupees(a.summary.expectancy-comparison.summary.expectancy)}.

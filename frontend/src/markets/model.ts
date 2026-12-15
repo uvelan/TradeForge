@@ -5,7 +5,7 @@ export type Venue = 'NSE' | 'BSE' | 'FX';
 export type Provider = { provider: string; configured: boolean; tickets: boolean };
 export type Scope = { venue: Venue; symbol: string; provider: Provider };
 export type Quote = {
-  symbol: string; quality: string; bid: number | null; ask: number | null;
+  symbol: string; quality: string; buy_qty?:number; sell_qty?:number;fresh?:boolean; bid: number | null; ask: number | null;
   last: number | null; volume: number | null; observed: number; received: number;
 };
 export type Capture = {
@@ -14,10 +14,11 @@ export type Capture = {
 };
 export type Bar = [number, number, number, number, number, number];
 export type Day = {
+  quarantined?:boolean;
   id: string; day: string; venue: Venue; symbol: string; provider: string; basis: string;
   source?: {ask_close_units?: number[];closing?:{seq:number;bid:number;ask:number;observed:number;
     received:number;buy_qty:number|null;sell_qty:number|null}[]};
-  scale: number; currency: string; missing: number; bars: Bar[]; start: number; through: number;
+  scale: number; currency: string; missing: number; segments?:number[][]; bars: Bar[]; start: number; through: number;
 };
 export type CatalogItem = Omit<Day,'bars'> & { count: number; cursor: number };
 

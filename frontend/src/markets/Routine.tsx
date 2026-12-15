@@ -6,6 +6,7 @@ import { root, useAction } from './model';
 type State={calendar?:{reference:string;start:string;end:string;closed:boolean};skip:string;next_due?:string;schedule:{enabled:boolean;refresh_external?:boolean;annual?:boolean;assets?:{symbol:string}[]};
   jobs:{id:string;day:string;phase:string;failures:string}[]};
 export function Routine({venue,symbol,isin}:{venue:string;symbol:string;isin:string}) {
+  const [postOpen,refreshOpen]=useState(false),[daily,reviewDaily]=useState(true);
   const [coach,enableCoach]=useState(false);
   const [revision,bump]=useState(0),[external,optIn]=useState(false),[annual,toggle]=useState(false);
   const {busy,error,run}=useAction();
@@ -13,7 +14,7 @@ export function Routine({venue,symbol,isin}:{venue:string;symbol:string;isin:str
   const config=result?.data?.schedule;
   const valid=/^IN[A-Z0-9]{9}[0-9]$/.test(isin);
   const save=(enabled:boolean)=>run(async()=>{
-    await api.post(root+'/schedule',{venue,enabled,coach:enabled&&coach,refresh_external:enabled&&external,
+    await api.post(root+'/schedule',{venue,enabled,post_open:postOpen,learning_review:daily,coach:enabled&&coach,refresh_external:enabled&&external,
       annual:enabled&&external&&valid&&annual,assets:enabled&&external&&valid?[{venue,symbol,isin}]:[]});
     bump(v=>v+1);
   });
@@ -26,6 +27,8 @@ export function Routine({venue,symbol,isin}:{venue:string;symbol:string;isin:str
       <label className="mx-check"><input type="checkbox" checked={external} onChange={e=>optIn(e.target.checked)}/>
         Refresh exchange hours and available activity reports{valid?' plus '+symbol+' company evidence':''}</label>
       {external&&venue==='NSE'&&valid&&<label className="mx-check"><input type="checkbox" checked={annual} onChange={e=>toggle(e.target.checked)}/>Use FMP for annual ratios</label>}
+      <label className="mx-check"><input type="checkbox" checked={postOpen} onChange={e=>refreshOpen(e.target.checked)}/>Refresh from an active recording six minutes after opening</label>
+      <label className="mx-check"><input type="checkbox" checked={daily} onChange={e=>reviewDaily(e.target.checked)}/>Calendar-day learning review</label>
       <label className="mx-check"><input type="checkbox" checked={coach} onChange={e=>enableCoach(e.target.checked)}/>Review paper mistakes and notes with local Ollama</label>
       <button disabled={external&&!!isin&&!valid} onClick={()=>save(true)}>Save and enable for {venue}</button>
       <button disabled={!config?.enabled} onClick={()=>save(false)}>Disable schedule</button>

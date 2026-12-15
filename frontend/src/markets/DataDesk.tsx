@@ -10,7 +10,7 @@ type Progress={periods:Record<string,{practice:{topic:string;count:number;exerci
 type Ranking={session:string;benchmark:string;index_intraday_pct:number|null;index_range_pct:number|null;
   sectors:Record<string,{mean_change:number;advances:number;n:number}>;
   macro:{source:string;title:string;published:string}[];warning:string;regime:{advances:number;declines:number;median_move:number};
-  rows:{symbol:string;sector:string;status:string;change:number;volume_ratio:number|null;news:number;baseline:number}[]};
+  rows:{symbol:string;sector:string;status:string;reason?:string;live_relative?:number;invalidation?:number;estimated_unit_cost?:number;observed?:number;change:number;volume_ratio:number|null;news:number;baseline:number}[]};
 type Evidence={id?:string;rows?:{status:string}[];unavailable?:Record<string,string>;complete?:boolean};
 export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;onCapture:(id:string)=>void}) {
   const {venue,symbol}=scope;
@@ -51,6 +51,7 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
             onCapture(item.id);
           })}>Record {cash?'Upstox snapshots':'Twelve Data stream'}</button>
           {venue==='NSE'&&<button onClick={()=>execute('Annual ratios and retrospective earnings','/annual',{venue,symbol})}>Update annual ratios</button>}
+          {venue==='BSE'&&<button disabled={!ready||!day} onClick={()=>execute('BSE daily equity · reference only','/archive/bse-day',{venue,symbol,isin,day})}>Read BSE daily bhavcopy</button>}
           {cash&&<button disabled={!ready} onClick={()=>execute('Company statements, news and actions','/company',{venue,symbol,isin})}>Update company evidence</button>}
         </div>
         <div className="md-inline">
@@ -124,7 +125,8 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
       </details>
       <p>{ranking.warning}</p>
       <div className="md-table"><table><thead><tr>{['Symbol','Sector','Change','Volume','Prior days','News','Review'].map(x=><th key={x}>{x}</th>)}</tr></thead>
-        <tbody>{ranking.rows.slice(0,100).map(r=><tr key={r.symbol}><td>{r.symbol}</td><td>{r.sector}</td><td>{r.change}%</td><td>{r.volume_ratio??'—'}×</td><td>{r.baseline}</td><td>{r.news}</td><td>{r.status}</td></tr>)}</tbody>
+        <tbody>{ranking.rows.slice(0,100).map(r=><tr key={r.symbol}><td>{r.symbol}</td><td>{r.sector}</td><td>{r.change}%</td><td>{r.volume_ratio??'—'}×</td><td>{r.baseline}</td><td>{r.news}</td><td>{r.status} · {r.reason}
+            {r.observed&&<small> {new Date(r.observed).toISOString()} · volume {r.live_relative??'—'}× · cost {r.estimated_unit_cost} paise · invalidation {r.invalidation??'—'} paise</small>}</td></tr>)}</tbody>
       </table></div>
     </article>}
     {review&&<><p>Practice studies can overlap. Flags are prompts to investigate.</p>

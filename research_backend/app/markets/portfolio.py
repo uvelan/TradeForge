@@ -61,6 +61,8 @@ class Rules(Input):
     expression: Group | None = None
     invalidation: Group | None = None
     latency_ms: int = Field(default=0,ge=0,le=60000)
+    sector_limit_bps: int = Field(default=10000,ge=1,le=10000)
+    sectors: dict[str,str] = Field(default_factory=dict,max_length=500)
     queue_ahead: int = Field(default=0,ge=0,le=1000000)
 
     def gates(self):
@@ -71,6 +73,10 @@ class Rules(Input):
     def complexity(self):
         if len(self.gates())>24:
             raise ValueError("At most 24 structure conditions")
+        if any(not k or not v or len(v)>60 for k,v in self.sectors.items()):
+            raise ValueError("Invalid sector assignment")
+        if self.sector_limit_bps<10000 and not self.sectors:
+            raise ValueError("Provide dated sector assignments before limiting exposure")
         if self.queue_ahead and not self.depth:
             raise ValueError("Queue assumptions require depth")
         return self
@@ -144,7 +150,7 @@ def new(rules):
                 drawdown=0, positions={}, fills=[], closed=[], blocked=[], halted=False, used=[])
 
 
-def signal(r, bars, count=None, peers=None, symbol=None, opening=None):
+def signal(r, bars, count=None, peers=None, symbol=None, opening=None, segment=None):
     n = len(bars) if count is None else count
     if n <= r.window:
         return 0
@@ -189,7 +195,7 @@ def signal(r, bars, count=None, peers=None, symbol=None, opening=None):
         slow = sum(b[4] for b in preceding) * 5
         hit = direction * (fast-slow) > 0 and direction*(close-preceding[-1][4]) > 0
     def test(rule):
-        return matches(rule,direction,bars,n,peers,symbol,opening)
+        return matches(rule,direction,bars,n,peers,symbol,segment or opening)
     if not hit or not all(map(test,r.structure)):
         return 0
     if r.expression and not r.expression.evaluate(test):
@@ -219,6 +225,11 @@ def enter(book, r, venue, symbol, side, opening, at, capacity=None):
     risk = sum(pos["risk"] for pos in positions.values())
     cap = min(book["cash"]*r.risk//10000, daily_floor(book,r) + min(0,book["day_net"]) - risk)
     free = min(book["cash"]//r.slots, book["cash"]-reserved)
+    if r.sector_limit_bps<10000:
+        check(symbol in r.sectors,"Missing sector mapping for "+symbol,409)
+        sector_gross=sum(pos["quantity"]*pos["entry"] for s,pos in positions.items()
+                         if r.sectors.get(s)==r.sectors[symbol])
+        free=min(free,book["initial"]*r.sector_limit_bps//10000-sector_gross)
     schedule=tariff(r,venue,at)
     def budget(n):
         purchase = sum(fees(venue, side>0, entry*n,schedule).values())
@@ -330,8 +341,14 @@ def load_sessions(run):
     sessions = defaultdict(dict)
     venue = None
     check(not run.rules.depth and not run.rules.latency_ms,"Depth requires a recording with bid and ask sizes",409)
+    providers = {}
     for key in sorted(run.ids):
         day = history.read(key)
+        check(run.rules.sector_limit_bps==10000 or day["symbol"] in run.rules.sectors,
+              "Missing sector classification",409)
+        if any(g.pattern=="SMT" for g in run.rules.gates()):
+            check(providers.setdefault(day["day"],day["provider"])==day["provider"],
+                  "SMT requires the same provider on both instruments",409)
         check(day["venue"] in ("NSE","BSE") and day["basis"]=="TRADE", "Use cash-equity M1 trade history")
         check(not venue or venue == day["venue"], "Run exchanges separately")
         venue = day["venue"]
@@ -339,7 +356,9 @@ def load_sessions(run):
         check(day["symbol"] not in group, "Duplicate instrument day",409)
         check(not day["missing"] and day["through"] == day.get("end",day["start"]+375*60000),
               "Complete sessions required for " + day["symbol"] + " " + day["day"])
-        check(all(b[0]==day["start"]+i*60000 for i,b in enumerate(day["bars"])), "Non-contiguous session")
+        ranges=day.get("segments",[[day["start"],day["through"]]])
+        check([b[0] for b in day["bars"]]==[t for a,b in ranges for t in range(a,b,60000)],
+              "Non-contiguous session")
         group[day["symbol"]] = day["bars"]
     if run.holdout:
         check(min(sessions)<run.holdout<=max(sessions) and run.holdout in sessions,
@@ -361,14 +380,20 @@ def simulate(run,venue,sessions):
               "Missing same-day SMT comparison",409)
         first = group[symbols[0]]
         check(all(len(g)==len(first) and g[0][0]==first[0][0] for g in group.values()), "Different session boundaries")
+        check(all([b[0] for b in series]==[b[0] for b in first] for series in group.values()),
+              "Different exchange breaks",409)
+        segment=first[0][0]
         for i in range(len(first)):
+            if i and first[i][0]!=first[i-1][0]+60000:
+                segment=first[i][0]
+                continue
             # All entries are sized before the high or low of this minute is examined.
             halt = book["halted"]
             if i >= r.window + 1 and i < len(first)-1 and not halt:
                 for s in symbols:
                     if s not in book["used"]:
                         bar = group[s][i]
-                        enter(book,r,venue,s,signal(r,group[s],i,group,s,first[0][0]),bar[1],bar[0])
+                        enter(book,r,venue,s,signal(r,group[s],i,group,s,first[0][0],segment),bar[1],bar[0])
             for s in symbols:
                 manage(book,r,venue,s,group[s][i],i==len(first)-1,halt)
         check(not book["positions"], "Unresolved session risk",409)

@@ -31,15 +31,15 @@ function Conditions({node,change,depth=1}:{node:Branch;change:(v:Branch)=>void;d
     <button disabled={depth>=4||node.children.length>=8} onClick={()=>change({...node,children:[...node.children,branch()]})}>Add subgroup</button>
   </fieldset>;
 }
-export type Extras={expression?:Branch|null;invalidation?:Branch|null;latency_ms?:number;queue_ahead?:number;structure:Gate[];depth:boolean;tariffs:unknown[]};
+export type Extras={sectors?:Record<string,string>;sector_limit_bps?:number;expression?:Branch|null;invalidation?:Branch|null;latency_ms?:number;queue_ahead?:number;structure:Gate[];depth:boolean;tariffs:unknown[]};
 export const extras:Extras={structure:[],depth:false,tariffs:[]};
 
 type Saved<T>={id:string;name:string;revision:number;rules:T & {filters:unknown[]}};
-type Walk={id:string;net:number|null;tested_days:number;unused_tail:string[];
+type Walk={attempted_variants:number;block_stress?:{block:number;p95_drawdown:number;breaches:number};id:string;net:number|null;tested_days:number;unused_tail:string[];
   simulation:null|{paths:number;p95_drawdown:number;breaches:number;ruin_pct:number};
   folds:{train:string[];test:string[];status:string;sensitivity?:number;deterioration?:number|null;
     selected?:{signal:string;window:number};holdout?:{trades:number;net:number}}[]};
-type Drift={account:string;day:string;status:string;delta?:number;baseline?:string};
+type Drift={alert?:string;acknowledged?:boolean;account:string;day:string;status:string;delta?:number;baseline?:string};
 const money=(v?:number|null)=>v==null?'—':'₹'+(v/100).toLocaleString('en-IN',{maximumFractionDigits:2});
 
 export function CashLab<T extends Extras>({venue,params,set,configuration,restore,ids}:{
@@ -70,12 +70,30 @@ export function CashLab<T extends Extras>({venue,params,set,configuration,restor
           select(item);edit(item.name);bump(v=>v+1);
         })}>Save cash version</button>
       </div>
+      <details><summary>Market capabilities and evidence</summary>
+        <div className="md-table"><table><thead><tr><th>Evidence</th><th>Cash</th><th>Forex</th></tr></thead>
+          <tbody><tr><td>Structure</td><td>Range breaks, equal levels, sweeps, gaps, blocks, CRT, CISD</td><td>Recording and saved-chart studies</td></tr>
+          <tr><td>SMT</td><td>Same-feed closed bars. Forward needs a shared recording.</td><td>Strict arrival review needs compatible manifests</td></tr>
+          <tr><td>Size and queue</td><td>Displayed best price only. No inferred replenishment on repeat snapshots.</td><td>Paper scenario capacity</td></tr>
+          <tr><td>Session</td><td>Exchange calendar and explicit breaks</td><td>Feed-specific trading week</td></tr></tbody></table></div>
+        <p>Supply a dated sector map for the tested period. Unmapped symbols block a sector-limited run.</p>
+      </details>
       <p>Every condition must match the most recent completed interval. The main signal still requires volume confirmation. Forward SMT needs the peer in the same recording and matching closed minutes.</p>
       {(['expression','invalidation'] as const).map(key=><details key={key}><summary>{key==='expression'?'Entry conditions':'Reject signal when'}</summary>
         {params[key]&&<Conditions node={params[key]} change={node=>set({...params,[key]:node})}/>}
         <button onClick={()=>set({...params,[key]:params[key]?null:branch()})}>{params[key]?'Clear group':'Create group'}</button>
       </details>)}
       <div className="md-inline">
+        <label>Sector limit · bps<input type="number" min={1} max={10000} value={params.sector_limit_bps??10000}
+          onChange={e=>set({...params,sector_limit_bps:Number(e.target.value)})}/></label>
+        <label>Sector map · {Object.keys(params.sectors??{}).length} stocks<input type="file" accept=".json" onChange={e=>{
+          const file=e.target.files?.[0];if(file)void run(async()=>{
+            if(file.size>64000)throw Error('Choose a JSON symbol-to-sector map up to 64 KB.');
+            const sectors=JSON.parse(await file.text());
+            if(!sectors||typeof sectors!=='object'||Array.isArray(sectors))throw Error('Use a symbol-to-sector object.');
+            set({...params,sectors});
+          });
+        }}/></label>
         <label>Forward entry latency · ms<input type="number" min={0} max={60000} value={params.latency_ms??0}
           onChange={e=>set({...params,latency_ms:Number(e.target.value)})}/></label>
         {params.depth&&<label>Units ahead at best price<input type="number" min={0} max={1000000} value={params.queue_ahead??0}
@@ -113,10 +131,16 @@ export function CashLab<T extends Extras>({venue,params,set,configuration,restor
     </fieldset>
     {(error||saved?.error)&&<p role="alert">{error||saved?.error}</p>}
     {drift&&<div className="mx-scroll">{!drift.length&&<p>No recorded forward accounts.</p>}{drift.map(x=>
-      <p key={x.account}>{x.day} · {x.account.slice(0,8)} · {x.status} · expectancy change {money(x.delta)}</p>)}</div>}
+      <p key={x.account}>{x.day} · {x.account.slice(0,8)} · {x.status} · expectancy change {money(x.delta)}
+        {x.alert&&(x.acknowledged?' · acknowledged':<button disabled={busy} onClick={()=>run(async()=>{
+          await api.post(root+'/drift/'+x.alert+'/ack?venue='+venue,{});
+          compare(await api.get<Drift[]>(root+'/drift?venue='+venue));
+        })}>Acknowledge deterioration</button>)}</p>)}</div>}
     {report&&<article>
       <h4>{report.tested_days} test days · {money(report.net)} · {report.unused_tail.length} unused days</h4>
       <p>Each fold starts with independent capital. Three training trades are required to select a rule.</p>
+      <p>{report.attempted_variants} variants attempted across folds. A winning score alone cannot establish an edge.</p>
+      {report.block_stress&&<p>Clustered loss stress · {report.block_stress.block} session blocks · 95th percentile drawdown {money(report.block_stress.p95_drawdown)} · {report.block_stress.breaches} threshold breaches</p>}
       {report.simulation&&<p>Daily bootstrap · 95th percentile drawdown {money(report.simulation.p95_drawdown)} · {report.simulation.breaches} of {report.simulation.paths} paths lost at least {report.simulation.ruin_pct}% of starting capital. Independent sampling can understate clustered losses.</p>}
       {report.folds.map(f=><p key={f.test[0]}>{f.test[0]} – {f.test.at(-1)} · {f.status} · {f.selected?.signal} {f.selected?.window} · net {money(f.holdout?.net)} · expectancy change {money(f.deterioration)} · score above median {money(f.sensitivity)}</p>)}
       <a href={'/research/api/markets/reports/'+report.id} download>Export rule grid and evidence</a>

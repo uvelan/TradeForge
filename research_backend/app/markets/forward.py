@@ -10,7 +10,7 @@ from pydantic import Field
 
 from .. import db
 from . import calendar, portfolio as pf, providers, store, tape
-from .contracts import IST, Input, canonical, check
+from .contracts import IST, Input, canonical, check, digest
 
 
 class Start(Input):
@@ -26,22 +26,26 @@ def create(req):
         at = providers.now()
         store.expire(conn, at)
         session = conn.execute("SELECT * FROM market_capture WHERE id=?", (req.session,)).fetchone()
-        check(session and session["state"]=="RUNNING" and session["venue"] in ("NSE","BSE"),
+        check(session and session["state"]=="RUNNING" and session["venue"] in ("NSE","BSE")
+              and session["heartbeat"]<=at<session["deadline"],
               "Attach to an active Indian recording",409)
         start, end = calendar.bounds(session["venue"], datetime.fromtimestamp(at/1000, IST).date())
         end_ms = int(end.timestamp()*1000)
         check(at < end_ms - (req.rules.window+3)*60000,"Insufficient market time")
         check(all(f.comparison in json.loads(session["symbols"]) for f in req.rules.gates()
                   if f.pattern=="SMT"),"SMT requires a peer in this same recording",409)
+        check(req.rules.sector_limit_bps==10000 or set(json.loads(session["symbols"]))<=req.rules.sectors.keys(),
+              "Provide sectors for the whole recording",409)
         pf.tariff(req.rules,session["venue"],at)
         settings = canonical(req.rules.model_dump())
-        old = conn.execute("SELECT id FROM desk_forward WHERE session=? AND config=?", (req.session,settings)).fetchone()
-        if old:
-            return {"id": old[0]}
+        for old in conn.execute("SELECT id,config FROM desk_forward WHERE session=?",(req.session,)):
+            if pf.Rules.model_validate_json(old["config"])==req.rules:
+                return {"id":old["id"]}
         check(conn.execute("SELECT count(*) FROM desk_forward WHERE status IN ('RUNNING','EXITING')").fetchone()[0]<6,
               "Six active forward accounts maximum",409)
         key = uuid4().hex
         state = dict(venue=session["venue"], book=pf.new(req.rules), lanes={}, ignored=0,
+                     segments=calendar.segments(session["venue"],start.date()),
                      opening=int(start.timestamp()*1000), version=3, start=max((at//60000+1)*60000,int(start.timestamp()*1000)), end=end_ms)
         conn.execute("INSERT INTO desk_forward VALUES(?,?,?,?,?,?,?,?)",
                      (key,req.session,settings,canonical(state),session["observations"],at,"RUNNING",at))
@@ -53,6 +57,8 @@ def eligibility(state, lane, q, at, session):
     if (session["state"] != "RUNNING" or not 0 <= at-session["heartbeat"] <= 45000
             or at >= min(session["deadline"], state["end"]) or observed < session["started"]):
         return "INACTIVE"
+    if state.get("segments") and not any(a<=observed<=at<b for a,b in state["segments"]):
+        return "BREAK"
     if q["quality"] != "OBSERVED" or not q["last"] or not 0 < (q["bid"] or 0) <= (q["ask"] or 0):
         return "NO_BOOK"
     if not observed <= received <= at or at-observed > 10000:
@@ -80,7 +86,11 @@ def apply(state, r, q, at, session):
         lane.update(gap=True, volume=None)
         lane.pop("pending",None)
         return reason
-    lane.update(last_observed=ms, last_received=q["received"])
+    segment=next((a for a,b in state.get("segments",[]) if a<=ms<b),None)
+    if segment and lane.get("segment",segment)!=segment:
+        lane.clear()
+        lane["bars"]=[]
+    lane.update(last_observed=ms,last_received=q["received"],segment=segment)
     if ms < state["start"]:
         lane["volume"] = q["volume"]
         return "WARMUP"
@@ -89,10 +99,21 @@ def apply(state, r, q, at, session):
     if lane.get("bar") and ms//60000 > lane["bar"][0]//60000+1:
         lane["gap"] = True
         lane.pop("pending",None)
+    # A repeated snapshot is not evidence of replenishment. Only increases
+    # at an unchanged price, or a new price, add displayed capacity.
+    before_fills=len(book["fills"])
+    if r.depth:
+        for price,size in (("bid","buy_qty"),("ask","sell_qty")):
+            prior=lane.get(price,{})
+            displayed=max(0,(q[size] or 0)-r.queue_ahead)
+            consumed=min(displayed,prior.get("consumed",0)) if prior.get("price")==q[price] else 0
+            lane[price]=dict(price=q[price],displayed=displayed,consumed=consumed)
+
     def depth(side):
         if not r.depth:
             return None
-        return max(0,(q["sell_qty" if side==1 else "buy_qty"] or 0)-r.queue_ahead)
+        level=lane["ask" if side==1 else "bid"]
+        return level["displayed"]-level["consumed"]
 
     if name in book["positions"]:
         pos = book["positions"][name]
@@ -100,11 +121,20 @@ def apply(state, r, q, at, session):
         if ms > pos["opened"] and ms > state.get("halt_after",0):
             pf.manage(book,r,venue,name,[ms,px,px,px,px,0],force=book["halted"],capacity=depth(-pos["side"]))
     pending = lane.get("pending")
+    if pending and any(state["lanes"].get(peer,{}).get("gap") or
+                       not state["lanes"].get(peer,{}).get("bars") or
+                       state["lanes"][peer]["bars"][-1][0]!=lane.get("evaluated")
+                       for peer in pending.get("peers",[])):
+        lane.pop("pending")
+        pending=None
     if pending and ms >= pending["after"]+r.latency_ms and ms > pending["after"] and q["received"] > pending["after"]:
         if at < pending["until"] and not book["halted"]:
             direction = pending["side"]
             pf.enter(book,r,venue,name,direction,q["ask"] if direction==1 else q["bid"],ms,capacity=depth(direction))
         lane.pop("pending")
+    if r.depth:
+        for fill in book["fills"][before_fills:]:
+            lane["ask" if fill["side"]==1 else "bid"]["consumed"]+=fill["quantity"]
     before = lane.get("bar")
     closed = tape.aggregate(lane,q,venue)
     if lane.pop("gap",False) or (before and ms//60000 > before[0]//60000+1):
@@ -137,10 +167,10 @@ def evaluate(state,r,at):
             lane["result"]="INSUFFICIENT_DATA"
             continue
         peers={peer:lanes[peer]["bars"] for peer in comparisons}
-        direction=pf.signal(r,bars,None,peers,name,state.get("opening",state["end"]-375*60000))
+        direction=pf.signal(r,bars,None,peers,name,state.get("opening",state["end"]-375*60000),lane.get("segment"))
         lane.update(evaluated=last,result="SIGNAL" if direction else "NO_SIGNAL")
         if direction:
-            lane["pending"]=dict(side=direction,after=at,until=last+120000)
+            lane["pending"]=dict(side=direction,after=at,until=last+120000,peers=sorted(comparisons))
 
 
 def step(key, clock=None):
@@ -164,6 +194,10 @@ def step(key, clock=None):
         book = state["book"]
         if conn.execute("SELECT 1 FROM desk_policy WHERE key='paper_stop'").fetchone():
             book["halted"] = True
+        if rows:
+            previous=conn.execute("SELECT result FROM paper_batch WHERE account=? AND session=? AND last_seq=?",
+                                  (key,session_id,cursor)).fetchone()
+            checkpoint=None if previous and previous[0]==digest(state) else canonical(state)
         for q in rows:
             check(q["seq"]==cursor+1, "Discontinuous recording",409)
             at = clock()
@@ -171,6 +205,10 @@ def step(key, clock=None):
             cursor += 1
             conn.execute("INSERT INTO paper_evaluation VALUES(?,?,?,?,?)",
                          (key,session_id,cursor,at,reason))
+        if rows:
+            lease={k:session[k] for k in ("state","heartbeat","deadline","started")}
+            conn.execute("INSERT INTO paper_batch VALUES(?,?,?,?,?,?,?)",
+                         (key,session_id,rows[0]["seq"],cursor,canonical(lease),checkpoint,digest(state)))
         status = run["status"]
         at = clock()
         changed = False
@@ -188,6 +226,40 @@ def step(key, clock=None):
                          (cursor,canonical(state),status,at,key))
 
 
+def replay(key,session,through):
+    """Recompute a committed prefix using frozen decision clocks and recorder leases."""
+    with db.transaction() as conn:
+        conn.execute("BEGIN")
+        run=conn.execute("SELECT * FROM desk_forward WHERE id=?",(key,)).fetchone()
+        check(run,"Unknown account",404)
+        rules=pf.Rules.model_validate_json(run["config"])
+        batch=conn.execute("""SELECT first_seq FROM paper_batch WHERE account=? AND session=?
+            AND checkpoint IS NOT NULL AND first_seq<=? ORDER BY first_seq DESC LIMIT 1""",
+            (key,session,through)).fetchone()
+        check(batch,"No frozen evaluation evidence",409)
+        cursor=batch[0]-1
+        state=None
+        for part in conn.execute("""SELECT * FROM paper_batch WHERE account=? AND session=?
+                AND first_seq BETWEEN ? AND ? ORDER BY first_seq""",(key,session,batch[0],through)):
+            check(cursor+1==part["first_seq"],"Missing paper batch",409)
+            if part["checkpoint"]:
+                state=json.loads(part["checkpoint"])
+            lease=json.loads(part["capture"])
+            for q in conn.execute("""SELECT q.*,b.buy_qty,b.sell_qty,e.evaluated,e.reason
+                FROM paper_evaluation e JOIN market_quote q USING(session,seq)
+                LEFT JOIN desk_book b USING(session,seq)
+                WHERE e.account=? AND e.session=? AND e.seq BETWEEN ? AND ? ORDER BY e.seq""",
+                (key,session,part["first_seq"],min(through,part["last_seq"]))):
+                check(q["seq"]==cursor+1 and apply(state,rules,q,q["evaluated"],lease)==q["reason"],
+                      "Evaluation mismatch",409)
+                cursor+=1
+            if cursor==part["last_seq"]:
+                check(digest(state)==part["result"],"Replayed ledger differs",409)
+        check(cursor==through,"Incomplete paper prefix",409)
+        return dict(account=key,session=session,through=cursor,book=state["book"],decisions={
+            symbol:lane.get("result","WARMUP") for symbol,lane in state["lanes"].items()})
+
+
 def halt(key):
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
@@ -195,6 +267,8 @@ def halt(key):
         check(row, "Unknown paper account",404)
         if row["status"] == "RUNNING":
             state = json.loads(row["state"])
+            for lane in state["lanes"].values():
+                lane.pop("pending",None)
             state["book"]["halted"] = True
             state["halt_after"] = providers.now()
             conn.execute("UPDATE desk_forward SET state=?,status='EXITING',updated=? WHERE id=?",
@@ -205,9 +279,18 @@ def halt(key):
 def accounts():
     result = []
     for row in db.rows("SELECT * FROM desk_forward ORDER BY status IN ('RUNNING','EXITING') DESC, created DESC LIMIT 30"):
-        state = json.loads(row.pop("state"))
-        book = state["book"]
-        result.append(dict(row, venue=state["venue"], summary=pf.metrics(book),ignored=state["ignored"],
+        try:
+            state = json.loads(row.pop("state"))
+            book = state["book"]
+            pf.metrics(book)
+            pf.Rules.model_validate_json(row["config"])
+            if not isinstance(state.get("lanes"),dict) or not all(isinstance(l,dict) for l in state["lanes"].values()):
+                continue
+        except (ValueError,KeyError,TypeError,AttributeError):
+            # The lock endpoint lists damaged accounts independently.
+            continue
+        row["session"]=state.get("exit_session",row["session"])
+        result.append(dict(row, venue=state.get("venue"), summary=pf.metrics(book),ignored=state.get("ignored",0),
                            decisions={s:l.get("result","WARMUP") for s,l in state["lanes"].items()},
                            fills=book["fills"], positions=book["positions"], rules=json.loads(row.pop("config"))))
     return result

@@ -53,6 +53,7 @@ def enqueue(req:Request):
                 pages.extend(["india",dict(**a.model_dump(),**dates,recover=req.recover)] for a in req.assets)
             check(len(pages)<=4000,"Split large universes into smaller batches")
             start=last+timedelta(days=1)
+    # Renew an issuer refresh on a later date without re-fetching completed pages in the same batch.
     job=digest([req.model_dump(),pin and pin["source"]])
     with db.transaction() as conn:
         conn.executemany("INSERT OR IGNORE INTO archive_page(job,page,payload,status) VALUES(?,?,?,'QUEUED')",
@@ -109,6 +110,8 @@ async def consume():
     except HTTPException as exc:
         status="QUEUED" if exc.status_code in (429,502,503,504) and page["attempts"]<2 else "FAILED"
         reason=f"Provider or validation error {exc.status_code}"
+    except (ValueError,KeyError,TypeError):
+        status,reason="FAILED","Invalid page or source schema"
     with db.transaction() as conn:
         conn.execute("""UPDATE archive_page SET status=?,lease=?,receipt=?,reason=?
                      WHERE job=? AND page=? AND lease=? AND status='RUNNING'""",

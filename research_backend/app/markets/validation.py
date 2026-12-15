@@ -57,7 +57,7 @@ class Validation(pf.Run):
     ruin_pct: int = Field(default=30,ge=1,le=100)
 
 
-def bootstrap(outcomes,capital,paths,ruin_pct,seed):
+def bootstrap(outcomes,capital,paths,ruin_pct,seed,block=1):
     if len(outcomes)<2:
         return None
     rng=random.Random(seed)
@@ -66,8 +66,10 @@ def bootstrap(outcomes,capital,paths,ruin_pct,seed):
     for _ in range(paths):
         pnl=peak=dd=0
         breached=False
-        for _ in outcomes:
-            pnl+=rng.choice(outcomes)
+        for i in range(len(outcomes)):
+            if i%block==0:
+                offset=rng.randrange(len(outcomes))
+            pnl+=outcomes[(offset+i%block)%len(outcomes)]
             peak=max(peak,pnl)
             dd=max(dd,peak-pnl)
             if -100*pnl>=capital*ruin_pct:
@@ -79,7 +81,7 @@ def bootstrap(outcomes,capital,paths,ruin_pct,seed):
         terminal.append(pnl)
     return dict(paths=paths,sessions=len(outcomes),ruin_pct=ruin_pct,breaches=breaches,
                 p95_drawdown=sorted(losses)[(95*paths-1)//100],median_net=median(terminal),
-                model="IID daily net resampling, fixed exposure, no compounding")
+                block=block,model="Circular daily blocks, fixed exposure, no compounding" if block>1 else "IID daily net resampling, fixed exposure, no compounding")
 
 
 @router.post("/walk-forward")
@@ -123,6 +125,8 @@ def walk(req: Validation):
     return tape.report("WALK",dict(request=request,venue=venue,folds=folds,
         unused_tail=days[starts[-1]+req.test:],tested_days=len(results),
         net=sum(results) if results else None,
+        attempted_variants=sum(len(fold["grid"]) for fold in folds),
+        block_stress=bootstrap(results,req.rules.capital*100,req.paths,req.ruin_pct,digest(request),min(5,max(1,len(results)//2))),
         simulation=bootstrap(results,req.rules.capital*100,req.paths,req.ruin_pct,digest(request))))
 
 
@@ -131,7 +135,7 @@ def drift(venue:Literal["NSE","BSE"]):
     baselines={}
     for item in db.rows("SELECT id FROM desk_report WHERE kind='PORTFOLIO' ORDER BY rowid DESC LIMIT 100"):
         report=tape.saved(item["id"])
-        if report.get("quarantined") or report["venue"]!=venue:
+        if report.get("quarantined") or report.get("version")!=3 or report["venue"]!=venue:
             continue
         holdout=report["periods"].get("holdout")
         if not holdout or not holdout["summary"]["trades"]:
@@ -172,4 +176,17 @@ def drift(venue:Literal["NSE","BSE"]):
         output.insert(0,dict(account="Pooled "+key,day=f"{len(items)} days",trades=n,delta=delta,
                              baseline=key,status="SMALL_SAMPLE" if min(n,baseline["trades"])<30
                              else "DETERIORATION" if delta<0 else "STABLE_OR_HIGHER"))
+    for item in output:
+        if item["status"]=="DETERIORATION":
+            key=digest(item)
+            item.update(alert=key,acknowledged=bool(db.one("SELECT 1 FROM drift_ack WHERE id=?",(key,))))
     return output
+
+
+@router.post("/drift/{key}/ack")
+def acknowledge(key:str,venue:Literal["NSE","BSE"]):
+    item=next((v for v in drift(venue) if v.get("alert")==key),None)
+    check(item,"Drift evidence has changed",409)
+    with db.transaction() as conn:
+        conn.execute("INSERT OR IGNORE INTO drift_ack VALUES(?,?,?)",(key,providers.now(),canonical(item)))
+    return dict(alert=key,acknowledged=True)
