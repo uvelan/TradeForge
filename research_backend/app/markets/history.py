@@ -91,13 +91,16 @@ def from_recording(spec):
     start, end = (int(t.timestamp()) * 1000 for t in spec.bounds)
     cutoff = min(end, info["ended"], info["heartbeat"], info["deadline"]) // 60000 * 60000
     first = max(start, (info["started"] + 59999) // 60000 * 60000)
-    bars, interrupted = {}, set()
+    bars, interrupted, closing = {}, set(), {}
     with db.transaction() as conn:
-        for q in conn.execute("""SELECT * FROM market_quote WHERE session=? AND symbol=? ORDER BY seq""",
+        for q in conn.execute("""SELECT q.*,b.buy_qty,b.sell_qty FROM market_quote q
+                LEFT JOIN desk_book b ON q.session=b.session AND q.seq=b.seq
+                WHERE q.session=? AND q.symbol=? ORDER BY q.seq""",
                               (spec.session, spec.symbol)):
             bucket = q["observed"] // 60000 * 60000
-            if q["quality"] != "OBSERVED":
+            if q["quality"] != "OBSERVED" or q["received"]>bucket+60000:
                 interrupted.add(q["received"] // 60000 * 60000)
+                interrupted.add(bucket)
                 continue
             if not first <= bucket < cutoff:
                 continue
@@ -108,8 +111,11 @@ def from_recording(spec):
             bar = bars.setdefault(bucket, [bucket, price, price, price, price, 0])
             bar[2], bar[3], bar[4] = max(bar[2], price), min(bar[3], price), price
             bar[5] += 1
+            closing[bucket]={k:q[k] for k in ("seq","observed","received","bid","ask","buy_qty","sell_qty")}
+    valid=sorted(bars.keys()-interrupted)
+    source=dict(session=spec.session,clock="RECEIVED_BY_CLOSE",closing=[closing[k] for k in valid])
     return publish(spec, info["provider"], "SAMPLED_BID" if spec.venue == "FX" else "SAMPLED_LAST",
-                   spec.session, [bars[k] for k in sorted(bars.keys() - interrupted)], cutoff)
+                   source, [bars[k] for k in valid], cutoff)
 
 
 def catalog(venue, symbol, before):

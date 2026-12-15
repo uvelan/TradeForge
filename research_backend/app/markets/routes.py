@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query, Request, Response
 from fastapi.responses import PlainTextResponse, StreamingResponse
 
-from . import capture, history, providers, studies, tickets, desk, safety, sources, imports, validation, learning
+from . import capture, history, providers, studies, tickets, desk, safety, sources, imports, validation, learning, financials, automation
 from .contracts import Selection, Session, Venue, check, valid_symbol
 
 Key = Annotated[str, Path(pattern="^[a-f0-9]{32}$")]
@@ -38,6 +38,8 @@ router.include_router(sources.router)
 router.include_router(imports.router)
 router.include_router(validation.router)
 router.include_router(learning.router)
+router.include_router(financials.router)
+router.include_router(automation.router)
 
 
 @router.get("/capabilities")

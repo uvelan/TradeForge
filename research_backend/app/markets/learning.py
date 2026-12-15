@@ -134,7 +134,10 @@ def progress(venue,day):
                 by_currency[r["currency"]].append(r["net"]/r["scale"])
             if labels and len(cases)<20:
                 cases.append(dict(id=row["id"],journal=row["journal"],symbol=row["symbol"],day=row["day"],
-                                  flags=labels,lesson=DRILLS[labels[0]]))
+                                  flags=labels,lesson=DRILLS[labels[0]],status=r["status"],
+                                  net=r["net"],scale=r["scale"],currency=r["currency"],
+                                  side=data["request"]["side"],reason=r.get("reason"),
+                                  note=data["request"]["note"][:240]))
         periods[name]=dict(start=since.isoformat(),end=end.isoformat(),flags=dict(counts),cases=cases,
             practice=[dict(topic=k,count=n,exercise=DRILLS[k]) for k,n in counts.most_common(3)],
             outcomes={k:dict(samples=len(v),losses=sum(x<0 for x in v),mean_net=round(sum(v)/len(v),5))
@@ -180,7 +183,19 @@ def premarket(venue:Venue):
         row["status"]="WATCH" if row["volume_ratio"] and row["volume_ratio"]>=1.5 and row["news"] and (
             datetime.now(IST).date()-date.fromisoformat(latest)).days<=4 else "NO TRADE"
     rows.sort(key=lambda r:(r["status"]!="WATCH",-(r["volume_ratio"] or 0),-abs(r["change"]),r["symbol"]))
-    return dict(asof=stamp,session=latest,rows=rows,universe="Saved complete cash sessions",
+    benchmark="NIFTY50" if venue=="NSE" else "SENSEX"
+    index=db.one("""SELECT id FROM market_hours WHERE symbol=? AND venue=? AND day=?
+              AND basis='INDEX' AND missing=0 ORDER BY rowid DESC LIMIT 1""",(benchmark,venue,latest))
+    index_move=None
+    volatility=None
+    if index:
+        bars=history.read(index["id"])["bars"]
+        index_move=intel.ratio(bars[-1][4]-bars[0][1],bars[0][1],100)
+        volatility=intel.ratio(max(b[2] for b in bars)-min(b[3] for b in bars),bars[0][1],100)
+    context=[dict(title=x["title"],source=x["source"],published=x["published"],values=x["values"])
+             for x in intel.facts(venue,stamp,symbol="*") if stamp-x["known"]<=7*86400000][:12]
+    return dict(asof=stamp,session=latest,rows=rows,benchmark=benchmark,index_intraday_pct=index_move,
+        index_range_pct=volatility,macro=context,universe="Saved complete cash sessions",
         sectors={k:dict(n=len(v),mean_change=round(sum(v)/len(v),3),advances=sum(x>0 for x in v)) for k,v in sectors.items()},
         regime=dict(advances=sum(r["change"]>0 for r in rows),declines=sum(r["change"]<0 for r in rows),
                     median_move=median(r["change"] for r in rows) if rows else None),

@@ -81,6 +81,7 @@ async def lifespan(app:FastAPI):
     app.state.markets_recorder = MarketRecorder()
     stop = asyncio.Event()
     connected = asyncio.create_task(connected_forward.supervise(stop))
+    routine = asyncio.create_task(market_routes.automation.supervise(stop))
     forward = asyncio.create_task(forward_routes.supervise(stop))
     lab = asyncio.create_task(lab_worker.supervise(stop))
     portfolio = asyncio.create_task(portfolio_routes.supervise(stop))
@@ -94,6 +95,8 @@ async def lifespan(app:FastAPI):
         yield
     finally:
         stop.set()
+        routine.cancel()
+        await asyncio.gather(routine,return_exceptions=True)
         await market_routes.safety.monitor.shutdown()
         await app.state.markets_recorder.shutdown()
         await app.state.quote_recorder.shutdown()

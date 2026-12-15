@@ -107,9 +107,14 @@ def ratio(a,b,factor=1):
 
 
 def fundamentals(v):
-    return dict(fcf_yield=ratio(v["fcf"],v["market_cap"],100), ev_ebitda=ratio(v["ev"],v["ebitda"]),
+    metrics=dict(fcf_yield=ratio(v["fcf"],v["market_cap"],100), ev_ebitda=ratio(v["ev"],v["ebitda"]),
                 net_debt=ratio(v["debt"]-v["cash"],v["ebitda"]),
-                roic=round((v["roic1"]+v["roic2"]+v["roic3"])/3,3))
+                roic=round((v["roic1"]+v["roic2"]+v["roic3"])/3,3),
+                 roic_delta=round(v["roic3"]-v["roic1"],3))
+    for name in ("interest_cover","near_term_debt_over_cash","margin","margin_change_pp"):
+        if name in v:
+            metrics[name]=round(v[name],3)
+    return metrics
 
 
 def facts(venue,at,kind=None,symbol=None,*,clock="RECEIVED"):

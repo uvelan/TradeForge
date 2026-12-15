@@ -6,11 +6,11 @@ import type { Day, Scope } from './model';
 
 type Stock={symbol:string;name?:string;sector:string;index?:boolean;at:number;source?:string;published?:string;news:number;
   change:number|null;gap:number|null;volume:number|null;last:number;relative?:number;delivery?:number;fcf_yield?:number;
-  roic?:number;ev_ebitda?:number;net_debt?:number;peer_median?:number};
+  roic?:number;ev_ebitda?:number;net_debt?:number;peer_median?:number;roic_delta?:number;interest_cover?:number;near_term_debt_over_cash?:number;margin_change_pp?:number};
 type Result={at:number;missing:number;rows:Stock[]};
 const fmt=(v?:number|null)=>v==null?'—':v.toLocaleString('en-IN',{maximumFractionDigits:3});
 const columns = {change:'Change %',gap:'Gap %',volume:'Volume',relative:'Volume ×',last:'Last ₹',news:'News',
-  delivery:'Delivery %',fcf_yield:'FCF yield %',ev_ebitda:'EV/EBITDA',peer_median:'Peer median',roic:'ROIC 3Y %',net_debt:'Net debt/EBITDA'};
+  roic_delta:'ROIC change · pp',interest_cover:'Interest cover',near_term_debt_over_cash:'Short debt / cash',margin_change_pp:'Margin change · pp',delivery:'Delivery %',fcf_yield:'FCF yield %',ev_ebitda:'EV/EBITDA',peer_median:'Peer median',roic:'ROIC 3Y %',net_debt:'Net debt/EBITDA'};
 type Key=keyof typeof columns;
 const keys=Object.keys(columns) as Key[];
 export function Screener({scope,symbols,open}:{scope:Scope;symbols:string[];open:(symbol:string)=>void}) {

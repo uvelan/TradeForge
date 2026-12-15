@@ -1,6 +1,8 @@
 """Versioned cash rules, chronological model selection, sensitivity and paper drift."""
 import json
 import random
+from collections import defaultdict
+from datetime import datetime
 from itertools import product
 from statistics import median
 from typing import Literal
@@ -10,7 +12,7 @@ from pydantic import Field
 
 from .. import db
 from . import portfolio as pf, providers, tape
-from .contracts import Input, canonical, check, digest
+from .contracts import IST, Input, canonical, check, digest
 
 router=APIRouter()
 
@@ -141,10 +143,9 @@ def drift(venue:Literal["NSE","BSE"]):
             identity=digest([config,symbols])
             baselines.setdefault(identity,[]).append((item["id"],dates[-1]["day"],holdout["summary"]))
     output=[]
+    pools=defaultdict(list)
     for row in db.rows("""SELECT f.*,c.symbols FROM desk_forward f JOIN market_capture c ON c.id=f.session
             WHERE c.venue=? ORDER BY f.created DESC LIMIT 100""",(venue,)):
-        from datetime import datetime
-        from .contracts import IST
         state=json.loads(row["state"])
         config=pf.Rules.model_validate_json(row["config"]).model_dump()
         key=digest([config,sorted(json.loads(row["symbols"]))])
@@ -153,9 +154,22 @@ def drift(venue:Literal["NSE","BSE"]):
         observed=pf.metrics(state["book"])
         item=dict(account=row["id"],day=day,forward=observed,status="NO_COMPATIBLE_BASELINE")
         if base and row["status"] in ("HALTED","COMPLETE") and observed["net"] is not None and observed["trades"]:
+            pools[base[0]].append((day,observed,base[2]))
             change=observed["expectancy"]-base[2]["expectancy"]
             item.update(baseline=base[0],delta=change,history=base[2],
                         status="SMALL_SAMPLE" if min(observed["trades"],base[2]["trades"])<30
                         else "DETERIORATION" if change<0 else "STABLE_OR_HIGHER")
         output.append(item)
+    for key,items in pools.items():
+        if len(items)<2:
+            continue
+        # No repeated or overlapping days. Multiple accounts can replay the same source.
+        if len({item[0] for item in items})!=len(items):
+            continue
+        baseline=items[0][2]
+        n=sum(x[1]["trades"] for x in items)
+        delta=round(sum(x[1]["net"] for x in items)/n-baseline["expectancy"],2)
+        output.insert(0,dict(account="Pooled "+key,day=f"{len(items)} days",trades=n,delta=delta,
+                             baseline=key,status="SMALL_SAMPLE" if min(n,baseline["trades"])<30
+                             else "DETERIORATION" if delta<0 else "STABLE_OR_HIGHER"))
     return output

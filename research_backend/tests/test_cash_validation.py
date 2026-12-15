@@ -135,3 +135,72 @@ class CashValidation(unittest.TestCase):
         self.assertFalse(intelligence.facts("NSE",1699999999999))
         self.assertTrue(intelligence.facts("NSE",1699999999999,clock="PUBLISHED"))
         self.assertEqual(intelligence.enrich([dict(symbol="TEST")],"NSE",1700000000000)[0]["roic"],12)
+
+    def test_annual_joins_and_unavailable_ratios(self):
+        from research_backend.app.markets import financials
+        req=Session(venue="NSE",symbol="TEST",day="2021-02-02")
+        records={}
+        for kind,values in [("key-metrics",dict(marketCap=1000,enterpriseValue=1200,returnOnInvestedCapital=.15)),
+                            ("balance-sheet-statement",dict(totalDebt=300,cashAndCashEquivalents=100,shortTermDebt=200)),
+                            ("income-statement",dict(operatingIncome=150,interestExpense=50,ebitda=200,revenue=1000)),
+                            ("cash-flow-statement",dict(freeCashFlow=80))]:
+            records[kind]=[dict(symbol="TEST.NS",date=f"{year}-03-31",period="FY",reportedCurrency="INR",**values)
+                           for year in (2022,2023,2024)]
+        years=financials.annual(records,"TEST.NS")
+        f=financials.fact(req,years,"Test","2025-01-01T00:00:00Z")
+        metrics=intelligence.fundamentals(f.values)
+        self.assertEqual([metrics[k] for k in ("roic","interest_cover","fcf_yield","ev_ebitda","net_debt")],
+                         [15,3,8,6,1])
+        records["income-statement"].pop()
+        with self.assertRaises(HTTPException):
+            financials.annual(records,"TEST.NS")
+
+    def test_daily_schedule_offline_idempotency(self):
+        from datetime import datetime
+        from research_backend.app.markets import automation
+        from research_backend.app.markets.contracts import IST
+        now=datetime(2025,2,3,8,45,tzinfo=IST)
+        spec=automation.Schedule(venue="NSE",enabled=True)
+        automation.configure(spec)
+        self.assertEqual(automation.due(spec,now),["PREMARKET"])
+        with patch.object(sources,"fetch",side_effect=AssertionError("unexpected network call")):
+            result=asyncio.run(automation.collect(spec,"2025-02-03","PREMARKET"))
+        self.assertFalse(result["failures"])
+        self.assertFalse(result["routing"])
+        self.assertEqual(automation.due(spec,now),[])
+        self.assertEqual(automation.due(spec,now.replace(hour=18)),["REVIEW"])
+
+    def test_tariff_boundaries(self):
+        row=dict(venue="NSE",start="2021-02-01",end="2021-02-05",reference="https://example.org",
+                 brokerage=3000,cap=2000,exchange=307,sebi=10,stamp=300,stt=2500,gst=18)
+        at=int(Session(venue="NSE",symbol="TEST",day="2021-02-05").bounds[0].timestamp()*1000)
+        t=pf.tariff(settings(tariffs=[row]),"NSE",at)
+        self.assertEqual(pf.fees("NSE",False,1_000_000,t),pf.fees("NSE",False,1_000_000))
+        for rules in [settings(tariffs=[row,row]),settings(tariffs=[dict(row,end="2021-02-04")])]:
+            with self.assertRaises(HTTPException):
+                pf.tariff(rules,"NSE",at)
+
+    def test_late_quote_is_not_admitted_to_completed_minute(self):
+        spec=Session(venue="NSE",symbol="TEST",day="2021-02-04")
+        start=int(spec.bounds[0].timestamp()*1000)
+        end=start+180000
+        with db.transaction() as conn:
+            conn.execute("""INSERT INTO market_capture
+                (id,venue,provider,symbols,started,deadline,heartbeat,state,ended)
+                VALUES(?,?,?,?,?,?,?,'COMPLETE',?)""",("0"*32,"NSE","TEST",'["TEST"]',start,end,end,end))
+            for seq,ms,receipt in [(1,500,600),(2,119999,120001),(3,120020,120040)]:
+                conn.execute("INSERT INTO market_quote VALUES(?,?,?,?,?,?,?,?,?,?)",
+                    ("0"*32,seq,"TEST",start+ms,start+receipt,1000,1005,1003,20,"OBSERVED"))
+        saved=history.from_recording(history.RecordedDay(session="0"*32,**spec.model_dump()))
+        self.assertEqual(len(saved["bars"]),1)
+        self.assertEqual(saved["source"]["closing"][0]["seq"],1)
+
+    def test_desk_rejects_ambiguous_protection(self):
+        book=dict(positions=[dict(exchange="NSE",symbol="TEST",product="MIS",quantity=7)],
+                  active=[dict(id="1",exchange="NSE",symbol="TEST",product="MIS",
+                    side="SELL",quantity=5,filled=0,trigger=1000,type="SL",status="TRIGGER PENDING")],
+                  unsupported=False,blocked=False,gross=0)
+        result=safety.inspect(book)
+        self.assertTrue(result["warnings"])
+        self.assertFalse(result["routing"])
+        self.assertEqual(result["exits"][0]["pending_stop_units"],5)

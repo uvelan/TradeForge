@@ -14,7 +14,7 @@ from pydantic import Field
 
 from .. import db
 from . import intelligence as intel, providers as p, sources, tape
-from .contracts import IST, Input, check, digest, timestamp, valid_symbol
+from .contracts import IST, Input, check, valid_symbol
 
 router=APIRouter()
 
@@ -33,6 +33,8 @@ async def download_hours(req:FXRange):
     from ..historical_import import FEED
     start,end=sources.span(req.start,req.end,366)
     check(req.first_hour<=req.last_hour,"Invalid hour range")
+    last=datetime(end.year,end.month,end.day,req.last_hour,tzinfo=UTC)
+    check(last+timedelta(hours=1)<=datetime.now(UTC),"Choose completed UTC hours")
     rows=[]
     for day in (start+timedelta(days=i) for i in range((end-start).days+1)):
         for hour in range(req.first_hour,req.last_hour+1):

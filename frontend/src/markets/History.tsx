@@ -16,6 +16,7 @@ export function Session({ day }: { day: Day }) {
   const [speed, setSpeed] = useState('500');
   const last = day.bars.length - 1;
   const isIndex = day.basis === 'INDEX';
+  const recorded=day.source?.closing?.[index];
   const bid = day.bars[index][4];
   const ask = day.provider === 'DUKASCOPY_MIRROR' ? day.source?.ask_close_units?.[index] : undefined;
   useEffect(() => {
@@ -43,6 +44,12 @@ export function Session({ day }: { day: Day }) {
       <a download href={'/research/api/markets/history/' + day.id + '/candles.csv'}>Export M1 CSV</a>
     </div>
     {isIndex && <p>Reference only · volume combines index constituents. Paper positions are disabled.</p>}
+    {recorded&&<div className="md-readout">
+      <strong>Observed quote #{recorded.seq}</strong>
+      <span>Bid {price(recorded.bid,day.scale)} × {recorded.buy_qty??'—'}</span>
+      <span>Ask {price(recorded.ask,day.scale)} × {recorded.sell_qty??'—'}</span>
+      <span>Received {stamp(day.venue,recorded.received,true)} · lag {recorded.received-recorded.observed} ms</span>
+    </div>}
     {ask != null && <div className="md-readout">
       <strong>Last quote · {stamp(day.venue,day.bars[index][0])} UTC minute</strong>
       <span>Bid {price(bid,day.scale)}</span><span>Ask {price(ask,day.scale)}</span>

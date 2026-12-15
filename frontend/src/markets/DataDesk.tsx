@@ -1,3 +1,4 @@
+import { Routine } from './Routine';
 import { useState } from 'react';
 import { api } from '../api';
 import { root, useAction } from './model';
@@ -6,7 +7,9 @@ import type { Scope } from './model';
 type Progress={periods:Record<string,{practice:{topic:string;count:number;exercise:string}[];
   cases:{id:string;symbol:string;day:string;lesson:string;journal:string}[];
   outcomes:Record<string,{samples:number;mean_net:number;losses:number}>}>};
-type Ranking={session:string;warning:string;regime:{advances:number;declines:number;median_move:number};
+type Ranking={session:string;benchmark:string;index_intraday_pct:number|null;index_range_pct:number|null;
+  sectors:Record<string,{mean_change:number;advances:number;n:number}>;
+  macro:{source:string;title:string;published:string}[];warning:string;regime:{advances:number;declines:number;median_move:number};
   rows:{symbol:string;sector:string;status:string;change:number;volume_ratio:number|null;news:number;baseline:number}[]};
 type Evidence={id?:string;rows?:{status:string}[];unavailable?:Record<string,string>;complete?:boolean};
 export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;onCapture:(id:string)=>void}) {
@@ -14,6 +17,7 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
   const cash=venue!=='FX';
   const [day,date]=useState(()=>new Date(Date.now()+(cash?19800000:0)).toISOString().slice(0,10));
   const [start,from]=useState(''),[isin,identify]=useState('');
+  const [recover,permit]=useState(false);
   const [minutes,setMinutes]=useState(60);
   const [first,setFirst]=useState(0),[last,setLast]=useState(23);
   const [left,a]=useState(''),[right,b]=useState('');
@@ -44,9 +48,11 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
               source:cash?'UPSTOX':'TWELVE_DATA',isins:cash?{[symbol]:isin}:{}});
             onCapture(item.id);
           })}>Record {cash?'Upstox snapshots':'Twelve Data stream'}</button>
+          {venue==='NSE'&&<button onClick={()=>execute('Annual ratios and retrospective earnings','/annual',{venue,symbol})}>Update annual ratios</button>}
           {cash&&<button disabled={!ready} onClick={()=>execute('Company statements, news and actions','/company',{venue,symbol,isin})}>Update company evidence</button>}
         </div>
         <div className="md-inline">
+          {cash&&<label className="mx-check"><input type="checkbox" checked={recover} onChange={e=>permit(e.target.checked)}/>Compare and recover missing days through Kite · 90 days maximum</label>}
           <label>First day<input type="date" value={start} onChange={e=>from(e.target.value)}/></label>
           {!cash&&<>
             <label>First UTC hour<input type="number" min="0" max="23" value={first} onChange={e=>setFirst(Number(e.target.value))}/></label>
@@ -54,7 +60,7 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
           </>}
           <button disabled={!start||!day||(cash?!ready:!['EURUSD','GBPUSD','USDJPY'].includes(symbol))}
             onClick={()=>execute('History import',cash?'/archive/india':'/archive/fx',
-              cash?{venue,symbol,isin,start,end:day}:{symbol,start,end:day,first_hour:first,last_hour:last})}>
+              cash?{venue,symbol,isin,start,end:day,recover}:{symbol,start,end:day,first_hour:first,last_hour:last})}>
             {cash?'Download M1 sessions':'Download Dukascopy hours'}</button>
         </div>
         <p>Large ranges can take time. Successful partitions persist independently. Reopen Replay after importing. For Dukascopy use the saved archive bridge.</p>
@@ -81,6 +87,7 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
         <button disabled={!day} onClick={()=>run(async()=>{show(undefined);show(await api.get<Progress>(root+'/progress?venue='+venue+'&day='+day));})}>Daily and weekly coaching</button>
       </div>
     </fieldset>
+    {!preview&&cash&&<Routine venue={venue} symbol={symbol} isin={isin}/>}
     {busy&&<p role="status">Processing the selected request…</p>}
     {error&&<p role="alert">{error}</p>}
     {out&&<article><h4>{label}</h4>
@@ -91,6 +98,12 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
     </article>}
     {ranking&&<article><h4>Previous session · {ranking.session??'No eligible data'}</h4>
       <p>{ranking.regime.advances} advances · {ranking.regime.declines} declines · median {ranking.regime.median_move??'—'}%</p>
+      <p>{ranking.benchmark} · intraday {ranking.index_intraday_pct??'—'}% · range {ranking.index_range_pct??'—'}%</p>
+      <details><summary>Sector breadth and recent macro releases</summary>
+        {Object.entries(ranking.sectors).sort((a,b)=>b[1].mean_change-a[1].mean_change).map(([k,v])=>
+          <p key={k}>{k} · {v.mean_change}% average · {v.advances}/{v.n} advancing</p>)}
+        {ranking.macro.map((x,i)=><p key={i}><a href={x.source} target="_blank" rel="noreferrer">{x.title}</a> · {x.published}</p>)}
+      </details>
       <p>{ranking.warning}</p>
       <div className="md-table"><table><thead><tr>{['Symbol','Sector','Change','Volume','Prior days','News','Review'].map(x=><th key={x}>{x}</th>)}</tr></thead>
         <tbody>{ranking.rows.slice(0,100).map(r=><tr key={r.symbol}><td>{r.symbol}</td><td>{r.sector}</td><td>{r.change}%</td><td>{r.volume_ratio??'—'}×</td><td>{r.baseline}</td><td>{r.news}</td><td>{r.status}</td></tr>)}</tbody>

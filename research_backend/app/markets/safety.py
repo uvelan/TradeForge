@@ -122,7 +122,6 @@ def emergency():
                 lane.pop("pending",None)
             state["book"]["halted"] = True
             state.setdefault("halt_after",now)
-            state.pop("liquidations",None)
             conn.execute("UPDATE desk_forward SET state=?,status='EXITING',updated=? WHERE id=?",
                          (canonical(state),now,row["id"]))
         conn.execute("INSERT OR REPLACE INTO desk_policy VALUES('paper_stop',?)",(canonical(now),))

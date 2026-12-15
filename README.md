@@ -1,6 +1,6 @@
 # TradeForge
 
-Local terminal for Forex research and NSE/BSE cash-equity practice. See [Connected markets](docs/CONNECTED_MARKETS.md) for the new market desk, optional data providers and broker controls. This implementation is pending verification. Broker permissions default to disabled.
+[Connected markets guide](docs/CONNECTED_MARKETS.md) · Cash strategy versions, provider data, paper execution, walk-forward research and local coaching. Kite is read-only. Legacy live order switches have no effect.
 
 Open **Market Terminal → Connected markets** for streaming, chart studies, portfolio backtests, forward paper accounts, screening and local review. The [operator guide](docs/CONNECTED_MARKETS.md) covers data sources, permissions, model assumptions and rollback.
 

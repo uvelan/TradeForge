@@ -1,7 +1,6 @@
 """Fixed-host, read-only market data. Provider identity never changes during a capture."""
 import asyncio
 import json
-import re
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
@@ -98,8 +97,12 @@ async def stream(spec):
                         continue
                     check(raw["event"]=="price" and raw["symbol"] in names,"Unexpected FX response",502)
                     inst=Instrument(venue="FX",symbol=names[raw["symbol"]])
+                    def rounded(value):
+                        if value is None:
+                            return None
+                        return Decimal(str(value)).quantize(Decimal(1)/inst.scale)
                     q=p.normalized(inst,int(raw["timestamp"])*1000,p.now(),
-                                   raw.get("bid"),raw.get("ask"),raw.get("price"))
+                                   rounded(raw.get("bid")),rounded(raw.get("ask")),rounded(raw.get("price")))
                     yield [dict(q,mode="TWELVE_DATA")]
         except (WebSocketException,TimeoutError,ValueError,TypeError,OSError,KeyError):
             raise HTTPException(502,"FX stream unavailable") from None
@@ -141,6 +144,7 @@ async def sync_calendar(day:str):
 class HistoryRange(Stock):
     start: str
     end: str
+    recover: bool = False
 
 
 def span(start,end,limit):
@@ -191,8 +195,16 @@ def store_days(req,rows,start,end):
 async def india(req: HistoryRange):
     start,end=span(req.start,req.end,3660)
     check(start>=date(2022,1,1) and end<datetime.now(IST).date(),"Use historical dates from 2022 through yesterday")
+    if req.recover:
+        check((end-start).days<90 and p.configured(req.venue),"Recovery requires Kite and up to 90 days")
     # Resolve symbol against the provider's current master quote before saving any bars.
-    await market_quotes([req])
+    try:
+        await market_quotes([req])
+    except HTTPException as exc:
+        if exc.status_code==409 or not req.recover or not p.configured(req.venue):
+            raise
+        # In a provider outage the secondary adapter resolves its own instrument.
+        return await recover(req,[],start,end)
     rows=[]
     while start<=end:
         last=min(end,start+timedelta(days=26))
@@ -207,6 +219,8 @@ async def india(req: HistoryRange):
         start=last+timedelta(days=1)
         if start<=end:
             await asyncio.sleep(.55)
+    if req.recover:
+        return await recover(req,rows,*span(req.start,req.end,3660))
     return await asyncio.to_thread(tape.report,"DATA_IMPORT",dict(request=req.model_dump(),rows=rows,
         complete=start>end and all(r["status"]=="READY" for r in rows)))
 
@@ -232,3 +246,33 @@ def compare(req: Compare):
         missing_either=(a["through"]-a["start"])//60000-len(overlap),
         max_price_difference=max(d for _,d in errors),mismatches=len(mismatches),examples=mismatches[:20],
         volume_differences=sum(left[t][4]!=right[t][4] for t in overlap)))
+
+
+async def recover(req,rows,start,end):
+    check((end-start).days<90,"Recovery is limited to 90 calendar days")
+    check(p.configured(req.venue),"Recovery needs the secondary Kite data connection",503)
+    primary={r["day"]:r for r in rows if "day" in r}
+    results=[]
+    for i in range((end-start).days+1):
+        day=(start+timedelta(days=i)).isoformat()
+        base=primary.get(day,{})
+        item=dict(day=day,primary=base.get("id"))
+        results.append(item)
+        if base.get("status")=="READY":
+            item.update(status="READY",id=base["id"])
+            continue
+        try:
+            secondary,=await tape.backfill(tape.Range(venue=req.venue,symbols=[req.symbol],start=day,end=day))
+            item.update(status=secondary["status"],secondary=secondary.get("id"))
+            if base.get("id") and secondary.get("id"):
+                proof=await asyncio.to_thread(compare,Compare(left=base["id"],right=secondary["id"]))
+                item.update(comparison=proof["id"])
+                if proof["mismatches"] or proof["volume_differences"]:
+                    item["status"]="CONFLICT"
+                    continue
+            if secondary["status"] in ("READY","CACHED"):
+                item.update(status="RECOVERED",id=secondary["id"])
+        except HTTPException as exc:
+            item.update(status="UNAVAILABLE",reason=exc.detail)
+    return await asyncio.to_thread(tape.report,"RECOVERY",dict(request=req.model_dump(),rows=results,
+         primary_results=rows,complete=all(r["status"] in ("READY","RECOVERED") for r in results)))
