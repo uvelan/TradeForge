@@ -49,8 +49,9 @@ function indicators(bars: Bar[], anchor: number) {
 
 export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string }) {
   const clip = 'view' + useId().replace(/[^a-z0-9]/gi,'');
-  const profile='tf.chart.profile'+(pane?'.'+pane:'');
-  const [config,set] = useState(() => restore(profile,pane?{...baseline,frame:5}:baseline));
+  const legacyProfile='tf.chart.profile'+(pane?'.'+pane:'');
+  const profile=legacyProfile+'.'+day.venue;
+  const [config,set] = useState(() => restore(profile,restore(legacyProfile,pane?{...baseline,frame:5}:baseline)));
   const [tool,select] = useState('Inspect');
   const [hover,point] = useState<number>();
   const [draft,place] = useState<Point>();
@@ -188,9 +189,9 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
 type PaperAccount={id:string;cursor:number;session:string;status:string;rules:{manual_paper?:boolean};
   pending:string[];positions:Record<string,{quantity:number;stop:number;manual_exit?:number}>};
 
-function PaperControls({id,symbol}:{id:string;symbol:string}) {
+function PaperControls({id,symbol,venue}:{id:string;symbol:string;venue:Scope["venue"]}) {
   const [revision,bump]=useState(0),[stop,edit]=useState(''),[notice,note]=useState('');
-  const accounts=useData<PaperAccount[]>(root+'/forward',revision,true);
+  const accounts=useData<PaperAccount[]>(root+'/forward?venue='+venue,revision,true);
   const {run,busy,error}=useAction();
   function stage(a:PaperAccount,action:string) {
     return run(async()=>{
@@ -225,6 +226,6 @@ export function LiveChart({ scope,id }: { scope: Scope; id:string }) {
   if(!d?.bars.length)return <p>{data?.error || 'Awaiting usable quotes…'}</p>;
   return <><small>{d.current} · rolling 4,096 observations · partial edges
     {d.flagged?' · interruptions detected':''}{d.depth?' · best bid / ask size '+d.depth.buy_qty+' / '+d.depth.sell_qty:''}</small>
-    {scope.venue!=='FX'&&d.current==='RUNNING'&&<PaperControls key={id+scope.symbol} id={id} symbol={scope.symbol}/>}
+    {scope.venue!=='FX'&&d.current==='RUNNING'&&<PaperControls key={id+scope.symbol} id={id} symbol={scope.symbol} venue={scope.venue}/>}
     <Chart key={id+scope.symbol} day={d} index={d.bars.length-1}/></>;
 }

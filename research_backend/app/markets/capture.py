@@ -107,12 +107,13 @@ def append(key, rows, issue=None):
         return True
 
 
-def list_sessions():
+def list_sessions(venue=None):
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
         store.expire(conn, providers.now())
         return [dict(r, symbols=json.loads(r["symbols"])) for r in conn.execute(
-            "SELECT * FROM market_capture ORDER BY rowid DESC LIMIT 50")]
+            "SELECT * FROM market_capture WHERE (? IS NULL OR venue=?) ORDER BY rowid DESC LIMIT 50",
+            (venue, venue))]
 
 
 def detail(key):

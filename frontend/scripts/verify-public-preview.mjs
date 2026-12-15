@@ -193,9 +193,9 @@ async function browserJourney(records) {
     await expect(replay).toHaveValue('1');
     await page.keyboard.press('ArrowLeft');
     await expect(replay).toHaveValue('0');
-    await click('India · BSE');
+    await click('BSE');
     await title(/^SENSEX · .*index points/);
-    await click('Forex · Practice');
+    await click('Forex');
     await title(/Public archives · FX/);
     const quote=records.find(r=>r.provider==='DUKASCOPY_MIRROR' && r.symbol==='GBPUSD');
     await choose(/^Instrument/,'GBPUSD');
@@ -204,7 +204,8 @@ async function browserJourney(records) {
     await click('Last');
     await expect(replay).toHaveValue('59');
     done('Bank Nifty rewind, SENSEX replay and GBPUSD quote replay');
-    await click('India · NSE');
+    await click('India');
+    await click('NSE');
     await click('Market history');
     await page.getByPlaceholder('Symbol or company').fill('ICICILIFE');
     await title(/^ICICILIFE/);

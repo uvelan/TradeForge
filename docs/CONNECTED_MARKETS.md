@@ -2,7 +2,7 @@
 
 **Research and paper trading only.** Kite is read-only. The server rejects real orders and offsite baskets even with legacy permission flags. The separate OANDA practice adapter is disabled unless explicitly configured. Keep a separate research profile. This guide describes capabilities, not proof of live provider coverage.
 
-Open **Market Terminal → Connected markets**. Choose India NSE, India BSE or Forex Practice. Drag workspace tabs to reorder them. Compact mode, tab order, selected view and watchlists persist in the browser. The India workspace has Feed, Replay, Screener, Portfolio, Research, Broker and Settings. FX uses Feed, Replay, Research and Broker. F&O and real-money Forex execution are outside this release.
+Choose **Forex** or **India** in the app header. Within Forex, open **Market Terminal → Connected markets** for practice feeds. Within India, select **NSE** or **BSE**. The preview has its own market selection and starts in India. Drag workspace tabs to reorder them. Compact mode, tab order, selected view and watchlists persist in the browser. The India workspace has Feed, Replay, Screener, Portfolio, Research, Broker and Settings. FX uses Feed, Replay, Research and Broker. F&O and real-money Forex execution are outside this release.
 
 ## Local setup
 
@@ -99,7 +99,7 @@ Saved recordings include minute-end bid/ask, exchange time, receipt time, sequen
 
 ## Cash strategy and evaluation
 
-Open Strategy Builder → Indian cash strategy builder or Connected markets → Portfolio. Choose the exchange, imported symbols, base signal and direction. Save named immutable rule revisions. Opening an earlier revision and saving over a later one is rejected. A new name starts a separate history. The portfolio receipt stores the complete execution rules and stock-day IDs.
+Open **India → Portfolio**. Choose the exchange and enter stocks for historical research or leave the field blank to use the watchlist. Select a base signal and direction. Save named immutable rule revisions. Opening an earlier revision and saving over a later one is rejected. A new name starts a separate history. The portfolio receipt stores the complete execution rules and stock-day IDs.
 
 All extra conditions use completed, session-aligned minutes. BREAK requires a close outside the preceding range. SWEEP requires a one-sided excursion and a close inside. CRT uses the preceding candle as that range. FVG uses strict three-candle wick separation. BLOCK uses the most recent opposite body, displacement and first rejection of the displaced edge. SMT requires a same-time sweep and a comparison instrument that holds its boundary. This is a historical cash rule with no arrival attestation. It is unavailable for asynchronous forward feeds. These are explicit cash definitions, separate from the Forex evidence graph.
 

@@ -228,7 +228,7 @@ function PanelControls({items,dockControls}:{
   </div>;
   if(!host)return null;
   return createPortal(<>
-    <button type="button" className="layout-trigger" ref={trigger} popoverTarget={popoverId} aria-haspopup="dialog" aria-expanded={open}>
+    <button type="button" className="layout-trigger" title="Layout" ref={trigger} popoverTarget={popoverId} aria-haspopup="dialog" aria-expanded={open}>
       <PanelsTopLeft size={15} aria-hidden="true"/>Layout<ChevronDown size={13} aria-hidden="true"/>
     </button>
     <div id={popoverId} ref={popover} className="layout-popover" popover="auto" role={open?'dialog':undefined}

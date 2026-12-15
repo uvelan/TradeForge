@@ -4,8 +4,7 @@ test.use({hasTouch:true});
 
 test.beforeEach(async ({page}) => {
   await page.addInitScript(() => {
-    localStorage.setItem('tradeforge.workspace.page','terminal');
-    localStorage.setItem('tradeforge.workspace.terminal-tab','markets');
+    localStorage.setItem('tradeforge.workspace.market','india');
   });
 });
 

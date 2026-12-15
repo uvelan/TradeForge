@@ -19,7 +19,8 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
   const [day,date]=useState(()=>new Date(Date.now()+(cash?19800000:0)).toISOString().slice(0,10));
   const [start,from]=useState(''),[isin,identify]=useState('');
   const [incremental,follow]=useState(false),[after,setAfter]=useState(-1);
-  const [job,setJob]=useState(()=>localStorage.getItem('tf.archive.job')??'');
+  const jobKey='tf.archive.job.'+venue;
+  const [job,setJob]=useState(()=>localStorage.getItem(jobKey)??'');
   const [issuers,setIssuers]=useState(''),[members,limitMembers]=useState(false);
   const [receipt,setReceipt]=useState('');
   const [registry,setRegistry]=useState(''),[annual,setAnnual]=useState(false);
@@ -71,7 +72,7 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
               cash?{venue,symbol,isin,start,end:day,recover,registry_id:registry||null}:{symbol,start,end:day,first_hour:first,last_hour:last})}>
             {cash?'Download M1 sessions':'Download Dukascopy hours'}</button>
         </div>
-        <details><summary>Resumable downloads and issuer watchlists</summary>
+        <details><summary>{cash?'Resumable downloads and issuer watchlists':'Resumable downloads'}</summary>
           <label className="mx-check"><input type="checkbox" checked={incremental} onChange={e=>follow(e.target.checked)}/>
             Continue history through each completed day · explicit list, up to 12 instruments</label>
           <p>Runs locally while the server is open. Cancellation stops new pages. Existing receipts stay available.</p>
@@ -90,7 +91,7 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
             <button disabled={!start||!day||!registry||recover||incremental} onClick={()=>run(async()=>{
               const data=await api.post<Evidence & {job:string}>(root+'/archive/cohort',{
                 venue,start,end:day,registry_id:registry,membership_id:venue==='NSE'&&receipt?receipt:null});
-              setAfter(-1);setJob(data.job);localStorage.setItem('tf.archive.job',data.job);title('Dated history');result(data);
+              setAfter(-1);setJob(data.job);localStorage.setItem(jobKey,data.job);title('Dated history');result(data);
             })}>Queue dated register history</button>
             <p>Disable recovery and daily continuation for this fixed batch.</p>
           </details>
@@ -104,7 +105,7 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
               const assets=!cash||(venue==='NSE'&&kind==='ISSUERS'&&members&&registry&&!issuers.trim())?[]:issuers.trim()?issuers.trim().split(/\r?\n/).map(s=>{const [symbol,isin]=s.split(',');return {venue,symbol,isin};}):[{venue,symbol,isin}];
               const data=await api.post<Evidence & {job:string}>(root+'/archive/queue',{kind,start:kind==='ISSUERS'?day:start,end:day,assets,
                 incremental:kind!=='ISSUERS'&&incremental,registry_id:cash&&registry?registry:null,membership:venue==='NSE'&&members,annual:venue==='NSE'&&annual,recover,fx:cash?null:{symbol,start,end:day,first_hour:first,last_hour:last}});
-              setAfter(-1);setJob(data.job);localStorage.setItem('tf.archive.job',data.job);title('Download queue');result(data);
+              setAfter(-1);setJob(data.job);localStorage.setItem(jobKey,data.job);title('Download queue');result(data);
             })}>Queue {kind==='ISSUERS'?'issuer refresh':'history'}</button>)}
             <label>Job ID<input value={job} onChange={e=>{setAfter(-1);setJob(e.target.value);result(undefined);}}/></label>
             {['','cancel','resume'].map(action=><button key={action} disabled={!/^[a-f0-9]{64}$/.test(job)}

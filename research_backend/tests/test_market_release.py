@@ -1061,3 +1061,26 @@ def test_audit_live_smt_near_boundary():
     q=dict(observed=at,received=at,symbol="TEST",quality="OBSERVED",last=10000,bid=9999,ask=10001,volume=100)
     forward.apply(state,RULES,q,at,session)
     assert len(state["book"]["fills"])==1 and not lane.get("pending")
+
+
+def test_workspace_venue_filters_before_recording_and_account_limits(monkeypatch):
+    from research_backend.app.markets import capture, desk, routes
+    account(monkeypatch)
+    with db.transaction() as conn:
+        conn.execute("UPDATE market_capture SET state='COMPLETE'")
+        for n in range(55):
+            venue = "FX" if n == 54 else "BSE"
+            key = f"{n:032x}"
+            conn.execute("""INSERT INTO market_capture(id,venue,provider,symbols,started,deadline,heartbeat,state)
+                            VALUES(?,?,?,?,?,?,?,'COMPLETE')""",
+                         (key,venue,"OANDA" if venue=="FX" else "KITE",'["TEST"]',OPEN,OPEN+600000,OPEN))
+            if venue=="BSE":
+                conn.execute("""INSERT INTO desk_forward SELECT ?,?,config,json_set(state,'$.venue','BSE'),
+                                cursor,created+?,status,updated+? FROM desk_forward WHERE id='acct'""",
+                             (key,key,n+1,n+1))
+    assert len(capture.list_sessions()) == 50
+    assert [r["id"] for r in routes.captures("NSE")] == ["a"*32]
+    assert [r["venue"] for r in routes.captures("FX")] == ["FX"]
+    assert len(desk.forward_accounts("BSE")) == 30
+    assert [r["id"] for r in desk.forward_accounts("NSE")] == ["acct"]
+    assert not desk.forward_accounts("FX")

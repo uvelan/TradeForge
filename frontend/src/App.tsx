@@ -26,6 +26,7 @@ import './terminalRail.css';
 import './drawingTools.css';
 import './obsidian.css';
 import './workspaceDock.css';
+import {MarketSwitch, MarketWorkspace, type Market} from './markets/MarketWorkspace';
 import {TerminalSurface, ChartJournal, ChartPassEditor, DecisionTags} from './TerminalSurface';
 import {InspectorSettingsRow} from './IndicatorPanel';
 import {useStableCandles} from './candleSeriesSync';
@@ -108,6 +109,17 @@ function ChartTabPanel({active,children}:{active:boolean;children:React.ReactNod
 }
 
 function App(){
+  const [market,select]=useWorkspacePreference<Market>('market','forex',['forex','india']);
+  // Explicit links to existing strategy and plan views belong to the Forex terminal.
+  const [linked,clearLink]=useState(()=>{
+    const query=new URLSearchParams(location.search);
+    return query.has('midnight') || query.has('plan') || query.has('scan.event');
+  });
+  if(market==='india'&&!linked)return <MarketWorkspace market="india" select={select}/>;
+  return <ForexWorkspace select={next=>{clearLink(false);select(next);}}/>;
+}
+
+function ForexWorkspace({select}:{select:(market:Market)=>void}){
   const {zone}=useTimezone();
   const [section,setSection]=useWorkspacePreference<Section>('page','overview',menu.map(item=>item.id));const [terminalTab,setTerminalTab]=useWorkspacePreference<'chart'|'evidence'|'watchlist'|'journal'|'recordings'|'paper'|'lab'|'markets'>('terminal-tab','chart',['chart','evidence','watchlist','journal','recordings','paper','lab','markets']);const [sidebar,setSidebar]=useState(false);const [reload,setReload]=useState(0);
   const [recording,setRecording]=useState('');
@@ -175,7 +187,7 @@ function App(){
     <a className="skip-workspace" href="#workspace-content">Skip to workspace content</a>
     <aside className={'sidebar '+(sidebar?'side-open':'')}>
       <div className="brand"><div className="brand-mark"><TrendingUp size={20} strokeWidth={2.5}/></div><div><strong>Trade<span>Forge</span></strong><small>RESEARCH TERMINAL</small></div></div>
-      <div className="workspace-name"><div className="workspace-avatar">TF</div><div className="workspace-text"><strong>Personal Workspace</strong><span>Local desktop environment</span></div></div>
+      <div className="workspace-name"><div className="workspace-avatar">TF</div><div className="workspace-text"><strong>Forex workspace</strong><span>Charts and research</span></div></div>
       <div className="nav-category">WORKSPACE</div><nav>{menu.slice(0,6).map(m=><button className={'nav-item '+(section===m.id?'selected':'')} key={m.id} aria-label={m.name} title={m.name} onClick={()=>go(m.id)}><m.icon size={18} strokeWidth={1.8}/><span>{m.name}</span>{m.id==='ai'&&<span className="tiny-pulse"/>}</button>)}</nav>
       <div className="nav-category nav-category-second">LIBRARY & CONFIG</div><nav>{menu.slice(6).map(m=><button className={'nav-item '+(section===m.id?'selected':'')} key={m.id} aria-label={m.name} title={m.name} onClick={()=>go(m.id)}><m.icon size={18} strokeWidth={1.8}/><span>{m.name}</span></button>)}</nav>
       <div className="sidebar-bottom">
@@ -186,7 +198,7 @@ function App(){
     {sidebar&&<button className="mobile-shade" aria-label="Close navigation" onClick={()=>setSidebar(false)}/>}
     <main className="main" tabIndex={0}>
       <header className="topbar">
-        <div className="topbar-start"><button className="icon-btn mobile-menu" onClick={()=>setSidebar(true)} aria-label="Open navigation"><Menu size={21}/></button>{section==='terminal'&&<button className="terminal-nav-switch icon-btn" aria-label={railOpen?'Collapse workspace navigation':'Expand workspace navigation'} aria-expanded={railOpen} onClick={()=>setRailOpen(value=>!value)}><Menu size={18}/></button>}<div className="breadcrumb">Workspace <ChevronRight size={15}/> <strong>{menu.find(m=>m.id===section)?.name}</strong></div></div>
+        <div className="topbar-start"><button className="icon-btn mobile-menu" onClick={()=>setSidebar(true)} aria-label="Open navigation"><Menu size={21}/></button>{section==='terminal'&&<button className="terminal-nav-switch icon-btn" aria-label={railOpen?'Collapse workspace navigation':'Expand workspace navigation'} aria-expanded={railOpen} onClick={()=>setRailOpen(value=>!value)}><Menu size={18}/></button>}<MarketSwitch market="forex" select={select}/><div className="breadcrumb"><ChevronRight size={15}/> <strong>{menu.find(m=>m.id===section)?.name}</strong></div></div>
         <div className="topbar-end">{section==='terminal'&&<div id="terminal-layout-slot" hidden={terminalTab!=='chart'} inert={terminalTab!=='chart'}/>}<CommandPalette onTarget={openCommand} commands={[
           ...menu.map(item=>({id:item.id,label:item.name,run:()=>go(item.id)})),
           ...watchSymbols.map(symbol=>({id:'instrument:'+symbol,label:'Open '+symbol,run:()=>openChart({symbol})})),
@@ -221,7 +233,7 @@ function App(){
             {terminalTab==='markets'&&<Suspense fallback={<p role="status">Loading market desk…</p>}><JournalNavigation.Provider value={async id=>{
               const entry=await api.get<JournalEntry>('/journal/entries/'+encodeURIComponent(id));
               setJournalSignal(undefined);setJournalContext(undefined);setJournalLocation(entry);go('journal');
-            }}><MarketDesk/></JournalNavigation.Provider></Suspense>}
+            }}><MarketDesk market="forex"/></JournalNavigation.Provider></Suspense>}
             {terminalTab==='lab'&&<ForexLab paper={()=>setTerminalTab('paper')}/>}
             {terminalTab==='paper'&&<PaperWorkspace/>}
             {terminalTab==='recordings'&&<RecordingHub selected={recording} select={setRecording} library={()=>go('data')}/>}
@@ -1779,12 +1791,13 @@ function DataLibrary({refresh,initialDataset,openReplay,onRecording}:{onRecordin
 function SettingsPage({density,onDensity}:{density:"compact"|"comfortable";onDensity:(value:"compact"|"comfortable")=>void}){return <><PageHeading eyebrow="LOCAL ENVIRONMENT / CONFIG" title="Platform settings" subtitle="A minimal, auditable setup that runs on one Windows computer."/><div className="two-column"><Card><SectionTitle eyebrow="RUNTIME" title="Application configuration"/><TimezonePicker/><label>Workspace density <SelectControl value={density} onChange={e=>onDensity(e.target.value==="comfortable"?"comfortable":"compact")}><option value="compact">Compact</option><option value="comfortable">Comfortable</option></SelectControl></label><CandleColorSettings/><WorkspacePresets/><CommandSettings/><div className="settings-list"><div><span>Persistence</span><strong>SQLite (WAL)</strong></div><div><span>Market archive</span><strong>Parquet · Zstandard</strong></div><div><span>Network binding</span><strong>127.0.0.1</strong></div><div><span>AI workflow</span><strong>Manual ZIP / JSON</strong></div><div><span>Order execution</span><Badge tone="green">DISABLED</Badge></div></div></Card><Card><SectionTitle eyebrow="DATA SAFETY" title="Important operational notes"/><div className="settings-notes"><div><ShieldCheck size={18}/><span>Live trading functions are intentionally unavailable.</span></div><div><Archive size={18}/><span>Copy data directory and verify database recovery on a separate storage device.</span></div><div><CloudOff size={18}/><span>Historical research and journal work offline once datasets are imported.</span></div><div><BookOpen size={18}/><span>AI findings are untrusted until checked against source evidence.</span></div></div><a href="http://127.0.0.1:8000/research/docs" className="btn btn-outline full" target="_blank" rel="noreferrer">Open API documentation <ExternalLink size={15}/></a></Card></div></>}
 
 function IsolatedMarketPreview() {
+  const [market,select]=useWorkspacePreference<Market>('preview-market','india',['forex','india']);
   return <main style={{padding:'clamp(8px,2vw,28px)',background:'#091419',minHeight:'100vh',height:'100dvh',overflow:'auto'}}>
     <p role="status" style={{color:'#ffd281',marginBottom:16}}>
       Isolated preview · saved history and local imports · broker connections disabled ·{' '}
       <a href="/preview/info" target="_blank" rel="noreferrer">Sources and checksums</a>
     </p>
-    <Suspense fallback={<p>Loading preview…</p>}><MarketDesk/></Suspense>
+    <MarketWorkspace market={market} select={select} preview/>
   </main>;
 }
 
