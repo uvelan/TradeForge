@@ -182,10 +182,34 @@ def holdout_key(report,dates):
     return next(iter(keys)) if len(keys)==1 else None
 
 
+def evidence_rows(query, params):
+    # Limit memory per fetch, never the population being compared. A read
+    # cursor visits each row exactly once even with tied creation timestamps.
+    with db.transaction() as conn:
+        yield from conn.execute(query, params)
+
+
+def complete_coverage(state, symbols):
+    lanes = state["lanes"]
+    segments = state.get("segments", [])
+    if len(segments) > 1:
+        # Eligibility accepts only in-session observations in increasing time.
+        # Each bucket is counted once, even after a position has closed.
+        expected = sum((end - start) // 60000 for start, end in segments)
+        counts = state.get("observed_minutes", {})
+        return expected > 0 and all(counts.get(symbol) == expected for symbol in symbols)
+    return all(lanes.get(s, {}).get("bars") and
+               isinstance(lanes[s]["bars"], list) and isinstance(lanes[s]["bars"][0], list) and
+               lanes[s]["bars"][0][:1] == [state["opening"]] and
+               lanes[s].get("last_observed", 0) >= state["end"] - 60000 for s in symbols)
+
+
 @router.get("/drift")
 def drift(venue:Literal["NSE","BSE"]):
     baselines={}
-    for item in db.rows("SELECT id FROM desk_report WHERE kind='PORTFOLIO' ORDER BY rowid DESC LIMIT 100"):
+    for item in evidence_rows("""SELECT id FROM desk_report WHERE kind='PORTFOLIO'
+            AND json_extract(payload,'$.venue')=? AND json_type(payload,'$.periods.holdout')='object'
+            ORDER BY rowid DESC""", (venue,)):
         report=tape.saved(item["id"])
         if report.get("quarantined") or report.get("version")!=4 or report["venue"]!=venue:
             continue
@@ -203,8 +227,8 @@ def drift(venue:Literal["NSE","BSE"]):
             baselines.setdefault(identity,[]).append((item["id"],dates[-1]["day"],holdout["summary"],len(dates)))
     output=[]
     pools=defaultdict(list)
-    for row in db.rows("""SELECT f.*,c.symbols,c.provider FROM desk_forward f JOIN market_capture c ON c.id=f.session
-            WHERE c.venue=? ORDER BY f.created DESC LIMIT 100""",(venue,)):
+    for row in evidence_rows("""SELECT f.*,c.symbols,c.provider FROM desk_forward f JOIN market_capture c ON c.id=f.session
+            WHERE c.venue=? ORDER BY f.created DESC, f.id DESC""",(venue,)):
         from . import safety
         try:
             state=safety.exposure(row)
@@ -222,18 +246,13 @@ def drift(venue:Literal["NSE","BSE"]):
         comparable=(state.get("version")==5 and state.get("opening")==state["start"]
                     and row["status"] in ("COMPLETE","HALTED") and not state.get("ignored") and not state.get("interrupted")
                     and not config["manual_paper"]
-                    and all(state["lanes"].get(s,{}).get("bars") and
-                            isinstance(state["lanes"][s]["bars"],list) and
-                            isinstance(state["lanes"][s]["bars"][0],list) and
-                            state["lanes"][s]["bars"][0][:1]==[state["opening"]] and
-                            state["lanes"][s].get("last_observed",0)>=state["end"]-60000
-                            for s in json.loads(row["symbols"])))
+                    and complete_coverage(state, json.loads(row["symbols"])))
         if comparable:
             from . import forward
             from fastapi import HTTPException
             try:
                 proof=forward.replay(row["id"],row["session"],row["cursor"])
-                comparable=all(proof["book"][k]==state["book"][k] for k in ("cash","closed","fills","positions"))
+                comparable=proof.get("observed_minutes")==state.get("observed_minutes") and all(proof["book"][k]==state["book"][k] for k in ("cash","closed","fills","positions"))
             except (HTTPException,KeyError,ValueError,TypeError):
                 comparable=False
         item.update(comparable=comparable,eligibility="RESEARCH_ONLY")
@@ -279,3 +298,4 @@ def acknowledge(key:str,venue:Literal["NSE","BSE"]):
     with db.transaction() as conn:
         conn.execute("INSERT OR IGNORE INTO drift_ack VALUES(?,?,?)",(key,providers.now(),canonical(item)))
     return dict(alert=key,acknowledged=True)
+
