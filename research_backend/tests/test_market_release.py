@@ -473,7 +473,9 @@ def test_preview_replay_api(tmp_path,monkeypatch):
     with TestClient(application("public"),base_url=origin,client=("127.0.0.1",2000),headers={"Origin":origin}) as client:
         data=client.post("/research/api/markets/cash-rules/replay",json=dict(version=version,source=key,index=0))
         assert data.status_code==200 and data.json()["status"]=="INSUFFICIENT_DATA"
-        assert client.post("/research/api/markets/broker/send",json={}).status_code==403
+        for route in ("broker/send", "archive/cohort", "calendar/import", "nse/announcements",
+                      "feeds/check", "cash-rules/draft", "forward/" + "a"*32 + "/audit"):
+            assert client.post("/research/api/markets/" + route, json={}).status_code == 403, route
 
 
 @pytest.mark.parametrize("side",["BUY","SELL"])

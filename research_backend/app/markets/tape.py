@@ -39,15 +39,21 @@ def report(kind, payload):
 
 
 def saved(key):
-    row = db.one("SELECT * FROM desk_report WHERE id=?", (key,))
+    with db.transaction() as conn:
+        conn.execute("BEGIN")
+        return read_report(conn, key)
+
+
+def read_report(conn, key):
+    row = conn.execute("SELECT * FROM desk_report WHERE id=?", (key,)).fetchone()
     check(row, "Report unavailable", 404)
     result = json.loads(row["payload"])
     check(digest([row["kind"], result]) == key, "Report digest mismatch", 409)
     ids=result.get("request",{}).get("ids",[])
     if row["kind"]=="REVIEW" and result.get("source"):
         ids=review_sources(result)
-    if ids and db.one("""SELECT 1 FROM cash_revision WHERE blocked=1 AND id IN
-                         (SELECT value FROM json_each(?)) LIMIT 1""",(canonical(ids),)):
+    if ids and conn.execute("""SELECT 1 FROM cash_revision WHERE blocked=1 AND id IN
+                         (SELECT value FROM json_each(?)) LIMIT 1""",(canonical(ids),)).fetchone():
         result=dict(result,warning="Quarantined source. Historical inspection only.",quarantined=True)
     return dict(result, id=key)
 

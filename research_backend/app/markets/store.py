@@ -41,6 +41,9 @@ CREATE TABLE IF NOT EXISTS desk_fact(
 CREATE INDEX IF NOT EXISTS desk_fact_query ON desk_fact(venue,kind,symbol,known);
 CREATE INDEX IF NOT EXISTS desk_fact_rank ON desk_fact(venue,kind,symbol,known DESC,received DESC,id DESC);
 CREATE INDEX IF NOT EXISTS desk_news_window ON desk_fact(venue,kind,known,received,symbol);
+CREATE TABLE IF NOT EXISTS archive_cohort(
+ job TEXT PRIMARY KEY, selection TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS archive_page(
  job TEXT NOT NULL, page INTEGER NOT NULL, payload TEXT NOT NULL, status TEXT NOT NULL,
  attempts INTEGER NOT NULL DEFAULT 0, lease INTEGER NOT NULL DEFAULT 0, receipt TEXT, reason TEXT,
@@ -160,4 +163,3 @@ def finish(key, state, reason, now):
     with db.transaction() as conn:
         conn.execute("""UPDATE market_capture SET state=?,reason=?,ended=?
                         WHERE id=? AND state='RUNNING'""", (state, reason, now, key))
-

@@ -143,7 +143,9 @@ def progress(job:str,after:int=-1):
     rows=db.rows("""SELECT page,status,attempts,receipt,reason FROM archive_page
         WHERE job=? AND page>? ORDER BY page LIMIT 100""",(job,after))
     follow=db.one("SELECT enabled,through,reason FROM archive_follow WHERE job=?",(job,))
-    return dict(job=job,counts=counts,rows=rows,follow=follow,complete=all(r["status"]=="DONE" for r in counts))
+    cohort=db.one("SELECT selection FROM archive_cohort WHERE job=?", (job,))
+    return dict(job=job,counts=counts,rows=rows,follow=follow,complete=all(r["status"]=="DONE" for r in counts),
+                **({"selection": json.loads(cohort["selection"])} if cohort else {}))
 
 
 @router.post("/archive/queue/{job}/{action}")
@@ -239,4 +241,4 @@ async def consume():
 @router.post("/archive/cohort")
 def cohort(req: cohorts.Cohort):
     job, count = cohorts.enqueue(req)
-    return dict(progress(job), instruments=count, selection=req.model_dump())
+    return dict(progress(job), instruments=count)

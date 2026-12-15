@@ -1,6 +1,6 @@
 import { JournalLink } from './JournalLink';
 import { CashLab, extras } from './CashLab';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { useData } from '../useResearchData';
 import { root, stamp, useAction } from './model';
@@ -57,6 +57,11 @@ export function Portfolio({scope,symbols,capture,preview=false}: {preview?:boole
     return {...params,filters:parsed};
   }
   const [pin,setPin]=useState<{id:string;rules:string}>();
+  const draftRevision=useRef(0);
+  useEffect(()=>{
+    draftRevision.current++;
+    suggest(undefined);
+  },[params,filters,pin,description]);
   function ruleId(){
     try{return pin&&pin.rules===JSON.stringify(configuration())?pin.id:null;}
     catch{return null;}
@@ -160,12 +165,15 @@ export function Portfolio({scope,symbols,capture,preview=false}: {preview?:boole
           onChange={e=>{describe(e.target.value);suggest(undefined);}}/>
         <button disabled={busy||description.trim().length<12||params.manual_paper} onClick={()=>run(async()=>{
           suggest(undefined);
-          suggest(await api.post<NonNullable<typeof suggestion>>(root+'/cash-rules/draft',{description,rules:configuration()}));
+          const revision=draftRevision.current;
+          const response=await api.post<NonNullable<typeof suggestion>>(root+'/cash-rules/draft',{description,rules:configuration()});
+          if(revision===draftRevision.current)suggest(response);
         })}>Draft entry conditions</button>
         {suggestion&&<div><p>{suggestion.model} · unverified draft</p>
           <pre className="mx-data">{JSON.stringify(suggestion.changes,null,2)}</pre>
           <button disabled={busy||params.manual_paper} onClick={()=>{
-            set({...params,...suggestion.changes});setPin(undefined);view(undefined);suggest(undefined);
+            const {signal,side,window,volume_pct,structure}=suggestion.changes;
+            set({...params,signal,side,window,volume_pct,structure});setPin(undefined);view(undefined);suggest(undefined);
           }}>Apply to editor</button>
           <button onClick={()=>suggest(undefined)}>Discard</button>
           <p>Choose a separate holdout, then run a backtest and walk-forward validation before saving.</p>

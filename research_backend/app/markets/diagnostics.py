@@ -1,11 +1,12 @@
 """Read-only feed checks and replay-backed paper receipts. No order transport."""
 import asyncio
+import json
 
 from fastapi import APIRouter, HTTPException
 
 from .. import db
-from . import forward, portfolio, providers, safety, sources, tape
-from .contracts import Selection, check, digest
+from . import forward, learning, portfolio, providers, safety, sources, tape
+from .contracts import Selection, canonical, check, digest
 
 router = APIRouter()
 
@@ -29,7 +30,7 @@ async def feeds(stock: sources.Stock):
                         spread_paise=q["ask"] - q["bid"] if q["quality"] == "OBSERVED" else None)
         except HTTPException as exc:
             return dict(provider=name, quality="UNAVAILABLE", code=exc.status_code)
-        except (KeyError, ValueError, TypeError, TimeoutError):
+        except (KeyError, IndexError, AttributeError, ValueError, TypeError, OverflowError, TimeoutError):
             return dict(provider=name, quality="INVALID_RESPONSE")
 
     results = await asyncio.gather(probe("KITE"), probe("UPSTOX"))
@@ -49,12 +50,17 @@ def audit(key: str):
     book = state["book"]
     check(not book["positions"], "Open risk cannot be reconciled", 409)
     session = state.get("exit_session", row["session"])
-    proof = forward.replay(key, session, row["cursor"])
+    proof = forward.replay(key, session, row["cursor"], final=True)
     check(all(proof["book"][field] == book[field] for field in ("cash", "positions", "fills", "closed")),
           "Frozen replay and ledger disagree", 409)
     ledger = digest(book)
-    journal = db.one("SELECT ledger,journal FROM paper_journal WHERE account=?", (key,))
-    check(not journal or ledger == journal["ledger"], "Linked journal differs", 409)
+    journal = db.one("""SELECT j.*, e.kind,e.title,e.content FROM paper_journal j
+                        LEFT JOIN journal_entries e ON e.id=j.journal WHERE j.account=?""", (key,))
+    if journal:
+        expected = learning.paper_evidence(row, state)
+        check(ledger == journal["ledger"] and journal["evidence"] == canonical(expected)
+              and journal["kind"] == "R" and journal["title"] == f"{state['venue']} forward paper {key}"
+              and journal["content"] == learning.paper_note(expected), "Linked journal differs", 409)
     captures = []
     fills = {}
     for source in dict.fromkeys([row["session"], session]):
@@ -76,7 +82,7 @@ def audit(key: str):
         if not wanted:
             continue
         with db.transaction() as conn:
-            for q in conn.execute("""SELECT q.symbol,q.observed,q.bid,q.ask,b.buy_qty,b.sell_qty
+            for q in conn.execute("""SELECT q.session,q.seq,q.symbol,q.observed,q.bid,q.ask,b.buy_qty,b.sell_qty
             FROM paper_evaluation e JOIN market_quote q USING(session,seq)
             LEFT JOIN desk_book b USING(session,seq)
             WHERE e.account=? AND e.session=? AND e.reason IN ('ELIGIBLE','EXPIRED')""",
@@ -87,18 +93,20 @@ def audit(key: str):
     comparisons = []
     for fill in book["fills"]:
         quotes = fills.get((fill["symbol"], fill["at"]), [])
-        entry = dict(symbol=fill["symbol"], at=fill["at"], quantity=fill["quantity"], reason=fill["reason"])
+        entry = dict(fill)
         if len(quotes) == 1:
             quote = quotes[0]
             buying = fill["side"] == 1
             touch = quote["ask" if buying else "bid"]
             size = quote["sell_qty" if buying else "buy_qty"]
-            entry.update(adverse_paise_per_share=fill["side"] * (fill["price"] - touch),
+            entry.update(session=quote["session"], seq=quote["seq"], touch=touch,
+                         adverse_paise_per_share=fill["side"] * (fill["price"] - touch),
                          displayed=size, exceeds_displayed=None if size is None else fill["quantity"] > size)
         else:
             entry.update(comparison="MISSING_OR_AMBIGUOUS")
         comparisons.append(entry)
     check(row == db.one("SELECT * FROM desk_forward WHERE id=?", (key,)), "Account changed", 409)
     return tape.report("PAPER_AUDIT", dict(account=key, venue=state["venue"], ledger=ledger,
-        metrics=portfolio.metrics(book), journal=journal["journal"] if journal else None,
+        session=session, cursor=row["cursor"], rules=digest(json.loads(row["config"])),
+        journal_digest=digest(journal) if journal else None, metrics=portfolio.metrics(book), journal=journal["journal"] if journal else None,
         captures=captures, comparisons=comparisons, routing=False, paper_only=True))

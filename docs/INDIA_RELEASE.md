@@ -88,7 +88,7 @@ python -m scripts.forex_backup restore D:\TradeForgeBackups\<snapshot> D:\TradeF
 
 Keep the upgraded data separately. Roll back code and the matching pre-upgrade profile together. Do not reopen an old build against an active account or use rollback to bypass a halt.
 
-## Post-merge verification
+## Paper research verification
 
 Drift compares all matching portfolio holdouts and forward accounts. List pagination does not define the sample. New split-session recordings preserve closed opening evidence across scheduled recesses. Each instrument must have observations in every scheduled minute to qualify. Reopening resets staged entries and depth. Earlier split recordings keep their original replay semantics and remain research only.
 
@@ -103,3 +103,11 @@ Use **Import cited exchange calendar** for a JSON object with a days array. Prov
 **Draft entry rules with a local model** requires a configured local Ollama model. Drafts can only propose direction, base signal, window, volume threshold and structure conditions. Inspect the JSON before applying. Run a historical backtest with a distinct holdout and walk-forward checks. Use the existing explicit save action for a new rule version. No draft can submit orders or change risk controls.
 
 The downloadable public preview covers ten NSE equities for 1–5 February 2021. Each session contains 375 M1 bars. The preview checks the Git blob digest, symbol, date and bar continuity before accepting each file. Its separate 500-company catalog includes daily data. Historical index membership and full-universe minute coverage remain independent checks.
+
+### Interpreting the receipts
+
+Drift uses a single database snapshot. A damaged portfolio payload can block calculation. Preserve the profile and investigate the evidence before retrying. A final audit requires the latest committed cursor for the evaluated session. An earlier replay prefix remains available for inspection. Journal text and its linked evidence must match. Export a new audit after linking a journal. The audit includes the rule digest, session, cursor, fill fees and quote sequence when the quote is unique.
+
+New dated jobs retain their selection in the additive archive_cohort table for progress, cancellation and resume. Older jobs without a saved selection can recover it by submitting the identical request again. No existing queue pages or paper checkpoints are rewritten. New announcement facts retain the feed URL, digest and archive flag. Archive copies are excluded from current news counts. A model suggestion expires when the editor settings or pinned version change.
+
+Before rollback, stop the workers and retain both the profile and the matching build. Restore the pre-upgrade backup into a separate profile as described above. Keep any newer recordings and reports for inspection. Never infer real execution authority from these checks.

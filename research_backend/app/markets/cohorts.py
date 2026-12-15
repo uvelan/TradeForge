@@ -84,6 +84,8 @@ def enqueue(req):
     pages = plan(req)
     job = digest(["dated-cohort-v1", req.model_dump(), pages])
     with db.transaction() as conn:
+        conn.execute("INSERT OR IGNORE INTO archive_cohort VALUES(?,?)",
+                     (job, canonical(req.model_dump())))
         conn.executemany("INSERT OR IGNORE INTO archive_page(job,page,payload,status) VALUES(?,?,?,'QUEUED')",
                          ((job, i, canonical(page)) for i, page in enumerate(pages)))
     return job, len({page[1]["symbol"] for page in pages})

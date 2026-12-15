@@ -83,13 +83,15 @@ class Batch(Input):
     items: list[Fact] = Field(min_length=1,max_length=5000)
 
 
-def ingest(batch):
+def ingest(batch, *, feed=None):
     now = p.now()
     with db.transaction() as conn:
         for fact in batch.items:
             known = timestamp(fact.published)
             check(known<=now,"Publication is in the future")
             body = fact.model_dump()
+            if feed:
+                body.update(feed)
             # Preserve identifiers of pre-migration inputs.
             for field in ("currency","period","scope","frequency","reliability","materiality"):
                 if body[field] is None:
@@ -210,6 +212,7 @@ def enrich(rows,venue,at,frequency=None,statement=None):
         json_array(lower(trim(json_extract(payload,'$.title'))),(known+19800000)/86400000,
                    json_extract(payload,'$.occurs'),json_extract(payload,'$.values')) END) n FROM desk_fact
         WHERE venue=? AND kind='NEWS' AND known BETWEEN ? AND ? AND received<=?
+        AND coalesce(json_extract(payload,'$.archival'),0)=0
         GROUP BY symbol""",(venue,at-86400000,at,at))}
     peers = defaultdict(dict)
     for s,fact in latest.items():

@@ -161,4 +161,3 @@ async def positions(venue: Venue):
         return [dict(symbol=p["instrument"], product="PRACTICE", quantity=p[side]["units"],
                      average=p[side]["averagePrice"], pnl=p[side]["unrealizedPL"], currency="account currency")
                 for p in book["positions"] for side in ("long", "short") if int(p[side]["units"])]
-

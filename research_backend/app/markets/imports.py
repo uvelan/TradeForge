@@ -285,12 +285,14 @@ async def exchange_announcements():
         try:
             async with httpx.AsyncClient(timeout=10, trust_env=False, follow_redirects=False) as client:
                 raw = await p.read(client, url, limit=12_000_000)
-            rows = sorted(event_rows(raw, key, url), key=lambda x: intel.timestamp(x[4]), reverse=True)
+            received = p.now()
+            rows = sorted(dict.fromkeys(event_rows(raw, key, url)),
+                          key=lambda x: intel.timestamp(x[4]), reverse=True)
             items = []
             for _, symbol, _, title, published, link in rows:
                 if len(items) == 5000:
                     break
-                if symbol and not valid_symbol("NSE", symbol):
+                if intel.timestamp(published) > received or symbol and not valid_symbol("NSE", symbol):
                     continue
                 if len(title.strip()) < 3 or len(link) > 1024:
                     continue
@@ -303,9 +305,10 @@ async def exchange_announcements():
                 OverflowError, KeyError, AttributeError):
             failures.append(key)
             continue
-        result = await asyncio.to_thread(intel.ingest, intel.Batch(items=items))
+        feed = dict(feed_url=url, feed_sha256=sha256(raw).hexdigest(), archival=key != "nse-rss")
+        result = await asyncio.to_thread(intel.ingest, intel.Batch(items=items), feed=feed)
         return await asyncio.to_thread(tape.report, "DATA_IMPORT", dict(
-            provider=key, url=url, sha256=sha256(raw).hexdigest(), received=p.now(),
+            provider=key, url=url, sha256=feed["feed_sha256"], received=received,
             latest_publication=items[0].published, inspected=len(items), added=result["added"],
             archival=key != "nse-rss", unavailable={k: "Unavailable" for k in failures}))
     raise HTTPException(502, "No verified announcements from the exchange or pinned archive")

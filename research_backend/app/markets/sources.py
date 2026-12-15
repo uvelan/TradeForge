@@ -312,6 +312,7 @@ def import_calendar(req: CalendarBatch):
         try:
             url = urlsplit(value)
             return (url.scheme == "https" and url.hostname and url.username is None
+                    and url.port != 0 and not url.netloc.endswith(":") and "\\" not in value
                     and url.password is None and not any(c.isspace() for c in value))
         except ValueError:
             return False

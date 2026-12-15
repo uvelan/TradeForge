@@ -216,7 +216,13 @@ def calendar():
 
 
 def nse_link(link):
-    address = urlsplit(link)
+    try:
+        address = urlsplit(link)
+        if (address.port not in (None, 443) or address.netloc.endswith(":")
+                or any(c.isspace() for c in link) or "\\" in link):
+            return False
+    except ValueError:
+        return False
     return (address.scheme == "https" and address.hostname in {
         "nsearchives.nseindia.com", "nsearchives.nseindia.in", "www.nseindia.com", "www.nseindia.in"
     } and not address.username and not address.password and not link.endswith("/null"))

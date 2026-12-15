@@ -8,7 +8,7 @@ from statistics import median, correlation
 from math import comb
 from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import Field
 
 from .. import db
@@ -169,24 +169,17 @@ def sample_key(provider,segments):
     return (provider,tuple((a%86400000,b-a) for a,b in segments))
 
 
-def holdout_key(report,dates):
+def holdout_key(conn,report,dates):
     ids=report["request"]["ids"]
-    rows=db.rows("""SELECT provider,day,json_extract(payload,'$.segments') segments,
+    rows=conn.execute("""SELECT provider,day,json_extract(payload,'$.segments') segments,
         json_extract(payload,'$.start') opening,json_extract(payload,'$.through') closing
         FROM market_hours WHERE id IN (SELECT value FROM json_each(?)) AND day>=?""",
-        (canonical(ids),dates[0]["day"]))
+        (canonical(ids),dates[0]["day"])).fetchall()
     if len(rows)!=sum(len(d["symbols"]) for d in dates):
         return None
     keys={sample_key(r["provider"],json.loads(r["segments"]) if r["segments"] else
                      [[r["opening"],r["closing"]]]) for r in rows}
     return next(iter(keys)) if len(keys)==1 else None
-
-
-def evidence_rows(query, params):
-    # Limit memory per fetch, never the population being compared. A read
-    # cursor visits each row exactly once even with tied creation timestamps.
-    with db.transaction() as conn:
-        yield from conn.execute(query, params)
 
 
 def complete_coverage(state, symbols):
@@ -206,11 +199,22 @@ def complete_coverage(state, symbols):
 
 @router.get("/drift")
 def drift(venue:Literal["NSE","BSE"]):
+    with db.transaction() as conn:
+        conn.execute("BEGIN")
+        try:
+            return drift_snapshot(conn, venue)
+        except (ValueError, TypeError, KeyError, AttributeError, IndexError, OverflowError):
+            raise HTTPException(409, "Invalid stored drift evidence") from None
+
+
+def drift_snapshot(conn, venue):
     baselines={}
-    for item in evidence_rows("""SELECT id FROM desk_report WHERE kind='PORTFOLIO'
-            AND json_extract(payload,'$.venue')=? AND json_type(payload,'$.periods.holdout')='object'
+    for item in conn.execute("""SELECT id FROM desk_report WHERE kind='PORTFOLIO'
+            AND CASE WHEN json_valid(payload) THEN
+                json_extract(payload,'$.venue')=? AND json_type(payload,'$.periods.holdout')='object'
+                ELSE 1 END
             ORDER BY rowid DESC""", (venue,)):
-        report=tape.saved(item["id"])
+        report=tape.read_report(conn, item["id"])
         if report.get("quarantined") or report.get("version")!=4 or report["venue"]!=venue:
             continue
         holdout=report["periods"].get("holdout")
@@ -220,14 +224,14 @@ def drift(venue:Literal["NSE","BSE"]):
         dates=[d for d in report["days"] if d["period"]=="holdout"]
         symbols=sorted(set(s for d in dates for s in d["symbols"]))
         if all(sorted(d["symbols"])==symbols for d in dates):
-            period=holdout_key(report,dates)
+            period=holdout_key(conn,report,dates)
             if not period:
                 continue
             identity=digest([config,symbols,period])
             baselines.setdefault(identity,[]).append((item["id"],dates[-1]["day"],holdout["summary"],len(dates)))
     output=[]
     pools=defaultdict(list)
-    for row in evidence_rows("""SELECT f.*,c.symbols,c.provider FROM desk_forward f JOIN market_capture c ON c.id=f.session
+    for row in conn.execute("""SELECT f.*,c.symbols,c.provider FROM desk_forward f JOIN market_capture c ON c.id=f.session
             WHERE c.venue=? ORDER BY f.created DESC, f.id DESC""",(venue,)):
         from . import safety
         try:
@@ -249,9 +253,8 @@ def drift(venue:Literal["NSE","BSE"]):
                     and complete_coverage(state, json.loads(row["symbols"])))
         if comparable:
             from . import forward
-            from fastapi import HTTPException
             try:
-                proof=forward.replay(row["id"],row["session"],row["cursor"])
+                proof=forward.replay(row["id"],row["session"],row["cursor"],snapshot=conn,final=True)
                 comparable=proof.get("observed_minutes")==state.get("observed_minutes") and all(proof["book"][k]==state["book"][k] for k in ("cash","closed","fills","positions"))
             except (HTTPException,KeyError,ValueError,TypeError):
                 comparable=False
@@ -287,7 +290,7 @@ def drift(venue:Literal["NSE","BSE"]):
     for item in output:
         if item["status"]=="DETERIORATION":
             key=digest(item)
-            item.update(alert=key,acknowledged=bool(db.one("SELECT 1 FROM drift_ack WHERE id=?",(key,))))
+            item.update(alert=key,acknowledged=bool(conn.execute("SELECT 1 FROM drift_ack WHERE id=?",(key,)).fetchone()))
     return output
 
 
@@ -318,7 +321,6 @@ class SignalDraft(Input):
 @router.post("/cash-rules/draft")
 async def draft(req: DraftRequest):
     from . import review
-    from fastapi import HTTPException
     check(not req.rules.manual_paper, "Choose an automated paper ruleset")
     answer = await review.complete({"role": "user", "content": req.description},
                                    schema=SignalDraft.model_json_schema())

@@ -178,4 +178,3 @@ def daily(venue, day):
         b["drill"]=("Recheck stop gaps and size" if b["gap_losses"] else "Find complete evidence"
                     if b["unpriced"] else "Review invalidation" if b["losses"] else "Test on unseen sessions")
     return {"venue":venue,"day":day,"groups":buckets}
-

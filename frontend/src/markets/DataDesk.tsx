@@ -12,7 +12,7 @@ type Ranking={session:string;benchmark:string;index_intraday_pct:number|null;ind
   sectors:Record<string,{mean_change:number;relative_pp:number;five_day_mean:number|null;five_day_sample:number;advances:number;n:number}>;
   macro:{source:string;title:string;published:string}[];warning:string;regime:{advances:number;declines:number;median_move:number};
   rows:{symbol:string;sector:string;status:string;reason?:string;live_relative?:number;invalidation?:number;estimated_unit_cost?:number;observed?:number;change:number|null;volume_ratio:number|null;news:number;baseline:number}[]};
-type Evidence={id?:string;job?:string;follow?:{enabled:number;through:string;reason?:string};rows?:{status:string;page?:number}[];unavailable?:Record<string,string>;complete?:boolean};
+type Evidence={archival?:boolean;latest_publication?:string;id?:string;job?:string;follow?:{enabled:number;through:string;reason?:string};rows?:{status:string;page?:number}[];unavailable?:Record<string,string>;complete?:boolean};
 export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;onCapture:(id:string)=>void}) {
   const {venue,symbol}=scope;
   const cash=venue!=='FX';
@@ -150,6 +150,7 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
     {busy&&<p role="status">Processing the selected request…</p>}
     {error&&<p role="alert">{error}</p>}
     {out&&<article><h4>{label}</h4>
+      {out.latest_publication&&<p>{out.archival?'Historical archive · not current news':'Exchange feed'} · Latest publication {out.latest_publication}</p>}
       {out.follow&&<p>Daily continuation {out.follow.enabled?'enabled':'paused'} · queued through {out.follow.through} · {out.follow.reason}</p>}
       {out.job===job&&out.rows&&<div className="md-inline">
         {[-100,100].map(delta=><button key={delta} disabled={busy||(delta<0?after<0:out.rows!.length<100)}

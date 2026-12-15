@@ -156,7 +156,58 @@ def test_fixture_skip_policy_is_scoped_to_t10(tmp_path):
     assert len(runner.test_counts(report)[2]) == 2
 
 
-def test_native_verifier_port_release_and_sqlite_recovery(tmp_path):
+def _check_recovery(path, *, windows=os.name == "nt"):
+    import sqlite3
+    from contextlib import closing
+
+    transient = {sqlite3.SQLITE_IOERR_SHMOPEN, sqlite3.SQLITE_IOERR_SHMLOCK,
+                 sqlite3.SQLITE_IOERR_SHMMAP, sqlite3.SQLITE_IOERR_SHMSIZE,
+                 sqlite3.SQLITE_IOERR_LOCK}
+    deadline = time.monotonic() + 2
+    while True:
+        try:
+            with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, timeout=0)) as reopened:
+                assert reopened.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+                assert reopened.execute("SELECT * FROM evidence").fetchall() == [(1,)]
+                reopened.execute("BEGIN IMMEDIATE")
+                reopened.rollback()
+            return
+        except sqlite3.OperationalError as exc:
+            remaining = deadline - time.monotonic()
+            if not windows or getattr(exc, "sqlite_errorcode", None) not in transient or remaining <= 0:
+                raise
+            print("Awaiting Windows WAL release", exc.sqlite_errorcode)
+            time.sleep(min(0.05, remaining))
+
+
+@pytest.mark.parametrize("windows,code,retry", [
+    (True, "SQLITE_IOERR_SHMOPEN", True), (True, "SQLITE_IOERR_SHMLOCK", True),
+    (True, "SQLITE_IOERR_SHMMAP", True), (True, "SQLITE_IOERR_SHMSIZE", True),
+    (True, "SQLITE_IOERR_LOCK", True), (False, "SQLITE_IOERR_LOCK", False),
+    (True, "SQLITE_IOERR", False), (True, "SQLITE_IOERR_READ", False),
+    (True, "SQLITE_CORRUPT", False),
+])
+def test_recovery_retry_scope(tmp_path, monkeypatch, windows, code, retry):
+    import sqlite3
+    from unittest.mock import Mock
+
+    error = sqlite3.OperationalError("fixture")
+    error.sqlite_errorcode = getattr(sqlite3, code)
+    handle = Mock()
+    handle.execute.side_effect = error
+    connect = Mock(return_value=handle)
+    clock = Mock(side_effect=[0, 1, 3])
+    sleep = Mock()
+    monkeypatch.setattr(sqlite3, "connect", connect)
+    monkeypatch.setattr(sys.modules[__name__], "time", Mock(monotonic=clock, sleep=sleep))
+    with pytest.raises(sqlite3.OperationalError):
+        _check_recovery(tmp_path / "fixture", windows=windows)
+    assert connect.call_count == handle.close.call_count == 1 + int(retry)
+    assert sleep.call_count == int(retry)
+
+
+@pytest.mark.parametrize("attempt", range(3))
+def test_native_verifier_port_release_and_sqlite_recovery(tmp_path, attempt):
     """A killed offline helper must release its socket, file handles and transaction."""
     import socket
     import sqlite3
@@ -198,26 +249,6 @@ sys.stdin.readline()
     # On Windows a terminated process can leave its shared memory mapping
     # pending release after wait(). Reopen only for transient WAL handle errors.
     # No write, repair or replacement of the killed helper's files is allowed.
-    deadline = time.monotonic() + 2
-    transient = {sqlite3.SQLITE_IOERR_SHMOPEN, sqlite3.SQLITE_IOERR_SHMLOCK,
-                 sqlite3.SQLITE_IOERR_SHMMAP, sqlite3.SQLITE_IOERR_SHMSIZE,
-                 sqlite3.SQLITE_IOERR_LOCK}
-    while True:
-        reopened = sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, timeout=0)
-        try:
-            integrity = reopened.execute("PRAGMA integrity_check").fetchall()
-            break
-        except sqlite3.OperationalError as exc:
-            reopened.close()
-            if (os.name != "nt" or getattr(exc, "sqlite_errorcode", None) not in transient
-                    or time.monotonic() >= deadline):
-                raise
-            print("Awaiting Windows WAL release", exc.sqlite_errorname)
-            time.sleep(0.05)
-    with closing(reopened):
-        assert integrity == [("ok",)]
-        assert reopened.execute("SELECT * FROM evidence").fetchall()==[(1,)]
-        reopened.execute("BEGIN IMMEDIATE")
-        reopened.rollback()
+    _check_recovery(path)
     # On Windows an open SQLite handle would prevent this rename.
     assert path.rename(path.with_suffix(".restored")).is_file()

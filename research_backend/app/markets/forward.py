@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from contextlib import nullcontext
 import logging
 from datetime import datetime
 from uuid import uuid4
@@ -361,12 +362,20 @@ def step(key, clock=None):
                          (cursor,canonical(state),status,at,key))
 
 
-def replay(key,session,through):
+def replay(key,session,through, *, snapshot=None, final=False):
     """Recompute a committed prefix using frozen decision clocks and recorder leases."""
-    with db.transaction() as conn:
-        conn.execute("BEGIN")
+    with (db.transaction() if snapshot is None else nullcontext(snapshot)) as conn:
+        if snapshot is None:
+            conn.execute("BEGIN")
         run=conn.execute("SELECT * FROM desk_forward WHERE id=?",(key,)).fetchone()
         check(run,"Unknown account",404)
+        if final:
+            tail = conn.execute("""SELECT last_seq FROM paper_batch WHERE account=? AND session=?
+                                   ORDER BY first_seq DESC LIMIT 1""", (key, session)).fetchone()
+            capture = conn.execute("SELECT observations,venue FROM market_capture WHERE id=?", (session,)).fetchone()
+            check(tail and capture and through == run["cursor"] == tail[0] <= capture["observations"]
+                  and capture["venue"] == json.loads(run["state"])["venue"],
+                  "Paper cursor or venue differs from frozen recording", 409)
         rules=pf.Rules.model_validate_json(run["config"])
         batch=conn.execute("""SELECT first_seq FROM paper_batch WHERE account=? AND session=?
             AND checkpoint IS NOT NULL AND first_seq<=? ORDER BY first_seq DESC LIMIT 1""",
@@ -472,4 +481,3 @@ async def supervise(stop):
 def fault(key):
     with db.transaction() as conn:
         conn.execute("UPDATE desk_forward SET status='ERROR' WHERE id=? AND status IN ('RUNNING','EXITING')",(key,))
-
