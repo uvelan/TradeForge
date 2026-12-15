@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { useData } from '../useResearchData';
 import { root, price, scale, stamp, useAction } from './model';
@@ -9,26 +9,6 @@ type Preview = { id: string; request: Intent; quote: Quote; phrase: string; expi
 type Outcome = { id: string; status: string; evidence: Record<string,string>; api_key?: string; basket?: object[] };
 type Row = Outcome & { request: Intent; created: number };
 type Position = { product: string; quantity: number | string; symbol: string; average: string; pnl: string; currency: string };
-
-function Kite({ result, expires }: { result: Outcome; expires: number }) {
-  const sent = useRef(false);
-  const [closed, close] = useState(false);
-  useEffect(() => {
-    const timer = window.setTimeout(() => close(true), Math.max(0, expires - Date.now()));
-    return () => window.clearTimeout(timer);
-  }, [expires]);
-  if (closed) return <p>Kite handoff closed. Check the broker order book before preparing another order.</p>;
-  return <form method="post" action="https://kite.zerodha.com/connect/basket" target="_blank" rel="noopener noreferrer"
-    onSubmit={(event) => {
-      if (sent.current || Date.now() >= expires) { event.preventDefault(); close(true); return; }
-      sent.current = true;
-      window.setTimeout(() => close(true), 0);
-    }}>
-    <input type="hidden" name="api_key" value={result.api_key}/>
-    <input type="hidden" name="data" value={JSON.stringify(result.basket)}/>
-    <button type="submit" className="md-warn">Open real order in Kite for review</button>
-  </form>;
-}
 
 export function Tickets({ scope }: { scope: Scope }) {
   const { venue, symbol, provider } = scope;
@@ -43,12 +23,11 @@ export function Tickets({ scope }: { scope: Scope }) {
   const [answer, type] = useState('');
   const [result, report] = useState<Outcome>();
   const [checked, reconcile] = useState('');
-  const [expiry, setExpiry] = useState(0);
   const [revision, update] = useState(0);
   const history = useData<Row[]>(root + '/tickets?venue=' + venue, revision);
   const { busy, run, error } = useAction();
   const factor = scale(venue, symbol);
-  const allowed = provider.tickets && (india || ['EURUSD','GBPUSD'].includes(symbol));
+  const allowed = provider.tickets && (!india && ['EURUSD','GBPUSD'].includes(symbol));
   function reset() { show(undefined); report(undefined); type(''); }
   useEffect(() => {
     if (!preview) return;
@@ -67,10 +46,8 @@ export function Tickets({ scope }: { scope: Scope }) {
       {positions.map((p, i) => <p key={i}>{p.symbol} · {p.product} · {p.quantity} at {p.average} · P&amp;L {p.pnl} {p.currency}</p>)}
     </div>}
     <details>
-      <summary>{india ? 'Prepare a real Kite limit order' : 'Prepare a practice order'} · {symbol}</summary>
-      <p className="md-caution">{india
-        ? 'Real-money MIS limit order. No attached stop or automated exit. Check the account, limits and final order in Kite. A prepared basket does not prove a fill.'
-        : 'Practice account only. Fill-or-kill order with a worst price, stop and target. A stop can slip. Manage open trades directly in OANDA.'}</p>
+      <summary>Prepare a practice order · {symbol}</summary>
+      <p className="md-caution">{'Practice account only. Fill-or-kill order with a worst price, stop and target. A stop can slip. Manage open trades directly in OANDA.'}</p>
       {!allowed && <p>Disabled. Configure server limits and opt in for a supported instrument.</p>}
       <fieldset className="md-grid" disabled={!allowed || busy} onChange={reset}>
         <label>Side<select value={side} onChange={(e) => select(e.target.value)}>
@@ -89,7 +66,7 @@ export function Tickets({ scope }: { scope: Scope }) {
           const next = await api.post<Preview>(root + '/tickets/preview', {
             venue, symbol, side, quantity: Number(quantity), price: limit, ...(!india ? { stop, target } : {}),
           });
-          setExpiry(next.expires); show(next);
+          show(next);
         })}>Check price and limits</button>
       {preview && <article>
         <strong>{preview.phrase} · {preview.request.price} · expires {stamp(venue, preview.expires)}</strong>
@@ -103,10 +80,9 @@ export function Tickets({ scope }: { scope: Scope }) {
           try {
             report(await api.post<Outcome>(root + '/tickets/confirm', { id: preview.id, phrase: answer }));
           } finally { update((n) => n+1); }
-        })}>{india ? 'Prepare Kite handoff' : 'Submit to OANDA practice'}</button>
+        })}>Submit to OANDA practice</button>
       </article>}
       {result && <p role="status">{result.status} · {result.id.slice(0, 10)} · verify broker status before repeating.</p>}
-      {india && result?.basket && result.api_key && <Kite result={result} expires={expiry} />}
     </details>
     {(error || history?.error) && <p role="alert">{error || history?.error}</p>}
     <details>

@@ -112,9 +112,13 @@ def fundamentals(v):
                 roic=round((v["roic1"]+v["roic2"]+v["roic3"])/3,3))
 
 
-def facts(venue,at,kind=None,symbol=None):
+def facts(venue,at,kind=None,symbol=None,*,clock="RECEIVED"):
     sql = "SELECT * FROM desk_fact WHERE venue=? AND known<=?"
     args = [venue,at]
+    check(clock in ("RECEIVED","PUBLISHED"), "Invalid evidence clock")
+    if clock == "RECEIVED":
+        sql += " AND received<=?"
+        args.append(at)
     if kind:
         sql+=" AND kind=?"
         args.append(kind)
@@ -215,12 +219,12 @@ async def screen(req):
     return dict(at=cutoff,missing=len(keys)-len(rows),rows=await asyncio.to_thread(enrich,rows,req.venue,cutoff))
 
 
-def events(key, index):
+def events(key, index, *, clock="RECEIVED"):
     data = history.read(key)
     check(0<=index<len(data["bars"]), "Invalid decision point")
     bars = data["bars"][:index+1]
     cutoff = bars[-1][0]+60000
-    inputs = facts(data["venue"],cutoff,symbol=data["symbol"])[:100]
+    inputs = facts(data["venue"],cutoff,symbol=data["symbol"],clock=clock)[:100]
     for item in inputs:
         if item["kind"]=="FINANCIAL":
             item["metrics"]=fundamentals(item["values"])
@@ -228,7 +232,7 @@ def events(key, index):
         item["scheduled"]=at>cutoff
         if item["kind"] not in ("NEWS","EVENT") or at>cutoff:
             continue
-        first = next((i for i,b in enumerate(bars) if b[0]>=max(item["known"],at)),None)
+        first = next((i for i,b in enumerate(bars) if b[0]>=max(item["known"],at,item["received"] if clock=="RECEIVED" else 0)),None)
         if first is None or first<5 or first+5>len(bars):
             continue
         sample = bars[first-5:first+5]
@@ -236,4 +240,4 @@ def events(key, index):
             continue
         item.update(move_pct=ratio(sample[-1][4]-sample[4][4],sample[4][4],100),
                     volume_ratio=ratio(sum(b[5] for b in sample[5:]),sum(b[5] for b in sample[:5])))
-    return dict(at=cutoff,items=inputs)
+    return dict(at=cutoff,items=inputs,clock=clock,retrospective=clock=="PUBLISHED")

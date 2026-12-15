@@ -1,6 +1,7 @@
 """Replay exits over one verified forward trade. Never mutate the source ledger."""
 
 import json
+from array import array
 from collections import deque
 
 from fastapi import APIRouter, HTTPException, Query
@@ -172,7 +173,19 @@ def calculate(config):
         row, spec, state = forward_review.eligible(conn, config.run)
         if row["chain"] != config.chain:
             raise ValueError("Forward chain changed")
-        _, trades = forward_review.project(conn, row, spec, state, 2000)
+        # Only manage() knows the original worker's observation clock and halt fences.
+        close = conn.execute("SELECT payload FROM forward_events WHERE run=? AND seq=?",
+                             (config.run, config.seq)).fetchone()
+        if not close:
+            raise ValueError("Unknown verified trade close")
+        order = json.loads(close[0]).get("order_id")
+        accepted = array("Q")
+
+        def collect(key, sequence):
+            if key == order:
+                accepted.append(sequence)
+
+        _, trades = forward_review.project(conn, row, spec, state, 2000, collect)
         trade = next((t for t in trades if t["seq"] == config.seq), None)
         if not trade:
             raise ValueError("Unknown verified trade close")
@@ -183,7 +196,21 @@ def calculate(config):
             AND sequence<=? AND symbol=? AND late=0 ORDER BY sequence""",
             (row["recording"], left, right, trade["symbol"]),
         )
-        report = replay(config, trade, state["limits"], ticks)
+        if not accepted or accepted[-1] != right or accepted[0] <= left:
+            raise ValueError("Inconsistent executable quote range")
+
+        def eligible_ticks():
+            for seq in accepted:
+                for tick in ticks:
+                    if tick["sequence"] == seq:
+                        yield tick
+                        break
+                    if tick["sequence"] > seq:
+                        raise ValueError("Missing verified quote")
+                else:
+                    raise ValueError("Truncated verified tape")
+
+        report = replay(config, trade, state["limits"], eligible_ticks())
         return {
             "model": "FORWARD_EXIT_V2" if config.advanced else "FORWARD_EXIT_V1",
             "scenario": config.model_dump(),

@@ -21,6 +21,8 @@ class Start(Input):
 def create(req):
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
+        check(not conn.execute("SELECT 1 FROM desk_policy WHERE key='paper_stop'").fetchone(),
+              "Paper trading locked after emergency halt",409)
         at = providers.now()
         store.expire(conn, at)
         session = conn.execute("SELECT * FROM market_capture WHERE id=?", (req.session,)).fetchone()

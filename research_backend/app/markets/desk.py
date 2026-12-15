@@ -126,8 +126,8 @@ async def notices():
 
 
 @router.get("/events/{key}")
-def events(key:str,index:int=Query(ge=0,le=1439)):
-    return intelligence.events(key,index)
+def events(key:str,index:int=Query(ge=0,le=1439),clock:str="RECEIVED"):
+    return intelligence.events(key,index,clock=clock)
 
 
 @router.post("/screen")

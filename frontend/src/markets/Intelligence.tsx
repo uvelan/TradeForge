@@ -119,6 +119,7 @@ export function Assistant({day,index,pause}:{day:Day;index:number;pause:()=>void
   const {busy,error,run}=useAction();
   const model=useData<{model?:string}>(root+'/preferences',0)?.data?.model;
   const recent=useData<{id:string;created:number}[]>(root+'/reports?kind=REVIEW',result?1:0);
+  const [clock,changeClock]=useState('RECEIVED');
   const [at,setAt]=useState(-1);
   const submit=(use_model:boolean)=>run(async()=>{
     pause();show(undefined);let payload:string|undefined;
@@ -133,10 +134,14 @@ export function Assistant({day,index,pause}:{day:Day;index:number;pause:()=>void
   return <details><summary>Decision review · news and AI</summary>
     <p>Use only information visible at this candle. Supplied plans and images may contain future facts.
       Returns around a release do not establish causality. Daily totals reveal outcomes.</p>
+    <label>Event display<select value={clock} onChange={e=>{changeClock(e.target.value);list([]);setAt(-1);}}>
+      <option value="RECEIVED">Strict · published and received</option>
+      <option value="PUBLISHED">Retrospective · publication only</option></select></label>
+    <p>Decision reviews always use the strict clock. Retrospective events may have arrived later.</p>
     <label>Plan, reasoning and invalidation<textarea value={plan} maxLength={3500} onChange={e=>write(e.target.value)}/></label>
     <div className="md-inline">
       <button disabled={busy} onClick={()=>run(async()=>{
-        pause();setAt(index);list([]);list((await api.get<{items:Fact[]}>(root+'/events/'+day.id+'?index='+index)).items);
+        pause();setAt(index);list([]);list((await api.get<{items:Fact[]}>(root+'/events/'+day.id+'?index='+index+'&clock='+clock)).items);
       })}>Evidence at cutoff</button>
       <button disabled={busy||plan.trim().length<5} onClick={()=>submit(false)}>Check evidence</button>
       <label>Optional screenshot<input type="file" accept="image/png,image/jpeg" onChange={e=>pick(e.target.files?.[0])}/></label>

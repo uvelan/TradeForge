@@ -189,7 +189,7 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
     {tab==='Research'&&<Research key={symbol} scope={scope}/>}
     {tab==='Broker'&&<>
       {venue!=='FX'&&<RiskDesk key={symbol} scope={scope}/>}
-      {(venue==='FX'||!prefs?.data?.direct)&&<Tickets key={'ticket:' + symbol} scope={scope} />}
+      {venue==='FX'&&<Tickets key={'ticket:' + symbol} scope={scope} />}
     </>}
     {tab==='Settings'&&prefs?.data&&<Settings scope={scope} prefs={prefs.data}/>}
   </div>;

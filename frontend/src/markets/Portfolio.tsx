@@ -67,6 +67,13 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
     <div className="md-title"><h3>Portfolio lab · {venue}</h3><button onClick={()=>refresh(x=>x+1)}>Refresh catalog</button></div>
     <p>Watchlist · {symbols.join(' · ')}. One position per instrument per day. Shared capital across symbols.
       Estimated charges include brokerage, transaction costs, STT, GST, stamp duty and SEBI fees.</p>
+    {!document.querySelector('meta[name="tradeforge-preview"]')&&<div className="md-inline">
+      <button className="md-warn" disabled={busy} onClick={()=>run(async()=>{
+        const data=await api.post<{accounts:number}>(root+'/paper/emergency',{});
+        note('Paper entries locked. Pending signals cancelled across '+data.accounts+' accounts. Open positions need a later eligible quote.');refresh(n=>n+1);
+      })}>Halt all Indian paper accounts</button>
+      <button disabled={busy} onClick={()=>run(async()=>{await api.post(root+'/paper/reset',{});note('New paper accounts allowed.');})}>Reset paper lock</button>
+    </div>}
     <fieldset disabled={busy}>
       <div className="md-inline">
         <label>First day<input type="date" value={start} onChange={e=>from(e.target.value)}/></label>

@@ -94,6 +94,7 @@ async def lifespan(app:FastAPI):
         yield
     finally:
         stop.set()
+        await market_routes.safety.monitor.shutdown()
         await app.state.markets_recorder.shutdown()
         await app.state.quote_recorder.shutdown()
         await schedule

@@ -90,7 +90,7 @@ def split(trades, field):
     return [{"group": key, **metrics(rows)} for key, rows in sorted(groups.items())]
 
 
-def project(conn, row, spec, state, remaining):
+def project(conn, row, spec, state, remaining, on_executable=None):
     key = row["id"]
     active, closed = {}, []
 
@@ -142,7 +142,7 @@ def project(conn, row, spec, state, remaining):
             }
         )
 
-    receipt = store.reconcile(conn, row, spec, state, collect)
+    receipt = store.reconcile(conn, row, spec, state, collect, on_executable)
     summary = metrics(closed)
     if (
         active

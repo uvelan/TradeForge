@@ -1,19 +1,17 @@
-"""Operator-only Kite order lifecycle. Every mutation consumes a separate preview."""
+"""Read-only Kite reconciliation. No order transport in this build."""
 
 import asyncio
 import json
 from datetime import datetime
 from decimal import Decimal
 from typing import Literal
-from uuid import uuid4
 
-import httpx
 from fastapi import HTTPException
 from pydantic import Field
 
 from .. import db
-from . import calendar, providers as p
-from .contracts import IST, Input, MarketSide, Selection, canonical, check, digest, units, valid_symbol
+from . import providers as p
+from .contracts import IST, Input, MarketSide, canonical, check, digest
 
 TERMINAL = {"COMPLETE", "CANCELLED", "REJECTED"}
 
@@ -40,8 +38,7 @@ def limit(key):
 
 
 def enabled():
-    return bool(p.env("KITE_DIRECT")=="MANUAL" and p.env("KITE_USER_ID") and
-                all(limit(k) for k in ("MAX_INR","GROSS_INR","DAILY_LOSS_INR")))
+    return False  # No environment override in a research build.
 
 
 DAILY_STOP = "Daily loss threshold reached"
@@ -107,11 +104,24 @@ async def account(client):
                 blocked=await asyncio.to_thread(locked))
 
 
-def allow_entry(book, value):
+def projected_gross(book, value, replacing=None):
+    reserved = 0
+    if replacing is not None:
+        matches = [o for o in book["active"] if o["id"] == replacing]
+        check(len(matches)==1, "Working order changed",409)
+        item = matches[0]
+        check(item["type"]=="LIMIT" and item["product"]=="MIS" and item["filled"]==0
+              and item["quantity"]>0 and item["price"]>0, "Cannot replace this order",409)
+        reserved = item["price"] * item["quantity"]
+    check(0 <= reserved <= book["gross"] and value>0,"Invalid exposure snapshot",409)
+    return book["gross"] - reserved + value
+
+
+def allow_entry(book, value, replacing=None):
     check(not book["blocked"] and not book["unsupported"], "New risk blocked by account state",409)
     check(limit("GROSS_INR") and limit("DAILY_LOSS_INR")
           and book["pnl"] > -limit("DAILY_LOSS_INR")
-          and book["gross"]+value<=limit("GROSS_INR") and value<=limit("MAX_INR"),
+          and projected_gross(book,value,replacing)<=limit("GROSS_INR") and value<=limit("MAX_INR"),
           "Set gross, per-order and daily loss limits and stay within them",409)
 
 
@@ -128,6 +138,7 @@ async def snapshot(venue):
 
 def reconcile(book):
     with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
         rows = conn.execute("""SELECT * FROM desk_command WHERE binding=? AND status IN
                    ('SENDING','ACCEPTED','UNKNOWN','OPEN','TRIGGER PENDING')""",(book["binding"],)).fetchall()
         for row in rows:
@@ -139,6 +150,17 @@ def reconcile(book):
             if len(matches)!=1:
                 continue
             order = matches[0]
+            if not 0 <= order["filled"] <= order["quantity"]:
+                continue
+            if cmd["action"] != "CANCEL":
+                size = packet.get("fields",{}).get("quantity",cmd["quantity"])
+                if order["side"] != cmd["side"] or order["quantity"] != size:
+                    continue
+                if order["status"] not in ("REJECTED","CANCELLED") and order["price"] != packet["price"]:
+                    continue
+            previous = json.loads(row["proof"] or "{}")
+            if previous.get("filled",0)>order["filled"] or previous.get("id",order["id"])!=order["id"]:
+                continue
             if order["status"] not in TERMINAL:
                 if cmd["action"] == "CANCEL" or order["price"]!=packet["price"]:
                     continue
@@ -148,133 +170,12 @@ def reconcile(book):
                          (order["status"],canonical(order),row["id"]))
 
 
-async def plan(client, req, book):
-    check(enabled(), "Manual order API is disabled",403)
-    check(valid_symbol(req.venue,req.symbol), "Invalid symbol")
-    action = req.action
-    matches = [o for o in book["active"] if o["symbol"]==req.symbol and o["exchange"]==req.venue]
-    pos = next((r["quantity"] for r in book["positions"] if r["exchange"]==req.venue and
-                r["symbol"]==req.symbol and r["product"]=="MIS"),0)
-    item = next((o for o in matches if o["id"]==req.order),None)
-    if action in ("CANCEL","MODIFY"):
-        check(item and item["product"]=="MIS" and item["variety"]=="regular",
-              "Choose an active regular MIS order",409)
-        if action=="CANCEL":
-            return dict(command=req.model_dump(), price=item["price"], method="DELETE", fields={},
-                        reference=item, phrase=f"CANCEL {req.order} {req.symbol}")
-        check(item["type"] in ("LIMIT","SL") and item["filled"]==0 and item["quantity"]==req.quantity
-              and item["side"]==req.side and len(matches)==1 and (item["type"]=="SL" or not pos),
-              "Use an unfilled standalone entry or an unfilled protective stop",409)
-    else:
-        check(not req.order and not matches, "Cancel other pending orders on this symbol first",409)
-    tightening = action=="MODIFY" and item["type"]=="SL"
-    reducing = action in ("REDUCE","PROTECT","FLATTEN") or tightening
-    calendar.window(req.venue, reducing)
-    size = req.quantity
-    if reducing:
-        check(pos and req.side==("SELL" if pos>0 else "BUY"),"Choose the current closing side",409)
-        size = abs(pos) if action=="FLATTEN" else req.quantity
-        check(size<=abs(pos),"Exit would reverse exposure",409)
-    else:
-        check(not pos, "Position already open",409)
-    _, tick = (await p.instruments(client,[req.symbol],req.venue))[req.symbol]
-    q, = await p.snapshot(client,Selection(venue=req.venue,symbols=[req.symbol]))
-    check(q["quality"]=="OBSERVED" and 0<=p.now()-q["observed"]<=5000, "Require a fresh two-sided quote",409)
-    price = units(req.price,100)
-    buy = req.side=="BUY"
-    ref = q["ask"] if buy else q["bid"]
-    check(price % tick==0, "Off-grid limit")
-    fields = dict(tradingsymbol=req.symbol, exchange=req.venue, transaction_type=req.side, quantity=size,
-                  product="MIS", order_type="LIMIT", validity="DAY", price=req.price)
-    if action=="PROTECT" or tightening:
-        trigger = units(req.trigger,100)
-        check(trigger%tick==0 and (price>=trigger>ref if buy else price<=trigger<ref),
-              "Check stop trigger and execution limit")
-        if tightening:
-            check((trigger<item["trigger"] if buy else trigger>item["trigger"]),
-                  "Protective stop must tighten toward the market",409)
-        fields.update(order_type="SL",trigger_price=req.trigger)
-    else:
-        check(abs(price-ref)*200 <= ref, "Limit more than 0.5% from current quote")
-    if not reducing:
-        check((q["ask"]-q["bid"])*400 <= ref,"Spread above desk limit")
-        allow_entry(book,max(price,ref)*size)
-    if action=="MODIFY":
-        fields = {k:v for k,v in fields.items() if k in ("price","trigger_price","order_type")}
-    suffix = (" STOP " + req.trigger if "trigger_price" in fields else "") + (" " + req.order if req.order else "")
-    return dict(command=req.model_dump(),price=price,method="PUT" if action=="MODIFY" else "POST",
-                fields=fields,position=pos,reference=item,reducing=reducing,
-                phrase=f"REAL {action} {req.venue} {req.side} {size} {req.symbol} {req.price}" + suffix)
-
-
-def stage(binding, packet):
-    key = uuid4().hex
-    stamp = p.now()
-    with db.transaction() as conn:
-        conn.execute("INSERT INTO desk_command VALUES(?,?,?,?,'PREVIEW',NULL)",
-                     (key,binding,stamp,canonical(packet)))
-    return dict(packet,id=key,expires=stamp+30000)
-
-
 async def prepare(req):
-    async with p.client(req.venue) as client:
-        book = await account(client)
-        packet = await plan(client,req,book)
-        return await asyncio.to_thread(stage,book["binding"],packet)
-
-
-def claim(row):
-    with db.transaction() as conn:
-        conn.execute("BEGIN IMMEDIATE")
-        action = json.loads(row["payload"])["command"]["action"]
-        if action in ("ENTRY","MODIFY") and not json.loads(row["payload"]).get("reducing"):
-            check(not conn.execute("SELECT 1 FROM desk_policy WHERE key='broker_stop'").fetchone(),
-                  "Desk locked",409)
-        check(not conn.execute("""SELECT 1 FROM desk_command WHERE binding=? AND id!=? AND
-              (status IN ('SENDING','UNKNOWN','ACCEPTED') OR (status!='PREVIEW' AND created>=?))""",
-              (row["binding"],row["id"],row["created"])).fetchone(),
-              "Refresh broker status and prepare again. Unresolved requests block dispatch.",409)
-        conn.execute("UPDATE desk_command SET status='SUPERSEDED' WHERE binding=? AND id!=? AND status='PREVIEW'",
-                     (row["binding"],row["id"]))
-        check(0<=p.now()-row["created"]<30000 and
-              conn.execute("UPDATE desk_command SET status='SENDING' WHERE id=? AND status='PREVIEW'",
-                           (row["id"],)).rowcount==1,"Preview expired or consumed",409)
-
-
-def finish(key,status,proof):
-    with db.transaction() as conn:
-        conn.execute("UPDATE desk_command SET status=?,proof=? WHERE id=? AND status='SENDING'",
-                     (status,canonical(proof),key))
-    return dict(id=key,status=status,proof=proof)
+    raise HTTPException(403,"Kite is read-only. Use the paper portfolio.")
 
 
 async def send(permit):
-    row = await asyncio.to_thread(db.one,"SELECT * FROM desk_command WHERE id=?",(permit.id,))
-    check(row and row["status"]=="PREVIEW","Unavailable preview",409)
-    packet = json.loads(row["payload"])
-    check(permit.phrase==packet["phrase"],"Confirmation mismatch",409)
-    req = Action.model_validate(packet["command"])
-    async with p.client(req.venue) as client:
-        book = await account(client)
-        check(book["binding"]==row["binding"] and await plan(client,req,book)==packet,
-              "Order, position or user changed. Preview again.",409)
-        await asyncio.to_thread(claim,row)
-        path = "/orders/regular" + ("/"+req.order if req.order else "")
-        fields = packet["fields"]
-        if packet["method"]=="POST":
-            fields["tag"] = permit.id[:20]
-        try:
-            response = await client.request(packet["method"],path,data=fields or None)
-            result = response.json()
-            if response.is_success and result["status"]=="success" and result["data"]["order_id"]:
-                status,proof="ACCEPTED",{"id":result["data"]["order_id"]}
-            elif response.status_code in (400,403,422) and result.get("status")=="error":
-                status,proof="REJECTED",{"code":response.status_code}
-            else:
-                status,proof="UNKNOWN",{}
-        except (httpx.HTTPError,KeyError,ValueError,TypeError):
-            status,proof="UNKNOWN",{}
-        return await asyncio.to_thread(finish,permit.id,status,proof)
+    raise HTTPException(403,"Real-money dispatch is disabled in this build.")
 
 
 async def unlock(phrase):

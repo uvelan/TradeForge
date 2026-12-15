@@ -38,12 +38,13 @@ def prior(conn, plan, cutoff):
     candidates = conn.execute(
         """
         WITH recent AS MATERIALIZED (
-          SELECT trade_id,recorded_at,result_r FROM trade_outcomes
-          WHERE recorded_at < ? ORDER BY recorded_at DESC,trade_id DESC LIMIT 500)
+          SELECT trade_id,recorded_at,result_r FROM trade_outcomes t
+          WHERE recorded_at < ? AND NOT EXISTS (
+            SELECT 1 FROM plan_paper_events e WHERE e.trade_id=t.trade_id)
+          ORDER BY recorded_at DESC,trade_id DESC LIMIT 500)
         SELECT o.*,p.version,p.payload FROM recent o JOIN plan_versions p ON
           p.trade_id=o.trade_id AND p.version=(SELECT MAX(version) FROM plan_versions WHERE trade_id=o.trade_id)
-        WHERE p.created_at<=o.recorded_at AND NOT EXISTS(
-           SELECT 1 FROM plan_paper_events e WHERE e.trade_id=o.trade_id)
+        WHERE p.created_at<=o.recorded_at
         ORDER BY o.recorded_at DESC,o.trade_id DESC""",
         (cutoff,),
     )

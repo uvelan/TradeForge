@@ -1,4 +1,4 @@
-"""Manual handoff to Kite or a bounded OANDA practice request. No automated routing."""
+"""OANDA practice only. Old cash receipts remain readable for reconciliation."""
 
 import asyncio
 import json
@@ -11,7 +11,7 @@ from fastapi import HTTPException
 from pydantic import Field
 
 from .. import db
-from . import providers as feed, broker, calendar
+from . import providers as feed
 from .contracts import Input, Instrument, MarketSide, Selection, canonical, check, units
 
 
@@ -34,28 +34,17 @@ def number(key):
 
 
 def enabled(venue):
-    if not feed.configured(venue):
+    if venue != "FX" or not feed.configured(venue):
         return False
-    if venue != "FX":
-        return bool(feed.env("KITE_HANDOFF") == "REVIEW_ONLY" and number("KITE_MAX_INR")
-                    and broker.limit("GROSS_INR") and broker.limit("DAILY_LOSS_INR")
-                    and feed.env("KITE_USER_ID") and not broker.enabled())
     return (feed.env("OANDA_PRACTICE_ORDERS") == "MANUAL" and
             number("OANDA_MAX_UNITS") > 0 and number("OANDA_MAX_RISK_USD") > 0)
 
 
 def guard(req):
     check(enabled(req.venue), "Order preparation disabled in server settings", 403)
-    if req.venue != "FX":
-        check(req.stop is None and req.target is None, "Kite limit handoff has no attached protection")
-        check(units(req.price, 100) * req.quantity <= 100 * number("KITE_MAX_INR"),
-              "Ticket exceeds the configured INR limit")
-        calendar.window(req.venue)
-        check(not broker.locked(), "Broker desk locked",409)
-    else:
-        check(req.symbol in ("EURUSD", "GBPUSD"), "Practice orders support EURUSD and GBPUSD")
-        check(req.quantity <= number("OANDA_MAX_UNITS"), "Practice quantity exceeds server limit")
-        check(req.stop and req.target, "Practice orders require a stop and target")
+    check(req.symbol in ("EURUSD", "GBPUSD"), "Practice orders support EURUSD and GBPUSD")
+    check(req.quantity <= number("OANDA_MAX_UNITS"), "Practice quantity exceeds server limit")
+    check(req.stop and req.target, "Practice orders require a stop and target")
 
 
 def money(price, scale):
@@ -65,16 +54,11 @@ def money(price, scale):
 async def validate(req, client):
     guard(req)
     tick = 1
-    if req.venue != "FX":
-        book = await broker.account(client)
-        broker.allow_entry(book, units(req.price,100)*req.quantity)
-        _, tick = (await feed.instruments(client, [req.symbol], req.venue))[req.symbol]
-    else:
-        account = (await feed.get(client, feed.account_path() + "/summary"))["account"]
-        check(account["currency"] == "USD" and not account.get("mt4AccountID"),
-              "Require a non-MT4 USD practice account")
-        check(int(account["openTradeCount"]) == 0 and int(account["pendingOrderCount"]) == 0,
-              "Practice account must be flat with no pending orders", 409)
+    account = (await feed.get(client, feed.account_path() + "/summary"))["account"]
+    check(account["currency"] == "USD" and not account.get("mt4AccountID"),
+          "Require a non-MT4 USD practice account")
+    check(int(account["openTradeCount"]) == 0 and int(account["pendingOrderCount"]) == 0,
+          "Practice account must be flat with no pending orders", 409)
     selection = Selection(venue=req.venue, symbols=[req.symbol])
     q, = await feed.snapshot(client, selection)
     check(q["quality"] == "OBSERVED" and 0 <= feed.now() - q["observed"] <= 5000,
@@ -105,9 +89,10 @@ def save_ticket(key, req, q, phrase):
 
 
 async def preview(req):
+    guard(req)
     async with feed.client(req.venue) as client:
         quote = await validate(req, client)
-    label = "DEMO" if req.venue == "FX" else "REAL KITE " + req.venue
+    label = "DEMO"
     phrase = f"{label} {req.side} {req.quantity} {req.symbol} {req.price}"
     return await asyncio.to_thread(save_ticket, uuid4().hex, req, quote, phrase)
 
@@ -127,9 +112,6 @@ def reserve(key, req, q, checked_after):
               and row["created"] <= stamp < row["expires"] and 0 <= stamp - q["observed"] <= 5000,
               "Ticket expired or quote changed. Prepare again.", 409)
         guard(req)
-        if req.venue != "FX":
-            check(not conn.execute("SELECT 1 FROM desk_policy WHERE key='broker_stop'").fetchone(),
-                  "Broker desk locked",409)
         check(not conn.execute("SELECT 1 FROM market_ticket_event WHERE ticket=?", (key,)).fetchone(),
               "Ticket already used. Check the broker before another request.", 409)
         if req.venue == "FX":
@@ -158,12 +140,6 @@ def record(key, phase, evidence):
     return dict(id=key, status=phase, evidence=evidence)
 
 
-def basket(key, req):
-    return dict(exchange=req.venue, tradingsymbol=req.symbol, transaction_type=req.side,
-                product="MIS", order_type="LIMIT", price=units(req.price, 100) / 100,
-                quantity=req.quantity, validity="DAY", variety="regular", tag=key[:20], readonly=True)
-
-
 def practice_order(key, req):
     return {"order": dict(type="MARKET", instrument=feed.pair(req.symbol),
                           units=str(req.quantity if req.side == "BUY" else -req.quantity),
@@ -179,13 +155,11 @@ async def confirm(command):
     check(feed.now() < row["expires"] and command.phrase == payload["phrase"],
           "Confirmation mismatch or expired preview", 409)
     req = Ticket.model_validate(payload["request"])
+    guard(req)
     checked_after = await asyncio.to_thread(db.one, "SELECT coalesce(max(rowid),0) AS n FROM market_ticket_event")
     async with feed.client(req.venue) as client:
         quote = await validate(req, client)
         await asyncio.to_thread(reserve, key, req, quote, checked_after["n"])
-        if req.venue != "FX":
-            result = await asyncio.to_thread(record, key, "PREPARED", {"tag": key[:20]})
-            return dict(result, api_key=feed.env("KITE_API_KEY"), basket=[basket(key, req)])
         # Exactly one dispatch attempt. A network ambiguity blocks further demo dispatches.
         try:
             response = await client.post(feed.account_path() + "/orders", json=practice_order(key, req))

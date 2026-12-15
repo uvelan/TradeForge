@@ -440,3 +440,49 @@ def test_forward_tightening_skips_pre_request_ticks(tape, client):
     assert store.step(key)
     assert client.get(path).json()["state"]["closed"] == 1
     assert post(client, path + "/audit", {})["cash"] == 998500
+
+
+def test_study_excludes_quotes_rejected_by_worker_clock(tape, client):
+    from test_forward import ROOT, ORDER, control, store, rec
+
+    tape.start()
+    key = post(client,ROOT,tape.config())["id"]
+    post(client, f"{ROOT}/{key}/commands",control("ORDER",order=ORDER))
+    tape.add()
+    assert store.step(key)
+    # In-order stop crossing, committed on time but consumed over 30 seconds late.
+    tape.add(109800)
+    tape.now += 16000
+    assert store.step(key)
+    assert client.get(f"{ROOT}/{key}").json()["state"]["halt"] == "STALE_FEED"
+    for _ in range(4):
+        tape.add(110030)
+        store.step(key)
+        if client.get(f"{ROOT}/{key}").json()["state"]["status"] == "HALTED":
+            break
+    rec.finish(tape.key,"STOPPED")
+    result = review(client,key)
+    trade, = result["trades"]
+    study = post(client,STUDIES,dict(run=key,seq=trade["seq"],chain=result["sessions"][0]["receipt"]["chain"]))
+    assert study["report"]["delta"] == 0
+    assert study["report"]["fills"][0]["sequence"] == trade["fills"][-1]["quote"]["sequence"]
+
+
+def test_paper_outcomes_do_not_consume_manual_slots(plan):
+    import json
+    import sqlite3
+    from contextlib import closing
+    from types import SimpleNamespace
+    from research_backend.app.plan_assessment import prior
+
+    with closing(sqlite3.connect(":memory:")) as conn:
+        conn.row_factory = sqlite3.Row
+        conn.executescript("""CREATE TABLE trade_outcomes(trade_id,recorded_at,result_r);
+            CREATE TABLE plan_versions(trade_id,version,payload,created_at);
+            CREATE TABLE plan_paper_events(trade_id);""")
+        for i in range(503):
+            conn.execute("INSERT INTO trade_outcomes VALUES(?,?,?)",(i,i,"1"))
+            conn.execute("INSERT INTO plan_versions VALUES(?,?,?,?)",(i,1,json.dumps(plan),0))
+            if i>=3:
+                conn.execute("INSERT INTO plan_paper_events VALUES(?)",(i,))
+        assert len(prior(conn,SimpleNamespace(**plan),504)) == 3

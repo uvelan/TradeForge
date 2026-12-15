@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query, Request, Response
 from fastapi.responses import PlainTextResponse, StreamingResponse
 
-from . import capture, history, providers, studies, tickets, desk
+from . import capture, history, providers, studies, tickets, desk, safety
 from .contracts import Selection, Session, Venue, check, valid_symbol
 
 Key = Annotated[str, Path(pattern="^[a-f0-9]{32}$")]
@@ -33,6 +33,7 @@ async def local(request: Request, response: Response):
 
 router = APIRouter(prefix="/api/markets", dependencies=[Depends(local)])
 router.include_router(desk.router)
+router.include_router(safety.router)
 
 
 @router.get("/capabilities")

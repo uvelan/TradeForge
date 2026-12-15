@@ -422,7 +422,7 @@ def audit(key):
         return reconcile(conn, row, spec, actual)
 
 
-def reconcile(conn, row, spec, actual, on_event=None):
+def reconcile(conn, row, spec, actual, on_event=None, on_executable=None):
     """Replay a single read snapshot. Consumers only receive matched events."""
     key = row["id"]
     cfg = spec["config"]
@@ -450,7 +450,7 @@ def reconcile(conn, row, spec, actual, on_event=None):
             if action["kind"] == "WINDOW"
             else []
         )
-        events = transition(key, spec, state, action, data)
+        events = transition(key, spec, state, action, data, on_executable)
         digest, tape, chain = checksum(
             chain, count, action, tape_digest(data), state, events
         )
