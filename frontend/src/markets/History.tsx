@@ -15,7 +15,7 @@ function ReplayRule({day,index,pause}:{day:Day;index:number;pause:()=>void}) {
   const {run,busy,error}=useAction();
   return <details><summary>Replay saved cash rules here</summary>
     <p>Historical close only. Receipt timing and fills are unverified.</p>
-    <label>Saved rule<select value={version} onChange={e=>{select(e.target.value);setSignal(undefined);}}>
+    <label>Saved rule<select aria-label="Saved rule" value={version} onChange={e=>{select(e.target.value);setSignal(undefined);}}>
       <option value="">Choose a version</option>{rules?.data?.map(x=><option key={x.id} value={x.id}>{x.name} · v{x.revision}</option>)}
     </select></label>
     <label>SMT peer session digests, separated by commas<input value={peers} onChange={e=>{setPeers(e.target.value);setSignal(undefined);}}/></label>
