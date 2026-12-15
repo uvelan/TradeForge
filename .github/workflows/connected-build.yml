@@ -2,7 +2,7 @@ name: Connected markets build
 
 on:
   push:
-    branches: [codex/connected-markets-india]
+    branches: [codex/connected-markets-india, codex/india-paper-integrity]
 
 permissions:
   contents: read
