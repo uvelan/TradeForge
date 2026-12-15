@@ -7,7 +7,9 @@ from fastapi import APIRouter, HTTPException
 from pydantic import Field
 
 from .. import db
-from . import broker, providers
+from . import broker, providers, calendar, portfolio as pf
+from datetime import datetime
+from .contracts import IST
 from .contracts import Input, canonical, check
 
 router = APIRouter()
@@ -110,29 +112,128 @@ async def estimate(req: Replacement):
     return dict(current=book["gross"], projected=gross, blocked=reason, routing=False)
 
 
+def audit(conn, account, action, evidence):
+    conn.execute("INSERT INTO paper_audit(created,account,action,evidence) VALUES(?,?,?,?)",
+                 (providers.now(),account,action,canonical(evidence)))
+
+
+def exposure(row):
+    """Require both the position snapshot and the independent fill ledger to agree."""
+    state = json.loads(row["state"])
+    book = state["book"]
+    positions = book["positions"]
+    if not isinstance(positions,dict) or not isinstance(book["fills"],list):
+        raise ValueError("incomplete paper book")
+    net = defaultdict(int)
+    for fill in book["fills"]:
+        if fill["side"] not in (-1,1) or type(fill["quantity"]) is not int or fill["quantity"]<=0:
+            raise ValueError("invalid fill")
+        net[fill["symbol"]] += fill["side"]*fill["quantity"]
+    if {s:n for s,n in net.items() if n} != {s:p["side"]*p["quantity"] for s,p in positions.items()}:
+        raise ValueError("unreconciled ledger")
+    if not isinstance(state["lanes"],dict) or any(not isinstance(l,dict) for l in state["lanes"].values()):
+        raise ValueError("invalid instructions")
+    if state.get("venue") not in ("NSE","BSE") or row["updated"]<row["created"]:
+        raise ValueError("incomplete or stale state")
+    return state
+
+
+def blockers(conn):
+    result = {}
+    for row in conn.execute("SELECT * FROM desk_forward"):
+        try:
+            state = exposure(row)
+            if state["book"]["positions"]:
+                result[row["id"]] = "Open paper exposure or pending exit"
+            elif any(l.get("pending") for l in state["lanes"].values()):
+                result[row["id"]] = "Pending entry"
+            elif row["status"] not in ("COMPLETE","HALTED","RECONCILED"):
+                result[row["id"]] = "Awaiting reconciliation: " + row["status"]
+        except (KeyError,TypeError,ValueError,AttributeError):
+            result[row["id"]] = "Invalid state or ledger mismatch. Restore verified evidence."
+    return result
+
+
+@router.get("/paper/lock")
+def lock_status():
+    with db.transaction() as conn:
+        conn.execute("BEGIN")
+        locked = bool(conn.execute("SELECT 1 FROM desk_policy WHERE key='paper_stop'").fetchone())
+        return dict(locked=locked, blockers=blockers(conn) if locked else {})
+
+
 @router.post("/paper/emergency")
 def emergency():
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
         now = providers.now()
-        accounts = conn.execute("SELECT * FROM desk_forward WHERE status IN ('RUNNING','EXITING')").fetchall()
-        for row in accounts:
-            state = json.loads(row["state"])
-            for lane in state["lanes"].values():
-                lane.pop("pending",None)
-            state["book"]["halted"] = True
-            state.setdefault("halt_after",now)
-            conn.execute("UPDATE desk_forward SET state=?,status='EXITING',updated=? WHERE id=?",
-                         (canonical(state),now,row["id"]))
         conn.execute("INSERT OR REPLACE INTO desk_policy VALUES('paper_stop',?)",(canonical(now),))
+        accounts = conn.execute("SELECT * FROM desk_forward").fetchall()
+        for row in accounts:
+            try:
+                state = json.loads(row["state"])
+                for lane in state["lanes"].values():
+                    lane.pop("pending",None)
+                state["book"]["halted"] = True
+                state.setdefault("halt_after",now)
+                status = "EXITING" if row["status"] in ("RUNNING","EXITING") else row["status"]
+                if status == "EXITING" or state["lanes"] != json.loads(row["state"])["lanes"]:
+                    audit(conn,row["id"],"HALT",dict(row))
+                    conn.execute("UPDATE desk_forward SET state=?,status=?,updated=? WHERE id=?",
+                                 (canonical(state),status,now,row["id"]))
+            except (KeyError,TypeError,ValueError,AttributeError):
+                audit(conn,row["id"],"DAMAGED",dict(row))
+        audit(conn,"*","LOCK",dict(accounts=len(accounts)))
         return {"accounts":len(accounts),"locked":True,"routing":False}
+
+
+class Resolution(Input):
+    account: str
+    reason: str = Field(min_length=8,max_length=400)
+    session: str | None = None
+
+
+@router.post("/paper/resolve")
+def resolve(req: Resolution):
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        check(conn.execute("SELECT 1 FROM desk_policy WHERE key='paper_stop'").fetchone(),"Halt first",409)
+        row=conn.execute("SELECT * FROM desk_forward WHERE id=?",(req.account,)).fetchone()
+        check(row and row["status"] not in ("RUNNING","EXITING"),"Wait for worker settlement",409)
+        try:
+            state=exposure(row)
+        except (ValueError,KeyError,TypeError,AttributeError):
+            raise HTTPException(409,"Ledger mismatch. Restore verified evidence.") from None
+        check(not any(l.get("pending") for l in state["lanes"].values()),"Pending risk",409)
+        now=providers.now()
+        cursor=row["cursor"]
+        positions=state["book"]["positions"]
+        status="RECONCILED"
+        if positions:
+            session=conn.execute("SELECT * FROM market_capture WHERE id=?",(req.session,)).fetchone()
+            check(session and session["state"]=="RUNNING" and session["venue"]==state["venue"]
+                  and 0<=now-session["heartbeat"]<=45000 and now<session["deadline"]
+                  and set(positions)<=set(json.loads(session["symbols"])),
+                  "Choose a fresh same-venue recording covering all open symbols",409)
+            start,end=calendar.bounds(state["venue"],datetime.fromtimestamp(now/1000,IST).date())
+            check(start.timestamp()*1000<=now<end.timestamp()*1000,"Outside market hours",409)
+            pf.tariff(pf.Rules.model_validate_json(row["config"]),state["venue"],now)
+            cursor=session["observations"]
+            state.update(exit_session=req.session,halt_after=now,start=now,end=int(end.timestamp()*1000),lanes={})
+            state["book"]["halted"]=True
+            status="EXITING"
+        audit(conn,row["id"],status,dict(prior=dict(row),request=req.model_dump()))
+        conn.execute("UPDATE desk_forward SET state=?,cursor=?,status=?,updated=? WHERE id=?",
+                     (canonical(state),cursor,status,now,row["id"]))
+        return {"status":status,"routing":False}
 
 
 @router.post("/paper/reset")
 def reset():
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
-        check(not conn.execute("SELECT 1 FROM desk_forward WHERE status IN ('RUNNING','EXITING')").fetchone(),
-              "Wait for pending paper exits",409)
+        reasons=blockers(conn)
+        check(not reasons, "Paper lock retained. " + ", ".join(k+" "+v for k,v in reasons.items()),409)
+        audit(conn,"*","RESET",{})
         conn.execute("DELETE FROM desk_policy WHERE key='paper_stop'")
         return {"locked":False}

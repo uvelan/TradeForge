@@ -5,7 +5,33 @@ import { root, useAction } from './model';
 import type { Scope } from './model';
 
 export type Gate={pattern:string;minutes:number;lookback:number;comparison:string};
-export type Extras={structure:Gate[];depth:boolean;tariffs:unknown[]};
+type Branch={op:'AND'|'OR';children:(Gate|Branch)[]};
+const leaf=():Gate=>({pattern:'BREAK',minutes:5,lookback:3,comparison:''});
+const branch=():Branch=>({op:'AND',children:[leaf()]});
+const patterns=['BREAK','BOS','SWEEP','EQUAL','FVG','BLOCK','CRT','CISD','SMT'];
+
+function Conditions({node,change,depth=1}:{node:Branch;change:(v:Branch)=>void;depth?:number}) {
+  const update=(i:number,next:Gate|Branch)=>change({...node,children:node.children.map((v,j)=>i===j?next:v)});
+  return <fieldset><legend>Group {depth}</legend>
+    <select aria-label="Match conditions" value={node.op} onChange={e=>change({...node,op:e.target.value as Branch['op']})}>
+      <option value="AND">All conditions</option><option value="OR">Any condition</option>
+    </select>
+    {node.children.map((child,i)=><div key={i}>
+      {'op' in child?<Conditions depth={depth+1} node={child} change={next=>update(i,next)}/>:<div className="md-inline">
+        <label>Pattern<select value={child.pattern} onChange={e=>update(i,{...child,pattern:e.target.value,comparison:''})}>
+          {patterns.map(p=><option key={p}>{p}</option>)}</select></label>
+        <label>Minutes<select value={child.minutes} onChange={e=>update(i,{...child,minutes:Number(e.target.value)})}>
+          {[1,3,5,10,15,30,60].map(n=><option key={n}>{n}</option>)}</select></label>
+        <label>Lookback<input type="number" min={2} max={30} value={child.lookback} onChange={e=>update(i,{...child,lookback:Number(e.target.value)})}/></label>
+        {child.pattern==='SMT'&&<label>Peer<input value={child.comparison} onChange={e=>update(i,{...child,comparison:e.target.value.toUpperCase()})}/></label>}
+      </div>}
+      <button disabled={node.children.length===1} onClick={()=>change({...node,children:node.children.filter((_,j)=>i!==j)})}>Remove item</button>
+    </div>)}
+    <button disabled={node.children.length>=8} onClick={()=>change({...node,children:[...node.children,leaf()]})}>Add rule</button>
+    <button disabled={depth>=4||node.children.length>=8} onClick={()=>change({...node,children:[...node.children,branch()]})}>Add subgroup</button>
+  </fieldset>;
+}
+export type Extras={expression?:Branch|null;invalidation?:Branch|null;latency_ms?:number;queue_ahead?:number;structure:Gate[];depth:boolean;tariffs:unknown[]};
 export const extras:Extras={structure:[],depth:false,tariffs:[]};
 
 type Saved<T>={id:string;name:string;revision:number;rules:T & {filters:unknown[]}};
@@ -44,10 +70,20 @@ export function CashLab<T extends Extras>({venue,params,set,configuration,restor
           select(item);edit(item.name);bump(v=>v+1);
         })}>Save cash version</button>
       </div>
-      <p>Every condition must match the most recent completed interval. The main signal still requires volume confirmation. SMT uses a second historical instrument at the same time.</p>
+      <p>Every condition must match the most recent completed interval. The main signal still requires volume confirmation. Forward SMT needs the peer in the same recording and matching closed minutes.</p>
+      {(['expression','invalidation'] as const).map(key=><details key={key}><summary>{key==='expression'?'Entry conditions':'Reject signal when'}</summary>
+        {params[key]&&<Conditions node={params[key]} change={node=>set({...params,[key]:node})}/>}
+        <button onClick={()=>set({...params,[key]:params[key]?null:branch()})}>{params[key]?'Clear group':'Create group'}</button>
+      </details>)}
+      <div className="md-inline">
+        <label>Forward entry latency · ms<input type="number" min={0} max={60000} value={params.latency_ms??0}
+          onChange={e=>set({...params,latency_ms:Number(e.target.value)})}/></label>
+        {params.depth&&<label>Units ahead at best price<input type="number" min={0} max={1000000} value={params.queue_ahead??0}
+          onChange={e=>set({...params,queue_ahead:Number(e.target.value)})}/></label>}
+      </div>
       {gates.map((g,i)=><div className="md-inline" key={i}>
         <label>Condition<select value={g.pattern} onChange={e=>apply(i,{pattern:e.target.value,comparison:''})}>
-          {['BREAK','SWEEP','FVG','BLOCK','CRT','SMT'].map(s=><option key={s}>{s}</option>)}</select></label>
+          {patterns.map(s=><option key={s}>{s}</option>)}</select></label>
         <label>Minutes<select value={g.minutes} onChange={e=>apply(i,{minutes:Number(e.target.value)})}>
           {[1,3,5,10,15,30,60].map(n=><option key={n}>{n}</option>)}</select></label>
         <label>Lookback<input type="number" min={2} max={30} value={g.lookback} onChange={e=>apply(i,{lookback:Number(e.target.value)})}/></label>
@@ -57,7 +93,7 @@ export function CashLab<T extends Extras>({venue,params,set,configuration,restor
       <button type="button" disabled={gates.length>=8} onClick={()=>set({...params,structure:[...gates,
         {pattern:'BREAK',minutes:5,lookback:3,comparison:''}]})}>Add structure condition</button>
       <label className="mx-check"><input type="checkbox" checked={!!params.depth}
-        onChange={e=>set({...params,depth:e.target.checked})}/>Limit forward fills to displayed size · historical candles disabled</label>
+        onChange={e=>set({...params,depth:e.target.checked,queue_ahead:0})}/>Limit forward fills to displayed size · historical candles disabled</label>
       <label>Dated tariff schedule · {params.tariffs?.length??0} entries<input type="file" accept=".json" onChange={e=>{
         const f=e.target.files?.[0];if(f)void run(async()=>{
           if(f.size>100000)throw Error('Select a schedule under 100 KB');

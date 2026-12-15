@@ -29,6 +29,10 @@ def saved(key):
     check(row, "Report unavailable", 404)
     result = json.loads(row["payload"])
     check(digest([row["kind"], result]) == key, "Report digest mismatch", 409)
+    ids=result.get("request",{}).get("ids",[])
+    if ids and db.one("""SELECT 1 FROM cash_revision WHERE blocked=1 AND id IN
+                         (SELECT value FROM json_each(?)) LIMIT 1""",(canonical(ids),)):
+        result=dict(result,warning="Quarantined source. Historical inspection only.",quarantined=True)
     return dict(result, id=key)
 
 
@@ -61,9 +65,9 @@ async def backfill(spec):
                     old = await asyncio.to_thread(db.one, """SELECT id FROM market_hours
                         WHERE venue=? AND symbol=? AND day=? AND provider=?
                         ORDER BY rowid DESC LIMIT 1""", (spec.venue, symbol, item.day, p.lane(spec.venue)))
-                    previous = await asyncio.to_thread(history.read, old["id"]) if old else None
+                    previous = await asyncio.to_thread(history.read, old["id"], inspection=True) if old else None
                     if previous and previous["through"] == through and not previous["missing"]:
-                        state.update(status="CACHED", id=old["id"])
+                        state.update(status="CONFLICT" if previous.get("quarantined") else "CACHED", id=old["id"])
                         continue
                     await asyncio.sleep(.51 if tokens else .15)
                     rows = await p.fetch_history(connection, item, tokens.get(symbol))
@@ -74,7 +78,7 @@ async def backfill(spec):
                         bars = sorted((known | {b[0]: b for b in bars}).values())
                     data = await asyncio.to_thread(history.publish, item, p.lane(spec.venue),
                         "TRADE" if tokens else "MID", "M1", bars, cutoff)
-                    state.update(status="PARTIAL" if data["missing"] else "READY", id=data["id"], missing=data["missing"])
+                    state.update(status="CONFLICT" if data.get("quarantined") else "PARTIAL" if data["missing"] or data["through"]!=data["end"] else "READY", id=data["id"], missing=data["missing"])
                 except HTTPException as exc:
                     state.update(status="UNAVAILABLE", reason=str(exc.detail))
     return result
@@ -130,6 +134,10 @@ def live(key, symbol):
     anchor = bars[0][0] if bars else row["started"]
     start = (anchor//86400000*86400000 if inst.venue=="FX"
              else (anchor+19800000)//86400000*86400000+13500000)
+    if inst.venue!="FX":
+        from .calendar import bounds
+        from datetime import datetime
+        start=int(bounds(inst.venue,datetime.fromtimestamp(anchor/1000,inst.zone).date())[0].timestamp()*1000)
     return dict(id=key, symbol=symbol, venue=inst.venue, scale=inst.scale, currency=inst.currency,start=start,
                 bars=bars[-180:], missing=None, provider=row["provider"], basis="LIVE",
                 current=row["state"], partial=True, flagged=bool(state.get("gap")),

@@ -72,7 +72,22 @@ def sessions(venue:Venue):
         json_extract(payload,'$.through') AS through,
         coalesce(json_extract(payload,'$.end'),json_extract(payload,'$.start')+
             CASE WHEN venue='FX' THEN 86400000 ELSE 22500000 END) AS session_end,
+        EXISTS(SELECT 1 FROM cash_revision r WHERE r.id=market_hours.id AND blocked=1) AS disputed,
         created FROM market_hours WHERE venue=? ORDER BY day DESC,rowid DESC LIMIT 3000""",(venue,))
+
+
+class SelectionReview(Input):
+    selected: str = Field(pattern="^[a-f0-9]{64}$")
+    reviewer: str = Field(min_length=2,max_length=80)
+    rationale: str = Field(min_length=12,max_length=500)
+
+
+@router.post("/sessions/resolve")
+def resolve_revision(req: SelectionReview):
+    from . import disputes
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        return disputes.select(conn,req.selected,req.reviewer,req.rationale,providers.now())
 
 
 @router.post("/portfolio")

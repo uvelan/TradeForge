@@ -9,7 +9,13 @@ import { Chart } from './Chart';
 import { Assistant } from './Intelligence';
 
 export function Session({ day }: { day: Day }) {
-  const [index, seek] = useState(0);
+  const storage='tf.replay.'+day.id;
+  const [index, seek] = useState(()=>{
+    const saved=Number(localStorage.getItem(storage));
+    return Number.isInteger(saved)&&saved>=0&&saved<day.bars.length?saved:0;
+  });
+  const [split,link]=useState(false);
+  useEffect(()=>{localStorage.setItem(storage,String(index));},[storage,index]);
   const [playing, play] = useState(false);
   const [adjusted, replace] = useState<Day>();
   const {run, busy, error} = useAction();
@@ -65,7 +71,11 @@ export function Session({ day }: { day: Day }) {
     })}>{adjusted?'Return to raw prices':'View split-adjusted prices'}</button>}
     {error&&<p role="alert">{error}</p>}
     {adjusted&&<p>Adjusted through today using supplied share ratios. This view can contain future events.</p>}
+    <button aria-pressed={split} onClick={()=>link(!split)}>Linked timeframes</button>
+    <div style={{display:'grid',gridTemplateColumns:split?'repeat(auto-fit,minmax(min(100%,32rem),1fr))':'minmax(0,1fr)',gap:12}}>
     <Chart key={adjusted?'adjusted':'raw'} day={adjusted?{...adjusted,id:day.id+'.adjusted'}:day} index={index} />
+    {split&&<Chart key={'linked'+day.id} pane="linked" day={adjusted?{...adjusted,id:day.id+'.adjusted'}:day} index={index}/>}
+    </div>
     <input className="md-seek" aria-label="Replay M1 bars" type="range" min={0} max={last} value={index}
       onChange={(e) => jump(Number(e.target.value))} />
     <div className="md-inline">

@@ -178,14 +178,14 @@ def store_days(req,rows,start,end):
             for old in db.rows("""SELECT id FROM market_hours WHERE venue=? AND symbol=?
                     AND day=? AND provider='UPSTOX' ORDER BY rowid DESC LIMIT 1""",
                     (req.venue,req.symbol,spec.day)):
-                original=history.read(old["id"])
+                original=history.read(old["id"],inspection=True)
                 check(original["source"]==req.key,"ISIN changed",409)
                 saved={b[0]:b for b in original["bars"]}
                 check(all(saved.get(b[0],b)==b for b in bars),"Conflicting source revision",409)
                 bars=sorted((saved|{b[0]:b for b in bars}).values())
             session=history.publish(spec,"UPSTOX","TRADE",req.key,bars,cutoff)
             row.update(id=session["id"],missing=session["missing"],
-                       status="READY" if not session["missing"] and session["through"]==session["end"] else "PARTIAL")
+                       status="CONFLICT" if session.get("quarantined") else "READY" if not session["missing"] and session["through"]==session["end"] else "PARTIAL")
         except HTTPException as exc:
             row.update(status="REJECTED",reason=exc.detail)
     return output
@@ -233,8 +233,8 @@ class Compare(Input):
 
 @router.post("/archive/compare")
 def compare(req: Compare):
-    a,b=map(history.read,(req.left,req.right))
-    check(a["provider"]!=b["provider"] and all(a[k]==b[k] for k in ("venue","symbol","day","basis","scale","start","through")),
+    a,b=(history.read(k,inspection=True) for k in (req.left,req.right))
+    check(a["provider"]!=b["provider"] and all(a[k]==b[k] for k in ("venue","symbol","day","basis","scale","start")),
           "Choose different providers and identical session, price basis and coverage")
     left,right=({r[0]:r[1:] for r in day["bars"]} for day in (a,b))
     overlap=sorted(left.keys()&right.keys())
@@ -243,7 +243,7 @@ def compare(req: Compare):
     mismatches=[r for r in errors if r[1]>req.tolerance]
     return tape.report("CROSS_CHECK",dict(request=req.model_dump(),overlap=len(overlap),
         left_only=len(left)-len(overlap),right_only=len(right)-len(overlap),
-        missing_either=(a["through"]-a["start"])//60000-len(overlap),
+        missing_either=(max(a["through"],b["through"])-a["start"])//60000-len(overlap),
         max_price_difference=max(d for _,d in errors),mismatches=len(mismatches),examples=mismatches[:20],
         volume_differences=sum(left[t][4]!=right[t][4] for t in overlap)))
 

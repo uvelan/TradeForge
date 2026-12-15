@@ -131,7 +131,7 @@ def drift(venue:Literal["NSE","BSE"]):
     baselines={}
     for item in db.rows("SELECT id FROM desk_report WHERE kind='PORTFOLIO' ORDER BY rowid DESC LIMIT 100"):
         report=tape.saved(item["id"])
-        if report["venue"]!=venue:
+        if report.get("quarantined") or report["venue"]!=venue:
             continue
         holdout=report["periods"].get("holdout")
         if not holdout or not holdout["summary"]["trades"]:

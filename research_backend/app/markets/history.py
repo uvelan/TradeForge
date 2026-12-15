@@ -10,7 +10,7 @@ from fastapi import HTTPException
 from pydantic import Field
 
 from .. import db
-from . import capture, providers
+from . import capture, providers, disputes
 from .contracts import Session, canonical, check, digest, timestamp, units
 
 
@@ -52,17 +52,23 @@ def publish(spec, provider, basis, source, bars, cutoff):
                    start=start, end=end, through=through, missing=(through - start) // 60000 - len(bars), bars=bars)
     key = digest(payload)
     with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
         conn.execute("""INSERT INTO market_hours VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING""",
                      (key, spec.venue, spec.symbol, spec.day, provider, basis, len(bars),
                       payload["missing"], canonical(payload), db.utc_now()))
-    return read(key)
+        disputes.index(conn,key,payload)
+    return read(key, inspection=True)
 
 
-def read(key):
-    row = db.one("SELECT payload FROM market_hours WHERE id=?", (key,))
+def read(key, *, inspection=False):
+    row = db.one("""SELECT h.payload,coalesce(r.blocked,0) AS blocked FROM market_hours h
+                    LEFT JOIN cash_revision r USING(id) WHERE h.id=?""",(key,))
     check(row, "Unknown session", 404)
     payload = json.loads(row["payload"])
     check(digest(payload) == key, "Session failed digest validation", 409)
+    if row["blocked"]:
+        check(inspection,"Disputed cash history. Review provider evidence first.",409)
+        return dict(payload,id=key,quarantined=True)
     return dict(payload, id=key)
 
 

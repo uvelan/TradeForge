@@ -17,9 +17,9 @@ const defaults = {...extras,capital:100000,risk:50,daily_loss:150,stop:50,reward
 type Summary={trades:number;wins:number;net:number|null;expectancy:number|null;fees:number;drawdown:number;open:number;blocked:number};
 type Fill={at:number;symbol:string;price:number;net:number;quantity:number;side:number;reason:string;fees:Record<string,number>};
 type Period={summary:Summary;fills:Fill[]};
-type Report={selection?:{signal:string;window:number;score:number|null;summary:Summary}[];id:string;venue:string;request:{rules:typeof defaults};periods:Record<string,Period>;
+type Report={warning?:string;selection?:{signal:string;window:number;score:number|null;summary:Summary}[];id:string;venue:string;request:{rules:typeof defaults};periods:Record<string,Period>;
   days:{day:string;net:number;balance:number;halted:boolean;period:string}[]};
-type Account=Period & {id:string;session:string;venue:string;cursor:number;status:string;rules:typeof defaults;ignored:number};
+type Account=Period & {decisions?:Record<string,string>;id:string;session:string;venue:string;cursor:number;status:string;rules:typeof defaults;ignored:number};
 const rupees=(n:number|null)=>n==null?'—':(n/100).toLocaleString('en-IN',{style:'currency',currency:'INR'});
 
 function SummaryCard({value}: {value:Period}) {
@@ -51,8 +51,10 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
     return {...params,filters:parsed};
   }
   const [version,refresh]=useState(0);
-  const sessions=useData<(CatalogItem & {session_end:number})[]>(root+'/sessions?venue='+venue,version);
+  const sessions=useData<(CatalogItem & {session_end:number;disputed:number})[]>(root+'/sessions?venue='+venue,version);
   const accounts=useData<Account[]>(root+'/forward',version,true);
+  const lock=useData<{locked:boolean;blockers:Record<string,string>}>(root+'/paper/lock',version,true);
+  const [reason,explain]=useState(''),[reviewer,identify]=useState('');
   const saved=useData<{id:string;created:number}[]>(root+'/reports?kind=PORTFOLIO',version);
   const [start,from]=useState(''),[end,to]=useState(''),[holdout,cut]=useState('');
   const [selected,choose]=useState<string[]>([]);
@@ -60,7 +62,7 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
   const [status,note]=useState('');
   const {run,busy,error}=useAction();
   const rows=(sessions?.data??[]).filter(s=>symbols.includes(s.symbol)&&(!start||s.day>=start)&&(!end||s.day<=end));
-  const valid=rows.filter(s=>!s.missing&&s.basis==='TRADE'&&s.through===s.session_end);
+  const valid=rows.filter(s=>!s.disputed&&!s.missing&&s.basis==='TRADE'&&s.through===s.session_end);
   const eligible=new Set(valid.map(s=>s.id));
   const ids=valid.filter(s=>selected.includes(s.id)).map(s=>s.id);
   const active=capture?.venue===venue && capture.state==='RUNNING';
@@ -73,8 +75,17 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
         const data=await api.post<{accounts:number}>(root+'/paper/emergency',{});
         note('Paper entries locked. Pending signals cancelled across '+data.accounts+' accounts. Open positions need a later eligible quote.');refresh(n=>n+1);
       })}>Halt all Indian paper accounts</button>
-      <button disabled={busy} onClick={()=>run(async()=>{await api.post(root+'/paper/reset',{});note('New paper accounts allowed.');})}>Reset paper lock</button>
+      <button disabled={busy} onClick={()=>run(async()=>{await api.post(root+'/paper/reset',{});note('New paper accounts allowed.');refresh(n=>n+1);})}>Reset paper lock</button>
     </div>}
+    {lock?.data?.locked&&<article><h4>Paper entries locked</h4>
+      <label>Reconciliation evidence<input value={reason} maxLength={400} onChange={e=>explain(e.target.value)}/></label>
+      {Object.entries(lock.data.blockers).map(([account,text])=><p key={account}>{account} · {text}
+        <button disabled={busy||reason.trim().length<8} onClick={()=>run(async()=>{
+          await api.post(root+'/paper/resolve',{account,reason,session:active?capture?.id:null});
+          refresh(n=>n+1);explain('');
+        })}>Verify flat or continue exits on active recording</button></p>)}
+    </article>}
+    {report?.warning&&<p role="alert">{report.warning}</p>}
     <fieldset disabled={busy}>
       <div className="md-inline">
         <label>First day<input type="date" value={start} onChange={e=>from(e.target.value)}/></label>
@@ -89,6 +100,16 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
         })}>Fill history gaps</button>
       </div>
       {status&&<p className="mx-log">{status}</p>}
+      {rows.some(s=>s.disputed)&&<details><summary>Quarantined history · excluded from research</summary>
+        <p>Compare digests under Data and practice. Selecting one revision keeps all other revisions blocked.</p>
+        <label>Reviewer<input value={reviewer} onChange={e=>identify(e.target.value)}/></label>
+        <label>Source and rationale<input value={reason} onChange={e=>explain(e.target.value)}/></label>
+        {rows.filter(s=>s.disputed).map(s=><p key={s.id} style={{overflowWrap:'anywhere'}}>{s.day} · {s.symbol} · {s.provider} · {s.id}
+          <button disabled={reason.trim().length<12||reviewer.trim().length<2} onClick={()=>run(async()=>{
+            await api.post(root+'/sessions/resolve',{selected:s.id,reviewer,rationale:reason});
+            refresh(n=>n+1);explain('');choose([]);view(undefined);
+          })}>Select this revision</button></p>)}
+      </details>}
       <details open><summary>{ids.length} selected · {rows.length} saved sessions</summary>
         <div className="md-inline">
           <button onClick={()=>{
@@ -99,7 +120,7 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
         <div className="mx-scroll">{rows.map(s=><label className="mx-check" key={s.id}>
           <input type="checkbox" disabled={!eligible.has(s.id)} checked={ids.includes(s.id)}
             onChange={e=>choose(e.target.checked?[...selected,s.id]:selected.filter(k=>k!==s.id))}/>
-          {s.day} · {s.symbol} · {s.provider} · {s.count} bars · {s.missing} missing · {s.id.slice(0,8)}
+          {s.disputed?'Quarantined · ':''}{s.day} · {s.symbol} · {s.provider} · {s.count} bars · {s.missing} missing · {s.id.slice(0,8)}
           {s.through!==s.session_end?' · unfinished day':''}{s.basis!=='TRADE'?' · sample counts only':''}
         </label>)}</div>
       </details>
@@ -155,14 +176,14 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
     </article>}
     {accounts?.data?.filter(a=>a.venue===venue).map(a=>{
       const comparison=report?.periods.holdout??report?.periods.development;
-      const compatible=report?.venue===venue&&Object.entries(report.request.rules).every(([k,v])=>JSON.stringify(a.rules[k as keyof typeof defaults])===JSON.stringify(v));
+      const compatible=!report?.warning&&report?.venue===venue&&Object.entries(report.request.rules).every(([k,v])=>JSON.stringify(a.rules[k as keyof typeof defaults])===JSON.stringify(v));
       return <article key={a.id}>
         <div className="md-title"><strong>Forward · {a.rules.signal} · {a.status} · {a.id.slice(0,8)}</strong>
           {a.status==='RUNNING'&&<button className="md-warn" disabled={busy} onClick={()=>run(async()=>{
             await api.post(root+'/forward/'+a.id+'/halt',{});refresh(x=>x+1);
           })}>Halt and exit on next quotes</button>}</div>
         <small>Sequence {a.cursor} · {a.ignored} excluded</small>
-        <SummaryCard value={a}/>
+        <p>{Object.entries(a.decisions??{}).map(([s,r])=>s+" · "+r).join(" / ")}</p><SummaryCard value={a}/>
         {compatible&&comparison&&a.summary.expectancy!=null&&comparison.summary.expectancy!=null&&
           <p>Per-trade difference vs selected historical period · {rupees(a.summary.expectancy-comparison.summary.expectancy)}.
             Instruments, sampling and dates can differ.</p>}

@@ -39,7 +39,42 @@ class Tariff(Input):
         return self
 
 
+class Group(Input):
+    op: Literal["AND","OR"]
+    children: list["Group | Structure"] = Field(min_length=1,max_length=8)
+
+    def leaves(self, depth=1):
+        if depth>4:
+            raise ValueError("At most four group levels")
+        for node in self.children:
+            if isinstance(node,Group):
+                yield from node.leaves(depth+1)
+            else:
+                yield node
+
+    def evaluate(self, test):
+        results=[x.evaluate(test) if isinstance(x,Group) else test(x) for x in self.children]
+        return all(results) if self.op=="AND" else any(results)
+
+
 class Rules(Input):
+    expression: Group | None = None
+    invalidation: Group | None = None
+    latency_ms: int = Field(default=0,ge=0,le=60000)
+    queue_ahead: int = Field(default=0,ge=0,le=1000000)
+
+    def gates(self):
+        return [*self.structure,*(g for tree in (self.expression,self.invalidation)
+                                  if tree for g in tree.leaves())]
+
+    @model_validator(mode="after")
+    def complexity(self):
+        if len(self.gates())>24:
+            raise ValueError("At most 24 structure conditions")
+        if self.queue_ahead and not self.depth:
+            raise ValueError("Queue assumptions require depth")
+        return self
+
     structure: list[Structure] = Field(default_factory=list,max_length=8)
     tariffs: list[Tariff] = Field(default_factory=list,max_length=64)
     depth: bool = False
@@ -109,7 +144,7 @@ def new(rules):
                 drawdown=0, positions={}, fills=[], closed=[], blocked=[], halted=False, used=[])
 
 
-def signal(r, bars, count=None, peers=None, symbol=None):
+def signal(r, bars, count=None, peers=None, symbol=None, opening=None):
     n = len(bars) if count is None else count
     if n <= r.window:
         return 0
@@ -144,6 +179,8 @@ def signal(r, bars, count=None, peers=None, symbol=None):
                 return 0
     if r.signal == "RANGE":
         reference = bars[:r.window]
+        if opening is not None and any(b[0]!=opening+i*60000 for i,b in enumerate(reference)):
+            return 0
         hit = close > max(b[2] for b in reference) if direction > 0 else close < min(b[3] for b in reference)
     elif r.signal == "VWAP":
         hit = direction * (preceding[-1][4]*3*vol - vwap) <= 0
@@ -151,7 +188,15 @@ def signal(r, bars, count=None, peers=None, symbol=None):
         fast = sum(b[4] for b in preceding[-5:]) * r.window
         slow = sum(b[4] for b in preceding) * 5
         hit = direction * (fast-slow) > 0 and direction*(close-preceding[-1][4]) > 0
-    return direction if hit and all(matches(rule,direction,bars,n,peers,symbol) for rule in r.structure) else 0
+    def test(rule):
+        return matches(rule,direction,bars,n,peers,symbol,opening)
+    if not hit or not all(map(test,r.structure)):
+        return 0
+    if r.expression and not r.expression.evaluate(test):
+        return 0
+    if r.invalidation and r.invalidation.evaluate(test):
+        return 0
+    return direction
 
 
 def daily_floor(book, rules):
@@ -284,7 +329,7 @@ def load_sessions(run):
     from collections import defaultdict
     sessions = defaultdict(dict)
     venue = None
-    check(not run.rules.depth,"Depth requires a recording with bid and ask sizes",409)
+    check(not run.rules.depth and not run.rules.latency_ms,"Depth requires a recording with bid and ask sizes",409)
     for key in sorted(run.ids):
         day = history.read(key)
         check(day["venue"] in ("NSE","BSE") and day["basis"]=="TRADE", "Use cash-equity M1 trade history")
@@ -312,7 +357,7 @@ def simulate(run,venue,sessions):
         book.update(day_net=0, used=[], halted=False)
         symbols = sorted(group)
         tariff(r,venue,group[symbols[0]][0][0])
-        check(all(x.comparison in group and len(group)>1 for x in r.structure if x.pattern=="SMT"),
+        check(all(x.comparison in group and len(group)>1 for x in r.gates() if x.pattern=="SMT"),
               "Missing same-day SMT comparison",409)
         first = group[symbols[0]]
         check(all(len(g)==len(first) and g[0][0]==first[0][0] for g in group.values()), "Different session boundaries")
@@ -323,13 +368,13 @@ def simulate(run,venue,sessions):
                 for s in symbols:
                     if s not in book["used"]:
                         bar = group[s][i]
-                        enter(book,r,venue,s,signal(r,group[s],i,group,s),bar[1],bar[0])
+                        enter(book,r,venue,s,signal(r,group[s],i,group,s,first[0][0]),bar[1],bar[0])
             for s in symbols:
                 manage(book,r,venue,s,group[s][i],i==len(first)-1,halt)
         check(not book["positions"], "Unresolved session risk",409)
         rows.append(dict(day=day, period=period, net=book["day_net"], balance=book["cash"],
                          halted=book["halted"], symbols=symbols))
-    return dict(version=2, venue=venue, request=run.model_dump(),
+    return dict(version=3, venue=venue, request=run.model_dump(),
         periods={key:dict(summary=metrics(value), **value) for key,value in books.items()}, days=rows)
 
 

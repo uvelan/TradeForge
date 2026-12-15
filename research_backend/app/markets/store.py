@@ -16,11 +16,32 @@ CREATE TABLE IF NOT EXISTS desk_forward(
  config TEXT NOT NULL,state TEXT NOT NULL,cursor INTEGER NOT NULL,created INTEGER NOT NULL,
  status TEXT NOT NULL, updated INTEGER NOT NULL, UNIQUE(session,config)
 );
+CREATE TABLE IF NOT EXISTS paper_evaluation(
+ account TEXT NOT NULL REFERENCES desk_forward(id), session TEXT NOT NULL,
+ seq INTEGER NOT NULL, evaluated INTEGER NOT NULL, reason TEXT NOT NULL,
+ PRIMARY KEY(account,session,seq)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS paper_audit(
+ id INTEGER PRIMARY KEY, created INTEGER NOT NULL, account TEXT NOT NULL, action TEXT NOT NULL,
+ evidence TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS desk_fact(
  id TEXT PRIMARY KEY,venue TEXT NOT NULL,symbol TEXT NOT NULL,kind TEXT NOT NULL,
  known INTEGER NOT NULL,payload TEXT NOT NULL,received INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS desk_fact_query ON desk_fact(venue,kind,symbol,known);
+CREATE INDEX IF NOT EXISTS desk_fact_rank ON desk_fact(venue,kind,symbol,known DESC,received DESC,id DESC);
+CREATE INDEX IF NOT EXISTS desk_news_window ON desk_fact(venue,kind,known,received,symbol);
+CREATE TABLE IF NOT EXISTS archive_page(
+ job TEXT NOT NULL, page INTEGER NOT NULL, payload TEXT NOT NULL, status TEXT NOT NULL,
+ attempts INTEGER NOT NULL DEFAULT 0, lease INTEGER NOT NULL DEFAULT 0, receipt TEXT, reason TEXT,
+ PRIMARY KEY(job,page)
+);
+CREATE INDEX IF NOT EXISTS archive_queue ON archive_page(status,lease);
+CREATE TABLE IF NOT EXISTS routine_claim(
+ venue TEXT NOT NULL, day TEXT NOT NULL, phase TEXT NOT NULL, expires INTEGER NOT NULL,
+ attempts INTEGER NOT NULL, token TEXT NOT NULL, receipt TEXT, PRIMARY KEY(venue,day,phase)
+);
 CREATE TABLE IF NOT EXISTS desk_policy(
  key TEXT PRIMARY KEY, payload TEXT NOT NULL
 );
@@ -65,6 +86,18 @@ CREATE TABLE IF NOT EXISTS market_hours(
  payload TEXT NOT NULL, created TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS market_history_lookup ON market_hours(venue,symbol,day);
+CREATE TABLE IF NOT EXISTS cash_revision(
+ id TEXT PRIMARY KEY REFERENCES market_hours(id), scope TEXT NOT NULL, blocked INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS cash_scope ON cash_revision(scope);
+CREATE TABLE IF NOT EXISTS cash_conflict(
+ scope TEXT NOT NULL, original TEXT NOT NULL, revision TEXT NOT NULL, reason TEXT NOT NULL,
+ PRIMARY KEY(scope,original,revision)
+);
+CREATE TABLE IF NOT EXISTS cash_resolution(
+ scope TEXT NOT NULL, selected TEXT NOT NULL, reviewer TEXT NOT NULL, rationale TEXT NOT NULL,
+ created INTEGER NOT NULL, evidence TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS market_study(
  id TEXT PRIMARY KEY, source TEXT NOT NULL REFERENCES market_hours(id),
  payload TEXT NOT NULL, journal TEXT NOT NULL REFERENCES journal_entries(id), created TEXT NOT NULL
@@ -87,7 +120,9 @@ CREATE TABLE IF NOT EXISTS market_throttle(
 
 def install(conn):
     conn.executescript(SCHEMA)
-    for table in ("cash_rule","desk_report", "desk_fact", "desk_transport", "desk_book", "market_quote", "market_hours", "market_study", "market_ticket", "market_ticket_event"):
+    from . import disputes
+    disputes.migrate(conn)
+    for table in ("cash_conflict","cash_resolution","paper_evaluation","paper_audit","cash_rule","desk_report", "desk_fact", "desk_transport", "desk_book", "market_quote", "market_hours", "market_study", "market_ticket", "market_ticket_event"):
         for operation in ("UPDATE", "DELETE"):
             conn.execute(f"""CREATE TRIGGER IF NOT EXISTS protect_{table}_{operation.lower()}
                 BEFORE {operation} ON {table} BEGIN

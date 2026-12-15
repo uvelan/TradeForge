@@ -153,11 +153,14 @@ def report(venue:Venue,day:str):
 @router.get("/premarket")
 def premarket(venue:Venue):
     check(venue!="FX","Choose Indian cash")
+    from .calendar import previous_session
     today=datetime.now(IST).date().isoformat()
+    expected=previous_session(venue,date.fromisoformat(today))
     stamp=providers.now()
     history_rows=db.rows("""WITH ranked AS (
        SELECT id,symbol,day,row_number() OVER(PARTITION BY symbol,day ORDER BY rowid DESC) rev
-       FROM market_hours WHERE venue=? AND day<? AND basis='TRADE' AND missing=0
+       FROM market_hours WHERE venue=? AND day<? AND basis='TRADE'
+       AND NOT EXISTS (SELECT 1 FROM cash_revision r WHERE r.id=market_hours.id AND blocked=1) AND missing=0
        AND json_extract(payload,'$.through')=json_extract(payload,'$.end')),
        recent AS (SELECT *,row_number() OVER(PARTITION BY symbol ORDER BY day DESC) n FROM ranked WHERE rev=1)
        SELECT * FROM recent WHERE n<=6 ORDER BY symbol,n""",(venue,today))
@@ -181,7 +184,7 @@ def premarket(venue:Venue):
     for row in rows:
         sectors[row["sector"]].append(row["change"])
         row["status"]="WATCH" if row["volume_ratio"] and row["volume_ratio"]>=1.5 and row["news"] and (
-            datetime.now(IST).date()-date.fromisoformat(latest)).days<=4 else "NO TRADE"
+            expected and expected.isoformat()==latest) else "NO TRADE"
     rows.sort(key=lambda r:(r["status"]!="WATCH",-(r["volume_ratio"] or 0),-abs(r["change"]),r["symbol"]))
     benchmark="NIFTY50" if venue=="NSE" else "SENSEX"
     index=db.one("""SELECT id FROM market_hours WHERE symbol=? AND venue=? AND day=?

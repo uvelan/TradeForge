@@ -17,6 +17,8 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
   const cash=venue!=='FX';
   const [day,date]=useState(()=>new Date(Date.now()+(cash?19800000:0)).toISOString().slice(0,10));
   const [start,from]=useState(''),[isin,identify]=useState('');
+  const [job,setJob]=useState(()=>localStorage.getItem('tf.archive.job')??'');
+  const [issuers,setIssuers]=useState(''),[members,limitMembers]=useState(false);
   const [recover,permit]=useState(false);
   const [minutes,setMinutes]=useState(60);
   const [first,setFirst]=useState(0),[last,setLast]=useState(23);
@@ -63,6 +65,22 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
               cash?{venue,symbol,isin,start,end:day,recover}:{symbol,start,end:day,first_hour:first,last_hour:last})}>
             {cash?'Download M1 sessions':'Download Dukascopy hours'}</button>
         </div>
+        <details><summary>Resumable downloads and issuer watchlists</summary>
+          <p>Runs locally while the server is open. Cancellation stops new pages. Existing receipts stay available.</p>
+          {cash&&<><label>Issuer list, one SYMBOL,ISIN per line<textarea value={issuers} onChange={e=>setIssuers(e.target.value.toUpperCase())}/></label>
+          {venue==='NSE'&&<label><input type="checkbox" checked={members} onChange={e=>limitMembers(e.target.checked)}/>Check reconstructed NIFTY 500 membership on the last day</label>}</>}
+          <div className="md-inline">
+            {(cash?['INDIA','ISSUERS']:['FX']).map(kind=><button key={kind} disabled={!day||(kind!=='ISSUERS'&&!start)} onClick={()=>run(async()=>{
+              const assets=!cash?[]:issuers.trim()?issuers.trim().split(/\r?\n/).map(s=>{const [symbol,isin]=s.split(',');return {venue,symbol,isin};}):[{venue,symbol,isin}];
+              const data=await api.post<Evidence & {job:string}>(root+'/archive/queue',{kind,start:kind==='ISSUERS'?day:start,end:day,assets,
+                membership:members,annual:false,recover,fx:cash?null:{symbol,start,end:day,first_hour:first,last_hour:last}});
+              setJob(data.job);localStorage.setItem('tf.archive.job',data.job);title('Download queue');result(data);
+            })}>Queue {kind==='ISSUERS'?'issuer refresh':'history'}</button>)}
+            <label>Job ID<input value={job} onChange={e=>setJob(e.target.value)}/></label>
+            {['','cancel','resume'].map(action=><button key={action} disabled={!/^[a-f0-9]{64}$/.test(job)}
+              onClick={()=>execute('Download queue','/archive/queue/'+job+(action?'/'+action:''),action?{}:undefined)}>{action||'Check progress'}</button>)}
+          </div>
+        </details>
         <p>Large ranges can take time. Successful partitions persist independently. Reopen Replay after importing. For Dukascopy use the saved archive bridge.</p>
         {cash&&<div className="md-inline">
           <button disabled={!day} onClick={()=>execute('Exchange hours','/calendar/sync?day='+day,{})}>Sync exchange hours</button>

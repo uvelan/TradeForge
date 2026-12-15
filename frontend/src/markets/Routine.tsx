@@ -3,7 +3,7 @@ import { api } from '../api';
 import { useData } from '../useResearchData';
 import { root, useAction } from './model';
 
-type State={schedule:{enabled:boolean;refresh_external?:boolean;annual?:boolean;assets?:{symbol:string}[]};
+type State={calendar?:{reference:string;start:string;end:string;closed:boolean};skip:string;next_due?:string;schedule:{enabled:boolean;refresh_external?:boolean;annual?:boolean;assets?:{symbol:string}[]};
   jobs:{id:string;day:string;phase:string;failures:string}[]};
 export function Routine({venue,symbol,isin}:{venue:string;symbol:string;isin:string}) {
   const [coach,enableCoach]=useState(false);
@@ -18,7 +18,9 @@ export function Routine({venue,symbol,isin}:{venue:string;symbol:string;isin:str
     bump(v=>v+1);
   });
   return <details><summary>Daily research schedule · {config?.enabled?'On':'Off'}</summary>
-    <p>Runs locally while the server is open. Weekday watchlist at 08:45 IST until the open. Daily and rolling seven-day review from 18:00 IST. One schedule per exchange.</p>
+    <p>Runs locally while the server is open. Watchlist 30 minutes before a verified opening, normally 08:45 IST. Daily and rolling seven-day review from 18:00 IST. One schedule per exchange.</p>
+    {result?.data&&<p>{result.data.calendar?.reference} · {result.data.skip||
+      (result.data.calendar?.start+'–'+result.data.calendar?.end+' IST')} · Next window {result.data.next_due??'unverified'}</p>}
     {config?.enabled&&<p>Current sources · {config.refresh_external?'Network and saved data':'Saved data'} · {config.assets?.map(a=>a.symbol).join(', ')||'No issuer refresh'}{config.annual?' · annual statements':''}</p>}
     <fieldset disabled={busy}>
       <label className="mx-check"><input type="checkbox" checked={external} onChange={e=>optIn(e.target.checked)}/>

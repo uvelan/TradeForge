@@ -1,0 +1,52 @@
+"""Compare like cash M1 revisions under the same SQLite writer lock as publication."""
+import json
+
+from .contracts import canonical, check, digest
+
+
+def group(day):
+    return digest([day[k] for k in ("venue","symbol","day","basis","scale","currency")])
+
+
+def index(conn, key, day):
+    if day["venue"]=="FX" or day["basis"]!="TRADE":
+        return
+    scope=group(day)
+    if not conn.execute("INSERT OR IGNORE INTO cash_revision VALUES(?,?,0)",(key,scope)).rowcount:
+        return
+    bars={b[0]:b[1:] for b in day["bars"]}
+    for row in conn.execute("""SELECT h.id,h.payload FROM cash_revision r JOIN market_hours h ON h.id=r.id
+                              WHERE r.scope=? AND r.id<>?""",(scope,key)):
+        old=json.loads(row["payload"])
+        check(digest(old)==row["id"],"Corrupt original revision",409)
+        a,b=old["source"],day["source"]
+        identity_changed=(old["provider"]==day["provider"]=="UPSTOX" and a!=b)
+        mismatch=next((bar[0] for bar in old["bars"] if bar[0] in bars and bars[bar[0]]!=bar[1:]),None)
+        if identity_changed or mismatch is not None:
+            conn.execute("INSERT INTO cash_conflict VALUES(?,?,?,?)",
+                         (scope,row["id"],key,"IDENTITY" if identity_changed else str(mismatch)))
+    if conn.execute("SELECT 1 FROM cash_conflict WHERE scope=?",(scope,)).fetchone():
+        conn.execute("UPDATE cash_revision SET blocked=1 WHERE scope=?",(scope,))
+
+
+def migrate(conn):
+    for row in conn.execute("""SELECT h.id,h.payload FROM market_hours h
+        WHERE h.basis='TRADE' AND h.venue IN ('NSE','BSE')
+        AND NOT EXISTS (SELECT 1 FROM cash_revision r WHERE r.id=h.id) ORDER BY h.rowid"""):
+        day=json.loads(row["payload"])
+        check(digest(day)==row["id"],"Invalid session during upgrade",409)
+        index(conn,row["id"],day)
+
+
+def select(conn, key, reviewer, rationale, at):
+    row=conn.execute("SELECT scope FROM cash_revision WHERE id=? AND blocked=1",(key,)).fetchone()
+    check(row,"No quarantined revision",409)
+    scope=row[0]
+    evidence=[dict(x) for x in conn.execute("""SELECT h.id,h.provider,h.day,h.symbol,h.venue
+        FROM market_hours h JOIN cash_revision r ON h.id=r.id WHERE scope=? ORDER BY h.id""",(scope,))]
+    check(not conn.execute("SELECT 1 FROM cash_conflict WHERE scope=? AND reason='IDENTITY'",(scope,)).fetchone(),
+          "Check instrument identity before selection",409)
+    conn.execute("INSERT INTO cash_resolution VALUES(?,?,?,?,?,?)",
+                 (scope,key,reviewer,rationale,at,canonical(evidence)))
+    conn.execute("UPDATE cash_revision SET blocked=(id<>?) WHERE scope=?",(key,scope))
+    return dict(selected=key,evidence=evidence)

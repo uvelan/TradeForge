@@ -9,7 +9,8 @@ from fastapi import APIRouter, HTTPException
 from pydantic import Field, model_validator
 
 from .. import db
-from . import financials, imports, learning, providers, sources, tape, validation, review
+from uuid import uuid4
+from . import acquisition, calendar, financials, imports, learning, providers, sources, tape, validation, review
 from .contracts import IST, Input, canonical, check, digest
 
 router=APIRouter()
@@ -50,7 +51,21 @@ def status(venue: Literal["NSE","BSE"]):
     jobs=db.rows("""SELECT id,created,json_extract(payload,'$.day') AS day,
         json_extract(payload,'$.phase') AS phase,json_extract(payload,'$.failures') AS failures
         FROM desk_report WHERE kind=? ORDER BY rowid DESC LIMIT 14""",("ROUTINE_"+venue,))
-    return dict(schedule=actual,jobs=jobs)
+    now=datetime.now(IST)
+    item=calendar.schedule(venue,now.date())
+    reason="Unknown schedule" if not item else "Exchange closed" if item.closed else ""
+    next_due=None
+    for offset in range(32):
+        day=now.date()+timedelta(days=offset)
+        candidate=calendar.schedule(venue,day)
+        if not candidate:
+            break
+        if not candidate.closed:
+            start=calendar.bounds(venue,day)[0]
+            if now<start:
+                next_due=(start-timedelta(minutes=30)).isoformat()
+                break
+    return dict(schedule=actual,jobs=jobs,calendar=item,skip=reason,next_due=next_due)
 
 
 def due(spec,now):
@@ -58,8 +73,11 @@ def due(spec,now):
         return []
     phases=[]
     minute=now.hour*60+now.minute
-    if now.weekday()<5 and 525<=minute<555:
-        phases.append("PREMARKET")
+    item=calendar.schedule(spec.venue,now.date())
+    if item and not item.closed:
+        start=calendar.bounds(spec.venue,now.date())[0]
+        if start-timedelta(minutes=30)<=now<start:
+            phases.append("PREMARKET")
     if minute>=1080:
         phases.append("REVIEW")
     return [phase for phase in phases if not db.one("""SELECT 1 FROM desk_report WHERE kind=?
@@ -67,7 +85,41 @@ def due(spec,now):
         ("ROUTINE_"+spec.venue,now.date().isoformat(),phase))]
 
 
+def claim(spec,day,phase):
+    now=providers.now()
+    token=uuid4().hex
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if conn.execute("""SELECT 1 FROM desk_report WHERE kind=? AND json_extract(payload,'$.day')=?
+            AND json_extract(payload,'$.phase')=?""",("ROUTINE_"+spec.venue,day,phase)).fetchone():
+            return None
+        result=conn.execute("""INSERT INTO routine_claim VALUES(?,?,?,?,1,?,NULL)
+            ON CONFLICT(venue,day,phase) DO UPDATE SET expires=excluded.expires,
+            attempts=attempts+1,token=excluded.token
+            WHERE receipt IS NULL AND attempts<3 AND expires<=?""",
+            (spec.venue,day,phase,now+300000,token,now))
+        return token if result.rowcount else None
+
+
+def publish(spec,day,phase,token,results,failures):
+    kind="ROUTINE_"+spec.venue
+    now=providers.now()
+    payload=dict(phase=phase,day=day,run_at=now,schedule=digest(spec.model_dump()),
+                 results=results,failures=failures,routing=False)
+    key=digest([kind,payload])
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        check(conn.execute("""UPDATE routine_claim SET receipt=? WHERE venue=? AND day=?
+            AND phase=? AND token=? AND receipt IS NULL AND expires>?""",
+            (key,spec.venue,day,phase,token,now)).rowcount,"Routine lease expired",409)
+        conn.execute("INSERT INTO desk_report VALUES(?,?,?,?)",(key,kind,now,canonical(payload)))
+    return dict(payload,id=key)
+
+
 async def collect(spec,day,phase):
+    token=await asyncio.to_thread(claim,spec,day,phase)
+    if not token:
+        return None
     venue=spec.venue
     failures={}
     results={}
@@ -82,12 +134,16 @@ async def collect(spec,day,phase):
     if phase=="PREMARKET":
         if spec.refresh_external:
             await gather("calendar",sources.sync_calendar,day)
+            current=calendar.schedule(venue,datetime.fromisoformat(day).date())
+            if not current or current.closed:
+                return publish(spec,day,phase,token,{},{"calendar":"Closed or unverified"})
             if venue=="NSE":
                 await gather("flows",imports.flows)
-                previous=datetime.fromisoformat(day).date()-timedelta(days=1)
-                while previous.weekday()>4:
-                    previous-=timedelta(days=1)
-                await gather("delivery",imports.activity,previous.isoformat())
+                previous=calendar.previous_session(venue,datetime.fromisoformat(day).date())
+                if previous:
+                    await gather("delivery",imports.activity,previous.isoformat())
+                else:
+                    failures["delivery"]="No verified preceding session"
             for asset in spec.assets:
                 current=await asyncio.to_thread(db.one,"SELECT payload FROM desk_policy WHERE key=?",("schedule/"+venue,))
                 if not current or json.loads(current["payload"])!=spec.model_dump():
@@ -105,12 +161,12 @@ async def collect(spec,day,phase):
                 instruction="Review the recorded losing paper exercises and repeated process flags. "
                 "Reference the study IDs. Give one drill with the sample size. Do not pool overlapping scenarios.",
                 evidence=results["coaching"]))})
-    return await asyncio.to_thread(tape.report,"ROUTINE_"+venue,dict(phase=phase,day=day,
-        run_at=providers.now(),schedule=digest(spec.model_dump()),results=results,failures=failures,routing=False))
+    return await asyncio.to_thread(publish,spec,day,phase,token,results,failures)
 
 
 async def supervise(stop):
     while not stop.is_set():
+        delay=60
         try:
             rows=await asyncio.to_thread(db.rows,"SELECT payload FROM desk_policy WHERE key LIKE 'schedule/%'")
             for row in rows:
@@ -119,9 +175,11 @@ async def supervise(stop):
                 for phase in await asyncio.to_thread(due,spec,now):
                     if not stop.is_set():
                         await collect(spec,now.date().isoformat(),phase)
+            if not stop.is_set() and await acquisition.consume():
+                delay=2
         except Exception:
             logging.exception("Research schedule failed")
         try:
-            await asyncio.wait_for(stop.wait(),60)
+            await asyncio.wait_for(stop.wait(),delay)
         except TimeoutError:
             pass

@@ -111,7 +111,7 @@ def fundamentals(v):
                 net_debt=ratio(v["debt"]-v["cash"],v["ebitda"]),
                 roic=round((v["roic1"]+v["roic2"]+v["roic3"])/3,3),
                  roic_delta=round(v["roic3"]-v["roic1"],3))
-    for name in ("interest_cover","near_term_debt_over_cash","margin","margin_change_pp"):
+    for name in ("roic1","roic2","roic3","interest_cover","near_term_debt_over_cash","margin","margin_change_pp"):
         if name in v:
             metrics[name]=round(v[name],3)
     return metrics
@@ -130,20 +130,33 @@ def facts(venue,at,kind=None,symbol=None,*,clock="RECEIVED"):
     if symbol:
         sql+=" AND symbol IN (?, '*')"
         args.append(symbol)
-    rows = db.rows(sql+" ORDER BY known DESC,rowid DESC LIMIT 20000",tuple(args))
+    rows = db.rows(sql+" ORDER BY known DESC,received DESC,id DESC LIMIT 20000",tuple(args))
     return [dict(json.loads(r["payload"]),known=r["known"],received=r["received"],id=r["id"]) for r in rows]
 
 
+def latest_facts(venue, kind, at):
+    # Rank only visible facts. Page by symbol so a busy issuer cannot evict peers.
+    after=""
+    while True:
+        page=db.rows("""WITH ranked AS (
+            SELECT id,symbol,row_number() OVER (PARTITION BY symbol
+                ORDER BY known DESC,received DESC,id DESC) n
+            FROM desk_fact WHERE venue=? AND kind=? AND symbol>? AND known<=? AND received<=?)
+            SELECT f.* FROM ranked JOIN desk_fact f USING(id)
+            WHERE n=1 ORDER BY ranked.symbol LIMIT 500""",(venue,kind,after,at,at))
+        for row in page:
+            yield dict(json.loads(row["payload"]),id=row["id"],received=row["received"])
+        if len(page)<500:
+            return
+        after=page[-1]["symbol"]
+
+
 def enrich(rows,venue,at):
-    latest, deliveries, news = {},{},defaultdict(int)
-    for fact in facts(venue,at):
-        name = fact["symbol"]
-        if fact["kind"]=="FINANCIAL":
-            latest.setdefault(name,fact)
-        elif fact["kind"]=="DELIVERY":
-            deliveries.setdefault(name,fact["values"])
-        elif fact["kind"]=="NEWS" and at-fact["known"]<=86400000:
-            news[name]+=1
+    latest={f["symbol"]:f for f in latest_facts(venue,"FINANCIAL",at)}
+    deliveries={f["symbol"]:f["values"] for f in latest_facts(venue,"DELIVERY",at)}
+    news={r["symbol"]:r["n"] for r in db.rows("""SELECT symbol,count(*) n FROM desk_fact
+        WHERE venue=? AND kind='NEWS' AND known BETWEEN ? AND ? AND received<=?
+        GROUP BY symbol""",(venue,at-86400000,at,at))}
     peers = defaultdict(dict)
     for s,fact in latest.items():
         value = fundamentals(fact["values"])["ev_ebitda"]
@@ -153,12 +166,12 @@ def enrich(rows,venue,at):
         s = row["symbol"]
         f = latest.get(s)
         d = deliveries.get(s)
-        row.update(sector=f["sector"] if f and f["sector"] else "Unclassified",news=news[s],
+        row.update(sector=f["sector"] if f and f["sector"] else "Unclassified",news=news.get(s,0),
                    delivery=ratio(d["delivered"],d["traded"],100) if d else None)
         if f:
             values = [v for k,v in peers[row["sector"]].items() if k!=s]
             row.update(**fundamentals(f["values"]),peer_median=median(values) if values else None,
-                       source=f["source"],published=f["published"])
+                       source=f["source"],published=f["published"],peer_count=len(values),fact_id=f["id"],received=f["received"])
     return rows
 
 
@@ -171,7 +184,8 @@ class Screen(Input):
 def local_rows(venue):
     query = """WITH ranked AS (
       SELECT id,symbol,day,row_number() OVER (PARTITION BY symbol,day ORDER BY rowid DESC) AS revision
-      FROM market_hours WHERE venue=? AND basis='TRADE'),
+      FROM market_hours WHERE venue=? AND basis='TRADE'
+       AND NOT EXISTS (SELECT 1 FROM cash_revision r WHERE r.id=market_hours.id AND blocked=1)),
       recent AS (SELECT *,row_number() OVER (PARTITION BY symbol ORDER BY day DESC) AS n
         FROM ranked WHERE revision=1)
       SELECT id,symbol FROM recent WHERE n<=6 ORDER BY symbol,n"""

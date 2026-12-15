@@ -12,12 +12,13 @@ function restore<T>(key: string, fallback: T): T {
   try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; }
 }
 function group(bars: Bar[], frame: number, start: number) {
-  const out: Bar[] = [];
+  const out: (Bar & {count?:number})[] = [];
   let prev = 0;
   for (const [t,o,h,l,c,v] of bars) {
     const last = out.at(-1);
     const slot = (ms: number) => Math.floor((ms-start)/(frame*60000));
     if (last && t-prev===60000 && slot(t)===slot(last[0])) {
+      last.count=(last.count??1)+1;
       last[2]=Math.max(last[2],h); last[3]=Math.min(last[3],l); last[4]=c; last[5]+=v;
     } else out.push([t,o,h,l,c,v]);
     prev=t;
@@ -42,19 +43,22 @@ function indicators(bars: Bar[], anchor: number) {
   });
 }
 
-export function Chart({ day,index }: { day: Day; index: number }) {
+export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string }) {
   const clip = 'view' + useId().replace(/[^a-z0-9]/gi,'');
-  const [config,set] = useState(() => restore('tf.chart.profile',baseline));
+  const profile='tf.chart.profile'+(pane?'.'+pane:'');
+  const [config,set] = useState(() => restore(profile,pane?{...baseline,frame:5}:baseline));
   const [tool,select] = useState('Inspect');
   const [hover,point] = useState<number>();
   const [draft,place] = useState<Point>();
-  const store = 'tf.draw.' + day.id + '.' + day.symbol;
+  const store = 'tf.draw.' + day.id + '.' + day.symbol+(pane?'.'+pane:'');
   const [marks,draw] = useState(() => restore<Drawing[]>(store,[]));
   const [anchor,anchorAt] = useState(0);
   const {frame,zoom,layers} = config;
   const active = (name:string) => layers.includes(name);
   const prefix = useMemo(() => day.bars.slice(0,index+1),[day,index]);
   const bars = useMemo(() => group(prefix,frame,day.start),[prefix,frame,day.start]);
+  const complete=(b:Bar & {count?:number},n:number)=>(b.count??1)===n&&(b[0]-day.start)%(60000*n)===0
+    &&!(day.basis==='LIVE'&&b[0]+60000*n>prefix.at(-1)![0]);
   const values = indicators(bars,anchor);
   const visible = bars.slice(-zoom), offset=bars.length-visible.length;
   if (!visible.length) return <p>Waiting for usable prices…</p>;
@@ -80,7 +84,7 @@ export function Chart({ day,index }: { day: Day; index: number }) {
   const locate=(time:number)=>visible.findIndex(b=>b[0]===time);
   return <div className="mx-chart">
     <div className="md-inline">
-      {[1,3,5,15,30,60].map(n=><button key={n} aria-pressed={frame===n} onClick={()=>{place(undefined);set({...config,frame:n});}}>{n===60?'1h':n+'m'}</button>)}
+      {[1,3,5,10,15,30,60].map(n=><button key={n} aria-pressed={frame===n} onClick={()=>{place(undefined);set({...config,frame:n});}}>{n===60?'1h':n+'m'}</button>)}
       {['EMA','VWAP','Profile','FVG'].map(k=><button key={k} aria-pressed={active(k)}
         onClick={()=>set({...config,layers:active(k)?layers.filter(t=>t!==k):[...layers,k]})}>{k}</button>)}
       <select value={tool} aria-label="Chart tool" onChange={e=>{select(e.target.value);place(undefined);}}>
@@ -88,11 +92,11 @@ export function Chart({ day,index }: { day: Day; index: number }) {
       </select>
       <button onClick={()=>{if(draft)place(undefined);else save(marks.slice(0,-1));}}>Undo</button>
       <button onClick={()=>anchorAt(0)}>Reset anchor</button>
-      <button onClick={()=>localStorage.setItem('tf.chart.profile',JSON.stringify(config))}>Save layout</button>
+      <button onClick={()=>localStorage.setItem(profile,JSON.stringify(config))}>Save layout</button>
     </div>
     <div className="md-readout"><strong>{day.symbol} · {stamp(day.venue,focus[0])}</strong>
       {['O','H','L','C'].map((k,n)=><span key={k}>{k} {fixed(focus[n+1])}</span>)}
-      <span>Vol {focus[5].toLocaleString('en-IN')}</span><span>RSI 14 · {read.RSI?.toFixed(1)??'—'}</span>
+      {!complete(focus,frame)&&<strong>Partial · display only</strong>}<span>Vol {focus[5].toLocaleString('en-IN')}</span><span>RSI 14 · {read.RSI?.toFixed(1)??'—'}</span>
       <span>ATR 14 · {fixed(read.ATR)}</span><span>MACD · {fixed(read.MACD)}</span><span>20-bar regime · {regime}</span>
     </div>
     <div className="mx-plot"><svg className="md-chart" role="img" aria-label={day.symbol+' candle chart'} viewBox="0 0 960 425"
@@ -121,8 +125,8 @@ export function Chart({ day,index }: { day: Day; index: number }) {
         const color=c>=o?'#37c7ac':'#fc7779', width=Math.min(25,step*.68);
         const gap=n>0&&t-visible[n-1][0]>60000*frame;
         const ref=visible[n-2];
-        const fvg=ref&&t-ref[0]===120000*frame&&(l>ref[2]||h<ref[3]);
-        return <g key={t}>
+        const fvg=ref&&[ref,visible[n-1],visible[n]].every(b=>complete(b,frame))&&t-ref[0]===120000*frame&&(l>ref[2]||h<ref[3]);
+        return <g key={t} opacity={complete(visible[n],frame)?1:0.52}>
           {gap&&<path d={'M'+(x(n)-step/2)+' 10 v325'} stroke="#fbb659" strokeDasharray="4 4"/>}
           {active('FVG')&&fvg&&<rect x={x(n-2)} y={y(l>ref[2]?l:ref[3])} width={step*3}
              height={Math.abs(y(l>ref[2]?l:ref[3])-y(l>ref[2]?ref[2]:h))} fill={color} opacity=".2"/>}
@@ -154,10 +158,9 @@ export function Chart({ day,index }: { day: Day; index: number }) {
       onChange={e=>set({...config,zoom:Number(e.target.value)})}/></label>
       {[1,5,15,60].map(n=>{
         const series=group(prefix,n,day.start);
-        const complete=series.filter((b,j)=>(b[0]-day.start)%(n*60000)===0&&
-          (series[j+1]?.[0]??prefix.at(-1)![0]+60000)-b[0]===n*60000);
-        const m=indicators(complete,0).at(-1);
-        return <span key={n}>{n}m · {m?.EMA!=null?(complete.at(-1)![4]>m.EMA?'Above':'Below'):'—'} EMA20</span>;
+        const closed=series.filter(b=>complete(b,n));
+        const m=indicators(closed,0).at(-1);
+        return <span key={n}>{n}m · {m?.EMA!=null?(closed.at(-1)![4]>m.EMA?'Above':'Below'):'—'} EMA20</span>;
       })}
     </div>
     <small>{draft?'Select a later endpoint. ':''}Blue EMA20 · gold weighted typical price · profile bins use bar closes.
