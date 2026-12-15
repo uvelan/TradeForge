@@ -1,12 +1,16 @@
 """Offline regressions for historical and forward paper comparability."""
+import asyncio
 import json
 import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
+
+from fastapi import HTTPException
 
 from research_backend.app import db
+from research_backend.app.markets import acquisition, cohorts, diagnostics, imports, review, sources, tape
 from research_backend.app.markets import calendar, forward, history, portfolio as pf
 from research_backend.app.markets import providers, store, validation
 from research_backend.app.markets.contracts import IST, Session, canonical
@@ -71,7 +75,7 @@ class PaperComparability(unittest.TestCase):
         report = pf.backtest(pf.Run(ids=self.ids, rules=self.rules, holdout="2026-02-03"))
         self.assertEqual(report["periods"]["holdout"]["summary"]["trades"], 30)
 
-    def record(self, day, *, loss=False, unrelated=False):
+    def record(self, day, *, loss=False, unrelated=False, skipped=None):
         _, start, end = self.schedule(day)
         session = f"{day:032x}"
         self.clock = start - 1000
@@ -91,6 +95,8 @@ class PaperComparability(unittest.TestCase):
         seconds = list(range(0, self.minutes * 60, 60))
         seconds.append((self.signal_minute + 1) * 60 + 1)
         for second in sorted(seconds):
+            if second == skipped:
+                continue
             px = self.price(second // 60, 9500 if loss else 10300)
             self.clock = self.timestamp(day, second)
             with db.transaction() as conn:
@@ -154,6 +160,77 @@ class PaperComparability(unittest.TestCase):
         self.record(6)
         self.assertEqual(validation.drift("NSE")[0]["forward"]["trades"], 6, self.last_trace)
 
+    def test_missing_minute_before_break_never_qualifies(self):
+        self.break_minute = 8
+        self.baseline()
+        self.record(6, skipped=420)
+        self.assertFalse(validation.drift("NSE")[0]["comparable"])
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_replay_audit_includes_fills_and_missing_depth(self):
+        self.record(6)
+        key = db.one("SELECT id FROM desk_forward")["id"]
+        receipt = diagnostics.audit(key)
+        self.assertEqual(len(receipt["comparisons"]), 12)
+        self.assertTrue(all(x["exceeds_displayed"] is None for x in receipt["comparisons"]))
+        self.assertFalse(receipt["routing"])
+        self.assertEqual(diagnostics.audit(key)["id"], receipt["id"])
+
+    def test_dated_cohort_splits_membership_and_isin(self):
+        def listing(start, end, isin):
+            return dict(venue="NSE", symbol="TEST", isin=isin, start=start, end=end,
+                        source="https://www.nseindia.com/")
+        rows = [listing("2025-01-01", "2025-02-01", "INE000000001"),
+                listing("2025-02-01", None, "INE000000002")]
+        register = acquisition.register(acquisition.Register(listings=rows))
+        members = tape.report("MEMBERSHIP", dict(intervals={"TEST": [["2025-01-03", "2025-02-03", "fixture"]]}))
+        req = cohorts.Cohort(venue="NSE", registry_id=register["id"], membership_id=members["id"],
+                             start="2025-01-01", end="2025-03-01")
+        pages = cohorts.plan(req)
+        self.assertEqual([(x["start"], x["end"], x["isin"]) for _, x in pages],
+            [("2025-01-03", "2025-01-29", "INE000000001"),
+             ("2025-01-30", "2025-01-31", "INE000000001"),
+             ("2025-02-01", "2025-02-02", "INE000000002")])
+        self.assertEqual(acquisition.cohort(req)["counts"], [{"status": "QUEUED", "n": 3}])
+        self.assertEqual(acquisition.cohort(req)["counts"], [{"status": "QUEUED", "n": 3}])
+        partial = acquisition.register(acquisition.Register(listings=rows[:1]))
+        with self.assertRaises(HTTPException):
+            acquisition.cohort(req.model_copy(update={"registry_id": partial["id"]}))
+
+    def test_calendar_manual_precedence_and_atomic_failure(self):
+        first = calendar.Override(day="2027-01-04", venue="BSE", closed=False, reference="https://www.bseindia.com/")
+        calendar.save(first.model_copy(update={"closed": True}))
+        end = first.model_copy(update={"day": "2027-01-06"})
+        with self.assertRaises(HTTPException):
+            sources.import_calendar(sources.CalendarBatch(days=[first, end]))
+        self.assertIsNone(calendar.schedule("BSE", datetime(2027, 1, 6).date()))
+        sources.import_calendar(sources.CalendarBatch(days=[first, first.model_copy(update={"day": "2027-01-05"})]))
+        self.assertTrue(calendar.schedule("BSE", datetime(2027, 1, 4).date()).closed)
+        self.assertFalse(calendar.schedule("BSE", datetime(2027, 1, 5).date()).closed)
+
+    def test_archived_notices_keep_source_and_publication(self):
+        from scripts.public_catalog import NSE_RSS
+        payload = dict(schemaVersion=1, source=dict(feedUrl=NSE_RSS), items=[
+            dict(symbol="TEST", subject="Example filing", publishedAt="2025-02-03T10:00:00+05:30",
+                 url="https://www.nseindia.com/filing")])
+        with patch.object(providers, "read", AsyncMock(side_effect=[b"bad xml", json.dumps(payload).encode()])):
+            report = asyncio.run(imports.exchange_announcements())
+        self.assertTrue(report["archival"])
+        self.assertEqual(report["added"], 1)
+        self.assertIn("nse-rss", report["unavailable"])
+
+    def test_model_cannot_change_capital_or_dispatch(self):
+        candidate = dict(supported=True, signal="VWAP", side="BUY", window=15, volume_pct=150, structure=[])
+        request = validation.DraftRequest(rules=self.rules, description="VWAP long with volume")
+        with patch.object(review, "complete", AsyncMock(return_value=dict(model="fixture", candidate=candidate))):
+            result = asyncio.run(validation.draft(request))
+            self.assertEqual(result["rules"]["capital"], self.rules.capital)
+            self.assertFalse(result["routing"])
+            candidate["capital"] = 500000
+            with self.assertRaises(HTTPException):
+                asyncio.run(validation.draft(request))
+
+    def test_missing_entitlements_are_explicit(self):
+        with patch.object(providers, "env", return_value=""), patch.object(providers, "_token", None):
+            result = asyncio.run(diagnostics.feeds(sources.Stock(venue="BSE", symbol="TEST", isin="INE000000001")))
+        self.assertFalse(result["routing"])
+        self.assertEqual([p["code"] for p in result["providers"]], [503, 503])

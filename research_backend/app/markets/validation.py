@@ -299,3 +299,35 @@ def acknowledge(key:str,venue:Literal["NSE","BSE"]):
         conn.execute("INSERT OR IGNORE INTO drift_ack VALUES(?,?,?)",(key,providers.now(),canonical(item)))
     return dict(alert=key,acknowledged=True)
 
+
+
+class DraftRequest(Input):
+    description: str = Field(min_length=12, max_length=1800)
+    rules: pf.Rules
+
+
+class SignalDraft(Input):
+    supported: bool
+    signal: Literal["RANGE", "VWAP", "TREND"]
+    side: Literal["BUY", "SELL", "BOTH"]
+    window: int = Field(ge=5, le=60)
+    volume_pct: int = Field(ge=100, le=1000)
+    structure: list[pf.Structure] = Field(max_length=8)
+
+
+@router.post("/cash-rules/draft")
+async def draft(req: DraftRequest):
+    from . import review
+    from fastapi import HTTPException
+    check(not req.rules.manual_paper, "Choose an automated paper ruleset")
+    answer = await review.complete({"role": "user", "content": req.description},
+                                   schema=SignalDraft.model_json_schema())
+    try:
+        selection = SignalDraft.model_validate(answer["candidate"])
+        check(selection.supported, "Unsupported or ambiguous setup. Clarify the entry conditions.")
+        changes = selection.model_dump(exclude={"supported"})
+        candidate = pf.Rules.model_validate({**req.rules.model_dump(), **changes})
+    except ValueError:
+        raise HTTPException(422, "Draft rejected. Use supported entry conditions and bounds.") from None
+    return dict(model=answer["model"], rules=candidate.model_dump(), changes=changes,
+                verified=False, routing=False)

@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query, Request, Response
 from fastapi.responses import PlainTextResponse, StreamingResponse
 
-from . import acquisition, capture, history, providers, studies, tickets, desk, safety, sources, imports, validation, learning, financials, automation
+from . import diagnostics, acquisition, capture, history, providers, studies, tickets, desk, safety, sources, imports, validation, learning, financials, automation
 from .contracts import Selection, Session, Venue, check, valid_symbol
 
 Key = Annotated[str, Path(pattern="^[a-f0-9]{32}$")]
@@ -41,6 +41,7 @@ router.include_router(learning.router)
 router.include_router(financials.router)
 router.include_router(automation.router)
 router.include_router(acquisition.router)
+router.include_router(diagnostics.router)
 
 
 @router.get("/capabilities")
@@ -160,3 +161,4 @@ async def positions(venue: Venue):
         return [dict(symbol=p["instrument"], product="PRACTICE", quantity=p[side]["units"],
                      average=p[side]["averagePrice"], pnl=p[side]["unrealizedPL"], currency="account currency")
                 for p in book["positions"] for side in ("long", "short") if int(p[side]["units"])]
+

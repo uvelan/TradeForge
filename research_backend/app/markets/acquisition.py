@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import Field, model_validator
 
 from .. import db
-from . import imports, sources, providers, financials, tape
+from . import cohorts, imports, sources, providers, financials, tape
 from .contracts import IST, Input, canonical, check, digest
 
 router=APIRouter()
@@ -233,3 +233,10 @@ async def consume():
                      (status,providers.now()+60000*(2**page["attempts"]),receipt,reason,
                       page["job"],page["page"],page["lease"]))
     return True
+
+
+
+@router.post("/archive/cohort")
+def cohort(req: cohorts.Cohort):
+    job, count = cohorts.enqueue(req)
+    return dict(progress(job), instruments=count, selection=req.model_dump())

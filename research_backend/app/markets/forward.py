@@ -392,7 +392,9 @@ def replay(key,session,through):
             if cursor==part["last_seq"]:
                 check(digest(state)==part["result"],"Replayed ledger differs",409)
         check(cursor==through,"Incomplete paper prefix",409)
-        return dict(account=key,session=session,through=cursor,book=state["book"],**({"observed_minutes": state["observed_minutes"]} if "observed_minutes" in state else {}),traces={s:l.get("trace") for s,l in state["lanes"].items()},decisions={
+        return dict(account=key,session=session,through=cursor,book=state["book"],
+                    **({"observed_minutes": state["observed_minutes"]} if "observed_minutes" in state else {}),
+                    traces={s:l.get("trace") for s,l in state["lanes"].items()},decisions={
             symbol:lane.get("result","WARMUP") for symbol,lane in state["lanes"].items()})
 
 

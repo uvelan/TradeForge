@@ -269,3 +269,43 @@ async def bse_day(req:BseDay):
         raise HTTPException(502,"BSE daily archive unavailable or invalid") from None
     return await asyncio.to_thread(tape.report,"BSE_DAILY",dict(request=req.model_dump(),source=url,
         sha256=sha256(raw).hexdigest(),received=received,reference_only=True,**data))
+
+
+
+@router.post("/nse/announcements")
+async def exchange_announcements():
+    """Try the exchange first. Preserve publication and receipt time separately."""
+    from scripts.public_catalog import NSE_ARCHIVE, NSE_RSS, PINS, event_rows
+    from hashlib import sha256
+    from xml.etree.ElementTree import ParseError
+    archive = (f"https://raw.githubusercontent.com/{NSE_ARCHIVE}/{PINS[NSE_ARCHIVE]}"
+               "/public/data/announcements.json")
+    failures = []
+    for key, url in (("nse-rss", NSE_RSS), ("announcements", archive)):
+        try:
+            async with httpx.AsyncClient(timeout=10, trust_env=False, follow_redirects=False) as client:
+                raw = await p.read(client, url, limit=12_000_000)
+            rows = sorted(event_rows(raw, key, url), key=lambda x: intel.timestamp(x[4]), reverse=True)
+            items = []
+            for _, symbol, _, title, published, link in rows:
+                if len(items) == 5000:
+                    break
+                if symbol and not valid_symbol("NSE", symbol):
+                    continue
+                if len(title.strip()) < 3 or len(link) > 1024:
+                    continue
+                items.append(intel.Fact(venue="NSE", symbol=symbol or "*", kind="NEWS",
+                    published=published, source=link, title=title[:300],
+                    reliability="EXCHANGE" if key == "nse-rss" else "AGGREGATOR"))
+            if not items:
+                raise ValueError("No eligible announcements")
+        except (httpx.HTTPError, TimeoutError, HTTPException, ParseError, ValueError, TypeError,
+                OverflowError, KeyError, AttributeError):
+            failures.append(key)
+            continue
+        result = await asyncio.to_thread(intel.ingest, intel.Batch(items=items))
+        return await asyncio.to_thread(tape.report, "DATA_IMPORT", dict(
+            provider=key, url=url, sha256=sha256(raw).hexdigest(), received=p.now(),
+            latest_publication=items[0].published, inspected=len(items), added=result["added"],
+            archival=key != "nse-rss", unavailable={k: "Unavailable" for k in failures}))
+    raise HTTPException(502, "No verified announcements from the exchange or pinned archive")

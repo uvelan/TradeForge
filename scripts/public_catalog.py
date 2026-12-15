@@ -521,7 +521,15 @@ def synchronize(profile, group="all", latest=False, symbols=()):
 def stats(db):
     companies = read_blob(db, "universe") or {}
     coverage = sum(1 for r in db.execute("SELECT key FROM sources WHERE key LIKE 'NSE/%'") if r[0][4:] in companies)
-    return dict(equities=coverage,
+    fallback = None
+    if db.execute("SELECT 1 FROM failures WHERE key='nse-rss'").fetchone():
+        row = db.execute("""SELECT s.url,s.hash,max(e.published) AS latest,count(*) AS entries
+            FROM sources s JOIN events e ON e.source=s.key WHERE s.key='announcements'
+            GROUP BY s.key""").fetchone()
+        if row:
+            fallback = dict(row, archival=True)
+            print("NSE RSS unavailable. Using dated announcement archive", dumps(fallback), flush=True)
+    return dict(equities=coverage, announcement_fallback=fallback,
                 observations=db.execute("SELECT coalesce(sum(rows),0) FROM sources WHERE json_extract(meta,'$.first') IS NOT NULL").fetchone()[0],
                 events=db.execute("SELECT count(*) FROM events").fetchone()[0],
                 unavailable=[r[0] for r in db.execute("SELECT key FROM failures ORDER BY key")])

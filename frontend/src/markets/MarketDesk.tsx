@@ -189,7 +189,7 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
     </section>}
     {tab==='Replay'&&<History key={'day:' + symbol} scope={scope} recording={selected} />}
     {tab==='Screener'&&<Screener scope={scope} symbols={symbols} open={open}/>}
-    {tab==='Portfolio'&&<Portfolio scope={scope} symbols={symbols} capture={item}/>}
+    {tab==='Portfolio'&&<Portfolio preview={offlinePreview} scope={scope} symbols={symbols} capture={item}/>}
     {tab==='Research'&&<Research key={symbol} scope={scope}/>}
     {tab==='Broker'&&<>
       {venue!=='FX'&&<RiskDesk key={symbol} scope={scope}/>}

@@ -21,6 +21,7 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
   const [incremental,follow]=useState(false),[after,setAfter]=useState(-1);
   const [job,setJob]=useState(()=>localStorage.getItem('tf.archive.job')??'');
   const [issuers,setIssuers]=useState(''),[members,limitMembers]=useState(false);
+  const [receipt,setReceipt]=useState('');
   const [registry,setRegistry]=useState(''),[annual,setAnnual]=useState(false);
   const [recover,permit]=useState(false);
   const [minutes,setMinutes]=useState(60);
@@ -53,6 +54,7 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
               source:cash?'UPSTOX':'TWELVE_DATA',isins:cash?{[symbol]:isin}:{}});
             onCapture(item.id);
           })}>Record {cash?'Upstox snapshots':'Twelve Data stream'}</button>
+          {cash&&<button disabled={!ready} onClick={()=>execute('Read-only quote checks','/feeds/check',{venue,symbol,isin})}>Check Kite and Upstox feeds</button>}
           {venue==='NSE'&&<button onClick={()=>execute('Annual ratios and retrospective earnings','/annual',{venue,symbol})}>Update annual ratios</button>}
           {venue==='BSE'&&<button disabled={!ready||!day} onClick={()=>execute('BSE daily equity · reference only','/archive/bse-day',{venue,symbol,isin,day})}>Read BSE daily bhavcopy</button>}
           {cash&&<button disabled={!ready} onClick={()=>execute('Company statements, news and actions','/company',{venue,symbol,isin})}>Update company evidence</button>}
@@ -80,6 +82,18 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
               setRegistry(pin.id);title('Listing register');result(pin);});
           }}/></label>
           <label>Register digest<input value={registry} onChange={e=>setRegistry(e.target.value.trim())}/></label>
+          <details><summary>Download dated {venue} minute history</summary>
+            <p>Uses every listed instrument in the register for its valid dates. Upstox access required.
+              Choose the first and last completed days above. Review the register before starting a large download.</p>
+            {venue==='NSE'&&<label>Optional NIFTY 500 membership receipt for each interval
+              <input value={receipt} maxLength={64} onChange={e=>setReceipt(e.target.value.trim())}/></label>}
+            <button disabled={!start||!day||!registry||recover||incremental} onClick={()=>run(async()=>{
+              const data=await api.post<Evidence & {job:string}>(root+'/archive/cohort',{
+                venue,start,end:day,registry_id:registry,membership_id:venue==='NSE'&&receipt?receipt:null});
+              setAfter(-1);setJob(data.job);localStorage.setItem('tf.archive.job',data.job);title('Dated history');result(data);
+            })}>Queue dated register history</button>
+            <p>Disable recovery and daily continuation for this fixed batch.</p>
+          </details>
           <p>Use listings with venue, symbol, isin, HTTPS source, start and optional exclusive end. Split renames and delistings at their effective dates.
             Disable Kite recovery when downloading dated ISIN history. For all dated NIFTY 500 issuers, supply a complete register, enable membership and leave the issuer list blank.</p>
           {venue==='NSE'&&<label><input type="checkbox" checked={annual} onChange={e=>setAnnual(e.target.checked)}/>Include annual statements with issuer refresh</label>}
@@ -99,8 +113,19 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
         </details>
         <p>Large ranges can take time. Successful partitions persist independently. Reopen Replay after importing. For Dukascopy use the saved archive bridge.</p>
         {cash&&<div className="md-inline">
+          <label>Import cited exchange calendar · JSON<input type="file" accept=".json" onChange={e=>{
+            const file=e.target.files?.[0];if(!file)return;
+            run(async()=>{
+              if(file.size>1000000)throw Error('Use a calendar up to 1 MB.');
+              const body=JSON.parse(await file.text());
+              if(!Array.isArray(body?.days)||body.days.some((d:{venue:string})=>d?.venue!==venue))throw Error('Choose a calendar for '+venue);
+              const saved=await api.post<Evidence>(root+'/calendar/import',body);
+              title('Imported calendar');result(saved);
+            });
+          }}/></label>
           <button disabled={!day} onClick={()=>execute('Exchange hours','/calendar/sync?day='+day,{})}>Sync exchange hours</button>
           {venue==='NSE'&&<>
+            <button onClick={()=>execute('NSE announcements · check publication and archive status','/nse/announcements',{})}>Refresh NSE announcements</button>
             <button disabled={!day} onClick={()=>execute('Delivery activity','/nse/activity?day='+day,{})}>Import delivery</button>
             <button onClick={()=>execute('Institutional activity','/nse/flows',{})}>Refresh FII/DII</button>
             <button onClick={()=>execute('Index membership intervals','/membership/sync',{})}>Sync membership</button>

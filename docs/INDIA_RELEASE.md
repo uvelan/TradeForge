@@ -87,3 +87,17 @@ python -m scripts.forex_backup restore D:\TradeForgeBackups\<snapshot> D:\TradeF
 ```
 
 Keep the upgraded data separately. Roll back code and the matching pre-upgrade profile together. Do not reopen an old build against an active account or use rollback to bypass a halt.
+
+## Post-merge verification
+
+Drift compares all matching portfolio holdouts and forward accounts. List pagination does not define the sample. New split-session recordings preserve closed opening evidence across scheduled recesses. Each instrument must have observations in every scheduled minute to qualify. Reopening resets staged entries and depth. Earlier split recordings keep their original replay semantics and remain research only.
+
+Under Data and practice, register dated listings and choose **Download dated minute history**. Enter a completed date range and optionally a synchronized NIFTY membership receipt. The queue intersects listing and membership intervals, splits ISIN changes and uses at most 27 days per page. A missing mapping blocks the cohort before writes. Without a membership receipt, every in-range listing for the selected venue is included. This requires authorized Upstox access for both NSE and BSE. Select a smaller range if the request exceeds 4,000 pages. A queue receipt alone does not establish coverage.
+
+Use **Import cited exchange calendar** for a JSON object with a days array. Provide one venue, consecutive ISO dates including closures, closed as a boolean, an HTTPS notice reference for each date and the applicable IST start, end and breaks. Check every date against the exchange notice. A manual day takes priority over an imported or synchronized date. Unknown schedules stay blocked for routine jobs.
+
+**Refresh NSE announcements** tries the exchange feed, then the pinned historical archive. Inspect the publication date, source and archival flag. A historical announcement cannot establish current news. The public preview also records archive provenance when RSS is unavailable. The preview retries the same completed FX hour from a second fixed Dukascopy host with the existing BI5 parser. It never fills a missing quote with a candle or invented tick.
+
+**Check Kite and Upstox feeds** requests read-only snapshots for the named symbol. Inspect each quality, spread, delay and provider status. Credentials belong only in the authorized local environment. Keep the recording active before market open through the scheduled close. Review gaps, reconnects and token expiry. Compare each finished paper account using **Audit paper fills and feed quality**. The exported report checks the ledger against frozen replay and any linked journal. It reports simulated fill differences from the observed side, available displayed quantity and ambiguous or missing quotes. These are simulations. Keep independent sessions separate, repeat over multiple weeks and compare against an untouched holdout. Rehearse restore to a new profile with the backup procedure above.
+
+**Draft entry rules with a local model** requires a configured local Ollama model. Drafts can only propose direction, base signal, window, volume threshold and structure conditions. Inspect the JSON before applying. Run a historical backtest with a distinct holdout and walk-forward checks. Use the existing explicit save action for a new rule version. No draft can submit orders or change risk controls.

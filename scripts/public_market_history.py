@@ -243,6 +243,25 @@ def extra_archives(client, records, unavailable):
                                         hour_utc=13, reason="Quote archive unavailable"))
 
 
+def public_hour(request):
+    from research_backend.app.dukascopy_source import fetch_hour, download
+    from research_backend.app.historical_import import import_bi5
+    try:
+        return fetch_hour(request)
+    except HTTPException as exc:
+        if exc.status_code not in (404, 502, 504):
+            raise
+    # Fixed public preview only. Reuse the bounded transport and BI5 parser.
+    start = datetime.fromisoformat(request.day).replace(tzinfo=UTC)
+    url = (f"https://www.dukascopy.com/datafeed/{request.symbol}/{start.year:04}/"
+           f"{start.month-1:02}/{start.day:02}/{request.hour:02}h_ticks.bi5")
+    try:
+        raw = download(url)
+        return dict(import_bi5(raw, request.symbol, start, request.hour), source_url=url, live=False)
+    except (httpx.HTTPError, ValueError, HTTPException):
+        raise HTTPException(502, "Both Dukascopy archive paths unavailable or invalid") from None
+
+
 def load_public():
     unavailable = []
     with httpx.Client(timeout=15,follow_redirects=False,trust_env=False) as client:
@@ -257,11 +276,11 @@ def load_public():
         extra_archives(client, records, unavailable)
 
     # The preview remains usable if the additional tick archive is unavailable.
-    from research_backend.app.dukascopy_source import Hour, fetch_hour
+    from research_backend.app.dukascopy_source import Hour
     for symbol in ("EURUSD","GBPUSD"):
         date = "2025-11-13"
         try:
-            result = fetch_hour(Hour(symbol=symbol,day=date,hour=13))
+            result = public_hour(Hour(symbol=symbol,day=date,hour=13))
             saved = history.bridge(Session(venue="FX",symbol=symbol,day=date),"DUKASCOPY")
             records.append(dict(venue="FX",symbol=symbol,day=date,id=saved["id"],
                                 provider=saved["provider"],basis=saved["basis"],hour_utc=13,
