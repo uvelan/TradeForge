@@ -146,3 +146,133 @@ test('a saved plan opens its exact Forex revision until the user switches back t
   await expect(page.getByRole('heading', {name:/BSE cash equities/})).toBeVisible();
   expect(new URL(page.url()).search).toBe('?keep=other');
 });
+
+test('a plan link overrides the last Planner revision and never substitutes a missing one', async ({page}) => {
+  await page.addInitScript(()=>localStorage.setItem('tradeforge.workspace.page','plans'));
+  const versions = [2,1].map(version=>({
+    id:'version-'+version, version, created_at:'2026-02-02T10:00:00Z',
+    plan:{symbol:'EURUSD', hypothesis:'Saved version '+version},
+  }));
+  await page.route('**/research/api/trades/selection', route=>route.fulfill({json:{
+    id:'selection', status:'PLANNED', versions, plan:versions[0].plan,
+    recording_origin:{kind:'RECORDING_SIMULATION', decision_id:'fixture'},
+  }}));
+  await page.goto('/?plan=selection&plan_version=1');
+  const history = page.getByRole('region', {name:'Plan versions'});
+  await expect(history.locator('p').filter({hasText:/^Saved version/})).toHaveText('Saved version 1');
+  await page.goto('/?plan=selection&plan_version=3');
+  await expect(page.getByText('The requested plan version is unavailable.')).toBeVisible();
+  await expect(history).toHaveCount(0);
+});
+
+test('a saved signal targets Signal Explorer and malformed links leave India selected', async ({page}) => {
+  await page.addInitScript(()=>localStorage.setItem('tradeforge.workspace.market','india'));
+  const key='a'.repeat(64);
+  const path='/research/api/indicators/signals/'+key+'?status=SMT_CONFIRMED';
+  await page.route(url=>url.pathname+url.search===path, route=>route.fulfill({status:404,json:{detail:'Fixture revision unavailable'}}));
+  await page.goto('/?scan.event='+key+'&scan.revision=SMT_CONFIRMED&keep=1#target');
+  await expect(page.getByRole('heading',{name:'Signal Explorer',exact:true})).toBeVisible();
+  await expect(page.getByText('Fixture revision unavailable')).toBeVisible();
+  await page.getByRole('button',{name:'India',exact:true}).click();
+  await expect(page).toHaveURL(/\?keep=1#target$/);
+  await page.goto('/?scan.event=bad&scan.revision=UNKNOWN&plan=bad&plan_version=0');
+  await expect(page.getByRole('button',{name:'India',exact:true})).toHaveAttribute('aria-pressed','true');
+});
+
+test('a late signal response cannot undo an explicit switch to India', async ({page})=>{
+  const signal={event_key:'c'.repeat(64),status:'SMT_CONFIRMED'};
+  const plan={symbol:'EURUSD',hypothesis:'Late signal',signal_reference:signal};
+  await page.route('**/research/api/trades/pending',route=>route.fulfill({json:{
+    id:'pending',status:'PLANNED',plan,versions:[{id:'one',version:1,created_at:'2026-02-02T10:00:00Z',plan}],
+    recording_origin:{kind:'RECORDING_SIMULATION',decision_id:'fixture'},
+  }}));
+  let release!:()=>void;
+  const hold=new Promise<void>(resolve=>{release=resolve;});
+  const match='**/indicators/signals/'+signal.event_key+'?status=*';
+  await page.route(match,async route=>{await hold;await route.fulfill({json:signal});});
+  await page.goto('/?plan=pending&plan_version=1');
+  const requested=page.waitForRequest(match);
+  await page.getByRole('button',{name:'Inspect original SMT evidence'}).click();
+  await requested;
+  const india=page.getByRole('button',{name:'India',exact:true});
+  await india.click();
+  await expect(india).toHaveAttribute('aria-pressed','true');
+  const finished=page.waitForResponse(match);
+  release();
+  await (await finished).finished();
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  await expect(page).not.toHaveURL(/scan\.event/);
+  await page.reload();
+  await expect(india).toHaveAttribute('aria-pressed','true');
+});
+
+test('research import rejects a mixed venue file before writing any records',async ({page})=>{
+  const posted:unknown[]=[];
+  await page.route('**/markets/facts',route=>{
+    posted.push(route.request().postDataJSON());
+    return route.fulfill({json:{added:1}});
+  });
+  await page.goto('/');
+  const click=(name:string)=>page.getByRole('button',{name,exact:true}).click();
+  await click('India');
+  await click('Research');
+  const upload=async (items:unknown[])=>{
+    await page.getByLabel(/Evidence bundle/).setInputFiles({
+      name:'facts.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({items})),
+    });
+    await click('Import records');
+  };
+  const fact={venue:'NSE',symbol:'TCS',kind:'NEWS',title:'Example',source:'https://example.org',published:'2025-02-04T10:00:00Z'};
+  await upload([fact,{...fact,venue:'FX',symbol:'EURUSD'}]);
+  await expect(page.getByText('Choose a file with records for NSE only.')).toBeVisible();
+  expect(posted).toEqual([]);
+  await upload([fact]);
+  await expect(page.getByText('1 new record',{exact:true})).toBeVisible();
+  expect(posted).toEqual([{items:[fact]}]);
+});
+
+test('download controls identify the active exchange for a pasted job ID',async ({page})=>{
+  const calls:string[]=[];
+  const job='d'.repeat(64);
+  await page.route('**/markets/archive/queue/**',route=>{
+    const url=new URL(route.request().url());
+    calls.push(url.pathname.split('/').at(-1)+url.search);
+    return route.fulfill({json:{job,rows:[]}});
+  });
+  await page.goto('/');
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  await button('India').click();
+  await button('BSE').click();
+  await button('Data and practice').click();
+  await page.getByText(/Resumable downloads/).click();
+  await page.getByLabel('Job ID').fill(job);
+  await button('cancel').click();
+  await button('resume').click();
+  await expect.poll(()=>calls).toEqual(['cancel?venue=BSE','resume?venue=BSE']);
+});
+
+test('a full browser store does not trap the user on a blank market desk',async ({page})=>{
+  await page.addInitScript(()=>{
+    const save=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(key,value){
+      if(key.startsWith('tf.'))throw new DOMException('Full','QuotaExceededError');
+      save.call(this,key,value);
+    };
+  });
+  await page.goto('/');
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  await button('India').click();
+  await expect(page.getByRole('heading',{name:/NSE cash equities/})).toBeVisible();
+  await button('Portfolio').click();
+  await expect(page.getByText('Portfolio lab · NSE')).toBeVisible();
+  const session={venue:'NSE',symbol:'RELIANCE',id:'e'.repeat(64),day:'2025-02-03',count:1,
+    provider:'fixture',basis:'INDEX',start:60000,through:120000,missing:0,scale:100,bars:[[60000,100,101,99,100,1]]};
+  await page.route('**/markets/history?*',r=>r.fulfill({json:[session]}));
+  await page.route('**/markets/history/'+session.id,r=>r.fulfill({json:session}));
+  await button('Replay').click();
+  await page.getByLabel('Saved sessions').selectOption(session.id);
+  await button('Save layout').click();
+  await expect(page.getByText('Chart changes could not be saved in this browser.')).toBeVisible();
+  await button('Forex').click();
+  await expect(button('Forex')).toHaveAttribute('aria-pressed','true');
+});

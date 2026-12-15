@@ -138,6 +138,7 @@ test("navigates by keyboard and moves recorded signal evidence into a persisted 
   await expect(page.getByRole('combobox',{name:'Timeframe',exact:true})).toHaveValue('M1');
   await expect(page.getByLabel('Entry',{exact:true})).toHaveValue('');
   await page.getByLabel('Entry',{exact:true}).fill('1.125');
+  await expect(page).not.toHaveURL(/scan\.event/);
   await page.reload();
   await expect(page.getByLabel('Entry',{exact:true})).toHaveValue('1.125');
 });

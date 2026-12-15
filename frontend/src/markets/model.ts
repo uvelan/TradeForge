@@ -1,6 +1,15 @@
 import { useRef, useState } from 'react';
 
 export const root = '/markets';
+
+// Preferences must never block navigation when the browser refuses storage.
+export function readDeskSetting(key:string) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+export function saveDeskSetting(key:string,value:string) {
+  try { localStorage.setItem(key,value); return true; } catch { return false; }
+}
 export type Venue = 'NSE' | 'BSE' | 'FX';
 export type Provider = { provider: string; configured: boolean; tickets: boolean };
 export type Scope = { venue: Venue; symbol: string; provider: Provider };

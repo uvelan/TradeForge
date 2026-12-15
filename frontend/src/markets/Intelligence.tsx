@@ -112,16 +112,20 @@ export function Research({scope}:{scope:Scope}) {
   const [kind,selectKind]=useState('');
   const facts=useData<Fact[]>(root+'/facts?venue='+venue+'&symbol='+encodeURIComponent(symbol)+(kind?'&kind='+kind:''),rev);
   async function add(path:string,input:unknown) {
-    const result=await api.post<{added:number}>(root+path,input);note(result.added+' new records');bump(v=>v+1);
+    const result=await api.post<{added:number}>(root+path,input);note(result.added===1?'1 new record':result.added+' new records');bump(v=>v+1);
   }
   return <section><h3>{venue==='FX'?'News and economic events':'News, events and financials'} · {symbol}</h3>
     <p>{venue==='FX'?'Use dated news, events and macro releases with an explicit time zone.':
       'Use dated public-source records. Market-wide flows use the wildcard symbol. Values are supplied by the importer.'}</p>
     <div className="md-inline">
-      <label>Evidence bundle · JSON<input type="file" accept=".json" onChange={e=>pick(e.target.files?.[0])}/></label>
+      <label>Evidence bundle · JSON · {venue} only<input type="file" accept=".json" onChange={e=>pick(e.target.files?.[0])}/></label>
       <button disabled={!file||busy} onClick={()=>run(async()=>{
         if(!file||file.size>8000000)throw Error('Choose a JSON file up to 8 MB.');
-        await add('/facts',JSON.parse(await file.text()));
+        note('');
+        const batch=JSON.parse(await file.text());
+        if(!Array.isArray(batch?.items)||batch.items.some((item:{venue?:string}|null)=>item?.venue!==venue))
+          throw Error('Choose a file with records for '+venue+' only.');
+        await add('/facts',batch);
       })}>Import records</button>
       {venue!=='FX'&&!document.querySelector('meta[name="tradeforge-preview"]')&&<button disabled={busy} onClick={()=>run(()=>add('/notices',{}))}>Refresh RBI releases</button>}
     </div>

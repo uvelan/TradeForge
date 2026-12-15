@@ -2,7 +2,7 @@ import { DataDesk } from './DataDesk';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { useData } from '../useResearchData';
-import { root, price, scale, stamp, useAction } from './model';
+import { readDeskSetting, root, price, saveDeskSetting, scale, stamp, useAction } from './model';
 import type { Venue, Quote, Capture, Provider, Scope } from './model';
 import { MarketHistory } from './MarketHistory';
 import { PublicArchives } from './PublicArchives';
@@ -29,7 +29,7 @@ const lists = {
 };
 function watch(venue: Venue): string[] {
   try {
-    const saved = JSON.parse(localStorage.getItem(watchKey(venue)) ?? 'null');
+    const saved = JSON.parse(readDeskSetting(watchKey(venue)) ?? 'null');
     if (Array.isArray(saved) && saved.length && saved.length <= 12 &&
         saved.every((s) => typeof s === 'string' && /^[A-Z0-9][A-Z0-9&.-]{0,19}$/.test(s))) return saved;
   } catch { /* Use defaults when local storage is disabled. */ }
@@ -95,15 +95,19 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
     : venue==='FX'?['Feed','Replay','Research','Broker']:['Feed','Replay','Screener','Portfolio','Research','Broker','Settings'];
   pages.push('Data and practice');
   const tabKey=mode?'tf.preview.'+mode+'.desk.'+venue:'tf.desk.'+venue;
-  const [tab,switchTab]=useState(()=>{const last=localStorage.getItem(tabKey);return last&&pages.includes(last)?last:pages[0];});
+  const [tab,switchTab]=useState(()=>{const last=readDeskSetting(tabKey);return last&&pages.includes(last)?last:pages[0];});
   const compactKey=tabKey+'.compact';
-  const [compact,toggle]=useState(()=>(localStorage.getItem(compactKey)??localStorage.getItem('tf.desk.compact'))==='1');
+  const [compact,toggle]=useState(()=>(readDeskSetting(compactKey)??readDeskSetting('tf.desk.compact'))==='1');
   const prefs=useData<{kite_login:string|null;direct:boolean;locked:boolean;calendar:Record<string,string>[]}>
     (root+'/preferences',0);
-  function navigate(name:string) {localStorage.setItem(tabKey,name);switchTab(name);}
+  const [unsaved,setUnsaved]=useState(false);
+  function remember(key:string,value:string) {
+    if(!saveDeskSetting(key,value))setUnsaved(true);
+  }
+  function navigate(name:string) {remember(tabKey,name);switchTab(name);}
   const [symbols, setSymbols] = useState(() => watch(venue));
-  const [symbol, select] = useState(()=>symbols.find(s=>s===localStorage.getItem('tf.selection.'+venue))??symbols[0]);
-  useEffect(()=>{localStorage.setItem('tf.selection.'+venue,symbol);},[venue,symbol]);
+  const [symbol, select] = useState(()=>symbols.find(s=>s===readDeskSetting('tf.selection.'+venue))??symbols[0]);
+  useEffect(()=>{remember('tf.selection.'+venue,symbol);},[venue,symbol]);
   const [draft, setDraft] = useState(symbols.join(', '));
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [readTime, setReadTime] = useState(0);
@@ -120,7 +124,7 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
   const layoutKey=mode?tabKey+'.layout':'tf.desk.layout.'+venue;
   const [layout,reorder]=useState<string[]>(()=>{
     try{
-      const order:string[]=JSON.parse(localStorage.getItem(layoutKey)??'[]');
+      const order:string[]=JSON.parse(readDeskSetting(layoutKey)??'[]');
       if(order.length===pages.length&&pages.every(p=>order.includes(p)))return order;
     }catch{}
     return pages;
@@ -129,11 +133,12 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
     if(!symbols.includes(name)){
       const next=[name,...symbols].slice(0,12);
       setSymbols(next);setDraft(next.join(', '));setReadTime(0);setQuotes([]);
-      localStorage.setItem(watchKey(venue),JSON.stringify(next));
+      remember(watchKey(venue),JSON.stringify(next));
     }
     select(name);navigate('Replay');
   }
   return <div className={'mx-work '+(compact?'mx-compact':'')}>
+    {unsaved&&<p role="status">Browser storage is unavailable. Changes to desk settings may be lost when you leave.</p>}
     <nav aria-label="Market desk navigation">
       {layout.map(name=><button key={name} draggable aria-pressed={tab===name}
         onDragStart={e=>e.dataTransfer.setData('text/plain',name)}
@@ -141,9 +146,9 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
           e.preventDefault();const from=e.dataTransfer.getData('text/plain');
           if(!layout.includes(from))return;
           const next=layout.filter(t=>t!==from);next.splice(layout.indexOf(name),0,from);
-          reorder(next);localStorage.setItem(layoutKey,JSON.stringify(next));
+          reorder(next);remember(layoutKey,JSON.stringify(next));
         }} onClick={()=>navigate(name)}>{name}</button>)}
-      <button aria-pressed={compact} onClick={()=>{localStorage.setItem(compactKey,compact?'0':'1');toggle(!compact);}}>Compact</button>
+      <button aria-pressed={compact} onClick={()=>{remember(compactKey,compact?'0':'1');toggle(!compact);}}>Compact</button>
     </nav>
     {!['Public archives','Market history','Calendar'].includes(tab)&&<div className="mx-strip">{symbols.map(s=><button key={s} aria-pressed={s===symbol} onClick={()=>select(s)}>{s}</button>)}</div>}
     {(tab==='Market history'||tab==='Calendar')&&<MarketHistory calendar={tab==='Calendar'}/>}
@@ -166,7 +171,7 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
           if (!next.length || next.length > 12 || next.some((s) => !/^[A-Z0-9][A-Z0-9&.-]{0,19}$/.test(s)
               || (venue === 'FX' && !['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCHF','USDCAD','NZDUSD'].includes(s))))
             throw Error('Check the symbol list.');
-          localStorage.setItem(watchKey(venue), JSON.stringify(next));
+          remember(watchKey(venue), JSON.stringify(next));
           setSymbols(next); setDraft(next.join(', ')); select(next[0]); setQuotes([]); setReadTime(0);
         })}>Save list</button>
         <button disabled={!provider.configured} onClick={() => run(async () => {

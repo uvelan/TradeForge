@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { useData } from '../useResearchData';
 import { api } from '../api';
-import { root, price, stamp, useAction } from './model';
+import { readDeskSetting, root, price, saveDeskSetting, stamp, useAction } from './model';
 import type { Day, Bar, Scope } from './model';
 
 type Point = { time: number; value: number };
@@ -10,7 +10,7 @@ type Profile = { frame: number; zoom: number; layers: string[] };
 const baseline: Profile = { frame: 1, zoom: 80, layers: ['EMA','VWAP'] };
 const tones = ['#65b5ff','#ebbf72','#a890ed'];
 function restore<T>(key: string, fallback: T): T {
-  try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; }
+  try { return JSON.parse(readDeskSetting(key) || 'null') ?? fallback; } catch { return fallback; }
 }
 function origin(day:Day,t:number) {
   return day.segments?.find(([a,b])=>a<=t&&t<b)?.[0]??day.start;
@@ -57,8 +57,12 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
   const [draft,place] = useState<Point>();
   const store = 'tf.draw.' + day.id + '.' + day.symbol+(pane?'.'+pane:'');
   const [marks,draw] = useState(() => restore<Drawing[]>(store,[]));
-  const [anchor,anchorAt] = useState(()=>Number(localStorage.getItem(store+'.anchor'))||0);
-  function saveAnchor(time:number){anchorAt(time);localStorage.setItem(store+'.anchor',String(time));}
+  const [unsaved,setUnsaved]=useState(false);
+  function saveSetting(key:string,value:string) {
+    if(!saveDeskSetting(key,value))setUnsaved(true);
+  }
+  const [anchor,anchorAt] = useState(()=>Number(readDeskSetting(store+'.anchor'))||0);
+  function saveAnchor(time:number){anchorAt(time);saveSetting(store+'.anchor',String(time));}
   const {frame,zoom,layers} = config;
   const active = (name:string) => layers.includes(name);
   const prefix = useMemo(() => day.bars.slice(0,index+1),[day,index]);
@@ -83,7 +87,7 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
     (move>0?'Directional up':'Directional down'):'Range / mixed';
   const focus=visible[i], read=values[i+offset];
   const fixed=(v:number|null)=>price(v,day.scale);
-  const save=(next:Drawing[])=>{draw(next);localStorage.setItem(store,JSON.stringify(next));};
+  const save=(next:Drawing[])=>{draw(next);saveSetting(store,JSON.stringify(next));};
   const line=(k:'EMA'|'VWAP')=>visible.map((b,n)=>{
     const v=values[offset+n][k];
     return v==null?'':(n===0||values[offset+n-1][k]==null||b[0]-visible[n-1][0]>frame*60000?'M':'L')+x(n)+' '+y(v);
@@ -97,6 +101,7 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
   }
   const locate=(time:number)=>visible.findIndex(b=>b[0]===time);
   return <div className="mx-chart">
+    {unsaved&&<p role="status">Chart changes could not be saved in this browser.</p>}
     <div className="md-inline">
       {[1,3,5,10,15,30,60].map(n=><button key={n} aria-pressed={frame===n} onClick={()=>{place(undefined);set({...config,frame:n});}}>{n===60?'1h':n+'m'}</button>)}
       {['EMA','VWAP','Profile','FVG'].map(k=><button key={k} aria-pressed={active(k)}
@@ -106,7 +111,7 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
       </select>
       <button onClick={()=>{if(draft)place(undefined);else save(marks.slice(0,-1));}}>Undo</button>
       <button onClick={()=>saveAnchor(0)}>Reset anchor</button>
-      <button onClick={()=>localStorage.setItem(profile,JSON.stringify(config))}>Save layout</button>
+      <button onClick={()=>saveSetting(profile,JSON.stringify(config))}>Save layout</button>
     </div>
     <div className="md-readout"><strong>{day.symbol} · {stamp(day.venue,focus[0])}</strong>
       {['O','H','L','C'].map((k,n)=><span key={k}>{k} {fixed(focus[n+1])}</span>)}

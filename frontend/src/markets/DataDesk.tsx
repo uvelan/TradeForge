@@ -2,7 +2,7 @@ import { JournalLink } from './JournalLink';
 import { Routine } from './Routine';
 import { useState } from 'react';
 import { api } from '../api';
-import { root, useAction } from './model';
+import { readDeskSetting, root, saveDeskSetting, useAction } from './model';
 import type { Scope } from './model';
 
 type Progress={topics:string[];periods:Record<string,{competency:Record<string,{attempts:number;correct:number}>;practice:{topic:string;count:number;exercise:string}[];
@@ -20,7 +20,13 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
   const [start,from]=useState(''),[isin,identify]=useState('');
   const [incremental,follow]=useState(false),[after,setAfter]=useState(-1);
   const jobKey='tf.archive.job.'+venue;
-  const [job,setJob]=useState(()=>localStorage.getItem(jobKey)??'');
+  const [job,setJob]=useState(()=>readDeskSetting(jobKey)??'');
+  const [unsavedJob,setUnsavedJob]=useState(false);
+  function rememberJob(id:string) {
+    setAfter(-1);
+    setJob(id);
+    setUnsavedJob(!saveDeskSetting(jobKey,id));
+  }
   const [issuers,setIssuers]=useState(''),[members,limitMembers]=useState(false);
   const [receipt,setReceipt]=useState('');
   const [registry,setRegistry]=useState(''),[annual,setAnnual]=useState(false);
@@ -91,7 +97,7 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
             <button disabled={!start||!day||!registry||recover||incremental} onClick={()=>run(async()=>{
               const data=await api.post<Evidence & {job:string}>(root+'/archive/cohort',{
                 venue,start,end:day,registry_id:registry,membership_id:venue==='NSE'&&receipt?receipt:null});
-              setAfter(-1);setJob(data.job);localStorage.setItem(jobKey,data.job);title('Dated history');result(data);
+              rememberJob(data.job);title('Dated history');result(data);
             })}>Queue dated register history</button>
             <p>Disable recovery and daily continuation for this fixed batch.</p>
           </details>
@@ -105,11 +111,12 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
               const assets=!cash||(venue==='NSE'&&kind==='ISSUERS'&&members&&registry&&!issuers.trim())?[]:issuers.trim()?issuers.trim().split(/\r?\n/).map(s=>{const [symbol,isin]=s.split(',');return {venue,symbol,isin};}):[{venue,symbol,isin}];
               const data=await api.post<Evidence & {job:string}>(root+'/archive/queue',{kind,start:kind==='ISSUERS'?day:start,end:day,assets,
                 incremental:kind!=='ISSUERS'&&incremental,registry_id:cash&&registry?registry:null,membership:venue==='NSE'&&members,annual:venue==='NSE'&&annual,recover,fx:cash?null:{symbol,start,end:day,first_hour:first,last_hour:last}});
-              setAfter(-1);setJob(data.job);localStorage.setItem(jobKey,data.job);title('Download queue');result(data);
+              rememberJob(data.job);title('Download queue');result(data);
             })}>Queue {kind==='ISSUERS'?'issuer refresh':'history'}</button>)}
-            <label>Job ID<input value={job} onChange={e=>{setAfter(-1);setJob(e.target.value);result(undefined);}}/></label>
+            {unsavedJob&&<p role="alert">Download queued. Copy the job ID before leaving because browser storage is unavailable.</p>}
+            <label>Job ID<input value={job} onChange={e=>{setAfter(-1);setJob(e.target.value);setUnsavedJob(false);result(undefined);}}/></label>
             {['','cancel','resume'].map(action=><button key={action} disabled={!/^[a-f0-9]{64}$/.test(job)}
-              onClick={()=>{setAfter(-1);execute('Download queue','/archive/queue/'+job+(action?'/'+action:''),action?{}:undefined);}}>{action||'Check progress'}</button>)}
+              onClick={()=>{setAfter(-1);execute('Download queue','/archive/queue/'+job+(action?'/'+action+'?venue='+venue:''),action?{}:undefined);}}>{action||'Check progress'}</button>)}
           </div>
         </details>
         <p>Large ranges can take time. Successful partitions persist independently. Reopen Replay after importing. For Dukascopy use the saved archive bridge.</p>
