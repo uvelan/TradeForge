@@ -3,13 +3,6 @@ name: Connected markets build
 on:
   push:
     branches: [codex/connected-markets-india]
-    paths:
-      - 'frontend/**'
-      - 'scripts/**'
-      - 'research_backend/**'
-      - 'tradeforge/**'
-      - 'requirements.lock'
-      - '.github/workflows/connected-build.yml'
 
 permissions:
   contents: read

@@ -48,7 +48,9 @@ jobs:
         if: matrix.suite == 'backend'
         run: |
           git rev-parse HEAD
-          python -m pytest -v -rs --tb=short --durations=20 --junitxml=evidence/backend.xml
+          export TF_COLLECTION="$GITHUB_WORKSPACE/evidence/collection.json"
+          python -m pytest -p scripts.market_collection --collect-only -q
+          python -m pytest -p scripts.market_collection -v -rs --tb=short --durations=20 --junitxml=evidence/backend.xml
           python - <<'PY'
           from scripts.verify_changes import test_counts
           _, skipped, unexpected = test_counts("evidence/backend.xml", fixtures=True)

@@ -3,14 +3,6 @@ name: Windows public verification
 on:
   push:
     branches: [codex/connected-markets-india]
-    paths:
-      - '.github/workflows/windows-public.yml'
-      - 'frontend/scripts/verify-public-preview.mjs'
-      - 'frontend/src/markets/**'
-      - 'research_backend/app/markets/**'
-      - 'scripts/public_*.py'
-      - 'scripts/market_preview.py'
-      - 'scripts/verify_changes.py'
   workflow_dispatch:
     inputs:
       extended:
@@ -101,6 +93,7 @@ jobs:
           name: windows-public-${{ github.sha }}
           path: |
             ${{ env.TF_EVIDENCE }}/public.json
+            ${{ env.TF_EVIDENCE }}/public-*.png
             ${{ env.TF_EVIDENCE }}/regression/report.json
             ${{ env.TF_EVIDENCE }}/regression/*/run.log
             ${{ env.TF_EVIDENCE }}/regression/*/tests.xml
@@ -175,7 +168,10 @@ jobs:
       - name: Run backend shard and validate skips
         if: startsWith(matrix.suite, 'backend-')
         run: |
-          & $env:TF_PYTHON -m pytest -p tf_shard -v -rs --tb=short --durations=15 "--junitxml=$env:TF_EVIDENCE/tests.xml"
+          $env:TF_COLLECTION="$env:TF_EVIDENCE/collection.json"
+          & $env:TF_PYTHON -m pytest -p scripts.market_collection --collect-only -q
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $env:TF_PYTHON -m pytest -p scripts.market_collection -p tf_shard -v -rs --tb=short --durations=15 "--junitxml=$env:TF_EVIDENCE/tests.xml"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $env:TF_PYTHON -c "import os; from pathlib import Path; from scripts.verify_changes import test_counts; n, skips, unexpected=test_counts(Path(os.environ['TF_EVIDENCE'])/'tests.xml',fixtures=True); print(n, skips); assert not unexpected"
       - name: Install Chromium
@@ -217,6 +213,7 @@ jobs:
         with:
           name: windows-${{ matrix.suite }}-${{ github.run_attempt }}
           path: |
+            ${{ env.TF_EVIDENCE }}/*.json
             ${{ env.TF_EVIDENCE }}/**/tests.xml
             ${{ env.TF_EVIDENCE }}/**/run.log
             ${{ env.TF_EVIDENCE }}/**/test-failed-*.png

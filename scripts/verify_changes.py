@@ -205,7 +205,7 @@ def test_counts(xml, fixtures=False):
     return len(cases), skipped, unexpected
 
 
-def execute(job, evidence, ports, repeats, receipt=None, fixtures=False):
+def execute(job, evidence, ports, repeats, receipt=None, fixtures=False, *, private_only=False):
     start = monotonic()
     output = evidence / job
     output.mkdir()
@@ -215,6 +215,8 @@ def execute(job, evidence, ports, repeats, receipt=None, fixtures=False):
         if job in SOURCES and not fixtures:
             result["source"] = inspect_source(job, receipt)
         cwd, args = command(job, output, repeats)
+        if private_only and job=="backend":
+            args.append("research_backend/tests/test_t10_numerical_acceptance.py")
         result.update(argv=args, cwd=str(cwd))
         with tempfile.TemporaryDirectory(prefix="tf-check-") as scratch, (output / "run.log").open("wb") as log:
             env = environment(Path(scratch), ports, None if fixtures else job)
@@ -228,6 +230,8 @@ def execute(job, evidence, ports, repeats, receipt=None, fixtures=False):
             if not code and job in (*BROWSERS, "offline", "backend", "runner", "recorder-backend"):
                 count, skipped, unexpected = test_counts(output / "tests.xml", fixtures and job == "backend")
                 result.update(tests=count, skipped=skipped)
+                if private_only and job=="backend" and (count!=2 or skipped):
+                    result.update(status="FAIL",reason="Both original T10 cases required")
                 if unexpected:
                     result.update(status="BLOCKED", reason="Unexpected skipped tests")
     except (OSError, ValueError, subprocess.CalledProcessError, ET.ParseError) as exc:

@@ -153,7 +153,15 @@ async function browserJourney(records) {
     await expect(replay).toHaveValue('1');
     await click('Back');
     await expect(replay).toHaveValue('0');
-    await layout(1366);
+    for (const width of [320,390,768,1024,1920,1366]) {
+      await layout(width);
+      await page.screenshot({path:output.replace(/\.json$/, '-'+width+'.png'), fullPage:true});
+    }
+    await replay.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(replay).toHaveValue('1');
+    await page.keyboard.press('ArrowLeft');
+    await expect(replay).toHaveValue('0');
     await click('India · BSE');
     await title(/^SENSEX · .*index points/);
     await click('Forex · Practice');
