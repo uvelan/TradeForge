@@ -1,0 +1,233 @@
+// Run against a freshly prepared, disposable public preview only.
+import { chromium, expect } from '@playwright/test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { createHash } from 'node:crypto';
+import { writeFile } from 'node:fs/promises';
+import { createServer } from 'node:net';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const [python, head, output] = process.argv.slice(2);
+assert(python && /^[0-9a-f]{40}$/.test(head) && output, 'Provide the venv interpreter, revision and report path');
+const origin = 'http://127.0.0.1:4196';
+const api = origin + '/research/api/markets';
+const report = { head, platform:process.platform, status:'INCOMPLETE', completed:[],
+  excluded:['original T10 archives','paired private snapshot','original Midnight recording','live brokers','load'] };
+const hash = value => createHash('sha256').update(value).digest('hex');
+const save = () => writeFile(output, JSON.stringify(report,null,2));
+function done(message) {
+  report.completed.push(message);
+  console.log('PASS', message);
+}
+
+async function get(path) {
+  const result = await fetch(api+path, {signal: AbortSignal.timeout(15000),redirect:'error'});
+  assert(result.ok, 'HTTP '+result.status+' on '+path.split('?')[0]);
+  return result.json();
+}
+
+async function serve(work) {
+  const port = createServer();
+  port.listen(4196,'127.0.0.1');
+  await once(port,'listening');
+  await new Promise(resolve=>port.close(resolve));
+  const server = spawn(python,['-m','scripts.market_preview','start','--expect',head],
+    {stdio:'inherit',windowsHide:true});
+  const exit = once(server,'exit');
+  try {
+    const deadline = Date.now()+60000;
+    while (true) {
+      assert.equal(server.exitCode,null,'Preview process exited during startup');
+      try {
+        const response = await fetch(origin+'/preview/info',{signal:AbortSignal.timeout(2000)});
+        assert.equal(response.status,200,'Readiness endpoint failed');
+        const info = await response.json();
+        assert.equal(info.head,head);
+        assert.equal(info.data_mode,'public');
+        break;
+      } catch(error) {
+        if (Date.now()>=deadline || !['TypeError','TimeoutError'].includes(error.name)) throw error;
+        await sleep(300);
+      }
+    }
+    return await work();
+  } finally {
+    if (server.exitCode === null) server.kill();
+    await exit;
+  }
+}
+
+async function audit() {
+  const [receipt,catalog,caps] = await Promise.all([get('/public-sources'),get('/catalog'),get('/capabilities')]);
+  assert.equal(receipt.head,head);
+  assert.deepEqual(Object.keys(caps).sort(), ['BSE','FX','NSE']);
+  assert(Object.values(caps).every(p=>!p.configured && !p.tickets),'External providers must be disabled');
+  const issues = catalog.unavailable.filter(k=>k!=='nse-rss');
+  const missing = receipt.unavailable.filter(r=>r.provider!=='DUKASCOPY');
+  report.coverage = {equities:catalog.equities, observations:catalog.observations,
+    events:catalog.events, sessions:receipt.sessions, missingCatalog:catalog.unavailable,
+    missingHours:receipt.unavailable.map(({provider,symbol,day})=>({provider,symbol,day}))};
+  console.log('Coverage',JSON.stringify(report.coverage));
+  if (issues.length || missing.length) throw Error('Required public sources unavailable');
+  assert.equal(Object.keys(catalog.names).length,500);
+  const series = catalog.assets.filter(a=>a.first);
+  const names = series.filter(a=>a.key.startsWith('NSE/')).map(a=>a.key.slice(4));
+  assert.equal(catalog.equities,500);
+  assert.deepEqual(names.sort(),Object.keys(catalog.names).sort());
+  assert.equal(series.length,515);
+  assert(catalog.observations>=2000000);
+  assert.equal(series.reduce((n,a)=>n+a.rows,0),catalog.observations);
+  for (const key of ['NSE/RELIANCE','NSE/BAGMANE','NSE/ICICILIFE','NIFTY_BANK','NIFTY_IT','NIFTY_PHARMA',
+                      'Gold USD','Gold 24K','Nikkei 225','DJIA','HSI']) {
+    const asset = series.find(a=>a.key===key);
+    const data = await get('/catalog/series?key='+encodeURIComponent(key));
+    assert.equal(data.hash,asset.hash);
+    assert.equal(data.rows.length,asset.rows);
+    assert(data.rows.every(([day,price],i)=>price>0 && (!i || data.rows[i-1][0]<day)), 'Invalid ordered prices');
+  }
+  for (const category of ['Announcement','Disclosure','Ex-date','Schedule','Effective date']) {
+    const rows=(await get('/catalog/events?category='+encodeURIComponent(category))).items;
+    assert(rows.length && rows.every(r=>r.category===category && r.link.startsWith('https://')),category);
+  }
+  done('500 stock identities, benchmark histories and five calendar categories');
+  const ids=receipt.sources.map(row=>row.id);
+  assert.equal(new Set(ids).size,receipt.sessions);
+  assert.equal(hash(ids.join('')),receipt.data_digest);
+  const fixed = receipt.sources.filter(row=>row.provider!=='DUKASCOPY_SAVED');
+  assert.equal(fixed.length,60);
+  assert.equal(fixed.reduce((n,row)=>n+row.bars,0),30167);
+  const mirrors = fixed.filter(r=>r.provider==='DUKASCOPY_MIRROR');
+  assert.equal(mirrors.length,6);
+  assert.equal(mirrors.reduce((n,r)=>n+r.ticks,0),32296);
+  for (const row of receipt.sources) {
+    const saved = await get('/history/'+row.id);
+    for (const key of ['id','venue','symbol','provider','day','basis']) assert.equal(saved[key],row[key]);
+    assert.equal(saved.bars.length,row.bars);
+    assert(saved.bars.every(([t,o,h,l,c,v],i)=>t>=saved.start && t<saved.through &&
+      (!i || saved.bars[i-1][0]<t) && l>0 && l<=Math.min(o,c) && Math.max(o,c)<=h && v>=0),
+      'Invalid historical candle');
+    if (row.provider==='DUKASCOPY_MIRROR') {
+      const asks=saved.source.ask_close_units;
+      assert.equal(asks.length,saved.bars.length);
+      assert(saved.bars.every((b,i)=>asks[i]>=b[4]),'Crossed quote');
+    }
+  }
+  done('Pinned minute sessions, ordered OHLC and simultaneous bid/ask closes');
+  return {digest:receipt.data_digest, records:receipt.sources,
+    catalog:hash(JSON.stringify(series.map(a=>[a.key,a.hash,a.rows]).sort()))};
+}
+
+async function browserJourney(records) {
+  const browser = await chromium.launch({headless:true});
+  const problems=[];
+  try {
+    const page=await browser.newPage({viewport:{width:1366,height:768},timezoneId:'Asia/Kolkata',serviceWorkers:'block'});
+    await page.route('**/*',route=>{
+      const url=new URL(route.request().url());
+      if (url.origin===origin) return route.continue();
+      problems.push('Non-local request');
+      return route.abort();
+    });
+    page.on('pageerror',error=>problems.push('Page exception '+error.name));
+    page.on('response',res=>{if(res.status()>=400) problems.push(res.status()+' '+new URL(res.url()).pathname);});
+    page.on('console',msg=>{if(msg.type()==='error') problems.push('Console error '+msg.text().slice(0,130));});
+    page.setDefaultTimeout(15000);
+    const button = name=>page.getByRole('button',{name,exact:true});
+    const click = name=>button(name).click();
+    const title = name=>page.getByRole('heading',{name}).waitFor();
+    const choose = (label,value)=>page.locator('label').filter({hasText:label}).locator('select').selectOption(value);
+    const layout = async width=>{
+      await page.setViewportSize({width,height:768});
+      await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(r));});
+      const overflow=await page.locator('.market-desk').evaluate(el=>Math.ceil(el.getBoundingClientRect().right)-innerWidth);
+      assert(overflow<=1,'Market desk overflows '+width+'px');
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Document overflow at '+width);
+    };
+    await page.goto(origin);
+    await title(/Public archives · NSE/);
+    await choose(/^Instrument/,'BANKNIFTY');
+    await title(/^BANKNIFTY · .*index points/);
+    const replay=page.getByRole('slider',{name:'Replay M1 bars'});
+    await click('Next');
+    await expect(replay).toHaveValue('1');
+    await click('Back');
+    await expect(replay).toHaveValue('0');
+    await layout(1366);
+    await click('India · BSE');
+    await title(/^SENSEX · .*index points/);
+    await click('Forex · Practice');
+    await title(/Public archives · FX/);
+    const quote=records.find(r=>r.provider==='DUKASCOPY_MIRROR' && r.symbol==='GBPUSD');
+    await choose(/^Instrument/,'GBPUSD');
+    await choose(/^Date and source/,quote.id);
+    await page.getByText(/^Spread [0-9]/).waitFor();
+    await click('Last');
+    await expect(replay).toHaveValue('59');
+    done('Bank Nifty rewind, SENSEX replay and GBPUSD quote replay');
+    await click('India · NSE');
+    await click('Market history');
+    await page.getByPlaceholder('Symbol or company').fill('ICICILIFE');
+    await title(/^ICICILIFE/);
+    await page.getByLabel('Inspect historical price').waitFor();
+    await layout(320);
+    await click('Gold');
+    await title(/^Gold 24K/);
+    await page.getByLabel('Inspect historical price').waitFor();
+    await click('International indices');
+    await title(/^DJIA/);
+    await page.getByLabel('Inspect historical price').waitFor();
+    await click('Calendar');
+    await page.locator('tbody tr').first().waitFor();
+    await choose(/^Record type/,'Schedule');
+    await page.getByRole('cell',{name:'Schedule',exact:true}).first().waitFor();
+    await layout(320);
+    await layout(1366);
+    done('Stock, gold and international charts, calendar and 320/1366px outer widths');
+    await click('Portfolio');
+    await page.getByText(/^0 selected · 15 saved sessions/).waitFor();
+    await click('Select newest per stock and day');
+    await page.getByLabel('Holdout begins').fill('2021-02-04');
+    const pending=page.waitForResponse(r=>r.url()===api+'/portfolio' && r.request().method()==='POST');
+    await click('Run backtest');
+    const response=await pending;
+    assert.equal(response.status(),200,'Public portfolio rejected');
+    const result=await response.json();
+    assert.equal(result.request.ids.length,15);
+    assert.deepEqual(result.days.map(d=>d.period),['development','development','development','holdout','holdout']);
+    for(const period of Object.values(result.periods)) {
+      assert.equal(period.summary.open,0);
+      assert.equal(period.cash-period.initial,period.summary.net);
+    }
+    await page.getByText('Daily balances · 5',{exact:true}).waitFor();
+    assert.deepEqual(problems,[]);
+    done('Three-stock portfolio, holdout split and independent cash reconciliation');
+    return result.id;
+  } finally {
+    await browser.close();
+  }
+}
+
+try {
+  await save();
+  const before=await serve(async()=>{
+    const snapshot=await audit();
+    const id=await browserJourney(snapshot.records);
+    return {snapshot,id,reportHash:hash(JSON.stringify(await get('/reports/'+id)))};
+  });
+  await serve(async()=>{
+    const after=await audit();
+    assert.equal(after.digest,before.snapshot.digest);
+    assert.equal(after.catalog,before.snapshot.catalog);
+    assert.equal(hash(JSON.stringify(await get('/reports/'+before.id))),before.reportHash);
+  });
+  report.reportHash=before.reportHash;
+  done('Fresh process reopened the same market history and saved paper report');
+  report.status='PASS';
+} catch (error) {
+  report.status='FAIL';
+  console.error(error);
+  process.exitCode=1;
+} finally {
+  await save();
+}

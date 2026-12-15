@@ -1,0 +1,106 @@
+name: Windows public verification
+
+on:
+  push:
+    branches: [codex/connected-markets-india]
+    paths:
+      - '.github/workflows/windows-public.yml'
+      - 'frontend/scripts/verify-public-preview.mjs'
+      - 'frontend/src/markets/**'
+      - 'research_backend/app/markets/**'
+      - 'scripts/public_*.py'
+      - 'scripts/market_preview.py'
+      - 'scripts/verify_changes.py'
+  workflow_dispatch:
+    inputs:
+      extended:
+        description: Also run the 13 repository regression jobs
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-public-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: ${{ inputs.extended && 120 || 25 }}
+    env:
+      PYTHONUTF8: '1'
+      PYTHONNOUSERSITE: '1'
+      CI: '1'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Preserve committed line endings
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          architecture: x64
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Create a clean detached public profile
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git checkout --detach $env:GITHUB_SHA
+          if ($LASTEXITCODE -or (git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Revision mismatch' }
+          $root = Join-Path $env:RUNNER_TEMP 'tf'
+          New-Item -ItemType Directory -Path "$root/evidence" -Force | Out-Null
+          python -m venv "$root/venv"
+          if ($LASTEXITCODE) { throw 'Venv creation failed' }
+          "TF_PYTHON=$root/venv/Scripts/python.exe" >> $env:GITHUB_ENV
+          "TF_EVIDENCE=$root/evidence" >> $env:GITHUB_ENV
+      - name: Install locked dependencies, build and import public archives
+        id: build
+        run: '& $env:TF_PYTHON -m scripts.market_preview prepare --expect $env:GITHUB_SHA'
+      - name: Install locked Chromium
+        working-directory: frontend
+        run: node node_modules/@playwright/test/cli.js install chromium
+      - name: Public data API, desktop, mobile and restart checks
+        run: node frontend/scripts/verify-public-preview.mjs "$env:TF_PYTHON" "$env:GITHUB_SHA" "$env:TF_EVIDENCE/public.json"
+      - name: Frontend unit checks
+        if: ${{ !cancelled() && !inputs.extended && steps.build.outcome == 'success' }}
+        working-directory: frontend
+        run: npm.cmd run test
+      - name: Check the 13-job plan and run the verifier's existing checks
+        if: ${{ !cancelled() && !inputs.extended && steps.build.outcome == 'success' }}
+        run: |
+          & $env:TF_PYTHON scripts/verify_changes.py --windows-public --plan
+          if ($LASTEXITCODE) { throw 'Plan failed' }
+          & $env:TF_PYTHON -m pytest -q tests/test_verify_changes.py
+      - name: Recording engine restart with repository fixtures
+        if: ${{ !cancelled() && !inputs.extended && steps.build.outcome == 'success' }}
+        run: '& $env:TF_PYTHON scripts/verify_recording_engine.py'
+      - name: Extended offline regression cycle
+        if: ${{ inputs.extended && !cancelled() && steps.build.outcome == 'success' }}
+        run: '& $env:TF_PYTHON scripts/verify_changes.py --windows-public --jobs 2 --out "$env:TF_EVIDENCE/regression"'
+      - name: Confirm checkout and revision
+        if: ${{ !cancelled() }}
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'HEAD changed' }
+          if (git status --porcelain --untracked-files=all) { throw 'Checkout changed' }
+      - name: Keep only the verification summaries
+        if: ${{ always() && env.TF_EVIDENCE != '' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: windows-public-${{ github.sha }}
+          path: |
+            ${{ env.TF_EVIDENCE }}/public.json
+            ${{ env.TF_EVIDENCE }}/regression/report.json
+          if-no-files-found: warn
+          retention-days: 7

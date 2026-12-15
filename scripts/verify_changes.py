@@ -26,7 +26,8 @@ UI = ROOT / "frontend"
 BROWSERS = ("default", "recording", "availability", "receipt", "playback",
             "bookmarks", "recorded-clock", "mt5-clock")
 FULL = ("default", "backend", "unit", "build", "restart", *BROWSERS[1:], "paired", "midnight")
-LINUX = tuple(job for job in FULL if job not in {"paired", "midnight"}) + ("midnight-fixtures",)
+REPOSITORY_JOBS = tuple(job for job in FULL if job not in {"paired", "midnight"}) + ("midnight-fixtures",)
+LINUX = REPOSITORY_JOBS
 RECORDER = ("recording_engine", "recording_candles", "recording_leases",
             "dense_recording", "recorder_worker", "tick_recording", "quote_recording", "recording_watch")
 SELF_TEST = "tests/test_verify_changes.py"
@@ -253,6 +254,7 @@ def main():
     mode_flags = parser.add_mutually_exclusive_group()
     mode_flags.add_argument("--full", action="store_true", help="Full suite including approved private archives")
     mode_flags.add_argument("--linux", action="store_true", help="Linux repository fixtures without private archives")
+    mode_flags.add_argument("--windows-public", action="store_true", help="Windows repository fixtures without private archives or MT5")
     parser.add_argument("--plan", action="store_true", help="Only print changes and selected jobs")
     parser.add_argument("--jobs", type=int, choices=(1, 2, 3), default=2)
     parser.add_argument("--recorder-runs", type=int, choices=(1, 2, 3), default=1)
@@ -260,12 +262,19 @@ def main():
     args = parser.parse_args()
     if args.linux and not sys.platform.startswith("linux"):
         parser.error("--linux requires Linux")
-    if not args.base and not args.full and not args.linux:
-        parser.error("Supply --base, --linux or --full")
+    if args.windows_public and os.name != "nt":
+        parser.error("--windows-public requires Windows")
+    fixtures = args.linux or args.windows_public
+    if not args.base and not args.full and not fixtures:
+        parser.error("Supply --base, --linux, --windows-public or --full")
     start = monotonic()
     head = clean_head()
     base, paths = changes(args.base, head) if args.base else (None, [])
-    mode, jobs = ("linux-fixtures", LINUX) if args.linux else select(paths, args.full)
+    if fixtures:
+        mode = "windows-public" if args.windows_public else "linux-fixtures"
+        jobs = REPOSITORY_JOBS
+    else:
+        mode, jobs = select(paths, args.full)
     report = dict(head=head, base=base, changed=paths, mode=mode, jobs=jobs,
                   workers=args.jobs, recorder_runs=args.recorder_runs, python=sys.version,
                   locks={})
@@ -274,7 +283,7 @@ def main():
 
     if args.plan:
         report["locks"] = lock_hashes()
-    if args.linux:
+    if fixtures:
         report["not_assessed"] = ["T10 numerical archives", "paired source restart", "original Midnight history"]
     print(json.dumps(report, indent=2))
     if args.plan:
@@ -300,13 +309,13 @@ def main():
                                       stdout=log, stderr=subprocess.STDOUT)
             report["results"].append(dict(job="diff-check", exit_code=diff.returncode,
                                           status="FAIL" if diff.returncode else "PASS"))
-        receipts = {} if args.linux else preflight(jobs, out)
+        receipts = {} if fixtures else preflight(jobs, out)
         report["source_preflight"] = receipts
         report["locks"] = lock_hashes()
         checkpoint(summary, report)
-        dependencies(jobs)
+        dependencies(jobs, without_mt5=args.windows_public)
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-            futures = [pool.submit(execute, job, out, ports, args.recorder_runs, receipts.get(job), args.linux)
+            futures = [pool.submit(execute, job, out, ports, args.recorder_runs, receipts.get(job), fixtures)
                        for job, ports in zip(jobs, allocate_ports(len(jobs)))]
             for future in as_completed(futures):
                 report["results"].append(future.result())
