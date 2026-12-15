@@ -1,6 +1,9 @@
 """Chronological, shared-capital paper execution in paise. No broker dependency."""
 
 from typing import Literal
+from datetime import date, datetime
+from .structure import Structure, matches
+from .contracts import IST
 
 from pydantic import Field, model_validator
 
@@ -14,7 +17,32 @@ class Condition(Input):
     threshold: int = Field(ge=-100000,le=100000)
 
 
+class Tariff(Input):
+    # Parts per ten million of turnover, except GST (percent) and brokerage cap (paise).
+    start: str
+    end: str
+    venue: Literal["NSE","BSE"]
+    reference: str = Field(pattern=r"^https://[^ ]+$",max_length=512)
+    brokerage: int = Field(ge=0,le=100000)
+    cap: int = Field(ge=0,le=100000)
+    exchange: int = Field(ge=0,le=100000)
+    sebi: int = Field(ge=0,le=100000)
+    stamp: int = Field(ge=0,le=100000)
+    stt: int = Field(ge=0,le=100000)
+    gst: int = Field(ge=0,le=100)
+
+    @model_validator(mode="after")
+    def dates(self):
+        if date.fromisoformat(self.start)>date.fromisoformat(self.end) or any(
+            date.fromisoformat(d).isoformat()!=d for d in (self.start,self.end)):
+            raise ValueError("Invalid tariff interval")
+        return self
+
+
 class Rules(Input):
+    structure: list[Structure] = Field(default_factory=list,max_length=8)
+    tariffs: list[Tariff] = Field(default_factory=list,max_length=64)
+    depth: bool = False
     signal: Literal["RANGE","VWAP","TREND"] = "RANGE"
     side: Literal["BUY","SELL","BOTH"] = "BOTH"
     capital: int = Field(ge=1000, le=100000000)
@@ -47,7 +75,25 @@ def rounded(value, divisor):
     return (value + divisor//2)//divisor
 
 
-def fees(venue, buy, amount):
+def tariff(rules,venue,at):
+    if not rules.tariffs:
+        return None
+    day=datetime.fromtimestamp(at/1000,IST).date().isoformat()
+    choices=[t for t in rules.tariffs if t.venue==venue and t.start<=day<=t.end]
+    check(len(choices)==1,"Missing or ambiguous fee schedule for "+day,409)
+    return choices[0]
+
+
+def fees(venue, buy, amount, schedule=None):
+    if schedule:
+        def charge(rate):
+            return rounded(amount*rate,10_000_000)
+        brokerage=min(schedule.cap,charge(schedule.brokerage))
+        exchange,sebi=charge(schedule.exchange),charge(schedule.sebi)
+        return dict(brokerage=brokerage,exchange=exchange,sebi=sebi,
+            gst=rounded((brokerage+exchange+sebi)*schedule.gst,100),
+            stamp=charge(schedule.stamp) if buy else 0,
+            stt=0 if buy else 100*rounded(amount*schedule.stt,1_000_000_000))
     # Model v1. Round each component per fill to paise, STT to rupees.
     brokerage = min(2000, rounded(amount * 3, 10000))
     exchange = rounded(amount * (307 if venue == "NSE" else 375), 10000000)
@@ -63,7 +109,7 @@ def new(rules):
                 drawdown=0, positions={}, fills=[], closed=[], blocked=[], halted=False, used=[])
 
 
-def signal(r, bars, count=None):
+def signal(r, bars, count=None, peers=None, symbol=None):
     n = len(bars) if count is None else count
     if n <= r.window:
         return 0
@@ -105,14 +151,14 @@ def signal(r, bars, count=None):
         fast = sum(b[4] for b in preceding[-5:]) * r.window
         slow = sum(b[4] for b in preceding) * 5
         hit = direction * (fast-slow) > 0 and direction*(close-preceding[-1][4]) > 0
-    return direction if hit else 0
+    return direction if hit and all(matches(rule,direction,bars,n,peers,symbol) for rule in r.structure) else 0
 
 
 def daily_floor(book, rules):
     return book["initial"] * rules.daily_loss // 10000
 
 
-def enter(book, r, venue, symbol, side, opening, at):
+def enter(book, r, venue, symbol, side, opening, at, capacity=None):
     if not side or book["halted"] or symbol in book["used"]:
         return
     positions = book["positions"]
@@ -128,9 +174,10 @@ def enter(book, r, venue, symbol, side, opening, at):
     risk = sum(pos["risk"] for pos in positions.values())
     cap = min(book["cash"]*r.risk//10000, daily_floor(book,r) + min(0,book["day_net"]) - risk)
     free = min(book["cash"]//r.slots, book["cash"]-reserved)
+    schedule=tariff(r,venue,at)
     def budget(n):
-        purchase = sum(fees(venue, side>0, entry*n).values())
-        sale = sum(fees(venue, side<0, (stop-side*r.slip)*n).values())
+        purchase = sum(fees(venue, side>0, entry*n,schedule).values())
+        sale = sum(fees(venue, side<0, (stop-side*r.slip)*n,schedule).values())
         return entry*n+purchase, n*(distance+r.slip)+purchase+sale
     low, high = 0, min(1000000, max(0, free//entry))
     while low < high:
@@ -141,10 +188,13 @@ def enter(book, r, venue, symbol, side, opening, at):
         else:
             high = mid - 1
     book["used"].append(symbol)
+    if capacity is not None and capacity < low:
+        book["blocked"].append(dict(symbol=symbol,at=at,reason="DEPTH",unfilled=low-capacity))
+        low=capacity
     if not low:
         book["blocked"].append(dict(symbol=symbol, at=at, reason="BUDGET"))
         return
-    charges = fees(venue,side>0,entry*low)
+    charges = fees(venue,side>0,entry*low,schedule)
     paid = sum(charges.values())
     book["cash"] -= paid
     book["day_net"] -= paid
@@ -160,7 +210,7 @@ def close(book,r,venue,symbol,at,price,reason,qty=None):
     n = qty or p["quantity"]
     fill = price - side*r.slip
     check(fill>0, "Invalid exit price after slippage")
-    charges = fees(venue, side<0, fill*n)
+    charges = fees(venue, side<0, fill*n,tariff(r,venue,at))
     net = (fill-p["entry"])*n*side - sum(charges.values())
     for key in ("cash","day_net"):
         book[key] += net
@@ -178,7 +228,7 @@ def close(book,r,venue,symbol,at,price,reason,qty=None):
         book["halted"] = True
 
 
-def manage(book,r,venue,symbol,bar,last=False,force=False):
+def manage(book,r,venue,symbol,bar,last=False,force=False,capacity=None):
     pos = book["positions"].get(symbol)
     if not pos:
         return
@@ -186,21 +236,35 @@ def manage(book,r,venue,symbol,bar,last=False,force=False):
     side, stop, target = pos["side"], pos["stop"], pos["target"]
     worst, best = (low,high) if side>0 else (high,low)
     args = book,r,venue,symbol,at
+    def exit_at(price, reason, qty=None):
+        intended=qty or pos["quantity"]
+        filled=intended if capacity is None else min(capacity,intended)
+        if filled:
+            close(*args,price,reason,filled)
+        if filled<intended:
+            pos["waiting"]=[reason,intended-filled]
+        else:
+            pos.pop("waiting",None)
+
     if force:
-        close(*args, opening, "HALT")
+        exit_at(opening,"HALT")
+    elif pos.get("waiting") and pos["waiting"][0]!="HALF":
+        exit_at(opening,*pos["waiting"])
     elif side*(opening-stop)<=0:
-        close(*args,opening,"STOP_GAP")
+        exit_at(opening,"STOP_GAP")
     elif side*(opening-target)>=0:
-        close(*args,target,"TARGET")
+        exit_at(target,"TARGET")
     elif side*(worst-stop)<=0:
-        close(*args,stop,"STOP")
+        exit_at(stop,"STOP")
     elif side*(best-target)>=0:
-        close(*args,target,"TARGET")
+        exit_at(target,"TARGET")
+    elif pos.get("waiting"):
+        exit_at(opening,*pos["waiting"])
     elif last:
-        close(*args,end,"SESSION_END")
+        exit_at(end,"SESSION_END")
     else:
         if r.partial and not pos["reduced"] and pos["quantity"]>=2 and (best-pos["entry"])*side>=pos["distance"]:
-            close(*args,pos["entry"]+side*pos["distance"],"HALF",pos["quantity"]//2)
+            exit_at(pos["entry"]+side*pos["distance"],"HALF",pos["quantity"]//2)
             pos["reduced"] = True
         if r.trailing:
             pos["stop"] = side*max(side*stop, side*best-pos["distance"])
@@ -220,6 +284,7 @@ def load_sessions(run):
     from collections import defaultdict
     sessions = defaultdict(dict)
     venue = None
+    check(not run.rules.depth,"Depth requires a recording with bid and ask sizes",409)
     for key in sorted(run.ids):
         day = history.read(key)
         check(day["venue"] in ("NSE","BSE") and day["basis"]=="TRADE", "Use cash-equity M1 trade history")
@@ -246,6 +311,9 @@ def simulate(run,venue,sessions):
         book = books.setdefault(period,new(r))
         book.update(day_net=0, used=[], halted=False)
         symbols = sorted(group)
+        tariff(r,venue,group[symbols[0]][0][0])
+        check(all(x.comparison in group and len(group)>1 for x in r.structure if x.pattern=="SMT"),
+              "Missing same-day SMT comparison",409)
         first = group[symbols[0]]
         check(all(len(g)==len(first) and g[0][0]==first[0][0] for g in group.values()), "Different session boundaries")
         for i in range(len(first)):
@@ -255,7 +323,7 @@ def simulate(run,venue,sessions):
                 for s in symbols:
                     if s not in book["used"]:
                         bar = group[s][i]
-                        enter(book,r,venue,s,signal(r,group[s],i),bar[1],bar[0])
+                        enter(book,r,venue,s,signal(r,group[s],i,group,s),bar[1],bar[0])
             for s in symbols:
                 manage(book,r,venue,s,group[s][i],i==len(first)-1,halt)
         check(not book["positions"], "Unresolved session risk",409)

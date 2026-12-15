@@ -1,3 +1,4 @@
+import { CashLab, extras } from './CashLab';
 import { useState } from 'react';
 import { api } from '../api';
 import { useData } from '../useResearchData';
@@ -11,7 +12,7 @@ const labels = {
 };
 type Key = keyof typeof labels;
 const keys = Object.keys(labels) as Key[];
-const defaults = {capital:100000,risk:50,daily_loss:150,stop:50,reward:2,slots:3,slip:5,window:15,volume_pct:150,
+const defaults = {...extras,capital:100000,risk:50,daily_loss:150,stop:50,reward:2,slots:3,slip:5,window:15,volume_pct:150,
   signal:'RANGE',side:'BOTH',trailing:false,partial:false};
 type Summary={trades:number;wins:number;net:number|null;expectancy:number|null;fees:number;drawdown:number;open:number;blocked:number};
 type Fill={at:number;symbol:string;price:number;net:number;quantity:number;side:number;reason:string;fees:Record<string,number>};
@@ -113,6 +114,8 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
         <label className="mx-check"><input type="checkbox" checked={params.partial} onChange={e=>set({...params,partial:e.target.checked})}/>Reduce half at 1R</label>
         <label className="mx-check"><input type="checkbox" checked={params.trailing} onChange={e=>set({...params,trailing:e.target.checked})}/>Trail by initial stop</label>
       </div>
+      <CashLab venue={venue} params={params} set={p=>set(p)} configuration={configuration}
+        restore={v=>editFilters(JSON.stringify(v))} ids={ids}/>
       <details><summary>Custom entry rules</summary>
         <p>All conditions must pass. Use return_bps, range_bps, volume_pct, distance_vwap_bps or efficiency_pct.
           Operators are gt, gte, lt and lte with integer thresholds. Empty brackets disable the extra filter.</p>

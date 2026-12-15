@@ -1,3 +1,4 @@
+import { DataDesk } from './DataDesk';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { useData } from '../useResearchData';
@@ -87,6 +88,7 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
     : offlinePreview
     ? (venue==='FX'?['Replay','Research','Feed']:['Replay','Screener','Portfolio','Research','Feed'])
     : venue==='FX'?['Feed','Replay','Research','Broker']:['Feed','Replay','Screener','Portfolio','Research','Broker','Settings'];
+  pages.push('Data and practice');
   const [tab,switchTab]=useState(()=>{const last=localStorage.getItem('tf.desk.'+venue);return last&&pages.includes(last)?last:pages[0];});
   const [compact,toggle]=useState(()=>localStorage.getItem('tf.desk.compact')==='1');
   const prefs=useData<{kite_login:string|null;direct:boolean;locked:boolean;calendar:Record<string,string>[]}>
@@ -139,6 +141,7 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
     {(tab==='Market history'||tab==='Calendar')&&<MarketHistory calendar={tab==='Calendar'}/>}
     {tab==='Public archives'&&<PublicArchives venue={venue}/>}
     {prefs?.error&&<p role="alert">{prefs.error}</p>}
+    {tab==='Data and practice'&&<DataDesk key={symbol} scope={scope} preview={offlinePreview} onCapture={id=>{choose(id);refresh();navigate('Feed');}}/>}
     {tab==='Feed'&&<section>
       <div className="md-title"><h3>{venue !== 'FX' ? venue+' cash equities · IST' : 'Forex practice · UTC'}</h3>
         <span>{provider.provider} · {provider.configured ? 'Credentials configured' : 'Local files only'}</span>

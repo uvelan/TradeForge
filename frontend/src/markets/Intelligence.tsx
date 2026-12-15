@@ -111,7 +111,7 @@ export function Research({scope}:{scope:Scope}) {
   </section>;
 }
 
-type Review={id:string;cutoff:number;model?:string;review?:string;observations:string[];plan:string};
+type Review={process?:{missing:string[]};similar?:{id:string;day:string;side:string;net:number;scale:number;distance:number}[];image_check?:{status:string;differences?:string[]};id:string;cutoff:number;model?:string;review?:string;observations:string[];plan:string};
 type Daily={review?:string;groups:Record<string,{studies:number;closed:number;net:number;fees:number;losses:number;drill:string}>};
 export function Assistant({day,index,pause}:{day:Day;index:number;pause:()=>void}) {
   const [plan,write]=useState(''),[image,pick]=useState<File>(),[result,show]=useState<Review>();
@@ -157,6 +157,10 @@ export function Assistant({day,index,pause}:{day:Day;index:number;pause:()=>void
     {error&&<p role="alert">{error}</p>}{at===index&&<Facts items={events}/>}
     {result&&<article><strong>Saved review · cutoff {new Date(result.cutoff).toISOString()}</strong>
       <p>{result.plan}</p><p>{result.observations.join(' · ')||'No rule flags. This is not approval.'}</p>
+      {result.process&&<p>Topics missing from the plan · {result.process.missing.join(', ')||'None detected'} · text coverage only</p>}
+      {result.image_check&&<p>Screenshot labels · {result.image_check.status} {result.image_check.differences?.join(', ')}. Matching labels cannot verify the whole image.</p>}
+      {result.similar&&<details><summary>Earlier comparable studies · {result.similar.length}</summary>
+        {result.similar.map(s=><p key={s.id}>{s.day} · {s.side} · net {s.net/s.scale} · distance {s.distance} · {s.id.slice(0,10)}</p>)}</details>}
       <div className="mx-text">{result.review}</div></article>}
     {daily&&<article><strong>Paper studies · scenarios can overlap</strong>
       {daily.review&&<p className="mx-text">{daily.review}</p>}

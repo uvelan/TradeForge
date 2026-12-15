@@ -37,6 +37,8 @@ def save(change):
 
 def bounds(venue, day):
     row = db.one("SELECT payload FROM desk_policy WHERE key=?", ("day/" + venue + "/" + day.isoformat(),))
+    if not row:
+        row = db.one("SELECT payload FROM desk_policy WHERE key=?", ("auto-day/" + venue + "/" + day.isoformat(),))
     if row:
         item = Override.model_validate_json(row["payload"])
         check(not item.closed, "Exchange closure recorded for this date")

@@ -1,0 +1,161 @@
+"""Versioned cash rules, chronological model selection, sensitivity and paper drift."""
+import json
+import random
+from itertools import product
+from statistics import median
+from typing import Literal
+
+from fastapi import APIRouter
+from pydantic import Field
+
+from .. import db
+from . import portfolio as pf, providers, tape
+from .contracts import Input, canonical, check, digest
+
+router=APIRouter()
+
+
+class Save(Input):
+    venue: Literal["NSE","BSE"]
+    name: str = Field(min_length=2,max_length=72)
+    expected: int = Field(ge=0)
+    rules: pf.Rules
+
+
+@router.post("/cash-rules")
+def save(req: Save):
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        last=conn.execute("""SELECT revision,id FROM cash_rule WHERE venue=? AND name=?
+                         ORDER BY revision DESC LIMIT 1""",(req.venue,req.name)).fetchone()
+        check(req.expected==(last[0] if last else 0),"Strategy changed. Reload before saving.",409)
+        body=dict(venue=req.venue,name=req.name,revision=req.expected+1,
+                  parent=last[1] if last else None,rules=req.rules.model_dump())
+        key=digest(body)
+        conn.execute("INSERT INTO cash_rule VALUES(?,?,?,?,?,?)",
+                     (key,req.venue,req.name,body["revision"],canonical(body),providers.now()))
+        return dict(body,id=key)
+
+
+@router.get("/cash-rules")
+def library(venue:Literal["NSE","BSE"], before:int=2**53-1):
+    out=[]
+    for row in db.rows("SELECT rowid,id,payload FROM cash_rule WHERE venue=? AND rowid<? ORDER BY rowid DESC LIMIT 100",
+                       (venue,before)):
+        body=json.loads(row["payload"])
+        check(digest(body)==row["id"],"Rule digest mismatch",409)
+        out.append(dict(body,id=row["id"],cursor=row["rowid"]))
+    return out
+
+
+class Validation(pf.Run):
+    train: int = Field(default=10,ge=2,le=120)
+    test: int = Field(default=5,ge=1,le=60)
+    paths: int = Field(default=1000,ge=100,le=5000)
+    ruin_pct: int = Field(default=30,ge=1,le=100)
+
+
+def bootstrap(outcomes,capital,paths,ruin_pct,seed):
+    if len(outcomes)<2:
+        return None
+    rng=random.Random(seed)
+    losses,terminal=[],[]
+    breaches=0
+    for _ in range(paths):
+        pnl=peak=dd=0
+        breached=False
+        for _ in outcomes:
+            pnl+=rng.choice(outcomes)
+            peak=max(peak,pnl)
+            dd=max(dd,peak-pnl)
+            if -100*pnl>=capital*ruin_pct:
+                breached=True
+            if pnl<=-capital:
+                break
+        breaches+=breached
+        losses.append(dd)
+        terminal.append(pnl)
+    return dict(paths=paths,sessions=len(outcomes),ruin_pct=ruin_pct,breaches=breaches,
+                p95_drawdown=sorted(losses)[(95*paths-1)//100],median_net=median(terminal),
+                model="IID daily net resampling, fixed exposure, no compounding")
+
+
+@router.post("/walk-forward")
+def walk(req: Validation):
+    check(not req.holdout,"Walk-forward defines its own test windows")
+    venue,sessions=pf.load_sessions(req)
+    days=sorted(sessions)
+    check(len(days)>=req.train+req.test,"Need at least one complete training and test window")
+    starts=list(range(req.train,len(days)-req.test+1,req.test))
+    check(sum(sum(len(sessions[d]) for d in days[i-req.train:i]) for i in starts)<=1600,
+          "Reduce overlapping training days or stocks")
+    folds=[]
+    results=[]
+    for offset in starts:
+        past=days[offset-req.train:offset]
+        future=days[offset:offset+req.test]
+        candidates=[]
+        for kind,window in product(("RANGE","TREND","VWAP"),(10,15,30)):
+            rules=req.rules.model_copy(update=dict(signal=kind,window=window))
+            run=req.model_copy(update=dict(rules=rules))
+            summary=pf.simulate(run,venue,{d:sessions[d] for d in past})["periods"]["development"]["summary"]
+            candidates.append(dict(signal=kind,window=window,summary=summary,
+                score=summary["net"]-summary["drawdown"] if summary["trades"]>=3 else None))
+        valid=[r for r in candidates if r["score"] is not None]
+        fold=dict(train=past,test=future,grid=candidates,selected=None)
+        folds.append(fold)
+        if not valid:
+            fold["status"]="INSUFFICIENT_TRAINING"
+            continue
+        best=max(valid,key=lambda c:c["score"])
+        chosen=req.rules.model_copy(update={k:best[k] for k in ("signal","window")})
+        tested=pf.simulate(req.model_copy(update=dict(rules=chosen)),venue,{d:sessions[d] for d in future})
+        summary=tested["periods"]["development"]["summary"]
+        scores=[item["score"] for item in valid]
+        fold.update(status="TESTED",selected=best,holdout=summary,
+                    sensitivity=best["score"]-median(scores),positive_variants=sum(s>0 for s in scores),
+                    deterioration=summary["expectancy"]-best["summary"]["expectancy"]
+                    if summary["expectancy"] is not None else None)
+        results.extend(d["net"] for d in tested["days"])
+    request=req.model_dump()
+    return tape.report("WALK",dict(request=request,venue=venue,folds=folds,
+        unused_tail=days[starts[-1]+req.test:],tested_days=len(results),
+        net=sum(results) if results else None,
+        simulation=bootstrap(results,req.rules.capital*100,req.paths,req.ruin_pct,digest(request))))
+
+
+@router.get("/drift")
+def drift(venue:Literal["NSE","BSE"]):
+    baselines={}
+    for item in db.rows("SELECT id FROM desk_report WHERE kind='PORTFOLIO' ORDER BY rowid DESC LIMIT 100"):
+        report=tape.saved(item["id"])
+        if report["venue"]!=venue:
+            continue
+        holdout=report["periods"].get("holdout")
+        if not holdout or not holdout["summary"]["trades"]:
+            continue
+        config=pf.Rules.model_validate(report["request"]["rules"]).model_dump()
+        dates=[d for d in report["days"] if d["period"]=="holdout"]
+        symbols=sorted(set(s for d in dates for s in d["symbols"]))
+        if all(sorted(d["symbols"])==symbols for d in dates):
+            identity=digest([config,symbols])
+            baselines.setdefault(identity,[]).append((item["id"],dates[-1]["day"],holdout["summary"]))
+    output=[]
+    for row in db.rows("""SELECT f.*,c.symbols FROM desk_forward f JOIN market_capture c ON c.id=f.session
+            WHERE c.venue=? ORDER BY f.created DESC LIMIT 100""",(venue,)):
+        from datetime import datetime
+        from .contracts import IST
+        state=json.loads(row["state"])
+        config=pf.Rules.model_validate_json(row["config"]).model_dump()
+        key=digest([config,sorted(json.loads(row["symbols"]))])
+        day=datetime.fromtimestamp(state["start"]/1000,IST).date().isoformat()
+        base=next((v for v in baselines.get(key,[]) if v[1]<day),None)
+        observed=pf.metrics(state["book"])
+        item=dict(account=row["id"],day=day,forward=observed,status="NO_COMPATIBLE_BASELINE")
+        if base and row["status"] in ("HALTED","COMPLETE") and observed["net"] is not None and observed["trades"]:
+            change=observed["expectancy"]-base[2]["expectancy"]
+            item.update(baseline=base[0],delta=change,history=base[2],
+                        status="SMALL_SAMPLE" if min(observed["trades"],base[2]["trades"])<30
+                        else "DETERIORATION" if change<0 else "STABLE_OR_HIGHER")
+        output.append(item)
+    return output

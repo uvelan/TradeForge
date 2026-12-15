@@ -1,0 +1,234 @@
+"""Fixed-host, read-only market data. Provider identity never changes during a capture."""
+import asyncio
+import json
+import re
+from collections import defaultdict
+from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
+from urllib.parse import quote
+
+import httpx
+from fastapi import APIRouter, HTTPException
+from pydantic import Field
+
+from .. import db
+from . import calendar, history, providers as p, tape
+from .contracts import IST, Input, Instrument, Session, canonical, check, timestamp
+
+router = APIRouter()
+BASE = "https://api.upstox.com"
+
+
+def token():
+    value = p.env("UPSTOX_ACCESS_TOKEN")
+    check(value, "Configure the server's read-only Upstox data token",503)
+    return value
+
+
+async def fetch(path, params=None, *, public=False):
+    headers = {"Accept":"application/json"}
+    if not public:
+        headers["Authorization"]="Bearer "+token()
+    try:
+        async with httpx.AsyncClient(base_url=BASE,headers=headers,timeout=12,
+                                     trust_env=False,follow_redirects=False) as client:
+            data = json.loads(await p.read(client,path,params=params,limit=8_000_000))
+            check(data["status"]=="success" and data.get("data") is not None,"No usable provider data",502)
+            return data["data"]
+    except httpx.HTTPStatusError as exc:
+        code=exc.response.status_code
+        raise HTTPException(429 if code==429 else 502, f"Data service HTTP {code}") from None
+    except (httpx.HTTPError,KeyError,TypeError,ValueError,TimeoutError):
+        raise HTTPException(502,"Data provider unavailable or invalid response") from None
+
+
+class Stock(Instrument):
+    isin: str = Field(pattern=r"^IN[A-Z0-9]{9}[0-9]$")
+
+    @property
+    def key(self):
+        check(self.venue in ("NSE","BSE"),"Choose Indian cash equities")
+        return self.venue+"_EQ|"+self.isin
+
+
+async def market_quotes(assets):
+    keys = {asset.key:asset for asset in assets}
+    data = await fetch("/v2/market-quote/quotes",{"instrument_key":",".join(keys)})
+    received=p.now()
+    results=[]
+    try:
+        for raw in data.values():
+            asset=keys[raw["instrument_token"]]
+            check(raw["symbol"]==asset.symbol,"Instrument and ISIN mismatch",409)
+            def top(side):
+                level=raw["depth"][side][0]
+                return (level["price"],int(level["quantity"])) if level["quantity"]>0 else (None,0)
+            bid,bq=top("buy")
+            ask,aq=top("sell")
+            q=p.normalized(asset,timestamp(raw["timestamp"]),received,bid,ask,raw["last_price"],raw["volume"])
+            results.append(dict(q,buy_qty=bq,sell_qty=aq,mode="UPSTOX_SNAPSHOT"))
+    except (KeyError,IndexError,ValueError,TypeError,AttributeError):
+        raise HTTPException(502,"Incomplete instrument or depth response") from None
+    check(sorted(x.symbol for x in assets)==sorted(q["symbol"] for q in results),
+          "Provider did not return every selected instrument",502)
+    return results
+
+
+async def stream(spec):
+    if spec.source=="UPSTOX":
+        assets=[Stock(venue=spec.venue,symbol=s,isin=spec.isins[s]) for s in spec.symbols]
+        while True:
+            yield await market_quotes(assets)
+            await asyncio.sleep(2)
+    else:
+        from websockets.asyncio.client import connect
+        from websockets.exceptions import WebSocketException
+        names={s[:3]+"/"+s[3:]:s for s in spec.symbols}
+        url="wss://ws.twelvedata.com/v1/quotes/price?apikey="+quote(p.env("TWELVE_DATA_KEY"),safe="")
+        try:
+            async with connect(url,proxy=None,open_timeout=8,close_timeout=2,max_size=65536) as socket:
+                await socket.send(canonical(dict(action="subscribe",params=dict(symbols=",".join(names)))))
+                while True:
+                    raw=json.loads(await asyncio.wait_for(socket.recv(),25),parse_float=Decimal)
+                    if raw["event"]=="subscribe-status":
+                        check(raw.get("status")=="ok" and not raw.get("fails"),"Check FX subscription",403)
+                        continue
+                    if raw["event"]=="heartbeat":
+                        yield []
+                        continue
+                    check(raw["event"]=="price" and raw["symbol"] in names,"Unexpected FX response",502)
+                    inst=Instrument(venue="FX",symbol=names[raw["symbol"]])
+                    q=p.normalized(inst,int(raw["timestamp"])*1000,p.now(),
+                                   raw.get("bid"),raw.get("ask"),raw.get("price"))
+                    yield [dict(q,mode="TWELVE_DATA")]
+        except (WebSocketException,TimeoutError,ValueError,TypeError,OSError,KeyError):
+            raise HTTPException(502,"FX stream unavailable") from None
+
+
+@router.post("/calendar/sync")
+async def sync_calendar(day:str):
+    try:
+        when=date.fromisoformat(day)
+    except ValueError:
+        raise HTTPException(422,"Invalid session date") from None
+    day=when.isoformat()
+    path="/v2/market/timings/"+day
+    data=await fetch(path,public=True)
+    check(isinstance(data,list),"Unexpected schedule response",502)
+    result=[]
+    for venue in ("NSE","BSE"):
+        rows=[r for r in data if r.get("exchange")==venue]
+        check(len(rows)<=1,"Multiple sessions require a reviewed calendar",409)
+        hours={}
+        if rows:
+            start,end=[datetime.fromtimestamp(rows[0][k]/1000,IST) for k in ("start_time","end_time")]
+            check(start.date()==end.date()==when and not (start.second or end.second or
+                  start.microsecond or end.microsecond),"Unverified session boundaries",409)
+            hours=dict(start=start.strftime("%H:%M"),end=end.strftime("%H:%M"))
+        else:
+            holidays=await fetch("/v2/market/holidays/"+day,public=True)
+            check(any(r.get("date")==day and venue in r.get("closed_exchanges",[]) for r in holidays)
+                  or when.weekday()>=5 and bool(data),"No explicit exchange schedule",409)
+        result.append(calendar.Override(venue=venue,day=day,closed=not rows,reference=BASE+path,**hours))
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        for change in result:
+            conn.execute("INSERT OR REPLACE INTO desk_policy VALUES(?,?)",
+                         ("auto-day/"+change.venue+"/"+day,canonical(change.model_dump())))
+    return result
+
+
+class HistoryRange(Stock):
+    start: str
+    end: str
+
+
+def span(start,end,limit):
+    try:
+        a,b=date.fromisoformat(start),date.fromisoformat(end)
+    except ValueError:
+        raise HTTPException(422,"Use ISO calendar dates") from None
+    check(0<=(b-a).days<limit and b<=datetime.now(IST).date(),"Invalid or excessive date range")
+    return a,b
+
+
+def store_days(req,rows,start,end):
+    groups=defaultdict(list)
+    for item in rows:
+        check(isinstance(item,list) and len(item)>=6,"Unexpected history response",502)
+        when=datetime.fromtimestamp(timestamp(item[0])/1000,IST).date()
+        check(start<=when<=end,"History outside requested dates",409)
+        groups[when].append(item[:6])
+    output=[]
+    for offset in range((end-start).days+1):
+        when=start+timedelta(days=offset)
+        spec=Session(venue=req.venue,symbol=req.symbol,day=when.isoformat())
+        row=dict(day=spec.day)
+        output.append(row)
+        if when not in groups:
+            row.update(status="NO_DATA")
+            continue
+        try:
+            cutoff=p.now()
+            bars=history.normalize(spec,sorted(groups[when],key=lambda b:timestamp(b[0])),cutoff)
+            for old in db.rows("""SELECT id FROM market_hours WHERE venue=? AND symbol=?
+                    AND day=? AND provider='UPSTOX' ORDER BY rowid DESC LIMIT 1""",
+                    (req.venue,req.symbol,spec.day)):
+                original=history.read(old["id"])
+                check(original["source"]==req.key,"ISIN changed",409)
+                saved={b[0]:b for b in original["bars"]}
+                check(all(saved.get(b[0],b)==b for b in bars),"Conflicting source revision",409)
+                bars=sorted((saved|{b[0]:b for b in bars}).values())
+            session=history.publish(spec,"UPSTOX","TRADE",req.key,bars,cutoff)
+            row.update(id=session["id"],missing=session["missing"],
+                       status="READY" if not session["missing"] and session["through"]==session["end"] else "PARTIAL")
+        except HTTPException as exc:
+            row.update(status="REJECTED",reason=exc.detail)
+    return output
+
+
+@router.post("/archive/india")
+async def india(req: HistoryRange):
+    start,end=span(req.start,req.end,3660)
+    check(start>=date(2022,1,1) and end<datetime.now(IST).date(),"Use historical dates from 2022 through yesterday")
+    # Resolve symbol against the provider's current master quote before saving any bars.
+    await market_quotes([req])
+    rows=[]
+    while start<=end:
+        last=min(end,start+timedelta(days=26))
+        try:
+            data=await fetch(f"/v3/historical-candle/{quote(req.key,safe='')}/minutes/1/{last}/{start}")
+            rows.extend(await asyncio.to_thread(store_days,req,data["candles"],start,last))
+        except (HTTPException,KeyError,TypeError,ValueError) as exc:
+            rows.append(dict(start=str(start),end=str(last),status="UNAVAILABLE",
+                             reason=exc.detail if isinstance(exc,HTTPException) else "Invalid candle batch"))
+            if isinstance(exc,HTTPException) and exc.status_code in (429,503):
+                break
+        start=last+timedelta(days=1)
+        if start<=end:
+            await asyncio.sleep(.55)
+    return await asyncio.to_thread(tape.report,"DATA_IMPORT",dict(request=req.model_dump(),rows=rows,
+        complete=start>end and all(r["status"]=="READY" for r in rows)))
+
+
+class Compare(Input):
+    left: str = Field(pattern="^[a-f0-9]{64}$")
+    right: str = Field(pattern="^[a-f0-9]{64}$")
+    tolerance: int = Field(ge=0,le=10000,default=0)
+
+
+@router.post("/archive/compare")
+def compare(req: Compare):
+    a,b=map(history.read,(req.left,req.right))
+    check(a["provider"]!=b["provider"] and all(a[k]==b[k] for k in ("venue","symbol","day","basis","scale","start","through")),
+          "Choose different providers and identical session, price basis and coverage")
+    left,right=({r[0]:r[1:] for r in day["bars"]} for day in (a,b))
+    overlap=sorted(left.keys()&right.keys())
+    check(overlap,"No overlapping bars")
+    errors=[(t,max(abs(x-y) for x,y in zip(left[t][:4],right[t][:4]))) for t in overlap]
+    mismatches=[r for r in errors if r[1]>req.tolerance]
+    return tape.report("CROSS_CHECK",dict(request=req.model_dump(),overlap=len(overlap),
+        left_only=len(left)-len(overlap),right_only=len(right)-len(overlap),
+        missing_either=(a["through"]-a["start"])//60000-len(overlap),
+        max_price_difference=max(d for _,d in errors),mismatches=len(mismatches),examples=mismatches[:20],
+        volume_differences=sum(left[t][4]!=right[t][4] for t in overlap)))

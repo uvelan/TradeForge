@@ -1,0 +1,187 @@
+"""Local, evidence-linked practice feedback. No broker calls."""
+import json
+import re
+from collections import Counter, defaultdict
+from datetime import UTC, date, datetime, timedelta
+from statistics import median
+
+from fastapi import APIRouter
+from .. import db
+from . import history, intelligence as intel, providers, tape
+from .contracts import IST, Venue, check, digest, units
+
+router=APIRouter()
+
+DRILLS={
+    "MISSING_DATA":"Repeat on a contiguous session. Establish quote coverage before sizing.",
+    "BUDGET":"Recalculate maximum quantity including both sides of costs.",
+    "GAP":"Reprice the stop through a gap and compare loss to the initial budget.",
+    "FRICTION":"Calculate gross and net expectancy separately and identify the cost of each fill.",
+    "STOP":"Mark structural invalidation on the decision candle before revealing the exit.",
+    "LOW_VOLUME":"Compare signal volume against the preceding 20 minutes before committing.",
+    "LOSS":"Compare this decision with an earlier matching setup before changing the rules.",
+}
+
+
+def classify(result,bars):
+    labels=[]
+    if result["status"] in ("NO_ENTRY_QUOTE","UNPRICED"):
+        labels.append("MISSING_DATA")
+    if result["status"]=="RISK_BLOCKED":
+        labels.append("BUDGET")
+    i=result.get("decision")
+    if i is not None and i>=20 and bars[i][5]*20<sum(b[5] for b in bars[i-20:i]):
+        labels.append("LOW_VOLUME")
+    if result["net"] is not None and result["net"]<0:
+        if result["gross"]>=0:
+            labels.append("FRICTION")
+        if -result["net"]>result["planned_loss"]:
+            labels.append("GAP")
+        if result.get("reason","").startswith("STOP"):
+            labels.append("STOP")
+        if not labels:
+            labels.append("LOSS")
+    return labels
+
+
+def signature(bars):
+    if len(bars)<21 or bars[-1][0]-bars[-21][0]!=1200000:
+        return None
+    close=bars[-1][4]
+    volume=sum(b[5] for b in bars[-21:-1])
+    return (round((close/bars[-21][4]-1)*10000,2),
+            round((max(b[2] for b in bars[-21:])-min(b[3] for b in bars[-21:]))*10000/close,2),
+            round(bars[-1][5]*2000/volume,2) if volume else None)
+
+
+def similar(data,day):
+    now=signature(data["bars"])
+    if not now:
+        return []
+    found=[]
+    seen=set()
+    for row in db.rows("""SELECT s.* FROM market_study s JOIN market_hours h ON s.source=h.id
+        WHERE h.symbol=? AND h.venue=? AND h.basis=? AND h.provider=? AND h.day<?
+        AND s.created<? ORDER BY s.created DESC LIMIT 300""",
+        (day["symbol"],day["venue"],day["basis"],day["provider"],day["day"],
+         datetime.fromtimestamp(data["cutoff"]/1000,UTC).isoformat(timespec="milliseconds").replace("+00:00","Z"))):
+        previous=json.loads(row["payload"])
+        check(digest(previous)==row["id"],"Changed study",409)
+        result=previous["result"]
+        if result["net"] is None or result["exit_ms"]+60000>data["cutoff"]:
+            continue
+        identity=(row["source"],result["decision"])
+        if identity in seen:
+            continue
+        earlier=history.read(row["source"])
+        before=signature(earlier["bars"][:result["decision"]+1])
+        if not before or (now[2] is None)!=(before[2] is None):
+            continue
+        seen.add(identity)
+        distance=sum(abs(a-b) for a,b in zip(now,before) if a is not None)
+        found.append(dict(id=row["id"],day=earlier["day"],distance=round(distance,2),
+                          side=previous["request"]["side"],net=result["net"],scale=result["scale"]))
+    return sorted(found,key=lambda x:x["distance"])[:5]
+
+
+def reasoning(text):
+    checks={"observation":r"high|low|range|trend|break|sweep|vwap|gap",
+            "confirmation":r"volume|liquid|turnover|relative|participation",
+            "invalidation":r"invalida|stop|fails?|cancel|reject",
+            "risk":r"risk|size|quantity|loss|shares|units",
+            "costs":r"slippage|fee|cost|spread|brokerage|charge",
+            "alternative":r"skip|avoid|no trade|unless|wait|stand aside"}
+    return {"method":"Topic coverage only. A mention does not establish correct reasoning.",
+            "missing":[k for k,v in checks.items() if not re.search(v,text,re.I)]}
+
+
+def verify_claim(claim,day,bar):
+    check(isinstance(claim,dict),"No structured image reading")
+    expected={"venue":day["venue"],"symbol":day["symbol"],"open_ms":bar[0]}
+    mismatch=[k for k,v in expected.items() if claim.get(k)!=v]
+    for name,value in zip(("open","high","low","close"),bar[1:5]):
+        if units(claim.get(name),day["scale"])!=value:
+            mismatch.append(name)
+    if day["basis"]=="TRADE" and claim.get("volume")!=bar[5]:
+        mismatch.append("volume")
+    return {"status":"MISMATCH" if mismatch else "MATCHED_LABELS","differences":mismatch}
+
+
+def progress(venue,day):
+    try:
+        end=date.fromisoformat(day)
+    except ValueError:
+        check(False,"Invalid review day")
+    start=end-timedelta(days=6)
+    records=db.rows("""SELECT s.id,s.source,s.payload,s.journal,h.day,h.symbol FROM market_study s
+        JOIN market_hours h ON h.id=s.source WHERE h.venue=? AND h.day BETWEEN ? AND ?
+        ORDER BY h.day DESC,s.rowid DESC LIMIT 1001""",(venue,start.isoformat(),end.isoformat()))
+    check(len(records)<=1000,"Too many studies for one weekly report",409)
+    periods={}
+    for name,since in (("daily",end),("weekly",start)):
+        counts=Counter()
+        by_currency=defaultdict(list)
+        cases=[]
+        for row in records:
+            if row["day"]<since.isoformat():
+                continue
+            data=json.loads(row["payload"])
+            check(digest(data)==row["id"],"Changed paper evidence",409)
+            r=data["result"]
+            labels=classify(r,history.read(row["source"])["bars"])
+            counts.update(labels)
+            if r["net"] is not None:
+                by_currency[r["currency"]].append(r["net"]/r["scale"])
+            if labels and len(cases)<20:
+                cases.append(dict(id=row["id"],journal=row["journal"],symbol=row["symbol"],day=row["day"],
+                                  flags=labels,lesson=DRILLS[labels[0]]))
+        periods[name]=dict(start=since.isoformat(),end=end.isoformat(),flags=dict(counts),cases=cases,
+            practice=[dict(topic=k,count=n,exercise=DRILLS[k]) for k,n in counts.most_common(3)],
+            outcomes={k:dict(samples=len(v),losses=sum(x<0 for x in v),mean_net=round(sum(v)/len(v),5))
+                      for k,v in by_currency.items()})
+    return dict(venue=venue,periods=periods,scope="Overlapping paper studies, not portfolio returns")
+
+
+@router.get("/progress")
+def report(venue:Venue,day:str):
+    return progress(venue,day)
+
+
+@router.get("/premarket")
+def premarket(venue:Venue):
+    check(venue!="FX","Choose Indian cash")
+    today=datetime.now(IST).date().isoformat()
+    stamp=providers.now()
+    history_rows=db.rows("""WITH ranked AS (
+       SELECT id,symbol,day,row_number() OVER(PARTITION BY symbol,day ORDER BY rowid DESC) rev
+       FROM market_hours WHERE venue=? AND day<? AND basis='TRADE' AND missing=0
+       AND json_extract(payload,'$.through')=json_extract(payload,'$.end')),
+       recent AS (SELECT *,row_number() OVER(PARTITION BY symbol ORDER BY day DESC) n FROM ranked WHERE rev=1)
+       SELECT * FROM recent WHERE n<=6 ORDER BY symbol,n""",(venue,today))
+    quotes=defaultdict(list)
+    for item in history_rows:
+        session=history.read(item["id"])
+        bars=session["bars"]
+        quotes[item["symbol"]].append((session["day"],bars[-1][4],sum(b[5] for b in bars),session["id"]))
+    latest=max((series[0][0] for series in quotes.values()),default=None)
+    rows=[]
+    for symbol,series in quotes.items():
+        if len(series)<2 or latest!=series[0][0]:
+            continue
+        last,prev=series[:2]
+        volume=median([r[2] for r in series[1:]])
+        rows.append(dict(symbol=symbol,source=last[3],baseline=len(series)-1,
+            change=intel.ratio(last[1]-prev[1],prev[1],100),volume_ratio=intel.ratio(last[2],volume),
+            five_session_change=intel.ratio(last[1]-series[-1][1],series[-1][1],100) if len(series)==6 else None))
+    intel.enrich(rows,venue,stamp)
+    sectors=defaultdict(list)
+    for row in rows:
+        sectors[row["sector"]].append(row["change"])
+        row["status"]="WATCH" if row["volume_ratio"] and row["volume_ratio"]>=1.5 and row["news"] and (
+            datetime.now(IST).date()-date.fromisoformat(latest)).days<=4 else "NO TRADE"
+    rows.sort(key=lambda r:(r["status"]!="WATCH",-(r["volume_ratio"] or 0),-abs(r["change"]),r["symbol"]))
+    return dict(asof=stamp,session=latest,rows=rows,universe="Saved complete cash sessions",
+        sectors={k:dict(n=len(v),mean_change=round(sum(v)/len(v),3),advances=sum(x>0 for x in v)) for k,v in sectors.items()},
+        regime=dict(advances=sum(r["change"]>0 for r in rows),declines=sum(r["change"]<0 for r in rows),
+                    median_move=median(r["change"] for r in rows) if rows else None),
+        warning="Prior volume and recent headlines only. Require current structure and volume confirmation.")

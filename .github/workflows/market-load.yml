@@ -1,6 +1,8 @@
 name: TradeForge manual market load
 
 on:
+  push:
+    branches: [codex/connected-markets-india]
   workflow_dispatch:
     inputs:
       suite:
@@ -41,7 +43,7 @@ jobs:
           echo "PYTHONPATH=$RUNNER_TEMP/guard:$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
       - name: Run selected workloads
         env:
-          SUITE: ${{ inputs.suite }}
+          SUITE: ${{ inputs.suite || 'all' }}
         run: |
           set -euo pipefail
           status=0

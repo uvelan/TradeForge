@@ -132,3 +132,7 @@
   .market-desk .mx-work button {min-height:40px;}
   .market-desk .mx-work .md-grid {grid-template-columns:minmax(0,1fr);}
 }
+.market-desk .mx-data{max-height:22rem;max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem}
+.market-desk .mx-research{margin-block:1rem;min-width:0}
+.market-desk .mx-research fieldset{min-width:0}
+.market-desk .mx-research input[type=file]{max-width:100%}

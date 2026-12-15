@@ -1,19 +1,40 @@
 """One bounded recording per profile. A stopped or expired owner cannot append."""
 
 import asyncio
+import re
 import json
 from contextlib import aclosing
 from uuid import uuid4
+from typing import Literal
 
 from fastapi import HTTPException
 from pydantic import Field
 
 from .. import db
-from . import providers, store
+from . import providers, store, sources
 from .contracts import Selection, canonical, check
 
 
 class Capture(Selection):
+    source: Literal["DEFAULT","UPSTOX","TWELVE_DATA"] = "DEFAULT"
+    isins: dict[str,str] = Field(default_factory=dict,max_length=12)
+
+    @property
+    def lane(self):
+        return providers.lane(self.venue) if self.source=="DEFAULT" else self.source
+
+    def binding(self):
+        if self.source=="UPSTOX":
+            check(self.venue!="FX" and set(self.isins)==set(self.symbols),"Map each stock to its ISIN")
+            for symbol,isin in self.isins.items():
+                check(re.fullmatch("IN[A-Z0-9]{9}[0-9]",isin),"Check the stock ISIN")
+            return sources.token()
+        if self.source=="TWELVE_DATA":
+            check(self.venue=="FX" and providers.env("TWELVE_DATA_KEY"),"Configure the FX key",503)
+            return providers.env("TWELVE_DATA_KEY")
+        check(providers.configured(self.venue),"Configure provider credentials first",503)
+        return providers.identity(self.venue)
+
     minutes: int = Field(ge=1, le=480)
 
 
@@ -28,7 +49,7 @@ def claim(spec):
         conn.execute("""INSERT INTO market_capture
                         (id,venue,provider,symbols,started,deadline,heartbeat,state)
                         VALUES(?,?,?,?,?,?,?,'RUNNING')""",
-                     (key, spec.venue, providers.lane(spec.venue), canonical(spec.symbols),
+                     (key, spec.venue, spec.lane, canonical(spec.symbols),
                       stamp, stamp + spec.minutes * 60000, stamp))
     return key
 
@@ -147,7 +168,7 @@ class Recorder:
 
     async def start(self, spec):
         check(not self.closing, "Server stopping", 503)
-        check(providers.configured(spec.venue), "Configure provider credentials first", 503)
+        spec.binding()
         key = await asyncio.to_thread(claim, spec)
         if self.closing:
             await asyncio.to_thread(store.finish, key, "INTERRUPTED", "Server stopping", providers.now())
@@ -176,13 +197,13 @@ class Recorder:
 
     async def run(self, key, spec):
         failures = 0
-        binding = providers.identity(spec.venue)
+        binding = spec.binding()
         try:
             while True:
                 try:
-                    async with aclosing(providers.updates(spec)) as source:
+                    async with aclosing(providers.updates(spec) if spec.source=="DEFAULT" else sources.stream(spec)) as source:
                         async for rows in source:
-                            check(binding == providers.identity(spec.venue), "Provider profile changed", 409)
+                            check(binding == spec.binding(), "Provider profile changed", 409)
                             if not await asyncio.to_thread(append, key, rows):
                                 return
                             if rows:

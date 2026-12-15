@@ -28,7 +28,7 @@ concurrency:
 jobs:
   verify:
     runs-on: windows-2025
-    timeout-minutes: ${{ inputs.extended && 120 || 25 }}
+    timeout-minutes: ${{ (inputs.extended || github.event_name == 'push') && 120 || 25 }}
     env:
       PYTHONUTF8: '1'
       PYTHONNOUSERSITE: '1'
@@ -74,20 +74,20 @@ jobs:
       - name: Public data API, desktop, mobile and restart checks
         run: node frontend/scripts/verify-public-preview.mjs "$env:TF_PYTHON" "$env:GITHUB_SHA" "$env:TF_EVIDENCE/public.json"
       - name: Frontend unit checks
-        if: ${{ !cancelled() && !inputs.extended && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && github.event_name != 'push' && !inputs.extended && steps.build.outcome == 'success' }}
         working-directory: frontend
         run: npm.cmd run test
       - name: Check the 13-job plan and run the verifier's existing checks
-        if: ${{ !cancelled() && !inputs.extended && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && github.event_name != 'push' && !inputs.extended && steps.build.outcome == 'success' }}
         run: |
           & $env:TF_PYTHON scripts/verify_changes.py --windows-public --plan
           if ($LASTEXITCODE) { throw 'Plan failed' }
           & $env:TF_PYTHON -m pytest -q tests/test_verify_changes.py
       - name: Recording engine restart with repository fixtures
-        if: ${{ !cancelled() && !inputs.extended && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && github.event_name != 'push' && !inputs.extended && steps.build.outcome == 'success' }}
         run: '& $env:TF_PYTHON scripts/verify_recording_engine.py'
       - name: Extended offline regression cycle
-        if: ${{ inputs.extended && !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ (inputs.extended || github.event_name == 'push') && !cancelled() && steps.build.outcome == 'success' }}
         run: '& $env:TF_PYTHON scripts/verify_changes.py --windows-public --jobs 2 --out "$env:TF_EVIDENCE/regression"'
       - name: Confirm checkout and revision
         if: ${{ !cancelled() }}

@@ -31,6 +31,9 @@ def create(req):
         start, end = calendar.bounds(session["venue"], datetime.fromtimestamp(at/1000, IST).date())
         end_ms = int(end.timestamp()*1000)
         check(at < end_ms - (req.rules.window+3)*60000,"Insufficient market time")
+        check(all(f.pattern!="SMT" for f in req.rules.structure),
+              "Cash SMT needs synchronized historical sessions",409)
+        pf.tariff(req.rules,session["venue"],at)
         settings = canonical(req.rules.model_dump())
         old = conn.execute("SELECT id FROM desk_forward WHERE session=? AND config=?", (req.session,settings)).fetchone()
         if old:
@@ -60,16 +63,21 @@ def apply(state, r, q):
         return
     if ms >= state["end"]-60000:
         book["halted"] = True
+    def depth(side):
+        if not r.depth:
+            return None
+        return q["sell_qty" if side==1 else "buy_qty"] or 0
+
     if name in book["positions"]:
         pos = book["positions"][name]
         px = q["bid"] if pos["side"]==1 else q["ask"]
         if ms > pos["opened"] and ms > state.get("halt_after",0):
-            pf.manage(book,r,venue,name,[ms,px,px,px,px,0],force=book["halted"])
+            pf.manage(book,r,venue,name,[ms,px,px,px,px,0],force=book["halted"],capacity=depth(-pos["side"]))
     pending = lane.get("pending")
     if pending and ms > pending["after"] and q["received"] > pending["after"]:
         if ms < pending["until"] and not book["halted"]:
             direction = pending["side"]
-            pf.enter(book,r,venue,name,direction,q["ask"] if direction==1 else q["bid"],ms)
+            pf.enter(book,r,venue,name,direction,q["ask"] if direction==1 else q["bid"],ms,capacity=depth(direction))
         lane.pop("pending")
     before = lane.get("bar")
     closed = tape.aggregate(lane,q,venue)
@@ -96,7 +104,9 @@ def step(key):
         if not run or run["status"] not in ("RUNNING","EXITING"):
             return
         session = conn.execute("SELECT * FROM market_capture WHERE id=?", (run["session"],)).fetchone()
-        rows = conn.execute("SELECT * FROM market_quote WHERE session=? AND seq>? ORDER BY seq LIMIT 2000",
+        rows = conn.execute("""SELECT q.*,b.buy_qty,b.sell_qty FROM market_quote q
+            LEFT JOIN desk_book b ON b.session=q.session AND b.seq=q.seq
+            WHERE q.session=? AND q.seq>? ORDER BY q.seq LIMIT 2000""",
                             (run["session"],run["cursor"])).fetchall()
     state = json.loads(run["state"])
     r = pf.Rules.model_validate_json(run["config"])

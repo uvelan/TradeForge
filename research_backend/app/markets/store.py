@@ -3,6 +3,10 @@
 from .. import db
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS cash_rule(
+ id TEXT PRIMARY KEY,venue TEXT NOT NULL,name TEXT NOT NULL,revision INTEGER NOT NULL,
+ payload TEXT NOT NULL,created INTEGER NOT NULL,UNIQUE(venue,name,revision)
+);
 CREATE TABLE IF NOT EXISTS desk_report(
  id TEXT PRIMARY KEY,kind TEXT NOT NULL,created INTEGER NOT NULL,payload TEXT NOT NULL
 );
@@ -83,7 +87,7 @@ CREATE TABLE IF NOT EXISTS market_throttle(
 
 def install(conn):
     conn.executescript(SCHEMA)
-    for table in ("desk_report", "desk_fact", "desk_transport", "desk_book", "market_quote", "market_hours", "market_study", "market_ticket", "market_ticket_event"):
+    for table in ("cash_rule","desk_report", "desk_fact", "desk_transport", "desk_book", "market_quote", "market_hours", "market_study", "market_ticket", "market_ticket_event"):
         for operation in ("UPDATE", "DELETE"):
             conn.execute(f"""CREATE TRIGGER IF NOT EXISTS protect_{table}_{operation.lower()}
                 BEFORE {operation} ON {table} BEGIN

@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query, Request, Response
 from fastapi.responses import PlainTextResponse, StreamingResponse
 
-from . import capture, history, providers, studies, tickets, desk, safety
+from . import capture, history, providers, studies, tickets, desk, safety, sources, imports, validation, learning
 from .contracts import Selection, Session, Venue, check, valid_symbol
 
 Key = Annotated[str, Path(pattern="^[a-f0-9]{32}$")]
@@ -24,7 +24,7 @@ async def local(request: Request, response: Response):
             # Keep external calls disabled even when a caller bypasses the preview UI.
             endpoint = request.scope.get("endpoint")
             check(endpoint in (import_day, paper, desk.portfolio_run, desk.discover, desk.facts,
-                               desk.screen, desk.analyze), "Offline preview operation unavailable", 403)
+                               desk.screen, desk.analyze, validation.save, validation.walk, sources.compare), "Offline preview operation unavailable", 403)
         origins = {"http://127.0.0.1:4196"} if getattr(request.app.state, "desk_preview", False) else ORIGINS
         check(request.headers.get("origin") in origins and
               request.headers.get("content-type", "").split(";")[0] == "application/json",
@@ -34,6 +34,10 @@ async def local(request: Request, response: Response):
 router = APIRouter(prefix="/api/markets", dependencies=[Depends(local)])
 router.include_router(desk.router)
 router.include_router(safety.router)
+router.include_router(sources.router)
+router.include_router(imports.router)
+router.include_router(validation.router)
+router.include_router(learning.router)
 
 
 @router.get("/capabilities")

@@ -1,0 +1,107 @@
+import { useState } from 'react';
+import { api } from '../api';
+import { root, useAction } from './model';
+import type { Scope } from './model';
+
+type Progress={periods:Record<string,{practice:{topic:string;count:number;exercise:string}[];
+  cases:{id:string;symbol:string;day:string;lesson:string;journal:string}[];
+  outcomes:Record<string,{samples:number;mean_net:number;losses:number}>}>};
+type Ranking={session:string;warning:string;regime:{advances:number;declines:number;median_move:number};
+  rows:{symbol:string;sector:string;status:string;change:number;volume_ratio:number|null;news:number;baseline:number}[]};
+type Evidence={id?:string;rows?:{status:string}[];unavailable?:Record<string,string>;complete?:boolean};
+export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;onCapture:(id:string)=>void}) {
+  const {venue,symbol}=scope;
+  const cash=venue!=='FX';
+  const [day,date]=useState(()=>new Date(Date.now()+(cash?19800000:0)).toISOString().slice(0,10));
+  const [start,from]=useState(''),[isin,identify]=useState('');
+  const [minutes,setMinutes]=useState(60);
+  const [first,setFirst]=useState(0),[last,setLast]=useState(23);
+  const [left,a]=useState(''),[right,b]=useState('');
+  const [out,result]=useState<Evidence>(),[label,title]=useState('');
+  const [review,show]=useState<Progress>(),[ranking,rank]=useState<Ranking>();
+  const {busy,error,run}=useAction();
+  function execute(name:string,path:string,body?:object){
+    return run(async()=>{
+      title(name);result(undefined);
+      result(body?await api.post<Evidence>(root+path,body):await api.get<Evidence>(root+path));
+    });
+  }
+  const ready=/^IN[A-Z0-9]{9}[0-9]$/.test(isin);
+  return <section>
+    <div className="md-title"><h3>Data and practice · {venue} · {symbol}</h3>
+      <label>Review date or last day<input type="date" value={day} onChange={e=>{date(e.target.value);show(undefined);}}/></label>
+    </div>
+    <fieldset disabled={busy}>
+      {!preview&&<>
+        <h4>Additional sources</h4>
+        <p>{cash?'Upstox needs an access token and the correct equity ISIN. History uses completed dates from 2022 onward.':
+          'Twelve Data needs a server key and feed access. Price-only ticks cannot fill orders. Dukascopy uses completed UTC hours.'}</p>
+        <div className="md-inline">
+          {cash&&<label>ISIN<input value={isin} maxLength={12} onChange={e=>identify(e.target.value.toUpperCase())}/></label>}
+          <label>Recording minutes<input type="number" min={1} max={480} value={minutes} onChange={e=>setMinutes(Number(e.target.value))}/></label>
+          <button disabled={cash&&!ready} onClick={()=>run(async()=>{
+            const item=await api.post<{id:string}>(root+'/captures',{venue,symbols:[symbol],minutes,
+              source:cash?'UPSTOX':'TWELVE_DATA',isins:cash?{[symbol]:isin}:{}});
+            onCapture(item.id);
+          })}>Record {cash?'Upstox snapshots':'Twelve Data stream'}</button>
+          {cash&&<button disabled={!ready} onClick={()=>execute('Company statements, news and actions','/company',{venue,symbol,isin})}>Update company evidence</button>}
+        </div>
+        <div className="md-inline">
+          <label>First day<input type="date" value={start} onChange={e=>from(e.target.value)}/></label>
+          {!cash&&<>
+            <label>First UTC hour<input type="number" min="0" max="23" value={first} onChange={e=>setFirst(Number(e.target.value))}/></label>
+            <label>Last UTC hour<input type="number" min="0" max="23" value={last} onChange={e=>setLast(Number(e.target.value))}/></label>
+          </>}
+          <button disabled={!start||!day||(cash?!ready:!['EURUSD','GBPUSD','USDJPY'].includes(symbol))}
+            onClick={()=>execute('History import',cash?'/archive/india':'/archive/fx',
+              cash?{venue,symbol,isin,start,end:day}:{symbol,start,end:day,first_hour:first,last_hour:last})}>
+            {cash?'Download M1 sessions':'Download Dukascopy hours'}</button>
+        </div>
+        <p>Large ranges can take time. Successful partitions persist independently. Reopen Replay after importing. For Dukascopy use the saved archive bridge.</p>
+        {cash&&<div className="md-inline">
+          <button disabled={!day} onClick={()=>execute('Exchange hours','/calendar/sync?day='+day,{})}>Sync exchange hours</button>
+          {venue==='NSE'&&<>
+            <button disabled={!day} onClick={()=>execute('Delivery activity','/nse/activity?day='+day,{})}>Import delivery</button>
+            <button onClick={()=>execute('Institutional activity','/nse/flows',{})}>Refresh FII/DII</button>
+            <button onClick={()=>execute('Index membership intervals','/membership/sync',{})}>Sync membership</button>
+            <button disabled={!day} onClick={()=>execute('Reconstructed membership','/membership?day='+day)}>Members on date</button>
+          </>}
+        </div>}
+      </>}
+      <details><summary>Cross-check two saved sessions</summary>
+        <p>Use the full session identifiers from Replay or a downloaded report. Both must use the same instrument, day and price basis.</p>
+        <div className="md-inline">
+          <label>First ID<input value={left} onChange={e=>a(e.target.value.trim())}/></label>
+          <label>Second ID<input value={right} onChange={e=>b(e.target.value.trim())}/></label>
+          <button disabled={left.length!==64||right.length!==64} onClick={()=>execute('Price and volume differences','/archive/compare',{left,right})}>Compare providers</button>
+        </div>
+      </details>
+      <div className="md-inline">
+        {cash&&<button onClick={()=>run(async()=>{rank(undefined);rank(await api.get<Ranking>(root+'/premarket?venue='+venue));})}>Rank prior sessions</button>}
+        <button disabled={!day} onClick={()=>run(async()=>{show(undefined);show(await api.get<Progress>(root+'/progress?venue='+venue+'&day='+day));})}>Daily and weekly coaching</button>
+      </div>
+    </fieldset>
+    {busy&&<p role="status">Processing the selected request…</p>}
+    {error&&<p role="alert">{error}</p>}
+    {out&&<article><h4>{label}</h4>
+      {out.rows&&<p>{out.rows.length} results · {out.complete?'All requested intervals complete':'Check missing or partial intervals'}</p>}
+      {out.unavailable&&Object.keys(out.unavailable).length>0&&<p role="alert">Unavailable · {Object.keys(out.unavailable).join(', ')}</p>}
+      {out.id&&<a download href={'/research/api/markets/reports/'+out.id}>Export evidence</a>}
+      <pre className="mx-data">{JSON.stringify(out,null,2).slice(0,32000)}</pre>
+    </article>}
+    {ranking&&<article><h4>Previous session · {ranking.session??'No eligible data'}</h4>
+      <p>{ranking.regime.advances} advances · {ranking.regime.declines} declines · median {ranking.regime.median_move??'—'}%</p>
+      <p>{ranking.warning}</p>
+      <div className="md-table"><table><thead><tr>{['Symbol','Sector','Change','Volume','Prior days','News','Review'].map(x=><th key={x}>{x}</th>)}</tr></thead>
+        <tbody>{ranking.rows.slice(0,100).map(r=><tr key={r.symbol}><td>{r.symbol}</td><td>{r.sector}</td><td>{r.change}%</td><td>{r.volume_ratio??'—'}×</td><td>{r.baseline}</td><td>{r.news}</td><td>{r.status}</td></tr>)}</tbody>
+      </table></div>
+    </article>}
+    {review&&<><p>Practice studies can overlap. Flags are prompts to investigate.</p>
+      {Object.entries(review.periods).map(([period,v])=><article key={period}><h4>{period} · {venue}</h4>
+        {!v.practice.length&&<p>No flagged decisions.</p>}
+        {Object.entries(v.outcomes).map(([ccy,s])=><p key={ccy}>{s.samples} scenarios · {s.losses} losses · mean net {ccy} {s.mean_net}</p>)}
+        {v.practice.map(x=><p key={x.topic}><strong>{x.topic} × {x.count}</strong> · {x.exercise}</p>)}
+        <details><summary>Review examples</summary>{v.cases.map(c=><p key={c.id}>{c.day} · {c.symbol} · {c.lesson} · {c.journal}</p>)}</details>
+      </article>)}</>}
+  </section>;
+}
