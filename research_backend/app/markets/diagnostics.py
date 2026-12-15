@@ -1,6 +1,5 @@
 """Read-only feed checks and replay-backed paper receipts. No order transport."""
 import asyncio
-import json
 
 from fastapi import APIRouter, HTTPException
 
@@ -72,14 +71,19 @@ def audit(key: str):
             (key, source))
         switches = db.rows("SELECT first_seq,mode FROM desk_transport WHERE session=? ORDER BY first_seq", (source,))
         captures.append(dict(capture, session=source, evaluations=reasons, observed=quality, transports=switches))
-        for q in db.rows("""SELECT q.symbol,q.observed,q.bid,q.ask,b.buy_qty,b.sell_qty
+        # Read accepted observations once, even for dense quote archives.
+        wanted = {(f["symbol"], f["at"]) for f in book["fills"]}
+        if not wanted:
+            continue
+        with db.transaction() as conn:
+            for q in conn.execute("""SELECT q.symbol,q.observed,q.bid,q.ask,b.buy_qty,b.sell_qty
             FROM paper_evaluation e JOIN market_quote q USING(session,seq)
             LEFT JOIN desk_book b USING(session,seq)
-            JOIN json_each(?) f ON json_extract(f.value,'$.at')=q.observed
-                 AND json_extract(f.value,'$.symbol')=q.symbol
             WHERE e.account=? AND e.session=? AND e.reason IN ('ELIGIBLE','EXPIRED')""",
-            (json.dumps(book["fills"]), key, source)):
-            fills.setdefault((q["symbol"], q["observed"]), []).append(q)
+                    (key, source)):
+                identity = (q["symbol"], q["observed"])
+                if identity in wanted:
+                    fills.setdefault(identity, []).append(q)
     comparisons = []
     for fill in book["fills"]:
         quotes = fills.get((fill["symbol"], fill["at"]), [])

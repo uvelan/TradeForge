@@ -73,6 +73,12 @@ async function audit() {
   assert.equal(Object.keys(catalog.names).length,500);
   const series = catalog.assets.filter(a=>a.first);
   const names = series.filter(a=>a.key.startsWith('NSE/')).map(a=>a.key.slice(4));
+  if (catalog.unavailable.includes('nse-rss')) {
+    const fallback = catalog.announcement_fallback;
+    assert(fallback?.archival && fallback.entries>0 && Date.parse(fallback.latest)<=Date.now());
+    assert.match(fallback.hash,/^[0-9a-f]{64}$/);
+    assert.equal(fallback.hash,catalog.assets.find(row=>row.key==='announcements')?.hash);
+  }
   assert.equal(catalog.equities,500);
   assert.deepEqual(names.sort(),Object.keys(catalog.names).sort());
   const macroKeys=['USDINR','WTI'];
@@ -108,8 +114,12 @@ async function audit() {
   assert.equal(new Set(ids).size,receipt.sessions);
   assert.equal(hash(ids.join('')),receipt.data_digest);
   const fixed = receipt.sources.filter(row=>row.provider!=='DUKASCOPY_SAVED');
-  assert.equal(fixed.length,60);
-  assert.equal(fixed.reduce((n,row)=>n+row.bars,0),30167);
+  assert.equal(fixed.length,95);
+  const equities = fixed.filter(row=>row.provider==='PUBLIC_NSE_COMMUNITY');
+  assert.equal(equities.length,50);
+  assert.equal(new Set(equities.map(row=>row.symbol)).size,10);
+  assert(equities.every(row=>row.bars===375),'Every public NSE equity session must be complete');
+  assert.equal(fixed.reduce((n,row)=>n+row.bars,0),43292);
   const mirrors = fixed.filter(r=>r.provider==='DUKASCOPY_MIRROR');
   assert.equal(mirrors.length,6);
   assert.equal(mirrors.reduce((n,r)=>n+r.ticks,0),32296);
@@ -206,7 +216,7 @@ async function browserJourney(records) {
     await layout(1366);
     done('Stock, gold and international charts, calendar and 320/1366px outer widths');
     await click('Portfolio');
-    await page.getByText(/^0 selected · 15 saved sessions/).waitFor();
+    await page.getByText(/^0 selected · 50 saved sessions/).waitFor();
     await click('Select newest per stock and day');
     await page.getByLabel('Holdout begins').fill('2021-02-04');
     const pending=page.waitForResponse(r=>r.url()===api+'/portfolio' && r.request().method()==='POST');
@@ -214,7 +224,7 @@ async function browserJourney(records) {
     const response=await pending;
     assert.equal(response.status(),200,'Public portfolio rejected');
     const result=await response.json();
-    assert.equal(result.request.ids.length,15);
+    assert.equal(result.request.ids.length,50);
     assert.deepEqual(result.days.map(d=>d.period),['development','development','development','holdout','holdout']);
     for(const period of Object.values(result.periods)) {
       assert.equal(period.summary.open,0);

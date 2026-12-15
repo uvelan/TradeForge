@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS desk_forward(
  config TEXT NOT NULL,state TEXT NOT NULL,cursor INTEGER NOT NULL,created INTEGER NOT NULL,
  status TEXT NOT NULL, updated INTEGER NOT NULL, UNIQUE(session,config)
 );
+CREATE INDEX IF NOT EXISTS desk_forward_created ON desk_forward(created,id);
 CREATE TABLE IF NOT EXISTS paper_journal(
  account TEXT PRIMARY KEY REFERENCES desk_forward(id), ledger TEXT NOT NULL,
  journal TEXT NOT NULL REFERENCES journal_entries(id), evidence TEXT NOT NULL
@@ -159,3 +160,4 @@ def finish(key, state, reason, now):
     with db.transaction() as conn:
         conn.execute("""UPDATE market_capture SET state=?,reason=?,ended=?
                         WHERE id=? AND state='RUNNING'""", (state, reason, now, key))
+

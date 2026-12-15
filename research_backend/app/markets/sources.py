@@ -4,7 +4,7 @@ import json
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 import httpx
 from fastapi import APIRouter, HTTPException
@@ -305,12 +305,19 @@ class CalendarBatch(Input):
 @router.post("/calendar/import")
 def import_calendar(req: CalendarBatch):
     """Pin explicit local schedules. No implicit weekdays or manual overrides."""
-    from urllib.parse import urlsplit
     changes = sorted(req.days, key=lambda item: item.day)
     venue = changes[0].venue
     first = date.fromisoformat(changes[0].day)
+    def cited(value):
+        try:
+            url = urlsplit(value)
+            return (url.scheme == "https" and url.hostname and url.username is None
+                    and url.password is None and not any(c.isspace() for c in value))
+        except ValueError:
+            return False
+
     check(all(item.venue == venue and (date.fromisoformat(item.day) - first).days == i
-              and not (item.closed and item.breaks) and item.reference.startswith("https://") and urlsplit(item.reference).hostname and not urlsplit(item.reference).username
+              and not (item.closed and item.breaks) and cited(item.reference)
               for i, item in enumerate(changes)),
           "Use one venue, a cited HTTPS notice per day and contiguous dates including closures")
     with db.transaction() as conn:

@@ -528,7 +528,6 @@ def stats(db):
             GROUP BY s.key""").fetchone()
         if row:
             fallback = dict(row, archival=True)
-            print("NSE RSS unavailable. Using dated announcement archive", dumps(fallback), flush=True)
     return dict(equities=coverage, announcement_fallback=fallback,
                 observations=db.execute("SELECT coalesce(sum(rows),0) FROM sources WHERE json_extract(meta,'$.first') IS NOT NULL").fetchone()[0],
                 events=db.execute("SELECT count(*) FROM events").fetchone()[0],

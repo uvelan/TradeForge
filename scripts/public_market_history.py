@@ -15,32 +15,67 @@ from research_backend.app.markets.contracts import IST, Session
 REPOSITORY = "gsidhu/nse-intraday-data"
 REVISION = "c95d7f187c2a317ca6a2287148cf10c50a80e928"
 # Per-file Git blob IDs at REVISION. Same symbol order on all five dates.
-SYMBOLS = ("RELIANCE", "HDFCBANK", "INFY")
+SYMBOLS = ("RELIANCE", "HDFCBANK", "INFY", "AXISBANK", "HINDUNILVR", "ICICIBANK", "ITC", "LT", "SBIN", "TCS")
 PINS = {
     1: (
         "14d4da9a63ea5885651e81a2d162a18781baba8c",
         "63e1133c91171cb1ca2d495b450d2a6ad5864835",
         "152f86e9f7535ec08766845fd6f5aa30c00c946e",
+        "ff1f50eafcf989389efa1d319ff735eb56c8f512",
+        "447385ad1b539e9aeb8d58f2559b4991c033d773",
+        "d60a83ab625960692acba31a58548aac1bc4d955",
+        "d1a67b1010c4f4456bf648effc425fb165bcd302",
+        "e854412ae9fd13c89c8da12962a5e44107811851",
+        "83b681f7d60d92612e02975bf7d4805744c77549",
+        "c9c841214404c3c2bcbf4af71e4d5b10cf93dbed",
     ),
     2: (
         "c33ddb67efb446f59e49c12569e17ce701b241e5",
         "4e89ead8046ee996088d0269ffb7728f6662f2ca",
         "5c3af25ef94611581a716e9549b281ef1d094a90",
+        "44bc1cb0e0b88869c00c90d6b28ebee5626955d5",
+        "6a42dc5914949399767f09461b1955e759a08053",
+        "58ae69f3450f73bbdcc1cd17972966203986cb8d",
+        "05ec159dfeac6dca3cd73622d71023ac0eb28aa7",
+        "07df3b7fc82bb3dd90f51e91d3c56fe06e166ecd",
+        "6cb41dc67b45fbc09099a1893987349329f864f1",
+        "644a2372c7bfe36b540a3cba278a60eeac725126",
     ),
     3: (
         "164075127de7aa2231ed27bc9f2a46316ebf5100",
         "b018cfea4ae4b88b51b078890ab9411d6bc93a79",
         "fc8e95fb36b92691b6c0ffa6edca516bde8ee483",
+        "14069f038ef6fcdc36fd2bf02adff8754afc8154",
+        "61b31687b64732a99d553bd8d07a60a9be610b8b",
+        "6c9063016c8b907352eb35477c874136c010b6c6",
+        "4858be1c736a811cddc78b4b57a76c5be6816581",
+        "3d20b5c2a3eaada868d9f7c9b083bc2c48e3e423",
+        "4fa08592c342b5ef0796f14cdfcb180ae756be11",
+        "030e67270abf61411afdad29c19204903540b442",
     ),
     4: (
         "f136ebcd23ff0a1c6dc053979268b1668903aff9",
         "3667abbc84ea4d0f6b7cb3c460eee752f8d7ab9a",
         "503ca81117212e2743a50cb4dd24725458c5a1b8",
+        "b55dd462d5a05baf65761470ef65905aff425a22",
+        "cb04a2ec0a78d1fe2021d7207afb16f06bcdb5a1",
+        "60acf77380c5534d24f1a86fdf9ee25d90d81274",
+        "d1e5eb5cbc77fa2ce60f8c5bbd7f97a800082c69",
+        "8c0adad9b2687bf3926af570c02b4479f90a1d6c",
+        "ecc9716b3fbd229b45d9d26f537b2a9ef55ad3a4",
+        "efea6a80e445ace7f4dbc096f901a557fce40d44",
     ),
     5: (
         "c8343993c433259f88f0eb5d5ec290ce555993af",
         "bc64b1d98f935d4901de25ac14f82090ffaa138b",
         "fd4ede9f65cd47227518f709a3bbda9b8447ede8",
+        "c610cd240c3758b527d187ed22dc0ee12d29d613",
+        "6988f67092e1e8320f998b8d82be9e6d5008b06b",
+        "51f6862c649239fb62b2c513df5b7b9c655e34c7",
+        "04db93ca1c489105a617fd0f210c365e2619db44",
+        "e0f9bb8abd4951bd91bf357126c03b87868136fd",
+        "ee94862a0fabcd5a1febba40ddc07e9d6f1d7b26",
+        "c0f41cf193bee93631072d8922aa3bddb5a09410",
     ),
 }
 

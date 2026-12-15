@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -194,8 +195,27 @@ sys.stdin.readline()
             proc.wait(timeout=10)
     with socket.socket() as probe:
         probe.bind(("127.0.0.1",port))
-    with closing(sqlite3.connect(path,timeout=0)) as reopened:
-        assert reopened.execute("PRAGMA integrity_check").fetchall()==[("ok",)]
+    # On Windows a terminated process can leave its shared memory mapping
+    # pending release after wait(). Reopen only for transient WAL handle errors.
+    # No write, repair or replacement of the killed helper's files is allowed.
+    deadline = time.monotonic() + 2
+    transient = {sqlite3.SQLITE_IOERR_SHMOPEN, sqlite3.SQLITE_IOERR_SHMLOCK,
+                 sqlite3.SQLITE_IOERR_SHMMAP, sqlite3.SQLITE_IOERR_SHMSIZE,
+                 sqlite3.SQLITE_IOERR_LOCK}
+    while True:
+        reopened = sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, timeout=0)
+        try:
+            integrity = reopened.execute("PRAGMA integrity_check").fetchall()
+            break
+        except sqlite3.OperationalError as exc:
+            reopened.close()
+            if (os.name != "nt" or getattr(exc, "sqlite_errorcode", None) not in transient
+                    or time.monotonic() >= deadline):
+                raise
+            print("Awaiting Windows WAL release", exc.sqlite_errorname)
+            time.sleep(0.05)
+    with closing(reopened):
+        assert integrity == [("ok",)]
         assert reopened.execute("SELECT * FROM evidence").fetchall()==[(1,)]
         reopened.execute("BEGIN IMMEDIATE")
         reopened.rollback()
