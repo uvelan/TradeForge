@@ -80,7 +80,7 @@ def similar(data,day):
             continue
         seen.add(identity)
         distance=sum(abs(a-b) for a,b in zip(now,before) if a is not None)
-        found.append(dict(id=row["id"],day=earlier["day"],distance=round(distance,2),
+        found.append(dict(id=row["id"],source=row["source"],day=earlier["day"],distance=round(distance,2),
                           side=previous["request"]["side"],net=result["net"],scale=result["scale"]))
     return sorted(found,key=lambda x:x["distance"])[:5]
 
@@ -280,7 +280,7 @@ def after_open(rows,venue,day,at):
     windows=segments(venue,day)
     if at<windows[0][0]:
         return
-    opening=next((a for a,b in windows if a<=at<b),None)
+    opening,close=windows[0]
     capture=db.one("""SELECT * FROM market_capture WHERE venue=? AND state='RUNNING'
         AND heartbeat BETWEEN ? AND ? AND deadline>?""",(venue,at-45000,at,at))
     cutoff=at//60000*60000
@@ -288,8 +288,9 @@ def after_open(rows,venue,day,at):
         if item["status"]!="WATCH":
             continue
         item.update(status="NO TRADE",reason="Require six complete minutes and a fresh two-sided recording.")
-        start=cutoff-6*60000
-        if not opening or start<opening or not capture or capture["started"]>start:
+        start=opening
+        if (cutoff<start+6*60000 or at>=min(close,opening+30*60000)
+                or not capture or capture["started"]>start):
             continue
         observations=db.rows("""SELECT * FROM market_quote WHERE session=? AND symbol=?
             AND received>=? AND received<=? ORDER BY seq DESC LIMIT 4097""",
@@ -301,27 +302,29 @@ def after_open(rows,venue,day,at):
                 not 0<(quote["bid"] or 0)<=(quote["ask"] or 0)):
             continue
         bars={}
-        previous=None
+        previous=prior=None
         for q in reversed(observations):
             ms=q["observed"]//60000*60000
-            if q["quality"]!="OBSERVED" or q["received"]>ms+60000 or not q["last"] or q["volume"] is None:
+            if (q["quality"]!="OBSERVED" or not start<=q["observed"]<=q["received"]<=min(at,ms+60000)
+                    or q["received"]-q["observed"]>10000 or not q["last"]
+                    or not 0<(q["bid"] or 0)<=(q["ask"] or 0)
+                    or q["volume"] is None or (previous is not None and q["volume"]<previous)
+                    or (prior and (q["observed"]<=prior["observed"] or q["received"]<prior["received"]))):
                 bars.clear()
                 break
+            previous=q["volume"]
+            prior=q
             if start<=ms<cutoff:
-                if previous is not None and q["volume"]<previous:
-                    bars.clear()
-                    break
                 bar=bars.setdefault(ms,[q["last"],q["last"],0,0])
                 bar[0]=max(bar[0],q["last"])
                 bar[1]=min(bar[1],q["last"])
                 bar[2]=q["last"]
                 bar[3]=q["volume"]
-                previous=q["volume"]
         if sorted(bars)!=list(range(start,cutoff,60000)):
             continue
         series=[bars[t] for t in sorted(bars)]
         baseline=series[4][3]-series[0][3]
-        relative=intel.ratio(series[5][3]-series[4][3],baseline,4)
+        relative=intel.ratio(series[-1][3]-series[-2][3],baseline,4)
         high=max(v[0] for v in series[:5])
         low=min(v[1] for v in series[:5])
         last=series[-1][2]
@@ -329,7 +332,7 @@ def after_open(rows,venue,day,at):
         spread=quote["ask"]-quote["bid"]
         cost=spread+sum(portfolio.fees(venue,True,quote["ask"]).values())+sum(
             portfolio.fees(venue,False,quote["bid"]).values())
-        item.update(closed_at=cutoff,live_relative=relative,spread_paise=spread,estimated_unit_cost=cost,
+        item.update(opening_range=[opening,opening+300000],closed_at=cutoff,live_relative=relative,spread_paise=spread,estimated_unit_cost=cost,
                     observed=quote["observed"],recording=capture["id"],sequence=quote["seq"])
         if side and relative and relative>=1.5 and cost<abs(last-(high if side=="LONG" else low)):
             item.update(status=side,invalidation=high if side=="LONG" else low,

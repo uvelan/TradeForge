@@ -277,7 +277,9 @@ def step(key, clock=None):
         if rows:
             previous=conn.execute("SELECT result FROM paper_batch WHERE account=? AND session=? AND last_seq=?",
                                   (key,session_id,cursor)).fetchone()
-            checkpoint=None if previous and previous[0]==digest(state) else canonical(state)
+            # Bound the work to replay a prefix of a dense recording.
+            boundary=cursor//4096!=rows[-1]["seq"]//4096
+            checkpoint=None if not boundary and previous and previous[0]==digest(state) else canonical(state)
         for q in rows:
             check(q["seq"]==cursor+1, "Discontinuous recording",409)
             at = clock()
@@ -377,16 +379,17 @@ def accounts():
             state = json.loads(row.pop("state"))
             book = state["book"]
             pf.metrics(book)
+            valuation=marks(state,providers.now())
             pf.Rules.model_validate_json(row["config"])
             if not isinstance(state.get("lanes"),dict) or not all(isinstance(l,dict) for l in state["lanes"].values()):
                 continue
-        except (ValueError,KeyError,TypeError,AttributeError):
+        except (ValueError,KeyError,TypeError,AttributeError,IndexError):
             # The lock endpoint lists damaged accounts independently.
             continue
         row["session"]=state.get("exit_session",row["session"])
         result.append(dict(row, venue=state.get("venue"), summary=pf.metrics(book),ignored=state.get("ignored",0),
                            pending=[s for s,l in state["lanes"].items() if l.get("pending")],
-                           matching_version=state.get("matching_version"),marks=marks(state,providers.now()),traces={s:l.get("trace") for s,l in state["lanes"].items()},
+                           matching_version=state.get("matching_version"),marks=valuation,traces={s:l.get("trace") for s,l in state["lanes"].items()},
                            decisions={s:l.get("result","WARMUP") for s,l in state["lanes"].items()},
                            fills=book["fills"], positions=book["positions"], rules=json.loads(row.pop("config"))))
     return result

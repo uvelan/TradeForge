@@ -121,24 +121,63 @@ def exposure(row):
     state = json.loads(row["state"])
     book = state["book"]
     positions = book["positions"]
-    pf.Rules.model_validate_json(row["config"])
+    rules=pf.Rules.model_validate_json(row["config"])
     if not all(k in book for k in ("initial","cash","closed","halted","used","blocked")):
         raise ValueError("incomplete account")
-    if not (0<=row["cursor"] and state["start"]<state["end"]):
+    if not (type(row["cursor"]) is int and 0<=row["cursor"] and type(state["start"]) is int
+            and type(state["end"]) is int and 0<=state["start"]<state["end"]<=2**53-1):
         raise ValueError("invalid account cursor or session")
     if not isinstance(positions,dict) or not isinstance(book["fills"],list):
         raise ValueError("incomplete paper book")
+    if (type(book["halted"]) is not bool or any(not isinstance(book[k],list) for k in ("closed","used","blocked"))
+            or any(type(book[k]) is not int for k in ("cash","initial","day_net","drawdown","peak"))
+            or book["initial"]!=rules.capital*100 or book["cash"]-book["initial"]!=book["day_net"]):
+        raise ValueError("invalid balances")
     net = defaultdict(int)
+    pnl = defaultdict(int)
+    opened = {}
+    closed = {}
     for fill in book["fills"]:
+        s=fill["symbol"]
+        if (not isinstance(s,str) or type(fill["side"]) is not int or type(fill["price"]) is not int
+                or fill["price"]<=0 or type(fill["at"]) is not int or type(fill["net"]) is not int
+                or not isinstance(fill["fees"],dict) or not fill["fees"]
+                or any(type(v) is not int or v<0 for v in fill["fees"].values())):
+            raise ValueError("invalid fill evidence")
         if fill["side"] not in (-1,1) or type(fill["quantity"]) is not int or fill["quantity"]<=0:
             raise ValueError("invalid fill")
-        net[fill["symbol"]] += fill["side"]*fill["quantity"]
+        cost=sum(fill["fees"].values())
+        change=fill["side"]*fill["quantity"]
+        if fill["reason"]=="ENTRY":
+            if s in opened or fill["net"]!=-cost:
+                raise ValueError("duplicate or inconsistent entry")
+            opened[s]=fill
+        else:
+            if s not in opened or net[s]*change>=0 or abs(change)>abs(net[s]) or fill["at"]<opened[s]["at"]:
+                raise ValueError("exit without exposure")
+            if fill["net"]!=(opened[s]["price"]-fill["price"])*change-cost:
+                raise ValueError("exit P&L mismatch")
+        net[s]+=change
+        pnl[s]+=fill["net"]
+        if not net[s]:
+            closed[s]=(opened[s]["at"],fill["at"],pnl[s],fill["reason"])
+    if len(closed)!=len(book["closed"]) or closed!={r["symbol"]:(r["opened"],r["at"],r["net"],r["reason"])
+                                                        for r in book["closed"]}:
+        raise ValueError("closed trades mismatch")
+    for s,position in positions.items():
+        if (position["net"]!=pnl[s] or position["entry"]!=opened[s]["price"]
+                or position["opened"]!=opened[s]["at"] or position["side"]!=opened[s]["side"]
+                or type(position["quantity"]) is not int or position["quantity"]<=0):
+            raise ValueError("invalid position evidence")
     if book["initial"]+sum(f["net"] for f in book["fills"])!=book["cash"]:
         raise ValueError("cash ledger mismatch")
     if {s:n for s,n in net.items() if n} != {s:p["side"]*p["quantity"] for s,p in positions.items()}:
         raise ValueError("unreconciled ledger")
     if not isinstance(state["lanes"],dict) or any(not isinstance(l,dict) for l in state["lanes"].values()):
         raise ValueError("invalid instructions")
+    if any("pending" in lane and (not isinstance(lane["pending"],dict) or
+            not all(k in lane["pending"] for k in ("after","until","side"))) for lane in state["lanes"].values()):
+        raise ValueError("invalid pending instruction")
     if state.get("venue") not in ("NSE","BSE") or row["updated"]<row["created"]:
         raise ValueError("incomplete or stale state")
     return state
@@ -151,7 +190,10 @@ def blockers(conn):
             state = exposure(row)
             session=conn.execute("SELECT observations,venue FROM market_capture WHERE id=?",
                                  (state.get("exit_session",row["session"]),)).fetchone()
-            if not session or session["venue"]!=state["venue"] or not 0<=row["cursor"]<=session["observations"]:
+            frozen=conn.execute("""SELECT max(last_seq) FROM paper_batch WHERE account=? AND session=?""",
+                (row["id"],state.get("exit_session",row["session"]))).fetchone()[0]
+            if (not session or session["venue"]!=state["venue"] or not 0<=row["cursor"]<=session["observations"]
+                    or frozen is not None and frozen>row["cursor"]):
                 result[row["id"]]="Recording cursor or venue mismatch"
             elif state["book"]["positions"]:
                 result[row["id"]] = "Open paper exposure or pending exit"

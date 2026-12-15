@@ -637,3 +637,161 @@ def test_macro_source_date_exclusions():
     from scripts.public_catalog import series
     raw=b"observation_date,DEXINUS\n2025-01-01,\n2025-01-02,85.5\n"
     assert series(raw,"DEXINUS")==([["2025-01-02",85.5]],1)
+
+
+def test_dispute_cannot_be_bypassed_with_nonoverlapping_revision():
+    from research_backend.app.markets import desk
+    spec=Session(venue="NSE",symbol="TEST",day="2026-02-02")
+    def publish(i,v):
+        return history.publish(spec,"KITE","TRADE","M1",[[OPEN+i*60000,100,100,100,100,v]],OPEN+180000)
+    chosen=publish(0,1)
+    publish(0,2)
+    other=publish(1,4)
+    assert history.read(other["id"],inspection=True).get("quarantined")
+    desk.resolve_revision(desk.SelectionReview(selected=chosen["id"],reviewer="fixture",rationale="Reviewed source volumes"))
+    assert history.read(chosen["id"])
+    later=publish(2,5)
+    with pytest.raises(HTTPException):
+        history.read(later["id"])
+    assert history.read(chosen["id"])
+
+
+@pytest.mark.parametrize("defect",["late_start","reordered","future","falling_volume"])
+def test_open_review_rejects_ineligible_ranges(monkeypatch,defect):
+    from research_backend.app.markets import learning
+    account(monkeypatch,delay=420001)
+    with db.transaction() as conn:
+        if defect=="late_start":
+            conn.execute("UPDATE market_capture SET started=?",(OPEN+60000,))
+        for i in range(1,8):
+            ms=OPEN+60000*i
+            px=10000+(500 if i>=6 else 0)
+            volume=50+10*i+(50 if i>=6 else 0)
+            if defect=="falling_volume" and i==7:
+                volume=1
+            received=ms-1 if defect=="future" and i==7 else ms
+            observed=ms-60000 if defect=="reordered" and i==3 else ms
+            conn.execute("INSERT INTO market_quote VALUES(?,?,?,?,?,?,?,?,?,?)",
+                         ("a"*32,i+1,"TEST",observed,received,px-1,px+1,px,volume,"OBSERVED"))
+        conn.execute("UPDATE market_capture SET observations=8")
+    rows=[dict(symbol="TEST",status="WATCH")]
+    learning.after_open(rows,"NSE",datetime.fromtimestamp(OPEN/1000,IST).date(),OPEN+420001)
+    assert rows[0]["status"]=="NO TRADE"
+
+
+@pytest.mark.parametrize("corrupt",["closed","capital","cursor","pending","fills"])
+def test_emergency_cannot_clear_damaged_flat_state(monkeypatch,corrupt):
+    account(monkeypatch,delay=3000)
+    safety.emergency()
+    forward.step("acct")
+    with db.transaction() as conn:
+        state=json.loads(conn.execute("SELECT state FROM desk_forward").fetchone()[0])
+        if corrupt=="closed":
+            state["book"]["closed"]=None
+        elif corrupt=="capital":
+            state["book"]["initial"]=state["book"]["cash"]=42
+        elif corrupt=="cursor":
+            conn.execute("UPDATE desk_forward SET cursor=0")
+        elif corrupt=="pending":
+            state["lanes"]["TEST"]["pending"]={}
+        else:
+            state["book"]["fills"]=[dict(symbol="TEST",side=n,net=0,quantity=1) for n in (-1,1)]
+        conn.execute("UPDATE desk_forward SET state=?",(canonical(state),))
+    with pytest.raises(HTTPException):
+        safety.reset()
+    assert safety.lock_status()["locked"]
+
+
+def test_saved_matching_version_and_disputed_peer():
+    from research_backend.app.markets import validation,tape
+    version=validation.save(validation.Save(venue="NSE",name="Saved",expected=0,rules=RULES))["id"]
+    assert pf.saved_version("NSE",RULES)==version and pf.saved_version("BSE",RULES) is None
+    spec=Session(venue="NSE",symbol="PEER",day="2026-02-02")
+    def publish(volume):
+        return history.publish(spec,"KITE","TRADE","M1",[[OPEN,100,100,100,100,volume]],OPEN+60000)["id"]
+    peer=publish(10)
+    payload=dict(source="a"*64,events=[dict(window=dict(matched=[dict(id=peer)]))])
+    before=tape.report("REVIEW",payload)
+    publish(20)
+    assert tape.saved(before["id"]).get("quarantined")
+    with pytest.raises(HTTPException):
+        tape.report("REVIEW",payload)
+
+
+def test_live_chart_partial_receipt_boundaries(monkeypatch):
+    from research_backend.app.markets import tape
+    account(monkeypatch)
+    with db.transaction() as conn:
+        conn.execute("UPDATE market_capture SET started=?,observations=4",(OPEN+1,))
+        for i,delay in [(1,10),(2,60001),(3,1)]:
+            ms=OPEN+i*60000
+            conn.execute("INSERT INTO market_quote VALUES(?,?,?,?,?,?,?,?,?,?)",
+                ("a"*32,i+1,"TEST",ms,ms+delay,99,101,100,50+i,"OBSERVED"))
+    chart=tape.live("a"*32,"TEST")
+    assert chart["incomplete"]==[OPEN,OPEN+120000]
+    assert chart["flagged"] and len(chart["bars"])==4
+
+
+def test_missing_register_cannot_override_frozen_identity():
+    from research_backend.app.markets import acquisition
+    listing=dict(venue="NSE",symbol="TEST",isin="INE000A01001",start="2025-01-01",source="https://example.org")
+    registry=acquisition.register(acquisition.Register(listings=[listing]))
+    spec=Session(venue="NSE",symbol="TEST",day="2026-02-02")
+    bars=[[OPEN+60000*i,100,101,99,100,10] for i in range(375)]
+    key=history.publish(spec,"UPSTOX","TRADE","NSE_EQ|INE000A01002",bars,OPEN+375*60000)["id"]
+    with pytest.raises(HTTPException):
+        pf.load_sessions(pf.Run(ids=[key],rules=RULES,registry_id=registry["id"]))
+
+
+def test_drift_promotes_only_independent_full_paper_samples(monkeypatch):
+    from research_backend.app.markets import validation
+    symbols=["EQ"+str(i) for i in range(6)]
+    rules=RULES.model_copy(update=dict(window=5,slots=6,daily_loss=1000,slip=0))
+    version=validation.save(validation.Save(name="Paper sample",expected=0,venue="NSE",rules=rules))
+    ids=[]
+    for n in range(12):
+        start=OPEN+n*86400000
+        day=datetime.fromtimestamp(start/1000,IST).date().isoformat()
+        calendar.save(calendar.Override(venue="NSE",day=day,closed=False,start="09:15",end="09:25",
+                                        reference="fixture calendar"))
+        if n<6:
+            for s in symbols:
+                spec=Session(venue="NSE",symbol=s,day=day)
+                bars=[]
+                for i in range(10):
+                    price=10000 if i<5 else 10100 if i<7 else 10170
+                    bars.append([start+i*60000,price,price,price,price,10])
+                ids.append(history.publish(spec,"KITE","TRADE","fixture",bars,start+600000)["id"])
+            if n==5:
+                report=pf.backtest(pf.Run(ids=ids,rules=rules,holdout="2026-02-03"))
+                assert report["matching_version"]==version["id"]
+                assert report["periods"]["holdout"]["summary"]["trades"]==30
+            continue
+        session=f"{n:032x}"
+        clock=start-1000
+        monkeypatch.setattr(providers,"now",lambda:clock)
+        with db.transaction() as conn:
+            conn.execute("UPDATE market_capture SET state='COMPLETE'")
+            conn.execute("""INSERT INTO market_capture(id,venue,provider,symbols,started,deadline,heartbeat,state)
+                VALUES(?,?,?,?,?,?,?,'RUNNING')""",(session,"NSE","KITE",canonical(symbols),clock,start+600000,clock))
+        key=forward.create(forward.Start(session=session,rules=rules))["id"]
+        seq=0
+        for seconds in [0,60,120,180,240,300,360,361,420,480,540]:
+            price=10000 if seconds<300 else 10100 if seconds<420 else (10300 if n<11 else 9500)
+            clock=start+seconds*1000
+            with db.transaction() as conn:
+                for s in symbols:
+                    seq+=1
+                    conn.execute("INSERT INTO market_quote VALUES(?,?,?,?,?,?,?,?,?,?)",
+                        (session,seq,s,clock,clock,price,price,price,seconds+1,"OBSERVED"))
+                conn.execute("UPDATE market_capture SET observations=?,heartbeat=? WHERE id=?",(seq,clock,session))
+            forward.step(key)
+        if n in (9,10,11):
+            pooled=validation.drift("NSE")[0]
+            assert pooled["trades"]==6*(n-5)
+            assert pooled["eligibility"]=={9:"RESEARCH_ONLY",10:"PAPER_ELIGIBLE",11:"DEMOTED"}[n]
+    assert not pooled["acknowledged"]
+    validation.acknowledge(pooled["alert"],"NSE")
+    with db.transaction() as conn:
+        store.install(conn)
+    assert validation.drift("NSE")[0]["acknowledged"]

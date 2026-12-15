@@ -12,7 +12,9 @@ def index(conn, key, day):
     if day["venue"]=="FX" or day["basis"]!="TRADE":
         return
     scope=group(day)
-    if not conn.execute("INSERT OR IGNORE INTO cash_revision VALUES(?,?,0)",(key,scope)).rowcount:
+    # A new partial page cannot bypass an existing scope lock or a reviewer pin.
+    locked=conn.execute("SELECT 1 FROM cash_conflict WHERE scope=? LIMIT 1",(scope,)).fetchone()
+    if not conn.execute("INSERT OR IGNORE INTO cash_revision VALUES(?,?,?)",(key,scope,int(bool(locked)))).rowcount:
         return
     bars={b[0]:b[1:] for b in day["bars"]}
     disputed=False
@@ -38,6 +40,11 @@ def migrate(conn):
         day=json.loads(row["payload"])
         check(digest(day)==row["id"],"Invalid session during upgrade",409)
         index(conn,row["id"],day)
+    # Repair earlier non-overlap escapes without undoing any reopened dispute.
+    conn.execute("""UPDATE cash_revision AS r SET blocked=1
+       WHERE blocked=0 AND EXISTS (SELECT 1 FROM cash_conflict c WHERE c.scope=r.scope)
+       AND r.id IS NOT (SELECT x.selected FROM cash_resolution x WHERE x.scope=r.scope
+                        ORDER BY x.rowid DESC LIMIT 1)""")
 
 
 def select(conn, key, reviewer, rationale, at):

@@ -183,19 +183,27 @@ def drift(venue:Literal["NSE","BSE"]):
     pools=defaultdict(list)
     for row in db.rows("""SELECT f.*,c.symbols FROM desk_forward f JOIN market_capture c ON c.id=f.session
             WHERE c.venue=? ORDER BY f.created DESC LIMIT 100""",(venue,)):
-        state=json.loads(row["state"])
-        config=pf.Rules.model_validate_json(row["config"]).model_dump()
+        from . import safety
+        try:
+            state=safety.exposure(row)
+            config=pf.Rules.model_validate_json(row["config"]).model_dump()
+            observed=pf.metrics(state["book"])
+        except (ValueError,KeyError,TypeError,AttributeError):
+            output.append(dict(account=row["id"],day="Unknown",status="INVALID_LEDGER",
+                               comparable=False,eligibility="RESEARCH_ONLY"))
+            continue
         key=digest([config,sorted(json.loads(row["symbols"]))])
         day=datetime.fromtimestamp(state["start"]/1000,IST).date().isoformat()
         base=next((v for v in baselines.get(key,[]) if v[1]<day),None)
-        observed=pf.metrics(state["book"])
         item=dict(account=row["id"],day=day,forward=observed,status="NO_COMPATIBLE_BASELINE")
         # Only full, gap-free automated sessions with equivalent time coverage can promote.
         comparable=(state.get("version")==4 and state.get("opening")==state["start"]
                     and row["status"] in ("COMPLETE","HALTED") and not state.get("ignored") and not state.get("interrupted")
                     and not config["manual_paper"]
                     and all(state["lanes"].get(s,{}).get("bars") and
-                            state["lanes"][s]["bars"][0][0]==state["opening"] and
+                            isinstance(state["lanes"][s]["bars"],list) and
+                            isinstance(state["lanes"][s]["bars"][0],list) and
+                            state["lanes"][s]["bars"][0][:1]==[state["opening"]] and
                             state["lanes"][s].get("last_observed",0)>=state["end"]-60000
                             for s in json.loads(row["symbols"])))
         if comparable:

@@ -18,7 +18,7 @@ const defaults = {...extras,capital:100000,risk:50,daily_loss:150,stop:50,reward
 type Summary={trades:number;wins:number;net:number|null;expectancy:number|null;fees:number;drawdown:number;open:number;blocked:number};
 type Fill={at:number;symbol:string;price:number;net:number;quantity:number;side:number;reason:string;fees:Record<string,number>};
 type Period={summary:Summary;fills:Fill[]};
-type Report={matching_version?:string;warning?:string;selection?:{signal:string;window:number;score:number|null;summary:Summary}[];id:string;venue:string;request:{rules:typeof defaults};periods:Record<string,Period>;
+type Report={version?:number;matching_version?:string;warning?:string;selection?:{signal:string;window:number;score:number|null;summary:Summary}[];id:string;venue:string;request:{rules:typeof defaults};periods:Record<string,Period>;
   days:{day:string;net:number;balance:number;halted:boolean;period:string}[]};
 type Account=Period & {matching_version?:string;marks?:{symbol:string;gross_unrealized:number|null;exposure:number|null}[];traces?:Record<string,{reason:string}|null>;decisions?:Record<string,string>;id:string;session:string;venue:string;cursor:number;status:string;rules:typeof defaults;ignored:number};
 const rupees=(n:number|null)=>n==null?'—':(n/100).toLocaleString('en-IN',{style:'currency',currency:'INR'});
@@ -175,6 +175,7 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
       })}>Start forward paper account {active?'· '+capture?.symbols.join(', '):'· recording required'}</button>
     </fieldset>
     {(error||sessions?.error||accounts?.error||saved?.error)&&<p role="alert">{error||sessions?.error||accounts?.error||saved?.error}</p>}
+    {report&&report.version!==4&&<p role="alert">Earlier strategy semantics · inspection only. Run a new holdout to compare.</p>}
     {report&&<article><h3>{report.venue} · {report.request.rules.signal} · {report.id.slice(0,12)}</h3>{report.matching_version&&<p>Matching rule version · {report.matching_version}</p>}
       {report.selection&&<details><summary>Development ranking · net minus closed drawdown</summary>
         {report.selection.map(v=><p key={v.signal+v.window}>{v.signal} · {v.window} min · {v.summary.trades} trades · score {rupees(v.score)}</p>)}
@@ -185,7 +186,7 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
       </details><a href={'/research/api/markets/reports/'+report.id} download={report.id+'.json'}>Export full report</a>
     </article>}
     {accounts?.data?.filter(a=>a.venue===venue).map(a=>{
-      const comparison=report?.periods.holdout??report?.periods.development;
+      const comparison=report?.version===4?report.periods.holdout:undefined;
       const compatible=!report?.warning&&report?.venue===venue&&Object.entries(report.request.rules).every(([k,v])=>JSON.stringify(a.rules[k as keyof typeof defaults])===JSON.stringify(v));
       return <article key={a.id}>
         <div className="md-title"><strong>Forward · {a.rules.signal} · {a.status} · {a.id.slice(0,8)}</strong>
@@ -203,7 +204,7 @@ export function Portfolio({scope,symbols,capture}: {scope:Scope;symbols:string[]
         {journal?.account===a.id&&<div><p><JournalLink id={journal.journal}/> · independent paper scenario</p>
           {journal.flags.map((f,i)=><p key={i}>{f.symbol} · {f.flag} · {f.exercise}</p>)}</div>}
         {compatible&&comparison&&a.summary.expectancy!=null&&comparison.summary.expectancy!=null&&
-          <p>Per-trade difference vs selected historical period · {rupees(a.summary.expectancy-comparison.summary.expectancy)}.
+          <p>Descriptive difference vs selected holdout · {rupees(a.summary.expectancy-comparison.summary.expectancy)}.
             Instruments, sampling and dates can differ.</p>}
       </article>;
     })}

@@ -63,6 +63,7 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
   const prefix = useMemo(() => day.bars.slice(0,index+1),[day,index]);
   const bars = useMemo(() => group(prefix,frame,day),[prefix,frame,day]);
   const complete=(b:Bar & {count?:number},n:number)=>(b.count??1)===n&&(b[0]-origin(day,b[0]))%(60000*n)===0
+    &&!day.incomplete?.some(t=>b[0]<=t&&t<b[0]+n*60000)
     &&!(day.basis==='LIVE'&&b[0]+60000*n>prefix.at(-1)![0]);
   const values = indicators(bars,anchor<=prefix[index][0]?anchor:0);
   const visible = bars.slice(-zoom), offset=bars.length-visible.length;

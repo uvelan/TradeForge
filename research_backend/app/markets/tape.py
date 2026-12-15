@@ -16,12 +16,20 @@ class Range(Selection):
     end: str
 
 
+def review_sources(payload):
+    keys=[payload["source"]]
+    keys.extend(peer["id"] for event in payload.get("events",[])
+                for peer in event.get("window",{}).get("matched",[]))
+    keys.extend(match["source"] for match in payload.get("similar",[]) if match.get("source"))
+    return sorted(set(keys))
+
+
 def report(kind, payload):
     key = digest([kind, payload])
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
         if kind in ("PORTFOLIO","WALK","REVIEW"):
-            keys=[payload["source"]] if kind=="REVIEW" else payload["request"]["ids"]
+            keys=review_sources(payload) if kind=="REVIEW" else payload["request"]["ids"]
             check(not conn.execute("""SELECT 1 FROM cash_revision WHERE blocked=1 AND id IN
                  (SELECT value FROM json_each(?)) LIMIT 1""",(canonical(keys),)).fetchone(),
                  "Source disputed during analysis",409)
@@ -37,7 +45,7 @@ def saved(key):
     check(digest([row["kind"], result]) == key, "Report digest mismatch", 409)
     ids=result.get("request",{}).get("ids",[])
     if row["kind"]=="REVIEW" and result.get("source"):
-        ids=[result["source"]]
+        ids=review_sources(result)
     if ids and db.one("""SELECT 1 FROM cash_revision WHERE blocked=1 AND id IN
                          (SELECT value FROM json_each(?)) LIMIT 1""",(canonical(ids),)):
         result=dict(result,warning="Quarantined source. Historical inspection only.",quarantined=True)
@@ -132,8 +140,26 @@ def live(key, symbol):
     rows = db.rows("""SELECT q.*,b.buy_qty,b.sell_qty FROM market_quote q LEFT JOIN desk_book b
         USING(session,seq) WHERE session=? AND symbol=? ORDER BY seq DESC LIMIT 4096""", (key,symbol))
     state, bars = {}, []
+    partial=set()
+    prior=None
+    flagged=False
     for q in reversed(rows):
+        minute=q["observed"]//60000*60000
+        if prior is None and (minute<row["started"] or len(rows)==4096):
+            partial.add(minute)
+        if inst.venue!="FX" and (not q["observed"]<=q["received"]<=minute+60000
+                or q["received"]-q["observed"]>10000 or not 0<(q["bid"] or 0)<=(q["ask"] or 0)
+                or prior and (q["observed"]<=prior["observed"] or q["received"]<prior["received"])):
+            partial.add(minute)
+            flagged=True
         done = aggregate(state, q, inst.venue)
+        if state.pop("gap",False):
+            partial.add(minute)
+            flagged=True
+        if done and minute-done[0]>60000:
+            partial.update((done[0],minute))
+            flagged=True
+        prior=q
         if done:
             bars.append(done)
     if state.get("bar"):
@@ -150,5 +176,7 @@ def live(key, symbol):
         start=int(bounds(inst.venue,datetime.fromtimestamp(anchor/1000,inst.zone).date())[0].timestamp()*1000)
     return dict(id=key, symbol=symbol, venue=inst.venue, scale=inst.scale, currency=inst.currency,start=start,
                 bars=bars[-180:], missing=None, provider=row["provider"], basis="LIVE",
-                segments=segments, current=row["state"], partial=True, flagged=bool(state.get("gap")),
+                segments=segments, current=row["state"], partial=True, flagged=flagged,
+                incomplete=[b[0] for b in bars[-180:] if b[0] in partial or
+                            (segments and not any(a<=b[0]<end for a,end in segments))],
                 depth=depth if depth and rows[0]["seq"] == depth["seq"] else None)
