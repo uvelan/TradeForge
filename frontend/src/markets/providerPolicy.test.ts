@@ -1,3 +1,4 @@
+import {referenceStatus,type YahooQuote} from './YahooReference';
 import {describe,expect,it} from 'vitest';
 import {appendSample,checkedPolicy,defaults} from './providerPolicy';
 
@@ -17,5 +18,26 @@ describe('market provider preferences',()=>{
     expect(appendSample(series,{...row,observed:20000})).toHaveLength(1);
     expect(appendSample(series,{...row,provider:'Swissquote'})).toHaveLength(1);
     expect(appendSample(series)).toEqual([]);
+  });
+});
+
+describe('Indian reference safeguards',()=>{
+  it('upgrades saved priorities without dropping order or an explicit opt-out',()=>{
+    const old={live:['Upstox','Kite'],daily:['Yahoo','Kite'],extended:[],threshold:12};
+    expect(checkedPolicy('NSE',old)).toEqual({...old,yahooFallback:true});
+    expect(checkedPolicy('BSE',{...old,yahooFallback:false}).yahooFallback).toBe(false);
+    expect(defaults('FX').yahooFallback).toBe(false);
+  });
+  it('ages the display between responses and never calls a BSE reference live',()=>{
+    const quote:YahooQuote={provider:'Yahoo Finance',symbol:'INFY',venue:'NSE',ticker:'INFY.NS',
+      observed:1000,received:1000,status:'LIVE',last:12400,previous:null,stale_at:91000,
+      session_end:120000,live_until:31000,delay_minutes:0,gap_minutes:0,points:[],error:null,reference_only:true};
+    expect(referenceStatus(quote,1000)).toBe('LIVE');
+    expect(referenceStatus({...quote,venue:'BSE'},1000)).toBe('DELAYED');
+    expect(referenceStatus({...quote,observed:9000},1000)).toBe('STALE');
+    expect(referenceStatus(quote,31000)).toBe('DELAYED');
+    expect(referenceStatus({...quote,error:'Rate limited'},4000)).toBe('STALE');
+    expect(referenceStatus(quote,92000)).toBe('STALE');
+    expect(referenceStatus(quote,120000)).toBe('MARKET CLOSED');
   });
 });

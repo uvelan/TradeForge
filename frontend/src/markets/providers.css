@@ -23,3 +23,13 @@
   .terminal-suite>.tf-providers ~ .panel-workspace {flex:1;min-height:560px}
   .terminal-suite>.tf-providers ~ .panel-workspace .terminal-layout {height:100%}
 }
+
+.tf-providers .tf-yahoo-toggle {display:flex;align-items:center;gap:9px;margin-top:12px;cursor:pointer}
+.tf-providers .tf-yahoo-toggle input {width:18px;height:18px;accent-color:var(--tf-accent);flex:none}
+.tf-providers .tf-quote-state {font:600 11px var(--tf-font-mono);color:var(--tf-accent);border:1px solid currentColor;border-radius:4px;padding:2px 6px}
+.tf-providers .tf-quote-state:is([data-state="DELAYED"],[data-state="STALE"]) {color:#ffcb80}
+.tf-providers .tf-quote-state[data-state="MARKET CLOSED"] {color:var(--tf-text-secondary)}
+.tf-providers .tf-reference-last {font:600 24px var(--tf-font-mono);margin:6px 0}
+.tf-providers .tf-yahoo {border-bottom:1px solid var(--tf-border-default)}
+.tf-providers .tf-yahoo figure svg {height:130px}
+.tf-providers .tf-yahoo figcaption {font:12px/1.6 var(--tf-font-mono)}
