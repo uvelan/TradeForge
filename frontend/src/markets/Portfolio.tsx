@@ -1,3 +1,4 @@
+import {policy} from './providerPolicy';
 import { JournalLink } from './JournalLink';
 import { CashLab, extras } from './CashLab';
 import { useEffect, useRef, useState } from 'react';
@@ -41,7 +42,7 @@ function SummaryCard({value}: {value:Period}) {
   </>;
 }
 
-export function Portfolio({scope,symbols,capture,preview=false}: {preview?:boolean;scope:Scope;symbols:string[];capture?:Capture}) {
+export function Portfolio({scope,symbols,capture,preview=false,builder=false,onTest}: {builder?:boolean;onTest?:()=>void;preview?:boolean;scope:Scope;symbols:string[];capture?:Capture}) {
   const {venue}=scope;
   const [params,set]=useState(defaults);
   const [description,describe]=useState('');
@@ -83,10 +84,13 @@ export function Portfolio({scope,symbols,capture,preview=false}: {preview?:boole
   const rows=(sessions?.data??[]).filter(s=>stocks.includes(s.symbol)&&(!start||s.day>=start)&&(!end||s.day<=end));
   const valid=rows.filter(s=>!s.disputed&&!s.missing&&s.basis==='TRADE'&&s.through===s.session_end);
   const eligible=new Set(valid.map(s=>s.id));
-  const ids=valid.filter(s=>selected.includes(s.id)).map(s=>s.id);
+  const chosen=valid.filter(s=>selected.includes(s.id));
+  const ids=chosen.map(s=>s.id);
+  const sources=[...new Set(chosen.map(s=>s.provider))];
   const active=capture?.venue===venue && capture.state==='RUNNING';
   return <section>
-    <div className="md-title"><h3>Portfolio lab · {venue}</h3><button onClick={()=>refresh(x=>x+1)}>Refresh catalog</button></div>
+     {builder?<div className="md-title"><h3>Cash rules · {venue}</h3><button onClick={onTest}>Test in Strategy Lab</button></div>:
+    <div className="md-title"><h3>Portfolio lab · {venue}</h3><button onClick={()=>refresh(x=>x+1)}>Refresh catalog</button></div>}
     {!preview&&<label>Stocks for historical research
       <input value={stockList} placeholder={symbols.join(', ')} disabled={busy}
         onChange={e=>{setStockList(e.target.value);choose([]);view(undefined);}}/>
@@ -94,6 +98,7 @@ export function Portfolio({scope,symbols,capture,preview=false}: {preview?:boole
     </label>}
     <p>Selected universe · {stocks.join(' · ')}. One position per instrument per day. Shared capital across symbols.
       Estimated charges include brokerage, transaction costs, STT, GST, stamp duty and SEBI fees.</p>
+    {!builder&&<>
     {!document.querySelector('meta[name="tradeforge-preview"]')&&<div className="md-inline">
       <button className="md-warn" disabled={busy} onClick={()=>run(async()=>{
         const data=await api.post<{accounts:number}>(root+'/paper/emergency',{});
@@ -110,15 +115,17 @@ export function Portfolio({scope,symbols,capture,preview=false}: {preview?:boole
         })}>Verify flat or continue exits on active recording</button></p>)}
     </article>}
     {report?.warning&&<p role="alert">{report.warning}</p>}
+    </>}
     <fieldset disabled={busy}>
+      {!builder&&<>
       <div className="md-inline">
         <label>First day<input type="date" value={start} onChange={e=>from(e.target.value)}/></label>
         <label>Last day<input type="date" value={end} onChange={e=>to(e.target.value)}/></label>
         <label>Holdout begins<input type="date" value={holdout} onChange={e=>cut(e.target.value)}/></label>
-        <button disabled={!scope.provider.configured||!start||!end||!stocks.length||stocks.length>12} onClick={()=>run(async()=>{
+        <button disabled={preview||!start||!end||!stocks.length||stocks.length>12} onClick={()=>run(async()=>{
           note('Fetching missing days…');
           try {
-            const data=await api.post<{status:string;symbol:string;day:string;reason?:string}[]>(root+'/fill',{venue,symbols:stocks,start,end});
+            const data=await api.post<{status:string;symbol:string;day:string;reason?:string}[]>(root+'/fill/automatic',{venue,symbols:stocks,start,end,priority:policy(venue).daily});
             note(data.map(s=>[s.symbol,s.day,s.status,s.reason].filter(Boolean).join(' ')).join(' · '));
           } finally {refresh(x=>x+1);}
         })}>Fill history gaps</button>
@@ -134,6 +141,8 @@ export function Portfolio({scope,symbols,capture,preview=false}: {preview?:boole
             refresh(n=>n+1);explain('');choose([]);view(undefined);
           })}>Select this revision</button></p>)}
       </details>}
+      {sources.length>1&&<p role="alert">Mixed providers · {sources.join(', ')}. Different price and session conventions may affect this backtest.</p>}
+      {selected.length>ids.length&&<p role="alert">Some selected sessions are incomplete, disputed or unavailable and will be excluded.</p>}
       <details open><summary>{ids.length} selected · {rows.length} saved sessions</summary>
         <div className="md-inline">
           <button onClick={()=>{
@@ -148,6 +157,7 @@ export function Portfolio({scope,symbols,capture,preview=false}: {preview?:boole
           {s.through!==s.session_end?' · unfinished day':''}{s.basis!=='TRADE'?' · sample counts only':''}
         </label>)}</div>
       </details>
+      </>}
       <div className="md-grid">
         <label>Signal<select value={params.signal} onChange={e=>set({...params,signal:e.target.value})}>
           <option value="RANGE">Opening range</option><option value="VWAP">Rolling VWAP reclaim</option>
@@ -163,7 +173,7 @@ export function Portfolio({scope,symbols,capture,preview=false}: {preview?:boole
       {venue==='NSE'&&<label>Optional dated membership receipt<input value={membership} maxLength={64}
         onChange={e=>setMembership(e.target.value.trim())}/></label>}
       <p>{membership?'Checks historical membership for each selected stock and day. Unavailable instruments can bias results.':'Selection may contain survivorship bias. A current watchlist cannot establish historical membership.'}</p>
-      <CashLab ruleId={ruleId()} bind={setPin} registry={registry} membership={membership||null} venue={venue} params={params} set={p=>set(p)} configuration={configuration}
+      <CashLab expanded={builder} ruleId={ruleId()} bind={setPin} registry={registry} membership={membership||null} venue={venue} params={params} set={p=>set(p)} configuration={configuration}
         restore={v=>editFilters(JSON.stringify(v))} ids={ids}/>
       {!preview&&<details><summary>Draft entry rules with a local model</summary>
         <p>Describe an opening range, trend or VWAP setup. Review the proposed direction, window, volume and structure.
@@ -192,6 +202,7 @@ export function Portfolio({scope,symbols,capture,preview=false}: {preview?:boole
         <textarea aria-label="Entry conditions JSON" value={filters} onChange={e=>editFilters(e.target.value)}/>
         <button onClick={()=>editFilters(JSON.stringify([{field:'efficiency_pct',op:'gte',threshold:40}]))}>Insert trend filter</button>
       </details>
+      {!builder&&<>
       <div className="md-inline">
         <button className="md-primary" disabled={params.manual_paper||!ids.length||ids.length>500} onClick={()=>run(async()=>{
           view(undefined);view(await api.post<Report>(root+'/portfolio',{ids,rule_id:ruleId(),rules:configuration(),holdout,registry_id:registry||null,membership:membership||null}));refresh(x=>x+1);
@@ -215,8 +226,10 @@ export function Portfolio({scope,symbols,capture,preview=false}: {preview?:boole
       <button disabled={!active} onClick={()=>run(async()=>{
         await api.post(root+'/forward',{session:capture?.id,rule_id:ruleId(),rules:configuration()});refresh(x=>x+1);
       })}>Start forward paper account {active?'· '+capture?.symbols.join(', '):'· recording required'}</button>
+      </>}
     </fieldset>
     {(error||sessions?.error||accounts?.error||saved?.error)&&<p role="alert">{error||sessions?.error||accounts?.error||saved?.error}</p>}
+    {!builder&&<>
     {report&&report.version!==4&&<p role="alert">Earlier strategy semantics · inspection only. Run a new holdout to compare.</p>}
     {report&&<article><h3>{report.venue} · {report.request.rules.signal} · {report.id.slice(0,12)}</h3>{report.matching_version&&<p>Matching rule version · {report.matching_version}</p>}
       {report.selection&&<details><summary>Development ranking · net minus closed drawdown</summary>
@@ -256,5 +269,6 @@ export function Portfolio({scope,symbols,capture,preview=false}: {preview?:boole
             Instruments, sampling and dates can differ.</p>}
       </article>;
     })}
+    </>}
   </section>;
 }

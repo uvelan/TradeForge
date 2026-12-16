@@ -1,17 +1,19 @@
 import { useState, useEffect } from 'react';
 import { api } from './api';
 
-export function useData<T>(url: string, revision: number, loop = false) {
+export function useData<T>(url: string | null, revision: number, loop = false) {
   const [result, set] = useState<{ url: string; data?: T; error?: string }>();
   useEffect(() => {
+    if (url===null) return;
+    const path=url;
     let active = true,
       timer: number | undefined;
     async function fetchData() {
       try {
-        const data = await api.get<T>(url);
-        if (active) set({ url, data });
+        const data = await api.get<T>(path);
+        if (active) set({ url:path, data });
       } catch (e) {
-        if (active) set({ url, error: (e as Error).message });
+        if (active) set({ url:path, error: (e as Error).message });
       } finally {
         if (active && loop) timer = window.setTimeout(fetchData, 1250);
       }

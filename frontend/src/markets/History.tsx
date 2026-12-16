@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import {policy} from './providerPolicy';
+import {mt5Disabled} from '../providerMode';
 import { api } from '../api';
 import { useData } from '../useResearchData';
 import { price, readDeskSetting, root, saveDeskSetting, stamp, useAction } from './model';
@@ -127,17 +129,17 @@ export function History({ scope, recording }: { scope: Scope; recording?: string
   const { venue, symbol, provider } = scope;
   const [date, setDate] = useState(() => new Date(Date.now() + (venue !== 'FX' ? 19800000 : 0)).toISOString().slice(0,10));
   const [file, setFile] = useState<File>();
-  const [day, show] = useState<Day>();
+  const [day, show] = useState<Day & {attempts?:string[]}>();
   const [epoch, refresh] = useState(0);
   const [before, cursor] = useState<number>();
   const query = new URLSearchParams({ venue, symbol });
   if (before) query.set('before', String(before));
   const catalog = useData<CatalogItem[]>(root + '/history?' + query, epoch);
   const { busy, error, run } = useAction();
-  const load = (kind: 'csv' | 'provider' | 'recording') => run(async () => {
+  const load = (kind: 'csv' | 'provider' | 'automatic' | 'recording') => run(async () => {
     const input = { venue, symbol, day: date };
     if (kind === 'csv' && (!file || file.size > 240000)) throw Error('Choose a CSV up to 240 KB.');
-    const extra = kind === 'csv' ? { csv_text: await file!.text() } : kind === 'recording' ? { session: recording } : {};
+    const extra = kind==='automatic'?{priority:policy(venue).daily.filter(p=>!mt5Disabled||p!=='MT5')}:kind === 'csv' ? { csv_text: await file!.text() } : kind === 'recording' ? { session: recording } : {};
     show(undefined);
     show(await api.post<Day>(root + '/history/' + kind, { ...input, ...extra }));
     cursor(undefined); refresh((e) => e + 1);
@@ -156,6 +158,7 @@ export function History({ scope, recording }: { scope: Scope; recording?: string
             show(undefined);show(await api.post<Day>(root+'/bridge?provider='+provider,{venue,symbol,day:date}));
             cursor(undefined);refresh(v=>v+1);
           })}>Use saved {provider}</button>)}
+        {!document.querySelector('meta[name="tradeforge-preview"]')&&<button disabled={!date} onClick={()=>load('automatic')}>Fetch with fallback</button>}
         <button disabled={!provider.configured || !date} onClick={() => load('provider')}>Fetch provider history</button>
         <button disabled={!recording || !date} onClick={() => load('recording')}>Use stopped recording</button>
       </div>
@@ -183,6 +186,8 @@ export function History({ scope, recording }: { scope: Scope; recording?: string
     </fieldset>
     {busy && <p role="status">Reading session…</p>}
     {(error || catalog?.error) && <p role="alert">{error || catalog?.error}</p>}
+    {!!day?.attempts?.length&&<p role="status">{day.attempts.join(' · ')} · Using {day.provider}</p>}
+    {day?.provider==='YAHOO'&&<p>Yahoo OHLC rounded to the nearest chart point. Check the session for gaps before testing.</p>}
     {day?.quarantined&&<p role="alert">Provider conflict. Compare both originals and review the selected revision in Portfolio.</p>}
     {day && !day.quarantined && <Session key={day.id} day={day} />}
   </section>;

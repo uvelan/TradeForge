@@ -33,6 +33,12 @@ def report(kind, payload):
             check(not conn.execute("""SELECT 1 FROM cash_revision WHERE blocked=1 AND id IN
                  (SELECT value FROM json_each(?)) LIMIT 1""",(canonical(keys),)).fetchone(),
                  "Source disputed during analysis",409)
+        if kind == "PORTFOLIO":
+            names = [r[0] for r in conn.execute("""SELECT DISTINCT provider FROM market_hours
+                     WHERE id IN (SELECT value FROM json_each(?)) ORDER BY provider""",(canonical(keys),))]
+            if len(names)>1:
+                payload = dict(payload, warning="Mixed price providers · " + ", ".join(names))
+                key = digest([kind, payload])
         conn.execute("INSERT OR IGNORE INTO desk_report VALUES(?,?,?,?)",
                      (key, kind, p.now(), canonical(payload)))
     return dict(payload, id=key)

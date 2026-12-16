@@ -86,7 +86,8 @@ def test_native_weekly_reference_uses_broker_interval(client, monkeypatch):
         calls.append((symbol, interval, position, count))
         return bars
 
-    mt5 = SimpleNamespace(initialize=lambda: True, symbol_select=lambda *_: True,
+    mt5 = SimpleNamespace(initialize=lambda **kwargs: True, symbol_select=lambda *_: True,
+                          terminal_info=lambda: SimpleNamespace(connected=True),
                           TIMEFRAME_W1=32769, copy_rates_from_pos=rates,
                           account_info=lambda: SimpleNamespace(server="broker"),
                           symbol_info=lambda _: SimpleNamespace(chart_mode=0))
@@ -182,3 +183,14 @@ def test_mt5_d1_forex_classification_uses_contract_even_for_aliases(monkeypatch)
             mt5_rates(symbol, frame, provenance=provenance)
             assert provenance["is_forex"] is expected
             assert provenance.get("forex_currencies") == (("USD", "JPY") if expected else None)
+
+
+def test_live_mt5_does_not_present_cached_prices_while_disconnected(monkeypatch):
+    import pytest
+    from research_backend.app.market import mt5_rates
+    fake = SimpleNamespace(initialize=lambda **kwargs:True, terminal_info=lambda:SimpleNamespace(connected=False),
+                           symbol_select=lambda *_:True, TIMEFRAME_M5=5, copy_rates_from_pos=lambda *_:[])
+    monkeypatch.setitem(sys.modules,"MetaTrader5",fake)
+    with pytest.raises(RuntimeError, match="disconnected"):
+        mt5_rates("EURUSD","M5",include_latest=True)
+    assert mt5_rates("EURUSD","M5")==[]

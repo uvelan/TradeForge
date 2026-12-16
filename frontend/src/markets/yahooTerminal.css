@@ -1,0 +1,35 @@
+.terminal-chart-zone > .yt-terminal { flex:1; overflow:auto; margin:0; min-height:0; }
+.yt-terminal { padding:clamp(12px,1.6vw,22px); margin:8px 0; background:var(--tf-bg-shell); border:1px solid var(--tf-border-default); border-radius:10px; min-width:0; color:var(--tf-text-primary); }
+.yt-terminal .yt-line,.yt-terminal .yt-controls,.yt-terminal [role=group],.yt-terminal .yt-notice,.yt-terminal .yt-ohlc { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.yt-terminal .yt-line { justify-content:space-between; gap:12px; margin:0 0 16px; }
+.yt-terminal h2 { display:flex; gap:10px; align-items:center; margin:0; font-size:21px; }
+.yt-terminal h2 span { font:600 12px var(--tf-font-sans); color:#ffd08a; border:1px solid #806338; padding:5px 9px; border-radius:6px; }
+.yt-terminal .yt-notice { padding:12px; margin-bottom:16px; color:#ffd08a; background:#241f19; border:1px solid #634d2c; border-radius:7px; }
+.yt-terminal .yt-notice button { margin-left:auto; }
+.yt-terminal p { color:var(--tf-text-secondary); margin:8px 0 0; font:13px/1.5 var(--tf-font-sans); overflow-wrap:anywhere; }
+.yt-terminal .yt-notice p { margin:3px 0 0; }
+.yt-terminal .yt-line button,.yt-terminal .yt-notice button { display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; min-height:34px; padding:6px 10px; border:1px solid var(--tf-border-default); border-radius:6px; background:var(--tf-bg-input); color:var(--tf-text-secondary); font:600 13px var(--tf-font-sans); }
+.yt-terminal button[aria-pressed=true],.yt-terminal .yt-line button:hover,.yt-terminal .yt-notice button:hover { color:var(--tf-accent); background:var(--tf-accent-soft); border-color:#257967; }
+.yt-terminal button:disabled { opacity:.65; cursor:wait; }
+.yt-terminal .yt-context { padding:12px 0; border-block:1px solid var(--tf-border-default); }
+.yt-terminal .yt-context strong { display:block; font:600 21px var(--tf-font-mono); }
+.yt-terminal .yt-context span { display:block; color:var(--tf-text-secondary); margin-top:4px; font-size:13px; }
+.yt-terminal .yt-context>div:last-child:not(:only-child) { text-align:right; }
+.yt-terminal .yt-ohlc { font:12px var(--tf-font-mono); color:var(--tf-text-secondary); gap:8px 15px; margin:10px 0; }
+.yt-terminal .yt-chart { position:relative; min-width:0; height:clamp(280px,45vh,650px); }
+.yt-terminal p[role=alert] { color:#ffb395; }
+@media (max-width:520px) {
+  .yt-terminal .yt-line,.yt-terminal .yt-controls { gap:8px; }
+  .yt-terminal .yt-context>div:last-child:not(:only-child) { text-align:left; }
+  .yt-terminal .yt-line button { min-height:40px; padding:5px 8px; }
+}
+
+.yt-terminal .yt-line .yt-inspect { min-height:44px; min-width:44px; }
+.yt-terminal .yt-evidence { padding:14px; border:1px solid var(--tf-border-default); border-radius:8px; }
+.yt-terminal[data-tall=true] .yt-chart { height:72vh; }
+.yt-terminal .yt-controls,.yt-terminal .select-wrap,.yt-terminal .broker-picker { max-width:100%; min-width:0; }
+@media(max-width:600px){
+  .yt-terminal .yt-controls { width:100%; display:grid; grid-template-columns:minmax(0,1fr); }
+  .yt-terminal .yt-controls .select-wrap { width:100%; }
+  .yt-terminal .yt-controls select { width:100%; }
+}

@@ -11,7 +11,7 @@ test('inspect a redacted period, its reversal and corrected source rows after re
   await expect(page.getByRole('heading',{name:'RECONCILED · USD'})).toBeVisible();
   await expect(page.getByRole('row',{name:'Calculated balance 1079.00'})).toBeVisible();
   await page.getByText('F4 · SELL · balance 109975 minor units',{exact:true}).click();
-  await expect(page.locator('details[open]')).toContainText('"native_realized": "-2"');
+  await expect(page.locator('details[open]').filter({hasText:'F4 · SELL · balance 109975 minor units'})).toContainText('"native_realized": "-2"');
   const selector=page.getByLabel('Reporting period and revision');
   const original=await selector.inputValue();
   await page.reload();await open();
@@ -24,5 +24,5 @@ test('inspect a redacted period, its reversal and corrected source rows after re
   await expect(page.getByRole('row',{name:'Balance difference -0.01'})).toBeVisible();
   await expect(page.getByText('closing_balance · BALANCE_MISMATCH')).toBeVisible();
   await page.getByText('Statement fingerprint, source evidence and revision changes').click();
-  await expect(page.locator('details[open]')).toContainText('"after": "1079.01"');
+  await expect(page.locator('details[open]').filter({hasText:'Statement fingerprint, source evidence and revision changes'})).toContainText('"after": "1079.01"');
 });

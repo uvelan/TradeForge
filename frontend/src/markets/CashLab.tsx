@@ -42,7 +42,8 @@ type Walk={sign_test?:{nonzero:number;wins:number;bonferroni:number|null};depend
 type Drift={eligibility?:string;comparable?:boolean;alert?:string;acknowledged?:boolean;account:string;day:string;status:string;delta?:number;baseline?:string};
 const money=(v?:number|null)=>v==null?'—':'₹'+(v/100).toLocaleString('en-IN',{maximumFractionDigits:2});
 
-export function CashLab<T extends Extras>({venue,params,set,configuration,restore,ids,membership,registry,ruleId,bind}:{
+export function CashLab<T extends Extras>({venue,params,set,configuration,restore,ids,membership,registry,ruleId,bind,expanded}:{
+  expanded?:boolean;
   ruleId:string|null;bind:(pin?:{id:string;rules:string})=>void;
   venue:string;params:T;set:(value:T)=>void;configuration:()=>unknown;restore:(v:unknown[])=>void;ids:string[];registry:string;membership:string|null;
 }) {
@@ -55,7 +56,7 @@ export function CashLab<T extends Extras>({venue,params,set,configuration,restor
   function apply(index:number,patch:Partial<Gate>) {
     set({...params,structure:gates.map((g,i)=>i===index?{...g,...patch}:g)});
   }
-  return <details className="mx-research"><summary>Cash strategy versions and walk-forward tests</summary>
+  return <details open={expanded} className="mx-research"><summary>Cash strategy versions and walk-forward tests</summary>
     <fieldset disabled={busy}>
       <div className="md-inline">
         <label>Name<input value={name} maxLength={72} onChange={e=>edit(e.target.value)}/></label>

@@ -28,24 +28,26 @@ def intervals(spec,start,end):
     return calendar.segments(spec.venue,datetime.fromisoformat(spec.day).date())
 
 
-def normalize(spec, rows, cutoff):
+def normalize(spec, rows, cutoff, *, minutes=1):
+    check(minutes == 1 or (spec.venue == "FX" and minutes == 60), "Unsupported bar interval")
+    step = minutes * 60000
     start, end = (int(t.timestamp()) * 1000 for t in spec.bounds)
     bars = []
     ranges=intervals(spec,start,end)
-    previous = start - 60000
+    previous = start - step
     for line, row in enumerate(rows, 2):
         check(len(row) == 6, f"Expected six fields on row {line}")
         ms = timestamp(row[0])
         check(datetime.fromisoformat(row[0]).microsecond == 0, "Subsecond candle open")
-        check(ms % 60000 == 0 and any(a<=ms<b for a,b in ranges) and ms > previous,
-              f"Out of session, duplicate or unordered M1 candle on row {line}")
+        check(ms % step == 0 and any(a<=ms and ms+step<=b for a,b in ranges) and ms > previous,
+              f"Out of session, duplicate or unordered M{minutes} candle on row {line}")
         previous = ms
         opening, high, low, close = (units(x, spec.scale) for x in row[1:5])
         check(low <= min(opening, close) <= max(opening, close) <= high, f"Inconsistent OHLC on row {line}")
         volume = units(row[5], 1, zero=True)
-        if ms + 60000 <= cutoff:
+        if ms + step <= cutoff:
             bars.append([ms, opening, high, low, close, volume])
-    check(bars, "No completed M1 bars in the selected session", 404)
+    check(bars, f"No completed M{minutes} bars in the selected session", 404)
     return bars
 
 

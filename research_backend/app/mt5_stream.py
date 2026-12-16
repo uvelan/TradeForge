@@ -196,7 +196,6 @@ class Mt5StreamHub:
             return
 
         candle_keys = {(s.symbol, s.timeframe, s.limit, s.include_latest) for s in subs}
-        quote_syms = sorted({sym for s in subs for sym in s.quote_symbols})
 
         candle_results: dict[tuple[str, str, int, bool], tuple[dict[str, Any] | None, str | None]] = {}
         for key in candle_keys:
@@ -206,6 +205,10 @@ class Mt5StreamHub:
             except (RuntimeError, ValueError) as exc:
                 candle_results[key] = (None, str(exc))
 
+        # Avoid delaying a disconnect event behind serial watchlist terminal initializations.
+        quote_syms = sorted({sym for s in subs
+                             if candle_results[(s.symbol, s.timeframe, s.limit, s.include_latest)][1] is None
+                             for sym in s.quote_symbols})
         quotes_all = await self._read_quotes(tuple(quote_syms)) if quote_syms else {}
 
         for sub in subs:
@@ -231,7 +234,7 @@ class Mt5StreamHub:
                     self._enqueue(sub, format_sse("candles", {"sequence": seq, "candles": payload}, event_id=seq))
                     emitted = True
 
-            if sub.quote_symbols:
+            if err is None and sub.quote_symbols:
                 sub_quotes = {sym: quotes_all.get(sym) for sym in sub.quote_symbols}
                 if sub_quotes != sub.last_quotes:
                     sub.last_quotes = sub_quotes

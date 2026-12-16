@@ -1,3 +1,11 @@
+import {policy} from './markets/providerPolicy';
+import {ProviderSettings,QuoteMonitor} from './markets/ProviderPanel';
+import {YahooTerminal,yahooPair} from './markets/YahooTerminal';
+import {readDeskSetting,saveDeskSetting} from './markets/model';
+import {DailyRecords,DailyOverview,ResearchStatus,readDecisionLink,DecisionPage} from './markets/DailyEvidence';
+import {menu,type Section} from './workspaceMenu';
+import {YahooDaily} from './markets/YahooDaily';
+import {kiteReturn} from './markets/kiteCallback';
 import { mt5Disabled, offlineMessage } from './providerMode';
 import {PlanAssessment} from './PlanAssessment';
 import {smtTime,smtInstant} from './smtClock';
@@ -76,19 +84,6 @@ import {MarketDepth} from './MarketDepth';
 
 type ChartLocation = Partial<EvidenceChartLocation> & {brokerSymbol?:string;indicator?:string;decision?:DecisionLocation['decision'];pairedCoverage?:boolean;sequence:number};
 
-type Section='overview'|'terminal'|'signals'|'plans'|'ai'|'lab'|'builder'|'journal'|'data'|'settings';
-const menu:{id:Section;name:string;icon:typeof Activity}[]=[
-  {id:'overview',name:'Overview',icon:LayoutDashboard},
-  {id:'terminal',name:'Market Terminal',icon:Activity},
-  {id:'signals',name:'Signal Explorer',icon:ListFilter},
-  {id:'plans',name:'Trade Planner',icon:Target},
-  {id:'ai',name:'AI Review Center',icon:BrainCircuit},
-  {id:'lab',name:'Strategy Lab',icon:FlaskConical},
-  {id:'builder',name:'Strategy Builder',icon:FileCheck2},
-  {id:'journal',name:'Learning Journal',icon:BookOpen},
-  {id:'data',name:'Data Library',icon:Database},
-  {id:'settings',name:'Settings',icon:Settings}
-];
 const initialPlan:Plan={symbol:'EURUSD',direction:'BUY',strategy:'CRT / Market Structure',session:'LONDON',timeframe:'M5',context:'',observation:'',evidence:'',hypothesis:'',setup:'',trigger:'',invalidation:'',management:'No automatic execution. Manual exit at planned levels.',entry:'',stop:'',target:'',equity_usd:'10000',risk_percent:'0.5',pip_value_per_lot_usd:'10'};
 const draftKey='tradeforge.planner.draft.v1';
 const revisionKey='tradeforge.planner.revision.v1';
@@ -130,8 +125,10 @@ function clearForexLink(midnightOnly=false) {
 }
 
 function App(){
-  const [market,select]=useWorkspacePreference<Market>('market','forex',['forex','india']);
+  const [market,select]=useWorkspacePreference<Market>('market','forex',['forex','india'],kiteReturn?'india':undefined);
   const [link,setLink]=useState(readForexLink);
+  const decision=readDecisionLink();
+  if(decision&&!kiteReturn&&!link)return <DecisionPage scope={{venue:decision.venue,symbol:decision.symbol}} plan={decision.plan}/>;
   if(market==='india'&&!link)return <MarketWorkspace market="india" select={select}/>;
   function switchMarket(next:Market) {
     if(next==='india')clearForexLink();
@@ -240,6 +237,7 @@ function ForexWorkspace({select,initialLink}:{select:(market:Market)=>void;initi
       {backendError&&<div className="error-banner" role="alert"><CloudOff size={18}/><span>API offline: {backendError}. Start the API using <code>start-api.ps1</code>.</span><button type="button" className="small-tool" onClick={refresh}>Retry</button></div>}
       <DesktopAlerts/>
       <div className="page-content" id="workspace-content" tabIndex={-1} key={section}>
+      {(section==='overview'||section==='signals')&&<DailyOverview venue="FX"/>}
       {section==='overview'&&<Dashboard onReplay={openChart} overview={overview} loading={overviewLoading} error={backendError} onRetry={refresh} go={go}/>}
       {section==='terminal'&&(
         <>
@@ -293,6 +291,8 @@ function ForexWorkspace({select,initialLink}:{select:(market:Market)=>void;initi
           </div>
         </>
       )}
+      {['signals','ai','plans','journal'].includes(section)&&<DailyRecords venue="FX"/>}
+      {section==='settings'&&<><ResearchStatus venue="FX"/>{!mt5Disabled&&<ProviderSettings venue="FX"/>}</>}
       {section==='signals'&&<SignalExplorer onTerminal={openChart} selected={selectedSignal} onSelect={selectSignal} onOpenPlan={(id,version)=>{setPlanLocation({id,version});go("plans");}} onJournal={(signal,snapshot_id)=>journalFrom({snapshot_id},signal)} onPlan={(signal,snapshot_id)=>{
         const {primary,timeframe}=signal.provenance;
         const last=signal.transitions.at(-1)!;
@@ -306,13 +306,13 @@ function ForexWorkspace({select,initialLink}:{select:(market:Market)=>void;initi
           {planner}
         </TerminalSurface>:planner)}
       {section==='ai'&&<AIPage refresh={refresh} initialTrade={reviewPlan}/>}
-      {section==='lab'&&<div className="strategy-builder"><MonthReplay/><HistoricalResearch openChart={openChart}/><StrategyLab/></div>}
+      {section==='lab'&&<div className="strategy-builder"><YahooDaily venue="FX" lab/><MonthReplay/><HistoricalResearch openChart={openChart}/><StrategyLab/></div>}
       {section==='builder'&&<StrategyBuilder openChart={openChart} onPlan={planFromChart}/>}
       {section==='journal'&&<Journal onReturn={openChart} refresh={refresh} initialEntry={journalLocation} incoming={journalSignal} initialContext={journalContext}
         clearLink={()=>{setJournalSignal(undefined);setJournalContext(undefined);}}
         openPlan={(id,version)=>{setPlanLocation({id,version});go('plans');}}
         openSignal={openSignal}/>}
-      {section==='data'&&<><DataLibrary onRecording={key=>{setRecording(key);setTerminalTab('recordings');go('terminal');}} refresh={refresh} initialDataset={dataLocation} openReplay={range=>openChart({symbol:'EURUSD',timeframe:'M5',source:'DUKASCOPY_SAVED',range,pairedCoverage:true})}/><StatementReconciliation/></>}
+      {section==='data'&&<><YahooDaily venue="FX"/><DataLibrary onRecording={key=>{setRecording(key);setTerminalTab('recordings');go('terminal');}} refresh={refresh} initialDataset={dataLocation} openReplay={range=>openChart({symbol:'EURUSD',timeframe:'M5',source:'DUKASCOPY_SAVED',range,pairedCoverage:true})}/><StatementReconciliation/></>}
       {section==='settings'&&<SettingsPage density={density} onDensity={setDensity}/>}
       </div>
       <footer className="footer"><span>TRADEFORGE • RESEARCH ENVIRONMENT • SINGLE USER</span><span>Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView</a> · UTC storage · {zone}</span></footer>
@@ -324,7 +324,8 @@ function PageHeading({eyebrow,title,subtitle,action}:{eyebrow:string;title:strin
 
 const watchSymbols:SymbolName[]=['EURUSD','GBPUSD','USDJPY','XAUUSD'];
 const localSources:SourceName[]=['MT5_SAVED','DUKASCOPY_SAVED','DEMO'];
-const chartSources:ChartSource[]=mt5Disabled?localSources:['MT5','MT5_SAVED','DUKASCOPY_SAVED','BINANCE_SPOT','DEMO'];
+type TerminalSource=ChartSource|'YAHOO';
+const chartSources:TerminalSource[]=mt5Disabled?localSources:['MT5','YAHOO','MT5_SAVED','DUKASCOPY_SAVED','BINANCE_SPOT','DEMO'];
 const chartTimeframes:Timeframe[]=['M1','M3','M5','M15','M30','H1','H4','D1'];
 type ChartLevel=import('./components').ChartLevel;
 type ReplayLoadKind='quick'|'archive'|'resume';
@@ -346,6 +347,11 @@ function loadEvidenceBookmarks():EvidenceBookmark[]{
 type TerminalProps = {onJournalReturn?:(location:DecisionLocation)=>void;onLeaveDecision?:()=>void;expanded?:boolean;active?:boolean;onPlan?:(seed:Partial<Plan>)=>void;
   onSignal?:(reference:import('./types').SignalReference)=>Promise<void>; initialLocation?:ChartLocation;onChartLesson?:(snapshot:string)=>void};
 
+function validLiveResponse(value:CandleResponse,symbol:string,frame:Timeframe){
+  return value?.source==='MT5'&&!value.synthetic&&(!value.symbol||value.symbol===symbol)
+    &&(!value.timeframe||value.timeframe===frame)&&!!value.candles?.length;
+}
+
 function initialSource(): ChartSource {
   if (mt5Disabled) {
     try {
@@ -359,12 +365,16 @@ function initialSource(): ChartSource {
 
 function Terminal(props: TerminalProps) {
   // Keep the ordinary terminal preference intact across offline launch and exit.
-  const [source,setSource]=useWorkspacePreference<ChartSource>(
+  const [source,setSource]=useWorkspacePreference<TerminalSource>(
     mt5Disabled ? 'offline-source' : 'source', initialSource(), chartSources,
   );
+  const [brokerSymbol,setBrokerSymbol]=useWorkspacePreference<string>('broker-symbol','EURUSD');
+  const [ignoreLocation,ignore]=useState<ChartLocation>();
+  const [manualPair,setManualPair]=useState(()=>yahooPair(readDeskSetting('tf.yahoo.fx.pair')??'')??yahooPair(brokerSymbol)??'EURUSD');
   const requested=props.initialLocation?.source;
   useEffect(()=>{
-    if (mt5Disabled && requested) setSource(requested);
+    if(mt5Disabled&&requested)setSource(requested);
+    else if(props.initialLocation&&source==='YAHOO')setSource(requested??'MT5');
   },[props.initialLocation, requested, setSource]);
   if (mt5Disabled && !chartSources.includes(source)) {
     return <section className="card" aria-label="Offline market data" style={{padding:'1rem'}}>
@@ -378,11 +388,29 @@ function Terminal(props: TerminalProps) {
       <p className="muted">Use Data Library to inspect imported partitions and their coverage.</p>
     </section>;
   }
-  return <TerminalChart {...props} source={source} setSource={setSource}/>;
+  function selectPair(value:string){
+    setManualPair(value);saveDeskSetting('tf.yahoo.fx.pair',value);
+  }
+  function sourcePicker(symbol:string){
+    return <Select label="Market data source" value={source} options={chartSources} onChange={next=>{
+      if(next==='YAHOO'){
+        ignore(props.initialLocation);
+        selectPair(yahooPair(symbol)??manualPair);
+      }
+      if(source==='YAHOO'&&next==='MT5'&&yahooPair(brokerSymbol)!==manualPair)setBrokerSymbol(manualPair);
+      setSource(next as TerminalSource);
+    }}/>;
+  }
+  if(source==='YAHOO')return <YahooTerminal pair={manualPair} onPair={selectPair} active={props.active!==false}
+    picker={sourcePicker(manualPair)}/>;
+  return <TerminalChart {...props} initialLocation={ignoreLocation===props.initialLocation?undefined:props.initialLocation}
+    source={source} setSource={setSource} brokerSymbol={brokerSymbol}
+    setBrokerSymbol={setBrokerSymbol} sourcePicker={sourcePicker}/>;
 }
 
-function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocation,onChartLesson,onLeaveDecision,onJournalReturn,source,setSource}:
-  TerminalProps & {source: ChartSource; setSource: (value: ChartSource) => void}){
+function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocation,onChartLesson,onLeaveDecision,onJournalReturn,source,setSource,brokerSymbol,setBrokerSymbol,sourcePicker}:
+  TerminalProps & {source:ChartSource;setSource:(value:ChartSource)=>void;brokerSymbol:string;
+    setBrokerSymbol:React.Dispatch<React.SetStateAction<string>>;sourcePicker:(symbol:string)=>React.ReactNode}){
   const [strip,setStrip]=useState<HTMLDivElement|null>(null);
   const [mobileControls,setMobileControls]=useState(false);
   const [surface,setSurface]=useState<'layers'|'sessions'|'decision'|'inspector'>();
@@ -404,7 +432,6 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
   const savedSource=source==='MT5_SAVED'||source==='DUKASCOPY_SAVED';
   const rangeDirty=savedSource&&draftDirty;
   const isBinance=source==='BINANCE_SPOT';
-  const [brokerSymbol,setBrokerSymbol]=useWorkspacePreference<string>('broker-symbol','EURUSD');
   const symbol=isBinance?'BTCUSDT':source==='MT5'?brokerSymbol:forexSymbol;
   const [comparisonPreference,setComparisonSymbol]=useWorkspacePreference<string>('chart-comparison','auto');
   const comparisonSymbol=comparisonPreference==='auto'?
@@ -432,6 +459,7 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
   },[initialLocation]);
   const [instruments,setInstruments]=useState<BrokerSymbol[]>([]);
   const [symbolError,setSymbolError]=useState('');
+  const [directoryRetry,reloadDirectory]=useState(0);
   const [pollError,setPollError]=useState('');
   const [sessionZones,setSessionZones]=useState<Record<string,Drawing>>({});
   const updateZone=useCallback((id:string,drawing?:Drawing)=>{
@@ -506,6 +534,14 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
   },[primaryLoadGeneration,viewCount,comparisonSymbol,linkReplay,linkInstrument,linkTimeframe,invalidateReplayLoad]);
   const [loadedPrimaryGeneration,setLoadedPrimaryGeneration]=useState<object>();
   const [loadedIndicatorScope,setLoadedIndicatorScope]=useState("");
+  const [outage,setOutage]=useState<{generation:object;message:string;attempt:number;pending:boolean;pair?:string}>();
+  const issued=source==='MT5'&&!exactEvidence&&!replayActive&&outage?.generation===primaryLoadGeneration?outage:undefined;
+  const retryDelay=issued?Math.min(30,5*2**Math.min(issued.attempt,3)):5;
+  const disconnected=useCallback((message:string,previous?:CandleResponse|null)=>{
+    const pair=previous?.is_forex===false?undefined:yahooPair(previous?.forex_currencies?.join('')??symbol);
+    setData(null);setQuotes({});setPollError('');
+    setOutage({generation:primaryLoadGeneration,message,pair,attempt:0,pending:false});
+  },[primaryLoadGeneration,symbol]);
   const refreshCandles=useCallback(()=>setRefreshCount(n=>n+1),[]);
   const live=useBinanceCandles(isBinance,timeframe,refreshCandles);
   const historical=useMemo(()=>data?.source===source?data.candles:[],[data,source]);
@@ -553,13 +589,13 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
       setSymbolError('');
       setInstruments(items);
       setBrokerSymbol(current=>items.some(item=>item.name===current)?current:
-        items.find(item=>item.name.toUpperCase().includes('EURUSD'))?.name ?? items[0]?.name ?? current);
+        items.find(item=>yahooPair(current)&&yahooPair(item.name)===yahooPair(current))?.name??current);
     }).catch(error=>{if(active)setSymbolError(error.message)});
     return()=>{active=false};
-  },[source,refreshCount]);
+  },[source,refreshCount,directoryRetry]);
   useEffect(()=>{
     let active=true;
-    setBusy(true);setError('');setPollError('');setData(null);setReplayIndex(null);setLoadedReplay(undefined);setReplaySelection(undefined);setPlanPrices([]);
+    setBusy(true);setOutage(undefined);setError('');setPollError('');setData(null);setReplayIndex(null);setLoadedReplay(undefined);setReplaySelection(undefined);setPlanPrices([]);
     setInteraction(current=>current.mode==='plan'?{mode:'navigate'}:current);
     const pendingRestore=restoreRequest.current;
     const decision=pendingRestore && pendingRestore.symbol===symbol && pendingRestore.source===source && pendingRestore.timeframe===timeframe
@@ -577,16 +613,48 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
     }
     (exactEvidence?api.get<CandleResponse>(initialLocation!.evidencePath!):
       api.candles(symbol,timeframe,source,expanded?600:200,source==='MT5',range))
-      .then(main=>{if(active){setData(main);setLoadedIndicatorScope(indicatorScope);setLoadedPrimaryGeneration(primaryLoadGeneration);}})
-      .catch(e=>{if(active){setError(e.message);setData(null)}})
+      .then(main=>{
+        if(!active)return;
+        if(source==='MT5'&&!exactEvidence&&!validLiveResponse(main,symbol,timeframe)){
+          disconnected('No usable MT5 candles received.');return;
+        }
+        setData(main);setLoadedIndicatorScope(indicatorScope);setLoadedPrimaryGeneration(primaryLoadGeneration);
+      })
+      .catch(e=>{
+        if(!active)return;
+        if(source==='MT5'&&!exactEvidence)disconnected(e.message);
+        else{setError(e.message);setData(null);}
+      })
       .finally(()=>{if(active)setBusy(false)});
     return()=>{active=false};
   },[symbol,timeframe,source,expanded,refreshCount,range,initialLocation,exactEvidence,primaryLoadGeneration]);
+  // Keep the failed chart generation pinned. Retry only this feed and restore
+  // a full window before resubscribing, so an outage cannot leave a price gap.
+  const retryNow=useCallback(()=>{
+    setOutage(current=>current&&!current.pending?{...current,pending:true}:current);
+  },[]);
+  useEffect(()=>{
+    if(!issued||!active)return;
+    if(!issued.pending){
+      const timer=window.setTimeout(retryNow,retryDelay*1000);
+      return ()=>window.clearTimeout(timer);
+    }
+    let cancelled=false;
+    api.candles(symbol,timeframe,'MT5',expanded?600:200,true).then(main=>{
+      if(cancelled)return;
+      if(!validLiveResponse(main,symbol,timeframe))throw Error('No usable MT5 candles received.');
+      setData(main);setLoadedIndicatorScope(indicatorScope);setLoadedPrimaryGeneration(primaryLoadGeneration);
+      setError('');setPollError('');setOutage(undefined);reloadDirectory(n=>n+1);
+    }).catch(e=>{
+      if(!cancelled)setOutage({...issued,attempt:issued.attempt+1,pending:false,message:e.message});
+    });
+    return ()=>{cancelled=true;};
+  },[issued,active,retryNow,retryDelay,primaryLoadGeneration,symbol,timeframe,expanded,indicatorScope]);
   useEffect(()=>{
     replayActiveRef.current=replayIndex!==null;
   },[replayIndex]);
   useEffect(()=>{
-    if(source!=='MT5'||busy||error||replayIndex!==null){
+    if(source!=='MT5'||issued||busy||error||replayIndex!==null||exactEvidence||loadedPrimaryGeneration!==primaryLoadGeneration){
       setMt5Transport('idle');
       return;
     }
@@ -599,6 +667,9 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
       quoteSymbols:expanded?watchSymbols:[],
       onCandles:update=>{
         if(!active||replayActiveRef.current)return;
+        if(!validLiveResponse(update,symbol,timeframe)){
+          disconnected('No usable MT5 candles received.',data);return;
+        }
         setPollError('');
         setData(current=>{
           const next=mergeMt5Candles(current,update,expanded?600:200);
@@ -611,14 +682,14 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
       },
       onError:message=>{
         if(!active||replayActiveRef.current)return;
-        setPollError(message);
+        disconnected(message,data);
       },
       onTransportChange:mode=>{
         if(active)setMt5Transport(mode);
       },
     });
     return()=>{active=false;stop();};
-  },[source,symbol,timeframe,busy,error,replayIndex,expanded]);
+  },[source,symbol,timeframe,busy,error,replayIndex,expanded,issued,disconnected,exactEvidence,loadedPrimaryGeneration,primaryLoadGeneration]);
   useEffect(()=>{
     if(!expanded){setQuotes({});return;}
     if(source!=='DEMO'){if(source!=='MT5')setQuotes({});return;}
@@ -812,7 +883,7 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
   const options=[...new Set([symbol,...(isBinance?[]:source==='MT5'?(instruments.length?instruments.map(item=>item.name):watchSymbols):watchSymbols)])];
   const returningToDecision=initialLocation?.decision&&initialLocation.symbol===symbol&&initialLocation.source===source&&initialLocation.timeframe===timeframe;
   const compare=replaySession?replaySession.views.comparison?.symbol??'':
-    !returningToDecision&&expanded&&comparisonSymbol!==symbol&&options.includes(comparisonSymbol)?comparisonSymbol:'';
+    !issued&&!returningToDecision&&expanded&&comparisonSymbol!==symbol&&options.includes(comparisonSymbol)?comparisonSymbol:'';
   const frozenComparison=replaySession?.views.comparison;
   const comparison=useViewCandles(compare,timeframe,source,refreshCount,cutoff,true,range,frozenComparison);
   const feedIdentity=(feed:CandleResponse|null|undefined)=>feed&&[
@@ -1050,9 +1121,14 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
       const selection = replaySelection && selectedVisibleTime === undefined ? null : replaySelection;
       await storeCheckpoint(replaySession,position,bookmarks,replayArchive?selection:undefined);
     }} initialBookmarks={replaySession.checkpoint?.bookmarks} step={replayStep}/>;
+  const recovery=issued&&<YahooTerminal embedded={expanded} key={symbol} active={active} pair={issued.pair}
+    picker={expanded?null:<>{brokerPicker}{sourcePicker(symbol)}</>}
+    recovery={{symbol,timeframe,message:issued.message,retry:retryNow,pending:issued.pending,delay:retryDelay}}
+    />;
+  if(!expanded&&recovery)return recovery;
   if(!expanded)return <Card className="market-card">
     <div className="market-header"><div className="market-title"><div className="pair-icon"><Activity size={19}/></div><div><div className="market-pair-row"><h3>{pairText}</h3><Badge tone={source==='DEMO'?'amber':'blue'}>{source==='DEMO'?'SIMULATED':source}</Badge></div><p>Market context · research environment</p></div></div><div className="price-head">{last?<><strong>{last.close.toFixed(digits)}</strong><PriceChange value={change}/></>:<strong>—</strong>}</div></div>
-    <div className="chart-toolbar"><div className="timeframe-buttons">{(['M1','M3','M5','M15','M30','H1','H4','D1'] as Timeframe[]).map(t=><button key={t} className={timeframe===t?'on':''} onClick={()=>setTimeframe(t)}>{t}</button>)}</div><div className="chart-actions">{!isBinance&&source!=='MT5'&&<Select value={forexSymbol} options={watchSymbols} onChange={s=>setSymbol(s as SymbolName)}/>}<Select label="Market data source" value={source} options={chartSources} onChange={s=>setSource(s as ChartSource)}/></div>{brokerPicker}</div>
+    <div className="chart-toolbar"><div className="timeframe-buttons">{(['M1','M3','M5','M15','M30','H1','H4','D1'] as Timeframe[]).map(t=><button key={t} className={timeframe===t?'on':''} onClick={()=>setTimeframe(t)}>{t}</button>)}</div><div className="chart-actions">{!isBinance&&source!=='MT5'&&<Select value={forexSymbol} options={watchSymbols} onChange={s=>setSymbol(s as SymbolName)}/>}{sourcePicker(symbol)}</div>{brokerPicker}</div>
     <div className="chart-frame">{busy?<div className="chart-loading"><Spinner/> Loading candles</div>:error?<div className="chart-loading error-text"><CloudOff/> {error}</div>:candles.length?<CandleChart candles={candles} height={300} symbol={symbol} precision={digits}/>:<Empty title="No candles" body="Connect MT5 or import a validated dataset."/>}</div>
     <div className="chart-footer"><span>{label} {latestNotice} {pollError}</span><span>{candles.length} candles · {zone}</span></div>
   </Card>;
@@ -1093,7 +1169,7 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
     if(surface==='inspector')closeSurface();
     requestAnimationFrame(()=>chartZone.current?.querySelector<HTMLElement>('.chart-input[tabindex="0"]')?.focus({preventScroll:!keyboard}));
   }
-  const decisionActions=(onPlan&&watchSymbols.includes(decisionSymbol as SymbolName)&&<div className="research-controls">
+  const decisionActions=(!issued&&onPlan&&watchSymbols.includes(decisionSymbol as SymbolName)&&<div className="research-controls">
           <button className="small-tool" disabled={!primaryDecision||!visibleCandles.length||!replayActive&&(busy||Boolean(error))} onClick={()=>{
             if(!primaryDecision)return;
             closeSurface();
@@ -1112,6 +1188,8 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
         </div>);
   return <div className="terminal-suite">
     <div className="terminal-suite-header"><h1>Market Terminal</h1><span className="terminal-hint"><ShieldCheck size={14}/> Local research</span></div>
+    {active&&!mt5Disabled&&source==='MT5'&&!replayActive&&!exactEvidence&&yahooPair(symbol)&&
+      <QuoteMonitor key={symbol} compact venue="FX" symbol={yahooPair(symbol)!} brokerSymbol={symbol}/>}
     <WorkspacePanels><div className="terminal-layout">
       <section className="terminal-core" data-mobile-controls={mobileControls}>
         <div className="terminal-identity"><div className="terminal-pair"><div className="pair-badge">{symbol.slice(0,3)}</div><div><SelectControl aria-label="Primary instrument" value={symbol} disabled={replayArchive||isBinance}
@@ -1126,9 +1204,10 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
           <button disabled={!indicator.controls} title={!indicator.controls?'Indicator evidence requires a supported chart feed with loaded candles':undefined} onClick={()=>setSurface('layers')}>Indicators &amp; layers</button>
           <button disabled={!last} onClick={()=>setSurface('sessions')}>Sessions</button>
           <button onClick={()=>inspectSection('terminal-evidence')}>Inspect evidence</button>
-          <button className="decision-trigger" onClick={()=>setSurface('decision')}>Record decision</button>
+          <button className="decision-trigger" disabled={!!issued} onClick={()=>setSurface('decision')}>Record decision</button>
         </div>
         <div className="terminal-chart-zone" ref={chartZone}>
+          {recovery||<>
           <div className="drawing-strip" role="toolbar" aria-label="Drawing shortcuts">
           <details className="rail-picker" ref={railPicker} onToggle={event=>{
             if(event.currentTarget.open)event.currentTarget.querySelector('input')?.focus({preventScroll:true});
@@ -1179,7 +1258,7 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
           </button>}
         </div>
         <div className={'terminal-chart-columns '+(chartViewCount>1?'multi-chart':'')}>
-          <div className="primary-chart" role="region" aria-label="Primary chart" data-inspecting={inspectedPane?.view==='primary'||undefined}><div className="pane-label"><span className="dot green"/>{symbol} · {timeframe} <span className="muted">{replayActive?'REPLAY':exactEvidence?'FROZEN STRATEGY EVIDENCE':'PRICE'}</span></div>{!replayActive&&busy?<div className="chart-loading"><Spinner/> Loading candles</div>:!replayActive&&error?<div className="chart-loading error-text"><CloudOff/> {error}</div>:visibleCandles.length?<CandleChart key={`${symbol}-${timeframe}-${source}`} active={active} brokerClock={brokerReplay} candles={primaryPlotCandles} focus={exactEvidence&&!replayArchive&&initialLocation?.timestamp!==undefined?
+          <div className="primary-chart" role="region" aria-label="Primary chart" data-inspecting={inspectedPane?.view==='primary'||undefined}><div className="pane-label"><span className="dot green"/>{symbol} · {timeframe} <span className="muted">{replayActive?'REPLAY':exactEvidence?'FROZEN STRATEGY EVIDENCE':'PRICE'}</span><span className="muted">{source}{visibleCandles.length?' · '+new Date(visibleCandles.at(-1)!.time*1000).toISOString().slice(0,16).replace('T',' '):''}</span></div>{!replayActive&&busy?<div className="chart-loading"><Spinner/> Loading candles</div>:!replayActive&&error?<div className="chart-loading error-text"><CloudOff/> {error}</div>:visibleCandles.length?<CandleChart key={`${symbol}-${timeframe}-${source}`} active={active} brokerClock={brokerReplay} candles={primaryPlotCandles} focus={exactEvidence&&!replayArchive&&initialLocation?.timestamp!==undefined?
             {epoch:initialLocation.timestamp,sequence:initialLocation.sequence}:undefined} link={link} linkId="primary" height={chartViewCount>1?360:510} onSetTimeframe={replayActive?undefined:setTimeframe}
             replayCandleTime={inspectedPane?.view==='primary'||inspectedPane?.view==='comparison'?selectedVisibleTime:undefined}
             onReplayCandleSelect={replayArchive?time=>inspectPlot('primary',time):undefined} timeframe={timeframe} comparison={compare&&comparisonPlotCandles?.length?{symbol:compare,candles:comparisonPlotCandles,precision:precisionFor(compare),placement:displayedPlacement,fixedPlacement:Boolean(frozenPlacement),onPlacementChange:setPlacement,smt:smt.events,smtMode:rules.relationship?'Manual':'Auto',smtWindowOnly:savedSource&&replayActive}:undefined} symbol={symbol} precision={digits} indicators={indicator.chartData} levels={levels} drawings={primaryDrawings}
@@ -1203,7 +1282,8 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
               armedDrawing={replayArchive?paneTool(view):undefined} drawingBook={replayArchive?drawingBooks[view]:undefined} inspecting={inspecting} selectedCandle={inspecting?selectedVisibleTime:undefined}
               onCandleSelect={replayArchive?time=>inspectPlot(view,time):undefined} onConfigurationChange={invalidateReplayLoad}/>;
           })}
-        </div></div></div>
+        </div></div></>}
+        </div>
         </section>
       <WorkspaceSplitter/>
       <PanelDeck>
@@ -1214,7 +1294,7 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
           </section></DockPanel>
         <DockPanel id="replay"><section className="replay-card"><div className="terminal-control-right">{expanded&&!replayActive&&<button className="small-tool" onClick={()=>{
           setSymbol('EURUSD');setTimeframe('M5');setComparisonSymbol('GBPUSD');setSmtAlignment('0');setShowSmt('on');setSource('DUKASCOPY_SAVED');
-        }}>Forex M5 workspace</button>}<Select label="Market data source" value={source} options={chartSources} onChange={s=>setSource(s as ChartSource)}/><Select label="Chart layout" value={String(chartViewCount)} options={['1','2','3','4']} disabled={replayArchive} onChange={value=>setViewCount(value as typeof viewCount)}/><button className="small-tool" onClick={()=>setRefreshCount(n=>n+1)} title="Refresh candles"><RefreshCw size={16}/></button></div>{brokerPicker}{replayArchive&&<div className="archive-replay-transport">{replayControls}</div>}
+        }}>Forex M5 workspace</button>}{sourcePicker(symbol)}<Select label="Chart layout" value={String(chartViewCount)} options={['1','2','3','4']} disabled={replayArchive} onChange={value=>setViewCount(value as typeof viewCount)}/><button className="small-tool" onClick={()=>setRefreshCount(n=>n+1)} title="Refresh candles"><RefreshCw size={16}/></button></div>{brokerPicker}{replayArchive&&<div className="archive-replay-transport">{replayControls}</div>}
         <div className="terminal-replay">
           {!replayArchive&&(replayActive?replayControls:<div className="research-controls">
             <button className="small-tool" onClick={()=>void loadReplay('quick')} disabled={!canReplay||Boolean(replayBusy)}
@@ -1619,7 +1699,7 @@ function AIPage({refresh,initialTrade}:{refresh:()=>void;initialTrade:string}){
 function StrategyLab(){
   const formatDate=useTimestampFormat();
   const [range,setRange]=useState<CandleRange>();
- const [symbol,setSymbol]=useState<SymbolName>('EURUSD');const [timeframe,setTimeframe]=useState<Timeframe>('M5');const [source,setSource]=useState<SourceName>(mt5Disabled?'MT5_SAVED':'MT5');const [result,setResult]=useState<BacktestResult|null>(null);const [error,setError]=useState('');const [loading,setLoading]=useState(false);
+ const [symbol,setSymbol]=useState<SymbolName>('EURUSD');const [timeframe,setTimeframe]=useState<Timeframe>('M5');const [source,setSource]=useState<SourceName|'AUTO'>(mt5Disabled?'MT5_SAVED':'AUTO');const [result,setResult]=useState<BacktestResult|null>(null);const [error,setError]=useState('');const [loading,setLoading]=useState(false);
  const [savedRun,setSavedRun]=useState<BacktestRun>();
  const [runs,setRuns]=useState<BacktestRunSummary[]>([]);
  const [compareRun,setCompareRun]=useState('');
@@ -1652,18 +1732,25 @@ function StrategyLab(){
  async function run(){
    setLoading(true);setError('');setResult(null);setSavedRun(undefined);
    try{
-     const snapshot=await api.saveBacktest(symbol,timeframe,source,saved?range:undefined,tick);
+     const snapshot=source==='AUTO'?await api.post<BacktestRun>('/markets/breakout',
+       {venue:'FX',symbol,timeframe,priority:policy('FX').daily}):
+       await api.saveBacktest(symbol,timeframe,source,saved?range:undefined,tick);
      setSavedRun(snapshot);setResult(snapshot.result);void refreshRuns();
    }catch(e){setError((e as Error).message)}finally{setLoading(false);}
  }
  const comparisonRun=runs.find(item=>item.id===compareRun);
  const currentRun=runs.find(item=>item.id===savedRun?.id);
- return <><PageHeading eyebrow="QUANT RESEARCH / LAB" title="Strategy laboratory" subtitle="Reproducible testing without look-ahead or misleading certainty."/><Notice tone="amber">This laboratory tests one breakout rule. Bid/ask replay supports slippage and commission. OHLC simulation excludes execution costs.</Notice><div className="two-column lab-layout"><Card><SectionTitle eyebrow="SIMULATION SETUP" title="Research parameters"/><label className="field"><span>Instrument</span><Select value={symbol} onChange={v=>setSymbol(v as SymbolName)} options={['EURUSD','GBPUSD','USDJPY','XAUUSD']}/></label><label className="field"><span>Timeframe</span><Select value={timeframe} onChange={v=>setTimeframe(v as Timeframe)} options={['M1','M3','M5','M15','M30','H1','H4','D1']}/></label><label className="field"><span>Data source</span><Select value={source} onChange={v=>setSource(v as SourceName)} options={mt5Disabled?localSources:['DEMO','MT5','MT5_SAVED','DUKASCOPY_SAVED']}/></label>{source.endsWith('_SAVED')&&<SavedRange range={range} onChange={setRange}/>}{saved&&<label className="field"><span>Execution data</span><div className="select-wrap"><SelectControl value={tick?.id??""} onChange={event=>setTickId(event.target.value)}>
+ return <><PageHeading eyebrow="QUANT RESEARCH / LAB" title="Strategy laboratory" subtitle="Reproducible testing without look-ahead or misleading certainty."/><Notice tone="amber">This laboratory tests one breakout rule. Bid/ask replay supports slippage and commission. OHLC simulation excludes execution costs.</Notice><div className="two-column lab-layout"><Card><SectionTitle eyebrow="SIMULATION SETUP" title="Research parameters"/><label className="field"><span>Instrument</span><Select value={symbol} onChange={v=>{setSymbol(v as SymbolName);if(v==='XAUUSD'&&source==='AUTO')setSource('MT5');}} options={['EURUSD','GBPUSD','USDJPY','XAUUSD']}/></label><label className="field"><span>Timeframe</span><Select value={timeframe} onChange={v=>setTimeframe(v as Timeframe)} options={['M1','M3','M5','M15','M30','H1','H4','D1']}/></label><label className="field"><span>Data source</span><Select value={source} onChange={v=>setSource(v as SourceName|'AUTO')} options={mt5Disabled?localSources:[...(symbol==='XAUUSD'?[]:['AUTO']),'DEMO','MT5','MT5_SAVED','DUKASCOPY_SAVED']}/></label>
+  {source==='AUTO'&&<p>{policy('FX').daily.join(' → ')} · {timeframe==='D1'?'Two years of completed daily sessions.':'Longest continuous run of up to 700 complete bars over the last '+(timeframe==='H4'?'complete Monday–Friday UTC window':timeframe==='H1'?'two consecutive UTC weekdays':'UTC weekday')+'.'}</p>}{source.endsWith('_SAVED')&&<SavedRange range={range} onChange={setRange}/>}{saved&&<label className="field"><span>Execution data</span><div className="select-wrap"><SelectControl value={tick?.id??""} onChange={event=>setTickId(event.target.value)}>
     <option value="">OHLC candles</option><option value="archive-range">Bid/ask ticks across saved range</option>{choices.map(dataset=><option key={dataset.id} value={dataset.id}>Bid/ask ticks · {dataset.rows_count.toLocaleString()} · {dataset.id.slice(0,8)}</option>)}
   </SelectControl></div></label>}
   {tick&&<div className="two-column"><label className="field"><span>Slippage per side (bps)</span><Input type="number" min="0" max="100" step="any" value={slippage} onChange={event=>setSlippage(event.target.value)}/></label><label className="field"><span>Commission per side (bps)</span><Input type="number" min="0" max="100" step="any" value={commission} onChange={event=>setCommission(event.target.value)}/></label><label className="field"><span>Maximum quote gap (seconds)</span><Input type="number" min="1" max="60" step="1" value={maxGap} onChange={event=>setMaxGap(event.target.value)}/></label></div>}
   <div className="lab-model"><strong>Mechanical baseline</strong><p>Previous-bar breakout → enter at next bar open → 2R target → stop at recent extreme → max 12 bars. Ambiguous exits contribute to expectancy bounds.</p></div><button className="btn btn-primary full" disabled={loading||Boolean(tick&&(!validCosts||!validGap))} onClick={()=>void run()}>{loading?<Spinner/>:<Zap size={17}/>} Run historical simulation</button></Card>
- <Card className="lab-results"><SectionTitle eyebrow="RESEARCH OUTPUT" title="Simulation summary"/>{result?<><div className="lab-metrics"><div><span>Eligible signals</span><strong>{result.eligible_signals}</strong></div><div><span>Win rate</span><strong>{result.win_rate==null?'—':result.win_rate+'%'}</strong></div><div><span>Expectancy</span><strong className={result.expectancy_r!=null&&result.expectancy_r>=0?'positive':'negative'}>{result.expectancy_r==null?'—':`${result.expectancy_r} R`}</strong></div><div><span>Ambiguous exits</span><strong>{result.ambiguous_excluded}{result.ambiguous_rate==null?'':` (${result.ambiguous_rate}%)`}</strong></div></div><Badge tone={result.synthetic?'amber':'blue'}>{result.synthetic?'SYNTHETIC · NOT EVIDENCE':'BROKER/DATASET SOURCE'}</Badge><p className="muted small">{result.data_note}</p>{result.unresolved_outcomes?.map(outcome=><Notice key={outcome.signal_time}>Replay stopped at {new Date(outcome.signal_time*1000).toISOString()}. {outcome.reason.toLowerCase().replaceAll('_',' ')}.</Notice>)}{Boolean(result.candle_gaps?.length)&&<Notice>The selected range has candle gaps. Only verified individual trades are shown.</Notice>}{result.ambiguous_excluded>0&&result.expectancy_bounds_r&&<Notice>Expectancy is indeterminate from OHLC. Bounds: {result.expectancy_bounds_r.worst} to {result.expectancy_bounds_r.best} R per signal. Tick replay is required.</Notice>}</>:<Empty icon={<FlaskConical/>} title="No simulation results" body="Choose a dataset and run the mechanical baseline to inspect its limitations."/>}</Card></div>
+ <Card className="lab-results"><SectionTitle eyebrow="RESEARCH OUTPUT" title="Simulation summary"/>{result?<><p>{result.source} · {result.symbol} · {result.timeframe} {result.bars&&result.first_bar&&result.last_bar?
+    ' · '+result.bars+' bars · '+new Date(result.first_bar*1000).toISOString().slice(0,16)+' – '+new Date(result.last_bar*1000).toISOString().slice(0,16):''}</p>
+  {result.warnings?.map(w=><Notice key={w} tone="amber">{w}</Notice>)}
+  {!!result.omitted_intervals&&<Notice tone="amber">{result.omitted_intervals} missing or incomplete intervals in the requested window. No prices were filled.</Notice>}
+  <div className="lab-metrics"><div><span>Eligible signals</span><strong>{result.eligible_signals}</strong></div><div><span>Win rate</span><strong>{result.win_rate==null?'—':result.win_rate+'%'}</strong></div><div><span>Expectancy</span><strong className={result.expectancy_r!=null&&result.expectancy_r>=0?'positive':'negative'}>{result.expectancy_r==null?'—':`${result.expectancy_r} R`}</strong></div><div><span>Ambiguous exits</span><strong>{result.ambiguous_excluded}{result.ambiguous_rate==null?'':` (${result.ambiguous_rate}%)`}</strong></div></div><Badge tone={result.synthetic?'amber':'blue'}>{result.synthetic?'SYNTHETIC · NOT EVIDENCE':'BROKER/DATASET SOURCE'}</Badge><p className="muted small">{result.data_note}</p>{result.unresolved_outcomes?.map(outcome=><Notice key={outcome.signal_time}>Replay stopped at {new Date(outcome.signal_time*1000).toISOString()}. {outcome.reason.toLowerCase().replaceAll('_',' ')}.</Notice>)}{Boolean(result.candle_gaps?.length)&&<Notice>The selected range has candle gaps. Only verified individual trades are shown.</Notice>}{result.ambiguous_excluded>0&&result.expectancy_bounds_r&&<Notice>Expectancy is indeterminate from OHLC. Bounds: {result.expectancy_bounds_r.worst} to {result.expectancy_bounds_r.best} R per signal. Tick replay is required.</Notice>}</>:<Empty icon={<FlaskConical/>} title="No simulation results" body="Choose a dataset and run the mechanical baseline to inspect its limitations."/>}</Card></div>
  {error&&<Notice tone="red">{error}</Notice>}<Card><SectionTitle title="Saved simulation runs"/>
    {archiveError&&<Notice tone="red">{archiveError}</Notice>}
    {runs.length>0?<div className="research-controls">

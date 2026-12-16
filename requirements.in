@@ -10,3 +10,4 @@ httpx==0.28.1
 MetaTrader5==5.0.6231; sys_platform == "win32"
 python-multipart==0.0.33
 tzdata==2025.2
+yfinance==1.8.0

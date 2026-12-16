@@ -194,7 +194,8 @@ export function RecordingWatch({ session, running, replay, snapshot }: {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [offline, setOffline] = useState(false);
-  const [inbox, setInbox] = useState<Inbox>();
+  const [page, setInbox] = useState<{session?:string; data:Inbox}>();
+  const inbox=page?.session===session ? page?.data : undefined;
   const [filter, setFilter] = useState({ status: '', origin: '', symbol: '', scoped: false, before: 0, run: 0 });
   const [drafts, setDrafts] = useState<Record<number, Draft>>({});
   const sessionEpoch = useRef(0);
@@ -235,7 +236,7 @@ export function RecordingWatch({ session, running, replay, snapshot }: {
       try {
         const result = await api.get<Inbox>(root + '/inbox?' + query);
         if (!active) return;
-        setInbox(result);
+        setInbox({session,data:result});
         setOffline(false);
       } catch {
         if (active) setOffline(true);

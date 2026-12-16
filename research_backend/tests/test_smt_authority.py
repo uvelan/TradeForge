@@ -61,7 +61,8 @@ def test_live_smt_reads_600_bars_back_from_last_eligible_open(client, monkeypatc
         return [dict(bar, tick_volume=11) for bar in history if bar["time"] <= through.timestamp()][-count:]
 
     monkeypatch.setitem(sys.modules, "MetaTrader5", SimpleNamespace(
-        initialize=lambda: True, symbol_select=lambda *_: True, TIMEFRAME_M1=1,
+        initialize=lambda **kwargs: True, terminal_info=lambda: SimpleNamespace(connected=True),
+        symbol_select=lambda *_: True, TIMEFRAME_M1=1,
         copy_rates_from=read, account_info=lambda: SimpleNamespace(server="MetaQuotes-Demo", currency="USD"),
         symbol_info=lambda _: SimpleNamespace(chart_mode=0)))
     request = {**RULES, "primary_symbol":"GBPUSD", "comparison_symbol":"AUDJPY",

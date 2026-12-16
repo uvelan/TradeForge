@@ -33,9 +33,12 @@ for (const width of [320,375,768,1440]) {
     if(width<=375){
       const inspect=page.getByRole('button',{name:'Inspect evidence',exact:true});
       await expect(inspect).toBeVisible();
-      const bounds=await inspect.boundingBox();
-      expect(bounds?.width).toBeGreaterThanOrEqual(44);
-      expect(bounds?.height).toBeGreaterThanOrEqual(44);
+      // A failed broker request swaps the live chart for its historical view.
+      // Resolve the visible control after the swap instead of measuring a detached node.
+      await expect.poll(async()=>{
+        const bounds=await inspect.boundingBox();
+        return bounds?Math.min(bounds.width,bounds.height):0;
+      }).toBeGreaterThanOrEqual(44);
     }
     expect(external).toEqual([]);
   });

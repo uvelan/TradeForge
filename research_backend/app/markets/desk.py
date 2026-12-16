@@ -1,10 +1,8 @@
 """Connected market endpoints inherit local-origin controls from the parent router."""
 
-import hashlib
 import json
 
-from fastapi import APIRouter, HTTPException, Query, Request
-import httpx
+from fastapi import APIRouter, Query, Request
 from pydantic import Field
 
 from .. import db
@@ -14,38 +12,9 @@ from .contracts import Input, Venue, check, timestamp
 router=APIRouter()
 
 
-class Login(Input):
-    request_token: str = Field(pattern="^[a-zA-Z0-9_-]{6,180}$")
-
-
-@router.post("/kite/session")
-async def login(item: Login):
-    key,secret = providers.env("KITE_API_KEY"),providers.env("KITE_API_SECRET")
-    pin = providers.env("KITE_USER_ID")
-    check(key and secret and pin,"Set the API key, secret and pinned Kite user ID on the server",403)
-    check(not db.one("SELECT 1 FROM market_capture WHERE state='RUNNING' AND venue!='FX'"),
-          "Stop the Indian recording before changing identity",409)
-    checksum = hashlib.sha256((key+item.request_token+secret).encode()).hexdigest()
-    try:
-        async with httpx.AsyncClient(timeout=10,trust_env=False) as client:
-            response = await client.post(providers.KITE+"/session/token",
-                headers={"X-Kite-Version":"3"},data={"api_key":key,"request_token":item.request_token,"checksum":checksum})
-            response.raise_for_status()
-            data=response.json()["data"]
-            check(data["user_id"]==pin and data["access_token"],"Connected user mismatch",403)
-            providers._token=data["access_token"]
-    except (httpx.HTTPError,ValueError,KeyError,TypeError):
-        raise HTTPException(403,"Kite session exchange failed") from None
-    return {"user":pin}
-
-
 @router.get("/preferences")
 def preferences():
-    from urllib.parse import urlencode
-    key = providers.env("KITE_API_KEY")
-    return dict(kite_login="https://kite.zerodha.com/connect/login?"+urlencode({"v":3,"api_key":key})
-                if key and providers.env("KITE_API_SECRET") else None,
-                direct=broker.enabled(),locked=broker.locked(),model=providers.env("OLLAMA_MODEL") or None,
+    return dict(direct=broker.enabled(),locked=broker.locked(),model=providers.env("OLLAMA_MODEL") or None,
                 calendar=[json.loads(r["payload"]) for r in db.rows(
                     "SELECT payload FROM desk_policy WHERE key LIKE 'day/%' ORDER BY key DESC LIMIT 100")])
 

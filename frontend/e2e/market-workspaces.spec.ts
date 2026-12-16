@@ -21,7 +21,7 @@ test('switch workspaces, restore Forex and keep venue history separate',async ({
   await expect(desk.getByLabel(/Watchlist/)).toHaveValue('EURUSD, GBPUSD');
   await expect(button('Portfolio')).toHaveCount(0);
   await button('India').press('Enter');
-  await expect(page.locator('.sidebar')).toHaveCount(0);
+  await expect(page.locator('.sidebar .nav-item')).toHaveCount(10);
   await expect(button('NSE')).toHaveAttribute('aria-pressed','true');
   await desk.getByLabel(/Watchlist/).fill('TCS, LT');
   await button('Save list').click();

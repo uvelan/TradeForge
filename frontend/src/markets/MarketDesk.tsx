@@ -1,5 +1,11 @@
+import {ProviderSettings,QuoteMonitor} from './ProviderPanel';
+import {DailyRecords,DailyOverview,ResearchStatus} from './DailyEvidence';
+import {IndiaShell, IndiaOverview, IndiaPlan, IndiaReview, IndiaJournal, views, type IndiaNavigation} from './IndiaPages';
+import {YahooDaily} from './YahooDaily';
+import {KiteSettings, kiteLabel, type KiteStatus} from './KiteSettings';
+import {kiteReturn, watchKiteChanges} from './kiteCallback';
 import { DataDesk } from './DataDesk';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { useData } from '../useResearchData';
 import { readDeskSetting, root, price, saveDeskSetting, scale, stamp, useAction } from './model';
@@ -14,7 +20,7 @@ import { Screener, Research } from './Intelligence';
 import { RiskDesk, Settings } from './RiskDesk';
 import { Alerts } from './Alerts';
 import {useWorkspacePreference} from '../useWorkspacePreference';
-import type {Market} from './MarketWorkspace';
+import {MarketSwitch,type Market} from './MarketWorkspace';
 import './markets.css';
 
 const offlinePreview = typeof document !== 'undefined' &&
@@ -86,7 +92,7 @@ function Recording({ id, refresh, scope }: { id: string; refresh: () => void; sc
   </div>;
 }
 
-function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
+function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigation;venue:Venue; provider:Provider; refreshProviders:()=>void}) {
   const pages=mode==='public'
     ? venue==='FX' ? ['Public archives','Replay','Research','Feed']
       : ['Public archives','Market history','Calendar','Replay','Screener','Portfolio','Research','Feed']
@@ -95,10 +101,20 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
     : venue==='FX'?['Feed','Replay','Research','Broker']:['Feed','Replay','Screener','Portfolio','Research','Broker','Settings'];
   pages.push('Data and practice');
   const tabKey=mode?'tf.preview.'+mode+'.desk.'+venue:'tf.desk.'+venue;
-  const [tab,switchTab]=useState(()=>{const last=readDeskSetting(tabKey);return last&&pages.includes(last)?last:pages[0];});
+  const [tab,switchTab]=useState(()=>{if(kiteReturn&&pages.includes('Settings'))return 'Settings';const last=readDeskSetting(tabKey);return last&&(pages.includes(last)||(india&&Object.values(views).includes(last)))?last:india?'Overview':pages[0];});
   const compactKey=tabKey+'.compact';
   const [compact,toggle]=useState(()=>(readDeskSetting(compactKey)??readDeskSetting('tf.desk.compact'))==='1');
-  const prefs=useData<{kite_login:string|null;direct:boolean;locked:boolean;calendar:Record<string,string>[]}>
+  const [kiteRevision,updateKite]=useState(0);
+  const refreshKite=useCallback(()=>{updateKite(n=>n+1);refreshProviders();},[refreshProviders]);
+  const kite=useData<KiteStatus>(venue!=='FX'&&!offlinePreview?root+'/kite/status':null,kiteRevision);
+  useEffect(()=>{
+    if(venue==='FX'||offlinePreview)return;
+    const timer=window.setInterval(()=>{if(!document.hidden)refreshKite();},30000);
+    const stop=watchKiteChanges(refreshKite);
+    window.addEventListener('focus',refreshKite);
+    return ()=>{stop();window.clearInterval(timer);window.removeEventListener('focus',refreshKite);};
+  },[venue,refreshKite]);
+  const prefs=useData<{direct:boolean;locked:boolean;calendar:Record<string,string>[]}>
     (root+'/preferences',0);
   const [unsaved,setUnsaved]=useState(false);
   function remember(key:string,value:string) {
@@ -109,8 +125,14 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
   const [symbol, select] = useState(()=>symbols.find(s=>s===readDeskSetting('tf.selection.'+venue))??symbols[0]);
   useEffect(()=>{remember('tf.selection.'+venue,symbol);},[venue,symbol]);
   const [draft, setDraft] = useState(symbols.join(', '));
-  const [quotes, setQuotes] = useState<Quote[]>([]);
-  const [readTime, setReadTime] = useState(0);
+  const connection=venue==='FX'?'FX':kite?.data?.connection;
+  const [snapshot,setSnapshot]=useState<{connection:string;quotes:Quote[];server_ms:number}>();
+  const current=connection&&snapshot?.connection===connection?snapshot:undefined;
+  const quotes=current?.quotes??[];
+  const readTime=current?.server_ms??0;
+  const brokerReady=provider.configured && !!connection;
+  const access=venue==='FX'?undefined:kite?.data?.venues[venue];
+  const feedReady=brokerReady && access!=='denied' && access!=='disabled';
   const [revision, bump] = useState(0);
   const [minutes, duration] = useState('60');
   const [session, choose] = useState('');
@@ -132,15 +154,17 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
   function open(name:string){
     if(!symbols.includes(name)){
       const next=[name,...symbols].slice(0,12);
-      setSymbols(next);setDraft(next.join(', '));setReadTime(0);setQuotes([]);
+      setSymbols(next);setDraft(next.join(', '));setSnapshot(undefined);
       remember(watchKey(venue),JSON.stringify(next));
     }
     select(name);navigate('Replay');
   }
-  return <div className={'mx-work '+(compact?'mx-compact':'')}>
+  const context={venue,symbol,navigate};
+  const kiteState=venue!=='FX'&&kite?.data?kiteLabel(kite.data,venue):'Connection settings';
+  const desk=<div className={'mx-work '+(compact?'mx-compact':'')}>
     {unsaved&&<p role="status">Browser storage is unavailable. Changes to desk settings may be lost when you leave.</p>}
     <nav aria-label="Market desk navigation">
-      {layout.map(name=><button key={name} draggable aria-pressed={tab===name}
+      {layout.filter(name=>!india||name!=='Settings').map(name=><button key={name} draggable aria-pressed={tab===name}
         onDragStart={e=>e.dataTransfer.setData('text/plain',name)}
         onDragOver={e=>e.preventDefault()} onDrop={e=>{
           e.preventDefault();const from=e.dataTransfer.getData('text/plain');
@@ -150,14 +174,27 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
         }} onClick={()=>navigate(name)}>{name}</button>)}
       <button aria-pressed={compact} onClick={()=>{remember(compactKey,compact?'0':'1');toggle(!compact);}}>Compact</button>
     </nav>
-    {!['Public archives','Market history','Calendar'].includes(tab)&&<div className="mx-strip">{symbols.map(s=><button key={s} aria-pressed={s===symbol} onClick={()=>select(s)}>{s}</button>)}</div>}
+    {!['Public archives','Market history','Calendar','Settings'].includes(tab)&&<div className="mx-strip">{symbols.map(s=><button key={s} aria-pressed={s===symbol} onClick={()=>select(s)}>{s}</button>)}</div>}
     {(tab==='Market history'||tab==='Calendar')&&<MarketHistory calendar={tab==='Calendar'}/>}
     {tab==='Public archives'&&<PublicArchives venue={venue}/>}
     {prefs?.error&&<p role="alert">{prefs.error}</p>}
+    {india&&(tab==='Overview'||tab==='Screener')&&<DailyOverview venue={venue}/>}
+    {india&&tab==='Overview'&&<IndiaOverview {...context} symbols={symbols} recordings={captures?.data?.length}/>}
+    {india&&['Screener','Trade Planner','AI Review Center','Learning Journal'].includes(tab)&&<DailyRecords venue={venue} symbol={symbol}/>}
+    {india&&tab==='Settings'&&<ResearchStatus venue={venue}/>}
+    {!offlinePreview&&venue!=='FX'&&tab==='Settings'&&<ProviderSettings key={venue} venue={venue}/>}
+    {!offlinePreview&&venue!=='FX'&&tab==='Feed'&&
+      <QuoteMonitor key={venue+symbol+connection+access} venue={venue} symbol={symbol}/>}
+    {india&&tab==='Trade Planner'&&<IndiaPlan key={symbol} {...context}/>}
+    {india&&tab==='AI Review Center'&&<IndiaReview key={symbol} {...context}/>}
+    {india&&tab==='Learning Journal'&&<IndiaJournal key={symbol} {...context}/>}
+    {india&&(tab==='Data and practice'||tab==='Portfolio')&&<YahooDaily key={'daily:'+symbol} venue={venue} symbol={symbol} lab={tab==='Portfolio'} navigate={navigate}/>}
     {tab==='Data and practice'&&<DataDesk key={symbol} scope={scope} preview={offlinePreview} onCapture={id=>{choose(id);refresh();navigate('Feed');}}/>}
-    {tab==='Feed'&&<section>
+    {(tab==='Feed'||tab==='Overview')&&<section>
       <div className="md-title"><h3>{venue !== 'FX' ? venue+' cash equities · IST' : 'Forex practice · UTC'}</h3>
-        <span>{provider.provider} · {provider.configured ? 'Credentials configured' : 'Local files only'}</span>
+        {india?<span>Watchlist and recordings</span>:venue!=='FX'&&!offlinePreview?<button onClick={()=>navigate('Settings')}>
+          Kite · {kiteState}
+        </button>:<span>{provider.provider} · {provider.configured ? 'Credentials configured' : 'Local files only'}</span>}
       </div>
       <p>{offlinePreview ? 'Saved sessions and CSV imports only. Live feeds are disabled.' : venue !== 'FX'
         ? 'Kite full stream · switches to sampled quotes during reconnects. The recording follows the saved watchlist.'
@@ -172,19 +209,20 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
               || (venue === 'FX' && !['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCHF','USDCAD','NZDUSD'].includes(s))))
             throw Error('Check the symbol list.');
           remember(watchKey(venue), JSON.stringify(next));
-          setSymbols(next); setDraft(next.join(', ')); select(next[0]); setQuotes([]); setReadTime(0);
+          setSymbols(next); setDraft(next.join(', ')); select(next[0]); setSnapshot(undefined);
         })}>Save list</button>
-        <button disabled={!provider.configured} onClick={() => run(async () => {
-          setQuotes([]); setReadTime(0);
+        <button disabled={!feedReady} onClick={() => run(async () => {
+          if(!connection)return;
+          setSnapshot(undefined);
           const data = await api.post<{ server_ms: number; quotes: Quote[] }>(root + '/quotes', { venue, symbols });
-          setQuotes(data.quotes); setReadTime(data.server_ms);
+          setSnapshot({...data,connection});
         })}>Get snapshot</button>
       </fieldset>
       {readTime > 0 && <p>Snapshot at {stamp(venue, readTime, true)} · quality at receipt</p>}
       <Quotes venue={venue} symbols={symbols} quotes={quotes} clock={readTime} current={symbol} select={select} />
       <fieldset disabled={busy} className="md-inline">
         <label>Minutes<input type="number" min="1" max="480" value={minutes} onChange={(e) => duration(e.target.value)} /></label>
-        <button className="md-primary" disabled={!provider.configured} onClick={() => run(async () => {
+        <button className="md-primary" disabled={!feedReady} onClick={() => run(async () => {
           const { id } = await api.post<{id:string}>(root + '/captures', { venue, symbols, minutes: Number(minutes) });
           choose(id); refresh();
         })}>Record saved watchlist</button>
@@ -201,20 +239,39 @@ function Desk({ venue, provider }: { venue: Venue; provider: Provider }) {
     </section>}
     {tab==='Replay'&&<History key={'day:' + symbol} scope={scope} recording={selected} />}
     {tab==='Screener'&&<Screener scope={scope} symbols={symbols} open={open}/>}
-    {tab==='Portfolio'&&<Portfolio preview={offlinePreview} scope={scope} symbols={symbols} capture={item}/>}
+    {(tab==='Portfolio'||tab==='Strategy Builder')&&<Portfolio builder={tab==='Strategy Builder'} onTest={()=>navigate('Portfolio')} preview={offlinePreview} scope={scope} symbols={symbols} capture={item}/>}
     {tab==='Research'&&<Research key={symbol} scope={scope}/>}
     {tab==='Broker'&&<>
-      {venue!=='FX'&&<RiskDesk key={symbol} scope={scope}/>}
+      {venue!=='FX'&&<RiskDesk key={symbol+':'+(connection??'off')}
+        scope={{...scope,provider:{...provider,configured:brokerReady}}}/>}
       {venue==='FX'&&<Tickets key={'ticket:' + symbol} scope={scope} />}
     </>}
-    {tab==='Settings'&&prefs?.data&&<Settings scope={scope} prefs={prefs.data}/>}
+    {tab==='Settings'&&!offlinePreview&&venue!=='FX'&&<>
+      {kite?.error?<p role="alert">{kite.error} <button onClick={refreshKite}>Retry</button></p>
+        :<KiteSettings info={kite?.data} refresh={refreshKite}/>}
+      {prefs?.data&&<Settings scope={scope} prefs={prefs.data}/>}
+    </>}
   </div>;
+  return india?<IndiaShell {...india} venue={venue} kite={kiteState} tab={tab} navigate={navigate}>
+    <div className="market-desk">{desk}</div>
+  </IndiaShell>:desk;
 }
 
-export default function MarketDesk({market}: {market: Market}) {
+export default function MarketDesk({market,switchMarket}: {market: Market;switchMarket?:(market:Market)=>void}) {
   const [exchange,select]=useWorkspacePreference<'NSE'|'BSE'>(offlinePreview?'preview-exchange':'india-exchange','NSE',['NSE','BSE']);
   const venue:Venue=market==='forex'?'FX':exchange;
-  const capabilities = useData<Record<Venue, Provider>>(root + '/capabilities', 0);
+  const [revision,bump]=useState(0);
+  const refreshProviders=useCallback(()=>bump(n=>n+1),[]);
+  const capabilities = useData<Record<Venue, Provider>>(root + '/capabilities', revision);
+  if(switchMarket) {
+    const india={switchMarket,exchange:select};
+    if(!capabilities?.data)return <div className="india-loading">
+      <MarketSwitch market={market} select={switchMarket}/>
+      <p role="status">{capabilities?.error||'Reading local configuration…'}</p>
+      {capabilities?.error&&<button onClick={refreshProviders}>Retry connection</button>}
+    </div>;
+    return <Desk key={venue} india={india} venue={venue} provider={capabilities.data[venue]} refreshProviders={refreshProviders}/>;
+  }
   return <div className="market-desk">
     <div className="md-title">
       <h2>{market==='india'?'Indian equities':offlinePreview?'Forex archives':'Forex practice'}</h2>
@@ -228,7 +285,7 @@ export default function MarketDesk({market}: {market: Market}) {
       : venue==='BSE' ? 'SENSEX is available for index replay. Import a separate BSE cash stock CSV in Replay.'
       : venue==='FX' ? 'HistData bid candles and archived bid/ask quotes · 14–16 November 2017 UTC. Additional Dukascopy hours appear when available.'
       : 'NIFTY 50, Bank Nifty and community NSE stock history. 10 stocks · 1–5 February 2021 · IST. Minute labels assumed to mark the end of each bar. Select a saved session or choose 4 February for a portfolio holdout.'}</p>}
-    {capabilities?.data ? <Desk key={venue} venue={venue} provider={capabilities.data[venue]} /> :
+    {capabilities?.data ? <Desk key={venue} venue={venue} provider={capabilities.data[venue]} refreshProviders={refreshProviders} /> :
       <p>{capabilities?.error || 'Reading local configuration…'}</p>}
   </div>;
 }

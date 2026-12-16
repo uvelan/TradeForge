@@ -113,7 +113,7 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
       <button onClick={()=>saveAnchor(0)}>Reset anchor</button>
       <button onClick={()=>saveSetting(profile,JSON.stringify(config))}>Save layout</button>
     </div>
-    <div className="md-readout"><strong>{day.symbol} · {stamp(day.venue,focus[0])}</strong>
+    <div className="md-readout"><strong>{day.symbol} · {day.provider} · through {stamp(day.venue,prefix.at(-1)![0],true)}</strong><span>{stamp(day.venue,focus[0])}</span>
       {['O','H','L','C'].map((k,n)=><span key={k}>{k} {fixed(focus[n+1])}</span>)}
       {!complete(focus,frame)&&<strong>Partial · display only</strong>}<span>Vol {focus[5].toLocaleString('en-IN')}</span><span>RSI 14 · {read.RSI?.toFixed(1)??'—'}</span>
       <span>ATR 14 · {fixed(read.ATR)}</span><span>EMA 20 · {fixed(read.EMA)}</span><span>VWAP · {fixed(read.VWAP)}</span><span>MACD 12/26 · {fixed(read.MACD)}</span><span>20-bar regime · {regime}</span>

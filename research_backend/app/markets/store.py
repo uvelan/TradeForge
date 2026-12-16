@@ -3,6 +3,18 @@
 from .. import db
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS daily_research(
+ id TEXT PRIMARY KEY,venue TEXT NOT NULL,symbol TEXT NOT NULL,kind TEXT NOT NULL,
+ name TEXT NOT NULL,revision INTEGER NOT NULL,created TEXT NOT NULL,
+ payload TEXT NOT NULL CHECK(json_valid(payload)),journal TEXT REFERENCES journal_entries(id),
+ UNIQUE(venue,symbol,kind,name,revision)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS daily_journal ON daily_research(journal) WHERE journal IS NOT NULL;
+CREATE INDEX IF NOT EXISTS daily_scope ON daily_research(venue,symbol,kind,created);
+CREATE TABLE IF NOT EXISTS cash_journal_link(
+ journal TEXT PRIMARY KEY REFERENCES journal_entries(id),venue TEXT NOT NULL,symbol TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS cash_journal_scope ON cash_journal_link(venue,symbol);
 CREATE TABLE IF NOT EXISTS cash_rule(
  id TEXT PRIMARY KEY,venue TEXT NOT NULL,name TEXT NOT NULL,revision INTEGER NOT NULL,
  payload TEXT NOT NULL,created INTEGER NOT NULL,UNIQUE(venue,name,revision)
@@ -147,7 +159,7 @@ def install(conn):
     with conn:
         conn.execute("BEGIN IMMEDIATE")
         disputes.migrate(conn)
-    for table in ("study_attempt","paper_journal","drift_ack","paper_batch","cash_conflict","cash_resolution","paper_evaluation","paper_audit","cash_rule","desk_report", "desk_fact", "desk_transport", "desk_book", "market_quote", "market_hours", "market_study", "market_ticket", "market_ticket_event"):
+    for table in ("daily_research","cash_journal_link","study_attempt","paper_journal","drift_ack","paper_batch","cash_conflict","cash_resolution","paper_evaluation","paper_audit","cash_rule","desk_report", "desk_fact", "desk_transport", "desk_book", "market_quote", "market_hours", "market_study", "market_ticket", "market_ticket_event"):
         for operation in ("UPDATE", "DELETE"):
             conn.execute(f"""CREATE TRIGGER IF NOT EXISTS protect_{table}_{operation.lower()}
                 BEFORE {operation} ON {table} BEGIN

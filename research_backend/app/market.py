@@ -64,8 +64,10 @@ def mt5_connection():
     except ImportError:
         return {'connected':False,'reason':'MetaTrader5 Python package not installed (Windows only)'}
     with _LOCK:
-        if not mt5.initialize():
+        if not mt5.initialize(timeout=8000):
             return {'connected':False,'reason':f'MT5 terminal not connected: {mt5.last_error()}'}
+        if not getattr(mt5.terminal_info(), "connected", False):
+            return {'connected':False,'reason':'MT5 disconnected from the broker'}
         account=mt5.account_info()
         if account is None:
             return {'connected':False,'reason':'MT5 connected but account unavailable'}
@@ -136,7 +138,13 @@ def mt5_rates(symbol:str,timeframe:str,limit:int=300,*,include_latest:bool=False
     if not symbol.strip() or len(symbol) > 64 or (timeframe not in FRAME_MIN and timeframe != "W1"):
         raise ValueError('Unsupported symbol/timeframe')
     with _LOCK:
-        if not mt5.initialize(): raise RuntimeError(f'MT5 initialization failed: {mt5.last_error()}')
+        live = include_latest and window is None and last_open is None
+        initialized = mt5.initialize(timeout=8000) if live else mt5.initialize()
+        if not initialized:
+            raise RuntimeError(f'MT5 initialization failed: {mt5.last_error()}')
+        # A disconnected desktop terminal may still serve its local bar cache.
+        if live and not getattr(mt5.terminal_info(), "connected", False):
+            raise RuntimeError("MT5 disconnected from the broker")
         if not mt5.symbol_select(symbol, True): raise RuntimeError('Symbol unavailable in MT5 terminal')
         interval = getattr(mt5, 'TIMEFRAME_' + timeframe)
         if last_open is not None:
