@@ -35,7 +35,7 @@ def fixture_catalog():
 sources.selection_catalog = fixture_catalog
 # Browser fixtures must never poll real accounts or public fallback feeds.
 from fastapi import HTTPException
-from research_backend.app.markets import quote_routing, daily_adapters, minute_routing
+from research_backend.app.markets import quote_routing, daily_adapters, minute_routing, yahoo_reference
 
 
 async def offline_quote(*args):
@@ -47,6 +47,7 @@ def offline_archive(*args):
 
 
 quote_routing.read_quote = offline_quote
+yahoo_reference.download = offline_archive
 daily_adapters.dukascopy = offline_archive
 minute_routing.archive_rows = offline_archive
 routes.selection_catalog = fixture_catalog

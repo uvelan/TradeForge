@@ -9,7 +9,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import Field, model_validator
 
 from .. import market
-from . import kite, providers, sources
+from . import kite, providers, sources, yahoo_reference
 from .contracts import Instrument, Selection, check, timestamp
 
 router = APIRouter()
@@ -20,6 +20,7 @@ INDIA = ("Kite", "Upstox")
 class Monitor(Instrument):
     priority: list[str] = Field(min_length=2, max_length=2)
     threshold: float = Field(default=1, gt=0, le=10000, allow_inf_nan=False)
+    yahoo_fallback: bool = True
     broker_symbol: str | None = Field(default=None, max_length=64)
 
     @model_validator(mode="after")
@@ -131,7 +132,15 @@ async def monitor(req: Monitor, request: Request):
         if abs(first["observed"] - other["observed"]) <= 5000:
             delta = abs(first["midpoint"] - other["midpoint"])
             gap = delta / 10 if req.venue == "FX" else delta / first["midpoint"] * 10000
-    return dict(venue=req.venue, symbol=req.symbol, server_ms=now, providers=results,
+    # Only the broker list may supply a selected book or a midpoint alert.
+    reference = None
+    if connection and req.yahoo_fallback and not fresh:
+        state = request.app.state
+        if not hasattr(state,"india_yahoo"):
+            state.india_yahoo = yahoo_reference.Cache()
+        reference = await state.india_yahoo.reference(req)
+        now = providers.now()
+    return dict(venue=req.venue, symbol=req.symbol, server_ms=now, providers=results, reference=reference,
                 selected=fresh[0]["provider"] if fresh else None, gap=gap,
                 unit="pips" if req.venue == "FX" else "bps",
                 alert=gap is not None and gap > req.threshold)

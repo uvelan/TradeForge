@@ -1,10 +1,10 @@
 import {readDeskSetting,saveDeskSetting,type Venue} from './model';
 
-export type Policy={live:string[];daily:string[];extended:string[];threshold:number};
+export type Policy={yahooFallback:boolean;live:string[];daily:string[];extended:string[];threshold:number};
 export function defaults(venue:Venue):Policy{
   return venue==='FX'
-    ?{live:['MT5','Swissquote'],daily:['MT5','Dukascopy','Yahoo'],extended:['Dukascopy','Yahoo'],threshold:1}
-    :{live:['Kite','Upstox'],daily:['Kite','Yahoo'],extended:[],threshold:5};
+    ?{yahooFallback:false,live:['MT5','Swissquote'],daily:['MT5','Dukascopy','Yahoo'],extended:['Dukascopy','Yahoo'],threshold:1}
+    :{yahooFallback:true,live:['Kite','Upstox'],daily:['Kite','Yahoo'],extended:[],threshold:5};
 }
 
 export function checkedPolicy(venue:Venue,input:unknown):Policy{
@@ -16,7 +16,8 @@ export function checkedPolicy(venue:Venue,input:unknown):Policy{
     if(!Array.isArray(order)||order.length!==fallback[key].length||
        !fallback[key].every(name=>order.includes(name)))return fallback;
   }
-  return Number.isFinite(p.threshold)&&p.threshold>0&&p.threshold<=10000?p:fallback;
+  if(!Number.isFinite(p.threshold)||p.threshold<=0||p.threshold>10000)return fallback;
+  return {...p,yahooFallback:venue!=='FX'&&(typeof p.yahooFallback==='boolean'?p.yahooFallback:true)};
 }
 
 const key=(venue:Venue)=>'tf.provider.order.v1.'+venue;

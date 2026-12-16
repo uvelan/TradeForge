@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react';
 import {api} from '../api';
 import {root,scale,stamp,price,type Venue,type Quote} from './model';
 import {appendSample,defaults,policy,savePolicy,type Sample} from './providerPolicy';
+import {YahooReference,type Reference} from './YahooReference';
 import './providers.css';
 
 export function ProviderSettings({venue}:{venue:Venue}){
@@ -28,6 +29,13 @@ export function ProviderSettings({venue}:{venue:Venue}){
         </div>)}
       </div>)}
     </div>
+    {venue!=='FX'&&<label className="tf-yahoo-toggle">
+      <input type="checkbox" checked={current.yahooFallback} onChange={e=>{
+        set({...current,yahooFallback:e.target.checked});note('');
+      }}/> Use Yahoo Finance when neither broker has a fresh quote
+    </label>}
+    {venue!=='FX'&&<p>Third source · Last price only. {venue==='BSE'?'BSE prices are delayed by 15 minutes.':'NSE freshness uses the reported price time.'}
+      {' '}During trading, Yahoo refreshes about every 20 seconds. Broker checks continue automatically.</p>}
     <div className="tf-feed-line">
       <label>Midpoint alert above <input type="number" required min=".01" step=".01" max="10000"
         value={limit} onChange={e=>{edit(e.target.value);note('');}}/> {venue==='FX'?'pips':'basis points'}</label>
@@ -41,7 +49,7 @@ export function ProviderSettings({venue}:{venue:Venue}){
   </form>;
 }
 
-type Result={server_ms:number;providers:(Quote & {provider:string;midpoint?:number})[];
+type Result={reference?:Reference|null;server_ms:number;providers:(Quote & {provider:string;midpoint?:number})[];
   selected:string|null;gap:number|null;unit:string;alert:boolean};
 
 function Midpoints({samples,factor}:{samples:Sample[];factor:number}){
@@ -81,13 +89,14 @@ export function QuoteMonitor({venue,symbol,brokerSymbol,compact=false}:{
       if(!document.hidden){
         try{
           const data=await api.post<Result>(root+'/monitor',{venue,symbol,broker_symbol:brokerSymbol,
-            priority:settings.live,threshold:settings.threshold},{signal:AbortSignal.timeout(12000)});
+            priority:settings.live,threshold:settings.threshold,yahoo_fallback:settings.yahooFallback},
+            {signal:AbortSignal.timeout(venue==='FX'?12000:17000)});
           if(stopped)return;
           const next=data.providers.find(row=>row.provider===data.selected);
           tick(Date.now());update(data);fail(false);
           plot(series=>appendSample(series,next&&next.midpoint!=null?
             {provider:next.provider,observed:next.observed,midpoint:next.midpoint}:undefined));
-          if(!next)delay=15000;
+          if(!next&&!data.reference)delay=15000;
         }catch{
           if(stopped)return;
           update(undefined);plot([]);fail(true);delay=15000;
@@ -99,14 +108,19 @@ export function QuoteMonitor({venue,symbol,brokerSymbol,compact=false}:{
     return ()=>{stopped=true;window.clearTimeout(timer);window.clearInterval(interval);};
   },[venue,symbol,brokerSymbol,settings,retry]);
   const row=result?.providers.find(q=>q.provider===result.selected);
+  const reference=venue!=='FX'&&settings.yahooFallback&&!row?result?.reference:null;
+  const yahoo=reference&&reference.status!=='UNAVAILABLE'&&reference.reference_only&&
+    reference.venue===venue&&reference.symbol===symbol?reference:null;
   const age=row?Math.max(0,clock-row.observed):Infinity;
   const fresh=row&&age<=10000;
   const comparable=result?.gap!=null&&result.providers.every(q=>clock-q.observed<=10000);
   const factor=scale(venue,symbol);
   const fallback=fresh&&row.provider!==settings.live[0];
   return <div className="tf-providers" data-compact={compact} aria-label={symbol+' quote monitor'}>
-    <div className="tf-feed-line">
+    {yahoo&&<YahooReference quote={yahoo} clock={clock}/>}
+    {!yahoo&&<div className="tf-feed-line">
       <strong>{symbol} · {fresh?row.provider+(fallback?' · Fallback':''):error?'Connection lost':result?'No fresh quote':'Checking feeds…'}</strong>
+      {reference?.status==='UNAVAILABLE'&&<span data-warning="true">Yahoo Finance · {reference.error}</span>}
       {fresh&&<>
         <span>Bid {price(row.bid,factor)}</span><span>Ask {price(row.ask,factor)}</span>
         <span>Mid {((row.midpoint??0)/factor).toFixed(Math.log10(factor)+1)}</span>
@@ -115,12 +129,12 @@ export function QuoteMonitor({venue,symbol,brokerSymbol,compact=false}:{
       {fresh&&comparable&&result?.gap!=null&&<span data-warning={result.alert}>{result.alert?'Price discrepancy · ':''}{result.gap.toFixed(2)} {result.unit}</span>}
       {compact&&<button type="button" aria-expanded={expanded} onClick={()=>open(v=>!v)}>Feed health</button>}
       {!fresh&&(result||error)&&<button type="button" onClick={()=>refresh(n=>n+1)}>Retry now</button>}
-    </div>
+    </div>}
     {(!compact||expanded||fallback||!fresh)&&<div className="tf-feed-line tf-health">
       {result?.providers.map(q=><span key={q.provider}>{q.provider} · {q.quality==='Fresh'&&clock-q.observed>10000?'Stale':q.quality}
         {q.observed?' · '+stamp(venue,q.observed,true):''}</span>)}
-      {result&&!comparable&&<span>Comparison needs two fresh quotes within 5s.</span>}
-      {!fresh&&(result||error)&&<span>Retrying automatically</span>}
+      {result&&!yahoo&&!comparable&&<span>Comparison needs two fresh quotes within 5s.</span>}
+      {yahoo?<span>Checking brokers automatically</span>:!fresh&&(result||error)&&<span>Retrying automatically</span>}
     </div>}
     {fresh&&samples.length>0&&(!compact||expanded||row.provider==='Swissquote')&&<Midpoints samples={samples} factor={factor}/>}
   </div>;
