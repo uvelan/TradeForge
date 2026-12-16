@@ -34,6 +34,7 @@ describe('Indian reference safeguards',()=>{
       session_end:120000,live_until:31000,delay_minutes:0,gap_minutes:0,points:[],error:null,reference_only:true};
     expect(referenceStatus(quote,1000)).toBe('LIVE');
     expect(referenceStatus({...quote,venue:'BSE'},1000)).toBe('DELAYED');
+    expect(referenceStatus({...quote,observed:9000},1000)).toBe('STALE');
     expect(referenceStatus(quote,31000)).toBe('DELAYED');
     expect(referenceStatus({...quote,error:'Rate limited'},4000)).toBe('STALE');
     expect(referenceStatus(quote,92000)).toBe('STALE');

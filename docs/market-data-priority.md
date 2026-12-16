@@ -23,7 +23,7 @@ The midpoint plot holds at most 120 samples and resets when the feed changes or 
 
 Open **India → Market Terminal**, choose NSE or BSE, then select a watchlist symbol. If neither broker has a fresh, valid two-sided quote, the monitor requests that exact equity from Yahoo Finance. The fallback is enabled by default. Turn it off separately for either exchange in **Settings → Market data priority**. The broker order and midpoint alert threshold remain independent of this option.
 
-The reference panel shows the exchange ticker, last reported price, its IST timestamp and age, and completed minute closes. It leaves gaps in the chart and counts missing minutes between bars. The last reported price can arrive later than the final minute bar. [Yahoo’s exchange guide](https://help.yahoo.com/kb/finance/article-exchanges-data-delays-sln2310.html) lists NSE as real-time and BSE as delayed by 15 minutes. Actual delivery can be slower.
+The reference panel shows the exchange ticker, last reported price, its IST timestamp and age, and completed minute closes. It leaves gaps in the chart, excludes off-session bars and counts only missing trading minutes between bars. Scheduled breaks are excluded from the count. The last reported price can arrive later than the final minute bar. [Yahoo’s exchange guide](https://help.yahoo.com/kb/finance/article-exchanges-data-delays-sln2310.html) lists NSE as real-time and BSE as delayed by 15 minutes. Actual delivery can be slower.
 
 | Badge | Meaning during the regular cash session |
 |---|---|
@@ -32,7 +32,7 @@ The reference panel shows the exchange ticker, last reported price, its IST time
 | STALE | Older price, a previous session or a failed refresh during trading |
 | MARKET CLOSED | Outside the configured session, including scheduled breaks and known holidays |
 
-The monitor uses the local exchange calendar, including overrides. Where holiday data is unavailable it assumes a weekday session from 09:15 to 15:30 IST. Last prices outside the session remain historical references. Each server shares a 20-second quote cache across tabs and pauses Yahoo quote downloads for two minutes on rate limits. Broker checks continue and automatically reclaim the display when a fresh book returns.
+The monitor uses the local exchange calendar, including overrides. Where holiday data is unavailable it assumes a weekday session from 09:15 to 15:30 IST. Last prices outside the session remain historical references. Each server shares a 20-second quote cache across tabs and pauses Yahoo quote downloads for two minutes on provider rate limits. Local download contention does not start that cooldown. On a timeout the panel can retain the last verified price with its original timestamp and a warning. Saving the fallback preference updates open tabs for the same exchange. Broker checks continue and automatically reclaim the display when a fresh book returns.
 
 The monitor API keeps Yahoo data in a separate `reference` field. A Yahoo price never supplies a broker selection, bid, ask, midpoint, depth, discrepancy alert, recording or paper fill. The watchlist snapshot and recording controls still require a broker. Daily and minute history use the separate policies below.
 

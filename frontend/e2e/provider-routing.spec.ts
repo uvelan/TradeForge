@@ -76,3 +76,39 @@ test('Yahoo reference prices stay separate and disappear when either broker reco
   await expect(panel).toContainText('No fresh quote');
   await expect(panel).not.toContainText('Yahoo Finance');
 });
+
+
+test('a second tab can disable Yahoo while an older fallback request is in flight', async({page,context})=>{
+  await context.addInitScript(()=>localStorage.setItem('tradeforge.workspace.market','india'));
+  const pending=Promise.withResolvers<void>();
+  const release=Promise.withResolvers<void>();
+  await page.route('**/markets/monitor',async route=>{
+    const {symbol,venue,yahoo_fallback}=route.request().postDataJSON();
+    if(yahoo_fallback){
+      pending.resolve();
+      await release.promise;
+    }
+    const now=Date.now();
+    const reference=yahoo_fallback?{provider:'Yahoo Finance',reference_only:true,venue,symbol,
+      ticker:symbol+'.NS',status:'STALE',last:12345,points:[],observed:now,received:now}:null;
+    await route.fulfill({json:{server_ms:now,selected:null,providers:[],gap:null,alert:false,reference}});
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Market Terminal',exact:true}).click();
+  await pending.promise;
+  const other=await context.newPage();
+  try{
+    await other.route('**/markets/monitor',route=>route.abort());
+    await other.goto('/');
+    await other.getByRole('button',{name:'Settings',exact:true}).click();
+    await other.getByLabel(/Use Yahoo Finance when neither broker/).uncheck();
+    await other.getByRole('button',{name:'Save priority'}).click();
+    await expect(other.getByText('Saved for NSE in this browser.')).toBeVisible();
+    await page.bringToFront();
+    await expect(page.locator('.tf-providers')).toContainText('No fresh quote',{timeout:9000});
+  } finally {
+    release.resolve();
+    await other.close();
+  }
+  await expect(page.locator('.tf-yahoo')).toHaveCount(0);
+});

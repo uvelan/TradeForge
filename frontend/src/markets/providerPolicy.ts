@@ -20,13 +20,13 @@ export function checkedPolicy(venue:Venue,input:unknown):Policy{
   return {...p,yahooFallback:venue!=='FX'&&(typeof p.yahooFallback==='boolean'?p.yahooFallback:true)};
 }
 
-const key=(venue:Venue)=>'tf.provider.order.v1.'+venue;
+export const policyKey=(venue:Venue)=>'tf.provider.order.v1.'+venue;
 export function policy(venue:Venue){
-  try{return checkedPolicy(venue,JSON.parse(readDeskSetting(key(venue))??'null'));}
+  try{return checkedPolicy(venue,JSON.parse(readDeskSetting(policyKey(venue))??'null'));}
   catch{return defaults(venue);}
 }
 export function savePolicy(venue:Venue,p:Policy){
-  return saveDeskSetting(key(venue),JSON.stringify(p));
+  return saveDeskSetting(policyKey(venue),JSON.stringify(p));
 }
 
 export type Sample={provider:string;observed:number;midpoint:number};

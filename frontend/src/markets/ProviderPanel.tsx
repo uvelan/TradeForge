@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import {api} from '../api';
 import {root,scale,stamp,price,type Venue,type Quote} from './model';
-import {appendSample,defaults,policy,savePolicy,type Sample} from './providerPolicy';
+import {appendSample,defaults,policy,policyKey,savePolicy,type Sample} from './providerPolicy';
 import {YahooReference,type Reference} from './YahooReference';
 import './providers.css';
 
@@ -74,7 +74,14 @@ function Midpoints({samples,factor}:{samples:Sample[];factor:number}){
 export function QuoteMonitor({venue,symbol,brokerSymbol,compact=false}:{
   venue:Venue;symbol:string;brokerSymbol?:string;compact?:boolean;
 }){
-  const [settings]=useState(()=>policy(venue));
+  const [settings,setSettings]=useState(()=>policy(venue));
+  useEffect(()=>{
+    function changed(event:StorageEvent){
+      if(event.key===null||event.key===policyKey(venue))setSettings(policy(venue));
+    }
+    window.addEventListener('storage',changed);
+    return ()=>window.removeEventListener('storage',changed);
+  },[venue]);
   const [result,update]=useState<Result>();
   const [samples,plot]=useState<Sample[]>([]);
   const [error,fail]=useState(false);
@@ -82,7 +89,10 @@ export function QuoteMonitor({venue,symbol,brokerSymbol,compact=false}:{
   const [retry,refresh]=useState(0);
   const [expanded,open]=useState(false);
   useEffect(()=>{
+    const controller=new AbortController();
     let stopped=false,timer:number;
+    update(undefined);
+    plot([]);
     const interval=window.setInterval(()=>tick(Date.now()),1000);
     async function poll(){
       let delay=5000;
@@ -90,7 +100,7 @@ export function QuoteMonitor({venue,symbol,brokerSymbol,compact=false}:{
         try{
           const data=await api.post<Result>(root+'/monitor',{venue,symbol,broker_symbol:brokerSymbol,
             priority:settings.live,threshold:settings.threshold,yahoo_fallback:settings.yahooFallback},
-            {signal:AbortSignal.timeout(venue==='FX'?12000:17000)});
+            {signal:AbortSignal.any([controller.signal,AbortSignal.timeout(venue==='FX'?12000:17000)])});
           if(stopped)return;
           const next=data.providers.find(row=>row.provider===data.selected);
           tick(Date.now());update(data);fail(false);
@@ -105,7 +115,7 @@ export function QuoteMonitor({venue,symbol,brokerSymbol,compact=false}:{
       timer=window.setTimeout(poll,delay);
     }
     void poll();
-    return ()=>{stopped=true;window.clearTimeout(timer);window.clearInterval(interval);};
+    return ()=>{stopped=true;controller.abort();window.clearTimeout(timer);window.clearInterval(interval);};
   },[venue,symbol,brokerSymbol,settings,retry]);
   const row=result?.providers.find(q=>q.provider===result.selected);
   const reference=venue!=='FX'&&settings.yahooFallback&&!row?result?.reference:null;

@@ -10,7 +10,7 @@ export type Reference=YahooQuote|{status:'UNAVAILABLE';provider:'Yahoo Finance';
 
 export function referenceStatus(quote:YahooQuote,clock:number){
   if(quote.status==='MARKET CLOSED'||quote.session_end!=null&&clock>=quote.session_end)return 'MARKET CLOSED';
-  if(quote.error||quote.status==='STALE'||clock>=quote.stale_at||clock-quote.received>60000)return 'STALE';
+  if(quote.observed>clock+5000||quote.error||quote.status==='STALE'||clock>=quote.stale_at||clock-quote.received>60000)return 'STALE';
   if(quote.venue==='BSE'||quote.status==='DELAYED'||clock>=quote.live_until)return 'DELAYED';
   return 'LIVE';
 }
@@ -40,7 +40,7 @@ function MinutePlot({quote}:{quote:YahooQuote}){
       <circle cx={x(end)} cy={y(values.at(-1)!)} r="2.4" fill="currentColor"/>
     </svg>
     <figcaption>{points.length} minute closes · {stamp(venue,first).slice(0,5)} – {stamp(venue,end).slice(0,5)} IST
-      {' '}· Low ₹{price(low,100)} · High ₹{price(high,100)}
+      {' '}· Close range ₹{price(low,100)} – ₹{price(high,100)}
       {gap_minutes>0&&<span data-warning="true"> · {gap_minutes} missing {gap_minutes===1?'minute':'minutes'} between bars</span>}
     </figcaption>
   </figure>;

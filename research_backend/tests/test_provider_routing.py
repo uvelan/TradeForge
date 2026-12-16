@@ -347,3 +347,74 @@ def test_yahoo_rejects_wrong_instrument_bad_prices_and_future_times():
                    dict(regularMarketTime=OPEN_MS//1000+10),dict(dataGranularity="5m")]:
         with pytest.raises(HTTPException):
             yahoo.decode(req,frame,meta|change,OPEN_MS)
+
+
+def test_yahoo_float32_prices_and_unfilled_minutes():
+    import pandas as pd
+    req=live.Monitor(**(IN|dict(symbol="BOSCHLTD")))
+    frame=pd.DataFrame({"Close":[58352.6484375,float("nan"),58314.6015625]},
+                       index=pd.date_range(end=pd.Timestamp(OPEN_MS-60000,unit="ms",tz="UTC"),periods=3,freq="min"))
+    meta=dict(symbol="BOSCHLTD.BO",exchangeName="BSE",currency="INR",instrumentType="EQUITY",
+              dataGranularity="1m",regularMarketTime=OPEN_MS//1000,regularMarketPrice=58100)
+    row=yahoo.decode(req,frame,meta,OPEN_MS)
+    assert row["points"]==[[OPEN_MS-180000,5835265],[OPEN_MS-60000,5831460]]
+    for bad in [58352.648,123.455,0,float("inf")]:
+        with pytest.raises(HTTPException):
+            yahoo.paise(bad)
+
+
+def test_yahoo_excludes_off_session_points_and_scheduled_breaks(desk):
+    from research_backend.app.markets import calendar
+    req=live.Monitor(**IN)
+    calendar.save(calendar.Override(venue="BSE",day="2026-12-16",breaks=[["11:20","11:25"]],
+                                    reference="Fixture break",closed=False))
+    row=reference_data(req)
+    row["points"]=[[OPEN_MS-i*60000,10000] for i in [150,11,10,8,5,3]]
+    view=yahoo.classify(req,row,OPEN_MS)
+    assert view["gap_minutes"]==1
+    assert view["points"]==[row["points"][i] for i in [1,4,5]]
+    assert yahoo.classify(req,reference_data(req,OPEN_MS-11*60000),OPEN_MS-8*60000)["status"]=="MARKET CLOSED"
+
+
+def test_yahoo_timeout_preserves_cache_without_extra_downloads(desk,monkeypatch):
+    import asyncio
+    from threading import Event
+    req=live.Monitor(**IN)
+    other=req.model_copy(update={"venue":"NSE"})
+    clock=[0]
+    calls=[]
+    release=Event()
+    def download(spec):
+        calls.append(spec.venue)
+        if len(calls)>2:
+            release.wait(5)
+        return reference_data(spec)
+    monkeypatch.setattr(yahoo,"download",download)
+    monkeypatch.setattr(yahoo,"monotonic",lambda:clock[0])
+    monkeypatch.setattr(providers,"now",lambda:OPEN_MS)
+    monkeypatch.setattr(yahoo,"REQUEST_TIMEOUT",.3)
+    cache=yahoo.Cache()
+    cache.read(req)
+    clock[0]=10
+    cache.read(other)
+    clock[0]=21
+    async def scenario():
+        try:
+            expired=await cache.reference(req)
+            assert expired["error"]=="Timed out" and expired["status"]=="STALE"
+            assert expired["observed"]==OPEN_MS
+            assert (await cache.reference(other))["status"]=="LIVE"
+            assert (await cache.reference(req))["error"]=="History busy"
+        finally:
+            release.set()
+    asyncio.run(scenario())
+    assert calls==["BSE","NSE","BSE"]
+
+
+def test_yahoo_local_busy_does_not_trigger_provider_cooldown(monkeypatch):
+    def busy():
+        raise HTTPException(429,"Local limit")
+    monkeypatch.setattr(daily_history,"yahoo_slot",busy)
+    cache=yahoo.Cache()
+    assert cache.read(live.Monitor(**IN))==(None,"History busy")
+    assert cache.blocked_until==0
