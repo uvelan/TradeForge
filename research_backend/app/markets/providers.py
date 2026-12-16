@@ -15,6 +15,7 @@ import httpx
 from fastapi import HTTPException
 
 from .. import db
+from . import kite_store
 from .contracts import IST, Instrument, check, digest, timestamp, units
 
 KITE = "https://api.kite.trade"
@@ -27,11 +28,37 @@ def now():
 
 
 _token = None
+_token_expiry = None
+_kite = None
+_kite_source = None
+_kite_fields = {"KITE_API_KEY": "api_key", "KITE_API_SECRET": "api_secret", "KITE_USER_ID": "user_id"}
+
+
+def kite_source():
+    if any(os.environ.get("TRADEFORGE_" + k, "").strip()
+           for k in (*_kite_fields, "KITE_ACCESS_TOKEN")):
+        return "environment"
+    return _kite_source
+
+
+def load_kite():
+    global _kite, _kite_source, _token, _token_expiry
+    _kite = _kite_source = _token = _token_expiry = None
+    if kite_source() == "environment":
+        return
+    try:
+        _kite = kite_store.load()
+        if _kite:
+            _kite_source = "windows"
+    except (OSError, ValueError):
+        _kite_source = "unreadable"
 
 
 def env(key):
     if key == "KITE_ACCESS_TOKEN" and _token is not None:
-        return _token
+        return "" if _token_expiry is not None and now() >= _token_expiry else _token
+    if key in _kite_fields and _kite is not None:
+        return getattr(_kite, _kite_fields[key])
     return os.environ.get("TRADEFORGE_" + key, "").strip()
 
 
@@ -98,9 +125,29 @@ async def client(venue, *, streaming=False):
         raise HTTPException(502, "Provider unavailable or invalid response") from None
 
 
+async def invalidate_if_expired(response):
+    # A missing quote entitlement must not invalidate an otherwise valid login.
+    global _token
+    error = bytearray()
+    async for chunk in response.aiter_bytes():
+        if len(error) + len(chunk) > 8192:
+            return
+        error.extend(chunk)
+    try:
+        body = json.loads(error)
+    except ValueError:
+        return
+    auth = "token " + env("KITE_API_KEY") + ":" + env("KITE_ACCESS_TOKEN")
+    if (isinstance(body, dict) and body.get("error_type") == "TokenException"
+            and response.request.headers.get("Authorization") == auth):
+        _token = ""
+
+
 async def read(connection, path, *, params=None, limit=4_000_000):
     async with asyncio.timeout(18):
         async with connection.stream("GET", path, params=params) as response:
+            if response.status_code in (401, 403) and connection.base_url.host == "api.kite.trade":
+                await invalidate_if_expired(response)
             response.raise_for_status()
             result = bytearray()
             async for chunk in response.aiter_bytes():

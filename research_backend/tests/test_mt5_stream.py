@@ -39,6 +39,7 @@ def test_mt5_hub_shares_cache_across_subscribers_handles_revisions_errors_and_cl
             return [dict(row) for row in bars]
 
         def read_quote(symbol):
+            assert not fail_next, "Unreachable broker should not block the outage notification"
             return {"bid": quote_bid.get(symbol, 1.25), "ask": 1.2501}
 
         hub = Mt5StreamHub(

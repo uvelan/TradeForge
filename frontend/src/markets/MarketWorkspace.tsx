@@ -30,16 +30,17 @@ export function MarketWorkspace({market,select,preview=false}:SwitchProps & {pre
     journal.current?.showModal();
   }
 
-  return <div className={preview?'market-preview':'market-workspace'}>
-    <header className="market-header">
+  const full=market==='india'&&!preview;
+  return <div className={full?'india-root':preview?'market-preview':'market-workspace'}>
+    {!full&&<header className="market-header">
       <div className="market-wordmark"><TrendingUp aria-hidden size={21}/>Trade<span>Forge</span></div>
       <MarketSwitch market={market} select={select}/>
       {!preview&&<span className="market-safety"><ShieldCheck size={16} aria-hidden/>Paper research only</span>}
-    </header>
-    <div className="market-body" role={preview?undefined:'main'}>
+    </header>}
+    <div className={full?undefined:'market-body'} role={preview||full?undefined:'main'}>
       <JournalNavigation.Provider value={preview?undefined:openJournal}>
         <Suspense fallback={<p role="status">Loading market desk…</p>}>
-          <MarketDesk market={market}/>
+          <MarketDesk market={market} switchMarket={full?select:undefined}/>
         </Suspense>
       </JournalNavigation.Provider>
     </div>

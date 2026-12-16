@@ -87,6 +87,7 @@ runpy.run_module("research_backend.app.recording_worker", run_name="__main__")
 
     adapter = ModuleType("MetaTrader5")
     adapter.initialize = lambda **kw: True
+    adapter.terminal_info = lambda: SimpleNamespace(connected=True)
     adapter.account_info = lambda: SimpleNamespace(server="MetaQuotes-Demo", currency="USD")
     monkeypatch.setitem(sys.modules, "MetaTrader5", adapter)
     monkeypatch.setattr(subprocess, "Popen", start)

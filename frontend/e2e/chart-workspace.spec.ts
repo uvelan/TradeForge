@@ -222,6 +222,8 @@ test('panel preferences, drawing geometry and linked charts',async({page},info)=
 test('invalid stored arrangement recovers',async({page})=>{
   await page.goto('/');
   await page.evaluate(()=>{
+    // The layout belongs to the full chart. The isolated test app has no MT5 broker.
+    localStorage.setItem('tradeforge.workspace.source','DEMO');
     for(const [k,v] of [['panel-tools-size','999999'],['panel-watchlist','broken'],['chart-views','0']])
       localStorage.setItem('tradeforge.workspace.'+k,v);
   });

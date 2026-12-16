@@ -74,6 +74,7 @@ from .saved_history import chart_range, tick_partitions, read_tick_partitions, t
 @asynccontextmanager
 async def lifespan(app:FastAPI):
     initialize()
+    market_routes.providers.load_kite()
     journal_materialize()
     app.state.smt_monitor = {}
     app.state.arrival_capture = CaptureManager()
@@ -587,7 +588,10 @@ def run_summary(row: dict) -> dict:
 
 @app.post('/api/backtest/runs',status_code=201)
 def save_backtest(request:BacktestRequest):
-    snapshot = calculate_backtest(request)
+    return persist_backtest(calculate_backtest(request))
+
+
+def persist_backtest(snapshot):
     encoded = json.dumps(snapshot,sort_keys=True,separators=(",",":"),allow_nan=False)
     run_id = sha256(encoded.encode()).hexdigest()
     result = snapshot["result"]

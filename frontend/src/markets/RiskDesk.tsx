@@ -11,7 +11,7 @@ type Account={
     status:string;filled:number;trigger:number}[];
   audit:{id:string;status:string;created:number;proof:string}[];
 };
-type Preferences={kite_login:string|null;locked:boolean;direct:boolean;calendar:Record<string,string>[]};
+type Preferences={locked:boolean;direct:boolean;calendar:Record<string,string>[]};
 function money(p:number){return (p/100).toLocaleString('en-IN',{style:'currency',currency:'INR'});}
 
 export function RiskDesk({scope}:{scope:Scope}) {
@@ -85,18 +85,11 @@ export function RiskDesk({scope}:{scope:Scope}) {
 }
 
 export function Settings({scope,prefs}:{scope:Scope;prefs:Preferences}) {
-  const [token,enter]=useState(''),[day,date]=useState(''),[closed,mark]=useState(true);
+  const [day,date]=useState(''),[closed,mark]=useState(true);
   const [start,begin]=useState('09:15'),[end,finish]=useState('15:30'),[reference,source]=useState('');
   const {busy,error,run}=useAction();
   const [msg,notify]=useState('');
-  return <section><h3>Provider and exchange settings</h3>
-    {prefs.kite_login?<div className="md-inline">
-      <a href={prefs.kite_login} target="_blank" rel="noreferrer">Sign in at Kite</a>
-      <label>One-time request token<input type="password" autoComplete="off" value={token} onChange={e=>enter(e.target.value)}/></label>
-      <button disabled={busy||!token} onClick={()=>run(async()=>{
-        enter('');await api.post(root+'/kite/session',{request_token:token});window.location.reload();
-      })}>Connect this server session</button>
-    </div>:<p>Set the Kite API key, secret and user pin on the server for session exchange. Alternatively supply an access token outside TradeForge.</p>}
+  return <section><h3>Exchange calendar</h3>
     <p>Exchange overrides take precedence over default opening hours on {scope.venue}. Existing sessions retain their original timestamps.</p>
     <fieldset disabled={busy} className="md-grid">
       <label>Date<input type="date" value={day} onChange={e=>date(e.target.value)}/></label>

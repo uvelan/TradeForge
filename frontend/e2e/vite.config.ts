@@ -13,7 +13,7 @@ export default defineConfig({
     if(id.endsWith("/src/components.tsx"))return code.replace("const chart=createChart(",
       "const chart=(window.workspaceProbe?.chart(createChart) ?? createChart)(");
   }}],
-  server:{fs:{allow:[resolve("."),realpathSync("node_modules/@fontsource-variable")]},proxy:Object.fromEntries(["/api","/research/api"].map(path=>[path,{
+  server:{headers:{"Referrer-Policy":"no-referrer","X-Frame-Options":"DENY"},fs:{allow:[resolve("."),realpathSync("node_modules/@fontsource-variable")]},proxy:Object.fromEntries(["/api","/research/api"].map(path=>[path,{
     target,
     configure(proxy){
       // Only the explicitly isolated development origin uses the standard local API origin.

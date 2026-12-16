@@ -154,8 +154,8 @@ export function Research({scope}:{scope:Scope}) {
 
 type Review={computed?:Record<string,number>;source:string;index:number;warning?:string;process?:{missing:string[]};similar?:{id:string;day:string;side:string;net:number;scale:number;distance:number}[];image_check?:{status:string;differences?:string[]};id:string;cutoff:number;model?:string;review?:string;observations:string[];plan:string};
 type Daily={review?:string;groups:Record<string,{studies:number;closed:number;net:number;fees:number;losses:number;drill:string}>};
-export function Assistant({day,index,pause}:{day:Day;index:number;pause:()=>void}) {
-  const [plan,write]=useState(''),[image,pick]=useState<File>(),[result,show]=useState<Review>();
+export function Assistant({day,index,pause,expanded=false,initialPlan=''}:{expanded?:boolean;initialPlan?:string;day:Day;index:number;pause:()=>void}) {
+  const [plan,write]=useState(initialPlan),[image,pick]=useState<File>(),[result,show]=useState<Review>();
   const [events,list]=useState<Fact[]>([]),[daily,totals]=useState<Daily>();
   const {busy,error,run}=useAction();
   const model=useData<{model?:string}>(root+'/preferences',0)?.data?.model;
@@ -172,7 +172,7 @@ export function Assistant({day,index,pause}:{day:Day;index:number;pause:()=>void
     }
     show(await api.post<Review>(root+'/review',{source:day.id,index,plan,image:payload,use_model,indicators:payload?{EMA:20,RSI:14,ATR:14,MACD:12}:{}}));
   });
-  return <details><summary>Decision review · news and AI</summary>
+  return <details open={expanded}><summary>Decision review · news and AI</summary>
     <p>Use only information visible at this candle. Supplied plans and images may contain future facts.
       Returns around a release do not establish causality. Daily totals reveal outcomes.</p>
     <label>Event display<select disabled={busy} value={clock} onChange={e=>{changeClock(e.target.value);list([]);setAt(-1);}}>

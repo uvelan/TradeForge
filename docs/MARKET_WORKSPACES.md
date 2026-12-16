@@ -10,7 +10,7 @@ Use **Forex** or **India** in the header. The full app starts in Forex on a clea
 | Load prices | Data Library or Market Terminal → Connected markets → Data and practice | Data and practice for listings, calendars and downloads, then Replay |
 | Build and test rules | Strategy Builder, Strategy Lab and Forex Lab | Portfolio → Cash strategy versions and walk-forward tests |
 | Practice and review | Paper trading, Recordings, Learning Journal, AI Review Center | Portfolio for paper accounts, audit and linked journal entries. Data and practice for coaching |
-| Provider access | Connected markets → Broker for optional OANDA practice | Broker for read-only Kite monitoring. Data and practice for Kite and Upstox checks |
+| Provider access | Connected markets → Broker for optional OANDA practice | [Settings for Kite login and NSE/BSE quotes](CONNECTED_MARKETS.md#connect-kite-from-india-settings). Broker for read-only monitoring. Data and practice for Upstox checks |
 
 The desk keeps separate watchlists, active symbols, tabs, chart layouts, last queued download IDs and recording lists for FX, NSE and BSE. A previously shared download ID stays in browser storage under `tf.archive.job`. Paste the original ID into **Job ID** to inspect an older job. Cancel or resume a job from its own venue. A batch spanning multiple venues can be inspected from the desk, but its controls require the original unscoped API. Import research evidence in separate JSON files for each venue. The exchange selector remembers the last Indian venue. Save drafts before changing workspaces. Unsaved editor forms are temporary. If browser storage is full or blocked, copy new job IDs before leaving the desk. Layouts, replay positions and selections may be lost.
 

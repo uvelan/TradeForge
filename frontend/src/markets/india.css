@@ -1,0 +1,56 @@
+.india-shell .topbar { gap: 8px; }
+.india-shell .exchange-choice { display:flex; gap:3px; padding:3px; border-radius:8px; border:1px solid var(--tf-border-default); background:var(--tf-bg-input); }
+.india-shell .exchange-choice button { border:0; padding:6px 17px; border-radius:5px; color:var(--tf-text-secondary); background:transparent; font:600 13px var(--tf-font-mono); cursor:pointer; }
+.india-shell .exchange-choice button[aria-pressed=true] { color:var(--tf-accent); background:var(--tf-accent-soft); }
+.india-shell .exchange-choice button:hover { color:var(--tf-text-primary); }
+.india-shell .in-heading { display:flex; gap:12px; align-items:center; margin:0 0 4px; }
+.india-shell .in-heading h2,.india-shell .in-heading span { margin:0; text-transform:uppercase; color:var(--tf-accent); font:600 11px var(--tf-font-mono); letter-spacing:.08em; }
+.india-shell .in-heading span { color:var(--tf-text-secondary); }
+.india-loading { padding:32px; }
+.india-shell .in-title { display:flex; gap:6px 16px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.india-shell .in-kite { cursor:pointer; background:var(--tf-bg-shell); border:1px solid var(--tf-border-default); border-radius:6px; color:var(--tf-text-secondary); padding:8px 13px; font:600 13px var(--tf-font-sans); }
+.india-shell .in-kite:hover { color:var(--tf-accent); border-color:var(--tf-accent); }
+.india-shell .in-title h1 { font:600 clamp(24px,2.4vw,32px)/1.2 'Space Grotesk Variable',var(--tf-font-sans); letter-spacing:-.04em; margin:0; }
+.india-shell .market-desk { font-family:var(--tf-font-sans); }
+.india-shell .market-desk .mx-work nav { flex-wrap:wrap; background:var(--tf-bg-input); padding:4px; }
+.india-shell .market-desk .mx-work nav button { padding:5px 10px; min-height:32px; }
+.india-shell .market-desk .mx-strip { flex-wrap:wrap; padding:0; }
+.india-shell .market-desk .mx-work section { background:var(--tf-bg-shell); border-color:var(--tf-border-default); }
+.india-shell .in-stats { display:grid; gap:12px; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.india-shell .in-stats button { text-align:left; border-color:var(--tf-border-default); background:var(--tf-bg-shell); padding:13px 16px; }
+.india-shell .in-stats span { color:var(--tf-text-secondary); display:flex; justify-content:space-between; gap:4px; font-size:13px; overflow-wrap:anywhere; }
+.india-shell .in-stats strong { display:block; font:600 23px var(--tf-font-mono); margin-top:5px; }
+.india-shell .in-columns { display:grid; gap:14px; grid-template-columns:minmax(0,1.8fr) minmax(270px,1fr); }
+.india-shell .in-columns h4 { font-size:23px; letter-spacing:-.03em; margin:22px 0 4px; }
+.india-shell .in-columns .in-history { background:linear-gradient(110deg,#122839,#0f1b29); }
+.india-shell .in-history p { max-width:64ch; }
+.india-shell .in-history .md-inline { margin:20px 0 0; }
+.india-shell .in-columns .in-path { display:grid; align-content:center; gap:4px; }
+.india-shell .in-path button { display:flex; gap:14px; text-align:left; align-items:center; border:0; border-bottom:1px solid var(--tf-border-default); background:transparent; border-radius:0; padding:9px 0; }
+.india-shell .in-path b { color:var(--tf-accent); font:500 12px var(--tf-font-mono); }
+.india-shell .in-path svg { margin-left:auto; color:var(--tf-text-secondary); }
+.india-shell .in-note { white-space:pre-wrap; }
+.india-shell .md-grid+label { margin-top:16px; }
+@media(max-width:1050px){
+  .india-shell .in-columns { grid-template-columns:minmax(0,1fr); }
+  .india-shell .in-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+}
+@media(max-width:600px){
+  .india-shell .topbar { padding:0 10px; flex-wrap:nowrap; }
+  .india-shell .topbar-start { gap:6px; }
+  .india-shell .exchange-choice button,.india-shell .market-switch button { padding:6px 9px; min-height:34px; }
+  .india-shell .page-content { padding:16px 12px 48px; }
+  .india-shell .in-stats button { padding:10px; }
+  .india-shell .market-desk .mx-work nav { flex-wrap:nowrap; }
+  .india-shell .market-desk .mx-work nav button { min-height:36px; padding:5px 7px; }
+  .india-shell .market-desk .mx-work { gap:10px; }
+}
+@media(max-width:390px){
+  .india-shell .market-switch svg { display:none; }
+  .india-shell .topbar-start { flex:0 0 auto; }
+  .india-shell .exchange-choice button,.india-shell .market-switch button { padding:6px; }
+}
+
+@media(max-width:768px){
+  .india-shell .sidebar:not(.side-open) { visibility:hidden; }
+}

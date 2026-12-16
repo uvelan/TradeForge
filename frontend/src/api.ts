@@ -11,7 +11,8 @@ async function request<T>(url:string,options?:RequestInit):Promise<T> {
   if(!response.ok){let message=`Request failed (${response.status})`;try{const body=await response.json();message=typeof body.detail==='string'?body.detail:JSON.stringify(body.detail||body)}catch{}throw new ApiError(response.status,message,response.headers?.get("X-Replay-Error")??undefined)}
   return response.json() as Promise<T>;
 }
-const post=<T>(url:string,payload:unknown)=>request<T>(url,{method:'POST',body:JSON.stringify(payload)});
+const post=<T>(url:string,payload:unknown,options?:Pick<RequestInit,'signal'>)=>
+  request<T>(url,{...options,method:'POST',body:JSON.stringify(payload)});
 export const api={
   statementFile:<T>(file:File)=>request<T>('/statements',{method:'POST',body:file}),
   get:<T>(path:string)=>request<T>(path),post,
@@ -25,7 +26,7 @@ export const api={
     request<import('./types').CandleResponse>('/market/candles?'+new URLSearchParams({
       symbol,timeframe,source,limit:String(limit),include_latest:String(includeLatest),
       ...(range?{start:String(range.start),end:String(range.end),...(range.range_domain?{range_domain:range.range_domain}:{})}:{}),
-    })),
+    }),source==='MT5'&&includeLatest?{signal:AbortSignal.timeout(12000)}:undefined),
   quote:(symbol:string,source:'MT5'|'DEMO')=>request<import('./types').MarketQuote>(`/market/quote?symbol=${encodeURIComponent(symbol)}&source=${source}`),
   marketDepth:(symbol:string)=>request<import('./types').MarketDepth>(`/market/mt5/depth?symbol=${encodeURIComponent(symbol)}`),
   trades:()=>request<import('./types').Trade[]>('/trades'),

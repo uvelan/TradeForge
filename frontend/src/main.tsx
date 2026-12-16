@@ -10,4 +10,7 @@ import {TimezoneProvider} from './timezone';
 import {CandleColorsProvider} from './candleColors';
 import './formControls.css';
 
+import {completeKiteLogin} from './markets/kiteCallback';
+
+await completeKiteLogin();
 createRoot(document.getElementById('root')!).render(<React.StrictMode><TimezoneProvider><CandleColorsProvider><SearchableDropdowns/>{new URLSearchParams(location.search).has('practice') ? <DecisionReview/> : <App/>}</CandleColorsProvider></TimezoneProvider></React.StrictMode>);

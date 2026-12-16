@@ -117,7 +117,7 @@ export function subscribeMt5Live(options: Mt5LiveOptions): () => void {
       }
     } catch {
       if (!closed && transport === 'polling' && generation === fallbackGeneration) {
-        options.onError?.('MT5 update unavailable · showing last received bars');
+        options.onError?.('MT5 update unavailable');
       }
     } finally {
       pollInFlight = false;

@@ -12,6 +12,9 @@ if not storage.is_relative_to(Path(gettempdir()).resolve()) or not storage.name.
 
 # Keep the offline browser app isolated from an installed local terminal.
 sys.modules["MetaTrader5"] = None
+# An intentionally offline broker triggers Yahoo fallback. Keep ordinary CI offline.
+if os.environ.get("TRADEFORGE_LIVE_YAHOO") != "1":
+    sys.modules["yfinance"] = None
 
 from tradeforge.api import app
 from research_backend.app import historical_strategy_inputs, historical_strategy_routes
@@ -30,6 +33,22 @@ def fixture_catalog():
 
 
 sources.selection_catalog = fixture_catalog
+# Browser fixtures must never poll real accounts or public fallback feeds.
+from fastapi import HTTPException
+from research_backend.app.markets import quote_routing, daily_adapters, minute_routing
+
+
+async def offline_quote(*args):
+    raise HTTPException(503, "Offline browser fixture")
+
+
+def offline_archive(*args):
+    raise HTTPException(503, "Offline browser fixture")
+
+
+quote_routing.read_quote = offline_quote
+daily_adapters.dukascopy = offline_archive
+minute_routing.archive_rows = offline_archive
 routes.selection_catalog = fixture_catalog
 
 historical_strategy_inputs.selection_catalog = fixture_catalog

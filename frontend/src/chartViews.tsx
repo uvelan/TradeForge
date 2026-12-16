@@ -83,6 +83,7 @@ export function ChartView({number, active=true, mainSymbol, source, options, ref
   const indicators=useChartIndicator(Boolean(last)&&source!=="BINANCE_SPOT",closed??[],source,frame,symbol,cutoff,feed,Boolean(frozen),undefined,"view-"+number);
   return <section className="secondary-chart" aria-label={`Chart view ${number}`} data-inspecting={inspecting||undefined}>
     <div className="pane-label view-controls">
+      <span>{source}{candles?.length?' · '+new Date(candles.at(-1)!.time*1000).toISOString().slice(0,16).replace('T',' '):''}</span>
       {(frozen||linkedSymbol)?<span>{symbol}</span>:<Select label={`View ${number} instrument`} value={symbol} options={options} onChange={value=>{
         onConfigurationChange?.();
         setSymbol(value);

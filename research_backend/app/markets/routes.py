@@ -1,4 +1,4 @@
-"""Loopback-only connected desk. No credential input or account discovery on startup."""
+"""Loopback-only connected desk. No broker network requests during credential setup."""
 
 import asyncio
 from typing import Annotated
@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query, Request, Response
 from fastapi.responses import PlainTextResponse, StreamingResponse
 
-from . import diagnostics, acquisition, capture, history, providers, studies, tickets, desk, safety, sources, imports, validation, learning, financials, automation
+from . import auto_breakout, minute_routing, quote_routing, daily_workspace, kite, diagnostics, acquisition, capture, history, providers, studies, tickets, desk, safety, sources, imports, validation, learning, financials, automation
 from .contracts import Selection, Session, Venue, check, valid_symbol
 
 Key = Annotated[str, Path(pattern="^[a-f0-9]{32}$")]
@@ -32,7 +32,12 @@ async def local(request: Request, response: Response):
 
 
 router = APIRouter(prefix="/api/markets", dependencies=[Depends(local)])
+router.include_router(quote_routing.router)
+router.include_router(minute_routing.router)
+router.include_router(auto_breakout.router)
 router.include_router(desk.router)
+router.include_router(daily_workspace.router)
+router.include_router(kite.router)
 router.include_router(safety.router)
 router.include_router(sources.router)
 router.include_router(imports.router)
@@ -52,8 +57,10 @@ def capabilities():
 
 @router.post("/quotes")
 async def quotes(selection: Selection):
+    identity = providers.identity(selection.venue)
     async with providers.client(selection.venue) as client:
         result = await providers.snapshot(client, selection)
+        check(identity == providers.identity(selection.venue), "Session changed. Request a new snapshot.", 409)
         return {"server_ms": providers.now(), "quotes": result}
 
 
