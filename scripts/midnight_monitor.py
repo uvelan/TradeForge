@@ -21,7 +21,7 @@ STUDIES = ("forward", "continuation", "regime")
 
 
 def study_root():
-    return Path(os.getenv("TRADEFORGE_MONITOR_STUDY", STORAGE_ROOT / "runtime/midnight-monitor-20261217"))
+    return Path(os.getenv("TRADEFORGE_MONITOR_STUDY", STORAGE_ROOT / "runtime/midnight-monitor-reviewed-20261217"))
 
 
 def inputs():
@@ -120,13 +120,34 @@ def checked(root, roots):
     return doc
 
 
-def source_day(doc, roots, broker, day):
+class SourceIndex:
+    """Bound verification to one operation. Never reuse a prior poll's hashes."""
+    def __init__(self):
+        self.horizons = {}
+        self.manifests = {}
+
+    def horizon(self, folder, study):
+        if folder not in self.horizons:
+            self.horizons[folder] = next_day(folder, study)[0]
+        return self.horizons[folder]
+
+    def manifest(self, directory, expected):
+        if directory not in self.manifests:
+            self.manifests[directory] = {digest(p): p for p in directory.glob("*/ticks/manifest.json")}
+        path = self.manifests[directory].get(expected)
+        require(path is not None, "Missing verified broker capture")
+        raw = path.read_bytes()
+        require(sha256(raw).hexdigest() == expected, "Broker manifest changed")
+        return path, json.loads(raw)
+
+
+def source_day(doc, roots, broker, day, index, verify_ticks):
     rows = []
     hashes = []
     for root, study in zip(roots, doc["sources"], strict=True):
         folder = root / "prospective" / broker
         path = folder / f"{day}.json"
-        if next_day(folder, study)[0] <= day:
+        if index.horizon(folder, study) <= day:
             require(not path.exists(), "Gap in source observations")
             return None
         raw = path.read_bytes()
@@ -137,17 +158,19 @@ def source_day(doc, roots, broker, day):
                 and [s["symbol"] for s in entry["sessions"]] == PAIRS
                 and all(s["day"] == str(day) for s in entry["sessions"]), "Invalid forward session")
         if not hashes:
-            manifest = next((p for p in (root / "captures" / broker).glob("*/ticks/manifest.json")
-                             if digest(p) == entry["quotes"]), None)
-            require(manifest is not None, "Missing verified broker capture")
+            manifest, archive = index.manifest(root / "captures" / broker, entry["quotes"])
             from research_backend.app.midnight_history import comparison_feed
-            archive = json.loads(manifest.read_bytes())
             require(comparison_feed(archive) == FEEDS[broker], "Wrong archive feed")
             for s in entry["sessions"]:
                 partitions = [p for p in archive["partitions"] if p["symbol"] == s["symbol"]
                               and p["day"] == str(day)]
                 require(len(partitions) == 1 and partitions[0]["sha256"] == s["partition"],
                         "Unverified broker partition")
+                if verify_ticks:
+                    file = partitions[0]["file"]
+                    path = manifest.parent / file
+                    require(path.name == file and not path.is_symlink() and digest(path) == s["partition"],
+                            "Capture partition changed before publication")
         if hashes:
             require(entry["capture"] == hashes[0], "Different control receipt")
         hashes.append(sha256(raw).hexdigest())
@@ -159,11 +182,11 @@ def source_day(doc, roots, broker, day):
     return hashes, data
 
 
-def matched_day(doc, roots, broker, day):
+def matched_day(doc, roots, broker, day, index, *, verify_ticks=False):
     samples = {}
     missing = []
     for b in (broker, *monitor.PEERS[broker]):
-        sample = source_day(doc, roots, b, day)
+        sample = source_day(doc, roots, b, day, index, verify_ticks)
         if sample is None:
             missing.append(b)
         else:
@@ -179,13 +202,14 @@ def matched_day(doc, roots, broker, day):
 def synchronize(root, roots, doc, broker):
     directory = root / "prospective" / broker
     # Check the existing tail against all three source receipts before extending it.
-    for pair in PAIRS:
-        performance(root, roots, broker, pair, "prospective")
+    # Both symbols are verified against the same receipt in matched_day.
+    performance(root, roots, broker, PAIRS[0], "prospective")
+    index = SourceIndex()
     while True:
         day, previous = next_day(directory, doc)
         if datetime.now(UTC).timestamp() < stamp(day, 5) + 60:
             return
-        row, missing = matched_day(doc, roots, broker, day)
+        row, missing = matched_day(doc, roots, broker, day, index, verify_ticks=True)
         if missing:
             return
         require(checked(root, roots) == doc, "Changed monitor registration")
@@ -196,6 +220,7 @@ def performance(root, roots, broker, pair, scope):
     doc = checked(root, roots)
     directory = root / "prospective" / broker
     upcoming, _ = next_day(directory, doc)
+    index = SourceIndex()
     if scope == "historical":
         raw = (root / "historical.json").read_bytes()
         require(sha256(raw).hexdigest() == doc["historical"], "Changed historical summary")
@@ -209,12 +234,12 @@ def performance(root, roots, broker, pair, scope):
                     and path.stem == str(day), "Unverified paper date")
             record = json.loads(path.read_bytes())
             record.pop("previous")
-            expected, _ = matched_day(doc, roots, broker, day)
+            expected, _ = matched_day(doc, roots, broker, day, index)
             require(record == expected, "Paper results differ from verified receipts")
             sessions.extend(s for s in record["sessions"] if s["symbol"] == pair)
         result = monitor.evaluate(sessions)
     waiting = datetime.now(UTC).timestamp() < stamp(upcoming, 5) + 60
-    missing = [] if waiting else matched_day(doc, roots, broker, upcoming)[1]
+    missing = [] if waiting or scope == "historical" else matched_day(doc, roots, broker, upcoming, index)[1]
     return dict(**result, broker=broker, pair=pair, scope=scope, peers=monitor.PEERS[broker],
                 first_session=doc["first_session"], next_session=str(upcoming), missing=missing,
                 waiting=waiting, review_days=monitor.REVIEW_DAYS,

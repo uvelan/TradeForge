@@ -1189,7 +1189,7 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
         </div>);
   return <div className="terminal-suite">
     <div className="terminal-suite-header"><h1>Market Terminal</h1><span className="terminal-hint"><ShieldCheck size={14}/> Local research</span></div>
-    {active&&source==='MT5'&&!replayActive&&!exactEvidence&&<BrokerHeartbeat key={symbol} symbol={symbol}/>}
+    {active&&source==='MT5'&&!replayActive&&!exactEvidence&&<BrokerHeartbeat key={'heartbeat:'+symbol} symbol={symbol}/>}
     {active&&!mt5Disabled&&source==='MT5'&&!replayActive&&!exactEvidence&&yahooPair(symbol)&&
       <QuoteMonitor key={symbol} compact venue="FX" symbol={yahooPair(symbol)!} brokerSymbol={symbol}/>}
     <WorkspacePanels><div className="terminal-layout">

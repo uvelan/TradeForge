@@ -32,3 +32,20 @@ test('paper validation separates the two samples and clears results on verificat
   await expect(page.getByRole('button',{name:'Paper validation'})).toBeVisible();
   expect(new Set(requests)).toEqual(new Set(['GET']));
 });
+
+test('paper validation keeps the broker from the linked replay while the archive list loads', async ({page})=>{
+  const run='b'.repeat(64);
+  await page.route('**/research/api/midnight/runs',route=>route.fulfill({json:[
+    {id:run,variant:'adaptive',label:'Exness Standard 2021 to 2026'}
+  ]}));
+  const reads:string[]=[];
+  await page.route('**/research/api/midnight-monitor/performance?*',route=>{
+    const broker=new URL(route.request().url()).searchParams.get('broker')!;
+    reads.push(broker);
+    return route.fulfill({status:409,json:{detail:'Broker '+broker}});
+  });
+  await page.goto('/?midnight=GBPUSD/2024-08-07/adaptive&paperMonitor=1&run='+run);
+  const panel=page.getByRole('region',{name:'Midnight paper validation'});
+  await expect(panel.getByRole('alert')).toHaveText('Broker exness');
+  expect(new Set(reads)).toEqual(new Set(['exness']));
+});

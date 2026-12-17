@@ -12,7 +12,7 @@ MetaQuotes Demo and Exness Standard confirm each other. Dukascopy accepts either
 
 ## Phase 9 · Monitoring and risk
 
-The monitor compares Phases 6–8 and the new confirmation rule with the same frozen Phase 5 control. Each broker, pair and sample has its own history. It checks source identities, training pins, ledger receipts, session order, order geometry and controls. Daily files include both pairs, previous receipt and source hashes. Changed results block publication. The local hashes detect drift and assume a trusted machine.
+The monitor compares Phases 6–8 and the new confirmation rule with the same frozen Phase 5 control. Each broker, pair and sample has its own history. It checks source identities, training pins, ledger receipts, session order, order geometry and controls. Daily files include both pairs, previous receipt and source hashes. Before publishing a new day, the monitor rechecks each pair’s actual tick file against the captured digest. It verifies prior receipt chains once per read and checks for new evidence on the next poll. Changed results block publication. The local hashes detect drift and assume a trusted machine.
 
 The paper route starts with cross-broker confirmation. At each session close, it switches permanently to the control for subsequent sessions if any of these conditions holds.
 
@@ -29,7 +29,7 @@ These initial research limits use a separate simulated $10,000 book for each bro
 - Reject fixed orders above 0.5% of current equity or $50. Never resize or increase exposure.
 - Reserve planned risk against a $100 gross weekly loss budget, reset on the next ISO week, and a $200 peak-to-equity drawdown budget. Wins cannot replenish the weekly budget.
 - Halt on unresolved exposure or a realized drawdown of $200. A simulated stop can lose more than the planned amount. The book records the full loss.
-- The emergency stop below blocks further paper publication until a fresh registration. It leaves previous decisions, comparisons and the broker account untouched.
+- The emergency stop below blocks further paper publication until a fresh registration. A publication already holding the file lock may finish before the stop returns. No later publication can pass the stop. It leaves previous decisions, comparisons and the broker account untouched.
 
 ## Phase 10 · Rehearsal results
 
@@ -53,7 +53,7 @@ Eighteen orders exceeded the equity-based risk limit and three hit the shared sl
 
 ## Running the studies
 
-Run from the repository root. First reproduce [forward validation](forward-validation.md), [continuation](continuation.md) and [market regimes](market-regimes.md) in the same checkout. The source registrations pin file bytes, including line endings. Preserve their original code and training inputs. For new studies set `TRADEFORGE_FORWARD_STUDY`, `TRADEFORGE_CONTINUATION_STUDY`, `TRADEFORGE_REGIME_STUDY` and `TRADEFORGE_MONITOR_STUDY` to the corresponding directories. The defaults use the December 17, 2026 study directories under `storage/runtime`.
+Run from the repository root. First reproduce [forward validation](forward-validation.md), [continuation](continuation.md) and [market regimes](market-regimes.md) in the same checkout. The source registrations pin file bytes, including line endings. Preserve their original code and training inputs. For new studies set `TRADEFORGE_FORWARD_STUDY`, `TRADEFORGE_CONTINUATION_STUDY`, `TRADEFORGE_REGIME_STUDY` and `TRADEFORGE_MONITOR_STUDY` to the corresponding directories. The source directories use the December 17, 2026 registrations under `storage/runtime`. The reviewed monitor defaults to `storage/runtime/midnight-monitor-reviewed-20261217`. Preserve earlier registrations for audit. Use a fresh monitor directory after a code change and register before the next eligible session.
 
 Register once before the first eligible New York midnight in a new monitor directory. Registration rehearses the historical ledgers. The paper registration pins the risk policy and monitor separately.
 

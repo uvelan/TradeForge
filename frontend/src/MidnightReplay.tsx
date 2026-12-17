@@ -47,15 +47,16 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
   const [run,setRun]=useState(initial.get('run')??'');
   type ReplayInput={id:string;label:string;variant:string;calendar_sha256?:string|null;quote_manifest_sha256?:string;window?:{start:string;end:string}};
   const [runs,setRuns]=useState<ReplayInput[]>([]);
+  const [runsLoaded,setRunsLoaded]=useState(false);
   useEffect(()=>{
     if(bound)return;
     let active=true;
     api.get<ReplayInput[]>('/midnight/runs').then(next=>{
       if(!active)return;
-      setRuns(next);
+      setRuns(next);setRunsLoaded(true);
       const preferred=autoSelect&&next.find(x=>x.variant==='adaptive'&&x.window&&x.window.start<='2026-06-12'&&x.window.end>='2026-06-12');
       if(preferred){setVariant('adaptive');setRun(preferred.id);}
-    }).catch(()=>{});
+    }).catch(()=>{if(active)setRunsLoaded(true);});
     return ()=>{active=false;};
   },[bound,autoSelect]);
   const inputVersion=variant==='baseline'?'strict':variant;
@@ -190,6 +191,11 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
     try{await api.post(path+(run?'?run='+encodeURIComponent(run):''),{kind,case:c.id,at:frame.cutoff,levels:kind==='paper'?manual:null,equity:Number(equity),risk_pct:Number(risk)});setSelected(c.id);setManual(null);setChoiceView({id:c.id,source:'operator'});refresh(n=>n+1);}
     catch(e){setActionError((e as Error).message);}finally{setSaving(false);}
   }
+  if((paperMonitor||regimes)&&run&&!selectedInput)return <section className="midnight-replay terminal-suite">
+    {runsLoaded?<p role="alert">The linked broker archive is unavailable. Select a verified replay input.</p>:
+      <p role="status">Loading the linked broker archive…</p>}
+    <button onClick={()=>{setPaperMonitor(false);setRegimes(false);}}>Return to replay</button>
+  </section>;
   if(paperMonitor)return <MidnightMonitor pair={pair} label={selectedInput?.label} close={()=>setPaperMonitor(false)}/>;
   if(regimes)return <RegimePerformance pair={pair} label={selectedInput?.label} close={()=>setRegimes(false)}/>;
   if(learning)return <MidnightLearning close={()=>setLearning(false)}/>;

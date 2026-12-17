@@ -122,12 +122,18 @@ def test_forward_publication_verifies_all_sources_and_pairs(tmp_path, monkeypatc
 
     def write(broker):
         manifest = roots[0] / "captures" / broker / "batch/ticks/manifest.json"
+        manifest.parent.mkdir(parents=True)
+        hashes = {}
+        for p in study.PAIRS:
+            partition = manifest.parent / f"{p}.parquet"
+            partition.write_bytes(p.encode())
+            hashes[p] = study.digest(partition)
         study.publish(manifest, dict(feed=study.FEEDS[broker], partitions=[
-            dict(symbol=p, day=str(DAY), sha256=p) for p in study.PAIRS]))
+            dict(symbol=p, day=str(DAY), file=f"{p}.parquet", sha256=hashes[p]) for p in study.PAIRS]))
         capture = None
         for folder, source in zip(roots, docs, strict=True):
             path = folder / "prospective" / broker / f"{DAY}.json"
-            sessions = [dict(day=str(DAY), symbol=p, complete=True, run=broker, partition=p,
+            sessions = [dict(day=str(DAY), symbol=p, complete=True, run=broker, partition=hashes[p],
                              cases=[], execution=[], forward=[], continuation=[]) for p in study.PAIRS]
             study.publish(path, dict(broker=broker, sessions=sessions, day=str(DAY),
                           previous=sha256(canonical(source).encode()).hexdigest(),
@@ -139,6 +145,12 @@ def test_forward_publication_verifies_all_sources_and_pairs(tmp_path, monkeypatc
     study.synchronize(root, roots, doc, BROKER)
     assert not root.exists()
     write("exness")
+    ticks = roots[0] / "captures/exness/batch/ticks/AUDUSD.parquet"
+    original = ticks.read_bytes()
+    ticks.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="partition"):
+        study.synchronize(root, roots, doc, BROKER)
+    ticks.write_bytes(original)
     for _ in range(2):
         study.synchronize(root, roots, doc, BROKER)
     for pair in study.PAIRS:
@@ -208,15 +220,18 @@ def test_paper_stop_is_latched_and_retains_prior_receipts(tmp_path, monkeypatch)
     doc = dict(registered="2024-08-01T12:00:00+00:00", first_session=str(DAY))
     study.publish(tmp_path / "registration.json", doc)
     study.publish(tmp_path / "paper/registration.json", dict(**paper.identity(tmp_path), registered=doc["registered"]))
-    rows = portfolios([proposed(0), proposed(1)])
+    rows = portfolios([proposed(0)])
     for row in rows.values():
-        row.update(first_session=str(DAY), last=str(DAY + timedelta(days=1)))
+        row.update(first_session=str(DAY), last=str(DAY), sessions=1)
     monkeypatch.setattr(study, "performance", lambda a, b, c, pair, d: rows[pair])
     directory = tmp_path / "prospective" / BROKER
     study.publish(directory / f"{DAY}.json", {})
     call = lambda: paper.portfolio(tmp_path, [], BROKER, "prospective", publish=True)
     assert call()["accepted"] == 1
     paper.stop(tmp_path)
+    for row in rows.values():
+        row.update(last=str(DAY + timedelta(days=1)), sessions=2)
+    rows["AUDUSD"]["ledger"].append(proposed(1))
     study.publish(directory / f"{DAY + timedelta(days=1)}.json", {})
     assert call()["accepted"] == 1 and call()["halt"] == "Emergency stop"
     with pytest.raises(FileExistsError):

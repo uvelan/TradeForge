@@ -40,6 +40,10 @@ async function setup(page:Page,symbol='EURUSD'){
 }
 
 test('MT5 startup failure shows matching daily history then restores the selected live chart',async({page},info)=>{
+  const duplicateKeys:string[]=[];
+  page.on('console',message=>{
+    if(message.type()==='error'&&message.text().includes('same key'))duplicateKeys.push(message.text());
+  });
   const broker=await setup(page,'GBPUSD.a');
   await page.goto('/');
   await expect(page.getByText('GBPUSD=X',{exact:true})).toBeVisible();
@@ -56,6 +60,8 @@ test('MT5 startup failure shows matching daily history then restores the selecte
   await expect(page.getByLabel('Primary instrument',{exact:true})).toHaveValue('GBPUSD.a');
   await expect(page.getByText(/Latest MT5 bar/).first()).toBeVisible();
   expect(broker.downloads()).toBe(1);
+  await expect(page.getByLabel('MT5 broker heartbeat')).toHaveCount(1);
+  expect(duplicateKeys).toEqual([]);
 });
 
 test('interrupted live feed recovers and manual Yahoo cancels automatic recovery',async({page})=>{
