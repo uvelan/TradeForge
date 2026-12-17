@@ -1,3 +1,4 @@
+import {MidnightMonitor} from './MidnightMonitor';
 import {RegimeEvidence,RegimePerformance,type Regime} from './MidnightRegime';
 import {MidnightContinuation,type Forecast} from './MidnightContinuation';
 import {MidnightLearning,patternName} from './MidnightLearning';
@@ -33,6 +34,7 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
   const initial=new URLSearchParams(location.search);
   const strategy=initial.get('strategy'), strategyRun=initial.get('strategy_run'), version=initial.get('version');
   const bound=Boolean(strategy||strategyRun||version);
+  const [paperMonitor,setPaperMonitor]=useState(!bound&&initial.has('paperMonitor'));
   const [regimes,setRegimes]=useState(!bound&&initial.has('regimes'));
   const [learning,setLearning]=useState(!bound&&initial.has('learning'));
   const [autoSelect]=useState(!bound&&!initial.has('midnight'));
@@ -125,10 +127,11 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
     if(selected)url.searchParams.set('case',selected);else url.searchParams.delete('case');
     if(run)url.searchParams.set('run',run);else url.searchParams.delete('run');
     if(policy!=='baseline')url.searchParams.set('policy',policy);else url.searchParams.delete('policy');
+    if(paperMonitor)url.searchParams.set('paperMonitor','1');else url.searchParams.delete('paperMonitor');
     if(regimes)url.searchParams.set('regimes','1');else url.searchParams.delete('regimes');
     if(learning)url.searchParams.set('learning','1');else url.searchParams.delete('learning');
     url.searchParams.set('tf',tf);history.replaceState(null,'',url);
-  },[pair,day,variant,at,selected,tf,run,reference,learning,policy,regimes]);
+  },[pair,day,variant,at,selected,tf,run,reference,learning,policy,regimes,paperMonitor]);
   function reset(){setMonitorLive(false);setChoiceView(undefined);setReference('');setAt(undefined);setSelected('');setManual(null);setActionError('');}
   function move(t:number){setAt(t);setManual(null);setActionError('');}
   const levels:ChartLevel[]=[];
@@ -187,12 +190,13 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
     try{await api.post(path+(run?'?run='+encodeURIComponent(run):''),{kind,case:c.id,at:frame.cutoff,levels:kind==='paper'?manual:null,equity:Number(equity),risk_pct:Number(risk)});setSelected(c.id);setManual(null);setChoiceView({id:c.id,source:'operator'});refresh(n=>n+1);}
     catch(e){setActionError((e as Error).message);}finally{setSaving(false);}
   }
+  if(paperMonitor)return <MidnightMonitor pair={pair} label={selectedInput?.label} close={()=>setPaperMonitor(false)}/>;
   if(regimes)return <RegimePerformance pair={pair} label={selectedInput?.label} close={()=>setRegimes(false)}/>;
   if(learning)return <MidnightLearning close={()=>setLearning(false)}/>;
   const protectedPlan=variant==='reference'||variant==='adaptive';
   const ready=c?.decision===cutoff&&c?.events.some(e=>e.state==='qualified');
   return <section className="midnight-replay terminal-suite" aria-label="Midnight FVG replay" data-ready={Boolean(current&&frame)} data-cutoff={frame?.cutoff}>
-    <header className="midnight-heading"><h1>Midnight FVG</h1>{!bound&&<button className="small-tool" onClick={()=>setRegimes(true)}>Regime performance</button>}{!bound&&<button className="small-tool" onClick={()=>setLearning(true)}>Learning database</button>}<button className="small-tool" onClick={onClose}>Return to workspace chart</button></header>
+    <header className="midnight-heading"><h1>Midnight FVG</h1>{!bound&&<button className="small-tool" onClick={()=>setPaperMonitor(true)}>Paper validation</button>}{!bound&&<button className="small-tool" onClick={()=>setRegimes(true)}>Regime performance</button>}{!bound&&<button className="small-tool" onClick={()=>setLearning(true)}>Learning database</button>}<button className="small-tool" onClick={onClose}>Return to workspace chart</button></header>
     <div className="midnight-toolbar">{bound&&<p>Saved strategy v{version} · Historical simulation · Run <code>{strategyRun?.slice(0,12)}</code></p>}<label>Instrument<Select label="Replay instrument" disabled={bound} value={pair} options={['GBPUSD','AUDUSD']} onChange={p=>{reset();setPair(p);}}/></label>
     <label>NY session<Input type="date" disabled={bound} value={day} min={range?.start??'2025-12-01'} max={range?.end??'2026-11-30'} onChange={e=>{reset();setDay(e.target.value);}}/></label>
     <label>Workflow<SelectControl disabled={bound} value={variant} onChange={e=>changeWorkflow(e.target.value)}>{!bound&&runs.some(r=>r.variant==='adaptive')&&<option value="adaptive">Adaptive Midnight</option>}<optgroup label="Historical comparisons"><option value="strict">Owner strict · structural target</option><option value="sequential">Sequential v2 · sweep, M15, M3</option><option value="external">External v3 · D1 and H4</option><option value="context">Context First v4 · M15, sweep, M3</option>{!bound&&runs.some(r=>r.variant==='normalized')&&<option value="normalized">Midnight v5 · verified M1 and relative volume</option>}{!bound&&runs.some(r=>r.variant==='reference')&&<option value="reference">Midnight v6 · M15 retest and M3 reversal</option>}<option value="baseline">Chart baseline · 2R</option></optgroup></SelectControl></label>

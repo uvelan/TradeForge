@@ -117,7 +117,7 @@ function clearForexLink(midnightOnly=false) {
   const url=new URL(location.href);
   const params=url.searchParams;
   if(params.has('midnight')){
-    for(const key of ['midnight','learning','regimes','policy','reference','at','case','tf','run','strategy','version','strategy_run'])params.delete(key);
+    for(const key of ['midnight','learning','regimes','paperMonitor','policy','reference','at','case','tf','run','strategy','version','strategy_run'])params.delete(key);
   }
   if(!midnightOnly){
     for(const key of ['plan','plan_version','scan.event','scan.revision'])params.delete(key);

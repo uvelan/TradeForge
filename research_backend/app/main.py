@@ -152,6 +152,8 @@ from .midnight_continuation_api import router as continuation_router
 app.include_router(continuation_router)
 from .midnight_regime_api import router as regime_router
 app.include_router(regime_router)
+from .midnight_monitor_api import router as monitor_router
+app.include_router(monitor_router)
 app.include_router(month_router)
 app.include_router(forex_coverage_router)
 app.include_router(historical_package_router)

@@ -16,6 +16,8 @@ The three volatile wins are three broker observations of one GBPUSD M15 retest o
 
 A distinct key represents a pair, direction and decision timestamp within that regime. The totals describe historical feed replays. They do not describe a diversified portfolio or independent trials. MetaQuotes Demo and Exness Standard cover January 2021 through December 16, 2026. Dukascopy stops August 31, 2026.
 
+See [cross-broker confirmation, monitoring and paper validation](paper-validation.md) for the subsequent comparison.
+
 ## Inspect the evidence
 
 In the Forex Midnight playbook, choose **Adaptive Midnight → Phase 8 · Market regime**. The replay shows the regime, direction, tick activity, price movement, directional efficiency and evidence from earlier sessions. No operator orders can be submitted in this view.
