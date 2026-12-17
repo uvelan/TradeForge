@@ -32,7 +32,7 @@ export type Definition = Record<Phase, Group|null> & {
 };
 export type MidnightDefinition = {
   schema_version:3; method:'MIDNIGHT_FVG_V1'; name:string; description:string; status:Definition['status'];
-  variant:'strict'|'baseline'; calendar_mode:'archived'|'absent'; availability_modes:['HISTORICAL_SIMULATION'];
+  variant:'strict'|'baseline'|'sequential'|'external'|'context'; calendar_mode:'archived'|'absent'; availability_modes:['HISTORICAL_SIMULATION'];
   effective_configuration?:Record<string,unknown>; input_pin?:Record<string,unknown>; timeframes:{trigger:'M3';context:'M15';bias:'H1'};
 };
 export type AnyDefinition = Definition | MidnightDefinition;

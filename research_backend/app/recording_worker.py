@@ -159,8 +159,12 @@ async def _isolated(owner, mode, args):
     return await asyncio.wait_for(asyncio.to_thread(_decode, payload, req), deadline-time.monotonic())
 
 
+def current_reader(mode):
+    return tick_history.read_ticks if mode == "ticks" else recording_source.read_quotes
+
+
 async def request(owner, mode, *args):
-    reader = tick_history.read_ticks if mode == "ticks" else recording_source.read_quotes
+    reader = current_reader(mode)
     if reader is not READERS[mode]:
         # Explicitly injected, non-terminal fixtures run in the test process.
         return await asyncio.wait_for(asyncio.to_thread(reader, *args), timeout=TIMEOUT)

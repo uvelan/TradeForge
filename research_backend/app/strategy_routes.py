@@ -199,7 +199,7 @@ def template_v2(direction):
 def capabilities(schema_version: int = Query(2, ge=1, le=3)):
     if schema_version == 3:
         return {"schema_version": 3, "method": MIDNIGHT_METHOD, "timeframes": MIDNIGHT_FRAMES,
-                "variants": ["strict", "baseline"], "purposes": ["HISTORICAL_SIMULATION"]}
+                "variants": ["strict", "baseline", "sequential", "external", "context"], "purposes": ["HISTORICAL_SIMULATION"]}
     return capability_catalog(schema_version)
 
 
@@ -211,6 +211,15 @@ def templates(include_retests: bool = False):
                  "unresolved": result["unresolved"]} for key, value in options]
     if midnight["valid"]:
         existing.append({"id": "midnight-fvg", "definition": midnight["definition"], "unresolved": []})
+    sequential = validate_submission(midnight_template("sequential"))
+    if sequential["valid"]:
+        existing.append({"id": "midnight-sequential-v2", "definition": sequential["definition"], "unresolved": []})
+    external = validate_submission(midnight_template("external"))
+    if external["valid"]:
+        existing.append({"id": "midnight-external-v3", "definition": external["definition"], "unresolved": []})
+    context = validate_submission(midnight_template("context"))
+    if context["valid"]:
+        existing.append({"id": "midnight-context-v4", "definition": context["definition"], "unresolved": []})
     if include_retests:
         # The automation template imports rule() from this module.
         from .automation_template import starter

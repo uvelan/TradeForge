@@ -10,8 +10,9 @@ from pathlib import Path
 from research_backend.app.midnight_detector import detect
 from research_backend.app.midnight_execution import simulate
 from research_backend.app.midnight_grade import grade
-from research_backend.app.midnight_market import Market, stamp
+from research_backend.app.midnight_market import Market, session_for, stamp
 from research_backend.app.midnight_policy import calendar_gate
+from research_backend.app.midnight_versions import context_rules, external_rules, rules_digest, sequential_rules
 
 ROOT=Path(__file__).resolve().parents[1]
 RULES=ROOT/"research_backend/app/midnight_rules.json"
@@ -37,7 +38,7 @@ def population(rules):
 
 
 def evaluate(market,symbol,day,split,rules,variant,cutoff,calendar=None):
-    q,minutes,previous=market.session(day)
+    q,minutes,previous=session_for(market,day,variant)
     cfg=rules["variants"][variant]
     close=stamp(day,rules["end_hour"])
     cases,coverage=detect(symbol,day,minutes,q,previous,cfg,rules,variant,cutoff,calendar)
@@ -58,14 +59,22 @@ def evaluate(market,symbol,day,split,rules,variant,cutoff,calendar=None):
                  first_missing=coverage["first_missing"],complete=coverage["bars_3m"]==100,
                  bars_3m=coverage["bars_3m"],bars_15m=coverage["bars_15m"],quotes=int(hi-lo),
                  tick_volume_available=bool(hi>lo),candidates=len(cases),
-                 calendar=calendar_gate(calendar,[symbol[:3],symbol[3:]],stamp(day,2),30) if variant=="strict" else "NOT_REQUIRED",
+                 calendar=calendar_gate(calendar,[symbol[:3],symbol[3:]],stamp(day,2),30) if variant!="baseline" else "NOT_REQUIRED",
                  replay=f"/?midnight={key}&at={close}")
+    if getattr(market, "rollover", False):
+        summary["previous_fx_day"] = previous.record() if previous else None
+    if variant in ("normalized", "reference", "adaptive"):
+        summary["m1"] = coverage["m1"]
+    if variant == "adaptive":
+        summary.update(discovery=coverage["discovery"], merged=coverage["merged"])
+    if variant in ("context", "normalized"):
+        summary["m15_contexts"] = coverage["m15_contexts"]
     return summary,cases
 
 
 def metrics(sessions,cases):
     output=[]
-    for variant in ("baseline","strict"):
+    for variant in dict.fromkeys(s["variant"] for s in sessions):
         for symbol in ("AUDUSD","GBPUSD"):
             for split in ("development","holdout","reference"):
                 population=[s for s in sessions if (s["variant"],s["symbol"],s["split"])==(variant,symbol,split)]
@@ -98,13 +107,24 @@ def write_jsonl(path,rows):
     path.write_bytes("".join(canonical(row)+"\n" for row in rows).encode())
 
 
-def run(data,manifest_file,out,*,v2=False,calendar_path=None,code_sha=None):
+def run(data,manifest_file,out,*,v2=False,calendar_path=None,code_sha=None,rollover=False,sequential=False,external=False,context=False):
     from research_backend.app.midnight_calendar import inputs, load_calendar
     from scripts.midnight_calendar_report import by_split, enrich, revision, summaries, trades
-    v2=v2 or calendar_path is not None
+    if sum((sequential,external,context)) > 1:
+        raise ValueError("Select one version per run")
+    workflow = "context" if context else "external" if external else "sequential" if sequential else "strict"
+    rollover = rollover or sequential or external or context
+    v2=v2 or calendar_path is not None or rollover
     calendar=load_calendar(calendar_path) if v2 else None
     revision_sha=revision(ROOT,code_sha) if v2 else None
     rules=json.loads(RULES.read_text())
+    if context:
+        rules = context_rules(rules)
+    elif external:
+        rules = external_rules(rules)
+    elif sequential:
+        rules = sequential_rules(rules)
+    rules_hash = rules_digest(RULES, workflow)
     manifest=json.loads(manifest_file.read_text())
     if manifest["feed"]!=rules["feed"]:
         raise ValueError("Feed mismatch")
@@ -114,7 +134,7 @@ def run(data,manifest_file,out,*,v2=False,calendar_path=None,code_sha=None):
     sessions=[]
     cases=[]
     for symbol in rules["pairs"]:
-        market=Market(data,manifest,symbol)
+        market=Market(data,manifest,symbol,rollover=rollover)
         for day,split in population(rules):
             for variant in rules["variants"]:
                 summary,found=evaluate(market,symbol,day,split,rules,variant,stamp(day,5)+60,calendar)
@@ -123,21 +143,30 @@ def run(data,manifest_file,out,*,v2=False,calendar_path=None,code_sha=None):
     if len({c["id"] for c in cases})!=len(cases) or sum(s["candidates"] for s in sessions)!=len(cases):
         raise ValueError("Session/candidate reconciliation failed")
     if v2:
-        pin=inputs(sha256(manifest_file.read_bytes()).hexdigest(),sha256(RULES.read_bytes()).hexdigest(),calendar)
+        pin=inputs(sha256(manifest_file.read_bytes()).hexdigest(),rules_hash,calendar,rollover=rollover)
         enrich(sessions,cases,rules,calendar,pin)
         for kind,rows in trades(cases).items():
             write_jsonl(out/(kind+'.jsonl'),rows)
         (out/'workflow-splits.json').write_bytes((json.dumps(by_split(sessions,cases),sort_keys=True,indent=2)+'\n').encode())
-        (out/'calendar-coverage.json').write_bytes((json.dumps(summaries(sessions,cases),sort_keys=True,indent=2)+'\n').encode())
+        (out/'calendar-coverage.json').write_bytes((json.dumps(summaries(sessions,cases,workflow),sort_keys=True,indent=2)+'\n').encode())
     write_jsonl(out/"sessions.jsonl",sessions)
     write_jsonl(out/"candidates.jsonl",cases)
     (out/"metrics.json").write_bytes((json.dumps(metrics(sessions,cases),sort_keys=True,indent=2)+"\n").encode())
     hashes={p.name:sha256(p.read_bytes()).hexdigest() for p in sorted(out.iterdir())}
-    receipt=dict(manifest_sha256=sha256(manifest_file.read_bytes()).hexdigest(),rules_sha256=sha256(RULES.read_bytes()).hexdigest(),
+    receipt=dict(manifest_sha256=sha256(manifest_file.read_bytes()).hexdigest(),rules_sha256=rules_hash,
                  outputs=hashes,sessions=len(sessions),candidates=len(cases))
     if v2:
         receipt.update(run=pin,code_sha=revision_sha,timezone=rules['session_tz'],
                        calendar_taxonomy=calendar.taxonomy if calendar else None)
+    if rollover:
+        files = [RULES.with_name(f"midnight_{name}.py") for name in
+                 ("calendar", "market", "detector", "execution", "policy", "grade")]
+        if sequential or external or context:
+            files.append(RULES.with_name("midnight_versions.py"))
+        if external or context:
+            files.append(RULES.with_name("midnight_external.py"))
+        files.extend((Path(__file__), ROOT/"scripts/midnight_calendar_report.py"))
+        receipt["evaluator_sha256"] = {p.name: sha256(p.read_bytes()).hexdigest() for p in files}
     (out/"receipt.json").write_bytes((canonical(receipt)+"\n").encode())
     print(canonical(receipt))
 
@@ -150,5 +179,10 @@ if __name__=="__main__":
     cli.add_argument('--v2',action='store_true',help='Write pinned v2 control, event ledgers and calendar coverage')
     cli.add_argument('--calendar',type=Path,help='Cutoff-published normalized calendar manifest (implies --v2)')
     cli.add_argument('--code-sha',help='Frozen checkout revision recorded in v2 receipt; defaults to HEAD')
+    cli.add_argument("--rollover",action="store_true",help="Use v3 observed prior-day levels across NY rollover gaps")
+    versions = cli.add_mutually_exclusive_group()
+    versions.add_argument("--context", action="store_true", help="Run Midnight Context First v4")
+    versions.add_argument("--external", action="store_true", help="Run Midnight External v3 with D1/H4 targets")
+    versions.add_argument("--sequential",action="store_true",help="Run only Midnight Sequential v2 with rollover handling")
     args=cli.parse_args()
-    run(args.data,args.manifest,args.out,v2=args.v2,calendar_path=args.calendar,code_sha=args.code_sha)
+    run(args.data,args.manifest,args.out,v2=args.v2,calendar_path=args.calendar,code_sha=args.code_sha,rollover=args.rollover,sequential=args.sequential,external=args.external,context=args.context)

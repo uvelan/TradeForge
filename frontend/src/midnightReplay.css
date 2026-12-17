@@ -15,6 +15,17 @@
 @media(max-width:820px){.midnight-grid{grid-template-columns:minmax(0,1fr)}.midnight-replay{padding:8px}.midnight-toolbar label{max-width:100%}}
 
 .midnight-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.midnight-replay .midnight-study-link {color:var(--tf-accent); text-decoration:underline;}
 .midnight-heading h1 {font-size:19px;margin:0;}
 .midnight-evidence .table-scroll {max-width:100%;overflow-x:auto;}
 .midnight-evidence .table-scroll :is(td,th) {white-space:normal;overflow-wrap:anywhere;}
+
+.midnight-learning .learning-scroll {overflow:auto; margin-bottom:20px;}
+.midnight-learning table {border-collapse:collapse; width:100%; font-size:13px; font-variant-numeric:tabular-nums;}
+.midnight-learning :is(th,td) {text-align:left; white-space:nowrap; padding:10px 12px; border-bottom:1px solid #304356;}
+.midnight-learning thead th {color:#c7d9ea; background:#182633;}
+.midnight-learning td:last-child {text-align:right;}
+.midnight-learning p {color:#bccede; font-size:14px;}
+.midnight-learning strong {color:#eef6ff;}
+.midnight-learning a {color:#83dfcc; text-decoration:underline; text-underline-offset:3px;}
+.midnight-learning .midnight-transport strong {margin-right:auto;}

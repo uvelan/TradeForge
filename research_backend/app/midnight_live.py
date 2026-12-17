@@ -8,8 +8,9 @@ from scripts.midnight_backtest import evaluate
 from tradeforge.market import MT5_LOCK
 
 from .market import MT5_DEMO_ZONE, tick_quote
-from .midnight_market import NY, aggregate, group_minutes, stamp
-from .strategy_midnight import RULES, source_inputs
+from .midnight_market import NY, aggregate, group_minutes, previous_fx_day, stamp
+from .midnight_weekly import calendar_for_day
+from .strategy_midnight import RULES, rules_for, source_inputs
 
 
 def _ticks(mt, symbol, start, end):
@@ -52,18 +53,22 @@ def _window(mt, symbol, start, end, now):
 
 
 class LiveSession:
-    def __init__(self, day, ticks, previous):
+    def __init__(self, day, ticks, previous, evening=None):
+        self.evening = evening
         self.day = day
         self.parts = {}  # Live observations have no frozen archive partition.
         self.data = ticks, group_minutes(ticks[:, 0], ticks[:, 1]), previous
 
-    def session(self, day):
+    def session(self, day, *, external=False):
         if day != self.day:
             raise ValueError("Live session date changed")
+        if external:
+            q, minutes, previous = self.data
+            return q, (self.evening or {}) | minutes, previous
         return self.data
 
 
-def snapshot(symbol):
+def snapshot(symbol, *, rollover=True, external=False):
     try:
         import MetaTrader5 as mt
     except ImportError as error:
@@ -94,20 +99,34 @@ def snapshot(symbol):
             previous_day -= timedelta(days=1)
         start, end = stamp(previous_day - timedelta(days=1), 17), stamp(previous_day, 17)
         prior_ticks = _window(mt, symbol, start, end, now)
+        evening = None
+        if external:
+            pre = _window(mt, symbol, stamp(day - timedelta(days=1), 17), stamp(day), now)
+            evening = group_minutes(pre[:, 0], pre[:, 1])
     prior_minutes = group_minutes(prior_ticks[:, 0], prior_ticks[:, 1])
-    return LiveSession(day, ticks, aggregate(prior_minutes, start, end-start)), cutoff, quote, observed
+    previous = previous_fx_day(prior_minutes, start, end) if rollover else aggregate(prior_minutes, start, end-start)
+    market = LiveSession(day, ticks, previous, evening)
+    market.rollover = rollover
+    return market, cutoff, quote, observed
 
 
 def live_evaluation(record, symbol):
     definition = record["definition"]
-    _, _, calendar = source_inputs(definition["calendar_mode"], definition["input_pin"])
-    market, cutoff, quote, observed = snapshot(symbol)
+    _, _, calendar = source_inputs(definition["calendar_mode"], definition["input_pin"], definition["variant"])
     variant = definition["variant"]
-    summary, cases = evaluate(market, symbol, market.day, "live", RULES, variant, cutoff, calendar)
+    market, cutoff, quote, observed = snapshot(symbol, rollover=definition["input_pin"]["version"] == 3,
+                                               external=variant in ("external", "context"))
+    if variant != "baseline" and market.rollover:
+        calendar = calendar_for_day(market.day, calendar)
+    summary, cases = evaluate(market, symbol, market.day, "live", rules_for(variant, definition["input_pin"]), variant, cutoff, calendar)
     start, close = stamp(market.day, RULES["open_hour"]), stamp(market.day, RULES["end_hour"])
     phase = "before_session" if cutoff < start else "session_closed" if cutoff >= close else "in_session"
-    if variant == "strict" and cutoff < start:
+    if variant != "baseline" and cutoff < start:
         summary["calendar"] = "PENDING_SESSION_OPEN"
+    if variant != "baseline" and calendar is not None:
+        summary["calendar_sha256"] = calendar.digest
+        summary["calendar_at_cutoff"] = calendar.evidence((symbol[:3], symbol[3:]), cutoff,
+                                                        RULES["variants"]["strict"]["news_exclusion_minutes"])
     # A monitoring observation has no immutable historical replay locator.
     summary.pop("replay", None)
     for case in cases:

@@ -9,12 +9,39 @@ from pydantic import BaseModel, Field, ValidationError
 
 from . import midnight_calendar as calendars
 from .strategy_evidence import fingerprint
+from .midnight_versions import adaptive_rules, context_rules, external_rules, normalized_rules, reference_rules, rules_digest, sequential_rules
 
 
 METHOD = "MIDNIGHT_FVG_V1"
 FRAMES = {"trigger": "M3", "context": "M15", "bias": "H1"}
 AUTHORITY = "HISTORICAL_SIMULATION"
 RULES = json.loads(calendars.RULES_PATH.read_bytes())
+SEQUENTIAL_RULES = sequential_rules(RULES)
+EXTERNAL_RULES = external_rules(RULES)
+CONTEXT_RULES = context_rules(RULES)
+NORMALIZED_RULES = normalized_rules(RULES)
+REFERENCE_RULES = reference_rules(RULES)
+ADAPTIVE_RULES = adaptive_rules(RULES)
+LEGACY_EXTERNAL = external_rules(RULES, legacy=True)
+LEGACY_EXTERNAL_HASH = rules_digest(calendars.RULES_PATH, "external", legacy=True)
+
+
+def legacy_external(pin):
+    return bool(pin and pin.get("rules_sha256") == LEGACY_EXTERNAL_HASH)
+
+
+def rules_for(variant, pin=None):
+    if variant == "adaptive":
+        return ADAPTIVE_RULES
+    if variant == "reference":
+        return REFERENCE_RULES
+    if variant == "normalized":
+        return NORMALIZED_RULES
+    if variant == "context":
+        return CONTEXT_RULES
+    if variant == "external":
+        return LEGACY_EXTERNAL if legacy_external(pin) else EXTERNAL_RULES
+    return SEQUENTIAL_RULES if variant == "sequential" else RULES
 
 
 def manifest_path():
@@ -38,7 +65,7 @@ def input_kind(pin):
     return MANIFEST_KINDS.get(pin.get("quote_manifest_sha256"), "unrecognized")
 
 
-def source_inputs(mode, saved_pin=None):
+def source_inputs(mode, saved_pin=None, variant="strict"):
     manifest = manifest_path().read_bytes()
     calendar = None
     directory = Path(os.getenv("TRADEFORGE_MIDNIGHT_CALENDARS", str(calendars.BUNDLED)))
@@ -53,13 +80,19 @@ def source_inputs(mode, saved_pin=None):
     elif mode == "archived":
         # A configured fixture directory may supply a single separately labelled calendar.
         path = directory / "ff-weekly.json"
+        if directory == calendars.BUNDLED:
+            path = directory / "ff-restored.json"
         if not path.exists():
             files = sorted(directory.glob("*.json"))
             if len(files) != 1:
                 raise ValueError("Archived calendar input unavailable")
             path = files[0]
         calendar = calendars.load_calendar(path)
-    pin = calendars.inputs(calendars.sha(manifest), calendars.sha(calendars.RULES_PATH.read_bytes()), calendar)
+    rollover = saved_pin is None or saved_pin.get("version") == 3
+    if variant in ("sequential", "external", "context") and not rollover:
+        raise ValueError("This workflow requires rollover-aware inputs")
+    pin = calendars.inputs(calendars.sha(manifest), rules_digest(calendars.RULES_PATH, variant, legacy=legacy_external(saved_pin)),
+                           calendar, rollover=rollover)
     if saved_pin is not None and pin != saved_pin:
         raise ValueError("The full input pin differs from the saved version")
     return parsed_manifest(manifest), pin, calendar
@@ -71,7 +104,7 @@ class MidnightDefinition(BaseModel, extra="forbid"):
     name: str = Field(min_length=1, max_length=100)
     description: str = Field(default="", max_length=2000)
     status: Literal["DRAFT", "READY_FOR_EVALUATION"]
-    variant: Literal["strict", "baseline"] = "strict"
+    variant: Literal["strict", "baseline", "sequential", "external", "context"] = "strict"
     calendar_mode: Literal["archived", "absent"] = "archived"
     availability_modes: list[Literal["HISTORICAL_SIMULATION"]] = Field(default_factory=lambda: [AUTHORITY], min_length=1, max_length=1)
     timeframes: dict[str, str] = Field(default_factory=lambda: dict(FRAMES))
@@ -79,7 +112,19 @@ class MidnightDefinition(BaseModel, extra="forbid"):
     input_pin: dict | None = None
 
 
-def midnight_template():
+def midnight_template(variant="strict"):
+    if variant == "context":
+        return dict(schema_version=3, method=METHOD, name="Midnight Context First v4",
+                    description="Completed M15 rejection before the liquidity sweep and later M3 confirmation.",
+                    status="READY_FOR_EVALUATION", variant=variant, calendar_mode="archived")
+    if variant == "external":
+        return dict(schema_version=3, method=METHOD, name="Midnight External v3",
+                    description="Sequential entry with the nearest untouched external D1 or H4 target.",
+                    status="READY_FOR_EVALUATION", variant=variant, calendar_mode="archived")
+    if variant == "sequential":
+        return dict(schema_version=3, method=METHOD, name="Midnight Sequential v2",
+                    description="Liquidity sweep, later M15 gap reaction, then M3 confirmation.",
+                    status="READY_FOR_EVALUATION", variant=variant, calendar_mode="archived")
     return dict(schema_version=3, method=METHOD, name="Midnight FVG",
                 description="Frozen New York midnight fair value gap strategy.", status="READY_FOR_EVALUATION",
                 variant="strict", calendar_mode="archived")
@@ -101,11 +146,12 @@ def validate_midnight(payload):
     if definition.timeframes != FRAMES:
         return invalid("timeframes", "The frozen M3 trigger, M15 context and H1 bias")
     try:
-        _, pin, _ = source_inputs(definition.calendar_mode, definition.input_pin)
+        _, pin, _ = source_inputs(definition.calendar_mode, definition.input_pin, definition.variant)
     except (OSError, ValueError) as error:
         return invalid("input_pin", str(error))
-    settings = {k: v for k, v in RULES.items() if k != "variants"}
-    settings["variant_settings"] = RULES["variants"][definition.variant]
+    rules = rules_for(definition.variant, pin)
+    settings = {k: v for k, v in rules.items() if k != "variants"}
+    settings["variant_settings"] = rules["variants"][definition.variant]
     for key, expected in (("effective_configuration", settings), ("input_pin", pin)):
         provided = getattr(definition, key)
         if provided is not None and fingerprint(provided) != fingerprint(expected):

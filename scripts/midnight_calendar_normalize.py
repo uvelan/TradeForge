@@ -85,11 +85,13 @@ def parse(raw, fmt):
             raise ValueError("Unexpected XML weekly document")
         return [xml_csv_row(*(node.findtext(k) for k in ("country", "title", "impact", "date", "time"))) for node in root]
     reader = csv.DictReader(raw.decode("utf-8-sig").splitlines())
-    if reader.fieldnames != ["Title", "Country", "Date", "Time", "Impact", "Forecast", "Previous", "URL"]:
+    # The original weekly CSV had seven columns before the per-event URL was added.
+    fields = ["Title", "Country", "Date", "Time", "Impact", "Forecast", "Previous"]
+    if fmt != "csv" or reader.fieldnames not in (fields, fields + ["URL"]):
         raise ValueError("CSV fields differ")
     rows = []
     for row in reader:
-        if None in row or None in row.values() or not row["URL"].startswith("https://www.forexfactory.com/calendar/"):
+        if None in row or None in row.values() or ("URL" in row and not row["URL"].startswith("https://www.forexfactory.com/calendar/")):
             raise ValueError("Incomplete CSV event")
         rows.append(xml_csv_row(*(row[k] for k in ("Country", "Title", "Impact", "Date", "Time"))))
     return rows
@@ -116,6 +118,27 @@ def digest_id(key):
     return sha256(json.dumps(key, ensure_ascii=True).encode()).hexdigest()[:24]
 
 
+def weekly_facts(rows, week):
+    by_title = defaultdict(list)
+    uncertain = set()
+    for country, title, impact, dt, untimed in rows:
+        if impact != "High":
+            continue
+        currencies = CURRENCIES if country == "All" else [country] if country in CURRENCIES else []
+        for c in currencies:
+            # The feeds sometimes encode unknown times as UTC midnight.
+            if untimed or dt.time() == time():
+                uncertain.add((c, dt.date()))
+                continue
+            by_title[(c, " ".join(title.split()).casefold())].append((dt, title))
+    current = {}
+    for (currency, normalized), entries in sorted(by_title.items()):
+        for n, (dt, title) in enumerate(sorted(entries)):
+            ident = digest_id((str(week), currency, normalized, n))
+            current[ident] = dict(id=ident, currency=currency, title=title, at=stamp(dt), impact="high")
+    return current, uncertain
+
+
 def normalize(cache, acquisition, output, audit):
     source_rows = json.loads(acquisition.read_bytes())
     sources, certificates, events, audit_rows = [], [], [], []
@@ -137,25 +160,41 @@ def normalize(cache, acquisition, output, audit):
                             timezone="UTC", retrieved_utc=record["retrieved_utc"], sha256=sha256(index_bytes).hexdigest(),
                             hash_basis="canonical CDX metadata only", cdx_digest=record["cdx_digest"], reason=reason))
         for old in affected:
-            new = dict(old, published=published, source=source, complete=False)
-            certificates.append(new)
-            latest_cert[old["id"]] = new
+            if old["published"] == published:
+                old.update(source=source, complete=False)
+            else:
+                new = dict(old, published=published, source=source, complete=False)
+                certificates.append(new)
+                latest_cert[old["id"]] = new
             last_complete[old["id"]] = False
 
-    for record in sorted(source_rows, key=lambda r: (r["captured"], ["xml", "csv", "json", "ics"].index(r["format"]), r["url"])):
+    # Multiple formats can be indexed at the same second. Apply gaps last
+    # so an unreadable revision always wins for clearance, in either order.
+    pending_gap = None
+    for record in sorted(source_rows, key=lambda r: (r["captured"], ["xml", "csv", "json", "ics", "html"].index(r["format"]), r["url"])):
+        if pending_gap and pending_gap[0]["captured"] != record["captured"]:
+            suspend(*pending_gap)
+            pending_gap = None
         if "sha256" not in record:
-            suspend(record, "An indexed weekly revision could not be verified")
+            pending_gap = (record, "An indexed weekly revision could not be verified")
             audit_rows.append(dict(captured=record["captured"], rejected="Original response unavailable or digest mismatch"))
             continue
         raw = (cache / record["file"]).read_bytes()
         if (sha256(raw).hexdigest() != record["sha256"] or
                 base64.b32encode(sha1(raw).digest()).decode() != record["cdx_digest"]):
             raise ValueError("Source digest mismatch: " + record["file"])
+        zone = "America/New_York" if record["format"] in {"ics", "json"} else "UTC"
         try:
-            rows = parse(raw, record["format"])
-            week = scope(rows)
+            if record["format"] == "html":
+                from scripts.midnight_calendar_pages import parse_page
+                week, rows, zone = parse_page(raw, record)
+                if scope(rows) != week:
+                    raise ValueError("Weekly page dates do not match its events")
+            else:
+                rows = parse(raw, record["format"])
+                week = scope(rows)
         except (ValueError, KeyError, IndexError, ET.ParseError, AttributeError, TypeError, StopIteration) as exc:
-            suspend(record, "An archived weekly population could not be certified")
+            pending_gap = (record, "An archived weekly population could not be certified")
             audit_rows.append(dict(file=record["file"], rejected=str(exc)))
             continue
         capture = datetime.strptime(record["captured"], "%Y%m%d%H%M%S").replace(tzinfo=UTC)
@@ -165,28 +204,11 @@ def normalize(cache, acquisition, output, audit):
             continue
         seen.add((week, pub))
         src = "ff-" + record["captured"] + "-" + record["format"]
-        zone = "America/New_York" if record["format"] in {"ics", "json"} else "UTC"
         sources.append(dict(id=src, url=record["archive"], original=record["url"], sha256=record["sha256"],
                             retrieved_utc=record["retrieved_utc"], timezone=zone, published=pub,
                             week=str(week), cdx_digest=record["cdx_digest"],
                             **{k:record[k] for k in ("attestation","witness") if k in record}))
-        by_title = defaultdict(list)
-        uncertain = set()
-        for country, title, impact, dt, untimed in rows:
-            if impact != "High":
-                continue
-            currencies = CURRENCIES if country == "All" else [country] if country in CURRENCIES else []
-            for c in currencies:
-                # The feeds sometimes encode unknown times as UTC midnight.
-                if untimed or dt.time() == time():
-                    uncertain.add((c, dt.date()))
-                    continue
-                by_title[(c, " ".join(title.split()).casefold())].append((dt, title))
-        current = {}
-        for (currency, normalized), entries in sorted(by_title.items()):
-            for n, (dt, title) in enumerate(sorted(entries)):
-                ident = digest_id((str(week), currency, normalized, n))
-                current[ident] = dict(id=ident, currency=currency, title=title, at=stamp(dt), impact="high")
+        current, uncertain = weekly_facts(rows, week)
         previous = last_events[week]
         for ident in sorted(set(previous) | set(current)):
             if previous.get(ident) == current.get(ident):
@@ -209,6 +231,8 @@ def normalize(cache, acquisition, output, audit):
                 latest_cert[ident] = certificates[-1]
         audit_rows.append(dict(file=record["file"], week=str(week), population=len(rows), high_timed=len(current),
                                unknown_days=sorted(f"{d}:{c}" for c, d in uncertain)))
+    if pending_gap:
+        suspend(*pending_gap)
     doc = dict(schema=1, taxonomy="Forex Factory weekly High, USD/GBP/AUD and All, archive as-of v2",
                sources=sources, coverage=certificates, events=events)
     for file, obj in ((output, doc), (audit, audit_rows)):

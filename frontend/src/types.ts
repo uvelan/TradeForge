@@ -16,7 +16,7 @@ export interface BrokerSymbol {name:string;description:string;digits:number}
 export type SignalReference={event_key:string;status:import("./SignalExplorer").SignalStatus};
 export type StrategyPlanReference={run_id:string;case_id:string;at:number};
 export type StrategyPlanEvidence=StrategyPlanReference&{strategy_id:string;version:number;version_id:string;
- input_kind:'historical'|'fixture'|'unrecognized';recorded_input_kind?:string;thesis?:{invalidation:string;management:string};variant:'strict'|'baseline';replay:string;entry:number;stop:number;target:number;planned_R:number};
+ input_kind:'historical'|'fixture'|'unrecognized';recorded_input_kind?:string;thesis?:{invalidation:string;management:string};variant:'strict'|'baseline'|'sequential'|'external'|'context';replay:string;entry:number;stop:number;target:number;planned_R:number};
 export interface Plan {
  strategy_reference?:StrategyPlanReference;
  knowledge_cutoff_utc?:string;

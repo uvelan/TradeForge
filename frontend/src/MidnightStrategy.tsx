@@ -1,3 +1,4 @@
+import {BrokerHeartbeat} from './BrokerHeartbeat';
 import {MidnightBatch} from './MidnightBatch';
 import {Input, SelectControl} from './FormControls';
 import {useEffect,useRef,useState} from 'react';
@@ -10,11 +11,15 @@ import {MidnightCalendarEvidence,type CalendarEvidence} from './MidnightCalendar
 type Variant=MidnightDefinition['variant'];
 export type StrategyCase={
   id:string;branch:string;arm:number;decision?:number;inspect_at?:number;strategy_replay?:string;
+  external_levels?:{source:string;price:number|null;status:string;known:number;boundary:number|null}[];
+  checkpoints?:{at:number;calendar:string;stale:boolean;wide:boolean;quote:{age_ms:number;spread:number}|null}[];
+  earliest_confirmation?:number;
+  breach?:{at:number;price:number;close:number;points:number;closed_beyond:boolean};
   first_blocker?:string|null; events:{at:number;state:string;reason?:string}[];
   gates?:Record<string,string>;steps?:Record<string,string>;context:Record<string,number>;
   scan_quote?:{spread:number;age_ms:number};bias_bars?:{c:number;t:number}[];
   hypothesis?:{level?:string;price?:number;stand_aside:string;bias?:string};
-  sweep?:{extreme:number;reclaimed:boolean};reaction?:Gap;entry_gap?:Gap;
+  sweep?:{extreme:number;reclaimed:boolean;at?:number};reaction?:Gap&{at?:number;expires?:number};entry_gap?:Gap;
   mss?:{at:number;broken:number};volume?:{value:number;median:number|null};
   impulse?:{passed:boolean;body:number;median_body:number};plan?:{
     entry:number;stop:number;target?:number;risk:number;planned_R?:number;target_source?:string;
@@ -23,12 +28,12 @@ export type StrategyCase={
 };
 type Gap={lo:number;hi:number;known:number};
 type Session={run_id:string;symbol:string;day:string;variant:Variant;version:number};
-type SessionSummary={feed:string;complete:boolean;first_missing:number|null;bars_3m:number;bars_15m:number;quotes:number};
+type SessionSummary={m15_contexts?:{at:number;side:string;gate:string;expires:number}[];feed:string;complete:boolean;first_missing:number|null;bars_3m:number;bars_15m:number;quotes:number;previous_fx_day?:{h:number;l:number}|null};
 type Run=Session&{cases:StrategyCase[];summary:SessionSummary;authority:string;input_kind:string;recorded_input_kind?:string;
   effective_configuration:{commission_usd_per_unit:number;slippage_points:number;latency_ms:number}};
 
 type DecisionFrame={cutoff:number;feed:string;coverage:{first_missing:number|null};cases:StrategyCase[];calendar_status:CalendarEvidence};
-const variants={strict:'Owner strict',baseline:'Chart baseline'};
+const variants={strict:'Owner strict',baseline:'Chart baseline',sequential:'Sequential v2',external:'External v3',context:'Context First v4'};
 const scale=(n:number)=> (n/100000).toFixed(5);
 const clock=(t:number,zone:string)=>new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(t*1000);
 function inspectionTime(c:StrategyCase){
@@ -43,6 +48,26 @@ export function inputLabel(kind:string|undefined){
 function sessionTimes(at:number){
   return clock(at,'America/New_York')+' NY · '+clock(at,'Asia/Kolkata')+' IST';
 }
+function MidnightDiagnostics({summary,cases}:{summary:SessionSummary;cases:StrategyCase[]}){
+  const prior=summary.previous_fx_day;
+  const counts=new Map<string,number>();
+  for(const c of cases){
+    if(c.first_blocker) counts.set(c.first_blocker,(counts.get(c.first_blocker)??0)+1);
+  }
+  const armed=cases.filter(c=>c.events.some(e=>e.state==='armed')).length;
+  const qualified=cases.filter(c=>c.events.some(e=>e.state==='qualified')).length;
+  return <>
+    {prior!==undefined&&<p>{prior ? 'Prior NY day high '+scale(prior.h)+' · Low '+scale(prior.l) : 'Prior NY day levels unavailable · Incomplete quote history'}</p>}
+    {summary.m15_contexts&&<details><summary>M15 context · {summary.m15_contexts.filter(c=>c.gate==='PASS').length} of {summary.m15_contexts.length} passed news and spread checks</summary>
+      <ul>{summary.m15_contexts.map(c=><li key={c.at+c.side}>{sessionTimes(c.at)} · {c.side.toUpperCase()} · {fmt(c.gate)}</li>)}</ul>
+    </details>}
+    {cases.length>0&&<p>{cases.length} candidates · {armed} armed · {qualified} qualified</p>}
+    {counts.size>0&&<details><summary>Why setups stopped</summary>
+      <ul>{[...counts].sort((a,b)=>b[1]-a[1]).map(([reason,count])=><li key={reason}>{fmt(reason)} · {count}</li>)}</ul>
+    </details>}
+  </>;
+}
+
 function SessionCoverage({run}:{run:Run}){
   const {summary, effective_configuration:costs}=run;
   const state=summary.quotes===0?'No quotes available':summary.complete?'Complete coverage':'Partial coverage';
@@ -56,6 +81,7 @@ function SessionCoverage({run}:{run:Run}){
       <div><dt>Session quotes</dt><dd>{summary.quotes.toLocaleString('en-US')}</dd></div>
       {summary.first_missing!=null&&<div><dt>First missing M3 bar</dt><dd>{sessionTimes(summary.first_missing)}</dd></div>}
     </dl>
+    <MidnightDiagnostics summary={summary} cases={run.cases}/>
     <p>Modeled costs · Bid/ask spread · {costs.commission_usd_per_unit} USD commission per unit · {costs.slippage_points} points extra slippage · {costs.latency_ms} ms activation</p>
   </section>;
 }
@@ -100,13 +126,15 @@ export function MidnightStrategyEditor({definition,record,busy,onChange,onSave}:
     <fieldset className="strategy-edit-fields" disabled={busy||record?.status==='ARCHIVED'}>
       <div className="strategy-fields"><label>Strategy name<Input maxLength={100} value={definition.name} onChange={e=>onChange({...definition,name:e.target.value})}/></label>
         <label>Workflow<SelectControl value={definition.variant} onChange={e=>change({variant:e.target.value as Variant})}>
-          <option value="strict">Owner strict · structural target</option><option value="baseline">Chart baseline · fixed 2R</option>
+          <option value="strict">Owner strict · structural target</option><option value="sequential">Sequential v2 · sweep, M15, M3</option><option value="external">External v3 · D1 and H4 targets</option><option value="context">Context First v4 · M15, sweep, M3</option><option value="baseline">Chart baseline · fixed 2R</option>
         </SelectControl></label>
         <label>Calendar input<SelectControl value={definition.calendar_mode} onChange={e=>change({calendar_mode:e.target.value as MidnightDefinition['calendar_mode']})}>
           <option value="archived">Archived calendar</option><option value="absent">Absent-calendar control</option>
         </SelectControl></label></div>
       <p>New York midnight anchor · 02:00–05:00 NY · H1 bias · M15 context · M3 trigger</p>
-      <p>{definition.variant==='strict'?'Structural stop and nearest eligible opposing target.':'Frozen structural stop and fixed 2R target.'}</p>
+      {(definition.variant==='sequential'||definition.variant==='external')&&<p>A liquidity sweep must be followed by a full M15 gap rejection and then an M3 structure break on a later candle.</p>}
+      {definition.variant==='context'&&<p>First confirm an M15 gap rejection. Allow one sweep in the next 15 minutes, then require a later M3 structure break.</p>}
+      <p>{(definition.variant==='external'||definition.variant==='context')?'Target the nearest untouched prior-day or H4 extreme beyond the midnight range. Reject a missing target or reward below 1.5R.':definition.variant!=='baseline'?'Structural stop and nearest eligible opposing target.':'Frozen structural stop and fixed 2R target.'}</p>
       {definition.effective_configuration&&<details><summary>Frozen settings and input identity</summary>
         <pre>{JSON.stringify({method:definition.method,configuration:definition.effective_configuration,inputs:definition.input_pin},null,2)}</pre></details>}
       <div className="strategy-actions"><button className="btn btn-primary" type="button" onClick={onSave}>{record?'Save revision':'Save strategy'}</button>
@@ -117,21 +145,35 @@ export function MidnightStrategyEditor({definition,record,busy,onChange,onSave}:
 
 export function MidnightStrategyChecks({decision:c}:{decision:StrategyCase}){
   const gate=c.gates??{},steps=c.steps??{};
-  const first=c.first_blocker??c.events.find(e=>e.reason)?.reason;
+  const first=c.first_blocker??c.events.find(e=>e.reason&&e.state!=='closed')?.reason;
   const list=[
-    ['Calendar',gate.calendar],['Fresh spread',gate.spread,c.scan_quote&&c.scan_quote.spread+' points · '+c.scan_quote.age_ms+' ms old'],
+    ['Calendar',gate.calendar],
+    ...(c.checkpoints ? c.checkpoints.map(check=>[
+      'Quote at '+clock(check.at,'America/New_York')+' NY',
+      [check.stale?'STALE':'',check.wide?'WIDE':''].filter(Boolean).join(' + ')||'PASS',
+      (check.quote?check.quote.spread+' points · '+check.quote.age_ms+' ms old':'Missing quote')+' · Calendar '+fmt(check.calendar)
+    ]) : [['Fresh spread',gate.spread,c.scan_quote&&c.scan_quote.spread+' points · '+c.scan_quote.age_ms+' ms old']]),
     ['Session references',steps.context,Object.entries(c.context).map(([k,v])=>fmt(k)+' '+scale(v)).join(' · ')],
     ['Completed H1 bias',gate.bias,c.bias_bars?.map(b=>scale(b.c)).join(' → ')],
     ['Pre-trigger hypothesis',steps.hypothesis,c.hypothesis&&[c.hypothesis.bias,c.hypothesis.level,c.hypothesis.price!=null?scale(c.hypothesis.price):null].filter(Boolean).join(' · ')],
-    ['Sweep and reclaim',gate.sweep,c.sweep&&[scale(c.sweep.extreme),c.sweep.reclaimed?'reclaimed':'not reclaimed'].join(' · ')],
-    ['Directional M15 reaction',gate.reaction,c.reaction&&gap(c.reaction)],
-    ['M3 structure break',steps.mss,c.mss&&('Broke '+scale(c.mss.broken))],
-    ['Tick volume',steps.volume,c.volume&&c.volume.value+' ticks · median '+(c.volume.median??'unavailable')],
-    ['Displacement',steps.displacement,c.impulse&&c.impulse.body+' points · median '+c.impulse.median_body],
+    ...(c.reaction?.expires&&c.reaction.at?[['M15 context before sweep',gate.reaction,gap(c.reaction)+' · '+sessionTimes(c.reaction.at)+' · Valid for 15 minutes']]:[]),
+    ['Sweep and reclaim',gate.sweep,c.sweep&&[scale(c.sweep.extreme),c.sweep.reclaimed?'reclaimed':'not reclaimed',c.sweep.at&&sessionTimes(c.sweep.at)].filter(Boolean).join(' · ')],
+    ...(c.earliest_confirmation?[['Earliest M3 confirmation',sessionTimes(c.earliest_confirmation),'Must precede 05:00 NY']]:[]),
+    ...(c.breach?[['Sweep invalidation',c.breach.closed_beyond?'Closed beyond extreme':'Wick only',
+      sessionTimes(c.breach.at)+' · '+c.breach.points+' points beyond · Bid '+scale(c.breach.price)+' · Close '+scale(c.breach.close)]]:[]),
+    ...(!c.reaction?.expires?[['Directional M15 reaction',gate.reaction,c.reaction&&(gap(c.reaction)+(c.reaction.at?' · '+sessionTimes(c.reaction.at):''))]]:[]),
+    ['M3 structure break',steps.mss,c.mss&&('Broke '+scale(c.mss.broken)+' · '+sessionTimes(c.mss.at))],
+    ['Tick volume',gate.volume??steps.volume,c.volume&&c.volume.value+' ticks · median '+(c.volume.median??'unavailable')],
+    ['Displacement',gate.displacement??steps.displacement,c.impulse&&c.impulse.body+' points · median '+c.impulse.median_body],
     ['Distinct M3 gap',steps.entry_gap,c.entry_gap&&gap(c.entry_gap)],
-    ['Proposed limit',steps.plan,c.plan&&scale(c.plan.entry)],
+    ...(gate.invalidation?[['Sweep boundary',gate.invalidation]]:[]),
+    ['Proposed limit',gate.plan??steps.plan,c.plan&&scale(c.plan.entry)],
     ['Thesis invalidation',undefined,c.hypothesis?.stand_aside],
     ['Protective stop',undefined,c.plan&&scale(c.plan.stop)],
+    ...(c.external_levels??[]).map(level=>[fmt(level.source).toUpperCase(),fmt(level.status),[
+      level.price===null?'No verified price':scale(level.price), 'Closed '+sessionTimes(level.known),
+      level.boundary===null?'Incomplete coverage':'Range edge '+scale(level.boundary)
+    ].join(' · ')]),
     ['Target',undefined,c.plan?.target!=null&&scale(c.plan.target)+' · '+fmt(c.plan.target_source??'fixed 2R')],
     ['Reward / risk',undefined,c.plan?.planned_R!=null&&c.plan.planned_R.toFixed(4)+'R'],
     ['Sizing',steps.size,c.plan?.size&&c.plan.size.units+' units · USD '+c.plan.size.risk_usd],
@@ -164,7 +206,7 @@ function Decision({path,run,candidate,onPlan}:{path:string;run:Run;candidate:Str
       {replay&&<a href={replay.pathname+replay.search}>Open decision candle in Market Terminal</a>}</div>
     {error&&<Notice tone="red">{error}</Notice>}
     {c&&frame?<><p>{frame.feed} · {frame.coverage.first_missing==null?'Continuous coverage to cutoff':'Missing coverage at '+sessionTimes(frame.coverage.first_missing)} · bid/ask spread · 1 ms activation · zero modeled commission and extra slippage</p>
-      {run.variant==='strict'&&<MidnightCalendarEvidence status={c.calendar_evidence??frame.calendar_status} label="Decision calendar"/>}
+      {run.variant!=='baseline'&&<MidnightCalendarEvidence status={c.calendar_evidence??frame.calendar_status} label="Decision calendar"/>}
       <MidnightStrategyChecks decision={c}/>
       {onPlan&&c.decision===at&&c.events.some(e=>e.state==='qualified')&&<button className="btn btn-primary" disabled={busy} onClick={()=>void draft()}>Create Trade Plan</button>}
       <details><summary>Run and case identity</summary><p>Strategy v{run.version} · {run.authority}</p><code>{run.run_id}</code><p>Case {c.id} · cutoff {at}</p></details>
@@ -175,7 +217,7 @@ function Decision({path,run,candidate,onPlan}:{path:string;run:Run;candidate:Str
 type LiveObservation={
   mode:'live';day:string;symbol:string;version:number;variant:Variant;phase:'before_session'|'in_session'|'session_closed';
   quote:{as_of:string;bid:number;ask:number};observed_at:string;cutoff:number;feed:string;
-  summary:SessionSummary&{calendar:string};cases:StrategyCase[];
+  summary:SessionSummary&{calendar:string;calendar_at_cutoff?:CalendarEvidence};cases:StrategyCase[];
 };
 const livePhases={before_session:'Before the 02:00 NY entry window',in_session:'Entry window open',session_closed:'Entry window closed at 05:00 NY'};
 
@@ -200,13 +242,16 @@ function LiveMidnight({strategyId,version,symbol}:{strategyId:string;version:num
   },[strategyId,version,symbol]);
   return <section aria-label="Live Midnight monitor">
     <h3>Live MT5 · {symbol}</h3>
+    <BrokerHeartbeat key={symbol} symbol={symbol}/>
     {error?<Notice tone="red">{error} · Retrying</Notice>:!result?<p role="status">Waiting for MT5…</p>:<>
       <p>{result.feed} · {result.day} · {variants[result.variant]} · v{result.version}</p>
       <p>Bid {result.quote.bid.toFixed(5)} · Ask {result.quote.ask.toFixed(5)} · Tick <time dateTime={result.quote.as_of}>{new Date(result.quote.as_of).toISOString().slice(11,23)} UTC</time></p>
       <p>{livePhases[result.phase]} · Evaluated through {sessionTimes(result.cutoff)}</p>
-      <p>{result.summary.bars_3m} completed M3 bars · {result.summary.quotes.toLocaleString('en-US')} session quotes · {result.cases.length} candidates</p>
+      <p>{result.summary.bars_3m} completed M3 bars · {result.summary.quotes.toLocaleString('en-US')} session quotes</p>
+      <MidnightDiagnostics summary={result.summary} cases={result.cases}/>
       {result.summary.first_missing!=null&&<p>First missing M3 bar · {sessionTimes(result.summary.first_missing)}</p>}
-      {result.variant==='strict'&&<p>Calendar at session open · {result.summary.calendar}</p>}
+      {result.variant!=='baseline'&&<p>Calendar at session open · {result.summary.calendar}</p>}
+      {result.summary.calendar_at_cutoff&&<MidnightCalendarEvidence status={result.summary.calendar_at_cutoff} label="Calendar at evaluation cutoff"/>}
       {result.cases.map(c=><details key={c.id}><summary>{c.branch.toUpperCase()} · {sessionTimes(c.arm)} · {c.first_blocker??c.events.at(-1)?.state}</summary>
         <MidnightStrategyChecks decision={c}/></details>)}
     </>}

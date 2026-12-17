@@ -65,7 +65,11 @@ def main():
     import MetaTrader5 as mt
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--start", type=date.fromisoformat, default=date(2025,12,1))
+    parser.add_argument("--end", type=date.fromisoformat, default=date(2026,11,30), help="Last session, inclusive")
     args = parser.parse_args()
+    if args.start > args.end:
+        parser.error("Start follows end")
     args.directory.mkdir(exist_ok=True, parents=True)
     if not mt.initialize(timeout=10000):
         raise RuntimeError(str(mt.last_error()))
@@ -74,7 +78,7 @@ def main():
             raise RuntimeError("This manifest requires a connected MetaQuotes-Demo history feed")
         rows = []
         for symbol in SYMBOLS:
-            for day in days(date(2025,11,24), date(2026,12,1)):
+            for day in days(args.start - timedelta(days=7), args.end + timedelta(days=1)):
                 if day.weekday() == 5:
                     continue
                 name = f"{symbol}-{day}.parquet"

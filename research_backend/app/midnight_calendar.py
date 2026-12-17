@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from .midnight_versions import rules_digest
+
 ROOT = Path(__file__).resolve().parents[2]
 RULES_PATH = Path(__file__).with_name("midnight_rules.json")
 QUOTE_MANIFEST = ROOT / "docs/midnight-fvg/manifest.json"
@@ -220,22 +222,27 @@ def annotate_gates(case, calendar, minutes):
     currencies = (case["symbol"][:3], case["symbol"][3:])
     for event in case["events"]:
         if event.get("reason") in ("NEWS_BLACKOUT", "UNKNOWN_CALENDAR"):
-            cutoff = case["arm"]-180 if event["state"] == "rejected" and "decision" not in case else event["at"]
+            at_scan = event["state"] == "rejected" and "decision" not in case
+            if case["variant"] in ("sequential", "external", "context", "normalized"):
+                at_scan = event["at"] == case["arm"] and "sweep_close_checked" not in case
+            cutoff = case.get("calendar_check", case["arm"]-180 if at_scan else event["at"])
             event["calendar_as_of"] = cutoff
             event["calendar_evidence"] = evidence(calendar, currencies, cutoff, minutes)
 
 
-def inputs(quote_hash, rules_hash, calendar):
+def inputs(quote_hash, rules_hash, calendar, *, rollover=False):
     pins=dict(version=2,quote_manifest_sha256=quote_hash,rules_sha256=rules_hash,
               calendar_sha256=calendar.digest if calendar else None,
               normalized_sha256=calendar.normalized_digest if calendar else None)
+    if rollover:
+        pins.update(version=3, previous_fx_day="ny-1700-first-five-observed")
     return {"id":sha(canonical(pins)),**pins}
 
 
-def registered_runs(directory, quote_manifest=None, *, skip_invalid=False):
+def registered_runs(directory, quote_manifest=None, *, skip_invalid=False, rollover=False, variant="strict", legacy=False):
     quote_hash=sha(Path(quote_manifest or QUOTE_MANIFEST).read_bytes())
-    rules_hash=sha(RULES_PATH.read_bytes())
-    yield inputs(quote_hash,rules_hash,None),None
+    rules_hash=rules_digest(RULES_PATH, variant, legacy=legacy)
+    yield inputs(quote_hash,rules_hash,None,rollover=rollover),None
     for path in sorted(Path(directory).glob('*.json')):
         try:
             calendar=load_calendar(path)
@@ -243,7 +250,7 @@ def registered_runs(directory, quote_manifest=None, *, skip_invalid=False):
             if skip_invalid:
                 continue
             raise
-        yield inputs(quote_hash,rules_hash,calendar),calendar
+        yield inputs(quote_hash,rules_hash,calendar,rollover=rollover),calendar
 
 
 def resolve_run(run_id,directory,quote_manifest=None):
@@ -252,9 +259,15 @@ def resolve_run(run_id,directory,quote_manifest=None):
         return None,None
     if len(run_id)!=64 or any(c not in "0123456789abcdef" for c in run_id):
         raise ValueError("Invalid Midnight run digest")
-    for pin,calendar in registered_runs(directory,quote_manifest,skip_invalid=True):
-        if pin["id"]==run_id:
-            return pin,calendar
+    for rollover, variant in ((False, "strict"), (True, "strict"), (True, "sequential"), (True, "external"), (True, "context")):
+        for pin, calendar in registered_runs(directory, quote_manifest, skip_invalid=True,
+                                            rollover=rollover, variant=variant):
+            if pin["id"] == run_id:
+                return pin, calendar
+    for pin, calendar in registered_runs(directory, quote_manifest, skip_invalid=True,
+                                         rollover=True, variant="external", legacy=True):
+        if pin["id"] == run_id:
+            return pin, calendar
     raise ValueError("Pinned run inputs are unavailable or have changed")
 
 

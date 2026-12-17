@@ -200,7 +200,7 @@ async def supervise(manager, stop):
     async def recover():
         job = await asyncio.to_thread(ops_policy.claim_recovery)
         if job:
-            await manager.launch(*job)
+            await manager.launch(*job, recovery=True)
 
     async def attach():
         await asyncio.to_thread(ops_policy.attach)
