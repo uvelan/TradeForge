@@ -127,7 +127,8 @@ def append_batch(key, feed, batch, missed, exhausted, *, cancelled=None):
 
 
 class QuoteRecorder:
-    def __init__(self):
+    def __init__(self, broker_monitor=None):
+        self.broker_monitor = broker_monitor
         self.tasks = {}
         self.closing = False
 
@@ -136,14 +137,20 @@ class QuoteRecorder:
         if parent:
             info = await asyncio.to_thread(detail, key)
             config = RecordingConfig(mode="TICKS", symbols=info["symbols"], interval_seconds=info["interval_seconds"])
-        return await self.launch(key, config)
+        return await self.launch(key, config, recovery=bool(parent))
 
-    async def launch(self, key, config):
+    async def launch(self, key, config, *, recovery=False):
         if self.closing:
             await asyncio.to_thread(finish, key, "INTERRUPTED", "SHUTDOWN")
             raise HTTPException(503, "API shutting down")
         task = asyncio.create_task(self._run(key, config))
         self.tasks[key] = task
+        # Never attach a current terminal observation to a historical recovery
+        # or start the native terminal for an injected offline source.
+        mode = config.mode.lower()
+        reader = recording_worker.current_reader(mode)
+        if self.broker_monitor and not recovery and reader is recording_worker.READERS[mode]:
+            self.broker_monitor.track(task, config.symbols)
         task.add_done_callback(lambda _: self.tasks.pop(key, None))
         return key
 

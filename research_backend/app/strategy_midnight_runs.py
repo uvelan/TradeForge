@@ -17,10 +17,10 @@ from . import midnight_calendar
 from .config import STORAGE_ROOT
 from .db import transaction, utc_now
 from .midnight_detector import detect
-from .midnight_market import Market, NY, aggregate, stamp
+from .midnight_market import Market, NY, aggregate, session_for, stamp
 from .midnight_live import live_evaluation
 from .strategy_evidence import fingerprint
-from .strategy_midnight import AUTHORITY, METHOD, RULES, input_kind, manifest_path, source_inputs
+from .strategy_midnight import AUTHORITY, METHOD, RULES, input_kind, manifest_path, rules_for, source_inputs
 from .strategy_routes import current
 
 
@@ -36,21 +36,21 @@ class SessionInput(BaseModel, extra="forbid"):
 
 
 @lru_cache(maxsize=8)
-def _market(root, manifest_sha256, symbol):
+def _market(root, manifest_sha256, symbol, rollover):
     # Recheck bytes at construction. The Market validates each referenced partition against this manifest.
     raw = manifest_path().read_bytes()
     if midnight_calendar.sha(raw) != manifest_sha256:
         raise ValueError("The pinned Midnight quote manifest changed")
-    return Market(root, json.loads(raw), symbol)
+    return Market(root, json.loads(raw), symbol, rollover=rollover)
 
 
 def sources(definition, symbol):
     try:
-        manifest, pin, calendar = source_inputs(definition["calendar_mode"], definition["input_pin"])
+        manifest, pin, calendar = source_inputs(definition["calendar_mode"], definition["input_pin"], definition["variant"])
         if manifest["feed"] != RULES["feed"]:
             raise ValueError("The saved version's inputs differ from the available manifest or calendar")
         root = Path(os.getenv("TRADEFORGE_MIDNIGHT_QUOTES", str(STORAGE_ROOT / "midnight-fvg-quotes-v1")))
-        market = _market(root, pin["quote_manifest_sha256"], symbol)
+        market = _market(root, pin["quote_manifest_sha256"], symbol, pin["version"] == 3)
     except (ValueError, KeyError, OSError) as error:
         raise HTTPException(409, "Pinned Midnight inputs unavailable: " + str(error)) from error
     return market, calendar
@@ -90,9 +90,9 @@ def with_locators(run):
     return run
 
 
-def evaluate_at(market, symbol, day, variant, at, calendar):
+def evaluate_at(market, symbol, day, variant, at, calendar, pin=None):
     try:
-        return evaluate(market, symbol, day, SPLITS[day], RULES, variant, at, calendar)
+        return evaluate(market, symbol, day, SPLITS[day], rules_for(variant, pin), variant, at, calendar)
     except (OSError, ValueError) as error:
         raise HTTPException(409, "Quote archive unavailable or changed: " + str(error)) from error
 
@@ -131,7 +131,7 @@ def historical_run(strategy_id: str, body: SessionInput):
         raise HTTPException(422, "Choose a scheduled research date or today's New York session")
     version = ready_version(strategy_id, body.version)
     d = version["definition"]
-    identity = dict(method=METHOD, evaluator_version=1, strategy_id=strategy_id, version=version["version"],
+    identity = dict(method=METHOD, evaluator_version={"context": 4, "external": 3, "sequential": 2}.get(d["variant"], 1), strategy_id=strategy_id, version=version["version"],
                     version_id=version["version_id"], configuration_fingerprint=version["configuration_fingerprint"],
                     variant=d["variant"], input_pin=d["input_pin"], calendar_mode=d["calendar_mode"], authority=AUTHORITY,
                     symbol=body.symbol, day=body.day.isoformat(),
@@ -147,8 +147,8 @@ def historical_run(strategy_id: str, body: SessionInput):
             cached = db.execute("SELECT payload FROM strategy_midnight_runs WHERE id=?", (key,)).fetchone()
             if cached:
                 return with_locators(json.loads(cached[0]))
-    summary, cases = evaluate_at(market, body.symbol, body.day, d["variant"], stamp(body.day, 5) + 60, calendar)
-    enrich([summary], cases, RULES, calendar, d["input_pin"])
+    summary, cases = evaluate_at(market, body.symbol, body.day, d["variant"], stamp(body.day, 5) + 60, calendar, d["input_pin"])
+    enrich([summary], cases, rules_for(d["variant"], d["input_pin"]), calendar, d["input_pin"])
     bind_cases(cases, run)
     run.update(summary=summary, cases=cases, effective_configuration=d["effective_configuration"])
     with transaction() as db:
@@ -209,18 +209,22 @@ def replay(strategy_id: str, run_id: str, at: int | None = None, case: str | Non
     symbol, variant = run["symbol"], run["variant"]
     market, calendar = sources(d, symbol)
     # Re-run at the requested cutoff. Slicing the full ledger would reveal pivots, gaps and fills too early.
-    _, cases = evaluate_at(market, symbol, day, variant, at, calendar)
-    enrich([], cases, RULES, calendar, run["input_pin"])
+    _, cases = evaluate_at(market, symbol, day, variant, at, calendar, run["input_pin"])
+    enrich([], cases, rules_for(variant, run["input_pin"]), calendar, run["input_pin"])
     bind_cases(cases, run)
-    q, minutes, prior = market.session(day)
-    _, coverage = detect(symbol, day, minutes, q, prior, RULES["variants"][variant], RULES, variant, at, calendar)
+    q, minutes, prior = session_for(market, day, variant)
+    rules = rules_for(variant, run["input_pin"])
+    _, coverage = detect(symbol, day, minutes, q, prior, rules["variants"][variant], rules, variant, at, calendar)
     step = 60 * frame_minutes
     candles = [dict(time=b.t, open=b.o/1e5, high=b.h/1e5, low=b.l/1e5, close=b.c/1e5,
                     volume=b.v, available_at=b.t+step)
                for t in range(start, min(at, end)-step+1, step) if (b := aggregate(minutes, t, step))]
     for c in cases:
-        if variant == "strict":
+        if variant != "baseline":
             c["calendar_evidence"] = c.get("calendar_decision", c["calendar_scan"])
+            if variant in ("sequential", "external", "context"):
+                c["calendar_evidence"] = next((e["calendar_evidence"] for e in c["events"]
+                                               if "calendar_evidence" in e), c["calendar_evidence"])
     return dict(start=start, end=end, cutoff=at, candles=candles, cases=cases, coverage=coverage,
                 session=run["summary"]["session"], symbol=symbol, day=run["day"], variant=variant,
                 partition=run["summary"]["partition"], feed=RULES["feed"],

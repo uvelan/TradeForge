@@ -1,7 +1,7 @@
 """Process measurements are determined at decision time and exclude realized P&L."""
 def grade(case):
     stages={key:"SKIPPED" for key in ("tradability","context","hypothesis","sweep","reaction","mss","volume","displacement","entry_gap","plan","size","management")}
-    strict=case["variant"]=="strict"
+    strict=case["variant"]!="baseline"
     events=case["events"]
     reasons=[e["reason"] for e in events if "reason" in e]
     gates=case.get("gates",{})
@@ -23,7 +23,8 @@ def grade(case):
         stages["entry_gap"]="FAIL"
     if case.get("plan"):
         passed=any(e["state"]=="qualified" for e in events)
-        stages["plan"]="PASS" if passed else "FAIL"
+        # Separate plan geometry from permission to place an order.
+        stages["plan"]=gates.get("plan", "PASS" if passed else "FAIL")
         stages["size"]=("PASS" if passed else "NOT_ADMITTED") if strict else "UNIT_INITIAL_RISK"
         if passed:
             stages["management"]="FROZEN_STOP_TARGET_TIME_POLICY"

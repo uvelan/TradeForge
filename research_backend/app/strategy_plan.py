@@ -70,8 +70,8 @@ def validate_identity(plan: TradePlan, evidence: dict) -> None:
 def draft(reference: StrategyPlanReference) -> dict:
     source = resolve(reference)
     price = lambda key: Decimal(source[key]) / source["price_scale"]
-    strict = source["variant"] == "strict"
-    variant_name = "Owner strict" if strict else "Chart baseline"
+    variant_name = {"strict": "Owner strict", "baseline": "Chart baseline",
+                    "sequential": "Sequential v2", "external": "External v3", "context": "Context First v4"}[source["variant"]]
     size = source.get("size", {})
     cutoff = datetime.fromtimestamp(reference.at, UTC).isoformat().replace("+00:00", "Z")
     plan = TradePlan(

@@ -12,6 +12,7 @@ import {smtTime,smtInstant} from './smtClock';
 import {Input, SearchInput, SelectControl, Textarea} from './FormControls';
 import { MatchText } from './SearchableDropdowns';
 import {StrategyDraftSource} from './MidnightStrategy';
+import {BrokerHeartbeat} from './BrokerHeartbeat';
 import {MidnightReplay, MidnightJournalLink} from './MidnightReplay';
 import {LondonSetup} from './LondonSetup';
 import StatementReconciliation from './StatementReconciliation';
@@ -116,7 +117,7 @@ function clearForexLink(midnightOnly=false) {
   const url=new URL(location.href);
   const params=url.searchParams;
   if(params.has('midnight')){
-    for(const key of ['midnight','at','case','tf','run','strategy','version','strategy_run'])params.delete(key);
+    for(const key of ['midnight','learning','regimes','paperMonitor','policy','reference','at','case','tf','run','strategy','version','strategy_run'])params.delete(key);
   }
   if(!midnightOnly){
     for(const key of ['plan','plan_version','scan.event','scan.revision'])params.delete(key);
@@ -258,7 +259,7 @@ function ForexWorkspace({select,initialLink}:{select:(market:Market)=>void;initi
           />
           <div id="terminal-tab-content" role="tabpanel" aria-labelledby={`terminal-tab-${terminalTab}`}>
             <ChartTabPanel active={terminalTab==='chart'}>
-              {midnight?<MidnightReplay onClose={()=>{clearForexLink(true);setMidnight(false);}}/>:<><button className="small-tool" onClick={()=>setMidnight(true)}>Midnight FVG playbook</button><Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/></>}
+              {midnight?<MidnightReplay onClose={()=>{clearForexLink(true);setMidnight(false);}}/>:<><button className="small-tool" onClick={()=>setMidnight(true)}>Midnight FVG playbook</button> <a className="small-tool" href="/?midnight-study=gbp-short" target="_blank" rel="noopener">June 12 annotated charts ↗</a><Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/></>}
             </ChartTabPanel>
             {terminalTab==='markets'&&<Suspense fallback={<p role="status">Loading market desk…</p>}><JournalNavigation.Provider value={async id=>{
               const entry=await api.get<JournalEntry>('/journal/entries/'+encodeURIComponent(id));
@@ -1188,6 +1189,7 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
         </div>);
   return <div className="terminal-suite">
     <div className="terminal-suite-header"><h1>Market Terminal</h1><span className="terminal-hint"><ShieldCheck size={14}/> Local research</span></div>
+    {active&&source==='MT5'&&!replayActive&&!exactEvidence&&<BrokerHeartbeat key={'heartbeat:'+symbol} symbol={symbol}/>}
     {active&&!mt5Disabled&&source==='MT5'&&!replayActive&&!exactEvidence&&yahooPair(symbol)&&
       <QuoteMonitor key={symbol} compact venue="FX" symbol={yahooPair(symbol)!} brokerSymbol={symbol}/>}
     <WorkspacePanels><div className="terminal-layout">

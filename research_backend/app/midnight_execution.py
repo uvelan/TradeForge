@@ -17,6 +17,8 @@ def simulate(cases, q, minutes, close, cutoff, rules, cfg, calendar=None):
         if cutoff*1000 < activation:
             continue
         def record(ms,state,**fields):
+            if c.get("variant") in ("reference","adaptive") and fields.get("reason") == "STALE_QUOTE":
+                fields.update(last_quote_ms=previous, max_age_ms=cfg["quote_max_age_ms"])
             c["events"].append(dict(at=ms//1000,ms=ms,state=state,**fields))
         if activation<=next_free or activation>=close*1000:
             record(activation,"unfilled",reason="PAIR_BUSY" if activation<=next_free else "SESSION_END")
@@ -49,6 +51,10 @@ def simulate(cases, q, minutes, close, cutoff, rules, cfg, calendar=None):
             hit=lambda x,level: sign*(x-level)>=0
             entry_quote=ask if sign==1 else bid
             exit_quote=bid if sign==1 else ask
+            # The extra quote after the session is for closing open positions only.
+            # A pending limit must expire consistently even if replay advances past 05:00.
+            if not position and ms > close*1000:
+                break
             if calendar_cancel and not position and calendar_cancel[0]<=min(ms,previous+cfg['quote_max_age_ms']+1):
                 record(calendar_cancel[0],'unfilled',reason=calendar_cancel[1])
                 closed=True

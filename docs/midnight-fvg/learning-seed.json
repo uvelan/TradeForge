@@ -1,0 +1,20 @@
+{
+  "brokers-mt5": {
+    "candidates.jsonl": "68199b9de2a331377d47ada11850cdb490bd378773017800d557cfd9e1df92d5",
+    "id": "e80a53ac1a4a3d7883007a44c126e4d9b2f111b01cdd696f3d74362b40265b75",
+    "observations": 2881,
+    "sessions.jsonl": "fc15098c1cd8d239b461e28add77405f0c86a8df1861229f49f2f68c7a389b42"
+  },
+  "dukascopy": {
+    "candidates.jsonl": "350c8bb9fdb6542ea7d4969aff7ae63011d9bb49558fc17f336701f15535bb97",
+    "id": "d03522370807151cd9654703356c2f52147afa1999499acc00c566a73d98a0b9",
+    "observations": 2425,
+    "sessions.jsonl": "d9ac026fd25cddcbef23697892469fa1eab507cccd2e27d6b207dae854f6acbe"
+  },
+  "exness": {
+    "candidates.jsonl": "a8c531769593bd33032f060b008dfe9d21c246be1280159b38411aa380e06f11",
+    "id": "dfc131f8698165828303ca8036ac29236fc98bce2b6893a97822d1abcb101058",
+    "observations": 2391,
+    "sessions.jsonl": "62ecfd2c5806bc3556182726bade6a6f9bb914af6f40b80ce5f4abd4fa1bdae6"
+  }
+}

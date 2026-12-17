@@ -13,6 +13,52 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
 
 SCHEMA = '''
+CREATE TABLE IF NOT EXISTS midnight_learning_runs (
+    run_id TEXT PRIMARY KEY, workflow TEXT NOT NULL CHECK(workflow IN ('reference','adaptive')),
+    feed TEXT NOT NULL, receipt TEXT NOT NULL CHECK(json_valid(receipt)),
+    digest TEXT NOT NULL, imported_at TEXT NOT NULL,
+    UNIQUE(workflow, feed, digest)
+);
+CREATE TABLE IF NOT EXISTS midnight_quality_runs (
+    run_id TEXT PRIMARY KEY REFERENCES midnight_learning_runs(run_id),
+    receipt TEXT NOT NULL CHECK(json_valid(receipt)), imported_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS midnight_quality_windows (
+    run_id TEXT NOT NULL REFERENCES midnight_quality_runs(run_id),
+    symbol TEXT NOT NULL CHECK(symbol IN ('GBPUSD','AUDUSD')),
+    day TEXT NOT NULL, decision INTEGER NOT NULL, bucket INTEGER NOT NULL CHECK(bucket BETWEEN 0 AND 11),
+    ticks INTEGER NOT NULL CHECK(ticks>0), age_ms INTEGER NOT NULL CHECK(age_ms BETWEEN 0 AND 5000),
+    spread INTEGER NOT NULL CHECK(spread BETWEEN 0 AND 15),
+    outcome TEXT NOT NULL CHECK(outcome IN ('clean','stale','wide')),
+    PRIMARY KEY(run_id,symbol,day,decision)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS midnight_quality_decisions (
+    run_id TEXT NOT NULL REFERENCES midnight_quality_runs(run_id),
+    case_id TEXT NOT NULL, symbol TEXT NOT NULL, day TEXT NOT NULL, decision INTEGER NOT NULL,
+    pattern TEXT NOT NULL, side TEXT NOT NULL, forecast TEXT CHECK(json_valid(forecast)),
+    control TEXT NOT NULL CHECK(json_valid(control)), result TEXT NOT NULL CHECK(json_valid(result)),
+    filled INTEGER CHECK(filled IN (0,1)), resolved INTEGER NOT NULL,
+    PRIMARY KEY(run_id,case_id), UNIQUE(run_id,symbol,day,decision)
+);
+CREATE TABLE IF NOT EXISTS midnight_observations (
+    run_id TEXT NOT NULL REFERENCES midnight_learning_runs(run_id),
+    case_id TEXT NOT NULL, event_key TEXT NOT NULL,
+    symbol TEXT NOT NULL CHECK(symbol IN ('GBPUSD','AUDUSD')), day TEXT NOT NULL,
+    decision INTEGER NOT NULL, side TEXT NOT NULL CHECK(side IN ('short','long')),
+    pattern TEXT NOT NULL, partition_hash TEXT NOT NULL, features TEXT NOT NULL CHECK(json_valid(features)),
+    PRIMARY KEY(run_id, case_id), UNIQUE(run_id,event_key)
+);
+CREATE INDEX IF NOT EXISTS midnight_event_lookup ON midnight_observations(event_key);
+CREATE INDEX IF NOT EXISTS midnight_prior_lookup ON midnight_observations(run_id,symbol,pattern,side,day);
+CREATE TABLE IF NOT EXISTS midnight_outcomes (
+    run_id TEXT NOT NULL, case_id TEXT NOT NULL, state TEXT NOT NULL,
+    blocker TEXT, terminal_reason TEXT, net_r REAL, resolved_at INTEGER NOT NULL,
+    replay TEXT NOT NULL, evidence TEXT NOT NULL CHECK(json_valid(evidence)),
+    PRIMARY KEY(run_id,case_id),
+    FOREIGN KEY(run_id,case_id) REFERENCES midnight_observations(run_id,case_id),
+    CHECK((state='closed' AND net_r IS NOT NULL) OR
+          (state IN ('rejected','unfilled','invalidated','unresolved','filled') AND net_r IS NULL))
+);
 CREATE TABLE IF NOT EXISTS midnight_operator_decisions (
     case_id TEXT PRIMARY KEY, session TEXT NOT NULL, payload TEXT NOT NULL CHECK(json_valid(payload))
 );
@@ -350,6 +396,16 @@ CREATE INDEX IF NOT EXISTS idx_trades_time ON trades(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_datasets_lookup ON datasets(provider,symbol,kind,timeframe);
 CREATE INDEX IF NOT EXISTS idx_fills_symbol ON imported_fills(symbol);
 CREATE INDEX IF NOT EXISTS idx_journal_time ON journal_entries(created_at DESC);
+CREATE TABLE IF NOT EXISTS broker_heartbeats (
+    observed_ms INTEGER NOT NULL,
+    symbol TEXT NOT NULL,
+    feed_id TEXT,
+    connection TEXT NOT NULL CHECK(connection IN ('CONNECTED','DISCONNECTED','UNKNOWN')),
+    quote_ms INTEGER,
+    reason TEXT
+);
+CREATE INDEX IF NOT EXISTS broker_heartbeat_series ON broker_heartbeats(symbol,observed_ms);
+CREATE INDEX IF NOT EXISTS broker_heartbeat_retention ON broker_heartbeats(observed_ms);
 CREATE TABLE IF NOT EXISTS quote_recordings (
     id TEXT PRIMARY KEY,
     symbols TEXT NOT NULL CHECK(json_valid(symbols)),
@@ -691,6 +747,8 @@ IMMUTABLE_TABLES += ["chart_exercises", "execution_studies", "coach_attempts", "
 IMMUTABLE_TABLES += ["ops_policies", "ops_captures", "ops_starts"]
 IMMUTABLE_TABLES += ["forward_runs", "forward_steps", "forward_events", "forward_lessons"]
 IMMUTABLE_TABLES += ["lab_studies","lab_trials","lab_reports","lab_lessons","lab_watches","lab_occurrences","lab_notices","lab_ack"]
+IMMUTABLE_TABLES += ["midnight_quality_runs","midnight_quality_windows","midnight_quality_decisions"]
+IMMUTABLE_TABLES += ["midnight_learning_runs","midnight_observations","midnight_outcomes"]
 IMMUTABLE_TABLES += ["paper_sessions", "paper_blocks", "paper_commands", "paper_events"]
 IMMUTABLE_TABLES += ["automation_policies", "automation_minutes", "automation_decisions",
                      "automation_steps", "automation_resolutions"]

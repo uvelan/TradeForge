@@ -81,3 +81,40 @@ def test_unreadable_intervening_revision_suspends_clearance(tmp_path):
     assert any(s.get("hash_basis") == "canonical CDX metadata only" for s in gap["sources"])
     assert calendar.evidence(currencies, utc("2026-01-15T07:03:00"), 30)["status"] == "NEWS_BLACKOUT"
     assert calendar.evidence(currencies, utc("2026-01-15T07:10:00"), 30)["status"] == "PASS"
+
+
+@pytest.mark.parametrize("missing_format", ["xml", "ics"])
+def test_unresolved_simultaneous_revision_cannot_clear_session(tmp_path, missing_format):
+    good = export("20260112000000", False, tmp_path)
+    missing = dict(good, format=missing_format, error="unavailable")
+    del missing["sha256"]
+    later = export("20260115071000", True, tmp_path)
+    index = tmp_path / "index.json"
+    index.write_text(json.dumps([good, missing, later]))
+    output = tmp_path / "calendar.json"
+    normalize(tmp_path, index, output, tmp_path / "audit.json")
+    calendar = load_calendar(output)
+    def status(t):
+        return calendar.evidence(("GBP", "USD"), utc(t), 30)["status"]
+    assert status("2026-01-14T06:00") == "UNKNOWN_CALENDAR"
+    assert status("2026-01-15T07:03") == "NEWS_BLACKOUT"
+    assert status("2026-01-15T07:10") == "PASS"
+
+
+def test_cached_acquisition_preserves_capture_times_and_unverified_gaps(tmp_path):
+    from scripts.midnight_calendar_acquire import cached_records
+    row = export("20260112000000", False, tmp_path)
+    original = {k: row[k] for k in ("captured", "format", "url", "cdx_digest")}
+    path = tmp_path / (row["captured"] + "-" + row["cdx_digest"] + ".json")
+    (tmp_path / row["file"]).rename(path)
+    receipt = dict(memento="Mon, 12 Jan 2026 00:00:00 GMT", retrieved_utc=row["retrieved_utc"])
+    path.with_suffix(".json.receipt.json").write_text(json.dumps(receipt))
+    rows = [dict(original, captured="20260111090000"), original, dict(original, format="xml"),
+            dict(original, cdx_digest="A" * 32)]
+    copy, direct, other_format, other_digest = cached_records(tmp_path, rows)
+    assert copy["captured"] == rows[0]["captured"] and copy["witness"] == direct["archive"]
+    assert copy["sha256"] == direct["sha256"] == row["sha256"]
+    assert "sha256" not in other_format and "sha256" not in other_digest
+    path.write_bytes(b"altered")
+    with pytest.raises(ValueError, match="Local cache"):
+        cached_records(tmp_path, rows)

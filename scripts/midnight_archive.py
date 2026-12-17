@@ -25,6 +25,16 @@ def days(start, end):
         start += timedelta(days=1)
 
 
+class FeedChanged(RuntimeError):
+    """Abort the whole capture rather than marking an individual day missing."""
+
+
+def check_terminal(mt):
+    if (getattr(mt.account_info(), "server", None) != FEED.removeprefix("mt5:")
+            or getattr(mt.terminal_info(), "connected", None) is not True):
+        raise FeedChanged("This manifest requires a connected MetaQuotes-Demo history feed")
+
+
 def extract(mt, symbol, day, path):
     start = datetime.combine(day, time(), UTC)
     end = start + timedelta(days=1)
@@ -35,7 +45,9 @@ def extract(mt, symbol, day, path):
         a = start + timedelta(hours=hour)
         b = a + timedelta(hours=6)
         left, right = wall_label(a), wall_label(b)
+        check_terminal(mt)
         ticks = mt.copy_ticks_range(symbol, left, right, mt.COPY_TICKS_ALL)
+        check_terminal(mt)
         if ticks is None:
             raise RuntimeError(str(mt.last_error()))
         if len(ticks) == 0:
@@ -65,33 +77,41 @@ def main():
     import MetaTrader5 as mt
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--start", type=date.fromisoformat, default=date(2025,12,1))
+    parser.add_argument("--end", type=date.fromisoformat, default=date(2026,11,30), help="Last session, inclusive")
     args = parser.parse_args()
+    if args.start > args.end:
+        parser.error("Start follows end")
     args.directory.mkdir(exist_ok=True, parents=True)
+    if any(args.directory.iterdir()):
+        parser.error("Use an empty directory for each MT5 capture")
     if not mt.initialize(timeout=10000):
         raise RuntimeError(str(mt.last_error()))
     try:
-        if mt.account_info().server != FEED.removeprefix("mt5:") or not mt.terminal_info().connected:
-            raise RuntimeError("This manifest requires a connected MetaQuotes-Demo history feed")
+        check_terminal(mt)
         rows = []
         for symbol in SYMBOLS:
-            for day in days(date(2025,11,24), date(2026,12,1)):
+            for day in days(args.start - timedelta(days=7), args.end + timedelta(days=1)):
                 if day.weekday() == 5:
                     continue
                 name = f"{symbol}-{day}.parquet"
                 path = args.directory / name
                 try:
-                    if not path.exists():
-                        extract(mt, symbol, day, path)
+                    extract(mt, symbol, day, path)
                     count = pq.read_metadata(path).num_rows
                     rows.append(dict(symbol=symbol, day=str(day), file=name, rows=count,
                                      sha256=sha256(path.read_bytes()).hexdigest()))
+                except FeedChanged:
+                    raise
                 except (RuntimeError, ValueError) as error:
                     rows.append(dict(symbol=symbol, day=str(day), error=str(error)))
                 if day.day == 1:
                     print(symbol, day, len(rows), flush=True)
+        check_terminal(mt)
         manifest=dict(feed=FEED, broker_clock=BROKER.key, basis="bid/ask integer 1e-5",
                       available_at="historical event-time assumption; no recorded local receipt", partitions=rows)
-        (args.directory / "manifest.json").write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")
+        with (args.directory / "manifest.json").open("x", encoding="utf-8") as handle:
+            handle.write(json.dumps(manifest, indent=2) + "\n")
     finally:
         mt.shutdown()
 

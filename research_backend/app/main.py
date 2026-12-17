@@ -19,6 +19,7 @@ from . import binance
 from .db import initialize, rows, one, transaction, utc_now
 from .market import mt5_connection, mt5_rates, mt5_recent_deals,mt5_quote,mt5_depth,mt5_symbols,demo_candles,BASE,FRAME_MIN
 from .mt5_stream import mt5_stream_hub
+from . import broker_heartbeat
 from .mt5_session_clock import live_session_candles
 from .storage import write_partition, read_partition
 from .historical_import import import_bi5
@@ -78,7 +79,8 @@ async def lifespan(app:FastAPI):
     journal_materialize()
     app.state.smt_monitor = {}
     app.state.arrival_capture = CaptureManager()
-    app.state.quote_recorder = QuoteRecorder()
+    app.state.broker_monitor = broker_heartbeat.Monitor()
+    app.state.quote_recorder = QuoteRecorder(app.state.broker_monitor)
     app.state.markets_recorder = MarketRecorder()
     stop = asyncio.Event()
     connected = asyncio.create_task(connected_forward.supervise(stop))
@@ -101,6 +103,7 @@ async def lifespan(app:FastAPI):
         await market_routes.safety.monitor.shutdown()
         await app.state.markets_recorder.shutdown()
         await app.state.quote_recorder.shutdown()
+        await app.state.broker_monitor.shutdown()
         await schedule
         await ops
         await watches
@@ -118,6 +121,7 @@ app.include_router(paper_router)
 app.include_router(indicator_router)
 app.include_router(arrival_router)
 app.include_router(recording_router)
+app.include_router(broker_heartbeat.router)
 app.include_router(recording_hub_router)
 app.include_router(automation_router)
 app.include_router(portfolio_routes.router)
@@ -144,6 +148,12 @@ from .statement_routes import router as statement_router
 app.include_router(statement_router)
 from .midnight_routes import router as midnight_router
 app.include_router(midnight_router)
+from .midnight_continuation_api import router as continuation_router
+app.include_router(continuation_router)
+from .midnight_regime_api import router as regime_router
+app.include_router(regime_router)
+from .midnight_monitor_api import router as monitor_router
+app.include_router(monitor_router)
 app.include_router(month_router)
 app.include_router(forex_coverage_router)
 app.include_router(historical_package_router)

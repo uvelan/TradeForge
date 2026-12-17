@@ -15,7 +15,7 @@ const post=<T>(url:string,payload:unknown,options?:Pick<RequestInit,'signal'>)=>
   request<T>(url,{...options,method:'POST',body:JSON.stringify(payload)});
 export const api={
   statementFile:<T>(file:File)=>request<T>('/statements',{method:'POST',body:file}),
-  get:<T>(path:string)=>request<T>(path),post,
+  get:<T>(path:string,options?:Pick<RequestInit,'signal'>)=>request<T>(path,options),post,
   overview:()=>request<import('./types').Overview>('/overview'),
   brokerSymbols:()=>request<BrokerSymbol[]>('/market/mt5/symbols'),
   candles:(symbol:string,timeframe:Timeframe,source:ChartSource,limit=240,includeLatest=false,range?:CandleRange)=>

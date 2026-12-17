@@ -23,7 +23,8 @@ def revision(root, requested):
 
 def enrich(sessions,cases,rules,calendar,pins):
     """Session rows cover the entire scheduled population, including market gaps."""
-    window=rules["variants"]["strict"]["news_exclusion_minutes"]
+    structural = next(v for v in rules["variants"] if v != "baseline")
+    window = rules["variants"][structural]["news_exclusion_minutes"]
     suffix="&run="+pins["id"]
     for r in sessions:
         r["replay"]+=suffix
@@ -33,7 +34,7 @@ def enrich(sessions,cases,rules,calendar,pins):
         r["start"]=stamp(day,rules["open_hour"])
         r["end"]=stamp(day,rules["end_hour"])
         r["cutoff"]=r["end"]+60
-        if r["variant"]!="strict":
+        if r["variant"]=="baseline":
             continue
         ccys=(r["symbol"][:3],r["symbol"][3:])
         segments=calendar_segments(calendar,ccys,r["start"],r["end"],window)
@@ -46,7 +47,7 @@ def enrich(sessions,cases,rules,calendar,pins):
         c["replay"]+=suffix
         c["run_id"]=pins["id"]
         c["source_session_id"]=f'{pins["id"]}/{c["session"]}'
-        if c["variant"]=="strict":
+        if c["variant"]!="baseline":
             ccys=(c["symbol"][:3],c["symbol"][3:])
             c["calendar_scan"]=evidence(calendar,ccys,c["arm"]-180,window)
             if c.get("decision") is not None:
@@ -70,12 +71,12 @@ def trades(cases):
     return ledgers
 
 
-def summaries(sessions,cases):
+def summaries(sessions,cases,variant="strict"):
     out=[]
     for symbol in sorted({r["symbol"] for r in sessions}):
         for split in ("development","holdout","reference"):
-            group=[r for r in sessions if (r["symbol"],r["split"],r["variant"])==(symbol,split,"strict")]
-            found=[c for c in cases if (c["symbol"],c["split"],c["variant"])==(symbol,split,"strict")]
+            group=[r for r in sessions if (r["symbol"],r["split"],r["variant"])==(symbol,split,variant)]
+            found=[c for c in cases if (c["symbol"],c["split"],c["variant"])==(symbol,split,variant)]
             seconds=Counter()
             for r in group:
                 seconds.update(r["calendar_seconds"])
@@ -101,7 +102,7 @@ def summaries(sessions,cases):
 def by_split(sessions, cases):
     """Portfolio drawdown follows exits from both pairs and directions, in UTC order."""
     rows = []
-    for variant in ("baseline", "strict"):
+    for variant in dict.fromkeys(s["variant"] for s in sessions):
         for split in ("development", "holdout", "reference"):
             selected = [c for c in cases if (c["variant"], c["split"]) == (variant, split)]
             session_count = sum((s["variant"], s["split"]) == (variant, split) for s in sessions)
@@ -120,7 +121,7 @@ def by_split(sessions, cases):
                     gates.setdefault(name, Counter())[outcome] += 1
                 for name, outcome in case.get("gates", {}).items():
                     gates.setdefault("admission_"+name, Counter())[outcome] += 1
-            status = Counter(c.get("calendar_scan", {}).get("status") for c in selected) if variant == "strict" else {}
+            status = Counter(c.get("calendar_scan", {}).get("status") for c in selected) if variant != "baseline" else {}
             rows.append(dict(variant=variant,split=split,scheduled_pair_sessions=session_count,
                              candidates=len(selected),gates=gates,admission_calendar=status,states=by_state,
                              first_blockers=Counter(c["first_blocker"] for c in selected if c["first_blocker"]),

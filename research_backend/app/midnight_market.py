@@ -50,11 +50,27 @@ def aggregate(minutes, start, interval):
                parts[-1].c, sum(b.v for b in parts))
 
 
+def previous_fx_day(minutes, start, end):
+    """Use observed quotes only. Allow missing minutes at the NY rollover, never inside the day."""
+    if end - start != 86400 or datetime.fromtimestamp(start, NY).time() != time(17):
+        return None
+    tail = aggregate(minutes, start + 300, end - start - 300)
+    if tail is None:
+        return None
+    parts = [minutes[t] for t in range(start, start + 300, 60) if t in minutes] + [tail]
+    return Bar(start, parts[0].o, max(b.h for b in parts), min(b.l for b in parts),
+               tail.c, sum(b.v for b in parts))
+
+
 class Market:
-    def __init__(self, root, manifest, symbol):
+    def __init__(self, root, manifest, symbol, *, rollover=False, verified_minutes=None):
+        self.symbol = symbol
+        self.verified_minutes = verified_minutes
+        self.rollover = rollover
         self.root = Path(root)
         self.parts = {p["day"]:p for p in manifest["partitions"] if p["symbol"] == symbol}
-        self.load = lru_cache(maxsize=8)(self._load)
+        # Keep the 20-weekday slot history resident when repeatedly scanning a broker.
+        self.load = lru_cache(maxsize=36 if verified_minutes is not None else 8)(self._load)
 
     def _load(self, day):
         part = self.parts.get(str(day))
@@ -69,7 +85,7 @@ class Market:
         ticks = np.column_stack([tab[c].to_numpy() for c in tab.column_names])
         return ticks, group_minutes(ticks[:,0], ticks[:,1])
 
-    def session(self, day):
+    def session(self, day, *, external=False):
         # 00:00 through 05:00 NY is entirely within one UTC date.
         q, minutes = self.load(day)
         previous_close = day - timedelta(days=1)
@@ -78,5 +94,18 @@ class Market:
         start = stamp(previous_close-timedelta(days=1),17)
         end = stamp(previous_close,17)
         previous_minutes = self.load(previous_close-timedelta(days=1))[1] | self.load(previous_close)[1]
-        previous = aggregate(previous_minutes, start, end-start)
+        previous = (previous_fx_day(previous_minutes, start, end) if self.rollover
+                    else aggregate(previous_minutes, start, end-start))
+        if external:
+            # The NY evening straddles two UTC archive partitions in winter.
+            minutes = self.load(day - timedelta(days=1))[1] | minutes
         return q, minutes, previous
+
+
+def session_for(market, day, variant):
+    if variant in ("normalized", "reference", "adaptive"):
+        from .midnight_normalized import session
+        return session(market, day)
+    if variant in ("external", "context"):
+        return market.session(day, external=True)
+    return market.session(day)
