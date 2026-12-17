@@ -1,3 +1,4 @@
+import {RegimeEvidence,RegimePerformance,type Regime} from './MidnightRegime';
 import {MidnightContinuation,type Forecast} from './MidnightContinuation';
 import {MidnightLearning,patternName} from './MidnightLearning';
 import {BrokerHeartbeat} from './BrokerHeartbeat';
@@ -16,7 +17,7 @@ import './midnightReplay.css';
 type Zone={side:string;lo:number;hi:number;known:number;sources:number[]};
 type Event={at:number;state:string;last_quote_ms?:number;max_age_ms?:number;reason?:string;net_R?:number;ms?:number;price?:number;side?:string;quote?:{row:number;bid:number;ask:number;ms:number}};
 type Plan={entry:number;stop:number;target:number;risk:number;planned_R:number};
-type Case={id:string;forecast?:Forecast;cohort?:{wide:boolean;sessions:number;wins:number;net:number;veto:boolean};discovery?:'box_break'|'structure'|'pivot_structure';quality?:{windows:number;clean_probability:number|null;fill_probability:number|null;similar_attempts:number;veto:boolean;ticks:number;spread:number;age_ms:number};learning?:{history:number;nearby:number;passed:number;orders:number;fills:number;closed:number;losses:number;mean_r:number|null;action:'retain'|'skip'|'additional'|'risk_block'};paths?:{pattern:string}[];prior_evidence?:{observations:number;closed:number;net_r:number|null};pattern?:string;branch:string;arm:number;decision?:number;zone?:Zone;entry_gap?:Zone;
+type Case={id:string;regime?:Regime;forecast?:Forecast;cohort?:{wide:boolean;sessions:number;wins:number;net:number;veto:boolean};discovery?:'box_break'|'structure'|'pivot_structure';quality?:{windows:number;clean_probability:number|null;fill_probability:number|null;similar_attempts:number;veto:boolean;ticks:number;spread:number;age_ms:number};learning?:{history:number;nearby:number;passed:number;orders:number;fills:number;closed:number;losses:number;mean_r:number|null;action:'retain'|'skip'|'additional'|'risk_block'};paths?:{pattern:string}[];prior_evidence?:{observations:number;closed:number;net_r:number|null};pattern?:string;branch:string;arm:number;decision?:number;zone?:Zone;entry_gap?:Zone;
   calendar_evidence?:CalendarEvidence;swing:{known:number;t:number;price:number};mss?:{at:number;broken:number;bar:{t:number}};volume?:{value:number;median:number;passed:boolean;slot_sessions?:number;slot_median?:number|null;relative?:number|null};
   context:Record<string,number>;gates?:Record<string,string>;hypothesis?:unknown;plan?:Plan;events:Event[];
   operator?:{kind:string;journal_id:string;plan?:Plan&{level_source?:string}};operator_events?:Event[];operator_error?:string};
@@ -32,11 +33,12 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
   const initial=new URLSearchParams(location.search);
   const strategy=initial.get('strategy'), strategyRun=initial.get('strategy_run'), version=initial.get('version');
   const bound=Boolean(strategy||strategyRun||version);
+  const [regimes,setRegimes]=useState(!bound&&initial.has('regimes'));
   const [learning,setLearning]=useState(!bound&&initial.has('learning'));
   const [autoSelect]=useState(!bound&&!initial.has('midnight'));
   const [initPair,initDay,initVariant]=(initial.get('midnight')??'GBPUSD/2026-06-12/strict').split('/');
   const [pair,setPair]=useState(initPair),[day,setDay]=useState(initDay),[variant,setVariant]=useState(initVariant);
-  const [policy,setPolicy]=useState(()=>!bound&&initVariant==='adaptive'&&['filtered','learned','execution','forward','spread','continuation'].includes(initial.get('policy')??'')?initial.get('policy')!:'baseline');
+  const [policy,setPolicy]=useState(()=>!bound&&initVariant==='adaptive'&&['filtered','learned','execution','forward','spread','continuation','regime'].includes(initial.get('policy')??'')?initial.get('policy')!:'baseline');
   const shadow=policy!=='baseline';
   const [at,setAt]=useState<number|undefined>(Number(initial.get('at'))||undefined);
   const [selected,setSelected]=useState(initial.get('case')??'');
@@ -85,7 +87,7 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
   const [choiceView,setChoiceView]=useState<{id:string;source:'operator'|'mechanical'}>();
   const [manual,setManual]=useState<number[]|null>(null);
   const [equity,setEquity]=useState('10000'),[risk,setRisk]=useState('0.5');
-  const path=(policy==='continuation'?'/midnight-continuation/':'/midnight/')+[pair,day,variant].map(encodeURIComponent).join('/');
+  const path=(policy==='regime'?'/midnight-regime/':policy==='continuation'?'/midnight-continuation/':'/midnight/')+[pair,day,variant].map(encodeURIComponent).join('/');
   const boundPath='/strategies/v1/'+encodeURIComponent(strategy??'')+'/midnight-runs/'+encodeURIComponent(strategyRun??'')+'/replay';
   const query=bound?boundPath+'?frame_minutes='+tf+(at===undefined?'':'&at='+at)+(selected?'&case='+encodeURIComponent(selected):''):path+'?frame_minutes='+tf+(at===undefined?'':'&at='+at)+(run?'&run='+encodeURIComponent(run):'')+(shadow?'&policy='+policy:'');
   useEffect(()=>{let current=true; api.get<Frame>(query).then(data=>{if(!current)return;
@@ -123,9 +125,10 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
     if(selected)url.searchParams.set('case',selected);else url.searchParams.delete('case');
     if(run)url.searchParams.set('run',run);else url.searchParams.delete('run');
     if(policy!=='baseline')url.searchParams.set('policy',policy);else url.searchParams.delete('policy');
+    if(regimes)url.searchParams.set('regimes','1');else url.searchParams.delete('regimes');
     if(learning)url.searchParams.set('learning','1');else url.searchParams.delete('learning');
     url.searchParams.set('tf',tf);history.replaceState(null,'',url);
-  },[pair,day,variant,at,selected,tf,run,reference,learning,policy]);
+  },[pair,day,variant,at,selected,tf,run,reference,learning,policy,regimes]);
   function reset(){setMonitorLive(false);setChoiceView(undefined);setReference('');setAt(undefined);setSelected('');setManual(null);setActionError('');}
   function move(t:number){setAt(t);setManual(null);setActionError('');}
   const levels:ChartLevel[]=[];
@@ -184,20 +187,22 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
     try{await api.post(path+(run?'?run='+encodeURIComponent(run):''),{kind,case:c.id,at:frame.cutoff,levels:kind==='paper'?manual:null,equity:Number(equity),risk_pct:Number(risk)});setSelected(c.id);setManual(null);setChoiceView({id:c.id,source:'operator'});refresh(n=>n+1);}
     catch(e){setActionError((e as Error).message);}finally{setSaving(false);}
   }
+  if(regimes)return <RegimePerformance pair={pair} label={selectedInput?.label} close={()=>setRegimes(false)}/>;
   if(learning)return <MidnightLearning close={()=>setLearning(false)}/>;
   const protectedPlan=variant==='reference'||variant==='adaptive';
   const ready=c?.decision===cutoff&&c?.events.some(e=>e.state==='qualified');
   return <section className="midnight-replay terminal-suite" aria-label="Midnight FVG replay" data-ready={Boolean(current&&frame)} data-cutoff={frame?.cutoff}>
-    <header className="midnight-heading"><h1>Midnight FVG</h1>{!bound&&<button className="small-tool" onClick={()=>setLearning(true)}>Learning database</button>}<button className="small-tool" onClick={onClose}>Return to workspace chart</button></header>
+    <header className="midnight-heading"><h1>Midnight FVG</h1>{!bound&&<button className="small-tool" onClick={()=>setRegimes(true)}>Regime performance</button>}{!bound&&<button className="small-tool" onClick={()=>setLearning(true)}>Learning database</button>}<button className="small-tool" onClick={onClose}>Return to workspace chart</button></header>
     <div className="midnight-toolbar">{bound&&<p>Saved strategy v{version} · Historical simulation · Run <code>{strategyRun?.slice(0,12)}</code></p>}<label>Instrument<Select label="Replay instrument" disabled={bound} value={pair} options={['GBPUSD','AUDUSD']} onChange={p=>{reset();setPair(p);}}/></label>
     <label>NY session<Input type="date" disabled={bound} value={day} min={range?.start??'2025-12-01'} max={range?.end??'2026-11-30'} onChange={e=>{reset();setDay(e.target.value);}}/></label>
     <label>Workflow<SelectControl disabled={bound} value={variant} onChange={e=>changeWorkflow(e.target.value)}>{!bound&&runs.some(r=>r.variant==='adaptive')&&<option value="adaptive">Adaptive Midnight</option>}<optgroup label="Historical comparisons"><option value="strict">Owner strict · structural target</option><option value="sequential">Sequential v2 · sweep, M15, M3</option><option value="external">External v3 · D1 and H4</option><option value="context">Context First v4 · M15, sweep, M3</option>{!bound&&runs.some(r=>r.variant==='normalized')&&<option value="normalized">Midnight v5 · verified M1 and relative volume</option>}{!bound&&runs.some(r=>r.variant==='reference')&&<option value="reference">Midnight v6 · M15 retest and M3 reversal</option>}<option value="baseline">Chart baseline · 2R</option></optgroup></SelectControl></label>
     {bound?<label>Research inputs<output>{frame?inputLabel(frame.input_kind):'Loading inputs…'} · {run.slice(0,12)}</output></label>:<label>Research inputs<SelectControl aria-label="Research inputs" value={run} onChange={e=>{setSelected('');setManual(null);setRun(e.target.value);}}>{inputVersion==='strict'&&<option value="">Original v1 · no calendar</option>}{inputs.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</SelectControl></label>}
     {!bound&&variant==='adaptive'&&<label>Decision policy<SelectControl aria-label="Decision policy" value={policy} onChange={e=>{setManual(null);setChoiceView(undefined);setActionError('');setSelected('');setPolicy(e.target.value);}}>
-      <option value="baseline">Original adaptive</option><option value="filtered">Learned filter</option><option value="learned">Learned filter + pivot setups</option><option value="execution">Execution quality</option><option value="forward">Phase 6 · Confirmation check</option><option value="spread">Phase 6 · Spread history</option><option value="continuation">Phase 7 · Continuation</option>
+      <option value="baseline">Original adaptive</option><option value="filtered">Learned filter</option><option value="learned">Learned filter + pivot setups</option><option value="execution">Execution quality</option><option value="forward">Phase 6 · Confirmation check</option><option value="spread">Phase 6 · Spread history</option><option value="continuation">Phase 7 · Continuation</option><option value="regime">Phase 8 · Market regime</option>
     </SelectControl></label>}
     <label>Timeframe<Select label="Replay timeframe" value={tf} options={['3','15']} onChange={setTf}/></label>
     <button className="small-tool" aria-pressed={show} onClick={()=>setShow(x=>!x)}>Evidence overlays</button></div>
+    {policy==='regime'&&<p>Phase 8 · The last hour of closed candles determines the regime. Only earlier resolved sessions contribute to setup history.</p>}
     {policy==='continuation'&&<p>Phase 7 · Pullback and continuation forecasts use earlier sessions only. Historical replays are separate from independent forward validation.</p>}
     {policy==='spread'&&<p>Exploratory comparison · Uses earlier returns for this pair and broker at similar spread costs. Independent results are recorded separately.</p>}
     {policy==='forward'&&<p>Historical comparison · The last M3 close must hold the broken level and at least half the impulse body. Independent forward results are recorded separately.</p>}
@@ -241,6 +246,7 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
     <strong>{c.branch.toUpperCase()} · {c.id}</strong>
     {c.pattern&&c.decision&&<p>{c.discovery?{box_break:'Three-candle range break',structure:'Evening gap',pivot_structure:'Evening gap with pivot'}[c.discovery]:patternName(c.pattern)} · M3 gap confirmed at {clock(c.decision,'America/New_York')} NY · {c.events.some(e=>e.state==='qualified')?'Qualified':'Blocked by safeguards'}</p>}
     {c.paths&&c.paths.length>1&&<p>Combined checks · {c.paths.map(p=>patternName(p.pattern)).join(' + ')}</p>}
+    {c.regime&&<RegimeEvidence value={c.regime}/>}
     {c.forecast&&<MidnightContinuation forecast={c.forecast} reason={c.gates?.continuation}/>}
     {c.cohort&&<section aria-label="Spread history"><strong>{c.cohort.veto?'Skipped for adverse spread history':'Spread history'}</strong>
       <p>Spread {c.cohort.wide?'at least':'below'} 10% of risk · {c.cohort.sessions} earlier sessions · {c.cohort.wins} wins · {c.cohort.net.toFixed(2)}R</p>
@@ -253,7 +259,7 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
       <details><summary>How execution is assessed</summary><p>The model compares quote frequency, age and spread for this broker and pair. With at least 100 matching windows it skips a setup if the upper estimate for 30-second quote continuity is below 25%. Fill estimates require 10 earlier orders and never authorize a trade.</p></details>
     </section>}
     {c.learning&&<section aria-label="Learned evidence">
-      <strong>{c.gates?.continuation?'Passed setup checks before entry review':c.gates?.confirmation?'Skipped at confirmation':c.quality?.veto?'Passed setup checks before execution review':{retain:'Original setup retained',skip:'Skipped by learning policy',additional:c.discovery?'Additional setup':'Additional pivot setup',risk_block:'Blocked by risk checks'}[c.learning.action]}</strong>
+      <strong>{c.gates?.regime?'Passed setup checks before regime review':c.gates?.continuation?'Passed setup checks before entry review':c.gates?.confirmation?'Skipped at confirmation':c.quality?.veto?'Passed setup checks before execution review':{retain:'Original setup retained',skip:'Skipped by learning policy',additional:c.discovery?'Additional setup':'Additional pivot setup',risk_block:'Blocked by risk checks'}[c.learning.action]}</strong>
       <p>{c.learning.history} earlier observations · {c.learning.passed} of {c.learning.nearby} nearest passed the risk checks</p>
       <p>Similar orders · {c.learning.fills} fills in {c.learning.orders} attempts</p>
       <p>Similar closed trades · {c.learning.losses} losses in {c.learning.closed}{c.learning.mean_r!=null&&' · '+c.learning.mean_r.toFixed(2)+'R average'}</p>

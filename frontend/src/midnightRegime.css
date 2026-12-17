@@ -1,0 +1,8 @@
+.regime-evidence {margin:14px 0;padding:12px;border-left:3px solid #69cfbc;background:#162834;line-height:1.4;}
+.regime-evidence summary {cursor:pointer;color:#83dfcc;font-size:13px;}
+.regime-report h2 {font-size:16px;color:#eef6ff;margin:12px 0;}
+.regime-report .learning-scroll {margin-bottom:26px;}
+.regime-report table :is(th,td):not(:first-child) {text-align:right;}
+.regime-report tbody tr:hover {background:#162834;}
+.regime-report .midnight-toolbar button {min-height:38px;}
+.regime-report .midnight-heading label {min-width:170px;}

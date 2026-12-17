@@ -2,6 +2,8 @@
 
 **Keep the existing defaults.** Phase 7 reduced stale cancellations, but missed a 2R winner and avoided no losses. It is available for inspection under **Forex → Market Terminal → Midnight FVG playbook → Adaptive Midnight → Decision policy → Phase 7 · Continuation**. The comparison is read-only and cannot submit paper or broker orders.
 
+See [Phase 8 market regimes and continuous learning](market-regimes.md) for the next comparison.
+
 ## What the replay shows
 
 At the decision cutoff the model knows the completed candles and quotes through that instant. It compares observations from the same broker and pair that resolved before the current New York day. It retains one nearest example per prior session, up to 32, and requires 20 sessions to display each estimate. The two estimates can have different support.
