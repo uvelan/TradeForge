@@ -8,6 +8,7 @@ from fastapi.responses import PlainTextResponse, StreamingResponse
 
 from . import auto_breakout, minute_routing, quote_routing, daily_workspace, kite, diagnostics, acquisition, capture, history, providers, studies, tickets, desk, safety, sources, imports, validation, learning, financials, automation
 from . import company_history, eligibility, instrument_registry, rolling
+from .. import event_routes
 from .contracts import Selection, Session, Venue, check, valid_symbol
 
 Key = Annotated[str, Path(pattern="^[a-f0-9]{32}$")]
@@ -36,6 +37,7 @@ router = APIRouter(prefix="/api/markets", dependencies=[Depends(local)])
 router.include_router(quote_routing.router)
 router.include_router(minute_routing.router)
 router.include_router(auto_breakout.router)
+router.include_router(event_routes.router)
 router.include_router(desk.router)
 router.include_router(daily_workspace.router)
 router.include_router(kite.router)

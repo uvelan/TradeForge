@@ -214,7 +214,7 @@ def _blocks(conn, state, stamp, rows):
         return block
 
 
-def append(stream_id, owner, generation, *, expected_cursor, cursor, rows, guard=None):
+def append(stream_id, owner, generation, *, expected_cursor, cursor, rows, guard=None, transition=None):
     """Publish the blocks, occurrence index, source cursor and checkpoint in one transaction."""
     _number(cursor, _number(expected_cursor))
     check(isinstance(rows, list) and len(rows) <= MAX_ROWS, "Unexpected stream batch")
@@ -227,6 +227,7 @@ def append(stream_id, owner, generation, *, expected_cursor, cursor, rows, guard
         _fence(state, owner, generation, stamp)
         check(expected_cursor == state["cursor"], "Stream cursor changed", 409)
         batch = [_validate(row, stamp) for row in rows]
+        previous_segments = state["segments"]
         block = _blocks(conn, state, stamp, batch)
         if block:
             block["end_cursor"] = cursor
@@ -236,6 +237,8 @@ def append(stream_id, owner, generation, *, expected_cursor, cursor, rows, guard
         checkpoint = dict(previous=state["checkpoint"], generation=generation, start_cursor=expected_cursor,
                           received=len(batch), progress=proof.progress(state))
         state["checkpoint"] = proof.insert(conn, proof.PREFIX + "cursor/" + stream_id, stamp, checkpoint)
+        if transition:
+            transition(conn,state,batch,stamp,previous_segments)
         _guard(conn, guard)
         end = providers.now()
         check(end >= stamp, "Stream clock moved backwards", 409)

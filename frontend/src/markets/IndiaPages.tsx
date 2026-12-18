@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {ArrowUpRight,Menu,ShieldCheck,TrendingUp} from 'lucide-react';
 import {api} from '../api';
+import {EventInbox} from '../EventInbox';
 import {menu,type Section} from '../workspaceMenu';
 import type {JournalEntry} from '../types';
 import {useData} from '../useResearchData';
@@ -51,6 +52,7 @@ export function IndiaShell({switchMarket,exchange,venue,tab,navigate,children,ki
         <div className="topbar-start"><button className="icon-btn mobile-menu" aria-label="Open navigation" aria-controls="india-navigation"
           aria-expanded={open} onClick={()=>toggle(true)}><Menu size={20}/></button>
           <MarketSwitch market="india" select={switchMarket}/></div>
+        <EventInbox/>
         <div className="exchange-choice" role="group" aria-label="Indian exchange">
           {(['NSE','BSE'] as const).map(code=><button key={code} aria-pressed={venue===code} onClick={()=>exchange(code)}>{code}</button>)}
         </div>

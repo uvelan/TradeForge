@@ -314,6 +314,8 @@ def _append(conn, kind, command, action, data, stamp, evidence, state, previous,
     pin = digest([kind, event])
     conn.execute("INSERT INTO desk_report VALUES(?,?,?,?)", (pin, kind, stamp, canonical(event)))
     conn.execute("INSERT OR REPLACE INTO desk_policy VALUES(?,?)", (kind, pin))
+    from .event_transitions import paper
+    paper(conn, state, updated, event, pin)
     return _receipt(event, pin)
 
 
