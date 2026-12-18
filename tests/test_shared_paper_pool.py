@@ -90,6 +90,8 @@ def test_atomic_last_capital_and_duplicate_retries(sim):
         outcomes = list(pool.map(lambda i: p.reserve(ID, f"r{i%2}", requests[i%2]), range(8)))
     assert outcomes[:2] * 4 == outcomes
     assert sorted(o["status"] for o in outcomes[:2]) == ["REJECTED", "RESERVED"]
+    assert all(o["lesson_id"] == "paper.reservations.v1" and o["order_authority"] is False
+               and o["explanation"].endswith("#reading-a-receipt") for o in outcomes)
     assert next(o["reason"] for o in outcomes if o["status"] == "REJECTED") == "CAPITAL_LIMIT"
     with pytest.raises(ValueError, match="Conflicting"):
         p.reserve(ID, "r0", requests[1])

@@ -270,7 +270,8 @@ def _record_key(portfolio):
 
 def _receipt(event, pin):
     return dict(event["outcome"], revision=event["revision"], receipt=pin,
-                mode="PAPER", order_authority=False)
+                mode="PAPER", order_authority=False, lesson_id="paper.reservations.v1",
+                explanation="docs/PAPER_LEDGER.md#reading-a-receipt")
 
 
 def _load(conn, kind):
