@@ -20,6 +20,28 @@ from scripts import postgres_migrate
 from scripts.midnight_research_cache import AuditCache
 
 
+def check_segment_recovery():
+    """A physical cut or resumed lease cannot drop or duplicate equal-price observations."""
+    from research_backend.app.markets import stream_store as streams, providers
+
+    key, first, second = "e"*64, "a"*32, "b"*32
+    stamp = 1770008490000
+    events = [dict(identity="f"*64, observed_ms=stamp-10+i//2, received_ms=stamp, ordinal=i%2,
+                   bid=100000, ask=100005, kind="QUOTE", source_id="d"*64) for i in range(8)]
+    with patch.object(providers, "now", return_value=stamp):
+        one = streams.claim(key, first, max_rows=2)
+        streams.append(key, first, one["generation"], expected_cursor=0, cursor=stamp-8, rows=events[:4])
+        streams.release(key, first, one["generation"])
+        two = streams.claim(key, second, max_rows=2)
+        assert two["cursor"] == stamp-8 and two["generation"] > one["generation"]
+        streams.append(key, second, two["generation"], expected_cursor=stamp-8, cursor=stamp, rows=events[2:])
+        streams.release(key, second, two["generation"])
+        state = streams.status(key)
+        assert state["seq"] == 8 and state["segments"] == 4 and state["duplicates"] == 2
+        assert [r["seq"] for r in streams.replay(key, after=3)] == [4, 5, 6, 7, 8]
+        streams.audit(key)
+
+
 def check_schedule_handoff():
     """A stale ownership transfer must not overwrite the just-migrated job."""
     import asyncio
@@ -113,6 +135,7 @@ def exercise(root, database, credentials):
         stack.enter_context(patch.object(db,"DATABASE",paths["research"]))
         stack.enter_context(patch("tradeforge.pg_research.POOL",NullPool(lambda:postgres.open_pg("research"))))
         db.initialize()
+        check_segment_recovery()
         check_schedule_handoff()
         with closing(Research(paths["research"])) as conn:
             assert conn.pg.execute("SELECT current_database()").fetchone()[0] == database

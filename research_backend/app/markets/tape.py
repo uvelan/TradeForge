@@ -50,9 +50,15 @@ def saved(key):
         return read_report(conn, key)
 
 
+def public_report(kind):
+    check(kind != "ROLLING_CAPTURE_V1" and not kind.startswith("STREAM_V1/"),
+          "Report unavailable", 404)
+
+
 def read_report(conn, key):
     row = conn.execute("SELECT * FROM desk_report WHERE id=?", (key,)).fetchone()
     check(row, "Report unavailable", 404)
+    public_report(row["kind"])
     result = json.loads(row["payload"])
     check(digest([row["kind"], result]) == key, "Report digest mismatch", 409)
     ids=result.get("request",{}).get("ids",[])
