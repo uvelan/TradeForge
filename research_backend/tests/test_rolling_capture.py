@@ -6,7 +6,8 @@ from types import SimpleNamespace
 from fastapi import HTTPException
 import pytest
 
-from research_backend.app import db, quote_recording
+from research_backend.app import db, paper_ledger as ledger, quote_recording
+from research_backend.app.markets.eligibility import Quote
 from research_backend.app.markets import acquisition, calendar, capture, instrument_registry as registry
 from research_backend.app.markets import providers, rolling, stream_plan as plans, stream_sources, stream_store
 
@@ -59,6 +60,26 @@ def observation(item,stamp,ordinal):
                 bid=100000,ask=100005,kind="QUOTE",source_id="a"*64)
 
 
+def book(item,stamp,bid=99999,ask=100000):
+    return Quote(**{k:item[k] for k in ("identity","mapping_version","provider","provider_symbol")},
+                 observed_ms=stamp,received_ms=stamp,bid=bid,ask=ask,transport="CONNECTED")
+
+
+def open_with_pending(saved,sim):
+    ledger.create(ledger.Account(portfolio="stream",currency="USD",capital=500000,risk_limit=10000))
+    first,second=saved["instruments"][:2]
+    orders=[ledger.reserve("stream",item["symbol"],ledger.Proposal(
+        registry_id=saved["id"],quote=book(item,sim.now),side="BUY",quantity=1000,stop=99000,
+        target=102000,fee_per_side=10,slippage=0,expires_ms=sim.now+60000)) for item in (first,second)]
+    sim.now+=1
+    fill=ledger.Fill(reservation=orders[0]["reservation"],action="ENTRY",fill_id="open",
+                     quote=book(first,sim.now),quantity=1000,price=100000,fee=10)
+    assert ledger.fill("stream","fill",fill)["status"]=="OPEN"
+    state=ledger.audit("stream")
+    assert len(state["positions"])==len(state["pending"])==1
+    return state, fill.reservation
+
+
 async def wait_for(predicate):
     async with asyncio.timeout(8):
         while not predicate():
@@ -68,6 +89,7 @@ async def wait_for(predicate):
 @pytest.mark.parametrize("mixed",[False,True])
 def test_four_symbols_three_rotations_resume_and_offline_peer(sim,monkeypatch,mixed):
     saved = registration(mixed)
+    account,reservation=open_with_pending(saved,sim)
     sim.now += 1
     reference = {}
     seen = []
@@ -145,6 +167,16 @@ def test_four_symbols_three_rotations_resume_and_offline_peer(sim,monkeypatch,mi
                 desk.reports(kind)
             with pytest.raises(HTTPException,match="unavailable"):
                 desk.report(state["head"])
+        assert ledger.audit("stream")==account
+        item=saved["instruments"][0]
+        last=next(r for r in reversed(stream_store.replay(streams["FX"])) if r["identity"]==item["identity"])
+        exit_fill=ledger.Fill(reservation=reservation,action="EXIT",fill_id="final",quantity=1000,
+            quote=book(item,last["observed_ms"],last["bid"],last["ask"]),price=last["bid"],fee=10)
+        first_close=ledger.fill("stream","exit",exit_fill)
+        assert first_close["episode_net"]==-20
+        assert ledger.fill("stream","retry",exit_fill)==first_close
+        end=ledger.audit("stream")
+        assert len(end["episodes"])==len(end["pending"])==1 and end["cash"]==499980
     asyncio.run(scenario())
 
 
