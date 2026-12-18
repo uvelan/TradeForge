@@ -4,6 +4,7 @@ import {api} from './api';
 import './eventInbox.css';
 import {SavedFeatures} from './markets/FeatureReview';
 import {Explain} from './MethodLibrary';
+import {ChartButton} from './PaperCharts';
 
 const root='/markets/events';
 const words=(s:string)=>s.toLowerCase().replaceAll('_',' ');
@@ -173,6 +174,7 @@ function Timeline(){
           <code>{item.key}</code>
           {item.lesson&&<Explain id={item.lesson} event={item.key} label="Explain this decision"/>}
           {item.lesson==='capture.readiness.v1'&&<SavedFeatures id={item.key}/>}
+          {item.mode==='PAPER'&&item.symbol&&<ChartButton event={item.key} label="View chart at this receipt"/>}
           <button onClick={()=>{pin(item.seq);rewind(true);}}>Replay through this event</button>
         </details>
       </article>)}

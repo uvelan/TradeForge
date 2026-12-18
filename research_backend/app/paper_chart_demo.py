@@ -20,11 +20,14 @@ EXAMPLES = (
 
 def _bar(index, bids, closed):
     bid = bids[index]
-    # Give the pre-roll visible bodies without moving either wick. A candle
-    # first seen forming keeps that original opening tick after it closes.
+    # Preserve the zone boundary candles. A candle first seen forming keeps
+    # its original opening tick after it closes.
     offset = (5 if index and bids[index-1] > bid else -5) if index < 12 else 0
+    if 0 < index < 12 and index not in (9,11) and bids[index-1] != bid:
+        offset = bids[index-1] - bid
     def side(price):
-        return dict(open=price+offset, high=price+10 if closed else price, low=price-10 if closed else price, close=price)
+        return dict(open=price+offset, high=max(price+10,price+offset+5) if closed else price,
+                    low=min(price-10,price+offset-5) if closed else price, close=price)
     return dict(start_ms=START+index*M, end_ms=START+(index+1)*M, closed=closed, count=4 if closed else 1,
                 gap=False, bid=side(bid), ask=side(bid+5))
 
