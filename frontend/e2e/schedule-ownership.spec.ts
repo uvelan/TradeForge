@@ -19,6 +19,9 @@ test('local job ownership requires explicit transfer, rejects stale editors and 
     if(r.method()==='POST'&&r.url().includes('/operations/'))writes.push(new URL(r.url()).pathname);
   });
   const panel=await open(page);
+  await expect(panel.getByRole('article',{name:'Verified backup schedule · LOCAL'})).toBeVisible();
+  await expect(page.getByLabel('Daily verified backup')).toHaveCount(1);
+  await expect(page.getByRole('checkbox',{name:'Daily verified backup'})).toBeVisible();
   const other=await context.newPage();
   const stale=await open(other);
   const job={name:'Midnight research · FX'};

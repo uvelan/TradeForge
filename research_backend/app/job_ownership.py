@@ -17,7 +17,7 @@ from .markets.contracts import Input, canonical, check, digest
 
 log = logging.getLogger(__name__)
 JOBS = {
-    ("BACKUP", "LOCAL"): ("Daily verified backup", "Same UTC day only"),
+    ("BACKUP", "LOCAL"): ("Verified backup schedule", "Same UTC day only"),
     ("RETENTION", "FX"): ("Recording retention", "Oldest eligible finished tick recording first"),
     ("RECORD", "FX"): ("Scheduled tick recording", "Never replay a missed live start"),
     ("RECOVERY", "FX"): ("Tick recovery", "Only within the original bounded recovery window"),
