@@ -89,6 +89,8 @@ The FX adapter targets OANDA practice only. Optional TRADEFORGE_OANDA_PRACTICE_O
 
 ## Data and practice
 
+Open [Instrument and feed check](INSTRUMENT_CHECK.md) to review a dated set of up to four FX and Indian cash mappings. Try a synthetic quote, inspect listing and calendar evidence and see why a paper candidate might be blocked. This local check has no order authority.
+
 Open this page in the normal Connected markets desk. The isolated preview keeps external calls and workers disabled. All provider keys are server environment variables. Unsupported permissions, subscriptions and unavailable archives remain visible. No provider account, tick archive, licensed dataset or local model is bundled.
 
 | Source | Setup and coverage |
