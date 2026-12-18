@@ -6,13 +6,22 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
 
 const controls = new Set(['button', 'input', 'select', 'textarea', 'Input', 'SelectControl',
-  'Textarea', 'Button', 'IconButton', 'Switch', 'Checkbox', 'Slider', 'Radio', 'Select']);
+  'Textarea', 'Button', 'IconButton', 'Switch', 'Checkbox', 'Slider', 'Radio', 'Select',
+  'NumberField', 'TextField', 'TextArea', 'Choice', 'SearchInput', 'MultiChoiceField',
+  'summary', 'a']);
 const hash = value => createHash('sha256').update(value).digest('hex').slice(0, 16);
 const compact = value => value.replace(/\s+/g, ' ').trim();
 
 function extractRegistry(row, file, add) {
   const key = file + ':' + row.name.getText();
   const value = row.initializer;
+  if (key === 'markets/IndiaPages.tsx:views') {
+    for (const p of value.properties) {
+      for (const venue of ['NSE','BSE']) {
+        add('workspace.'+venue.toLowerCase()+'.'+p.name.text, p.initializer.text, {venue, section:p.name.text});
+      }
+    }
+  }
   if (key === 'Drawings.tsx:tools') {
     for (const p of value.expression.properties)
       add('drawing.' + p.name.text, p.initializer.elements[0].text, {anchors: p.initializer.elements[1].text});
@@ -40,7 +49,8 @@ export function inspectSource(file, source) {
   const rows = new Map();
   function add(id, label, settings) {
     if (!label || rows.has(id)) throw Error('Unknown or duplicate export ' + id);
-    const market = id.startsWith('crt.') ? 'FX' : file.startsWith('markets/') ? 'Connected markets' : 'Review scope';
+    const market = settings.venue ? 'India' : /^(crt|terminal|workspace)\./.test(id) ? 'FX'
+      : file.startsWith('markets/') ? 'Connected markets' : 'Review scope';
     rows.set(id, {id, label, source: 'frontend/src/' + file, settings, market});
   }
   function walk(n, scope) {
@@ -49,16 +59,33 @@ export function inspectSource(file, source) {
     if (ts.isVariableDeclaration(n)) extractRegistry(n, file, add);
     if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
       const tag = n.tagName.getText();
+      if (file === 'App.tsx' && tag === 'SubTabNav') {
+        const tabs = n.attributes.properties.find(p => ts.isJsxAttribute(p) && p.name.getText() === 'tabs');
+        const array = tabs?.initializer?.expression;
+        if (!array || !ts.isArrayLiteralExpression(array)) throw Error('Unknown terminal tab registry');
+        for (const item of array.elements) {
+          const fields = Object.fromEntries(item.properties.map(p => [p.name.text, p.initializer.text]));
+          if (!fields.id) throw Error('Missing terminal tab ID');
+          add('terminal.' + fields.id, fields.label, {});
+        }
+      }
       const attrs = Object.fromEntries(n.attributes.properties.filter(ts.isJsxAttribute).map(p => [
         p.name.getText(), p.initializer ? compact(p.initializer.getText()) : 'true',
       ]));
-      if (controls.has(tag) || /button|switch|checkbox|radio|tab|menuitem/.test(attrs.role || '')) {
+      if (controls.has(tag) || attrs.onClick || attrs.onKeyDown ||
+          /button|switch|checkbox|radio|tab|menuitem|combobox|option/.test(attrs.role || '')) {
         const owner = file.replace(/\.tsx?$/, '').replaceAll('/', '.') + '.' + scope;
-        const binding = ['name','id','data-testid','onClick','onChange','checked','value','href']
+        const binding = ['name','id','data-testid','onClick','onChange','checked','value','href',
+          'onValueChange','setValues','onKeyDown']
           .find(k => attrs[k]);
-        const text = ts.isJsxElement(n.parent) ? compact(n.parent.children.filter(ts.isJsxText)
+        const text = ts.isJsxOpeningElement(n) && ts.isJsxElement(n.parent) ? compact(n.parent.children.filter(ts.isJsxText)
           .map(c => c.text).join(' ')) : '';
-        const label = (attrs['aria-label'] || attrs.title || attrs.placeholder || text || attrs.name ||
+        const parent = ts.isJsxOpeningElement(n) ? n.parent.parent : n.parent;
+        const field = ts.isJsxElement(parent) && parent.openingElement.tagName.getText() === 'label'
+          ? compact(parent.children.flatMap(child => ts.isJsxText(child) ? [child.text]
+            : ts.isJsxElement(child) && child.openingElement.tagName.getText() === 'span'
+              ? child.children.filter(ts.isJsxText).map(c=>c.text) : []).join(' ')) : '';
+        const label = (attrs['aria-label'] || attrs.label || field || attrs.title || attrs.placeholder || text || attrs.name ||
           attrs.id || attrs.checked || attrs.value || tag).replace(/^["']|["']$/g, '') || tag;
         const identity = [tag, attrs.type, binding, binding ? attrs[binding] : label];
         const id = 'control.' + owner + '.' + hash(JSON.stringify(identity));
@@ -69,6 +96,8 @@ export function inspectSource(file, source) {
           if (!prior.settings.labels.includes(label)) prior.settings.labels.push(label);
         } else {
           add(id, label, {tag, component: scope, binding: binding || null, labels:[label], occurrences:1,
+            ...(attrs.disabled ? {disabled:attrs.disabled} : {}),
+            ...(attrs.options ? {options:attrs.options} : {}),
             needsReview: !binding || label === tag || label.includes('{') || Boolean(attrs.key)});
         }
       }
