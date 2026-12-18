@@ -49,6 +49,31 @@ def check_schedule_handoff():
     assert all(j["owner"] == "LEGACY" for j in manual["jobs"])
 
 
+def check_instrument_receipts():
+    """Same-clock revisions must retain order across the PostgreSQL adapter."""
+    from research_backend.app.markets import instrument_registry as registry, eligibility, providers
+
+    day, stamp = "2026-02-02", 1770008400000
+    item = dict(venue="FX", symbol="EURUSD", provider="MT5", provider_symbol="EURUSD.demo",
+                tick_size=1, lot_size=100000, quantity_step=1000, order_types=["MARKET"],
+                settlement="FX_SPOT", fx_schedule="NEW_YORK_17", permitted_use="PAPER",
+                publication_delay_ms=0)
+    with patch.object(providers, "now", return_value=stamp):
+        first = registry.register(registry.Registration(day=day, instruments=[item]))
+        revision = registry.Registration(day=day, instruments=[dict(item, tick_size=2)],
+                                         expected_id=first["id"])
+        current = registry.register(revision)
+        assert current["id"] != first["id"]
+        assert registry.register(revision) == registry.latest(day) == current
+        assert registry.pinned(first["id"]) == first
+        for receipt, replaced in ((first, True), (current, False)):
+            preview = eligibility.preview(eligibility.Preview(registry_id=receipt["id"], at_ms=stamp))
+            reasons = preview["results"][0]["reasons"]
+            assert ("REGISTRY_REPLACED" in reasons) == replaced
+            assert "NO_QUOTE" in reasons and not preview["order_authority"]
+    return current["id"]
+
+
 def exercise(root, database, credentials):
     from research_backend.app import db, broker_heartbeat, quote_recording
     from tradeforge.pg_research import Research
@@ -94,6 +119,7 @@ def exercise(root, database, credentials):
             conn.execute("BEGIN IMMEDIATE")
             must_fail(sqlite3.IntegrityError,lambda:conn.execute("INSERT INTO trades(id) VALUES(?)",("incomplete",)))
             must_fail(sqlite3.OperationalError,conn.commit)
+        registry_id = check_instrument_receipts()
         assert AuditCache(root,"test").get("verified") == {"n":1}
         symbols = ["GBPUSD","AUDUSD"]
         stamp = quote_recording.now_ms()
@@ -126,6 +152,8 @@ def exercise(root, database, credentials):
         with postgres.open_pg("research","reader") as pg, pg.transaction():
             export_store(pg,"research",output)
         with closing(sqlite3.connect(output)) as copy:
+            from research_backend.app.markets import instrument_registry
+            assert instrument_registry.current_id(copy, "2026-02-02") == registry_id
             assert copy.execute("SELECT count(*) FROM quote_samples").fetchone()==(2,)
             assert copy.execute("SELECT count(*) FROM partition_publications_v1").fetchone()==(1,)
         print("First publication, rollback, idempotent retry, heartbeat, recording and export passed")
