@@ -42,10 +42,19 @@ def active(path, schema):
     path = Path(path).resolve()
     if os.name != "nt":
         return False
-    binding = vault() / "active.json"
+    return bound_store(path, schema, vault())
+
+
+def bound_store(path, schema, folder):
+    binding = folder / "active.json"
+    pending = binding.with_suffix(".pending")
+    if pending.is_file() and Path(json.loads(pending.read_bytes())[schema]) == path:
+        raise RuntimeError("PostgreSQL cutover incomplete. Keep writers paused.")
     if binding.is_file():
         paths = json.loads(binding.read_bytes())
         if Path(paths[schema]) == path:
+            if not path.is_file() or path.stat().st_size != len(MARK) or path.read_bytes() != MARK:
+                raise RuntimeError("PostgreSQL store marker missing or changed")
             return True
     if path.is_file():
         with path.open("rb") as f:

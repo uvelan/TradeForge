@@ -47,6 +47,47 @@ def sqlite_meta(db):
     return spec
 
 
+def source_spec(db, schema):
+    """Validate version-one research schema, including the lazy publication registry."""
+    spec = sqlite_meta(db)
+    if schema != "research":
+        return spec
+    from research_backend.app.db import initialize_sqlite
+    from tradeforge.publication import _install_registry
+    with closing(sqlite3.connect(":memory:")) as model:
+        model.row_factory = sqlite3.Row
+        initialize_sqlite(model)
+        _install_registry(model)
+        model.row_factory = None
+        expected = sqlite_meta(model)
+    registry = "partition_publications_v1"
+    if registry not in spec["tables"]:
+        spec["tables"][registry] = expected["tables"][registry]
+        spec["triggers"].extend(t for t in expected["triggers"] if t[1] == registry)
+
+    def signature(meta):
+        # SQLite may quote a table name when a legacy upgrade renames it.
+        def normalize(ddl):
+            ddl = re.sub(r'^CREATE TABLE "(\w+)"', r'CREATE TABLE \1', ddl)
+            return " ".join(ddl.split())
+        return sorted(map(normalize, [
+            *(t["ddl"] for t in meta["tables"].values()), *meta["indexes"],
+            *meta["views"], *(t[2] for t in meta["triggers"]),
+        ]))
+    if signature(spec) != signature(expected):
+        raise ValueError("Research schema or evidence protections differ from this version")
+    return spec
+
+
+def source_rows(db, name, table):
+    if name == "partition_publications_v1" and not db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)
+    ).fetchone():
+        return ()
+    src, _, order = projection(table)
+    return db.execute(f"SELECT {src} FROM {name} ORDER BY {order.replace('_tf_rowid','rowid')}")
+
+
 def convert(ddl):
     ddl = re.sub(r"\bINTEGER\b", "BIGINT", ddl, flags=re.I)
     ddl = re.sub(r"\bREAL\b", "DOUBLE PRECISION", ddl, flags=re.I)
@@ -117,13 +158,14 @@ def import_store(pg, schema, file):
     pg.execute(f"CREATE SCHEMA {schema}")
     pg.execute(f"SET LOCAL search_path = {schema}, pg_catalog")
     with closing(sqlite3.connect(file.resolve().as_uri()+"?mode=ro",uri=True)) as db:
-        spec = sqlite_meta(db)
+        db.execute("BEGIN")
+        spec = source_spec(db, schema)
         create_tables(pg,spec)
         report = {}
         for name, table in spec["tables"].items():
-            src, dst, order = projection(table)
+            _, dst, _ = projection(table)
             with pg.cursor().copy(f"COPY {name} ({dst}) FROM STDIN") as writer:
-                report[name] = digest_rows(db.execute(f"SELECT {src} FROM {name} ORDER BY {order.replace('_tf_rowid','rowid')}"),writer)
+                report[name] = digest_rows(source_rows(db, name, table), writer)
             sequence = "_tf_rowid" if table["rowid"] else table["alias"]
             if sequence:
                 high = dict(spec["sequences"]).get(name,0)

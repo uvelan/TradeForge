@@ -8,25 +8,23 @@ import sqlite3
 from uuid import uuid4
 
 from scripts.forex_backup import create
-from scripts.postgres_migrate import sqlite_meta, digest_rows, verify
+from scripts.postgres_migrate import source_spec, source_rows, digest_rows, verify
 from scripts.t04_cutover_rehearsal import DATABASES
-from tradeforge.pg_snapshot import metadata, projection
+from tradeforge.pg_snapshot import metadata
 from tradeforge.postgres import MARK, open_pg, vault
 
 
 def compare(source, spec):
     result = {}
     for name,table in spec["tables"].items():
-        src,_,order = projection(table)
-        order = order.replace("_tf_rowid","rowid")
-        result[name] = digest_rows(source.execute(f"SELECT {src} FROM {name} ORDER BY {order}"))
+        result[name] = digest_rows(source_rows(source, name, table))
     return result
 
 
 def reconcile(paths, recovery, activate):
     marker = vault() / "active.json"
-    if marker.exists():
-        raise FileExistsError("Already enabled")
+    if marker.exists() or marker.with_suffix(".pending").exists():
+        raise FileExistsError("Already enabled or interrupted cutover")
     for path in paths.values():
         if not path.is_file() or path.is_symlink():
             raise ValueError("Missing or linked source")
@@ -59,7 +57,7 @@ def reconcile(paths, recovery, activate):
         with open_pg("control","migration") as pg,pg.transaction():
             for schema, source in conns.items():
                 spec, baseline = metadata(pg, schema)
-                if json.loads(json.dumps(sqlite_meta(source))) != spec:
+                if json.loads(json.dumps(source_spec(source, schema))) != spec:
                     raise ValueError("Schema or sequence changed: "+schema)
                 current = compare(source,spec)
                 if current != baseline:
@@ -77,32 +75,64 @@ def reconcile(paths, recovery, activate):
                 verify(pg,schema)
         if not activate:
             return
-        # Bind every store at once. Never create a second writable SQLite store
-        # if credentials or the service become unavailable.
-        staged = marker.with_suffix(".pending")
-        staged.write_text(json.dumps({k:str(v) for k,v in paths.items()},indent=2))
-        if marker.exists():
-            raise RuntimeError("Another cutover is active")
-        staged.rename(marker)
+        # Authenticate the actual runtime roles and verify their version pins first.
+        for role in ("app", "reader"):
+            with open_pg("research", role) as runtime:
+                for schema in paths:
+                    metadata(runtime, schema)
+        activate_profile(paths, marker, stack.close)
+
+
+def activate_profile(paths, marker, release=lambda: None):
+    """Publish active.json last. A pending binding fences readers on interruption."""
     suffix = ".pre-postgres-" + uuid4().hex[:8]
-    for path in paths.values():
-        if any(Path(str(path)+side).exists() and Path(str(path)+side).stat().st_size
-               for side in ("-wal","-journal")):
-            raise RuntimeError("Unsealed source. Keep all writers paused.")
-        old = path.with_name(path.name+suffix)
-        # Original remains on its source volume. A non-SQLite marker at the
-        # previous filename stops unconverted tools from writing stale data.
-        pending = path.with_name(path.name+".pending")
-        with pending.open("xb") as handle:
-            handle.write(MARK)
-        path.rename(old)
-        try:
-            os.replace(pending,path)
-        except BaseException:
-            old.rename(path)
-            raise
-        old.chmod(0o444)
-        print("Preserved",old)
+    pending = marker.with_suffix(".pending")
+    config = json.dumps({k: str(v) for k, v in paths.items()}, indent=2)
+    if marker.exists() or pending.exists():
+        raise FileExistsError("Existing or interrupted cutover")
+    # These files are small and on the same volumes as their destinations.
+    # Hard links keep the original bytes reachable throughout each replacement.
+    saved, staged = [], []
+    with pending.open("x", encoding="utf8") as f:
+        f.write(config)
+        f.flush()
+        os.fsync(f.fileno())
+    try:
+        release()
+        for path in paths.values():
+            for side in ("-wal", "-journal"):
+                journal = Path(str(path) + side)
+                if journal.exists() and journal.stat().st_size:
+                    raise RuntimeError("Unsealed source. Keep all writers paused.")
+            old = path.with_name(path.name + suffix)
+            temp = path.with_name(path.name + suffix + ".pending")
+            with temp.open("xb") as handle:
+                staged.append(temp)
+                handle.write(MARK)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.link(path, old)
+            saved.append((path, old))
+            os.replace(temp, path)
+        for _, old in saved:
+            old.chmod(0o444)
+        if marker.exists():
+            raise FileExistsError("Another cutover is active")
+        pending.rename(marker)
+    except BaseException:
+        # Never remove the fence if recovery itself fails.
+        for path, old in reversed(saved):
+            if path.samefile(old):
+                old.unlink()
+            else:
+                old.chmod(0o600)
+                os.replace(old, path)
+        for temp in staged:
+            temp.unlink(missing_ok=True)
+        pending.unlink()
+        raise
+    for _, old in saved:
+        print("Preserved", old)
 
 
 if __name__ == "__main__":

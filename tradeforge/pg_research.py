@@ -3,6 +3,8 @@
 All durable reads and writes go to PostgreSQL. Queries requiring the exact SQLite JSON,
 clock, collating or grouping semantics run on transaction-local in-memory projections.
 """
+from collections.abc import Mapping
+from itertools import chain
 import re
 import sqlite3
 import psycopg
@@ -43,14 +45,32 @@ def row_factory(cur):
     return make
 
 
+def parameters(args):
+    def value(x):
+        return int(x) if isinstance(x, bool) else x
+    if isinstance(args, Mapping):
+        return {key: value(item) for key, item in args.items()}
+    return tuple(value(item) for item in args)
+
+
 def bind(query,args):
     # Preserve literal text and pass every user value separately to psycopg.
     parts = re.split(r"('(?:[^']|'')*')",query.replace("%","%%"))
     for i in range(0,len(parts),2):
-        parts[i] = re.sub(r"(?<!:):(\w+)",r"%(\1)s",parts[i]) if isinstance(args,dict) else parts[i].replace("?","%s")
-    if not isinstance(args,dict):
-        args = tuple(int(x) if isinstance(x,bool) else x for x in args)
-    return "".join(parts),args
+        parts[i] = re.sub(r"(?<!:):(\w+)",r"%(\1)s",parts[i]) if isinstance(args,Mapping) else parts[i].replace("?","%s")
+    return "".join(parts), parameters(args)
+
+
+def bind_many(sql, rows):
+    # Detect mapping versus positional placeholders without losing the first
+    # tick or materializing a potentially large generator.
+    pending = iter(rows)
+    try:
+        first = next(pending)
+    except StopIteration:
+        return sql, ()
+    query, values = bind(write_sql(sql), first)
+    return query, chain((values,), map(parameters, pending))
 
 
 def write_sql(query):
@@ -121,7 +141,10 @@ class Research:
                 raise sqlite3.OperationalError("TradeForge PostgreSQL is offline")
             self.pg.execute("SELECT 1")
         except BaseException:
-            self.pg.close() if self.handle is None else self.handle.invalidate()
+            if self.handle is None:
+                self.pg.close()
+            else:
+                self.handle.invalidate()
             raise
 
     @property
@@ -150,6 +173,10 @@ class Research:
             self.commit()
 
     def commit(self):
+        # COMMIT on a failed PostgreSQL transaction silently rolls it back.
+        if self.pg.info.transaction_status == TransactionStatus.INERROR:
+            self.rollback()
+            raise sqlite3.OperationalError("PostgreSQL transaction aborted before commit")
         if self.in_transaction:
             self.pg.execute("COMMIT")
         self.locked = False
@@ -180,7 +207,7 @@ class Research:
         try:
             self._write()
             cursor = self.pg.cursor()
-            cursor.executemany(bind(write_sql(sql),())[0],rows)
+            cursor.executemany(*bind_many(sql, rows))
             self.total_changes += max(cursor.rowcount,0)
             return cursor
         except psycopg.Error as error:

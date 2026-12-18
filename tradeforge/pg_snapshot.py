@@ -32,10 +32,16 @@ def export_store(pg, schema, path):
         for name,table in spec["tables"].items():
             db.execute(table["ddl"])
             copy_rows(pg,schema,db,name,table)
-        for name,_ in spec["sequences"]:
-            alias = spec["tables"][name]["alias"]
+        # A store can have no sqlite_sequence row at migration and later
+        # allocate IDs. Preserve the high-water mark even after deletions.
+        for name, table in spec["tables"].items():
+            if "AUTOINCREMENT" not in table["ddl"].upper():
+                continue
+            alias = table["alias"]
             seq = pg.execute("SELECT pg_get_serial_sequence(%s,%s)",(schema+"."+name,alias)).fetchone()[0]
             value = pg.execute(f"SELECT last_value - (NOT is_called)::int FROM {seq}").fetchone()[0]
+            if not value:
+                continue
             db.execute("DELETE FROM sqlite_sequence WHERE name=?",(name,))
             db.execute("INSERT INTO sqlite_sequence VALUES (?,?)",(name,value))
         for ddl in spec["indexes"]+spec["views"]:

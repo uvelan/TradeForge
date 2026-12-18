@@ -1,0 +1,125 @@
+"""Integration test for a fresh, isolated PostgreSQL cluster. No broker or live profile access."""
+from contextlib import ExitStack, closing
+import os
+from pathlib import Path
+import sqlite3
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from uuid import uuid4
+
+import psycopg
+from sqlalchemy import event
+from sqlalchemy.pool import NullPool
+
+from tradeforge import postgres
+from tradeforge.catalog import Catalog
+from tradeforge.database import open_database
+from tradeforge.market import Simulator, Timeframe
+from tradeforge.pg_snapshot import export_store
+from scripts import postgres_migrate
+from scripts.midnight_research_cache import AuditCache
+
+
+def exercise(root, database, credentials):
+    from research_backend.app import db, broker_heartbeat, quote_recording
+    from tradeforge.pg_research import Research
+    from scripts import postgres_cutover
+    from scripts.verify_postgres import must_fail
+
+    paths = {"research": root / "research/tradeforge.sqlite3", "catalog": root / "database/trading.sqlite3",
+             "cache": root / "midnight-cache.sqlite3"}
+    if not database.startswith("restore_") or any(path.exists() for path in paths.values()):
+        raise ValueError("Disposable database and empty profile required")
+    paths["research"].parent.mkdir()
+    with closing(sqlite3.connect(paths["research"])) as source:
+        source.row_factory = sqlite3.Row
+        db.initialize_sqlite(source)
+    open_database(root).dispose()
+    cache = AuditCache(root, "test")
+    cache.put("verified", {"n": 1})
+    with ExitStack() as stack:
+        def profile(role="app"):
+            return dict(credentials(role),database=database)
+        for module in (postgres, postgres_migrate):
+            stack.enter_context(patch.object(module,"settings",profile))
+        postgres_migrate.migrate(root, paths["cache"])
+        private = root / "config"
+        private.mkdir()
+        stack.enter_context(patch.object(postgres_cutover, "vault", lambda: private))
+        stack.enter_context(patch.object(postgres, "active",
+            lambda path, schema: postgres.bound_store(Path(path).resolve(), schema, private)))
+        with TemporaryDirectory() as recovery:
+            postgres_cutover.reconcile(paths, Path(recovery), True)
+            from scripts.forex_backup import verify
+            backup, = (p for p in Path(recovery).iterdir() if p.is_dir())
+            verify(backup)
+        for schema, path in paths.items():
+            assert postgres.active(path, schema)
+        stack.enter_context(patch.object(postgres,"wake"))
+        stack.enter_context(patch.object(db,"DATABASE",paths["research"]))
+        stack.enter_context(patch("tradeforge.pg_research.POOL",NullPool(lambda:postgres.open_pg("research"))))
+        db.initialize()
+        with closing(Research(paths["research"])) as conn:
+            assert conn.pg.execute("SELECT current_database()").fetchone()[0] == database
+            conn.execute("BEGIN IMMEDIATE")
+            must_fail(sqlite3.IntegrityError,lambda:conn.execute("INSERT INTO trades(id) VALUES(?)",("incomplete",)))
+            must_fail(sqlite3.OperationalError,conn.commit)
+        assert AuditCache(root,"test").get("verified") == {"n":1}
+        symbols = ["GBPUSD","AUDUSD"]
+        stamp = quote_recording.now_ms()
+        broker_heartbeat.record({s:dict(symbol=s,observed_ms=stamp,feed_id="test",connection="CONNECTED",
+                                         quote_ms=stamp,reason=None) for s in symbols})
+        assert db.one("SELECT count(*) AS n FROM broker_heartbeats")["n"] == 2
+        key = quote_recording.claim(quote_recording.RecordingConfig(symbols=symbols))
+        samples = [dict(symbol=s,received_utc_ms=stamp,broker_ms=stamp,market_utc_ms=stamp,
+                        bid=1.25,ask=1.26,quality="CURRENT") for s in symbols]
+        assert quote_recording.append_batch(key,"test",samples,0,False)
+        assert db.rows("SELECT symbol FROM quote_samples ORDER BY sequence") == [{"symbol":s} for s in symbols]
+        quote_recording.finish(key,"STOPPED")
+        engine = open_database(root)
+        stack.callback(engine.dispose)
+        catalog = Catalog(root, engine)
+
+        def publish():
+            return catalog.ingest(Simulator(),"EURUSD",Timeframe.M15,1763942400,1764028800)
+
+        def interrupt_commit(connection):
+            raise RuntimeError("Injected failure before catalog commit")
+
+        event.listen(engine, "commit", interrupt_commit)
+        must_fail(RuntimeError, publish)
+        event.remove(engine, "commit", interrupt_commit)
+        assert not catalog.list() and not db.rows("SELECT * FROM partition_publications_v1")
+        assert publish() == publish()
+        assert len(catalog.list()) == len(db.rows("SELECT * FROM partition_publications_v1")) == 1
+        output = root / "rollback.sqlite3"
+        with postgres.open_pg("research","reader") as pg, pg.transaction():
+            export_store(pg,"research",output)
+        with closing(sqlite3.connect(output)) as copy:
+            assert copy.execute("SELECT count(*) FROM quote_samples").fetchone()==(2,)
+            assert copy.execute("SELECT count(*) FROM partition_publications_v1").fetchone()==(1,)
+        print("First publication, rollback, idempotent retry, heartbeat, recording and export passed")
+
+
+def main():
+    # The workflow starts a private Unix-socket-only test instance as the runner.
+    socket = Path(os.environ["RUNNER_TEMP"]) / "pg-test"
+    if not (socket / "postmaster.pid").is_file():
+        raise RuntimeError("Missing disposable cluster")
+    native = psycopg.connect
+    database = "restore_" + uuid4().hex[:12]
+    with native(host=str(socket), dbname="postgres", autocommit=True) as admin:
+        if Path(admin.execute("SHOW data_directory").fetchone()[0]).resolve()!=socket.resolve():
+            raise RuntimeError("Wrong cluster")
+        for role in ("tf_app","tf_reader","tf_migration"):
+            admin.execute(f"CREATE ROLE {role} LOGIN")
+        admin.execute("ALTER ROLE tf_reader SET default_transaction_read_only=on")
+        admin.execute(f"CREATE DATABASE {database} OWNER tf_migration")
+    def local(**kwargs):
+        return native(host=str(socket),user=kwargs["user"],dbname=database,autocommit=True)
+    with TemporaryDirectory() as tmp, patch.object(psycopg,"connect",local):
+        exercise(Path(tmp), database, lambda role:dict(instance="test",password=""))
+
+
+if __name__ == "__main__":
+    main()

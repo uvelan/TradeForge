@@ -90,9 +90,20 @@ def create(source, parent, *, daily: date | None = None):
     target = parent / name
     independent(source, target)
     parent.mkdir(parents=True, exist_ok=True)
-    required = sum((source / name).stat().st_size for name in DATABASES) + sum(
-        inventory(source, sizes_only=True).values()
-    )
+    from tradeforge.postgres import active, open_pg
+    if active(source / DATABASES[0], "catalog"):
+        # PostgreSQL marker files are only a few bytes. Include the size of the
+        # original SQLite profiles and current tables when budgeting an export.
+        with open_pg("research", "reader") as pg:
+            database_bytes = pg.execute("""SELECT coalesce(sum(pg_total_relation_size(oid)),0)
+                FROM pg_class WHERE relkind='r' AND relnamespace IN
+                ('research'::regnamespace, 'catalog'::regnamespace)""").fetchone()[0]
+        database_bytes = max(int(database_bytes), sum(
+            max((p.stat().st_size for p in (source/name).parent.glob(Path(name).name + ".pre-postgres-*")),
+                default=0) for name in DATABASES))
+    else:
+        database_bytes = sum((source / name).stat().st_size for name in DATABASES)
+    required = database_bytes + sum(inventory(source, sizes_only=True).values())
     if shutil.disk_usage(parent).free < required + 16 * 1024 * 1024:
         raise ValueError("Insufficient free space for backup")
     with TemporaryDirectory(dir=parent, prefix="pending-") as work:

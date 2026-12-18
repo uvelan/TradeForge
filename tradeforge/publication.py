@@ -1,4 +1,4 @@
-"""One SQLite partition registry for fixed and research publications.
+"""One partition registry for fixed and research publications.
 
 Callers hold the owner's write transaction through publish() and its dependent
 metadata writes. The file is immutable and complete before any row can commit.
@@ -18,16 +18,33 @@ import pyarrow.parquet as pq
 from .catalog import CatalogIntegrityError, verify_artifact
 
 
+class _CatalogRegistry:
+    """Write both the receipt and dataset in the same PostgreSQL transaction."""
+    def __init__(self, connection):
+        self.connection = connection
+
+    @property
+    def in_transaction(self):
+        return self.connection.in_transaction()
+
+    def execute(self, query, args):
+        from .pg_research import bind
+        query = query.replace("partition_publications_v1", "research.partition_publications_v1")
+        return self.connection.exec_driver_sql(*bind(query, args))
+
+
 @contextmanager
-def owner_transaction(database):
-    database.parent.mkdir(parents=True, exist_ok=True)
+def owner_transaction(database, connection):
     from .postgres import active
-    if active(database, "research"):
-        from .pg_research import Research
-        with closing(Research(database)) as db, db:
-            db.execute("BEGIN IMMEDIATE")
-            yield db
+    postgres = connection.dialect.name == "postgresql"
+    if postgres != active(database, "research"):
+        raise CatalogIntegrityError("Catalog and research storage profiles do not match")
+    if postgres:
+        from .pg_research import WRITER
+        connection.exec_driver_sql(f"SELECT pg_advisory_xact_lock({WRITER})")
+        yield _CatalogRegistry(connection)
         return
+    database.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(database, timeout=30)) as db, db:
         db.execute("PRAGMA synchronous=FULL")
         db.execute("BEGIN IMMEDIATE")

@@ -858,24 +858,28 @@ def initialize():
             backfill(db)
         return
     with transaction() as db:
-        db.execute('PRAGMA journal_mode=WAL')
-        db.execute('PRAGMA synchronous=FULL')
-        db.executescript(SCHEMA)
-        from .markets import store as markets_store
-        markets_store.install(db)
-        upgrade_trade_symbols(db)
-        upgrade_package_subject(db)
-        from .historical_strategy_store import install
-        install(db)
-        for table in IMMUTABLE_TABLES:
-            for op in ('UPDATE','DELETE'):
-                name = f'protect_{table}_{op.lower()}'
-                db.execute(f'''CREATE TRIGGER IF NOT EXISTS {name}
-                    BEFORE {op} ON {table} BEGIN
-                    SELECT RAISE(ABORT,'immutable record'); END''')
+        initialize_sqlite(db)
 
-        from .review_integrity import backfill
-        backfill(db)
+
+def initialize_sqlite(db):
+    db.execute('PRAGMA journal_mode=WAL')
+    db.execute('PRAGMA synchronous=FULL')
+    db.executescript(SCHEMA)
+    from .markets import store as markets_store
+    markets_store.install(db)
+    upgrade_trade_symbols(db)
+    upgrade_package_subject(db)
+    from .historical_strategy_store import install
+    install(db)
+    for table in IMMUTABLE_TABLES:
+        for op in ('UPDATE','DELETE'):
+            name = f'protect_{table}_{op.lower()}'
+            db.execute(f'''CREATE TRIGGER IF NOT EXISTS {name}
+                BEFORE {op} ON {table} BEGIN
+                SELECT RAISE(ABORT,'immutable record'); END''')
+
+    from .review_integrity import backfill
+    backfill(db)
 
 
 def rows(query: str, args: tuple=()) -> list[dict]:

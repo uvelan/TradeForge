@@ -8,8 +8,7 @@ from tempfile import TemporaryFile
 
 import polars as pl
 import pyarrow as pa
-from sqlalchemy import MetaData, Table, select
-from sqlalchemy.dialects.sqlite import insert
+from sqlalchemy import MetaData, Table, insert, select
 from sqlalchemy.engine import Engine
 
 from .market import Candle, CandleSource, Timeframe, utc_now
@@ -118,7 +117,7 @@ class Catalog:
                 relative_path=relative.as_posix(), sha256=checksum, row_count=len(rows),
                 validation_status=status)
             self._artifact_path(record["relative_path"])
-            with owner_transaction(self.publication_database) as db:
+            with owner_transaction(self.publication_database, connection) as db:
                 record = publish(db, "fixed", self.root/"market-data", record, spool,
                                  registered=existing is not None)
                 if existing is None:

@@ -62,3 +62,69 @@ def test_upserts_and_arrival_sequence():
     assert write_sql("INSERT OR IGNORE INTO t VALUES(?)") == "INSERT INTO t VALUES(?) ON CONFLICT DO NOTHING"
     assert "ON CONFLICT(key) DO UPDATE" in write_sql("INSERT OR REPLACE INTO desk_policy VALUES(?,?)")
     assert write_sql("INSERT INTO arrival_observations(x) VALUES(?)").endswith("RETURNING sequence")
+
+
+def test_batch_named_rows_keep_first_item_and_boolean_conversion():
+    from tradeforge.pg_research import bind_many
+    sql, rows = bind_many("INSERT INTO samples VALUES(:seq,:flag)",
+                          (dict(seq=i,flag=bool(i)) for i in range(2)))
+    assert sql == "INSERT INTO samples VALUES(%(seq)s,%(flag)s)"
+    data = list(rows)
+    assert data == [{"seq":0,"flag":0},{"seq":1,"flag":1}]
+    assert type(data[0]["flag"]) is int
+    sql, rows = bind_many("INSERT INTO samples VALUES(?,?)", iter([(1,True),(2,False)]))
+    assert sql.endswith("(%s,%s)") and list(rows) == [(1,1),(2,0)]
+
+
+def test_activation_fences_missing_or_replaced_marker(tmp_path):
+    from tradeforge.postgres import MARK, bound_store
+    from scripts.postgres_cutover import activate_profile
+    path = tmp_path / "store"
+    path.write_bytes(b"original data")
+    def release():
+        with pytest.raises(RuntimeError,match="incomplete"):
+            bound_store(path, "research",tmp_path)
+    activate_profile({"research":path},tmp_path/"active.json",release)
+    assert path.read_bytes()==MARK and bound_store(path,"research",tmp_path)
+    old, = tmp_path.glob("store.pre-postgres-*")
+    assert old.read_bytes()==b"original data"
+    path.write_bytes(b"wrong profile")
+    with pytest.raises(RuntimeError,match="marker"):
+        bound_store(path,"research",tmp_path)
+    path.unlink()
+    with pytest.raises(RuntimeError,match="marker"):
+        bound_store(path,"research",tmp_path)
+
+
+@pytest.mark.parametrize("stage",[1,2,3])
+def test_partial_cutover_restores_all_originals(tmp_path,monkeypatch,stage):
+    from scripts import postgres_cutover as cut
+    paths = {name:tmp_path/name for name in ("research","catalog","cache")}
+    for name,path in paths.items():
+        path.write_bytes(name.encode())
+    replace = cut.os.replace
+    def fail(source,target):
+        if target==list(paths.values())[stage-1] and source.suffix==".pending":
+            raise OSError("injected interruption")
+        replace(source,target)
+    monkeypatch.setattr(cut.os,"replace",fail)
+    with pytest.raises(OSError,match="injected"):
+        cut.activate_profile(paths,tmp_path/"active.json")
+    assert set(tmp_path.iterdir())==set(paths.values())
+    assert all(path.read_bytes()==name.encode() for name,path in paths.items())
+
+
+def test_fresh_registry_and_reject_missing_evidence_trigger():
+    from research_backend.app.db import initialize_sqlite
+    from scripts.postgres_migrate import source_spec,source_rows
+    with closing(sqlite3.connect(":memory:")) as db:
+        db.row_factory=sqlite3.Row
+        initialize_sqlite(db)
+        db.row_factory=None
+        spec=source_spec(db,"research")
+        name="partition_publications_v1"
+        assert not list(source_rows(db,name,spec["tables"][name]))
+        assert len([t for t in spec["triggers"] if t[1]==name])==2
+        db.execute("DROP TRIGGER protect_paper_events_update")
+        with pytest.raises(ValueError,match="protections"):
+            source_spec(db,"research")
