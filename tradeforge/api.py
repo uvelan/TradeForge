@@ -10,7 +10,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .catalog import Catalog, CatalogIntegrityError
 from .shadow_reads import ShadowReadError
 from .database import open_database
-from . import supervisor_lock
+from . import service_health, supervisor_lock
 from .observation import ObservationOnly, check_profile
 from .market import MT5Connection, MT5Unavailable, Simulator, Timeframe
 
@@ -45,7 +45,7 @@ def create_app(storage: Path | None = None, broker: MT5Connection | None = None)
         from research_backend.app.main import app as research_app
 
     @asynccontextmanager
-    async def lifespan(app: FastAPI):
+    async def resources(app: FastAPI):
         publication_database = None
         if research_app is not None:
             from research_backend.app.db import DATABASE
@@ -65,6 +65,18 @@ def create_app(storage: Path | None = None, broker: MT5Connection | None = None)
                         yield
             finally:
                 engine.dispose()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        started = False
+        try:
+            async with resources(app):
+                started = True
+                yield
+        except Exception as exc:
+            if not started and supervisor_lock.managed() and supervisor_lock.generation():
+                service_health.startup_failure(root, supervisor_lock.generation(), exc)
+            raise
 
     app = FastAPI(title="TradeForge", lifespan=lifespan)
     if research_app is not None:
@@ -92,7 +104,8 @@ def create_app(storage: Path | None = None, broker: MT5Connection | None = None)
                 raise HTTPException(503, "Research storage unavailable")
             try:
                 _check_stores(app.state.catalog)
-            except Exception:
+            except Exception as exc:
+                service_health.startup_failure(root, supervisor_lock.generation(), exc, database=True)
                 raise HTTPException(503, "Profile storage unavailable") from None
             return {"status": "ready", "timezone": "Asia/Kolkata", "mode": "observation",
                     "generation": supervisor_lock.generation()}

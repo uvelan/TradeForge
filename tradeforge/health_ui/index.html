@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Service health · TradeForge</title>
+  <link rel="stylesheet" href="/health.css">
+  <script src="/health.js" defer></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <strong><svg aria-hidden="true" viewBox="0 0 36 32"><path d="M2 17h7l5-13 8 24 5-11h7"/></svg>TradeForge</strong>
+  <span>Local health</span>
+  <button id="refresh">Refresh</button>
+</div></header>
+<main class="wrap">
+  <div class="top heading"><h1>Service health</h1><span id="updated">Checking local status…</span></div>
+  <p id="offline" role="alert" hidden>Health reader disconnected. The last view may be stale. Check the local health command and reopen its address.</p>
+  <section aria-label="Service" class="panel">
+    <div class="summary">
+      <div><h2 id="service" role="status">Waiting for status</h2><p id="overview"></p></div>
+      <div id="intent"></div>
+    </div>
+    <dl id="metrics"></dl>
+  </section>
+  <section id="issues" aria-label="Needs attention"></section>
+  <section aria-labelledby="vh">
+    <h2 id="vh">Venue clocks</h2>
+    <p>Ready means scheduled hours only. Price freshness, paper eligibility and trading permissions are separate checks.</p>
+    <div id="venues" class="panel"></div>
+  </section>
+  <section aria-labelledby="ih">
+    <div class="top"><h2 id="ih">Incident inbox</h2>
+      <label>Show <select id="filter"><option value="all">All transitions</option><option value="warnings">Warnings</option><option value="venues">Venue events</option></select></label>
+    </div>
+    <p>Newest first · Times shown in IST · Select a change to inspect the reason and next step.</p>
+    <div class="panel inbox">
+      <div id="events"></div>
+      <article id="detail" aria-live="polite" aria-label="Selected transition"></article>
+    </div>
+  </section>
+  <details><summary>Learn how to read an incident</summary>
+    <h3>Example · A market waits for its calendar</h3>
+    <p>At 09:20 IST the API responds, but the NSE schedule for today is missing. The service can be ready while NSE is degraded. Verify the dated calendar before relying on that venue. A valid BSE schedule cannot establish NSE hours.</p>
+    <h3>Example · The database restarts</h3>
+    <p>The watchdog records a failure, then retries. A recovery confirms both stores answered. Check for missing observations during the gap before resuming research.</p>
+  </details>
+  <footer>Read-only diagnostics · Updates every five seconds · No broker connections or order controls</footer>
+</main>
+</body>
+</html>
