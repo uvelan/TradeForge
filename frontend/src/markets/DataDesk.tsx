@@ -1,4 +1,5 @@
 import { JournalLink } from './JournalLink';
+import { ArchiveCoverage } from './ArchiveCoverage';
 import { Routine } from './Routine';
 import { useState } from 'react';
 import { api } from '../api';
@@ -44,6 +45,14 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
     });
   }
   const ready=/^IN[A-Z0-9]{9}[0-9]$/.test(isin);
+  const historyAssets=!cash?[]:issuers.trim()?issuers.trim().split(/\r?\n/).map(s=>{
+    const [symbol,isin]=s.split(',');return {venue,symbol,isin};
+  }):[{venue,symbol,isin}];
+  const selection={
+    kind:cash?'INDIA' as const:'FX' as const,start,end:day,assets:historyAssets,
+    registry_id:cash&&registry?registry:null,
+    fx:cash?null:{symbol,start,end:day,first_hour:first,last_hour:last},
+  };
   return <section>
     <div className="md-title"><h3>Data and practice · {venue} · {symbol}</h3>
       <label>Review date or last day<input type="date" value={day} onChange={e=>{date(e.target.value);show(undefined);}}/></label>
@@ -106,9 +115,11 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
           {venue==='NSE'&&<label><input type="checkbox" checked={annual} onChange={e=>setAnnual(e.target.checked)}/>Include annual statements with issuer refresh</label>}
           <label>Issuer list, one SYMBOL,ISIN per line<textarea value={issuers} onChange={e=>setIssuers(e.target.value.toUpperCase())}/></label>
           {venue==='NSE'&&<label><input type="checkbox" checked={members} onChange={e=>limitMembers(e.target.checked)}/>Check reconstructed NIFTY 500 membership on the last day</label>}</>}
+          <ArchiveCoverage key={JSON.stringify(selection)} selection={selection} run={run}
+            queued={data=>{rememberJob(data.job);title('Download queue');result(data);}}/>
           <div className="md-inline">
             {(cash?['INDIA','ISSUERS']:['FX']).map(kind=><button key={kind} disabled={!day||(kind!=='ISSUERS'&&!start)} onClick={()=>run(async()=>{
-              const assets=!cash||(venue==='NSE'&&kind==='ISSUERS'&&members&&registry&&!issuers.trim())?[]:issuers.trim()?issuers.trim().split(/\r?\n/).map(s=>{const [symbol,isin]=s.split(',');return {venue,symbol,isin};}):[{venue,symbol,isin}];
+              const assets=venue==='NSE'&&kind==='ISSUERS'&&members&&registry&&!issuers.trim()?[]:historyAssets;
               const data=await api.post<Evidence & {job:string}>(root+'/archive/queue',{kind,start:kind==='ISSUERS'?day:start,end:day,assets,
                 incremental:kind!=='ISSUERS'&&incremental,registry_id:cash&&registry?registry:null,membership:venue==='NSE'&&members,annual:venue==='NSE'&&annual,recover,fx:cash?null:{symbol,start,end:day,first_hour:first,last_hour:last}});
               rememberJob(data.job);title('Download queue');result(data);

@@ -82,3 +82,104 @@ test('mobile connected desk uploads dated evidence and resumes a stored job', as
   await desk.getByText('resume',{exact:true}).tap();
   await expect.poll(()=>requests.at(-1)).toBe('archive/queue/'+job+'/resume');
 });
+
+test('saved history preview uses the offline API and distinguishes a closed day from a gap',async({page})=>{
+  const archiveWrites:string[]=[];
+  page.on('request', r=>{
+    if(r.method()==='POST'&&r.url().includes('/markets/archive/'))archiveWrites.push(new URL(r.url()).pathname);
+  });
+  await page.goto('/');
+  const desk=page.locator('.market-desk');
+  await desk.getByRole('button',{name:'Data and practice'}).click();
+  await desk.getByLabel('First day',{exact:true}).fill('2025-02-02');
+  await desk.getByLabel('Review date or last day').fill('2025-02-03');
+  await desk.getByText('Resumable downloads and issuer watchlists').click();
+  await desk.getByLabel(/Issuer list, one/).fill('TEST,INE000A01001');
+  const panel=desk.getByRole('region',{name:'History coverage'});
+  await panel.getByRole('button',{name:'Check coverage'}).click();
+  await expect(panel.getByText('1 eligible gap · 2 records')).toBeVisible();
+  await expect(panel.locator('summary').filter({hasText:'closed'})).toContainText('2025-02-02');
+  await panel.locator('summary').filter({hasText:'missing'}).click();
+  await expect(panel.getByText('375 minutes')).toBeVisible();
+  await expect(panel.getByRole('button',{name:'Queue missing history'})).toBeDisabled();
+  expect(archiveWrites).toEqual(['/research/api/markets/archive/coverage']);
+});
+
+test('saved history preview scopes consent to one selection and queues only verified gaps',async({page})=>{
+  const job='c'.repeat(64), preview='b'.repeat(64);
+  let selection:unknown, writes=0;
+  await page.route('**/markets/archive/coverage**', async route=>{
+    const req=route.request();
+    if(req.url().endsWith('/queue')){
+      writes++;
+      expect(req.postDataJSON()).toEqual({selection,preview,confirm:true});
+      if(writes===1) return route.fulfill({status:409,json:{detail:'Coverage changed.'}});
+      return route.fulfill({json:{job,complete:false,rows:[{page:0,status:'QUEUED'}]}});
+    }
+    selection=req.postDataJSON();
+    expect(selection).toMatchObject({kind:'INDIA',assets:[{venue:'NSE',isin:'INE000000001'}]});
+    const row={venue:'NSE',symbol:'TEST',isin:'INE000000001',provider:'Upstox',timeframe:'M1',
+      first:null,last:null,missing:375,missing_unit:'minutes',queueable:true,status:'MISSING',
+      permitted_use:'Research',reason:'No local bars',publication_delay_ms:null};
+    await route.fulfill({json:{preview,queueable:1,counts:{MISSING:1,CLOSED:1},
+      rows:[{...row,day:'2025-02-02',status:'CLOSED',missing:0,queueable:false},
+        {...row,day:'2025-02-03'}]}});
+  });
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const desk=page.locator('.market-desk');
+  await desk.getByRole('button',{name:'Data and practice'}).tap();
+  await desk.getByLabel('ISIN',{exact:true}).fill('INE000000001');
+  await desk.getByLabel('First day',{exact:true}).fill('2025-02-02');
+  await desk.getByLabel('Review date or last day').fill('2025-02-03');
+  await desk.getByText('Resumable downloads and issuer watchlists').tap();
+  const panel=desk.getByRole('region',{name:'History coverage'});
+  const check=panel.getByRole('button',{name:'Check coverage'});
+  const submit=panel.getByRole('button',{name:'Queue missing history'});
+  const consent=panel.getByLabel(/I have permission/);
+  await check.tap();
+  await expect(submit).toBeDisabled();
+  await panel.getByLabel('Only eligible gaps').check();
+  await expect(panel.locator('summary')).toHaveCount(1);
+  await panel.locator('summary').tap();
+  await expect(panel.getByText('375 minutes')).toBeVisible();
+  await consent.check();
+  await desk.getByLabel('First day',{exact:true}).fill('2025-02-01');
+  await expect(submit).toHaveCount(0);
+  expect(writes).toBe(0);
+  await check.tap();
+  await expect(consent).not.toBeChecked();
+  await consent.check();
+  await submit.tap();
+  await expect(panel.getByText(/Coverage changed/)).toBeVisible();
+  await expect(submit).toHaveCount(0);
+  await check.tap();
+  await consent.check();
+  await submit.tap();
+  await expect(desk.getByLabel('Job ID')).toHaveValue(job);
+  await expect(panel.getByText(/Gap job saved/)).toBeVisible();
+  expect(writes).toBe(2);
+});
+
+test('saved history preview follows FX hours and paginates without downloading',async({page})=>{
+  await page.addInitScript(()=>{
+    localStorage.setItem('tradeforge.workspace.page','terminal');
+    localStorage.setItem('tradeforge.workspace.terminal-tab','markets');
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Forex',exact:true}).click();
+  const desk=page.locator('.market-desk');
+  await desk.getByRole('button',{name:'Data and practice'}).click();
+  await desk.getByLabel('First day',{exact:true}).fill('2025-02-04');
+  await desk.getByLabel('Review date or last day').fill('2025-02-04');
+  await desk.getByText('Resumable downloads',{exact:true}).click();
+  const panel=desk.getByRole('region',{name:'History coverage'});
+  await panel.getByRole('button',{name:'Check coverage'}).click();
+  await expect(panel.locator('summary')).toHaveCount(12);
+  await expect(panel.locator('summary').first()).toContainText('00:00 UTC');
+  await panel.getByRole('button',{name:'Next records'}).click();
+  await expect(panel.locator('summary').first()).toContainText('12:00 UTC');
+  await expect(panel.getByLabel(/permission.*Dukascopy/)).not.toBeChecked();
+  await desk.getByLabel('First UTC hour').fill('8');
+  await expect(panel.locator('summary')).toHaveCount(0);
+});
