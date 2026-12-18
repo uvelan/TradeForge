@@ -14,7 +14,7 @@ from threading import Thread
 from time import monotonic, sleep
 from uuid import uuid4
 
-from tradeforge import supervisor_lock as lock
+from tradeforge import service_health as health, supervisor_lock as lock
 
 ROOT = Path(__file__).resolve().parents[1]
 HOST = "127.0.0.1"
@@ -22,6 +22,7 @@ STARTUP_SECONDS = 120  # includes bounded PostgreSQL wake and migrations
 CHECK_SECONDS = 2
 STOP_SECONDS = 15
 LEASE = struct.Struct("!d")
+JOBS_EXPECTED = False  # Set by builds with a managed venue scheduler.
 
 
 def profile() -> Path:
@@ -108,6 +109,7 @@ class Watchdog:
         self.desired = desired
         self.generation = None
         self.transitions = []
+        self.pending_incidents = []
 
     def running(self):
         return lock.read_intent(self.root) == self.desired
@@ -118,8 +120,16 @@ class Watchdog:
                  "generation": self.generation}
         if not self.transitions or self.transitions[-1]["event"] != event:
             self.transitions = self.transitions[-19:] + [{"at": now, "event": event}]
+            code = health.service_code(self.root, state, reason, self.generation)
+            self.pending_incidents.append(health.service_event(state, code, now, retry))
+            self.pending_incidents = self.pending_incidents[-health.HISTORY_LIMIT:]
+        report = health.venues(self.root, self.generation)
+        recorded = health.record(self.root, events=self.pending_incidents,
+                                 metrics=health.host_metrics(self.root), venue_events=report["events"])
+        if recorded:
+            self.pending_incidents.clear()
         lock.write_json(self.root, "status.json", dict(
-            event, heartbeat=now, revision=self.desired.revision, transitions=self.transitions,
+            event, heartbeat=now, revision=self.desired.revision, transitions=self.transitions, inbox_ok=recorded,
         ))
 
     def monitor(self, process):
@@ -131,9 +141,9 @@ class Watchdog:
             if code is not None:
                 return ("loopback port unavailable" if code == 2 else "API exited"), ready_since
             try:
-                bound = json.loads(lock.runtime(self.root, "listener.json").read_bytes())
+                bound = lock.read_json(self.root, "listener.json")
                 owns_port = bound.get("generation") == self.generation
-            except (FileNotFoundError, ValueError, AttributeError):
+            except (OSError, RuntimeError, ValueError):
                 owns_port = False
             ok = owns_port and healthy(self.desired.port, self.generation)
             if not self.running():
@@ -197,11 +207,10 @@ class Watchdog:
 
 
 def inactive(root, result):
-    try:
-        with lock.exclusive(root, "child"), lock.api_owner(root, root / "research"):
-            return result
-    except lock.Busy:
+    if (lock.occupied(root, "child") or lock.occupied(root, "api")
+            or lock.occupied(root / "research", "api")):
         return dict(result, state="DEGRADED", reason="A profile owner is still present")
+    return result
 
 
 def status(root):
@@ -213,23 +222,24 @@ def status(root):
         (base / ".runtime").exists() for base in (root, root / "research")
     ):
         return result
-    try:
-        with lock.exclusive(root, "watchdog"):
-            if desired.state == "RUNNING":
-                result.update(state="DEGRADED", reason="Watchdog absent, run watch to recover")
-            return inactive(root, result)
-    except lock.Busy:
-        pass
+    if not lock.occupied(root, "watchdog"):
+        if desired.state == "RUNNING":
+            result.update(state="DEGRADED", reason="Watchdog absent, run watch to recover")
+        return inactive(root, result)
     if desired.state != "RUNNING":
         return dict(result, state="STOPPING", reason="Operator request")
     try:
-        latest = json.loads(lock.runtime(root, "status.json").read_bytes())
+        latest = lock.read_json(root, "status.json")
         age = datetime.now(UTC) - datetime.fromisoformat(latest["heartbeat"])
         if latest["revision"] == desired.revision and 0 <= age.total_seconds() <= 10:
             result.update({key: latest[key] for key in (
                 "state", "reason", "heartbeat", "generation", "next_retry")})
+            result["inbox_ok"] = latest.get("inbox_ok") is not False
+            report = health.venues(root, result["generation"])
+            if JOBS_EXPECTED or report["stale"] or report["rows"]:
+                result["jobs"] = health.job_status(result["state"], report)
             return result
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError):
         pass
     return dict(result, state="DEGRADED", reason="No fresh watchdog heartbeat")
 
@@ -245,6 +255,8 @@ def control(root, action, port=None):
             state = "PAUSED" if action == "pause" else "STOPPED"
             if desired.state != state:
                 lock.set_intent(root, state, desired.port)
+                if not health.operator(root, state):
+                    return dict(status(root), inbox_ok=False)
         return status(root)
     with lock.exclusive(root, "watchdog"):
         with lock.exclusive(root, "command"):
@@ -256,6 +268,8 @@ def control(root, action, port=None):
             if action == "resume" and previous.state == "DISABLED":
                 raise RuntimeError("Use start to opt in")
             desired = lock.set_intent(root, "RUNNING", previous.port if port is None else port)
+            if not health.operator(root, "RUNNING"):
+                print("Run requested. Incident inbox unavailable.", file=sys.stderr)
         Watchdog(root, desired).run()
     return status(root)
 

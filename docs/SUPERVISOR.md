@@ -1,6 +1,6 @@
 # Opt-in Windows supervisor
 
-P1-01 runs one local observation API without a browser. It has no fixed session length. It checks the catalog and research stores and can serve local history. It starts no recorder, scheduled job, order path, broker connection, strategy or learning worker. Health is evidence of API and store availability only. Venue clocks and job migration belong to P1-02, and incident reporting to P1-03.
+P1-01 runs one local observation API without a browser. It has no fixed session length. It checks the catalog and research stores and can serve local history. It starts no recorder, scheduled job, order path, broker connection, strategy or learning worker. Health is evidence of API and store availability only. See the [independent health dashboard and incident inbox](SERVICE_HEALTH.md) for startup failures, sign-in issues, disk warnings and recovery history.
 
 ## Try a disposable profile
 
