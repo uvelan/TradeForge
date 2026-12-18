@@ -49,16 +49,36 @@ ANNUAL = {
 }
 
 
+# Dated normal-market notices supersede the original annual schedule. Other
+# exchanges and settlement calendars must supply independent evidence.
+NSE_NOTICES = {
+    "2025-02-01": dict(closed=False, reference="CMTR65729"),
+    "2025-10-21": dict(closed=False, reference="CMTR70319", start="13:45", end="14:45"),
+    "2026-01-15": dict(closed=True, reference="CMTR72260"),
+    "2026-02-01": dict(closed=False, reference="CMTR72349"),
+    # CMTR71775 announces a session but does not specify its hours.
+    "2026-11-08": None,
+}
+
+
 def schedule(venue, day):
     suffix=venue+"/"+day.isoformat()
     row=db.one("""SELECT payload FROM desk_policy WHERE key IN (?,?)
                   ORDER BY key DESC LIMIT 1""",("day/"+suffix,"auto-day/"+suffix))
+    return resolve_schedule(venue,day,row)
+
+
+def resolve_schedule(venue, day, row):
+    """Resolve the winning override from a caller-owned calendar snapshot."""
     if row:
         item=Override.model_validate_json(row["payload"])
         check(item.venue==venue and item.day==day.isoformat(),"Calendar identity mismatch",409)
         return item
     if venue!="NSE" or day.year not in ANNUAL:
         return None
+    if day.isoformat() in NSE_NOTICES:
+        notice = NSE_NOTICES[day.isoformat()]
+        return Override(venue=venue, day=day.isoformat(), **notice) if notice else None
     reference,holidays=ANNUAL[day.year]
     return Override(venue=venue,day=day.isoformat(),reference=reference,
                     closed=day.weekday()>=5 or day.strftime("%m-%d") in holidays.split())
@@ -75,8 +95,7 @@ def previous_session(venue, day):
     return None
 
 
-def bounds(venue, day):
-    item=schedule(venue,day)
+def _bounds(item, day):
     if item:
         check(not item.closed,"Exchange closure recorded for this date")
         return tuple(datetime.combine(day,time.fromisoformat(h),IST) for h in (item.start,item.end))
@@ -85,9 +104,16 @@ def bounds(venue, day):
     return datetime.combine(day,time(9,15),IST),datetime.combine(day,time(15,30),IST)
 
 
+def bounds(venue, day):
+    return _bounds(schedule(venue,day),day)
+
+
 def segments(venue,day):
-    first,last=bounds(venue,day)
-    item=schedule(venue,day)
+    return schedule_segments(schedule(venue,day),day)
+
+
+def schedule_segments(item,day):
+    first,last=_bounds(item,day)
     times=[first]
     for pair in item.breaks if item else []:
         times.extend(datetime.combine(day,time.fromisoformat(t),IST) for t in pair)
