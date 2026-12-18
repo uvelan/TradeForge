@@ -119,6 +119,8 @@ def change(req):
         conn.execute("INSERT INTO desk_report VALUES(?,?,?,?)",(rev,KEY,now,canonical(new)))
         new["revision"] = rev
         conn.execute("INSERT OR REPLACE INTO desk_policy VALUES(?,?)",(KEY,canonical(new)))
+        from ..event_transitions import plan
+        plan(conn,new)
         return new
 
 

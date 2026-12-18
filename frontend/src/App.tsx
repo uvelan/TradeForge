@@ -1,4 +1,5 @@
 import {policy} from './markets/providerPolicy';
+import {EventInbox} from './EventInbox';
 import {ProviderSettings,QuoteMonitor} from './markets/ProviderPanel';
 import {YahooTerminal,yahooPair} from './markets/YahooTerminal';
 import {readDeskSetting,saveDeskSetting} from './markets/model';
@@ -234,7 +235,7 @@ function ForexWorkspace({select,initialLink}:{select:(market:Market)=>void;initi
           ...menu.map(item=>({id:item.id,label:item.name,run:()=>go(item.id)})),
           ...watchSymbols.map(symbol=>({id:'instrument:'+symbol,label:'Open '+symbol,run:()=>openChart({symbol})})),
           ...indicatorCommands.map(item=>({id:'indicator:'+item.id,label:'Add '+item.label,run:()=>openChart({indicator:item.id})})),
-        ]}/><div className="topbar-mode"><span className="dot green"/> LOCAL MODE</div><div className="topbar-sep"/><span className="topbar-date"><CalendarClock size={16}/> {new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:zone})}</span><button className="icon-btn" aria-label="Refresh data" onClick={refresh}><RefreshCw size={17}/></button><div className="top-avatar">U</div></div>
+        ]}/><div className="topbar-mode"><span className="dot green"/> LOCAL MODE</div><div className="topbar-sep"/><span className="topbar-date"><CalendarClock size={16}/> {new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:zone})}</span><button className="icon-btn" aria-label="Refresh data" onClick={refresh}><RefreshCw size={17}/></button><EventInbox/></div>
       </header>
       {backendError&&<div className="error-banner" role="alert"><CloudOff size={18}/><span>API offline: {backendError}. Start the API using <code>start-api.ps1</code>.</span><button type="button" className="small-tool" onClick={refresh}>Retry</button></div>}
       <DesktopAlerts/>

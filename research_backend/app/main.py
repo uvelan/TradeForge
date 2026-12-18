@@ -29,6 +29,7 @@ from . import dukascopy_source
 from .markets import routes as market_routes, forward as connected_forward
 from .markets.capture import Recorder as MarketRecorder
 from .markets.rolling import Observer
+from . import event_mobile
 from .reviewed_archives import import_reviewed, candle_origin
 import errno
 from .legacy_quote_evidence import read_v2_quote_evidence
@@ -117,12 +118,17 @@ async def manual_workers(app:FastAPI):
     schedule = asyncio.create_task(supervise_recordings(app.state.quote_recorder, stop))
     monitor = asyncio.create_task(run_smt_monitor(stop, app.state.smt_monitor))
     history = asyncio.create_task(supervise_strategy_history(stop))
+    mobile = asyncio.create_task(event_mobile.supervise(stop))
     try:
         await app.state.rolling.resume()
         yield
     finally:
         stop.set()
         await app.state.rolling.shutdown()
+        # A stalled delivery must not hold the recording and account shutdown path.
+        if not mobile.done():
+            mobile.cancel()
+        await asyncio.gather(mobile,return_exceptions=True)
         routine.cancel()
         await asyncio.gather(routine,return_exceptions=True)
         await market_routes.safety.monitor.shutdown()

@@ -1,0 +1,41 @@
+.app-shell .ev-launch {flex:0 0 32px}
+dialog.ev-panel {color:var(--tf-text-primary); background:var(--tf-bg-shell); border:1px solid var(--tf-border-default); border-radius:14px; width:min(600px,96vw); max-height:88dvh; padding:18px; margin:auto; overflow:auto; overflow-wrap:anywhere; font:14px/1.5 var(--tf-font-sans); text-align:left; white-space:normal; box-shadow:0 24px 90px #0008}
+.ev-panel::backdrop {background:var(--tf-bg-backdrop)}
+.ev-panel .ev-header,.ev-panel .ev-line,.ev-panel .ev-channels {display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0}
+.ev-panel .ev-header {justify-content:space-between; margin-top:0}
+.ev-panel h2 {font:600 20px/1.2 var(--tf-font-display); margin:0}
+.ev-panel small,.ev-panel p {color:var(--tf-text-secondary); margin:6px 0; font-size:13px}
+.ev-panel button,.ev-panel input:not([type=checkbox]) {border:1px solid var(--tf-border-default); background:var(--tf-bg-input); color:var(--tf-text-primary); border-radius:6px; padding:7px 11px; max-width:100%; font:inherit}
+.ev-panel input:not([type=checkbox]) {width:100%; display:block; margin-top:5px}
+.ev-panel button {display:inline-flex; align-items:center; cursor:pointer; gap:4px; font-size:13px}
+.ev-panel button:disabled {opacity:.5; cursor:default}
+.ev-panel .ev-primary,.ev-panel button[aria-pressed=true] {background:var(--tf-accent-soft); color:var(--tf-accent); border-color:var(--tf-accent)}
+.ev-panel .ev-tabs {border-bottom:1px solid var(--tf-border-default); padding-bottom:10px}
+.ev-panel article {padding:8px 0; border-bottom:1px solid var(--tf-border-default)}
+.ev-panel .ev-line>:first-child:not(button) {margin-right:auto}
+.ev-panel article strong {font-size:15px; font-weight:600}
+.ev-panel article span,.ev-panel code {font:12px/1.5 var(--tf-font-mono); color:var(--tf-text-secondary); white-space:normal}
+.ev-panel .ev-channels span {padding:3px 7px; background:var(--tf-bg-input); border-radius:5px}
+.ev-panel article[data-severity=CRITICAL] strong,.ev-panel article [data-state=FAILED],.ev-panel p[role=alert] {color:#ff9c9c}
+.ev-panel [data-severity=WARNING] strong,.ev-panel article [data-state=RETRY] {color:#f7c27a}
+.ev-panel summary {cursor:pointer; font-size:13px; color:var(--tf-accent); padding:6px 0}
+.ev-panel details code+button {margin:8px 0; display:flex}
+.ev-panel fieldset {min-width:0; border:0; padding:8px 0; margin:0; display:grid; gap:12px}
+.ev-panel input[type=checkbox] {margin-right:6px; accent-color:var(--tf-accent)}
+@media(max-width:420px) {
+  dialog.ev-panel {padding:12px}
+  .ev-panel button {min-height:38px}
+  .ev-panel .ev-line>b {width:100%}
+  .app-shell .topbar .ev-launch {width:28px; flex-basis:28px}
+  .india-shell .topbar {gap:3px; padding-inline:5px}
+}
+@media(max-width:360px) {
+  .app-shell .topbar .topbar-end :is(.icon-btn,.command-trigger),
+  .app-shell .topbar #terminal-layout-slot .layout-trigger {
+    width:35px;
+    min-width:35px;
+    flex:0 0 35px;
+    padding-inline:0;
+    justify-content:center;
+  }
+}

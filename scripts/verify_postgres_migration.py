@@ -186,6 +186,31 @@ def check_paper_contention():
             assert paper_ledger.reserve("pg", command, proposal) == result
         assert paper_ledger.snapshot("pg") == paper_ledger.audit("pg") == ledger
 
+        # Exercise a disconnected desktop without invoking any actual channel.
+        from research_backend.app import event_store as events
+        before = events.page()["latest"]
+        settings = events.get_preferences()
+        events.save_preferences(events.Preferences(revision=settings["revision"],desktop=True))
+        i = next(i for i,row in enumerate(results) if row["status"]=="RESERVED")
+        execution = paper_ledger.Fill(reservation=results[i]["reservation"], action="ENTRY",
+            fill_id="pg-fill",quantity=1000,price=100000,fee=10,
+            quote=proposals[i].quote.model_copy(update=dict(observed_ms=stamp+1,received_ms=stamp+1)))
+        with patch.object(providers,"now",return_value=stamp+1):
+            entry = paper_ledger.fill("pg","pg-enter",execution)
+            assert entry["status"] == "OPEN"
+            job = events.claim("DESKTOP")
+            assert job["event"]["key"] == entry["receipt"] and events.valid("DESKTOP",job["token"])
+            rejected = events.complete("DESKTOP",job["token"],False,"DELIVERY_FAILED")
+            assert rejected["state"] == "RETRY"
+            assert paper_ledger.fill("pg","pg-enter",execution) == entry
+            assert events.page(after=before)["latest"] == before + 1
+        with patch.object(providers,"now",return_value=stamp+6001):
+            retry = events.claim("DESKTOP")
+            assert retry["id"] == job["id"] and retry["token"] != job["token"]
+            assert events.complete("DESKTOP",retry["token"],True)["state"] == "DELIVERED"
+            assert events.page(after=before,through=before)["items"] == []
+            assert paper_ledger.audit("pg")["cash"] == 149990
+
 
 def exercise(root, database, credentials):
     from research_backend.app import db, broker_heartbeat, quote_recording
