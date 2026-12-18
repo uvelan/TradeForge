@@ -1,0 +1,170 @@
+"""Local profile ownership, durable operator intent and process-local readiness."""
+import asyncio
+import hashlib
+import json
+import os
+import threading
+from contextlib import ExitStack, contextmanager
+from contextvars import ContextVar
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from time import monotonic, sleep
+from uuid import uuid4
+
+_HELD = ContextVar("tradeforge_api_owner", default=None)
+_generation = None
+_revision = None
+_deadline = 0.0
+
+
+def runtime(root: Path, name: str) -> Path:
+    path = root.resolve() / ".runtime" / name
+    if path.parent.resolve() != path.parent or path.resolve() != path or path.is_symlink():
+        raise RuntimeError("Linked supervisor files are unsupported")
+    return path
+
+
+class Busy(RuntimeError):
+    pass
+
+
+@contextmanager
+def exclusive(root: Path, name: str):
+    """Closing the handle releases the lock even on crash. Never unlink a lock file."""
+    path = runtime(root, name + ".lock")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a+b") as handle:
+        handle.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise Busy(f"TradeForge {name} lock unavailable for this profile") from exc
+        yield
+
+
+@contextmanager
+def api_owner(storage: Path, data_dir: Path | None = None):
+    """Permit the mounted research lifespan to reuse its outer API's locks."""
+    roots = {storage.resolve()}
+    if data_dir is not None:
+        roots.add(data_dir.resolve())
+    try:
+        task = asyncio.current_task()
+    except RuntimeError:
+        task = None
+    owner = (os.getpid(), threading.get_ident(), task)
+    held = _HELD.get()
+    if held == (owner, storage.resolve()) and data_dir is None:
+        token = _HELD.set(None)
+        try:
+            yield
+        finally:
+            _HELD.reset(token)
+        return
+    with ExitStack() as stack:
+        for root in sorted(roots):
+            stack.enter_context(exclusive(root, "api"))
+        token = _HELD.set((owner, data_dir.resolve() if data_dir is not None else None))
+        try:
+            yield
+        finally:
+            _HELD.reset(token)
+
+
+def write_json(root: Path, name: str, payload: dict):
+    path = runtime(root, name)
+    tmp = path.with_suffix(f".{uuid4().hex}.tmp")
+    try:
+        with tmp.open("x", encoding="utf-8") as file:
+            json.dump(payload, file, allow_nan=False)
+            file.flush()
+            os.fsync(file.fileno())
+        # On Windows a reader may briefly hold the old file without delete sharing.
+        for attempt in range(5):
+            try:
+                os.replace(tmp, path)
+                break
+            except PermissionError:
+                if os.name != "nt" or attempt == 4:
+                    raise
+                sleep(0.02)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+@dataclass(frozen=True)
+class Intent:
+    state: str = "DISABLED"
+    port: int = 8000
+    revision: str = ""
+
+
+def _profile(root):
+    return hashlib.sha256(os.fsencode(os.path.normcase(str(root.resolve())))).hexdigest()
+
+
+def read_intent(root: Path) -> Intent:
+    path = runtime(root, "intent.json")
+    try:
+        raw = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return Intent()
+    try:
+        item = json.loads(raw)
+        if (item["profile"] == _profile(root)
+                and item["state"] in ("RUNNING", "PAUSED", "STOPPED")
+                and type(item["port"]) is int and 1024 <= item["port"] <= 65535
+                and isinstance(item["revision"], str) and len(item["revision"]) == 32):
+            return Intent(item["state"], item["port"], item["revision"])
+    except (KeyError, ValueError, TypeError):
+        pass
+    raise RuntimeError("Invalid or foreign supervisor intent")
+
+
+def intent(storage: Path) -> str:
+    return read_intent(storage).state
+
+
+def set_intent(root: Path, state: str, port: int) -> Intent:
+    """Caller holds the command lock."""
+    if state not in ("RUNNING", "PAUSED", "STOPPED") or not 1024 <= port <= 65535:
+        raise ValueError("Invalid supervisor settings")
+    desired = Intent(state, port, uuid4().hex)
+    write_json(root, "intent.json", dict(asdict(desired), profile=_profile(root)))
+    return desired
+
+
+def arm(generation_id: str, revision: str):
+    """Called by the watchdog child before any application import."""
+    global _generation, _revision, _deadline
+    _generation, _revision, _deadline = generation_id, revision, 0.0
+
+
+def managed() -> bool:
+    return _generation is not None
+
+
+def generation() -> str | None:
+    return _generation
+
+
+def acknowledge(deadline: float):
+    """Absolute monotonic time measured by the parent, including any pipe delay."""
+    global _deadline
+    _deadline = deadline
+
+
+def worker_allowed(storage: Path) -> bool:
+    """A prerequisite for future managed jobs. Never grants broker permissions."""
+    if not managed():
+        return True
+    try:
+        desired = read_intent(storage)
+    except (OSError, RuntimeError, ValueError):
+        return False
+    return desired.state == "RUNNING" and desired.revision == _revision and monotonic() < _deadline
