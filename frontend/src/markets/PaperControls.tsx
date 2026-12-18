@@ -112,7 +112,7 @@ function Controls({data,busy,send}:{data:Snapshot;busy:boolean;send:Send}){
   const {state,policy,lanes}=data;
   const flat=lanes.every(l=>l.quantity===0);
   const emergency=state==='EMERGENCY';
-  const canResume=!!data.plan&&!!data.registry_id&&data.health!=='CHECK_OBSERVATION'&&(!emergency||flat);
+  const canResume=!!data.plan&&!!data.registry_id&&data.health==='MONITORING'&&(!emergency||flat);
   const scope=JSON.stringify([data.revision,state,data.plan,data.registry_id,data.available]);
   return <>
     <div className="pc-command" data-state={state}>

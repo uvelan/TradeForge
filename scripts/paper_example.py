@@ -120,4 +120,27 @@ def check_bridge():
         assert close["results"][key]["episode_net"] == 291
         assert close == example.step("target") == paper_session.latest("example")
         assert paper_ledger.audit("example")["cash"] == example.capital+291
+        check_paper_controls(example)
         stream_plan.change(stream_plan.Change(action="STOP", revision=example.config.revision))
+
+
+def check_paper_controls(example):
+    """Exercise the supervised policy in the same disposable observation profile."""
+    from research_backend.app import paper_desk as desk, paper_runtime as runtime
+    policy = desk.Limits(win_target=1,max_attempts=3,retry_ms=0,min_rr_bps=15000,
+                         usd_cents=1_000_000,inr_paise=10_000_000)
+    runtime.change(desk.Change(action="ENABLE",revision="0"*64,consent=True,policy=policy,
+            plan=example.config.revision,registry_id=example.config.registry_id,
+            identities=[example.ids["AUDUSD"]]))
+    owners = {k:("1"*32,g) for k,(g,_) in example.books.items()}
+    runtime.tick(owners)
+    assert runtime.snapshot("TEST")["lanes"][0]["status"] == "RESERVED"
+    example.tick({"AUDUSD":110346})
+    runtime.tick(owners)
+    example.tick({"AUDUSD":110652})
+    runtime.tick(owners)
+    status = runtime.snapshot("TEST")
+    lane = status["lanes"][0]
+    assert lane["wins"] == 1 and lane["net"] == 291 and lane["reason"] == "WIN_TARGET_REACHED"
+    runtime.change(desk.Change(action="PAUSE",revision=status["revision"]))
+    assert runtime.snapshot("TEST")["state"] == "PAUSED"

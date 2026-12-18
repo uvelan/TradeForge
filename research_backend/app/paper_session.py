@@ -5,13 +5,14 @@ import json
 from fastapi import HTTPException
 from pydantic import TypeAdapter
 
-from . import db, event_store, paper_baselines, paper_ledger as ledger, paper_orders
+from . import db, event_store, paper_baselines, paper_goals, paper_ledger as ledger, paper_orders
 from .markets import instrument_registry as registry, providers, stream_plan
 from .markets.contracts import canonical, digest
 from .markets.stream_integrity import sequence
 from .paper_budget import Blocked, Conversion, Name, require
 
 PREFIX = "PAPER_RUN_V1/"
+SUPERVISED = ("desk_fx_v1", "desk_india_v1")
 
 
 def _read(conn, kind, *, command=None):
@@ -50,12 +51,27 @@ class Book:
         require(self.head == (self.previous and self.previous["head"]), "PAPER_POOL_CHANGED")
         require(self.at >= max(last, self.previous["at"] if self.previous else 0), "CLOCK_REVERSED")
         self.actions = []
+        self.counters = deepcopy(self.previous.get("counters", {})) if self.previous else {}
+        self.decisions = dict(self.previous.get("decisions", {})) if self.previous else {}
+        self.goals = None
+        self.owners = None
+        self.paused = False
+        self.exit_items = {}
 
     def post(self, action, req):
         data = req if isinstance(req, dict) else req.model_dump()
         key = digest([self.run, self.command, len(self.actions)])
         require(key not in self.commands, "PAPER_COMMAND_MISMATCH")
         evidence = dict(cycle=self.command)
+        if self.goals:
+            venue = "FX" if self.state["account"]["currency"] == "USD" else "NSE"
+            evidence["risk_session"] = paper_goals.session_id(dict(venue=venue), self.at)
+        if action == "FILL" and req.action == "EXIT" and req.reservation in self.exit_items:
+            current = self.exit_items[req.reservation]
+            prior = self.state["positions"][req.reservation]["item"]
+            require(current["mapping_version"] == prior["mapping_version"], "MAPPING_CHANGED")
+            evidence["exit_segments"] = current["calendar"]["segments"]
+            evidence["exit_registry"] = self.exit_registry
         if action == "RESERVE" or (action == "FILL" and req.action == "ENTRY"):
             try:
                 evidence.update(ledger._authority(self.conn, self.state, req, self.at))
@@ -75,6 +91,9 @@ class Book:
         body = dict(mode="PAPER", order_authority=False, at=self.at, config=config, command=self.command,
                     request=self.request, previous=previous, actions=self.actions, head=self.head,
                     revision=self.revision, slots=slots, results=results, lesson="paper.reservations.v1")
+        if config.get("goals"):
+            body["counters"] = self.counters
+            body["decisions"] = self.decisions
         pin = digest([self.run, body])
         self.conn.execute("INSERT INTO desk_report VALUES(?,?,?,?)",
                           (digest([self.run, self.command]), self.run, self.at, canonical(dict(body, receipt=pin))))
@@ -100,8 +119,11 @@ class Book:
 def start(session: paper_orders.Session):
     """Use a new isolated pool and an explicitly selected subset of the observation slots."""
     config = session.model_dump()
+    if not session.goals:
+        config.pop("goals")
     session = paper_orders.Session.model_validate(config)
     portfolio = session.account.portfolio
+    require(portfolio not in SUPERVISED, "SUPERVISED_ACCOUNT")
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
         saved = _read(conn, PREFIX+portfolio, command="@start")
@@ -123,6 +145,7 @@ def start(session: paper_orders.Session):
         for lane in session.lanes:
             item = items.get(lane.identity)
             require(item and members.get(lane.identity) == item["mapping_version"], "MAPPING_CHANGED")
+            require(not session.goals or item["currency"] == session.account.currency, "NATIVE_GOALS_REQUIRED")
             paper_orders.validate(lane, item, day)
             slots[lane.identity] = dict(definition=paper_baselines.definition(item), pin=None, reservation=None,
                                         attempted=0, last_close=None, exit=None, depth={})
@@ -135,6 +158,7 @@ def step(portfolio: str, command: str, *, conversion: Conversion | None = None, 
     from .paper_cycle import advance
 
     TypeAdapter(Name).validate_python(command, strict=True)
+    require(portfolio not in SUPERVISED, "SUPERVISED_ACCOUNT")
     rate = Conversion.model_validate(conversion.model_dump()) if conversion is not None else None
     require(type(flatten) is bool, "INVALID_CONTROL")
     request = dict(conversion=rate.model_dump() if rate else None, flatten=flatten)

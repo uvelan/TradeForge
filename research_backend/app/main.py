@@ -29,6 +29,7 @@ from . import dukascopy_source
 from .markets import routes as market_routes, forward as connected_forward
 from .markets.capture import Recorder as MarketRecorder
 from .markets.rolling import Observer
+from .paper_runtime import Worker as PaperWorker
 from . import event_mobile
 from .reviewed_archives import import_reviewed, candle_origin
 import errno
@@ -105,6 +106,7 @@ async def manual_workers(app:FastAPI):
     app.state.quote_recorder = QuoteRecorder(app.state.broker_monitor)
     app.state.markets_recorder = MarketRecorder()
     app.state.rolling = Observer(app=app)
+    app.state.paper_worker = PaperWorker(app.state.rolling)
     stop = asyncio.Event()
     connected = asyncio.create_task(connected_forward.supervise(stop))
     routine = asyncio.create_task(market_routes.automation.supervise(stop))
@@ -119,11 +121,13 @@ async def manual_workers(app:FastAPI):
     monitor = asyncio.create_task(run_smt_monitor(stop, app.state.smt_monitor))
     history = asyncio.create_task(supervise_strategy_history(stop))
     mobile = asyncio.create_task(event_mobile.supervise(stop))
+    paper = asyncio.create_task(app.state.paper_worker.run(stop))
     try:
         await app.state.rolling.resume()
         yield
     finally:
         stop.set()
+        await asyncio.gather(paper,return_exceptions=True)
         await app.state.rolling.shutdown()
         # A stalled delivery must not hold the recording and account shutdown path.
         if not mobile.done():
