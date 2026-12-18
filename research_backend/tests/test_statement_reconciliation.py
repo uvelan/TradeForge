@@ -73,7 +73,8 @@ def test_reconstruction_resume_reimport_and_amendment(client):
     assert mid["cursor"]==5 and mid["report"] is None
     assert advance(client,first,5)==mid
     # A separate interpreter resumes entirely from the saved database.
-    resumed = _reconcile_in_new_process(db.DATABASE, first["id"])
+    with client.offline():
+        resumed = _reconcile_in_new_process(db.DATABASE, first["id"])
     finished = resumed["receipt"]
     assert advance(client,mid)==finished
     assert register(client,raw)==finished

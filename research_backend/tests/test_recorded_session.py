@@ -81,10 +81,11 @@ with TestClient(app,base_url="http://localhost") as client:
                               "interrupt" if interrupt else "complete"],capture_output=True,text=True,env=env,timeout=45)
         assert child.returncode==(75 if interrupt else 0),child.stderr
         return json.loads(child.stdout)
-    early=process(39647,interrupt=True)
-    assert early["positions"][0]["remaining"]=={"numerator":3,"denominator":4}
-    assert early["positions"][0]["exit"] is None
-    resumed=process(61606,early["session_id"])
+    with client.offline():
+        early=process(39647,interrupt=True)
+        assert early["positions"][0]["remaining"]=={"numerator":3,"denominator":4}
+        assert early["positions"][0]["exit"] is None
+        resumed=process(61606,early["session_id"])
     for key in ("decisions","positions","binding","intervals"):
         assert resumed[key]==fresh[key]
     assert call(61606,split,resumed["session_id"])==resumed
