@@ -1,5 +1,6 @@
 import {policy} from './markets/providerPolicy';
 import {EventInbox} from './EventInbox';
+import {ChartButton} from './PaperCharts';
 import {MethodLibrary} from './MethodLibrary';
 import {ProviderSettings,QuoteMonitor} from './markets/ProviderPanel';
 import {YahooTerminal,yahooPair} from './markets/YahooTerminal';
@@ -258,7 +259,7 @@ function ForexWorkspace({select,initialLink}:{select:(market:Market)=>void;initi
             ]}
             active={terminalTab}
             onChange={id=>setTerminalTab(id as typeof terminalTab)}
-            rightSlot={<span>{terminalTab==='markets'?'EXPLICIT CONNECTIONS':mt5Disabled?'OFFLINE · MT5 DISABLED':'RESEARCH ONLY'}</span>}
+            rightSlot={<>{terminalTab==='chart'&&<ChartButton/>}<span>{terminalTab==='markets'?'EXPLICIT CONNECTIONS':mt5Disabled?'OFFLINE · MT5 DISABLED':'RESEARCH ONLY'}</span></>}
           />
           <div id="terminal-tab-content" role="tabpanel" aria-labelledby={`terminal-tab-${terminalTab}`}>
             <ChartTabPanel active={terminalTab==='chart'}>
