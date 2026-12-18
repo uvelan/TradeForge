@@ -1,0 +1,15 @@
+.rc-report .ml-fields,.rc-pair {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-block:14px}
+.rc-report label {min-width:0}
+.rc-report h3,.rc-report h4 {margin:8px 0}
+.rc-report article {border-block:1px solid var(--tf-border-default);padding-block:10px}
+.rc-pair section {border-inline-start:2px solid var(--tf-border-default);padding-inline-start:14px}
+.rc-pair section+section {border-color:var(--tf-accent)}
+.rc-pair dl {margin:0}
+.rc-pair dt {font-size:12px;color:var(--tf-text-secondary);margin-top:10px}
+.rc-pair dd {margin:0;font-variant-numeric:tabular-nums}
+.rc-outcome {display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--tf-accent);align-items:baseline;padding:10px 12px;background:var(--tf-accent-soft)}
+.rc-outcome span:last-child {margin-left:auto}
+@media(max-width:570px){
+  .rc-report .ml-fields,.rc-pair {grid-template-columns:minmax(0,1fr)}
+  .rc-outcome span:last-child {margin-left:0}
+}

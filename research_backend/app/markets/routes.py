@@ -13,6 +13,7 @@ from .. import event_routes
 from .. import paper_runtime
 from .. import method_catalog
 from .. import strategy_compat
+from .. import strategy_parity
 from .contracts import Selection, Session, Venue, check, valid_symbol
 
 Key = Annotated[str, Path(pattern="^[a-f0-9]{32}$")]
@@ -45,6 +46,7 @@ router.include_router(event_routes.router)
 router.include_router(paper_runtime.router)
 router.include_router(method_catalog.router)
 router.include_router(strategy_compat.router)
+router.include_router(strategy_parity.router)
 router.include_router(desk.router)
 router.include_router(daily_workspace.router)
 router.include_router(kite.router)
