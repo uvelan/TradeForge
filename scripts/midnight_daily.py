@@ -42,6 +42,8 @@ def check_capture(folder, broker, day):
     archive = json.loads((folder / "manifest.json").read_bytes())
     require(comparison_feed(archive) == FEEDS[broker] and archive["basis"] == "bid/ask integer 1e-5",
             "Wrong capture feed or units")
+    if broker == "brokers-mt5":
+        require(archive["broker_clock"] == "Europe/Helsinki", "Unexpected MT5 clock")
     parts = {(p["symbol"], p["day"]): p for p in archive["partitions"]}
     require(len(parts) == len(archive["partitions"]), "Duplicate capture day")
     for symbol in PAIRS:
@@ -51,12 +53,16 @@ def check_capture(folder, broker, day):
             require(part is not None, "Missing capture or warmup")
             # A documented empty warmup date stays missing for the frozen gates.
             # Never infer prices, or accept an empty decision day.
-            if "error" not in part:
-                quotes = read_quotes(folder, part)
             if current == day:
                 require("error" not in part, "Missing current session")
-                require(quotes[0, 0] <= (stamp(day) + 60)*1000 and
-                        quotes[-1, 0] >= (stamp(day, 5) + 60)*1000, "Session not published yet")
+            if "error" not in part:
+                quotes = read_quotes(folder, part)
+                start = int(datetime.combine(current, datetime.min.time(), UTC).timestamp()) * 1000
+                require(start <= quotes[0, 0] <= quotes[-1, 0] < start + 86400000,
+                        "Wrong UTC partition")
+                if current == day:
+                    require(quotes[0, 0] <= (stamp(day) + 60)*1000 and
+                            quotes[-1, 0] >= (stamp(day, 5) + 60)*1000, "Session not published yet")
             current -= timedelta(days=1)
             while current.weekday() >= 5:
                 current -= timedelta(days=1)

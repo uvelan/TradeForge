@@ -1,5 +1,6 @@
 """No network, live terminal or mutable broker profile needed."""
 from datetime import UTC, date, datetime, timedelta
+import hashlib
 import json
 import sqlite3
 
@@ -7,6 +8,7 @@ import numpy as np
 import pytest
 
 from research_backend.app.midnight_market import NY, stamp
+from research_backend.app.midnight_continuation import Observation
 from scripts import midnight_daily as daily
 from scripts import midnight_rejection_audit as audit
 from scripts.midnight_research_cache import AuditCache, atomic_write
@@ -116,9 +118,13 @@ def test_capture_checks_both_pairs_and_session_end(tmp_path, monkeypatch):
     monkeypatch.setattr(daily, "comparison_feed", lambda a: daily.FEEDS["exness"])
     def quotes(folder, part):
         late = part["symbol"] == daily.PAIRS[-1]
-        return np.array([[stamp(DAY)*1000, 1, 2], [(stamp(DAY, 5) + (0 if late else 60))*1000, 1, 2]])
+        d = date.fromisoformat(part["day"])
+        return np.array([[stamp(d)*1000, 1, 2], [(stamp(d, 5) + (0 if late else 60))*1000, 1, 2]])
     monkeypatch.setattr(daily, "read_quotes", quotes)
     with pytest.raises(ValueError, match="not published"):
+        daily.check_capture(tmp_path, "exness", DAY)
+    monkeypatch.setattr(daily, "read_quotes", lambda *args: np.array([[1, 1, 2], [stamp(DAY, 5)*1000, 1, 2]]))
+    with pytest.raises(ValueError, match="Wrong UTC partition"):
         daily.check_capture(tmp_path, "exness", DAY)
     manifest["partitions"].append(parts[0])
     atomic_write(tmp_path / "manifest.json", manifest)
@@ -139,7 +145,6 @@ def test_stop_prevents_download_scoring_and_publication(tmp_path, monkeypatch):
 
 
 def test_cached_history_still_verifies_source_bytes(tmp_path, monkeypatch):
-    import hashlib
     broker = "exness"
     root = tmp_path / broker
     root.mkdir()
@@ -166,3 +171,68 @@ def test_cached_history_still_verifies_source_bytes(tmp_path, monkeypatch):
     monkeypatch.setattr(audit, "TickAudit", Ticks)
     with pytest.raises(ValueError, match="Changed tick archive"):
         audit.history(tmp_path, broker, dict(run="test", end=str(DAY)), rules, tmp_path, "revision")
+
+
+def test_incremental_and_fresh_two_day_replays_match(tmp_path, monkeypatch):
+    """Stub broker IO and signal detection. Run the actual model, cache and chronological join."""
+    broker, symbol = audit.REACH_KEY
+    key = broker, symbol
+    first = date(2024, 1, 8)
+    second = first + timedelta(days=1)
+    source = tmp_path / "source"
+    doc = dict(first_session=str(first))
+    atomic_write(tmp_path / "registration.json", doc)
+    manifest = source / "captures" / broker / "fixture/ticks/manifest.json"
+    atomic_write(manifest, dict(basis="bid/ask integer 1e-5", partitions=[]))
+    receipts = source / "prospective" / broker
+    for d in (first, second):
+        atomic_write(receipts / f"{d}.json", dict(day=str(d), quotes=audit.digest(manifest),
+                     calendar="fixture", sessions=[dict(symbol=symbol)]))
+
+    def verified(doc, roots, name, d, index, verify_ticks):
+        assert verify_ticks
+        return ([audit.digest(receipts / f"{d}.json")], []) if name == broker else None
+
+    def example(d):
+        t = stamp(d, 3)
+        return dict(broker=broker, symbol=symbol, case=str(d), day=str(d), decision=t,
+                    resolved=t+180, coords=[0.2]*9, touch=False, continuation=None)
+
+    flow = dict(distance=4, seconds=90, movement=19, gaps=1, reach=dict(rate=.25, mean_points=5.0))
+
+    def history(*args):
+        rows = [example(first - timedelta(days=i)) for i in range(60, 0, -1)]
+        pop = [Observation(**{k: r[k] for k in Observation.__dataclass_fields__}) for r in rows]
+        for row in rows:
+            row.update(baseline=dict(touch=0.2, continuation=None), before_liquidity=.2,
+                       before_reach=.2, liquidity=.2)
+        return [(rows, {key: pop}, {key: {r["decision"]: flow for r in rows}}, [], True)]
+
+    calls = []
+
+    def scan(b, d, item, market, rules, cal, fresh, ticks):
+        calls.append(d)
+        row = example(d)
+        fresh.append(row)
+        ticks.flow[key][row["decision"]] = flow
+        return dict(day=str(d), cases=[dict(observation=0)])
+
+    monkeypatch.setattr(audit, "study_root", lambda: tmp_path)
+    monkeypatch.setattr(audit, "inputs", lambda: [source, tmp_path, tmp_path])
+    monkeypatch.setattr(audit, "checked", lambda *args: doc)
+    monkeypatch.setattr(audit, "source_day", verified)
+    monkeypatch.setattr(audit, "histories", history)
+    monkeypatch.setattr(audit, "pinned_calendar", lambda *args: None)
+    monkeypatch.setattr(audit, "audit_session", scan)
+    cache = tmp_path / "cache"
+    one = audit.audit(first, cache_dir=cache)
+    two = audit.audit(second, cache_dir=cache)
+    assert calls == [first, second] and two["observations"] == 62
+    assert one["sessions"][0] == two["sessions"][0]
+    assert two["sessions"][1]["cases"][0]["forecast"]["touch"]["days"] == 61
+    assert two == audit.audit(second, cache_dir=cache) and calls == [first, second]
+    assert two == audit.audit(second) and calls == [first, second]*2
+    path = receipts / f"{first}.json"
+    atomic_write(path, dict(json.loads(path.read_bytes()), revision=2))
+    assert two != audit.audit(second, cache_dir=cache)
+    assert calls == [first, second]*3
