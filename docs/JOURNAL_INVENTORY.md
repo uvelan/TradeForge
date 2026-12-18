@@ -24,7 +24,15 @@ Example B uses the cash engine's five preceding one-minute bars. Their volume-we
 
 The backend scanner reads the chart catalog, schema 1 and 2 builder capabilities, schema 3 Midnight variants, CRT research modes, recording rules, risk and execution fields, daily methods and cash filters. It extracts static outcomes from selected engines and supplements them with named concepts in `scripts/journal_examples.py`. The frontend script uses the TypeScript parser for drawing tools, workspaces, CRT controls and JSX controls.
 
-A control row groups source declarations. Repeated, dynamic or ambiguous controls can carry `settings.needsReview`. Confirm labels, loops, custom wrappers, keyboard shortcuts and conditional visibility in an operator walkthrough. Runtime-only messages and dynamically composed rejection codes need additional mappings.
+A control row groups source declarations. Repeated, dynamic or ambiguous controls can carry `settings.needsReview`. Confirm labels, loops, custom wrappers, keyboard shortcuts and conditional visibility in an operator walkthrough.
+
+### Alerts and decision reasons
+
+- `alert.notice.*` groups lab notices by kind. The scanner reads Python notification calls and the SQL trigger definitions in the repository. `alert.event.*` identifies each event in the paper and forward notification filters. Recording conditions have their own `watch.kind.*` entries. `alert.price.*` follows the desk's price edge schema. SMT confirmation, daily crossings, quote divergence and performance deterioration have curated entries.
+- `outcome.*` includes rejection reasons, positive outcomes, statuses and engine events. For example, `outcome.markets.forward.no_book` identifies a missing usable book. The scanner follows specific argument positions, fields, literal alternatives and selected gate tables in `scripts/journal_outcomes.py`. A repeated code in two engines has two entries.
+- `guard.*` covers selected validation messages. For example, `guard.portfolio_risk.spread_cap_exceeded` comes from the sizing error passed into a paper rejection. Its identifier derives from the message and can change when the wording changes. The simulator reports the original text.
+
+This scan does not exercise delivery. Dynamic provider messages, computed or interpolated reasons, silent early returns, generic validation failures and new producer conventions need manual review. When a new source emits a rejection or alert, add an extraction rule or curated entry and a representative fixture. Never copy account or provider payloads into an example.
 
 The first scan of this revision found 1,823 targets including 28 chart indicators, 18 drawings and 1,307 control groups. Of those groups, 453 require manual review. Twenty-nine targets have some linked material. No complete lessons are certified by this baseline. Use the current report for counts as features change.
 
@@ -43,7 +51,7 @@ Only the FX version IDs, cash rule IDs, daily RULE IDs and their revision and ve
 ## Focused verification
 
 ```powershell
-python -B -m pytest -q tests/test_journal_inventory.py tests/test_journal_profiles.py
+python -B -m pytest -q tests/test_journal_inventory.py tests/test_journal_profiles.py tests/test_journal_outcomes.py
 npm.cmd --prefix frontend run test -- src/journalInventory.test.ts
 ```
 

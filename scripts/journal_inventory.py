@@ -1,13 +1,11 @@
 """Build the offline Learning Journal inventory. No API server or connected account required."""
 import argparse
-import ast
 from collections import Counter
 from dataclasses import asdict
 import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import sqlite3
 import subprocess
 import sys
@@ -15,6 +13,7 @@ from tempfile import TemporaryDirectory
 from typing import get_args
 
 from scripts.journal_examples import EXAMPLES, GLOSSARY, TOPICS
+from scripts.journal_outcomes import outcomes
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,28 +24,6 @@ REQUIREMENTS = ("explanation", "example", "demo", "context_link", "practice", "l
 def fingerprint(data):
     return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(",", ":"),
                                      allow_nan=False).encode()).hexdigest()
-
-
-def reason_codes(path):
-    """Only collect static engine outcomes. Runtime strings need a separate walkthrough."""
-    result = set()
-    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-        values = []
-        if isinstance(node, ast.Call):
-            name = getattr(node.func, "id", None) or getattr(node.func, "attr", None)
-            if name in ("finish", "halt", "event") and node.args:
-                values.append(node.args[0])
-            if name == "RuleResult" and len(node.args) > 1:
-                values.append(node.args[1])
-            values.extend(k.value for k in node.keywords if k.arg in ("reason", "status"))
-        elif isinstance(node, ast.Assign):
-            if any(getattr(t, "id", None) in ("reason", "status") for t in node.targets):
-                values.append(node.value)
-        for value in values:
-            if isinstance(value, ast.Constant) and isinstance(value.value, str) and re.fullmatch(
-                    "[A-Z][A-Z_0-9]+", value.value):
-                result.add(value.value)
-    return sorted(result)
 
 
 def backend():
@@ -107,10 +84,7 @@ def backend():
                 yield row(f"{prefix}.{name}.{str(option).lower()}", source,
                           f"{title} · {option}", dict(selected=option, field=meta), market=scope)
 
-    for source in ("strategy_evaluator", "portfolio_engine", "forward_engine", "markets/forward", "markets/portfolio"):
-        for code in reason_codes(APP / (source + ".py")):
-            yield row("outcome." + source.replace("/", ".") + "." + code.lower(),
-                      source, code, market="India" if source.startswith("markets/") else "FX")
+    yield from outcomes(APP, row)
 
     for key, skill in coach_lessons.COURSE.items():
         yield row("coach." + key, "coach_lessons", skill.title,
