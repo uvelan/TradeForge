@@ -50,8 +50,8 @@ def create_app(storage: Path | None = None, broker: MT5Connection | None = None)
         if research_app is not None:
             from research_backend.app.db import DATABASE
             publication_database = DATABASE
-        check_profile(root, publication_database)
         with supervisor_lock.api_owner(root, publication_database.parent if publication_database else None):
+            check_profile(root, publication_database)
             engine = open_database(root)
             try:
                 app.state.catalog = Catalog(root, engine, publication_database=publication_database)
