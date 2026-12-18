@@ -2,6 +2,7 @@ import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {ArrowUpRight,Menu,ShieldCheck,TrendingUp} from 'lucide-react';
 import {api} from '../api';
 import {EventInbox} from '../EventInbox';
+import {ChartButton} from '../PaperCharts';
 import {MethodLibrary} from '../MethodLibrary';
 import {menu,type Section} from '../workspaceMenu';
 import type {JournalEntry} from '../types';
@@ -62,6 +63,7 @@ export function IndiaShell({switchMarket,exchange,venue,tab,navigate,children,ki
         <div className="in-heading"><h2>Indian equities</h2><span>{venue} / INR / IST</span></div>
         <div className="in-title">
           <h1>{current.name}</h1>
+          {['Feed','Overview','Data and practice'].includes(tab)&&<ChartButton/>}
           {kite&&tab!=='Settings'&&<button className="in-kite" onClick={()=>navigate('Settings')}>Kite · {kite}</button>}
         </div>
         {children}

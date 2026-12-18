@@ -1,4 +1,5 @@
 import { BrokerSimulation } from './BrokerSimulation';
+import { ChartButton } from './PaperCharts';
 import { Curve } from './ForwardCurve';
 import { useEffect, useRef, useState } from 'react';
 import { api } from './api';
@@ -532,6 +533,7 @@ export function PaperWorkspace() {
   return (
     <>
       <div className="pf-bar fw-switch">
+        <ChartButton/>
         {Object.entries({
           historical: 'Historical accounts',
           forward: 'Forward testing',

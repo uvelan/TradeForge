@@ -144,3 +144,12 @@ def check_paper_controls(example):
     assert lane["wins"] == 1 and lane["net"] == 291 and lane["reason"] == "WIN_TARGET_REACHED"
     runtime.change(desk.Change(action="PAUSE",revision=status["revision"]))
     assert runtime.snapshot("TEST")["state"] == "PAUSED"
+    from research_backend.app import paper_charts
+    current = paper_charts.charts()
+    assert current["lanes"][0]["wins"] == 1
+    assert not paper_charts.charts(after=current["cursor"])["events"]
+    opened = next(e for e in current["events"] if e["stage"]=="OPEN")
+    prior = paper_charts.charts(receipt=opened["receipt"])
+    assert prior["lanes"][0]["quantity"] == 1000
+    assert prior["lanes"][0]["wins"] == 0
+    assert not any(e["stage"]=="CLOSED" for e in prior["events"])

@@ -11,6 +11,7 @@ from . import company_history, eligibility, instrument_registry, rolling
 from . import feature_checks
 from .. import event_routes
 from .. import paper_runtime
+from .. import paper_charts
 from .. import method_catalog
 from .. import strategy_compat
 from .. import strategy_parity
@@ -44,6 +45,7 @@ router.include_router(minute_routing.router)
 router.include_router(auto_breakout.router)
 router.include_router(event_routes.router)
 router.include_router(paper_runtime.router)
+router.include_router(paper_charts.router)
 router.include_router(method_catalog.router)
 router.include_router(strategy_compat.router)
 router.include_router(strategy_parity.router)
