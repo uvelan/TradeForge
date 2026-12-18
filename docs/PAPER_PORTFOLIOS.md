@@ -2,6 +2,8 @@
 
 Open **Market Terminal → Paper trading**. This is an isolated historical USD account. It has no broker adapter, live routing, credentials or account access. Each account replays its own sealed window. The existing cash-only EURUSD plan ledger and MT5 recording studies keep their original restrictions. Nothing is enabled by default.
 
+See [shared capital and reservations](PAPER_LEDGER.md) for the separate internal paper simulation and a worked example of after-cost reward and risk.
+
 ## Run a session
 
 1. Import completed Dukascopy BI5 tick files through **Data Library → Import Dukascopy .bi5**. Confirm the instrument and UTC date against your source. The importer checks bytes and stored observations. It cannot attest that the provider delivered every tick or that the file was labelled correctly.

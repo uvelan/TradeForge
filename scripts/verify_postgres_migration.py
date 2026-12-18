@@ -96,6 +96,97 @@ def check_instrument_receipts():
     return current["id"]
 
 
+def check_company_versions():
+    """An amendment becomes usable only when received in this disposable store."""
+    from datetime import UTC, datetime
+    from research_backend.app.markets import company_history as history, providers
+
+    issuer = "TEST-FILING"
+    stamp = int(datetime(2026, 2, 3, 10, tzinfo=UTC).timestamp()*1000)
+    original = dict(kind="FILING", key="FY25", period="2025-03-31",
+                    scope="CONSOLIDATED", frequency="ANNUAL", currency="INR", unit="PAISE",
+                    published="2025-05-01T09:00:00+05:30", source="https://example.org/filing",
+                    values=dict(revenue=120000))
+
+    def submit(row):
+        return history.import_records(history.Batch.model_validate(
+            dict(issuer_id=issuer, permitted=True, records=[row])))
+
+    with patch.object(providers, "now", return_value=stamp):
+        listing = dict(kind="LISTING", key="first", venue="NSE", symbol="TEST",
+                       isin="INE000A01001", start="2025-01-01",
+                       source="https://example.org/listing", published="2025-01-01T09:00:00+05:30")
+        assert submit(listing)["added"] == 1
+        old = submit(original)
+        assert old["added"] == 1
+        assert submit(original)["added"] == 0
+    amended = dict(original, published="2025-06-01T09:00:00+05:30",
+                   values=dict(revenue=115000), replaces=old["ids"][0])
+    with patch.object(providers, "now", return_value=stamp+1000):
+        new = submit(amended)
+        assert new["added"] == 1
+        for offset, expected in ((-1, []), (0, [120000]), (999, [120000]), (1000, [115000])):
+            rows = history.history(issuer_id=issuer, day=None, at_ms=stamp+offset)["records"]
+            assert [r["values"]["revenue"] for r in rows if r["kind"] == "FILING"] == expected
+        chain = history.revisions(issuer_id=issuer, key="FY25", at_ms=stamp+1000)
+        assert [r["id"] for r in chain["records"]] == old["ids"] + new["ids"]
+        # The second amendment shares a receipt millisecond with the first.
+        next_version = submit(dict(amended, values=dict(revenue=114999), replaces=new["ids"][0]))
+        assert next_version["added"] == 1
+        assert history.revisions(issuer, "FY25", stamp+1000, cursor=chain["cursor"]) == chain
+        assert history.history(issuer)["cursor"] == next_version["ids"][0]
+
+
+def check_paper_contention():
+    """Synthetic proposals compete for the last shared funds on the migrated store."""
+    from concurrent.futures import ThreadPoolExecutor
+    from datetime import UTC, datetime
+    from threading import Barrier
+
+    from research_backend.app import paper_ledger
+    from research_backend.app.markets import eligibility, instrument_registry, providers
+
+    stamp = int(datetime(2026, 2, 3, 10, tzinfo=UTC).timestamp()*1000)
+    with patch.object(providers, "now", return_value=stamp):
+        instruments = [
+            dict(venue="FX", symbol=pair, provider="MT5", provider_symbol=pair + ".demo",
+                 tick_size=1, lot_size=100000, quantity_step=1000, order_types=["MARKET"],
+                 settlement="FX_SPOT", fx_schedule="NEW_YORK_17", permitted_use="PAPER",
+                 publication_delay_ms=0)
+            for pair in ("EURUSD", "GBPUSD")
+        ]
+        registry = instrument_registry.register(instrument_registry.Registration(
+            day="2026-02-03", instruments=instruments))
+        paper_ledger.create(paper_ledger.Account(portfolio="pg", currency="USD",
+                                                capital=150000, risk_limit=10000))
+        proposals = []
+        for entry in registry["instruments"]:
+            quote = eligibility.Quote(**{k: entry[k] for k in (
+                "identity", "provider", "provider_symbol", "mapping_version")},
+                observed_ms=stamp, received_ms=stamp, bid=99999, ask=100000, transport="CONNECTED")
+            proposals.append(paper_ledger.Proposal(
+                registry_id=registry["id"], quote=quote, side="BUY", quantity=1000, stop=99000,
+                target=102000, fee_per_side=10, slippage=0, expires_ms=stamp+60000))
+        ready = Barrier(2, timeout=15)
+        commands = ("first", "second")
+
+        def contend(i):
+            ready.wait()
+            return paper_ledger.reserve("pg", commands[i], proposals[i])
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(contend, range(2)))
+        assert sorted(row["status"] for row in results) == ["REJECTED", "RESERVED"]
+        assert next(r for r in results if r["status"] == "REJECTED")["reason"] == "CAPITAL_LIMIT"
+        ledger = paper_ledger.snapshot("pg")
+        assert ledger["cash"] == 150000
+        assert ledger["capital_held"] == 100011 and ledger["risk_held"] == 1020
+        assert ledger["revision"] == 3 and len(ledger["pending"]) == 1
+        for command, proposal, result in zip(commands, proposals, results):
+            assert paper_ledger.reserve("pg", command, proposal) == result
+        assert paper_ledger.snapshot("pg") == paper_ledger.audit("pg") == ledger
+
+
 def exercise(root, database, credentials):
     from research_backend.app import db, broker_heartbeat, quote_recording
     from tradeforge.pg_research import Research
@@ -143,6 +234,8 @@ def exercise(root, database, credentials):
             must_fail(sqlite3.IntegrityError,lambda:conn.execute("INSERT INTO trades(id) VALUES(?)",("incomplete",)))
             must_fail(sqlite3.OperationalError,conn.commit)
         registry_id = check_instrument_receipts()
+        check_paper_contention()
+        check_company_versions()
         assert AuditCache(root,"test").get("verified") == {"n":1}
         symbols = ["GBPUSD","AUDUSD"]
         stamp = quote_recording.now_ms()
