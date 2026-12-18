@@ -9,7 +9,7 @@ test('New York reversal compares both entry clocks and resets results on a cost 
     const row={
       summary:{setups:1,confirmed:1,fills:1,closed:1,win_pct:100,net_r:1.937,drawdown_r:0},
       cases:[{session:'2026-12-15',start:1797336000,status:'target',trigger:'MSS',clock:'NY AM',
-        fill_ms:1797339601042,direction:'long',entry:107327,stop:107248,target:107485,r:1.937}]};
+        armed_ms:1797339601041,fill_ms:1797339601042,direction:'long',entry:107327,stop:107248,target:107485,r:1.937}]};
     await route.fulfill({json:{request,feed:'exness:standard',peer:'GBPUSD',version:'test',
       variants:{intrabar:row,close:{summary:{...row.summary,closed:0,fills:0},cases:[]}},reference:row}});
   });
@@ -22,6 +22,8 @@ test('New York reversal compares both entry clocks and resets results on a cost 
   await expect(panel.getByText(/SMT with GBPUSD/)).toBeVisible();
   await panel.getByRole('button',{name:'Compare entries'}).click();
   await expect(panel.getByRole('table',{name:'Research evidence'})).toContainText('1.07485');
+  await expect(panel.getByRole('table',{name:'Research evidence'})).toContainText('13:00:01.041');
+  await expect(panel.getByRole('table',{name:'Research evidence'})).toContainText('13:00:01.042');
   await expect(panel.getByRole('table',{name:/EURUSD · New York reversal/})).toContainText('1.94');
   const download=page.waitForEvent('download');
   await panel.getByRole('button',{name:'Download NY evidence'}).click();

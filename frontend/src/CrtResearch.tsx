@@ -17,6 +17,7 @@ export type SessionResult={studies:(ResearchRow&{clock:keyof typeof modelClocks;
 
 const price=(n?:number)=>n==null?'—':(n/100000).toFixed(5);
 const utc=(t?:number)=>t==null?'—':new Date(t*1000).toISOString().slice(0,16).replace('T',' ');
+const tickUtc=(ms?:number)=>ms==null?'—':new Date(ms).toISOString().slice(0,23).replace('T',' ');
 
 export function ResearchTable({rows,title,timing=false}:{rows:Record<string,ResearchRow>;title:string;timing?:boolean}){
   const names=Object.keys(rows);
@@ -52,9 +53,9 @@ export function ResearchTable({rows,title,timing=false}:{rows:Record<string,Rese
           c.reference?price(c.reference.l)+' / '+price(c.reference.h):c.first?price(c.first.l)+' / '+price(c.first.h):'—'}</td>
         <td>{utc(c.sweep??c.smt?.sweep)}</td><td>{utc(c.smt?.event?.confirmed_at)}</td><td>{utc(c.intermediate)}</td><td>{utc(c.confirmed)}</td>
         {timing&&<td>{price(c.break_level??c.entry)}</td>}
-        <td>{c.armed_ms!=null?new Date(c.armed_ms).toISOString().slice(11,23):utc(c.armed)}</td>
-        <td>{price(c.entry)}</td><td>{utc(c.fill_ms&&c.fill_ms/1000)}</td>
-        <td>{price(c.stop)}</td><td>{price(c.target)}</td><td>{utc(c.exit_ms&&c.exit_ms/1000)}</td>
+        <td>{c.armed_ms!=null?tickUtc(c.armed_ms):utc(c.armed)}</td>
+        <td>{price(c.entry)}</td><td>{timing?tickUtc(c.fill_ms):utc(c.fill_ms&&c.fill_ms/1000)}</td>
+        <td>{price(c.stop)}</td><td>{price(c.target)}</td><td>{timing?tickUtc(c.exit_ms):utc(c.exit_ms&&c.exit_ms/1000)}</td>
       </tr>)}</tbody></table>
     </div>}
   </div>;

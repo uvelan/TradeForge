@@ -87,6 +87,28 @@ def save_table(path, rows):
         writer.writerows(rows)
 
 
+def validate_ny_pair(results):
+    """Only execution timing and subsequent outcomes may differ between variants."""
+    intrabar, close = (results[key] for key in NY_MODES)
+    for key in ("version", "policy", "coverage"):
+        if intrabar[key] != close[key]:
+            raise ValueError(f"Different New York {key} between entry rules")
+    sessions = intrabar["coverage"]["sessions"]
+    if any(len(row["cases"]) != sessions for row in (intrabar, close)):
+        raise ValueError("Incomplete New York comparison")
+    fields = ("session", "start", "direction", "reference", "raid", "h4", "daily_sweep",
+              "intermediate", "sweep", "smt", "trigger", "level_time", "break_level",
+              "entry", "zone", "stop", "target")
+    seen = set()
+    for a, b in zip(intrabar["cases"], close["cases"], strict=True):
+        if a["session"] in seen or any(a.get(k) != b.get(k) for k in fields):
+            raise ValueError(f"Unmatched New York setup on {a['session']}")
+        seen.add(a["session"])
+        for case in (a, b):
+            if "fill_ms" in case and case["fill_ms"] <= case["armed_ms"]:
+                raise ValueError(f"New York fill must follow its decision on {case['session']}")
+
+
 def report(folder, *, phase7=False, ny_reversal=False):
     """Combine independent one-R signals chronologically, keeping brokers separate."""
     ledger, summary, annual = [], [], []
@@ -111,6 +133,8 @@ def report(folder, *, phase7=False, ny_reversal=False):
                 raise ValueError(f"Inconsistent phases for {feed} {pair}. Expected {', '.join(models)}")
             if len({results[m]["manifest_sha256"] for m in models}) != 1:
                 raise ValueError(f"Different quote archives for {feed} {pair}")
+            if "NY-close" in models:
+                validate_ny_pair(results)
             manifests[pair] = results["P2"]["manifest_sha256"]
             for model in models:
                 study = results[model]

@@ -86,8 +86,9 @@ def compare_clocks(case, side, five, quotes, gap, end, deadline):
                             (side*(pending[:,1]-case["target"])>=0))
     results = {}
     for mode, ms in times.items():
-        if len(passed) and (ms is None or pending[passed[0], 0] < ms or
-                            (mode=="intrabar" and pending[passed[0], 0]==ms and ms>start*1000)):
+        # No order can fill within the decision millisecond. A stop or target
+        # reached by then invalidates either entry, even at an exact bar boundary.
+        if len(passed) and (ms is None or pending[passed[0], 0] <= ms):
             results[mode] = dict(case, status="level_passed")
         elif ms is None:
             interrupted = gap is not None and gap < end*1000

@@ -43,6 +43,21 @@ def test_same_setup_waits_for_different_retests():
     assert result["close"]["exit_ms"] == result["intrabar"]["exit_ms"]
 
 
+@pytest.mark.parametrize("side", [1, -1])
+@pytest.mark.parametrize("offset", [0, 1])
+def test_trigger_already_through_target_cannot_win_a_later_retest(side, offset):
+    result = compare([(offset,125,126),(5,99,100),(6,120,121)], side=side)
+    assert all(c["status"] == "level_passed" and "fill_ms" not in c for c in result.values())
+
+
+@pytest.mark.parametrize("bid", [89, 120])
+def test_invalidation_exactly_at_m5_close_blocks_later_fill(bid):
+    result = compare([(1,111,112),(299999,112,113),(300000,bid,bid+1),
+                      (300001,99,100),(300002,120,121)], close=112)
+    assert result["close"]["status"] == "level_passed"
+    assert "fill_ms" not in result["close"]
+
+
 def test_no_reentry_after_invalidation_or_gap():
     results = compare([(1,89,90),(100,111,112),(200,99,100)],close=112)
     assert all(c["status"]=="level_passed" for c in results.values())
@@ -94,3 +109,22 @@ def test_only_a_fresh_gap_inside_the_trigger_can_replace_a_level():
     assert ny.retest(bars,0,1,108,89) == (108,None)
     bars.append(Bar(900,117,119,110,112,2))
     assert ny.retest(bars,0,1,120,89) == (120,None)
+
+
+def test_comparison_rejects_changed_setups_missing_sessions_and_early_fills():
+    from scripts.crt_pair_study import validate_ny_pair
+
+    case = dict(session=str(DAY), entry=100, stop=90, target=120, armed_ms=T, fill_ms=T+1)
+    base = dict(version=ny.VERSION, policy={}, coverage={"sessions":1})
+    rows = {"NY-intrabar":dict(base, cases=[case]),
+            "NY-close":dict(base, cases=[dict(case, armed_ms=T+300000, fill_ms=T+300001)])}
+    validate_ny_pair(rows)
+    rows["NY-close"]["cases"] = [dict(case, stop=89)]
+    with pytest.raises(ValueError, match="Unmatched"):
+        validate_ny_pair(rows)
+    rows["NY-close"]["cases"] = [dict(case, fill_ms=T)]
+    with pytest.raises(ValueError, match="must follow"):
+        validate_ny_pair(rows)
+    rows["NY-close"]["cases"] = []
+    with pytest.raises(ValueError, match="Incomplete"):
+        validate_ny_pair(rows)
