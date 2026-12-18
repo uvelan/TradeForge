@@ -2,6 +2,7 @@ import {Bell, ChevronLeft, ChevronRight, X} from 'lucide-react';
 import {useEffect, useRef, useState, type FormEvent} from 'react';
 import {api} from './api';
 import './eventInbox.css';
+import {SavedFeatures} from './markets/FeatureReview';
 
 const root='/markets/events';
 const words=(s:string)=>s.toLowerCase().replaceAll('_',' ');
@@ -169,6 +170,7 @@ function Timeline(){
         <details><summary>Event evidence</summary>
           <p>Stage <code>{item.stage}</code> · Lesson {item.lesson??'not linked'}</p>
           <code>{item.key}</code>
+          {item.lesson==='capture.readiness.v1'&&<SavedFeatures id={item.key}/>}
           <button onClick={()=>{pin(item.seq);rewind(true);}}>Replay through this event</button>
         </details>
       </article>)}

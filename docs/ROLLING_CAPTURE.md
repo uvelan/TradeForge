@@ -1,5 +1,7 @@
 # Continuous observation
 
+Use [Closed bars and peer readiness](FEATURE_READINESS.md) to check the current history and reopen saved price evidence from the activity inbox.
+
 Open **Data and practice → Instrument and feed check → Continuous observation** in the interactive terminal. This opt-in recorder keeps up to four instruments combined across FX, NSE and BSE. Closing the page leaves the worker running. The recorder has no order authority, never operates in offline preview and never runs under the headless observation supervisor.
 
 ## Start, check and stop
