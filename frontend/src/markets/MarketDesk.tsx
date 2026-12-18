@@ -5,6 +5,7 @@ import {YahooDaily} from './YahooDaily';
 import {KiteSettings, kiteLabel, type KiteStatus} from './KiteSettings';
 import {kiteReturn, watchKiteChanges} from './kiteCallback';
 import { DataDesk } from './DataDesk';
+import { InstrumentCheck } from './InstrumentCheck';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { useData } from '../useResearchData';
@@ -188,6 +189,7 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
     {india&&tab==='Trade Planner'&&<IndiaPlan key={symbol} {...context}/>}
     {india&&tab==='AI Review Center'&&<IndiaReview key={symbol} {...context}/>}
     {india&&tab==='Learning Journal'&&<IndiaJournal key={symbol} {...context}/>}
+    {tab==='Data and practice'&&!offlinePreview&&<InstrumentCheck key={venue+':'+symbol} venue={venue} symbol={symbol}/>}
     {india&&(tab==='Data and practice'||tab==='Portfolio')&&<YahooDaily key={'daily:'+symbol} venue={venue} symbol={symbol} lab={tab==='Portfolio'} navigate={navigate}/>}
     {tab==='Data and practice'&&<DataDesk key={symbol} scope={scope} preview={offlinePreview} onCapture={id=>{choose(id);refresh();navigate('Feed');}}/>}
     {(tab==='Feed'||tab==='Overview')&&<section>
