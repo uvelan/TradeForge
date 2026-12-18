@@ -83,8 +83,11 @@ async def lifespan(app:FastAPI):
     with supervisor_lock.api_owner(DATABASE.parent):
         initialize()
         if supervisor_lock.managed():
-            # Observation starts with no scheduled work, broker state or provider credentials.
-            yield
+            # Legacy loops stay off. Local work requires a current watchdog
+            # acknowledgement and an explicit ownership transfer.
+            from . import venue_status
+            async with venue_status.workers():
+                yield
         else:
             async with manual_workers(app):
                 yield

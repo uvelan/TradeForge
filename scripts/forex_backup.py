@@ -4,7 +4,7 @@ import argparse
 import json
 import shutil
 import sqlite3
-from contextlib import closing
+from contextlib import closing, nullcontext
 from datetime import UTC, date, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -82,7 +82,7 @@ def verify(directory):
     return manifest
 
 
-def create(source, parent, *, daily: date | None = None):
+def create(source, parent, *, daily: date | None = None, publication_guard=nullcontext):
     source, parent = source.resolve(), parent.resolve()
     name = datetime.now(UTC).strftime("tf-%Y%m%dT%H%M%SZ-") + uuid4().hex[:10]
     if daily is not None:
@@ -116,7 +116,8 @@ def create(source, parent, *, daily: date | None = None):
         manifest = {"format": FORMAT, "created_at": datetime.now(UTC).isoformat(), "files": inspect(stage)}
         (stage / MANIFEST).write_text(json.dumps(manifest, sort_keys=True, indent=2), encoding="utf-8")
         verify(stage)
-        stage.rename(target)
+        with publication_guard():
+            stage.rename(target)
     return target
 
 
