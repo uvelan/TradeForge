@@ -4,6 +4,8 @@
 
 Choose **Forex** or **India** in the app header. Within Forex, open **Market Terminal → Connected markets** for practice feeds. Within India, select **NSE** or **BSE**. The preview has its own market selection and starts in India. Drag workspace tabs to reorder them. Compact mode, tab order, selected view and watchlists persist in the browser. The India workspace has Feed, Replay, Screener, Portfolio, Research, Broker and Settings. FX uses Feed, Replay, Research and Broker. F&O and real-money Forex execution are outside this release.
 
+In **India → Data and practice**, open [Company history and corporate actions](COMPANY_HISTORY.md) to review dated research or try a simulated filing correction.
+
 ## Local setup
 
 Use the repository's Python 3.13 and Node 24 setup. Reinstall from the updated requirements lock for the WebSocket client. For a new practice profile follow the [Linux startup instructions](../README.md). For an existing profile, shut down the app, back up both databases and use the launcher upgrade procedure. Additive research tables store immutable market data, timestamped evidence, transport switches, paper runs and order records. Restarting or restoring a local profile cannot reverse any broker-side instruction.
