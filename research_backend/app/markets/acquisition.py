@@ -248,18 +248,38 @@ def claim():
             return dict(dict(row),lease=lease)
 
 
+def _fresh_gap(page, payload):
+    # Claim can precede dispatch by a worker restart, cancellation or a competing import.
+    # Release the writer lock before any provider I/O.
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        current = conn.execute("""SELECT 1 FROM archive_page WHERE job=? AND page=? AND payload=?
+            AND lease=? AND lease>? AND status='RUNNING'""",
+            (page["job"], page["page"], page["payload"], page["lease"], providers.now())).fetchone()
+        if not current:
+            return False
+        try:
+            return archive_coverage.still_current(conn, payload)
+        except (HTTPException, ValueError, KeyError, TypeError):
+            return False
+
+
 async def consume():
     page=await asyncio.to_thread(claim)
     if not page:
         return False
-    name,args=json.loads(page["payload"])
-    fn,model={"fx":(imports.download_hours,imports.FXRange),"india":(sources.india,sources.HistoryRange),
-              "company":(imports.company,sources.Stock),"annual":(financials.update,sources.Instrument)}[name]
     receipt=reason=None
     try:
-        report=await fn(model.model_validate(args))
-        receipt=report["id"]
-        status="DONE" if report.get("complete",True) and not report.get("unavailable") else "PARTIAL"
+        payload = json.loads(page["payload"])
+        if len(payload) != 2 and not await asyncio.to_thread(_fresh_gap, page, payload):
+            status,reason="FAILED","Coverage changed. Preview gaps again."
+        else:
+            name,args=payload[:2]
+            fn,model={"fx":(imports.download_hours,imports.FXRange),"india":(sources.india,sources.HistoryRange),
+                      "company":(imports.company,sources.Stock),"annual":(financials.update,sources.Instrument)}[name]
+            report=await fn(model.model_validate(args))
+            receipt=report["id"]
+            status="DONE" if report.get("complete",True) and not report.get("unavailable") else "PARTIAL"
     except HTTPException as exc:
         status="QUEUED" if exc.status_code in (429,502,503,504) and page["attempts"]<2 else "FAILED"
         reason=f"Provider or validation error {exc.status_code}"

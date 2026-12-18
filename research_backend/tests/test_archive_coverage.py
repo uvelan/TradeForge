@@ -1,8 +1,9 @@
-"""Synthetic archive proposals. No live provider, worker or scheduled job."""
+"""Synthetic archive proposals. No live provider or scheduled job."""
+import asyncio
 from datetime import UTC, datetime
 import json
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 import pytest
 
@@ -47,7 +48,7 @@ def enqueue(api, selection, report, confirm=True):
 
 
 def pages():
-    return [json.loads(row["payload"]) for row in db.rows("SELECT payload FROM archive_page ORDER BY page")]
+    return [json.loads(row["payload"])[:2] for row in db.rows("SELECT payload FROM archive_page ORDER BY page")]
 
 
 def minute(day=DAY, count=1, price=100, provider="UPSTOX", isin=ASSET["isin"]):
@@ -181,3 +182,77 @@ def test_unsupported_fx_venue_and_closed_days(api):
 def test_ineligible_selection(api, req):
     assert api.post(PREVIEW, json=req).status_code == 422
     assert not pages()
+
+
+@pytest.mark.parametrize("change", ["closure", "covered", "identity", "partial", "revision"])
+def test_changed_evidence_after_enqueue_stops_dispatch(api, monkeypatch, change):
+    monkeypatch.setattr(sources, "token", lambda: "fake")
+    monkeypatch.setattr(sources, "india", lambda _: pytest.fail("Stale page dispatched"))
+    report = preview(api, CASH)
+    job = enqueue(api, CASH, report).json()["job"]
+    if change in ("closure", "revision"):
+        calendar.save(calendar.Override(venue="NSE", day=DAY, closed=change=="closure",
+                                        reference="updated calendar"))
+    else:
+        minute(count=375 if change == "covered" else 1,
+               isin="INE000A01002" if change == "identity" else ASSET["isin"])
+    assert asyncio.run(acquisition.consume())
+    row = acquisition.progress(job)["rows"][0]
+    assert row["status"] == "FAILED" and "Preview gaps again" in row["reason"]
+    if change in ("partial", "revision"):
+        refreshed = preview(api, CASH)
+        assert refreshed["queueable"] == 1 and refreshed["preview"] != report["preview"]
+        assert enqueue(api, CASH, refreshed).json()["job"] != job
+
+
+def test_resume_skips_fx_hour_imported_after_cancel(api, monkeypatch):
+    monkeypatch.setattr(acquisition.imports, "download_hours", lambda _: pytest.fail("Stale FX page dispatched"))
+    job = enqueue(api, FX, preview(api, FX)).json()["job"]
+    acquisition.control(job, "cancel", "FX")
+    lo = int(datetime(2025, 2, 3, 10, tzinfo=UTC).timestamp())
+    with db.transaction() as conn:
+        conn.execute("INSERT INTO historical_imports VALUES (?,?,?,?,?,?,?)",
+                     (FEED, "EURUSD", lo, lo+3600, "0"*64, DAY, "{}"))
+    acquisition.control(job, "resume", "FX")
+    assert asyncio.run(acquisition.consume())
+    assert acquisition.progress(job)["counts"] == [{"status": "FAILED", "n": 1}]
+
+
+def test_retry_rechecks_evidence_and_siblings_are_independent(api, monkeypatch):
+    monkeypatch.setattr(sources, "token", lambda: "fake")
+    calls = []
+
+    async def fetch(req):
+        calls.append(req.start)
+        if req.start == DAY:
+            raise HTTPException(503)
+        return {"id": "fixture"}
+
+    monkeypatch.setattr(sources, "india", fetch)
+    request = dict(CASH, start="2025-01-31")
+    job = enqueue(api, request, preview(api, request)).json()["job"]
+    assert asyncio.run(acquisition.consume())
+    minute("2025-01-31", count=375)
+    assert asyncio.run(acquisition.consume())
+    assert calls == ["2025-01-31", DAY]
+    assert [r["status"] for r in acquisition.progress(job)["rows"]] == ["DONE", "QUEUED"]
+    minute()
+    now = providers.now()
+    monkeypatch.setattr(providers, "now", lambda: now + 61_000)
+    assert asyncio.run(acquisition.consume())
+    assert calls == ["2025-01-31", DAY]
+    assert [r["status"] for r in acquisition.progress(job)["rows"]] == ["DONE", "FAILED"]
+
+
+def test_legacy_queue_keeps_its_original_request(api, monkeypatch):
+    calls = []
+
+    async def fetch(req):
+        calls.append(req)
+        return {"id": "fixture"}
+
+    monkeypatch.setattr(sources, "india", fetch)
+    job = api.post("/archive/queue", json=CASH).json()["job"]
+    minute(count=375)
+    assert asyncio.run(acquisition.consume())
+    assert acquisition.progress(job)["complete"] and len(calls) == 1

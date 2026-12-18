@@ -238,6 +238,23 @@ def _fx(conn, req, days):
     return rows, pages
 
 
+def _pin_pages(rows, pages):
+    # Pin just this page's observations. A successful sibling page must not
+    # invalidate the rest of the batch. Include reference rows for these dates.
+    by_day = defaultdict(list)
+    for row in rows:
+        by_day[row["symbol"], row["day"]].append(row)
+    for name, args in pages:
+        evidence = []
+        day = date.fromisoformat(args["start"])
+        while day <= date.fromisoformat(args["end"]):
+            for row in by_day[args["symbol"], str(day)]:
+                if "hour" not in row or args["first_hour"] <= row["hour"] <= args["last_hour"]:
+                    evidence.append(row)
+            day += DAY
+        yield [name, args, {"coverage_v1": digest([name, args, evidence])}]
+
+
 def build(conn, req):
     first, last = sources.span(req.start, req.end, 90)
     fx = req.kind == "FX"
@@ -245,5 +262,21 @@ def build(conn, req):
     check(first.year >= (2000 if fx else 2022) and last < today, "Choose supported, completed dates")
     days = [first + i * DAY for i in range((last - first).days + 1)]
     rows, pages = (_fx if fx else _cash)(conn, req, days)
+    pages = list(_pin_pages(rows, pages))
     return dict(preview=digest(["coverage-v1", req.model_dump(), rows, pages]), rows=rows,
                 queueable=sum(r["queueable"] for r in rows), counts=Counter(r["status"] for r in rows)), pages
+
+
+def still_current(conn, payload):
+    """Any change to this page's evidence, identity or eligible range requires fresh consent."""
+    name, args, _ = payload
+    dates = dict(start=args["start"], end=args["end"])
+    if name == "fx":
+        req = Selection(kind="FX", fx=Hours.model_validate(args), **dates)
+    elif name == "india":
+        asset = sources.Stock(**{key: args[key] for key in ("venue", "symbol", "isin")})
+        req = Selection(kind="INDIA", assets=[asset], registry_id=args["registry_id"], **dates)
+    else:
+        return False
+    _, pages = build(conn, req)
+    return pages == [payload]

@@ -30,7 +30,9 @@ Review **Only eligible gaps**. The permission checkbox covers every eligible row
 
 The API checks the evidence again before inserting work. A changed preview, closed window, unsupported symbol or blocked session cannot authorize new work. The job covers eligible rows only. Partial Indian sessions require a new request for the whole affected session because the provider takes date ranges. Adjacent gap days share a request for up to 27 days within the same listing interval. FX requests group adjacent missing hours on a single UTC day. This path does not start daily continuation, recover through a different provider or queue issuer downloads.
 
-Use the existing **Check progress**, **cancel** and **resume** buttons with the returned job ID. Repeating the same page plan returns the existing job. Cancellation does not remove already saved history. Check coverage again after completion. A download receipt alone cannot establish that gaps were resolved.
+Each gap page stores its own evidence digest. Immediately before provider dispatch, including after a restart, retry or resume, the worker rechecks the selected dates, identity, calendar and saved observations for that page. Changed evidence stops the entire affected page with **Coverage changed. Preview gaps again.** Other pages remain independent. Check coverage again and confirm any remaining gaps to create an updated job. A request already sent cannot be recalled.
+
+Use the existing **Check progress**, **cancel** and **resume** buttons with the returned job ID. Repeating the same page plan with identical evidence returns the existing job. Cancellation does not remove already saved history. Check coverage again after completion. A download receipt alone cannot establish that gaps were resolved.
 
 ## API and offline verification
 
@@ -42,4 +44,4 @@ Under `/research/api/markets`, send a trusted local JSON POST to `/archive/cover
 
 For FX use `kind` equal to `FX`, omit `assets` and provide `fx` with the symbol, matching start and end and integer first_hour and last_hour from 0–23. The response includes a preview digest, rows, status counts and the number of queueable rows. The explicit POST to `/archive/coverage/queue` takes the same selection under `selection`, the digest under `preview` and boolean `confirm` set to true. It returns the standard archive progress response. HTTP 409 requires another preview or evidence review.
 
-Run `python -m pytest -q research_backend/tests/test_archive_coverage.py` with the project dependencies. Tests create a disposable database and exercise queue publication without running a download worker.
+Run `python -m pytest -q research_backend/tests/test_archive_coverage.py` with the project dependencies. Tests create a disposable database and exercise dispatch using offline doubles.
