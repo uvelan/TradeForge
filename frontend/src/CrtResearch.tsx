@@ -7,7 +7,7 @@ import {modelClocks} from './marketSessions';
 type Example={label:string;instrument?:string;frames?:string;family:string;side_or_bias?:string;
   context?:string;markings?:string;review_note?:string;related_word_rules:string;readiness:string;duplicate:boolean};
 type RecordRow={session:string;start:number;direction?:string;status:string;confirmed?:number;entry?:number;trigger?:string;
-  fill_ms?:number;r?:number;sweep?:number;clock?:string;armed?:number;reference?:{h:number;l:number};
+  fill_ms?:number;r?:number;sweep?:number;clock?:string;armed?:number;armed_ms?:number;break_level?:number;reference?:{h:number;l:number};
   ipda?:{high:number;low:number};anchors?:{origin:number;extreme:number};smt?:{sweep?:number;event?:{confirmed_at:number}};
   intermediate?:number;first?:{l:number;h:number};exit_ms?:number;stop?:number;target?:number};
 export type ResearchRow={summary:{setups:number;confirmed:number;fills:number;closed:number;net_r:number;
@@ -17,8 +17,9 @@ export type SessionResult={studies:(ResearchRow&{clock:keyof typeof modelClocks;
 
 const price=(n?:number)=>n==null?'—':(n/100000).toFixed(5);
 const utc=(t?:number)=>t==null?'—':new Date(t*1000).toISOString().slice(0,16).replace('T',' ');
+const tickUtc=(ms?:number)=>ms==null?'—':new Date(ms).toISOString().slice(0,23).replace('T',' ');
 
-export function ResearchTable({rows,title}:{rows:Record<string,ResearchRow>;title:string}){
+export function ResearchTable({rows,title,timing=false}:{rows:Record<string,ResearchRow>;title:string;timing?:boolean}){
   const names=Object.keys(rows);
   const [choice,setChoice]=useState('');
   const [all,setAll]=useState(false);
@@ -45,14 +46,16 @@ export function ResearchTable({rows,title}:{rows:Record<string,ResearchRow>;titl
     </div>
     <p className="muted">{Object.entries(rows[selected].summary.outcomes??{}).map(([k,v])=>v+' '+k.replaceAll('_',' ')).join(' · ')}</p>
     {cases.length===0?<p>No fills. Show all windows to inspect exclusions.</p>:<div className="table-scroll">
-      <table aria-label="Research evidence"><thead><tr>{['FX day','Side','Outcome','R','Clock','Reference points','Sweep UTC','SMT UTC','Middle UTC','Shift UTC','Armed UTC','Limit','Fill UTC','Stop','Target','Exit UTC'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+      <table aria-label="Research evidence"><thead><tr>{['FX day','Side','Outcome','R','Clock','Reference points','Sweep UTC','SMT UTC','Middle UTC','Shift UTC',...(timing?['Break level']:[]),'Armed UTC','Limit','Fill UTC','Stop','Target','Exit UTC'].map(h=><th key={h}>{h}</th>)}</tr></thead>
       <tbody>{cases.map(c=><tr key={c.start}>
         <td>{c.session}</td><td>{c.direction??'—'}</td><td>{c.status.replaceAll('_',' ')}</td><td>{c.r?.toFixed(2)??'—'}</td>
         <td>{c.clock??'—'}{c.trigger&&' · '+c.trigger}</td><td>{c.ipda?price(c.ipda.low)+' / '+price(c.ipda.high):c.anchors?price(c.anchors.origin)+' → '+price(c.anchors.extreme):
           c.reference?price(c.reference.l)+' / '+price(c.reference.h):c.first?price(c.first.l)+' / '+price(c.first.h):'—'}</td>
-        <td>{utc(c.sweep??c.smt?.sweep)}</td><td>{utc(c.smt?.event?.confirmed_at)}</td><td>{utc(c.intermediate)}</td><td>{utc(c.confirmed)}</td><td>{utc(c.armed)}</td>
-        <td>{price(c.entry)}</td><td>{utc(c.fill_ms&&c.fill_ms/1000)}</td>
-        <td>{price(c.stop)}</td><td>{price(c.target)}</td><td>{utc(c.exit_ms&&c.exit_ms/1000)}</td>
+        <td>{utc(c.sweep??c.smt?.sweep)}</td><td>{utc(c.smt?.event?.confirmed_at)}</td><td>{utc(c.intermediate)}</td><td>{utc(c.confirmed)}</td>
+        {timing&&<td>{price(c.break_level??c.entry)}</td>}
+        <td>{c.armed_ms!=null?tickUtc(c.armed_ms):utc(c.armed)}</td>
+        <td>{price(c.entry)}</td><td>{timing?tickUtc(c.fill_ms):utc(c.fill_ms&&c.fill_ms/1000)}</td>
+        <td>{price(c.stop)}</td><td>{price(c.target)}</td><td>{timing?tickUtc(c.exit_ms):utc(c.exit_ms&&c.exit_ms/1000)}</td>
       </tr>)}</tbody></table>
     </div>}
   </div>;
@@ -115,7 +118,7 @@ export function ExampleJournal(){
     }catch(e){setError(String(e));}finally{setBusy(false);}
   }
   return <details onToggle={e=>{if(e.currentTarget.open)void load();}}>
-    <summary>Phase 6 · Review chart examples and write a journal note</summary>
+      <summary>Review chart examples and write a journal note</summary>
     <div className="crt-research">
       <Input type="search" placeholder="Search by pair, rule or PDF" aria-label="Search chart examples" disabled={busy}
         value={query} onChange={e=>{setQuery(e.target.value);setIndex(0);setSaved('');setError('');}}/>

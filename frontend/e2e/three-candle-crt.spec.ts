@@ -1,29 +1,42 @@
 import {expect, test} from '@playwright/test';
 
-test('Phase 7 selects the same-feed peer and resets results on a cost change',async({page})=>{
-  await page.route('**/three-candle-crt/phase7',async route=>{
+test('New York reversal compares both entry clocks and resets results on a cost change',async({page})=>{
+  await page.route('**/three-candle-crt/ny-reversal',async route=>{
     const request=route.request().postDataJSON();
     expect(request).toMatchObject({symbol:'EURUSD',broker:'exness',extra_cost_points:5});
     expect(request.frames).toBeUndefined();
-    await route.fulfill({json:{request,feed:'exness:standard',peer:'GBPUSD',version:'test',
+    expect(request).toMatchObject({require_daily:false,first_hour:6,smt_reference:'hourly',use_fvg:true});
+    const row={
       summary:{setups:1,confirmed:1,fills:1,closed:1,win_pct:100,net_r:1.937,drawdown_r:0},
       cases:[{session:'2026-12-15',start:1797336000,status:'target',trigger:'MSS',clock:'NY AM',
-        fill_ms:1797339601042,direction:'long',entry:107327,stop:107248,target:107485,r:1.937}]}});
+        armed_ms:1797339601041,fill_ms:1797339601042,direction:'long',entry:107327,stop:107248,target:107485,r:1.937}]};
+    await route.fulfill({json:{request,feed:'exness:standard',peer:'GBPUSD',version:'test',
+      variants:{intrabar:row,close:{summary:{...row.summary,closed:0,fills:0},cases:[]}},reference:row}});
   });
   await page.goto('/');
   await page.getByRole('button',{name:'Strategy Lab',exact:true}).click();
   const panel=page.getByRole('region',{name:'Three-Candle CRT'});
-  await panel.getByRole('button',{name:'Phase 7',exact:true}).click();
+  await panel.getByRole('button',{name:'NY reversal',exact:true}).click();
   await panel.getByLabel('Tick archive').selectOption('exness');
   await panel.getByRole('combobox',{name:'Pair',exact:true}).selectOption('EURUSD');
-  await expect(panel.getByText(/session SMT with GBPUSD/)).toBeVisible();
-  await panel.getByRole('button',{name:'Backtest Phase 7'}).click();
+  await expect(panel.getByText(/SMT with GBPUSD/)).toBeVisible();
+  await panel.getByRole('button',{name:'Compare entries'}).click();
   await expect(panel.getByRole('table',{name:'Research evidence'})).toContainText('1.07485');
-  await expect(panel.getByRole('table',{name:/EURUSD · Phase 7/})).toContainText('1.94');
+  await expect(panel.getByRole('table',{name:'Research evidence'})).toContainText('13:00:01.041');
+  await expect(panel.getByRole('table',{name:'Research evidence'})).toContainText('13:00:01.042');
+  await expect(panel.getByRole('table',{name:/EURUSD · New York reversal/})).toContainText('1.94');
   const download=page.waitForEvent('download');
-  await panel.getByRole('button',{name:'Download Phase 7 evidence'}).click();
-  expect((await download).suggestedFilename()).toContain('CRT-phase7-exness-EURUSD');
+  await panel.getByRole('button',{name:'Download NY evidence'}).click();
+  expect((await download).suggestedFilename()).toContain('CRT-NY-exness-EURUSD');
+  await panel.getByRole('button',{name:'M5 candle close'}).click();
+  await expect(panel.getByText(/No fills/)).toBeVisible();
+  await panel.getByRole('button',{name:'Original session rules'}).click();
+  await expect(panel.getByRole('table',{name:'Research evidence'})).toContainText('1.07485');
   await panel.getByLabel('Extra round-trip cost').selectOption('10');
+  await expect(panel.getByRole('table')).toHaveCount(0);
+  await panel.getByLabel('SMT reference').selectOption('session');
+  await expect(panel.getByLabel('First sweep hour (NY)')).toHaveValue('7');
+  await panel.getByLabel('Require daily sweep').check();
   await expect(panel.getByRole('table')).toHaveCount(0);
 });
 
@@ -42,7 +55,7 @@ test('CRT compares confirmations, shows gaps and discards stale results on edit'
   await page.goto('/');
   await page.getByRole('button',{name:'Strategy Lab',exact:true}).click();
   const panel=page.getByRole('region',{name:'Three-Candle CRT'});
-  await panel.getByLabel('Compare Phase 2 entries',{exact:false}).uncheck();
+  await panel.getByLabel('Compare entry zones',{exact:false}).uncheck();
   await panel.getByLabel('Range → entry').selectOption('H4/M15');
   await panel.getByRole('button',{name:'Backtest CRT'}).click();
   await expect(panel.getByRole('table',{name:'Three-candle results'})).toContainText('1.50');
@@ -83,12 +96,12 @@ test('Phase 2 shows paired results and the source zone for each confirmation',as
   await expect(panel.getByText(/archived spread \+ 0.5 pip/)).toBeVisible();
   await expect(panel.getByRole('table',{name:'Three-candle results'}).getByRole('row')).toHaveCount(6);
   await panel.getByRole('button',{name:'Breaker block',exact:true}).click();
-  await expect(panel.getByText(/\+0.25R relative to Phase 1/)).toBeVisible();
+  await expect(panel.getByText(/\+0.25R relative to the level retest/)).toBeVisible();
   await panel.getByRole('button',{name:'CISD ledger'}).click();
   const table=panel.getByRole('table',{name:'CISD three-candle ledger'});
   await expect(table).toContainText('1.25090 – 1.25100');
   await expect(table).toContainText('BOS → MSS');
-  await panel.getByRole('button',{name:'Phase 1 level'}).click();
+  await panel.getByRole('button',{name:'Level retest'}).click();
   await expect(table).not.toContainText('BOS → MSS');
 });
 
@@ -113,7 +126,7 @@ test('Phase 3 ties a prior peer event to a later child entry and clears stale re
   await page.getByRole('button',{name:'Strategy Lab',exact:true}).click();
   const panel=page.getByRole('region',{name:'Three-Candle CRT'});
   await panel.getByLabel('Range → entry').selectOption('H4/M15');
-  await panel.getByLabel('Compare Phase 3').check();
+  await panel.getByLabel('Compare confirmation filters').check();
   await panel.getByRole('button',{name:'Backtest CRT'}).click();
   await panel.getByRole('button',{name:'SMT + third timeframe'}).click();
   const summaryTable=panel.getByRole('table',{name:'Three-candle results'});
@@ -123,12 +136,12 @@ test('Phase 3 ties a prior peer event to a later child entry and clears stale re
   await expect(panel.getByRole('table',{name:'MSS three-candle ledger'})).toContainText('EURUSD');
   await panel.getByRole('combobox',{name:'Third timeframe'}).selectOption('M1');
   await expect(summaryTable).toHaveCount(0);
-  await expect(panel.getByLabel(/Compare Phase 3.*M1$/)).toBeChecked();
+  await expect(panel.getByLabel(/Compare confirmation filters.*M1$/)).toBeChecked();
   await panel.getByLabel('Tick archive').selectOption('exness');
   await expect(panel.getByText(/Exness has no matching/)).toBeVisible();
   await expect(summaryTable).toHaveCount(0);
-  await panel.getByLabel('Compare Phase 2 entries').uncheck();
-  await expect(panel.getByLabel('Compare Phase 3')).toHaveCount(0);
+  await panel.getByLabel('Compare entry zones').uncheck();
+  await expect(panel.getByLabel('Compare confirmation filters')).toHaveCount(0);
 });
 
 test('Session windows, combined entries and the chart journal stay separate',async({page})=>{
@@ -162,13 +175,13 @@ test('Session windows, combined entries and the chart journal stay separate',asy
   await panel.getByRole('button',{name:'Sessions',exact:true}).click();
   await panel.getByRole('button',{name:'Backtest sessions'}).click();
   await expect(panel.getByRole('button',{name:'SB AM · Strict'})).toBeVisible();
-  await panel.getByRole('button',{name:'All phases',exact:true}).click();
+  await panel.getByRole('button',{name:'Combined filters',exact:true}).click();
   await expect(panel.getByRole('table')).toHaveCount(0);
-  await panel.getByRole('button',{name:'Run all phases'}).click();
+  await panel.getByRole('button',{name:'Run combined filters'}).click();
   const table=panel.getByRole('table',{name:'Combined studies · MSS'});
-  await table.getByRole('button',{name:'All phases'}).click();
+  await table.getByRole('button',{name:'All filters'}).click();
   await expect(panel.getByRole('table',{name:'Research evidence'})).toContainText('2025-01-15');
-  await panel.getByText(/Phase 6 · Review/).click();
+  await panel.getByText(/Review chart examples/).click();
   await panel.getByLabel('Search chart examples').fill('EURUSD');
   await expect(panel.getByText('Peer only')).toBeVisible();
   await panel.getByLabel('Review note',{exact:true}).fill('Observed sweep');
@@ -191,8 +204,8 @@ test('All phases explains when the requested dates lack peer candles',async({pag
   await page.goto('/');
   await page.getByRole('button',{name:'Strategy Lab',exact:true}).click();
   const panel=page.getByRole('region',{name:'Three-Candle CRT'});
-  await panel.getByRole('button',{name:'All phases',exact:true}).click();
-  await panel.getByRole('button',{name:'Run all phases'}).click();
+  await panel.getByRole('button',{name:'Combined filters',exact:true}).click();
+  await panel.getByRole('button',{name:'Run combined filters'}).click();
   await expect(panel.getByText(/EURUSD history unavailable for these dates/)).toBeVisible();
-  await expect(panel.getByRole('table',{name:/Combined studies/})).toContainText('Phase 1 level');
+  await expect(panel.getByRole('table',{name:/Combined studies/})).toContainText('Level retest');
 });
