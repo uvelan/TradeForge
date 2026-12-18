@@ -82,8 +82,9 @@ from .saved_history import chart_range, tick_partitions, read_tick_partitions, t
 @asynccontextmanager
 async def lifespan(app:FastAPI):
     from .db import DATABASE
-    check_store_path(DATABASE.parent.resolve() / DATABASE.name)
     with supervisor_lock.api_owner(DATABASE.parent):
+        # Only the owner may inspect transient SQLite sidecars. Validate before opening a store.
+        check_store_path(DATABASE.parent.resolve() / DATABASE.name)
         initialize()
         if supervisor_lock.managed():
             # Legacy loops stay off. Local work requires a current watchdog
