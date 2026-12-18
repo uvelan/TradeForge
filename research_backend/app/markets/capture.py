@@ -44,6 +44,8 @@ def claim(spec):
         conn.execute("BEGIN IMMEDIATE")
         stamp = providers.now()
         store.expire(conn, stamp)
+        from .stream_plan import available
+        available(conn, "KITE" if spec.lane.startswith("KITE_") else spec.lane, spec.venue)
         check(not conn.execute("SELECT 1 FROM market_capture WHERE state='RUNNING'").fetchone(),
               "A connected market recording is already running", 409)
         conn.execute("""INSERT INTO market_capture

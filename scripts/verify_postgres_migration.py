@@ -20,6 +20,28 @@ from scripts import postgres_migrate
 from scripts.midnight_research_cache import AuditCache
 
 
+def check_segment_recovery():
+    """A physical cut or resumed lease cannot drop or duplicate equal-price observations."""
+    from research_backend.app.markets import stream_store as streams, providers
+
+    key, first, second = "e"*64, "a"*32, "b"*32
+    stamp = 1770008490000
+    events = [dict(identity="f"*64, observed_ms=stamp-10+i//2, received_ms=stamp, ordinal=i%2,
+                   bid=100000, ask=100005, kind="QUOTE", source_id="d"*64) for i in range(8)]
+    with patch.object(providers, "now", return_value=stamp):
+        one = streams.claim(key, first, max_rows=2)
+        streams.append(key, first, one["generation"], expected_cursor=0, cursor=stamp-8, rows=events[:4])
+        streams.release(key, first, one["generation"])
+        two = streams.claim(key, second, max_rows=2)
+        assert two["cursor"] == stamp-8 and two["generation"] > one["generation"]
+        streams.append(key, second, two["generation"], expected_cursor=stamp-8, cursor=stamp, rows=events[2:])
+        streams.release(key, second, two["generation"])
+        state = streams.status(key)
+        assert state["seq"] == 8 and state["segments"] == 4 and state["duplicates"] == 2
+        assert [r["seq"] for r in streams.replay(key, after=3)] == [4, 5, 6, 7, 8]
+        streams.audit(key)
+
+
 def check_schedule_handoff():
     """A stale ownership transfer must not overwrite the just-migrated job."""
     import asyncio
@@ -72,6 +94,47 @@ def check_instrument_receipts():
             assert ("REGISTRY_REPLACED" in reasons) == replaced
             assert "NO_QUOTE" in reasons and not preview["order_authority"]
     return current["id"]
+
+
+def check_company_versions():
+    """An amendment becomes usable only when received in this disposable store."""
+    from datetime import UTC, datetime
+    from research_backend.app.markets import company_history as history, providers
+
+    issuer = "TEST-FILING"
+    stamp = int(datetime(2026, 2, 3, 10, tzinfo=UTC).timestamp()*1000)
+    original = dict(kind="FILING", key="FY25", period="2025-03-31",
+                    scope="CONSOLIDATED", frequency="ANNUAL", currency="INR", unit="PAISE",
+                    published="2025-05-01T09:00:00+05:30", source="https://example.org/filing",
+                    values=dict(revenue=120000))
+
+    def submit(row):
+        return history.import_records(history.Batch.model_validate(
+            dict(issuer_id=issuer, permitted=True, records=[row])))
+
+    with patch.object(providers, "now", return_value=stamp):
+        listing = dict(kind="LISTING", key="first", venue="NSE", symbol="TEST",
+                       isin="INE000A01001", start="2025-01-01",
+                       source="https://example.org/listing", published="2025-01-01T09:00:00+05:30")
+        assert submit(listing)["added"] == 1
+        old = submit(original)
+        assert old["added"] == 1
+        assert submit(original)["added"] == 0
+    amended = dict(original, published="2025-06-01T09:00:00+05:30",
+                   values=dict(revenue=115000), replaces=old["ids"][0])
+    with patch.object(providers, "now", return_value=stamp+1000):
+        new = submit(amended)
+        assert new["added"] == 1
+        for offset, expected in ((-1, []), (0, [120000]), (999, [120000]), (1000, [115000])):
+            rows = history.history(issuer_id=issuer, day=None, at_ms=stamp+offset)["records"]
+            assert [r["values"]["revenue"] for r in rows if r["kind"] == "FILING"] == expected
+        chain = history.revisions(issuer_id=issuer, key="FY25", at_ms=stamp+1000)
+        assert [r["id"] for r in chain["records"]] == old["ids"] + new["ids"]
+        # The second amendment shares a receipt millisecond with the first.
+        next_version = submit(dict(amended, values=dict(revenue=114999), replaces=new["ids"][0]))
+        assert next_version["added"] == 1
+        assert history.revisions(issuer, "FY25", stamp+1000, cursor=chain["cursor"]) == chain
+        assert history.history(issuer)["cursor"] == next_version["ids"][0]
 
 
 def check_paper_contention():
@@ -163,6 +226,7 @@ def exercise(root, database, credentials):
         stack.enter_context(patch.object(db,"DATABASE",paths["research"]))
         stack.enter_context(patch("tradeforge.pg_research.POOL",NullPool(lambda:postgres.open_pg("research"))))
         db.initialize()
+        check_segment_recovery()
         check_schedule_handoff()
         with closing(Research(paths["research"])) as conn:
             assert conn.pg.execute("SELECT current_database()").fetchone()[0] == database
@@ -171,6 +235,7 @@ def exercise(root, database, credentials):
             must_fail(sqlite3.OperationalError,conn.commit)
         registry_id = check_instrument_receipts()
         check_paper_contention()
+        check_company_versions()
         assert AuditCache(root,"test").get("verified") == {"n":1}
         symbols = ["GBPUSD","AUDUSD"]
         stamp = quote_recording.now_ms()

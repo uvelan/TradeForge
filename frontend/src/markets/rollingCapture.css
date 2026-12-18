@@ -1,0 +1,14 @@
+.rolling-capture {border-top:1px solid #304653; margin-top:12px; padding-block:8px; overflow-wrap:anywhere}
+.rolling-capture article {border-left:2px solid #638695; margin-block:12px; padding-left:12px; font-variant-numeric:tabular-nums}
+.rolling-capture small {display:block; color:#b7cbd4}
+.rolling-capture .mx-check {margin:10px 0}
+.rc-events {font-size:13px; padding-left:3rem}
+.rc-events li {margin:8px 0}
+.rc-track {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; font:13px/1.5 monospace}
+.rc-track span {padding:6px; background:#122733; color:#9ab1bd; border-bottom:2px dashed #456575}
+.rc-track span.seen {background:#183f42; color:#98edd7; border-bottom:2px solid #69cbbd}
+.rc-track span:nth-child(3) {margin-left:6px}
+@media(max-width:620px){
+  .rc-track {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rc-track span:nth-child(3) {margin-left:0}
+}

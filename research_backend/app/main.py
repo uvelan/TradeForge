@@ -28,6 +28,7 @@ from .historical_import import import_bi5
 from . import dukascopy_source
 from .markets import routes as market_routes, forward as connected_forward
 from .markets.capture import Recorder as MarketRecorder
+from .markets.rolling import Observer
 from .reviewed_archives import import_reviewed, candle_origin
 import errno
 from .legacy_quote_evidence import read_v2_quote_evidence
@@ -102,6 +103,7 @@ async def manual_workers(app:FastAPI):
     app.state.broker_monitor = broker_heartbeat.Monitor()
     app.state.quote_recorder = QuoteRecorder(app.state.broker_monitor)
     app.state.markets_recorder = MarketRecorder()
+    app.state.rolling = Observer(app=app)
     stop = asyncio.Event()
     connected = asyncio.create_task(connected_forward.supervise(stop))
     routine = asyncio.create_task(market_routes.automation.supervise(stop))
@@ -116,9 +118,11 @@ async def manual_workers(app:FastAPI):
     monitor = asyncio.create_task(run_smt_monitor(stop, app.state.smt_monitor))
     history = asyncio.create_task(supervise_strategy_history(stop))
     try:
+        await app.state.rolling.resume()
         yield
     finally:
         stop.set()
+        await app.state.rolling.shutdown()
         routine.cancel()
         await asyncio.gather(routine,return_exceptions=True)
         await market_routes.safety.monitor.shutdown()

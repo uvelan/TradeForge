@@ -1,5 +1,6 @@
 import { JournalLink } from './JournalLink';
 import { ArchiveCoverage } from './ArchiveCoverage';
+import { CompanyHistory } from './CompanyHistory';
 import { Routine } from './Routine';
 import { useState } from 'react';
 import { api } from '../api';
@@ -54,6 +55,7 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
     fx:cash?null:{symbol,start,end:day,first_hour:first,last_hour:last},
   };
   return <section>
+    {cash&&!preview&&<CompanyHistory/>}
     <div className="md-title"><h3>Data and practice · {venue} · {symbol}</h3>
       <label>Review date or last day<input type="date" value={day} onChange={e=>{date(e.target.value);show(undefined);}}/></label>
     </div>

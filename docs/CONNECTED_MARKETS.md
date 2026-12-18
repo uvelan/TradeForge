@@ -4,6 +4,8 @@
 
 Choose **Forex** or **India** in the app header. Within Forex, open **Market Terminal → Connected markets** for practice feeds. Within India, select **NSE** or **BSE**. The preview has its own market selection and starts in India. Drag workspace tabs to reorder them. Compact mode, tab order, selected view and watchlists persist in the browser. The India workspace has Feed, Replay, Screener, Portfolio, Research, Broker and Settings. FX uses Feed, Replay, Research and Broker. F&O and real-money Forex execution are outside this release.
 
+In **India → Data and practice**, open [Company history and corporate actions](COMPANY_HISTORY.md) to review dated research or try a simulated filing correction.
+
 ## Local setup
 
 Use the repository's Python 3.13 and Node 24 setup. Reinstall from the updated requirements lock for the WebSocket client. For a new practice profile follow the [Linux startup instructions](../README.md). For an existing profile, shut down the app, back up both databases and use the launcher upgrade procedure. Additive research tables store immutable market data, timestamped evidence, transport switches, paper runs and order records. Restarting or restoring a local profile cannot reverse any broker-side instruction.
@@ -90,6 +92,8 @@ The FX adapter targets OANDA practice only. Optional TRADEFORGE_OANDA_PRACTICE_O
 ## Data and practice
 
 Open [Instrument and feed check](INSTRUMENT_CHECK.md) to review a dated set of up to four FX and Indian cash mappings. Try a synthetic quote, inspect listing and calendar evidence and see why a paper candidate might be blocked. This local check has no order authority.
+
+For longer sessions use [Continuous observation](ROLLING_CAPTURE.md). This separate, opt-in worker shares a four-instrument limit across venues, resumes from stored cursors and rotates its storage while the interactive service runs.
 
 Open this page in the normal Connected markets desk. The isolated preview keeps external calls and workers disabled. All provider keys are server environment variables. Unsupported permissions, subscriptions and unavailable archives remain visible. No provider account, tick archive, licensed dataset or local model is bundled.
 
