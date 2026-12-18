@@ -1,5 +1,7 @@
 # Learning Journal inventory
 
+For the searchable library and private lesson history, see [Methods and Strategies](METHOD_LIBRARY.md).
+
 Run from the repository root with the project Python environment, Node 24 and locked frontend dependencies installed. The generator uses an isolated temporary profile and disables the MT5 import. It never launches the application, starts a broker, reads account records or changes the learner's notes.
 
 ```powershell

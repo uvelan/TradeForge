@@ -7,6 +7,7 @@ import { frameMinutes } from "./types";
 import { useStableCandles } from "./candleSeriesSync";
 import { MultiChoiceField } from "./SearchableDropdowns";
 import {IndicatorPanel,type IndicatorRow} from './IndicatorPanel';
+import {Explain} from './MethodLibrary';
 import {useBrokerStudyPlots,type BrokerStudy} from './brokerStudyPlots';
 import {useBrokerPeriodLevels} from './brokerPeriodLevels';
 import { useWorkspacePreference } from "./useWorkspacePreference";
@@ -519,6 +520,7 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
   const rows:IndicatorRow[]=[];
   if(primary)rows.push({id:primary.id,label:primary.label,value:periodText||String(primary.period),
     renderEditor:()=><fieldset key={primary.id}><legend>{primary.label}</legend>
+        <Explain id={'indicator.'+primary.id} label={'Explain '+primary.label}/>
         <label>Period <Input type="number" {...periodBounds(primary)} step={1}
           value={periodText} placeholder={String(primary.period)} onChange={event=>setPeriod(event.target.value)}/></label>
         <button type="button" className="small-tool" onClick={()=>removeIndicator(primary.id)}>Disable {primary.label}</button></fieldset>});
@@ -534,6 +536,7 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
           definition.period!==null?item.period||String(definition.period):undefined;
         rows.push({id:item.id,label:indicatorLabel(definition),value,renderEditor:()=><fieldset key={item.id}>
           <legend>{indicatorLabel(definition)}</legend>
+          <Explain id={'indicator.'+item.id} label={'Explain '+indicatorLabel(definition)}/>
           {item.id === "midnight_open" && <small>Opening price at 00:00 America/New_York, shown after the opening candle closes.</small>}
           {definition.period !== null && <label>Period <Input type="number" {...periodBounds(definition)} step={1}
             value={item.period ?? ""} placeholder={String(definition.period)} onChange={event => update(item.id,{period:event.target.value})}/></label>}
