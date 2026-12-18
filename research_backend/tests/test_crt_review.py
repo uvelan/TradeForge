@@ -22,7 +22,7 @@ def test_review_covers_all_sources_and_duplicate_without_creating_signals(client
     assert entry.json()["signal_reference"] is None
 
 
-@pytest.mark.parametrize("symbol", ["EURUSD","NZDUSD","BTCUSDT","MNQ","XAUUSD","JPYEUR"])
+@pytest.mark.parametrize("symbol", ["BTCUSDT","MNQ","XAUUSD","JPYEUR"])
 def test_unverified_execution_instruments_remain_review_only(client,symbol):
     assert not readiness(symbol).startswith("Replay supported")
     req=dict(symbol=symbol,start="2026-01-05",end="2026-01-06")
@@ -30,6 +30,15 @@ def test_unverified_execution_instruments_remain_review_only(client,symbol):
         if endpoint=="backtest":
             req["frames"]="H4/M15"
         assert client.post("/api/three-candle-crt/"+endpoint,json=req).status_code==422
+
+
+@pytest.mark.parametrize("symbol", ["EURUSD", "NZDUSD"])
+def test_new_pairs_require_verified_execution_archive(client, symbol, monkeypatch, tmp_path):
+    from research_backend.app import three_candle_backtest as replay
+    monkeypatch.setattr(replay, "ARCHIVE", tmp_path / "midnight-history")
+    req = dict(symbol=symbol, start="2021-12-18", end="2026-12-17", frames="D1/H1")
+    response = client.post("/api/three-candle-crt/backtest", json=req)
+    assert response.status_code == 422 and "No verified quote archive" in response.text
 
 
 def test_preset_roundtrip_preserves_legacy_drawing(client):

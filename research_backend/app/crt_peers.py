@@ -11,7 +11,7 @@ from .midnight_history import DEMO
 from .midnight_market import Bar
 from .smt import detect_smt
 
-PEERS = {"GBPUSD": "EURUSD", "AUDUSD": "NZDUSD"}
+PEERS = {"GBPUSD": "EURUSD", "AUDUSD": "NZDUSD", "EURUSD": "GBPUSD", "NZDUSD": "AUDUSD"}
 RULES = dict(period=2, alignment_bars=2, tolerance_bps=0.5, confirmation_bars=1,
              relationship="POSITIVE")
 

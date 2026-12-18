@@ -8,7 +8,7 @@ from dataclasses import asdict, dataclass, replace
 from .fvg import gap_bounds
 from .three_candle_crt import EXIT_LEAD, confirmation, execute, pivot, summarize
 
-VERSION = "MYTREADE_CRT_ZONES_1"
+VERSION = "MYTREADE_CRT_ZONES_2"
 KINDS = ("FVG", "OB", "IFVG", "BREAKER")
 OB_LOOKBACK = 5
 

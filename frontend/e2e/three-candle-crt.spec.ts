@@ -42,7 +42,7 @@ test('Phase 2 shows paired results and the source zone for each confirmation',as
   const models={FVG:branch,OB:branch,IFVG:branch,BREAKER:branch};
   await page.route('**/three-candle-crt/backtest',async route=>{
     const request=route.request().postDataJSON();
-    expect(request.phase2).toBe(true);
+    expect(request).toMatchObject({phase2:true,symbol:'NZDUSD',extra_cost_points:5});
     await route.fulfill({json:{request,version:'crt',zone_version:'zones',feed:'test',manifest_sha256:'a'.repeat(64),
       coverage:{quotes:300,slots:8,gaps:0,history_ready:8},
       branches:{MSS:baseline,CISD:baseline},entries:{MSS:models,CISD:models}}});
@@ -50,7 +50,10 @@ test('Phase 2 shows paired results and the source zone for each confirmation',as
   await page.goto('/');
   await page.getByRole('button',{name:'Strategy Lab',exact:true}).click();
   const panel=page.getByRole('region',{name:'Three-Candle CRT'});
+  await panel.getByRole('combobox',{name:'Pair',exact:true}).selectOption('NZDUSD');
+  await panel.getByLabel('Extra round-trip cost').selectOption('5');
   await panel.getByRole('button',{name:'Backtest CRT'}).click();
+  await expect(panel.getByText(/archived spread \+ 0.5 pip/)).toBeVisible();
   await expect(panel.getByRole('table',{name:'Three-candle results'}).getByRole('row')).toHaveCount(6);
   await panel.getByRole('button',{name:'Breaker block',exact:true}).click();
   await expect(panel.getByText(/\+0.25R relative to Phase 1/)).toBeVisible();

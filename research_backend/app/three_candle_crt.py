@@ -8,9 +8,10 @@ from dataclasses import dataclass
 
 from .midnight_market import Bar
 
-VERSION = "MYTREADE_CRT_1"
+VERSION = "MYTREADE_CRT_2"
 FRAMES = {"D1/H1": (86400, 3600), "H4/M15": (14400, 900)}
 MAX_GAP_MS = 300_000
+DAILY_OPEN_MS = 900_000
 KEY_HISTORY = 20
 EXIT_LEAD = 300
 
@@ -126,7 +127,11 @@ def find_confirmation(pattern, prior, bars, start, duration, step, mode, gap_at,
 
 
 def execute(outcome, quotes, deadline, gap_at, *, entry_end=None):
-    """Apply the same post-decision bid/ask fill policy to every limit."""
+    """A missing signal bar ends entry eligibility, not an existing position.
+
+    Callers supply quotes only up to the first actual quote outage. Child
+    candles can end earlier than this executable stream.
+    """
     entry, stop, target = outcome["entry"], outcome["stop"], outcome["target"]
     side = 1 if outcome["direction"] == "long" else -1
     decision = outcome.get("armed", outcome["confirmed"])
@@ -136,7 +141,8 @@ def execute(outcome, quotes, deadline, gap_at, *, entry_end=None):
     # A decision at close cannot act on a quote with the same timestamp.
     q = quotes[quotes[:, 0].searchsorted(decision*1000, side="right"):]
     expiry = deadline if entry_end is None else min(entry_end, deadline)
-    pending = q[:q[:, 0].searchsorted(expiry)]
+    entry_cutoff = expiry if gap_at is None else min(expiry, gap_at)
+    pending = q[:q[:, 0].searchsorted(entry_cutoff)]
     price_in, price_out = (2, 1) if side == 1 else (1, 2)
     cancel = first_true((side*(pending[:, 1]-target) >= 0) | (side*(pending[:, 1]-stop) <= 0))
     fill = first_true(side*(pending[:, price_in]-entry) <= 0)
