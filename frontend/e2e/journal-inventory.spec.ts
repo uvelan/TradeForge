@@ -8,7 +8,9 @@ test('each Journal workspace target opens through the visible navigation', async
   await page.goto('/');
   const screens: {target:string,visible:number,reviewLabels:number}[] = [];
   async function record(target:string) {
-    const workspace = page.locator('#workspace-content');
+    const workspace = target.startsWith('terminal.')
+      ? page.locator('#terminal-tab-content[aria-labelledby="terminal-tab-'+target.slice(9)+'"]')
+      : page.locator('#workspace-content');
     await expect(workspace).toBeVisible();
     const controls = workspace.locator('button:visible, input:visible, textarea:visible, select:visible, summary:visible, a[href]:visible');
     await expect(controls.first()).toBeVisible();
@@ -45,10 +47,13 @@ test('each Journal workspace target opens through the visible navigation', async
   await page.addInitScript(()=>localStorage.setItem('tradeforge.workspace.market','india'));
   await page.reload();
   for (const venue of ['NSE','BSE']) {
-    await page.getByRole('button',{name:venue,exact:true}).click();
+    const exchange = page.getByRole('group',{name:'Indian exchange'}).getByRole('button',{name:venue,exact:true});
+    await exchange.click();
+    await expect(exchange).toHaveAttribute('aria-pressed','true');
     for (const {id,name} of menu) {
       await page.locator('nav').getByRole('button',{name,exact:true}).click();
       await expect(page.getByRole('heading',{name,level:1,exact:true})).toBeVisible();
+      await expect(page.locator('#workspace-content .in-heading')).toContainText(venue+' / INR / IST');
       await record('workspace.'+venue.toLowerCase()+'.'+id);
     }
   }

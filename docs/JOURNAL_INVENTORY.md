@@ -34,7 +34,9 @@ A control row groups source declarations. Repeated, dynamic or ambiguous control
 
 This scan does not exercise delivery. Dynamic provider messages, computed or interpolated reasons, silent early returns, generic validation failures and new producer conventions need manual review. When a new source emits a rejection or alert, add an extraction rule or curated entry and a representative fixture. Never copy account or provider payloads into an example.
 
-The first scan of this revision found 1,823 targets including 28 chart indicators, 18 drawings and 1,307 control groups. Of those groups, 453 require manual review. Twenty-nine targets have some linked material. No complete lessons are certified by this baseline. Use the current report for counts as features change.
+The initial expanded scan found 2,461 targets including 28 chart indicators, 18 drawings and 1,624 control groups. Of those groups, 435 require manual review. Twenty-nine targets have some linked material. No complete lessons are certified by this baseline. Use the current report for counts as features change.
+
+Use the isolated browser profile to run `e2e/journal-inventory.spec.ts` from the frontend. The walkthrough checks all ten primary menu destinations in FX, NSE and BSE, plus eight FX terminal panels. The Playwright attachment reports visible control counts and possible missing captions by screen. It records neither values nor notes. The label heuristic can miss ambiguous names. Revisit the flagged declarations with the relevant settings and permissions before certifying a lesson. A screen visit alone grants no lesson credit.
 
 ## Optional private strategy coverage
 
