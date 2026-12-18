@@ -17,6 +17,7 @@ import { History } from './History';
 import { Tickets } from './Tickets';
 import { LiveChart } from './Chart';
 import { Portfolio } from './Portfolio';
+import {HoldingsButton} from './PaperHoldings';
 import { Screener, Research } from './Intelligence';
 import { RiskDesk, Settings } from './RiskDesk';
 import { Alerts } from './Alerts';
@@ -189,6 +190,7 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
     {india&&tab==='Trade Planner'&&<IndiaPlan key={symbol} {...context}/>}
     {india&&tab==='AI Review Center'&&<IndiaReview key={symbol} {...context}/>}
     {india&&tab==='Learning Journal'&&<IndiaJournal key={symbol} {...context}/>}
+    {india&&tab==='Portfolio'&&!offlinePreview&&<HoldingsButton/>}
     {tab==='Data and practice'&&!offlinePreview&&<InstrumentCheck key={venue+':'+symbol} venue={venue} symbol={symbol}/>}
     {india&&(tab==='Data and practice'||tab==='Portfolio')&&<YahooDaily key={'daily:'+symbol} venue={venue} symbol={symbol} lab={tab==='Portfolio'} navigate={navigate}/>}
     {tab==='Data and practice'&&<DataDesk key={symbol} scope={scope} preview={offlinePreview} onCapture={id=>{choose(id);refresh();navigate('Feed');}}/>}

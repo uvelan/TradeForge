@@ -1,6 +1,7 @@
 import { BrokerSimulation } from './BrokerSimulation';
 import { ChartButton } from './PaperCharts';
 import { Curve } from './ForwardCurve';
+import { HoldingsButton } from './markets/PaperHoldings';
 import { useEffect, useRef, useState } from 'react';
 import { api } from './api';
 import { Card, Notice, SectionTitle } from './components';
@@ -544,6 +545,7 @@ export function PaperWorkspace() {
             {label}
           </button>
         ))}
+        <HoldingsButton/>
       </div>
       {view === 'simulator' ? (
         <BrokerSimulation />
