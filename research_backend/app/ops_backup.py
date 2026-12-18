@@ -1,7 +1,7 @@
 """One verified backup per UTC day for an opted-in standard local profile."""
 
 import sqlite3
-from contextlib import closing
+from contextlib import closing, contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
@@ -70,14 +70,17 @@ def due(conn, stamp):
     return day, cfg["revision"]
 
 
-def claim():
+def claim(lease=None):
+    from .job_ownership import permits
     with db.transaction() as conn:
         if not due(conn, quote_recording.now_ms()):
             return None
         conn.execute("BEGIN IMMEDIATE")
         stamp = quote_recording.now_ms()
         pending = due(conn, stamp)
-        if not pending:
+        if not pending or not permits(conn, "BACKUP", "LOCAL", lease):
+            return None
+        if lease and str(pending[0]) != lease["session"]:
             return None
         # An abandoned recorder cannot keep every subsequent backup waiting.
         expire(conn, stamp)
@@ -99,7 +102,7 @@ def claim():
         return day, tuple(row)
 
 
-def capture(day):
+def capture(day, lease=None):
     job = db.one(
         "SELECT token FROM ops_backups WHERE day=? AND status='RUNNING'",
         (day.isoformat(),),
@@ -111,7 +114,16 @@ def capture(day):
     if target.is_symlink() or target.resolve() != target:
         raise ValueError("Unexpected backup link")
     if not target.exists():
-        forex_backup.create(source, parent, daily=day)
+        @contextmanager
+        def guard():
+            from .job_ownership import permits
+            with db.transaction() as conn:
+                conn.execute("BEGIN IMMEDIATE")
+                if not permits(conn, "BACKUP", "LOCAL", lease):
+                    raise ValueError("Managed backup claim expired before publication")
+                yield
+
+        forex_backup.create(source, parent, daily=day, **({"publication_guard": guard} if lease else {}))
     # A previous process may have published the directory and then died before
     # acknowledging it. Reconcile the original snapshot instead of overwriting it.
     manifest = forex_backup.verify(target)
@@ -128,13 +140,13 @@ def capture(day):
     return len(manifest["files"])
 
 
-def run():
-    item = claim()
+def run(lease=None):
+    item = claim(lease)
     if not item:
         return False
     day, (token, attempt) = item
     try:
-        files = capture(day)
+        files = capture(day, lease)
         status, detail = "VERIFIED", f"{files} verified files"
     except (
         OSError,
@@ -146,6 +158,11 @@ def run():
     ) as exc:
         files, status, detail = None, "FAILED", str(exc)[:180]
     with db.transaction() as conn:
+        if lease:
+            from .job_ownership import permits
+            conn.execute("BEGIN IMMEDIATE")
+            if not permits(conn, "BACKUP", "LOCAL", lease):
+                return False
         if conn.execute(
             """UPDATE ops_backups SET status=?,files=?,detail=?,updated_ms=?
                     WHERE day=? AND token=? AND attempts=? AND status='RUNNING'""",
