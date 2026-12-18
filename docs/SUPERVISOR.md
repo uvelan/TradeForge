@@ -2,6 +2,8 @@
 
 The supervisor runs one local observation API without a browser. It has no fixed session length. It checks both stores and serves selected local reads. Scheduled work defaults to disabled. Only explicitly [transferred local jobs](SCHEDULE_OWNERSHIP.md) can run after the watchdog confirms readiness. It starts no recorder, broker connection, paper order path or strategy worker. A healthy API does not establish live feed readiness.
 
+See the [independent health dashboard and incident inbox](SERVICE_HEALTH.md) for startup failures, sign-in issues, disk warnings and recovery history.
+
 ## Try a disposable profile
 
 Use the project virtual environment in a dedicated PowerShell window as the Windows profile owner. The launcher installs no service, task or automatic sign-in. No arguments select status. A new profile is disabled until the operator starts it.

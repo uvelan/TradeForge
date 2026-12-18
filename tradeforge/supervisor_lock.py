@@ -3,6 +3,7 @@ import asyncio
 import hashlib
 import json
 import os
+import stat
 import threading
 from contextlib import ExitStack, contextmanager
 from contextvars import ContextVar
@@ -28,20 +29,58 @@ class Busy(RuntimeError):
     pass
 
 
+def _regular(path):
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > 131072:
+        raise RuntimeError("Invalid supervisor file")
+
+
+def read_json(root, name):
+    path = runtime(root, name)
+    _regular(path)
+    with path.open("rb") as stream:
+        payload = stream.read(131073)
+    if len(payload) > 131072:
+        raise ValueError("Oversized supervisor file")
+    data = json.loads(payload)
+    if not isinstance(data, dict):
+        raise ValueError("Invalid supervisor record")
+    return data
+
+
+def _lock(handle):
+    handle.seek(0)
+    if os.name == "nt":
+        import msvcrt
+        msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+    else:
+        import fcntl
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def occupied(root, name):
+    """Probe an existing handle without ever creating a profile or file."""
+    path = runtime(root, name + ".lock")
+    try:
+        _regular(path)
+        with path.open("rb") as handle:
+            try:
+                _lock(handle)
+            except OSError:
+                return True
+    except FileNotFoundError:
+        pass
+    return False
+
+
 @contextmanager
 def exclusive(root: Path, name: str):
     """Closing the handle releases the lock even on crash. Never unlink a lock file."""
     path = runtime(root, name + ".lock")
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a+b") as handle:
-        handle.seek(0)
         try:
-            if os.name == "nt":
-                import msvcrt
-                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
-            else:
-                import fcntl
-                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _lock(handle)
         except OSError as exc:
             raise Busy(f"TradeForge {name} lock unavailable for this profile") from exc
         yield
@@ -109,13 +148,13 @@ def _profile(root):
 
 
 def read_intent(root: Path) -> Intent:
-    path = runtime(root, "intent.json")
     try:
-        raw = path.read_text(encoding="utf-8")
+        item = read_json(root, "intent.json")
     except FileNotFoundError:
         return Intent()
+    except (ValueError, RecursionError):
+        raise RuntimeError("Invalid or foreign supervisor intent") from None
     try:
-        item = json.loads(raw)
         if (item["profile"] == _profile(root)
                 and item["state"] in ("RUNNING", "PAUSED", "STOPPED")
                 and type(item["port"]) is int and 1024 <= item["port"] <= 65535
