@@ -58,7 +58,9 @@ def boundary(fixture):
     with TestClient(create_app(args[0]),base_url="http://localhost") as api:
         first, exact = [api.get(f"/api/datasets/{fixed}",params={"cutoff":t})
                         for t in (T+299,T+300)]
-    with TestClient(research_app,base_url="http://localhost") as research:
+    # The fixture already initialized the database. Starting the application
+    # supervisors here can leave a live WAL at the immutable snapshot boundary.
+    with closing(TestClient(research_app, base_url="http://localhost")) as research:
         window = request_range(research,T,T+300)
     assert first.status_code == exact.status_code == window.status_code == 200
     assert first.json()["candles"] == []
