@@ -11,7 +11,7 @@ import pyarrow.parquet as pq
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, StrictBool, model_validator
 
-from . import crt_confluence as phase3, crt_entries, crt_peers, crt_ranges, crt_review, crt_sessions
+from . import crt_confluence as phase3, crt_entries, crt_peers, crt_phase7, crt_ranges, crt_review, crt_sessions
 from .config import STORAGE_ROOT
 from .midnight_history import DEMO, EXNESS, comparison_feed
 from .midnight_market import Bar, group_minutes, stamp
@@ -44,8 +44,11 @@ class SessionStudy(BaseModel, extra="forbid"):
         return self
 
 
-class Study(SessionStudy):
+class CostStudy(SessionStudy):
     extra_cost_points: int = Field(default=0, strict=True, ge=0, le=1000)
+
+
+class Study(CostStudy):
     phase2: StrictBool = False
     phase3: StrictBool = False
     expanded: StrictBool = False
@@ -194,6 +197,49 @@ def deduct_cost(cases, points):
         if "r" in case and "gross_points" not in case:
             net = case["points"] - points
             case.update(gross_points=case["points"], points=net, r=net / case["risk_points"])
+
+
+def phase7_backtest(request):
+    root, feed, days, digest = source(request)
+    peer = crt_peers.PEERS[request.symbol]
+    peer_root, peer_feed, peer_days, peer_digest = source(request.model_copy(update={"symbol":peer}))
+    if peer_feed != feed:
+        raise ValueError("Phase 7 requires the same feed for both instruments")
+    primary = sessions(root, days, request.start, request.end, 7)
+    comparison = sessions(peer_root, peer_days, request.start, request.end, 0)
+    previous = None
+    cases = []
+    counts = [0, 0]
+    for day, t, raw in primary:
+        q, hours, gap = build_bars(raw, t, 86400, 3600)
+        if day >= request.start:
+            other_day, other_t, other = next(comparison)
+            if (day, t) != (other_day, other_t):
+                raise ValueError("Mismatched FX sessions")
+            counts[0] += len(raw)
+            counts[1] += len(other)
+            peer_q, other_hours, _ = build_bars(other, t, 86400, 3600)
+            opening, end = crt_sessions.bounds(day, "NY AM")
+            start = opening-3600
+
+            def m5(stream):
+                a, b = stream[:,0].searchsorted([start*1000, end*1000])
+                return build_bars(stream[a:b], start, end-start, 300)[1]
+
+            cases.append(crt_phase7.attempt(day, previous, hours, other_hours, m5(q), m5(peer_q), q, gap))
+        previous = crt_phase7.aggregate(hours) if gap is None else None
+    if not any(c["status"] not in ("data_gap", "missing_previous_day") for c in cases):
+        raise InsufficientCoverage("Insufficient paired history for Phase 7")
+    if request.extra_cost_points:
+        deduct_cost(cases, request.extra_cost_points)
+    return dict(request=request.model_dump(mode="json"), feed=feed, peer=peer,
+                manifest_sha256=digest, peer_manifest_sha256=peer_digest, version=crt_phase7.VERSION,
+                coverage=dict(quotes=counts[0], peer_quotes=counts[1], sessions=len(cases)),
+                policy=dict(timezone="America/New_York", entry_hours=[7,11], reward_r=2,
+                            stop_buffer_points=1, max_gap_ms=MAX_GAP_MS, daily_open_ms=DAILY_OPEN_MS,
+                            exit_lead_seconds=EXIT_LEAD, spread="archived bid/ask",
+                            extra_cost_points=request.extra_cost_points),
+                cases=cases, summary=summarize(cases))
 
 
 def session_backtest(request):
@@ -357,6 +403,11 @@ def run(request: Study):
 @router.post("/sessions")
 def run_sessions(request: SessionStudy):
     return replay(session_backtest, request)
+
+
+@router.post("/phase7")
+def run_phase7(request: CostStudy):
+    return replay(phase7_backtest, request)
 
 
 def replay(study, request):
