@@ -53,6 +53,11 @@ def schedule(venue, day):
     suffix=venue+"/"+day.isoformat()
     row=db.one("""SELECT payload FROM desk_policy WHERE key IN (?,?)
                   ORDER BY key DESC LIMIT 1""",("day/"+suffix,"auto-day/"+suffix))
+    return resolve_schedule(venue,day,row)
+
+
+def resolve_schedule(venue, day, row):
+    """Resolve the winning override from a caller-owned calendar snapshot."""
     if row:
         item=Override.model_validate_json(row["payload"])
         check(item.venue==venue and item.day==day.isoformat(),"Calendar identity mismatch",409)
@@ -75,8 +80,7 @@ def previous_session(venue, day):
     return None
 
 
-def bounds(venue, day):
-    item=schedule(venue,day)
+def _bounds(item, day):
     if item:
         check(not item.closed,"Exchange closure recorded for this date")
         return tuple(datetime.combine(day,time.fromisoformat(h),IST) for h in (item.start,item.end))
@@ -85,9 +89,16 @@ def bounds(venue, day):
     return datetime.combine(day,time(9,15),IST),datetime.combine(day,time(15,30),IST)
 
 
+def bounds(venue, day):
+    return _bounds(schedule(venue,day),day)
+
+
 def segments(venue,day):
-    first,last=bounds(venue,day)
-    item=schedule(venue,day)
+    return schedule_segments(schedule(venue,day),day)
+
+
+def schedule_segments(item,day):
+    first,last=_bounds(item,day)
     times=[first]
     for pair in item.breaks if item else []:
         times.extend(datetime.combine(day,time.fromisoformat(t),IST) for t in pair)

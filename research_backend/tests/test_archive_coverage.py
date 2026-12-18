@@ -1,0 +1,183 @@
+"""Synthetic archive proposals. No live provider, worker or scheduled job."""
+from datetime import UTC, datetime
+import json
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+import pytest
+
+from research_backend.app import db
+from research_backend.app.historical_import import FEED
+from research_backend.app.markets import acquisition, calendar, daily_store, history, providers, sources
+from research_backend.app.markets.contracts import Instrument, Session, canonical
+
+
+DAY = "2025-02-03"
+NEXT = "2025-02-04"
+ASSET = dict(venue="NSE", symbol="TEST", isin="INE000A01001")
+CASH = dict(kind="INDIA", assets=[ASSET], start=DAY, end=DAY)
+FX = dict(kind="FX", start=DAY, end=DAY,
+          fx=dict(symbol="EURUSD", start=DAY, end=DAY, first_hour=8, last_hour=12))
+PREVIEW = "/archive/coverage"
+QUEUE = PREVIEW + "/queue"
+
+
+@pytest.fixture
+def api(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DATABASE", tmp_path / "coverage.db")
+    with db.transaction() as conn:
+        db.initialize_sqlite(conn)
+    monkeypatch.setattr(providers, "env", lambda name: "")
+    monkeypatch.setattr(providers, "now", lambda: int(datetime(2025, 2, 5, tzinfo=UTC).timestamp() * 1000))
+    monkeypatch.setattr(providers, "read", lambda *a, **k: pytest.fail("Unexpected provider request"))
+    app = FastAPI()
+    app.include_router(acquisition.router)
+    with TestClient(app) as client:
+        yield client
+
+
+def preview(api, selection):
+    response = api.post(PREVIEW, json=selection)
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def enqueue(api, selection, report, confirm=True):
+    return api.post(QUEUE, json=dict(selection=selection, preview=report["preview"], confirm=confirm))
+
+
+def pages():
+    return [json.loads(row["payload"]) for row in db.rows("SELECT payload FROM archive_page ORDER BY page")]
+
+
+def minute(day=DAY, count=1, price=100, provider="UPSTOX", isin=ASSET["isin"]):
+    spec = Session(venue="NSE", symbol="TEST", day=day)
+    start, _ = spec.bounds
+    first = int(start.timestamp()) * 1000
+    bars = [[first + i*60000, price, price, price, price, 1] for i in range(count)]
+    return history.publish(spec, provider, "TRADE", "NSE_EQ|" + isin, bars, first + count*60000)
+
+
+def test_early_cutoff_and_gap_only_idempotent_queue(api, monkeypatch):
+    first = minute()
+    assert first["missing"] == 0
+    minute(NEXT, 375)
+    request = dict(CASH, end=NEXT)
+    report = preview(api, request)
+    assert report["counts"] == {"PARTIAL": 1, "COMPLETE": 1}
+    assert report["queueable"] == 1 and not pages()
+    row = report["rows"][0]
+    assert row["first"] == row["last"] == DAY + "T09:15:00.000+05:30"
+    assert row["missing"] == 374 and row["missing_unit"] == "minutes"
+    assert row["publication_delay_ms"] is None
+    assert enqueue(api, request, report, False).status_code == 422
+    assert enqueue(api, request, report, 1).status_code == 422
+    assert enqueue(api, request, report).status_code == 503
+    assert not pages()
+    monkeypatch.setattr(sources, "token", lambda: "fake")
+    job = enqueue(api, request, report).json()["job"]
+    assert enqueue(api, request, report).json()["job"] == job
+    assert pages() == [["india", dict(ASSET, start=DAY, end=DAY, recover=False, registry_id=None)]]
+    assert api.post(f"/archive/queue/{job}/cancel?venue=NSE").json()["counts"][0]["status"] == "CANCELLED"
+    assert api.post(f"/archive/queue/{job}/resume?venue=NSE").json()["counts"][0]["status"] == "QUEUED"
+
+
+def test_changed_evidence_and_identity_refuse_stale_queue(api):
+    before = preview(api, CASH)
+    minute(isin="INE000A01002")
+    assert enqueue(api, CASH, before).status_code == 409
+    assert preview(api, CASH)["rows"][0]["status"] == "IDENTITY_MISMATCH"
+    minute()
+    after = preview(api, CASH)
+    assert after["counts"] == {"DISPUTED": 1}
+    assert enqueue(api, CASH, after).status_code == 409
+    assert not pages()
+
+
+def test_calendar_and_registry_boundaries(api):
+    bse = dict(CASH, assets=[dict(ASSET, venue="BSE")])
+    assert preview(api, bse)["counts"] == {"UNKNOWN_CALENDAR": 1}
+    special = calendar.Override(venue="NSE", day=DAY, closed=False, start="09:00", end="09:06",
+                                breaks=[["09:02", "09:05"]], reference="synthetic session")
+    calendar.save(special)
+    report = preview(api, CASH)
+    assert report["rows"][0]["missing"] == 3
+    calendar.save(special.model_copy(update=dict(closed=True)))
+    assert enqueue(api, CASH, report).status_code == 409
+    assert preview(api, CASH)["counts"] == {"CLOSED": 1}
+    listing = dict(ASSET, source="https://example.org/test", start=DAY, end=NEXT)
+    pin = api.post("/archive/register", json={"listings": [listing]}).json()["id"]
+    req = dict(CASH, end=NEXT, registry_id=pin)
+    assert preview(api, req)["counts"] == {"CLOSED": 1, "IDENTITY_MISMATCH": 1}
+    assert not pages()
+
+
+def test_other_feeds_and_daily_references_do_not_fill_upstox(api):
+    minute(count=375, provider="KITE_NSE")
+    daily_store.save(Instrument(venue="NSE", symbol="TEST"), "HISTORY", "fixture",
+                     dict(provider="test", basis="CLOSE", bars=[dict(date=DAY)]))
+    report = preview(api, CASH)
+    assert report["counts"] == {"MISSING": 1, "REFERENCE": 2}
+    assert report["queueable"] == 1
+    assert report["rows"][1]["provider"] == "KITE_NSE"
+    assert report["rows"][2]["timeframe"] == "D1"
+    assert all(row["isin"] is None and not row["queueable"] for row in report["rows"][1:])
+
+
+def test_missing_days_split_around_complete_session_and_weekend(api, monkeypatch):
+    monkeypatch.setattr(sources, "token", lambda: "fake")
+    request = dict(CASH, start="2025-01-29", end=NEXT)
+    minute("2025-01-30", count=375)
+    report = preview(api, request)
+    assert report["counts"] == {"MISSING": 4, "CLOSED": 2, "COMPLETE": 1}
+    assert enqueue(api, request, report).status_code == 200
+    assert [(p["start"], p["end"]) for _, p in pages()] == [
+        ("2025-01-29", "2025-01-29"), ("2025-01-31", "2025-01-31"), (DAY, NEXT)]
+
+
+def test_register_boundary_splits_even_if_isin_is_reused(api, monkeypatch):
+    monkeypatch.setattr(sources, "token", lambda: "fake")
+    listing = dict(ASSET, source="https://example.org/test", start=DAY, end=NEXT)
+    pin = api.post("/archive/register", json={"listings": [listing, dict(listing, start=NEXT, end=None)]}).json()["id"]
+    request = dict(CASH, end=NEXT, registry_id=pin)
+    result = enqueue(api, request, preview(api, request))
+    assert result.status_code == 200
+    assert [(p["start"], p["end"], p["registry_id"]) for _, p in pages()] == [
+        (DAY, DAY, pin), (NEXT, NEXT, pin)]
+
+
+def test_fx_gap_runs_and_overlaps(api):
+    before = preview(api, FX)
+    assert before["queueable"] == 5
+    start = int(datetime(2025, 2, 3, 9, tzinfo=UTC).timestamp())
+    with db.transaction() as conn:
+        for lo, hi in [(start, start + 3600), (start + 7200, start + 14400)]:
+            manifest = canonical(dict(quality=dict(first_ms=lo * 1000, last_ms=hi * 1000 - 1)))
+            conn.execute("INSERT INTO historical_imports VALUES (?,?,?,?,?,?,?)",
+                         (FEED, "EURUSD", lo, hi, "0"*64, DAY, manifest))
+    assert enqueue(api, FX, before).status_code == 409
+    current = preview(api, FX)
+    assert current["counts"] == {"MISSING": 2, "CLAIMED": 1, "OVERLAP": 2}
+    assert current["rows"][1]["last"] == DAY + "T09:59:59.999+00:00"
+    assert enqueue(api, FX, current).status_code == 200
+    assert [(p["first_hour"], p["last_hour"]) for _, p in pages()] == [(8, 8), (10, 10)]
+
+
+def test_unsupported_fx_venue_and_closed_days(api):
+    unsupported = dict(FX, fx=dict(FX["fx"], symbol="AUDUSD"))
+    assert preview(api, unsupported)["counts"] == {"UNSUPPORTED": 5}
+    sunday = "2025-02-02"
+    weekend = dict(FX, start=sunday, end=sunday, fx=dict(FX["fx"], start=sunday, end=sunday))
+    assert preview(api, weekend)["counts"] == {"CLOSED": 5}
+    assert not pages()
+
+
+@pytest.mark.parametrize("req", [
+    dict(CASH, assets=[ASSET, dict(ASSET, venue="BSE", isin="INE000A01002", symbol="NEXT")]),
+    dict(CASH, assets=[ASSET, ASSET]), dict(CASH, assets=[]), dict(CASH, recover=True),
+    dict(CASH, start="2023-01-01"), dict(CASH, end="2025-02-05"),
+    dict(FX, fx=dict(FX["fx"], start=NEXT)), dict(FX, assets=[ASSET]),
+])
+def test_ineligible_selection(api, req):
+    assert api.post(PREVIEW, json=req).status_code == 422
+    assert not pages()

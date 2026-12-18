@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import Field, model_validator
 
 from .. import db
-from . import cohorts, imports, sources, providers, financials, tape
+from . import archive_coverage, cohorts, imports, sources, providers, financials, tape
 from .contracts import IST, Input, Venue, canonical, check, digest
 
 router=APIRouter()
@@ -131,8 +131,35 @@ def enqueue(req:Request):
         if req.incremental:
             conn.execute("INSERT OR IGNORE INTO archive_follow VALUES(?,?,?,1,NULL)",
                          (job,end.isoformat(),canonical(req.model_dump())))
-        conn.executemany("INSERT OR IGNORE INTO archive_page(job,page,payload,status) VALUES(?,?,?,'QUEUED')",
-                         ((job,i,canonical(page)) for i,page in enumerate(pages)))
+        _insert_pages(conn,job,pages)
+    return progress(job)
+
+
+def _insert_pages(conn, job, pages):
+    conn.executemany("INSERT OR IGNORE INTO archive_page(job,page,payload,status) VALUES(?,?,?,'QUEUED')",
+                     ((job,i,canonical(page)) for i,page in enumerate(pages)))
+
+
+@router.post("/archive/coverage")
+def coverage(req: archive_coverage.Selection):
+    with db.transaction() as conn:
+        conn.execute("BEGIN")
+        report, _ = archive_coverage.build(conn, req)
+    return report
+
+
+@router.post("/archive/coverage/queue")
+def enqueue_gaps(req: archive_coverage.Confirmation):
+    check(req.confirm, "Confirm your permission to download the selected provider history")
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        report, pages = archive_coverage.build(conn, req.selection)
+        check(req.preview == report["preview"], "Coverage changed. Preview gaps again.", 409)
+        check(pages, "No eligible gaps to download", 409)
+        if req.selection.kind == "INDIA":
+            sources.token()
+        job = digest(["coverage-v1", pages])
+        _insert_pages(conn, job, pages)
     return progress(job)
 
 
