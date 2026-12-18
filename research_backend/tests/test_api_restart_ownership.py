@@ -6,6 +6,24 @@ from fastapi.testclient import TestClient
 from tradeforge.supervisor_lock import Busy
 
 
+def test_contender_never_probes_active_sqlite_sidecars(client,monkeypatch):
+    # Live SQLite writers may unlink a journal while a second process inspects it.
+    from research_backend.app import main
+    def unstable(_path):
+        raise RuntimeError("Concurrent journal inspection")
+    with monkeypatch.context() as active:
+        active.setattr(main,"check_store_path",unstable)
+        with pytest.raises(Busy):
+            with TestClient(client.app):
+                pytest.fail("Two API owners")
+    with client.offline(), monkeypatch.context() as offline:
+        offline.setattr(main,"check_store_path",unstable)
+        with pytest.raises(RuntimeError,match="Concurrent journal inspection"):
+            with TestClient(client.app):
+                pytest.fail("Store inspection skipped")
+    assert client.get("/api/health").status_code == 200
+
+
 def test_restart_releases_then_restores_single_owner_after_error(client):
     with pytest.raises(Busy):
         with TestClient(client.app):

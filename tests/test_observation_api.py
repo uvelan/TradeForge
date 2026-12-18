@@ -100,6 +100,7 @@ def test_manual_and_supervised_launchers_share_the_research_lock(tmp_path):
         with patch.object(main, 'manual_workers', offline_workers):
             with client(main.app):
                 with (patch.object(supervisor_lock, 'managed', return_value=True),
+                      patch.object(api, 'check_profile', side_effect=AssertionError),
                       patch.object(api, 'open_database', side_effect=AssertionError)):
                     try:
                         with client():
