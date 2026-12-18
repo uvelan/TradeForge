@@ -1,11 +1,17 @@
 import {describe,expect,it} from 'vitest';
-import {activeKillZones,classifyKillZone,marketSessions,sessionBounds} from './marketSessions';
+import {activeKillZones,classifyKillZone,marketSessions,modelBounds,sessionBounds} from './marketSessions';
 
 const utc=(stamp:string)=>Date.parse(stamp)/1000;
 const hours={asia:marketSessions[0].kill,london:marketSessions[1].kill,'new-york':marketSessions[2].kill};
 const idAt=(stamp:string)=>activeKillZones(utc(stamp),hours)[0]?.session.id;
 
 describe('configured market kill zones',()=>{
+  it('rolls the model Asia end into tomorrow and keeps the original same-day policy',()=>{
+    const day=utc('2026-03-09T14:00:00Z');
+    expect(sessionBounds(day,'America/New_York','20:00-00:00')).toBeUndefined();
+    expect(modelBounds(day,'Asia')).toEqual([utc('2026-03-10T00:00:00Z'),utc('2026-03-10T04:00:00Z')]);
+    expect(modelBounds(day,'SB AM')).toEqual([day,day+3600]);
+  });
   it.each([
     ['2026-07-06T06:59:59Z',undefined],
     ['2026-07-06T07:00:00Z','london'],

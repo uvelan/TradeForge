@@ -1,7 +1,16 @@
 import {describe,expect,it} from 'vitest';
 import {DrawingLayer,type Drawing} from './Drawings';
 import type {IChartApi,ISeriesApi} from 'lightweight-charts';
-import {FIBONACCI_LEVELS,bodyDistance,fibonacciPercentLabel,fibonacciPrice,handlesFor,sameAnchors,transformDrawing} from './drawingGeometry';
+import {FIBONACCI_LEVELS,bodyDistance,fibLevels,fibonacciPercentLabel,fibonacciPrice,handlesFor,sameAnchors,transformDrawing} from './drawingGeometry';
+
+it('uses the saved exact MyTreade levels for prices and hit testing',()=>{
+  expect(fibLevels()).toBe(FIBONACCI_LEVELS);
+  expect(fibLevels('range')).toEqual([0,0.5,1]);
+  expect(fibLevels('extensions')).toEqual([1,0,-1,-2,-2.5,-4]);
+  expect(fibLevels('retrace').map(r=>fibonacciPrice(100,200,r))).toEqual([150,138,129.5,121]);
+  expect(fibLevels('retrace').map(r=>fibonacciPrice(200,100,r))).toEqual([150,162,170.5,179]);
+  expect(bodyDistance('fib',{x:10,y:62},[{x:0,y:100},{x:100,y:0}],'retrace')).toBe(0);
+});
 
 const drawing=(kind:Drawing['kind'],points:[number,string][]):Drawing=>({
   id:'fixture',kind,anchors:points.map(([time,price])=>({time,price})),

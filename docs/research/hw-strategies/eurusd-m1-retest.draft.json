@@ -1,0 +1,59 @@
+{
+  "name": "HW-15 p1 | EURUSD M1 retest component only",
+  "description": "Incomplete research proxy. No 10-11 window, sweep or MSS check. Bearish CHOCH is a proxy and the gap may have either direction. Partial close mitigation, full mitigation invalidation and evidence ages are illustrative choices. Do not treat this as Silver Bullet.",
+  "schema_version": 2,
+  "defaults_policy": "STRATEGY_DEFAULTS_V2",
+  "status": "DRAFT",
+  "availability_modes": ["HISTORICAL_SIMULATION"],
+  "instruments": {
+    "primary": {"symbol": "EURUSD", "source": "DUKASCOPY_SAVED", "price_basis": "BID", "modeled_delay_seconds": 0},
+    "calendar": {"kind": "forex_weekly"}
+  },
+  "timeframes": {"context": "M1", "trigger": "M1"},
+  "indicators": [
+    {"id": "structure", "indicator": "STRUCTURE", "algorithm_version": 2, "role": "PRIMARY", "timeframe": "M1"},
+    {"id": "gap", "indicator": "FVG", "algorithm_version": 1, "role": "PRIMARY", "timeframe": "M1", "settings": {"mitigation": "close"}}
+  ],
+  "context": {
+    "type": "GROUP", "id": "context", "operator": "ALL",
+    "children": [{
+      "type": "RULE", "id": "shiftProxy", "dependency": "structure",
+      "observation": "CHOCH_DIRECTION", "operator": "EQ", "expected": "BEARISH",
+      "selection": "EARLIEST_ELIGIBLE",
+      "evidence": {"state": "HISTORICAL", "purpose": "HISTORICAL_SIMULATION", "max_age_seconds": 3600}
+    }]
+  },
+  "setup": {
+    "type": "GROUP", "id": "setup", "operator": "ALL",
+    "children": [{
+      "type": "RULE", "id": "formed", "dependency": "gap",
+      "observation": "FVG_STATE", "operator": "EQ", "expected": "ACTIVE",
+      "selection": "EARLIEST_ELIGIBLE", "alias": "entryZone",
+      "evidence": {"state": "HISTORICAL", "purpose": "HISTORICAL_SIMULATION", "max_age_seconds": 3600}
+    }]
+  },
+  "trigger": {
+    "type": "GROUP", "id": "trigger", "operator": "ALL",
+    "children": [{
+      "type": "RULE", "id": "retest", "dependency": "gap",
+      "observation": "FVG_STATE", "operator": "EQ", "expected": "PARTIALLY_MITIGATED",
+      "selection": "BOUND_FAMILY", "same_family_as": "entryZone",
+      "evidence": {"state": "HISTORICAL", "purpose": "HISTORICAL_SIMULATION", "max_age_seconds": 3600}
+    }]
+  },
+  "invalidation": {
+    "type": "GROUP", "id": "invalidation", "operator": "ALL",
+    "children": [{
+      "type": "RULE", "id": "full", "dependency": "gap",
+      "observation": "FVG_STATE", "operator": "EQ", "expected": "FULLY_MITIGATED",
+      "selection": "BOUND_FAMILY", "same_family_as": "entryZone",
+      "evidence": {"state": "HISTORICAL", "purpose": "HISTORICAL_SIMULATION", "max_age_seconds": 3600}
+    }]
+  },
+  "temporal": [
+    {"first": "shiftProxy", "then": "formed", "relation": "AFTER"},
+    {"first": "formed", "then": "retest", "relation": "AFTER"}
+  ],
+  "attempt": {"context_mode": "LATCHED", "candidate_limit": 32, "expiry_origin": "CONTEXT_ACTIVATION"},
+  "trade_intent": {"role": "PRIMARY", "direction": "SHORT", "earliest": "AFTER_CAUSAL_AVAILABILITY"}
+}
