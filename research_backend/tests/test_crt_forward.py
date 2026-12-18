@@ -117,6 +117,50 @@ def test_stop_during_capture_and_policy_change_block_publication(monkeypatch):
     assert not fw.advance("mt5") and fw.snapshot()["feeds"]["mt5"]["cases"] == []
 
 
+def test_competing_capture_cannot_replace_receipt_and_restart_continues_chain(monkeypatch):
+    fw.start(fw.Start())
+    monkeypatch.setattr(fw, "now", lambda: fw.due(DAY + fw.engine.DAY))
+    calls = []
+
+    def capture(broker, day):
+        calls.append(day)
+        data = streams()
+        if len(calls) == 1:
+            # Another process finishes the same day while the first is still reading.
+            assert fw.advance(broker)
+            data["peer"] = data["peer"][:0]
+        for q in data.values():
+            q[:, 0] += (day-DAY).days*86_400_000
+        return data
+
+    monkeypatch.setattr(quotes, "capture", capture)
+    assert not fw.advance("mt5")
+    first, = fw.snapshot()["feeds"]["mt5"]["cases"]
+    assert first["status"] == "target"
+    assert fw.advance("mt5")
+    assert not fw.advance("mt5")
+    snapshot = fw.snapshot()
+    assert calls == [DAY, DAY, DAY+fw.engine.DAY]
+    assert snapshot["feeds"]["mt5"]["summary"]["closed"] == 2
+    assert snapshot["feeds"]["exness"]["cases"] == []
+    folder = fw.registrations()[0].parent / "mt5"
+    assert fw.read(folder/f"{DAY+fw.engine.DAY}.json")["previous"] == first["receipt_sha256"]
+
+
+def test_changed_source_during_fetch_never_publishes(monkeypatch):
+    fw.start(fw.Start())
+    monkeypatch.setattr(fw, "now", lambda: fw.due(DAY))
+
+    def capture(*args):
+        monkeypatch.setattr(fw, "code_digest", lambda: "updated")
+        return streams()
+
+    monkeypatch.setattr(quotes, "capture", capture)
+    assert not fw.advance("exness")
+    assert fw.snapshot()["policy_changed"]
+    assert fw.snapshot()["feeds"]["exness"]["cases"] == []
+
+
 def test_tamper_blocks_summary(client,monkeypatch):
     fw.start(fw.Start())
     monkeypatch.setattr(fw, "now", lambda: fw.due(DAY))

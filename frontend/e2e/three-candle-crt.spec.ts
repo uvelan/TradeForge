@@ -19,6 +19,15 @@ test('EURUSD forward registration persists, exports both paper feeds and stops',
   await expect(table).toContainText('MetaQuotes Demo');
   await expect(table).toContainText('Exness Standard');
   await expect(panel.getByText('No scored sessions yet')).toHaveCount(2);
+  await page.route('**/three-candle-crt/forward',route=>route.fulfill({
+    status:409,json:{detail:'Cannot verify the EURUSD forward receipts.'}
+  }),{times:1});
+  await panel.getByRole('button',{name:'Refresh latest'}).click();
+  await expect(panel.getByRole('status')).toContainText('Status unavailable');
+  await expect(panel.getByRole('button',{name:'Download forward evidence'})).toBeDisabled();
+  await expect(panel.getByRole('button',{name:'Stop paper test'})).toBeEnabled();
+  await panel.getByRole('button',{name:'Refresh latest'}).click();
+  await expect(panel.getByRole('status')).toContainText('Monitoring');
   const download=page.waitForEvent('download');
   await panel.getByRole('button',{name:'Download forward evidence'}).click();
   expect((await download).suggestedFilename()).toContain('EURUSD-forward-');

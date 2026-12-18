@@ -63,7 +63,9 @@ export function CrtForward(){
   },[data,busy]);
   const current=data?.run===data?.runs[0];
   const active=!!data?.run&&!data.stopped;
-  const running=active&&!data?.policy_changed&&!mt5Disabled;
+  const running=active&&!data?.policy_changed&&!mt5Disabled&&!error;
+  const state=error?'Status unavailable · Last saved view':
+    data?.stopped?'Stopped '+utc(data.stopped):active?running?'Monitoring':'Paused':'Ready to register';
   return <div className="crt-research">
     <h3>EURUSD · New York forward test</h3>
     <p>Paper only. No broker orders. Each feed uses its own GBPUSD quotes for session SMT.
@@ -71,15 +73,15 @@ export function CrtForward(){
     <p className="muted">Recorded bid/ask spread + 0.5 pip per closed trade. The backend checks completed days after 17:10 New York and catches up on restart. Exness archives can arrive later.</p>
     {mt5Disabled&&<Notice>The offline launcher pauses capture. Use the connected app for both feeds.</Notice>}
     {error&&<Notice tone="red">{error}</Notice>}
-    {data?.policy_changed&&<Notice>Strategy code changed. Scoring is paused. Keep the existing evidence and start a separate test after stopping this one.</Notice>}
-    {data&&<p role="status">{data.stopped?'Stopped '+utc(data.stopped):active?running?'Monitoring':'Paused':'Ready to register'} ·
+    {active&&data?.policy_changed&&<Notice>Strategy code changed. Scoring is paused. Keep the existing evidence and start a separate test after stopping this one.</Notice>}
+    {data&&<p role="status">{state} ·
       {' '}First FX day {data.first_day}{data.registered&&' · Registered '+utc(data.registered)}</p>}
     <div className="strategy-actions">
-      {data&&current&&!active&&<button type="button" className="btn btn-primary" disabled={busy||mt5Disabled}
+      {data&&current&&!active&&<button type="button" className="btn btn-primary" disabled={busy||mt5Disabled||!!error}
         onClick={()=>void update('start')}>{data.run?'Start new paper test':'Start paper test'}</button>}
       {active&&<button type="button" className="small-tool" disabled={busy} onClick={()=>void update('stop',data.run)}>Stop paper test</button>}
       <button type="button" className="small-tool" disabled={busy} onClick={()=>void update('read')}>Refresh latest</button>
-      {data?.run&&<button type="button" className="small-tool" disabled={busy} onClick={()=>save(data)}>Download forward evidence</button>}
+      {data?.run&&<button type="button" className="small-tool" disabled={busy||!!error} onClick={()=>save(data)}>Download forward evidence</button>}
       {data&&data.runs.length>1&&<label>Registered tests<SelectControl value={data.run} disabled={busy}
         onChange={e=>void update('read',e.target.value)}>
         {data.runs.map((r,i)=><option key={r} value={r}>{r.slice(0,8)} · {r.slice(9,15)} UTC{i===0?' · Latest':''}</option>)}
