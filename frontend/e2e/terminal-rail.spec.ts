@@ -177,7 +177,19 @@ for (const width of [390, 1440]) {
       await evidence.getByRole('button',{name:'Open in separate window'}).click();
       const window=await popup;
       await window.getByLabel('SMT comparison').selectOption('GBPUSD');
-      await window.getByRole('button',{name:'Close Evidence settings'}).click();
+      const close=window.getByRole('button',{name:'Close Evidence settings'});
+      // React closes this window during the click. Chromium can discard the
+      // action reply, so independently witness the trusted event in the opener.
+      await close.evaluate(button=>button.addEventListener('click',event=>{
+        if(event.isTrusted)button.ownerDocument.defaultView!.opener.document.documentElement.dataset.evidenceClose='clicked';
+      },{capture:true,once:true}));
+      await Promise.all([
+        window.waitForEvent('close',{timeout:5000}),
+        close.click().catch(error=>{
+          if(!String(error).includes('Target page, context or browser has been closed'))throw error;
+        }),
+      ]);
+      await expect(page.locator('html')).toHaveAttribute('data-evidence-close','clicked');
       await expect(page.locator('#terminal-evidence summary').first()).toContainText('GBPUSD');
     }else await evidence.getByRole('button',{name:'Close Evidence settings'}).click();
     if(width<801)await page.getByRole('button',{name:'Close Inspector'}).click();
