@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Path, Query, Request, Response
 from fastapi.responses import PlainTextResponse, StreamingResponse
 
 from . import auto_breakout, minute_routing, quote_routing, daily_workspace, kite, diagnostics, acquisition, capture, history, providers, studies, tickets, desk, safety, sources, imports, validation, learning, financials, automation
-from . import eligibility, instrument_registry
+from . import company_history, eligibility, instrument_registry
 from .contracts import Selection, Session, Venue, check, valid_symbol
 
 Key = Annotated[str, Path(pattern="^[a-f0-9]{32}$")]
@@ -49,6 +49,7 @@ router.include_router(automation.router)
 router.include_router(acquisition.router)
 router.include_router(eligibility.router)
 router.include_router(instrument_registry.router)
+router.include_router(company_history.router)
 router.include_router(diagnostics.router)
 
 
