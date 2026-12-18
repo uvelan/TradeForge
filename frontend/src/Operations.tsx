@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from './api';
 import { Notice } from './components';
 import { useData } from './useResearchData';
+import { ScheduleOwnership } from './ScheduleOwnership';
 import './operations.css';
 
 const root = '/operations';
@@ -275,6 +276,7 @@ export function Operations() {
       {settings?.data && (
         <Controls key={revision} settings={settings.data} health={h} onReload={() => reload((n) => n + 1)} />
       )}
+      <ScheduleOwnership key={'jobs-'+revision} />
     </section>
   );
 }

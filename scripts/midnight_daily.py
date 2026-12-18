@@ -135,6 +135,17 @@ def collect(source, study, through, state, now, enabled):
 
 
 def cycle(*, capture=False, cache_dir=None, workers=1):
+    from research_backend.app import db, job_ownership
+    if not Path(db.DATABASE).is_file():
+        return {"state": "stopped", "reason": "Research database unavailable, ownership unknown"}
+    with job_ownership.handoff("MIDNIGHT"):
+        with db.transaction() as conn:
+            if not job_ownership.legacy(conn, "MIDNIGHT", "FX"):
+                return {"state": "stopped", "reason": "Local review owns Midnight"}
+        return _legacy_cycle(capture=capture, cache_dir=cache_dir, workers=workers)
+
+
+def _legacy_cycle(*, capture, cache_dir, workers):
     root, roots = study_root(), inputs()
     REPORTS.mkdir(parents=True, exist_ok=True)
     status = REPORTS / "daily.json"

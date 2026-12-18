@@ -105,7 +105,7 @@ def checked_file(row):
         raise
 
 
-def _archive(key):
+def _archive(key, lease=None):
     info = rec.detail(key)
     if "ticks" not in info or info["state"] == "RUNNING":
         raise HTTPException(409, "Select a finished tick recording")
@@ -135,11 +135,18 @@ def _archive(key):
             digest = file_digest(source, "sha256").hexdigest()
         # Publication never replaces an existing artifact. A retry after a
         # crash can finish registering the already published identical file.
-        try:
-            os.link(temp, target)
-        except FileExistsError:
-            checked_file({"recording_id": key, "sha256": digest}).close()
         with db.transaction() as conn:
+            if lease:
+                from .job_ownership import permits
+                conn.execute("BEGIN IMMEDIATE")
+                if not permits(conn, "RETENTION", "FX", lease):
+                    raise HTTPException(409, "Retention claim expired before publication")
+            try:
+                os.link(temp, target)
+            except FileExistsError:
+                checked_file({"recording_id": key, "sha256": digest}).close()
+            if lease and not permits(conn, "RETENTION", "FX", lease):
+                raise HTTPException(409, "Retention claim expired before registration")
             conn.execute(
                 """INSERT INTO recording_archives VALUES(?,?,?,?)
                 ON CONFLICT(recording_id) DO NOTHING""",
@@ -152,10 +159,14 @@ def _archive(key):
 
 @router.post("/sessions/{key}/archive")
 def archive(key: str):
+    return _guarded_archive(key)
+
+
+def _guarded_archive(key, lease=None):
     if not _archive_guard.acquire(blocking=False):
         raise HTTPException(409, "Another archive is being written")
     try:
-        return _archive(key)
+        return _archive(key, lease)
     except OSError as exc:
         raise HTTPException(503, "Cannot write archive. Check storage and filesystem support.") from exc
     finally:
@@ -242,6 +253,7 @@ def _due(row, now):
 
 
 def claim_due():
+    from .job_ownership import legacy
     row = db.one("SELECT * FROM recording_schedule WHERE id=1")
     due = _due(row, rec.now_ms())
     if due is None or db.one("SELECT 1 FROM recording_occurrences WHERE due_ms=?", (due,)):
@@ -251,7 +263,7 @@ def claim_due():
         current = conn.execute("SELECT * FROM recording_schedule WHERE id=1").fetchone()
         now = rec.now_ms()
         if (
-            _due(current, now) != due
+            _due(current, now) != due or not legacy(conn, "RECORD", "FX")
             or conn.execute("SELECT 1 FROM recording_occurrences WHERE due_ms=?", (due,)).fetchone()
         ):
             return None
@@ -269,18 +281,29 @@ def claim_due():
         return (key, config) if key else None
 
 
-def archive_due():
-    days = _settings(db.one("SELECT * FROM recording_schedule WHERE id=1")).archive_after_days
-    if days:
-        candidate = db.one(
-            """SELECT r.id FROM quote_recordings r JOIN tick_runs t ON t.recording_id=r.id
-            WHERE r.ended_ms<=? AND r.state!='RUNNING' AND NOT EXISTS
-            (SELECT 1 FROM recording_archives a WHERE a.recording_id=r.id)
-            ORDER BY r.ended_ms LIMIT 1""",
-            (rec.now_ms() - days * DAY,),
-        )
-        if candidate:
-            archive(candidate["id"])
+def retention_candidate(conn, days, stamp):
+    return conn.execute(
+        """SELECT r.id,r.ended_ms FROM quote_recordings r JOIN tick_runs t ON t.recording_id=r.id
+        WHERE r.ended_ms<=? AND r.state!='RUNNING' AND NOT EXISTS
+        (SELECT 1 FROM recording_archives a WHERE a.recording_id=r.id)
+        ORDER BY r.ended_ms,r.id LIMIT 1""",
+        (stamp - days * DAY,),
+    ).fetchone()
+
+
+def archive_due(lease=None):
+    from .job_ownership import handoff, permits
+    with handoff("RETENTION"):
+        with db.transaction() as conn:
+            conn.execute("BEGIN")
+            days = _settings(conn.execute("SELECT * FROM recording_schedule WHERE id=1").fetchone()).archive_after_days
+            if not days or not permits(conn, "RETENTION", "FX", lease):
+                return False
+            candidate = retention_candidate(conn, days, rec.now_ms())
+        if candidate and (not lease or candidate[0] == lease["session"]):
+            _guarded_archive(candidate[0], lease)
+            return True
+        return False
 
 
 async def supervise(manager, stop):

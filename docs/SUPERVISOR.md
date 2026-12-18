@@ -1,6 +1,8 @@
 # Opt-in Windows supervisor
 
-P1-01 runs one local observation API without a browser. It has no fixed session length. It checks the catalog and research stores and can serve local history. It starts no recorder, scheduled job, order path, broker connection, strategy or learning worker. Health is evidence of API and store availability only. Venue clocks and job migration belong to P1-02, and incident reporting to P1-03.
+The supervisor runs one local observation API without a browser. It has no fixed session length. It checks both stores and serves selected local reads. Scheduled work defaults to disabled. Only explicitly [transferred local jobs](SCHEDULE_OWNERSHIP.md) can run after the watchdog confirms readiness. It starts no recorder, broker connection, paper order path or strategy worker. A healthy API does not establish live feed readiness.
+
+See the [independent health dashboard and incident inbox](SERVICE_HEALTH.md) for startup failures, sign-in issues, disk warnings and recovery history.
 
 ## Try a disposable profile
 
@@ -31,12 +33,12 @@ Expect RUNNING intent and READY service with matching generation in health befor
 
 - Without overrides, the profile is storage under the project root. The supervisor requires research under that directory. A first start can create both stores and run normal schema initialization. Use a separate profile for trials. Follow the existing PostgreSQL backup runbook before an upgrade.
 - Run under the Windows account that owns the DPAPI binding. A bound PostgreSQL profile needs its WSL database. Supervision rejects mixed PostgreSQL and SQLite bindings. The API launchers reject linked or aliased database files and SQLite sidecars. Normal startup can create or update storage through schema initialization.
-- MT5 requires an interactive session and remains disabled here. The managed API permits only local GET requests to /api/health, /api/datasets, /research/api/health, /research/api/datasets and /research/api/journal. No scheduled work runs. Manual launchers retain their own behavior and share the API ownership locks.
+- MT5 requires an interactive session and remains disabled here. The managed API permits only local GET requests to /api/health, /api/datasets, /research/api/health, /research/api/datasets, /research/api/journal and /research/api/operations/jobs. Manual launchers share the API locks and skip transferred jobs.
 - The foreground watchdog owns a separate lock. Child processes bind only to IPv4 loopback. A successful health check must identify the new generation and verify both stores. The private pipe carries short-lived readiness acknowledgements and signals shutdown on EOF. No command kills by PID.
 - Service state moves through STARTING, RECONCILING and WARMING before READY. A failed startup, lost child or repeated failed probes produces DEGRADED with a retry time. Startup has a 120-second grace period. Retries back off from 2 to 60 seconds while intent is RUNNING. A child that cannot stop within 15 seconds halts supervision. Inspect the API owner before retrying.
 - If the foreground watchdog closes unexpectedly, the child requests shutdown. Use watch to recover a RUNNING profile. Nothing relaunches the watchdog automatically. Use pause or stop for a durable operator request. Closing a browser has no effect.
 - The profile's .runtime directory contains intent.json, status.json with the last 20 transitions of this run, a listener identifier and OS lock files. Never delete a lock to force ownership. Corrupt or copied intent blocks startup. Verify the profile and restore the correct intent only after checking all owners. Status reports stale or missing supervision. An active manual owner may also prevent a stopped profile from reporting STOPPED.
-- To roll back, stop supervision, verify STOPPED, close the disposable shells to discard their environment overrides and return to the previous launcher. Do not start a manual job while checking recovery. A manual launch is independent of supervisor pause.
+- To roll back, stop supervision, verify STOPPED and explicitly return transferred jobs through Operations using the current manual launcher before restoring older code. Close disposable shells to discard environment overrides. A manual launch is independent of supervisor pause.
 
 Run the isolated ownership, recovery and managed API tests with the project Python interpreter.
 

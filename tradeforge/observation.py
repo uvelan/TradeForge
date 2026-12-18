@@ -38,7 +38,7 @@ class ObservationOnly:
     def __init__(self, app, *, research=False):
         self.app = app
         common = {"/api/health", "/api/datasets"}
-        research_paths = common | {"/api/journal"}
+        research_paths = common | {"/api/journal", "/api/operations/jobs"}
         self.paths = research_paths if research else common | {"/research" + p for p in research_paths}
 
     async def __call__(self, scope, receive, send):
