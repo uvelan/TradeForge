@@ -19,11 +19,16 @@ from scripts.midnight_learning import canonical, require
 REACH_KEY = ("brokers-mt5", "AUDUSD")
 
 
-def read_quotes(directory, part):
+def verified_bytes(directory, part):
     path = directory / part["file"]
     require(path.name == part["file"] and not path.is_symlink(), "Invalid tick partition path")
     raw = path.read_bytes()
     require(sha256(raw).hexdigest() == part["sha256"], "Changed tick archive")
+    return raw
+
+
+def read_quotes(directory, part):
+    raw = verified_bytes(directory, part)
     table = pq.ParquetFile(pa.BufferReader(raw)).read(columns=["ms", "bid", "ask"])
     q = np.column_stack([col.to_numpy() for col in table.columns])
     require(len(q) == part["rows"] and len(q) and np.issubdtype(q.dtype, np.signedinteger)

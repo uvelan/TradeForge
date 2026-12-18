@@ -1,6 +1,9 @@
 """Audit completed Midnight captures and rebuild the isolated rejected-signal learner."""
 import argparse
 from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+from time import perf_counter
 from dataclasses import asdict, fields
 from datetime import date, datetime, timedelta
 from hashlib import sha256
@@ -20,11 +23,16 @@ from research_backend.app.midnight_rejection_learning import (
 )
 from research_backend.app.strategy_midnight import rules_for
 from scripts.midnight_learning import FEEDS, canonical, require
-from scripts.midnight_liquidity import REACH_KEY, TickAudit
+from scripts.midnight_liquidity import REACH_KEY, TickAudit, verified_bytes
+from scripts.midnight_research_cache import AuditCache, atomic_write, revision
 from scripts.midnight_monitor import SourceIndex, checked, digest, inputs, source_day, study_root
 
 
-def history(root, broker, run, end, rules, baseline, ticks):
+def history(root, broker, pin, rules, cache_dir, version):
+    run, end = pin["run"], pin["end"]
+    baseline = defaultdict(list)
+    ticks = TickAudit(rules["variants"]["adaptive"])
+    cache = AuditCache(cache_dir, version)
     folder = root / broker
     receipt = json.loads((folder / "receipt.json").read_bytes())
     ledger = (folder / "historical.jsonl").read_bytes()
@@ -42,6 +50,17 @@ def history(root, broker, run, end, rules, baseline, ticks):
             f.name: row[f.name] for f in fields(Observation)
         }))
     ticks.open_feed(broker, run)
+    key = cache.key("history", broker, receipt, rules)
+    snapshot = cache.get(key)
+    if snapshot is not None:
+        # A cache hit saves decoding and modelling, never source integrity checks.
+        for symbol, day in sorted({(symbol, day) for day, symbol, _ in labels}):
+            verified_bytes(ticks.root, ticks.parts[symbol, day])
+        for symbol, values in snapshot["flow"].items():
+            ticks.flow[broker, symbol] = {int(t): v for t, v in values.items()}
+        return snapshot["rows"], baseline, ticks.flow, snapshot["report"], True
+
+    rows = []
     for session in map(json.loads, ledger.splitlines()):
         cases = []
         for case in session["execution"]:
@@ -53,12 +72,27 @@ def history(root, broker, run, end, rules, baseline, ticks):
                         and eligible(case["gates"], case["plan"], case["side"], rules["variants"]["adaptive"]))
             cases.append((case, obs, selected))
             if selected:
-                yield dict(obs, broker=broker)
+                rows.append(dict(obs, broker=broker))
         ticks.inspect(session, cases)
     require(not labels, "Unmatched observations")
+    forecasts(rows, baseline, ticks)
+    report = ticks.report()
+    cache.put(key, dict(rows=rows, flow={s: v for (_, s), v in ticks.flow.items()}, report=report))
+    return rows, baseline, ticks.flow, report, False
 
 
-def forecasts(rows, baseline, ticks, *, forward=False):
+def histories(root, doc, rules, cache, workers):
+    jobs = [(root, b, doc["feeds"][b], rules, cache.path.parent if cache.path else None,
+             cache.version) for b in FEEDS]
+    if workers == 1:
+        return [history(*job) for job in jobs]
+    # CPU work is independent by broker. A stable join preserves the serial order.
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        jobs = [pool.submit(history, *job) for job in jobs]
+        return [job.result() for job in jobs]
+
+
+def forecasts(rows, baseline, ticks, *, forward=None):
     """Reconstruct the frozen continuation estimator as of each decision day."""
     groups = defaultdict(list)
     for row in rows:
@@ -72,9 +106,10 @@ def forecasts(rows, baseline, ticks, *, forward=False):
         }
     for key, targets in groups.items():
         population = baseline[key]
-        if forward:
+        if forward is not None:
+            earlier = [r for r in forward if (r["broker"], r["symbol"]) == key]
             population = population + [Observation(**{f.name: r[f.name] for f in fields(Observation)})
-                                       for r in targets]
+                                       for r in earlier + targets]
         old = touch_forecasts(population, targets)
         prior = touch_forecasts(population, targets, flow=ticks.flow[key]) if key[1] == "AUDUSD" else old
         current = (touch_forecasts(population, targets, flow=ticks.flow[key], use_reach=True)
@@ -177,22 +212,7 @@ def compare_reach(rows):
     return prior, before, current, metrics
 
 
-def audit(through):
-    roots = inputs()
-    doc = checked(study_root(), roots)
-    rules = rules_for("adaptive")
-    first = date.fromisoformat(doc["first_session"])
-    require(first <= through and stamp(through, 5) + 60 <= datetime.now(NY).timestamp(),
-            "Outside completed forward window")
-    index = SourceIndex()
-    rows, sessions, missing = [], [], []
-    baseline = defaultdict(list)
-    ticks = TickAudit(rules["variants"]["adaptive"])
-    for broker in FEEDS:
-        pin = doc["feeds"][broker]
-        rows.extend(history(roots[1], broker, pin["run"], pin["end"], rules, baseline, ticks))
-    historical_count = len(rows)
-    forecasts(rows, baseline, ticks)
+def historical_report(rows, ticks):
     _, previous = learn([dict(r, liquidity=r["before_liquidity"]) for r in rows])
     prior_scores, before_reach, current_scores, metrics = compare_reach(rows)
     comparisons = []
@@ -204,8 +224,65 @@ def audit(through):
                                 gaps=flow["gaps"], reach=flow["reach"], touch=row["touch"],
                                 unrestricted=current["touch"]["unrestricted"], capped=current["touch"]["capped"],
                                 before=prior["touch"]["probability"], after=current["touch"]["probability"]))
-    tick_report = ticks.report()
+    return dict(before_liquidity=previous, before_reach=before_reach, metrics=metrics, mt5_audusd=comparisons)
+
+
+def forward_day(broker, day, receipt, manifest, archive, cal, rules, ticks, population, past, earlier):
+    """Only new sessions are scanned. Restore previous observations for causal estimates."""
+    fresh, sessions = [], []
+    for item in receipt["sessions"]:
+        symbol = item["symbol"]
+        evidence = {f"{symbol}/{day}": dict(status="ticks_only", extra=[])}
+        market = Market(manifest.parent, archive, symbol, rollover=True, verified_minutes=evidence)
+        require(len(market.parts) == sum(p["symbol"] == symbol for p in archive["partitions"]),
+                "Duplicate partition")
+        sessions.append(audit_session(broker, day, item, market, rules, cal, fresh, ticks))
+    if fresh:
+        forecasts(fresh, population, ticks, forward=earlier)
+        _, _, results, _ = compare_reach(past + fresh)
+        for session in sessions:
+            for case in session["cases"]:
+                if "observation" in case:
+                    i = case.pop("observation")
+                    case.update(forecast=results[len(past)+i], touch=fresh[i]["touch"],
+                                continuation=fresh[i]["continuation"])
+    return dict(sessions=sessions, rows=fresh,
+                flow=[ticks.flow[broker, r["symbol"]][r["decision"]] for r in fresh])
+
+
+def audit(through, *, workers=1, cache_dir=None, stats=None):
+    require(1 <= workers <= len(FEEDS), "Invalid worker count")
+    roots = inputs()
+    doc = checked(study_root(), roots)
+    rules = rules_for("adaptive")
+    registration = digest(study_root() / "registration.json")
+    cache = AuditCache(cache_dir, revision(registration))
+    first = date.fromisoformat(doc["first_session"])
+    require(first <= through and stamp(through, 5) + 60 <= datetime.now(NY).timestamp(),
+            "Outside completed forward window")
+    index = SourceIndex()
+    rows, sessions, missing = [], [], []
+    baseline = defaultdict(list)
+    ticks = TickAudit(rules["variants"]["adaptive"])
+    tick_report = []
+    for data, population, flow, summary, hit in histories(roots[1], doc, rules, cache, workers):
+        rows.extend(data)
+        baseline.update(population)
+        ticks.flow.update(flow)
+        tick_report.extend(summary)
+        cache.hits += int(hit)
+        cache.misses += int(not hit)
+    historical_count = len(rows)
+    tick_report.sort(key=lambda item: (item["broker"], item["symbol"]))
+    history_key = cache.key("scores", rows)
+    scores = cache.get(history_key)
+    if scores is None:
+        scores = historical_report(rows, ticks)
+        cache.put(history_key, scores)
     for broker in FEEDS:
+        chain = cache.key("forward", history_key, broker)
+        past = [r for r in rows[:historical_count] if r["broker"] == broker]
+        earlier = []
         for offset in range((through - first).days + 1):
             day = first + timedelta(days=offset)
             if day.weekday() >= 5:
@@ -220,34 +297,44 @@ def audit(through):
             manifest, archive = index.manifest(roots[0] / "captures" / broker, receipt["quotes"])
             cal = pinned_calendar(HISTORY / broker, receipt["calendar"])
             require(archive["basis"] == "bid/ask integer 1e-5", "Price basis mismatch")
-            for item in receipt["sessions"]:
-                symbol = item["symbol"]
-                evidence = {f"{symbol}/{day}": dict(status="ticks_only", extra=[])}
-                market = Market(manifest.parent, archive, symbol, rollover=True, verified_minutes=evidence)
-                require(len(market.parts) == sum(p["symbol"] == symbol for p in archive["partitions"]),
-                        "Duplicate partition")
-                session = audit_session(broker, day, item, market, rules, cal, rows, ticks)
-                sessions.append(dict(session, receipts=verified[0]))
-    forecasts(rows[historical_count:], baseline, ticks, forward=True)
-    _, _, results, _ = compare_reach(rows)
-    for session in sessions:
-        for case in session["cases"]:
-            if "observation" in case:
-                i = case.pop("observation")
-                case.update(forecast=results[i], touch=rows[i]["touch"], continuation=rows[i]["continuation"])
-    return dict(through=str(through), sessions=sessions, unavailable=missing, metrics=metrics,
-                before_liquidity=previous, before_reach=before_reach, tick_audit=tick_report,
-                mt5_audusd=comparisons,
+            # Warmup quotes feed prior-day and volume checks. Recheck on hits too.
+            for part in archive["partitions"]:
+                if "error" not in part and part["day"] != str(day):
+                    verified_bytes(manifest.parent, part)
+            chain = cache.key(chain, str(day), verified[0])
+            snapshot = cache.get(chain)
+            if snapshot is None:
+                snapshot = forward_day(broker, day, receipt, manifest, archive, cal, rules, ticks,
+                                       baseline, past, earlier)
+                cache.put(chain, snapshot)
+            for row, flow in zip(snapshot["rows"], snapshot["flow"], strict=True):
+                ticks.flow[broker, row["symbol"]][row["decision"]] = flow
+                earlier.append(row)
+                past.append(row)
+                rows.append(row)
+            sessions.extend(dict(s, receipts=verified[0]) for s in snapshot["sessions"])
+    require(digest(study_root() / "registration.json") == registration and
+            checked(study_root(), roots) == doc and revision(registration) == cache.version,
+            "Study or audit changed while replaying")
+    if stats is not None:
+        stats.update(workers=workers, hits=cache.hits, misses=cache.misses)
+    return dict(through=str(through), sessions=sessions, unavailable=missing, tick_audit=tick_report,
+                **scores,
                 observations=len(rows), historical=historical_count,
-                registration=digest(study_root() / "registration.json"))
+                registration=registration)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--through", type=date.fromisoformat, required=True)
-    report = audit(parser.parse_args().through)
+    parser.add_argument("--cache-dir", type=Path, help="Disposable local research database, preferably on SSD")
+    parser.add_argument("--workers", type=int, choices=range(1, len(FEEDS)+1), default=1)
+    args = parser.parse_args()
+    stats = {}
+    started = perf_counter()
+    report = audit(args.through, workers=args.workers, cache_dir=args.cache_dir, stats=stats)
     folder = STORAGE_ROOT / "runtime/midnight-rejection-audit"
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / (report["through"] + ".reach.json")
-    path.write_text(canonical(report), encoding="utf-8")
-    print(path, report["observations"], "observations")
+    atomic_write(path, report)
+    print(path, report["observations"], "observations", digest(path), stats, round(perf_counter()-started, 3), "s")
