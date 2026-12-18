@@ -3,8 +3,10 @@ import argparse
 from datetime import UTC, date, datetime, timedelta
 import json
 from pathlib import Path
+from subprocess import TimeoutExpired
 from tempfile import TemporaryDirectory
 import time
+from urllib.error import HTTPError, URLError
 
 from research_backend.app.config import STORAGE_ROOT
 from research_backend.app.midnight_history import HISTORY, comparison_feed
@@ -24,9 +26,16 @@ PUBLIC_REASONS = {
     "Dukascopy mirror has not published this month",
     "Exness has not published this session",
     "Session not published yet",
-    "Missing capture or warmup",
     "Missing current session",
 }
+
+
+def provider_delay(exc):
+    """A retryable publication delay must not conceal storage or integrity errors."""
+    if isinstance(exc, HTTPError):
+        return exc.code in (404, 408, 429) or 500 <= exc.code < 600
+    return (isinstance(exc, (ConnectionError, TimeoutError, TimeoutExpired, URLError))
+            or (isinstance(exc, ValueError) and str(exc) in PUBLIC_REASONS))
 
 
 def last_due(now):
@@ -76,7 +85,12 @@ def capture_one(source, study, broker, day):
             "Capture not due or already recorded")
     if target.exists():
         require(not target.is_symlink() and not (target / "ticks").is_symlink(), "Invalid staged archive")
-        check_capture(target / "ticks", broker, day)
+        # Only a validated download can be promoted to this path. A failure
+        # here means local damage, even if the symptom resembles a late feed.
+        try:
+            check_capture(target / "ticks", broker, day)
+        except ValueError as exc:
+            raise ValueError("Invalid retained capture") from exc
     else:
         target.parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(prefix="pending-", dir=source) as staging:
@@ -98,16 +112,20 @@ def collect(source, study, through, state, now, enabled):
         try:
             day, _ = next_day(source / "prospective" / broker, study)
             info.update(day=str(day), due=stamp(day, 5) + 300)
+            if (previous.get("state") == "pending" and previous.get("day") == str(day)
+                    and (not enabled or now < previous.get("retry_at", 0))):
+                result[broker] = previous
+                continue
             if not enabled or day > through:
                 info["state"] = "waiting" if enabled else "offline"
-                continue
-            if previous.get("day") == str(day) and now < previous.get("retry_at", 0):
-                result[broker] = previous
                 continue
             capture_one(source, study, broker, day)
             info["state"] = "captured"
         except Exception as exc:
             # Do not persist broker exception strings, URLs or account details.
+            if "day" not in info or not provider_delay(exc):
+                info.update(state="verification_failed", error=type(exc).__name__)
+                continue
             attempts = previous.get("attempts", 0) if previous.get("day") == info.get("day") else 0
             delay = min(21600, 900 * 2**min(attempts, 5))
             info.update(state="pending", error=type(exc).__name__, attempts=attempts+1, retry_at=now+delay)
@@ -122,37 +140,51 @@ def cycle(*, capture=False, cache_dir=None, workers=1):
     status = REPORTS / "daily.json"
     # Independent of the paper publication lock so the emergency stop stays responsive.
     with publication_lock(REPORTS):
-        doc = checked(root, roots)
-        paper = json.loads((root / "paper/registration.json").read_bytes())
-        paper.pop("registered")
-        require(paper == identity(root), "Changed paper registration")
         now = datetime.now(UTC)
         through = last_due(now)
-        previous = json.loads(status.read_bytes()) if status.exists() else {}
-        current = dict(updated=now.isoformat(), through=str(through), capture=capture,
-                       registration=digest(root / "registration.json"), state="running")
-        if (root / "paper/STOP.json").exists():
-            current["state"] = "stopped"
-            atomic_write(status, current)
-            return current
-        retry = previous.get("feeds", {}) if previous.get("registration") == current["registration"] else {}
-        current["feeds"] = collect(roots[0], doc["sources"][0], through, retry, now.timestamp(), capture)
-        atomic_write(status, current)
+        stop = root / "paper/STOP.json"
+        current = dict(updated=now.isoformat(), through=str(through), capture=capture, state="running")
         try:
-            current["monitor"] = process(root, roots)
-            if any("failed" in value for value in current["monitor"].values()):
+            if stop.exists():
+                current["state"] = "stopped"
+                return current
+            doc = checked(root, roots)
+            paper = json.loads((root / "paper/registration.json").read_bytes())
+            paper.pop("registered")
+            require(paper == identity(root), "Changed paper registration")
+            current["registration"] = digest(root / "registration.json")
+            previous = json.loads(status.read_bytes()) if status.exists() else {}
+            retry = previous.get("feeds", {}) if previous.get("registration") == current["registration"] else {}
+            atomic_write(status, dict(current, feeds=retry))
+            current["feeds"] = collect(roots[0], doc["sources"][0], through, retry, now.timestamp(), capture)
+            if stop.exists():
+                current["state"] = "stopped"
+                return current
+            if any(f["state"] == "verification_failed" for f in current["feeds"].values()):
                 current["state"] = "verification_failed"
+                return current
+            atomic_write(status, current)
+            current["monitor"] = process(root, roots)
+            if any("failed" in value or "unavailable" in value for value in current["monitor"].values()):
+                current["state"] = "verification_failed"
+                return current
+            if stop.exists():
+                current["state"] = "stopped"
                 return current
             if through >= date.fromisoformat(doc["first_session"]):
                 stats = {}
                 started = time.perf_counter()
                 result = audit(through, workers=workers, cache_dir=cache_dir, stats=stats)
                 report = REPORTS / f"{through}.reach.json"
-                atomic_write(report, result)
-                current.update(report=report.name, sha256=digest(report), observations=result["observations"],
-                               unavailable=result["unavailable"], cache=stats,
-                               seconds=round(time.perf_counter()-started, 3))
-            if (root / "paper/STOP.json").exists():
+                with publication_lock(root / "paper"):
+                    if stop.exists():
+                        current["state"] = "stopped"
+                        return current
+                    atomic_write(report, result)
+                    current.update(report=report.name, sha256=digest(report), observations=result["observations"],
+                                   unavailable=result["unavailable"], cache=stats,
+                                   seconds=round(time.perf_counter()-started, 3))
+            if stop.exists():
                 current["state"] = "stopped"
             elif current.get("unavailable") or any(f["state"] == "pending" for f in current["feeds"].values()):
                 current["state"] = "pending"

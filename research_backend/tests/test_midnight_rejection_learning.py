@@ -76,6 +76,25 @@ def test_missing_target_excess_risk_and_unknown_calendar_are_excluded():
     assert shadow(c, None, {}, stamp(DAY, 5), RULES, CAL) is None
 
 
+@pytest.mark.parametrize("change", ["missing", "stale", "future", "spread", "other_reason"])
+def test_shadow_checks_original_quote_and_rejection_independently(change):
+    c = rejected()
+    quote = c["decision_quote"]
+    if change == "missing":
+        c["decision_quote"] = None
+    elif change == "stale":
+        quote["ms"] = NOW - RULES["variants"]["adaptive"]["quote_max_age_ms"] - 1
+    elif change == "future":
+        quote["ms"] = NOW + 1
+    elif change == "spread":
+        quote["ask"] += 100
+    else:
+        c["events"][-1]["reason"] = "NEWS_BLACKOUT"
+    price = c["plan"]["entry"]
+    q = np.array([[NOW + 1, price, price]])
+    assert shadow(c, q, {}, stamp(DAY, 5), RULES, CAL) is None
+
+
 @pytest.mark.parametrize("gate", ["calendar", "spread", "plan", "invalidation", "learning",
                                   "bias", "volume", "displacement"])
 def test_other_veto_cannot_be_bypassed(gate):
@@ -105,6 +124,18 @@ def test_forecast_is_day_blocked_broker_specific_and_censored():
         learn(rows + [key])
     with pytest.raises(ValueError):
         learn([dict(key, resolved=stamp(DAY+timedelta(days=30)))])
+
+
+def test_ambiguous_session_keys_cannot_reorder_forecasts():
+    rows = [sample(i) for i in range(22)]
+    bad = dict(rows[0], day=rows[0]["day"].replace("-", ""))
+    with pytest.raises(ValueError):
+        learn([bad, *rows[1:]])
+    population = [Observation(**{k: r[k] for k in Observation.__dataclass_fields__}) for r in rows]
+    with pytest.raises(ValueError):
+        touch_forecasts(population, [bad])
+    with pytest.raises(ValueError):
+        touch_forecasts(population + [population[-1]], [sample(23)])
 
 
 def test_sparse_forecasts_abstain_and_daily_training_is_order_independent():

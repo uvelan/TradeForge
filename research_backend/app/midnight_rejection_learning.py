@@ -2,7 +2,7 @@
 from bisect import bisect_left
 from collections import Counter, defaultdict
 from copy import deepcopy
-from datetime import date, timedelta
+from datetime import date
 from itertools import groupby
 from math import exp, log, sqrt
 from statistics import fmean
@@ -68,8 +68,17 @@ def eligible(gates, p, side, cfg):
 def shadow(case, q, minutes, close, rules, calendar):
     """What if the signal had qualified in isolation? Keep all execution-time checks."""
     cfg = rules["variants"]["adaptive"]
-    if (case["events"][-1]["state"] != "rejected" or calendar is None
+    event = case["events"][-1]
+    quote = case.get("decision_quote")
+    if (event["state"] != "rejected" or calendar is None or not quote
+            or event.get("reason") not in {v for v in case["gates"].values() if v != "PASS"}
             or not eligible(case["gates"], case["plan"], case["branch"], cfg)):
+        return None
+    # The simulator assumes a qualified order. Recheck the captured bid/ask and timestamp.
+    spread = quote["ask"] - quote["bid"]
+    if (not 0 <= case["decision"] * 1000 - quote["ms"] <= cfg["quote_max_age_ms"]
+            or quote["bid"] <= 0 or not 0 <= spread <= cfg["spread_max_points"]
+            or spread != quote["spread"] or spread / case["plan"]["risk"] != case["plan"]["spread_risk"]):
         return None
     trial = deepcopy(case)
     trial["events"] = [dict(at=case["decision"], state="qualified")]
@@ -125,17 +134,31 @@ def _fit_touch(x, y, weights):
     return None  # Fall back to the existing estimate if the fit did not converge.
 
 
+def _session_day(key, decision):
+    """Lexicographic ordering is chronological only for canonical NY date keys."""
+    day = date.fromisoformat(key)
+    if (str(day) != key or type(decision) is not int or decision % 180
+            or not stamp(day, 2) <= decision < stamp(day, 5)):
+        raise ValueError("Invalid New York decision time")
+    return day
+
+
 def touch_forecasts(population, targets, *, flow=None, use_reach=False):
     """One broker and pair per call. No label on the prediction day is visible."""
+    seen = set()
+    for r in population:
+        day = _session_day(r.day, r.decision)
+        if (r.decision in seen or not r.decision <= r.resolved <= stamp(day, 5)
+                or type(r.touch) is not bool or len(r.coords) != 9 or not all(0 <= v <= 1 for v in r.coords)):
+            raise ValueError("Invalid quote training observation")
+        seen.add(r.decision)
+    for row in targets:
+        _session_day(row["day"], row["decision"])
     ordered = sorted(population, key=lambda r: r.day)
     counts = Counter(r.day for r in ordered)
     dates = sorted(counts)
     if len(dates) < 20:
         return [None] * len(targets)
-    for r in ordered:
-        if (not r.decision <= r.resolved < stamp(date.fromisoformat(r.day) + timedelta(days=1))
-                or type(r.touch) is not bool or len(r.coords) != 9 or not all(0 <= v <= 1 for v in r.coords)):
-            raise ValueError("Invalid quote training observation")
 
     def features(coords, decision):
         if flow is None:
@@ -223,11 +246,10 @@ def learn(rows, *, validation_start="2026-01-01"):
     seen = set()
     output = [{} for _ in rows]
     for i, r in enumerate(rows):
-        day = date.fromisoformat(r["day"])
+        day = _session_day(r["day"], r["decision"])
         key = r["broker"], r["symbol"]
         identity = (*key, day, r["case"])
-        if (identity in seen or not stamp(day, 2) <= r["decision"] < stamp(day, 5)
-                or not r["decision"] <= r["resolved"] < stamp(day + timedelta(days=1))
+        if (identity in seen or not r["decision"] <= r["resolved"] <= stamp(day, 5)
                 or len(r["coords"]) != 9 or not all(0 <= x <= 1 for x in r["coords"])
                 or type(r["touch"]) is not bool
                 or (type(r["continuation"]) is not bool if r["touch"] else r["continuation"] is not None)):

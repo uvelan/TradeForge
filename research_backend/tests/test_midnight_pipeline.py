@@ -63,7 +63,7 @@ def test_provider_failure_does_not_skip_or_block_other_feeds(monkeypatch, tmp_pa
     def capture(root, study, broker, day):
         called.append((broker, day))
         if broker == "exness":
-            raise OSError("secret URL")
+            raise ConnectionError("secret URL")
     monkeypatch.setattr(daily, "capture_one", capture)
     status = daily.collect(tmp_path, {}, DAY + timedelta(days=1), {}, 10, True)
     assert called == [(b, DAY) for b in daily.FEEDS]
@@ -74,6 +74,81 @@ def test_provider_failure_does_not_skip_or_block_other_feeds(monkeypatch, tmp_pa
     assert ("exness", DAY) not in called
     daily.collect(tmp_path, {}, DAY, status, 911, True)
     assert called.count(("exness", DAY)) == 1
+
+
+@pytest.fixture
+def daily_study(tmp_path, monkeypatch):
+    monkeypatch.setattr(daily, "study_root", lambda: tmp_path)
+    monkeypatch.setattr(daily, "REPORTS", tmp_path / "reports")
+    monkeypatch.setattr(daily, "checked", lambda *args: dict(first_session=str(DAY), sources=[{}]))
+    monkeypatch.setattr(daily, "identity", lambda *args: {})
+    monkeypatch.setattr(daily, "inputs", lambda: [tmp_path])
+    monkeypatch.setattr(daily, "next_day", lambda *args: (DAY, "hash"))
+    monkeypatch.setattr(daily, "last_due", lambda now: DAY)
+    atomic_write(tmp_path / "registration.json", {})
+    atomic_write(tmp_path / "paper/registration.json", dict(registered="test"))
+    return tmp_path / "reports/daily.json"
+
+
+def test_bad_registration_replaces_stale_success_status(daily_study, monkeypatch):
+    atomic_write(daily_study, dict(state="current", report="old"))
+    def fail(*args):
+        raise ValueError("private registration detail")
+    monkeypatch.setattr(daily, "checked", fail)
+    with pytest.raises(ValueError):
+        daily.cycle()
+    status = json.loads(daily_study.read_bytes())
+    assert status["state"] == "failed" and status["error"] == "ValueError"
+    assert "report" not in status and "private" not in str(status)
+
+
+def test_corrupt_capture_fails_closed_without_publishing(daily_study, monkeypatch):
+    def invalid(*args):
+        raise ValueError("Changed tick archive")
+    monkeypatch.setattr(daily, "capture_one", invalid)
+    monkeypatch.setattr(daily, "process", lambda *args: pytest.fail("published after integrity error"))
+    status = daily.cycle(capture=True)
+    assert status["state"] == "verification_failed"
+    assert all(r["state"] == "verification_failed" for r in status["feeds"].values())
+    assert "report" not in status and json.loads(daily_study.read_bytes()) == status
+
+
+def test_damaged_retained_bundle_is_not_a_publication_delay(daily_study, monkeypatch):
+    root = daily.study_root()
+    (root / "captures" / "exness" / f"daily-{DAY}" / "ticks").mkdir(parents=True)
+    def corrupt(*args):
+        raise ValueError("Missing current session")
+    monkeypatch.setattr(daily, "check_capture", corrupt)
+    with pytest.raises(ValueError, match="Invalid retained capture") as exc:
+        daily.capture_one(root, {}, "exness", DAY)
+    assert not daily.provider_delay(exc.value)
+
+
+def test_offline_check_cannot_reset_provider_backoff(daily_study, monkeypatch):
+    calls = []
+    def delayed(*args):
+        calls.append(args[2])
+        raise ValueError("Dukascopy mirror has not published this month")
+    monkeypatch.setattr(daily, "capture_one", delayed)
+    monkeypatch.setattr(daily, "process", lambda *args: {})
+    monkeypatch.setattr(daily, "audit", lambda *args, **kwargs: dict(observations=0, unavailable=["missing"]))
+    first = daily.cycle(capture=True)
+    assert first["state"] == "pending"
+    daily.cycle(capture=False)
+    assert daily.cycle(capture=True)["feeds"] == first["feeds"]
+    assert calls == list(daily.FEEDS)
+
+
+def test_stop_during_audit_preserves_last_report(daily_study, monkeypatch):
+    monkeypatch.setattr(daily, "process", lambda *args: {})
+    report = daily.REPORTS / f"{DAY}.reach.json"
+    atomic_write(report, {"before": True})
+    def stop_during_replay(*args, **kwargs):
+        atomic_write(daily.study_root() / "paper/STOP.json", {})
+        return dict(observations=0, unavailable=[])
+    monkeypatch.setattr(daily, "audit", stop_during_replay)
+    assert daily.cycle()["state"] == "stopped"
+    assert json.loads(report.read_bytes()) == {"before": True}
 
 
 def test_partial_download_is_discarded_and_completed_archive_is_reused(monkeypatch, tmp_path):
