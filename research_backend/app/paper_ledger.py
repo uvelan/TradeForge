@@ -307,7 +307,7 @@ def _load(conn, kind):
     return state, previous, revision, stamp, commands, fills
 
 
-def _append(conn, kind, command, action, data, stamp, evidence, state, previous, revision):
+def _append(conn, kind, command, action, data, stamp, evidence, state, previous, revision, *, project=False):
     updated, outcome = _effect(state, action, data, stamp, evidence)
     event = dict(command=command, action=action, data=data, stamp=stamp, evidence=evidence,
                  previous=previous, revision=revision+1, state_digest=digest(updated), outcome=outcome)
@@ -316,6 +316,8 @@ def _append(conn, kind, command, action, data, stamp, evidence, state, previous,
     conn.execute("INSERT OR REPLACE INTO desk_policy VALUES(?,?)", (kind, pin))
     from .event_transitions import paper
     paper(conn, state, updated, event, pin)
+    if project:
+        return updated, _receipt(event, pin)
     return _receipt(event, pin)
 
 
@@ -354,6 +356,10 @@ def _submit(portfolio, command, action, request):
     data = request.model_dump() if model else request
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
+        run = "PAPER_RUN_V1/" + portfolio
+        if (conn.execute("SELECT 1 FROM desk_policy WHERE key=?", (run,)).fetchone()
+                or conn.execute("SELECT 1 FROM desk_report WHERE kind=? LIMIT 1", (run,)).fetchone()):
+            raise ValueError("Account belongs to a paper session")
         state, previous, revision, last_ms, commands, fills = _load(conn, kind)
         receipt = _retry(conn, kind, command, action, data, commands, fills)
         if receipt:

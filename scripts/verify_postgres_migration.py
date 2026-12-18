@@ -310,6 +310,8 @@ def exercise(root, database, credentials):
         registry_id = check_instrument_receipts()
         check_paper_contention()
         check_company_versions()
+        from scripts.paper_example import check_bridge
+        check_bridge()
         assert AuditCache(root,"test").get("verified") == {"n":1}
         symbols = ["GBPUSD","AUDUSD"]
         stamp = quote_recording.now_ms()
