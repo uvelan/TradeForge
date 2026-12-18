@@ -7,13 +7,14 @@ from typing import Literal
 
 from fastapi import APIRouter, Query
 
-from . import db, event_store, method_notes
+from . import db, event_store, method_notes, practice
 from .markets.contracts import canonical, check, digest
 from .markets.instrument_registry import Key, RegistryRoute
 from .method_lessons import LESSONS
 
 router = APIRouter(prefix="/methods", route_class=RegistryRoute)
 router.include_router(method_notes.router)
+router.include_router(practice.router)
 VERSION = "LEARNER_V1/version"
 INDEX = Path(__file__).with_name("method_index.jsonl")
 SUMMARY = ("id","title","market","revision","status","family","aliases","version","summary","source")

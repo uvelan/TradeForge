@@ -1,0 +1,37 @@
+.lp {margin-block:12px; min-width:0}
+.lp progress {display:block; accent-color:#65d9bf; height:6px; width:100%}
+.lp .lp-meta,.lp-plot figcaption,.lp-axis,.lp-lines {display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; align-items:center}
+.lp .lp-meta {margin:16px 0 8px; color:var(--tf-text-secondary); font-size:13px}
+.lp .lp-meta b {color:var(--tf-accent)}
+.lp .lp-tools select {margin:0; width:76px; padding:6px}
+.lp .lp-tools button:disabled {opacity:.45; cursor:default}
+.lp-plot {margin:12px 0; background:#0b1923; color:#eef6fa; border-radius:9px; padding:12px 14px 10px; font-variant-numeric:tabular-nums}
+.lp-plot svg {display:block; width:100%; margin-block:6px}
+.lp-plot text {font-size:15px; fill:#b5c8d3}
+.lp-axis,.lp-lines,.lp-plot details {font-size:12px; color:#b5c8d3}
+.lp-lines {justify-content:flex-start; gap:8px 18px; margin-top:8px; color:#f3c275}
+.lp-lines span:nth-child(even) {color:#c2a9ff}
+.lp-plot details {padding-top:9px}
+.lp-plot summary {cursor:pointer; color:#92decd}
+.lp-facts {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr)); gap:12px 18px}
+.lp-facts div {border-top:1px solid var(--tf-border-default); padding-top:8px}
+.lp-facts dt {font-size:12px; color:var(--tf-text-secondary)}
+.lp-facts dd {margin:2px 0; font-weight:600; font-variant-numeric:tabular-nums}
+.lp-facts [data-state] {text-transform:capitalize; color:#e7b371}
+.lp-facts [data-state=PASSED] {color:#69d4b5}
+.lp-facts [data-state=FAILED] {color:#ffaca4}
+.ml-dialog .lp-choice {display:flex; gap:10px; align-items:center; padding:8px 10px; border:1px solid var(--tf-border-default); border-radius:6px; cursor:pointer}
+.lp-choice:has(input:checked) {background:var(--tf-accent-soft)}
+.ml-dialog .lp-choice input {width:16px; height:16px; margin:0; flex:none}
+.ml-dialog .lp input {accent-color:var(--tf-accent)}
+@media(max-width:560px) {
+  .ml-dialog:has(.lp)>header {padding:8px 0}
+  .ml-dialog:has(.lp)>.ml-tags,.lp>.ml-tags {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-block:8px}
+  .ml-dialog:has(.lp)>.ml-tags button,.lp>.ml-tags button {padding:6px; font-size:12px; min-height:36px}
+  .ml-dialog:has(.lp)>.ml-tags button:first-child {grid-column:1/-1}
+  .lp .lp-meta {margin-top:8px}
+  .lp .ml-fields {grid-template-columns:minmax(0,1fr)}
+  .lp-plot text {font-size:19px}
+  .lp .lp-tools button {padding-inline:9px}
+  .lp .lp-tools {gap:5px}
+}
