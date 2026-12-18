@@ -237,6 +237,8 @@ def append(stream_id, owner, generation, *, expected_cursor, cursor, rows, guard
         checkpoint = dict(previous=state["checkpoint"], generation=generation, start_cursor=expected_cursor,
                           received=len(batch), progress=proof.progress(state))
         state["checkpoint"] = proof.insert(conn, proof.PREFIX + "cursor/" + stream_id, stamp, checkpoint)
+        from . import feature_cache
+        feature_cache.update(conn,state,batch,stamp)
         if transition:
             transition(conn,state,batch,stamp,previous_segments)
         _guard(conn, guard)

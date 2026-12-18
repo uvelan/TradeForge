@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import {api} from '../api';
 import {root, stamp, type Venue} from './model';
 import './rollingCapture.css';
+import {FeatureReview} from './FeatureReview';
 
 type Binding={id:string;day:string;instruments:{provider:string;venue:Venue;symbol:string}[]};
 type Group={venue:Venue;provider:string;stream_id:string;seq:number;segments:number;state:string;
@@ -151,6 +152,8 @@ export function RollingCapture({registry}:{registry?:Binding}){
         })}
         <Review group={g}/>
       </article>)}
+      <FeatureReview key={data.revision} revision={data.revision}
+        members={data.groups.flatMap(g=>g.members.map(m=>({...m,venue:g.venue})))}/>
     </>}
     <Exercise/>
   </details>;

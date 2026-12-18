@@ -40,6 +40,36 @@ def check_segment_recovery():
         assert state["seq"] == 8 and state["segments"] == 4 and state["duplicates"] == 2
         assert [r["seq"] for r in streams.replay(key, after=3)] == [4, 5, 6, 7, 8]
         streams.audit(key)
+    check_feature_prefix()
+
+
+def check_feature_prefix():
+    from research_backend.app.markets import feature_cache as cache, stream_store as streams, providers
+
+    start = 1770008460000
+    now = start + 122000
+    stream, identity, owner = "1"*64, "2"*64, "3"*32
+    quotes = [dict(identity=identity, observed_ms=start + offset, received_ms=now, ordinal=0,
+                   bid=100000, ask=100005, kind="QUOTE", source_id="4"*64)
+              for offset in (1000,61000,122000)]
+    with patch.object(providers, "now", return_value=now):
+        lease = stream,owner,streams.claim(stream,owner)["generation"]
+        streams.append(*lease,expected_cursor=0,cursor=now,rows=quotes)
+        gap = dict(identity=identity,observed_ms=now,received_ms=now,ordinal=0,
+                   bid=None,ask=None,kind="GAP",reason="RECONNECT")
+        changed = dict(quotes[0],bid=99990,ask=99995)
+        state = streams.append(*lease,expected_cursor=now,cursor=now,rows=[gap,changed])
+        from research_backend.app import db
+        with db.transaction() as conn:
+            conn.execute("BEGIN")
+            prior = cache.read(conn,stream,identity,at_ms=now,through=3)
+            after = cache.read(conn,stream,identity,at_ms=now)
+        assert prior["bars"][0]["bid"]["close"] == 100000 and prior["bars"][0]["closed"]
+        assert after["bars"][0]["bid"]["close"] == 99990 and after["bars"][0]["revised"]
+        assert after["last_gap_seq"] == 4 and after["seq"] == 5
+        assert after["checkpoint"] == state["checkpoint"] != prior["checkpoint"]
+        assert after["generation"] == lease[2]
+        streams.release(*lease)
 
 
 def check_schedule_handoff():

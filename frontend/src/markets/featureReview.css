@@ -1,0 +1,11 @@
+.feature-review {margin-block:12px; overflow-wrap:anywhere}
+.feature-review :is(small,code) {white-space:normal; color:#b8ccd7; display:block; margin:6px 0}
+.feature-review .mx-check {margin:8px 0}
+.fr-leg {display:grid; gap:4px; margin-block:10px; font-size:13px; padding-left:12px; border-left:2px solid #537488; font-variant-numeric:tabular-nums}
+.feature-review .fr-blocked {color:#f6be82}
+.fr-trace {margin:10px 0; padding:10px; background:#101e27; border-radius:6px}
+.fr-trace figcaption {font-size:13px}
+.fr-trace b {color:#7bdecb}
+.fr-trace em {color:#ffbe79; font-style:normal}
+.fr-trace svg {display:block; width:100%; max-width:680px}
+.fr-trace ol {padding-left:26px; max-height:210px; overflow:auto; font:12px/1.7 var(--tf-font-mono)}
