@@ -2,6 +2,7 @@ import {BookOpen, ChevronRight, Search, X} from 'lucide-react';
 import {createPortal} from 'react-dom';
 import {useEffect, useRef, useState} from 'react';
 import {api} from './api';
+import {StrategyCompatibility} from './StrategyCompatibility';
 import './methodLibrary.css';
 
 const root='/markets/methods';
@@ -174,7 +175,7 @@ function Browse({open}:{open:(target:Context)=>void}){
 
 function LibraryDialog({initial,close}:{initial?:Context;close:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null);
-  const [page,select]=useState<'search'|'history'>('search');
+  const [page,select]=useState<'search'|'history'|'strategies'>('search');
   const [trail,move]=useState<Context[]>(initial?[initial]:[]);
   const target=trail.at(-1);
   const open=(item:Context)=>move(prior=>[...prior,item]);
@@ -194,10 +195,12 @@ function LibraryDialog({initial,close}:{initial?:Context;close:()=>void}){
     <div className="ml-tags">
       {target&&<button type="button" onClick={()=>move(trail.slice(0,-1))}>Back</button>}
       <button type="button" aria-pressed={!target&&page==='search'} onClick={()=>{select('search');move([]);}}>Library</button>
+      <button type="button" aria-pressed={!target&&page==='strategies'} onClick={()=>{select('strategies');move([]);}}>Strategy compatibility</button>
       <button type="button" aria-pressed={!target&&page==='history'} onClick={()=>{select('history');move([]);}}>My notes</button>
     </div>
     {target&&<Reading key={JSON.stringify(target)} target={target} open={open}/>}
     <div hidden={!!target||page!=='search'}><Browse open={open}/></div>
+    {page==='strategies'&&<div hidden={!!target}><StrategyCompatibility open={id=>open({id})}/></div>}
     {!target&&page==='history'&&<Personal open={open}/>}
   </dialog>;
 }
