@@ -4,7 +4,10 @@ import {root, type Venue} from './model';
 import './paperControls.css';
 
 type SymbolRef={identity:string;symbol:string;venue:Venue};
+type Evaluation={cutoff_ms:number;receipt:string;lane_receipt:string;features:number;calculations:number;
+  side:'BUY'|'SELL'|null;reason:string;members:{version:string;disposition:string}[]};
 type Lane=SymbolRef&{currency:string;status:string;reason:string|null;attempts:number;wins:number;
+  evaluation?:Evaluation|null;
   targets:number;net:number;quantity:number;win_target:number;max_attempts:number};
 type Policy={win_target:number;max_attempts:number;retry_ms:number;min_rr_bps:number;usd_cents:number;inr_paise:number};
 type Snapshot={mode:'PAPER';order_authority:false;revision:string;plan:string|null;registry_id:string|null;
@@ -41,6 +44,13 @@ function instrument(row:SymbolRef){
   return token(row.identity)&&['FX','NSE','BSE'].includes(row.venue)&&typeof row.symbol==='string'&&
     /^[A-Z0-9][A-Z0-9&.-]{0,19}$/.test(row.symbol);
 }
+function validEvaluation(v:Evaluation){
+  return [v.receipt,v.lane_receipt].every(s=>/^[a-f0-9]{64}$/.test(s))&&
+    [v.cutoff_ms,v.features,v.calculations].every(Number.isSafeInteger)&&
+    v.cutoff_ms>0&&v.cutoff_ms<8640000000000000&&v.features>=1&&v.features<=4&&
+    v.calculations===2*v.features&&token(v.reason)&&[null,'BUY','SELL'].includes(v.side)&&
+    Array.isArray(v.members)&&v.members.length===1&&v.members.every(m=>token(m.version)&&token(m.disposition));
+}
 function verify(s:Snapshot){
   if(s.mode!=='PAPER'||s.order_authority!==false||!token(s.revision)||!Object.hasOwn(labels,s.state)||
     !token(s.health)||!(s.plan===null||token(s.plan))||!(s.registry_id===null||token(s.registry_id))||
@@ -49,6 +59,7 @@ function verify(s:Snapshot){
       new Set(list.map(r=>r.identity)).size===list.length)||
     !s.lanes.every(l=>l.currency===(l.venue==='FX'?'USD':'INR')&&token(l.status)&&(l.reason===null||token(l.reason))&&
       [l.attempts,l.wins,l.targets,l.net,l.quantity,l.win_target,l.max_attempts].every(Number.isSafeInteger)&&
+      (l.evaluation==null||validEvaluation(l.evaluation))&&
       l.attempts>=0&&l.wins>=0&&l.targets>=0&&l.win_target>0&&l.max_attempts>=l.win_target))throw Error();
   return s;
 }
@@ -93,6 +104,19 @@ function Setup({data,busy,send}:{data:Snapshot;busy:boolean;send:Send}){
   </fieldset>;
 }
 
+function Comparison({value:v}:{value:Evaluation}){
+  const stamp=new Date(v.cutoff_ms).toISOString().slice(0,16).replace('T',' ');
+  return <details className="pc-comparison">
+    <summary>Last strategy check · {v.side ? human(v.side)+' signal' : human(v.reason)}</summary>
+    <p>{stamp} UTC · 1 min candle</p>
+    {v.members.map(m=><p key={m.version}>{m.version} · {m.disposition==='WINNER'?
+      'Selected for risk checks':human(m.disposition)}</p>)}
+    <p>Batch of {v.features} {v.features===1?'instrument':'instruments'} · {v.calculations} calculations.
+      Only the pinned paper rule runs here. See strategy compatibility in the Journal for exclusions.</p>
+    <p>Batch <code>{v.receipt.slice(0,12)}</code> · Symbol <code>{v.lane_receipt.slice(0,12)}</code></p>
+  </details>;
+}
+
 function Positions({lanes}:{lanes:Lane[]}){
   return <ul className="pc-ledger" aria-label="Paper results by symbol">{lanes.map(l=>
     <li key={l.identity}>
@@ -105,6 +129,7 @@ function Positions({lanes}:{lanes:Lane[]}){
         <div><dt>Target hits</dt><dd>{l.targets}</dd></div>
       </dl>
       {l.reason&&<span className="pc-reason">{human(l.reason)}</span>}
+        {l.evaluation&&<Comparison value={l.evaluation}/>}
     </li>)}</ul>;
 }
 

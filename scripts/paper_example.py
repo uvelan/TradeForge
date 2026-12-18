@@ -141,6 +141,8 @@ def check_paper_controls(example):
     runtime.tick(owners)
     status = runtime.snapshot("TEST")
     lane = status["lanes"][0]
+    assert lane["evaluation"]["winner"] == "FX_GAP_V1"
+    assert lane["evaluation"]["calculations"] == 2
     assert lane["wins"] == 1 and lane["net"] == 291 and lane["reason"] == "WIN_TARGET_REACHED"
     runtime.change(desk.Change(action="PAUSE",revision=status["revision"]))
     assert runtime.snapshot("TEST")["state"] == "PAUSED"
