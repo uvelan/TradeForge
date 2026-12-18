@@ -22,14 +22,26 @@ The first command prints counts. The second saves a complete machine-readable sn
 
 The backend scanner reads the chart catalog, schema 1 and 2 builder capabilities, schema 3 Midnight variants, CRT research modes, recording rules, risk and execution fields, daily methods and cash filters. It extracts static outcomes from selected engines and supplements them with named concepts in `scripts/journal_examples.py`. The frontend script uses the TypeScript parser for drawing tools, workspaces, CRT controls and JSX controls.
 
-A control row is a group of declarations, not a guarantee that a screen has been exercised. Repeated, dynamic or ambiguous controls carry `settings.needsReview`. Confirm labels, loops, custom wrappers, keyboard shortcuts and conditional visibility in an operator walkthrough. Resolve user-created strategies locally at the time of use. Private strategies are outside this source snapshot. Runtime-only messages and dynamically composed rejection codes need additional mappings.
+A control row groups source declarations. Repeated, dynamic or ambiguous controls can carry `settings.needsReview`. Confirm labels, loops, custom wrappers, keyboard shortcuts and conditional visibility in an operator walkthrough. Runtime-only messages and dynamically composed rejection codes need additional mappings.
 
 The first scan of this revision found 1,823 targets including 28 chart indicators, 18 drawings and 1,307 control groups. Of those groups, 453 require manual review. Thirty targets have some linked material. No complete lessons are certified by this baseline. Use the current report for counts as features change.
+
+## Optional private strategy coverage
+
+By default the inventory uses only repository sources. For custom strategies use a fresh, disconnected portable restore and its matching, trusted backup manifest from the [restore procedure](postgresql.md). Keep both separate from any active profile. Never start the API against that copy.
+
+```powershell
+python -B -m scripts.journal_inventory --profile $restored --manifest "$backup\tradeforge-backup.json"
+```
+
+The scanner rejects default and configured active storage roots, terminal control directories, SQLite sidecars, linked database paths, marker files and mismatched store hashes. It checks both database hashes before and after projection. These checks require an unused restore and cannot identify every arbitrary process with an open file handle.
+
+Only the FX version IDs, cash rule IDs, daily RULE IDs and their revision and venue metadata are projected from immutable SQLite. This includes archived versions. Names, symbols, notes, strategy definitions and credentials do not appear. Each saved version needs a separately reviewed example. The optional `profile` section is separate from source coverage. Use `--json` to retain a private snapshot, then `--compare` against it for separate saved-version changes. Keep identifiers and reports outside tracked files.
 
 ## Focused verification
 
 ```powershell
-python -B -m pytest -q tests/test_journal_inventory.py
+python -B -m pytest -q tests/test_journal_inventory.py tests/test_journal_profiles.py
 npm.cmd --prefix frontend run test -- src/journalInventory.test.ts
 ```
 

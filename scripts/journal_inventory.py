@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import sqlite3
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -176,17 +177,39 @@ def changes(previous, report):
                 changed=sorted(k for k in new.keys() & old.keys() if new[k] != old[k]))
 
 
+def profile_coverage(rows, previous=None):
+    # Local version identities must never inflate or invalidate public source coverage.
+    profile = inventory(rows, examples={}, glossary={})
+    if previous and "profile" in previous:
+        profile["summary"]["changes"] = changes(previous["profile"], profile)
+    return profile
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="Write all methods and open gaps to stdout")
     parser.add_argument("--compare", type=Path, help="Compare method digests with a previous JSON report")
+    parser.add_argument("--profile", type=Path, help="Optional unused offline portable restore")
+    parser.add_argument("--manifest", type=Path, help="Matching backup manifest for --profile")
     args = parser.parse_args()
+    if bool(args.profile) != bool(args.manifest):
+        parser.error("Use --profile and --manifest together")
+    previous = json.loads(args.compare.read_bytes()) if args.compare else None
+    if args.profile:
+        from scripts.journal_profiles import saved_versions
+        try:
+            profile = profile_coverage(saved_versions(args.profile, args.manifest), previous)
+        except (ValueError, OSError, sqlite3.Error, KeyError, TypeError):
+            parser.exit(1, "Saved version inventory failed. Check the offline restore and manifest.\n")
     with TemporaryDirectory(prefix="tf-journal-") as temp:
         os.environ.update(TRADEFORGE_STORAGE=temp, TRADEFORGE_DATA_DIR=str(Path(temp) / "research"))
         sys.modules["MetaTrader5"] = None
         report = inventory([*backend(), *frontend(), *topics()])
-    if args.compare:
-        report["summary"]["changes"] = changes(json.loads(args.compare.read_bytes()), report)
+    if previous is not None:
+        report["summary"]["changes"] = changes(previous, report)
+    if args.profile:
+        report["profile"] = profile
+        report["summary"]["profile"] = profile["summary"]
     print(json.dumps(report if args.json else report["summary"], sort_keys=True, indent=2))
 
 
