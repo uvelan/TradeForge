@@ -1,0 +1,20 @@
+.schedule-ownership {margin-top:20px; padding-block:16px 0; border-top:1px solid #28404a}
+.schedule-ownership .so-head,.schedule-ownership .so-job {
+  display:grid; grid-template-columns:1.1fr 1fr 1.1fr minmax(120px,.7fr); align-items:center;
+  gap:12px; padding:12px;
+}
+.schedule-ownership .so-head {font-size:12px; padding-block:6px}
+.schedule-ownership article {border-top:1px solid #233943}
+.schedule-ownership article[data-open=true] {background:#11252d; border-left:2px solid #26bf9d}
+.schedule-ownership .so-job span {display:block; font-size:12px}
+.schedule-ownership .so-job button {white-space:normal; justify-self:start; min-height:35px}
+.schedule-ownership .so-review {padding:0 12px 14px}
+.schedule-ownership .so-review button {white-space:normal}
+.schedule-ownership summary {padding:12px 0; color:#a6e1d5; cursor:pointer}
+.schedule-ownership [role=alert] {color:#ffab9e}
+.schedule-ownership [role=status] {color:#98e3cf}
+@media(max-width:820px){
+  .schedule-ownership .so-head {display:none}
+  .schedule-ownership .so-job {grid-template-columns:1fr 1fr; padding-inline:4px}
+  .schedule-ownership .so-job button {min-height:42px}
+}

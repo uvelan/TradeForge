@@ -1,5 +1,7 @@
 # Operations center
 
+See [schedule ownership](SCHEDULE_OWNERSHIP.md) to review local jobs, transfer eligible work to the opt-in watchdog and return it to the original scheduler.
+
 Open **Market Terminal → Recordings → Operations**. Viewing the panel reads local state. It does not request terminal prices. Existing watch rules, the UTC recording schedule and strategy monitoring retain their own switches. The new jobs start disabled, run only while the local API is running and do not install a service or OS task.
 
 ## Health and diagnostics
