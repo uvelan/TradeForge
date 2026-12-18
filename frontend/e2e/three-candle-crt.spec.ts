@@ -1,5 +1,32 @@
 import {expect, test} from '@playwright/test';
 
+test('Phase 7 selects the same-feed peer and resets results on a cost change',async({page})=>{
+  await page.route('**/three-candle-crt/phase7',async route=>{
+    const request=route.request().postDataJSON();
+    expect(request).toMatchObject({symbol:'EURUSD',broker:'exness',extra_cost_points:5});
+    expect(request.frames).toBeUndefined();
+    await route.fulfill({json:{request,feed:'exness:standard',peer:'GBPUSD',version:'test',
+      summary:{setups:1,confirmed:1,fills:1,closed:1,win_pct:100,net_r:1.937,drawdown_r:0},
+      cases:[{session:'2026-12-15',start:1797336000,status:'target',trigger:'MSS',clock:'NY AM',
+        fill_ms:1797339601042,direction:'long',entry:107327,stop:107248,target:107485,r:1.937}]}});
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Strategy Lab',exact:true}).click();
+  const panel=page.getByRole('region',{name:'Three-Candle CRT'});
+  await panel.getByRole('button',{name:'Phase 7',exact:true}).click();
+  await panel.getByLabel('Tick archive').selectOption('exness');
+  await panel.getByRole('combobox',{name:'Pair',exact:true}).selectOption('EURUSD');
+  await expect(panel.getByText(/session SMT with GBPUSD/)).toBeVisible();
+  await panel.getByRole('button',{name:'Backtest Phase 7'}).click();
+  await expect(panel.getByRole('table',{name:'Research evidence'})).toContainText('1.07485');
+  await expect(panel.getByRole('table',{name:/EURUSD · Phase 7/})).toContainText('1.94');
+  const download=page.waitForEvent('download');
+  await panel.getByRole('button',{name:'Download Phase 7 evidence'}).click();
+  expect((await download).suggestedFilename()).toContain('CRT-phase7-exness-EURUSD');
+  await panel.getByLabel('Extra round-trip cost').selectOption('10');
+  await expect(panel.getByRole('table')).toHaveCount(0);
+});
+
 test('CRT compares confirmations, shows gaps and discards stale results on edit',async({page})=>{
   const summary={setups:2,confirmed:1,fills:1,closed:1,win_pct:100,net_r:1.5,drawdown_r:0,profit_factor:null,pips:15};
   const example={start:1736949600,direction:'long',key:125000,first:{l:124990,h:125500},raid:{c:125050},

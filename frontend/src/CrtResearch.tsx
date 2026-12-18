@@ -6,7 +6,7 @@ import {modelClocks} from './marketSessions';
 
 type Example={label:string;instrument?:string;frames?:string;family:string;side_or_bias?:string;
   context?:string;markings?:string;review_note?:string;related_word_rules:string;readiness:string;duplicate:boolean};
-type RecordRow={session:string;start:number;direction?:string;status:string;confirmed?:number;entry?:number;
+type RecordRow={session:string;start:number;direction?:string;status:string;confirmed?:number;entry?:number;trigger?:string;
   fill_ms?:number;r?:number;sweep?:number;clock?:string;armed?:number;reference?:{h:number;l:number};
   ipda?:{high:number;low:number};anchors?:{origin:number;extreme:number};smt?:{sweep?:number;event?:{confirmed_at:number}};
   intermediate?:number;first?:{l:number;h:number};exit_ms?:number;stop?:number;target?:number};
@@ -48,7 +48,7 @@ export function ResearchTable({rows,title}:{rows:Record<string,ResearchRow>;titl
       <table aria-label="Research evidence"><thead><tr>{['FX day','Side','Outcome','R','Clock','Reference points','Sweep UTC','SMT UTC','Middle UTC','Shift UTC','Armed UTC','Limit','Fill UTC','Stop','Target','Exit UTC'].map(h=><th key={h}>{h}</th>)}</tr></thead>
       <tbody>{cases.map(c=><tr key={c.start}>
         <td>{c.session}</td><td>{c.direction??'—'}</td><td>{c.status.replaceAll('_',' ')}</td><td>{c.r?.toFixed(2)??'—'}</td>
-        <td>{c.clock??'—'}</td><td>{c.ipda?price(c.ipda.low)+' / '+price(c.ipda.high):c.anchors?price(c.anchors.origin)+' → '+price(c.anchors.extreme):
+        <td>{c.clock??'—'}{c.trigger&&' · '+c.trigger}</td><td>{c.ipda?price(c.ipda.low)+' / '+price(c.ipda.high):c.anchors?price(c.anchors.origin)+' → '+price(c.anchors.extreme):
           c.reference?price(c.reference.l)+' / '+price(c.reference.h):c.first?price(c.first.l)+' / '+price(c.first.h):'—'}</td>
         <td>{utc(c.sweep??c.smt?.sweep)}</td><td>{utc(c.smt?.event?.confirmed_at)}</td><td>{utc(c.intermediate)}</td><td>{utc(c.confirmed)}</td><td>{utc(c.armed)}</td>
         <td>{price(c.entry)}</td><td>{utc(c.fill_ms&&c.fill_ms/1000)}</td>

@@ -31,6 +31,8 @@ type Result={version:string;request:Study;feed:string;manifest_sha256:string;
   confluence_version?:string;child_frame?:string;peer?:{symbol:string;available:boolean};
   confluence?:Partial<Record<Filter,Record<Mode,Record<Kind|'LEVEL',Branch>>>>;
   branches:Record<Mode,Branch>;zone_version?:string;entries?:Record<Mode,Record<Kind,Branch>>};
+type Phase7Result=ResearchRow & {feed:string;peer:string;version:string;
+  request:Pick<Study,'symbol'|'broker'|'start'|'end'|'extra_cost_points'>};
 
 const modes:Mode[]=['MSS','CISD'];
 const kinds:Kind[]=['FVG','OB','IFVG','BREAKER'];
@@ -47,11 +49,14 @@ const labels:Record<string,string>={
   no_parent_gap:'No defended range gap',no_parent_touch:'No parent zone retest',
 };
 
-function download(result:Result) {
+function download(result:Result|Phase7Result) {
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
-  const {symbol,frames,start,end,broker}=result.request;
-  a.download=[result.comparisons?'CRT-combined-'+result.child_frame:result.confluence?'CRT-phase3-'+result.child_frame:result.entries?'CRT-zones':'CRT',broker,symbol,frames.replace('/','-'),start,end].join('-')+'.json';
+  const {symbol,start,end,broker}=result.request;
+  const name='branches' in result
+    ? [result.comparisons?'CRT-combined-'+result.child_frame:result.confluence?'CRT-phase3-'+result.child_frame:result.entries?'CRT-zones':'CRT',broker,symbol,result.request.frames.replace('/','-')]
+    : ['CRT-phase7',broker,symbol];
+  a.download=[...name,start,end].join('-')+'.json';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
@@ -176,20 +181,25 @@ export function ThreeCandleCrt(){
   const [result,setResult]=useState<Result>();
   const [view,setView]=useState('CRT');
   const [sessions,setSessions]=useState<SessionResult>();
+  const [ny,setNy]=useState<Phase7Result>();
+  const [nyCost,setNyCost]=useState(5);
   const standalone=view==='Sessions';
+  const phase7=view==='Phase 7';
   const full=view==='All phases';
   const [intraday,setIntraday]=useState('M3');
   const child=form.frames==='H4/M15'?intraday:'M5';
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   function edit<K extends keyof Study>(key:K,value:Study[K]){
-    setForm({...form,[key]:value,...(key==='phase2'&&!value?{phase3:false}:{})});setResult(undefined);setSessions(undefined);setError('');
+    setForm({...form,[key]:value,...(key==='phase2'&&!value?{phase3:false}:{})});setResult(undefined);setSessions(undefined);setNy(undefined);setError('');
   }
   async function run(){
-    setBusy(true);setError('');setResult(undefined);setSessions(undefined);
+    setBusy(true);setError('');setResult(undefined);setSessions(undefined);setNy(undefined);
     try{
-      if(standalone){
-        const {symbol,broker,start,end}=form;
+      const {symbol,broker,start,end}=form;
+      if(phase7){
+        setNy(await api.post<Phase7Result>('/three-candle-crt/phase7',{symbol,broker,start,end,extra_cost_points:nyCost}));
+      }else if(standalone){
         setSessions(await api.post<SessionResult>('/three-candle-crt/sessions',{symbol,broker,start,end}));
       }else{
         const request=full?{...form,phase2:true,phase3:true,expanded:true,child_frame:child}:form.phase3?{...form,child_frame:child}:form;
@@ -202,10 +212,11 @@ export function ThreeCandleCrt(){
   return <section className="card strategy-block three-candle" aria-label="Three-Candle CRT">
     <SectionTitle eyebrow="MYTREADE / LESSON 11" title="Three-Candle CRT" action={<Badge tone="blue">Historical replay</Badge>}/>
     <div className="strategy-actions" role="group" aria-label="Research mode">
-      {['CRT','Sessions','All phases'].map(v=><button key={v} type="button" disabled={busy} aria-pressed={view===v}
-        className={view===v?'btn btn-primary':'small-tool'} onClick={()=>{setView(v);setResult(undefined);setSessions(undefined);setError('');}}>{v}</button>)}
+      {['CRT','Sessions','All phases','Phase 7'].map(v=><button key={v} type="button" disabled={busy} aria-pressed={view===v}
+        className={view===v?'btn btn-primary':'small-tool'} onClick={()=>{setView(v);setResult(undefined);setSessions(undefined);setNy(undefined);setError('');}}>{v}</button>)}
     </div>
-    {standalone?<SessionRules/>:full?<p>Compare sessions, 62% retracement and 20/40/60-day sweeps. All phases requires prior SMT, a child FVG after a second shift, a New York model window and the correct half of candle one. Journal labels never trigger trades.</p>:
+    {phase7?<p>New York reversal · Daily sweep, H4 and H1 reclaims, session SMT with {peers[form.symbol]} and an M5 MSS or CISD retest. Fixed 2R target.</p>:
+      standalone?<SessionRules/>:full?<p>Compare sessions, 62% retracement and 20/40/60-day sweeps. The original Phases 1–6 study requires prior SMT, a child FVG after a second shift, a New York model window and the correct half of candle one. Phase 7 runs separately.</p>:
       <div className="strategy-actions"><span>1 · Tap support or resistance</span><span>2 · Sweep one side and close inside</span><span>3 · Confirm and retest</span></div>}
     <form onSubmit={e=>{e.preventDefault();void run();}}>
       {view==='CRT'&&<><label className="crt-compare"><Input type="checkbox" disabled={busy} checked={form.phase2} onChange={e=>edit('phase2',e.target.checked)}/>
@@ -220,24 +231,32 @@ export function ThreeCandleCrt(){
         <label>Pair<SelectControl value={form.symbol} onChange={e=>edit('symbol',e.target.value)}>
           <option>GBPUSD</option><option>AUDUSD</option><option>EURUSD</option><option>NZDUSD</option>
         </SelectControl></label>
-        {!standalone&&<label>Range → entry<SelectControl value={form.frames} onChange={e=>edit('frames',e.target.value)}>
+        {!standalone&&!phase7&&<label>Range → entry<SelectControl value={form.frames} onChange={e=>edit('frames',e.target.value)}>
           <option value="D1/H1">D1 → H1</option><option value="H4/M15">H4 → M15</option>
         </SelectControl></label>}
-        {!standalone&&(form.phase3||full)&&form.frames==='H4/M15'&&<label>Third timeframe<SelectControl value={intraday} onChange={e=>{
+        {!standalone&&!phase7&&(form.phase3||full)&&form.frames==='H4/M15'&&<label>Third timeframe<SelectControl value={intraday} onChange={e=>{
           setIntraday(e.target.value);setResult(undefined);setError('');
         }}>
           <option value="M3">M3 · HW-12</option><option value="M1">M1 · MyTreade</option>
         </SelectControl></label>}
         <label>First FX day<Input type="date" required value={form.start} max={form.end} onChange={e=>edit('start',e.target.value)}/></label>
         <label>Last FX day<Input type="date" required value={form.end} min={form.start} onChange={e=>edit('end',e.target.value)}/></label>
-        {!standalone&&<label>Extra round-trip cost<SelectControl value={form.extra_cost_points} onChange={e=>edit('extra_cost_points',Number(e.target.value))}>
+        {!standalone&&<label>Extra round-trip cost<SelectControl value={phase7?nyCost:form.extra_cost_points} onChange={e=>{
+          if(phase7){setNyCost(Number(e.target.value));setNy(undefined);setError('');}
+          else edit('extra_cost_points',Number(e.target.value));
+        }}>
           <option value="0">Spread only</option><option value="2">+0.2 pip</option>
           <option value="5">+0.5 pip</option><option value="10">+1.0 pip</option>
         </SelectControl></label>}
-        <button type="submit" className="btn btn-primary">{busy?'Running…':standalone?'Backtest sessions':full?'Run all phases':'Backtest CRT'}</button>
+        <button type="submit" className="btn btn-primary">{busy?'Running…':phase7?'Backtest Phase 7':standalone?'Backtest sessions':full?'Run all phases':'Backtest CRT'}</button>
       </fieldset>
     </form>
-    {!standalone&&<>
+    {phase7&&<details>
+      <summary>Phase 7 rules and execution</summary>
+      <p>Use the same feed for both pairs. Compare extremes since 07:00 New York with the range from 17:00 to 07:00. One pair must sweep while the other holds. Check this before the M5 break and again at order placement.</p>
+      <p>The H1 reclaim must close before entry. The M5 shift may occur during the sweep hour or the next hour. Place one retest limit per day until 11:00. Stop one point past the H1 sweep, target twice the initial risk and exit at 16:55 if still open. Archived spreads and the selected cost apply.</p>
+    </details>}
+    {!standalone&&!phase7&&<>
     {(form.phase3||full)&&form.broker==='exness'&&<Notice>Exness has no matching peer archive. Studies that require SMT are omitted.</Notice>}
     {form.frames==='D1/H1'&&
       <Notice>Daily setups need five complete FX days. The first quote may arrive up to 15 minutes after the 17:00 New York open. Later gaps over five minutes reset history.</Notice>}
@@ -255,6 +274,11 @@ export function ThreeCandleCrt(){
     {busy&&<div role="status" className="strategy-actions"><Spinner/>Verifying daily files and replaying quotes…</div>}
     {error&&<Notice tone="red">{error}</Notice>}
     {result&&<Comparison result={result}/>}
+    {ny&&<>
+      <div className="strategy-actions"><span>{ny.feed} · {ny.peer} peer · archived spread + {ny.request.extra_cost_points/10} pip per trade</span>
+        <button className="small-tool" type="button" onClick={()=>download(ny)}>Download Phase 7 evidence</button></div>
+      <ResearchTable rows={{'M5 retest · 2R':ny}} title={ny.request.symbol+' · Phase 7 · New York'}/>
+    </>}
     {sessions&&<SessionStudies result={sessions}/>}
   </section>;
 }
