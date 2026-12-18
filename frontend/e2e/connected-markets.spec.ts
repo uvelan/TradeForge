@@ -114,7 +114,8 @@ test('saved history preview scopes consent to one selection and queues only veri
       writes++;
       expect(req.postDataJSON()).toEqual({selection,preview,confirm:true});
       if(writes===1) return route.fulfill({status:409,json:{detail:'Coverage changed.'}});
-      return route.fulfill({json:{job,complete:false,rows:[{page:0,status:'QUEUED'}]}});
+      const status=writes===2?'QUEUED':'CANCELLED';
+      return route.fulfill({json:{job,complete:false,counts:[{status,n:1}],rows:[{page:0,status}]}});
     }
     selection=req.postDataJSON();
     expect(selection).toMatchObject({kind:'INDIA',assets:[{venue:'NSE',isin:'INE000000001'}]});
@@ -157,8 +158,12 @@ test('saved history preview scopes consent to one selection and queues only veri
   await consent.check();
   await submit.tap();
   await expect(desk.getByLabel('Job ID')).toHaveValue(job);
-  await expect(panel.getByText(/Gap job saved/)).toBeVisible();
-  expect(writes).toBe(2);
+  await expect(panel.getByText(/1 queued/)).toBeVisible();
+  await check.tap();
+  await consent.check();
+  await submit.tap();
+  await expect(panel.getByText(/1 cancelled.*Resume/)).toBeVisible();
+  expect(writes).toBe(3);
 });
 
 test('saved history preview follows FX hours and paginates without downloading',async({page})=>{

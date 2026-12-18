@@ -15,7 +15,7 @@ type Row = {
   permitted_use:string; reason:string;
 };
 type Preview = {preview:string; queueable:number; rows:Row[]; counts:Record<string,number>};
-type Job = {job:string; complete:boolean};
+type Job = {job:string; complete:boolean; counts:{status:string;n:number}[]};
 type Props = {selection:Selection; run:(fn:()=>Promise<void>)=>Promise<void>; queued:(job:Job)=>void};
 
 const size = 12;
@@ -48,7 +48,12 @@ export function ArchiveCoverage({selection, run, queued}:Props) {
         selection,preview:data.preview,confirm:true,
       });
       queued(job);show(undefined);
-      inform('Gap job saved. Use Check progress below to review it.');
+      const {counts}=job;
+      const needsReview=counts.some(c=>['FAILED','PARTIAL','CANCELLED'].includes(c.status));
+      const progress=counts.map(c=>c.n+' '+format(c.status)).join(', ');
+      inform('Download pages · '+progress+'. '+(needsReview
+        ? 'Check progress for details. Review the gaps before choosing Resume.'
+        : job.complete?'This job has already finished.':'Use Check progress below to review this job.'));
     } catch(err) {
       show(undefined);
       inform((err instanceof Error ? err.message : 'Queue unavailable.')+' Check coverage again.');
