@@ -96,6 +96,9 @@ test('saved history preview uses the offline API and distinguishes a closed day 
   await desk.getByText('Resumable downloads and issuer watchlists').click();
   await desk.getByLabel(/Issuer list, one/).fill('TEST,INE000A01001');
   const panel=desk.getByRole('region',{name:'History coverage'});
+  await panel.getByRole('button',{name:'How are gaps counted?'}).click();
+  await expect(panel.getByText(/5 missing minutes/)).toBeVisible();
+  expect(archiveWrites).toEqual([]);
   await panel.getByRole('button',{name:'Check coverage'}).click();
   await expect(panel.getByText('1 eligible gap · 2 records')).toBeVisible();
   await expect(panel.locator('summary').filter({hasText:'closed'})).toContainText('2025-02-02');
@@ -179,6 +182,8 @@ test('saved history preview follows FX hours and paginates without downloading',
   await desk.getByLabel('Review date or last day').fill('2025-02-04');
   await desk.getByText('Resumable downloads',{exact:true}).click();
   const panel=desk.getByRole('region',{name:'History coverage'});
+  await panel.getByRole('button',{name:'How are gaps counted?'}).click();
+  await expect(panel.getByText(/Only 09:00 is missing/)).toBeVisible();
   await panel.getByRole('button',{name:'Check coverage'}).click();
   await expect(panel.locator('summary')).toHaveCount(12);
   await expect(panel.locator('summary').first()).toContainText('00:00 UTC');

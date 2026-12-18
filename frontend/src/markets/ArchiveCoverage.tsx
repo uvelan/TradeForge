@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useId, useState} from 'react';
 import {api} from '../api';
 import {root, type Venue} from './model';
 import './archiveCoverage.css';
@@ -27,6 +27,8 @@ export function ArchiveCoverage({selection, run, queued}:Props) {
   const [offset,move] = useState(0);
   const [onlyGaps,filter] = useState(false);
   const [message,inform] = useState('');
+  const [explaining,explain] = useState(false);
+  const lesson = useId();
   const {start,end,assets,kind} = selection;
   const india = kind==='INDIA';
   const provider = india?'Upstox':'Dukascopy';
@@ -66,6 +68,19 @@ export function ArchiveCoverage({selection, run, queued}:Props) {
     </div>
     <p>Check up to 90 completed days {india?'for 1–12 listings with an ISIN (IST)':'in the selected UTC hours'}.
       This reads local evidence only.</p>
+    <button aria-expanded={explaining} aria-controls={lesson} onClick={()=>explain(!explaining)}>
+      How are gaps counted?
+    </button>
+    <div id={lesson} hidden={!explaining} data-lesson="archive.coverage.v1">
+      <h5>Worked example · {india?'Indian cash':'Forex'} · simulated</h5>
+      {india?<p>A session has 375 scheduled minutes. One matching Upstox revision has 370 of them.
+        That leaves 5 missing minutes. A request fetches the whole session. A closed day adds no gap,
+        and a daily candle cannot supply those minutes.</p>
+        :<p>Three open hours start at 08:00, 09:00 and 10:00 UTC. Dukascopy imports claim the first and last.
+          Only 09:00 is missing. A claim alone cannot prove that every quote arrived.</p>}
+      <p>Try it without downloading. Check coverage, open a row, then select Only eligible gaps.
+        A disputed record or unknown calendar needs review before a request can proceed.</p>
+    </div>
     {assets.length>12&&<p role="alert">Choose up to 12 listings for this check.</p>}
     {message&&<p role="status">{message}</p>}
     {data&&<>

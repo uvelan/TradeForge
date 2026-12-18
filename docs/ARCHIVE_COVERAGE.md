@@ -10,6 +10,8 @@ Open **Data and practice** in the connected markets desk. Choose the venue, firs
 
 ## Interpret the rows
 
+Open **How are gaps counted?** for the simulated example in lesson `archive.coverage.v1`. In a cash session with 375 scheduled minutes and 370 matching opens, 375 − 370 leaves five missing minutes. One eligible session requires one date in a new request. A recorded holiday next to it contributes zero. For a three-hour FX window, claims for the first and last open hour leave only the middle hour eligible if no other import overlaps. Practice by opening a result and toggling **Only eligible gaps**. Both the example and the filter stay local.
+
 | Status | What the evidence means |
 |---|---|
 | Complete | One undisputed, matching Upstox session covers the current scheduled minute opens, including any early close or trading breaks. |
