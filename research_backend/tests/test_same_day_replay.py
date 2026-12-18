@@ -95,10 +95,11 @@ with TestClient(app) as api:
     response.raise_for_status()
     print(response.json()["prompt_hash"])
 """
-    reopened_hash = subprocess.check_output(
-        [sys.executable, "-c", script, str(db.DATABASE), str(storage.MARKET_DIR), url],
-        env={**os.environ, "TRADEFORGE_DATA_DIR":str(db.DATABASE.parent)}, text=True
-    ).strip().splitlines()[-1]
+    with client.offline():
+        reopened_hash = subprocess.check_output(
+            [sys.executable, "-c", script, str(db.DATABASE), str(storage.MARKET_DIR), url],
+            env={**os.environ, "TRADEFORGE_DATA_DIR":str(db.DATABASE.parent)}, text=True
+        ).strip().splitlines()[-1]
     assert reopened_hash == blind["prompt_hash"]
     print("RESTART", json.dumps(dict(trade=tid, count=count, prompt_hash=reopened_hash)))
     assessed = client.post(url+"/assess",json=dict(prompt_hash=blind["prompt_hash"],assessment="Reviewed visible primary candles"))

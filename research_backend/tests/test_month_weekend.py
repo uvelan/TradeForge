@@ -135,6 +135,7 @@ def drive_process(database, month, until):
 def test_actual_process_restarts(client,tmp_path,close,hour,delta):
     from research_backend.app.db import DATABASE
     reopen=seed(close,hour,delta,"open")
+    client.close_for_restart()
     def child(file,until):
         env=os.environ|{"TRADEFORGE_DATA_DIR":str(tmp_path)}
         return json.loads(subprocess.check_output([sys.executable,"-m","research_backend.tests.test_month_weekend",

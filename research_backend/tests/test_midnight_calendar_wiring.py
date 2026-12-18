@@ -170,8 +170,9 @@ with TestClient(app) as http:
                           operator=case["operator"],before=before,after=counts())))
 """
     env = os.environ | {"TRADEFORGE_DATA_DIR":str(tmp_path/"restart")}
-    proc = subprocess.run([sys.executable,"-c",program,str(tmp_path)],cwd=ROOT,env=env,
-                          capture_output=True,text=True)
+    with client.offline():
+        proc = subprocess.run([sys.executable,"-c",program,str(tmp_path)],cwd=ROOT,env=env,
+                              capture_output=True,text=True)
     assert proc.returncode == 0, proc.stderr
     reopened = json.loads(proc.stdout.splitlines()[-1])
     assert reopened["before"] == reopened["after"] == [1,1]

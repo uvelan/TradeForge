@@ -110,7 +110,8 @@ def test_numeric_price_round_trip(client, monkeypatch, plan, provider, feed, off
     url = "/api/learning/reviews/"+tid+"/1"
     digest = review.json()["prompt_hash"]
     assert client.get(url).json()["prompt_hash"] == digest
-    assert restarted_hash(url) == digest
+    with client.offline():
+        assert restarted_hash(url) == digest
     assert not db.rows("SELECT * FROM decision_review_steps")
     assessment = dict(prompt_hash=digest, assessment="Verified archive prices")
     assert client.post(url+"/assess", json=assessment).status_code == 200

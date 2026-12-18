@@ -15,6 +15,8 @@ from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel,Field, model_validator
 import httpx
+from tradeforge import supervisor_lock
+from tradeforge.observation import ObservationOnly, check_store_path
 from . import binance
 from .db import initialize, rows, one, transaction, utc_now
 from .market import mt5_connection, mt5_rates, mt5_recent_deals,mt5_quote,mt5_depth,mt5_symbols,demo_candles,BASE,FRAME_MIN
@@ -76,7 +78,20 @@ from .saved_history import chart_range, tick_partitions, read_tick_partitions, t
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
-    initialize()
+    from .db import DATABASE
+    check_store_path(DATABASE.parent.resolve() / DATABASE.name)
+    with supervisor_lock.api_owner(DATABASE.parent):
+        initialize()
+        if supervisor_lock.managed():
+            # Observation starts with no scheduled work, broker state or provider credentials.
+            yield
+        else:
+            async with manual_workers(app):
+                yield
+
+
+@asynccontextmanager
+async def manual_workers(app:FastAPI):
     market_routes.providers.load_kite()
     journal_materialize()
     app.state.smt_monitor = {}
@@ -120,6 +135,7 @@ async def lifespan(app:FastAPI):
         await monitor
         await history
 app=FastAPI(title='TradeForge Local API',version='0.1.0',lifespan=lifespan)
+app.add_middleware(ObservationOnly, research=True)
 from .plan_paper import router as paper_router
 app.include_router(paper_router)
 app.include_router(indicator_router)

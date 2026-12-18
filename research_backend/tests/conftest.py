@@ -1,5 +1,6 @@
 import os
 import tempfile
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 import pytest
 
@@ -21,8 +22,29 @@ def client(tmp_path,monkeypatch,request):
         # These fixtures drive claim/publish themselves. Install the guard before
         # lifespan can submit its first real claim to the background executor.
         monkeypatch.setattr("research_backend.app.historical_strategy_worker.claim",lambda _:None)
-    with TestClient(app) as c:
-        yield c
+    # A restart must release the real API lifespan and its worker/DB ownership
+    # before a second process or TestClient opens the same profile.
+    with ExitStack() as lifespan:
+        class RestartableClient(TestClient):
+            def close_for_restart(self):
+                if self.portal is None:
+                    raise RuntimeError("The test API is already offline")
+                lifespan.close()
+
+            @contextmanager
+            def offline(self):
+                self.close_for_restart()
+                try:
+                    yield
+                finally:
+                    lifespan.enter_context(self)
+
+            def request(self, *args, **kwargs):
+                if self.portal is None:
+                    raise RuntimeError("The test API is offline")
+                return super().request(*args, **kwargs)
+
+        yield lifespan.enter_context(RestartableClient(app))
 
 @pytest.fixture
 def plan():

@@ -137,8 +137,9 @@ with TestClient(app) as api:
     print(response.json()["prompt_hash"])
 """
     def reopen():
-        return subprocess.check_output([sys.executable,"-c",script,str(db.DATABASE),str(storage.MARKET_DIR),url],
-            env={**os.environ,"TRADEFORGE_DATA_DIR":str(db.DATABASE.parent)},text=True).strip().splitlines()[-1]
+        with client.offline():
+            return subprocess.check_output([sys.executable,"-c",script,str(db.DATABASE),str(storage.MARKET_DIR),url],
+                env={**os.environ,"TRADEFORGE_DATA_DIR":str(db.DATABASE.parent)},text=True).strip().splitlines()[-1]
     assert reopen()==review["prompt_hash"]
     assert not db.rows("SELECT * FROM decision_review_steps")
     assert client.post(url+"/assess",json=dict(prompt_hash=review["prompt_hash"],assessment="Reviewed")).status_code==200

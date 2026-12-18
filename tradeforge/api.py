@@ -10,9 +10,18 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .catalog import Catalog, CatalogIntegrityError
 from .shadow_reads import ShadowReadError
 from .database import open_database
+from . import supervisor_lock
+from .observation import ObservationOnly, check_profile
 from .market import MT5Connection, MT5Unavailable, Simulator, Timeframe
 
 logger = logging.getLogger(__name__)
+
+
+def _check_stores(catalog):
+    from research_backend.app.db import one
+    with catalog.engine.connect() as connection:
+        connection.exec_driver_sql("SELECT 1 FROM dataset_versions LIMIT 1").close()
+    one("SELECT 1 AS ok FROM journal_entries LIMIT 1")
 
 
 class SimulationRequest(BaseModel):
@@ -37,25 +46,30 @@ def create_app(storage: Path | None = None, broker: MT5Connection | None = None)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        engine = open_database(root)
-        if research_app is None:
-            app.state.catalog = Catalog(root, engine)
-        else:
+        publication_database = None
+        if research_app is not None:
             from research_backend.app.db import DATABASE
-            app.state.catalog = Catalog(root, engine, publication_database=DATABASE)
-        logger.info("event=storage_ready")
-        try:
-            if research_app is None:
-                yield
-            else:
-                async with research_app.router.lifespan_context(research_app):
+            publication_database = DATABASE
+        check_profile(root, publication_database)
+        with supervisor_lock.api_owner(root, publication_database.parent if publication_database else None):
+            engine = open_database(root)
+            try:
+                app.state.catalog = Catalog(root, engine, publication_database=publication_database)
+                logger.info("event=storage_ready")
+                if research_app is None:
                     yield
-        finally:
-            engine.dispose()
+                else:
+                    async with research_app.router.lifespan_context(research_app):
+                        if supervisor_lock.managed():
+                            _check_stores(app.state.catalog)
+                        yield
+            finally:
+                engine.dispose()
 
     app = FastAPI(title="TradeForge", lifespan=lifespan)
     if research_app is not None:
         app.mount("/research", research_app)
+    app.add_middleware(ObservationOnly)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 
     @app.middleware("http")
@@ -73,6 +87,15 @@ def create_app(storage: Path | None = None, broker: MT5Connection | None = None)
 
     @app.get("/api/health")
     def health():
+        if supervisor_lock.managed():
+            if research_app is None:
+                raise HTTPException(503, "Research storage unavailable")
+            try:
+                _check_stores(app.state.catalog)
+            except Exception:
+                raise HTTPException(503, "Profile storage unavailable") from None
+            return {"status": "ready", "timezone": "Asia/Kolkata", "mode": "observation",
+                    "generation": supervisor_lock.generation()}
         return {"status": "ready", "timezone": "Asia/Kolkata"}
 
     @app.get("/api/mt5")
