@@ -16,7 +16,7 @@ function wallTime(epoch:number,zone:string) {
   return Date.UTC(part('year'),part('month')-1,part('day'),part('hour'),part('minute'))/1000;
 }
 
-export function sessionBounds(epoch:number,zone:string,hours:string,dayOffset=0):[number,number]|undefined {
+export function sessionBounds(epoch:number,zone:string,hours:string,dayOffset=0,nextDay=false):[number,number]|undefined {
   if(!/^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/.test(hours))return;
   let local: number;
   try { local=wallTime(epoch,zone); } catch { return; }
@@ -24,7 +24,8 @@ export function sessionBounds(epoch:number,zone:string,hours:string,dayOffset=0)
   const targets=hours.split('-').map(value=>{
     const [hour,minute]=value.split(':').map(Number);return day+hour*3600+minute*60;
   });
-  if(targets[1]<=targets[0])return;
+  if(nextDay)targets[1]+=86400;
+  if(targets[1]<=targets[0]||targets[1]-targets[0]>=86400)return;
   const utc=targets.map(target=>{
     let guess=target;
     for(let i=0;i<4;i++)guess+=target-wallTime(guess,zone);
@@ -37,6 +38,15 @@ export function sessionBounds(epoch:number,zone:string,hours:string,dayOffset=0)
 
 
 export type MarketSessionId = 'asia' | 'london' | 'new-york';
+
+export const modelClocks={
+  Asia:'20:00-00:00',London:'02:00-05:00','NY AM':'07:00-11:00',
+  'SB London':'03:00-04:00','SB AM':'10:00-11:00','SB PM':'14:00-15:00',
+} as const;
+
+export function modelBounds(epoch:number,name:keyof typeof modelClocks){
+  return sessionBounds(epoch,'America/New_York',modelClocks[name],0,name==='Asia');
+}
 
 export function marketSessionBounds(epoch:number,session:MarketSession,hours:string,dayOffset=0) {
   if(!isMarketSessionDay(epoch,session.zone,dayOffset))return;

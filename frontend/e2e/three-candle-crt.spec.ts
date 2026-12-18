@@ -1,0 +1,146 @@
+import {expect, test} from '@playwright/test';
+
+test('CRT compares confirmations, shows gaps and discards stale results on edit',async({page})=>{
+  const summary={setups:2,confirmed:1,fills:1,closed:1,win_pct:100,net_r:1.5,drawdown_r:0,profit_factor:null,pips:15};
+  const example={start:1736949600,direction:'long',key:125000,first:{l:124990,h:125500},raid:{c:125050},
+    stop:124970,target:125500,entry:125100,fill_ms:1736950600000,exit_price:125500,status:'target',r:1.5};
+  await page.route('**/three-candle-crt/backtest',async route=>{
+    const request=route.request().postDataJSON();
+    expect(request).toMatchObject({frames:'H4/M15',symbol:'GBPUSD',broker:'mt5',phase2:false});
+    await route.fulfill({json:{request,version:'test',feed:'test',manifest_sha256:'a'.repeat(64),
+      coverage:{quotes:300,slots:8,gaps:1,history_ready:5},
+      branches:{MSS:{summary,cases:[example,{...example,start:1736964000,fill_ms:undefined,status:'data_gap',r:undefined}]},
+        CISD:{summary:{...summary,closed:0,win_pct:null},cases:[{...example,status:'unresolved_fill',r:undefined}]}}}});
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Strategy Lab',exact:true}).click();
+  const panel=page.getByRole('region',{name:'Three-Candle CRT'});
+  await panel.getByLabel('Compare Phase 2 entries',{exact:false}).uncheck();
+  await panel.getByLabel('Range → entry').selectOption('H4/M15');
+  await panel.getByRole('button',{name:'Backtest CRT'}).click();
+  await expect(panel.getByRole('table',{name:'Three-candle results'})).toContainText('1.50');
+  await expect(panel.getByText('Quote gap',{exact:true})).toHaveCount(0);
+  await panel.getByLabel('Include unfilled setups').check();
+  await expect(panel.getByText('Quote gap',{exact:true})).toBeVisible();
+  await panel.getByRole('button',{name:'CISD ledger'}).click();
+  await expect(panel.getByText('Unresolved fill',{exact:true})).toBeVisible();
+  const download=page.waitForEvent('download');
+  await panel.getByRole('button',{name:'Download evidence JSON'}).click();
+  expect((await download).suggestedFilename()).toContain('GBPUSD-H4-M15');
+  await panel.getByRole('combobox',{name:'Pair',exact:true}).selectOption('AUDUSD');
+  await expect(panel.getByRole('table')).toHaveCount(0);
+});
+
+test('Phase 2 shows paired results and the source zone for each confirmation',async({page})=>{
+  const summary={setups:1,confirmed:1,fills:1,closed:1,win_pct:100,net_r:1.5,drawdown_r:0,profit_factor:null,pips:15};
+  const example={start:1736949600,direction:'long',key:125000,first:{l:124990,h:125500},raid:{c:125050},
+    stop:124970,target:125500,entry:125100,fill_ms:1736953600000,exit_price:125500,status:'target',r:1.5};
+  const baseline={summary,cases:[example]};
+  const branch={summary:{...summary,armed:1,matched_closed:1,matched_delta_r:0.25,net_r:1.75},
+    cases:[{...example,r:1.75,armed:1736953200,zone:{lower:125090,upper:125100,formed:1736951400,
+      failed:1736953200,structure:'BOS',failure_break:'MSS'}}]};
+  const models={FVG:branch,OB:branch,IFVG:branch,BREAKER:branch};
+  await page.route('**/three-candle-crt/backtest',async route=>{
+    const request=route.request().postDataJSON();
+    expect(request.phase2).toBe(true);
+    await route.fulfill({json:{request,version:'crt',zone_version:'zones',feed:'test',manifest_sha256:'a'.repeat(64),
+      coverage:{quotes:300,slots:8,gaps:0,history_ready:8},
+      branches:{MSS:baseline,CISD:baseline},entries:{MSS:models,CISD:models}}});
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Strategy Lab',exact:true}).click();
+  const panel=page.getByRole('region',{name:'Three-Candle CRT'});
+  await panel.getByRole('button',{name:'Backtest CRT'}).click();
+  await expect(panel.getByRole('table',{name:'Three-candle results'}).getByRole('row')).toHaveCount(6);
+  await panel.getByRole('button',{name:'Breaker block',exact:true}).click();
+  await expect(panel.getByText(/\+0.25R relative to Phase 1/)).toBeVisible();
+  await panel.getByRole('button',{name:'CISD ledger'}).click();
+  const table=panel.getByRole('table',{name:'CISD three-candle ledger'});
+  await expect(table).toContainText('1.25090 – 1.25100');
+  await expect(table).toContainText('BOS → MSS');
+  await panel.getByRole('button',{name:'Phase 1 level'}).click();
+  await expect(table).not.toContainText('BOS → MSS');
+});
+
+test('Phase 3 ties a prior peer event to a later child entry and clears stale results',async({page})=>{
+  const summary={setups:1,confirmed:1,fills:1,closed:1,win_pct:100,net_r:1.25,drawdown_r:0,profit_factor:null,pips:10};
+  const example={start:1736949600,direction:'long',key:125000,first:{l:124990,h:125500},raid:{c:125050},
+    stop:124970,target:125500,entry:125100,fill_ms:1736953600000,status:'target',r:1.25};
+  const original={summary,cases:[example]};
+  const child={summary:{...summary,same_entry_closed:1,same_entry_delta_r:0.5,net_r:1.75},
+    cases:[{...example,r:1.75,intermediate:1736951400,confirmed:1736951580,
+      smt:{event:{confirmed_at:1736950500,leader:'comparison'}}}]};
+  const group=(branch:typeof original)=>({LEVEL:branch,FVG:branch,OB:branch,IFVG:branch,BREAKER:branch});
+  await page.route('**/three-candle-crt/backtest',async route=>{
+    const request=route.request().postDataJSON();
+    expect(request).toMatchObject({phase2:true,phase3:true,frames:'H4/M15',child_frame:'M3'});
+    await route.fulfill({json:{request,version:'crt',feed:'test',manifest_sha256:'a'.repeat(64),
+      coverage:{quotes:300,slots:8,gaps:0,history_ready:8},peer:{symbol:'EURUSD',available:true},child_frame:'M3',
+      branches:{MSS:original,CISD:original},entries:{MSS:group(original),CISD:group(original)},
+      confluence:{BOTH:{MSS:group(child),CISD:group(child)}}}});
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Strategy Lab',exact:true}).click();
+  const panel=page.getByRole('region',{name:'Three-Candle CRT'});
+  await panel.getByLabel('Range → entry').selectOption('H4/M15');
+  await panel.getByLabel('Compare Phase 3').check();
+  await panel.getByRole('button',{name:'Backtest CRT'}).click();
+  await panel.getByRole('button',{name:'SMT + third timeframe'}).click();
+  const summaryTable=panel.getByRole('table',{name:'Three-candle results'});
+  await expect(summaryTable).toContainText('M3 level');
+  await expect(summaryTable).toContainText('1.25');
+  await expect(summaryTable).toContainText('1.75');
+  await expect(panel.getByRole('table',{name:'MSS three-candle ledger'})).toContainText('EURUSD');
+  await panel.getByRole('combobox',{name:'Third timeframe'}).selectOption('M1');
+  await expect(summaryTable).toHaveCount(0);
+  await expect(panel.getByLabel(/Compare Phase 3.*M1$/)).toBeChecked();
+  await panel.getByLabel('Tick archive').selectOption('exness');
+  await expect(panel.getByText(/Exness has no matching/)).toBeVisible();
+  await expect(summaryTable).toHaveCount(0);
+  await panel.getByLabel('Compare Phase 2 entries').uncheck();
+  await expect(panel.getByLabel('Compare Phase 3')).toHaveCount(0);
+});
+
+test('Session windows, combined entries and the chart journal stay separate',async({page})=>{
+  const row={summary:{setups:1,confirmed:1,fills:1,closed:1,win_pct:100,net_r:1.25,drawdown_r:0,pips:15,outcomes:{target:1}},
+    cases:[{session:'2025-01-15',start:1736949600,direction:'long',fill_ms:1736953600000,status:'target',r:1.25}]};
+  await page.route('**/three-candle-crt/sessions',async route=>{
+    await route.fulfill({json:{feed:'test',request:route.request().postDataJSON(),
+      studies:[{...row,clock:'SB AM',mode:'CISD',model:'Strict'}]}});
+  });
+  await page.route('**/three-candle-crt/backtest',async route=>{
+    const request=route.request().postDataJSON();
+    expect(request).toMatchObject({phase2:true,phase3:true,expanded:true,child_frame:'M5'});
+    await route.fulfill({json:{request,version:'crt',feed:'test',manifest_sha256:'a'.repeat(64),
+      coverage:{quotes:300,slots:8,gaps:0,history_ready:8},branches:{MSS:row},entries:{MSS:{FVG:row,OB:row,IFVG:row,BREAKER:row}},
+      confluence:{BOTH:{MSS:{FVG:row}}},comparisons:{MSS:{'All phases':row}}}});
+  });
+  await page.route('**/three-candle-crt/examples',async route=>route.fulfill({json:{items:[
+    {label:'HW-10 pp. 1–2',instrument:'EURUSD',family:'D SMT',related_word_rules:'W12',readiness:'Peer only'},
+  ]}}));
+  await page.route('**/api/journal',async route=>{
+    const note=route.request().postDataJSON();
+    expect(note).toMatchObject({kind:'CHART',tags:['mytreade','W12']});
+    expect(note.content).toContain('Observed sweep');
+    expect(note.signal_reference).toBeUndefined();
+    await route.fulfill({json:{id:'CHART-00001'}});
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Strategy Lab',exact:true}).click();
+  const panel=page.getByRole('region',{name:'Three-Candle CRT'});
+  await panel.getByRole('button',{name:'Sessions',exact:true}).click();
+  await panel.getByRole('button',{name:'Backtest sessions'}).click();
+  await expect(panel.getByRole('button',{name:'SB AM · Strict'})).toBeVisible();
+  await panel.getByRole('button',{name:'All phases',exact:true}).click();
+  await expect(panel.getByRole('table')).toHaveCount(0);
+  await panel.getByRole('button',{name:'Run all phases'}).click();
+  const table=panel.getByRole('table',{name:'Combined studies · MSS'});
+  await table.getByRole('button',{name:'All phases'}).click();
+  await expect(panel.getByRole('table',{name:'Research evidence'})).toContainText('2025-01-15');
+  await panel.getByText(/Phase 6 · Review/).click();
+  await panel.getByLabel('Search chart examples').fill('EURUSD');
+  await expect(panel.getByText('Peer only')).toBeVisible();
+  await panel.getByLabel('Review note',{exact:true}).fill('Observed sweep');
+  await panel.getByRole('button',{name:'Save chart note'}).click();
+  await expect(panel.getByText(/Saved to journal/)).toBeVisible();
+});

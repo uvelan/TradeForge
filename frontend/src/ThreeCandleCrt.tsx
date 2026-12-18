@@ -1,0 +1,254 @@
+import {useState} from 'react';
+import {api} from './api';
+import {Badge, Notice, SectionTitle, Spinner} from './components';
+import {Input, SelectControl} from './FormControls';
+import {ExampleJournal,ResearchTable,SessionRules,SessionStudies,type ResearchRow,type SessionResult} from './CrtResearch';
+
+type Mode='MSS'|'CISD';
+type Kind='FVG'|'OB'|'IFVG'|'BREAKER';
+type Filter='BASE'|'SMT'|'MTF'|'BOTH'|'NESTED';
+type Study={symbol:string;broker:string;frames:string;start:string;end:string;phase2:boolean;phase3:boolean};
+type Candle={t:number;h:number;l:number;c:number};
+type Attempt={
+  session:string;start:number;direction:string;key:number;first:Candle;raid:Candle;
+  confirmed?:number;entry?:number;fill_ms?:number;stop:number;target:number;
+  status:string;exit_ms?:number;exit_price?:number;r?:number;
+  armed?:number;confirmation_price?:number;
+  intermediate?:number;touched?:number;parent_zone?:{kind:string};range_gap?:{formed:number};
+  smt?:{event?:{confirmed_at:number;leader:string}};
+  zone?:{lower:number;upper:number;source:number;formed:number;failed?:number;
+    structure?:string;failure_break?:string;gap_low:number;gap_high:number};
+};
+type Summary={setups:number;confirmed:number;fills:number;closed:number;win_pct:number|null;
+  matched_closed?:number;matched_delta_r?:number|null;
+  same_entry_closed?:number;same_entry_delta_r?:number|null;
+  net_r:number;drawdown_r:number;profit_factor:number|null;pips:number;armed?:number;outcomes?:Record<string,number>};
+type Branch={summary:Summary;cases:Attempt[]};
+type Result={version:string;request:Study;feed:string;manifest_sha256:string;
+  comparisons?:Record<Mode,Record<string,ResearchRow>>;
+  coverage:{slots:number;gaps:number;history_ready:number;quotes:number};
+  confluence_version?:string;child_frame?:string;peer?:{symbol:string;available:boolean};
+  confluence?:Partial<Record<Filter,Record<Mode,Record<Kind|'LEVEL',Branch>>>>;
+  branches:Record<Mode,Branch>;zone_version?:string;entries?:Record<Mode,Record<Kind,Branch>>};
+
+const modes:Mode[]=['MSS','CISD'];
+const kinds:Kind[]=['FVG','OB','IFVG','BREAKER'];
+const entries={LEVEL:'Phase 1 level',FVG:'Fair value gap',OB:'Order block',IFVG:'Inversion gap',BREAKER:'Breaker block'};
+const filters={BASE:'Phases 1 + 2',SMT:'Prior SMT',MTF:'Third timeframe',BOTH:'SMT + third timeframe',NESTED:'Nested zones'};
+const price=(v?:number)=>v===undefined?'—':(v/100000).toFixed(5);
+const utc=(ms?:number)=>ms===undefined?'—':new Date(ms).toISOString().slice(0,16).replace('T',' ');
+const labels:Record<string,string>={
+  no_confirmation:'No confirmation',level_passed:'Stop or target passed',data_gap:'Quote gap',
+  cancelled:'Cancelled',expired:'Expired',unresolved_fill:'Unresolved fill',invalid_geometry:'Invalid levels',
+  stop:'Stop',target:'Target',time:'Time exit',
+  no_zone:'No eligible zone',block_used:'Block already tested',
+  peer_gap:'Incomplete peer history',clock_mismatch:'Reference candle mismatch',no_prior_smt:'No prior SMT',
+  no_parent_gap:'No defended range gap',no_parent_touch:'No parent zone retest',
+};
+
+function download(result:Result) {
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
+  const {symbol,frames,start,end,broker}=result.request;
+  a.download=[result.comparisons?'CRT-combined-'+result.child_frame:result.confluence?'CRT-phase3-'+result.child_frame:result.entries?'CRT-zones':'CRT',broker,symbol,frames.replace('/','-'),start,end].join('-')+'.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+function Comparison({result}:{result:Result}) {
+  const [mode,setMode]=useState<Mode>('MSS');
+  const [kind,setKind]=useState<Kind|'LEVEL'>('LEVEL');
+  const [all,setAll]=useState(false);
+  const [filter,setFilter]=useState<Filter>('BASE');
+  const [integrated,setIntegrated]=useState(Boolean(result.comparisons));
+  const {coverage,branches,request}=result;
+  const variant=result.confluence?.[filter]?.[mode];
+  const zones=variant??result.entries?.[mode];
+  const child=filter==='MTF'||filter==='BOTH'||filter==='NESTED';
+  const paired=filter==='SMT'||filter==='BOTH';
+  const level=variant?.LEVEL??branches[mode];
+  const original=(k:Kind|'LEVEL')=>k==='LEVEL'?branches[mode]:result.entries![mode][k];
+  const rows:{label:string;kind:Kind|'LEVEL';data:Branch}[]=zones
+    ? [{label:child?result.child_frame+' level':entries.LEVEL,kind:'LEVEL',data:level},
+      ...kinds.map(k=>({label:entries[k],kind:k,data:zones[k]}))]
+    : modes.map(m=>({label:m,kind:'LEVEL',data:branches[m]}));
+  const selected=kind==='LEVEL'||!zones?level:zones[kind];
+  const cases=selected.cases.filter(c=>all||c.fill_ms!==undefined);
+  const unresolved=rows.some(({data})=>data.summary.closed<data.summary.fills);
+  return <>
+    <div className="strategy-heading">
+      <h3>{request.symbol} · {request.frames} · {result.feed}</h3>
+      <button className="small-tool" type="button" onClick={()=>download(result)}>Download evidence JSON</button>
+    </div>
+    <div className="strategy-actions">
+      {modes.map(m=><button key={m} type="button" aria-pressed={mode===m} className={mode===m?'btn btn-primary':'small-tool'}
+        onClick={()=>setMode(m)}>{m} ledger</button>)}
+      {result.comparisons&&<button type="button" className="small-tool" onClick={()=>setIntegrated(!integrated)}>{integrated?'Inspect Phases 1–3':'Show all phases'}</button>}
+      {!integrated&&result.entries&&<span className="muted">Select an entry below to inspect its trades.</span>}
+    </div>
+    {integrated&&result.comparisons?<ResearchTable key={mode} title={'Combined studies · '+mode} rows={{
+      'Phase 1 level':branches[mode],
+      'Phase 2 FVG':result.entries![mode].FVG,
+      ...(result.confluence?.BOTH?{'SMT + child FVG':result.confluence.BOTH[mode].FVG}:{}),
+      ...result.comparisons[mode],
+    }}/>:<>
+    {result.confluence&&<>
+      <div className="strategy-actions" role="group" aria-label="Confirmation filters">
+        {(Object.keys(filters) as Filter[]).filter(f=>f==='BASE'||result.confluence?.[f]).map(f=>
+          <button key={f} type="button" aria-pressed={filter===f} className={filter===f?'btn btn-primary':'small-tool'}
+            onClick={()=>setFilter(f)}>{filters[f]}</button>)}
+      </div>
+      {!result.peer?.available&&<Notice>Same-feed {result.peer?.symbol} history unavailable. SMT comparisons are omitted.</Notice>}
+      {variant&&<p className="muted">
+        {paired&&`Active divergence with ${result.peer?.symbol} must precede the first ${mode}. `}
+        {filter==='NESTED'&&'The range gap must hold and a later candle must retest the middle-frame gap or block. '}
+        {child&&`Wait for a new ${result.child_frame} ${mode} before entry. `}
+        Original R shows the same entry in Phases 1 or 2.
+      </p>}
+    </>}
+    <div className="table-scroll">
+      <table aria-label="Three-candle results" className="crt-models">
+        <thead><tr>{[result.entries?mode+' entry':'Confirmation','Net R','Closed',...(variant?['Original R','Original closed']:[]),'Win rate','Setups','Confirmed',...(result.entries?['Armed']:[]),'Filled','Max DD (R)','Profit factor','Pips'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+        <tbody>{rows.map(({label,kind:k,data})=>{
+          const s=data.summary;
+          return <tr key={label} className={result.entries&&k===kind?'crt-selected':''}>
+            <th scope="row">{result.entries?<button type="button" className="small-tool" aria-pressed={k===kind} onClick={()=>setKind(k)}>{label}</button>:label}</th>
+            <td><Badge tone={s.net_r>0?'green':s.net_r<0?'red':'neutral'}>{s.closed?s.net_r.toFixed(2):'—'}</Badge></td>
+            <td>{s.closed}</td>
+            {variant&&<><td>{original(k).summary.closed?original(k).summary.net_r.toFixed(2):'—'}</td><td>{original(k).summary.closed}</td></>}
+            <td>{s.win_pct===null?'—':s.win_pct.toFixed(1)+'%'}</td>
+            <td>{s.setups}</td><td>{s.confirmed}</td>
+            {result.entries&&<td>{s.armed??s.confirmed-(s.outcomes?.invalid_geometry??0)}</td>}
+            <td>{s.fills}</td>
+            <td>{s.closed?s.drawdown_r.toFixed(2):'—'}</td><td>{s.profit_factor?.toFixed(2)??'—'}</td>
+            <td>{s.closed?s.pips.toFixed(1):'—'}</td></tr>;
+        })}</tbody>
+      </table>
+    </div>
+    <p className="muted">R measures closed returns in units of initial risk. Each row tests the same setups independently.
+      {result.entries&&' Armed counts eligible limits after confirmation. A dash means no closed trades or no losses for profit factor.'}</p>
+    {unresolved&&<Notice>Some fills have no verified exit. Totals exclude them. Inspect the ledger before comparing results.</Notice>}
+    <div className="strategy-actions">
+      <h3>{mode} · {child&&kind==='LEVEL'?result.child_frame+' level':entries[kind]}{variant&&' · '+filters[filter]}</h3>
+      <label><Input type="checkbox" checked={all} onChange={e=>setAll(e.target.checked)}/> Include unfilled setups</label>
+    </div>
+    {variant&&<p className="muted">{selected.summary.same_entry_delta_r==null
+      ? 'No shared closes with the original entry.'
+      : `On ${selected.summary.same_entry_closed} shared closes, the change from the original entry was ${selected.summary.same_entry_delta_r.toFixed(2)}R.`}
+      {paired&&` Missing or mismatched peer windows excluded: ${(selected.summary.outcomes?.peer_gap??0)+(selected.summary.outcomes?.clock_mismatch??0)}.`}</p>}
+    {kind!=='LEVEL'&&!variant&&<p className="muted">{selected.summary.matched_delta_r==null
+      ? 'No setups closed in both this model and the Phase 1 level retest.'
+      : `On ${selected.summary.matched_closed} setups closed by both models, this entry returned ${selected.summary.matched_delta_r>=0?'+':''}${selected.summary.matched_delta_r.toFixed(2)}R relative to Phase 1.`}</p>}
+    {cases.length===0?<p>No {all?'setups':'fills'} in this selection.</p>:
+      <div className="table-scroll" style={{maxHeight:'23rem'}}>
+        <table aria-label={mode+' three-candle ledger'}>
+          <thead><tr>{['C3 open (UTC)','Side','Outcome','R',...(paired?['SMT (UTC)','Leader']:[]),...(child?['Middle (UTC)']:[]),
+            ...(filter==='NESTED'?['Range gap (UTC)','Parent','Touch (UTC)']:[]),'Confirmed (UTC)',...(kind==='LEVEL'?[]:['Zone','Armed (UTC)','Formation (UTC)','Structure','Flip (UTC)']),'Limit','Stop','Target','Filled (UTC)','Exit (UTC)','Exit price','Key','C1 low / high','C2 close'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+          <tbody>{cases.map(c=><tr key={c.start}>
+            <td>{utc(c.start*1000)}</td><td>{c.direction}</td><td>{labels[c.status]??c.status}</td>
+            <td>{c.r?.toFixed(2)??'—'}</td>
+            {paired&&<><td>{utc(c.smt?.event&&c.smt.event.confirmed_at*1000)}</td>
+              <td>{c.smt?.event?(c.smt.event.leader==='primary'?request.symbol:result.peer?.symbol):'—'}</td></>}
+            {child&&<td>{utc(c.intermediate&&c.intermediate*1000)}</td>}
+            {filter==='NESTED'&&<><td>{utc(c.range_gap&&c.range_gap.formed*1000)}</td><td>{c.parent_zone?.kind??'—'}</td><td>{utc(c.touched&&c.touched*1000)}</td></>}
+            <td>{utc(c.confirmed&&c.confirmed*1000)}</td>
+            {kind!=='LEVEL'&&<>
+              <td>{c.zone?price(c.zone.lower)+' – '+price(c.zone.upper):'—'}</td>
+              <td>{utc(c.armed&&c.armed*1000)}</td><td>{utc(c.zone&&c.zone.formed*1000)}</td>
+              <td>{[c.zone?.structure,c.zone?.failure_break].filter(Boolean).join(' → ')||'—'}</td>
+              <td>{utc(c.zone?.failed&&c.zone.failed*1000)}</td>
+            </>}
+            <td>{price(c.entry)}</td>
+            <td>{price(c.stop)}</td><td>{price(c.target)}</td><td>{utc(c.fill_ms)}</td>
+            <td>{utc(c.exit_ms)}</td><td>{price(c.exit_price)}</td><td>{price(c.key)}</td>
+            <td>{price(c.first.l)} / {price(c.first.h)}</td><td>{price(c.raid.c)}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>}
+    </>}
+    <p className="muted">{coverage.quotes.toLocaleString()} quotes · {coverage.history_ready} of {coverage.slots} windows had enough prior bars · {coverage.gaps} windows interrupted by gaps over 5 minutes · {result.confluence_version??result.zone_version??result.version} · archive {result.manifest_sha256.slice(0,12)}</p>
+  </>;
+}
+
+export function ThreeCandleCrt(){
+  const [form,setForm]=useState<Study>({symbol:'GBPUSD',broker:'mt5',frames:'D1/H1',start:'2024-01-01',end:'2026-12-15',phase2:true,phase3:false});
+  const [result,setResult]=useState<Result>();
+  const [view,setView]=useState('CRT');
+  const [sessions,setSessions]=useState<SessionResult>();
+  const standalone=view==='Sessions';
+  const full=view==='All phases';
+  const [intraday,setIntraday]=useState('M3');
+  const child=form.frames==='H4/M15'?intraday:'M5';
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  function edit<K extends keyof Study>(key:K,value:Study[K]){
+    setForm({...form,[key]:value,...(key==='phase2'&&!value?{phase3:false}:{})});setResult(undefined);setSessions(undefined);setError('');
+  }
+  async function run(){
+    setBusy(true);setError('');setResult(undefined);setSessions(undefined);
+    try{
+      if(standalone){
+        const {symbol,broker,start,end}=form;
+        setSessions(await api.post<SessionResult>('/three-candle-crt/sessions',{symbol,broker,start,end}));
+      }else{
+        const request=full?{...form,phase2:true,phase3:true,expanded:true,child_frame:child}:form.phase3?{...form,child_frame:child}:form;
+        setResult(await api.post<Result>('/three-candle-crt/backtest',request));
+      }
+    }
+    catch(e){setError(e instanceof Error?e.message:String(e));}
+    finally{setBusy(false);}
+  }
+  return <section className="card strategy-block three-candle" aria-label="Three-Candle CRT">
+    <SectionTitle eyebrow="MYTREADE / LESSON 11" title="Three-Candle CRT" action={<Badge tone="blue">Historical replay</Badge>}/>
+    <div className="strategy-actions" role="group" aria-label="Research mode">
+      {['CRT','Sessions','All phases'].map(v=><button key={v} type="button" disabled={busy} aria-pressed={view===v}
+        className={view===v?'btn btn-primary':'small-tool'} onClick={()=>{setView(v);setResult(undefined);setSessions(undefined);setError('');}}>{v}</button>)}
+    </div>
+    {standalone?<SessionRules/>:full?<p>Compare sessions, 62% retracement and 20/40/60-day sweeps. All phases requires prior SMT, a child FVG after a second shift, a New York model window and the correct half of candle one. Journal labels never trigger trades.</p>:
+      <div className="strategy-actions"><span>1 · Tap support or resistance</span><span>2 · Sweep one side and close inside</span><span>3 · Confirm and retest</span></div>}
+    <form onSubmit={e=>{e.preventDefault();void run();}}>
+      {view==='CRT'&&<><label className="crt-compare"><Input type="checkbox" disabled={busy} checked={form.phase2} onChange={e=>edit('phase2',e.target.checked)}/>
+        Compare Phase 2 entries with the Phase 1 level retest</label>
+      {form.phase2&&<label className="crt-compare"><Input type="checkbox" disabled={busy} checked={form.phase3} onChange={e=>edit('phase3',e.target.checked)}/>
+        Compare Phase 3 · {form.broker==='mt5'?`SMT with ${form.symbol==='GBPUSD'?'EURUSD':'NZDUSD'} and `:''}{form.frames.replace('/',' → ')} → {child}</label>}
+      </>}
+      <fieldset disabled={busy} className="strategy-fields">
+        <label>Tick archive<SelectControl value={form.broker} onChange={e=>edit('broker',e.target.value)}>
+          <option value="mt5">MetaQuotes</option><option value="exness">Exness</option>
+        </SelectControl></label>
+        <label>Pair<SelectControl value={form.symbol} onChange={e=>edit('symbol',e.target.value)}>
+          <option>GBPUSD</option><option>AUDUSD</option>
+        </SelectControl></label>
+        {!standalone&&<label>Range → entry<SelectControl value={form.frames} onChange={e=>edit('frames',e.target.value)}>
+          <option value="D1/H1">D1 → H1</option><option value="H4/M15">H4 → M15</option>
+        </SelectControl></label>}
+        {!standalone&&(form.phase3||full)&&form.frames==='H4/M15'&&<label>Third timeframe<SelectControl value={intraday} onChange={e=>{
+          setIntraday(e.target.value);setResult(undefined);setError('');
+        }}>
+          <option value="M3">M3 · HW-12</option><option value="M1">M1 · MyTreade</option>
+        </SelectControl></label>}
+        <label>First FX day<Input type="date" required value={form.start} max={form.end} onChange={e=>edit('start',e.target.value)}/></label>
+        <label>Last FX day<Input type="date" required value={form.end} min={form.start} onChange={e=>edit('end',e.target.value)}/></label>
+        <button type="submit" className="btn btn-primary">{busy?'Running…':standalone?'Backtest sessions':full?'Run all phases':'Backtest CRT'}</button>
+      </fieldset>
+    </form>
+    {!standalone&&<>
+    {(form.phase3||full)&&form.broker==='exness'&&<Notice>Exness has no matching peer archive. Studies that require SMT are omitted.</Notice>}
+    {form.broker==='exness'&&form.frames==='D1/H1'&&
+      <Notice>Daily setups need five consecutive complete FX days. Rollover gaps in the Exness archive can prevent a daily test. H4 uses shorter windows.</Notice>}
+    <details>
+      <summary>Rules and execution assumptions</summary>
+      {full&&<p>Session filters require arming and filling in the same window. Asia runs 20–00, London 02–05 and NY AM 07–11 in New York. Silver Bullet hours are tested separately. IPDA uses complete prior FX days. The 62% leg runs from the sweep extreme to the best price through confirmation.</p>}
+      {(form.phase3||full)&&<p>SMT compares matching swings on two markets after a sweep. Both swings need two bars on each side, a two-bar matching window and one additional close. Same-time signals are excluded. The third timeframe requires another shift of the same type. Nested zones also require a defended higher-frame gap and a later test of an intermediate gap or order block.</p>}
+      <p>FX days close at 17:00 New York. Candle one tests a previously confirmed swing from up to 20 bars. Candle two must finish strictly inside after taking one boundary.</p>
+      <p>A market structure shift (MSS) breaks a lower swing high or higher swing low with a body at least half the range. A change in state of delivery (CISD) closes through the first open of the preceding opposite run. Each uses the broken level as a retest limit.</p>
+      {form.phase2&&<p>Phase 2 waits for the first matching zone at or after confirmation. A fair value gap requires a directional impulse. An unused order block also needs a linked structure break. A close through a prior gap or block can flip its role. Breakers require another structure break. Each limit uses the near edge on a later quote.</p>}
+      <p>The stop sits one price point beyond candle two and the target is the opposite edge of candle one. Orders expire and trades close five minutes before candle three ends. Archived bid/ask spreads apply with no added fees or slippage. Maximum study length is three years.</p>
+    </details></>}
+    <ExampleJournal/>
+    {busy&&<div role="status" className="strategy-actions"><Spinner/>Verifying daily files and replaying quotes…</div>}
+    {error&&<Notice tone="red">{error}</Notice>}
+    {result&&<Comparison result={result}/>}
+    {sessions&&<SessionStudies result={sessions}/>}
+  </section>;
+}

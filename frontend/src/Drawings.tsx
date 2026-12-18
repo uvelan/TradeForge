@@ -1,4 +1,4 @@
-import {Input} from './FormControls';
+import {Input,SelectControl} from './FormControls';
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {
   ArrowDownRight, ArrowUpRight, Circle, Clock3, Eye, EyeOff, GitBranch,
@@ -9,7 +9,7 @@ import type {Logical,IChartApi,IPrimitivePaneRenderer,PrimitiveHoveredItem,ISeri
 import {useWorkspacePreference} from './useWorkspacePreference';
 import {InspectorSettingsRow} from './IndicatorPanel';
 import {api,ApiError} from './api';
-import {FIBONACCI_LEVELS,bodyDistance,distanceToStroke,fibonacciPercentLabel,fibonacciPrice,handlesFor,sameAnchors,type DrawingHandle} from './drawingGeometry';
+import {fibLevels,bodyDistance,distanceToStroke,fibonacciPercentLabel,fibonacciPrice,handlesFor,sameAnchors,type DrawingHandle,type FibPreset} from './drawingGeometry';
 import type {Candle,Timeframe} from './types';
 
 export const tools={
@@ -42,6 +42,7 @@ export type Anchor={time:number;price:string};
 export type Drawing={
   id:string;origin_frame?:Timeframe;kind:DrawingTool;anchors:Anchor[];label:string;color:string;visible:boolean;locked:boolean;created_at:number;updated_at:number;
   executionMarker?:'fill'|'exit';
+  fib_preset?:FibPreset;
 };
 type Version={schema_version:1;revision:number;items:Drawing[]};
 type Edit={kind:DrawingTool;anchors:Anchor[];item?:Drawing;mode?:'move'|number};
@@ -364,6 +365,11 @@ export function DrawingToolbox({book,destination,onPlacement,onFocus}: {
     </div>
     {book.edit&&<button className="small-tool" onClick={()=>book.setEdit(undefined)}>Cancel drawing</button>}
     {item&&<div className="drawing-editor" role="group" aria-label="Selected drawing settings">
+      {item.kind==='fib'&&<SelectControl aria-label="Fibonacci levels" disabled={blocked||item.locked}
+        value={item.fib_preset??''} onChange={e=>update(item,{fib_preset:(e.target.value||undefined) as FibPreset|undefined})}>
+        <option value="">Standard</option><option value="range">Range · 50%</option>
+        <option value="retrace">MyTreade · 62 / 70.5 / 79%</option><option value="extensions">Extensions · to −400%</option>
+      </SelectControl>}
       <Input aria-label="Label" title="Drawing label" placeholder="Label" value={options?.label??item.label} maxLength={120} disabled={item.locked}
         onChange={event=>setDraft({id:item.id,color:options?.color??item.color,label:event.target.value})}/>
       <Input className="drawing-color" aria-label="Color" title="Drawing color" type="color" value={options?.color??item.color} disabled={item.locked}
@@ -467,7 +473,7 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
     for(const item of this.items){
       const points=this.geometry(item);
       if(!points)continue;
-      const distance=bodyDistance(item.kind,{x,y},points);
+      const distance=bodyDistance(item.kind,{x,y},points,item.fib_preset);
       if(distance<=6&&distance<=(hit?.distance??Infinity))hit={item,distance};
     }
     return hit;
@@ -554,13 +560,17 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
           ctx.globalAlpha=0.55;
           line(x,y,xx,yy);
           ctx.restore();
-          const y382=yy+0.382*(y-yy),y618=yy+0.618*(y-yy);
-          ctx.fillStyle=item.color+'1a';
-          record(false,left,y382,right,y618);
-          ctx.fillRect(left,Math.min(y382,y618),right-left,Math.abs(y618-y382));
+          const preset='fib_preset' in item?item.fib_preset:undefined;
+          if(!preset){
+            const y382=yy+0.382*(y-yy),y618=yy+0.618*(y-yy);
+            ctx.fillStyle=item.color+'1a';
+            record(false,left,y382,right,y618);
+            ctx.fillRect(left,Math.min(y382,y618),right-left,Math.abs(y618-y382));
+          }
           ctx.fillStyle=item.color;
-          for(const ratio of FIBONACCI_LEVELS){
+          for(const ratio of fibLevels(preset)){
             const yr=yy+ratio*(y-yy);
+            if(preset&&(yr<0||yr>height))continue;
             line(left,yr,right,yr);
             const levelPrice=fibonacciPrice(p100,p0,ratio).toFixed(decimals);
             const textY=Math.min(height-3,Math.max(12,yr-3));

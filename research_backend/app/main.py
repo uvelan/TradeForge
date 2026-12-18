@@ -55,6 +55,7 @@ from . import research_batches
 from .historical_packages import HistoricalReview, import_historical, router as historical_package_router
 from .forex_coverage import CoverageSelection, pinned_pane, router as forex_coverage_router
 from .month_replay import router as month_router
+from .three_candle_backtest import router as three_candle_router
 from .decision_reviews import router as decision_review_router
 from .strategy_routes import router as strategy_router
 from .strategy_midnight_runs import router as saved_midnight_router
@@ -155,6 +156,7 @@ app.include_router(regime_router)
 from .midnight_monitor_api import router as monitor_router
 app.include_router(monitor_router)
 app.include_router(month_router)
+app.include_router(three_candle_router)
 app.include_router(forex_coverage_router)
 app.include_router(historical_package_router)
 app.include_router(strategy_router)

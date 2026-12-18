@@ -7,6 +7,9 @@ export type ProjectedHandle=PanePoint&{anchor:DrawingHandle};
 
 // Anchor 1 (index 0) is the 100% swing origin and Anchor 2 (index 1) is the 0% swing extreme.
 export const FIBONACCI_LEVELS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1] as const;
+const presets={range:[0,0.5,1],retrace:[0.5,0.62,0.705,0.79],extensions:[1,0,-1,-2,-2.5,-4]} as const;
+export type FibPreset=keyof typeof presets;
+export const fibLevels=(preset?:FibPreset)=>preset?presets[preset]:FIBONACCI_LEVELS;
 
 export function fibonacciPrice(anchor100: number, anchor0: number, ratio: number): number {
   return anchor0 + ratio * (anchor100 - anchor0);
@@ -46,7 +49,7 @@ export function distanceToRay(p:PanePoint,a:PanePoint,b:PanePoint){
   return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);
 }
 
-export function bodyDistance(kind:Drawing['kind'],p:PanePoint,points:PanePoint[]){
+export function bodyDistance(kind:Drawing['kind'],p:PanePoint,points:PanePoint[],preset?:FibPreset){
   const [a,b]=points;
   if(kind==='horizontal')return Math.abs(p.y-a.y);
   if(kind==='trend')return distanceToStroke(p,a,b);
@@ -56,7 +59,7 @@ export function bodyDistance(kind:Drawing['kind'],p:PanePoint,points:PanePoint[]
   if(kind==='fib'){
     const fibRight=Math.max(right,left+96);
     let minDistance=distanceToStroke(p,a,b);
-    for(const ratio of FIBONACCI_LEVELS){
+    for(const ratio of fibLevels(preset)){
       const y=b.y+ratio*(a.y-b.y);
       minDistance=Math.min(minDistance,distanceToStroke(p,{x:left,y},{x:fibRight,y}));
     }

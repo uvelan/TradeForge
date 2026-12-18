@@ -1,5 +1,7 @@
 # TradeForge
 
+Under **Forex → Strategy Lab → Three-Candle CRT**, compare the [Phase 1 level retest](docs/research/hw-strategies/three-candle-backtest.md), [Phase 2 zone entries](docs/research/hw-strategies/phase2-backtest.md) and [Phase 3 SMT and multi-timeframe entries](docs/research/hw-strategies/phase3-backtest.md). Choose **Sessions** or **All phases** for [session sweeps, range entries, chart review and the combined backtest](docs/research/hw-strategies/all-phases.md). Replay uses local GBPUSD and AUDUSD quote archives.
+
 [Connected markets guide](docs/CONNECTED_MARKETS.md) · Cash strategy versions, provider data, paper execution, walk-forward research and local coaching. Kite is read-only. Legacy live order switches have no effect.
 
 [Provider priorities and data checks](docs/market-data-priority.md) covers automatic failover, quote freshness, and backtest coverage.

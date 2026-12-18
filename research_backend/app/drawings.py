@@ -25,6 +25,7 @@ class Anchor(BaseModel):
 class Drawing(BaseModel):
     id: str = Field(pattern=r"^[a-f0-9-]{36}$")
     kind: Tool
+    fib_preset: Literal["range", "retrace", "extensions"] | None = None
     anchors: list[Anchor] = Field(min_length=1, max_length=3)
     label: str = Field(default="", max_length=120)
     color: str = Field(pattern=r"^#[0-9a-fA-F]{6}$")
@@ -35,6 +36,8 @@ class Drawing(BaseModel):
 
     @model_validator(mode="after")
     def validate_points(self):
+        if self.fib_preset and self.kind != "fib":
+            raise ValueError("A Fibonacci preset needs a Fibonacci drawing")
         count = POINTS.get(self.kind, 3 if self.kind == "risk-reward" else 2)
         if len(self.anchors) != count:
             raise ValueError("Drawing anchor count does not match its tool")
@@ -107,7 +110,7 @@ def save_drawings(scope: Scope, update: DrawingUpdate, shared: bool = False):
                 key = item.origin_frame or frame
                 if key not in groups:
                     raise HTTPException(422, "Unknown drawing timeframe")
-                groups[key].append(item.model_dump(exclude={"origin_frame"}))
+                groups[key].append(item.model_dump(exclude={"origin_frame"}, exclude_none=True))
             for key, items in groups.items():
                 if len(items) > 100 or len({item["id"] for item in items}) != len(items):
                     raise HTTPException(422, "Each timeframe supports up to 100 distinct drawings")
@@ -119,7 +122,7 @@ def save_drawings(scope: Scope, update: DrawingUpdate, shared: bool = False):
             return instrument_snapshot(books, frame)
     if len(update.items) > 100 or any(item.origin_frame for item in update.items):
         raise HTTPException(422, "Invalid single-timeframe drawing list")
-    items = [item.model_dump(exclude={"origin_frame"}) for item in update.items]
+    items = [item.model_dump(exclude={"origin_frame"}, exclude_none=True) for item in update.items]
     if len(set(item["id"] for item in items)) != len(items):
         raise HTTPException(422, "Duplicate drawing identity")
     with transaction() as db:

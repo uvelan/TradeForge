@@ -73,6 +73,7 @@ import {ChartLink} from './ChartLink';
 import {DrawingToolbox,DrawingToolIcon,drawingToolGroups,drawingChartProps,usePaneDrawingBooks,tools as drawingTools,type DrawingTool,type Drawing} from './Drawings';
 import {PlanHistory} from './PlanHistory';
 import {StrategyBuilder} from './StrategyBuilder';
+import {ThreeCandleCrt} from './ThreeCandleCrt';
 import type {EvidenceChartLocation} from './StrategyEvaluation';
 import {ForexCoverage} from './ForexCoverage';
 import {MonthReplay} from './MonthReplay';
@@ -307,7 +308,7 @@ function ForexWorkspace({select,initialLink}:{select:(market:Market)=>void;initi
           {planner}
         </TerminalSurface>:planner)}
       {section==='ai'&&<AIPage refresh={refresh} initialTrade={reviewPlan}/>}
-      {section==='lab'&&<div className="strategy-builder"><YahooDaily venue="FX" lab/><MonthReplay/><HistoricalResearch openChart={openChart}/><StrategyLab/></div>}
+      {section==='lab'&&<div className="strategy-builder"><ThreeCandleCrt/><YahooDaily venue="FX" lab/><MonthReplay/><HistoricalResearch openChart={openChart}/><StrategyLab/></div>}
       {section==='builder'&&<StrategyBuilder openChart={openChart} onPlan={planFromChart}/>}
       {section==='journal'&&<Journal onReturn={openChart} refresh={refresh} initialEntry={journalLocation} incoming={journalSignal} initialContext={journalContext}
         clearLink={()=>{setJournalSignal(undefined);setJournalContext(undefined);}}

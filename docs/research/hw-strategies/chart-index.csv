@@ -1,0 +1,94 @@
+source,first_page,last_page,family,instrument,frames,side_or_bias,context,markings,review_note,related_word_rules
+HW-4.pdf,1,8,A Swing and zone,USDJPY,H4,map,Buy-side highs on 1/3/4/5/8 and sell-side lows on 2/3/4/6/7,Levels only,Some are single swing levels,W08
+HW-4.pdf,9,10,A Swing and zone,USDJPY,H4 M15,long,OB,MSS and FVG,,W08 W04 W02 W03
+HW-4.pdf,11,12,A Swing and zone,USDCAD,H4 M15,short,FVG,MSS and gap zones,Two position drawings on p12,W08 W03 W02
+HW-4.pdf,13,14,A Swing and zone,GBPUSD,H4 M15,long,OB,MSS and FVG,,W08 W04 W02 W03
+HW-4.pdf,15,16,A Swing and zone,EURJPY,D1 H1,short,OB,MSS and FVG,,W08 W04 W02 W03
+HW-5.pdf,1,2,A Swing and zone,EURJPY,H4 M15,long,OB plus FVG and SSL,MSS and FVG,,W08 W04 W03 W02
+HW-5.pdf,3,4,A Swing and zone,GBPUSD,H1 M5,short,BSL and FVG,MSS and breaker,,W08 W03 W02 W07
+HW-5.pdf,5,6,A Swing and zone,NZDUSD,H4 M15,long,SSL and OB,CISD entry,,W08 W04 W05
+HW-5.pdf,7,8,A Swing and zone,NZDUSD,H4 M15,long,SSL and OB,OB entry with local SSL and FVG,Distinct zone from p6,W08 W04 W03
+HW-6.pdf,1,2,B SMR,NZDUSD,H4 M15,long,SSL and SMR,MSS and OB,,W09 W08 W02 W04
+HW-6.pdf,3,4,B SMR,GBPUSD,H4 M15,long,SSL and SMR,MSS and breaker,,W09 W08 W02 W07
+HW-7.pdf,1,2,C Candle range,USDCAD,D1 H1,short,High and close marked,MSS and FVG,,W11 W02 W03
+HW-7.pdf,3,4,C Candle range,USDCAD,D1 H1,long,First low swept and second close,MSS and breaker with FVG above,,W11 W02 W07
+HW-7.pdf,5,6,C Candle range,USDCHF,D1 M15,long,First low swept by second candle and third candle marked,MSS and OB with FVG,,W11 W02 W04
+HW-7.pdf,7,8,C Candle range,USDCAD,D1 M15,short,Second candle sweeps first high,MSS and FVG,,W11 W02 W03
+HW-8.pdf,1,2,C Candle range,USDCAD,D1 H1,short,High and close marked,MSS and FVG,"Same rendered pages as HW-7, exclude from counts",W11 W02 W03
+HW-8.pdf,3,4,C Candle range,USDCAD,D1 H1,long,First low swept and second close,MSS and breaker with FVG above,"Same rendered pages as HW-7, exclude from counts",W11 W02 W07
+HW-8.pdf,5,6,C Candle range,USDCHF,D1 M15,long,First low swept by second candle and third candle marked,MSS and OB with FVG,"Same rendered pages as HW-7, exclude from counts",W11 W02 W04
+HW-8.pdf,7,8,C Candle range,USDCAD,D1 M15,short,Second candle sweeps first high,MSS and FVG,"Same rendered pages as HW-7, exclude from counts",W11 W02 W03
+HW-9.pdf,1,2,C Candle range,GBPJPY,H4 M15,short,High sweep and second close with FVG marked,MSS and FVG,Gap below the high,W11 W03 W02
+HW-9.pdf,3,4,C Candle range,GBPJPY,H4 M15,long,Low sweep and second close around FVG,MSS and FVG,,W11 W03 W02
+HW-9.pdf,5,6,C Candle range,JPYEUR,H4 M15,short,High sweep and close at FVG,MSS and FVG,Saxo chart quotes JPY in EUR,W11 W03 W02
+HW-9.pdf,7,8,C Candle range,AUDUSD,H4 M15,long,Low sweep and second close at FVG,CISD entry,,W11 W03 W05
+HW-10.pdf,1,3,D SMT,EURUSD,H4 M15,long,SMT with GBPUSD,M15 SMT and MSS with FVG buy,p3 zooms in,W12 W02 W03
+HW-10.pdf,4,6,D SMT,EURUSD,H4 M15,short,SMT with GBPUSD,M15 SMT and FVG sell drawing,CISD also marked earlier,W12 W05 W03
+HW-11.pdf,1,4,D SMT,EURUSD,H4 M15,short,High sweep,MSS and SMT with GBPCAD then FVG,Use p3 peer rather than collapsed p1 legend,W12 W08 W02 W03
+HW-11.pdf,5,8,D SMT,EURUSD,H4 M15,long,Low sweep,MSS and SMT with GBPCAD then breaker,Peer visible on p7,W12 W08 W02 W07
+HW-11.pdf,9,12,D SMT,AUDUSD,H4 M15,short,High sweep,MSS and SMT with NZDUSD then boxed sell zone,p12 does not name the zone type,W12 W08 W02
+HW-11.pdf,13,16,D SMT,AUDUSD,H1 M5,long,Low sweep,CISD and SMT with NZDUSD then FVG,,W12 W08 W05 W03
+HW-12.pdf,1,3,E Nested zones,AUDUSD,D1 H1 M5,long,Daily FVG and H1 CISD with FVG,MSS and breaker,,W03 W05 W02 W07
+HW-12.pdf,4,6,E Nested zones,EURUSD,D1 H1 M5,short,Daily FVG and H1 MSS with FVG,MSS and FVG,,W03 W02
+HW-12.pdf,7,9,E Nested zones,EURUSD,D1 H1 M5,long,Daily FVG and H1 MSS with OB,MSS and breaker,H1 is p9 after the M5 view,W03 W02 W04 W07
+HW-12.pdf,10,13,E Nested zones,EURUSD,H4 M15 M3,short,H4 FVG and M15 MSS/OB/liquidity sweep,M3 breaker on p12 and MSS/OB on p13,"Two marked executions, distinct times",W03 W02 W04 W08 W07
+HW-13.pdf,1,2,A Swing and zone,EURUSD,D1 H1,short,Sell sweep,MSS and FVG,,W08 W02 W03
+HW-13.pdf,3,4,A Swing and zone,EURUSD,D1 H1,long,Buy sweep,MSS and FVG,,W08 W02 W03
+HW-13.pdf,5,6,A Swing and zone,USDJPY,H4 M15,long,Buy sweep,MSS and FVG,,W08 W02 W03
+HW-13.pdf,7,8,A Swing and zone,USDJPY,H4 M15,short,Sell sweep,MSS and FVG,,W08 W02 W03
+HW-13.pdf,9,10,A Swing and zone,EURUSD,H4 M15,long,Buy sweep,CISD and MSS with FVG,,W08 W05 W02 W03
+HW-13.pdf,11,12,A Swing and zone,EURUSD,H4 M15,short,Sell sweep,MSS and FVG,,W08 W02 W03
+HW-14.pdf,1,2,F Session PO3,USDJPY,M15,map,"Asia, London and NY ranges",Session boxes,,W13
+HW-14.pdf,3,4,F Session PO3,USDJPY,M15 M1,long,London PO3,MSS and FVG,,W13 W02 W03
+HW-14.pdf,5,6,F Session PO3,USDJPY,M15 M1,short,NY AM PO3,MSS and OB,M1 view precedes M15 context in file,W13 W02 W04
+HW-14.pdf,7,8,C Candle range,USDJPY,M15 M1,long,London CRT with second candle low sweep and close,CISD and OB,Session filter also needed,W11 W13 W05 W04
+HW-15.pdf,1,1,G Silver Bullet,EURUSD,M1,short,Silver Bullet 10-11 high sweep,MSS and FVG,,W14 W02 W03
+HW-15.pdf,2,2,G Silver Bullet,USDJPY,M1,long,Silver Bullet 03-04 low sweep and open,CISD and breaker,Sweep near window boundary,W14 W05 W07
+HW-15.pdf,3,3,G Silver Bullet,USDJPY,M1,long,Silver Bullet afternoon low sweep and open,MSS and FVG,Caption 2-4 PM but guides 14:00-15:00,W14 W02 W03
+HW-15.pdf,4,4,G Silver Bullet,USDJPY,M1,short,Silver Bullet 10-11 high sweep and open,MSS and FVG,,W14 W02 W03
+HW-16.pdf,1,3,H Asia sweep,XAUUSD,H1 M15 M3,long,Asia low taken in London with H1 FVG,"Turtle Soup, CISD and breaker",Compare pp7-9 as another view,W13 W09 W03 W05 W07
+HW-16.pdf,4,6,H Asia sweep,EURUSD,H1 M15 M3,short,Asia high and H1 OB confirmation,London MSS and FVG,,W13 W08 W04 W02 W03
+HW-16.pdf,7,9,H Asia sweep,XAUUSD,H1 M15 M1,long,Asia low taken in London with H1 FVG,Turtle Soup and FVG,Same session as pp1-3,W13 W09 W03
+HW-16.pdf,10,11,H Asia sweep,EURUSD,M15 M3,short,Asia high taken in NY AM,"Turtle Soup, MSS and FVG",,W13 W09 W02 W03
+HW-17.pdf,1,3,I IPDA lookback,EURUSD,D1 H1 M5,long,60-day old low sweep at gap,H1 CISD then M5 CISD and FVG,,W15 W05 W03
+HW-17.pdf,4,6,I IPDA lookback,XAUUSD,D1 H1 M5,short,60-day old high sweep,H1 MSS/FVG then M5 MSS/FVG,,W15 W02 W03
+HW-17.pdf,7,9,I IPDA lookback,XAUUSD,D1 H1 M5,long,20-day low sweep,H1 FVG then M5 MSS/FVG,,W15 W02 W03
+HW-17.pdf,10,12,I IPDA lookback,GBPUSD,D1 H1 M5,short,40-day old high sweep with FVG,H1 MSS/FVG then M5 MSS/FVG,,W15 W02 W03
+HW-18.pdf,1,2,E Nested zones,GBPUSD,D1 H1,long,Daily CISD and FVG,MSS and FVG with midpoint drawing,,W16 W05 W02 W03
+HW-18.pdf,3,4,D SMT,MNQ,D1 H1,long,SSL and SMT,MSS and FVG with midpoint drawing,Peer unspecified,W16 W12 W08 W02 W03
+HW-18.pdf,5,6,D SMT,MNQ,D1 H1,short,BSL and SMT,MSS and FVG with midpoint drawing,Peer unspecified,W16 W12 W08 W02 W03
+HW-18.pdf,7,8,D SMT,GBPUSD,H4 M15,long,"SSL, OB and SMT",FVG with midpoint drawing,"EURUSD legend, paired swings not shown",W16 W12 W08 W04 W03
+HW-18.pdf,9,10,A Swing and zone,AUDUSD,H4 M15,long,SSL and OB,FVG with midpoint drawing,Conflict p9 note says XAUUSD D1 but header says AUDUSD H4,W16 W08 W04 W03
+HW-18.pdf,11,12,D SMT,MNQ,D1 H1,long,"SSL, SMT and OB",MSS and FVG with midpoint drawing,Peer unspecified,W16 W12 W08 W04 W02 W03
+HW-18.pdf,13,14,D SMT,GBPUSD,D1 H1,short,BSL and SMT,FVG with midpoint drawing,Peer unspecified,W16 W12 W08 W03
+HW-18.pdf,15,16,D SMT,GBPUSD,D1 H1,long,"SSL, FVG and SMT",FVG with midpoint drawing,Peer unspecified,W16 W12 W08 W03
+HW-19.pdf,1,2,J 0.62 retracement,AUDUSD,H4 M15,long,"MSS, FVG and range midpoint",CISD with 0.62 buy,,W16 W02 W03 W05
+HW-19.pdf,3,4,J 0.62 retracement,AUDUSD,H4 M15,short,"MSS, FVG and premium/discount",MSS with 0.62 sell,"0.5, 0.705 and 0.79 also plotted",W16 W02 W03
+HW-19.pdf,5,6,J 0.62 retracement,GBPUSD,H1 M5,long,"MSS, FVG and premium/discount",MSS and FVG with 0.62 buy,"0.5, 0.705 and 0.79 also plotted",W16 W02 W03
+HW-20.pdf,1,3,K 1 AM sweep,GBPUSD,H4 M15 M3,conflict,H4 FVG marked BUY with 1H high sweep and 1 AM line,M15 no confirm then M3 MSS/FVG short drawing,Do not infer reversal permission,W17 W08 W02 W03
+HW-20.pdf,4,6,K 1 AM sweep,GBPUSD,H4 M15 M3,long,1 AM low sweep,M15 no confirm then M3 MSS/FVG buy,M15 requirement unresolved,W17 W08 W02 W03
+HW-20.pdf,7,8,K 1 AM sweep,AUDUSD,H4 M3,long,1 AM low sweep,MSS and FVG,No M15 view,W17 W08 W02 W03
+HW-20.pdf,9,11,K 1 AM sweep,AUDUSD,H4 M15 M3,short,1 AM high and low sweep with H4 FVG,M15 gap then M3 MSS/FVG,,W17 W08 W02 W03
+HW-21.pdf,1,2,L Market phases,AUDUSD,D1 H1,long,Previous day low swept and inside close,"Reversal, expansion and FVG retracement",Bias and phases only,W18 W11 W03
+HW-21.pdf,3,4,L Market phases,AUDUSD,D1 H1,short,Previous day high swept and inside close,"Expansion, retracement and reversal",Bias and phases only,W18 W11
+HW-21.pdf,5,6,L Market phases,GBPUSD,H4 M15,conflict,High sweep with FVG and inside close labelled buy,"Sweeps both sides, expansion and consolidation",Direction unresolved,W18 W11 W03
+HW-21.pdf,7,8,L Market phases,GBPUSD,H4 M15,long,Previous low swept and inside close,"FVG retracement, sweep reversal, consolidation and expansion",Bias and phases only,W18 W11 W03
+HW-22.pdf,1,1,M ERL/IRL,MNQ,H1,map,ERL and IRL,Swing levels and zones,,W19
+HW-22.pdf,2,2,M ERL/IRL,GBPUSD,H4,map,ERL and IRL,Swing levels and zones,,W19
+HW-22.pdf,3,3,M ERL/IRL,XAUUSD,D1,map,ERL and IRL,Swing levels and zones,,W19
+HW-22.pdf,4,4,M ERL/IRL,XAUUSD,H4,map,IRL and ERL,Swing levels and zones,,W19
+HW-23.pdf,1,1,M ERL/IRL,AUDUSD,H4,map,ERL and IRL,Swing levels and zones,,W19
+HW-23.pdf,2,3,M ERL/IRL,MNQ,H4 D1,map,IRL and ERL,Two independent timeframe maps,,W19
+HW-23.pdf,4,4,M ERL/IRL,XAUUSD,D1,map,IRL and ERL,Swing levels and zones,,W19
+HW-23.pdf,5,6,N LRB/LRS,XAUUSD,H4 M15,short,ERL and IRL,"MSS and Low Risk sell, ACC1, retracement, ACC2",Phase labels,W19
+HW-23.pdf,7,8,N LRB/LRS,MNQ,H4 M15,long,IRL and ERL,"MSS and LRB, ACC1, RET, ACC2",Phase labels,W19
+HW-23.pdf,9,10,N LRB/LRS,GBPUSD,H4 M15,short,ERL and IRL,"LRS, ACC1, RET, ACC2",Phase labels,W19
+HW-23.pdf,11,12,N LRB/LRS,GBPUSD,H4 M15,long,ERL and IRL,"LRB, ACC1, RET, ACC2",Phase labels,W19
+HW-24.pdf,1,3,D SMT,XAUUSD,H4 M15,short,FVG,"SMT, MSS and FVG sell","Label FOREVER with SMT, peer unnamed",W20 W12 W02 W03
+HW-24.pdf,4,6,D SMT,GBPUSD,H4 M15,long,FVG,"SMT, MSS and FVG",Peer unnamed,W12 W02 W03
+HW-24.pdf,7,9,D SMT,AUDUSD,H1 M5,short,FVG,"SMT, MSS and FVG","p7 note AUDUSA, header AUDUSD. Peer unnamed",W12 W02 W03
+HW-24.pdf,10,12,D SMT,GBPUSD,H1 M5,long,FVG,SMT and CISD entry,Peer unnamed,W12 W05 W03
+HW-24.pdf,13,15,N LRB/LRS,BTCUSDT,H4 M15,short,ERL and IRL,"LRS, ACC1 and SMT","Peer unnamed, no completed ACC2 rule",W19 W12
+HW-25.pdf,1,1,O Midnight FVG,GBPUSD,M15 M3,short,Midnight line and M15 FVG,MSS and M3 FVG,"FP Markets, entry 1.34059 stop 1.34108 target 1.33961",W21
+HW-25.pdf,2,2,O Midnight FVG,AUDUSD,M15 M3,long,Midnight line with M15 FVG overhead,MSS and M3 FVG reversal,"OANDA, entry 0.70252 stop 0.70212 target 0.70355",W21
+HW-25.pdf,3,3,O Midnight FVG,AUDUSD,M15 M3,short,Midnight line and M15 FVG,M3 FVG sell drawing,"OANDA, entry 0.70360 stop 0.70400 target 0.70280. No explicit MSS label",W21
