@@ -7,7 +7,8 @@ import {ExampleJournal,ResearchTable,SessionRules,SessionStudies,type ResearchRo
 type Mode='MSS'|'CISD';
 type Kind='FVG'|'OB'|'IFVG'|'BREAKER';
 type Filter='BASE'|'SMT'|'MTF'|'BOTH'|'NESTED';
-type Study={symbol:string;broker:string;frames:string;start:string;end:string;phase2:boolean;phase3:boolean};
+type Study={symbol:string;broker:string;frames:string;start:string;end:string;phase2:boolean;phase3:boolean;extra_cost_points:number};
+const peers:Record<string,string>={GBPUSD:'EURUSD',EURUSD:'GBPUSD',AUDUSD:'NZDUSD',NZDUSD:'AUDUSD'};
 type Candle={t:number;h:number;l:number;c:number};
 type Attempt={
   session:string;start:number;direction:string;key:number;first:Candle;raid:Candle;
@@ -166,12 +167,12 @@ function Comparison({result}:{result:Result}) {
         </table>
       </div>}
     </>}
-    <p className="muted">{coverage.quotes.toLocaleString()} quotes · {coverage.history_ready} of {coverage.slots} windows had enough prior bars · {coverage.gaps} windows interrupted by gaps over 5 minutes · {result.confluence_version??result.zone_version??result.version} · archive {result.manifest_sha256.slice(0,12)}</p>
+    <p className="muted">{coverage.quotes.toLocaleString()} quotes · {coverage.history_ready} of {coverage.slots} windows had enough prior bars · {coverage.gaps} interrupted windows · archived spread + {(request.extra_cost_points??0)/10} pip per round trip · {result.confluence_version??result.zone_version??result.version} · archive {result.manifest_sha256.slice(0,12)}</p>
   </>;
 }
 
 export function ThreeCandleCrt(){
-  const [form,setForm]=useState<Study>({symbol:'GBPUSD',broker:'mt5',frames:'D1/H1',start:'2024-01-01',end:'2026-12-15',phase2:true,phase3:false});
+  const [form,setForm]=useState<Study>({symbol:'GBPUSD',broker:'mt5',frames:'D1/H1',start:'2024-01-01',end:'2026-12-15',phase2:true,phase3:false,extra_cost_points:0});
   const [result,setResult]=useState<Result>();
   const [view,setView]=useState('CRT');
   const [sessions,setSessions]=useState<SessionResult>();
@@ -210,14 +211,14 @@ export function ThreeCandleCrt(){
       {view==='CRT'&&<><label className="crt-compare"><Input type="checkbox" disabled={busy} checked={form.phase2} onChange={e=>edit('phase2',e.target.checked)}/>
         Compare Phase 2 entries with the Phase 1 level retest</label>
       {form.phase2&&<label className="crt-compare"><Input type="checkbox" disabled={busy} checked={form.phase3} onChange={e=>edit('phase3',e.target.checked)}/>
-        Compare Phase 3 · {form.broker==='mt5'?`SMT with ${form.symbol==='GBPUSD'?'EURUSD':'NZDUSD'} and `:''}{form.frames.replace('/',' → ')} → {child}</label>}
+        Compare Phase 3 · {form.broker==='mt5'?`SMT with ${peers[form.symbol]} and `:''}{form.frames.replace('/',' → ')} → {child}</label>}
       </>}
       <fieldset disabled={busy} className="strategy-fields">
         <label>Tick archive<SelectControl value={form.broker} onChange={e=>edit('broker',e.target.value)}>
           <option value="mt5">MetaQuotes</option><option value="exness">Exness</option>
         </SelectControl></label>
         <label>Pair<SelectControl value={form.symbol} onChange={e=>edit('symbol',e.target.value)}>
-          <option>GBPUSD</option><option>AUDUSD</option>
+          <option>GBPUSD</option><option>AUDUSD</option><option>EURUSD</option><option>NZDUSD</option>
         </SelectControl></label>
         {!standalone&&<label>Range → entry<SelectControl value={form.frames} onChange={e=>edit('frames',e.target.value)}>
           <option value="D1/H1">D1 → H1</option><option value="H4/M15">H4 → M15</option>
@@ -229,13 +230,17 @@ export function ThreeCandleCrt(){
         </SelectControl></label>}
         <label>First FX day<Input type="date" required value={form.start} max={form.end} onChange={e=>edit('start',e.target.value)}/></label>
         <label>Last FX day<Input type="date" required value={form.end} min={form.start} onChange={e=>edit('end',e.target.value)}/></label>
+        {!standalone&&<label>Extra round-trip cost<SelectControl value={form.extra_cost_points} onChange={e=>edit('extra_cost_points',Number(e.target.value))}>
+          <option value="0">Spread only</option><option value="2">+0.2 pip</option>
+          <option value="5">+0.5 pip</option><option value="10">+1.0 pip</option>
+        </SelectControl></label>}
         <button type="submit" className="btn btn-primary">{busy?'Running…':standalone?'Backtest sessions':full?'Run all phases':'Backtest CRT'}</button>
       </fieldset>
     </form>
     {!standalone&&<>
     {(form.phase3||full)&&form.broker==='exness'&&<Notice>Exness has no matching peer archive. Studies that require SMT are omitted.</Notice>}
-    {form.broker==='exness'&&form.frames==='D1/H1'&&
-      <Notice>Daily setups need five consecutive complete FX days. Rollover gaps in the Exness archive can prevent a daily test. H4 uses shorter windows.</Notice>}
+    {form.frames==='D1/H1'&&
+      <Notice>Daily setups need five complete FX days. The first quote may arrive up to 15 minutes after the 17:00 New York open. Later gaps over five minutes reset history.</Notice>}
     <details>
       <summary>Rules and execution assumptions</summary>
       {full&&<p>Session filters require arming and filling in the same window. Asia runs 20–00, London 02–05 and NY AM 07–11 in New York. Silver Bullet hours are tested separately. IPDA uses complete prior FX days. The 62% leg runs from the sweep extreme to the best price through confirmation.</p>}
@@ -243,7 +248,8 @@ export function ThreeCandleCrt(){
       <p>FX days close at 17:00 New York. Candle one tests a previously confirmed swing from up to 20 bars. Candle two must finish strictly inside after taking one boundary.</p>
       <p>A market structure shift (MSS) breaks a lower swing high or higher swing low with a body at least half the range. A change in state of delivery (CISD) closes through the first open of the preceding opposite run. Each uses the broken level as a retest limit.</p>
       {form.phase2&&<p>Phase 2 waits for the first matching zone at or after confirmation. A fair value gap requires a directional impulse. An unused order block also needs a linked structure break. A close through a prior gap or block can flip its role. Breakers require another structure break. Each limit uses the near edge on a later quote.</p>}
-      <p>The stop sits one price point beyond candle two and the target is the opposite edge of candle one. Orders expire and trades close five minutes before candle three ends. Archived bid/ask spreads apply with no added fees or slippage. Maximum study length is three years.</p>
+      {(form.phase3||full)&&<p>A missing child candle stops new entries. An open position still uses executable quotes until a gap exceeds five minutes.</p>}
+      <p>The stop sits one price point beyond candle two and the target is the opposite edge of candle one. Orders expire five minutes before candle three ends. Open trades exit on the next available quote within the candle. Archived bid/ask spreads apply. The extra cost is deducted once per closed trade. Maximum study length is five years.</p>
     </details></>}
     <ExampleJournal/>
     {busy&&<div role="status" className="strategy-actions"><Spinner/>Verifying daily files and replaying quotes…</div>}

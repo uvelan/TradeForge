@@ -10,7 +10,7 @@ import pytest
 
 from research_backend.app import three_candle_backtest as replay
 from research_backend.app.midnight_market import Bar
-from research_backend.app.three_candle_crt import confirmation, setup, simulate, summarize
+from research_backend.app.three_candle_crt import confirmation, execute, setup, simulate, summarize
 
 
 def bar(t, o, h, l, c):
@@ -116,6 +116,104 @@ def test_gap_after_confirmation_cutoff_does_not_change_a_missed_setup():
     assert prior["status"] == "no_confirmation"
     assert replay_gap(14100000) == replay_gap(14300000) == prior
     assert replay_gap(14099999)["status"] == "data_gap"
+
+
+def test_daily_grace_only_covers_the_first_quote():
+    q = np.array([[t*1000, 101, 102] for t in range(900, 86400, 60)])
+    for step in (3600, 86400):
+        stream, bars, gap = replay.build_bars(q, 0, 86400, step)
+        assert gap is None and len(bars) == 86400//step
+        assert len(stream) == len(q) and bars[0].v == (step-900)//60
+    assert replay.build_bars(q, 0, 86400, 300)[2] == 300000
+    assert replay.build_bars(q[:225], 0, 14400, 900)[2] == 300000
+    late = q.copy()
+    late[0, 0] += 1
+    assert replay.build_bars(late, 0, 86400, 3600)[1:] == ([], 900000)
+    assert replay.build_bars(q[:0], 0, 86400, 3600)[1:] == ([], 900000)
+    interrupted = np.delete(q, slice(50, 55), axis=0)
+    assert replay.build_bars(interrupted, 0, 86400, 3600)[2] == q[49, 0]+300000
+    assert replay.build_bars(q[:-5], 0, 86400, 3600)[2] == q[-6, 0]+300000
+
+
+@pytest.mark.parametrize("gap_minutes", [2, 5, 6])
+def test_child_gap_keeps_existing_position_but_never_opens_a_new_one(monkeypatch, gap_minutes):
+    day = date(2026, 1, 6)
+    q = np.array([[i*60000, 104, 105] for i in range(1440) if not 3 <= i < 2+gap_minutes])
+    q[3, 1:] = [110, 111]
+    monkeypatch.setattr(replay, "source", lambda request: (None, replay.DEMO, {}, "test"))
+    prior = np.array([[i*60000, 104, 105] for i in range(-1440, 0)])
+    monkeypatch.setattr(replay, "sessions", lambda *args: [(day-replay.DAY, -86400, prior), (day, 0, q)])
+    monkeypatch.setattr(replay, "setup", lambda high: setup(reference()) if high and high[-1].t == -14400 else None)
+    monkeypatch.setattr(replay.crt_peers, "load", lambda *a, **kw: ({"available":False}, {}, {}))
+    order = dict(start=0, direction="long", confirmed=60, entry=105, stop=95, target=110, status="expired")
+    monkeypatch.setattr(replay, "simulate", lambda *a: order)
+    monkeypatch.setattr(replay.crt_entries, "compare", lambda *a: dict.fromkeys(replay.crt_entries.KINDS, order))
+    observed = []
+
+    def inspect_child(*args):
+        _, bars, quotes, step, cutoff = args[-2]
+        assert len(bars) == 3 and step == 60
+        case = execute(order, quotes, 14100000, cutoff)
+        assert case["fill_ms"] == 120000
+        observed.append(case["status"])
+        late = execute(dict(order, armed=120), quotes, 14100000, cutoff)
+        assert late["status"] == "data_gap" and "fill_ms" not in late
+        return {name: dict.fromkeys(replay.phase3.KINDS, case) for name in ("MTF", "NESTED")}
+
+    monkeypatch.setattr(replay.phase3, "compare", inspect_child)
+    replay.backtest(replay.Study(symbol="EURUSD", frames="H4/M15", phase2=True, phase3=True,
+                                 child_frame="M1", start=day, end=day))
+    assert set(observed) == ({"target"} if gap_minutes <= 5 else {"unresolved_fill"})
+
+
+def test_cost_only_charges_verified_closes_once_and_changes_summary():
+    trade = dict(points=4, r=0.2, risk_points=20, status="time", fill_ms=1)
+    unresolved = dict(status="unresolved_fill", fill_ms=2)
+    replay.deduct_cost([trade, unresolved], 5)
+    replay.deduct_cost([trade], 5)  # a second comparison can reference the very same fill
+    assert trade["gross_points"] == 4 and trade["points"] == -1
+    assert "r" not in unresolved
+    stats = summarize([trade, unresolved])
+    assert stats["net_r"] == -0.05 and stats["wins"] == 0 and stats["pips"] == -0.1
+    for bad in (-1, True, 0.5):
+        with pytest.raises(ValueError):
+            replay.Study(symbol="NZDUSD", frames="D1/H1", start="2021-12-18",
+                         end="2026-12-17", extra_cost_points=bad)
+
+
+def test_extended_quotes_are_feed_checked_and_prioritize_new_capture(tmp_path, monkeypatch):
+    monkeypatch.setattr(replay, "ARCHIVE", tmp_path/"midnight-history")
+    request = replay.Study(symbol="EURUSD", frames="D1/H1", start="2021-12-18", end="2026-12-17")
+    with pytest.raises(ValueError):
+        replay.Study(**{**request.model_dump(), "end":"2026-12-18"})
+
+    def manifest(folder, days, feed=replay.DEMO):
+        folder.mkdir(parents=True, exist_ok=True)
+        parts = [dict(symbol="EURUSD", day=d, file=f"EURUSD-{d}.parquet") for d in days]
+        (folder/"manifest.json").write_text(json.dumps(dict(feed=feed, broker_clock="Europe/Helsinki",
+            basis="bid/ask integer 1e-5", partitions=parts)))
+
+    extra = tmp_path/"crt-five-year"/"mt-extra"
+    manifest(tmp_path/"crt-extra-history", ["2024-01-01", "2026-12-17"])
+    manifest(extra, ["2021-12-17", "2026-12-17"])
+    root, feed, days, digest = replay.source(request)
+    assert feed == replay.DEMO and len(digest) == 64
+    assert (root/days[request.end]["file"]).parent == extra
+    assert (root/days[date(2024,1,1)]["file"]).parent == tmp_path/"crt-extra-history"
+    manifest(extra, ["2021-12-17"], "wrong-feed")
+    with pytest.raises(ValueError, match="Unsupported Midnight"):
+        replay.source(request)
+
+
+def test_combined_metrics_sort_by_exit_and_use_each_trades_stop_distance():
+    from scripts.crt_pair_study import metrics
+    fills = [dict(fill_ms=2, exit_ms=7, points=10, gross_points=15, risk_points=20, r=0.5, status="time"),
+             dict(fill_ms=1, exit_ms=8, points=-20, gross_points=-15, risk_points=20, r=-1, status="time"),
+             dict(fill_ms=8, exit_ms=9, points=-5, gross_points=0, risk_points=10, r=-0.5, status="time"),
+             dict(fill_ms=10, status="unresolved_fill")]
+    s = metrics(fills)
+    assert (s["closed"], s["unresolved"], s["overlapping_entries"], s["peak_positions"]) == (3, 1, 1, 2)
+    assert (s["net_r"], s["max_dd_r"], s["spread_only_r"], s["extra_one_pip_r"]) == (-1, 1.5, 0, -2)
 
 
 def test_session_endpoint_distinguishes_missing_history_from_no_trades(client, monkeypatch):

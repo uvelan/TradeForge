@@ -15,10 +15,8 @@ TOPICS = {
 
 
 def readiness(symbol):
-    if symbol in ("GBPUSD", "AUDUSD"):
+    if symbol in ("GBPUSD", "AUDUSD", "EURUSD", "NZDUSD"):
         return "Replay supported · verify feed, 0.00001 points, NY sessions and date coverage on each run"
-    if symbol in ("EURUSD", "NZDUSD"):
-        return "Peer only · no verified execution ticks in the CRT archive"
     if symbol == "MNQ":
         return "Review only · contract, tick value and rollover schedule required"
     if symbol == "BTCUSDT":

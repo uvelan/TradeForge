@@ -9,14 +9,14 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, StrictBool, model_validator
+from pydantic import BaseModel, Field, StrictBool, model_validator
 
 from . import crt_confluence as phase3, crt_entries, crt_peers, crt_ranges, crt_review, crt_sessions
 from .config import STORAGE_ROOT
 from .midnight_history import DEMO, EXNESS, comparison_feed
 from .midnight_market import Bar, group_minutes, stamp
 from .three_candle_crt import (
-    EXIT_LEAD, FRAMES, KEY_HISTORY, MAX_GAP_MS, VERSION, setup, simulate, summarize,
+    DAILY_OPEN_MS, EXIT_LEAD, FRAMES, KEY_HISTORY, MAX_GAP_MS, VERSION, setup, simulate, summarize,
 )
 
 router = APIRouter(prefix="/api/three-candle-crt")
@@ -32,18 +32,20 @@ class InsufficientCoverage(ValueError):
 
 class SessionStudy(BaseModel, extra="forbid"):
     broker: Literal["mt5", "exness"] = "mt5"
-    symbol: Literal["GBPUSD", "AUDUSD"]
+    symbol: Literal["GBPUSD", "AUDUSD", "EURUSD", "NZDUSD"]
     start: date
     end: date
 
     @model_validator(mode="after")
     def date_bounds(self):
-        if not 0 <= (self.end-self.start).days <= 1095:
-            raise ValueError("Select up to three years in chronological order")
+        if self.end < self.start or (self.end.year, self.end.month, self.end.day) >= (
+                self.start.year+5, self.start.month, self.start.day):
+            raise ValueError("Select up to five years in chronological order")
         return self
 
 
 class Study(SessionStudy):
+    extra_cost_points: int = Field(default=0, strict=True, ge=0, le=1000)
     phase2: StrictBool = False
     phase3: StrictBool = False
     expanded: StrictBool = False
@@ -62,7 +64,7 @@ class Study(SessionStudy):
         return self
 
 
-def archive(root, symbol, feed):
+def archive(root, symbol, feed, *, optional=False):
     raw = (root / "manifest.json").read_bytes()
     manifest = json.loads(raw)
     if (comparison_feed(manifest) != feed or manifest["basis"] != "bid/ask integer 1e-5"
@@ -75,7 +77,7 @@ def archive(root, symbol, feed):
             if day in days or ("error" not in part and part.get("file") != f"{symbol}-{day}.parquet"):
                 raise ValueError("Invalid daily quote reference")
             days[day] = None if "error" in part else part
-    if not days:
+    if not days and not optional:
         raise ValueError("No quote history for the selected pair")
     return days, sha256(raw).hexdigest()
 
@@ -117,14 +119,21 @@ def sessions(root, days, start, end, warmup=WARMUP):
 
 
 def build_bars(q, t, duration, step):
-    """Use only the contiguous prefix preceding the first >5 minute gap."""
+    """Allow a delayed daily open only for H1 and coarser daily history."""
     ms = q[:, 0]
     end = (t+duration)*1000
-    gaps = np.flatnonzero(np.diff(ms, prepend=t*1000, append=end) > MAX_GAP_MS)
+    opening_limit = DAILY_OPEN_MS if duration == 86400 and step >= 3600 else MAX_GAP_MS
+    delays = np.diff(ms, prepend=t*1000, append=end)
+    interrupted = delays > MAX_GAP_MS
+    interrupted[0] = delays[0] > opening_limit
+    gaps = np.flatnonzero(interrupted)
     gap_at = None
     if len(gaps):
         k = gaps[0]
-        gap_at = int(ms[k-1] if k else t*1000) + MAX_GAP_MS
+        if k:
+            gap_at = int(ms[k-1]) + MAX_GAP_MS
+        else:
+            gap_at = t*1000 + opening_limit
         q = q[:k]
     bars = []
     ends = q[:, 0].searchsorted(np.arange(t, t+duration+step, step)*1000)
@@ -144,11 +153,39 @@ def build_bars(q, t, duration, step):
 
 
 def source(request):
-    root, feed = (ARCHIVE, DEMO) if request.broker == "mt5" else (ARCHIVE / "exness", EXNESS)
-    days, digest = archive(root, request.symbol, feed)
+    """Combine verified same-feed partitions, newest capture last."""
+    extended = ARCHIVE.parent / "crt-five-year"
+    if request.broker == "mt5":
+        feed = DEMO
+        roots = [ARCHIVE, ARCHIVE.parent / "crt-extra-history", extended / "mt-extra"]
+    else:
+        feed = EXNESS
+        roots = [ARCHIVE / "exness", extended / "ex-extra"]
+    days, hashes = {}, []
+    for root in roots:
+        if not (root / "manifest.json").is_file():
+            continue
+        parts, digest = archive(root, request.symbol, feed, optional=True)
+        if not parts:
+            continue
+        hashes.append(digest)
+        for day, part in parts.items():
+            # Only use a path constructed here, after archive validated the basename.
+            days[day] = None if part is None else dict(part, file=root.relative_to(ARCHIVE.parent) / part["file"])
+    if not days:
+        raise ValueError("No verified quote archive for the selected pair and feed")
     if request.start <= min(days) or request.end > max(days):
         raise ValueError(f"Available FX dates are {min(days)+DAY} through {max(days)}")
-    return root, feed, days, digest
+    digest = hashes[0] if len(hashes) == 1 else sha256("".join(hashes).encode()).hexdigest()
+    return ARCHIVE.parent, feed, days, digest
+
+
+def deduct_cost(cases, points):
+    """Charge a fixed round-trip allowance once per close, independent of stop distance."""
+    for case in cases:
+        if "r" in case and "gross_points" not in case:
+            net = case["points"] - points
+            case.update(gross_points=case["points"], points=net, r=net / case["risk_points"])
 
 
 def session_backtest(request):
@@ -224,8 +261,10 @@ def backtest(request):
                                         _, before, interrupted = build_bars(previous_quotes, t-duration, duration, fine)
                                         if interrupted is not None:
                                             before = []
-                                    stream, small, cutoff = build_bars(daily[left:right], t, duration, fine)
-                                    child = (before[-64:], small, stream, fine, cutoff)
+                                    _, small, cutoff = build_bars(daily[left:right], t, duration, fine)
+                                    # Child gaps stop signals and new fills. The parent
+                                    # stream is already truncated at any real quote outage.
+                                    child = (before[-64:], small, q, fine, cutoff)
                                 study = phase3.compare(pattern, high, low, bars, duration, step, mode,
                                                        cases[-1], variants, child, peers)
                                 if ranges:
@@ -247,12 +286,24 @@ def backtest(request):
                 previous_quotes = q
     if not slots or not ready or gaps == slots:
         raise InsufficientCoverage("Insufficient contiguous quote history for these dates")
+    if request.extra_cost_points:
+        # Apply after signal and fill generation, before any paired statistics.
+        groups = [entries, *(studies.values() if request.phase3 else [])]
+        if ranges:
+            groups.append(ranges.rows)
+        for cases in results.values():
+            deduct_cost(cases, request.extra_cost_points)
+        for group in groups:
+            for variants in group.values():
+                for cases in variants.values():
+                    deduct_cost(cases, request.extra_cost_points)
     response = dict(version=VERSION, request=request.model_dump(mode="json", exclude={"phase2","phase3","child_frame","expanded"}), feed=feed,
                 manifest_sha256=digest, scale=100000, session_close="17:00 America/New_York",
                 coverage=dict(slots=slots, gaps=gaps, history_ready=ready, quotes=quotes),
                 policy=dict(key_history=KEY_HISTORY, warmup_days=WARMUP, max_gap_ms=MAX_GAP_MS,
+                            daily_open_tolerance_ms=DAILY_OPEN_MS, child_exit_stream="contiguous parent quotes",
                             exit_lead_seconds=EXIT_LEAD, stop_buffer_points=1,
-                            commission=0, additional_slippage=0, spread="archived bid/ask"),
+                            commission=0, additional_slippage=request.extra_cost_points, spread="archived bid/ask"),
                 branches={mode: dict(summary=summarize(cases), cases=cases)
                           for mode, cases in results.items()})
     if request.phase2:

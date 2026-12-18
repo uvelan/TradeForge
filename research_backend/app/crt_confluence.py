@@ -4,7 +4,7 @@ from dataclasses import asdict
 from . import crt_entries, crt_peers
 from .three_candle_crt import EXIT_LEAD, execute, find_confirmation
 
-VERSION = "MYTREADE_CRT_CONFLUENCE_1"
+VERSION = "MYTREADE_CRT_CONFLUENCE_2"
 CHILD = {"H4/M15": 180, "D1/H1": 300}
 KINDS = ("LEVEL", *crt_entries.KINDS)
 FIELDS = ("session", "start", "direction", "key_time", "key", "first", "raid", "stop", "target")
