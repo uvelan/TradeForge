@@ -209,6 +209,8 @@ def import_records(req: Batch):
                         batch_end=i == len(writes) - 1, **RESEARCH)
             key = digest([kind, body])
             conn.execute("INSERT INTO desk_report VALUES(?,?,?,?)", (key, kind, received, canonical(body)))
+            from ..event_transitions import company
+            company(conn,key,record,received)
             ids[position] = key
     return dict(issuer_id=issuer, received_ms=received, ids=ids, added=len(writes), **RESEARCH)
 

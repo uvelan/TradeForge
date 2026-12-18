@@ -51,7 +51,8 @@ def saved(key):
 
 
 def public_report(kind):
-    check(kind != "ROLLING_CAPTURE_V1" and not kind.startswith("STREAM_V1/"),
+    check(kind != "ROLLING_CAPTURE_V1" and not kind.startswith(
+          ("STREAM_V1/","EVENT_V1/","PAPER_POOL_V1/","PAPER_ALIAS_V1/")),
           "Report unavailable", 404)
 
 

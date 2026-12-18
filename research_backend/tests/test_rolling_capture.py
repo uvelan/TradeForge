@@ -167,6 +167,10 @@ def test_four_symbols_three_rotations_resume_and_offline_peer(sim,monkeypatch,mi
                 desk.reports(kind)
             with pytest.raises(HTTPException,match="unavailable"):
                 desk.report(state["head"])
+        from research_backend.app import event_store
+        timeline=event_store.page(limit=100)["items"]
+        boundaries=sum(stream_store.status(k)["segments"]-1 for k in streams.values())
+        assert sum(e["stage"]=="SEGMENT_ROTATED" for e in timeline)==boundaries
         assert ledger.audit("stream")==account
         item=saved["instruments"][0]
         last=next(r for r in reversed(stream_store.replay(streams["FX"])) if r["identity"]==item["identity"])
@@ -177,6 +181,8 @@ def test_four_symbols_three_rotations_resume_and_offline_peer(sim,monkeypatch,mi
         assert ledger.fill("stream","retry",exit_fill)==first_close
         end=ledger.audit("stream")
         assert len(end["episodes"])==len(end["pending"])==1 and end["cash"]==499980
+        exits=[e for e in event_store.page(limit=100)["items"] if e["stage"]=="CLOSED"]
+        assert len(exits)==1 and exits[0]["key"]==first_close["receipt"]
     asyncio.run(scenario())
 
 

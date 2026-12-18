@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 
 from . import instrument_registry as registry, kite, providers, stream_plan as plans, stream_sources, stream_store
 from .contracts import check
+from .. import event_transitions
 
 router = APIRouter(prefix="/rolling", route_class=registry.RegistryRoute)
 
@@ -167,7 +168,8 @@ class Observer:
         async def write(until, rows):
             nonlocal cursor
             await asyncio.to_thread(stream_store.append,*lease,expected_cursor=cursor,
-                                    cursor=until,rows=rows,guard=guard)
+                                    cursor=until,rows=rows,guard=guard,
+                                    transition=lambda conn,*args:event_transitions.observations(conn,items,*args))
             cursor = until
 
         def check_access(opening=False):
