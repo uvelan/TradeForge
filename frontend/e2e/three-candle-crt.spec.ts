@@ -1,5 +1,52 @@
 import {expect, test} from '@playwright/test';
 
+test('EURUSD forward registration persists, exports both paper feeds and stops',async({page})=>{
+  await page.goto('/');
+  const panel=page.getByRole('region',{name:'Three-Candle CRT'});
+  const open=async()=>{
+    await page.getByRole('button',{name:'Strategy Lab',exact:true}).click();
+    await panel.getByRole('button',{name:'EURUSD forward'}).click();
+  };
+  await open();
+  await expect(panel.getByText(/Paper only. No broker orders/)).toBeVisible();
+  await expect(panel.getByText(/0.5 pip per closed trade/)).toBeVisible();
+  await expect(panel.getByLabel('Tick archive')).toHaveCount(0);
+  await panel.getByRole('button',{name:/Start (new )?paper test/}).click();
+  await expect(panel.getByRole('status')).toContainText('Monitoring');
+  await page.reload();
+  await open();
+  const table=panel.getByRole('table',{name:'EURUSD · Forward results'});
+  await expect(table).toContainText('MetaQuotes Demo');
+  await expect(table).toContainText('Exness Standard');
+  await expect(panel.getByText('No scored sessions yet')).toHaveCount(2);
+  const download=page.waitForEvent('download');
+  await panel.getByRole('button',{name:'Download forward evidence'}).click();
+  expect((await download).suggestedFilename()).toContain('EURUSD-forward-');
+  await panel.getByRole('button',{name:'Stop paper test'}).click();
+  await expect(panel.getByRole('status')).toContainText('Stopped');
+  await expect(panel.getByRole('button',{name:'Start new paper test'})).toBeVisible();
+});
+
+test('EURUSD paper results distinguish pending quotes and show the cost once',async({page})=>{
+  const summary={setups:1,confirmed:1,fills:1,closed:1,win_pct:100,net_r:1.95,drawdown_r:0};
+  const stamp='2026-12-22T22:10:00Z';
+  const feed={next_day:'2026-12-22',due:stamp,summary,cases:[{session:'2026-12-21',start:1797336000,
+    status:'target',fill_ms:1797339601042,spread:12,gross_points:200,points:195,r:1.95,exit_price:107485}]};
+  await page.route('**/three-candle-crt/forward',route=>route.fulfill({json:{
+    runs:['new'],run:'new',first_day:'2026-12-21',registered:'2026-12-18T18:30:00Z',
+    feeds:{mt5:feed,exness:{...feed,summary:{...summary,closed:0,fills:0,net_r:0,win_pct:null},
+      cases:[],pending:{reason:'Waiting for Exness archive.',retry_at:1797339601}}}}}));
+  await page.goto('/');
+  await page.getByRole('button',{name:'Strategy Lab',exact:true}).click();
+  const panel=page.getByRole('region',{name:'Three-Candle CRT'});
+  await panel.getByRole('button',{name:'EURUSD forward'}).click();
+  await expect(panel.getByText(/Waiting for Exness archive/)).toBeVisible();
+  const results=panel.getByRole('table',{name:'Research evidence'});
+  for(const text of ['1.2','0.5','19.5','1.07485'])await expect(results.getByRole('cell',{name:text,exact:true})).toBeVisible();
+  await panel.getByRole('button',{name:'Exness Standard'}).click();
+  await expect(results).toHaveCount(0);
+});
+
 test('New York reversal compares both entry clocks and resets results on a cost change',async({page})=>{
   await page.route('**/three-candle-crt/ny-reversal',async route=>{
     const request=route.request().postDataJSON();

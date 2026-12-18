@@ -56,6 +56,7 @@ from .historical_packages import HistoricalReview, import_historical, router as 
 from .forex_coverage import CoverageSelection, pinned_pane, router as forex_coverage_router
 from .month_replay import router as month_router
 from .three_candle_backtest import router as three_candle_router
+from . import crt_forward
 from .decision_reviews import router as decision_review_router
 from .strategy_routes import router as strategy_router
 from .strategy_midnight_runs import router as saved_midnight_router
@@ -87,6 +88,7 @@ async def lifespan(app:FastAPI):
     connected = asyncio.create_task(connected_forward.supervise(stop))
     routine = asyncio.create_task(market_routes.automation.supervise(stop))
     forward = asyncio.create_task(forward_routes.supervise(stop))
+    eurusd_forward = asyncio.create_task(crt_forward.supervise(stop))
     lab = asyncio.create_task(lab_worker.supervise(stop))
     portfolio = asyncio.create_task(portfolio_routes.supervise(stop))
     automation = asyncio.create_task(supervise_automation(stop))
@@ -112,6 +114,7 @@ async def lifespan(app:FastAPI):
         await portfolio
         await lab
         await forward
+        await eurusd_forward
         await connected
         await app.state.arrival_capture.stop()
         await monitor
@@ -157,6 +160,7 @@ from .midnight_monitor_api import router as monitor_router
 app.include_router(monitor_router)
 app.include_router(month_router)
 app.include_router(three_candle_router)
+app.include_router(crt_forward.router)
 app.include_router(forex_coverage_router)
 app.include_router(historical_package_router)
 app.include_router(strategy_router)

@@ -212,6 +212,18 @@ def deduct_cost(cases, points):
             case.update(gross_points=case["points"], points=net, r=net / case["risk_points"])
 
 
+def ny_five(stream, day, lookback):
+    opening, end = crt_sessions.bounds(day, "NY AM")
+    start = opening-lookback*3600
+    a, b = stream[:,0].searchsorted([start*1000, end*1000])
+    return build_bars(stream[a:b], start, end-start, 300)[1]
+
+
+def ny_comparison(day, previous, hours, other_hours, q, gap, request):
+    """Common signal and executable-tick path for historical and prospective FX days."""
+    return crt_ny.attempt(day, previous, hours, other_hours, ny_five(q, day, 2), q, gap, request)
+
+
 def ny_backtest(request):
     """Replay the original session rules and optional timing comparisons on one quote pass."""
     compare = isinstance(request, NewYorkStudy)
@@ -237,17 +249,10 @@ def ny_backtest(request):
             counts[0] += len(raw)
             counts[1] += len(other)
             peer_q, other_hours, _ = build_bars(other, t, 86400, 3600)
-            opening, end = crt_sessions.bounds(day, "NY AM")
-
-            def m5(stream, lookback=1):
-                start = opening-lookback*3600
-                a, b = stream[:,0].searchsorted([start*1000, end*1000])
-                return build_bars(stream[a:b], start, end-start, 300)[1]
-
             models["reference"].append(crt_phase7.attempt(
-                day, previous, hours, other_hours, m5(q), m5(peer_q), q, gap))
+                day, previous, hours, other_hours, ny_five(q, day, 1), ny_five(peer_q, day, 1), q, gap))
             if compare:
-                result = crt_ny.attempt(day, previous, hours, other_hours, m5(q, 2), q, gap, request)
+                result = ny_comparison(day, previous, hours, other_hours, q, gap, request)
                 for mode, case in result.items():
                     models[mode].append(case)
         previous = crt_phase7.aggregate(hours) if gap is None else None

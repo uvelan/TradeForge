@@ -9,7 +9,8 @@ type Example={label:string;instrument?:string;frames?:string;family:string;side_
 type RecordRow={session:string;start:number;direction?:string;status:string;confirmed?:number;entry?:number;trigger?:string;
   fill_ms?:number;r?:number;sweep?:number;clock?:string;armed?:number;armed_ms?:number;break_level?:number;reference?:{h:number;l:number};
   ipda?:{high:number;low:number};anchors?:{origin:number;extreme:number};smt?:{sweep?:number;event?:{confirmed_at:number}};
-  intermediate?:number;first?:{l:number;h:number};exit_ms?:number;stop?:number;target?:number};
+  intermediate?:number;first?:{l:number;h:number};exit_ms?:number;stop?:number;target?:number;
+  spread?:number;gross_points?:number;points?:number;exit_price?:number};
 export type ResearchRow={summary:{setups:number;confirmed:number;fills:number;closed:number;net_r:number;
   win_pct:number|null;drawdown_r:number;outcomes?:Record<string,number>};cases:RecordRow[]};
 export type SessionResult={studies:(ResearchRow&{clock:keyof typeof modelClocks;model:string;mode:string})[];
@@ -19,7 +20,7 @@ const price=(n?:number)=>n==null?'—':(n/100000).toFixed(5);
 const utc=(t?:number)=>t==null?'—':new Date(t*1000).toISOString().slice(0,16).replace('T',' ');
 const tickUtc=(ms?:number)=>ms==null?'—':new Date(ms).toISOString().slice(0,23).replace('T',' ');
 
-export function ResearchTable({rows,title,timing=false}:{rows:Record<string,ResearchRow>;title:string;timing?:boolean}){
+export function ResearchTable({rows,title,timing=false,costs=false}:{rows:Record<string,ResearchRow>;title:string;timing?:boolean;costs?:boolean}){
   const names=Object.keys(rows);
   const [choice,setChoice]=useState('');
   const [all,setAll]=useState(false);
@@ -46,9 +47,16 @@ export function ResearchTable({rows,title,timing=false}:{rows:Record<string,Rese
     </div>
     <p className="muted">{Object.entries(rows[selected].summary.outcomes??{}).map(([k,v])=>v+' '+k.replaceAll('_',' ')).join(' · ')}</p>
     {cases.length===0?<p>No fills. Show all windows to inspect exclusions.</p>:<div className="table-scroll">
-      <table aria-label="Research evidence"><thead><tr>{['FX day','Side','Outcome','R','Clock','Reference points','Sweep UTC','SMT UTC','Middle UTC','Shift UTC',...(timing?['Break level']:[]),'Armed UTC','Limit','Fill UTC','Stop','Target','Exit UTC'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+      <table aria-label="Research evidence"><thead><tr>{['FX day','Side','Outcome','R',
+        ...(costs?['Fill spread (pips)','Extra (pips)','Net pips','Exit price']:[]),
+        'Clock','Reference points','Sweep UTC','SMT UTC','Middle UTC','Shift UTC',...(timing?['Break level']:[]),'Armed UTC','Limit','Fill UTC','Stop','Target','Exit UTC'].map(h=><th key={h}>{h}</th>)}</tr></thead>
       <tbody>{cases.map(c=><tr key={c.start}>
         <td>{c.session}</td><td>{c.direction??'—'}</td><td>{c.status.replaceAll('_',' ')}</td><td>{c.r?.toFixed(2)??'—'}</td>
+        {costs&&<>
+          <td>{c.spread==null?'—':(c.spread/10).toFixed(1)}</td>
+          <td>{c.points==null||c.gross_points==null?'—':((c.gross_points-c.points)/10).toFixed(1)}</td>
+          <td>{c.points==null?'—':(c.points/10).toFixed(1)}</td><td>{price(c.exit_price)}</td>
+        </>}
         <td>{c.clock??'—'}{c.trigger&&' · '+c.trigger}</td><td>{c.ipda?price(c.ipda.low)+' / '+price(c.ipda.high):c.anchors?price(c.anchors.origin)+' → '+price(c.anchors.extreme):
           c.reference?price(c.reference.l)+' / '+price(c.reference.h):c.first?price(c.first.l)+' / '+price(c.first.h):'—'}</td>
         <td>{utc(c.sweep??c.smt?.sweep)}</td><td>{utc(c.smt?.event?.confirmed_at)}</td><td>{utc(c.intermediate)}</td><td>{utc(c.confirmed)}</td>
