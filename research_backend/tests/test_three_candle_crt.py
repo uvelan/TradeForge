@@ -194,12 +194,15 @@ def test_extended_quotes_are_feed_checked_and_prioritize_new_capture(tmp_path, m
             basis="bid/ask integer 1e-5", partitions=parts)))
 
     extra = tmp_path/"crt-five-year"/"mt-extra"
-    manifest(tmp_path/"crt-extra-history", ["2024-01-01", "2026-12-17"])
     manifest(extra, ["2021-12-17", "2026-12-17"])
+    with pytest.raises(replay.InsufficientCoverage, match="2021-12-19 UTC"):
+        replay.source(request)
+    manifest(tmp_path/"crt-extra-history", ["2026-12-16", "2026-12-17"])
+    request = request.model_copy(update={"start": request.end})
     root, feed, days, digest = replay.source(request)
     assert feed == replay.DEMO and len(digest) == 64
     assert (root/days[request.end]["file"]).parent == extra
-    assert (root/days[date(2024,1,1)]["file"]).parent == tmp_path/"crt-extra-history"
+    assert (root/days[date(2026,12,16)]["file"]).parent == tmp_path/"crt-extra-history"
     manifest(extra, ["2021-12-17"], "wrong-feed")
     with pytest.raises(ValueError, match="Unsupported Midnight"):
         replay.source(request)
@@ -214,6 +217,41 @@ def test_combined_metrics_sort_by_exit_and_use_each_trades_stop_distance():
     s = metrics(fills)
     assert (s["closed"], s["unresolved"], s["overlapping_entries"], s["peak_positions"]) == (3, 1, 1, 2)
     assert (s["net_r"], s["max_dd_r"], s["spread_only_r"], s["extra_one_pip_r"]) == (-1, 1.5, 0, -2)
+
+
+def test_pair_report_validates_inputs_and_exports_spread_only_gross_points(tmp_path, monkeypatch):
+    import csv
+    import gzip
+    from scripts import crt_pair_study as batch
+
+    folder = tmp_path/"evidence"
+    folder.mkdir()
+    monkeypatch.setattr(batch, "PAIRS", ("EURUSD",))
+    monkeypatch.setattr(batch, "FEEDS", {"mt5":"MetaQuotes"})
+    path = folder/"MetaQuotes-EURUSD.json.gz"
+    record = {}
+    for model, options in batch.SPECS.items():
+        req = replay.Study(symbol="EURUSD", start="2024-02-29", end="2028-02-29", phase2=True, **options)
+        record[model] = dict(request=req.model_dump(mode="json"), feed=replay.DEMO,
+                             manifest_sha256="same", cases=[])
+    record["P2"]["cases"].append(dict(session="2028-02-29", fill_ms=1, exit_ms=2, status="time",
+                                      points=15, risk_points=30, r=0.5))
+
+    def generate():
+        path.write_bytes(gzip.compress(json.dumps(record).encode()))
+        batch.report(folder)
+
+    generate()
+    with (tmp_path/"fills.csv").open(encoding="utf-8-sig") as f:
+        assert next(csv.DictReader(f))["gross_points"] == "15"
+    with (tmp_path/"annual.csv").open(encoding="utf-8-sig") as f:
+        assert [r["year_start"] for r in csv.DictReader(f) if r["closed"] == "1"] == ["2028-02-29"]*4
+    record["P3"]["request"]["child_frame"] = "M3"
+    with pytest.raises(ValueError, match="Inconsistent study"):
+        generate()
+    record["P3"]["manifest_sha256"] = "other"
+    with pytest.raises(ValueError, match="Different quote archives"):
+        generate()
 
 
 def test_session_endpoint_distinguishes_missing_history_from_no_trades(client, monkeypatch):

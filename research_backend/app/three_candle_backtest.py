@@ -176,6 +176,14 @@ def source(request):
         raise ValueError("No verified quote archive for the selected pair and feed")
     if request.start <= min(days) or request.end > max(days):
         raise ValueError(f"Available FX dates are {min(days)+DAY} through {max(days)}")
+    # Supplemental captures can span both ends of a study while omitting
+    # years in the middle. An explicit failed partition is still a known gap.
+    for offset in range((request.end-request.start).days+1):
+        session = request.start + offset*DAY
+        if session.weekday() < 5:
+            for utc_day in (session-DAY, session):
+                if utc_day not in days:
+                    raise InsufficientCoverage(f"Missing {request.symbol} archive date {utc_day} UTC")
     digest = hashes[0] if len(hashes) == 1 else sha256("".join(hashes).encode()).hexdigest()
     return ARCHIVE.parent, feed, days, digest
 

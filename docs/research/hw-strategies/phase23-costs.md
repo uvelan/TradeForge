@@ -68,7 +68,7 @@ The ledger uses integer prices in 0.00001 units and ten points per pip. Gross po
 
 ## Reproduce
 
-Run from the repository root with the local verified archives installed. Choose a fresh output directory. The report command writes summary.csv, annual.csv and fills.csv in the parent of the evidence directory.
+Run from the repository root with the local verified archives installed. Choose a fresh output directory. The report command writes summary.csv, annual.csv and fills.csv in the parent of the evidence directory. Each measured FX session needs both UTC dates in the manifest. An explicitly unavailable date counts as a gap. A missing date stops the study so an extension archive alone cannot silently omit years.
 
 ```powershell
 python -m scripts.crt_pair_study storage/crt-five-year/phase23-costs/evidence --broker mt5

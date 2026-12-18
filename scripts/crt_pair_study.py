@@ -6,19 +6,19 @@ import gzip
 import json
 from pathlib import Path
 
-from research_backend.app.three_candle_backtest import Study, backtest
+from research_backend.app.three_candle_backtest import DEMO, EXNESS, Study, backtest
 from research_backend.app.three_candle_crt import summarize
 
 
 PAIRS = ("EURUSD", "NZDUSD", "GBPUSD", "AUDUSD")
 FEEDS = {"mt5": "MetaQuotes", "exness": "Exness"}
+SPECS = {"P2": dict(frames="D1/H1"),
+         "P3": dict(frames="H4/M15", phase3=True, child_frame="M1")}
 
 
 def run_pair(broker, symbol, start, end, cost):
-    specs = {"P2": dict(frames="D1/H1"),
-             "P3": dict(frames="H4/M15", phase3=True, child_frame="M1")}
     record = {}
-    for phase, options in specs.items():
+    for phase, options in SPECS.items():
         request = Study(broker=broker, symbol=symbol, start=start, end=end,
                         phase2=True, extra_cost_points=cost, **options)
         run = backtest(request)
@@ -75,16 +75,21 @@ def report(folder):
     """Combine independent one-R signals chronologically, keeping brokers separate."""
     ledger, summary, annual = [], [], []
     period = None
-    for feed in FEEDS.values():
+    for broker, feed in FEEDS.items():
         trades = []
         for pair in PAIRS:
             with gzip.open(folder / f"{feed}-{pair}.json.gz", "rt", encoding="utf-8") as f:
                 results = json.load(f)
-            for model in ("P2", "P3"):
+            if results["P2"]["manifest_sha256"] != results["P3"]["manifest_sha256"]:
+                raise ValueError(f"Different quote archives for {feed} {pair}")
+            for model, options in SPECS.items():
                 study = results[model]
                 req = study["request"]
                 window = req["start"], req["end"], req["extra_cost_points"]
-                if (period and period != window) or FEEDS[req["broker"]] != feed or req["symbol"] != pair:
+                expected = Study(broker=broker, symbol=pair, start=window[0], end=window[1],
+                                 extra_cost_points=window[2], phase2=True, **options)
+                if ((period and period != window) or Study(**req) != expected
+                        or study["feed"] != (DEMO if broker == "mt5" else EXNESS)):
                     raise ValueError("Inconsistent study inputs")
                 period = window
                 for case in study["cases"]:
@@ -95,6 +100,8 @@ def report(folder):
                     for key in ("session", "direction", "status", "entry", "stop", "target", "exit_price",
                                 "spread", "risk_points", "gross_points", "points", "r"):
                         row[key] = case.get(key)
+                    if not window[2]:
+                        row["gross_points"] = row["points"]
                     for key in ("fill_ms", "exit_ms"):
                         row[key] = case.get(key)
                         row[key.replace("_ms", "_utc")] = (datetime.fromtimestamp(case[key]/1000, UTC).isoformat()
@@ -106,13 +113,13 @@ def report(folder):
                 group = [c for c in trades if pair in ("All", c["pair"]) and model in ("Combined", c["model"])]
                 label = dict(feed=feed, pair=pair, strategy=model, cost_points=cost)
                 summary.append(dict(**label, start=start, end=end, **metrics(group)))
-                first = date.fromisoformat(start)
+                first = anniversary = date.fromisoformat(start)
                 while first.isoformat() <= end:
                     # The four-pair study uses anniversary years, with a possible short final block.
                     try:
-                        following = first.replace(year=first.year+1)
+                        following = anniversary.replace(year=first.year+1)
                     except ValueError:  # February 29
-                        following = first.replace(year=first.year+1, day=28)
+                        following = date(first.year+1, 3, 1)
                     subset = [c for c in group if first.isoformat() <= c["session"] < following.isoformat()]
                     annual.append(dict(**label, year_start=first.isoformat(), **metrics(subset)))
                     first = following
@@ -137,8 +144,10 @@ def main():
         return
     args.output.mkdir(exist_ok=True, parents=True)
     for symbol in args.pairs:
-        record = run_pair(args.broker, symbol, args.start, args.end, args.cost_points)
         path = args.output / f"{FEEDS[args.broker]}-{symbol}.json.gz"
+        if path.exists():
+            raise FileExistsError(path)
+        record = run_pair(args.broker, symbol, args.start, args.end, args.cost_points)
         with gzip.open(path, "xt", encoding="utf-8") as f:
             json.dump(record, f, allow_nan=False, separators=(",", ":"))
 
