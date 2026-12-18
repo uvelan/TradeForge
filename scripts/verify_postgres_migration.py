@@ -20,6 +20,35 @@ from scripts import postgres_migrate
 from scripts.midnight_research_cache import AuditCache
 
 
+def check_schedule_handoff():
+    """A stale ownership transfer must not overwrite the just-migrated job."""
+    import asyncio
+    from fastapi import HTTPException
+    from research_backend.app import job_ownership as jobs
+
+    current = jobs.preview()
+    request = jobs.Transfer(job="MIDNIGHT", venue="FX", owner="MANAGED",
+                            revision=current["revision"])
+    managed = jobs.transfer(request)
+    assert managed["revision"] != current["revision"]
+    assert next(j for j in managed["jobs"] if j["job"] == "MIDNIGHT")["owner"] == "MANAGED"
+    try:
+        jobs.transfer(request)
+    except HTTPException as exc:
+        assert exc.status_code == 409
+    else:
+        raise AssertionError("Stale migration accepted")
+    # Isolated local aggregate only. No provider, real scheduler or operating profile.
+    with patch.object(jobs, "_ready", return_value=True), patch.object(jobs, "now_ms", return_value=1770008400000):
+        assert asyncio.run(jobs.poll("MIDNIGHT", "FX"))
+        assert not asyncio.run(jobs.poll("MIDNIGHT", "FX"))
+        rows = jobs.preview()["jobs"]
+        assert next(j for j in rows if j["job"] == "MIDNIGHT")["state"] == "DONE"
+    manual = jobs.transfer(jobs.Transfer(job="MIDNIGHT", venue="FX", owner="LEGACY",
+                                         revision=managed["revision"]))
+    assert all(j["owner"] == "LEGACY" for j in manual["jobs"])
+
+
 def check_instrument_receipts():
     """Same-clock revisions must retain order across the PostgreSQL adapter."""
     from research_backend.app.markets import instrument_registry as registry, eligibility, providers
@@ -84,6 +113,7 @@ def exercise(root, database, credentials):
         stack.enter_context(patch.object(db,"DATABASE",paths["research"]))
         stack.enter_context(patch("tradeforge.pg_research.POOL",NullPool(lambda:postgres.open_pg("research"))))
         db.initialize()
+        check_schedule_handoff()
         with closing(Research(paths["research"])) as conn:
             assert conn.pg.execute("SELECT current_database()").fetchone()[0] == database
             conn.execute("BEGIN IMMEDIATE")

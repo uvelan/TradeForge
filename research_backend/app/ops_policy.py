@@ -99,12 +99,13 @@ def bind_capture(conn, key):
 
 def claim_recovery():
     """Single writer arbitrates manual recovery, competing workers, stop and settings edits."""
+    from .job_ownership import legacy
     with db.transaction() as conn:
         if not policy(conn)["recovery"]:
             return None
         conn.execute("BEGIN IMMEDIATE")
         cfg = policy(conn)
-        if not cfg["recovery"]:
+        if not cfg["recovery"] or not legacy(conn, "RECOVERY", "FX"):
             return None
         now = recorder.now_ms()
         expire(conn, now)
@@ -155,12 +156,13 @@ def claim_recovery():
 
 def attach():
     """Start a fresh paper account only on the first usable poll of a scheduled original."""
+    from .job_ownership import legacy
     with db.transaction() as conn:
         if not policy(conn)["template"]:
             return
         conn.execute("BEGIN IMMEDIATE")
         cfg = policy(conn)
-        if not cfg["template"]:
+        if not cfg["template"] or not legacy(conn, "PAPER_START", "FX"):
             return
         row = conn.execute(
             """SELECT r.*,t.cursor_ms,t.last_error FROM quote_recordings r

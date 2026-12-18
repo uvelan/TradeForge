@@ -77,7 +77,14 @@ def test_provider_failure_does_not_skip_or_block_other_feeds(monkeypatch, tmp_pa
 
 
 @pytest.fixture
-def daily_study(tmp_path, monkeypatch):
+def local_database(tmp_path, monkeypatch):
+    from research_backend.app import db
+    monkeypatch.setattr(db, "DATABASE", tmp_path / "tradeforge.sqlite3")
+    db.initialize()
+
+
+@pytest.fixture
+def daily_study(tmp_path, monkeypatch, local_database):
     monkeypatch.setattr(daily, "study_root", lambda: tmp_path)
     monkeypatch.setattr(daily, "REPORTS", tmp_path / "reports")
     monkeypatch.setattr(daily, "checked", lambda *args: dict(first_session=str(DAY), sources=[{}]))
@@ -207,7 +214,7 @@ def test_capture_checks_both_pairs_and_session_end(tmp_path, monkeypatch):
         daily.check_capture(tmp_path, "exness", DAY)
 
 
-def test_stop_prevents_download_scoring_and_publication(tmp_path, monkeypatch):
+def test_stop_prevents_download_scoring_and_publication(tmp_path, monkeypatch, local_database):
     monkeypatch.setattr(daily, "study_root", lambda: tmp_path)
     monkeypatch.setattr(daily, "REPORTS", tmp_path / "reports")
     monkeypatch.setattr(daily, "checked", lambda *args: {})

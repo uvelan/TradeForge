@@ -105,11 +105,27 @@ def due(spec,now):
         ("ROUTINE_"+spec.venue,now.date().isoformat(),phase))]
 
 
-def claim(spec,day,phase):
+def _allowed(conn, spec, day, phase, lease):
+    from ..job_ownership import permits
+    if not permits(conn, "ROUTINE", spec.venue, lease):
+        return False
+    if lease is None:
+        return True
+    from ..venue_clock import india
+    now = providers.now()
+    rule, phases = india(conn, spec, datetime.fromtimestamp(now / 1000, IST))
+    return (not spec.coach and not spec.refresh_external and rule is not None
+            and rule.day == day == lease["session"] and phase == lease["phase"]
+            and any(name == phase and start <= now < end for name, start, end in phases))
+
+
+def claim(spec,day,phase,lease=None):
     now=providers.now()
     token=uuid4().hex
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
+        if not _allowed(conn, spec, day, phase, lease):
+            return None
         if conn.execute("""SELECT 1 FROM desk_report WHERE kind=? AND json_extract(payload,'$.day')=?
             AND json_extract(payload,'$.phase')=?""",("ROUTINE_"+spec.venue,day,phase)).fetchone():
             return None
@@ -121,10 +137,11 @@ def claim(spec,day,phase):
         return token if result.rowcount else None
 
 
-def publish(spec,day,phase,token,results,failures):
+def publish(spec,day,phase,token,results,failures,lease=None):
     kind="ROUTINE_"+spec.venue
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
+        check(_allowed(conn, spec, day, phase, lease), "Job owner or session changed", 409)
         now=providers.now()
         payload=dict(phase=phase,day=day,run_at=now,schedule=digest(spec.model_dump()),
                      results=dict(results),failures=failures,routing=False)
@@ -149,8 +166,8 @@ def publish(spec,day,phase,token,results,failures):
     return dict(payload,id=key)
 
 
-async def collect(spec,day,phase):
-    token=await asyncio.to_thread(claim,spec,day,phase)
+async def collect(spec,day,phase,lease=None):
+    token=await asyncio.to_thread(claim,spec,day,phase,lease)
     if not token:
         return None
     venue=spec.venue
@@ -167,7 +184,7 @@ async def collect(spec,day,phase):
     if phase in ("PREMARKET","OPEN_REVIEW"):
         current=calendar.schedule(venue,datetime.fromisoformat(day).date())
         if not current or current.closed:
-            return publish(spec,day,phase,token,{},{"calendar":"Closed or unverified"})
+            return publish(spec,day,phase,token,{},{"calendar":"Closed or unverified"},lease)
         if spec.refresh_external and phase=="PREMARKET":
             await gather("calendar",sources.sync_calendar,day)
             current=calendar.schedule(venue,datetime.fromisoformat(day).date())
@@ -198,7 +215,7 @@ async def collect(spec,day,phase):
                 instruction="Review the recorded losing paper exercises and repeated process flags. "
                 "Reference the study IDs. Give one drill with the sample size. Do not pool overlapping scenarios.",
                 evidence=results["coaching"]))})
-    return await asyncio.to_thread(publish,spec,day,phase,token,results,failures)
+    return await asyncio.to_thread(publish,spec,day,phase,token,results,failures,lease)
 
 
 async def supervise(stop):

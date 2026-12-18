@@ -8,15 +8,32 @@ from contextlib import closing
 from pathlib import Path
 from shutil import disk_usage
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 
-from . import automation_routes, db, ops_backup, ops_policy
+from . import automation_routes, db, job_ownership, ops_backup, ops_policy
 from . import quote_recording as recorder
 from .forward_engine import GAP
 from .recording_lease import LEASE_MS
 
 router = APIRouter(prefix="/api/operations")
 log = logging.getLogger(__name__)
+
+
+@router.get("/jobs")
+def jobs():
+    return job_ownership.preview()
+
+
+@router.post("/jobs")
+def migrate_job(request: Request, update: job_ownership.Transfer):
+    from .markets.routes import ORIGINS
+    if (request.url.hostname not in {"localhost", "127.0.0.1"}
+            or not request.client or request.client.host not in {"127.0.0.1", "::1"}
+            or request.headers.get("origin") not in ORIGINS
+            or request.headers.get("content-type", "").split(";")[0] != "application/json"
+            or getattr(request.app.state, "desk_preview", False)):
+        raise HTTPException(403, "Use a trusted local terminal tab")
+    return job_ownership.transfer(update)
 
 
 @router.get("/settings")
