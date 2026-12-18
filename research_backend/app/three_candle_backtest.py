@@ -213,9 +213,10 @@ def phase7_backtest(request):
     for day, t, raw in primary:
         q, hours, gap = build_bars(raw, t, 86400, 3600)
         if day >= request.start:
-            other_day, other_t, other = next(comparison)
-            if (day, t) != (other_day, other_t):
-                raise ValueError("Mismatched FX sessions")
+            paired = next(comparison, None)
+            if paired is None or paired[:2] != (day, t):
+                raise InsufficientCoverage(f"Missing matching {peer} FX session for {day}")
+            other = paired[2]
             counts[0] += len(raw)
             counts[1] += len(other)
             peer_q, other_hours, _ = build_bars(other, t, 86400, 3600)
@@ -228,7 +229,7 @@ def phase7_backtest(request):
 
             cases.append(crt_phase7.attempt(day, previous, hours, other_hours, m5(q), m5(peer_q), q, gap))
         previous = crt_phase7.aggregate(hours) if gap is None else None
-    if not any(c["status"] not in ("data_gap", "missing_previous_day") for c in cases):
+    if not any("armed" in c or c["status"] not in ("data_gap", "missing_previous_day") for c in cases):
         raise InsufficientCoverage("Insufficient paired history for Phase 7")
     if request.extra_cost_points:
         deduct_cost(cases, request.extra_cost_points)

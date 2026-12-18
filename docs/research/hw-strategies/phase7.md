@@ -78,7 +78,7 @@ On 15 December 2026 both feeds detected the EURUSD M5 break at 18:10 India time 
 
 Open **Strategy Lab → Three-Candle CRT → Phase 7**. Choose the pair, feed, dates and extra cost. The Phase 7 panel defaults to 0.5 pip. Use the ledger or download its JSON. The original Phases 1–6 comparison stays separate.
 
-With the verified local archives installed, run these commands from the repository root using a fresh output folder. The batch report places three CSVs in the parent of the evidence folder.
+With the verified local archives installed, run these commands from the repository root using a fresh output folder. The batch report places three CSVs in the parent of the evidence folder. Reports include all saved phases. Passing `--phase7` to the report command requires Phase 7 evidence on every pair and feed. Mixed phase sets are rejected before writing any CSV.
 
 ```powershell
 python -m scripts.crt_pair_study storage/phase7-rerun/evidence --broker mt5 --phase7

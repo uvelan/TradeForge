@@ -1,4 +1,4 @@
-"""Replay the shortlisted Phase 2 and 3 models with the app's verified tick reader."""
+"""Replay Phases 2 and 3, optionally including Phase 7, using verified archives."""
 import argparse
 import csv
 from datetime import UTC, date, datetime
@@ -82,7 +82,7 @@ def report(folder, *, phase7=False):
     """Combine independent one-R signals chronologically, keeping brokers separate."""
     ledger, summary, annual = [], [], []
     period = None
-    models = ("P2", "P3", "P7") if phase7 else ("P2", "P3")
+    models = ("P2", "P3", "P7") if phase7 else None
     for broker, feed in FEEDS.items():
         trades = []
         manifests = {}
@@ -90,6 +90,12 @@ def report(folder, *, phase7=False):
         for pair in PAIRS:
             with gzip.open(folder / f"{feed}-{pair}.json.gz", "rt", encoding="utf-8") as f:
                 results = json.load(f)
+            # Infer once for the whole report. Never discard a stored strategy
+            # or combine two-phase inputs with three-phase inputs.
+            if models is None:
+                models = ("P2", "P3", "P7") if "P7" in results else ("P2", "P3")
+            if set(results) != set(models):
+                raise ValueError(f"Inconsistent phases for {feed} {pair}. Expected {', '.join(models)}")
             if len({results[m]["manifest_sha256"] for m in models}) != 1:
                 raise ValueError(f"Different quote archives for {feed} {pair}")
             manifests[pair] = results["P2"]["manifest_sha256"]
@@ -128,7 +134,7 @@ def report(folder, *, phase7=False):
                         row[key.replace("_ms", "_utc")] = (datetime.fromtimestamp(case[key]/1000, UTC).isoformat()
                                                             if key in case else None)
                     ledger.append(row)
-        if phase7 and peers != manifests:
+        if "P7" in models and peers != manifests:
             raise ValueError("Phase 7 peer history differs from primary history")
         start, end, cost = period
         for pair in (*PAIRS, "All"):
@@ -161,7 +167,8 @@ def main():
     parser.add_argument("--start", type=date.fromisoformat, default=date(2021, 12, 18))
     parser.add_argument("--end", type=date.fromisoformat, default=date(2026, 12, 17))
     parser.add_argument("--cost-points", type=int, default=5, help="Extra round-trip points (10 per pip)")
-    parser.add_argument("--phase7", action="store_true", help="Include Phase 7 in runs and combined totals")
+    parser.add_argument("--phase7", action="store_true",
+                        help="Run Phase 7 or require it when reporting. Reports include all saved phases.")
     args = parser.parse_args()
     if args.report:
         report(args.output, phase7=args.phase7)
