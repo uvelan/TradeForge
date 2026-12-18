@@ -51,13 +51,18 @@ class AuditCache:
         self.version = version
         self.hits = self.misses = 0
         self.path = Path(folder) / "midnight-cache.sqlite3" if folder else None
-        if self.path:
+        from tradeforge.postgres import active
+        self.postgres = bool(self.path and active(self.path, "cache"))
+        if self.path and not self.postgres:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             with closing(self.connect()) as db:
                 db.execute("""CREATE TABLE IF NOT EXISTS entries(
                     id TEXT PRIMARY KEY, digest TEXT NOT NULL, payload BLOB NOT NULL)""")
 
     def connect(self):
+        if self.postgres:
+            from tradeforge.postgres import open_pg
+            return open_pg("cache")
         return sqlite3.connect(self.path, timeout=30)
 
     def key(self, *args):
@@ -66,7 +71,8 @@ class AuditCache:
     def get(self, key):
         if self.path:
             with closing(self.connect()) as db:
-                row = db.execute("SELECT digest, payload FROM entries WHERE id=?", (key,)).fetchone()
+                marker = "%s" if self.postgres else "?"
+                row = db.execute("SELECT digest, payload FROM entries WHERE id="+marker, (key,)).fetchone()
             if row and sha256(key.encode() + row[1]).hexdigest() == row[0]:
                 self.hits += 1
                 return json.loads(zlib.decompress(row[1]))
@@ -79,4 +85,7 @@ class AuditCache:
         payload = zlib.compress(canonical(value).encode(), level=1)
         checksum = sha256(key.encode() + payload).hexdigest()
         with closing(self.connect()) as db, db:
-            db.execute("INSERT OR REPLACE INTO entries VALUES (?,?,?)", (key, checksum, payload))
+            query = ("""INSERT INTO entries(id,digest,payload) VALUES (%s,%s,%s)
+                        ON CONFLICT(id) DO UPDATE SET digest=excluded.digest,payload=excluded.payload"""
+                     if self.postgres else "INSERT OR REPLACE INTO entries VALUES (?,?,?)")
+            db.execute(query, (key, checksum, payload))

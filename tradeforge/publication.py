@@ -1,4 +1,4 @@
-"""One SQLite partition registry for fixed and research publications.
+"""One partition registry for fixed and research publications.
 
 Callers hold the owner's write transaction through publish() and its dependent
 metadata writes. The file is immutable and complete before any row can commit.
@@ -18,8 +18,39 @@ import pyarrow.parquet as pq
 from .catalog import CatalogIntegrityError, verify_artifact
 
 
+class _CatalogRegistry:
+    """Write both the receipt and dataset in the same PostgreSQL transaction."""
+    def __init__(self, connection):
+        self.connection = connection
+
+    @property
+    def in_transaction(self):
+        return self.connection.in_transaction()
+
+    def execute(self, query, args):
+        from .pg_research import bind
+        query = query.replace("partition_publications_v1", "research.partition_publications_v1")
+        return self.connection.exec_driver_sql(*bind(query, args))
+
+
+@contextmanager
+def catalog_transaction(database, connection):
+    from .postgres import active
+    postgres = connection.dialect.name == "postgresql"
+    if postgres != active(database, "research"):
+        raise CatalogIntegrityError("Catalog and research storage profiles do not match")
+    if postgres:
+        from .pg_research import WRITER
+        connection.exec_driver_sql(f"SELECT pg_advisory_xact_lock({WRITER})")
+        yield _CatalogRegistry(connection)
+    else:
+        with owner_transaction(database) as db:
+            yield db
+
+
 @contextmanager
 def owner_transaction(database):
+    """Keep the independent SQLite commit boundary for portable profiles."""
     database.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(database, timeout=30)) as db, db:
         db.execute("PRAGMA synchronous=FULL")
@@ -88,6 +119,12 @@ def publish(db, namespace, root, record, spool, *, registered):
     """Stage the intent and return the canonical, first-committed metadata."""
     if not db.in_transaction:
         raise RuntimeError("Partition publication requires an owner transaction")
+    if isinstance(db, sqlite3.Connection):
+        _install_registry(db)
+    return _publish_locked(db, namespace, root, record, spool, registered)
+
+
+def _install_registry(db):
     db.execute("""CREATE TABLE IF NOT EXISTS partition_publications_v1(
         namespace TEXT NOT NULL CHECK(namespace IN ('fixed','research')),
         legacy_id TEXT NOT NULL, metadata TEXT NOT NULL CHECK(json_valid(metadata)),
@@ -96,6 +133,9 @@ def publish(db, namespace, root, record, spool, *, registered):
         db.execute(f"""CREATE TRIGGER IF NOT EXISTS publication_v1_no_{operation}
             BEFORE {operation} ON partition_publications_v1 BEGIN
             SELECT RAISE(ABORT,'Immutable partition publication'); END""")
+
+
+def _publish_locked(db, namespace, root, record, spool, registered):
     key = (namespace, record["id"])
     existing = db.execute("SELECT metadata FROM partition_publications_v1 "
                           "WHERE namespace=? AND legacy_id=?", key).fetchone()

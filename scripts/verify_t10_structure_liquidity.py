@@ -54,7 +54,8 @@ def load_provider(storage, symbol):
              if (series["symbol"], series["timeframe"]) == (symbol, "M5"))
     pin, = lane["partitions"]
     archive = (storage / "research").resolve()
-    with closing(sqlite3.connect((archive / "tradeforge.sqlite3").as_uri() + "?mode=ro", uri=True)) as database:
+    from tradeforge.pg_research import readonly_research
+    with closing(readonly_research(archive / "tradeforge.sqlite3")) as database:
         relative, = database.execute("SELECT relative_path FROM datasets WHERE id=? AND sha256=?",
                                      (pin["id"], pin["sha256"])).fetchone()
     part = (archive / "market" / relative).resolve()

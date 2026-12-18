@@ -20,7 +20,8 @@ def reference(day: date, destination: Path | None = None):
     source = Path(os.environ.get("TRADEFORGE_COMPARISON_SOURCE_DIR", ROOT / "storage/research")).resolve()
     start = int(datetime.combine(day, time(13), UTC).timestamp())
     result = {}
-    with closing(sqlite3.connect((source / "tradeforge.sqlite3").as_uri() + "?mode=ro", uri=True)) as db:
+    from tradeforge.pg_research import readonly_research
+    with closing(readonly_research(source / "tradeforge.sqlite3")) as db:
         db.row_factory = sqlite3.Row
         for lane, symbol in [("PRIMARY:M5", "EURUSD"), ("COMPARISON:M5", "GBPUSD")]:
             contract = selection[lane]

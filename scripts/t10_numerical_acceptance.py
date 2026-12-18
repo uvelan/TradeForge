@@ -89,7 +89,8 @@ def load_chart(client, storage, symbol, source):
                   if (series["symbol"], series["timeframe"]) == (symbol, "M5"))
     pin, = selection["partitions"]
     archive = (storage / "research").resolve()
-    with closing(sqlite3.connect((archive / "tradeforge.sqlite3").as_uri() + "?mode=ro", uri=True)) as db:
+    from tradeforge.pg_research import readonly_research
+    with closing(readonly_research(archive / "tradeforge.sqlite3")) as db:
         relative, = db.execute("SELECT relative_path FROM datasets WHERE id=? AND sha256=?",
                                (pin["id"], pin["sha256"])).fetchone()
     path = (archive / "market" / relative).resolve()

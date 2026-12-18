@@ -98,6 +98,11 @@ def feed(conn, stamp):
 def health():
     stamp = recorder.now_ms()
     path = Path(db.DATABASE)
+    from tradeforge.postgres import active, open_pg
+    size = path.stat().st_size
+    if active(path, "research"):
+        with open_pg("research","reader") as pg:
+            size = pg.execute("SELECT pg_database_size(current_database())").fetchone()[0]
     try:
         _, directory = ops_backup.locations()
         backup_dir = directory.name
@@ -114,7 +119,7 @@ def health():
             "at_ms": stamp,
             "recording": feed(conn, stamp),
             "free_bytes": disk_usage(path.parent).free,
-            "db_bytes": path.stat().st_size,
+            "db_bytes": size,
             "backup_dir": backup_dir,
             "latest_backup": latest(
                 "SELECT day,status,attempts,updated_ms,detail FROM ops_backups ORDER BY day DESC LIMIT 1"
@@ -169,6 +174,20 @@ def integrity():
             or (label == "fixed" and research.parent.name != "research")
         ):
             checks[label] = "UNAVAILABLE"
+            continue
+        from tradeforge.postgres import active, open_pg
+        schema = "catalog" if label == "fixed" else "research"
+        if active(path, schema):
+            from tempfile import TemporaryDirectory
+            from tradeforge.pg_snapshot import export_store
+            try:
+                with TemporaryDirectory() as directory, open_pg(schema,"reader") as pg, pg.transaction():
+                    pg.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+                    export_store(pg, schema, Path(directory) / "verify.sqlite3")
+                checks[label] = "OK"
+            except Exception:
+                log.exception("Could not verify PostgreSQL store %s", schema)
+                checks[label] = "ERROR"
             continue
         try:
             with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as conn:

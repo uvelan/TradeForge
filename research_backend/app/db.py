@@ -1,4 +1,4 @@
-"""Small, explicit SQLite repository with per-operation connections.
+"""Small, explicit SQL repository with per-operation connections.
 
 Use UTC ISO 8601 with Z. Enforced immutable event/version tables.
 """
@@ -758,8 +758,15 @@ IMMUTABLE_TABLES += ["recording_breakouts", "recording_archives", "recording_occ
 
 
 def connect():
-    db = sqlite3.connect(str(DATABASE), timeout=10, check_same_thread=False)
+    from tradeforge.postgres import active
     from .smt_clock import paired_instant, knowledge_time
+    if active(DATABASE, "research"):
+        from tradeforge.pg_research import Research
+        db = Research(DATABASE)
+        db.create_function("smt_knowledge_time", 6, knowledge_time, deterministic=True)
+        db.create_function("smt_paired_instant", 3, paired_instant, deterministic=True)
+        return db
+    db = sqlite3.connect(str(DATABASE), timeout=10, check_same_thread=False)
     db.create_function("smt_knowledge_time", 6, knowledge_time, deterministic=True)
     db.create_function("smt_paired_instant", 3, paired_instant, deterministic=True)
     db.row_factory = sqlite3.Row
@@ -840,25 +847,39 @@ def upgrade_trade_symbols(db):
 
 
 def initialize():
-    with transaction() as db:
-        db.execute('PRAGMA journal_mode=WAL')
-        db.execute('PRAGMA synchronous=FULL')
-        db.executescript(SCHEMA)
-        from .markets import store as markets_store
-        markets_store.install(db)
-        upgrade_trade_symbols(db)
-        upgrade_package_subject(db)
-        from .historical_strategy_store import install
-        install(db)
-        for table in IMMUTABLE_TABLES:
-            for op in ('UPDATE','DELETE'):
-                name = f'protect_{table}_{op.lower()}'
-                db.execute(f'''CREATE TRIGGER IF NOT EXISTS {name}
-                    BEFORE {op} ON {table} BEGIN
-                    SELECT RAISE(ABORT,'immutable record'); END''')
-
+    from tradeforge.postgres import active
+    if active(DATABASE, "research"):
+        # Schema installation belongs to the migration role.
         from .review_integrity import backfill
-        backfill(db)
+        from .markets import disputes
+        with transaction() as db:
+            db.execute("BEGIN IMMEDIATE")
+            disputes.migrate(db)
+            backfill(db)
+        return
+    with transaction() as db:
+        initialize_sqlite(db)
+
+
+def initialize_sqlite(db):
+    db.execute('PRAGMA journal_mode=WAL')
+    db.execute('PRAGMA synchronous=FULL')
+    db.executescript(SCHEMA)
+    from .markets import store as markets_store
+    markets_store.install(db)
+    upgrade_trade_symbols(db)
+    upgrade_package_subject(db)
+    from .historical_strategy_store import install
+    install(db)
+    for table in IMMUTABLE_TABLES:
+        for op in ('UPDATE','DELETE'):
+            name = f'protect_{table}_{op.lower()}'
+            db.execute(f'''CREATE TRIGGER IF NOT EXISTS {name}
+                BEFORE {op} ON {table} BEGIN
+                SELECT RAISE(ABORT,'immutable record'); END''')
+
+    from .review_integrity import backfill
+    backfill(db)
 
 
 def rows(query: str, args: tuple=()) -> list[dict]:
