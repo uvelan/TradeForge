@@ -1,0 +1,48 @@
+.ml-entry {display:flex; align-items:center; flex-wrap:wrap; gap:14px; margin-block:14px; padding:16px; background:var(--tf-bg-surface,#11232f); border:1px solid var(--tf-border-default); border-radius:10px}
+.ml-entry>svg {color:var(--tf-accent)}
+.ml-entry>div {flex:1 1 240px}
+.ml-entry h3,.ml-entry p {margin:0}
+.ml-entry p {font-size:13px; color:var(--tf-text-secondary); margin-top:4px}
+button.ml-explain,.ml-entry>button,.ml-dialog button {display:inline-flex; align-items:center; justify-content:center; gap:7px; border:1px solid var(--tf-border-default); border-radius:7px; color:var(--tf-text-primary); background:var(--tf-bg-input); padding:8px 12px; cursor:pointer; font:500 13px/1.4 var(--tf-font-sans); white-space:normal}
+button.ml-explain {color:var(--tf-accent); padding:6px 10px}
+dialog.ml-dialog {margin:auto; color:var(--tf-text-primary); background:var(--tf-bg-shell); border:1px solid var(--tf-border-default); border-radius:14px; box-shadow:0 20px 80px #0007; width:min(780px,96vw); max-height:90dvh; overflow:auto; padding:0 22px 18px; text-align:left; overflow-wrap:anywhere; font:14px/1.55 var(--tf-font-sans)}
+.ml-dialog::backdrop {background:var(--tf-bg-backdrop)}
+.ml-dialog>header {position:sticky; top:0; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--tf-bg-shell); border-bottom:1px solid var(--tf-border-default); padding:15px 0}
+.ml-dialog h2,.ml-dialog h3 {font:600 22px/1.22 var(--tf-font-display); margin:3px 0}
+.ml-dialog h4 {margin:15px 0 4px; font-size:14px; color:var(--tf-text-primary)}
+.ml-dialog small,.ml-dialog p {color:var(--tf-text-secondary); margin:6px 0}
+.ml-dialog small {font-size:12px}
+.ml-dialog code,.ml-dialog pre {font:12px/1.6 var(--tf-font-mono); color:var(--tf-text-secondary); white-space:pre-wrap; overflow-wrap:anywhere}
+.ml-dialog code {display:block}
+.ml-dialog>header small,.ml-dialog summary {color:var(--tf-accent)}
+.ml-dialog summary {cursor:pointer; padding-block:8px}
+.ml-dialog .ml-accent,.ml-dialog button[aria-pressed=true],.ml-entry>button {border-color:var(--tf-accent); background:var(--tf-accent-soft); color:var(--tf-accent)}
+.ml-dialog button:hover,.ml-entry>button:hover {border-color:var(--tf-accent)}
+.ml-dialog button:disabled {opacity:.5; cursor:default}
+.ml-dialog :focus-visible {outline:2px solid var(--tf-accent); outline-offset:2px}
+.ml-tags {display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-block:14px}
+.ml-tags span {color:var(--tf-text-secondary); padding:2px 8px; border-inline-start:2px solid #547384; font-size:12px}
+.ml-fields {display:grid; gap:12px; grid-template-columns:1fr 1fr; margin-bottom:12px}
+.ml-filters {grid-template-columns:minmax(0,2fr) minmax(110px,1fr) minmax(110px,1fr)}
+.ml-dialog label {display:block; font-size:13px}
+.ml-dialog input,.ml-dialog select,.ml-dialog textarea {color:var(--tf-text-primary); font:14px/1.4 var(--tf-font-sans); background:var(--tf-bg-input); padding:9px 10px; border:1px solid var(--tf-border-default); border-radius:6px; min-width:0; width:100%; display:block; margin-top:5px; box-sizing:border-box}
+.ml-dialog .ml-row {width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; border:0; border-top:1px solid var(--tf-border-default); border-radius:0; background:transparent; text-align:left; padding:12px 4px; font-weight:400}
+.ml-row small {grid-column:1/-1; margin:0; font:12px/1.4 var(--tf-font-mono)}
+.ml-row span {font-size:12px; color:var(--tf-accent)}
+.ml-dialog .ml-row:hover {background:var(--tf-accent-soft)}
+.ml-example,.ml-saved,.ml-context {margin:14px 0; border-inline-start:3px solid #5ac5b2; padding:10px 16px; background:var(--tf-bg-input)}
+.ml-example h4:first-child,.ml-saved h4 {margin-top:0}
+.ml-dialog .ml-saved {border-color:#eab569}
+.ml-saved p {white-space:pre-wrap}
+.ml-dialog .ml-notes {min-width:0; display:grid; gap:10px; border:0; border-top:1px solid var(--tf-border-default); padding:12px 0; margin:18px 0 0}
+.ml-notes legend {padding-right:12px; font-weight:600}
+.ml-dialog p[role=alert] {color:#ffafae}
+@media(max-width:560px){
+  dialog.ml-dialog {padding-inline:14px}
+  .ml-dialog h2,.ml-dialog h3 {font-size:18px}
+  .ml-dialog .ml-row {grid-template-columns:minmax(0,1fr)}
+  .ml-dialog button {min-height:40px}
+  .ml-filters label:first-child {grid-column:1/-1}
+  .ml-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ml-notes .ml-fields {grid-template-columns:minmax(0,1fr)}
+}

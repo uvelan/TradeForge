@@ -240,6 +240,25 @@ def check_paper_contention():
             assert events.complete("DESKTOP",retry["token"],True)["state"] == "DELIVERED"
             assert events.page(after=before,through=before)["items"] == []
             assert paper_ledger.audit("pg")["cash"] == 149990
+            check_lesson_history(entry["receipt"])
+
+
+def check_lesson_history(receipt):
+    from research_backend.app import method_catalog, method_notes
+
+    method = "paper.reservations.v1"
+    lesson = method_catalog.lesson(method,event_key=receipt)
+    command = method_notes.Note(method_id=method,method_revision=lesson["revision"],event_key=receipt,
+                                text="Synthetic exercise on capital holds",tags=["sizing"])
+    first = method_notes.save(command)
+    second = method_notes.save(command.model_copy(update={
+        "expected_id":first["id"],"text":"Review spread impact as well"}))
+    assert method_notes.save(command) == first
+    assert method_notes.reopen(first["id"])["lesson"] == lesson
+    assert second["previous_id"] == first["id"] and second["event"]["key"] == receipt
+    first_page = method_notes.history(method,receipt,limit=1)
+    assert first_page["items"][0]["id"] == second["id"]
+    assert method_notes.history(method,receipt,before=first_page["next"])["items"][0]["id"] == first["id"]
 
 
 def exercise(root, database, credentials):

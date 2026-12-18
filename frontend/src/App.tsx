@@ -1,5 +1,6 @@
 import {policy} from './markets/providerPolicy';
 import {EventInbox} from './EventInbox';
+import {MethodLibrary} from './MethodLibrary';
 import {ProviderSettings,QuoteMonitor} from './markets/ProviderPanel';
 import {YahooTerminal,yahooPair} from './markets/YahooTerminal';
 import {readDeskSetting,saveDeskSetting} from './markets/model';
@@ -1825,6 +1826,7 @@ function Journal({refresh,incoming,clearLink,openSignal,initialEntry,initialCont
    supersedes:revisionEntry?.id,tags:tags.split(',').map(tag=>tag.trim()).filter(Boolean),
  });setMessage(`${e.id} appended to Master Journal`);setTitle('');setContent('');setTags('');setRevisionEntry(undefined);clearLink();await load();refresh()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  return <><PageHeading eyebrow="ACADEMY / REFLECTION" title="Master Learning Journal" subtitle="One cumulative history of questions, chart challenges, mistakes, and corrected reasoning." action={<><a className="btn btn-outline" href="?practice">Review a historical decision</a><a href="/research/api/journal/download" className="btn btn-secondary"><Download size={16}/> Export Markdown</a></>}/>
+ <MethodLibrary/>
  <LearningDrill saved={()=>{void load();refresh()}}
    openJournal={async id=>{setFocusEntry(await api.get<JournalEntry>('/journal/entries/'+encodeURIComponent(id)))}}/>
  <LearningCoach saved={()=>{void load();refresh()}}

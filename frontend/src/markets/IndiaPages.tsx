@@ -2,6 +2,7 @@ import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {ArrowUpRight,Menu,ShieldCheck,TrendingUp} from 'lucide-react';
 import {api} from '../api';
 import {EventInbox} from '../EventInbox';
+import {MethodLibrary} from '../MethodLibrary';
 import {menu,type Section} from '../workspaceMenu';
 import type {JournalEntry} from '../types';
 import {useData} from '../useResearchData';
@@ -223,7 +224,8 @@ export function IndiaJournal({venue,symbol}:Context){
   const entries=data?.data?.items;
   const next=data?.data?.next_cursor;
   return <section>
-    <h3>{venue} · lessons and paper trades</h3>
+      <MethodLibrary/>
+      <h3>{venue} · lessons and paper trades</h3>
     <p>Notes, plans and paper records across {venue} stocks. Each new note uses the selected symbol.</p>
     <label className="mx-check"><input type="checkbox" checked={only} onChange={e=>{filter(e.target.checked);turn([]);}}/>Only {symbol}</label>
     <label>Lesson for {symbol}<textarea rows={3} maxLength={5000} disabled={busy} value={note} onChange={e=>write(e.target.value)}/></label>

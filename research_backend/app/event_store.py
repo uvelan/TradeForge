@@ -271,7 +271,11 @@ def emit(conn, *, key, stage, severity, mode, at_ms, venue=None, symbol=None, re
     event["seq"] = _latest(conn) + 1
     prefs, _ = _preferences(conn)
     deliveries = [_delivery(conn, event, channel, prefs, now) for channel in ("INBOX", *CHANNELS)]
-    _immutable(conn, _kind(event["seq"]), now, dict(event=event, deliveries=deliveries))
+    envelope = dict(event=event, deliveries=deliveries)
+    if lesson:
+        from . import method_catalog
+        envelope["lesson_ref"] = method_catalog.pin(conn,lesson,now)
+    _immutable(conn, _kind(event["seq"]), now, envelope)
     _immutable(conn, kind, now, {"seq": event["seq"]})
     return event
 
