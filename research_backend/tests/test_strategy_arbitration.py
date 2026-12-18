@@ -31,30 +31,54 @@ def test_shuffled_workers_preserve_entire_report_and_capital_order():
     result = decide(rows)
     assert result["order_authority"] is False
     assert result["order"] == [D, B, C, A]
-    assert result["decisions"][B]["winner"] == "Z_BREAKOUT"
+    assert result["decisions"][B]["winner"] == "Z_TREND"
     assert [r["disposition"] for r in result["decisions"][B]["members"]] == [
-        "NO_SIGNAL", "WINNER", "SUPPRESSED"]
+        "NO_SIGNAL", "SUPPRESSED", "WINNER"]
     expected = json.dumps(result)
     for shuffled in permutations(rows):
         assert json.dumps(decide(list(shuffled))) == expected
     assert rows == original
 
 
-def test_repeated_delivery_and_aliases_never_strengthen_priority_or_supply_extra_votes():
+def test_repeated_delivery_and_aliases_never_supply_extra_votes():
     first = row(priority=8)
     competitor = row(version="BREAKOUT", definition=SECOND, priority=3)
     baseline = decide([first, competitor, row(B)])
     reordered = dict(reversed(list(first.items())))
     assert decide([reordered, competitor, first, first, row(B)]) == baseline
-    alias = dict(first, version="AGGRESSIVE_COPY", priority=0)
+    alias = dict(first, version="Z_COPY")
     aliased = decide([first, competitor, alias, row(B)])
     assert aliased["order"] == baseline["order"]
     result = aliased["decisions"][A]
     assert (result["winner"], result["priority"], result["side"]) == ("BREAKOUT", 3, "BUY")
-    assert result["members"][0] == dict({k: v for k, v in alias.items() if k != "identity"},
-                                       disposition="ALIAS", canonical=first["version"])
-    tied = decide([first, dict(competitor, priority=8), dict(alias, priority=8)])
-    assert tied["decisions"][A]["winner"] == "BREAKOUT"
+    assert result["members"][-1] == dict({k: v for k, v in alias.items() if k != "identity"},
+                                        disposition="ALIAS", canonical=first["version"])
+
+
+@pytest.mark.parametrize("name", ["A_COPY", "Z_COPY"])
+def test_equal_priority_alias_name_cannot_move_winning_definition_or_capital_order(name):
+    rows = [row(version="TREND"), row(version="SWING", definition=SECOND), row(B)]
+    alias = dict(rows[0], version=name)
+    baseline = decide(rows)
+    for values in permutations(rows+[alias]):
+        result = decide(list(values))
+        assert result["order"] == baseline["order"] == [A, B]
+        original, current = baseline["decisions"][A], result["decisions"][A]
+        assert current["winner_definition"] == original["winner_definition"] == FIRST
+        assert current["side"] == original["side"] == "BUY"
+        assert current["winner"] == min("TREND", name)
+
+
+@pytest.mark.parametrize("priority", [0, 99])
+def test_untrusted_alias_priority_cannot_reorder_competitors(priority):
+    first = row(priority=1)
+    rows = [first, row(version="COMPETITOR", definition=SECOND, priority=2), row(B)]
+    assert decide(rows)["decisions"][A]["winner_definition"] == FIRST
+    for values in permutations(rows+[dict(first, version="COPY", priority=priority)]):
+        result = decide(list(values))
+        assert result["order"] == [B]
+        assert result["decisions"][A]["reason"] == "DUPLICATE_CONFLICT"
+        assert result["decisions"][A]["winner_definition"] is None
 
 
 @pytest.mark.parametrize("status,reason", [
@@ -76,13 +100,14 @@ def test_one_required_failure_vetoes_its_identity_only(status, reason):
 
 
 def test_no_setup_and_exclusion_are_distinct_and_neutral():
-    off = row(version="OFF", priority=0, status="EXCLUDED", reason="UNSUPPORTED_VENUE", side=None)
+    off = row(version="OFF", priority=0, cutoff_ms=1, status="EXCLUDED", reason="UNSUPPORTED_VENUE", side=None)
     quiet = row(definition=SECOND, status="NO_SIGNAL", side=None)
     result = decide([off, quiet, dict(off, identity=B), dict(off, identity=C), row(C)])
     assert result["order"] == [C]
     assert result["decisions"][A]["reason"] == "NO_SIGNAL"
     assert result["decisions"][B]["reason"] == "EXCLUDED"
     assert result["decisions"][C]["reason"] == "SIGNAL"
+    assert result["decisions"][C]["cutoff_ms"] == quiet["cutoff_ms"]
     assert result["decisions"][C]["members"][0]["disposition"] == "EXCLUDED"
     assert decide([]) == {"order_authority": False, "decisions": {}, "order": []}
 
@@ -112,10 +137,23 @@ def test_disagreeing_duplicates_never_use_last_completion(change):
     assert all(m["canonical"] is None and m["disposition"] == "DUPLICATE_CONFLICT" for m in members)
 
 
-def test_failure_cannot_be_reported_as_success_by_its_detail_code():
-    result = decide([row(status="TIMEOUT", reason="SIGNAL", side=None)])
-    assert result["decisions"][A]["reason"] == "TIMEOUT"
-    assert result["order"] == []
+@pytest.mark.parametrize("status,side,reason", [
+    ("SIGNAL", "BUY", "PEER_TIMEOUT"), ("SIGNAL", "SELL", "SPREAD_FILTER"),
+    ("NO_SIGNAL", None, "PEER_TIMEOUT"), ("TIMEOUT", None, "SIGNAL"),
+    ("REJECTED", None, "NO_SIGNAL"), ("UNAVAILABLE", None, "MOVE_FILTER"),
+])
+def test_failure_and_success_codes_cannot_be_mixed(status, side, reason):
+    result = decide([row(status=status, reason=reason, side=side), row(B)])
+    assert result["decisions"][A]["reason"] == "INVALID_OUTCOME"
+    assert result["decisions"][A]["side"] is None
+    assert result["order"] == [B]
+
+
+@pytest.mark.parametrize("reason", ["SPREAD_FILTER", "MOVE_FILTER", "PEER_FILTER"])
+def test_known_filters_are_valid_neutral_observations(reason):
+    filtered = row(version="FILTERED", definition=THIRD, status="NO_SIGNAL", side=None, reason=reason)
+    assert decide([filtered])["decisions"][A]["reason"] == "NO_SIGNAL"
+    assert decide([filtered, row()])["order"] == [A]
 
 
 def test_multi_failure_cutoff_and_all_reasons_preserved():

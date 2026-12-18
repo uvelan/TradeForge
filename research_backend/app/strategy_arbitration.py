@@ -9,6 +9,7 @@ _CODE = re.compile("[A-Z][A-Z0-9_]{0,63}")
 _FIELDS = ("identity", "definition", "version", "cutoff_ms", "priority", "status", "side", "reason")
 _KEYS = frozenset(_FIELDS)
 _NORMAL = ("SIGNAL", "NO_SIGNAL", "EXCLUDED")
+_FILTERS = ("SPREAD_FILTER", "MOVE_FILTER", "PEER_FILTER")
 
 
 def _valid(row):
@@ -28,24 +29,36 @@ def _key(r):
             r["side"] or "", r["reason"] or "")
 
 
+def _consistent(row):
+    status, side, reason = row["status"], row["side"], row["reason"]
+    if status == "SIGNAL":
+        return side is not None and reason is None
+    if side is not None:
+        return False
+    if status == "NO_SIGNAL":
+        return reason is None or reason in _FILTERS
+    return reason not in ("SIGNAL", "NO_SIGNAL") and reason not in _FILTERS
+
+
 def _resolve(rows):
-    cutoffs = {r["cutoff_ms"] for r in rows}
     enabled = [r for r in rows if r["status"] != "EXCLUDED"]
+    cutoffs = {r["cutoff_ms"] for r in enabled or rows}
     outcomes = defaultdict(set)
     for r in enabled:
-        outcomes[r["definition"]].add((r["status"], r["side"], r["reason"]))
+        outcomes[r["definition"]].add((r["priority"], r["status"], r["side"], r["reason"]))
 
     blockers = []
-    if len(cutoffs) != 1:
+    if enabled and len(cutoffs) != 1:
         blockers.append("CUTOFF_MISMATCH")
     # Exact retries have already collapsed. Remaining repeated versions necessarily
-    # differ in at least one field. Aliases may differ in policy rank, never outcome.
+    # differ in at least one field. Each enabled definition must have one trusted
+    # priority. Without that agreement a copy could either promote or demote it.
     versions = Counter(r["version"] for r in rows)
     conflicts = {r["definition"] for r in rows
                  if versions[r["version"]] > 1 or len(outcomes[r["definition"]]) > 1}
     if conflicts:
         blockers.append("DUPLICATE_CONFLICT")
-    if any((r["status"] == "SIGNAL") != (r["side"] is not None) for r in rows):
+    if not all(_consistent(r) for r in rows):
         blockers.append("INVALID_OUTCOME")
     for r in enabled:
         if r["status"] not in _NORMAL:
@@ -55,12 +68,15 @@ def _resolve(rows):
     if len({r["side"] for r in signals}) > 1:
         blockers.append("CONFLICTING_SIGNALS")
 
-    # Rows are ordered by ascending (priority, version). Keep the least favorable
-    # rank within each enabled definition so copying it cannot jump the queue.
-    canonical = {r["definition"]: r for r in enabled}
+    # The lexical display name is not a ranking input. A renamed alias must
+    # leave the selected definition, signal and capital order unchanged.
+    canonical = {}
+    for r in enabled:
+        canonical.setdefault(r["definition"], r)
     winner = None
-    if not blockers:
-        winner = next((r for r in signals if canonical[r["definition"]] is r), None)
+    if signals and not blockers:
+        candidates = (r for r in canonical.values() if r["status"] == "SIGNAL")
+        winner = min(candidates, key=lambda r: (r["priority"], r["definition"]))
 
     members = []
     for r in rows:
@@ -88,8 +104,9 @@ def _resolve(rows):
     elif winner:
         reason = "SIGNAL"
     return dict(side=winner["side"] if winner else None, winner=winner["version"] if winner else None,
+                winner_definition=winner["definition"] if winner else None,
                 priority=winner["priority"] if winner else None,
-                cutoff_ms=rows[0]["cutoff_ms"] if len(cutoffs) == 1 else None,
+                cutoff_ms=next(iter(cutoffs)) if len(cutoffs) == 1 else None,
                 reason=reason, blockers=list(dict.fromkeys(blockers)), members=members)
 
 
