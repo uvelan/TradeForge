@@ -181,7 +181,8 @@ def profile_coverage(rows, previous=None):
     # Local version identities must never inflate or invalidate public source coverage.
     profile = inventory(rows, examples={}, glossary={})
     if previous and "profile" in previous:
-        profile["summary"]["changes"] = changes(previous["profile"], profile)
+        profile["changes"] = changes(previous["profile"], profile)
+        profile["summary"]["change_counts"] = {k: len(v) for k, v in profile["changes"].items()}
     return profile
 
 
@@ -206,6 +207,8 @@ def main():
         sys.modules["MetaTrader5"] = None
         report = inventory([*backend(), *frontend(), *topics()])
     if previous is not None:
+        if any(m["id"].startswith("saved.") for m in previous["methods"]):
+            parser.error("Use the complete report for comparison, not the saved-version subset")
         report["summary"]["changes"] = changes(previous, report)
     if args.profile:
         report["profile"] = profile

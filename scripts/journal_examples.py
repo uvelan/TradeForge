@@ -69,11 +69,19 @@ EXAMPLES = {
     ),
     "B": dict(
         title="VWAP reclaim and a single completed trade",
-        methods=["cash.signal.vwap", "trade.win_lock", "trade.partial"],
-        question="When does the second partial exit close the position?",
-        typical_paise=[10000, 10200, 10100], volumes=[100, 200, 100], expected_vwap_paise=10125,
+        methods=["cash.signal.vwap", "trade.partial"],
+        question="Which close crosses the five-bar VWAP, and when does the position return to zero?",
+        # Relative M1 opening time in ms, OHLC in paise, volume in shares.
+        bars=[[0, 10000, 10020, 9980, 10000, 100],
+              [60000, 10000, 10400, 10000, 10200, 200],
+              [120000, 10200, 10200, 10000, 10100, 100],
+              [180000, 10100, 10300, 10100, 10200, 50],
+              [240000, 10200, 10200, 10000, 10100, 150],
+              [300000, 10100, 10200, 10100, 10150, 150]],
+        window=5, volume_pct=100, expected_vwap_paise=10125,
+        no_cross_previous=[240000, 10150, 10160, 10000, 10140, 150],
         entry_paise=10160, exits=[[5, 10260], [5, 10380]], cost_paise_per_share=5, expected_net_paise=1550,
-        counterexample="A stale ask prevents a simulated fill.",
+        counterexample="Both closes above the reference VWAP mean no fresh bullish reclaim.",
     ),
     "C": dict(
         title="A split changes units",

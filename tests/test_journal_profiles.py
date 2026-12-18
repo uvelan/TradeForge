@@ -43,7 +43,9 @@ def test_saved_id_projection_and_separate_comparison(offline):
     }
     prior = {"profile": journal_inventory.profile_coverage(versions[:-1])}
     report = journal_inventory.profile_coverage(versions, prior)
-    assert report["summary"]["changes"] == dict(added=[versions[-1]["id"]], removed=[], changed=[])
+    assert report["changes"] == dict(added=[versions[-1]["id"]], removed=[], changed=[])
+    assert report["summary"]["change_counts"] == dict(added=1, removed=0, changed=0)
+    assert "saved." not in json.dumps(report["summary"])
     assert "private-" not in json.dumps(report)
     assert str(root) not in json.dumps(report)
     assert all(row["status"] == "missing" for row in report["methods"])
@@ -87,3 +89,24 @@ def test_profile_command_does_not_expose_private_paths(offline, monkeypatch, cap
     captured = capsys.readouterr()
     assert not captured.out and "offline restore" in captured.err
     assert str(root) not in captured.err and str(manifest) not in captured.err
+
+
+def test_cli_compare_exposes_saved_ids_only_in_private_json(offline, monkeypatch, capsys, tmp_path):
+    root, manifest = offline
+    previous = tmp_path / "previous.json"
+    previous.write_text(json.dumps({"version": 1, "methods": [], "profile": {"version": 1, "methods": []}}))
+    args = ["journal_inventory", "--profile", str(root), "--manifest", str(manifest),
+            "--compare", str(previous)]
+    monkeypatch.setattr(sys, "argv", args)
+    monkeypatch.setattr(journal_inventory, "frontend", lambda: [])
+    monkeypatch.setitem(sys.modules, "MetaTrader5", None)
+    monkeypatch.setenv("TRADEFORGE_STORAGE", str(tmp_path / "active"))
+    monkeypatch.setenv("TRADEFORGE_DATA_DIR", str(tmp_path / "active/research"))
+    journal_inventory.main()
+    summary = capsys.readouterr().out
+    assert "saved." not in summary and json.loads(summary)["profile"]["change_counts"]["added"] == 4
+    args.append("--json")
+    journal_inventory.main()
+    report = json.loads(capsys.readouterr().out)
+    assert report["summary"] == json.loads(summary)
+    assert len(report["profile"]["changes"]["added"]) == 4

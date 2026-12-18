@@ -18,13 +18,15 @@ The first command prints counts. The second saves a complete machine-readable sn
 - `missing` lists unverified lesson requirements. A glossary entry or question alone cannot satisfy all requirements. A missing live binding can mean a research-only method still needs an explicit applicability decision.
 - The four synthetic examples cover gap geometry and reward after costs, an Indian VWAP reclaim with two exits, a split-adjusted valuation, and an abstention followed by alternative outcomes. They supply fixture inputs for future guided demos. They carry no live order authority.
 
+Example B uses the cash engine's five preceding one-minute bars. Their volume-weighted typical prices give ₹101.25. The fifth close at ₹101.00 is below that level. The sixth bar closes at ₹101.50 with sufficient volume and qualifies for a bullish reclaim. Changing the fifth bar to close at ₹101.40 while preserving the same reference VWAP removes the cross. The subsequent two exits illustrate partial-sale arithmetic. The daily win lock still needs an executable example.
+
 ## Source coverage and open work
 
 The backend scanner reads the chart catalog, schema 1 and 2 builder capabilities, schema 3 Midnight variants, CRT research modes, recording rules, risk and execution fields, daily methods and cash filters. It extracts static outcomes from selected engines and supplements them with named concepts in `scripts/journal_examples.py`. The frontend script uses the TypeScript parser for drawing tools, workspaces, CRT controls and JSX controls.
 
 A control row groups source declarations. Repeated, dynamic or ambiguous controls can carry `settings.needsReview`. Confirm labels, loops, custom wrappers, keyboard shortcuts and conditional visibility in an operator walkthrough. Runtime-only messages and dynamically composed rejection codes need additional mappings.
 
-The first scan of this revision found 1,823 targets including 28 chart indicators, 18 drawings and 1,307 control groups. Of those groups, 453 require manual review. Thirty targets have some linked material. No complete lessons are certified by this baseline. Use the current report for counts as features change.
+The first scan of this revision found 1,823 targets including 28 chart indicators, 18 drawings and 1,307 control groups. Of those groups, 453 require manual review. Twenty-nine targets have some linked material. No complete lessons are certified by this baseline. Use the current report for counts as features change.
 
 ## Optional private strategy coverage
 
@@ -36,7 +38,7 @@ python -B -m scripts.journal_inventory --profile $restored --manifest "$backup\t
 
 The scanner rejects default and configured active storage roots, terminal control directories, SQLite sidecars, linked database paths, marker files and mismatched store hashes. It checks both database hashes before and after projection. These checks require an unused restore and cannot identify every arbitrary process with an open file handle.
 
-Only the FX version IDs, cash rule IDs, daily RULE IDs and their revision and venue metadata are projected from immutable SQLite. This includes archived versions. Names, symbols, notes, strategy definitions and credentials do not appear. Each saved version needs a separately reviewed example. The optional `profile` section is separate from source coverage. Use `--json` to retain a private snapshot, then `--compare` against it for separate saved-version changes. Keep identifiers and reports outside tracked files.
+Only the FX version IDs, cash rule IDs, daily RULE IDs and their revision and venue metadata are projected from immutable SQLite. This includes archived versions. Names, symbols, notes, strategy definitions and credentials do not appear. Each saved version needs a separately reviewed example. The optional `profile` section is separate from source coverage. Use `--json` to retain a private snapshot, then `--compare` against it for separate saved-version changes. The summary shows only counts of private additions, removals and changes. The private JSON report includes their IDs under `profile.changes`. Keep identifiers and reports outside tracked files.
 
 ## Focused verification
 

@@ -57,8 +57,6 @@ def test_synthetic_case_arithmetic_and_hindsight_boundaries():
     risk = gap["entry_ask"] - gap["stop_bid"] + cost
     assert [(price - gap["entry_ask"] - cost) >= risk * gap["minimum_multiple"]
             for price in gap["targets_bid"]] == gap["expected_eligible"] == [False, True]
-    weighted = sum(p * n for p, n in zip(cash["typical_paise"], cash["volumes"], strict=True))
-    assert weighted == sum(cash["volumes"]) * cash["expected_vwap_paise"]
     assert sum(n * (price - cash["entry_paise"] - cash["cost_paise_per_share"])
                for n, price in cash["exits"]) == cash["expected_net_paise"] == 1550
     factor = split["split_factor"]
@@ -66,3 +64,22 @@ def test_synthetic_case_arithmetic_and_hindsight_boundaries():
     assert split["price_paise"] // factor == split["expected_multiple"] * (split["earnings_paise"] // factor)
     assert len(wait["blockers"]) == 3 and wait["expected_action"] == "abstain"
     assert set(wait["reveal_after_commit"]) == {"missed winner", "avoided loss"}
+
+
+def test_vwap_lesson_reclaims_only_after_a_cross():
+    cash = EXAMPLES["B"]
+    rules = portfolio.Rules(signal="VWAP", side="BUY", window=cash["window"],
+                            volume_pct=cash["volume_pct"], capital=100000, risk=50,
+                            daily_loss=150, stop=50, reward=2, slots=3, slip=5)
+    bars = cash["bars"]
+    assert len(bars) == rules.window + 1 == 6
+    assert portfolio.signal(rules, bars[:-1]) == 0
+    no_cross = [*bars[:-2], cash["no_cross_previous"], bars[-1]]
+    for series, side, reason in [(bars, 1, "SIGNAL"), (no_cross, 0, "BASE_SIGNAL")]:
+        assert all(b[0] == i * 60000 and b[3] <= min(b[1], b[4]) <= max(b[1], b[4]) <= b[2]
+                   for i, b in enumerate(series))
+        weighted = sum((b[2] + b[3] + b[4]) * b[5] for b in series[:-1])
+        assert weighted == 3 * sum(b[5] for b in series[:-1]) * cash["expected_vwap_paise"]
+        trace = {}
+        assert portfolio.signal(rules, series, trace=trace) == side
+        assert trace["reason"] == reason
