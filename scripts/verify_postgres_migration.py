@@ -126,6 +126,20 @@ def check_instrument_receipts():
     return current["id"]
 
 
+def check_holdings():
+    from research_backend.app import holdings
+    before = holdings.current()
+    preview = holdings.example()
+    assert not before["revision"] and preview["preview"] and preview["reconciled"]
+    partial = holdings.save_example(holdings.Example(expected_head=None,through=10,consent=True))
+    command = holdings.Example(expected_head=partial["head"],through=preview["total"],consent=True)
+    final = holdings.save_example(command)
+    assert final == holdings.save_example(command) == holdings.current()
+    assert holdings.current(through=10)["positions"] == partial["positions"]
+    assert final["head"] == preview["head"] and final["cash"] == preview["cash"]
+    assert final["positions"] == preview["positions"] and final["exceptions"]
+
+
 def check_company_versions():
     """An amendment becomes usable only when received in this disposable store."""
     from datetime import UTC, datetime
@@ -325,6 +339,7 @@ def exercise(root, database, credentials):
         check_strategy_compatibility()
         check_paper_contention()
         check_company_versions()
+        check_holdings()
         from scripts.paper_example import check_bridge
         check_bridge()
         assert AuditCache(root,"test").get("verified") == {"n":1}

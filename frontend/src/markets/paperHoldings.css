@@ -1,0 +1,59 @@
+dialog.ph-book {width:min(930px,96vw);max-height:92dvh;box-sizing:border-box;margin:auto;padding:20px;
+  color:var(--tf-text-primary);background:var(--tf-bg-shell);border:1px solid var(--tf-border-default);
+  border-radius:14px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;text-align:left;
+  font:14px/1.5 var(--tf-font-sans);font-variant-numeric:tabular-nums}
+.ph-book::backdrop {background:var(--tf-bg-backdrop)}
+.ph-book h2,.ph-book h3 {font:600 21px var(--tf-font-display);margin:0}
+.ph-book h3 {font-size:16px}
+.ph-book p {margin:8px 0 14px;color:var(--tf-text-secondary)}
+.ph-row {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ph-book header {padding-bottom:12px;border-bottom:1px solid var(--tf-border-default)}
+.ph-book header span,.ph-book header>svg,.ph-book .ph-cursor strong,.ph-book summary {color:var(--tf-accent)}
+.ph-book header span {text-transform:uppercase;letter-spacing:.07em;font:11px var(--tf-font-mono)}
+.ph-book header button,.ph-book .ph-cursor button:first-of-type,.ph-book article b {margin-inline-start:auto}
+.ph-book button,.ph-open {display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  font:500 13px var(--tf-font-sans);border:1px solid var(--tf-border-default);border-radius:7px;padding:8px 11px;
+  color:var(--tf-text-primary);background:var(--tf-bg-input);white-space:normal;text-align:left}
+.ph-book button[aria-pressed=true],.ph-book button:hover,.ph-book button[type=submit]:enabled {border-color:var(--tf-accent);
+  color:var(--tf-accent);background:var(--tf-accent-soft)}
+.ph-book button:disabled {opacity:.5;cursor:default}
+.ph-book :focus-visible {outline:2px solid var(--tf-accent);outline-offset:1px}
+.ph-cursor {padding-top:14px;border-top:1px solid var(--tf-border-default);margin-top:16px}
+.ph-book .ph-now,.ph-review {padding:9px 12px;border-inline-start:2px solid var(--tf-accent);
+  color:var(--tf-text-primary);background:var(--tf-accent-soft)}
+.ph-book .ph-review {border-color:#dcb976;background:#e7b75e11;margin:14px 0}
+.ph-book .ph-review b {color:#e6c88a}
+.ph-book .ph-review p {margin:3px 0}
+.ph-book [role=alert] {color:#ffa497;margin-top:12px}
+.ph-book .ph-balances {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:12px}
+.ph-cash,.ph-book article {background:var(--tf-bg-surface);border:1px solid var(--tf-border-default);
+  border-radius:9px;padding:14px;min-width:0}
+.ph-cash h3 span {font:13px var(--tf-font-sans);color:var(--tf-text-secondary);margin-left:6px}
+.ph-cash>strong {display:block;margin-top:4px;font:600 23px var(--tf-font-display)}
+.ph-book dl {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 0}
+.ph-book dt {font-size:12px;color:var(--tf-text-secondary)}
+.ph-book dd {font-weight:600;margin:0}
+.ph-book article,.ph-book>section {margin-top:12px}
+.ph-book article b {font-weight:500;text-transform:capitalize}
+.ph-book summary {padding-block:8px;cursor:pointer}
+.ph-book code {display:block;font:12px/1.6 var(--tf-font-mono);color:var(--tf-text-secondary);overflow-wrap:anywhere}
+.ph-log {max-height:280px;overflow:auto}
+.ph-log>div {border-top:1px solid var(--tf-border-default);padding-block:8px}
+.ph-book .ph-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.ph-book form {margin:16px 0 0;align-items:end}
+.ph-book fieldset {border:1px solid var(--tf-border-default);min-width:0;border-radius:10px;margin:0;padding:14px}
+.ph-book legend {font-weight:600;padding-inline:5px}
+.ph-book label {display:block;min-width:0;font-size:13px}
+.ph-book input:not([type=checkbox]),.ph-book select {color:var(--tf-text-primary);background:var(--tf-bg-input);
+  width:100%;box-sizing:border-box;min-width:0;display:block;font:14px var(--tf-font-sans);padding:8px;
+  border:1px solid var(--tf-border-default);border-radius:6px;margin-top:5px}
+.ph-book .ph-check {display:flex;gap:8px;align-items:center;margin-block:12px;cursor:pointer}
+@media(max-width:560px){
+  dialog.ph-book {padding:13px}
+  .ph-book h2 {font-size:17px}
+  .ph-book header span {order:4;width:100%}
+  .ph-book dl {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ph-book button {min-height:40px}
+  .ph-book .ph-cursor button:first-of-type {margin-inline-start:0}
+  .ph-cursor>span {width:100%}
+}
