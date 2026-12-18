@@ -16,8 +16,9 @@ def digest(path):
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
-def readonly(path):
-    return closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True))
+def readonly(path, *, immutable=False):
+    options = "?mode=ro&immutable=1" if immutable else "?mode=ro"
+    return closing(sqlite3.connect(path.resolve().as_uri() + options, uri=True))
 
 
 def inventory(root, *, sizes_only=False):
@@ -78,11 +79,11 @@ def snapshot(source, target):
     return {**files, **{name: digest(target / name) for name in DATABASES}}
 
 
-def reconcile(root):
+def reconcile(root, *, immutable=False):
     files = inventory(root)
     rows = {}
     for lane, table, database in zip(("fixed", "research"), ("dataset_versions", "datasets"), DATABASES):
-        with readonly(root / database) as conn:
+        with readonly(root / database, immutable=immutable) as conn:
             conn.row_factory = sqlite3.Row
             rows[lane] = {}
             for row in conn.execute(f"SELECT * FROM {table} ORDER BY id"):
@@ -94,7 +95,7 @@ def reconcile(root):
     counts = {lane: len(items) for lane, items in rows.items()}
     counts.update(receipts=0, import_refs=0, smt_revisions=0, unpinned_lanes=0, smt_refs=0, exports=0)
     dangling = []
-    with readonly(root / DATABASES[1]) as conn:
+    with readonly(root / DATABASES[1], immutable=immutable) as conn:
         if conn.execute("SELECT 1 FROM sqlite_master WHERE name='partition_publications_v1'").fetchone():
             for lane, key, metadata in conn.execute("SELECT * FROM partition_publications_v1 ORDER BY 1,2"):
                 counts["receipts"] += 1
