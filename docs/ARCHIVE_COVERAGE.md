@@ -28,6 +28,10 @@ First and last observations use minute opens in IST, claimed tick times in UTC w
 
 ## Request gaps
 
+For NSE cash, explicit day overrides take precedence. The default schedule applies exchange notices for the [2025 Budget session](https://nsearchives.nseindia.com/content/circulars/CMTR65729.pdf), [2025 Muhurat hour](https://nsearchives.nseindia.com/content/circulars/CMTR70319.pdf), [January 2026 election closure](https://nsearchives.nseindia.com/content/circulars/CMTR72260.pdf) and [2026 Budget session](https://nsearchives.nseindia.com/content/circulars/CMTR72349.pdf). The [2026 annual notice](https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf) leaves the November 8 session times unspecified. Supply a dated override for those hours. These exceptions cover the normal cash market only. BSE and settlement dates require their own evidence.
+
+If an exchange announces a trading day without giving times, daily history can still flag a potential missing daily bar. Minute coverage waits for verified hours. Previously saved daily reports retain their original gap lists.
+
 Review **Only eligible gaps**. The permission checkbox covers every eligible row in the preview across all pages. Confirm only if you have permission to obtain this history. Select **Queue missing history**. For cash, an Upstox data token must be configured on the server. Current listings are checked by the importer. Dated listings stay pinned by exchange, ISIN and effective dates.
 
 The API checks the evidence again before inserting work. A changed preview, closed window, unsupported symbol or blocked session cannot authorize new work. The job covers eligible rows only. Partial Indian sessions require a new request for the whole affected session because the provider takes date ranges. Adjacent gap days share a request for up to 27 days within the same listing interval. FX requests group adjacent missing hours on a single UTC day. This path does not start daily continuation, recover through a different provider or queue issuer downloads.

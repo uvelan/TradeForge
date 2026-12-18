@@ -49,6 +49,18 @@ ANNUAL = {
 }
 
 
+# Dated normal-market notices supersede the original annual schedule. Other
+# exchanges and settlement calendars must supply independent evidence.
+NSE_NOTICES = {
+    "2025-02-01": dict(closed=False, reference="CMTR65729"),
+    "2025-10-21": dict(closed=False, reference="CMTR70319", start="13:45", end="14:45"),
+    "2026-01-15": dict(closed=True, reference="CMTR72260"),
+    "2026-02-01": dict(closed=False, reference="CMTR72349"),
+    # CMTR71775 announces a session but does not specify its hours.
+    "2026-11-08": None,
+}
+
+
 def schedule(venue, day):
     suffix=venue+"/"+day.isoformat()
     row=db.one("""SELECT payload FROM desk_policy WHERE key IN (?,?)
@@ -64,6 +76,9 @@ def resolve_schedule(venue, day, row):
         return item
     if venue!="NSE" or day.year not in ANNUAL:
         return None
+    if day.isoformat() in NSE_NOTICES:
+        notice = NSE_NOTICES[day.isoformat()]
+        return Override(venue=venue, day=day.isoformat(), **notice) if notice else None
     reference,holidays=ANNUAL[day.year]
     return Override(venue=venue,day=day.isoformat(),reference=reference,
                     closed=day.weekday()>=5 or day.strftime("%m-%d") in holidays.split())

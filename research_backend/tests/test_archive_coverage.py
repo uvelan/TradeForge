@@ -9,7 +9,7 @@ import pytest
 
 from research_backend.app import db
 from research_backend.app.historical_import import FEED
-from research_backend.app.markets import acquisition, calendar, daily_store, history, providers, sources
+from research_backend.app.markets import acquisition, calendar, daily_history, daily_store, history, providers, sources
 from research_backend.app.markets.contracts import Instrument, Session, canonical
 
 
@@ -130,10 +130,41 @@ def test_missing_days_split_around_complete_session_and_weekend(api, monkeypatch
     request = dict(CASH, start="2025-01-29", end=NEXT)
     minute("2025-01-30", count=375)
     report = preview(api, request)
-    assert report["counts"] == {"MISSING": 4, "CLOSED": 2, "COMPLETE": 1}
+    # Saturday's Budget session adjoins Friday. The Sunday closure still splits the pages.
+    assert report["counts"] == {"MISSING": 5, "CLOSED": 1, "COMPLETE": 1}
     assert enqueue(api, request, report).status_code == 200
     assert [(p["start"], p["end"]) for _, p in pages()] == [
-        ("2025-01-29", "2025-01-29"), ("2025-01-31", "2025-01-31"), (DAY, NEXT)]
+        ("2025-01-29", "2025-01-29"), ("2025-01-31", "2025-02-01"), (DAY, NEXT)]
+
+
+@pytest.mark.parametrize("day,status,missing,notice", [
+    ("2025-02-01", "MISSING", 375, "CMTR65729"),
+    ("2025-10-21", "MISSING", 60, "CMTR70319"),
+    ("2026-01-15", "CLOSED", None, "CMTR72260"),
+    ("2026-02-01", "MISSING", 375, "CMTR72349"),
+    ("2026-11-08", "UNKNOWN_CALENDAR", None, None),
+])
+def test_dated_notice_overrides_weekly_default(api, monkeypatch, day, status, missing, notice):
+    monkeypatch.setattr(providers, "now", lambda: int(datetime(2026, 12, 1, tzinfo=UTC).timestamp()*1000))
+    selection = dict(CASH, start=day, end=day)
+    result = preview(api, selection)
+    assert result["counts"] == {status: 1}
+    assert result["rows"][0]["missing"] == missing
+    assert result["queueable"] == int(status == "MISSING")
+    civil = datetime.fromisoformat(day).date()
+    instrument = Instrument(venue="NSE", symbol="TEST")
+    session = calendar.schedule("NSE", civil)
+    assert (session.reference if session else None) == notice
+    assert daily_history.gaps(instrument, civil, civil, []) == ([] if status == "CLOSED" else [day])
+    assert daily_history.gaps(instrument, civil, civil, [{"date": day}]) == []
+    if not result["queueable"]:
+        assert enqueue(api, selection, result).status_code == 409
+    bse = dict(selection, assets=[dict(ASSET, venue="BSE")])
+    assert preview(api, bse)["counts"] == {"UNKNOWN_CALENDAR": 1}
+    calendar.save(calendar.Override(venue="NSE", day=day, closed=False, start="10:00",
+                                    end="10:15", reference="synthetic later notice"))
+    assert preview(api, selection)["rows"][0]["missing"] == 15
+    assert daily_history.gaps(instrument, civil, civil, []) == [day]
 
 
 def test_register_boundary_splits_even_if_isin_is_reused(api, monkeypatch):
