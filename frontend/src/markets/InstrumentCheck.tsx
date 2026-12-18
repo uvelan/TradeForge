@@ -2,6 +2,7 @@ import {useState, type FormEvent} from 'react';
 import {api, ApiError} from '../api';
 import {root, scale, stamp, useAction, type Venue} from './model';
 import './instrumentCheck.css';
+import {RollingCapture} from './RollingCapture';
 
 const base=root+'/instruments';
 type Scope={venue:Venue; symbol:string};
@@ -234,6 +235,7 @@ function RegistryDay({day,scope}:{day:string;scope:Scope}){
         </div>)}
       </details>
     </div>}
+    <RollingCapture registry={editing?undefined:registry??undefined}/>
     {selected&&registry&&(editing?<p>Save or reload this day before checking another quote.</p>
       :<QuoteExercise key={'example-'+registry.id} entry={selected} registry={registry}/>)}
     {registry!==undefined&&<EntryForm key={registry?.id??'new'} day={day} registry={registry} scope={scope}

@@ -84,6 +84,7 @@ def discover(req:portfolio.Run):
 
 @router.get("/reports")
 def reports(kind:str,venue:Venue|None=None):
+    tape.public_report(kind)
     return db.rows("""SELECT id,created FROM desk_report WHERE kind=? AND
         (? IS NULL OR coalesce(json_extract(payload,'$.venue'),json_extract(payload,'$.request.venue'))=?)
         ORDER BY rowid DESC LIMIT 100""",(kind,venue,venue))

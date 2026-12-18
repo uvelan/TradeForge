@@ -52,6 +52,8 @@ def claim(config, parent=None):
 def claim_locked(conn, config, parent, now):
     """Caller holds the SQLite writer lock, including for scheduled claims."""
     _expire(conn, now)
+    from .markets.stream_plan import available
+    available(conn, "MT5", "FX")
     if conn.execute("SELECT 1 FROM quote_recordings WHERE state='RUNNING'").fetchone():
         raise HTTPException(409, "A quote recording is already running")
     key = uuid4().hex
