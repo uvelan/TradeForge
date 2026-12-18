@@ -167,6 +167,20 @@ def check_company_versions():
         assert history.history(issuer)["cursor"] == next_version["ids"][0]
 
 
+def check_strategy_compatibility():
+    from research_backend.app import automation_template, strategy_compat, strategy_routes
+    from research_backend.app.markets import daily_workspace
+    example = strategy_routes.create_version(strategy_routes.validated(automation_template.starter()))
+    strategy_routes.append(example["strategy_id"],1)
+    daily_workspace.save_rules(daily_workspace.Rule(venue="NSE",symbol="ACME",name="Test trend",
+                                                    expected=0,rules={"slow":30}))
+    report = strategy_compat.compatibility(origin="SAVED")
+    assert report["total"] == 3 and report["order_authority"] is False
+    assert {row["state"] for row in report["items"] if row["market"]=="FX"} == {"RETIRED"}
+    assert strategy_compat.compatibility(origin="SAVED",market="INDIA")["total"] == 1
+    assert strategy_compat.compatibility(origin="SAVED",limit=1,offset=1)["items"] == report["items"][1:2]
+
+
 def check_paper_contention():
     """Synthetic proposals compete for the last shared funds on the migrated store."""
     from concurrent.futures import ThreadPoolExecutor
@@ -308,6 +322,7 @@ def exercise(root, database, credentials):
             must_fail(sqlite3.IntegrityError,lambda:conn.execute("INSERT INTO trades(id) VALUES(?)",("incomplete",)))
             must_fail(sqlite3.OperationalError,conn.commit)
         registry_id = check_instrument_receipts()
+        check_strategy_compatibility()
         check_paper_contention()
         check_company_versions()
         from scripts.paper_example import check_bridge
