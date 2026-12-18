@@ -31,6 +31,8 @@ If the research database is missing, the updated Midnight command stops because 
 
 **Market wait.** A dated NSE opening can change only the NSE clock. If BSE has no verified schedule, its clock remains degraded. The New York clock follows daylight-saving changes. A weekly FX opening does not verify broker holiday availability. The local venue snapshot contains only state codes, transition times and optional metrics. Unknown queue, lag and data age values stay absent or null.
 
+With the project Python environment activated and the locked frontend tools installed, run `node frontend/scripts/test-venue-clock.cjs` from the repository root for a disposable demonstration. It uses the mounted API and incident reader. The browser closes at a simulated 09:14:59 IST, the clock reaches 09:15:00 IST and a new browser page checks the opening and the earlier wait reason. No real provider time, price or trade is involved.
+
 ## Return to the original scheduler
 
 Stop the supervisor, confirm the owner has exited and inspect in-flight work. Start the manual API with this code, reload ownership and explicitly transfer each affected job back. Review original provider and scheduled-task settings before returning Midnight. Reverting application code while a transfer remains active can bypass the guard. Keep ownership and completion receipts for reconciliation. Never run both versions against a profile at the same time.

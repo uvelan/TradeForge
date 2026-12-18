@@ -100,8 +100,8 @@ def test_dpapi_failure_never_copies_error_details_to_inbox(root, monkeypatch):
         assert "private profile" not in json.dumps(report)
 
 
-def test_scheduler_build_expects_evidence_before_reporting_jobs(root, monkeypatch):
-    monkeypatch.setattr(supervisor, "JOBS_EXPECTED", True)
+def test_scheduler_build_expects_evidence_before_reporting_jobs(root):
+    assert supervisor.JOBS_EXPECTED
     with lock.exclusive(root, "watchdog"):
         process = owner(root)
         process.publish("READY", "Ready")
@@ -111,7 +111,9 @@ def test_scheduler_build_expects_evidence_before_reporting_jobs(root, monkeypatc
         assert surface.snapshot(root)["jobs"] == "disabled"
 
 
-def test_only_fresh_matching_venues_report_offline_jobs(root):
+def test_only_fresh_matching_venues_report_offline_jobs(root, monkeypatch):
+    # Exercise backward compatibility with the earlier observation-only launcher.
+    monkeypatch.setattr(supervisor, "JOBS_EXPECTED", False)
     with lock.exclusive(root, "watchdog"):
         process = owner(root)
         process.publish("READY", "Ready")

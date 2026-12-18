@@ -22,7 +22,7 @@ STARTUP_SECONDS = 120  # includes bounded PostgreSQL wake and migrations
 CHECK_SECONDS = 2
 STOP_SECONDS = 15
 LEASE = struct.Struct("!d")
-JOBS_EXPECTED = False  # Set by builds with a managed venue scheduler.
+JOBS_EXPECTED = True  # Managed builds require fresh venue evidence.
 
 
 def profile() -> Path:

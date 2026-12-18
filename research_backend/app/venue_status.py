@@ -10,6 +10,7 @@ from tradeforge import supervisor_lock
 from . import db, job_ownership, venue_clock
 
 VENUES = ("FX", "NSE", "BSE")
+HEARTBEAT_SECONDS = 15
 CLOCK_STATES = {
     "OPEN": ("READY", "SESSION_OPEN"),
     "CLOSED": ("CLOSED", "SESSION_CLOSED"),
@@ -68,7 +69,7 @@ def snapshot(root, now, previous=None, *, stopping=False):
                 events=events[-50:], managed_jobs=enabled)
 
 
-async def publish(stop):
+async def publish(stop, initialized):
     root = db.DATABASE.parent.parent
     previous = None
     while True:
@@ -79,10 +80,12 @@ async def publish(stop):
         except (OSError, RuntimeError):
             log.warning("Venue status publication unavailable")
         previous = current
+        initialized.set()
         if stopping:
             return
         try:
-            await asyncio.wait_for(stop.wait(), timeout=15)
+            warming = any(v["reason"] == "AWAITING_ACK" for v in current["venues"])
+            await asyncio.wait_for(stop.wait(), timeout=1 if warming else HEARTBEAT_SECONDS)
         except TimeoutError:
             pass
 
@@ -90,9 +93,11 @@ async def publish(stop):
 @asynccontextmanager
 async def workers():
     stop = asyncio.Event()
+    initialized = asyncio.Event()
     tasks = (asyncio.create_task(job_ownership.supervise(stop)),
-             asyncio.create_task(publish(stop)))
+             asyncio.create_task(publish(stop, initialized)))
     try:
+        await asyncio.wait_for(initialized.wait(), timeout=10)
         yield
     finally:
         stop.set()
