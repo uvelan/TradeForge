@@ -90,6 +90,9 @@
   text-decoration:underline;
   text-underline-offset:3px;
 }
+.pc-ledger .pc-comparison {grid-column:1/-1; font-size:13px; overflow-wrap:anywhere; color:#c4d4db}
+.pc-ledger .pc-comparison summary {cursor:pointer; color:var(--mx-mint); padding-block:5px}
+.pc-ledger .pc-comparison p {margin:5px 0; line-height:1.5}
 @container (max-width:680px) {
   .pc-ledger li {grid-template-columns:minmax(0,1fr)}
   .pc-ledger li>div>span {display:inline; margin-left:8px}

@@ -12,6 +12,8 @@ function snapshot(state:string,n:number,selected=[fx,cash]){
     health:configured?'MONITORING':'OFF',configured,policy:configured?policy:null,available:[fx,cash],
     lanes:configured?selected.map(m=>({...m,currency:m===fx?'USD':'INR',
       attempts:2,wins:1,targets:0,net:m===fx?-250:1550,quantity:0,status:'BLOCKED',
+      evaluation:m===fx?{cutoff_ms:1704067200000,receipt:pin(1),lane_receipt:pin(2),features:2,
+        calculations:4,side:'BUY',reason:'SIGNAL',members:[{version:'FX_GAP_V1',disposition:'WINNER'}]}:null,
       reason:'WIN_TARGET_REACHED',win_target:1,max_attempts:3})):[]};
 }
 async function openPanel(page:Page){
@@ -72,6 +74,9 @@ test('paper selection requires distinct consent and sends exact policy units on 
   await expect(panel.getByText('₹15.50',{exact:true})).toBeVisible();
   await expect(panel.getByText('win target reached',{exact:true})).toHaveCount(2);
   await expect(panel.getByText('Target hits',{exact:true})).toHaveCount(2);
+  await panel.getByText(/Last strategy check · buy signal/).click();
+  await expect(panel.getByText('FX_GAP_V1 · Selected for risk checks')).toBeVisible();
+  await expect(panel.getByText(/Batch of 2 instruments · 4 calculations/)).toBeVisible();
   expect(await panel.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
 });
 

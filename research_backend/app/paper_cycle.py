@@ -167,7 +167,7 @@ def _propose(book, config, lane, slot, views, rate):
     assessment = view["assessment"]
     if book.goals:
         reason = paper_goals.reason(book.counters, book.goals, view["item"], book.at)
-        if reason:
+        if reason and (not getattr(book,"evaluation",None) or lane.identity not in book.evaluation["pins"]):
             raise Blocked(reason)
     else:
         require(slot["attempted"] == 0, "ATTEMPT_LIMIT")
@@ -175,10 +175,27 @@ def _propose(book, config, lane, slot, views, rate):
     close = assessment["primary"]["last_close_ms"]
     if slot["last_close"] == close or close <= book.decisions.get(lane.identity,0):
         return dict(status="WAIT_BAR")
+    if book.owners is not None:
+        from .strategy_dispatch import evidence
+        batch = book.evaluation
+        require(batch,book.failure)
+        require(batch["pins"].get(lane.identity) == evidence(view), "EVALUATION_CHANGED")
+        decision = batch["decisions"][lane.identity]
+        require(decision["cutoff_ms"] == close, "CUTOFF_MISMATCH")
+        slot["evaluation"] = dict(decision, policy=batch["policy"], receipt=batch["receipt"],
+                                  pin=batch["pins"][lane.identity], calculations=batch["calculations"],
+                                  features=batch["features"])
+        slot["evaluation"]["lane_receipt"] = digest([lane.identity,slot["evaluation"]])
+        direction = decision["side"]
+    else:
+        direction = rules.signal(view["item"], assessment)
     slot["last_close"] = close
     if book.goals:
         book.decisions[lane.identity] = close
-    direction = rules.signal(view["item"], assessment)
+        if reason:
+            raise Blocked(reason)
+    if book.owners is not None and decision["reason"] not in ("SIGNAL","NO_SIGNAL"):
+        raise Blocked(decision["reason"])
     if not direction:
         return dict(status="NO_SIGNAL", close_ms=close)
     cutoff = view["end"] - config.cutoff_before_ms
@@ -210,6 +227,9 @@ def advance(book, config, slots, rate, flatten):
     for identity in sorted(lanes):
         slot, view = slots[identity], views.get(identity)
         key = slot["reservation"]
+        if not key and getattr(book,"protect_only",False):
+            results[identity] = book.previous["results"].get(identity,dict(status="WAITING"))
+            continue
         if key in book.state["positions"]:
             results[identity] = _protect(book, config, lanes[identity], slot, view,
                                          rate, errors.get(identity), flatten)
@@ -228,10 +248,14 @@ def advance(book, config, slots, rate, flatten):
         else:
             (pending if key else new).append(identity)
 
+    if getattr(book,"evaluation",None):
+        order = {key:index for index,key in enumerate(book.evaluation["order"])}
+        new.sort(key=lambda key:(order.get(key,len(order)),key))
     for identity in pending + new:
         lane, slot = lanes[identity], slots[identity]
         try:
             require(not any(s["exit"] for s in slots.values()), "EXIT_PENDING")
+            require(not getattr(book,"stopping",None) or not book.stopping(), "STOPPING")
             fn = _entry if slot["reservation"] else _propose
             results[identity] = fn(book, config, lane, slot, views, rate)
         except Blocked as error:

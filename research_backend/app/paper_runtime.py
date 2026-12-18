@@ -50,14 +50,19 @@ def _later(conn, config, book, plan):
     return desk.new_slots(items,book.previous["slots"])
 
 
-def cycle(conn, data, owners):
+def cycle(conn, data, owners, *, evaluation=None, protect_only=False,
+          failure="EVALUATION_CHANGED", stopping=None):
     if not data["pools"]:
         return
     plan = desk.available(conn)
     for name in data["pools"]:
         book, config = _book(conn,name,data)
         require(book.at >= data["at"], "CLOCK_REVERSED")
-        book.owners = owners
+        book.owners = owners if isinstance(owners,dict) else {}
+        book.evaluation = evaluation
+        book.failure = failure
+        book.stopping = stopping
+        book.protect_only = protect_only
         book.paused = data["state"] == "PAUSED"
         previous = book.previous
         rollover = _later(conn,config,book,plan)
@@ -85,16 +90,75 @@ def cycle(conn, data, owners):
             book.record(config.model_dump(),slots,results)
 
 
-def tick(owners):
+def _candidates(conn, data, owners):
+    """Release the read snapshot before scheduling any strategy computation."""
+    views = {}
+    managing = False
+    if data["state"] != "RUNNING":
+        return views,managing
+    plan = desk.available(conn)
+    stamp = providers.now()
+    for name in data["pools"]:
+        book,config = _book(conn,name,data)
+        require(book.at >= stamp >= data["at"], "CLOCK_REVERSED")
+        book.at,book.owners = stamp,owners if isinstance(owners,dict) else {}
+        slots = _later(conn,config,book,plan) or book.previous["slots"]
+        for identity,slot in slots.items():
+            if slot["reservation"]:
+                managing = True
+                continue
+            try:
+                view = paper_cycle._snapshot(book,config,dict(slot,pin=None),identity)
+            except Blocked:
+                continue
+            cut = view["assessment"]
+            if (cut["ready"] and not view.get("break") and not view.get("entry_block")
+                    and stamp < view["end"]-config.cutoff_before_ms
+                    and cut["primary"]["last_close_ms"] > book.decisions.get(identity,0)
+                    and not paper_goals.reason(book.counters,config.goals,view["item"],stamp)):
+                views[identity] = view
+    return views,managing
+
+
+def tick(owners, pool=None, stopping=None):
     with db.transaction() as conn:
         conn.execute("BEGIN")
-        if not desk.settings(conn)["pools"]:
+        initial = desk.settings(conn)
+        if not initial["pools"]:
             return "OFF"
+        require(initial["profile"] == stream_plan._profile(), "RECONFIRM_PROFILE")
+        views,managing = _candidates(conn,initial,owners)
+    evaluation = None
+    failure = "EVALUATION_CHANGED"
+    if views:
+        # Settle existing holds and protection first. No callback touches the writer transaction.
+        if managing:
+            with db.transaction() as conn:
+                conn.execute("BEGIN IMMEDIATE")
+                current = desk.settings(conn)
+                if current["revision"] != initial["revision"]:
+                    return "CONTROL_CHANGED"
+                cycle(conn,current,owners,protect_only=True,stopping=stopping)
+        from . import strategy_dispatch
+        owned = pool is None
+        if owned:
+            from .evaluation_pool import Pool
+            pool = Pool()
+        try:
+            evaluation = strategy_dispatch.validated(strategy_dispatch.configured(pool,views),views)
+        except Exception:
+            # Keep the protective writer available after an evaluator failure.
+            failure = "EVALUATOR_UNAVAILABLE"
+        finally:
+            if owned:
+                pool.close()
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
         data = desk.settings(conn)
         require(data["profile"] == stream_plan._profile(), "RECONFIRM_PROFILE")
-        cycle(conn,data,owners)
+        if data["revision"] != initial["revision"]:
+            evaluation = None
+        cycle(conn,data,owners,evaluation=evaluation,failure=failure,stopping=stopping)
         return "MONITORING" if desk.available(conn) else "CHECK_OBSERVATION"
 
 
@@ -143,6 +207,7 @@ def snapshot(health):
                 if not key and summary["reason"]:
                     reason = summary["reason"]
                 rows.append(dict(identity=identity,symbol=item["symbol"],venue=item["venue"],
+                    evaluation=book.previous["slots"][identity].get("evaluation"),
                     currency=item["currency"],quantity=pos["side"]*pos["quantity"] if pos else 0,
                     status=result.get("status","WAITING"),reason=reason,session_id=summary["session_id"],
                     **{k:summary[k] for k in ("wins","net","attempts","targets","win_target","max_attempts")}))
@@ -160,9 +225,17 @@ class Worker:
         self.health = "STARTING"
 
     async def run(self, stop):
+        from .evaluation_pool import Pool
+        pool = Pool(workers=2,capacity=16)
+        try:
+            await self._monitor(stop,pool)
+        finally:
+            pool.close()
+
+    async def _monitor(self, stop, pool):
         while not stop.is_set():
             try:
-                self.health = await asyncio.to_thread(tick,self.observer.owners)
+                self.health = await asyncio.to_thread(tick,self.observer.owners,pool,stop.is_set)
             except Exception:
                 self.health = "RECONCILE_REQUIRED"
             try:
