@@ -86,6 +86,7 @@ function Comparison({result}:{result:Result}) {
       {result.comparisons&&<button type="button" className="small-tool" onClick={()=>setIntegrated(!integrated)}>{integrated?'Inspect Phases 1–3':'Show all phases'}</button>}
       {!integrated&&result.entries&&<span className="muted">Select an entry below to inspect its trades.</span>}
     </div>
+    {result.confluence&&!result.peer?.available&&<Notice>Same-feed {result.peer?.symbol} history unavailable for these dates. SMT and the full combination are omitted.</Notice>}
     {integrated&&result.comparisons?<ResearchTable key={mode} title={'Combined studies · '+mode} rows={{
       'Phase 1 level':branches[mode],
       'Phase 2 FVG':result.entries![mode].FVG,
@@ -98,7 +99,6 @@ function Comparison({result}:{result:Result}) {
           <button key={f} type="button" aria-pressed={filter===f} className={filter===f?'btn btn-primary':'small-tool'}
             onClick={()=>setFilter(f)}>{filters[f]}</button>)}
       </div>
-      {!result.peer?.available&&<Notice>Same-feed {result.peer?.symbol} history unavailable. SMT comparisons are omitted.</Notice>}
       {variant&&<p className="muted">
         {paired&&`Active divergence with ${result.peer?.symbol} must precede the first ${mode}. `}
         {filter==='NESTED'&&'The range gap must hold and a later candle must retest the middle-frame gap or block. '}

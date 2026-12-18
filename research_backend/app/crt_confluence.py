@@ -79,11 +79,14 @@ def compare(pattern, high, prior, bars, duration, step, mode, base, variants, ch
     if not gap:
         results["NESTED"] = blocked(base, "no_parent_gap")
     else:
-        touch = parent_touch(variants, child[1], child[3], pattern.side)
+        deadline = base["start"] + duration - EXIT_LEAD
+        eligible = (bar for bar in child[1] if bar.t+child[3] < deadline)
+        touch = parent_touch(variants, eligible, child[3], pattern.side)
         if touch:
             results["NESTED"] = refine(pattern, base, child, duration, mode, range_gap=gap, **touch)
         else:
-            results["NESTED"] = blocked(base, "data_gap" if child[4] else "no_parent_touch", range_gap=gap)
+            interrupted = child[4] is not None and child[4] < deadline*1000
+            results["NESTED"] = blocked(base, "data_gap" if interrupted else "no_parent_touch", range_gap=gap)
     if meta["available"]:
         proof = crt_peers.check(base, prior, bars, step, reference, peer)
         results["SMT"] = gate(base, dict(LEVEL=base, **variants), proof)

@@ -113,10 +113,11 @@ test('Session windows, combined entries and the chart journal stay separate',asy
     expect(request).toMatchObject({phase2:true,phase3:true,expanded:true,child_frame:'M5'});
     await route.fulfill({json:{request,version:'crt',feed:'test',manifest_sha256:'a'.repeat(64),
       coverage:{quotes:300,slots:8,gaps:0,history_ready:8},branches:{MSS:row},entries:{MSS:{FVG:row,OB:row,IFVG:row,BREAKER:row}},
-      confluence:{BOTH:{MSS:{FVG:row}}},comparisons:{MSS:{'All phases':row}}}});
+      peer:{available:true,symbol:'EURUSD'},confluence:{BOTH:{MSS:{FVG:row}}},comparisons:{MSS:{'All phases':row}}}});
   });
   await page.route('**/three-candle-crt/examples',async route=>route.fulfill({json:{items:[
     {label:'HW-10 pp. 1–2',instrument:'EURUSD',family:'D SMT',related_word_rules:'W12',readiness:'Peer only'},
+    {label:'HW-11 pp. 3–4',instrument:'NZDUSD',family:'D SMT',related_word_rules:'W12',readiness:'Peer only'},
   ]}}));
   await page.route('**/api/journal',async route=>{
     const note=route.request().postDataJSON();
@@ -141,6 +142,27 @@ test('Session windows, combined entries and the chart journal stay separate',asy
   await panel.getByLabel('Search chart examples').fill('EURUSD');
   await expect(panel.getByText('Peer only')).toBeVisible();
   await panel.getByLabel('Review note',{exact:true}).fill('Observed sweep');
+  await panel.getByLabel('Search chart examples').fill('NZDUSD');
+  await expect(panel.getByLabel('Review note',{exact:true})).toHaveValue('');
+  await panel.getByLabel('Search chart examples').fill('EURUSD');
+  await expect(panel.getByLabel('Review note',{exact:true})).toHaveValue('Observed sweep');
   await panel.getByRole('button',{name:'Save chart note'}).click();
   await expect(panel.getByText(/Saved to journal/)).toBeVisible();
+});
+
+test('All phases explains when the requested dates lack peer candles',async({page})=>{
+  const row={summary:{setups:0,confirmed:0,fills:0,closed:0,net_r:0,drawdown_r:0,pips:0,win_pct:null},cases:[]};
+  await page.route('**/three-candle-crt/backtest',async route=>{
+    await route.fulfill({json:{request:route.request().postDataJSON(),version:'crt',feed:'test',
+      manifest_sha256:'a'.repeat(64),coverage:{quotes:300,slots:8,gaps:0,history_ready:8},
+      branches:{MSS:row},entries:{MSS:{FVG:row,OB:row,IFVG:row,BREAKER:row}},
+      peer:{available:false,symbol:'EURUSD'},confluence:{},comparisons:{MSS:{}}}});
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Strategy Lab',exact:true}).click();
+  const panel=page.getByRole('region',{name:'Three-Candle CRT'});
+  await panel.getByRole('button',{name:'All phases',exact:true}).click();
+  await panel.getByRole('button',{name:'Run all phases'}).click();
+  await expect(panel.getByText(/EURUSD history unavailable for these dates/)).toBeVisible();
+  await expect(panel.getByRole('table',{name:/Combined studies/})).toContainText('Phase 1 level');
 });

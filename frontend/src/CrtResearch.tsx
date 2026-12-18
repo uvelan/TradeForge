@@ -88,12 +88,16 @@ export function ExampleJournal(){
   const [items,setItems]=useState<Example[]>([]);
   const [query,setQuery]=useState('');
   const [index,setIndex]=useState(0);
-  const [note,setNote]=useState('');
+  const [drafts,setDrafts]=useState<Record<string,string>>({});
   const [error,setError]=useState('');
   const [saved,setSaved]=useState('');
   const [busy,setBusy]=useState(false);
   const filtered=items.filter(i=>Object.values(i).join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   const item=filtered[index];
+  const note=item?drafts[item.label]??'':'';
+  function setNote(value:string){
+    setDrafts(previous=>({...previous,[item.label]:value}));
+  }
   async function load(){
     if(items.length||busy)return;
     setBusy(true);setError('');
@@ -114,11 +118,11 @@ export function ExampleJournal(){
     <summary>Phase 6 · Review chart examples and write a journal note</summary>
     <div className="crt-research">
       <Input type="search" placeholder="Search by pair, rule or PDF" aria-label="Search chart examples" disabled={busy}
-        value={query} onChange={e=>{setQuery(e.target.value);setIndex(0);setSaved('');setNote('');}}/>
+        value={query} onChange={e=>{setQuery(e.target.value);setIndex(0);setSaved('');setError('');}}/>
       {busy&&<p role="status">Working…</p>}
       {!busy&&!error&&!item&&<p>No matching examples.</p>}
       {item&&<>
-        <SelectControl aria-label="Source example" value={index} disabled={busy} onChange={e=>{setIndex(Number(e.target.value));setNote('');setSaved('');}}>
+        <SelectControl aria-label="Source example" value={index} disabled={busy} onChange={e=>{setIndex(Number(e.target.value));setSaved('');setError('');}}>
           {filtered.map((i,n)=><option key={i.label} value={n}>{i.label} · {i.instrument} {i.family}</option>)}
         </SelectControl>
         <p>{[item.frames,item.side_or_bias,item.context,item.markings,item.review_note,item.related_word_rules].filter(Boolean).join(' · ')}</p>

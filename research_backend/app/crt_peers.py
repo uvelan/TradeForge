@@ -38,7 +38,7 @@ def candles(root, symbol, files, step):
     return result
 
 
-def load(root, feed, symbol, step):
+def load(root, feed, symbol, step, *, start=None, end=None):
     meta = dict(symbol=PEERS[symbol], available=False, rules=RULES)
     path = root / "manifest.json"
     if feed != DEMO or not path.exists():
@@ -50,7 +50,14 @@ def load(root, feed, symbol, step):
         raise ValueError("Incompatible SMT reference feed, clock or scale")
     peer = candles(root, PEERS[symbol], data["files"], step)
     primary = candles(root, symbol, data["files"], step)
-    meta.update(available=True, sha256=sha256(raw).hexdigest(), first=min(peer), last=max(peer))
+    # A manifest can cover a different date range, or have no complete H1 bars.
+    # Keep single-market studies available when there is no paired observation.
+    shared = [t for t in peer if t in primary and (start is None or t >= start)
+              and (end is None or t+step <= end)]
+    meta.update(sha256=sha256(raw).hexdigest(), shared_bars=len(shared))
+    if not shared:
+        return meta, {}, {}
+    meta.update(available=True, first=min(shared), last=max(shared))
     return meta, primary, peer
 
 

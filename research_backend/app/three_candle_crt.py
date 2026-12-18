@@ -117,7 +117,8 @@ def find_confirmation(pattern, prior, bars, start, duration, step, mode, gap_at,
             break
         history.append(bar)
     if not signal:
-        return dict(outcome, status="data_gap" if gap_at is not None else "no_confirmation")
+        interrupted = gap_at is not None and gap_at < deadline
+        return dict(outcome, status="data_gap" if interrupted else "no_confirmation")
 
     entry, source = signal
     confirmed = bar.t + step

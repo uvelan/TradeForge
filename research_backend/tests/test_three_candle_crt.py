@@ -108,6 +108,30 @@ def test_gap_cuts_off_later_quotes_and_unresolved_is_not_a_loss():
     assert summary["fills"] == 1 and summary["closed"] == 0 and summary["win_pct"] is None
 
 
+def test_gap_after_confirmation_cutoff_does_not_change_a_missed_setup():
+    def replay_gap(gap):
+        return simulate(setup(reference()), [], [bar(0,103,106,100,102)], np.empty((0,3)),
+                        0,14400,900,"MSS",gap)
+    prior = replay_gap(None)
+    assert prior["status"] == "no_confirmation"
+    assert replay_gap(14100000) == replay_gap(14300000) == prior
+    assert replay_gap(14099999)["status"] == "data_gap"
+
+
+def test_session_endpoint_distinguishes_missing_history_from_no_trades(client, monkeypatch):
+    from scripts.crt_phase_report import report
+
+    day = date(2026,1,6)
+    monkeypatch.setattr(replay,"source",lambda request:(None,replay.DEMO,{},"test"))
+    monkeypatch.setattr(replay,"sessions",lambda *args:[(day,0,np.empty((0,3),dtype=np.int64))])
+    response = client.post("/api/three-candle-crt/sessions",
+                           json=dict(start=str(day),end=str(day),symbol="GBPUSD"))
+    assert response.status_code == 422 and "minute history" in response.text
+    study = replay.SessionStudy(symbol="GBPUSD", start=day, end=day)
+    assert list(report(study)) == [dict(feed="mt5",symbol="GBPUSD",start=str(day),
+                                        end=str(day),model="insufficient coverage")]
+
+
 def test_api_reads_verified_partitions_and_rejects_tampering(client, tmp_path, monkeypatch):
     monkeypatch.setattr(replay, "ARCHIVE", tmp_path)
     parts = []

@@ -162,6 +162,9 @@ def session_backtest(request):
             groups.setdefault((clock, model, mode), []).append(attempt)
     if not groups:
         raise InsufficientCoverage("No FX weekdays selected")
+    if all(c["status"] in ("missing_reference", "data_gap") and "sweep" not in c
+           for cases in groups.values() for c in cases):
+        raise InsufficientCoverage("No session has sufficient minute history for these dates")
     return dict(version=crt_sessions.VERSION, feed=feed, manifest_sha256=digest,
                 request=request.model_dump(mode="json", include={"broker", "symbol", "start", "end"}),
                 timezone="America/New_York", clocks=crt_sessions.CLOCKS,
@@ -175,7 +178,8 @@ def backtest(request):
     results = {"MSS": [], "CISD": []}
     entries = {mode: {kind: [] for kind in crt_entries.KINDS} for mode in results}
     if request.phase3:
-        peers = crt_peers.load(ARCHIVE.parent / "crt-peers", feed, request.symbol, step)
+        peers = crt_peers.load(ARCHIVE.parent / "crt-peers", feed, request.symbol, step,
+                               start=stamp(request.start-DAY, 17), end=stamp(request.end, 17))
         fine = 60 if request.child_frame == "M1" else phase3.CHILD[request.frames]
         names = ["MTF", "NESTED"] + (["SMT", "BOTH"] if peers[0]["available"] else [])
         studies = {name: {mode: {kind: [] for kind in phase3.KINDS} for mode in results}

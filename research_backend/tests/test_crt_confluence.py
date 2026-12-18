@@ -1,5 +1,6 @@
 """Timing, peer integrity and nested-zone acceptance for Phase 3."""
 from hashlib import sha256
+import json
 
 import numpy as np
 import pyarrow as pa
@@ -62,6 +63,20 @@ def test_missing_and_tampered_peer_reference(tmp_path):
     path.write_bytes(b"wrong")
     with pytest.raises(ValueError, match="checksum"):
         peers.candles(tmp_path,"EURUSD",files,3600)
+
+
+def test_peer_coverage_requires_a_shared_complete_bar_in_requested_dates(tmp_path, monkeypatch):
+    manifest = dict(feed=peers.DEMO, broker_clock="Europe/Helsinki", basis="M15 bid integer 1e-5", files={})
+    (tmp_path/"manifest.json").write_text(json.dumps(manifest))
+    streams = {"GBPUSD":{0:bar(0,105),900:bar(900,110)}, "EURUSD":{900:bar(900,100)}}
+    monkeypatch.setattr(peers, "candles", lambda root,symbol,files,step: streams[symbol])
+    for start,end in ((0,900),(1800,2700),(0,1799)):
+        meta,left,right = peers.load(tmp_path,peers.DEMO,"GBPUSD",900,start=start,end=end)
+        assert not meta["available"] and not left and not right
+    meta,_,_ = peers.load(tmp_path,peers.DEMO,"GBPUSD",900,start=900,end=1800)
+    assert meta["available"] and meta["shared_bars"] == 1
+    streams["EURUSD"].clear()
+    assert not peers.load(tmp_path,peers.DEMO,"GBPUSD",3600)[0]["available"]
 
 
 def test_rejected_smt_never_inherits_an_execution():

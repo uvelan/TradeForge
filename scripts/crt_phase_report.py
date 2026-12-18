@@ -19,7 +19,12 @@ def metrics(result, row):
 
 
 def report(study):
-    result = session_backtest(study)
+    try:
+        result = session_backtest(study)
+    except InsufficientCoverage:
+        yield dict(feed=study.broker, symbol=study.symbol, start=study.start.isoformat(),
+                   end=study.end.isoformat(), model="insufficient coverage")
+        return
     for row in result["studies"]:
         yield metrics(result, row)
 
@@ -31,8 +36,8 @@ def integrated(study):
         try:
             result = backtest(request)
         except InsufficientCoverage:
-            yield dict(symbol=study.symbol, feed=study.broker, frames=frames, child=child,
-                       model="insufficient coverage")
+            yield dict(feed=study.broker, symbol=study.symbol, frames=frames, child=child,
+                       start=study.start.isoformat(), end=study.end.isoformat(), model="insufficient coverage")
             continue
         for mode, rows in result["comparisons"].items():
             models = {"Phase 1 level":result["branches"][mode],
