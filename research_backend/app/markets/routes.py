@@ -10,6 +10,7 @@ from . import auto_breakout, minute_routing, quote_routing, daily_workspace, kit
 from . import company_history, eligibility, instrument_registry, rolling
 from . import feature_checks
 from .. import event_routes
+from .. import paper_runtime
 from .. import method_catalog
 from .. import strategy_compat
 from .contracts import Selection, Session, Venue, check, valid_symbol
@@ -41,6 +42,7 @@ router.include_router(quote_routing.router)
 router.include_router(minute_routing.router)
 router.include_router(auto_breakout.router)
 router.include_router(event_routes.router)
+router.include_router(paper_runtime.router)
 router.include_router(method_catalog.router)
 router.include_router(strategy_compat.router)
 router.include_router(desk.router)

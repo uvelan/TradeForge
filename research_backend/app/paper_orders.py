@@ -8,6 +8,7 @@ from .markets import instrument_registry as registry, portfolio
 from .markets.company_evidence import public_reference
 from .markets.contracts import Input
 from .paper_budget import Account, Fill, Proposal, executable, require
+from .paper_goals import Policy
 
 Ticks = Annotated[int, Field(ge=1, le=1_000_000)]
 
@@ -27,6 +28,7 @@ class Lane(Input):
 
 class Session(Input):
     account: Account
+    goals: Policy | None = None
     revision: registry.Key
     registry_id: registry.Key
     lanes: list[Lane] = Field(min_length=1, max_length=4)

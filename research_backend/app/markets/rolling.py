@@ -78,6 +78,7 @@ class Observer:
         self.app = app
         self.bounds = dict(max_rows=max_rows, segment_ms=segment_ms)
         self.tasks = {}
+        self.owners = {}
         self.states = {}
         self.lock = asyncio.Lock()
         self.closed = False
@@ -163,6 +164,7 @@ class Observer:
         guard = partial(_guard,plan=plan,group=group,interval=interval)
         state = await asyncio.to_thread(stream_store.claim,key,owner,guard=guard,**self.bounds)
         lease = key,owner,state["generation"]
+        self.owners[key] = (owner, state["generation"])
         cursor = state["cursor"]
 
         async def write(until, rows):
@@ -217,5 +219,7 @@ class Observer:
             await write(cursor,_gap(items,providers.now(),"INVALID_TICK"))
             raise
         finally:
+            if self.owners.get(key) == lease[1:]:
+                self.owners.pop(key)
             with suppress(HTTPException):
                 await asyncio.to_thread(stream_store.release,*lease)

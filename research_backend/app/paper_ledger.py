@@ -161,7 +161,7 @@ def _reduce(state, req, pos):
     return pos, gross
 
 
-def _fill(state, req, stamp):
+def _fill(state, req, stamp, *, exit_segments=None):
     key = req.reservation
     entry = req.action == "ENTRY"
     slot = state["pending"].get(key) if entry else state["positions"].get(key)
@@ -174,7 +174,8 @@ def _fill(state, req, stamp):
     require(quote.observed_ms <= quote.received_ms <= stamp and
             quote.received_ms - quote.observed_ms <= eligibility.MAX_AGE_MS, "INVALID_CLOCK")
     require(stamp - quote.observed_ms <= eligibility.MAX_AGE_MS, "STALE")
-    require(any(a <= quote.observed_ms <= stamp < b for a, b in item["calendar"]["segments"]),
+    hours = exit_segments if exit_segments and not entry else item["calendar"]["segments"]
+    require(any(a <= quote.observed_ms <= stamp < b for a, b in hours),
             "OUTSIDE_SESSION")
     prior = _slot(state, key)["quote"]
     _ordered(quote, prior, "OUT_OF_ORDER_FILL")
@@ -209,8 +210,12 @@ def _transition(state, action, data, stamp, evidence):
     if "blocked" in evidence:
         raise Blocked(evidence["blocked"])
     state = deepcopy(state)
-    if not state["positions"] and not state["pending"] and stamp // DAY_MS > state["day"]:
-        state.update(day=stamp // DAY_MS, day_open=state["cash"])
+    if not state["positions"] and not state["pending"]:
+        if "risk_session" in evidence:
+            if state.get("risk_session") != evidence["risk_session"]:
+                state.update(risk_session=evidence["risk_session"], day_open=state["cash"])
+        elif stamp // DAY_MS > state["day"]:
+            state.update(day=stamp // DAY_MS, day_open=state["cash"])
     rate = None
     increasing = action == "RESERVE" or (action == "FILL" and data["action"] == "ENTRY")
     if action in ("FILL", "RESERVE"):
@@ -225,7 +230,7 @@ def _transition(state, action, data, stamp, evidence):
         if action == "RESERVE":
             outcome = _reserve(state, req, stamp, evidence["item"], evidence["reservation"])
         else:
-            outcome = _fill(state, req, stamp)
+            outcome = _fill(state, req, stamp, exit_segments=evidence.get("exit_segments"))
     elif action == "SETTLE":
         rate = Conversion.model_validate(data)
         require(state["unsettled"], "NOTHING_TO_SETTLE")
