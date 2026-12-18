@@ -1,0 +1,43 @@
+import {expect,test} from '@playwright/test';
+
+test('inspect paper eligibility and exact evidence without activating anything',async({page},info)=>{
+  const methods:string[]=[];
+  page.on('request',request=>{
+    if(request.url().includes('/strategies/compatibility'))methods.push(request.method());
+  });
+  await page.goto('/');
+  await page.locator('nav').getByRole('button',{name:'Learning Journal',exact:true}).click();
+  await page.getByRole('button',{name:'Browse methods'}).click();
+  const dialog=page.getByRole('dialog',{name:'Methods and Strategies'});
+  await dialog.getByRole('button',{name:'Strategy compatibility'}).click();
+  const report=dialog.getByRole('region',{name:'Strategy compatibility report'});
+  await report.getByLabel('Eligibility').selectOption('PAPER_ELIGIBLE');
+  await expect(report.locator('.sc-rule')).toHaveCount(6);
+  await report.getByLabel('Strategy market').selectOption('FX');
+  await expect(report.locator('.sc-rule')).toHaveCount(4);
+  await report.getByLabel('Find a strategy').fill('NZDUSD');
+  await expect(report.locator('.sc-rule')).toHaveCount(1);
+  await report.locator('summary').first().click();
+  await expect(report.getByText('Required data')).toBeVisible();
+  await report.getByText('Version and evidence').click();
+  await expect(report.locator('code').last()).toHaveText(/^[a-f0-9]{64}$/);
+  await dialog.evaluate(el=>el.scrollTo(0,0));
+  await dialog.screenshot({path:info.outputPath('contracts.png')});
+  await report.getByRole('button',{name:'Open related lesson'}).click();
+  await expect(dialog.getByText('Worked example · simulated')).toBeVisible();
+  await dialog.getByRole('button',{name:'Back',exact:true}).click();
+  await expect(report.getByLabel('Find a strategy')).toHaveValue('NZDUSD');
+  await page.setViewportSize({width:360,height:760});
+  await report.getByLabel('Find a strategy').fill('');
+  await report.getByLabel('Strategy market').selectOption('INDIA');
+  await expect(report.locator('.sc-rule')).toHaveCount(2);
+  await report.locator('summary').first().click();
+  await expect(report.getByText('Limits on use').first()).toBeVisible();
+  expect(await dialog.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  await report.getByLabel('Eligibility').selectOption('RESEARCH_ONLY');
+  await expect(report.locator('.sc-rule').first()).toBeVisible();
+  await report.getByLabel('Find a strategy').fill('no_such_version_771');
+  await expect(report.getByText(/No matches/)).toBeVisible();
+  expect(methods.length).toBeGreaterThan(2);
+  expect(methods.every(m=>m==='GET')).toBe(true);
+});
