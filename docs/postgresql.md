@@ -28,6 +28,8 @@ The integrity check reconstructs the two stores in temporary files, then runs SQ
 
 ## Backups and recovery
 
+Use the [offline baseline procedure](BASELINE_RECOVERY.md) to compare independent restores, verify strategy decisions and capture supplementary archived files.
+
 Use a restricted, independent backup directory. Allow space for the data, dump and restore. Run the database drill outside peak hours. It creates a fresh database and prints its name.
 
 ```powershell

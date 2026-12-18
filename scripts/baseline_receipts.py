@@ -27,7 +27,7 @@ def _store(path):
         spec = sqlite_meta(db)
         for name, table in spec["tables"].items():
             counts[name], hashes[name] = digest_rows(source_rows(db, name, table))
-    return dict(counts=counts, hashes=hashes, schema_sha256=_hash(spec))
+    return dict(counts=counts, hashes=hashes, sequences=dict(spec["sequences"]), schema_sha256=_hash(spec))
 
 
 def _inventory(profile):
