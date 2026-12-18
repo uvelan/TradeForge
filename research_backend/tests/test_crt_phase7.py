@@ -179,6 +179,14 @@ def test_phase7_api_pairs_same_feed_and_deducts_cost(client, monkeypatch):
     result = response.json()
     assert result["summary"]["net_r"] == pytest.approx(2-5/21)
     assert result["cases"][0]["gross_points"] == 42
+    # The configurable comparison shares the same archives and original benchmark.
+    compare = client.post("/api/three-candle-crt/ny-reversal", json=dict(req, first_hour=7,
+                          smt_reference="session", require_daily=True, use_fvg=False))
+    assert compare.status_code == 200, compare.text
+    assert compare.json()["reference"] == result
+    for row in compare.json()["variants"].values():
+        assert row["summary"]["net_r"] == pytest.approx(2-5/21)
+        assert row["cases"][0]["armed_ms"] == ARM*1000
     assert client.post(url, json=dict(req, extra_cost_points=-1)).status_code == 422
 
     # An outage after arming should leave an auditable order even on a one-day run.

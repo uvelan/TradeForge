@@ -1,4 +1,4 @@
-"""Replay Phases 2 and 3, optionally including Phase 7, using verified archives."""
+"""Compare CRT Phases 2 and 3 with the New York reversal using verified archives."""
 import argparse
 import csv
 from datetime import UTC, date, datetime
@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 from research_backend.app.three_candle_backtest import (
-    DEMO, EXNESS, Study, CostStudy, backtest, phase7_backtest,
+    DEMO, EXNESS, Study, CostStudy, NewYorkStudy, backtest, phase7_backtest, ny_backtest,
 )
 from research_backend.app.crt_peers import PEERS
 from research_backend.app.three_candle_crt import summarize
@@ -15,11 +15,12 @@ from research_backend.app.three_candle_crt import summarize
 
 PAIRS = ("EURUSD", "NZDUSD", "GBPUSD", "AUDUSD")
 FEEDS = {"mt5": "MetaQuotes", "exness": "Exness"}
+NY_MODES = ("NY-intrabar", "NY-close")
 SPECS = {"P2": dict(frames="D1/H1"),
          "P3": dict(frames="H4/M15", phase3=True, child_frame="M1")}
 
 
-def run_pair(broker, symbol, start, end, cost, *, phase7=False):
+def run_pair(broker, symbol, start, end, cost, *, phase7=False, ny_reversal=False, rules=None):
     record = {}
     for phase, options in SPECS.items():
         request = Study(broker=broker, symbol=symbol, start=start, end=end,
@@ -35,7 +36,15 @@ def run_pair(broker, symbol, start, end, cost, *, phase7=False):
         summary = selected["summary"]
         print(broker, symbol, phase, run["coverage"], summary["closed"],
               summary["net_r"], flush=True)
-    if phase7:
+    if ny_reversal:
+        result = ny_backtest(NewYorkStudy(broker=broker, symbol=symbol, start=start, end=end,
+                                         extra_cost_points=cost, **(rules or {})))
+        record["P7"] = result.pop("reference")
+        variants = result.pop("variants")
+        for mode, row in variants.items():
+            record["NY-"+mode] = dict(result, variant=mode, **row)
+            print(broker, symbol, "NY", mode, row["summary"], flush=True)
+    elif phase7:
         request = CostStudy(broker=broker, symbol=symbol, start=start, end=end, extra_cost_points=cost)
         record["P7"] = phase7_backtest(request)
         print(broker, symbol, "P7", record["P7"]["summary"], flush=True)
@@ -78,11 +87,12 @@ def save_table(path, rows):
         writer.writerows(rows)
 
 
-def report(folder, *, phase7=False):
+def report(folder, *, phase7=False, ny_reversal=False):
     """Combine independent one-R signals chronologically, keeping brokers separate."""
     ledger, summary, annual = [], [], []
     period = None
-    models = ("P2", "P3", "P7") if phase7 else None
+    rules = None
+    models = None
     for broker, feed in FEEDS.items():
         trades = []
         manifests = {}
@@ -93,7 +103,10 @@ def report(folder, *, phase7=False):
             # Infer once for the whole report. Never discard a stored strategy
             # or combine two-phase inputs with three-phase inputs.
             if models is None:
-                models = ("P2", "P3", "P7") if "P7" in results else ("P2", "P3")
+                if ny_reversal or set(NY_MODES).intersection(results):
+                    models = ("P2", "P3", "P7", *NY_MODES)
+                else:
+                    models = ("P2", "P3", "P7") if phase7 or "P7" in results else ("P2", "P3")
             if set(results) != set(models):
                 raise ValueError(f"Inconsistent phases for {feed} {pair}. Expected {', '.join(models)}")
             if len({results[m]["manifest_sha256"] for m in models}) != 1:
@@ -105,10 +118,16 @@ def report(folder, *, phase7=False):
                 window = req["start"], req["end"], req["extra_cost_points"]
                 inputs = dict(broker=broker, symbol=pair, start=window[0], end=window[1],
                               extra_cost_points=window[2])
-                if model == "P7":
-                    expected = CostStudy(**inputs)
+                if model == "P7" or model in NY_MODES:
+                    if model in NY_MODES and rules is None:
+                        rules = NewYorkStudy(**req).model_dump(exclude=set(CostStudy.model_fields))
+                    expected = NewYorkStudy(**inputs, **rules) if model in NY_MODES else CostStudy(**inputs)
+                    if model in NY_MODES and study["variant"] != model.removeprefix("NY-"):
+                        raise ValueError("Wrong New York entry rule")
                     if study["peer"] != PEERS[pair]:
-                        raise ValueError("Wrong Phase 7 peer")
+                        raise ValueError(f"Wrong {model} peer")
+                    if study["peer"] in peers and peers[study["peer"]] != study["peer_manifest_sha256"]:
+                        raise ValueError("Inconsistent peer history between strategies")
                     peers[study["peer"]] = study["peer_manifest_sha256"]
                 else:
                     expected = Study(**inputs, phase2=True, **SPECS[model])
@@ -126,21 +145,28 @@ def report(folder, *, phase7=False):
                         row[key] = case.get(key)
                     if not window[2]:
                         row["gross_points"] = row["points"]
-                    if model == "P7":
+                    if model == "P7" or model in NY_MODES:
+                        armed_ms = case.get("armed_ms", case["armed"]*1000)
                         row.update(trigger=case["trigger"], peer=study["peer"],
-                                   armed_utc=datetime.fromtimestamp(case["armed"], UTC).isoformat())
+                                   armed_utc=datetime.fromtimestamp(armed_ms/1000, UTC).isoformat())
+                        if model in NY_MODES:
+                            row.update(break_level=case["break_level"], daily_sweep=case["daily_sweep"],
+                                       retest=case["zone"].get("kind", "level"))
                     for key in ("fill_ms", "exit_ms"):
                         row[key] = case.get(key)
                         row[key.replace("_ms", "_utc")] = (datetime.fromtimestamp(case[key]/1000, UTC).isoformat()
                                                             if key in case else None)
                     ledger.append(row)
         if "P7" in models and peers != manifests:
-            raise ValueError("Phase 7 peer history differs from primary history")
+            raise ValueError("New York peer history differs from primary history")
         start, end, cost = period
         for pair in (*PAIRS, "All"):
-            for model in (*models, "Combined"):
+            # The two New York variants replay the same opportunity. Never pool them.
+            for model in (models if "NY-close" in models else (*models, "Combined")):
                 group = [c for c in trades if pair in ("All", c["pair"]) and model in ("Combined", c["model"])]
                 label = dict(feed=feed, pair=pair, strategy=model, cost_points=cost)
+                if model in NY_MODES:
+                    label.update(rules)
                 summary.append(dict(**label, start=start, end=end, **metrics(group)))
                 first = anniversary = date.fromisoformat(start)
                 while first.isoformat() <= end:
@@ -169,16 +195,28 @@ def main():
     parser.add_argument("--cost-points", type=int, default=5, help="Extra round-trip points (10 per pip)")
     parser.add_argument("--phase7", action="store_true",
                         help="Run Phase 7 or require it when reporting. Reports include all saved phases.")
+    parser.add_argument("--ny-reversal", action="store_true", help="Compare P2, P3, P7 and both New York entry rules separately")
+    parser.add_argument("--require-daily", action="store_true", help="Require a previous-day sweep")
+    parser.add_argument("--level-only", action="store_true", help="Retest the broken level even if a fresh FVG exists")
+    parser.add_argument("--smt-reference", choices=("hourly", "session"))
+    parser.add_argument("--first-hour", type=int, choices=(6, 7))
     args = parser.parse_args()
+    if (args.require_daily or args.level_only or args.smt_reference or args.first_hour) and (
+            not args.ny_reversal or args.report):
+        parser.error("New York settings apply to --broker runs with --ny-reversal. Reports read saved settings.")
     if args.report:
-        report(args.output, phase7=args.phase7)
+        report(args.output, phase7=args.phase7, ny_reversal=args.ny_reversal)
         return
     args.output.mkdir(exist_ok=True, parents=True)
+    rules = dict(require_daily=args.require_daily, use_fvg=not args.level_only,
+                 smt_reference=args.smt_reference or "hourly",
+                 first_hour=args.first_hour or (7 if args.smt_reference=="session" else 6))
     for symbol in args.pairs:
         path = args.output / f"{FEEDS[args.broker]}-{symbol}.json.gz"
         if path.exists():
             raise FileExistsError(path)
-        record = run_pair(args.broker, symbol, args.start, args.end, args.cost_points, phase7=args.phase7)
+        record = run_pair(args.broker, symbol, args.start, args.end, args.cost_points,
+                          phase7=args.phase7, ny_reversal=args.ny_reversal, rules=rules)
         with gzip.open(path, "xt", encoding="utf-8") as f:
             json.dump(record, f, allow_nan=False, separators=(",", ":"))
 

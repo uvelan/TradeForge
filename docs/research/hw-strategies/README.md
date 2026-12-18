@@ -1,6 +1,6 @@
 # TradeForge integration plan for MyTreade and HW-4 through HW-25
 
-[Phase 7 · New York session SMT and M5 retest](phase7.md) runs separately in the Three-Candle CRT panel. Its report compares Phases 2, 3 and 7 on the same four pairs and two feeds.
+**Strategy Lab → Three-Candle CRT → NY reversal** compares [intrabar breaks and M5 closes](ny-reversal.md) alongside the [original session rules](phase7.md). Adjust the sweep, timing, SMT reference, retest price and costs in this workspace. The phase numbers below identify historical studies.
 
 **Phases 1–6 are available in Forex → Strategy Lab → Three-Candle CRT.** Compare the [original level retest](three-candle-backtest.md), [four zone entries after MSS or CISD](phase2-backtest.md), [prior SMT and third timeframes](phase3-backtest.md), and [sessions, ranges and the combined backtest](all-phases.md). Phase 6 links chart examples to optional journal notes. The [five-year Phase 2 and Phase 3 study](phase23-costs.md) uses verified execution ticks for EURUSD, NZDUSD, GBPUSD and AUDUSD on both feeds. The existing chart detector remains separate and may confirm hours earlier. The design notes below describe the original proposal and the wider roadmap.
 

@@ -31,13 +31,14 @@ type Result={version:string;request:Study;feed:string;manifest_sha256:string;
   confluence_version?:string;child_frame?:string;peer?:{symbol:string;available:boolean};
   confluence?:Partial<Record<Filter,Record<Mode,Record<Kind|'LEVEL',Branch>>>>;
   branches:Record<Mode,Branch>;zone_version?:string;entries?:Record<Mode,Record<Kind,Branch>>};
-type Phase7Result=ResearchRow & {feed:string;peer:string;version:string;
+type NyResult={feed:string;peer:string;version:string;reference:ResearchRow;
+  variants:{intrabar:ResearchRow;close:ResearchRow};
   request:Pick<Study,'symbol'|'broker'|'start'|'end'|'extra_cost_points'>};
 
 const modes:Mode[]=['MSS','CISD'];
 const kinds:Kind[]=['FVG','OB','IFVG','BREAKER'];
-const entries={LEVEL:'Phase 1 level',FVG:'Fair value gap',OB:'Order block',IFVG:'Inversion gap',BREAKER:'Breaker block'};
-const filters={BASE:'Phases 1 + 2',SMT:'Prior SMT',MTF:'Third timeframe',BOTH:'SMT + third timeframe',NESTED:'Nested zones'};
+const entries={LEVEL:'Level retest',FVG:'Fair value gap',OB:'Order block',IFVG:'Inversion gap',BREAKER:'Breaker block'};
+const filters={BASE:'Entry models',SMT:'Prior SMT',MTF:'Third timeframe',BOTH:'SMT + third timeframe',NESTED:'Nested zones'};
 const price=(v?:number)=>v===undefined?'—':(v/100000).toFixed(5);
 const utc=(ms?:number)=>ms===undefined?'—':new Date(ms).toISOString().slice(0,16).replace('T',' ');
 const labels:Record<string,string>={
@@ -49,13 +50,13 @@ const labels:Record<string,string>={
   no_parent_gap:'No defended range gap',no_parent_touch:'No parent zone retest',
 };
 
-function download(result:Result|Phase7Result) {
+function download(result:Result|NyResult) {
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
   const {symbol,start,end,broker}=result.request;
   const name='branches' in result
     ? [result.comparisons?'CRT-combined-'+result.child_frame:result.confluence?'CRT-phase3-'+result.child_frame:result.entries?'CRT-zones':'CRT',broker,symbol,result.request.frames.replace('/','-')]
-    : ['CRT-phase7',broker,symbol];
+    : ['CRT-NY',broker,symbol];
   a.download=[...name,start,end].join('-')+'.json';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
@@ -89,15 +90,15 @@ function Comparison({result}:{result:Result}) {
     <div className="strategy-actions">
       {modes.map(m=><button key={m} type="button" aria-pressed={mode===m} className={mode===m?'btn btn-primary':'small-tool'}
         onClick={()=>setMode(m)}>{m} ledger</button>)}
-      {result.comparisons&&<button type="button" className="small-tool" onClick={()=>setIntegrated(!integrated)}>{integrated?'Inspect Phases 1–3':'Show all phases'}</button>}
+      {result.comparisons&&<button type="button" className="small-tool" onClick={()=>setIntegrated(!integrated)}>{integrated?'Inspect entries':'Show combined filters'}</button>}
       {!integrated&&result.entries&&<span className="muted">Select an entry below to inspect its trades.</span>}
     </div>
     {result.confluence&&!result.peer?.available&&<Notice>Same-feed {result.peer?.symbol} history unavailable for these dates. SMT and the full combination are omitted.</Notice>}
     {integrated&&result.comparisons?<ResearchTable key={mode} title={'Combined studies · '+mode} rows={{
-      'Phase 1 level':branches[mode],
-      'Phase 2 FVG':result.entries![mode].FVG,
+      'Level retest':branches[mode],
+      'Fair value gap':result.entries![mode].FVG,
       ...(result.confluence?.BOTH?{'SMT + child FVG':result.confluence.BOTH[mode].FVG}:{}),
-      ...result.comparisons[mode],
+      ...Object.fromEntries(Object.entries(result.comparisons[mode]).map(([k,v])=>[k==='All phases'?'All filters':k,v])),
     }}/>:<>
     {result.confluence&&<>
       <div className="strategy-actions" role="group" aria-label="Confirmation filters">
@@ -109,7 +110,7 @@ function Comparison({result}:{result:Result}) {
         {paired&&`Active divergence with ${result.peer?.symbol} must precede the first ${mode}. `}
         {filter==='NESTED'&&'The range gap must hold and a later candle must retest the middle-frame gap or block. '}
         {child&&`Wait for a new ${result.child_frame} ${mode} before entry. `}
-        Original R shows the same entry in Phases 1 or 2.
+        Original R shows the same entry without these filters.
       </p>}
     </>}
     <div className="table-scroll">
@@ -143,8 +144,8 @@ function Comparison({result}:{result:Result}) {
       : `On ${selected.summary.same_entry_closed} shared closes, the change from the original entry was ${selected.summary.same_entry_delta_r.toFixed(2)}R.`}
       {paired&&` Missing or mismatched peer windows excluded: ${(selected.summary.outcomes?.peer_gap??0)+(selected.summary.outcomes?.clock_mismatch??0)}.`}</p>}
     {kind!=='LEVEL'&&!variant&&<p className="muted">{selected.summary.matched_delta_r==null
-      ? 'No setups closed in both this model and the Phase 1 level retest.'
-      : `On ${selected.summary.matched_closed} setups closed by both models, this entry returned ${selected.summary.matched_delta_r>=0?'+':''}${selected.summary.matched_delta_r.toFixed(2)}R relative to Phase 1.`}</p>}
+      ? 'No setups closed in both this model and the level retest.'
+      : `On ${selected.summary.matched_closed} setups closed by both models, this entry returned ${selected.summary.matched_delta_r>=0?'+':''}${selected.summary.matched_delta_r.toFixed(2)}R relative to the level retest.`}</p>}
     {cases.length===0?<p>No {all?'setups':'fills'} in this selection.</p>:
       <div className="table-scroll" style={{maxHeight:'23rem'}}>
         <table aria-label={mode+' three-candle ledger'}>
@@ -181,11 +182,15 @@ export function ThreeCandleCrt(){
   const [result,setResult]=useState<Result>();
   const [view,setView]=useState('CRT');
   const [sessions,setSessions]=useState<SessionResult>();
-  const [ny,setNy]=useState<Phase7Result>();
+  const [ny,setNy]=useState<NyResult>();
+  const [rules,setRules]=useState({smt_reference:'hourly',require_daily:false,use_fvg:true,first_hour:6});
+  function configure(changes:Partial<typeof rules>){
+    setRules({...rules,...changes});setNy(undefined);setError('');
+  }
   const [nyCost,setNyCost]=useState(5);
   const standalone=view==='Sessions';
-  const phase7=view==='Phase 7';
-  const full=view==='All phases';
+  const reversal=view==='NY reversal';
+  const full=view==='Combined filters';
   const [intraday,setIntraday]=useState('M3');
   const child=form.frames==='H4/M15'?intraday:'M5';
   const [busy,setBusy]=useState(false);
@@ -197,8 +202,8 @@ export function ThreeCandleCrt(){
     setBusy(true);setError('');setResult(undefined);setSessions(undefined);setNy(undefined);
     try{
       const {symbol,broker,start,end}=form;
-      if(phase7){
-        setNy(await api.post<Phase7Result>('/three-candle-crt/phase7',{symbol,broker,start,end,extra_cost_points:nyCost}));
+      if(reversal){
+        setNy(await api.post<NyResult>('/three-candle-crt/ny-reversal',{symbol,broker,start,end,extra_cost_points:nyCost,...rules}));
       }else if(standalone){
         setSessions(await api.post<SessionResult>('/three-candle-crt/sessions',{symbol,broker,start,end}));
       }else{
@@ -212,17 +217,17 @@ export function ThreeCandleCrt(){
   return <section className="card strategy-block three-candle" aria-label="Three-Candle CRT">
     <SectionTitle eyebrow="MYTREADE / LESSON 11" title="Three-Candle CRT" action={<Badge tone="blue">Historical replay</Badge>}/>
     <div className="strategy-actions" role="group" aria-label="Research mode">
-      {['CRT','Sessions','All phases','Phase 7'].map(v=><button key={v} type="button" disabled={busy} aria-pressed={view===v}
+      {['CRT','Sessions','Combined filters','NY reversal'].map(v=><button key={v} type="button" disabled={busy} aria-pressed={view===v}
         className={view===v?'btn btn-primary':'small-tool'} onClick={()=>{setView(v);setResult(undefined);setSessions(undefined);setNy(undefined);setError('');}}>{v}</button>)}
     </div>
-    {phase7?<p>New York reversal · Daily sweep, H4 and H1 reclaims, session SMT with {peers[form.symbol]} and an M5 MSS or CISD retest. Fixed 2R target.</p>:
-      standalone?<SessionRules/>:full?<p>Compare sessions, 62% retracement and 20/40/60-day sweeps. The original Phases 1–6 study requires prior SMT, a child FVG after a second shift, a New York model window and the correct half of candle one. Phase 7 runs separately.</p>:
+    {reversal?<p>Compare an intrabar break with a five-minute close on the same H4 and H1 reclaims. Both use SMT with {peers[form.symbol]} and a 2R target.</p>:
+      standalone?<SessionRules/>:full?<p>Compare sessions, 62% retracement and 20/40/60-day sweeps. The full combination requires prior SMT, a child FVG after a second shift, a New York model window and the correct half of candle one.</p>:
       <div className="strategy-actions"><span>1 · Tap support or resistance</span><span>2 · Sweep one side and close inside</span><span>3 · Confirm and retest</span></div>}
     <form onSubmit={e=>{e.preventDefault();void run();}}>
       {view==='CRT'&&<><label className="crt-compare"><Input type="checkbox" disabled={busy} checked={form.phase2} onChange={e=>edit('phase2',e.target.checked)}/>
-        Compare Phase 2 entries with the Phase 1 level retest</label>
+        Compare entry zones with the level retest</label>
       {form.phase2&&<label className="crt-compare"><Input type="checkbox" disabled={busy} checked={form.phase3} onChange={e=>edit('phase3',e.target.checked)}/>
-        Compare Phase 3 · {form.broker==='mt5'?`SMT with ${peers[form.symbol]} and `:''}{form.frames.replace('/',' → ')} → {child}</label>}
+        Compare confirmation filters · {form.broker==='mt5'?`SMT with ${peers[form.symbol]} and `:''}{form.frames.replace('/',' → ')} → {child}</label>}
       </>}
       <fieldset disabled={busy} className="strategy-fields">
         <label>Tick archive<SelectControl value={form.broker} onChange={e=>edit('broker',e.target.value)}>
@@ -231,32 +236,45 @@ export function ThreeCandleCrt(){
         <label>Pair<SelectControl value={form.symbol} onChange={e=>edit('symbol',e.target.value)}>
           <option>GBPUSD</option><option>AUDUSD</option><option>EURUSD</option><option>NZDUSD</option>
         </SelectControl></label>
-        {!standalone&&!phase7&&<label>Range → entry<SelectControl value={form.frames} onChange={e=>edit('frames',e.target.value)}>
+        {reversal&&<>
+          <label>SMT reference<SelectControl value={rules.smt_reference} onChange={e=>configure({smt_reference:e.target.value,first_hour:e.target.value==='session'?7:6})}>
+            <option value="hourly">Prior hourly extremes</option><option value="session">Pre-NY range</option>
+          </SelectControl></label>
+          <label>First sweep hour (NY)<SelectControl value={rules.first_hour} onChange={e=>configure({first_hour:Number(e.target.value)})}>
+            {rules.smt_reference==='hourly'&&<option value="6">06:00</option>}<option value="7">07:00</option>
+          </SelectControl></label>
+          <label>Retest price<SelectControl value={rules.use_fvg?'gap':'level'} onChange={e=>configure({use_fvg:e.target.value==='gap'})}>
+            <option value="gap">Fresh FVG or level</option><option value="level">Broken level only</option>
+          </SelectControl></label>
+          <label className="crt-compare"><Input type="checkbox" checked={rules.require_daily} onChange={e=>configure({require_daily:e.target.checked})}/>Require daily sweep</label>
+        </>}
+        {!standalone&&!reversal&&<label>Range → entry<SelectControl value={form.frames} onChange={e=>edit('frames',e.target.value)}>
           <option value="D1/H1">D1 → H1</option><option value="H4/M15">H4 → M15</option>
         </SelectControl></label>}
-        {!standalone&&!phase7&&(form.phase3||full)&&form.frames==='H4/M15'&&<label>Third timeframe<SelectControl value={intraday} onChange={e=>{
+        {!standalone&&!reversal&&(form.phase3||full)&&form.frames==='H4/M15'&&<label>Third timeframe<SelectControl value={intraday} onChange={e=>{
           setIntraday(e.target.value);setResult(undefined);setError('');
         }}>
           <option value="M3">M3 · HW-12</option><option value="M1">M1 · MyTreade</option>
         </SelectControl></label>}
         <label>First FX day<Input type="date" required value={form.start} max={form.end} onChange={e=>edit('start',e.target.value)}/></label>
         <label>Last FX day<Input type="date" required value={form.end} min={form.start} onChange={e=>edit('end',e.target.value)}/></label>
-        {!standalone&&<label>Extra round-trip cost<SelectControl value={phase7?nyCost:form.extra_cost_points} onChange={e=>{
-          if(phase7){setNyCost(Number(e.target.value));setNy(undefined);setError('');}
+        {!standalone&&<label>Extra round-trip cost<SelectControl value={reversal?nyCost:form.extra_cost_points} onChange={e=>{
+          if(reversal){setNyCost(Number(e.target.value));setNy(undefined);setError('');}
           else edit('extra_cost_points',Number(e.target.value));
         }}>
           <option value="0">Spread only</option><option value="2">+0.2 pip</option>
           <option value="5">+0.5 pip</option><option value="10">+1.0 pip</option>
         </SelectControl></label>}
-        <button type="submit" className="btn btn-primary">{busy?'Running…':phase7?'Backtest Phase 7':standalone?'Backtest sessions':full?'Run all phases':'Backtest CRT'}</button>
+        <button type="submit" className="btn btn-primary">{busy?'Running…':reversal?'Compare entries':standalone?'Backtest sessions':full?'Run combined filters':'Backtest CRT'}</button>
       </fieldset>
     </form>
-    {phase7&&<details>
-      <summary>Phase 7 rules and execution</summary>
-      <p>Use the same feed for both pairs. Compare extremes since 07:00 New York with the range from 17:00 to 07:00. One pair must sweep while the other holds. Check this before the M5 break and again at order placement.</p>
-      <p>The H1 reclaim must close before entry. The M5 shift may occur during the sweep hour or the next hour. Place one retest limit per day until 11:00. Stop one point past the H1 sweep, target twice the initial risk and exit at 16:55 if still open. Archived spreads and the selected cost apply.</p>
+    {reversal&&<details>
+      <summary>New York rules and execution</summary>
+      <p>At the H1 close, compare the paired extremes over the prior two to six hours or use the 17:00–07:00 range. One pair must sweep while the other holds. The session reference needs a full hour after 07:00.</p>
+      <p>Use the first eligible setup each day. Compare the first bid beyond the MSS or CISD level with the first M5 close beyond it. Both orders wait for a later retest. If the H1 closes beyond the level, both can arm together.</p>
+      <p>Limits expire at 11:00 New York. The stop sits one point beyond the H1 sweep. Exit at 2R or from 16:55. Spreads and the selected cost apply. The original benchmark keeps its daily sweep, session SMT and M5 shift rules fixed.</p>
     </details>}
-    {!standalone&&!phase7&&<>
+    {!standalone&&!reversal&&<>
     {(form.phase3||full)&&form.broker==='exness'&&<Notice>Exness has no matching peer archive. Studies that require SMT are omitted.</Notice>}
     {form.frames==='D1/H1'&&
       <Notice>Daily setups need five complete FX days. The first quote may arrive up to 15 minutes after the 17:00 New York open. Later gaps over five minutes reset history.</Notice>}
@@ -266,7 +284,7 @@ export function ThreeCandleCrt(){
       {(form.phase3||full)&&<p>SMT compares matching swings on two markets after a sweep. Both swings need two bars on each side, a two-bar matching window and one additional close. Same-time signals are excluded. The third timeframe requires another shift of the same type. Nested zones also require a defended higher-frame gap and a later test of an intermediate gap or order block.</p>}
       <p>FX days close at 17:00 New York. Candle one tests a previously confirmed swing from up to 20 bars. Candle two must finish strictly inside after taking one boundary.</p>
       <p>A market structure shift (MSS) breaks a lower swing high or higher swing low with a body at least half the range. A change in state of delivery (CISD) closes through the first open of the preceding opposite run. Each uses the broken level as a retest limit.</p>
-      {form.phase2&&<p>Phase 2 waits for the first matching zone at or after confirmation. A fair value gap requires a directional impulse. An unused order block also needs a linked structure break. A close through a prior gap or block can flip its role. Breakers require another structure break. Each limit uses the near edge on a later quote.</p>}
+      {form.phase2&&<p>Zone entries wait for the first matching zone at or after confirmation. A fair value gap requires a directional impulse. An unused order block also needs a linked structure break. A close through a prior gap or block can flip its role. Breakers require another structure break. Each limit uses the near edge on a later quote.</p>}
       {(form.phase3||full)&&<p>A missing child candle stops new entries. An open position still uses executable quotes until a gap exceeds five minutes.</p>}
       <p>The stop sits one price point beyond candle two and the target is the opposite edge of candle one. Orders expire five minutes before candle three ends. Open trades exit on the next available quote within the candle. Archived bid/ask spreads apply. The extra cost is deducted once per closed trade. Maximum study length is five years.</p>
     </details></>}
@@ -276,8 +294,8 @@ export function ThreeCandleCrt(){
     {result&&<Comparison result={result}/>}
     {ny&&<>
       <div className="strategy-actions"><span>{ny.feed} · {ny.peer} peer · archived spread + {ny.request.extra_cost_points/10} pip per trade</span>
-        <button className="small-tool" type="button" onClick={()=>download(ny)}>Download Phase 7 evidence</button></div>
-      <ResearchTable rows={{'M5 retest · 2R':ny}} title={ny.request.symbol+' · Phase 7 · New York'}/>
+        <button className="small-tool" type="button" onClick={()=>download(ny)}>Download NY evidence</button></div>
+      <ResearchTable rows={{'Intrabar break':ny.variants.intrabar,'M5 candle close':ny.variants.close,'Original session rules':ny.reference}} title={ny.request.symbol+' · New York reversal'} timing/>
     </>}
     {sessions&&<SessionStudies result={sessions}/>}
   </section>;

@@ -11,7 +11,7 @@ import pyarrow.parquet as pq
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, StrictBool, model_validator
 
-from . import crt_confluence as phase3, crt_entries, crt_peers, crt_phase7, crt_ranges, crt_review, crt_sessions
+from . import crt_confluence as phase3, crt_entries, crt_peers, crt_phase7, crt_ny, crt_ranges, crt_review, crt_sessions
 from .config import STORAGE_ROOT
 from .midnight_history import DEMO, EXNESS, comparison_feed
 from .midnight_market import Bar, group_minutes, stamp
@@ -46,6 +46,19 @@ class SessionStudy(BaseModel, extra="forbid"):
 
 class CostStudy(SessionStudy):
     extra_cost_points: int = Field(default=0, strict=True, ge=0, le=1000)
+
+
+class NewYorkStudy(CostStudy):
+    require_daily: StrictBool = False
+    use_fvg: StrictBool = True
+    first_hour: Literal[6, 7] = 6
+    smt_reference: Literal["hourly", "session"] = "hourly"
+
+    @model_validator(mode="after")
+    def session_reference(self):
+        if self.smt_reference == "session" and self.first_hour < 7:
+            raise ValueError("Session SMT needs a completed hour from 07:00 New York")
+        return self
 
 
 class Study(CostStudy):
@@ -199,16 +212,20 @@ def deduct_cost(cases, points):
             case.update(gross_points=case["points"], points=net, r=net / case["risk_points"])
 
 
-def phase7_backtest(request):
+def ny_backtest(request):
+    """Replay the original session rules and optional timing comparisons on one quote pass."""
+    compare = isinstance(request, NewYorkStudy)
     root, feed, days, digest = source(request)
     peer = crt_peers.PEERS[request.symbol]
     peer_root, peer_feed, peer_days, peer_digest = source(request.model_copy(update={"symbol":peer}))
     if peer_feed != feed:
-        raise ValueError("Phase 7 requires the same feed for both instruments")
+        raise ValueError("New York replay requires the same feed for both instruments")
     primary = sessions(root, days, request.start, request.end, 7)
     comparison = sessions(peer_root, peer_days, request.start, request.end, 0)
     previous = None
-    cases = []
+    models = {"reference": []}
+    if compare:
+        models.update({name: [] for name in crt_ny.MODES})
     counts = [0, 0]
     for day, t, raw in primary:
         q, hours, gap = build_bars(raw, t, 86400, 3600)
@@ -221,26 +238,49 @@ def phase7_backtest(request):
             counts[1] += len(other)
             peer_q, other_hours, _ = build_bars(other, t, 86400, 3600)
             opening, end = crt_sessions.bounds(day, "NY AM")
-            start = opening-3600
 
-            def m5(stream):
+            def m5(stream, lookback=1):
+                start = opening-lookback*3600
                 a, b = stream[:,0].searchsorted([start*1000, end*1000])
                 return build_bars(stream[a:b], start, end-start, 300)[1]
 
-            cases.append(crt_phase7.attempt(day, previous, hours, other_hours, m5(q), m5(peer_q), q, gap))
+            models["reference"].append(crt_phase7.attempt(
+                day, previous, hours, other_hours, m5(q), m5(peer_q), q, gap))
+            if compare:
+                result = crt_ny.attempt(day, previous, hours, other_hours, m5(q, 2), q, gap, request)
+                for mode, case in result.items():
+                    models[mode].append(case)
         previous = crt_phase7.aggregate(hours) if gap is None else None
-    if not any("armed" in c or c["status"] not in ("data_gap", "missing_previous_day") for c in cases):
-        raise InsufficientCoverage("Insufficient paired history for Phase 7")
-    if request.extra_cost_points:
-        deduct_cost(cases, request.extra_cost_points)
-    return dict(request=request.model_dump(mode="json"), feed=feed, peer=peer,
-                manifest_sha256=digest, peer_manifest_sha256=peer_digest, version=crt_phase7.VERSION,
-                coverage=dict(quotes=counts[0], peer_quotes=counts[1], sessions=len(cases)),
-                policy=dict(timezone="America/New_York", entry_hours=[7,11], reward_r=2,
-                            stop_buffer_points=1, max_gap_ms=MAX_GAP_MS, daily_open_ms=DAILY_OPEN_MS,
-                            exit_lead_seconds=EXIT_LEAD, spread="archived bid/ask",
-                            extra_cost_points=request.extra_cost_points),
-                cases=cases, summary=summarize(cases))
+    selected = crt_ny.MODES if compare else ("reference",)
+    if not any("armed" in c or c["status"] not in ("data_gap", "missing_previous_day")
+               for name in selected for c in models[name]):
+        raise InsufficientCoverage("Insufficient paired history for New York replay")
+    rows = {}
+    for mode, cases in models.items():
+        if request.extra_cost_points:
+            deduct_cost(cases, request.extra_cost_points)
+        rows[mode] = dict(cases=cases, summary=summarize(cases))
+    identity = dict(feed=feed, peer=peer, manifest_sha256=digest, peer_manifest_sha256=peer_digest,
+                    coverage=dict(quotes=counts[0], peer_quotes=counts[1], sessions=len(models["reference"])))
+    policy = dict(timezone="America/New_York", entry_hours=[7,11], reward_r=2,
+                  stop_buffer_points=1, max_gap_ms=MAX_GAP_MS, daily_open_ms=DAILY_OPEN_MS,
+                  exit_lead_seconds=EXIT_LEAD, spread="archived bid/ask",
+                  extra_cost_points=request.extra_cost_points)
+    response = dict(**identity, version=crt_phase7.VERSION, policy=policy,
+                    request=request.model_dump(mode="json", include=set(CostStudy.model_fields)),
+                    **rows.pop("reference"))
+    if not compare:
+        return response
+    policy = dict(policy, first_raid_hour=request.first_hour,
+                  smt_reference=request.smt_reference, hourly_lookback=crt_ny.LOOKBACK,
+                  require_daily=request.require_daily, use_fvg=request.use_fvg)
+    return dict(**identity, version=crt_ny.VERSION, request=request.model_dump(mode="json"),
+                policy=policy, variants=rows, reference=response)
+
+
+def phase7_backtest(request):
+    """Compatibility entry point for existing historical studies."""
+    return ny_backtest(request)
 
 
 def session_backtest(request):
@@ -409,6 +449,11 @@ def run_sessions(request: SessionStudy):
 @router.post("/phase7")
 def run_phase7(request: CostStudy):
     return replay(phase7_backtest, request)
+
+
+@router.post("/ny-reversal")
+def run_new_york(request: NewYorkStudy):
+    return replay(ny_backtest, request)
 
 
 def replay(study, request):
