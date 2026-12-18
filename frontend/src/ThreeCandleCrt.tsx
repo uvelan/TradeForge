@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {api} from './api';
 import {Badge, Notice, SectionTitle, Spinner} from './components';
 import {Input, SelectControl} from './FormControls';
+import {CrtForward} from './CrtForward';
 import {ExampleJournal,ResearchTable,SessionRules,SessionStudies,type ResearchRow,type SessionResult} from './CrtResearch';
 
 type Mode='MSS'|'CISD';
@@ -190,6 +191,7 @@ export function ThreeCandleCrt(){
   const [nyCost,setNyCost]=useState(5);
   const standalone=view==='Sessions';
   const reversal=view==='NY reversal';
+  const forward=view==='EURUSD forward';
   const full=view==='Combined filters';
   const [intraday,setIntraday]=useState('M3');
   const child=form.frames==='H4/M15'?intraday:'M5';
@@ -215,11 +217,12 @@ export function ThreeCandleCrt(){
     finally{setBusy(false);}
   }
   return <section className="card strategy-block three-candle" aria-label="Three-Candle CRT">
-    <SectionTitle eyebrow="MYTREADE / LESSON 11" title="Three-Candle CRT" action={<Badge tone="blue">Historical replay</Badge>}/>
+    <SectionTitle eyebrow="MYTREADE / LESSON 11" title="Three-Candle CRT" action={<Badge tone="blue">{forward?'Paper only':'Historical replay'}</Badge>}/>
     <div className="strategy-actions" role="group" aria-label="Research mode">
-      {['CRT','Sessions','Combined filters','NY reversal'].map(v=><button key={v} type="button" disabled={busy} aria-pressed={view===v}
+      {['CRT','Sessions','Combined filters','NY reversal','EURUSD forward'].map(v=><button key={v} type="button" disabled={busy} aria-pressed={view===v}
         className={view===v?'btn btn-primary':'small-tool'} onClick={()=>{setView(v);setResult(undefined);setSessions(undefined);setNy(undefined);setError('');}}>{v}</button>)}
     </div>
+    {forward?<CrtForward/>:<>
     {reversal?<p>Compare an intrabar break with a five-minute close on the same H4 and H1 reclaims. Both use SMT with {peers[form.symbol]} and a 2R target.</p>:
       standalone?<SessionRules/>:full?<p>Compare sessions, 62% retracement and 20/40/60-day sweeps. The full combination requires prior SMT, a child FVG after a second shift, a New York model window and the correct half of candle one.</p>:
       <div className="strategy-actions"><span>1 · Tap support or resistance</span><span>2 · Sweep one side and close inside</span><span>3 · Confirm and retest</span></div>}
@@ -298,5 +301,6 @@ export function ThreeCandleCrt(){
       <ResearchTable rows={{'Intrabar break':ny.variants.intrabar,'M5 candle close':ny.variants.close,'Original session rules':ny.reference}} title={ny.request.symbol+' · New York reversal'} timing/>
     </>}
     {sessions&&<SessionStudies result={sessions}/>}
+    </>}
   </section>;
 }

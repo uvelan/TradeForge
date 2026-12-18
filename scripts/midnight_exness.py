@@ -23,8 +23,8 @@ def millis(day):
 
 
 def month_ticks(path, symbol, first):
-    if symbol not in SYMBOLS or first.day != 1:
-        raise ValueError("Expected an AUDUSD or GBPUSD month")
+    if symbol not in (*SYMBOLS, "EURUSD") or first.day != 1:
+        raise ValueError("Expected a supported FX symbol and the first of the month")
     name = f"Exness_{symbol}_{first:%Y_%m}.csv"
     with ZipFile(path) as z:
         if z.namelist() != [name] or z.getinfo(name).file_size > 600_000_000:
