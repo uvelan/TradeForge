@@ -34,7 +34,7 @@ class _CatalogRegistry:
 
 
 @contextmanager
-def owner_transaction(database, connection):
+def catalog_transaction(database, connection):
     from .postgres import active
     postgres = connection.dialect.name == "postgresql"
     if postgres != active(database, "research"):
@@ -43,7 +43,14 @@ def owner_transaction(database, connection):
         from .pg_research import WRITER
         connection.exec_driver_sql(f"SELECT pg_advisory_xact_lock({WRITER})")
         yield _CatalogRegistry(connection)
-        return
+    else:
+        with owner_transaction(database) as db:
+            yield db
+
+
+@contextmanager
+def owner_transaction(database):
+    """Keep the independent SQLite commit boundary for portable profiles."""
     database.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(database, timeout=30)) as db, db:
         db.execute("PRAGMA synchronous=FULL")

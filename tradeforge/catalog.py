@@ -99,7 +99,7 @@ class Catalog:
                     symbol, timeframe, start, end, 1, candles]
         dataset_id = hashlib.sha256(json.dumps(identity, separators=(",", ":")).encode()).hexdigest()
         relative = Path("market-data", dataset_id[:2], f"{dataset_id}.parquet")
-        from .publication import encoded_partition, owner_transaction, publish
+        from .publication import catalog_transaction, encoded_partition, publish
 
         table = pa.Table.from_pylist(candles, schema=CANDLE_SCHEMA)
         with encoded_partition(table) as (spool, checksum), self.engine.begin() as connection:
@@ -117,7 +117,7 @@ class Catalog:
                 relative_path=relative.as_posix(), sha256=checksum, row_count=len(rows),
                 validation_status=status)
             self._artifact_path(record["relative_path"])
-            with owner_transaction(self.publication_database, connection) as db:
+            with catalog_transaction(self.publication_database, connection) as db:
                 record = publish(db, "fixed", self.root/"market-data", record, spool,
                                  registered=existing is not None)
                 if existing is None:
