@@ -22,7 +22,8 @@ def main(output=None):
     references = reference(date(2026,11,13))
     paths = {}
     live = ROOT/"storage/research"
-    with closing(sqlite3.connect((live/"tradeforge.sqlite3").as_uri()+"?mode=ro",uri=True)) as db:
+    from tradeforge.pg_research import readonly_research
+    with closing(readonly_research(live / "tradeforge.sqlite3")) as db:
         for symbol, ref in references.items():
             row = db.execute("SELECT relative_path FROM datasets WHERE id=?",(ref["partition"]["id"],)).fetchone()
             paths[symbol] = str(live/"market"/row[0])

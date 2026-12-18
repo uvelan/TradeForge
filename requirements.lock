@@ -29,6 +29,8 @@ pluggy==1.7.0
 polars==2.1.0
 polars-runtime-32==2.1.0
 protobuf==7.37.0
+psycopg==3.3.10
+psycopg-binary==3.3.10
 pyarrow==26.0.1
 pycparser==3.12
 pydantic==2.14.3

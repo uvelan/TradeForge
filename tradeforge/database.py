@@ -9,6 +9,16 @@ from sqlalchemy.engine import Engine, URL
 def open_database(root: Path) -> Engine:
     path = root / "database" / "trading.sqlite3"
     path.parent.mkdir(parents=True, exist_ok=True)
+    from .postgres import active, open_pg, wake
+    if active(path, "catalog"):
+        wake()
+
+        def connect():
+            pg = open_pg("catalog")
+            pg.autocommit = False
+            return pg
+
+        return create_engine("postgresql+psycopg://", creator=connect, pool_pre_ping=True)
     engine = create_engine(URL.create("sqlite", database=str(path)))
 
     @event.listens_for(engine, "connect")

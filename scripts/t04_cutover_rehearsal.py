@@ -40,10 +40,23 @@ def snapshot(source, target):
     if target.is_relative_to(source) or source.is_relative_to(target):
         raise ValueError("Snapshot requires independent roots")
     target.mkdir(parents=True, exist_ok=False)
+    from tradeforge.postgres import active, open_pg
+    from tradeforge.pg_snapshot import export_store
+    postgres = [active(source / name, schema) for name, schema in zip(DATABASES, ("catalog","research"))]
+    if any(postgres) and not all(postgres):
+        raise ValueError("Inconsistent database binding")
     with ExitStack() as stack:
-        readers = [stack.enter_context(readonly(source / name)) for name in DATABASES]
+        readers = [] if all(postgres) else [stack.enter_context(readonly(source / name)) for name in DATABASES]
         versions = [conn.execute("PRAGMA data_version").fetchone() for conn in readers]
         files = inventory(source)
+        if all(postgres):
+            pg = stack.enter_context(open_pg("research","reader"))
+            stack.enter_context(pg.transaction())
+            pg.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+            for name, schema in zip(DATABASES, ("catalog","research")):
+                path = target / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                export_store(pg, schema, path)
         for name, reader in zip(DATABASES, readers):
             path = target / name
             path.parent.mkdir(parents=True, exist_ok=True)

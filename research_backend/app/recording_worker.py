@@ -39,10 +39,15 @@ def _serve(directory):
 
     # The parent already serializes access. Recheck persisted ownership too:
     # another API can stop or expire this run between symbol reads.
-    conn = sqlite3.connect(req["database"], uri=True, timeout=.25)
+    if req.get("postgres"):
+        from tradeforge.postgres import open_pg
+        conn = open_pg("research", "reader")
+    else:
+        conn = sqlite3.connect(req["database"], uri=True, timeout=.25)
 
     def check():
-        row = conn.execute("SELECT heartbeat_ms FROM quote_recordings WHERE id=? AND state='RUNNING'",
+        row = conn.execute("SELECT heartbeat_ms FROM quote_recordings WHERE id=" +
+                           ("%s" if req.get("postgres") else "?") + " AND state='RUNNING'",
                            (req["owner"],)).fetchone()
         if not row or time.time_ns()//1_000_000 - row[0] >= req["lease_ms"]:
             raise RuntimeError("Inactive recorder")
@@ -130,7 +135,8 @@ async def _isolated(owner, mode, args):
     try:
         with TemporaryDirectory(prefix="tradeforge-recorder-") as tmp:
             directory = Path(tmp)
-            req = dict(owner=owner, request=uuid4().hex, mode=mode, args=args, deadline=deadline,
+            from tradeforge.postgres import active
+            req = dict(postgres=active(db.DATABASE, "research"), owner=owner, request=uuid4().hex, mode=mode, args=args, deadline=deadline,
                        database=db.DATABASE.resolve().as_uri()+"?mode=ro", lease_ms=LEASE_MS)
             (directory / "request").write_text(json.dumps(req), encoding="utf8")
             proc = _launch(tmp)

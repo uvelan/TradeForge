@@ -20,7 +20,8 @@ PINS = {
 
 def run(directory):
     lanes = []
-    with closing(sqlite3.connect((directory/"tradeforge.sqlite3").as_uri()+"?mode=ro",uri=True)) as db:
+    from tradeforge.pg_research import readonly_research
+    with closing(readonly_research(directory / "tradeforge.sqlite3")) as db:
         for symbol,(key,digest) in PINS.items():
             relative,registered=db.execute("SELECT relative_path,sha256 FROM datasets WHERE id=? AND symbol=? AND timeframe='M1' AND price_basis='BID' AND feed_id='dukascopy-web-m1-v1'",(key,symbol)).fetchone()
             root=(directory/"market").resolve()

@@ -73,6 +73,7 @@ class Catalog:
         self.publication_database = publication_database or self.root / 'research/tradeforge.sqlite3'
         self.engine = engine
         self.table = Table("dataset_versions", MetaData(), autoload_with=engine)
+        self.columns = [c for c in self.table.c if c.name != "_tf_rowid"]
 
     def ingest(self, source: CandleSource, symbol: str, timeframe: Timeframe, start: int, end: int):
         self.validate_range(timeframe, start, end)
@@ -105,7 +106,10 @@ class Catalog:
         with encoded_partition(table) as (spool, checksum), self.engine.begin() as connection:
             # Serialize compatibility projections; only the canonical owner may
             # install bytes. A retry can recreate a missing projection verbatim.
-            connection.exec_driver_sql("BEGIN IMMEDIATE")
+            if connection.dialect.name == "postgresql":
+                connection.exec_driver_sql("SELECT pg_advisory_xact_lock(8347602)")
+            else:
+                connection.exec_driver_sql("BEGIN IMMEDIATE")
             existing = self._entry(connection, dataset_id)
             record = dict(existing) if existing else dict(
                 id=dataset_id, provider=provider, feed=feed, symbol=symbol, timeframe=timeframe,
@@ -123,11 +127,11 @@ class Catalog:
 
     def list(self):
         with self.engine.connect() as connection:
-            query = select(self.table).order_by(self.table.c.acquired_utc.desc()).limit(100)
+            query = select(*self.columns).order_by(self.table.c.acquired_utc.desc()).limit(100)
             return [dict(row) for row in connection.execute(query).mappings()]
 
     def _entry(self, connection, dataset_id):
-        query = select(self.table).where(self.table.c.id == dataset_id)
+        query = select(*self.columns).where(self.table.c.id == dataset_id)
         return connection.execute(query).mappings().one_or_none()
 
     def _artifact_path(self, relative):

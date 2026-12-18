@@ -21,6 +21,13 @@ from .catalog import CatalogIntegrityError, verify_artifact
 @contextmanager
 def owner_transaction(database):
     database.parent.mkdir(parents=True, exist_ok=True)
+    from .postgres import active
+    if active(database, "research"):
+        from .pg_research import Research
+        with closing(Research(database)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            yield db
+        return
     with closing(sqlite3.connect(database, timeout=30)) as db, db:
         db.execute("PRAGMA synchronous=FULL")
         db.execute("BEGIN IMMEDIATE")
@@ -88,6 +95,12 @@ def publish(db, namespace, root, record, spool, *, registered):
     """Stage the intent and return the canonical, first-committed metadata."""
     if not db.in_transaction:
         raise RuntimeError("Partition publication requires an owner transaction")
+    if isinstance(db, sqlite3.Connection):
+        _install_registry(db)
+    return _publish_locked(db, namespace, root, record, spool, registered)
+
+
+def _install_registry(db):
     db.execute("""CREATE TABLE IF NOT EXISTS partition_publications_v1(
         namespace TEXT NOT NULL CHECK(namespace IN ('fixed','research')),
         legacy_id TEXT NOT NULL, metadata TEXT NOT NULL CHECK(json_valid(metadata)),
@@ -96,6 +109,9 @@ def publish(db, namespace, root, record, spool, *, registered):
         db.execute(f"""CREATE TRIGGER IF NOT EXISTS publication_v1_no_{operation}
             BEFORE {operation} ON partition_publications_v1 BEGIN
             SELECT RAISE(ABORT,'Immutable partition publication'); END""")
+
+
+def _publish_locked(db, namespace, root, record, spool, registered):
     key = (namespace, record["id"])
     existing = db.execute("SELECT metadata FROM partition_publications_v1 "
                           "WHERE namespace=? AND legacy_id=?", key).fetchone()

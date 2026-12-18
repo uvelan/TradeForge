@@ -17,7 +17,8 @@ from research_backend.app.london_setup import evaluate, session_window
 def inventory(root):
     days = defaultdict(dict)
     quotes = []
-    with closing(sqlite3.connect((root / "tradeforge.sqlite3").as_uri() + "?mode=ro", uri=True)) as db:
+    from tradeforge.pg_research import readonly_research
+    with closing(readonly_research(root / "tradeforge.sqlite3")) as db:
         db.row_factory = sqlite3.Row
         selection = db.execute("""SELECT * FROM datasets WHERE provider='DUKASCOPY' AND (
             (kind='candles' AND symbol IN ('EURUSD','GBPUSD') AND timeframe='M1'

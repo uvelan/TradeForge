@@ -18,7 +18,9 @@ CATALOG = ROOT/"research_backend"/"app"/"strategy_sources.json"
 
 def copy_sources(catalog, original, temp):
     requested = {part["id"]:part["sha256"] for item in catalog["series"] for part in item["partitions"]}
-    with sqlite3.connect((original/"tradeforge.sqlite3").as_uri()+"?mode=ro",uri=True) as database:
+    from contextlib import closing
+    from tradeforge.pg_research import readonly_research
+    with closing(readonly_research(original / "tradeforge.sqlite3")) as database:
         database.row_factory = sqlite3.Row
         datasets = [dict(database.execute("SELECT * FROM datasets WHERE id=?",(identifier,)).fetchone()) for identifier in requested]
     for dataset in datasets:

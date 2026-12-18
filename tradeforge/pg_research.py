@@ -1,0 +1,283 @@
+"""PostgreSQL research transactions and a read-only evaluator for legacy SQLite expressions.
+
+All durable reads and writes go to PostgreSQL. Queries requiring the exact SQLite JSON,
+clock, collating or grouping semantics run on transaction-local in-memory projections.
+"""
+import re
+import sqlite3
+import psycopg
+from psycopg.pq import TransactionStatus
+from sqlalchemy.pool import QueuePool
+
+from .postgres import open_pg
+from .pg_snapshot import metadata, copy_rows
+
+# All BEGIN IMMEDIATE paths take the same transaction-scoped writer lock.
+WRITER = 8347601
+POOL = QueuePool(lambda: open_pg("research"),pool_size=8,max_overflow=24,timeout=10,recycle=300)
+SPECIAL = re.compile(r"\b(json\w*|smt_knowledge_time|smt_paired_instant|snapshot_matches_id|"
+                     r"journal_casefold|instr|printf|glob|collate|strftime|rowid|sqlite_master|"
+                     r"ifnull|datetime|group|having|union|except|intersect|like|with|"
+                     r"case|cast|iif|group_concat|substr|typeof)\b|\bis\s+\?",re.I)
+
+
+class Row(tuple):
+    def keys(self):
+        return self.names
+
+    def __getitem__(self, key):
+        if isinstance(key,str):
+            key = self.names.index(key)
+        return super().__getitem__(key)
+
+
+def row_factory(cur):
+    if not cur.description:
+        return tuple
+    columns = [(i,c.name) for i,c in enumerate(cur.description) if c.name != "_tf_rowid"]
+    names = tuple(n for _,n in columns)
+    def make(values):
+        row = Row(values[i] for i,_ in columns)
+        row.names = names
+        return row
+    return make
+
+
+def bind(query,args):
+    # Preserve literal text and pass every user value separately to psycopg.
+    parts = re.split(r"('(?:[^']|'')*')",query.replace("%","%%"))
+    for i in range(0,len(parts),2):
+        parts[i] = re.sub(r"(?<!:):(\w+)",r"%(\1)s",parts[i]) if isinstance(args,dict) else parts[i].replace("?","%s")
+    if not isinstance(args,dict):
+        args = tuple(int(x) if isinstance(x,bool) else x for x in args)
+    return "".join(parts),args
+
+
+def write_sql(query):
+    query = query.strip().rstrip(";")
+    if re.match("INSERT OR IGNORE INTO ",query,re.I):
+        query = re.sub("INSERT OR IGNORE","INSERT",query,count=1,flags=re.I)+" ON CONFLICT DO NOTHING"
+    if query.startswith("INSERT OR REPLACE INTO desk_policy"):
+        query = query.replace("INSERT OR REPLACE","INSERT")+" ON CONFLICT(key) DO UPDATE SET payload=excluded.payload"
+    query = query.replace("duplicate_starts=duplicate_starts+1","duplicate_starts=automation_runs.duplicate_starts+1")
+    query = query.replace("attempts=attempts+1","attempts=ops_backups.attempts+1") if "INTO ops_backups" in query else query
+    query = query.replace("heartbeat_ms=max(heartbeat_ms,", "heartbeat_ms=greatest(heartbeat_ms,")
+    query = query.replace("r.id IS NOT (SELECT", "r.id IS DISTINCT FROM (SELECT").replace("x.rowid", "x._tf_rowid")
+    query = query.replace("blocked=(id<>?)", "blocked=(id<>?)::int")
+    if "INTO routine_claim" in query:
+        query = query.replace("attempts=attempts+1", "attempts=routine_claim.attempts+1")
+        query = query.replace("WHERE receipt IS NULL AND attempts<3 AND expires<=?",
+                              "WHERE routine_claim.receipt IS NULL AND routine_claim.attempts<3 AND routine_claim.expires<=?")
+    if "INTO journal_entry_context" in query:
+        query = query.replace("json_object(", "json_build_object(").replace("json_array(", "json_build_array(")
+    if query.startswith("INSERT INTO arrival_observations"):
+        query += " RETURNING sequence"
+    return query
+
+
+class Cursor:
+    def __init__(self, connection):
+        self.connection = connection
+        self.inner = None
+        self.lastrowid = None
+
+    def execute(self, sql, args=()):
+        self.inner = self.connection._run(sql,args)
+        if sql.strip().startswith("INSERT INTO arrival_observations"):
+            self.lastrowid = self.inner.fetchone()[0]
+        return self
+
+    def __iter__(self):
+        return iter(self.inner)
+
+    def __getattr__(self,name):
+        return getattr(self.inner,name)
+
+    def close(self):
+        if self.inner is not None:
+            self.inner.close()
+
+
+def readonly_research(path):
+    """Use the reader role for the active store and SQLite for frozen archives."""
+    from .postgres import active
+    if active(path,"research"):
+        return Research(path,reader=True)
+    return sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True)
+
+
+class Research:
+    def __init__(self,path,*,reader=False):
+        self.path = path
+        self.functions = []
+        self.total_changes = 0
+        self.lock_ms = 10000
+        self.locked = False
+        self.handle = None if reader else POOL.connect()
+        self.pg = open_pg("research","reader") if reader else self.handle.driver_connection
+        try:
+            # A dropped connection must never cause an automatic transaction replay.
+            if self.pg.closed:
+                raise sqlite3.OperationalError("TradeForge PostgreSQL is offline")
+            self.pg.execute("SELECT 1")
+        except BaseException:
+            self.pg.close() if self.handle is None else self.handle.invalidate()
+            raise
+
+    @property
+    def in_transaction(self):
+        return self.pg.info.transaction_status != TransactionStatus.IDLE
+
+    def close(self):
+        try:
+            if self.in_transaction:
+                self.rollback()
+        finally:
+            if self.handle is None:
+                self.pg.close()
+            else:
+                if self.pg.closed:
+                    self.handle.invalidate()
+                self.handle.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, *_):
+        if kind:
+            self.rollback()
+        else:
+            self.commit()
+
+    def commit(self):
+        if self.in_transaction:
+            self.pg.execute("COMMIT")
+        self.locked = False
+
+    def rollback(self):
+        if self.in_transaction:
+            self.pg.execute("ROLLBACK")
+        self.locked = False
+
+    def create_function(self,*args,**kwargs):
+        self.functions.append((args,kwargs))
+
+    def cursor(self):
+        return Cursor(self)
+
+    def execute(self, sql, args=()):
+        return self.cursor().execute(sql,args)
+
+    def _write(self):
+        if not self.in_transaction:
+            self.pg.execute("BEGIN")
+        if not self.locked:
+            self.pg.execute(f"SET LOCAL lock_timeout = '{self.lock_ms}ms'")
+            self.pg.execute("SELECT pg_advisory_xact_lock(%s)", (WRITER,))
+            self.locked = True
+
+    def executemany(self, sql, rows):
+        try:
+            self._write()
+            cursor = self.pg.cursor()
+            cursor.executemany(bind(write_sql(sql),())[0],rows)
+            self.total_changes += max(cursor.rowcount,0)
+            return cursor
+        except psycopg.Error as error:
+            translate(error)
+
+    def _run(self, query, args):
+        query = query.strip()
+        upper = query.upper()
+        try:
+            if upper.startswith("PRAGMA BUSY_TIMEOUT="):
+                self.lock_ms = int(query.split("=")[1])
+                return self.pg.execute("SELECT 1")
+            if upper=="PRAGMA QUICK_CHECK(1)":
+                return self.pg.execute("""SELECT CASE WHEN EXISTS (
+                    SELECT 1 FROM pg_index i JOIN pg_class c ON i.indrelid=c.oid
+                    WHERE c.relnamespace='research'::regnamespace AND NOT (i.indisvalid AND i.indisready))
+                    THEN 'invalid index' ELSE 'ok' END""")
+            if upper=="PRAGMA FOREIGN_KEY_CHECK":
+                return self.pg.execute("""SELECT conname FROM pg_constraint WHERE
+                    connamespace='research'::regnamespace AND contype='f' AND NOT convalidated LIMIT 1""")
+            if upper=="PRAGMA DATABASE_LIST":
+                return self.pg.execute("SELECT 0,'main',%s",(str(self.path),))
+            if upper=="BEGIN IMMEDIATE":
+                self._write()
+                return self.pg.execute("SELECT 1")
+            if upper=="BEGIN":
+                return self.pg.execute("BEGIN ISOLATION LEVEL REPEATABLE READ")
+            if upper.startswith(("SAVEPOINT ","RELEASE ","ROLLBACK TO ")):
+                return self.pg.execute(query)
+            if upper.startswith(("SELECT","WITH","PRAGMA TABLE_INFO")):
+                if "round(sum(net_r),4)" in query and "json_extract" not in query:
+                    query = query.replace("round(sum(net_r),4)", "round(sum(net_r)::numeric,4)::float8")
+                elif SPECIAL.search(query) or upper.startswith("PRAGMA") or self.functions[2:]:
+                    return self._legacy_read(query,args)
+            elif upper.startswith(("INSERT","UPDATE","DELETE")):
+                self._write()
+                query = write_sql(query)
+            else:
+                raise sqlite3.OperationalError("Unsupported PostgreSQL statement: "+upper.split()[0])
+            cur = psycopg.ClientCursor(self.pg,row_factory=row_factory)
+            cur.execute(*bind(query,args))
+            if upper.startswith(("INSERT","UPDATE","DELETE")):
+                self.total_changes += max(cur.rowcount,0)
+            return cur
+        except psycopg.Error as error:
+            translate(error)
+
+    def _legacy_read(self, query, args):
+        # SQLite's authorizer identifies tables referenced by views, subqueries
+        # and CTEs. It never authorizes mutations of the projection by callers.
+        local = sqlite3.connect(":memory:")
+        local.row_factory = sqlite3.Row
+        for fn, kwargs in self.functions:
+            local.create_function(*fn,**kwargs)
+        own = not self.in_transaction
+        if own:
+            self.pg.execute("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        try:
+            spec = schema_spec(self.pg)
+            for table in spec["tables"].values():
+                local.execute(table["ddl"])
+            for view in spec["views"]:
+                local.execute(view)
+            names = set()
+            def record(action,table,field,database,origin):
+                if action == sqlite3.SQLITE_READ and table in spec["tables"]:
+                    names.add(table)
+                return sqlite3.SQLITE_OK
+            local.set_authorizer(record)
+            local.execute("EXPLAIN "+query,args).close()
+            local.set_authorizer(None)
+            for name in names:
+                copy_rows(self.pg,"research",local,name,spec["tables"][name])
+            local.execute("PRAGMA query_only=ON")
+            return local.execute(query,args)
+        finally:
+            if own:
+                self.rollback()
+
+
+def schema_spec(pg):
+    global _spec
+    if _spec is None:
+        _spec = metadata(pg,"research")[0]
+    return _spec
+
+
+_spec = None
+
+
+def translate(error):
+    if isinstance(error,psycopg.IntegrityError):
+        raise sqlite3.IntegrityError(error.diag.message_primary) from error
+    if isinstance(error,psycopg.errors.LockNotAvailable):
+        mapped = sqlite3.OperationalError("database is locked")
+        mapped.sqlite_errorcode = sqlite3.SQLITE_BUSY
+    else:
+        mapped = sqlite3.OperationalError("PostgreSQL: "+(error.diag.message_primary or "connection unavailable"))
+        mapped.sqlite_errorcode = sqlite3.SQLITE_ERROR
+    raise mapped from error

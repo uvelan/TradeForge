@@ -1,0 +1,85 @@
+"""Local TradeForge PostgreSQL profile. Never fail over to a second writer."""
+import ctypes
+from ctypes import wintypes
+import json
+import os
+from pathlib import Path
+import subprocess
+
+PORT = 55432
+VERSION = 1
+MARK = b"TradeForge PostgreSQL 1\n"
+
+
+def protect(data, decrypt=False):
+    # Windows DPAPI, current-user scope. Do not include secrets in argv or logs.
+    class Blob(ctypes.Structure):
+        _fields_ = [("size", wintypes.DWORD), ("data", ctypes.c_void_p)]
+
+    buf = ctypes.create_string_buffer(data)
+    src = Blob(len(data), ctypes.addressof(buf))
+    dst = Blob()
+    api = ctypes.windll.crypt32
+    call = api.CryptUnprotectData if decrypt else api.CryptProtectData
+    if not call(ctypes.byref(src), None, None, None, None, 1, ctypes.byref(dst)):
+        raise ctypes.WinError()
+    try:
+        return ctypes.string_at(dst.data, dst.size)
+    finally:
+        ctypes.windll.kernel32.LocalFree(ctypes.c_void_p(dst.data))
+
+
+def vault():
+    return Path(os.environ["LOCALAPPDATA"]) / "TradeForge" / "Postgres"
+
+
+def settings(role="app"):
+    return json.loads(protect((vault() / (role + ".bin")).read_bytes(), True))
+
+
+def active(path, schema):
+    """Match only explicitly migrated paths, never test or backup databases."""
+    path = Path(path).resolve()
+    if os.name != "nt":
+        return False
+    binding = vault() / "active.json"
+    if binding.is_file():
+        paths = json.loads(binding.read_bytes())
+        if Path(paths[schema]) == path:
+            return True
+    if path.is_file():
+        with path.open("rb") as f:
+            if f.read(len(MARK)) == MARK:
+                raise RuntimeError("PostgreSQL profile missing. Restore the local binding before use.")
+    return False
+
+
+def open_pg(schema, role="app", *, database=None):
+    import psycopg
+    from psycopg import sql
+    cfg = settings(role)
+    db = psycopg.connect(host="127.0.0.1", port=PORT, dbname=database or cfg["database"],
+                         user="tf_" + role, password=cfg["password"], connect_timeout=4,
+                         sslmode="disable", application_name="TradeForge", autocommit=True)
+    try:
+        if role != "migration":
+            info = db.execute("SELECT instance,version FROM control.identity").fetchone()
+            if info != (cfg["instance"], VERSION):
+                raise RuntimeError("Wrong TradeForge database or schema version")
+        db.execute(sql.SQL("SET search_path TO {}, pg_catalog").format(sql.Identifier(schema)))
+        db.execute("SET lock_timeout = '10s'")
+        return db
+    except BaseException:
+        db.close()
+        raise
+
+
+def wake():
+    subprocess.run(["wsl.exe", "-d", "TradeForge", "-u", "root", "--exec",
+                    "systemctl", "start", "postgresql@16-main"], check=True, timeout=45,
+                   creationflags=subprocess.CREATE_NO_WINDOW)
+    subprocess.run(["wsl.exe", "-d", "TradeForge", "-u", "postgres", "--exec",
+                    "pg_isready", "-p", str(PORT), "-d", "postgres"], check=True, timeout=12,
+                   creationflags=subprocess.CREATE_NO_WINDOW)
+    with open_pg("research") as db:
+        db.execute("SELECT 1 FROM trades LIMIT 1")
