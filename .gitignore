@@ -17,6 +17,7 @@ frontend/playwright-report/
 frontend/.vite/
 *.tsbuildinfo
 storage/
+.tradeforge-local/
 /TradeForge_Local_Research_MVP.zip
 /data/
 .env

@@ -1,5 +1,9 @@
 # TradeForge
 
+Planning · [Continuous Forex and Indian markets roadmap](docs/MULTI_MARKET_IMPLEMENTATION_PLAN.md) · [Learning Journal and chart demonstrations](docs/LEARNING_JOURNAL_IMPLEMENTATION.md) · [Implementation backlog](docs/MULTI_MARKET_BACKLOG.csv)
+
+Run `.\start-progress.ps1` in PowerShell, then open the local [delivery dashboard](http://127.0.0.1:18765/). The [delivery guide](docs/progress/README.md) covers task checkpoints, recovery and local AI setup.
+
 Under **Forex → Strategy Lab → Three-Candle CRT**, compare the [Phase 1 level retest](docs/research/hw-strategies/three-candle-backtest.md), [Phase 2 zone entries](docs/research/hw-strategies/phase2-backtest.md) and [Phase 3 SMT and multi-timeframe entries](docs/research/hw-strategies/phase3-backtest.md). Choose **Sessions** or **All phases** for [session sweeps, range entries, chart review and the combined backtest](docs/research/hw-strategies/all-phases.md). Replay uses local GBPUSD and AUDUSD quote archives.
 
 [Connected markets guide](docs/CONNECTED_MARKETS.md) · Cash strategy versions, provider data, paper execution, walk-forward research and local coaching. Kite is read-only. Legacy live order switches have no effect.

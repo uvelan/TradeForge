@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Delivery · TradeForge</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap">
+    <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#7bdbcb" d="M1 4h30l-4 6H16l-9 18H1l9-18H1z"/><path fill="#99afff" d="M17 14h10l-3 5h-4l-5 9h-5z"/></svg>TradeForge</div>
+    <span class="repo" id="repo"></span>
+    <div class="actions">
+      <span id="connection" role="status">Connecting</span>
+      <button id="reload" aria-label="Refresh now" title="Refresh now"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-1.2 5M20 4v7h-7"/></svg></button>
+      <button id="theme" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg></button>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <div class="title"><h1>Delivery overview</h1><p id="stamp"></p></div>
+    <div id="warning" role="alert" hidden></div>
+    <section class="summary" aria-label="Delivery progress">
+      <div id="totals"></div>
+      <div id="phases" aria-label="Filter by phase"></div>
+    </section>
+    <nav aria-label="Views">
+      <button data-view="queue" aria-pressed="true">Work queue</button>
+      <button data-view="graph">Dependencies</button>
+      <button data-view="history">Activity</button>
+      <span id="queueCount"></span>
+    </nav>
+    <div class="layout">
+      <section id="queue" aria-label="Task list">
+        <div class="filters">
+          <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="search" type="search" aria-label="Search tasks" placeholder="Search tasks, IDs or owners"></label>
+          <select id="status" aria-label="Filter status"></select>
+          <button id="clear">Reset</button>
+        </div>
+        <div class="row labels"><span>Task</span><span>Work item</span><span>Status</span><span>Owner</span></div>
+        <div id="tasks"></div>
+      </section>
+      <section id="graph" aria-label="Dependency path" hidden></section>
+      <section id="history" aria-label="Recent activity" hidden></section>
+      <aside id="detail" aria-label="Selected task"></aside>
+    </div>
+    <footer>Local delivery ledger <span>Refreshes every 30 seconds · Times in IST</span></footer>
+  </main>
+</body>
+</html>
