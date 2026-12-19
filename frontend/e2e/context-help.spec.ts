@@ -63,3 +63,89 @@ test('F1 in a detached evidence editor opens and dismisses in the same document'
   await expect(page.getByRole('dialog',{name:'Methods and Strategies'})).toHaveCount(0);
   await popup.close();
 });
+
+test('a public revision link keeps slash IDs and opens no note or event automatically',async({page,context})=>{
+  const id='crt.study.frames.h4/m15';
+  await page.goto('/');
+  await page.locator('nav').getByRole('button',{name:'Learning Journal',exact:true}).click();
+  await page.getByRole('button',{name:'Browse methods'}).click();
+  const library=page.getByRole('dialog',{name:'Methods and Strategies'});
+  await library.getByLabel('Search methods').fill(id);
+  await library.locator('button.ml-row').filter({hasText:id}).first().click();
+  const link=library.getByRole('link',{name:'Open this lesson revision in a new tab'});
+  await expect(link).toHaveAttribute('href',/^\/#journal\/crt\.study\.frames\.h4\/m15\/[a-f0-9]{64}$/);
+  const href=(await link.getAttribute('href'))!;
+  await expect(library.getByLabel('My reasoning')).toBeVisible();
+  const privateReads:string[]=[];
+  context.on('request',request=>{
+    if(request.url().includes('/methods/notes')||request.url().includes('event_key='))privateReads.push(request.url());
+  });
+  const opened=context.waitForEvent('page');
+  await link.click();
+  const tab=await opened;
+  await expect(tab).toHaveURL(new URL(href,page.url()).href);
+  const dialog=tab.getByRole('dialog',{name:'Methods and Strategies'});
+  await expect(dialog.getByRole('button',{name:'Open my notes for this lesson'})).toBeVisible();
+  await dialog.getByText('Method, revision and source').click();
+  await expect(dialog.getByText(id,{exact:true})).toBeVisible();
+  await expect(dialog.getByText(href.slice(-64),{exact:true})).toBeVisible();
+  await expect(dialog.getByLabel('My reasoning')).toHaveCount(0);
+  expect(privateReads).toEqual([]);
+  expect(await tab.evaluate(()=>window.opener===null)).toBe(true);
+  await tab.close();
+  await expect(library).toBeVisible();
+});
+
+test('a stale link never substitutes the latest revision or disables subsequent F1',async({page})=>{
+  await page.goto('/#journal/indicator.sma/'+'0'.repeat(64));
+  const dialog=page.getByRole('dialog',{name:'Methods and Strategies'});
+  await expect(dialog.getByRole('alert')).toContainText('lesson link is stale');
+  await expect(dialog.locator('.ml-reading')).toHaveCount(0);
+  await dialog.getByRole('button',{name:'Read the current revision'}).click();
+  await expect(dialog.getByText('Worked example · simulated')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  const menu=page.locator('nav').getByRole('button',{name:'Learning Journal',exact:true});
+  await menu.focus();
+  await checkHelp(page,menu);
+});
+
+test('malformed fragments cannot request a lesson or redirect',async({page})=>{
+  const lookups:string[]=[];
+  page.on('request',request=>{
+    if(request.url().includes('/methods/lesson?'))lookups.push(request.url());
+  });
+  for(const invalid of ['indicator.sma/'+'A'.repeat(64),'saved.private/'+'1'.repeat(64),
+    'indicator.sma%3Fevent_key=bad/'+'2'.repeat(64),'indicator.sma/'+'3'.repeat(63)]){
+    await page.goto('about:blank');
+    const path='/#journal/'+invalid;
+    await page.goto(path);
+    await expect(page.locator('nav').getByRole('button',{name:'Learning Journal',exact:true})).toBeVisible();
+    expect(new URL(page.url()).hash).toBe(path.slice(1));
+    await expect(page.getByRole('dialog',{name:'Methods and Strategies'})).toHaveCount(0);
+  }
+  expect(lookups).toEqual([]);
+});
+
+test('saved notes and pinned events never offer a public link',async({page})=>{
+  const lesson={id:'paper.reservations.v1',title:'Example paper lesson',revision:'a'.repeat(64),
+    source:'public.py',aliases:[],market:'FX',prerequisites:[],settings:{},status:'REFERENCE'};
+  const note={id:'b'.repeat(64),method_id:lesson.id,method_revision:lesson.revision,version:1,
+    text:'Example local reasoning',created_ms:1730000000000,title:lesson.title,tags:[],event_key:'c'.repeat(64)};
+  await page.route('**/methods/notes?*',route=>route.fulfill({json:{items:[note],next:null}}));
+  await page.route('**/methods/notes/'+note.id,route=>route.fulfill({json:{...note,lesson}}));
+  await page.route('**/methods/lesson?*',route=>route.fulfill({json:lesson}));
+  await page.goto('/');
+  await page.locator('nav').getByRole('button',{name:'Learning Journal',exact:true}).click();
+  await page.getByRole('button',{name:'Browse methods'}).click();
+  const dialog=page.getByRole('dialog',{name:'Methods and Strategies'});
+  await dialog.getByRole('button',{name:'My notes',exact:true}).click();
+  await dialog.getByText('Example local reasoning').click();
+  await expect(dialog.getByText('My note · version 1')).toBeVisible();
+  const link=dialog.getByRole('link',{name:'Open this lesson revision in a new tab'});
+  await expect(link).toHaveCount(0);
+  await dialog.getByRole('button',{name:'Open latest note editor'}).click();
+  await expect(dialog.getByLabel('My reasoning')).toHaveValue(note.text);
+  await expect(dialog.getByText(note.event_key)).toBeVisible();
+  await expect(link).toHaveCount(0);
+});

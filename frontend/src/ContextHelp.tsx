@@ -3,11 +3,26 @@ import {createPortal} from 'react-dom';
 
 const LibraryDialog=lazy(async()=>({default:(await import('./MethodLibrary')).LibraryDialog}));
 const marker='[data-tf-method]';
+type Target={id:string;revision?:string};
+
+// IDs may themselves contain slashes, for example crt.study.frames.h4/m15.
+// Read the literal fragment only. It can never specify a destination or query.
+function pinned(hash:string):Target|undefined{
+  const match=/^#journal\/([a-zA-Z0-9._:/-]{1,180})\/([a-f0-9]{64})$/.exec(hash);
+  if(!match||match[1].startsWith('saved.'))return;
+  return {id:match[1],revision:match[2]};
+}
+
+export function publicLessonHref(id:string,revision:string){
+  const hash='#journal/'+id+'/'+revision;
+  const ref=pinned(hash);
+  return ref&&ref.id===id&&ref.revision===revision?'/'+hash:undefined;
+}
 
 // Each detached editor has its own focus, hover state and keyboard events.
 // Resolve only its compiled method key. Never inspect an input value or call its handler.
 export function ContextHelp({ownerDocument:doc=document}:{ownerDocument?:Document}){
-  const [id,open]=useState<string>();
+  const [target,open]=useState<Target|undefined>(()=>pinned(doc.location.hash));
   useEffect(()=>{
     const win=doc.defaultView;
     if(!win)return;
@@ -24,7 +39,7 @@ export function ContextHelp({ownerDocument:doc=document}:{ownerDocument?:Documen
       if(!method||!/^control\.[a-zA-Z0-9_.-]+\.[a-f0-9]{16}$/.test(method))return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      if(!event.repeat&&!id)open(method);
+      if(!event.repeat&&!target)open({id:method});
     }
     win.addEventListener('focusin',focusing,true);
     win.addEventListener('pointermove',pointing,true);
@@ -34,8 +49,8 @@ export function ContextHelp({ownerDocument:doc=document}:{ownerDocument?:Documen
       win.removeEventListener('pointermove',pointing,true);
       win.removeEventListener('keydown',help,true);
     };
-  },[doc,id]);
-  return id?createPortal(<Suspense fallback={null}>
-    <LibraryDialog initial={{id}} close={()=>open(undefined)}/>
+  },[doc,target]);
+  return target?createPortal(<Suspense fallback={null}>
+    <LibraryDialog initial={target} close={()=>open(undefined)}/>
   </Suspense>,doc.body):null;
 }
