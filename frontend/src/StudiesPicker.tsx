@@ -32,7 +32,7 @@ export function useStudies(bars:PriceBar[],key:string,venue:Venue,volume:'trade'
   const disabled=(d:Item)=>d.fields.includes('volume')&&volume==='none'?'Needs verified volume':
     daily&&d.id==='vwap'?'Use anchored VWAP on daily bars':'';
   const ready=bars.filter(b=>!b.partial).slice(-5000);
-  const missingAnchor=(i:Indicator)=>i.id==='anchored'&&i.anchor!=null&&!ready.some(b=>b.time===i.anchor);
+  const missingAnchor=(i:Indicator)=>i.id==='anchored'&&!ready.some(b=>b.time===i.anchor);
   const enabled=items.filter(i=>!missingAnchor(i)&&defs.some(d=>d.id===i.id&&!disabled(d)));
   const request=enabled.length&&ready.length?JSON.stringify({venue,bars:ready,volume,studies:enabled}):'';
   useEffect(()=>{
@@ -67,13 +67,13 @@ export function useStudies(bars:PriceBar[],key:string,venue:Venue,volume:'trade'
       <div className="study-list">{defs.filter(d=>(d.label+' '+d.id).toLowerCase().includes(filter.trim().toLowerCase())).map(d=>{
         const item=items.find(i=>i.id===d.id);
         return <div key={d.id}>
-          <button type="button" disabled={!item&&(!!disabled(d)||items.length===8)} aria-pressed={!!item}
-            onClick={()=>update(item?items.filter(i=>i!==item):[...items,{id:d.id,period:d.period}])}>
+          <button type="button" disabled={!item&&(!!disabled(d)||items.length===8||(d.id==='anchored'&&!ready.length))} aria-pressed={!!item}
+            onClick={()=>update(item?items.filter(i=>i!==item):[...items,{id:d.id,period:d.period,anchor:d.id==='anchored'?ready[0].time:undefined}])}>
             {d.label}<small>{disabled(d)||d.render+' · '+d.fields.join(', ')+' · '+d.warmup+' bars at default'}</small>
           </button>
           {item&&(!['obv','vwap','anchored'].includes(d.id))&&<input type="number" aria-label={d.label+' period'} min={2} max={200} defaultValue={item.period} key={item.period}
             onBlur={e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=2&&n<=200)update(items.map(i=>i===item?{...i,period:n}:i));else e.target.value=String(item.period)}}/>}
-          {item&&d.id==='anchored'&&<select aria-label="Anchor bar" value={missingAnchor(item)?'':item.anchor??ready[0]?.time} onChange={e=>update(items.map(i=>i===item?{...i,anchor:+e.target.value}:i))}>
+          {item&&d.id==='anchored'&&<select aria-label="Anchor bar" value={missingAnchor(item)?'':item.anchor} onChange={e=>update(items.map(i=>i===item?{...i,anchor:+e.target.value}:i))}>
             {missingAnchor(item)&&<option value="" disabled>Choose an anchor</option>}
             {ready.map(b=><option key={b.time} value={b.time}>{new Date(b.time).toISOString().slice(0,16)} UTC</option>)}</select>}
         </div>

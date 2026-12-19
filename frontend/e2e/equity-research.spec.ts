@@ -62,12 +62,24 @@ test('India studies report the profile and require a valid anchor after changing
   await expect(chart.locator('.ic-status')).toContainText('Volume profile · 20 bins');
   await chart.locator('.study-open').click();
   await dialog.getByRole('button',{name:/Anchored VWAP/}).click();
+  // The initially displayed anchor must not float when the available history changes.
+  const firstBar=await dialog.getByLabel('Anchor bar').inputValue();
+  const savedAnchor=await page.evaluate(()=>JSON.parse(localStorage.getItem('tf.studies.v1.NSE.RELIANCE.0')||'[]')
+    .find((study:{id:string})=>study.id==='anchored')?.anchor);
+  expect(savedAnchor).toBe(Number(firstBar));
   await dialog.getByLabel('Anchor bar').selectOption({index:1});
   await button(page,'Close studies').click();
   await expect(chart.locator('.ic-status')).toContainText('Anchored VWAP');
   await chart.getByLabel(/Chart interval/).selectOption('1W');
   await expect(chart.locator('.ic-status')).toContainText('Choose an anchor');
   await expect(chart.locator('.ic-status')).toContainText('20 bins');
+  await page.evaluate(()=>localStorage.setItem('tf.preset.NSEDefault',JSON.stringify([{id:'anchored',period:20}])));
+  await chart.locator('.study-open').click();
+  await dialog.getByRole('button',{name:'Load preset'}).click();
+  await expect(dialog.getByLabel('Anchor bar')).toHaveValue('');
+  await dialog.getByLabel('Anchor bar').selectOption({index:1});
+  await button(page,'Close studies').click();
+  await expect(chart.locator('.ic-status')).toContainText('Anchored VWAP');
 });
 
 test('adding a stock while editing a watchlist keeps the symbol list in sync',async({page})=>{

@@ -417,8 +417,11 @@ def matches(values,groups):
 @router.post("/fundamentals/peers")
 @router.post("/fundamentals/screen")
 def screen(req:Selection):
+    return screen_at(req,providers.now())
+
+
+def screen_at(req,at):
     rows=[]
-    at=providers.now()
     for symbol in req.symbols:
         data=research(req.venue,symbol,at,req.scope,req.frequency)
         metrics=data["metrics"]
@@ -499,12 +502,28 @@ def save(req:Saved):
     return item
 
 
+def legacy_baselines(req,prefix):
+    """Reconstruct pre-upgrade readings at their original cutoff, outside the writer lock."""
+    if req.trigger=="cross":
+        return {}
+    with db.transaction() as conn:
+        states={s:policy(conn,prefix+s) for s in req.symbols}
+    upgrades={}
+    for symbol,state in states.items():
+        if state and "period" not in state:
+            prior=screen_at(req.model_copy(update={"symbols":[symbol]}),state["at"])["rows"][0]
+            upgrades[symbol]=(state,alert_reading(prior,req.trigger,state["at"]))
+    return upgrades
+
+
 def evaluate_alerts():
     for venue in ("NSE","BSE"):
         for item in saved(venue):
             if item["kind"]!="alert" or not item["enabled"]:
                 continue
             req=Saved.model_validate({k:v for k,v in item.items() if k!="id"})
+            prefix="state/"+item["id"]+"/"
+            upgrades=legacy_baselines(req,prefix)
             batch=screen(req)
             with db.transaction() as conn:
                 conn.execute("BEGIN IMMEDIATE")
@@ -512,17 +531,22 @@ def evaluate_alerts():
                     continue
                 for row in batch["rows"]:
                     symbol=row["symbol"]
-                    key="state/"+item["id"]+"/"+symbol
+                    key=prefix+symbol
                     reading=alert_reading(row,req.trigger,batch["at"])
                     current=reading["value"]
                     previous=policy(conn,key)
+                    if previous and previous["at"]>batch["at"]:
+                        continue
+                    if symbol in upgrades and previous==upgrades[symbol][0]:
+                        previous=upgrades[symbol][1]
+                        put(conn,key,previous)
                     if current is None and (previous or req.trigger=="cross"):
                         continue
                     if previous and previous["value"]==current:
                         continue
                     put(conn,key,reading)
                     if previous:
-                        revised=previous["value"] and previous.get("period",row["period"])==row["period"]
+                        revised=previous["value"] and previous.get("period")==row["period"]
                         stage=("SCREEN_ENTERED" if current else "SCREEN_EXITED") if req.trigger=="cross" else (
                                ("FILING_REVISED" if revised else "FILING_AVAILABLE")
                                if req.trigger=="filing" else "CORPORATE_ACTION")
