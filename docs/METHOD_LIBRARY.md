@@ -16,6 +16,8 @@ Use **Play guided demo** to compare a worked case with a near miss. Choose **Pra
 
 Run `python -B -m scripts.verify_curriculum` with the project environment and locked frontend dependencies. It checks the published inventory, prerequisite graph, compiler markers, worked calculations and causal examples. Backend tests check source pins, identities and search aliases. The frontend test command checks emitted markers against the packaged inventory.
 
+Add `--render` to mount each public link in Playwright Chromium. The harness builds the production reader in memory and supplies real catalog responses through intercepted requests. It checks the rendered title, market, revision, aliases, example, near miss and return link. Unexpected requests fail the check. This step also runs under `--release`.
+
 For the screen walkthrough add `--template <new-private-path>`. For each flagged item inspect its rendered name, current settings, enabled and disabled states, F1 target and explanation. Record the observed result in that item's `observation` field. Never include input values, credentials or private data. Investigate mismatches and refresh affected entries. Run `python -B -m scripts.verify_curriculum --release --review <private-path>`. Missing or outdated entries block that check. The shared UI continues to display the public review scope. Keep the local checklist, browser traces and provider verification separate. Passing this check alone does not authorize a release.
 
 ## Try these searches

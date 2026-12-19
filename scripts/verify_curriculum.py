@@ -14,7 +14,7 @@ CASES = ["method_lessons","method_catalog","method_notes","curriculum","indicato
          "indicator_demo","strategy_lessons","topic_lessons","reason_lessons","practice","practice_cases","practice_live"]
 
 
-def inspect():
+def inspect(render=False):
     # Load native extensions before the generator restores its isolated import table.
     from research_backend.app import curriculum as c, method_catalog as library
     from .build_method_index import generate
@@ -37,6 +37,15 @@ def inspect():
     graph = {r["id"]:library.lesson(r["id"])["prerequisites"] for r in result["rows"]}
     for key in sorted(set(TopologicalSorter(graph).static_order())-graph.keys()):
         holes.setdefault(key,[]).append("prerequisite")
+    if render and not (holes or stale):
+        body = dict(digest=result["digest"],rows={key:library.detail(key) for key in graph})
+        browser = subprocess.run(["node","scripts/verify-journal-links.mjs"],cwd=ROOT/"frontend",
+                                 input=json.dumps(body),text=True,encoding="utf-8",stdout=subprocess.PIPE,check=True)
+        check = json.loads(browser.stdout)
+        if check["digest"]!=result["digest"] or check["passed"]!=len(graph) or check["errors"]:
+            raise ValueError("Incomplete public lesson walkthrough")
+        result["rendered"] = check["passed"]
+        result["aliases"] = check["aliases"]
     return dict({k:v for k,v in result.items() if k!="rows"},stale=stale,holes=holes,
                 screens={r["id"]:dict(revision=r["revision"],link=r["link"],observation="")
                          for r in result["rows"] if r["screen_review"]})
@@ -59,6 +68,7 @@ def pending(screens,review):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--release",action="store_true",help="Also fail on outstanding rendered-screen checks")
+    parser.add_argument("--render",action="store_true",help="Render all public revision links in Chromium")
     parser.add_argument("--template",type=Path,help="Create a fresh private screen walkthrough checklist")
     parser.add_argument("--review",type=Path,help="Local completed checklist, never sent to the server")
     args = parser.parse_args()
@@ -67,8 +77,10 @@ def main():
         env = environment(tmp,allocate_ports(1)[0])
         env["LOCALAPPDATA"] = folder
         result = subprocess.run([sys.executable,"-B","-c",
-            "import json;from scripts.verify_curriculum import inspect;print(json.dumps(inspect()))"],
-            cwd=ROOT,env=env,capture_output=True,text=True)
+            "import json,sys;from scripts.verify_curriculum import inspect;"
+            "print(json.dumps(inspect(render=sys.argv[1]=='yes')))",
+            "yes" if args.render or args.release else "no"],
+            cwd=ROOT,env=env,stdout=subprocess.PIPE,text=True)
         if result.returncode:
             print("Unable to build curriculum report",file=sys.stderr)
             return 1
