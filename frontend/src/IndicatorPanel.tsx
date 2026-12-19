@@ -2,6 +2,7 @@ import {useId,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import {ChevronRight,ExternalLink,GripVertical,Library,Settings2,Trash2,TriangleAlert,X} from 'lucide-react';
 import {SearchableDropdowns} from './SearchableDropdowns';
+import {ContextHelp} from './ContextHelp';
 import './indicatorPanel.css';
 
 export type IndicatorRow={id:string;label:string;value?:string;renderEditor:()=>ReactNode};
@@ -141,7 +142,7 @@ function SettingsPanel({label,icon,value,children,rows=[],status,warning,onRemov
       }}>{icon}<span>{label}</span>
         {warning&&<TriangleAlert className="indicator-warning" size={14} role="img" aria-label="Indicator warnings available"/>}
         {value&&<small>{value}</small>}{inspector&&<ChevronRight size={14} aria-hidden="true"/>}</summary>
-      {child?createPortal(<>{editor}<SearchableDropdowns ownerDocument={child.document}/></>,child.document.body):editor}
+      {child?createPortal(<>{editor}<SearchableDropdowns ownerDocument={child.document}/><ContextHelp ownerDocument={child.document}/></>,child.document.body):editor}
     </details>
     {rows.map(item=><div className="indicator-row-actions" key={item.id}>
       <button className="indicator-setting-row" type="button"

@@ -1,5 +1,6 @@
 import {BookOpen, ChevronRight, Search, X} from 'lucide-react';
 import {createPortal} from 'react-dom';
+import {publicLessonHref} from './ContextHelp';
 import {useEffect, useRef, useState} from 'react';
 import {api} from './api';
 import {StrategyCompatibility} from './StrategyCompatibility';
@@ -10,12 +11,15 @@ import {ShadowReview} from './ShadowReview';
 import {AgentRanking} from './AgentRanking';
 import {WalkReview} from './WalkReview';
 import {ActivationHistory} from './ActivationHistory';
+import {Coverage,KnowledgeCheck,Walkthrough} from './Curriculum';
+import {IndicatorDemo} from './IndicatorDemo';
 import './methodLibrary.css';
 
 const root='/markets/methods';
 type Summary={id:string;title:string;market:string;family:string;revision:string;status:'LESSON'|'REFERENCE';
   aliases:string[];version?:number|string;source:string;summary?:string};
 type Lesson=Summary&{rule?:string;example?:string;near_miss?:string;limits?:string;live?:string;
+  walkthrough?:Parameters<typeof Walkthrough>[0]['script'];binding?:string;
   prerequisites:string[];timeframe?:string;difficulty?:string;horizon?:string;source_digest?:string;
   settings:Record<string,unknown>;legacy_reference?:boolean};
 type SearchPage={items:Summary[];total:number;offset:number;coverage:{indexed:number;lessons:number;references:number}};
@@ -23,7 +27,7 @@ type Note={id:string;version:number;title:string;method_id:string;method_revisio
   text:string;tags:string[];next_review:string|null;created_ms:number};
 type Saved=Note&{lesson:Lesson;event?:{seq:number;mode:string;stage:string;reason?:string;symbol?:string;at_ms:number}};
 type History={items:Note[];next:string|null};
-type Context={id:string;event?:string;note?:string};
+type Context={id:string;revision?:string;event?:string;note?:string;quiz?:Summary};
 const when=(ms:number)=>new Date(ms).toLocaleString('en-GB',{timeZone:'Asia/Kolkata'})+' IST';
 const readable=(s:string)=>s.replaceAll('_',' ');
 const size=12;
@@ -82,6 +86,7 @@ function NoteEditor({lesson,previous,event,open}:{lesson:Lesson;previous?:Note;e
 }
 
 function Reading({target,open,practice}:{target:Context;open:(next:Context)=>void;practice:(method:string)=>void}){
+  const [showNotes,allowNotes]=useState(!target.revision);
   const query=new URLSearchParams({id:target.id});
   if(target.event)query.set('event_key',target.event);
   const {data,failed}=useLocal<Lesson|Saved>(target.note?'/notes/'+target.note:'/lesson?'+query);
@@ -91,11 +96,26 @@ function Reading({target,open,practice}:{target:Context;open:(next:Context)=>voi
   const lesson='lesson' in data?data.lesson:data;
   if(lesson.id!==target.id||(target.note&&(saved?.method_revision!==lesson.revision||saved.id!==target.note)))
     return <p role="alert">This reference does not match the selected version.</p>;
+  if(target.revision&&lesson.revision!==target.revision)return <>
+    <p role="alert">This lesson link is stale. Its revision differs from the current guide.</p>
+    <button type="button" onClick={()=>open({id:target.id,revision:lesson.revision})}>Read the current revision</button>
+  </>;
   const event=saved?.event_key??target.event;
+  const link=!saved&&!event&&publicLessonHref(lesson.id,lesson.revision);
   return <article className="ml-reading">
     <div className="ml-tags">{[lesson.market,lesson.horizon,lesson.timeframe,lesson.difficulty].filter(Boolean).map((t,i)=>
       <span key={i}>{t}</span>)}</div>
     <h3>{lesson.title}</h3>
+    {link&&<a href={link} target="_blank" rel="noopener noreferrer" style={{color:'var(--tf-accent)'}}>
+      Open this lesson revision in a new tab
+    </a>}
+    {lesson.walkthrough&&<>
+      {!saved&&!event&&<button type="button" onClick={()=>open({id:lesson.id,quiz:lesson})}>Try a question</button>}
+      <Walkthrough script={lesson.walkthrough}/>
+      {!saved&&!event&&lesson.id.startsWith('indicator.')&&
+        <IndicatorDemo key={lesson.revision} id={lesson.id} revision={lesson.revision}/>}
+      <small>{lesson.binding==='OBSERVATION'?'Observation view available in chart practice.':'Guided example only. No live observation binding.'}</small>
+    </>}
     {supportsPractice(lesson.id)&&<button type="button" onClick={()=>practice(lesson.id)}>Open chart practice</button>}
     {lesson.aliases.length>0&&<small>Also indexed as {lesson.aliases.join(' · ')}</small>}
     {event&&<p className="ml-context">{lesson.legacy_reference?
@@ -127,7 +147,8 @@ function Reading({target,open,practice}:{target:Context;open:(next:Context)=>voi
       <p>Source digest <code>{lesson.source_digest??'Unavailable'}</code></p>
       {Object.keys(lesson.settings).length>0&&<pre>{JSON.stringify(lesson.settings,null,2)}</pre>}
     </details>
-    {!saved&&<Notes lesson={lesson} event={event} open={open}/>}
+    {!showNotes?<button type="button" onClick={()=>allowNotes(true)}>Open my notes for this lesson</button>:
+      !saved&&<Notes lesson={lesson} event={event} open={open}/>}
   </article>;
 }
 
@@ -169,10 +190,10 @@ function Browse({open}:{open:(target:Context)=>void}){
     {data&&<>
       <small>{data.coverage.indexed} indexed · {data.coverage.lessons} worked lessons · {data.coverage.references} references</small>
       <p role="status">{data.total?((offset+1)+'–'+Math.min(offset+size,data.total)+' of '+data.total+' matches'):'No matches. Try another term or clear the filters.'}</p>
-      {data.items.map(m=><button type="button" className="ml-row" key={m.id} onClick={()=>open({id:m.id})}>
+      {data.items.map(m=><div key={m.id} className="cu-entry"><button type="button" className="ml-row" onClick={()=>open({id:m.id})}>
         <b>{m.title}</b><span>{m.market} · {m.status==='LESSON'?'Lesson':'Reference'}</span>
         <small>{m.id}{m.aliases.length?' · '+m.aliases.join(', '):''}</small>
-      </button>)}
+      </button>{m.status==='LESSON'&&<button type="button" aria-label={'Practice '+m.title} onClick={()=>open({id:m.id,quiz:m})}>Try it</button>}</div>)}
       <div className="ml-tags">
         {offset>0&&<button type="button" onClick={()=>skip(Math.max(0,offset-size))}>Previous results</button>}
         {offset+size<data.total&&<button type="button" onClick={()=>skip(offset+size)}>More results</button>}
@@ -181,9 +202,9 @@ function Browse({open}:{open:(target:Context)=>void}){
   </>;
 }
 
-function LibraryDialog({initial,close}:{initial?:Context;close:()=>void}){
+export function LibraryDialog({initial,close}:{initial?:Context;close:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null);
-  const [page,select]=useState<'search'|'history'|'strategies'|'replay'|'practice'|'trials'|'shadow'|'rank'|'walk'|'changes'>('search');
+  const [page,select]=useState<'search'|'history'|'strategies'|'replay'|'practice'|'trials'|'shadow'|'rank'|'walk'|'changes'|'coverage'>('search');
   const [source,link]=useState<Context[]>([]);
   function practice(method?:string){
     link(method?trail:[]);select('practice');move([]);
@@ -215,14 +236,17 @@ function LibraryDialog({initial,close}:{initial?:Context;close:()=>void}){
       <button type="button" aria-pressed={!target&&page==='rank'} onClick={()=>{select('rank');move([]);}}>Evidence ranking</button>
       <button type="button" aria-pressed={!target&&page==='walk'} onClick={()=>{select('walk');move([]);}}>Walk-forward review</button>
       <button type="button" aria-pressed={!target&&page==='changes'} onClick={()=>{select('changes');move([]);}}>Rule changes</button>
+      <button type="button" aria-pressed={!target&&page==='coverage'} onClick={()=>{select('coverage');move([]);}}>Coverage</button>
       <button type="button" aria-pressed={!target&&page==='history'} onClick={()=>{select('history');move([]);}}>My notes</button>
     </div>
-    {target&&<Reading key={JSON.stringify(target)} target={target} open={open} practice={practice}/>}
+    {target?.quiz?<KnowledgeCheck key={target.quiz.revision} item={target.quiz} open={id=>open({id})}/>:
+      target&&<Reading key={JSON.stringify(target)} target={target} open={open} practice={practice}/>}
+    {!target&&page==='coverage'&&<Coverage open={id=>open({id})}/>}
     {!target&&page==='practice'&&<>
       {!!source.length&&<button type="button" onClick={()=>{select('search');move(source);}}>Return to lesson</button>}
       <Practice key={source.at(-1)?.id??'all'} method={source.at(-1)?.id}/>
     </>}
-    <div hidden={!!target||page!=='search'}><Browse open={open}/></div>
+    {!(target?.revision&&initial?.revision)&&<div hidden={!!target||page!=='search'}><Browse open={open}/></div>}
     {page==='strategies'&&<div hidden={!!target}><StrategyCompatibility open={id=>open({id})}/></div>}
     {!target&&page==='history'&&<Personal open={open}/>}
     {!target&&page==='replay'&&<ReplayComparison/>}
@@ -245,7 +269,7 @@ export function Explain({id,event,label='Explain'}:{id:string;event?:string;labe
 export function MethodLibrary(){
   const [opened,toggle]=useState(false);
   return <section className="ml-entry">
-    <BookOpen size={22}/><div><h3>Methods and Strategies</h3><p>Look up rules, abbreviations and rejection codes. Review your saved notes.</p></div>
+    <BookOpen size={22}/><div><h3>Methods and Strategies</h3><p>Look up rules, abbreviations and rejection codes. Focus or hover over a control and press F1 for its guide.</p></div>
     <button type="button" onClick={()=>toggle(true)}><Search size={15}/>Browse methods<ChevronRight size={15}/></button>
     {opened&&createPortal(<LibraryDialog close={()=>toggle(false)}/>,document.body)}
   </section>;

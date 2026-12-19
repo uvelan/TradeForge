@@ -21,7 +21,8 @@ def generate():
         records = catalog.inventory([*catalog.backend(), *catalog.frontend(), *catalog.topics()])
         from research_backend.app.method_lessons import LESSONS
     sources = {}
-    for item in [*records["methods"],*LESSONS.values()]:
+    playback = {"source":"research_backend/app/indicator_demo.py"}
+    for item in [*records["methods"],*LESSONS.values(),playback]:
         source = item["source"]
         if source not in sources:
             file = (catalog.ROOT/source).resolve()

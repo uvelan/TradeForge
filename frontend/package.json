@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --strictPort",
     "build": "tsc --noEmit && vite build",
-    "test": "vitest run",
+    "test": "node --test scripts/journal-controls.test.mjs && vitest run",
     "e2e": "playwright test"
   },
   "dependencies": {
@@ -25,6 +25,7 @@
     "@playwright/test": "1.65.1",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
+    "magic-string": "1.4.5",
     "typescript": "6.0.3",
     "vite": "8.3.8",
     "vitest": "5.1.0"
