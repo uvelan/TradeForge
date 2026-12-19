@@ -14,7 +14,14 @@ test('shadow ranking explains conflict, sparse evidence and occupied slots witho
   await panel.locator('summary [data-state="SELECTED"]').click();
   await expect(panel.locator('.ar details[open]').getByText(/120 resolved observations over 40 sessions/)).toBeVisible();
   await panel.screenshot({path:info.outputPath('selection.png')});
+  await btn('Explain this decision').click();
+  const why=panel.getByRole('region',{name:'Verified explanation'});
+  await why.locator('summary').first().click();
+  await expect(why.locator('code').first()).toHaveText(/^[a-f0-9]{64}$/);
+  await why.locator('article').first().scrollIntoViewIfNeeded();
+  await panel.screenshot({path:info.outputPath('explanation.png')});
   await btn('Opposing signals').click();
+  await expect(why).toHaveCount(0);
   await expect(panel.getByRole('heading',{name:'Abstain'})).toBeVisible();
   await btn('Sparse history').click();
   await expect(panel.locator('.ar .ml-example')).toContainText('insufficient evidence');
@@ -23,7 +30,18 @@ test('shadow ranking explains conflict, sparse evidence and occupied slots witho
   await btn('Indian cash').click();
   await expect(panel.getByText('NSE · ALPHA · BUY')).toBeVisible();
   await page.setViewportSize({width:390,height:844});
+  await btn('Explain this decision').click();
+  await why.locator('summary').first().click();
   expect(await panel.evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThanOrEqual(1);
+  await btn('Hide explanation').click();
+  await page.route('**/markets/explanations?*',async route=>{
+    const response=await route.fetch();
+    const json=await response.json();
+    json.claims[0].citations=['f'.repeat(64)];
+    await route.fulfill({response,json});
+  });
+  await btn('Explain this decision').click();
+  await expect(panel.getByText('Unable to verify the explanation.')).toBeVisible();
   await btn('Ranking history').click();
   await expect(panel.getByText(/No rankings yet/)).toBeVisible();
   expect(writes).toEqual([]);

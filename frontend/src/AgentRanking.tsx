@@ -15,7 +15,7 @@ type Score={resolved:number;sessions:number;unknown:number;purged:number;traded:
   turnover_penalty_bps:number|null;baseline_bps:number|null;latest_ms:number|null;trial:string};
 type Report={mode:string;order_authority:false;matched:boolean|null;at_ms:number;implementation:string;
   verdict:{reason:string;selected:Choice[];decisions:Choice[];max_slots:number;occupied:number;remaining:number;order_authority:false};
-  sources:{symbol:string;reason:string|null;original:string;input:string}[];metrics:Record<string,Score>;
+  sources:{symbol:string;reason:string|null;original:string;input:string;source:string}[];metrics:Record<string,Score>;
   alternatives:{symbol:string;version:string;reason:string}[]};
 type Index={items:{id:string;symbols:string[];reason:string;at_ms:number}[];next?:string;order_authority:false};
 
@@ -33,8 +33,37 @@ function Decision({row:r,score:s}:{row:Choice;score:Score}){
   </details>;
 }
 
-function View({report:r}:{report:Report}){
+type Explanation={mode:string;at_ms:number;order_authority:false;promotion_authority:false;digest:string;
+  source_digest:string;claims:{id:string;text:string;citations:string[]}[]};
+
+function Reasons({query,report}:{query:string;report:Report}){
+  const [answer,set]=useState<Explanation|null>();
+  useEffect(()=>{
+    const controller=new AbortController();
+    api.get<Explanation>('/markets/explanations?'+query,{signal:controller.signal}).then(e=>{
+      const pins=new Set([report.implementation,...Object.keys(report.metrics),...report.sources.flatMap(s=>[s.input,s.source])]);
+      if(e.mode!==report.mode||e.at_ms!==report.at_ms||e.order_authority!==false||e.promotion_authority!==false||
+        !e.claims.length||!e.claims.every(c=>c.citations.length&&c.citations.every(pin=>pins.has(pin)&&/^[a-f0-9]{64}$/.test(pin))))throw Error();
+      if(!controller.signal.aborted)set(e);
+    }).catch(()=>{if(!controller.signal.aborted)set(null);});
+    return ()=>controller.abort();
+  },[query,report]);
+  if(answer===null)return <p role="alert">Unable to verify the explanation.</p>;
+  if(!answer)return <p>Checking citations…</p>;
+  return <section className="ar-why" aria-label="Verified explanation">
+    <p>Rebuilt from the ranking rules. Each reference identifies the evidence behind a statement.</p>
+    {answer.claims.map(c=><article key={c.id}><p>{c.text}</p>
+      <details><summary>Evidence · {words(c.id)} · {c.citations.length}</summary>
+        {c.citations.map(pin=><code key={pin}>{pin}</code>)}
+      </details>
+    </article>)}
+    <small>Ranking {answer.source_digest.slice(0,12)} · Explanation {answer.digest.slice(0,12)}</small>
+  </section>;
+}
+
+function View({report:r,query}:{report:Report;query:string}){
   const v=r.verdict;
+  const [expanded,toggle]=useState(false);
   return <section className="ct ar">
     <small>{r.mode==='SYNTHETIC'?'Illustrative inputs':'Paper decision replay'} · {time(r.at_ms)}</small>
     <div className="ml-example">
@@ -47,12 +76,15 @@ function View({report:r}:{report:Report}){
     </div>
     {r.mode==='SYNTHETIC'&&<p>These invented returns illustrate the selection rules. They do not measure strategy performance.</p>}
     {r.matched===null&&<p role="alert">Rules changed. Displaying the original receipt only.</p>}
+    {r.matched===true&&<button type="button" aria-expanded={expanded} onClick={()=>toggle(!expanded)}>
+      {expanded?'Hide explanation':'Explain this decision'}</button>}
+    {expanded&&<Reasons query={query} report={r}/>}
     <p>One R is the estimated loss at the stop after costs. The score subtracts uncertainty, drawdown and turnover
       penalties from average net R. The no-action score is zero.</p>
     <h4>Compared signals</h4>
     {v.decisions.map(d=><Decision key={d.evidence} row={d} score={r.metrics[d.evidence]}/>)}
     <details><summary>Other outcomes · {r.alternatives.length}</summary>
-      {r.alternatives.map(x=><p key={x.symbol+x.version}>{x.symbol} · {x.version} · {words(x.reason)}</p>)}
+      {r.alternatives.map((x,i)=><p key={i+x.symbol+x.version}>{x.symbol} · {x.version} · {words(x.reason)}</p>)}
     </details>
     <details><summary>Inputs and limits</summary>
       {r.sources.map(s=><p key={s.input}>{s.symbol} · {words(s.original)} · {s.reason&&words(s.reason)+' · '}Input {s.input.slice(0,12)}</p>)}
@@ -103,7 +135,7 @@ export function AgentRanking(){
         {title}</button>)}</div>
     {key&&<button type="button" onClick={()=>open('')}>Back to rankings</button>}
     {!data?<p>Checking the evidence…</p>:data.error?<p role="alert">Unable to verify this selection.</p>:
-      data.report?<View key={path} report={data.report}/>:<>
+      data.report?<View key={path} report={data.report} query={key?'key='+key:'case='+mode}/>:<>
         {data.warning&&<p role="alert">Ranking updates are unavailable. Check the local worker.</p>}
         {data.page?.items.length===0&&<p>No rankings yet. The shadow worker needs a new paper snapshot.</p>}
         {data.page?.items.map(r=><button type="button" key={r.id} className="ml-row" onClick={()=>open(r.id)}>
