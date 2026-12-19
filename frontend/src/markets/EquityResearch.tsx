@@ -71,16 +71,18 @@ function Statements({data,mode,unit}:{data:Company;mode:string;unit:string}){
   const [statement,select]=useState('Profit & loss');
   const current=mode==='Statements'?statement:mode;
   const cols=sets[current]??[];
+  const trailing=cols.some(k=>data.ttm[k]!=null);
   return <>
     {mode==='Statements'&&<div className="ic-line">{Object.keys(sets).slice(0,3).map(k=><button key={k} aria-pressed={statement===k} onClick={()=>select(k)}>{k}</button>)}</div>}
     <div className="md-table fin-table" tabIndex={0}><table><thead><tr><th>{current} · {unit}</th>{data.history.map(h=><th key={h.period}>{h.period}</th>)}
-      {Object.keys(data.ttm).length>0&&<th>TTM</th>}</tr></thead><tbody>
+      {trailing&&<th>TTM</th>}</tr></thead><tbody>
       {cols.map(k=><tr key={k}><th>{title(k)}</th>{data.history.map((h,i)=><td key={h.period}>{display((i?h.metrics:data.metrics)[k],k,unit)}</td>)}
-        {Object.keys(data.ttm).length>0&&<td>{display(data.ttm[k],k,unit)}</td>}</tr>)}
+        {trailing&&<td>{display(data.ttm[k],k,unit)}</td>}</tr>)}
     </tbody></table></div>
     {mode==='Ownership'&&data.ownership.map(group=><article key={group.category}><strong>{group.category}</strong>
       <p>{group.history.map(r=>r.period+' · '+r.value+'%').join('  /  ')}</p></article>)}
     {!data.history.length&&<p>No comparable filings. Choose another scope or import a statement under Filings.</p>}
+    {trailing&&<small>TTM sums the last four quarters. Rounding and changes in share count can affect comparisons with annual EPS.</small>}
     <small>Amounts in {unit}. Per-share values are rupees. Multiples are unitless. A dash means evidence is missing or incomparable.</small>
   </>;
 }
@@ -180,6 +182,7 @@ export function EquityResearch({desk,view}:{desk:Desk;view:'Fundamentals'|'Watch
   </div>;
   const model=<div className="fin-score">
     <div className="ic-line"><strong>Scoring model</strong>
+      {row&&<output>{symbol} · {row.score==null?'Insufficient coverage':display(row.score,'score')+' / 100'} · {row.coverage}% covered</output>}
       <select aria-label="Scoring preset" value="" onChange={e=>{const p=presets[e.target.value];if(p)changeRules(p)}}>
         <option value="">Choose preset</option>{Object.keys(presets).map(n=><option key={n}>{n}</option>)}</select>
       {view!=='Fundamentals'&&<select aria-label="Load scoring model" value="" onChange={e=>{const v=entries.find(r=>r.id===e.target.value);if(v)changeRules(v.rules)}}>
@@ -224,6 +227,7 @@ export function EquityResearch({desk,view}:{desk:Desk;view:'Fundamentals'|'Watch
       <button onClick={refresh}>Reload saved</button>
     </div>
     {view==='Fundamentals'&&<div className="ic-tabs">{pages.map(n=><button key={n} aria-pressed={tab===n} onClick={()=>choose(n)}>{n}</button>)}</div>}
+    {view==='Fundamentals'&&!company&&<p role="status">Loading saved financials for {symbol}…</p>}
     {view==='Watchlists'&&<label>Symbols · up to 12<input value={list} onChange={e=>edit({text:e.target.value,original:symbols})} placeholder="RELIANCE, INFY"/></label>}
     {(view!=='Fundamentals'||tab==='Scorecard')&&savedControls}
     {view!=='Fundamentals'&&<details open={view==='Screener'}>
@@ -256,13 +260,14 @@ export function EquityResearch({desk,view}:{desk:Desk;view:'Fundamentals'|'Watch
         <div className="fin-overview">
           <IndiaCharts key={symbol} venue={venue} symbol={symbol} compact/>
           <div className="fin-card"><small>Research score · {data.period||'No statement'}</small>
-            <strong className="fin-grade">{row?.score??'—'} <small>/ 100</small></strong>
-            <meter min={0} max={100} value={row?.coverage??0} aria-label="Evidence coverage"/>
-            <small>{row?.coverage??0}% coverage · {data.isin||'ISIN unavailable'}</small>
+            {row?<><strong className="fin-grade">{row.score??'—'} <small>/ 100</small></strong>
+              <meter min={0} max={100} value={row.coverage} aria-label="Evidence coverage"/>
+              <small>{row.coverage}% coverage{row.score==null?' · 80% required':''} · {data.isin||'ISIN unavailable'}</small></>:
+              <small role="status">{result?'Score unavailable':'Calculating score…'}</small>}
             <p>{(data.profile.company_profile??data.profile.business_description)?.slice(0,280)||'Choose Scorecard to inspect the underlying evidence and edit weights.'}</p>
             <button onClick={()=>choose('Scorecard')}>Inspect score</button></div>
         </div>
-        <div className="fin-metrics">{['revenue','net_income','eps','roe','roce','debt_equity','pe_ttm','fcf'].map(k=><div key={k}><small>{title(k)} {money.has(k)?unit:''}</small><strong>{display(data.metrics[k],k,unit)}</strong></div>)}</div>
+        <div className="fin-metrics">{['revenue','net_income','eps','roe','roce','debt_equity',data.metrics.pe_ttm==null?'pe':'pe_ttm','fcf'].map(k=><div key={k}><small>{title(k)} {money.has(k)?unit:''}</small><strong>{display(data.metrics[k],k,unit)}</strong></div>)}</div>
         {!data.period&&<div className="ic-line"><span>No eligible saved filing for this selection.</span><button onClick={()=>choose('Filings')}>Import financials</button><button onClick={()=>navigate('Data and practice')}>Company data</button></div>}
         <small>Saved close · {data.quote.day??'unavailable'} · {data.quote.basis} · Scores summarize configured rules and available evidence.</small>
       </>}

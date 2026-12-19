@@ -118,7 +118,7 @@ def test_screen_and_alerts(api):
     saved=dict(spec,name="Solvency",kind="alert",revision=0)
     assert api.post(BASE+"/watchlists/alerts",json=saved).status_code==200
     assert api.post(BASE+"/watchlists/alerts",json=saved).status_code==409
-    fundamentals.evaluate_alerts()
+    # The filing arrives before the first scheduled evaluation.
     prev=api.get(BASE+"/fundamentals/company",params=SCOPE).json()["history"][0]["id"]
     submit(api,dict(ITEM,replaces=prev,content=ITEM["content"].replace("debt,100","debt,10")))
     fundamentals.evaluate_alerts()
@@ -192,9 +192,60 @@ def test_provider_refresh_does_not_report_an_unchanged_filing_as_revised(api):
     assert api.post(BASE+"/watchlists",json=alert).status_code==200
     refresh(100,"First")
     refresh(100,"Second")
-    assert not api.get(BASE+"/events").json()["items"]
+    assert [r["stage"] for r in api.get(BASE+"/events").json()["items"]]==["FILING_AVAILABLE"]
     refresh(101,"Third")
-    assert [r["stage"] for r in api.get(BASE+"/events").json()["items"]]==["FILING_REVISED"]
+    assert [r["stage"] for r in api.get(BASE+"/events").json()["items"]]==["FILING_AVAILABLE","FILING_REVISED"]
+
+
+def test_alert_distinguishes_new_period_and_restatement(api):
+    submit(api,dict(ITEM,period="2024-03-31"))
+    alert=dict(venue="NSE",symbols=["TEST"],kind="alert",name="Filings",revision=0,trigger="filing")
+    assert api.post(BASE+"/watchlists",json=alert).status_code==200
+    first=submit(api,ITEM)
+    fundamentals.evaluate_alerts()
+    submit(api,dict(ITEM,replaces=first["id"],content=ITEM["content"].replace("400","401")))
+    fundamentals.evaluate_alerts()
+    fundamentals.evaluate_alerts()
+    events=api.get(BASE+"/events").json()["items"]
+    assert [r["stage"] for r in events if r["reason"]=="WATCHLIST_ALERT"]==["FILING_AVAILABLE","FILING_REVISED"]
+
+
+def test_corporate_alert_only_fires_for_issuer_evidence(api):
+    alert=dict(venue="NSE",symbols=["TEST","OTHER"],kind="alert",name="Results",revision=0,trigger="action")
+    assert api.post(BASE+"/watchlists",json=alert).status_code==200
+    event=dict(venue="NSE",symbol="*",kind="EVENT",title="Market event",published=ITEM["published"],
+               occurs=ITEM["published"],source=ITEM["source"])
+    assert api.post(BASE+"/facts",json={"items":[event]}).status_code==200
+    fundamentals.evaluate_alerts()
+    assert not api.get(BASE+"/events").json()["items"]
+    earnings=dict(event,symbol="TEST",kind="EARNINGS",title="Annual results",scope=ITEM["scope"],
+                  currency="INR",period=ITEM["period"],values={"eps":5})
+    assert api.post(BASE+"/facts",json={"items":[earnings]}).status_code==200
+    fundamentals.evaluate_alerts()
+    fundamentals.evaluate_alerts()
+    events=api.get(BASE+"/events").json()["items"]
+    assert [(e["stage"],e["symbol"]) for e in events]==[("CORPORATE_ACTION","TEST")]
+
+
+def test_existing_alerts_upgrade_without_replaying_earnings_or_mislabeling_new_period(api,monkeypatch):
+    first=submit(api,dict(ITEM,period="2024-03-31"))
+    event=dict(**SCOPE,kind="EARNINGS",title="Annual results",published=ITEM["published"],
+               occurs=ITEM["published"],source=ITEM["source"],scope=ITEM["scope"],
+               currency="INR",period="2024-03-31",values={"eps":5})
+    assert api.post(BASE+"/facts",json={"items":[event]}).status_code==200
+    now=providers.now()
+    for trigger,value in [("action",None),("filing",first["id"])]:
+        alert=dict(venue="NSE",symbols=["TEST"],kind="alert",name=trigger,revision=0,trigger=trigger)
+        item=api.post(BASE+"/watchlists",json=alert).json()
+        with db.transaction() as conn:
+            # Pre-upgrade state tracked no period and did not include earnings.
+            fundamentals.put(conn,"state/"+item["id"]+"/TEST",dict(value=value,at=now))
+    monkeypatch.setattr(providers,"now",lambda:now+1000)
+    submit(api,ITEM)
+    fundamentals.evaluate_alerts()
+    fundamentals.evaluate_alerts()
+    events=api.get(BASE+"/events").json()["items"]
+    assert [r["stage"] for r in events if r["reason"]=="WATCHLIST_ALERT"]==["FILING_AVAILABLE"]
 
 
 def test_watchlist_rejects_non_metric_export_columns(api):

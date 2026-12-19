@@ -68,7 +68,7 @@ export function PricePlot({bars,digits,prefs,label,format,overlays=[],onPrice,wi
   if(!points.length)return <div className="pv-message" role="status">{plot?.reason||'No prices for this interval.'}</div>;
   const hi=Math.max(...points),lo=Math.min(...points);
   const span=hi-lo||10**-digits;
-  const step=808/Math.max(4,end-start);
+  const step=808/(end-start);
   const x=(i:number)=>8+(i+.5)*step,y=(p:number)=>18+(hi-p)*220/span;
   const at=format??(v=>new Date(v).toISOString().slice(0,16).replace('T',' '));
   const synced=focusTime==null?-1:data.findIndex(b=>b.time===focusTime);
@@ -94,7 +94,7 @@ export function PricePlot({bars,digits,prefs,label,format,overlays=[],onPrice,wi
         if(!plot&&py>=18&&py<=238)onPrice?.(data[position(e)],+(hi-(py-18)*span/220).toFixed(digits));
       }}>
       <defs><clipPath id={clip}><rect width="820" height="250"/></clipPath></defs>
-      {[0,.25,.5,.75,1].map(n=><g key={n}><path d={'M0 '+(18+220*n)+'h820'} stroke="var(--tf-border-subtle)"/><text x={830} y={22+220*n}>{(hi-span*n).toFixed(digits)}</text></g>)}
+      {[0,.25,.5,.75,1].map(n=><g key={n}><path d={'M0 '+(18+220*n)+'h820'} stroke="var(--tf-border-subtle)"/><text textAnchor="end" x={907} y={22+220*n}>{(hi-span*n).toFixed(digits)}</text></g>)}
       <g clipPath={'url(#'+clip+')'}>
       {blocks?blocks.map((b,i)=>{
         const cx=x(b.column-start),up=b.to>b.from,c=up?colors.up:colors.down;
@@ -102,7 +102,11 @@ export function PricePlot({bars,digits,prefs,label,format,overlays=[],onPrice,wi
         return prefs.mode==='Renko'?<rect key={i} x={cx-w} y={top} width={w*2} height={h} fill={c}/>:up?
           <path key={i} d={'M'+(cx-w)+' '+top+'l'+w*2+' '+h+'m0 '+(-h)+'l'+(-2*w)+' '+h} stroke={c} strokeWidth={1.6}/>:
           <ellipse key={i} cx={cx} cy={top+h/2} rx={w} ry={h*.46} fill="none" stroke={c} strokeWidth={1.6}/>;
-      }):prefs.mode==='Line'?<path d={path(data.map(b=>b.close),y)} stroke={colors.up} vectorEffect="non-scaling-stroke" strokeWidth={1.6} fill="none"/>:
+      }):prefs.mode==='Line'?<>
+        <path d={path(data.map(b=>b.close),y)} stroke={colors.up} vectorEffect="non-scaling-stroke" strokeWidth={1.6} fill="none"/>
+        {data.map((b,i)=>(!i||b.gap)&&(i===data.length-1||data[i+1].gap)?
+          <circle key={i} cx={x(i)} cy={y(b.close)} r={4} fill={colors.up}/>:null)}
+      </>:
       data.map((b,i)=>{
         const c=b.close>=b.open!?colors.up:colors.down,w=Math.min(22,step*.7);
         return <g key={i} opacity={b.partial?.5:1}><path d={'M'+x(i)+' '+y(b.high!)+'V'+y(b.low!)} stroke={c}/><rect x={x(i)-w/2} width={w} y={y(Math.max(b.open!,b.close))} height={Math.max(1,Math.abs(y(b.close)-y(b.open!)))} fill={c}/></g>;
@@ -120,7 +124,10 @@ export function PricePlot({bars,digits,prefs,label,format,overlays=[],onPrice,wi
       })}
       <path d={'M'+cross+' 0v248'} stroke="var(--tf-text-muted)" strokeDasharray="3 4"/>
       </g>
-      {[0,.5,1].map(p=>{const j=Math.round((end-start-1)*p),v=blocks?.find(b=>b.column===start+j)??data[j];return v&&<text key={p} textAnchor={p===0?'start':p===1?'end':'middle'} x={x(j)} y="262">{at(v.time)}</text>})}
+      {(end-start===1?[0]:end-start<5?[0,1]:[0,.5,1]).map(p=>{
+        const j=Math.round((end-start-1)*p),v=indexed.get(start+j)??data[j];
+        return v&&<text key={p} textAnchor={p===0?'start':p===1?'end':'middle'} x={x(j)} y="262">{at(v.time)}</text>;
+      })}
     </svg>
     {!plot&&panes.map(o=>{
       const vs=o.values.slice(start,end),ns=vs.filter((v):v is number=>v!=null);

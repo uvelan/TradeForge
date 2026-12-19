@@ -80,7 +80,7 @@ function InstrumentChart({symbol,venue,compact,choose,capture,shared,sync,index}
   const bars=series?aggregate(series,frame):[];
   const last=bars.at(-1),prev=bars.at(-2);
   const volume=bars.some(b=>!!b.volume)&&bars.every(b=>b.volume!=null)&&
-    (series?.basis==='TRADE'||(!intraday&&series?.basis==='CLOSE'));
+    (series?.basis==='TRADE'||(!intraday&&(series?.basis==='CLOSE'||series?.id==='csv')));
   const control=usePriceMode('in.'+key);
   const studies=useStudies(bars,key,venue,volume?'trade':'none',!intraday);
   const [tool,setTool]=useState('Inspect');
@@ -94,10 +94,16 @@ function InstrumentChart({symbol,venue,compact,choose,capture,shared,sync,index}
   useEffect(()=>{pin(undefined)},[drawKey,tool]);
   const synthetic=['Renko','Point & Figure'].includes(control.prefs.mode);
   const layers:Overlay[]=volume?[{label:'Traded volume',values:bars.map(b=>b.volume??null),color:'#4eb9af',pane:true},...studies.lines]:studies.lines;
+  let completed=bars.length-1;
+  while(completed>=0&&bars[completed].partial)completed--;
+  const readings=studies.lines.map(l=>l.label+' '+(l.values[completed]?.toFixed(2)??'—'));
+  if(studies.profile?.length)readings.push('Volume profile · '+studies.profile.length+' bins');
+  if(readings.length&&last?.partial)readings.unshift('Last completed bar');
+  if(studies.error)readings.push(studies.error);
   return <div className="ic-chart" ref={host}>
     <div className="ic-line"><strong>{symbol} · {venue}</strong>{last&&<><b>₹{last.close.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}</b>
-      {prev&&<span className={last.close>=prev.close?'positive':'negative'}>{((last.close/prev.close-1)*100).toFixed(2)}% · {frame}</span>}</>}
-      <span className="ic-source">{series?.source} {series&&'· '+series.basis}</span>
+      {prev&&<span className={last.close>=prev.close?'positive':'negative'}>{((last.close/prev.close-1)*100).toFixed(2)}%</span>}</>}
+      {series&&<span className="ic-source">{series.id==='csv'?'Yahoo Finance':series.source} · {frame} · {series.basis}</span>}
     </div>
     <div className="ic-line ic-tools">
       <select aria-label={'Chart interval for '+symbol} value={requested} onChange={e=>{const f=e.target.value;select(f);saveDeskSetting('tf.interval.'+key,f);sync?.({frame:f})}}>
@@ -110,7 +116,7 @@ function InstrumentChart({symbol,venue,compact,choose,capture,shared,sync,index}
       {last&&<button type="button" title="Download price chart" aria-label="Download price chart" onClick={()=>saveImage(host.current!)}><Camera size={14}/></button>}
       <button type="button" aria-label="Expand chart" title="Expand chart" onClick={()=>document.fullscreenElement?document.exitFullscreen():host.current?.requestFullscreen()}><Maximize2 size={14}/></button>
     </div>
-    {last?<><PricePlot {...{bars,drawings}} label={symbol} digits={2} prefs={control.prefs} overlays={layers} profile={studies.profile}
+    {last?<><PricePlot key={frame+control.prefs.mode} {...{bars,drawings}} label={symbol} digits={2} prefs={control.prefs} overlays={layers} profile={studies.profile}
       marks={events?.data?.filter(r=>r.occurs).map(r=>({label:r.title,time:Date.parse(r.occurs!)}))}
       focusTime={shared?.time} onTime={t=>sync?.({time:t})} format={t=>intraday?stamp(venue,t,true):stampDay(t)}
       onPrice={(b,p)=>{
@@ -118,7 +124,7 @@ function InstrumentChart({symbol,venue,compact,choose,capture,shared,sync,index}
         if(!first&&tool!=='Level'){pin({time:b.time,price:p});return}
         draw([...drawings.slice(-79),{a:first?.price??p,b:p,start:first?.time??b.time,end:b.time,tool}]);pin(undefined);setTool('Inspect');
       }}/>
-      <div className="ic-line ic-status"><small>{synthetic?'Source-bar studies available in Candlestick and Line':first?'Choose end point':studies.error||studies.lines.map(l=>l.label+' '+(l.values.at(-1)?.toFixed(2)??'—')).join('  ')||((day?.bars.length&&intraday?'Recording · ':'Saved · ')+bars.length+' bars')}</small>
+      <div className="ic-line ic-status"><small>{synthetic?'Source-bar studies available in Candlestick and Line':first?'Choose end point':studies.waiting?'Calculating studies…':readings.join('  ')||((day?.bars.length&&intraday?'Recording · ':'Saved · ')+bars.length+' bars')}</small>
       {!!series?.missing&&<small>· {series.missing} {intraday?'missing minutes':'potential daily gaps'}</small>}</div></>:<p role="status">{m?.error||daily?.error||(!m||!daily?'Loading history…':'No saved '+frame+' bars. Load history in Data Library or Replay.')}</p>}
   </div>
 }

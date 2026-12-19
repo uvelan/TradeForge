@@ -10,6 +10,11 @@ describe('Yahoo daily files',()=>{
     expect(parse().map(b=>b.close)).toEqual([3,5]);
     expect(()=>parse(csv,'TCS.BO.csv')).toThrow();
   });
+  it('preserves volume and distinguishes zero from missing or invalid observations',()=>{
+    expect(parse(csv.replace(',100\n',',0\n')).map(b=>b.volume)).toEqual([100,0]);
+    for(const raw of ['','null','-10','1.05','9007199254740992'])
+      expect(parse(csv.replace(',100\n',','+raw+'\n'))[1].volume).toBeUndefined();
+  });
   for(const [key,bad] of [['2024-01-02','2024-01-03'],['2024-01-02','2024-01-04'],['2024-01-02','2023-02-29'],
     ['Open','Time'],['4,6,3','4,2,3'],['4,6,3','4,6,null'],['4,6,3','4,6,0']])
     it('rejects '+bad,()=>expect(()=>parse(csv.replace(key,bad))).toThrow());

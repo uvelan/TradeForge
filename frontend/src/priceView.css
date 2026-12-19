@@ -22,5 +22,10 @@
 .chart-surface .pv-replacement {padding-top:38px}
 .pv-replacement .pv-plot>svg {height:clamp(140px,32cqw,calc(100% - 38px))}
 .pv-replacement .pv-plot {height:100%}
-@container (max-width:580px){.pv-plot text {font-size:21px}.pv-info .pv-value {font-size:11px}}
+@container (max-width:580px){
+  .pv-plot text {font-size:21px}
+  .pv-plot text[text-anchor="middle"] {display:none}
+  .pv-plot g text {font-size:17px}
+  .pv-info .pv-value {font-size:11px}
+}
 @media(pointer:coarse){.app-shell .pv-mode>label>select,.app-shell .pv-mode[data-compact=true]>label>select,.app-shell .pv-info button,.app-shell .pv-mode button{min-height:44px;min-width:44px}}

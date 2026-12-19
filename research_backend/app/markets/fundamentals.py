@@ -216,11 +216,11 @@ def research(venue,symbol,at,scope,frequency):
         if doc["scope"]==scope:
             accept(doc["period"],doc["frequency"],doc["values"],doc["source"],key,received,"Imported filing",doc["published"])
     facts=intelligence.facts(venue,at,symbol=symbol,limit=500)
-    events=[dict(id=r["id"],title=r["title"],kind=r["kind"],source=r["source"],published=r["published"],
+    events=[dict(id=r["id"],symbol=r["symbol"],received=r["received"],title=r["title"],kind=r["kind"],source=r["source"],published=r["published"],
                  occurs=r.get("occurs")) for r in facts if r["kind"]!="FINANCIAL"]
     for item in records:
         if item["kind"]=="ACTION":
-            events.append(dict(id=item["id"],title=item["action"],kind="ACTION",source=item["source"],
+            events.append(dict(id=item["id"],symbol=symbol,received=item["received_ms"],title=item["action"],kind="ACTION",source=item["source"],
                                published=item["published"],occurs=item["ex_date"]))
     ownership=[]
     competitors=[]
@@ -417,8 +417,11 @@ def matches(values,groups):
 @router.post("/fundamentals/peers")
 @router.post("/fundamentals/screen")
 def screen(req:Selection):
+    return screen_at(req,providers.now())
+
+
+def screen_at(req,at):
     rows=[]
-    at=providers.now()
     for symbol in req.symbols:
         data=research(req.venue,symbol,at,req.scope,req.frequency)
         metrics=data["metrics"]
@@ -430,9 +433,13 @@ def screen(req:Selection):
         filing=identity
         if latest and latest["origin"] in ("Upstox","FMP"):
             filing=digest([data["isin"],req.scope,req.frequency,latest["period"],latest["values"]])
+        # Market-wide events belong on the timeline, not in each issuer's alerts.
+        # Compare both feeds by receipt time so a fact cannot mask a newer ledger action.
+        actions=(e for e in data["events"] if e["symbol"]==symbol and e["kind"] in
+                 ("DIVIDEND","SPLIT","RIGHTS","EVENT","EARNINGS","ACTION"))
+        action=max(actions,key=lambda e:(e["received"],e["id"]),default=None)
         rows.append(dict(symbol=symbol,isin=data["isin"],sector=data["sector"],period=data["period"],
-                         action=next((e["id"] for e in data["events"] if e["kind"] in
-                                      ("DIVIDEND","SPLIT","RIGHTS","EVENT","ACTION")),None),
+                         action=action["id"] if action else None,
                          price_day=data["quote"].get("day"),revision=identity,filing=filing,metrics=metrics,**grade,
                          matches=matches(dict(metrics,score=grade["score"]),req.groups)))
     for row in rows:
@@ -465,12 +472,20 @@ def saved(venue:Venue):
         return policy(conn,"lists/"+venue,[])
 
 
+def alert_reading(row,trigger,at):
+    field={"cross":"matches","filing":"filing","action":"action"}[trigger]
+    return dict(value=row[field],period=row["period"],at=at)
+
+
 @router.post("/fundamentals/scores")
 @router.post("/watchlists/alerts")
 @router.post("/watchlists")
 def save(req:Saved):
     check(req.kind!="alert" or req.groups or req.trigger!="cross","Choose a crossing condition")
     key="lists/"+req.venue
+    # Capture the baseline at save/resume, before the next scheduled poll.
+    # Read evidence outside the write transaction, then bind it to this revision.
+    baseline=screen(req) if req.kind=="alert" and req.enabled else None
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
         entries=policy(conn,key,[])
@@ -478,8 +493,27 @@ def save(req:Saved):
         check(req.revision==(prev["revision"] if prev else 0),"Reopen the latest revision",409)
         item=req.model_dump()|{"revision":req.revision+1}
         item["id"]=write(conn,PREFIX+req.kind,item,providers.now())
+        if baseline:
+            for row in baseline["rows"]:
+                reading=alert_reading(row,req.trigger,baseline["at"])
+                if req.trigger!="cross" or reading["value"] is not None:
+                    put(conn,"state/"+item["id"]+"/"+row["symbol"],reading)
         put(conn,key,[other for other in entries if other!=prev]+[item])
     return item
+
+
+def legacy_baselines(req,prefix):
+    """Reconstruct pre-upgrade readings at their original cutoff, outside the writer lock."""
+    if req.trigger=="cross":
+        return {}
+    with db.transaction() as conn:
+        states={s:policy(conn,prefix+s) for s in req.symbols}
+    upgrades={}
+    for symbol,state in states.items():
+        if state and "period" not in state:
+            prior=screen_at(req.model_copy(update={"symbols":[symbol]}),state["at"])["rows"][0]
+            upgrades[symbol]=(state,alert_reading(prior,req.trigger,state["at"]))
+    return upgrades
 
 
 def evaluate_alerts():
@@ -488,6 +522,8 @@ def evaluate_alerts():
             if item["kind"]!="alert" or not item["enabled"]:
                 continue
             req=Saved.model_validate({k:v for k,v in item.items() if k!="id"})
+            prefix="state/"+item["id"]+"/"
+            upgrades=legacy_baselines(req,prefix)
             batch=screen(req)
             with db.transaction() as conn:
                 conn.execute("BEGIN IMMEDIATE")
@@ -495,24 +531,29 @@ def evaluate_alerts():
                     continue
                 for row in batch["rows"]:
                     symbol=row["symbol"]
-                    key="state/"+item["id"]+"/"+symbol
-                    current=row["matches"] if req.trigger=="cross" else row["filing"]
-                    if req.trigger=="action":
-                        current=row["action"]
+                    key=prefix+symbol
+                    reading=alert_reading(row,req.trigger,batch["at"])
+                    current=reading["value"]
                     previous=policy(conn,key)
+                    if previous and previous["at"]>batch["at"]:
+                        continue
+                    if symbol in upgrades and previous==upgrades[symbol][0]:
+                        previous=upgrades[symbol][1]
+                        put(conn,key,previous)
                     if current is None and (previous or req.trigger=="cross"):
                         continue
                     if previous and previous["value"]==current:
                         continue
-                    put(conn,key,dict(value=current,at=batch["at"]))
+                    put(conn,key,reading)
                     if previous:
+                        revised=previous["value"] and previous.get("period")==row["period"]
                         stage=("SCREEN_ENTERED" if current else "SCREEN_EXITED") if req.trigger=="cross" else (
-                               ("FILING_REVISED" if previous["value"] else "FILING_AVAILABLE")
+                               ("FILING_REVISED" if revised else "FILING_AVAILABLE")
                                if req.trigger=="filing" else "CORPORATE_ACTION")
                         evidence=write(conn,PREFIX+"crossing",dict(alert=item["id"],row=row,previous=previous,
                                       current=current,at=batch["at"]),batch["at"])
                         event_store.emit(conn,key=evidence,stage=stage,mode="RESEARCH",severity="INFO",
-                                         at_ms=batch["at"],venue=venue,symbol=symbol)
+                                         at_ms=batch["at"],venue=venue,symbol=symbol,reason="WATCHLIST_ALERT")
 
 
 def eligible_at(key,venue,symbol,opening):

@@ -32,6 +32,7 @@ test('India charts keep source prices when switching projections, studying and c
   await expect(page.locator('.ic-pane')).toHaveCount(4);
   const interval=page.locator('.ic-chart select[aria-label^="Chart interval"]').first();
   await interval.selectOption('1W');
+  await expect(page.locator('.ic-source').first()).toContainText('1W');
   await button(page,'1 pane').click();
   await interval.selectOption('1D');
   await expect(interval).toHaveValue('1D');
@@ -40,6 +41,45 @@ test('India charts keep source prices when switching projections, studying and c
   await button(page,'BSE').click();
   await expect(page.locator('.ic-pane')).toHaveCount(1);
   await expect(button(page,'Studies')).toBeVisible();
+});
+
+test('India studies report the profile and require a valid anchor after changing intervals',async({page})=>{
+  await page.addInitScript(()=>{
+    localStorage.setItem('tradeforge.workspace.market','india');
+    const csv=['Date,Open,High,Low,Close,Volume',...Array.from({length:40},(_,i)=>{
+      const d=new Date(Date.UTC(2024,0,i+1)).toISOString().slice(0,10);
+      return [d,100+i,102+i,99+i,101+i,1000].join(',');
+    })].join('\n');
+    localStorage.setItem('tf.yahoo.daily.v1.RELIANCE.NS',csv);
+  });
+  await page.goto('/');
+  const chart=page.locator('.ic-chart').first();
+  const dialog=chart.getByRole('dialog',{name:'Technical studies'});
+  await expect(chart.locator('.ic-status')).toContainText('40 bars');
+  await chart.locator('.study-open').click();
+  await dialog.getByRole('button',{name:/Volume profile/}).click();
+  await button(page,'Close studies').click();
+  await expect(chart.locator('.ic-status')).toContainText('Volume profile · 20 bins');
+  await chart.locator('.study-open').click();
+  await dialog.getByRole('button',{name:/Anchored VWAP/}).click();
+  // The initially displayed anchor must not float when the available history changes.
+  const firstBar=await dialog.getByLabel('Anchor bar').inputValue();
+  const savedAnchor=await page.evaluate(()=>JSON.parse(localStorage.getItem('tf.studies.v1.NSE.RELIANCE.0')||'[]')
+    .find((study:{id:string})=>study.id==='anchored')?.anchor);
+  expect(savedAnchor).toBe(Number(firstBar));
+  await dialog.getByLabel('Anchor bar').selectOption({index:1});
+  await button(page,'Close studies').click();
+  await expect(chart.locator('.ic-status')).toContainText('Anchored VWAP');
+  await chart.getByLabel(/Chart interval/).selectOption('1W');
+  await expect(chart.locator('.ic-status')).toContainText('Choose an anchor');
+  await expect(chart.locator('.ic-status')).toContainText('20 bins');
+  await page.evaluate(()=>localStorage.setItem('tf.preset.NSEDefault',JSON.stringify([{id:'anchored',period:20}])));
+  await chart.locator('.study-open').click();
+  await dialog.getByRole('button',{name:'Load preset'}).click();
+  await expect(dialog.getByLabel('Anchor bar')).toHaveValue('');
+  await dialog.getByLabel('Anchor bar').selectOption({index:1});
+  await button(page,'Close studies').click();
+  await expect(chart.locator('.ic-status')).toContainText('Anchored VWAP');
 });
 
 test('adding a stock while editing a watchlist keeps the symbol list in sync',async({page})=>{
@@ -74,6 +114,14 @@ test('preview a financial report, run a saved stock screen and restore its alert
   await expect(page.locator('.fin-import')).toContainText('Statement saved');
   await button(page,'Statements').click();
   await expect(page.locator('.fin-table')).toContainText('220');
+  await button(page,'Scorecard').click();
+  await page.getByLabel('Scoring preset').selectOption('Growth');
+  await expect(page.locator('.fin-score output')).toContainText('Insufficient coverage');
+  await page.locator('.fin-rule select').first().selectOption('debt_equity');
+  await page.getByLabel('Full points').first().fill('1');
+  await page.getByLabel('Weight %').first().fill('80');
+  await page.getByLabel('Weight %').last().fill('20');
+  await expect(page.locator('.fin-score output')).toContainText('20 / 100 · 80% covered');
   await button(page,'Signal Explorer').click();
   await button(page,'+ Add condition').click();
   await page.locator('.fin-group select').first().selectOption('debt_equity');

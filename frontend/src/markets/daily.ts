@@ -1,6 +1,6 @@
 import type {Venue} from './model';
 
-export type DailyBar = {date:string;open:number;high:number;low:number;close:number};
+export type DailyBar = {date:string;open:number;high:number;low:number;close:number;volume?:number};
 export const yahooTicker=(venue:Venue,symbol:string)=>symbol+({FX:'=X',NSE:'.NS',BSE:'.BO'}[venue]);
 
 // A Yahoo daily export has no instrument column. Confirm the instrument in the UI too.
@@ -11,6 +11,7 @@ export function parseDaily(csv:string,ticker:string,filename:string,today:string
   const fields=(line:string)=>line.split(',').map(x=>x.trim().replace(/^"([^"]*)"$/,'$1'));
   const header=fields(lines[0]).map(x=>x.toLowerCase());
   const columns=['date','open','high','low','close'].map(name=>header.indexOf(name));
+  const volumeColumn=header.indexOf('volume');
   if(columns.includes(-1)||new Set(header).size!==header.length)throw Error('Expected Yahoo daily columns Date, Open, High, Low and Close.');
   if(lines.length<3||lines.length>30001)throw Error('Choose a file with 2 to 30,000 daily bars.');
   const dates=new Set<string>();
@@ -26,7 +27,9 @@ export function parseDaily(csv:string,ticker:string,filename:string,today:string
     if(!prices.every(p=>/^\d+(?:\.\d+)?$/.test(p)&&Number(p)>0&&Number(p)<=1e12)||
         low>Math.min(open,close)||high<Math.max(open,close))
       throw Error('Invalid daily prices on '+date+'. Check missing values and the high/low range.');
-    return {date,open,high,low,close};
+    const raw=row[volumeColumn];
+    const volume=raw&&/^\d+(?:\.0+)?$/.test(raw)&&Number.isSafeInteger(+raw)?+raw:undefined;
+    return {date,open,high,low,close,volume};
   }).sort((a,b)=>a.date.localeCompare(b.date));
 }
 

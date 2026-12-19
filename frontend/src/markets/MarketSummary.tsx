@@ -11,13 +11,14 @@ import {root,type Venue,readDeskSetting,saveDeskSetting} from './model';
 type Daily={symbol:string;provider:string;date:string;change:number|null;close:number;status:string|null};
 type Stats={day:string;advances:number;declines:number;items:Daily[]};
 const num=(v:number)=>v.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
-export function MarketSummary({venue,symbol,symbols,stats,navigate,select,source}:{
+export function MarketSummary({venue,symbol,symbols,stats,navigate,select}:{
   venue:Venue;symbol:string;symbols:string[];stats:readonly (readonly [string,number|undefined,string])[];
-  navigate:(view:string)=>void;select:(symbol:string)=>void;source:string;
+  navigate:(view:string)=>void;select:(symbol:string)=>void;
 }){
   const snapshot=useData<Stats>(root+'/daily/overview?venue='+venue,0)?.data;
-  const quote=useData<{sector:string;metrics:Record<string,number>;period?:string;events:{id:string;title:string;published:string}[]}>(
-    root+'/fundamentals/company?'+new URLSearchParams({venue,symbol}),0)?.data;
+  const company=useData<{sector:string;metrics:Record<string,number>;period?:string;events:{id:string;title:string;published:string}[]}>(
+    root+'/fundamentals/company?'+new URLSearchParams({venue,symbol}),0);
+  const quote=company?.data;
   const rows=[...(snapshot?.items??[])];
   for(const s of symbols){
     if(rows.some(r=>r.symbol===s))continue;
@@ -34,7 +35,7 @@ export function MarketSummary({venue,symbol,symbols,stats,navigate,select,source
     {!!benchmarks.length&&<div className="ic-line">{benchmarks.map(b=><span key={b.symbol}>{b.symbol} · {num(b.close)} · {b.date}</span>)}</div>}
     <div className="in-columns">
       <section className="in-history">
-        <div className="ic-line"><h3>Market overview</h3><small>{source}</small></div>
+        <h3>Market overview</h3>
         <IndiaCharts key={symbol} symbol={symbol} venue={venue} compact/>
         <div className="ic-line"><button className="md-primary" onClick={()=>navigate('Feed')}>Open terminal</button>
           <button onClick={()=>navigate('Portfolio')}>Open daily backtest</button><button onClick={()=>navigate('Data and practice')}>Yahoo daily history</button></div>
@@ -53,7 +54,8 @@ export function MarketSummary({venue,symbol,symbols,stats,navigate,select,source
         })}
         <div className="ic-line"><button onClick={()=>navigate('Watchlists')}>Manage lists</button><button onClick={()=>navigate('Screener')}>Scan stocks</button></div>
         <div className="ic-line"><Landmark size={16}/><strong>{quote?.sector||'Fundamentals'}</strong><small>{quote?.period}</small></div>
-        {quote?.period?<p>{[['roe','ROE'],['debt_equity','Debt / equity'],['net_margin','Net margin']].map(([k,t])=>t+' '+(quote.metrics[k]==null?'—':num(quote.metrics[k]))).join(' · ')}</p>:<p>No annual filing saved for {symbol}.</p>}
+        {!company?<p role="status">Loading financials…</p>:company.error?<p role="alert">{company.error}</p>:
+          quote?.period?<p>{[['roe','ROE %'],['debt_equity','Debt / equity'],['net_margin','Net margin %']].map(([k,t])=>t+' '+(quote.metrics[k]==null?'—':num(quote.metrics[k]))).join(' · ')}</p>:<p>No annual filing saved for {symbol}.</p>}
         <button onClick={()=>navigate('Fundamentals')}>Research {symbol}</button>
       </section>
     </div>
