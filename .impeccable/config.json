@@ -21,6 +21,16 @@
         ],
         "createdAt": "2026-12-19T06:16:46.974Z",
         "reason": "Codex review: both scans identify the same selected incident row. Chromium at 1440 and 390 px confirmed a square 0px radius and the 3px inset only on the active aria-pressed row. This marks the linked detail pane."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "tradeforge/health_ui/health.css",
+          "tradeforge/health_ui/index.html"
+        ],
+        "createdAt": "2026-12-19T09:45:47.782Z",
+        "reason": "Codex verified in Chromium at 1440 and 390 px that the incident rows have square corners. Only the selected row has a 3px inset, and it tracks the incident shown in the detail pane."
       }
     ]
   }
