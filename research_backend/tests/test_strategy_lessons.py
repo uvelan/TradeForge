@@ -91,7 +91,18 @@ def test_builder_contracts_include_rejected_requests(version):
             exercise = demo(key)
             settings = exercise["inputs"][-1]["value"]
             if section == "unsupported":
-                assert exercise["correct"] == "Unsupported" and settings == item
+                guide = guides.lesson(ROWS[key])
+                prompt = json.dumps([guide["title"], exercise["check"], exercise["inputs"]], ensure_ascii=False)
+                assert "unsupported" not in prompt.lower() and item not in prompt
+                assert exercise["correct"] not in prompt and exercise["incorrect"] not in prompt
+                assert exercise["correct"] in guide["example"]
+                assert exercise["incorrect"] in guide["near_miss"]
+                assert guide["rule"] in exercise["explain"]
+                if name == "CRT_NATIVE_OR_OTHER_HTF":
+                    assert "Schema 1" not in guide["rule"]
+                    assert "H1" in exercise["correct"] and "M5" in exercise["correct"]
+                else:
+                    assert guide["rule"] == item
             if section == "observations":
                 assert all(v in settings for v in item["values"] + item["operators"] + item["state_requirements"])
             if section == "indicators":
@@ -198,6 +209,21 @@ def test_cash_structure_clock(interval):
     assert len(structure.aggregate(rows, len(rows), interval, 4)) == 4
     assert not structure.aggregate(rows[:-1], len(rows)-1, interval, 4)
     assert demo(f"cash.structure.minutes.{interval}")["correct"] == f"{len(rows)} minutes"
+
+
+def test_session_structure_resets_its_reference_when_a_segment_reopens():
+    rule = structure.Structure(pattern="SESSION", minutes=1, lookback=3)
+    morning = minutes([(100,108,99,101,10)]*3)
+    reopened = minutes([(102,104,101,103,10)]*3+[(103,106,102,105,10)])
+    start = 10*60000
+    tape = morning + [(at+start, *data) for at, *data in reopened]
+    exercise = demo("cash.structure.pattern.session")
+    assert "after a break" in " ".join(exercise["steps"])
+    assert "104" in exercise["correct"] and "108" in exercise["incorrect"]
+    assert structure.matches(rule, 1, tape, len(tape), opening=start)
+    assert not structure.matches(rule, 1, tape, len(tape), opening=0)
+    missing_first = tape[:3]+tape[4:]
+    assert structure.matches(rule, 1, missing_first, len(missing_first), opening=start, missing=None) is None
 
 
 def test_cash_structure_same_primary_different_peer():

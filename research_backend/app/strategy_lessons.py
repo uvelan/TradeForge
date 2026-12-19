@@ -251,8 +251,10 @@ _add("cash.structure.pattern", "completed groups", {
               "Prior range 100 to 105 with two lows at 100. Dip to 99 and close at 101.", "Pass", "Fail", "Changing one low to 100.05 leaves only one exact low."),
     "prior": ("Use the immediately preceding group’s extreme.",
               "Highs 105 then 102. Current close 103.", "Above prior high", "Must exceed 105", "A close of 102 only touches the preceding high."),
-    "session": ("Freeze the first full lookback groups at the session open.",
-                "The opening high is 104. A later close is 105.", "Opening high cleared", "Must rebuild the range", "Missing the opening group makes the test unavailable."),
+    "session": ("Freeze the first complete groups in each uninterrupted session segment. Restart the lookback after a break.",
+                "The morning high was 108. After a break the first three groups peak at 104. Group four closes at 105.",
+                "Clears the new high of 104", "Must clear the morning high of 108",
+                "If the first group after reopening is missing, the segment has no verified opening range."),
     "psp": ("For a bullish paired check require a rising primary body and falling peer body on aligned groups.",
             "Primary moves from 100 to 101 while its peer moves from 202 to 200.", "Opposite bodies", "Same direction", "A flat peer body fails."),
     "sweep": ("For a bullish sweep dip below the lookback low and close inside without breaching the high.",
@@ -497,22 +499,31 @@ _add("builder.observations", "typed evidence", {
     "structure_break_price": ("Use the confirmed break price for numeric comparisons.", "The break closes at 106 above a swing at 105. Test strictly above 105.", "Passes at 106", "Fails at 105", "A close exactly at the threshold would fail a strict comparison."),
     "structure_pivot": ("Select the side of a confirmed pivot.", "A wick high is strictly above all required neighbors.", "HIGH", "LOW", "Missing right-hand neighbors make that pivot premature."),
 })
-# Unsupported requests are rejection exercises. Never propose a fabricated signal.
-for key, (request, alternative) in {
-    "arbitrary_expression": ("Run a free-form expression as a rule.", "Choose a typed comparison such as checking a confirmed high pivot."),
-    "atr_fvg": ("Require an ATR-multiple gap width.", "A fixed price minimum avoids the missing ATR dependency."),
-    "crt_native_or_other_htf": ("Use native H4 as the CRT reference.", "Build H1 from a complete M5 hour."),
-    "data_readiness": ("Disable the data readiness check as an optional condition.", "Keep the mandatory readiness check before rule evaluation."),
-    "evidence_eligibility": ("Allow an unregistered chart event as optional evidence.", "Use an eligible registered event."),
-    "inverse_smt": ("Request an inverse relationship between two instruments.", "The positive EURUSD and GBPUSD pair is eligible for inspection."),
-    "previous_period_level": ("Use a chart’s prior-week high as a canonical condition.", "A confirmed structure break price has a registered numeric field."),
-    "session_membership": ("Use a session shading overlay as an entry predicate.", "Keep the calendar as a mandatory scope check."),
-    "smt_candidate_or_absence": ("Treat the missing comparison leg as confirmed absence.", "Wait for evidence from both legs and a confirmed divergence."),
-    "structure_trend": ("Use a latest trend label as proof of a historical break.", "Select the confirmed BOS direction field."),
+# Ask which implementation is available. Keep the catalog verdict for feedback.
+for key, (request, allowed, unavailable) in {
+    "arbitrary_expression": ("Test a confirmed swing high.", "Select a typed high-pivot comparison",
+                             "Evaluate a free-form expression"),
+    "atr_fvg": ("Set a minimum gap width.", "Use a fixed price distance", "Use a multiple of ATR"),
+    "crt_native_or_other_htf": ("Choose a CRT reference.", "Build H1 from twelve complete M5 bars",
+                                "Read a native H4 candle"),
+    "data_readiness": ("Handle missing source data.", "Require readiness before evaluating the rules",
+                       "Let an optional rule bypass readiness"),
+    "evidence_eligibility": ("Select evidence for a rule.", "Require an eligible registry event",
+                             "Accept an unregistered chart event"),
+    "inverse_smt": ("Set up the EURUSD and GBPUSD comparison.", "Use the positive pair relationship",
+                    "Use the inverse pair relationship"),
+    "previous_period_level": ("Choose a numeric price observation.", "Read a confirmed structure break price",
+                              "Read the prior-week high from a chart overlay"),
+    "session_membership": ("Restrict the strategy to its calendar.", "Check the calendar as a scope requirement",
+                           "Use session shading as an entry predicate"),
+    "smt_candidate_or_absence": ("Test for divergence.", "Use confirmed evidence from both legs",
+                                 "Treat a missing leg as confirmed absence"),
+    "structure_trend": ("Verify the direction of a historical break.", "Read the confirmed BOS direction",
+                        "Read the latest trend label"),
 }.items():
     _CASES["builder.unsupported." + key] = (
-        "schema capability", "Check the requested condition against the schema’s unsupported list.",
-        request, "Unsupported", "Registered condition", alternative)
+        "schema capability", f"{request} {allowed}.",
+        request, allowed, unavailable, f"Unavailable approach · {unavailable}.")
 
 
 # Context, clock, boundary and where to verify the result. The display player
@@ -575,7 +586,11 @@ def _contract(settings):
 def _builder(record, section):
     spec = record["settings"]
     if section == "unsupported":
-        return spec, "Unavailable in this schema"
+        # Both registries carry the original v1 message for CRT. Refer to the
+        # pinned aggregation requirement without mislabelling v2 as v1.
+        if record["id"].endswith(".crt_native_or_other_htf"):
+            spec = "CRT requires a complete H1 reference aggregated from M5 candles."
+        return spec, "Schema validation"
     if section == "observations":
         label = " · ".join((spec["indicator"], ", ".join(spec["state_requirements"]),
                             ", ".join(spec["operators"]), ", ".join(spec["values"]))).rstrip(" ·")
@@ -613,13 +628,14 @@ def lesson(record):
     heading, frame, limits, live = _CONTEXTS[family]
     unit, meaning, test, correct, other, edge = _CASES[tag]
     context = ""
+    capability = tag.startswith("builder.unsupported.")
     if family == "builder":
         section = item.partition(".")[0]
         heading += " " + version
         context, frame = _builder(record, section)
-        if section == "unsupported":
-            heading += " · Unsupported"
-            limits = "This request cannot run in the selected schema. The example shows the boundary."
+        if capability:
+            heading += " · Capability check"
+            limits = "A supported alternative can change the original strategy. Recheck its intent and evidence."
     else:
         context = _contract(record.get("settings"))
         if key.startswith("crt.ny."):
@@ -639,10 +655,12 @@ def lesson(record):
                         example=f"{test} Result · {correct}.",
                         near_miss=edge, limits=limits, live=live)
     inputs = [dict(label="Exercise", value=test)]
-    if context:
+    if context and not capability:
         inputs.append(dict(label="Declared settings", value=context))
-    guide["demo"] = dict(unit=unit, inputs=inputs, steps=[test, meaning, f"Compare with a changed condition. {edge}"],
+    question = "Which approach is available?" if capability else "Which result follows?"
+    explanation = context if capability else meaning
+    guide["demo"] = dict(unit=unit, inputs=inputs, steps=[test, explanation, f"Compare with a changed condition. {edge}"],
                          pass_text=guide["example"], fail_text=guide["near_miss"],
-                         check=f"{title} · {test} Which result follows?", correct=correct, incorrect=other,
-                         explain=f"{meaning} {edge}")
+                         check=f"{title} · {test} {question}", correct=correct, incorrect=other,
+                         explain=f"{explanation} {edge}")
     return guide

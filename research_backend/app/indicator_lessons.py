@@ -301,9 +301,10 @@ _GUIDES = {
         "For a bullish break use the most recent qualifying down candle and mark its full wick range. "
         "A bearish break uses an up candle. Change-of-character breaks are excluded by default.",
         requires=("indicator.market_structure",), difficulty="Advanced",
-        inputs=[("Confirmed high at bar 7", "105"), ("Last down candle, bar 7", "Open 99, high 100, low 96, close 98"),
+        inputs=[("Bar 4 pivot high, confirmed at bar 7 close", "105"),
+                ("Last down candle, bar 7", "Open 99, high 100, low 96, close 98"),
                 ("Bar 8", "High 107, close 106")],
-        steps=["Bar 7 closes below its open, making it a possible source.",
+        steps=["Three lower highs after bar 4 confirm its pivot at bar 7 close. Bar 7 itself is a down candle.",
                "At bar 8 the close of 106 breaks the confirmed 105 high.",
                "Trace back to bar 7 and keep its low and high."],
         example="The bullish block spans 96 to 100. It first appears at the close of bar 8 with on-time inputs.",

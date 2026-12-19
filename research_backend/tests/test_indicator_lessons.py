@@ -162,6 +162,13 @@ def test_swing_confirmation_and_tie():
 
 def test_close_break_and_order_block_default_geometry():
     bars = PIVOT + [BREAK]
+    inputs = {row["label"]: row["value"] for row in demo("order_blocks")["inputs"]}
+    pivot, = run("swings", PIVOT)["series"]["Swing high"]
+    bar = (pivot["pivot_time"]-utc())//60+1
+    confirmation = (pivot["available_at"]-utc())//60
+    assert inputs[f"Bar {bar} pivot high, confirmed at bar {confirmation} close"] == f"{pivot['value']:g}"
+    assert "high 100" in inputs[f"Last down candle, bar {confirmation}"]
+    assert not run("order_blocks", PIVOT)["ob_formations"]
     result = run("market_structure", bars)
     event, = result["breaks"]
     assert (event["type"], event["break_price"], event["available_at"]) == ("BOS", 106, utc()+480)
