@@ -24,6 +24,14 @@ def collect(book,config,slots,views,results):
     """Copy one ready bar, even under a goal lock. Never call an evaluator or change a decision."""
     if not getattr(book,"study_enabled",False):
         return
+    # Occupancy at the start of the review, including positions that exit in this cycle.
+    # The ranker can never reassign an instrument or release a paper hold.
+    occupied = []
+    for active,previous in book.previous["slots"].items():
+        if previous["reservation"]:
+            item = views.get(active,{}).get("item")
+            occupied.append(dict(identity=active,issuer=(item.get("isin") or item["symbol"]) if item else active,
+                                 group="USD" if previous["definition"]["venue"]=="FX" else "INDIA"))
     for lane in config.lanes:
         key = lane.identity
         view = views.get(key)
@@ -40,6 +48,9 @@ def collect(book,config,slots,views,results):
         record = sample(view,lane,config)
         from .shadow_plan import freeze
         record["shadow"] = freeze(record,view["item"],lane)
+        record["occupied"] = occupied
+        record["review_ms"] = book.at-book.at%60000
+        record["max_slots"] = len(config.lanes)
         evaluation = slot.get("evaluation") or {}
         record.update(status=decision["status"],reason=decision.get("reason") or decision.get("blocked"),
                       reservation=slot["reservation"] if decision["status"]=="RESERVED" else None,

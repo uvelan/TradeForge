@@ -166,4 +166,9 @@ def check_paper_controls(example):
     review = shadow_review.detail(shadow_review.history()["items"][0]["id"])
     assert review["status"]=="SHADOW_WIN" and review["actual"]["net_minor"]==291
     assert review["observations"]==2
+    from research_backend.app import agent_rank
+    assert agent_rank.advance() and agent_rank.advance() and not agent_rank.advance()
+    item, = agent_rank.history()["items"]
+    selection = agent_rank.detail(item["id"])
+    assert selection["matched"] and selection["verdict"]["reason"]=="ABSTAIN"
     assert not any(e["stage"]=="CLOSED" for e in prior["events"])
