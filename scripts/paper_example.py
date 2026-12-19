@@ -160,4 +160,10 @@ def check_paper_controls(example):
     first = candidate_trials.history()["items"][0]
     assert candidate_trials.replay(first["id"])["matched"]
     assert not candidate_trials.history(first["id"])["items"]
+    from research_backend.app import shadow_review
+    example.now += 330001
+    assert shadow_review.advance() and not shadow_review.advance()
+    review = shadow_review.detail(shadow_review.history()["items"][0]["id"])
+    assert review["status"]=="SHADOW_WIN" and review["actual"]["net_minor"]==291
+    assert review["observations"]==2
     assert not any(e["stage"]=="CLOSED" for e in prior["events"])

@@ -15,6 +15,7 @@ from .. import paper_charts
 from .. import method_catalog
 from .. import investment
 from .. import candidate_trials
+from .. import shadow_review
 from .. import holdings
 from .. import strategy_compat
 from .. import strategy_parity
@@ -53,6 +54,7 @@ router.include_router(method_catalog.router)
 router.include_router(holdings.router)
 router.include_router(investment.router)
 router.include_router(candidate_trials.router)
+router.include_router(shadow_review.router)
 router.include_router(strategy_compat.router)
 router.include_router(strategy_parity.router)
 router.include_router(desk.router)

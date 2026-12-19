@@ -6,6 +6,7 @@ import {StrategyCompatibility} from './StrategyCompatibility';
 import {ReplayComparison} from './ReplayComparison';
 import {Practice,supportsPractice} from './Practice';
 import {CandidateTrials} from './CandidateTrials';
+import {ShadowReview} from './ShadowReview';
 import './methodLibrary.css';
 
 const root='/markets/methods';
@@ -179,7 +180,7 @@ function Browse({open}:{open:(target:Context)=>void}){
 
 function LibraryDialog({initial,close}:{initial?:Context;close:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null);
-  const [page,select]=useState<'search'|'history'|'strategies'|'replay'|'practice'|'trials'>('search');
+  const [page,select]=useState<'search'|'history'|'strategies'|'replay'|'practice'|'trials'|'shadow'>('search');
   const [source,link]=useState<Context[]>([]);
   function practice(method?:string){
     link(method?trail:[]);select('practice');move([]);
@@ -207,6 +208,7 @@ function LibraryDialog({initial,close}:{initial?:Context;close:()=>void}){
       <button type="button" aria-pressed={!target&&page==='replay'} onClick={()=>{select('replay');move([]);}}>Replay comparisons</button>
       <button type="button" aria-pressed={!target&&page==='practice'} onClick={()=>practice()}>Chart practice</button>
       <button type="button" aria-pressed={!target&&page==='trials'} onClick={()=>{select('trials');move([]);}}>Agent trials</button>
+      <button type="button" aria-pressed={!target&&page==='shadow'} onClick={()=>{select('shadow');move([]);}}>Shadow outcomes</button>
       <button type="button" aria-pressed={!target&&page==='history'} onClick={()=>{select('history');move([]);}}>My notes</button>
     </div>
     {target&&<Reading key={JSON.stringify(target)} target={target} open={open} practice={practice}/>}
@@ -219,6 +221,7 @@ function LibraryDialog({initial,close}:{initial?:Context;close:()=>void}){
     {!target&&page==='history'&&<Personal open={open}/>}
     {!target&&page==='replay'&&<ReplayComparison/>}
     {!target&&page==='trials'&&<CandidateTrials/>}
+    {!target&&page==='shadow'&&<ShadowReview/>}
   </dialog>;
 }
 

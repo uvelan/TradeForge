@@ -38,6 +38,8 @@ def collect(book,config,slots,views,results):
             # No verdict consumed. A later tick can still reserve on this same bar.
             continue
         record = sample(view,lane,config)
+        from .shadow_plan import freeze
+        record["shadow"] = freeze(record,view["item"],lane)
         evaluation = slot.get("evaluation") or {}
         record.update(status=decision["status"],reason=decision.get("reason") or decision.get("blocked"),
                       reservation=slot["reservation"] if decision["status"]=="RESERVED" else None,
@@ -45,3 +47,6 @@ def collect(book,config,slots,views,results):
                       evaluation.get("pin")==record["cut"]["pin"] else None)
         book.study[key] = record
         slot["study_close"] = close
+    reserved = {s["parent"] for s in book.study.values() if s["reservation"]}
+    for record in book.study.values():
+        record["parent_reserved"] = record["parent"] in reserved

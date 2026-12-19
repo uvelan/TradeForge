@@ -37,7 +37,7 @@ def _token(value):
 
 def _terms(plan, at):
     _require(type(plan) is dict and _token(plan.get("identity")), "INVALID_PLAN")
-    p = dict(tick_size=1, queue_ahead=0, max_age_ms=MAX_AGE_MS, after_seq=0,
+    p = dict(tick_size=1, queue_ahead=0, max_age_ms=MAX_AGE_MS, after_seq=0,slip=0,min_rr_bps=0,
              source_id=None, close_ms=None, max_spread=None)
     p.update(plan)
     _require(p.get("venue") in ("FX", "NSE", "BSE"), "UNSUPPORTED_VENUE")
@@ -46,6 +46,7 @@ def _terms(plan, at):
              and p["quantity"] + p["queue_ahead"] <= MAX_INT, "INVALID_SIZE")
     _require(p["venue"] != "FX" or p["queue_ahead"] == 0, "UNSUPPORTED_QUEUE")
     _require(_integer(p.get("cost"), 0, MAX_INT-MAX_PRICE), "INVALID_COST")
+    _require(_integer(p["slip"],0,p["cost"]//2) and _integer(p["min_rr_bps"],0,1_000_000),"INVALID_COST")
     _require(_integer(p["tick_size"], 1, MAX_PRICE) and all(
         _integer(p.get(k), 1, MAX_PRICE) and p[k] % p["tick_size"] == 0 for k in ("stop", "target")),
         "INVALID_LEVELS")
@@ -159,8 +160,12 @@ def _walk(p, side, earliest, quotes, at, evidence):
                 return "FILL_FAILURE", "ENTRY_EXPIRED"
             if p["max_spread"] is not None and row["ask"]-row["bid"] > p["max_spread"]:
                 return "FILL_FAILURE", "SPREAD_LIMIT"
-            if not stop < side*mark <= side*entry < target:
+            if not stop < side*mark <= side*entry or side*entry+p["slip"]>=target:
                 return "FILL_FAILURE", "LEVELS_CROSSED"
+            risk = side*entry-stop+p["cost"]
+            gain = target-side*entry-p["cost"]
+            if p["min_rr_bps"] and (gain<=0 or gain*10000<risk*p["min_rr_bps"]):
+                return "FILL_FAILURE","AFTER_COST_RR"
             if not _depth(p, row, side):
                 return "FILL_FAILURE", "INSUFFICIENT_DEPTH"
             evidence.update(entry=entry, entry_ms=known, entry_seq=row["seq"],
