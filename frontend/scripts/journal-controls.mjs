@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
+import {describe, mergeSettings} from './journal-semantics.mjs';
 
 const controls = new Set(['button', 'input', 'select', 'textarea', 'Input', 'SelectControl',
   'Textarea', 'Button', 'IconButton', 'Switch', 'Checkbox', 'Slider', 'Radio', 'Select',
@@ -43,7 +44,7 @@ function extractRegistry(row, file, add) {
 
 // Group declarations sharing the same component, control kind and semantic binding.
 // Preserve multiplicity and ambiguous bindings as review gaps instead of inventing runtime IDs.
-export function inspectSource(file, source) {
+export function inspectSource(file, source, onControl) {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   if (tree.parseDiagnostics.length) throw Error('Failed to parse ' + file);
   const rows = new Map();
@@ -89,17 +90,12 @@ export function inspectSource(file, source) {
           attrs.id || attrs.checked || attrs.value || tag).replace(/^["']|["']$/g, '') || tag;
         const identity = [tag, attrs.type, binding, binding ? attrs[binding] : label];
         const id = 'control.' + owner + '.' + hash(JSON.stringify(identity));
+        // The legacy key uses expressions. Only export the independently sanitized description.
+        onControl?.(n, id);
+        const {name, settings} = describe(n, tag, field, text, binding, scope);
         const prior = rows.get(id);
-        if (prior) {
-          prior.settings.occurrences++;
-          prior.settings.needsReview = true;
-          if (!prior.settings.labels.includes(label)) prior.settings.labels.push(label);
-        } else {
-          add(id, label, {tag, component: scope, binding: binding || null, labels:[label], occurrences:1,
-            ...(attrs.disabled ? {disabled:attrs.disabled} : {}),
-            ...(attrs.options ? {options:attrs.options} : {}),
-            needsReview: !binding || label === tag || label.includes('{') || Boolean(attrs.key)});
-        }
+        if (prior) mergeSettings(prior.settings, settings);
+        else add(id, name, settings);
       }
     }
     ts.forEachChild(n, child => walk(child, scope));
