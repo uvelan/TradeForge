@@ -226,8 +226,9 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
     {india&&tab==='Overview'&&<IndiaOverview {...context} select={select} symbols={symbols} recordings={captures?.data?.length}/>}
     {india&&tab==='Settings'&&<ResearchStatus venue={venue}/>}
     {!offlinePreview&&venue!=='FX'&&tab==='Settings'&&<ProviderSettings key={venue} venue={venue}/>}
-    {!offlinePreview&&venue!=='FX'&&tab==='Feed'&&
-      <QuoteMonitor key={venue+symbol+connection+access} venue={venue} symbol={symbol}/>}
+    {!offlinePreview&&venue!=='FX'&&tab==='Feed'&&(kite?
+      <QuoteMonitor key={JSON.stringify([venue,symbol,connection,access])} venue={venue} symbol={symbol}/>:
+      <p role="status">Checking feeds…</p>)}
     {india&&tab==='Feed'&&<IndiaCharts key={"terminal."+symbol} symbol={symbol} venue={venue} symbols={symbols}
         capture={item?.state==='RUNNING'&&item.symbols.includes(symbol)?item.id:undefined}/>}
     {india&&tab==='Trade Planner'&&<IndiaPlan key={symbol} {...context}/>}

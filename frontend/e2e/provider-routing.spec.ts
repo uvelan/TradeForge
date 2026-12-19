@@ -86,6 +86,25 @@ test('Yahoo reference prices stay separate and disappear when either broker reco
 });
 
 
+test('the first broker status resolves before the interactive quote panel mounts',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('tradeforge.workspace.market','india'));
+  const release=Promise.withResolvers<void>();
+  await page.route('**/markets/kite/status',async route=>{
+    await release.promise;
+    await route.fulfill({json:{connection:null,session:false,venues:{NSE:'unknown'}}});
+  });
+  await page.route('**/markets/monitor',route=>route.fulfill({json:{
+    server_ms:Date.now(),providers:[],selected:null,reference:null,gap:null,alert:false,
+  }}));
+  try{
+    await page.goto('/');
+    await page.getByRole('button',{name:'Market Terminal',exact:true}).click();
+    await expect(page.getByRole('status').filter({hasText:'Checking feeds…'})).toBeVisible();
+    await expect(page.locator('.tf-providers')).toHaveCount(0);
+  }finally{release.resolve()}
+  await expect(page.locator('.tf-providers')).toContainText('No fresh quote');
+});
+
 test('a second tab can disable Yahoo while an older fallback request is in flight', async({page,context})=>{
   await context.addInitScript(()=>localStorage.setItem('tradeforge.workspace.market','india'));
   const pending=Promise.withResolvers<void>();
