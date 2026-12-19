@@ -17,6 +17,13 @@ describe('price projections',()=>{
     const bars=[...prices([1.02,1.02003]),{close:1.02005,time:2,partial:true}];
     expect(projectPrices(bars,{...prefs,box:.00001},5).blocks.map(b=>b.to)).toEqual([1.02001,1.02002,1.02003]);
   });
+  it('keeps the original source index across partial bars',()=>{
+    const bars=prices([100,200,102]);
+    for(const mode of ['Renko','Point & Figure'] as const){
+      const projected=projectPrices([bars[0],{...bars[1],partial:true},bars[2]],{...prefs,mode},2);
+      expect(projected.blocks.map(b=>b.index)).toEqual([2,2]);
+    }
+  });
   it('freezes the first ATR scale and caps excessive projections',()=>{
     const rows=prices(Array(14).fill(100)).map(b=>({...b,open:100,high:101,low:99}));
     expect(boxSize(rows,2)).toBe(2);

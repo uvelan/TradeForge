@@ -138,3 +138,66 @@ def test_studies_are_identical_on_both_venues():
     assert sum(p["volume"] for p in results[-1]["profile"])==300
     assert results[5]["series"]["On-balance volume"][-1]["value"]==290
     assert results[6]["series"]["Money flow index"][-1]["value"]==100
+
+
+def test_future_provider_period_cannot_qualify_a_stock(api):
+    evidence=dict(annual=dict(params=dict(type="consolidated"),units_in="crore",
+                               data={"2025-03":{"Revenue":10},"2028-03":{"Revenue":500}}))
+    tape.report("COMPANY",dict(request=dict(**SCOPE,isin=ITEM["isin"]),evidence=evidence))
+    spec=dict(venue="NSE",symbols=["TEST"],groups=[[dict(metric="revenue",op=">",value=1e9)]])
+    row=api.post(BASE+"/fundamentals/screen",json=spec).json()["rows"][0]
+    assert row["matches"] is False and row["period"]=="2025-03"
+
+
+def test_working_capital_days_need_both_balances_and_current_flow():
+    now=dict(revenue=365,receivables=40,payables=20,cost_of_goods=365)
+    previous=dict(revenue=730,cost_of_goods=500)
+    metrics=fundamentals.derived(now,previous)
+    assert "receivable_days" not in metrics and "payable_days" not in metrics
+    assert fundamentals.derived(now,dict(previous,receivables=20))["receivable_days"]==30
+
+
+def test_cash_flow_growth_can_use_derived_prior_cash_flow(api):
+    for year,flow in [(2024,30),(2025,40)]:
+        submit(api,dict(ITEM,period=f"{year}-03-31",content=f"metric,value\noperating_cash_flow,{flow}\ncapex,10"))
+    data=api.get(BASE+"/fundamentals/company",params=SCOPE).json()
+    assert data["metrics"]["fcf_yoy"]==50
+
+
+def test_xbrl_rejects_mixed_entities(api):
+    xml="""<xbrl><unit id="rs"><measure>INR</measure></unit>
+    <context id="one"><entity><identifier>A</identifier></entity><period><instant>2025-03-31</instant></period></context>
+    <context id="two"><entity><identifier>B</identifier></entity><period><instant>2025-03-31</instant></period></context>
+    <Assets contextRef="one" unitRef="rs">500</Assets>
+    <TotalDebt contextRef="two" unitRef="rs">300</TotalDebt></xbrl>"""
+    assert api.post(BASE+"/fundamentals/import",json=dict(ITEM,format="xbrl",content=xml)).status_code==422
+
+
+@pytest.mark.parametrize("content",[
+    "metric,value,unit\nrevenue,12,34,crore",
+    "metric,value,value\nrevenue,1,2",
+    "metric,value,unit\nrevenue,20,USD\neps,9,inr",
+])
+def test_csv_rejects_ambiguous_columns_and_unsupported_amount_units(api,content):
+    assert api.post(BASE+"/fundamentals/import",json=dict(ITEM,content=content)).status_code==422
+
+
+def test_provider_refresh_does_not_report_an_unchanged_filing_as_revised(api):
+    def refresh(value,news):
+        annual=dict(params=dict(type="consolidated"),units_in="crore",data={"2025-03":{"Revenue":value}})
+        tape.report("COMPANY",dict(request=dict(**SCOPE,isin=ITEM["isin"]),
+                                   evidence=dict(annual=annual,news=dict(data=news))))
+        fundamentals.evaluate_alerts()
+    alert=dict(venue="NSE",symbols=["TEST"],kind="alert",name="Accounts",revision=0,trigger="filing")
+    assert api.post(BASE+"/watchlists",json=alert).status_code==200
+    refresh(100,"First")
+    refresh(100,"Second")
+    assert not api.get(BASE+"/events").json()["items"]
+    refresh(101,"Third")
+    assert [r["stage"] for r in api.get(BASE+"/events").json()["items"]]==["FILING_REVISED"]
+
+
+def test_watchlist_rejects_non_metric_export_columns(api):
+    item=dict(venue="NSE",symbols=["TEST"],kind="watchlist",name="Export",revision=0)
+    assert api.post(BASE+"/watchlists",json=dict(item,columns=["=1+2"])).status_code==422
+    assert api.post(BASE+"/watchlists",json=dict(item,columns=["price","pe_ttm"])).status_code==200

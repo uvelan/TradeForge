@@ -20,7 +20,12 @@ export function boxSize(bars:PriceBar[],precision:number) {
   return Math.max(1,Math.round(scale*sum/14))/scale;
 }
 export function projectPrices(input:PriceBar[],prefs:ChartPreferences,precision:number){
-  const bars=input.filter(b=>!b.partial);
+  const sourceIndices:number[]=[];
+  const bars=input.filter((b,i)=>{
+    if(b.partial)return false;
+    sourceIndices.push(i);
+    return true;
+  });
   const blocks:Block[]=[];
   const factor=10**precision;
   const renko=prefs.mode==='Renko';
@@ -46,7 +51,7 @@ export function projectPrices(input:PriceBar[],prefs:ChartPreferences,precision:
     for(let j=reversing&&renko?1:0;j<count;j++){
       if(renko)column++;
       const next=base+sign*step;
-      blocks.push({from:base/factor,to:next/factor,column,time:b.time,close:b.close,index:i});
+      blocks.push({from:base/factor,to:next/factor,column,time:b.time,close:b.close,index:sourceIndices[i]});
       base=next;
     }
   }

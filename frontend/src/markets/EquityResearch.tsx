@@ -134,7 +134,10 @@ export function EquityResearch({desk,view}:{desk:Desk;view:'Fundamentals'|'Watch
   const [columns,setColumns]=useState(defaults),[revision,bump]=useState(0);
   const [name,setName]=useState(''),[trigger,setTrigger]=useState('cross');
   const [msg,tell]=useState(''),[sort,rank]=useState('score'),[ascending,reverse]=useState(false);
-  const [filter,search]=useState(''),[list,edit]=useState(symbols.join(', '));
+  const [filter,search]=useState('');
+  const [draft,edit]=useState<{text:string;original:string[]}>();
+  // A symbol added by the desk search must survive the next save, including during edits.
+  const list=draft?[...symbols.filter(s=>!draft.original.includes(s)),draft.text].join(', '):symbols.join(', ');
   const {busy,error,run}=useAction();
   const refresh=()=>bump(v=>v+1);
   const company=useData<Company>(view==='Fundamentals'?root+'/fundamentals/company?'+new URLSearchParams({venue,symbol,frequency,scope}):null,revision);
@@ -150,7 +153,7 @@ export function EquityResearch({desk,view}:{desk:Desk;view:'Fundamentals'|'Watch
   const kind=view==='Watchlists'?'watchlist':view==='Screener'?'screen':'score';
   function open(entry:Entry){
     setName(entry.name);
-    if(entry.kind!=='score'){replace(entry.symbols);edit(entry.symbols.join(', '))}
+    if(entry.kind!=='score'){replace(entry.symbols);edit(undefined)}
     changeRules(entry.rules);changeGroups(entry.groups);changeScope(entry.scope);changeFreq(entry.frequency);setColumns(entry.columns);setTrigger(entry.trigger);
     tell(entry.name+' · revision '+entry.revision);
   }
@@ -160,7 +163,7 @@ export function EquityResearch({desk,view}:{desk:Desk;view:'Fundamentals'|'Watch
       const values=view==='Watchlists'?Array.from(new Set(list.toUpperCase().split(/[,\s]+/).filter(Boolean))):symbols;
       const record=prior?{...prior,id:undefined,enabled:!prior.enabled}:{venue,symbols:values,kind:type,name:name.trim(),revision:existing?.revision??0,scope,frequency,rules,groups,columns,trigger};
       const out=await api.post<Entry>(root+'/watchlists',record);
-      if(type==='watchlist')replace(out.symbols);
+      if(type==='watchlist'){replace(out.symbols);edit(undefined)}
       tell(out.name+' · revision '+out.revision+(type==='alert'?(out.enabled?' · monitoring':' · paused'):' · saved'));refresh();
     });
   }
@@ -221,7 +224,7 @@ export function EquityResearch({desk,view}:{desk:Desk;view:'Fundamentals'|'Watch
       <button onClick={refresh}>Reload saved</button>
     </div>
     {view==='Fundamentals'&&<div className="ic-tabs">{pages.map(n=><button key={n} aria-pressed={tab===n} onClick={()=>choose(n)}>{n}</button>)}</div>}
-    {view==='Watchlists'&&<label>Symbols · up to 12<input value={list} onChange={e=>edit(e.target.value)} placeholder="RELIANCE, INFY"/></label>}
+    {view==='Watchlists'&&<label>Symbols · up to 12<input value={list} onChange={e=>edit({text:e.target.value,original:symbols})} placeholder="RELIANCE, INFY"/></label>}
     {(view!=='Fundamentals'||tab==='Scorecard')&&savedControls}
     {view!=='Fundamentals'&&<details open={view==='Screener'}>
       <summary>{view==='Watchlists'?'Alert conditions':'Screen conditions'} · {groups.flat().length}</summary>

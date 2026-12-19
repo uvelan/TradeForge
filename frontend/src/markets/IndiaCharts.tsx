@@ -59,6 +59,12 @@ function InstrumentChart({symbol,venue,compact,choose,capture,shared,sync,index}
   const key=venue+'.'+symbol+'.'+index;
   const [selected,select]=useState(()=>readDeskSetting('tf.interval.'+key)??'Auto');
   const requested=shared?.frame??selected;
+  useEffect(()=>{
+    if(shared?.frame && shared.frame!==selected){
+      select(shared.frame);
+      saveDeskSetting('tf.interval.'+key,shared.frame);
+    }
+  },[shared?.frame,selected,key]);
   const [revision,refresh]=useState(0);
   const query=new URLSearchParams({venue,symbol});
   const m=useData<Series|null>(root+'/charts/series?'+query+'&interval=M1',revision);
@@ -122,17 +128,21 @@ function readMarks(key:string):Mark[]{
 export function IndiaCharts(props:Props){
   const {venue,symbol,symbols=[]}=props;
   const [count,layout]=useState(()=>symbols.length?Number(readDeskSetting('tf.grid.'+venue))||1:1);
-  const [linked,link]=useState(true),[shared,sync]=useState<Shared>({});
+  const primaryInterval=()=>readDeskSetting('tf.interval.'+venue+'.'+symbol+'.0')??'Auto';
+  const [linked,link]=useState(true),[shared,sync]=useState<Shared>(()=>({frame:primaryInterval()}));
   const [others,update]=useState<Record<number,string>>({});
   const list=[symbol,...symbols.filter(s=>s!==symbol)];
   return <div className="ic-work">
     {symbols.length>0&&<div className="ic-line ic-layout"><TrendingUp size={17}/><strong>Charts</strong>
       {[1,2,4].map(n=><button key={n} aria-pressed={count===n} onClick={()=>{layout(n);saveDeskSetting('tf.grid.'+venue,String(n))}}>{n} pane{n>1?'s':''}</button>)}
-      {count>1&&<button aria-pressed={linked} onClick={()=>link(!linked)}>Link interval & cursor</button>}</div>}
+      {count>1&&<button aria-pressed={linked} onClick={()=>{sync({frame:primaryInterval()});link(!linked)}}>Link interval & cursor</button>}</div>}
     <div className="ic-grid" data-count={count}>{Array.from({length:[1,2,4].includes(count)?count:1},(_,i)=>{
       const s=i&&symbols.includes(others[i])?others[i]:list[i%list.length];
       return <div key={i} className="ic-pane">{i>0&&<select aria-label={'Pane '+(i+1)+' symbol'} value={s} onChange={e=>update({...others,[i]:e.target.value})}>{list.map(t=><option key={t}>{t}</option>)}</select>}
-        <InstrumentChart {...props} index={i} symbol={s} key={venue+s} capture={i?undefined:props.capture} shared={linked?shared:undefined} sync={linked&&count>1?v=>sync(old=>({...old,...v})):undefined}/></div>;
+        <InstrumentChart {...props} index={i} symbol={s} key={venue+s} capture={i?undefined:props.capture}
+          shared={linked&&symbols.length?shared:undefined} sync={linked&&symbols.length?v=>{
+            if(count>1||v.frame)sync(old=>({...old,...v}));
+          }:undefined}/></div>;
     })}</div>
   </div>;
 }

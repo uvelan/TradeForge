@@ -4,7 +4,8 @@ import math
 import re
 import sqlite3
 from collections import defaultdict
-from datetime import datetime, UTC
+from calendar import monthrange
+from datetime import date, datetime, UTC
 from statistics import median
 from typing import Literal
 
@@ -139,8 +140,9 @@ def derived(row,prior=None):
         for name,a,b,k in [("roe","net_income","equity",100),("asset_turnover","revenue","assets",1),
                             ("receivable_days","receivables","revenue",365),("inventory_days","inventory","cost_of_goods",365),
                             ("payable_days","payables","cost_of_goods",365)]:
-            if name.endswith("_days") and a in v and a in prior:
-                ratio(name,(v[a]+prior[a])/2,v.get(b),k)
+            if name.endswith("_days"):
+                if a in v and a in prior:
+                    ratio(name,(v[a]+prior[a])/2,v.get(b),k)
             elif b in v and b in prior:
                 ratio(name,v.get(a),(v[b]+prior[b])/2,k)
         if all(k in r for k in ("assets","current_liabilities") for r in (v,prior)):
@@ -180,7 +182,21 @@ def research(venue,symbol,at,scope,frequency):
     warnings=set()
     filings=[]
     def accept(period,freq,values,source,key,received,origin,published=None):
-        if not period or not values or not re.match(r"^\d{4}-(0[1-9]|1[012])(?:-\d\d)?$",period) or period.startswith("0000"):
+        if not period or not values:
+            return
+        try:
+            if re.fullmatch(r"\d{4}-\d{2}",period):
+                year,month=map(int,period.split("-"))
+                end=date(year,month,monthrange(year,month)[1])
+            else:
+                end=date.fromisoformat(period)
+                if end.isoformat()!=period:
+                    raise ValueError
+            cutoff=min(at,received,timestamp(published) if published else received)
+            if end>datetime.fromtimestamp(cutoff/1000,IST).date():
+                raise ValueError
+        except (ValueError,HTTPException):
+            warnings.add("Excluded a report with an invalid or future reporting period.")
             return
         name=(period[:7],freq)
         doc=dict(period=period,frequency=freq,scope=scope,values=values,source=source,id=key,
@@ -267,12 +283,12 @@ def research(venue,symbol,at,scope,frequency):
             accept(fact["period"],fact["frequency"],fact["values"],fact["source"],fact["id"],fact["received"],"Saved evidence",fact["published"])
     quote=prices(venue,symbol,at)
     history=sorted((d for d in groups.values() if d["frequency"]==frequency),key=lambda r:r["period"],reverse=True)
+    # Prior periods need the same derived inputs as the current period, including free cash flow.
+    comparable={d["period"][:7]:derived(d["values"]) for d in history}
     for index,doc in enumerate(history):
         period=doc["period"]
-        if not re.match(r"^\d{4}-\d{2}",period):
-            continue
         def prior(n):
-            return groups.get((str(int(period[:4])-n)+period[4:7],frequency),{}).get("values",{})
+            return comparable.get(str(int(period[:4])-n)+period[4:7],{})
         last=prior(1)
         values=derived(doc["values"],last)
         if frequency=="QUARTERLY":
@@ -407,11 +423,17 @@ def screen(req:Selection):
         data=research(req.venue,symbol,at,req.scope,req.frequency)
         metrics=data["metrics"]
         grade=score(metrics,req.rules)
-        identity=data["history"][0]["id"] if data["history"] else None
+        latest=data["history"][0] if data["history"] else None
+        identity=latest["id"] if latest else None
+        # Provider receipts also contain unrelated news, quotes and request times.
+        # Only a change to the statement itself should notify a filing subscriber.
+        filing=identity
+        if latest and latest["origin"] in ("Upstox","FMP"):
+            filing=digest([data["isin"],req.scope,req.frequency,latest["period"],latest["values"]])
         rows.append(dict(symbol=symbol,isin=data["isin"],sector=data["sector"],period=data["period"],
                          action=next((e["id"] for e in data["events"] if e["kind"] in
                                       ("DIVIDEND","SPLIT","RIGHTS","EVENT","ACTION")),None),
-                         price_day=data["quote"].get("day"),revision=identity,metrics=metrics,**grade,
+                         price_day=data["quote"].get("day"),revision=identity,filing=filing,metrics=metrics,**grade,
                          matches=matches(dict(metrics,score=grade["score"]),req.groups)))
     for row in rows:
         peers=[p for p in rows if row["period"] and row["sector"] and p["period"]==row["period"]
@@ -429,6 +451,12 @@ class Saved(Selection):
     revision:int=Field(ge=0)
     columns:list[str]=Field(default_factory=list,max_length=30)
     trigger:Literal["cross","filing","action"]="cross"
+
+    @model_validator(mode="after")
+    def validate_columns(self):
+        if len(set(self.columns))!=len(self.columns) or any(not re.fullmatch(METRIC,c) for c in self.columns):
+            raise ValueError("Use distinct metric names for exported columns")
+        return self
 
 
 @router.get("/watchlists")
@@ -468,7 +496,7 @@ def evaluate_alerts():
                 for row in batch["rows"]:
                     symbol=row["symbol"]
                     key="state/"+item["id"]+"/"+symbol
-                    current=row["matches"] if req.trigger=="cross" else row["revision"]
+                    current=row["matches"] if req.trigger=="cross" else row["filing"]
                     if req.trigger=="action":
                         current=row["action"]
                     previous=policy(conn,key)

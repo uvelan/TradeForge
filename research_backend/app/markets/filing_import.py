@@ -48,7 +48,7 @@ class FilingFile(Input):
     sector: str = Field(min_length=1,max_length=70)
     source: str = Field(max_length=512)
     published: str
-    period: str
+    period: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
     frequency: Literal["ANNUAL","QUARTERLY"]
     scope: Literal["STANDALONE","CONSOLIDATED"]
     unit: Literal["inr","crore","lakh","paise","million"]
@@ -77,8 +77,14 @@ def xbrl(req):
     tree=ET.fromstring(req.content)
     contexts={}
     units={}
+    entities=set()
+    identifiers=set()
     for node in tree:
         name=node.tag.split("}")[-1]
+        if name in ("context","unit"):
+            key=node.get("id")
+            check(key and key not in identifiers,"Missing or duplicate XBRL identifier")
+            identifiers.add(key)
         if name=="context":
             tags={child.tag.split("}")[-1]:child.text for child in node.iter()}
             if (tags.get("endDate") or tags.get("instant"))!=req.period:
@@ -90,6 +96,10 @@ def xbrl(req):
             members=[(c.text or "").upper() for c in node.iter() if c.tag.endswith("Member")]
             if any(req.scope not in m for m in members):
                 continue
+            for child in node.iter():
+                if child.tag.split("}")[-1]=="identifier" and child.text:
+                    entities.add((child.get("scheme"),child.text.strip()))
+            check(len(entities)<=1,"Select a filing for one reporting entity")
             contexts[node.get("id")]=True
         elif name=="unit":
             units[node.get("id")]=[str(c.text).split(":")[-1].upper() for c in node.iter() if c.tag.endswith("measure")]
@@ -105,6 +115,20 @@ def xbrl(req):
                 yield name,node.text,"inr"
 
 
+def csv_items(req):
+    rows=csv.DictReader(io.StringIO(req.content.lstrip("\ufeff")),strict=True)
+    fields=rows.fieldnames or []
+    check(len(fields)==len(set(fields)) and {"metric","value"}.issubset(fields),
+          "Provide distinct CSV headers including metric and value")
+    for row in rows:
+        check(None not in row and row["metric"] and row["value"] is not None,
+              "Check CSV column counts. Quote values containing commas.")
+        unit=(row.get("unit") or req.unit).strip().lower()
+        metric=NAMES.get(re.sub("[^a-z0-9]","",row["metric"].lower()))
+        check(metric not in MONEY or unit in UNITS,"Unsupported monetary unit")
+        yield row["metric"],row["value"],unit
+
+
 def parse(req,now):
     check(valid_symbol(req.venue,req.symbol) and public_reference(req.source),"Check listing and public HTTPS source")
     try:
@@ -112,8 +136,7 @@ def parse(req,now):
         check(pub<=now and date.fromisoformat(req.period)<=datetime.fromtimestamp(pub/1000,IST).date(),
               "Check publication and reporting dates")
         if req.format=="csv":
-            rows=csv.DictReader(io.StringIO(req.content.lstrip("\ufeff")))
-            items=((row["metric"],row["value"],row.get("unit") or req.unit) for row in rows)
+            items=csv_items(req)
         elif req.format=="json":
             pairs=json.loads(req.content,object_pairs_hook=lambda entries: entries)
             items=((name,value,req.unit) for name,value in pairs)

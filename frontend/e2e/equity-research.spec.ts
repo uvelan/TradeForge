@@ -30,9 +30,27 @@ test('India charts keep source prices when switching projections, studying and c
   await button(page,'Market Terminal').click();
   await button(page,'4 panes').click();
   await expect(page.locator('.ic-pane')).toHaveCount(4);
+  const interval=page.locator('.ic-chart select[aria-label^="Chart interval"]').first();
+  await interval.selectOption('1W');
+  await button(page,'1 pane').click();
+  await interval.selectOption('1D');
+  await expect(interval).toHaveValue('1D');
+  await button(page,'4 panes').click();
+  await expect(page.locator('.ic-chart select[aria-label^="Chart interval"]').last()).toHaveValue('1D');
   await button(page,'BSE').click();
   await expect(page.locator('.ic-pane')).toHaveCount(1);
   await expect(button(page,'Studies')).toBeVisible();
+});
+
+test('adding a stock while editing a watchlist keeps the symbol list in sync',async({page})=>{
+  await india(page);
+  await button(page,'Watchlists').click();
+  const symbols=page.getByLabel('Symbols · up to 12');
+  await symbols.fill('INFY, TCS');
+  const lookup=page.getByLabel('Find stock by symbol');
+  await lookup.fill('TFLIST');
+  await lookup.press('Enter');
+  await expect(symbols).toHaveValue('TFLIST, INFY, TCS');
 });
 
 test('preview a financial report, run a saved stock screen and restore its alert',async({page})=>{
