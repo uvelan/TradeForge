@@ -9,7 +9,7 @@
 .india-shell .in-kite:hover { color:var(--tf-accent); border-color:var(--tf-accent); }
 .india-shell .market-desk .mx-work nav { background:var(--tf-bg-input); }
 .india-shell .market-desk .mx-strip { flex-wrap:wrap; padding:0; }
-.in-context h2 { display:inline; font:inherit; letter-spacing:normal; }
+.in-heading h2 { display:inline; font:inherit; letter-spacing:normal; }
 .india-shell .in-stats button:focus-visible { outline-offset:-3px; }
 .india-shell .in-stats button { text-align:left; border:0; border-radius:0; background:var(--tf-bg-surface); padding:16px 20px; }
 .india-shell .in-stats span { color:var(--tf-text-secondary); display:flex; justify-content:space-between; gap:4px; font-size:13px; overflow-wrap:anywhere; }

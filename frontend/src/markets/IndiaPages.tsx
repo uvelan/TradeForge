@@ -60,7 +60,7 @@ export function IndiaShell({switchMarket,exchange,venue,tab,navigate,children,ki
       </header>
       <div id="workspace-content" className="page-content">
         <div className="in-title">
-          <div><h1>{current.name}</h1><div className="in-context"><h2>Indian equities</h2> · {venue} / INR / IST</div></div>
+          <div><h1>{current.name}</h1><div className="in-heading"><h2>Indian equities</h2> · {venue} / INR / IST</div></div>
           {['Feed','Overview','Data and practice'].includes(tab)&&<ChartButton/>}
           {kite&&tab!=='Settings'&&<button className="in-kite" onClick={()=>navigate('Settings')}>Kite · {kite}</button>}
         </div>

@@ -542,7 +542,7 @@ kbd,
 }
 
 .page-heading p,
-.in-context {
+.in-heading {
   font-size: var(--tf-text-base);
   color: var(--tf-text-secondary);
   margin-top: 6px;
