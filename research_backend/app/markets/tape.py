@@ -53,7 +53,7 @@ def saved(key):
 def public_report(kind):
     check(kind not in ("ROLLING_CAPTURE_V1","PAPER_DESK_V1") and not kind.startswith(
           ("STREAM_V1/","FEATURE_V1/","EVENT_V1/","LEARNER_V1/","PAPER_POOL_V1/","PAPER_ALIAS_V1/",
-           "PAPER_RUN_V1/","HOLDINGS_V1/")),
+           "PAPER_RUN_V1/","HOLDINGS_V1/","STUDY_V1/")),
           "Report unavailable", 404)
 
 

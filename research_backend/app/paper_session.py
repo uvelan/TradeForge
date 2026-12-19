@@ -94,6 +94,10 @@ class Book:
         if config.get("goals"):
             body["counters"] = self.counters
             body["decisions"] = self.decisions
+            if getattr(self,"study",None):
+                body["study"] = self.study
+            if getattr(self,"study_error",None):
+                body["study_error"] = self.study_error
         pin = digest([self.run, body])
         self.conn.execute("INSERT INTO desk_report VALUES(?,?,?,?)",
                           (digest([self.run, self.command]), self.run, self.at, canonical(dict(body, receipt=pin))))

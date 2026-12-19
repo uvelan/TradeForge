@@ -263,4 +263,11 @@ def advance(book, config, slots, rate, flatten):
                 results[identity] = _cancel(book, slot, str(error))
             else:
                 results[identity] = dict(status="BLOCKED", reason=str(error))
+    if getattr(book,"study_enabled",False):
+        try:
+            from .candidate_inputs import collect
+            collect(book,config,slots,views,results)
+        except Exception:
+            # An unavailable study must never roll back exits or new lock accounting.
+            book.study_error = "STUDY_SNAPSHOT_UNAVAILABLE"
     return results

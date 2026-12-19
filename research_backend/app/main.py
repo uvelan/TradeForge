@@ -123,12 +123,15 @@ async def manual_workers(app:FastAPI):
     history = asyncio.create_task(supervise_strategy_history(stop))
     mobile = asyncio.create_task(event_mobile.supervise(stop))
     paper = asyncio.create_task(app.state.paper_worker.run(stop))
+    from .candidate_trials import Worker as TrialWorker
+    app.state.trial_worker = TrialWorker()
+    trials = asyncio.create_task(app.state.trial_worker.run(stop))
     try:
         await app.state.rolling.resume()
         yield
     finally:
         stop.set()
-        await asyncio.gather(paper,return_exceptions=True)
+        await asyncio.gather(paper,trials,return_exceptions=True)
         await app.state.rolling.shutdown()
         # A stalled delivery must not hold the recording and account shutdown path.
         if not mobile.done():
