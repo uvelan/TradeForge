@@ -1,5 +1,5 @@
 import {RecordingQuality} from './RecordingReview';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { api } from './api';
 import { Badge, Card, Notice, SectionTitle } from './components';
 import { SelectControl } from './FormControls';
@@ -502,7 +502,7 @@ export function RecordingHub({
   library,
 }: {
   selected: string;
-  select: (id: string) => void;
+  select: Dispatch<SetStateAction<string>>;
   library: () => void;
 }) {
   const [automating, automate] = useState(false);
@@ -547,7 +547,9 @@ export function RecordingHub({
     };
   }, [archived, before, generation]);
   useEffect(() => {
-    if (!selected && page?.items[0]) select(page.items[0].id);
+    // A session can be chosen after the list commits but before this effect runs.
+    const first = page?.items[0]?.id;
+    if (!selected && first) select(current => current || first);
   }, [page, selected, select]);
   const current = page?.items.find((r) => r.id === selected);
   const id = selected || page?.items[0]?.id;

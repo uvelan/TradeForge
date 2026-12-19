@@ -28,6 +28,7 @@ async function open(page: Page, id: string) {
   await page.getByRole('tab', { name: 'Recordings' }).click();
   await page.getByLabel('Tick session').selectOption(id);
   await page.getByRole('button', { name: 'Signal monitor', exact: true }).click();
+  await expect(page.getByLabel('Tick session')).toHaveValue(id);
   const panel = page.getByRole('region', { name: 'Recording signal monitor' });
   await panel.getByLabel('Selected session only').check();
   await expect(panel.getByRole('article')).toHaveCount(1);
@@ -78,23 +79,52 @@ test('changing the scoped recording immediately removes prior alerts while offli
   await expect(panel.getByRole('article')).toHaveCount(0);
 });
 
+test('an immediate tick choice survives the initial default selection', async ({page,request})=>{
+  const first=await seed(request);
+  const second=await seed(request);
+  await page.goto('/');
+  await page.getByRole('button',{name:'Market Terminal',exact:true}).click();
+  // Select as soon as the options are committed, before the initial passive effects can run.
+  await page.evaluate(id=>{
+    const observer=new MutationObserver(()=>{
+      const select=document.querySelector<HTMLSelectElement>('.engine-session select');
+      if(!select||!Array.from(select.options).some(o=>o.value===id))return;
+      observer.disconnect();
+      select.dataset.initial=select.value;
+      select.value=id;
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+    observer.observe(document.body,{childList:true,subtree:true});
+  },first.id);
+  await page.getByRole('tab',{name:'Recordings'}).click();
+  const select=page.getByLabel('Tick session');
+  await expect(select).toHaveAttribute('data-initial',second.id);
+  await page.getByRole('button',{name:'Signal monitor',exact:true}).click();
+  await page.getByLabel('Selected session only').check();
+  await expect(select).toHaveValue(first.id);
+  await expect(page.getByRole('article',{name:'EURUSD alert '+first.alert.id,exact:true})).toBeVisible();
+});
+
 test('a delayed scan result cannot open over another recording', async ({ page, request }) => {
   const first = await seed(request);
   const second = await seed(request);
   const panel = await open(page, first.id);
-  const started = Promise.withResolvers<void>();
+  const started = Promise.withResolvers<string>();
   const release = Promise.withResolvers<void>();
-  await page.route('**/watch/scan/' + first.id, async route => {
-    const response = await route.fetch();
-    started.resolve();
+  await page.route('**/watch/scan/*', async route => {
+    const response = await route.fetch({timeout:10000}).catch(error => {
+      started.reject(error);
+      throw error;
+    });
+    started.resolve(new URL(route.request().url()).pathname);
     await release.promise;
     await route.fulfill({ response });
   });
   const scan = panel.getByRole('button', { name: 'Scan selected recording' });
   const secondAlert = panel.getByRole('article', { name: 'EURUSD alert ' + second.alert.id, exact: true });
   try {
-    await scan.click();
-    await started.promise;
+    const [,path] = await Promise.all([scan.click(),started.promise]);
+    expect(path).toBe(root + '/scan/' + first.id);
     await page.getByLabel('Tick session').selectOption(second.id);
     await expect(secondAlert).toBeVisible();
   } finally {
