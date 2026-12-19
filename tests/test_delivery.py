@@ -57,6 +57,22 @@ def test_resume_and_evidence(ledger):
     assert reopened.read()["tasks"]["P0-01"]["worktree"] == "private-path"
 
 
+def test_evidence_belongs_to_the_recorded_revision(ledger):
+    ledger.write("P0-01", 1, "active", ACTIVE)
+    ledger.write("P0-01", 2, "implemented", dict(head="a" * 40, tests="receipt"))
+    with pytest.raises(ValueError, match="changed head"):
+        ledger.write("P0-01", 3, "implemented", dict(head="b" * 40))
+    ledger.write("P0-01", 3, "review", {})
+    with pytest.raises(ValueError, match="verified"):
+        ledger.write("P0-01", 4, "review", dict(ci="old", evidence="old"))
+    ledger.write("P0-01", 4, "merged", dict(review="approved", pr="12", merge="c" * 40))
+    with pytest.raises(ValueError, match="changed merge"):
+        ledger.write("P0-01", 5, "merged", dict(merge="d" * 40))
+    ledger.write("P0-01", 5, "active", {})
+    task = ledger.read()["tasks"]["P0-01"]
+    assert not {"pr", "review", "head", "merge", "tests"} & task.keys()
+
+
 def test_concurrent_writers_and_rollback(ledger):
     def checkpoint(_):
         try:

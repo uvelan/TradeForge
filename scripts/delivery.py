@@ -81,14 +81,25 @@ def transition(tasks, key, new, changes):
     if new not in EXCEPTIONS and not ready(tasks, task):
         raise ValueError("Dependencies must be verified first")
     if new == "active" and old != new:
-        for field in ("tests", "review", "head", "merge", "ci", "evidence"):
+        for field in ("tests", "review", "head", "pr", "merge", "ci", "evidence"):
             task.pop(field, None)
     if new not in EXCEPTIONS:
         task.pop("blocker", None)
-    if new in ("review", "merged", "verified") and changes.get("head", task.get("head")) != task.get("head"):
+    # A repeated checkpoint must not reuse receipts from a different revision.
+    if old in ("implemented", "review", "merged") and new != "active" and (
+            "head" in changes and changes["head"] != task["head"]):
         raise ValueError("Return to active and retest the changed head")
-    if new == "verified" and changes.get("merge", task.get("merge")) != task.get("merge"):
+    if old == "merged" and new != "active" and any(
+            field in changes and changes[field] != task[field] for field in ("merge", "pr")):
         raise ValueError("Reconcile the changed merge first")
+    if new != "verified" and {"ci", "evidence"} & changes.keys():
+        raise ValueError("Supply CI and acceptance evidence at the verified checkpoint")
+    if new == "verified" and not {"ci", "evidence"} <= changes.keys():
+        raise ValueError("Missing fresh --ci or --evidence")
+    if new == "implemented" and old != new and not {"head", "tests"} <= changes.keys():
+        raise ValueError("Missing fresh --head or --tests")
+    if new == "merged" and old != new and not {"merge", "pr", "review"} <= changes.keys():
+        raise ValueError("Missing fresh --merge, --pr or --review")
     task.update(changes)
     required = ["blocker"] if new in EXCEPTIONS else []
     if new not in EXCEPTIONS and new != "planned":

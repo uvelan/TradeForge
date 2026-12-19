@@ -31,6 +31,8 @@ Only the integration owner should issue checkpoints. The following example **cha
 | verified | CI result for that revision and acceptance evidence |
 | failed or blocked | Reason in `--blocker`. Return to active to rework and replace stale evidence |
 
+Supply each stage’s evidence when entering that stage. Record CI and acceptance evidence only at verification. If the tested head, merged PR or merge commit changes, return to active and record fresh evidence.
+
 Use `checkpoint --help` for field names. A stale writer must read the latest revision and reconcile before retrying. Source digest changes hold new checkpoints. Review the changed plans against the saved scope before proceeding. Restore the matching plan revisions for the existing ledger or explicitly migrate the ledger in a separately reviewed change. Keep the previous copy. Gated broker tasks cannot be advanced by this command.
 
 The dashboard counts the 31 initial paper and Journal tasks and shows the two gated broker tasks separately. Only verified dependencies unlock tasks. Implementation, merge and verification percentages reflect recorded stages. The ledger checks required fields and ordering. The integration owner verifies the accuracy of submitted evidence. The dashboard does not infer CI results from Git commits. Never enter keys, private notes, raw logs or account information in display fields. Keep the server on loopback. The interface is read-only and visible to local users.
