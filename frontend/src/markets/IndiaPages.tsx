@@ -1,6 +1,6 @@
 import {PriceView} from '../PriceView';
 import {useWorkspaceNavigation} from '../useWorkspaceNavigation';
-import {useEffect,useMemo,useState,type ReactNode} from 'react';
+import {useEffect,useState,type ReactNode} from 'react';
 import {Building2,PanelsTopLeft,BriefcaseBusiness,Menu,ShieldCheck,TrendingUp,ArrowUpRight} from 'lucide-react';
 import {api} from '../api';
 import {EventInbox} from '../EventInbox';
@@ -15,8 +15,6 @@ import {JournalLink} from './JournalLink';
 import {decisionLink} from './DailyEvidence';
 import {IndiaCharts} from './IndiaCharts';
 import {MarketSummary} from './MarketSummary';
-import {loadDaily} from './YahooDaily';
-import {yahooTicker} from './daily';
 import {readDeskSetting,saveDeskSetting,root,stamp,useAction,type CatalogItem,type Day,type Venue} from './model';
 import './india.css';
 
@@ -88,22 +86,13 @@ function useDay(id?:string){return useData<Day>(id?root+'/history/'+encodeURICom
 export function IndiaOverview(props:Context & {symbols:string[];select:(s:string)=>void;recordings?:number}) {
   const {venue,symbol,navigate,symbols,recordings}=props;
   const {rows,error}=useSessions(props);
-  const latest=useDay(rows?.[0]?.id);
-  const day=latest?.data;
-  const query=new URLSearchParams({venue,symbol});
-  const saved=useData<{kind:string;id:string}[]>(root+'/daily/catalog?'+query,0);
-  const id=saved?.data?.find(r=>r.kind==='HISTORY')?.id;
-  const server=useData<{data:{bars:{date:string;close:number}[];provider:string;basis:string}}>(id?root+'/daily/item/'+id+'?kind=HISTORY&'+query:null,0);
-  const local=useMemo(()=>loadDaily(yahooTicker(venue,symbol),venue),[venue,symbol]);
-  const daily=server?.data?.data.bars??local;
-  const useDaily=!!daily.length&&!day;
   const rules=useData<unknown[]>(root+'/cash-rules?venue='+venue,0);
   const metrics=[['Watchlist',symbols.length,'Feed'],[symbol+' sessions',rows?.length,'Replay'],
     ['Recordings',recordings,'Feed'],['Saved strategies',rules?.data?.length,'Strategy Builder']] as const;
   return <>
     <MarketSummary venue={venue} symbol={symbol} symbols={symbols} select={props.select} navigate={navigate}
-        stats={metrics} source={useDaily?(server?.data?.data.provider||'Yahoo Finance')+' · 1D':day?day.provider+' · M1':''}/>
-    {(error||latest?.error)&&<p role="alert">{error||latest?.error}</p>}
+        stats={metrics}/>
+    {error&&<p role="alert">{error}</p>}
   </>;
 }
 

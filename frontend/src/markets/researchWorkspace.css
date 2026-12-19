@@ -31,6 +31,10 @@
 .market-desk .mx-work .ic-ticker {display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:7px;text-align:left}
 .ic-ticker span {font-size:12px}
 .fin-metrics,.fin-columns{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr))}
+.fin-page{container-type:inline-size}
+.fin-metrics{grid-template-columns:repeat(8,minmax(0,1fr));overflow-wrap:anywhere}
+@container (max-width:1150px){.fin-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (max-width:570px){.fin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .fin-metrics>div,.fin-card{display:grid;align-content:start;gap:6px;min-width:0;padding:12px;background:var(--tf-bg-input);border:1px solid var(--tf-border-subtle);border-radius:8px}
 .fin-metrics strong{font-size:18px}
 .ic-line>.fin-grade,.fin-grade{font-size:34px}

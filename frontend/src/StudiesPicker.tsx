@@ -31,8 +31,9 @@ export function useStudies(bars:PriceBar[],key:string,venue:Venue,volume:'trade'
   const defs=catalog?.data??[];
   const disabled=(d:Item)=>d.fields.includes('volume')&&volume==='none'?'Needs verified volume':
     daily&&d.id==='vwap'?'Use anchored VWAP on daily bars':'';
-  const enabled=items.filter(i=>defs.some(d=>d.id===i.id&&!disabled(d)));
   const ready=bars.filter(b=>!b.partial).slice(-5000);
+  const missingAnchor=(i:Indicator)=>i.id==='anchored'&&i.anchor!=null&&!ready.some(b=>b.time===i.anchor);
+  const enabled=items.filter(i=>!missingAnchor(i)&&defs.some(d=>d.id===i.id&&!disabled(d)));
   const request=enabled.length&&ready.length?JSON.stringify({venue,bars:ready,volume,studies:enabled}):'';
   useEffect(()=>{
     let live=true;
@@ -72,11 +73,14 @@ export function useStudies(bars:PriceBar[],key:string,venue:Venue,volume:'trade'
           </button>
           {item&&(!['obv','vwap','anchored'].includes(d.id))&&<input type="number" aria-label={d.label+' period'} min={2} max={200} defaultValue={item.period} key={item.period}
             onBlur={e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=2&&n<=200)update(items.map(i=>i===item?{...i,period:n}:i));else e.target.value=String(item.period)}}/>}
-          {item&&d.id==='anchored'&&<select aria-label="Anchor bar" value={item.anchor??ready[0]?.time} onChange={e=>update(items.map(i=>i===item?{...i,anchor:+e.target.value}:i))}>{ready.map(b=><option key={b.time} value={b.time}>{new Date(b.time).toISOString().slice(0,16)} UTC</option>)}</select>}
+          {item&&d.id==='anchored'&&<select aria-label="Anchor bar" value={missingAnchor(item)?'':item.anchor??ready[0]?.time} onChange={e=>update(items.map(i=>i===item?{...i,anchor:+e.target.value}:i))}>
+            {missingAnchor(item)&&<option value="" disabled>Choose an anchor</option>}
+            {ready.map(b=><option key={b.time} value={b.time}>{new Date(b.time).toISOString().slice(0,16)} UTC</option>)}</select>}
         </div>
       })}</div>
       <button type="button" onClick={()=>update([])}>Clear studies</button>
     </dialog>
   </>;
-  return {picker,lines,profile,error:error||items.filter(i=>!enabled.includes(i)).map(i=>i.id+' unavailable').join(' · '),waiting:!!request&&!results.length&&!error};
+  const unavailable=items.filter(i=>!enabled.includes(i)).map(i=>missingAnchor(i)?'Choose an anchor in this interval':i.id+' unavailable');
+  return {picker,lines,profile,error:error||catalog?.error||(catalog?unavailable.join(' · '):''),waiting:!!request&&!results.length&&!error};
 }
