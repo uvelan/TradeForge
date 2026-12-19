@@ -1,0 +1,90 @@
+.ah,.ah-controls {
+  --ah-mint: #58d5b9;
+  --ah-note: #b2cad4;
+  --ah-line: #304653;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.ah-row {display: flex; align-items: center; flex-wrap: wrap; gap: 8px}
+.ah .ah-row {margin: 12px 0}
+.ah :is(button,summary) {scroll-margin-block: 98px 20px}
+.ah-lesson {
+  display: grid;
+  grid-template-columns: minmax(155px,1fr) minmax(0,2.4fr);
+  gap: 16px;
+  align-items: start;
+  margin: 16px 0;
+}
+.ah-lesson ol,.ah-events,.ah-controls ul {list-style: none; margin: 0; padding: 0}
+.ah-lesson li {position: relative; padding-left: 22px}
+.ah-lesson li:not(:last-child) {padding-bottom: 14px}
+.ah-lesson li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 31px;
+  height: 100%;
+  border-left: 1px solid #638298;
+}
+.ah-lesson li button {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+  gap: 3px;
+  min-height: 64px;
+}
+.ah-lesson li button::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 27px;
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+  background: var(--tf-bg-shell);
+  border: 1px solid #8eb0c4;
+}
+.ah-lesson li button[aria-pressed=true]::before {background: var(--ah-mint); border-color: var(--ah-mint)}
+.ah-lesson li span {color: var(--ah-note); font-size: 12px}
+.ah-reading {background: var(--tf-bg-input); padding: 16px; border-radius: 8px}
+.ah-reading h4 {font: 600 18px/1.3 var(--tf-font-display); margin-top: 5px}
+.ah-reading svg {
+  display: block;
+  width: 100%;
+  margin-block: 6px 12px;
+  color: var(--ah-mint);
+  font: 14px var(--tf-font-mono);
+}
+.ah-reading p[role=status] {border-left: 2px solid var(--ah-mint); padding-left: 10px; color: var(--tf-text-primary)}
+.ah-events details {border-block-start: 1px solid var(--ah-line); padding-block: 4px}
+.ah-events summary span {margin-left: 6px; color: var(--tf-text-primary)}
+.ah-events summary small,.ah-controls li span,.ah-controls li small {display: block; color: var(--ah-note)}
+.ah-events code {margin-bottom: 10px}
+.ah-controls {border-block-start: 1px solid var(--ah-line); padding-block: 14px; margin-top: 16px}
+.ah-controls .ah-row,.ah-controls li {justify-content: space-between; margin-bottom: 10px}
+.ah-controls .ah-row span {color: var(--ah-note)}
+.ah-controls .ah-row h4 {font: 600 16px/1.4 var(--tf-font-display); margin: 0}
+.ah-controls li {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  background: var(--tf-bg-input);
+  padding: 10px 12px;
+}
+.ah-controls li>div {min-width: 0}
+.ah-controls li small {font: 12px/1.6 var(--tf-font-mono)}
+.ah-controls :is(button,input):focus-visible {outline: 2px solid var(--ah-mint); outline-offset: 2px}
+@container(max-width: 480px){
+  .market-desk .ah-controls button {white-space: normal; width: 100%; min-height: 40px}
+}
+@media(max-width: 600px){
+  .ah-lesson {display: block}
+  .ah-lesson ol {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; margin-bottom: 6px}
+  .ah-lesson li,.ah-lesson li:not(:last-child) {padding: 0}
+  .ah-lesson li button {padding: 8px 4px; height: 100%; font-size: 12px; align-content: space-between}
+  .ah-lesson li span {font-size: 11px}
+  .ah-lesson li:not(:last-child)::before,.ah-lesson li button::before {display: none}
+  .ah-reading {padding: 12px}
+}
