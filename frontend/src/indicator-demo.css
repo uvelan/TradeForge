@@ -1,0 +1,29 @@
+.idemo-panel {margin-block:12px;min-width:0;container-type:inline-size}
+.idemo {margin-block:8px 16px;border-block:1px solid var(--tf-border-default);padding-block:12px}
+.idemo-stage,.idemo-controls,.idemo-key {display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
+.idemo-stage {justify-content:space-between}
+.idemo-controls {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 14px}
+.ml-dialog .idemo-controls button {min-height:40px;min-width:0;padding:6px;gap:4px}
+.idemo time,.idemo-readout,.idemo-values table {font:12px/1.65 var(--tf-font-mono);font-variant-numeric:tabular-nums}
+.idemo time {color:var(--tf-accent)}
+.idemo-plot {display:block;width:100%;margin-top:10px;background:var(--tf-bg-input);color:var(--tf-text-secondary);
+  fill:currentColor;font:11px var(--tf-font-mono);cursor:crosshair}
+.idemo-readout {display:flex;align-items:center;flex-wrap:wrap;gap:12px;background:var(--tf-bg-input);padding:10px 14px}
+.ml-dialog .idemo-readout label {flex:1 1 130px;font:13px/1.5 var(--tf-font-sans)}
+.ml-dialog .idemo-readout input[type=range] {padding:0;margin:0;accent-color:var(--tf-accent);height:28px;cursor:pointer}
+.idemo-readout>div {flex:2 1 266px;min-width:0}
+.idemo-readout>div>span {color:var(--tf-text-secondary)}
+.idemo-events {padding-inline-start:24px;margin-block:10px}
+.idemo-events li::marker {color:var(--tf-accent);font-weight:600}
+.idemo-values>div {max-height:280px;max-width:100%;overflow:auto;overscroll-behavior:contain}
+.idemo-values table {width:100%;white-space:nowrap;text-align:right;border-spacing:0;color:var(--tf-text-primary)}
+.idemo-values caption {text-align:left;white-space:normal;color:var(--tf-text-secondary);padding-block:6px}
+.idemo-values th,.idemo-values td {padding:6px 9px;border-bottom:1px solid var(--tf-border-default)}
+.idemo-values th {font-weight:500;color:var(--tf-text-secondary);background:var(--tf-bg-surface)}
+.idemo-values thead th {position:sticky;top:0;color:var(--tf-accent)}
+.idemo-values tr:hover td {background:var(--tf-accent-soft)}
+@container (width < 395px) {
+  .ml-dialog .idemo-controls button {flex-direction:column;min-height:50px;font-size:12px;padding:4px 0}
+  .idemo-controls {gap:4px}
+  .idemo-readout {gap:4px}
+}
