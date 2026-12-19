@@ -196,6 +196,13 @@ def _propose(book, config, lane, slot, views, rate):
             raise Blocked(reason)
     if book.owners is not None and decision["reason"] not in ("SIGNAL","NO_SIGNAL"):
         raise Blocked(decision["reason"])
+    if book.owners is not None and book.goals:
+        from . import paper_activation
+        slot.pop("entry_filter",None)
+        record = paper_activation.apply(book,config,lane,view,direction)
+        if record:
+            slot["entry_filter"] = record
+            require(not record["skipped"],"MOVE_FILTER")
     if not direction:
         return dict(status="NO_SIGNAL", close_ms=close)
     cutoff = view["end"] - config.cutoff_before_ms

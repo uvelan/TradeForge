@@ -51,6 +51,8 @@ _REASONS = {
     "INVALID_CUT": "invalid observation window", "ABSTAIN": "the no-action comparison",
 }
 _PAPER_REASON = {
+    "MOVE_FILTER": "the movement fell below the active paper threshold",
+    "FILTER_EVIDENCE_UNAVAILABLE": "the active filter evidence could not be verified",
     "WIN_TARGET_REACHED": "the daily win target was reached", "ATTEMPT_LIMIT": "the attempt limit was reached",
     "LOSS_LIMIT": "the loss limit was reached", "CAPITAL_LIMIT": "insufficient available capital",
     "AFTER_COST_RR": "the reward after costs was too low", "RISK_LIMIT": "the risk budget was exhausted",

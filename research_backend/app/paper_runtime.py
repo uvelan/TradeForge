@@ -169,6 +169,9 @@ def change(req):
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
         data = desk.change(conn,req,providers.now())
+        if req.action=="REBIND":
+            from . import paper_activation
+            paper_activation.rebind(conn,data["at"])
         if req.action in ("EMERGENCY","PAUSE"):
             for name in data["pools"]:
                 book, config = _book(conn,name,data)

@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import {api} from '../api';
 import {root, type Venue} from './model';
 import './paperControls.css';
+import {ActivationControls} from '../ActivationHistory';
 
 type SymbolRef={identity:string;symbol:string;venue:Venue};
 type Evaluation={cutoff_ms:number;receipt:string;lane_receipt:string;features:number;calculations:number;
@@ -167,6 +168,7 @@ function Controls({data,busy,send}:{data:Snapshot;busy:boolean;send:Send}){
     <p>Simulated size is 1,000 FX units or one share. Risk limits are 1% per trade, 2% per day and 5% drawdown.</p>
     {(state==='OFF'||(state==='PAUSED'&&flat))&&<Setup key={scope} data={data} busy={busy} send={send}/>}
     {state==='PAUSED'&&!flat&&<p>Wait until positions are flat before changing symbols.</p>}
+    {data.configured&&<ActivationControls/>}
   </>;
 }
 
