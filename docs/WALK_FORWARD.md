@@ -1,0 +1,23 @@
+# Forward review of the movement filter
+
+Open Learning Journal → Browse methods → Walk-forward review. The worked examples contain invented outcomes. In Consistent gains, inspect Test 1, then the holdout. Toggle Extra cost to see what charging a second set of costs would do. Compare the case where costs erase the advantage and the case where the final period weakens. A missing settlement remains unknown. A duplicate opportunity or a late input fails the check. None of these examples writes a research report or changes an order.
+
+## What a saved result tests
+
+A supervised paper reservation starts one prospective study per issuer. The first reserved listing fixes the venue, including for dual-listed Indian shares. The worker records the current implementation, native account and lane terms, trial budget, movement threshold, sampling and statistical policy. The start is the serialized registration time. Earlier decisions and the rest of that venue session are excluded even when the worker catches up on a backlog.
+
+The fixed proposal requires the native setup and a minimum price movement of 20 ticks for FX or 3 ticks for Indian cash. It can skip an otherwise accepted entry. The study compares it to the same baseline and waiting on the same originally reserved opportunities. Both simulated alternatives use the predeclared five-minute shadow horizon with expiry, quoted sides, latency, slippage and fees. The original ledger is independently replayed to verify the reservation and settlement. Actual realized money is kept separate from simulated R. The study cannot measure new opportunities from reusing a released slot. It never sums hypothetical gains across simultaneous portfolios. Blocked opportunities remain in Shadow outcomes.
+
+One immutable record per sampled opportunity pins the source, parent through its trial, prior sample and time. The first reservation per half hour is eligible, up to 12 per session. The next observed session after 150 such sessions seals the comparison. At most 1,800 observations enter. This length allows 120 scored opportunities even at one reservation per eligible session. Calendar time depends on opportunities and source availability. The synthetic 40-session demonstration uses four opportunities per session to illustrate the calculations.
+
+Configuration changes invalidate incompatible studies. Session and calendar reference IDs may roll. The source receipt supplies the original account, goals, costs and all lanes for that book. The serialized cursor, registration and sample pointers are checked against immutable history. The worker excludes old and same-session decisions from the next study. Only the fixed proposal can enter the review. The exploratory ranker cannot replace it, choose parameters or select a different holdout after seeing returns.
+
+## Reading the result
+
+Five chronological groups of sessions give one initial development group, three tests using the prior group for reference, and a final holdout. The rule stays fixed. The first group does not contribute to the combined score. Overlapping observations and a further one-minute interval or longer reporting delay are removed. Unresolved pairs block a pass. A paper study error, late evidence, duplicate parent or inconsistent chronology cannot pass.
+
+One R is 10,000 basis points of risk. Require at least 100 resolved pairs, 30 sessions, 20 complete shadow sessions and five sessions per group. Each test and the holdout must beat both controls, even under a second charge for declared trading costs. The normal and stressed drawdown ceiling of 10R is a research choice. The account keeps its own independent limits. If the holdout advantage falls below half the prior test average, the review flags drift.
+
+The paired bootstrap draws whole sessions with replacement 8,192 times using a fixed seed. Each draw retains the original pairings and day sizes. The lower percentile uses a one-sided 5% error budget divided by 13 candidate trials and two controls. Both lower bounds must be positive. The tail statistic averages the worst 5% of observations rounded up. Concentration measures the busiest day's share of observations. A pass is conditional evidence for this particular filter. It grants no authority over positions or policy.
+
+Saved reviews show the original verdict. Reopening a matching version checks its sources and repeats the comparison. An archived result has no current replay certification. An incomplete or failed review leaves the active rule unchanged. Swing and investment policy changes remain manual. To roll back the feature, remove its worker and read-only routes together with the Journal panel, preserving private research rows.

@@ -14,6 +14,7 @@ const messages:Record<string,string>={
   INVALID_HORIZON:'A trade has no valid time window for its outcome.',
   LATE_SOURCE:'An input arrived after the decision. Using it would give the rule hindsight.',
   LEDGER_ERROR:'The paper ledger did not reconcile. Check the underlying records first.',
+  POLICY_CHANGED:'The registered conditions changed. Keep the original rule and collect fresh evidence.',
   UNRESOLVED_PAIRS:'At least one outcome is unresolved. An unknown return cannot count as zero.',
   INSUFFICIENT_EVIDENCE:'The scored periods need at least 100 resolved pairs.',
   INSUFFICIENT_SESSIONS:'The scored periods need at least 30 sessions.',
@@ -157,7 +158,8 @@ function Review({data,sample}:{data:Result;sample:string}){
       <p>Registered {time(data.registered_ms!)}. This study compares the original rule with a tighter
         {data.venue==='FX'?' 20-tick':' 3-tick'} minimum move. It covers only opportunities the original paper
         rule reserved, taking the first 12 distinct half-hour periods with reservations per eligible session
-        across 150 sessions. Unused slots stay empty.</p>}
+        across 150 sessions. Unused slots stay empty. Both rules use a simulated five-minute horizon.
+        The paper ledger confirms settlement separately.</p>}
     {o&&r.development&&r.holdout&&<Periods bands={[r.development,...r.windows,r.holdout]} initialStress={r.reasons.includes('STRESS_FAILED')}/>}
     <p>One R is the estimated loss at the stop after costs. A difference of 0.10R means one tenth of that risk per opportunity.</p>
     {o&&<>

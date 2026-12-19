@@ -8,6 +8,7 @@ import {Practice,supportsPractice} from './Practice';
 import {CandidateTrials} from './CandidateTrials';
 import {ShadowReview} from './ShadowReview';
 import {AgentRanking} from './AgentRanking';
+import {WalkReview} from './WalkReview';
 import './methodLibrary.css';
 
 const root='/markets/methods';
@@ -181,7 +182,7 @@ function Browse({open}:{open:(target:Context)=>void}){
 
 function LibraryDialog({initial,close}:{initial?:Context;close:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null);
-  const [page,select]=useState<'search'|'history'|'strategies'|'replay'|'practice'|'trials'|'shadow'|'rank'>('search');
+  const [page,select]=useState<'search'|'history'|'strategies'|'replay'|'practice'|'trials'|'shadow'|'rank'|'walk'>('search');
   const [source,link]=useState<Context[]>([]);
   function practice(method?:string){
     link(method?trail:[]);select('practice');move([]);
@@ -211,6 +212,7 @@ function LibraryDialog({initial,close}:{initial?:Context;close:()=>void}){
       <button type="button" aria-pressed={!target&&page==='trials'} onClick={()=>{select('trials');move([]);}}>Agent trials</button>
       <button type="button" aria-pressed={!target&&page==='shadow'} onClick={()=>{select('shadow');move([]);}}>Shadow outcomes</button>
       <button type="button" aria-pressed={!target&&page==='rank'} onClick={()=>{select('rank');move([]);}}>Evidence ranking</button>
+      <button type="button" aria-pressed={!target&&page==='walk'} onClick={()=>{select('walk');move([]);}}>Walk-forward review</button>
       <button type="button" aria-pressed={!target&&page==='history'} onClick={()=>{select('history');move([]);}}>My notes</button>
     </div>
     {target&&<Reading key={JSON.stringify(target)} target={target} open={open} practice={practice}/>}
@@ -225,6 +227,7 @@ function LibraryDialog({initial,close}:{initial?:Context;close:()=>void}){
     {!target&&page==='trials'&&<CandidateTrials/>}
     {!target&&page==='shadow'&&<ShadowReview/>}
     {!target&&page==='rank'&&<AgentRanking/>}
+    {!target&&page==='walk'&&<WalkReview/>}
   </dialog>;
 }
 
