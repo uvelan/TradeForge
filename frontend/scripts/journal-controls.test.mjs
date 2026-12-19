@@ -11,6 +11,17 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const src = join(root,'src');
 const inspect = source => inspectSource('Demo.tsx','function Panel(){return <>' + source + '</>}');
 
+test('a decorative Lucide Radio leaves help on its parent button, while real controls remain', () => {
+  const source = `import {Radio, Radio as Input} from 'lucide-react';
+    function Example(){return <><button onClick={follow}><Radio/>Follow</button>
+      <Input aria-hidden="true"/><Radio onClick={toggle}/><input type="radio" name="choice"/></>}`;
+  const rows = inspectSource('Demo.tsx',source);
+  assert.deepEqual(rows.map(r=>r.settings.tag),['button','Radio','input']);
+  assert.equal(instrument('Demo.tsx',source).code.match(/data-tf-method=/g).length,3);
+  const controls = inspectSource('Demo.tsx',source.replace('lucide-react','@mui/material'));
+  assert.deepEqual(controls.map(r=>r.settings.tag),['button','Radio','Input','Radio','input']);
+});
+
 test('public metadata preserves legacy keys and explains only supported facts', () => {
   const [row] = inspectSource('Box.tsx','function Box(){return <button onClick={save}>Save</button>}');
   assert.equal(row.id, 'control.Box.Box.d5266e1a0c300d35');

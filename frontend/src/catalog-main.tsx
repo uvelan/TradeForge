@@ -1,5 +1,6 @@
 import {Input, SelectControl} from './FormControls';
 import {SearchableDropdowns} from './SearchableDropdowns';
+import {ContextHelp} from './ContextHelp';
 import './local-fonts.css';
 import './scrollbars.css';
 import { useEffect, useRef, useState } from "react";
@@ -176,4 +177,6 @@ function Terminal() {
 import './tokens.css';
 import './formControls.css';
 
-createRoot(document.getElementById("root")!).render(<ThemeProvider theme={theme}><CssBaseline /><TimezoneProvider><CandleColorsProvider><SearchableDropdowns/><Terminal /></CandleColorsProvider></TimezoneProvider></ThemeProvider>);
+createRoot(document.getElementById("root")!).render(<ThemeProvider theme={theme}><CssBaseline /><TimezoneProvider><CandleColorsProvider>
+  <ContextHelp/><SearchableDropdowns/><Terminal />
+</CandleColorsProvider></TimezoneProvider></ThemeProvider>);

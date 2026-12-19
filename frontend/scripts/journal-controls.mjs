@@ -47,6 +47,16 @@ function extractRegistry(row, file, add) {
 export function inspectSource(file, source, onControl) {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   if (tree.parseDiagnostics.length) throw Error('Failed to parse ' + file);
+  // The Lucide Radio icon is also used inside action buttons. Its name alone
+  // must not make it a second, unrelated target for contextual help.
+  const icons = new Set();
+  for (const statement of tree.statements) {
+    if (!ts.isImportDeclaration(statement) || statement.moduleSpecifier.text !== 'lucide-react') continue;
+    const bindings = statement.importClause?.namedBindings;
+    if (bindings && ts.isNamedImports(bindings)) {
+      for (const imported of bindings.elements) icons.add(imported.name.text);
+    }
+  }
   const rows = new Map();
   function add(id, label, settings) {
     if (!label || rows.has(id)) throw Error('Unknown or duplicate export ' + id);
@@ -73,7 +83,7 @@ export function inspectSource(file, source, onControl) {
       const attrs = Object.fromEntries(n.attributes.properties.filter(ts.isJsxAttribute).map(p => [
         p.name.getText(), p.initializer ? compact(p.initializer.getText()) : 'true',
       ]));
-      if (controls.has(tag) || attrs.onClick || attrs.onKeyDown ||
+      if ((controls.has(tag) && !icons.has(tag)) || attrs.onClick || attrs.onKeyDown ||
           /button|switch|checkbox|radio|tab|menuitem|combobox|option/.test(attrs.role || '')) {
         const owner = file.replace(/\.tsx?$/, '').replaceAll('/', '.') + '.' + scope;
         const binding = ['name','id','data-testid','onClick','onChange','checked','value','href',
