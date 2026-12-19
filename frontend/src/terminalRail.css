@@ -221,6 +221,8 @@
 }
 @media (min-width: 801px) {
   .terminal-suite:has(> .broker-heartbeat) .panel-workspace { min-height: 670px; }
+  /* Use the space reserved for MT5 even when the viewport is shorter than the workspace. */
+  .terminal-suite:has(> .broker-heartbeat) .panel-workspace .terminal-layout { min-height: inherit; }
   .terminal-suite:has(> .broker-heartbeat) .terminal-layout:not(:has(.multi-chart)) { --bottom-default-height: max(140px, 20cqh); }
 }
 .workspace-tile:is(.tile-watchlist, .tile-sessions, .tile-replay) { container: tile / inline-size; }

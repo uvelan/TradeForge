@@ -60,6 +60,25 @@ test('settings line up all candle swatches and keep the provider form below the 
   }
 });
 
+test('the MT5 chart fills its reserved workspace down to the bottom panels', async ({page}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('tradeforge.workspace.page', 'terminal');
+    localStorage.setItem('tradeforge.workspace.source', 'MT5');
+    localStorage.setItem('tradeforge.workspace.broker-symbol', 'XAUUSD');
+  });
+  await page.goto('/');
+  await expect(page.locator('.broker-heartbeat')).toBeVisible();
+  for (const [width, height] of [[1280, 660], [960, 720], [1440, 900]]) {
+    await page.setViewportSize({width, height});
+    const [panels, footer] = await Promise.all([
+      page.locator('.workspace-bottom-panels').boundingBox(), page.locator('.footer').boundingBox()
+    ]);
+    const gap = footer!.y - panels!.y - panels!.height;
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThanOrEqual(13);
+  }
+});
+
 test('a narrow chart keeps the instrument, intervals, plot and panels separate', async ({page}) => {
   await page.setViewportSize({width: 900, height: 900});
   await page.addInitScript(() => {
