@@ -57,6 +57,25 @@ def test_only_disposable_storage_can_start(monkeypatch,tmp_path):
         _check_profile()
 
 
+def test_low_space_and_per_worker_telemetry(monkeypatch,tmp_path):
+    from types import SimpleNamespace
+    from scripts import qualification_run as runner
+    report = dict(resources={},residency=[],observations=0,restores=2,failures=[])
+    runner.sample(report,dict(worker_kib=90))
+    assert report["residency"]==[]
+    report["observations"] = 4
+    for size in (100,120,108):
+        runner.sample(report,dict(worker_kib=size))
+    report["restores"]+=1
+    runner.sample(report,dict(worker_kib=88))
+    assert [r["change_kib"] for r in report["residency"]]==[8,0]
+    assert report["resources"]["worker_kib"]==120
+    monkeypatch.setattr(runner.shutil,"disk_usage",lambda p:SimpleNamespace(free=(512 if p==tmp_path else 4096)<<20))
+    with pytest.raises(RuntimeError,match="disk floor"):
+        runner.capacity(report,tmp_path.parent,tmp_path)
+    assert report["min_free_mib"]==512 and report["failures"]==["LOW_DISK"]
+
+
 def test_target_boundaries_and_absent_measurements():
     assert stats([*range(100,0,-1)])==dict(n=100,p50=50,p95=95,p99=99)
     assert targets(dict(visible_change=stats([3000]),reserve_decision=stats([1999]),

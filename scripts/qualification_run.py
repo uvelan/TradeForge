@@ -8,6 +8,7 @@ import json
 import math
 from pathlib import Path
 import platform
+import shutil
 from queue import Queue
 import subprocess
 import sys
@@ -21,6 +22,29 @@ from .verify_changes import environment,allocate_ports
 
 ROOT = Path(__file__).resolve().parents[1]
 SOAK = 72*3600
+DISK_FLOOR_MIB = 1024
+
+
+def capacity(report,*locations):
+    free = min(shutil.disk_usage(path).free for path in locations)//(1024**2)
+    report["min_free_mib"] = min(report.get("min_free_mib",free),free)
+    if free<DISK_FLOOR_MIB:
+        report["failures"].append("LOW_DISK")
+        raise RuntimeError("Qualification stopped at reserved disk floor")
+
+
+def sample(report,values):
+    for name,value in values.items():
+        if value is not None:
+            report["resources"][name] = max(report["resources"].get(name,0),value)
+    if values.get("worker_kib") is None or not report["observations"]:
+        return
+    series = report["residency"]
+    if not series or series[-1]["restart"]!=report["restores"]:
+        series.append(dict(restart=report["restores"],warm_kib=values["worker_kib"],samples=0))
+    current = series[-1]
+    current["samples"]+=1
+    current.update(last_kib=values["worker_kib"],change_kib=values["worker_kib"]-current["warm_kib"])
 
 
 class Client:
@@ -134,7 +158,7 @@ def controlled(folder,duration,model_digest=None,port=11434):
                   elapsed_seconds=0,cycles=0,restores=0,client_reconnects=0,simulated_ack=0,
                   status="RUNNING",continuous_72h=False,failures=[],faults=[],research_steps=0,
                   model="CONCURRENT_BENCHMARK" if model_digest else "OFF",model_runs=[],
-                  latency_ms={},resources={},ticks=0,sequence=0,observations=0,overlap_waits=0)
+                  latency_ms={},resources={},residency=[],ticks=0,sequence=0,observations=0,overlap_waits=0)
     write(folder,report)
     timings = defaultdict(list)
     def measure(stage,nanos):
@@ -146,6 +170,7 @@ def controlled(folder,duration,model_digest=None,port=11434):
     try:
         with tempfile.TemporaryDirectory(prefix="tf-controlled-") as d,ExitStack() as stack:
             tmp = Path(d)
+            capacity(report,tmp,folder)
             (tmp/"controlled-test").touch()
             env = environment(tmp,allocate_ports(1)[0])
             env["LOCALAPPDATA"] = d
@@ -184,6 +209,8 @@ def controlled(folder,duration,model_digest=None,port=11434):
                     report["research_steps"]+=work["steps"]
                     report["observations"]+=work["shadow"]
                     report["overlap_waits"]+=work["waiting"]
+                    require(0<=work["queued"]<=16 and (not work["shadow"] or work["queued"]>0))
+                    report["resources"]["queue_peak"] = max(report["resources"].get("queue_peak",0),work["queued"])
                     if work["shadow"]:
                         measure("observation_batch",work["elapsed_ns"])
                         measure("commit_to_shadow",time.perf_counter_ns()-reply["commit_ns"])
@@ -231,10 +258,9 @@ def controlled(folder,duration,model_digest=None,port=11434):
                 require(now-last<120)
                 last = now
                 report["elapsed_seconds"] = int(elapsed)
-                if elapsed>=next_sample:
-                    for name,value in child.call("resources").items():
-                        if value is not None:
-                            report["resources"][name] = max(report["resources"].get(name,0),value)
+                if elapsed>=next_sample or elapsed>=duration:
+                    capacity(report,tmp,folder)
+                    sample(report,child.call("resources"))
                     next_sample = elapsed+60
                     persist()
                 if elapsed>=duration:
@@ -264,6 +290,7 @@ def controlled(folder,duration,model_digest=None,port=11434):
             persist()
             if duration==SOAK:
                 require(report["restores"]>=140 and report["client_reconnects"]>=140 and
+                        any(item["samples"]>1 for item in report["residency"]) and
                         all(value=="PASS" for value in report["p95_targets"].values()))
             report.update(status="PASS",continuous_72h=duration==SOAK,
                           measured_hz=round(report["ticks"]/max(1,report["elapsed_seconds"]),5))

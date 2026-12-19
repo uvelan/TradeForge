@@ -69,15 +69,39 @@ def _shadow_batch(sim):
                 else:
                     raise ValueError("Missing required observation",sim.now%60000,view["assessment"]["reasons"],view.get("break"))
     if not views:
-        return 0,waiting
-    pool = evaluation_pool.Pool(workers=2,capacity=16)
+        return 0,waiting,0
+    class MeasuredPool(evaluation_pool.Pool):
+        peak = 0
+        def _submit(self,*args,**kwargs):
+            # Pool calls this under the scheduling condition before waking workers.
+            accepted = super()._submit(*args,**kwargs)
+            self.peak = max(self.peak,len(self._queue))
+            return accepted
+    pool = MeasuredPool(workers=2,capacity=16)
     try:
         batch = strategy_dispatch.validated(strategy_dispatch.configured(pool,views),views)
         require(len(batch["decisions"])==len(views) and all(
             row["members"][0]["status"] in ("SIGNAL","NO_SIGNAL") for row in batch["decisions"].values()))
-        return len(views),waiting
+        return len(views),waiting,pool.peak
     finally:
         pool.close()
+
+
+def resident_kib():
+    """Current resident set of this worker, excluding other desktop processes."""
+    if os.name=="nt":
+        import ctypes
+        class Memory(ctypes.Structure):
+            _fields_ = [("cb",ctypes.c_uint32),("faults",ctypes.c_uint32)]+[
+                (k,ctypes.c_size_t) for k in ("peak","working","a","b","c","d","e","f")]
+        info = Memory()
+        if ctypes.windll.psapi.GetProcessMemoryInfo(ctypes.c_void_p(-1),ctypes.byref(info),ctypes.sizeof(info)):
+            return info.working//1024
+    elif Path("/proc/self/status").is_file():
+        for line in Path("/proc/self/status").read_text().splitlines():
+            if line.startswith("VmRSS:"):
+                return int(line.split()[1])
+    return None
 
 
 def _snapshot(sim):
@@ -232,11 +256,12 @@ def run():
         elif op=="research":
             work = _research()
             start = perf_counter_ns()
-            count,waiting = _shadow_batch(sim) if command.get("shadow") else (0,0)
-            result = dict(steps=work,shadow=count,waiting=waiting,elapsed_ns=perf_counter_ns()-start)
+            count,waiting,queued = _shadow_batch(sim) if command.get("shadow") else (0,0,0)
+            result = dict(steps=work,shadow=count,waiting=waiting,queued=queued,elapsed_ns=perf_counter_ns()-start)
         elif op=="resources":
             from .benchmark_agent_explanations import memory,video
-            result = dict(ram_mib=memory(),vram_mib=video())
+            result = dict(ram_mib=memory(),vram_mib=video(),worker_kib=resident_kib(),
+                          profile_kib=sum(p.stat().st_size for p in root.rglob("*") if p.is_file())//1024)
         else:
             raise ValueError("Unsupported workload action")
         if op in ("tick","fault"):
