@@ -120,6 +120,10 @@ class _Book:
         self.state = engine.empty()
         self.history = []
         self.commands = {}
+        # Derived only, never supplied by clients or folded into existing event hashes.
+        self.inr_closes = {}
+        self.inr_flow = 0
+        self.deposits = self.withdrawals = 0
         self.head = None
         self.clock = 0
 
@@ -127,7 +131,22 @@ class _Book:
         engine.require(self.clock<=clock and e.key not in self.commands, "Duplicate or reversed paper command")
         engine.require(len(self.history)<MAX_EVENTS,"Paper book event limit reached")
         outcome = engine.apply_event(self.state,e,evidence)
-        engine.summary(self.state)
+        accounts, positions = engine.summary(self.state)
+        if e.kind=="CONVERT":
+            # A fee in INR is an expense, not an external withdrawal.
+            if e.source=="USD":
+                self.deposits += outcome["credit"]
+            else:
+                self.withdrawals += e.amount
+            self.inr_flow = self.deposits-self.withdrawals
+        cash = next(row for row in accounts if row["currency"]=="INR")
+        local = [row for row in positions if row["currency"]=="INR"]
+        marked = all(row["mark_day"]==e.day and row["mark"] is not None and
+                     row["status"]=="ACTIVE" for row in local)
+        nav = (cash["balance"]+cash["unsettled"]+sum(row["mark"]*row["quantity"] for row in local)
+               if marked else None)
+        self.inr_closes[e.day] = dict(nav=nav,flow=self.inr_flow,fees=cash["fees"],
+                                      deposits=self.deposits,withdrawals=self.withdrawals)
         revision = len(self.history)+1
         fields = e.model_dump()
         body = dict(version=VERSION, revision=revision, previous=self.head, stamp=clock, event=fields,

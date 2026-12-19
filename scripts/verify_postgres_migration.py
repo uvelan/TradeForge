@@ -138,6 +138,21 @@ def check_holdings():
     assert holdings.current(through=10)["positions"] == partial["positions"]
     assert final["head"] == preview["head"] and final["cash"] == preview["cash"]
     assert final["positions"] == preview["positions"] and final["exceptions"]
+    from research_backend.app import investment, invest_example
+    from research_backend.app.markets import providers
+    from unittest.mock import patch
+    book,study,_ = invest_example.build()
+    with patch.object(providers,"now",return_value=holdings._day_end(study.day)):
+        funded = holdings.apply(holdings.Apply(portfolio="lesson",expected_head=None,consent=True,
+                               event=next(iter(book.commands.values())) | {"day":study.day}))
+        study = study.model_copy(update={"head":funded["head"],"benchmark":None})
+        report = investment.preview(study)
+        assert report["proposal"]["status"]=="NO_ACTION"
+        save = investment.Save(study=study,receipt=report["receipt"],consent=True)
+        stored = investment.save(save)
+        assert investment.save(save)==investment.journal("lesson",stored["id"])==stored
+        assert investment.journal("lesson")["items"][0]["id"]==stored["id"]
+        assert holdings.current("lesson")==funded
 
 
 def check_company_versions():

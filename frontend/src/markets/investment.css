@@ -1,0 +1,20 @@
+.ir {padding:16px 0; border-bottom:1px solid var(--tf-border-default)}
+.ir .ir-weight {display:grid; grid-template-columns:minmax(80px,1fr) minmax(60px,2fr) minmax(65px,auto); gap:10px; align-items:center; font-size:13px; margin-top:12px}
+.ir .ir-weight span {font-size:12px; color:var(--tf-text-secondary)}
+.ir .ir-weight>div {background:var(--tf-bg-input); height:7px; border-radius:8px; overflow:hidden}
+.ir .ir-weight i {display:block; height:100%; background:#67cbb7}
+.ir .ir-weight strong {text-align:right}
+.ir .ph-balances article:first-child .ir-weight i {background:#82a8df}
+.ir article details {margin-top:10px; border-top:1px solid var(--tf-border-default)}
+.ir .ir-result>dl {margin-block:15px}
+.ir .ph-fields textarea {box-sizing:border-box; width:100%; padding:7px; margin-top:5px; border-radius:6px; background:var(--tf-bg-input); color:var(--tf-text-primary); border:1px solid var(--tf-border-default)}
+.ir form>fieldset {margin-bottom:14px}
+.ir fieldset>button {margin-top:10px}
+.ir form>details {margin:12px 0}
+.ir article .ph-row b {margin-left:0}
+.ir .ir-result>p>code {display:inline}
+@media(max-width:560px){
+  .ir .ph-balances {display:block}
+  .ir .ir-result article {padding:12px}
+  .ir .ir-result dl {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
