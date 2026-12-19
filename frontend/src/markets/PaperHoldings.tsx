@@ -3,12 +3,13 @@ import {createPortal} from 'react-dom';
 import {BookOpen,ChevronLeft,ChevronRight,Layers3,X} from 'lucide-react';
 import {api,ApiError} from '../api';
 import {HoldingEntry} from './HoldingEntry';
+import {Investment} from './Investment';
 import './paperHoldings.css';
 
 const root='/markets/holdings';
 type Cash={currency:string;balance:number;available:number;unsettled:number;reserved:number;
   realized:number;fees:number;financing:number;dividends:number;unrealized:number|null;initial:number};
-type Asset={venue:string;symbol:string;identity:string;horizon:string;currency:string;quantity:number;
+type Asset={venue:string;symbol:string;identity:string;isin:string;horizon:string;currency:string;quantity:number;
   cost:number;mark:number|null;mark_day:string|null;price_scale:number;unrealized:number|null;status:string;
   review_date:string|null;review_due:boolean;stop:number|null;adjusted_close:number|null;next_day:string|null;
   average_cost:{numerator:number;denominator:number};
@@ -161,6 +162,9 @@ function Holdings({close}:{close:()=>void}){
     {!!error&&<div role="alert">{error} {account&&<button type="button" onClick={latest}>Reload</button>}</div>}
     {!data&&!error&&account&&<p role="status">Reconciling paper history…</p>}
     {data&&<>
+      {(preview||custom&&data.revision===data.total&&!!current)&&data.head&&data.as_of&&!error&&
+        <Investment key={'research-'+data.head} demo={preview} portfolio={data.portfolio} head={data.head}
+          day={data.as_of} positions={data.positions}/>}
       <div className="ph-row ph-cursor">
         <strong>{preview?'Synthetic example':data.portfolio}</strong>
         <span>{data.revision} of {data.total} · {data.as_of??'New portfolio'}</span>

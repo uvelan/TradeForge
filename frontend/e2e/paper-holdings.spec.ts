@@ -76,6 +76,62 @@ test('phone preview steps across the delisting without writing the practice port
   expect(writes).toEqual([]);
 });
 
+
+test('compare fees, valuation and sector limits in the synthetic investment book',async({page},info)=>{
+  await page.setViewportSize({width:1200,height:1280});
+  const {panel}=await open(page);
+  const writes:string[]=[];
+  page.on('request',r=>{if(r.url().includes('/markets/')&&r.method()==='POST')writes.push(r.url());});
+  await button(panel,'Investment research').click();
+  const study=panel.getByRole('region',{name:'Investment comparison'});
+  await expect(study.getByText('Synthetic · proposed')).toBeVisible();
+  await expect(study.getByText('₹5.79',{exact:true})).toBeVisible();
+  await expect(study.getByText('₹10,089.21',{exact:true})).toBeVisible();
+  await expect(study.getByText('0.50%',{exact:true})).toBeVisible();
+  await panel.screenshot({path:info.outputPath('rebalance.png')});
+  await study.getByText(/Thesis, financials and evidence · ALPHA/).click();
+  await expect(study.getByText('20.00%',{exact:true}).first()).toBeVisible();
+  await expect(study.getByText(/Sector P\/E · BRAVO/)).toBeVisible();
+  await button(panel,'Test concentration limits').click();
+  await expect(study.getByText('Synthetic · blocked')).toBeVisible();
+  await expect(study.getByText(/sector limit/).first()).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  expect(await panel.evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThanOrEqual(1);
+  expect(writes).toEqual([]);
+});
+
+test('a private paper study preserves unknown facts and cannot change the book',async({page})=>{
+  const keyErrors:string[]=[];
+  page.on('console',m=>{if(m.text().includes('same key'))keyErrors.push(m.text());});
+  const portfolio='review_'+Date.now();
+  const {panel}=await open(page);
+  await load(panel,portfolio);
+  await panel.getByLabel('Simulation day').fill('2026-02-04');
+  await panel.getByLabel('Opening INR').fill('10000');
+  const {data}=await record(panel,button(panel,'Create paper portfolio'));
+  await button(panel,'Investment research').click();
+  const study=panel.getByRole('region',{name:'Investment research'});
+  for(const [key,value] of Object.entries({'Issuer ID':'SAMPLE','Symbol':'SAMPLE','ISIN':'INE000A01999',
+    'Closing price ₹':'90.10','Target weight %':'15','Review date':'2026-10-01','Public evidence URL':'https://example.org/study',
+    'Thesis':'Test earnings quality','Counterevidence':'Rising debt'})){
+    await study.getByLabel(key,{exact:true}).fill(value);
+  }
+  await button(study,'Preview allocation').click();
+  await expect(study.getByText('Paper research · no action')).toBeVisible();
+  await expect(study.getByText(/listing unverified/)).toBeVisible();
+  const save=button(study,'Save research snapshot');
+  await expect(save).toBeDisabled();
+  await study.getByLabel(/Save these assumptions/).check();
+  await save.click();
+  await expect(study.getByText(/Saved snapshot/)).toBeVisible();
+  await study.getByText(/Decision journal/).click();
+  await study.getByRole('button',{name:/2026-02-04 · no action/}).click();
+  await expect(study.getByText(/Saved snapshot/)).toBeVisible();
+  const result=await read(page,button(panel,'Latest'),portfolio);
+  expect(result.head).toEqual(data.head);
+  expect(keyErrors).toEqual([]);
+});
+
 test('named simulation keeps exact cash, waits for the opening and restores a pinned prior day',async({page},info)=>{
   const portfolio='browser_'+Date.now();
   const {panel}=await open(page);

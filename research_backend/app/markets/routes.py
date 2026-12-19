@@ -13,6 +13,7 @@ from .. import event_routes
 from .. import paper_runtime
 from .. import paper_charts
 from .. import method_catalog
+from .. import investment
 from .. import holdings
 from .. import strategy_compat
 from .. import strategy_parity
@@ -49,6 +50,7 @@ router.include_router(paper_runtime.router)
 router.include_router(paper_charts.router)
 router.include_router(method_catalog.router)
 router.include_router(holdings.router)
+router.include_router(investment.router)
 router.include_router(strategy_compat.router)
 router.include_router(strategy_parity.router)
 router.include_router(desk.router)
