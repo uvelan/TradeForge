@@ -22,6 +22,7 @@ class Start(Input):
 
 
 def create(req):
+    check(not req.rules.screen_id,"Saved research screens apply to historical tests only")
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
         check(not conn.execute("SELECT 1 FROM desk_policy WHERE key='paper_stop'").fetchone(),

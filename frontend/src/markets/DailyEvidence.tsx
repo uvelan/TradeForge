@@ -1,3 +1,4 @@
+import {PriceView} from '../PriceView';
 import {useCandleColors} from '../candleColors';
 import {useState} from 'react';
 import {api} from '../api';
@@ -36,7 +37,7 @@ export function DailyChart({scope,source}:{scope:Scope;source:string}){
   const {busy,run,error}=useAction();
   const chart=data?.data;
   return <>{chart&&<>
-    <Plot chart={chart}/>
+    <PriceView scope={scope.venue+scope.symbol+".daily"} label={scope.symbol+" · "+chart.layout.interval} digits={scope.venue==="FX"?5:2} bars={chart.bars.map(b=>({...b,time:Date.parse(b.date)}))}><Plot chart={chart}/></PriceView>
     <details><summary>Chart settings and close alerts</summary>
       <form key={chart.revision} className="yf-line" onSubmit={e=>{
         e.preventDefault();

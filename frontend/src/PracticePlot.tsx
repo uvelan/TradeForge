@@ -1,3 +1,4 @@
+import {PriceView} from './PriceView';
 import {useState} from 'react';
 
 export type Bar={at_ms:number;open:number;high:number;low:number;close:number;volume?:number};
@@ -18,7 +19,7 @@ function Candles({symbol,bars,decimals,levels,zone,compact}:{compact?:boolean}&P
   const w=480/n,body=Math.min(w*.54,27);
   const last=bars.at(-1)!;
   const value=bars.length===1?fmt(last.close):fmt(bars[0].open)+' → '+fmt(last.close);
-  return <figure className="lp-plot">
+  return <PriceView scope={"practice."+symbol} label={symbol} digits={decimals} format={instant} bars={bars.map(b=>({...b,time:b.at_ms}))}><figure className="lp-plot">
     <figcaption><b>{symbol}</b><span>{value}</span></figcaption>
     <svg viewBox={'0 0 578 '+(h+23)} role="img" aria-label={symbol+' · '+bars.length+' bars · '+value}>
       {[0,.5,1].map(f=>{
@@ -47,7 +48,7 @@ function Candles({symbol,bars,decimals,levels,zone,compact}:{compact?:boolean}&P
       {bars.map((b,i)=><p key={i}>{instant(b.at_ms)} · Open {fmt(b.open)} · High {fmt(b.high)} · Low {fmt(b.low)} · Close {fmt(b.close)}
         {b.volume!=null?' · Volume '+b.volume:''}</p>)}
     </details>
-  </figure>;
+  </figure></PriceView>;
 }
 
 export function PracticePlot({data}:{data:Plot}){

@@ -546,6 +546,18 @@ _CASES = {
         "Five bars cannot provide five prior bars and a decision.",
         "Six complete bars cover that count.",
     ),
+    "guard.markets.forward.saved_research_screens_apply_to_historical_tests_only": (
+        "The selected strategy uses a historical stock screen.",
+        "Use replay or a historical simulation to check the screen at the session open.",
+        "A forward paper run requests a saved financial screen and is blocked.",
+        "A historical run can evaluate the saved screen against dated evidence.",
+    ),
+    "outcome.markets.portfolio.screen_excluded": (
+        "The stock failed the saved screen at the session open.",
+        "Check the screen revision and the data available at the opening cutoff.",
+        "Debt to equity was 1.3 when the screen required less than 1.",
+        "An unavailable debt balance leaves the condition unknown.",
+    ),
     "outcome.markets.portfolio.invalidated": (
         "An invalidation gate blocked the idea.",
         "Check cancellation predicates after establishing structure.",

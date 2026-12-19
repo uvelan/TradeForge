@@ -31,7 +31,7 @@ function Conditions({node,change,depth=1}:{node:Branch;change:(v:Branch)=>void;d
     <button disabled={depth>=4||node.children.length>=8} onClick={()=>change({...node,children:[...node.children,branch()]})}>Add subgroup</button>
   </fieldset>;
 }
-export type Extras={manual_paper?:boolean;sectors?:Record<string,string>;sector_limit_bps?:number;expression?:Branch|null;invalidation?:Branch|null;latency_ms?:number;queue_ahead?:number;structure:Gate[];depth:boolean;tariffs:unknown[]};
+export type Extras={screen_id?:string;manual_paper?:boolean;sectors?:Record<string,string>;sector_limit_bps?:number;expression?:Branch|null;invalidation?:Branch|null;latency_ms?:number;queue_ahead?:number;structure:Gate[];depth:boolean;tariffs:unknown[]};
 export const extras:Extras={structure:[],depth:false,tariffs:[]};
 
 type Saved<T>={id:string;name:string;revision:number;rules:T & {filters:unknown[]}};
@@ -48,6 +48,7 @@ export function CashLab<T extends Extras>({venue,params,set,configuration,restor
   venue:string;params:T;set:(value:T)=>void;configuration:()=>unknown;restore:(v:unknown[])=>void;ids:string[];registry:string;membership:string|null;
 }) {
   const [name,edit]=useState(''),[current,select]=useState<Saved<T>>(),[revision,bump]=useState(0);
+  const screens=useData<{name:string;id:string;kind:string;revision:number;groups:unknown[]}[]>(root+"/watchlists?venue="+venue,revision);
   const saved=useData<Saved<T>[]>(root+'/cash-rules?venue='+venue,revision);
   const {run,busy,error}=useAction();
   const [train,training]=useState(10),[test,testing]=useState(5),[report,view]=useState<Walk>();
@@ -77,6 +78,11 @@ export function CashLab<T extends Extras>({venue,params,set,configuration,restor
         })}>Save cash version</button>
       </div>
       <p>{ruleId?"Pinned strategy · "+ruleId.slice(0,12):"Draft settings · save a version to pin its identity"}</p>
+      <div className="md-inline"><label>Opening research filter<select value={params.screen_id??''} onChange={e=>set({...params,screen_id:e.target.value||undefined})}>
+        <option value="">No financial filter</option>
+        {screens?.data?.filter(s=>s.kind==='screen'&&s.groups.length).map(s=><option key={s.id} value={s.id}>{s.name} · v{s.revision}</option>)}
+        {params.screen_id&&!screens?.data?.some(s=>s.id===params.screen_id)&&<option value={params.screen_id}>Pinned · {params.screen_id.slice(0,10)}</option>}
+      </select></label><small>Historical tests only. Save a screen in Signal Explorer. Missing evidence at the opening blocks entry.</small></div>
       <details><summary>Market capabilities and evidence</summary>
         <div className="md-table"><table><thead><tr><th>Evidence</th><th>Cash</th><th>Forex</th></tr></thead>
           <tbody><tr><td>Structure</td><td>Range breaks, equal levels, sweeps, gaps, blocks, CRT, CISD</td><td>Recording and saved-chart studies</td></tr>

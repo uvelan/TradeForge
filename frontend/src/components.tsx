@@ -1,3 +1,4 @@
+import {ModePicker,PricePlot,usePriceMode} from './PriceView';
 import {chartTheme} from './chartTheme';
 import {smtTime} from './smtClock';
 import {Input, SelectControl, Textarea} from './FormControls';
@@ -36,8 +37,8 @@ export function PriceChange({value}:{value:number}){return <span className={valu
 export type ChartLevel = {id:string; price:number; label?:string; color?:string};
 export type ComparisonPlacement = 'Overlay' | 'New pane';
 
-export function CandleChart({candles,brokerClock=false,active=true,height=340,levels=[],drawMode=false,onAddLevel,showSnapshot=false,showDataLegend=false,startLegendCollapsed=false,drawingPrompt,symbol='EURUSD',precision=5,indicators,comparison,timeframe,focus,link,linkId,drawings,onAnchor,resolvePlacementAnchor,placementDraft,placementInteraction,placementDrag,requirePlacementCandle,onPlacementPreview,onDrawingSelect,directEdit,onSmtSelect,captureButtonRef,onSaveSnapshot,snapshotDisabled,savingSnapshot,snapshotStatus,replayCandleTime,onReplayCandleSelect,onFocusPane,onSetTimeframe}:{
-  candles:Candle[];brokerClock?:boolean;active?:boolean;height?:number;levels?:ChartLevel[];drawMode?:boolean;
+export function CandleChart({candles,unconfirmed=false,brokerClock=false,active=true,height=340,levels=[],drawMode=false,onAddLevel,showSnapshot=false,showDataLegend=false,startLegendCollapsed=false,drawingPrompt,symbol='EURUSD',precision=5,indicators,comparison,timeframe,focus,link,linkId,drawings,onAnchor,resolvePlacementAnchor,placementDraft,placementInteraction,placementDrag,requirePlacementCandle,onPlacementPreview,onDrawingSelect,directEdit,onSmtSelect,captureButtonRef,onSaveSnapshot,snapshotDisabled,savingSnapshot,snapshotStatus,replayCandleTime,onReplayCandleSelect,onFocusPane,onSetTimeframe}:{
+  candles:Candle[];unconfirmed?:boolean;brokerClock?:boolean;active?:boolean;height?:number;levels?:ChartLevel[];drawMode?:boolean;
   onAddLevel?:(price:number)=>void;showSnapshot?:boolean;showDataLegend?:boolean;startLegendCollapsed?:boolean;symbol?:string;precision?:number;indicators?:IndicatorResult[]
   timeframe?: string;
   drawingPrompt?: string;
@@ -56,6 +57,10 @@ export function CandleChart({candles,brokerClock=false,active=true,height=340,le
   comparison?: {symbol:string; candles:Candle[]; precision:number; placement:ComparisonPlacement;
     onPlacementChange:(placement:ComparisonPlacement)=>void; fixedPlacement?:boolean; smt?:SmtEvent[]; smtMode?:'Auto'|'Manual'; smtWindowOnly?:boolean}
 }){
+  const priceMode=usePriceMode('fx.'+(linkId??'main')+'.'+symbol);
+  const alternate=(priceMode.prefs.mode==='Renko'||priceMode.prefs.mode==='Point & Figure')&&!drawMode;
+  const asLine=priceMode.prefs.mode==='Line';
+  const priceLine=useRef<ISeriesApi<'Line'>|null>(null);
   const element=useRef<HTMLDivElement>(null);
   const chartActive=useRef(active);
   chartActive.current=active;
@@ -424,6 +429,20 @@ export function CandleChart({candles,brokerClock=false,active=true,height=340,le
       linesRef.current=[];committedPrimary.current=[];committedComparison.current=[];linkedBars.current.clear();seriesRef.current=null;chartRef.current=null;didFit.current=false;chart.remove();
     };
   },[symbol,precision,link,linkId,timeframe]);
+  useEffect(()=>{
+    const chart=chartRef.current,series=seriesRef.current;
+    if(!chart||!series||!asLine)return;
+    const line=chart.addSeries(LineSeries,{color:'#36d6ad',lineWidth:2,priceFormat:{type:'price',precision,minMove:10**-precision}});
+    priceLine.current=line;
+    series.applyOptions({visible:false});
+    return ()=>{
+      priceLine.current=null;
+      if(chartRef.current===chart){chart.removeSeries(line);series.applyOptions({visible:true});}
+    };
+  },[asLine,symbol,precision,link,linkId,timeframe]);
+  useEffect(()=>{
+    if(asLine)priceLine.current?.setData(normalizeCandles(candles).map(b=>({time:b.time as UTCTimestamp,value:b.close})));
+  },[asLine,symbol,precision,link,linkId,timeframe,candles]);
   useLayoutEffect(()=>{placementReset.current?.();},[drawMode,placementInteraction,symbol,precision]);
   useLayoutEffect(()=>{keyboardInput.current?.clear();},[keyboardPlacement,symbol,precision]);
   useLayoutEffect(()=>{paintLayer.current?.showPreview(drawMode?placementDraft:undefined);},
@@ -984,7 +1003,7 @@ export function CandleChart({candles,brokerClock=false,active=true,height=340,le
     onPointerEnter={()=>{if(linkId)link?.activate(linkId);focusPaneRef.current?.();}}
     onPointerDownCapture={()=>{if(linkId)link?.activate(linkId);focusPaneRef.current?.();}}
     onFocusCapture={()=>{if(linkId)link?.activate(linkId);focusPaneRef.current?.();}}>
-    <div className="chart-plot-area"><div ref={element} className="chart-input" style={{height:'100%',width:'100%'}} aria-label="Interactive market candlestick chart"
+    <div className="chart-plot-area" inert={alternate}><div ref={element} className="chart-input" style={{height:'100%',width:'100%'}} aria-label={asLine?"Interactive market line chart":"Interactive market candlestick chart"}
       role={keyboardPlacement?'group':undefined} tabIndex={keyboardPlacement?0:-1}
       aria-describedby={keyboardPlacement?drawingPromptId:undefined}
       onFocus={keyboardPlacement?()=>keyboardInput.current?.focus():undefined}
@@ -1050,7 +1069,9 @@ export function CandleChart({candles,brokerClock=false,active=true,height=340,le
       })}
     </div>}
     </div>
+    {alternate&&<div className="pv-replacement"><PricePlot label={symbol} format={chartAt} digits={precision} prefs={priceMode.prefs} bars={unconfirmed?candles.map((b,i)=>({...b,partial:i===candles.length-1})):candles}/></div>}
     <div className="chart-viewport-actions">
+      {!drawMode&&<ModePicker control={priceMode} compact/>}
       <ChartOverlayEvidence annotations={annotations} precision={precision} at={at} candle={replayCandleTime}/>
       {(fullscreen||comparison||showDataLegend)&&<button className="snapshot-btn" type="button" aria-expanded={legendOpen}
         aria-controls={legendOpen?legendId:undefined} onClick={()=>setLegendChoices(choices=>({...choices,[legendMode]:!legendOpen}))}>Chart legend</button>}
@@ -1061,7 +1082,7 @@ export function CandleChart({candles,brokerClock=false,active=true,height=340,le
         disabled={copying} onClick={copyChartImage}><Copy size={15} aria-hidden="true"/> Copy image</button>}
       {copyStatus&&<span role="status">{copyStatus}</span>}
       {onSaveSnapshot&&<button ref={captureButtonRef} type="button" className="snapshot-btn save-chart-evidence" aria-label="Save chart evidence"
-        title="Save chart evidence" disabled={snapshotDisabled||(savingSnapshot??localSavingSnapshot)} onClick={()=>{
+        title="Save chart evidence" disabled={alternate||snapshotDisabled||(savingSnapshot??localSavingSnapshot)} onClick={()=>{
         const canvas=chartRef.current?.takeScreenshot();
         if(!canvas)return;
         const png=canvas.toDataURL('image/png').split(',')[1];

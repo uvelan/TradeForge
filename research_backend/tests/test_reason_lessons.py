@@ -20,7 +20,7 @@ def inventory():
 
 def test_every_public_reason_has_a_matching_case_and_counterexample():
     rows = inventory()
-    assert Counter(key.partition(".")[0] for key in rows) == dict(outcome=257, guard=65, alert=23)
+    assert Counter(key.partition(".")[0] for key in rows) == dict(outcome=258, guard=66, alert=23)
     assert rows.keys() == lessons._CASES.keys()
     for key, row in rows.items():
         case = lessons.evidence(row)

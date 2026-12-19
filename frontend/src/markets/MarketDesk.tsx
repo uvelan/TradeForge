@@ -1,3 +1,7 @@
+import {EquityResearch,FilingImport} from './EquityResearch';
+import {IndiaCharts} from './IndiaCharts';
+import {OverviewRisk,IndiaPreferences} from './MarketSummary';
+import './researchWorkspace.css';
 import {StripNavigation} from '../StripNavigation';
 import {useActiveStrip} from '../useActiveStrip';
 import {ProviderSettings,QuoteMonitor} from './ProviderPanel';
@@ -165,14 +169,36 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
     }
     select(name);navigate('Replay');
   }
+  function replace(next:string[]){
+    if(!next.length)return;
+    remember(watchKey(venue),JSON.stringify(next));setSymbols(next);setDraft(next.join(', '));select(next[0]);setSnapshot(undefined);
+  }
   const context={venue,symbol,navigate};
+  const researchDesk={...context,select,symbols,replace};
+  const related:Record<string,string[]>={
+    Overview:pages,Feed:['Feed','Replay','Broker','Data and practice'],Replay:['Feed','Replay','Data and practice'],
+    Broker:['Broker','Feed','Portfolio'],Screener:['Screener','Research'],Research:['Fundamentals','Research'],
+    'Data and practice':['Data and practice','Feed','Replay','Research'],Portfolio:['Portfolio','Replay','Data and practice'],
+    'Trade Planner':['Feed','Replay'], 'Strategy Builder':['Portfolio','Replay'],
+  };
+  const links=india?(related[tab]??[]):layout;
+  const [lookup,find]=useState('');
+  const [lookupError,report]=useState('');
+  function chooseStock(){
+    const name=lookup.trim().toUpperCase();
+    if(!/^[A-Z0-9][A-Z0-9&.-]{0,19}$/.test(name)){report('Enter an exchange symbol.');return;}
+    if(symbols.includes(name))select(name);else if(symbols.length<12)replace([name,...symbols]);else {report('List is full. Remove a symbol before adding another.');return;}
+    report('');find('');
+  }
   const kiteState=venue!=='FX'&&kite?.data?kiteLabel(kite.data,venue):'Connection settings';
   const desk=<div className={'mx-work '+(compact?'mx-compact':'')}>
+    {lookupError&&<p role="alert">{lookupError}</p>}
     {unsaved&&<p role="status">Browser storage is unavailable. Changes to desk settings may be lost when you leave.</p>}
-    <div className="mx-navigation">
-      <StripNavigation strip={deskNav}>
+    {(!india||tab!=="Settings")&&<div className="mx-navigation">
+      {india&&<form className="ic-search" onSubmit={e=>{e.preventDefault();chooseStock()}}><input type="search" aria-label="Find stock by symbol" placeholder="Find symbol" value={lookup} maxLength={20} onChange={e=>find(e.target.value)}/></form>}
+      {links.length>0&&<StripNavigation strip={deskNav}>
         <nav ref={deskNav} aria-label="Market desk navigation">
-          {layout.filter(name=>!india||name!=='Settings').map(name=><button key={name} draggable aria-pressed={tab===name}
+          {links.filter(name=>!india||name!=='Settings').map(name=><button key={name} draggable={!india} aria-pressed={tab===name}
             onDragStart={e=>e.dataTransfer.setData('text/plain',name)}
             onDragOver={e=>e.preventDefault()} onDrop={e=>{
               e.preventDefault();const from=e.dataTransfer.getData('text/plain');
@@ -182,9 +208,13 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
             }} onClick={()=>navigate(name)}>{name}</button>)}
           <button aria-pressed={compact} onClick={()=>{remember(compactKey,compact?'0':'1');toggle(!compact);}}>Compact</button>
         </nav>
-      </StripNavigation>
+      </StripNavigation>}
       {!['Public archives','Market history','Calendar','Settings'].includes(tab)&&<div ref={instruments} className="mx-strip">{symbols.map(s=><button key={s} aria-pressed={s===symbol} onClick={()=>select(s)}>{s}</button>)}</div>}
-    </div>
+    </div>}
+    {india&&(tab==='Fundamentals'||tab==='Watchlists'||tab==='Screener')&&<EquityResearch key={tab} view={tab} desk={researchDesk}/>}
+    {india&&tab==='Settings'&&<IndiaPreferences venue={venue}/>}
+    {india&&tab==='Broker'&&<OverviewRisk venue={venue} symbols={symbols}/>}
+    {india&&tab==='Data and practice'&&<FilingImport key={"filing."+symbol} venue={venue} symbol={symbol} after={refresh}/>}
     {(tab==='Market history'||tab==='Calendar')&&<MarketHistory calendar={tab==='Calendar'}/>}
     {tab==='Public archives'&&<PublicArchives venue={venue}/>}
     {prefs?.error&&<p role="alert">{prefs.error}</p>}
@@ -193,13 +223,16 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
         {(tab==='Overview'||tab==='Screener')&&<DailyOverview venue={venue}/>}
         {tab!=='Overview'&&<DailyRecords venue={venue} symbol={symbol}/>}
       </div>}
-    {india&&tab==='Overview'&&<IndiaOverview {...context} symbols={symbols} recordings={captures?.data?.length}/>}
+    {india&&tab==='Overview'&&<IndiaOverview {...context} select={select} symbols={symbols} recordings={captures?.data?.length}/>}
     {india&&tab==='Settings'&&<ResearchStatus venue={venue}/>}
     {!offlinePreview&&venue!=='FX'&&tab==='Settings'&&<ProviderSettings key={venue} venue={venue}/>}
-    {!offlinePreview&&venue!=='FX'&&tab==='Feed'&&
-      <QuoteMonitor key={venue+symbol+connection+access} venue={venue} symbol={symbol}/>}
+    {!offlinePreview&&venue!=='FX'&&tab==='Feed'&&(kite?
+      <QuoteMonitor key={JSON.stringify([venue,symbol,connection,access])} venue={venue} symbol={symbol}/>:
+      <p role="status">Checking feeds…</p>)}
+    {india&&tab==='Feed'&&<IndiaCharts key={"terminal."+symbol} symbol={symbol} venue={venue} symbols={symbols}
+        capture={item?.state==='RUNNING'&&item.symbols.includes(symbol)?item.id:undefined}/>}
     {india&&tab==='Trade Planner'&&<IndiaPlan key={symbol} {...context}/>}
-    {india&&tab==='AI Review Center'&&<IndiaReview key={symbol} {...context}/>}
+    {india&&tab==='AI Review Center'&&<IndiaReview key={"review."+symbol} {...context}/>}
     {india&&tab==='Learning Journal'&&<IndiaJournal key={symbol} {...context}/>}
     {india&&tab==='Portfolio'&&!offlinePreview&&<HoldingsButton/>}
     {tab==='Data and practice'&&!offlinePreview&&<InstrumentCheck key={venue+':'+symbol} venue={venue} symbol={symbol}/>}
@@ -257,7 +290,7 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
     {(tab==='Portfolio'||tab==='Strategy Builder')&&<Portfolio builder={tab==='Strategy Builder'} onTest={()=>navigate('Portfolio')} preview={offlinePreview} scope={scope} symbols={symbols} capture={item}/>}
     {tab==='Research'&&<Research key={symbol} scope={scope}/>}
     {tab==='Broker'&&<>
-      {venue!=='FX'&&<RiskDesk key={symbol+':'+(connection??'off')}
+      {venue!=='FX'&&<RiskDesk key={"risk."+symbol+':'+(connection??'off')}
         scope={{...scope,provider:{...provider,configured:brokerReady}}}/>}
       {venue==='FX'&&<Tickets key={'ticket:' + symbol} scope={scope} />}
     </>}

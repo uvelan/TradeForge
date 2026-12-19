@@ -40,7 +40,8 @@ def demo(key):
 
 
 def test_all_current_guides_and_curated_data_preserved():
-    assert len(ROWS) == 305
+    assert len(ROWS) == 306
+    assert demo("cash.screen_id")["correct"] == "Exclude the stock"
     questions = set()
     for key, row in ROWS.items():
         guide = guides.lesson(row)

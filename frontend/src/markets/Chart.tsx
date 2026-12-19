@@ -1,3 +1,5 @@
+import {PriceView} from '../PriceView';
+import {useStudies} from '../StudiesPicker';
 import {useCandleColors} from '../candleColors';
 import { useId, useMemo, useState } from 'react';
 import { useData } from '../useResearchData';
@@ -72,7 +74,13 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
   const complete=(b:Bar & {count?:number},n:number)=>(b.count??1)===n&&(b[0]-origin(day,b[0]))%(60000*n)===0
     &&!day.incomplete?.some(t=>b[0]<=t&&t<b[0]+n*60000)
     &&!(day.basis==='LIVE'&&b[0]+60000*n>prefix.at(-1)![0]);
-  const values = indicators(bars,anchor<=prefix[index][0]?anchor:0);
+  const prices=bars.map(([time,o,h,l,c,volume],i)=>({
+    time,open:o/day.scale,high:h/day.scale,low:l/day.scale,close:c/day.scale,volume,
+    partial:!complete(bars[i],frame),gap:i>0&&time-bars[i-1][0]>frame*60000
+  }));
+  const volume=bars.some(b=>b[5]>0)?day.basis==='TRADE'?'trade':'proxy':'none';
+  const studies=useStudies(prices,profile+'.'+day.symbol,day.venue,volume);
+  const values = indicators(bars,anchor<=(prefix.at(-1)?.[0]??0)?anchor:0);
   const visible = bars.slice(-zoom), offset=bars.length-visible.length;
   if (!visible.length) return <p>Waiting for usable prices…</p>;
   const hi = Math.max(...visible.map(b=>b[2])), lo = Math.min(...visible.map(b=>b[3]));
@@ -114,12 +122,16 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
       <button onClick={()=>{if(draft)place(undefined);else save(marks.slice(0,-1));}}>Undo</button>
       <button onClick={()=>saveAnchor(0)}>Reset anchor</button>
       <button onClick={()=>saveSetting(profile,JSON.stringify(config))}>Save layout</button>
+      {studies.picker}
     </div>
+    {studies.error&&<small>{studies.error}</small>}
     <div className="md-readout"><strong>{day.symbol} · {day.provider} · through {stamp(day.venue,prefix.at(-1)![0],true)}</strong><span>{stamp(day.venue,focus[0])}</span>
       {['O','H','L','C'].map((k,n)=><span key={k}>{k} {fixed(focus[n+1])}</span>)}
       {!complete(focus,frame)&&<strong>Partial · display only</strong>}<span>Vol {focus[5].toLocaleString('en-IN')}</span><span>RSI 14 · {read.RSI?.toFixed(1)??'—'}</span>
       <span>ATR 14 · {fixed(read.ATR)}</span><span>EMA 20 · {fixed(read.EMA)}</span><span>VWAP · {fixed(read.VWAP)}</span><span>MACD 12/26 · {fixed(read.MACD)}</span><span>20-bar regime · {regime}</span>
     </div>
+    <PriceView scope={profile+"."+day.symbol} label={day.symbol+" · "+frame+"m"} digits={Math.log10(day.scale)}
+      format={t=>stamp(day.venue,t,true)} bars={prices} overlays={studies.lines} profile={studies.profile}>
     <div className="mx-plot"><svg className="md-chart" role="img" aria-label={day.symbol+' candle chart'} viewBox="0 0 960 425"
       tabIndex={0} onKeyDown={e=>{
         if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
@@ -160,6 +172,15 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
         </g>;
       })}
       {(['EMA','VWAP'] as const).map((k,j)=>active(k)&&<path key={k} d={line(k)} fill="none" stroke={tones[j]} strokeWidth="1.7"/>)}
+      {studies.lines.filter(l=>!l.pane).map(l=>{
+        const vs=l.values.slice(offset);
+        return l.markers?<g key={l.label}>{vs.map((v,n)=>v==null?null:<circle key={n} cx={x(n)} cy={y(v*day.scale)} r={4} fill={l.color}/>)}</g>:
+          <path key={l.label} fill="none" stroke={l.color} strokeWidth="1.8" d={vs.map((v,n)=>v==null?'':(vs[n-1]==null||prices[n+offset].gap?'M':'L')+x(n)+' '+y(v*day.scale)).join(' ')}/>;
+      })}
+      {studies.profile?.map((b,n)=>{
+        const w=140*b.volume/Math.max(1,...studies.profile!.map(p=>p.volume));
+        return <rect key={n} x={838-w} y={y(b.price*day.scale)} width={w} height={5} fill="#65b5ff" opacity=".5"/>;
+      })}
       {marks.map(({a,b,tool:k,cutoff,frame:createdFrame},j)=>{
         if(cutoff>prefix[index][0]||createdFrame!==frame)return null;
         const from=locate(a.time),to=locate(b.time);
@@ -179,6 +200,16 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
         opacity=".55" height={b[5]*47/peak} fill={b[4]>=b[1]?colors.up:colors.down}/>
         {n%Math.ceil(97/step)===0&&<text x={x(n)-7} y={414}>{stamp(day.venue,b[0]).slice(0,5)}</text>}</g>)}
     </svg></div>
+    {studies.lines.map(l=>{
+      const vs=l.values.slice(offset),values=vs.filter((v):v is number=>v!=null);
+      const low=Math.min(...values),range=Math.max(...values)-low||1;
+      return <div className="pv-study" key={l.label}>{l.label} · {vs[i]?.toFixed(3)??'—'}
+        {l.pane&&!!values.length&&<svg viewBox="0 0 960 60" preserveAspectRatio="none" aria-label={l.label}>
+          <path d={vs.map((v,n)=>v==null?'':(vs[n-1]==null||prices[n+offset].gap?'M':'L')+x(n)+' '+(56-52*(v-low)/range)).join(' ')} fill="none" stroke={l.color} strokeWidth="2"/>
+        </svg>}
+      </div>;
+    })}
+    </PriceView>
     <div className="md-inline"><label>Visible bars<input type="range" min={20} max={180} step={10} value={zoom}
       onChange={e=>set({...config,zoom:Number(e.target.value)})}/></label>
       {[1,5,15,60].map(n=>{

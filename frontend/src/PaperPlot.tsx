@@ -1,3 +1,4 @@
+import {PriceView} from './PriceView';
 import {useRef,useState,useEffect} from 'react';
 
 type Candle={open:number;close:number;high:number;low:number};
@@ -58,7 +59,7 @@ export function PaperPlot({lane,ask,shadow,large,pick}:{lane:Lane;ask:boolean;sh
   const selected=bars.find(b=>b.start_ms===cursor);
   const ohlc=(selected??bars.at(-1)!)[side];
   const labels=Array.from(new Set([0,Math.floor((bars.length-1)/2),bars.length-1]));
-  return <div className="pb-plot" ref={host}>
+  return <PriceView scope={"paper."+lane.identity} label={lane.symbol+" · "+(ask?"Ask":"Bid")} digits={Math.log10(lane.scale)} bars={lane.bars.map(b=>{const p=ask?b.ask:b.bid;return {time:b.start_ms,open:p.open/lane.scale,high:p.high/lane.scale,low:p.low/lane.scale,close:p.close/lane.scale,partial:!b.closed,gap:b.gap}})}><div className="pb-plot" ref={host}>
     <div className="pb-prices">
       <span>{selected?minute.format(selected.start_ms):ask?'ASK':'BID'}</span>
       {(['open','high','low','close'] as const).map(k=><span key={k}>{k[0].toUpperCase()} <b>{px(ohlc[k],lane.scale)}</b></span>)}
@@ -110,5 +111,5 @@ export function PaperPlot({lane,ask,shadow,large,pick}:{lane:Lane;ask:boolean;sh
           <text y="3.5" textAnchor="middle">{glyph[m.stage]}</text></g>;
       })}
     </svg>
-  </div>;
+  </div></PriceView>;
 }

@@ -51,15 +51,25 @@ def decode(req, frame, meta, received):
     previous = meta.get("chartPreviousClose")
     check(len(frame)<=1440, "Unexpected chart size", 502)
     points = []
+    candles = []
+    ohlc = all(field in frame for field in ("Open","High","Low"))
     for stamp, value in frame["Close"].items():
         t = epoch(stamp)
         if datetime.fromtimestamp(t/1000,IST).date()!=day or t+60000>observed:
             continue
         check(t%60000==0 and (not points or points[-1][0]<t), "Invalid Yahoo minute order", 502)
         if not isnan(float(value)):
-            points.append([t,paise(float(value))])
+            close = paise(float(value))
+            points.append([t,close])
+            if ohlc:
+                try:
+                    o,h,l = (paise(float(frame.at[stamp,k])) for k in ("Open","High","Low"))
+                except (HTTPException,ValueError,TypeError):
+                    continue
+                if l<=min(o,close) and h>=max(o,close):
+                    candles.append([t,o,h,l,close])
     return dict(provider="Yahoo Finance", symbol=req.symbol, venue=req.venue, ticker=ticker,
-                last=last, observed=observed, received=received, points=points,
+                last=last, observed=observed, received=received, points=points, candles=candles,
                 previous=paise(previous) if previous is not None else None)
 
 
@@ -127,7 +137,10 @@ def classify(req, data, now, error=None):
         start, end = points[0][0], points[-1][0]+60000
         expected = sum(max(0,min(b,end)-max(a,start))//60000 for a,b in trading)
         gaps = expected-len(points)
-    return dict(data,points=points,status=status,delay_minutes=delay//60000,live_until=live_until,
+    times={p[0] for p in points}
+    candles=[b for b in data.get("candles",[]) if b[0] in times]
+    return dict(data,points=points,candles=candles if len(candles)==len(points) else [],
+                status=status,delay_minutes=delay//60000,live_until=live_until,
                 stale_at=stale_at,session_end=session[1] if session else None,
                 gap_minutes=gaps,error=error,reference_only=True)
 

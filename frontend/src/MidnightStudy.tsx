@@ -1,3 +1,4 @@
+import {PriceView} from './PriceView';
 import {useEffect, useRef, useState} from 'react';
 import {ArrowRight, ChartCandlestick, Check, Minus, Plus} from 'lucide-react';
 import {clock, planMetrics, price, replayHref, studies, type Study} from './midnightStudies';
@@ -66,7 +67,7 @@ function PriceChart({study, visible, zoom}: {
     return <line x1={x(m)} x2={x(n)} y1={y(p)} y2={y(p)} stroke={color} strokeWidth={weight} strokeDasharray={dash}/>;
   }
   const inspect = (pos:number)=>setCursor(Math.max(0,Math.min(bars.length-1,pos)));
-  return <>
+  return <PriceView label={study.label} scope={"midnight."+study.id} digits={5} bars={bars.map(([minute,open,high,low,close])=>({time:minute,open,high,low,close}))} format={m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}>
     <div className="study-tape" aria-live="polite">
       <strong>{study.pair} · 3m · {study.broker}</strong>
       <span>{clock(minute)} NY{clipped?' · clipped':''}</span>
@@ -163,7 +164,7 @@ function PriceChart({study, visible, zoom}: {
         </g>
       </svg>
     </div>
-  </>;
+  </PriceView>;
 }
 
 export default function MidnightStudy() {

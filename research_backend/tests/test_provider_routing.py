@@ -333,7 +333,7 @@ def test_yahoo_closed_session_and_override(desk):
     assert yahoo.classify(req,reference_data(req),OPEN_MS)["status"]=="MARKET CLOSED"
 
 
-def test_yahoo_rejects_wrong_instrument_bad_prices_and_future_times():
+def test_yahoo_rejects_wrong_instrument_bad_prices_and_future_times(desk):
     import pandas as pd
     req=live.Monitor(**IN)
     frame=pd.DataFrame({"Close":[123.45,123.55,123.6]},
@@ -342,6 +342,14 @@ def test_yahoo_rejects_wrong_instrument_bad_prices_and_future_times():
               dataGranularity="1m",regularMarketTime=frame.index[-1],regularMarketPrice=123.60)
     row=yahoo.decode(req,frame,meta,OPEN_MS)
     assert row["last"]==12360 and len(row["points"])==2
+    assert row["candles"]==[]
+    frame=frame.assign(Open=123.40,High=123.65,Low=123.30)
+    data=yahoo.decode(req,frame,meta,OPEN_MS)
+    assert data["candles"]==[[t,12340,12365,12330,c] for t,c in row["points"]]
+    assert yahoo.classify(req,data,OPEN_MS)["candles"]==data["candles"]
+    frame.at[frame.index[0],"Low"]=124
+    invalid=yahoo.decode(req,frame,meta,OPEN_MS)
+    assert yahoo.classify(req,invalid,OPEN_MS)["candles"]==[]
     for change in [dict(symbol="INFY.NS"),dict(exchangeName="NSI"),dict(currency="USD"),
                    dict(instrumentType="INDEX"),dict(regularMarketPrice=float("nan")),
                    dict(regularMarketTime=OPEN_MS//1000+10),dict(dataGranularity="5m")]:
