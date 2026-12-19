@@ -171,4 +171,6 @@ def check_paper_controls(example):
     item, = agent_rank.history()["items"]
     selection = agent_rank.detail(item["id"])
     assert selection["matched"] and selection["verdict"]["reason"]=="ABSTAIN"
+    from research_backend.app import walk_review
+    assert walk_review.advance() and not walk_review.advance()
     assert not any(e["stage"]=="CLOSED" for e in prior["events"])
