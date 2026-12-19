@@ -178,7 +178,7 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
   const related:Record<string,string[]>={
     Overview:pages,Feed:['Feed','Replay','Broker','Data and practice'],Replay:['Feed','Replay','Data and practice'],
     Broker:['Broker','Feed','Portfolio'],Screener:['Screener','Research'],Research:['Fundamentals','Research'],
-    'Data and practice':['Feed','Replay','Research'],Portfolio:['Portfolio','Replay','Data and practice'],
+    'Data and practice':['Data and practice','Feed','Replay','Research'],Portfolio:['Portfolio','Replay','Data and practice'],
     'Trade Planner':['Feed','Replay'], 'Strategy Builder':['Portfolio','Replay'],
   };
   const links=india?(related[tab]??[]):layout;
