@@ -11,6 +11,58 @@ test('dashboard aligns the market chart and readiness panel', async ({page}) => 
   expect(Math.abs(left!.y - right!.y)).toBeLessThanOrEqual(1);
 });
 
+test('watchlist quotes fit the pane at desktop, tablet and phone widths', async ({page}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('tradeforge.workspace.page', 'terminal');
+    localStorage.setItem('tradeforge.workspace.terminal-tab', 'watchlist');
+  });
+  await page.goto('/');
+  const quotes = page.locator('.watchlist-quotes .obsidian-table-wrap');
+  await expect(quotes.locator('tbody tr')).toHaveCount(4);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1280, 960, 768, 390, 320]) {
+    await page.setViewportSize({width, height: 820});
+    await expect(quotes.locator('tr').last().locator('td')).toHaveCount(8);
+    expect(await quotes.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    const timestamp = quotes.locator('tbody tr').first().locator('td').last();
+    await expect(timestamp).toBeInViewport({ratio: 1});
+  }
+});
+
+test('India desk navigation shares a row with the standard watchlist and reflows on phones', async ({page}) => {
+  await page.addInitScript(() => localStorage.setItem('tradeforge.workspace.market', 'india'));
+  await page.goto('/');
+  for (const exchange of ['NSE', 'BSE']) {
+    await page.setViewportSize({width: 1440, height: 820});
+    await page.getByRole('button', {name: exchange, exact: true}).click();
+    await page.locator('.sidebar').getByText('Trade Planner').click();
+    const instruments = page.locator('.mx-navigation .mx-strip');
+    await expect(instruments).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const nav = await page.locator('.mx-navigation nav').boundingBox();
+    const strip = await instruments.boundingBox();
+    expect(Math.abs(nav!.y + nav!.height / 2 - strip!.y - strip!.height / 2)).toBeLessThan(2);
+    await page.setViewportSize({width: 390, height: 820});
+    const [stop, target] = await Promise.all(['Stop', 'Target'].map(name => page.getByLabel(name+' (INR)').boundingBox()));
+    expect(stop!.y).toEqual(target!.y);
+    expect(await page.locator('.main').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+});
+
+test('library shortcut puts the dataset catalog below the sticky header', async ({page}) => {
+  await page.addInitScript(() => localStorage.setItem('tradeforge.workspace.page', 'data'));
+  await page.goto('/');
+  await page.getByRole('link', {name: 'Datasets', exact: true}).click();
+  const catalog = page.locator('#data-catalog');
+  await expect(catalog).toBeFocused();
+  const heading = catalog.getByRole('heading', {name: 'Verified dataset catalog'});
+  await expect(heading).toBeInViewport({ratio: 1});
+  const header = await page.locator('.topbar').boundingBox();
+  expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+  await page.keyboard.press('Tab');
+  await expect(catalog.getByRole('region', {name: 'Dataset partitions'})).toBeFocused();
+});
+
 test('narrow navigation keeps focus and long strategy actions inside the workspace', async ({page}) => {
   await page.setViewportSize({width: 320, height: 720});
   await page.emulateMedia({reducedMotion: 'reduce'});

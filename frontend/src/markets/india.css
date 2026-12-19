@@ -4,7 +4,7 @@
 .india-shell .exchange-choice button[aria-pressed=true] { color:var(--tf-accent); background:var(--tf-accent-soft); }
 .india-shell .exchange-choice button:hover { color:var(--tf-text-primary); }
 .india-loading { padding:32px; }
-.india-shell .in-title { display:flex; gap:6px 16px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid var(--tf-border-subtle); }
+.india-shell .in-title { display:flex; gap:6px 16px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:10px; }
 .india-shell .in-kite { cursor:pointer; background:var(--tf-bg-shell); border:1px solid var(--tf-border-default); border-radius:6px; color:var(--tf-text-secondary); padding:8px 13px; font:600 13px var(--tf-font-sans); }
 .india-shell .in-kite:hover { color:var(--tf-accent); border-color:var(--tf-accent); }
 .india-shell .market-desk .mx-work nav { background:var(--tf-bg-input); }

@@ -117,32 +117,32 @@ export default function WatchlistMarketDepth({onOpenChart}: {
         <button type="button" className="small-tool" aria-label="Refresh watchlist" onClick={() => setRevision(value => value + 1)}><RefreshCw size={14}/></button>
       </div>
     </div>
+    <section className="obsidian-panel watchlist-quotes">
+      <div className="obsidian-panel-head">
+        <h2 className="obsidian-panel-title"><ListFilter size={15}/> Institutional Watchlist &amp; Tickers</h2>
+        <button type="button" className="small-tool" disabled={!visible.length} onClick={exportCsv}><Download size={14}/> CSV</button>
+      </div>
+      <DataTable
+        columns={[
+          {key:'instrument', label:'Instrument'}, {key:'trend', label:'Trend'},
+          {key:'bid', label:'Bid', align:'right', mono:true}, {key:'ask', label:'Ask', align:'right', mono:true},
+          {key:'spread', label:'Spread (pips)', align:'right', mono:true}, {key:'change', label:'24 M5 bars Δ', align:'right', mono:true},
+          {key:'range', label:'24 M5 bars L / H', align:'right', mono:true}, {key:'quote', label:'Quote UTC', mono:true},
+        ]}
+        rows={visible.map(row => ({
+          instrument: <><strong>{row.symbol}</strong><small className="obsidian-instrument-subtitle">{row.name}</small></>,
+          trend: <Sparkline values={row.trend} positive={(row.change ?? 0) >= 0}/>,
+          bid: row.quote?.bid.toFixed(row.digits) ?? '—', ask: row.quote?.ask.toFixed(row.digits) ?? '—',
+          spread: row.spread?.toFixed(1) ?? '—',
+          change: <span className={row.change == null ? 'muted' : row.change >= 0 ? 'positive' : 'negative'}>{percent(row.change)}</span>,
+          range: row.range?.map(price => price.toFixed(row.digits)).join(' / ') ?? '—',
+          quote: row.quote ? <time dateTime={row.quote.as_of}>{row.quote.as_of.slice(11, 19)}{row.quote.stale && ' · stale'}</time> : '—',
+        }))}
+        loading={!rows} activeRow={selected && visible.indexOf(selected)} onRowClick={index => setSymbol(visible[index].symbol)}
+        emptyTitle="No matching instruments" emptyBody="Change the search or sector filter." ariaLabel="Institutional watchlist"/>
+    </section>
     <div className="obsidian-split-12">
       <div className="obsidian-col-7">
-        <section className="obsidian-panel">
-          <div className="obsidian-panel-head">
-            <h2 className="obsidian-panel-title"><ListFilter size={15}/> Institutional Watchlist &amp; Tickers</h2>
-            <button type="button" className="small-tool" disabled={!visible.length} onClick={exportCsv}><Download size={14}/> CSV</button>
-          </div>
-          <DataTable
-            columns={[
-              {key:'instrument', label:'Instrument'}, {key:'trend', label:'Trend'},
-              {key:'bid', label:'Bid', align:'right', mono:true}, {key:'ask', label:'Ask', align:'right', mono:true},
-              {key:'spread', label:'Spread (pips)', align:'right', mono:true}, {key:'change', label:'24 M5 bars Δ', align:'right', mono:true},
-              {key:'range', label:'24 M5 bars L / H', align:'right', mono:true}, {key:'quote', label:'Quote UTC', mono:true},
-            ]}
-            rows={visible.map(row => ({
-              instrument: <><strong>{row.symbol}</strong><small className="obsidian-instrument-subtitle">{row.name}</small></>,
-              trend: <Sparkline values={row.trend} positive={(row.change ?? 0) >= 0}/>,
-              bid: row.quote?.bid.toFixed(row.digits) ?? '—', ask: row.quote?.ask.toFixed(row.digits) ?? '—',
-              spread: row.spread?.toFixed(1) ?? '—',
-              change: <span className={row.change == null ? 'muted' : row.change >= 0 ? 'positive' : 'negative'}>{percent(row.change)}</span>,
-              range: row.range?.map(price => price.toFixed(row.digits)).join(' / ') ?? '—',
-              quote: row.quote ? <time dateTime={row.quote.as_of}>{row.quote.as_of.slice(11, 19)}{row.quote.stale && ' · stale'}</time> : '—',
-            }))}
-            loading={!rows} activeRow={selected && visible.indexOf(selected)} onRowClick={index => setSymbol(visible[index].symbol)}
-            emptyTitle="No matching instruments" emptyBody="Change the search or sector filter." ariaLabel="Institutional watchlist"/>
-        </section>
         {selected && <div className="obsidian-kpi-grid">
           <KpiCard label="Selected instrument" value={selected.symbol} detail={selected.brokerSymbol} icon={<Activity size={14}/>}/>
           <KpiCard label="24 M5 bars change" value={percent(selected.change)} icon={<TrendingUp size={14}/>}/>

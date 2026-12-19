@@ -227,11 +227,12 @@ export function ThreeCandleCrt(){
       standalone?<SessionRules/>:full?<p>Compare sessions, 62% retracement and 20/40/60-day sweeps. The full combination requires prior SMT, a child FVG after a second shift, a New York model window and the correct half of candle one.</p>:
       <div className="strategy-actions"><span>1 · Tap support or resistance</span><span>2 · Sweep one side and close inside</span><span>3 · Confirm and retest</span></div>}
     <form onSubmit={e=>{e.preventDefault();void run();}}>
-      {view==='CRT'&&<><label className="crt-compare"><Input type="checkbox" disabled={busy} checked={form.phase2} onChange={e=>edit('phase2',e.target.checked)}/>
+      {view==='CRT'&&<div className="crt-comparisons">
+      <label className="crt-compare"><Input type="checkbox" disabled={busy} checked={form.phase2} onChange={e=>edit('phase2',e.target.checked)}/>
         Compare entry zones with the level retest</label>
       {form.phase2&&<label className="crt-compare"><Input type="checkbox" disabled={busy} checked={form.phase3} onChange={e=>edit('phase3',e.target.checked)}/>
         Compare confirmation filters · {form.broker==='mt5'?`SMT with ${peers[form.symbol]} and `:''}{form.frames.replace('/',' → ')} → {child}</label>}
-      </>}
+      </div>}
       <fieldset disabled={busy} className="strategy-fields">
         <label>Tick archive<SelectControl value={form.broker} onChange={e=>edit('broker',e.target.value)}>
           <option value="mt5">MetaQuotes</option><option value="exness">Exness</option>

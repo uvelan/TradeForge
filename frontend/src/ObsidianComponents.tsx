@@ -226,6 +226,7 @@ export function DataTable({
                 {columns.map((col) => (
                   <td
                     key={col.key}
+                    data-label={col.label}
                     className={col.mono ? 'mono' : undefined}
                     style={{ textAlign: col.align ?? 'left' }}
                   >
@@ -311,7 +312,7 @@ export function EquityCurve({
   const gradId = useId();
   if (!data.length) {
     return (
-      <div className="obsidian-equity-empty" style={{ height }}>
+      <div className="obsidian-equity-empty">
         <Empty title={emptyTitle} body={emptyBody} />
       </div>
     );

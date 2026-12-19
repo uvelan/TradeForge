@@ -60,9 +60,13 @@ export function IndiaShell({switchMarket,exchange,venue,tab,navigate,children,ki
       </header>
       <div id="workspace-content" className="page-content">
         <div className="in-title">
-          <div><h1>{current.name}</h1><div className="in-heading"><h2>Indian equities</h2> · {venue} / INR / IST</div></div>
-          {['Feed','Overview','Data and practice'].includes(tab)&&<ChartButton/>}
-          {kite&&tab!=='Settings'&&<button className="in-kite" onClick={()=>navigate('Settings')}>Kite · {kite}</button>}
+          <div className="in-page-name"><h1>{current.name}</h1><div className="in-heading"><h2>Indian equities</h2> · {venue} / INR / IST</div></div>
+          <div className="in-page-tools">
+            {['Feed','Overview','Data and practice'].includes(tab)&&<ChartButton/>}
+            {tab==='Portfolio'&&<a href="#cash-portfolio">Portfolio lab</a>}
+            {tab==='Data and practice'&&<a href="#cash-data">Practice tools</a>}
+            {kite&&tab!=='Settings'&&<button className="in-kite" onClick={()=>navigate('Settings')}>Kite · {kite}</button>}
+          </div>
         </div>
         {children}
       </div>
@@ -153,7 +157,7 @@ export function IndiaPlan(props:Context){
   return <div className="in-columns"><section>
     <h3>{venue} · {symbol} · paper plan</h3>
     <p>Whole shares, cash limited. Short scenarios are intraday only. Charges, gaps and slippage are excluded.</p>
-    <fieldset disabled={busy}><div className="md-grid">
+    <fieldset disabled={busy}><div className="md-grid cash-fields">
       <label>Direction<select value={side} onChange={e=>update('side',e.target.value)}><option>Long</option><option>Short</option></select></label>
       {([['capital','Capital (INR)'],['risk','Risk (%)'],['entry','Entry (INR)'],['stop','Stop (INR)'],['target','Target (INR)']] as const).map(([key,label])=>
         <label key={key}>{label}<input type="number" step=".01" min=".01" value={plan[key]} onChange={e=>update(key,e.target.value)}/></label>)}

@@ -54,7 +54,7 @@ export function DataDesk({scope,preview,onCapture}:{scope:Scope;preview:boolean;
     registry_id:cash&&registry?registry:null,
     fx:cash?null:{symbol,start,end:day,first_hour:first,last_hour:last},
   };
-  return <section>
+  return <section id="cash-data" tabIndex={-1}>
     {cash&&!preview&&<CompanyHistory/>}
     <div className="md-title"><h3>Data and practice · {venue} · {symbol}</h3>
       <label>Review date or last day<input type="date" value={day} onChange={e=>{date(e.target.value);show(undefined);}}/></label>
