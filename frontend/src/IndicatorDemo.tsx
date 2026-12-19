@@ -165,22 +165,22 @@ function ExactValues({frame}:{frame:Frame}){
   </details>;
 }
 
-function Playback({id,revision}:Lesson){
+function Playback({id,revision,owner}:Lesson & {owner:Document}){
   const [step,move] = useState(0);
   const [playing,play] = useState(false);
   const [result,setResult] = useState<Frame|'failed'>();
-  const [visible,show] = useState(()=>!document.hidden);
+  const [visible,show] = useState(()=>!owner.hidden);
   const pending = useRef<AbortController|null>(null);
   useEffect(()=>{
     const visibility = ()=>{
-      if(document.hidden){pending.current?.abort();play(false);}
-      show(!document.hidden);
+      if(owner.hidden){pending.current?.abort();play(false);}
+      show(!owner.hidden);
     };
-    document.addEventListener('visibilitychange',visibility);
-    return ()=>document.removeEventListener('visibilitychange',visibility);
-  },[]);
+    owner.addEventListener('visibilitychange',visibility);
+    return ()=>owner.removeEventListener('visibilitychange',visibility);
+  },[owner]);
   useEffect(()=>{
-    if(!visible || document.hidden || result) return;
+    if(!visible || owner.hidden || result) return;
     const controller = new AbortController();
     pending.current = controller;
     const query = new URLSearchParams({id,step:String(step),revision});
@@ -192,15 +192,15 @@ function Playback({id,revision}:Lesson){
       if(!controller.signal.aborted){play(false);setResult('failed');}
     });
     return ()=>controller.abort();
-  },[id,revision,step,visible,result]);
+  },[id,revision,step,visible,result,owner]);
   useEffect(()=>{
     if(!playing || !result || result==='failed' || !visible) return;
     if(step===3){play(false);return;}
     const timer = window.setTimeout(()=>{
-      if(!document.hidden){setResult(undefined);move(step+1);}
+      if(!owner.hidden){setResult(undefined);move(step+1);}
     },4000);
     return ()=>window.clearTimeout(timer);
-  },[playing,result,step,visible]);
+  },[playing,result,step,visible,owner]);
   const jump = (next:number,auto=false)=>{
     play(auto);
     if(next!==step){pending.current?.abort();setResult(undefined);move(next);}
@@ -241,9 +241,9 @@ function Playback({id,revision}:Lesson){
 }
 
 export function IndicatorDemo({id,revision}:Lesson){
-  const [open,toggle] = useState(false);
-  return <details className="idemo-panel" onToggle={e=>toggle(e.currentTarget.open)}>
+  const [open,toggle] = useState<Document>();
+  return <details className="idemo-panel" onToggle={e=>toggle(e.currentTarget.open?e.currentTarget.ownerDocument:undefined)}>
     <summary>Play indicator chart</summary>
-    {open && <Playback key={id+revision} id={id} revision={revision}/>}
+    {open && <Playback key={id+revision} id={id} revision={revision} owner={open}/>}
   </details>;
 }

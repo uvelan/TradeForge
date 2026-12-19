@@ -35,7 +35,7 @@ export function instrument(file, source) {
     code.appendLeft(node.attributes.end, ' data-tf-method=' + marker);
   });
   if (!code.hasChanged()) return null;
-  return {code:code.toString(), map:code.generateMap({hires:true, source:file})};
+  return {code:code.toString(), map:code.generateMap({hires:true, source:file.split('/').at(-1),includeContent:true})};
 }
 
 export function journalControls() {

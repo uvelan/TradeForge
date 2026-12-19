@@ -64,7 +64,18 @@ test('ambiguous controls retain multiplicity and never promise one of several di
 test('all TSX occurrences have identical inventory and build keys, including shared fields', () => {
   const plugin = journalControls();
   plugin.configResolved({root});
-  const records = scan(src).filter(r => r.id.startsWith('control.'));
+  const all = scan(src);
+  const index = readFileSync(join(root,'../research_backend/app/method_index.jsonl'),'utf8')
+    .trim().split('\n').slice(1).map(line=>JSON.parse(line)).filter(r=>r.source.startsWith('frontend/src/'));
+  const published = new Map(index.map(r=>[r.id,r]));
+  assert.equal(published.size,all.length);
+  for (const row of all) {
+    const item = published.get(row.id);
+    assert.ok(item, row.id);
+    assert.deepEqual([item.label,item.source,item.market,item.settings??{}],
+      [row.label,row.source,row.market,row.settings],row.id);
+  }
+  const records = all.filter(r => r.id.startsWith('control.'));
   const expected = new Map(records.map(r => [r.id, r.settings.occurrences]));
   const actual = new Map();
   let wrappers = 0;

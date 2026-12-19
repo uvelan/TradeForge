@@ -1,6 +1,22 @@
 # Methods and Strategies
 
-Open **Learning Journal → Browse methods** in either workspace. Search by name, abbreviation, rule or rejection code. Filter by market and material. A **Lesson** has a definition, a worked synthetic case, a near miss, limits and availability. A **Reference** provides source metadata for inspection. Some references still need a complete explanation, demo or practice scenario. The coverage counts distinguish these two groups.
+Open **Learning Journal → Browse methods** in either workspace. Search by name, abbreviation, rule or rejection code. Filter by market and material. A **Lesson** has a definition, a worked synthetic case, a near miss, limits and availability. A **Reference** provides source metadata for inspection. Release checks flag missing teaching material.
+
+Focus or hover over a marked control and press **F1**. Help opens without invoking the control. On a detached indicator editor it opens inside that window. A public lesson link includes the method ID and revision only. A changed revision requires an explicit choice to read the new material. Open a saved note or event to see its original evidence.
+
+## Work through an example
+
+Search for `indicator.sma` and open **Play indicator chart**. The first 19 closed candles are insufficient for a 20-period average. With nineteen closes at 100 and the twentieth at 120 the first point is 101. Inspect the exact values and rewind one stage to remove the point. The separate practice question changes the final close to 140. All four stages are computed from available synthetic candles. Later candles are unavailable at earlier cutoffs.
+
+Use **Play guided demo** to compare a worked case with a near miss. Choose **Practice** directly from a search result for a blind question. Record your reasoning and confidence before checking your answer. **Save practice and review date** creates a private note version. A miss suggests review tomorrow in India time. Saving practice has no effect on paper admission or trading policy.
+
+## Check coverage
+
+**Coverage** separates declared links, definitions, demos, questions, examples, observation views and controls that need a rendered-screen check. An observation link alone cannot certify a live feed. The report covers the public catalog. Saved strategy parameters and private evidence stay in their own workspace.
+
+Run `python -B -m scripts.verify_curriculum` with the project environment and locked frontend dependencies. It checks the published inventory, prerequisite graph, compiler markers, worked calculations and causal examples. Backend tests check source pins, identities and search aliases. The frontend test command checks emitted markers against the packaged inventory.
+
+For the screen walkthrough add `--template <new-private-path>`. For each flagged item inspect its rendered name, current settings, enabled and disabled states, F1 target and explanation. Record the observed result in that item's `observation` field. Never include input values, credentials or private data. Investigate mismatches and refresh affected entries. Run `python -B -m scripts.verify_curriculum --release --review <private-path>`. Missing or outdated entries block that check. The shared UI continues to display the public review scope. Keep the local checklist, browser traces and provider verification separate. Passing this check alone does not authorize a release.
 
 ## Try these searches
 

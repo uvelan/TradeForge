@@ -98,7 +98,7 @@ function Reading({target,open,practice}:{target:Context;open:(next:Context)=>voi
     return <p role="alert">This reference does not match the selected version.</p>;
   if(target.revision&&lesson.revision!==target.revision)return <>
     <p role="alert">This lesson link is stale. Its revision differs from the current guide.</p>
-    <button type="button" onClick={()=>open({id:target.id})}>Read the current revision</button>
+    <button type="button" onClick={()=>open({id:target.id,revision:lesson.revision})}>Read the current revision</button>
   </>;
   const event=saved?.event_key??target.event;
   const link=!saved&&!event&&publicLessonHref(lesson.id,lesson.revision);
@@ -246,7 +246,7 @@ export function LibraryDialog({initial,close}:{initial?:Context;close:()=>void})
       {!!source.length&&<button type="button" onClick={()=>{select('search');move(source);}}>Return to lesson</button>}
       <Practice key={source.at(-1)?.id??'all'} method={source.at(-1)?.id}/>
     </>}
-    <div hidden={!!target||page!=='search'}><Browse open={open}/></div>
+    {!(target?.revision&&initial?.revision)&&<div hidden={!!target||page!=='search'}><Browse open={open}/></div>}
     {page==='strategies'&&<div hidden={!!target}><StrategyCompatibility open={id=>open({id})}/></div>}
     {!target&&page==='history'&&<Personal open={open}/>}
     {!target&&page==='replay'&&<ReplayComparison/>}

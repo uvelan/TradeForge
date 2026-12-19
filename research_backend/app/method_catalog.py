@@ -7,7 +7,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Query
 
-from . import db, event_store, method_notes, practice
+from . import db, event_store, method_notes, practice, curriculum, curriculum_routes
 from .markets.contracts import canonical, check, digest
 from .markets.instrument_registry import Key, RegistryRoute
 from .method_lessons import LESSONS
@@ -15,6 +15,7 @@ from .method_lessons import LESSONS
 router = APIRouter(prefix="/methods", route_class=RegistryRoute)
 router.include_router(method_notes.router)
 router.include_router(practice.router)
+router.include_router(curriculum_routes.router)
 VERSION = "LEARNER_V1/version"
 INDEX = Path(__file__).with_name("method_index.jsonl")
 SUMMARY = ("id","title","market","revision","status","family","aliases","version","summary","source")
@@ -46,8 +47,8 @@ def _inventory():
 
 
 def _make(key, record):
-    guide = LESSONS.get(key)
-    check(guide or record,"Unknown method",404)
+    check(key in LESSONS or record,"Unknown method",404)
+    guide = curriculum.guide(key,record)
     glossary = record.get("glossary",{})
     data = dict(id=key, family=key.partition(".")[0], title=record.get("label",key),
                 source=record.get("source"),market=record.get("market"),settings=record.get("settings",{}),
@@ -64,6 +65,8 @@ def _make(key, record):
             data["inventory_source_digest"] = data["source_digest"]
         try:
             data["source_digest"] = _sources()[data["source"]]
+            if key.startswith("indicator."):
+                data["playback_digest"] = _sources()["research_backend/app/indicator_demo.py"]
         except (OSError,ValueError,KeyError,TypeError,RecursionError,StopIteration):
             # A missing reference index cannot block a protective paper exit.
             data["source_digest"] = None
@@ -159,9 +162,9 @@ def search(q: str = "", market: Literal["All","FX","India"] = "All",
             order = (wanted not in names, m["status"]!="LESSON", wanted not in names[1], m["title"].lower(),m["id"])
             choices.append((order,m))
     choices.sort(key=lambda row:row[0])
+    taught = sum(m["status"]=="LESSON" for m,_,_ in entries)
     return dict(items=[m for _,m in choices[offset:offset+limit]],total=len(choices),offset=offset,
-                coverage=dict(indexed=len(entries),lessons=len(LESSONS),
-                              references=len(entries)-len(LESSONS)))
+                coverage=dict(indexed=len(entries),lessons=taught,references=len(entries)-taught))
 
 
 @router.get("/lesson")

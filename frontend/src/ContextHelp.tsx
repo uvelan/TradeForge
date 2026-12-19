@@ -7,7 +7,7 @@ type Target={id:string;revision?:string};
 
 // IDs may themselves contain slashes, for example crt.study.frames.h4/m15.
 // Read the literal fragment only. It can never specify a destination or query.
-function pinned(hash:string):Target|undefined{
+export function pinned(hash:string):Target|undefined{
   const match=/^#journal\/([a-zA-Z0-9._:/-]{1,180})\/([a-f0-9]{64})$/.exec(hash);
   if(!match||match[1].startsWith('saved.'))return;
   return {id:match[1],revision:match[2]};
@@ -21,8 +21,10 @@ export function publicLessonHref(id:string,revision:string){
 
 // Each detached editor has its own focus, hover state and keyboard events.
 // Resolve only its compiled method key. Never inspect an input value or call its handler.
-export function ContextHelp({ownerDocument:doc=document}:{ownerDocument?:Document}){
-  const [target,open]=useState<Target|undefined>(()=>pinned(doc.location.hash));
+export function ContextHelp({ownerDocument:doc=document,initial,onDismiss}:{
+  ownerDocument?:Document;initial?:Target;onDismiss?:()=>void
+}){
+  const [target,open]=useState<Target|undefined>(initial);
   useEffect(()=>{
     const win=doc.defaultView;
     if(!win)return;
@@ -51,6 +53,6 @@ export function ContextHelp({ownerDocument:doc=document}:{ownerDocument?:Documen
     };
   },[doc,target]);
   return target?createPortal(<Suspense fallback={null}>
-    <LibraryDialog initial={target} close={()=>open(undefined)}/>
+    <LibraryDialog initial={target} close={()=>{open(undefined);onDismiss?.();}}/>
   </Suspense>,doc.body):null;
 }

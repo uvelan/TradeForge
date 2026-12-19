@@ -26,7 +26,7 @@ test('only the opened lesson fetches a chart and rewinding removes later values'
   page.on('request',r=>{
     if(r.url().includes('/methods/indicator-demo?')) requests.push(new URL(r.url()));
   });
-  const {panel,open,press,image,slider,exact} = await lesson(page,'indicator.sma');
+  const {dialog,panel,open,press,image,slider,exact} = await lesson(page,'indicator.sma');
   await expect(panel).toHaveCount(0);
   expect(requests).toHaveLength(0);
   await open.click();
@@ -48,7 +48,10 @@ test('only the opened lesson fetches a chart and rewinding removes later values'
   const row = table.getByRole('row',{name:/00:19:00/});
   await expect(row.getByRole('cell')).toHaveText(['119','121','119','120','101','—']);
   await exact.click();
-  await panel.screenshot({path:info.outputPath('sma-worked.png')});
+  await page.setViewportSize({width:1180,height:1070});
+  await open.evaluate(el=>el.scrollIntoView({block:'start'}));
+  await dialog.evaluate(el=>el.scrollTop-=95);
+  await dialog.screenshot({path:info.outputPath('sma-worked.png')});
   await press('Next chart step');
   await expect(image).toHaveAccessibleName(/^23 synthetic candles/);
   await press('Previous chart step');
@@ -73,7 +76,9 @@ test('mobile oscillator keeps an independent scale and a shared candle cursor',a
   await press('Next chart step');
   await expect(image).toHaveAccessibleName(/15 synthetic candles with separate indicator pane/);
   await expect(panel).toContainText('RSI 75');
-  await panel.screenshot({path:info.outputPath('rsi-mobile.png')});
+  await open.evaluate(el=>el.scrollIntoView({block:'start'}));
+  await dialog.evaluate(el=>el.scrollTop-=82);
+  await dialog.screenshot({path:info.outputPath('rsi-mobile.png')});
   await slider.press('Home');
   await expect(panel).toContainText('RSI —');
   await exact.click();

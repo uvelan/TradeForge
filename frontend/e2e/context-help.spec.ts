@@ -97,12 +97,20 @@ test('a public revision link keeps slash IDs and opens no note or event automati
 });
 
 test('a stale link never substitutes the latest revision or disables subsequent F1',async({page})=>{
+  const requests:string[]=[];
+  page.on('request',r=>{
+    const path=new URL(r.url()).pathname;
+    if(path.includes('/api/')&&!path.endsWith('/api/markets/methods/lesson'))requests.push(path);
+  });
   await page.goto('/#journal/indicator.sma/'+'0'.repeat(64));
   const dialog=page.getByRole('dialog',{name:'Methods and Strategies'});
   await expect(dialog.getByRole('alert')).toContainText('lesson link is stale');
   await expect(dialog.locator('.ml-reading')).toHaveCount(0);
   await dialog.getByRole('button',{name:'Read the current revision'}).click();
   await expect(dialog.getByText('Worked example · simulated')).toBeVisible();
+  await expect(page.locator('nav')).toHaveCount(0);
+  await expect(dialog.getByRole('button',{name:'Open my notes for this lesson'})).toBeVisible();
+  expect(requests).toEqual([]);
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   const menu=page.locator('nav').getByRole('button',{name:'Learning Journal',exact:true});
