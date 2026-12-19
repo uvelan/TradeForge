@@ -1,3 +1,5 @@
+import {StripNavigation} from '../StripNavigation';
+import {useActiveStrip} from '../useActiveStrip';
 import {ProviderSettings,QuoteMonitor} from './ProviderPanel';
 import {DailyRecords,DailyOverview,ResearchStatus} from './DailyEvidence';
 import {IndiaShell, IndiaOverview, IndiaPlan, IndiaReview, IndiaJournal, views, type IndiaNavigation} from './IndiaPages';
@@ -104,6 +106,7 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
   pages.push('Data and practice');
   const tabKey=mode?'tf.preview.'+mode+'.desk.'+venue:'tf.desk.'+venue;
   const [tab,switchTab]=useState(()=>{if(kiteReturn&&pages.includes('Settings'))return 'Settings';const last=readDeskSetting(tabKey);return last&&(pages.includes(last)||(india&&Object.values(views).includes(last)))?last:india?'Overview':pages[0];});
+  const deskNav = useActiveStrip<HTMLElement>(tab, 'button[aria-pressed="true"]:not(:last-child)');
   const compactKey=tabKey+'.compact';
   const [compact,toggle]=useState(()=>(readDeskSetting(compactKey)??readDeskSetting('tf.desk.compact'))==='1');
   const [kiteRevision,updateKite]=useState(0);
@@ -126,6 +129,7 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
   const [symbols, setSymbols] = useState(() => watch(venue));
   const [symbol, select] = useState(()=>symbols.find(s=>s===readDeskSetting('tf.selection.'+venue))??symbols[0]);
   useEffect(()=>{remember('tf.selection.'+venue,symbol);},[venue,symbol]);
+  const instruments = useActiveStrip<HTMLDivElement>(symbol + ':' + tab, 'button[aria-pressed="true"]');
   const [draft, setDraft] = useState(symbols.join(', '));
   const connection=venue==='FX'?'FX':kite?.data?.connection;
   const [snapshot,setSnapshot]=useState<{connection:string;quotes:Quote[];server_ms:number}>();
@@ -165,24 +169,31 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
   const kiteState=venue!=='FX'&&kite?.data?kiteLabel(kite.data,venue):'Connection settings';
   const desk=<div className={'mx-work '+(compact?'mx-compact':'')}>
     {unsaved&&<p role="status">Browser storage is unavailable. Changes to desk settings may be lost when you leave.</p>}
-    <nav aria-label="Market desk navigation">
-      {layout.filter(name=>!india||name!=='Settings').map(name=><button key={name} draggable aria-pressed={tab===name}
-        onDragStart={e=>e.dataTransfer.setData('text/plain',name)}
-        onDragOver={e=>e.preventDefault()} onDrop={e=>{
-          e.preventDefault();const from=e.dataTransfer.getData('text/plain');
-          if(!layout.includes(from))return;
-          const next=layout.filter(t=>t!==from);next.splice(layout.indexOf(name),0,from);
-          reorder(next);remember(layoutKey,JSON.stringify(next));
-        }} onClick={()=>navigate(name)}>{name}</button>)}
-      <button aria-pressed={compact} onClick={()=>{remember(compactKey,compact?'0':'1');toggle(!compact);}}>Compact</button>
-    </nav>
-    {!['Public archives','Market history','Calendar','Settings'].includes(tab)&&<div className="mx-strip">{symbols.map(s=><button key={s} aria-pressed={s===symbol} onClick={()=>select(s)}>{s}</button>)}</div>}
+    <div className="mx-navigation">
+      <StripNavigation strip={deskNav}>
+        <nav ref={deskNav} aria-label="Market desk navigation">
+          {layout.filter(name=>!india||name!=='Settings').map(name=><button key={name} draggable aria-pressed={tab===name}
+            onDragStart={e=>e.dataTransfer.setData('text/plain',name)}
+            onDragOver={e=>e.preventDefault()} onDrop={e=>{
+              e.preventDefault();const from=e.dataTransfer.getData('text/plain');
+              if(!layout.includes(from))return;
+              const next=layout.filter(t=>t!==from);next.splice(layout.indexOf(name),0,from);
+              reorder(next);remember(layoutKey,JSON.stringify(next));
+            }} onClick={()=>navigate(name)}>{name}</button>)}
+          <button aria-pressed={compact} onClick={()=>{remember(compactKey,compact?'0':'1');toggle(!compact);}}>Compact</button>
+        </nav>
+      </StripNavigation>
+      {!['Public archives','Market history','Calendar','Settings'].includes(tab)&&<div ref={instruments} className="mx-strip">{symbols.map(s=><button key={s} aria-pressed={s===symbol} onClick={()=>select(s)}>{s}</button>)}</div>}
+    </div>
     {(tab==='Market history'||tab==='Calendar')&&<MarketHistory calendar={tab==='Calendar'}/>}
     {tab==='Public archives'&&<PublicArchives venue={venue}/>}
     {prefs?.error&&<p role="alert">{prefs.error}</p>}
-    {india&&(tab==='Overview'||tab==='Screener')&&<DailyOverview venue={venue}/>}
+    {india&&['Overview','Screener','Trade Planner','AI Review Center','Learning Journal'].includes(tab)&&
+      <div className="mx-daily">
+        {(tab==='Overview'||tab==='Screener')&&<DailyOverview venue={venue}/>}
+        {tab!=='Overview'&&<DailyRecords venue={venue} symbol={symbol}/>}
+      </div>}
     {india&&tab==='Overview'&&<IndiaOverview {...context} symbols={symbols} recordings={captures?.data?.length}/>}
-    {india&&['Screener','Trade Planner','AI Review Center','Learning Journal'].includes(tab)&&<DailyRecords venue={venue} symbol={symbol}/>}
     {india&&tab==='Settings'&&<ResearchStatus venue={venue}/>}
     {!offlinePreview&&venue!=='FX'&&tab==='Settings'&&<ProviderSettings key={venue} venue={venue}/>}
     {!offlinePreview&&venue!=='FX'&&tab==='Feed'&&

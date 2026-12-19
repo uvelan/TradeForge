@@ -17,6 +17,20 @@ for(const width of [320,375,768,1440]){
     await page.route('**/api/indicators/signals?*',r=>r.fulfill({json:{items:[record],total:1,next_cursor:null}}));
     await page.goto('/');await page.getByRole('button',{name:'Bullish SMT'}).click();
     await expect(page.getByText('1 matching')).toBeVisible();
+    await expect(page.getByRole('complementary',{name:'Evidence Inspector'})).toHaveCount(0);
+    const table=page.locator('.scan-table-wrap');
+    expect(await table.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    if(width===1440){
+      const results=await page.locator('.signal-results').boundingBox();
+      expect(results!.width).toBeGreaterThan(1000);
+      expect(results!.y).toBeLessThan(400);
+    }
+    await page.getByRole('button',{name:'More filters'}).click();
+    await expect(page.getByRole('combobox',{name:'Direction',exact:true})).toHaveValue('bullish');
+    await expect(page.getByLabel('Until UTC')).toBeVisible();
+    expect(await page.locator('.main').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await page.getByRole('button',{name:'More filters'}).click();
+    await expect(page.getByLabel('Until UTC')).toBeHidden();
     if(width===1440){
       for(const format of ['JSON','CSV']){
         const arrived=page.waitForEvent('download');
@@ -30,6 +44,8 @@ for(const width of [320,375,768,1440]){
     }
     const row=page.locator('.signal-results .signal-row');await row.focus();await page.keyboard.press('Enter');
     await expect(page.getByRole('heading',{name:'Why it matched'})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Close evidence'})).toBeVisible();
+    expect(await table.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
     await expect(page.getByRole('button',{name:'Open exact replay'})).toBeDisabled();
     await expect(page.getByText(corrected?/does not match this revision/:missingPeer?/pinned archive lane is missing/:/no recorded decision cutoff/)).toBeVisible();
     await page.screenshot({path:info.outputPath('match-'+width+'.png')});

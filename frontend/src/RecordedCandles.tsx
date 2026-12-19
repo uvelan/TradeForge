@@ -1,5 +1,7 @@
+import {useCandleColors} from './candleColors';
+import {chartTheme} from './chartTheme';
 import {useEffect, useRef, useState} from 'react';
-import {LineSeries,CandlestickSeries, ColorType, createChart, type IChartApi, type ISeriesApi, type UTCTimestamp} from 'lightweight-charts';
+import {LineSeries,CandlestickSeries, createChart, type IChartApi, type ISeriesApi, type UTCTimestamp} from 'lightweight-charts';
 import {api} from './api';
 import {incrementalStart} from './recordedTail';
 import {Badge, Notice} from './components';
@@ -25,17 +27,17 @@ function PriceCell({value}:{value?:number}){
 
 export function PriceChart({slots,side,averages=false}:{slots:Slot[];side:Side;averages?:boolean}){
   const host=useRef<HTMLDivElement>(null);
+  const {up,down}=useCandleColors();
   const plot=useRef<{chart:IChartApi;series:ISeriesApi<'Candlestick'>;lines:ISeriesApi<'Line'>[];previous:Slot[];side?:Side;fitted:boolean}|null>(null);
   useEffect(()=>{
     if(!host.current)return;
     const chart=createChart(host.current,{
-      autoSize:true,layout:{background:{type:ColorType.Solid,color:'#080f18'},textColor:'#9bafc2'},
-      grid:{vertLines:{color:'#162231'},horzLines:{color:'#162231'}},
+      autoSize:true,
+      ...chartTheme(host.current),
       timeScale:{timeVisible:true,secondsVisible:false,borderVisible:false,maxBarSpacing:36},
       rightPriceScale:{borderVisible:false,scaleMargins:{top:.14,bottom:.14}},
     });
     const series=chart.addSeries(CandlestickSeries,{
-      upColor:'#2cd8ae',downColor:'#ea6a80',wickUpColor:'#43dab5',wickDownColor:'#e87d90',
       borderVisible:false,priceLineVisible:false,lastValueVisible:false,
       priceFormat:{type:'custom',minMove:0.00000001,formatter:(value:number)=>String(Number(value.toFixed(8)))},
     });
@@ -45,6 +47,9 @@ export function PriceChart({slots,side,averages=false}:{slots:Slot[];side:Side;a
     plot.current={chart,series,lines,previous:[],fitted:false};
     return ()=>{plot.current=null;chart.remove();};
   },[averages]);
+  useEffect(()=>{
+    plot.current?.series.applyOptions({upColor:up,downColor:down,wickUpColor:up,wickDownColor:down});
+  },[up,down,averages]);
   useEffect(()=>{
     const current=plot.current;
     if(!current)return;

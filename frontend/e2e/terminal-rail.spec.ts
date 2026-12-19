@@ -171,6 +171,9 @@ for (const width of [390, 1440]) {
     await expect(evidence.getByLabel('SMT comparison')).toBeVisible();
     if(width>=801){
       const before=await evidence.boundingBox();
+      const dock=await page.locator('.workspace-side-panels').boundingBox();
+      expect(before!.x).toBeGreaterThanOrEqual(dock!.x-1);
+      expect(before!.x+before!.width).toBeLessThanOrEqual(dock!.x+dock!.width+1);
       await evidence.locator('.indicator-titlebar').press('ArrowLeft');
       expect((await evidence.boundingBox())!.x).toBeLessThan(before!.x);
       const popup=page.waitForEvent('popup');

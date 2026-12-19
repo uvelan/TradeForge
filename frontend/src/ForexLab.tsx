@@ -1124,14 +1124,14 @@ export function ForexLab({ paper }: { paper: () => void }) {
   return (
     <div className="paper-desk forex-lab">
       <Card>
-        <SectionTitle eyebrow="Verified BI5 replay · Offline only" title="Forex Lab" />
+        <SectionTitle eyebrow="Verified BI5 replay · Offline only" title="Forex Lab" action={
         <div className="pf-bar">
           {['New study', 'Reports', 'Inbox and health'].map((name) => (
             <button key={name} className="small-tool" aria-pressed={tab === name} onClick={() => show(name)}>
               {name}
             </button>
           ))}
-        </div>
+        </div>}/>
         {tab === 'New study' ? (
           <Setup open={open} paper={paper} />
         ) : tab === 'Reports' ? (

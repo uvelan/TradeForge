@@ -1,3 +1,5 @@
+import './signalExplorer.css';
+import {DailyOverview,DailyRecords} from './markets/DailyEvidence';
 import {replayTime} from './replayClock';
 import {smtTime} from './smtClock';
 import {Input, SelectControl} from './FormControls';
@@ -6,8 +8,8 @@ import {downloadSignalPage} from './smtScanExport';
 import {emptyFilters, columnViews, readScan, scanParams, savedScans, saveScan, type Scan, type ColumnView} from './smtScans';
 import {SnapshotDetails} from './SnapshotDetails';
 import {snapshotLane} from './snapshotLanes';
-import {useEffect,useRef,useState} from 'react';
-import {ListFilter} from 'lucide-react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {Download, ListFilter, X} from 'lucide-react';
 import {WorkspacePanels} from './WorkspacePanels';
 import {api} from './api';
 import {Badge, CandleChart, Empty, Notice, SectionTitle, Spinner} from './components';
@@ -60,6 +62,8 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan,on
   useEffect(()=>()=>{selectionRequest.current++;},[]);
   const [scan,setScan]=useState(()=>readScan(new URLSearchParams(location.search)));
   const [draft,setDraft]=useState(scan.filters);
+  const [expanded,setExpanded]=useState(false);
+  const [showDaily,setShowDaily]=useState(false);
   const [name,setName]=useState('');
   const [saved,setSaved]=useState(savedScans);
   const [saveMessage,setSaveMessage]=useState('');
@@ -73,7 +77,7 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan,on
   }
   function dismiss(){
     const url=new URL(location.href);url.searchParams.delete('scan.event');url.searchParams.delete('scan.revision');
-    history.replaceState(null,'',url);selectionRequest.current++;dialog.current?.close();onSelect(undefined);opener.current?.focus();
+    history.replaceState(null,'',url);selectionRequest.current++;dialog.current?.close();onSelect(undefined);opener.current?.focus({preventScroll:true});
   }
   function restore(next:Scan){
     selectionRequest.current++;onSelect(undefined);setScan(next);setDraft(next.filters);
@@ -99,13 +103,20 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan,on
     const back=()=>{restore(readScan(new URLSearchParams(location.search)));reopen();};
     window.addEventListener('popstate',back);return()=>window.removeEventListener('popstate',back);
   },[onSelect]);
-  const [compact,setCompact]=useState(()=>matchMedia('(max-width: 767px)').matches);
+  const [compact,setCompact]=useState(()=>matchMedia('(max-width: 960px)').matches);
   useEffect(()=>{
-    const m=matchMedia('(max-width: 767px)'),change=()=>setCompact(m.matches);
+    const m=matchMedia('(max-width: 960px)'),change=()=>setCompact(m.matches);
     m.addEventListener('change',change);return()=>m.removeEventListener('change',change);
   },[]);
   const dialog=useRef<HTMLDialogElement>(null);
   useEffect(()=>{if(compact&&selected){dialog.current?.showModal();return()=>dialog.current?.close();}},[compact,selected]);
+  // Opening the inspector turns table rows into compact records. Re-align the
+  // originating row after both layout changes so selection stays in view.
+  useLayoutEffect(()=>{
+    const row=opener.current?.closest('.scan-table tbody tr');
+    if(row?.isConnected&&!compact)row.scrollIntoView({block:'nearest'});
+    if(!selected)opener.current=null;
+  },[compact,selected]);
 
   const [cursor,setCursor]=useState('');
   const [previous,setPrevious]=useState<string[]>([]);
@@ -132,43 +143,68 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan,on
       event.preventDefault();dismiss();
     }
   }}>
-    <div className="page-heading"><div><span className="eyebrow">SMT RESEARCH / EVIDENCE</span><h1>Signal Explorer</h1><p>Recorded SMT evidence and its latest lifecycle state.</p></div></div>
+    <header className="signal-heading">
+      <h1>Signal Explorer</h1>
+      <button type="button" className="small-tool scan-daily-toggle" aria-expanded={showDaily}
+        onClick={()=>setShowDaily(!showDaily)}>Daily FX</button>
+      <DailyOverview venue="FX"/>
+      <DailyRecords venue="FX"/>
+    </header>
     <section className="card scan-toolbar" aria-label="Saved SMT scans">
-      <div className="research-controls">{['Confirmed','Bullish','Bearish'].map(label=><button key={label} className="small-tool" onClick={()=>{
-        setName('');apply({...scan,filters:{...emptyFilters,...(label==='Confirmed'?{status:'SMT_CONFIRMED'}:{direction:label.toLowerCase()})}});
-      }}>{label} SMT</button>)}
-      <label>Saved scans<SelectControl value="" onChange={e=>{const item=saved.find(x=>x.name===e.target.value);if(item){apply(item.scan);setName(item.name);}}}>
-        <option value="">Open saved scan</option>{saved.map(s=><option key={s.name}>{s.name}</option>)}</SelectControl></label></div>
-      <div className="research-controls">{Object.entries(scan.filters).filter(([,v])=>v).map(([key,value])=><button className="small-tool" key={key}
-        aria-label={'Remove '+key+' '+value} onClick={()=>apply({...scan,filters:{...scan.filters,[key]:''}})}>{key} · {value} ×</button>)}
-      <button className="small-tool" onClick={()=>apply({...scan,filters:{...emptyFilters}})}>Reset filters</button></div>
+      <div className="scan-presets">
+        {['Confirmed','Bullish','Bearish'].map(label=><button key={label} className="small-tool" onClick={()=>{
+          setName('');apply({...scan,filters:{...emptyFilters,...(label==='Confirmed'?{status:'SMT_CONFIRMED'}:{direction:label.toLowerCase()})}});
+        }}>{label} SMT</button>)}
+        <SelectControl aria-label="Saved scans" value="" onChange={e=>{
+          const item=saved.find(x=>x.name===e.target.value);
+          if(item){apply(item.scan);setName(item.name);}
+        }}>
+          <option value="">Open saved scan</option>{saved.map(s=><option key={s.name}>{s.name}</option>)}
+        </SelectControl>
+        <Input aria-label="Scan name" placeholder="Scan name" maxLength={80} value={name} onChange={e=>{setName(e.target.value);setSaveMessage('');}}/>
+        <button className="small-tool" disabled={!name.trim()||!result||!!error||JSON.stringify(draft)!==JSON.stringify(scan.filters)} onClick={()=>{
+          try{setSaved(saveScan(name.trim(),scan));setSaveMessage('Saved '+name.trim());}catch{setSaveMessage('Unable to store the scan on this profile.');}
+        }}>Save scan</button>
+      </div>
+      <span role="status">{saveMessage}</span>
+      <form className="scan-search" onSubmit={event=>{event.preventDefault();apply({...scan,filters:draft});}}>
+        <Input aria-label="Signal, dataset or trade ID" value={draft.q} maxLength={128} placeholder="Signal, dataset or trade ID" onChange={e=>setDraft({...draft,q:e.target.value})}/>
+        <Input aria-label="Instrument" value={draft.instrument} maxLength={64} placeholder="Instrument" onChange={e=>setDraft({...draft,instrument:e.target.value})}/>
+        <button type="button" className="small-tool" aria-expanded={expanded} aria-controls="signal-filters" onClick={()=>setExpanded(!expanded)}>
+          <ListFilter size={15} aria-hidden/> More filters
+        </button>
+        <button className="small-tool" type="button" onClick={()=>apply({...scan,filters:{...emptyFilters}})}>Reset filters</button>
+        <button className="btn btn-primary" type="submit">Search signals</button>
+        <div className="signal-filter-grid" id="signal-filters" hidden={!expanded}>
+          {selectFilter('direction','Direction',[['bullish','Bullish'],['bearish','Bearish']])}
+          {selectFilter('status','Current state',Object.entries(labels))}
+          {selectFilter('timeframe','Timeframe',Object.keys(frameMinutes).map(value=>[value,value]))}
+          {selectFilter('source','Source',[['MT5','MT5'],['MT5_SAVED','MT5 archive'],['DUKASCOPY_SAVED','Dukascopy archive']])}
+          <label>From UTC<Input type="datetime-local" value={draft.start} onChange={e=>setDraft({...draft,start:e.target.value})}/></label>
+          <label>Until UTC<Input type="datetime-local" value={draft.end} onChange={e=>setDraft({...draft,end:e.target.value})}/></label>
+        </div>
+      </form>
+      <div className="scan-chips">{Object.entries(scan.filters).filter(([,v])=>v).map(([key,value])=><button className="small-tool" key={key}
+        aria-label={'Remove '+key+' '+value} onClick={()=>apply({...scan,filters:{...scan.filters,[key]:''}})}>{key} · {value} ×</button>)}</div>
     </section>
-    <details className="card scan-options" open><summary>More filters</summary>
-    <form className="research-controls signal-filter-grid" onSubmit={event=>{event.preventDefault();apply({...scan,filters:draft});}}>
-      <label>Signal, dataset or trade ID<Input value={draft.q} maxLength={128} placeholder="e.g. SIG-2024 or EURUSD" onChange={e=>setDraft({...draft,q:e.target.value})}/></label>
-      <label>Instrument<Input value={draft.instrument} maxLength={64} placeholder="EURUSD" onChange={e=>setDraft({...draft,instrument:e.target.value})}/></label>
-      {selectFilter('direction','Direction',[['bullish','Bullish'],['bearish','Bearish']])}
-      {selectFilter('status','Current state',Object.entries(labels))}
-      {selectFilter('timeframe','Timeframe',Object.keys(frameMinutes).map(value=>[value,value]))}
-      {selectFilter('source','Source',[['MT5','MT5'],['MT5_SAVED','MT5 archive'],['DUKASCOPY_SAVED','Dukascopy archive']])}
-      <label>From UTC<Input type="datetime-local" value={draft.start} onChange={e=>setDraft({...draft,start:e.target.value})}/></label>
-      <label>Until UTC<Input type="datetime-local" value={draft.end} onChange={e=>setDraft({...draft,end:e.target.value})}/></label>
-      <button className="btn btn-primary" type="submit">Search signals</button>
-    </form></details>
-    <div className="research-controls scan-toolbar"><label>Transition order<SelectControl value={scan.sort} onChange={e=>apply({...scan,filters:draft,sort:e.target.value as Scan['sort']})}>
-      <option value="newest">Newest first</option><option value="oldest">Oldest first</option></SelectControl></label><label>Columns<SelectControl value={scan.view} onChange={e=>apply({...scan,filters:draft,view:e.target.value as ColumnView})}>
-      {Object.keys(columnViews).map(v=><option key={v}>{v}</option>)}</SelectControl></label>
-      <label>Scan name<Input maxLength={80} value={name} onChange={e=>{setName(e.target.value);setSaveMessage('');}}/></label>
-      <button className="small-tool" disabled={!name.trim()||!result||!!error||JSON.stringify(draft)!==JSON.stringify(scan.filters)} onClick={()=>{
-        try{setSaved(saveScan(name.trim(),scan));setSaveMessage('Saved '+name.trim());}catch{setSaveMessage('Unable to store the scan on this profile.');}
-      }}>Save scan</button><span role="status">{saveMessage}</span></div>
-    <WorkspacePanels inspectorOnly><div className="signal-layout">
+    <WorkspacePanels inspectorOnly>
+    <div className="scan-view">
+      <h2>Recorded signals</h2>
+      {result&&<Badge tone="neutral">{result.total??result.items.length} matching</Badge>}
+      <SelectControl aria-label="Transition order" value={scan.sort} onChange={e=>apply({...scan,filters:draft,sort:e.target.value as Scan['sort']})}>
+        <option value="newest">Newest first</option><option value="oldest">Oldest first</option>
+      </SelectControl>
+      <SelectControl aria-label="Columns" value={scan.view} onChange={e=>apply({...scan,filters:draft,view:e.target.value as ColumnView})}>
+        {Object.keys(columnViews).map(v=><option key={v}>{v}</option>)}
+      </SelectControl>
+      {result&&!error&&(['csv','json'] as const).map(format=>
+        <button key={format} aria-label={'Export page as '+format.toUpperCase()} title={'Export page as '+format.toUpperCase()} className="small-tool"
+          onClick={()=>downloadSignalPage(format,scan,result.items,previous.length+1,result.total)}>
+          <Download size={14} aria-hidden/>{format.toUpperCase()}
+        </button>)}
+    </div>
+    <div className="signal-layout">
       <div className="card signal-results">
-        <SectionTitle eyebrow="LIFECYCLE LOG" title="Recorded signals" action={result&&<Badge tone="neutral">{result.total??result.items.length} matching</Badge>}/>
-        {result&&!error&&<div className="research-controls">{(['csv','json'] as const).map(format=>
-          <button key={format} className="small-tool" onClick={()=>downloadSignalPage(format,scan,result.items,previous.length+1,result.total)}>
-            Export page as {format.toUpperCase()}
-          </button>)}</div>}
         {error?<Notice tone="red">{error}</Notice>:!result?<div className="loading-zone" role="status"><Spinner/><span>Loading signals…</span></div>:
           result.items.length===0?<Empty icon={<ListFilter size={20}/>} title={result.total>0?"No more signals on this page":"No recorded signals match these filters"} body="Adjust timeframe, source, or UTC window filters to inspect historical SMT events."/>:
           <div className="scan-table-wrap"><table className="scan-table"><thead><tr>{columnViews[scan.view].map(c=><th key={c} scope="col"
@@ -178,7 +214,7 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan,on
             const p=record.provenance, fields:Record<string,string>={Pair:p.primary.symbol+' / '+p.comparison.symbol,Direction:record.direction,
               Timeframe:p.timeframe,Source:p.primary.source,State:labels[record.status],'Confirmed at':record.confirmed_at==null?'—':smtTime(record,record.confirmed_at,format),
               'Latest transition':smtTime(record,record.transitions.at(-1)!.time,format,record.status)};
-            return <tr key={record.event_key}>{columnViews[scan.view].map(c=><td key={c} data-label={c}>
+            return <tr key={record.event_key} data-direction={record.direction}>{columnViews[scan.view].map(c=><td key={c} data-label={c}>
               {c==='Pair'?<><button className="signal-row" aria-pressed={selected?.event_key===record.event_key}
                 onKeyDown={e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();
                   const row=e.currentTarget.closest('tr');const next=e.key==='ArrowDown'?row?.nextElementSibling:row?.previousElementSibling;
@@ -199,10 +235,7 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan,on
       {selected?compact?<dialog ref={dialog} className="signal-drawer" aria-label="Signal match evidence" onCancel={dismiss}>
         <button className="small-tool" autoFocus onClick={dismiss}>Close evidence</button>
         <EvidenceInspector key={selected.event_key+selected.status} signal={selected} onTerminal={onTerminal} onPlan={onPlan} onJournal={onJournal} onOpenPlan={onOpenPlan}/></dialog>:
-<EvidenceInspector key={selected.event_key+selected.status} signal={selected} onTerminal={onTerminal} onPlan={onPlan} onJournal={onJournal} onOpenPlan={onOpenPlan}/>:
-        <aside className="card signal-evidence" aria-label="Evidence Inspector">
-          <Empty icon={<ListFilter size={20}/>} title="Select a signal record" body="Choose an SMT event on the left to inspect its causal cutoff, paired pivot highs/lows, and dataset checksums."/>
-        </aside>}
+        <EvidenceInspector key={selected.event_key+selected.status} signal={selected} onTerminal={onTerminal} onPlan={onPlan} onJournal={onJournal} onOpenPlan={onOpenPlan} onClose={dismiss}/>:null}
     </div></WorkspacePanels>
   </section>;
 }
@@ -223,7 +256,7 @@ function LondonWorkspaceLink({id,onOpen}:{id:string;onOpen:(location:DecisionLoc
     {error&&<p role="alert">{error}</p>}</div>;
 }
 
-export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal}: {onTerminal?:(location:DecisionLocation)=>void;signal:SignalRecord;onPlan:(record:SignalRecord,snapshot?:string)=>void;onJournal:(record:SignalRecord,snapshot?:string)=>void;onOpenPlan:(id:string,version:number)=>void}) {
+export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal,onClose}: {onClose?:()=>void;onTerminal?:(location:DecisionLocation)=>void;signal:SignalRecord;onPlan:(record:SignalRecord,snapshot?:string)=>void;onJournal:(record:SignalRecord,snapshot?:string)=>void;onOpenPlan:(id:string,version:number)=>void}) {
   const format=useTimestampFormat();
   const {zone}=useTimezone();
   const at=(time:number|null|undefined)=>time==null?'—':format(time*1000);
@@ -317,7 +350,7 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal
   const eligible=['EURUSD','GBPUSD','USDJPY','XAUUSD'].includes(primary.symbol);
   const shownStatus=replay?visibleEvent?.status:signal.status;
   return <aside className="card signal-evidence" aria-label="Evidence Inspector">
-    <SectionTitle eyebrow="CAUSAL PROVENANCE" title="Evidence Inspector" action={<Badge tone={shownStatus?statusTone[shownStatus]:'neutral'}>{shownStatus?labels[shownStatus]:'No visible revision'}</Badge>}/>
+    <SectionTitle title="Evidence Inspector" action={<><Badge tone={shownStatus?statusTone[shownStatus]:'neutral'}>{shownStatus?labels[shownStatus]:'No visible revision'}</Badge>{onClose&&<button className="icon-btn" aria-label="Close evidence" onClick={onClose}><X size={16}/></button>}</>}/>
     <p className="muted">{replay?`${primary.symbol} / ${comparison.symbol} ${timeframe}`:signalSummary(signal).split(' | ').slice(0,3).join(' · ')}</p>
     {!replay&&<section><h3>Why it matched</h3><p>{signal.direction} SMT · {labels[signal.status]} · {primary.symbol} / {comparison.symbol} {timeframe}.</p>
       <p>{signal.leader==='primary'?primary.symbol:comparison.symbol} led the divergence. Compare the two pivot sequences below.</p>

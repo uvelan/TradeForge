@@ -198,7 +198,7 @@ function Create({ open }: { open: (key: string) => void }) {
         Select verified Dukascopy BI5 ticks from Data Library. Choose a continuous window up to eight hours.
         Each symbol needs quotes bracketing both bounds and gaps no longer than 60 seconds.
       </p>
-      <div className="pf-grid">
+      <div className="pf-grid pf-import-window">
         <label>
           Session name
           <input maxLength={80} value={name} onChange={(e) => rename(e.target.value)} />
@@ -232,12 +232,12 @@ function Create({ open }: { open: (key: string) => void }) {
           Liquidate from UTC
           <input type="datetime-local" step="0.001" value={end} onChange={(e) => to(e.target.value)} />
         </label>
-      </div>
-      <div className="pf-bar">
-        <button className="small-tool" onClick={() => refresh((n) => n + 1)}>
-          Refresh imports
-        </button>
-        {sources?.data?.length === 0 && <span>No BI5 imports yet.</span>}
+        <div className="pf-bar">
+          <button className="small-tool" onClick={() => refresh((n) => n + 1)}>
+            Refresh imports
+          </button>
+          {sources?.data?.length === 0 && <span>No BI5 imports yet.</span>}
+        </div>
       </div>
       <h3>Risk and costs</h3>
       <p>

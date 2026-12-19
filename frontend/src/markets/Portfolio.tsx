@@ -88,7 +88,7 @@ export function Portfolio({scope,symbols,capture,preview=false,builder=false,onT
   const ids=chosen.map(s=>s.id);
   const sources=[...new Set(chosen.map(s=>s.provider))];
   const active=capture?.venue===venue && capture.state==='RUNNING';
-  return <section>
+  return <section id="cash-portfolio" tabIndex={-1}>
      {builder?<div className="md-title"><h3>Cash rules · {venue}</h3><button onClick={onTest}>Test in Strategy Lab</button></div>:
     <div className="md-title"><h3>Portfolio lab · {venue}</h3><button onClick={()=>refresh(x=>x+1)}>Refresh catalog</button></div>}
     {!preview&&<label>Stocks for historical research
@@ -158,7 +158,7 @@ export function Portfolio({scope,symbols,capture,preview=false,builder=false,onT
         </label>)}</div>
       </details>
       </>}
-      <div className="md-grid">
+      <div className="md-grid cash-fields">
         <label>Signal<select value={params.signal} onChange={e=>set({...params,signal:e.target.value})}>
           <option value="RANGE">Opening range</option><option value="VWAP">Rolling VWAP reclaim</option>
           <option value="TREND">Trend continuation</option></select></label>
@@ -169,9 +169,11 @@ export function Portfolio({scope,symbols,capture,preview=false,builder=false,onT
         <label className="mx-check"><input type="checkbox" checked={params.partial} onChange={e=>set({...params,partial:e.target.checked})}/>Reduce half at 1R</label>
         <label className="mx-check"><input type="checkbox" checked={params.trailing} onChange={e=>set({...params,trailing:e.target.checked})}/>Trail by initial stop</label>
       </div>
-      <label>Optional dated ISIN register · Upstox<input value={registry} maxLength={64} onChange={e=>setRegistry(e.target.value.trim())}/></label>
-      {venue==='NSE'&&<label>Optional dated membership receipt<input value={membership} maxLength={64}
-        onChange={e=>setMembership(e.target.value.trim())}/></label>}
+      <div className="md-grid cash-registers">
+        <label>Optional dated ISIN register · Upstox<input value={registry} maxLength={64} onChange={e=>setRegistry(e.target.value.trim())}/></label>
+        {venue==='NSE'&&<label>Optional dated membership receipt<input value={membership} maxLength={64}
+          onChange={e=>setMembership(e.target.value.trim())}/></label>}
+      </div>
       <p>{membership?'Checks historical membership for each selected stock and day. Unavailable instruments can bias results.':'Selection may contain survivorship bias. A current watchlist cannot establish historical membership.'}</p>
       <CashLab expanded={builder} ruleId={ruleId()} bind={setPin} registry={registry} membership={membership||null} venue={venue} params={params} set={p=>set(p)} configuration={configuration}
         restore={v=>editFilters(JSON.stringify(v))} ids={ids}/>

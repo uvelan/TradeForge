@@ -11,6 +11,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
+  scroll-padding-top: var(--tf-topbar-height);
 }
 
 .app-shell > .sidebar > * {
@@ -21,7 +22,6 @@
   background: var(--tf-bg-shell);
 }
 
-.app-shell .brand strong,
 .market-card .price-head strong,
 .terminal-head-price strong {
   font-family: var(--tf-font-mono);
@@ -450,24 +450,6 @@
   min-width: 0;
 }
 
-.signal-filter-card {
-  margin-bottom: 20px;
-}
-
-.signal-filter-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
-  gap: 12px;
-  align-items: end;
-}
-
-.signal-layout {
-  display: grid;
-  grid-template-columns: minmax(280px, 0.72fr) minmax(0, 1.6fr);
-  gap: 20px;
-  align-items: start;
-}
-
 .signal-layout > *,
 .signal-evidence {
   min-width: 0;
@@ -618,11 +600,7 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 960px) {
-  .signal-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
+
 
 .simulation-curve {
   margin: 16px 0;
@@ -1101,25 +1079,6 @@
   white-space: nowrap;
 }
 
-.scan-toolbar,.scan-options {padding:12px;margin-bottom:8px}
-.scan-toolbar label {display:grid;gap:4px}
-.scan-options summary {cursor:pointer}
-.scan-table-wrap {max-height:65vh;overflow:auto}
-.scan-table thead th {position:sticky;top:0;background:var(--panel,#141d29);z-index:1}
-.scan-table .signal-row {min-width:0;width:auto}
-.scan-table td {white-space:normal}
-.signal-drawer {width:min(96vw,42rem);max-height:92dvh;overflow:auto;color:inherit;background:var(--panel,#141d29)}
-.signal-drawer::backdrop {background:#0009}
-@media(max-width:767px){
-  .scan-table-wrap {max-height:none}
-  .scan-table,.scan-table tbody,.scan-table tr,.scan-table td {display:block;min-width:0}
-  .scan-table thead {display:block}.scan-table thead th {display:none}.scan-table thead th:last-child {display:block}
-  .scan-table tr {border-bottom:1px solid var(--border,#425064);padding:8px}
-  .scan-table td {display:flex;gap:12px;align-items:center;justify-content:space-between}
-  .scan-table td::before {content:attr(data-label)}
-  .signal-page :is(button,select,input,summary) {min-height:44px}
-}
-
 .chart-overlay-popover {
   position: absolute;
   inset: 43px 8px auto auto;
@@ -1183,4 +1142,28 @@
 
 .session-indicator-window {
   grid-column: 1 / -1;
+}
+
+.market-card { container: overview-chart / inline-size; }
+.market-card .chart-toolbar:has(.broker-picker) {
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.market-card .chart-toolbar .broker-picker { grid-column: auto; max-width: none; }
+.market-card .chart-actions > .select-wrap:only-child { width: 100%; }
+.market-card .chart-actions .select-wrap select { width: 100%; min-width: 0; }
+@container overview-chart (max-width: 680px) {
+  .market-card .chart-toolbar:has(.broker-picker) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .market-card .chart-toolbar:has(.broker-picker) .timeframe-buttons { grid-column: 1/-1; width: 100%; }
+  .market-card .timeframe-buttons button { flex: 1; padding-inline: 5px; }
+  .market-card .chart-toolbar { padding: 10px 12px; }
+  .market-card .market-header { gap: 8px; padding: 14px 12px; }
+  .market-card .market-title { flex: 1; min-width: min(160px, 100%); }
+  .market-card .market-title p { font-size: 11px; }
+  .market-card .market-pair-row { flex-wrap: wrap; }
+  .market-card .price-head { margin-left: auto; }
+  .market-card .price-head strong { font-size: 17px; }
+}
+@container overview-chart (max-width: 410px) {
+  .market-card .pair-icon { display: none; }
 }

@@ -29,3 +29,5 @@
 .midnight-learning strong {color:#eef6ff;}
 .midnight-learning a {color:#83dfcc; text-decoration:underline; text-underline-offset:3px;}
 .midnight-learning .midnight-transport strong {margin-right:auto;}
+
+.midnight-replay [role="alert"], .midnight-replay p { overflow-wrap: anywhere; }

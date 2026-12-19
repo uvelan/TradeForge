@@ -168,17 +168,24 @@ function OptionPopup({anchor,label,initial,options,selected,close,choose,multi}:
       const view=viewWindow.visualViewport;
       const left=view?.offsetLeft??0, top=view?.offsetTop??0;
       const width=view?.width??viewWindow.innerWidth, height=view?.height??viewWindow.innerHeight;
+      if(bounds.bottom<=top || bounds.top>=top+height || bounds.right<=left || bounds.left>=left+width){
+        close();
+        return;
+      }
       const anchorTop=Math.min(top+height-8,Math.max(top+8,bounds.top));
       const anchorBottom=Math.min(top+height-8,Math.max(top+8,bounds.bottom));
       const below=top+height-anchorBottom-12, above=anchorTop-top-12;
       const flip=below<260 && above>below;
       const room=Math.max(0,flip?above:below);
       const menuWidth=Math.min(Math.max(bounds.width,multiple?340:280),width-16);
+      // A virtual keyboard can leave too little room for even one option beside the field.
+      const overlay=room<(multiple?164:120);
+
       popup.style.width=menuWidth+'px';
-      popup.style.maxHeight=Math.min(room,340)+'px';
+      popup.style.maxHeight=Math.min(overlay?height-16:room,340)+'px';
       popup.style.left=Math.max(left+8,Math.min(bounds.left,left+width-menuWidth-8))+'px';
-      popup.style.top=(flip?anchorTop-4:anchorBottom+4)+'px';
-      popup.style.transform=flip?'translateY(-100%)':'';
+      popup.style.top=(overlay?top+8:flip?anchorTop-4:anchorBottom+4)+'px';
+      popup.style.transform=!overlay&&flip?'translateY(-100%)':'';
     }
     popup.showPopover();
     position();

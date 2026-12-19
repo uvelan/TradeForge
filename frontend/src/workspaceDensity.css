@@ -1,0 +1,172 @@
+/* Keep the reading area independent of the chart's own toolbar and dock sizing. */
+.app-shell[data-density=compact]:not(.terminal-shell) .page-content {
+  padding: 16px clamp(12px, 1.5vw, 22px) 22px;
+}
+.page-heading > div:first-child, .in-page-name { margin-right: auto; min-width: 0; }
+.page-heading > .yf-panel[open] { order: 3; flex: 1 0 100%; }
+.app-shell .page-heading > details.yf-panel { margin: 0; }
+.page-heading-actions { min-width: 0; }
+.in-page-tools, .page-links { display: flex; flex-wrap: wrap; gap: 4px; }
+.in-page-tools a, .page-links a {
+  display: inline-flex; align-items: center; padding: 5px 9px;
+  min-height: 34px; border-radius: var(--tf-radius-sm);
+  font-weight: 600; font-size: 13px; color: var(--tf-accent); text-decoration: none;
+}
+:is(.in-page-tools,.page-links) a:is(:focus-visible,:hover) { background: var(--tf-accent-soft); }
+.workspace-stack, .archive-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.mx-work > section[id], .workspace-stack > *, .strategy-builder > [id] { min-width: 0; scroll-margin-top: 12px; }
+.data-library > .two-column, .app-shell .data-library > .yf-panel, .app-shell #lab-daily > .yf-panel { margin: 0; }
+.data-library { margin-bottom: 12px; }
+#data-catalog .table-scroll { max-height: 55dvh; overflow: auto; }
+#data-catalog th { position: sticky; top: 0; background: var(--tf-bg-surface-elevated); z-index: 1; }
+.journal-practice { margin-top: 12px; }
+.in-page-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 14px; }
+.in-page-name .in-heading { margin: 0; font-size: 13px; }
+.in-page-tools { align-items: center; gap: 8px; }
+.in-page-tools:empty { display: none; }
+.market-desk .cash-registers { margin-top: 10px; }
+.india-shell .topbar .ev-launch { margin-left: auto; }
+
+/* A single instrument row when space permits. Longer watchlists get their own line. */
+.mx-navigation, .mx-daily { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.mx-navigation .strip-navigation { flex: 1 1 690px; }
+.mx-navigation .mx-strip { max-width: 100%; min-width: 0; padding: 0; flex-wrap: wrap; }
+.mx-daily > details { flex: 1 1 auto; }
+.mx-daily > details[open] { flex-basis: 100%; }
+.market-desk .mx-work > .instrument-check { margin: 0; padding-block: 4px; }
+.market-desk .mx-work > .ph-open { justify-self: start; }
+.market-desk .mx-work .md-title:first-child { margin-top: 0; }
+.market-desk .mx-work :is(.md-inline,.md-table,fieldset,p):last-child { margin-bottom: 0; }
+.market-desk .mx-work > .in-columns { align-items: start; }
+.market-desk .mx-work .in-path { align-self: stretch; }
+
+[data-density=compact] :is(.page-heading,.in-title) {
+  align-items: center; gap: 8px 12px; padding-bottom: 0;
+  margin-bottom: 12px; border-bottom: 0;
+}
+[data-density=compact] .strategy-builder > .page-heading { margin-bottom: 0; }
+[data-density=compact] :is(.page-heading,.in-title) h1 { font-size: 24px; }
+[data-density=compact] .page-heading p { margin-top: 2px; font-size: 13px; }
+[data-density=compact] .journal-layout { align-items: start; }
+[data-density=compact] .three-candle .crt-comparisons { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 8px; }
+[data-density=compact] .crt-comparisons .crt-compare { margin-bottom: 0; }
+[data-density=compact] .forex-lab .section-title .pf-bar { margin: 0; gap: 6px; }
+[data-density=compact] :is(.strategy-builder,.dashboard-main,.bottom-dashboard,.settings-layout,.settings-tools,.two-column,.in-columns) { gap: 12px; }
+[data-density=compact] :is(.settings-layout,.two-column) { margin-block: 12px; }
+[data-density=compact] .data-library > .two-column { margin: 0; }
+[data-density=compact] .dashboard-main { margin-bottom: 12px; }
+[data-density=compact] .section-title { margin-bottom: 10px; gap: 6px 12px; }
+[data-density=compact] .section-title .eyebrow { margin-bottom: 1px; }
+[data-density=compact] .section-title h2 { font-size: 17px; }
+[data-density=compact] .dashboard-main > div > .section-title { min-height: 32px; margin-bottom: 6px; }
+[data-density=compact] .session-summary { gap: 4px 16px; padding: 8px 0; margin: 0 0 8px; }
+[data-density=compact] .session-summary p { margin: 0; }
+[data-density=compact] .session-summary > div { flex-basis: auto; }
+[data-density=compact] .readiness-item { padding: 9px 0; gap: 8px; }
+[data-density=compact] .readiness-item .status-icon { width: 30px; height: 30px; }
+[data-density=compact] .right-column > .quick-card { margin-top: 10px; }
+[data-density=compact] .quick-card p { margin: 4px 0 12px; }
+[data-density=compact] .settings-tools .data-trust { padding: 14px; }
+[data-density=compact] .settings-tools .evidence-grid > div { padding: 5px 0; }
+[data-density=compact] .settings-tools h2 { margin-bottom: 6px; }
+[data-density=compact] .strategy-block { gap: 10px; }
+[data-density=compact] .strategy-block > .section-title { margin-bottom: 0; }
+[data-density=compact] .strategy-actions { gap: 6px; }
+[data-density=compact] .strategy-actions:empty { display: none; }
+[data-density=compact] .ai-feature { padding: 10px 14px; gap: 12px; margin-bottom: 12px; background: var(--tf-bg-surface); }
+[data-density=compact] .ai-feature-icon { width: 36px; height: 36px; }
+[data-density=compact] .ai-feature-icon svg { width: 20px; }
+[data-density=compact] .ml-entry { padding: 10px 14px; margin-block: 0 10px; }
+[data-density=compact] .ml-entry p { margin-block: 2px; }
+[data-density=compact] .empty-state { min-height: 0; padding: 16px 10px; }
+[data-density=compact] .empty-icon { width: 34px; height: 34px; margin-bottom: 6px; }
+[data-density=compact] .empty-state p { margin-top: 4px; }
+[data-density=compact] .market-desk .mx-work:not(.mx-compact) { gap: 9px; }
+[data-density=compact] .market-desk .mx-work :is(.md-inline,.md-grid) { gap: 8px; }
+[data-density=compact] .market-desk .mx-work :is(p,small) { margin-block: 6px; }
+[data-density=compact] .market-desk .mx-work .md-table { margin-block: 8px; }
+[data-density=compact] .market-desk .mx-work h3 { font-size: 17px; }
+[data-density=compact] .market-desk .mx-work .mx-kpis { margin-block: 8px; }
+[data-density=compact] .market-desk .mx-work .mx-kpis > div { padding: 8px 10px; }
+[data-density=compact] .yf-panel .yf-line { gap: 8px; margin: 8px 0; }
+[data-density=compact] .yf-panel :is(p,details) { margin-block: 6px; }
+[data-density=compact] .yf-panel .dr-panel { padding-bottom: 4px; }
+[data-density=compact] .yf-panel .tf-trace { margin: 8px 0; }
+[data-density=compact] .tf-providers:not([data-compact=true]) { padding: 12px; margin-block: 10px; }
+[data-density=compact] .mx-work > .tf-providers:not([data-compact=true]) { margin: 0; }
+[data-density=compact] .tf-priority { gap: 10px; margin-block: 10px; }
+[data-density=compact] .paper-desk :is(.pf-grid,.pf-metrics) { gap: 8px; margin-block: 10px; }
+[data-density=compact] .paper-desk :is(legend,h3) { margin-top: 10px; }
+.paper-desk .pf-import-window > .pf-bar { margin: 0; align-self: end; gap: 4px; }
+.terminal-shell .obsidian-table-state:has(.empty-state) { padding: 4px; }
+.obsidian-evidence-page .obsidian-header-title-group { flex: 1 1 420px; min-width: 0; }
+
+/* Size quotes against the available pane, including when the sidebar is expanded. */
+.watchlist-quotes { container-type: inline-size; }
+@container (max-width: 920px) {
+  .watchlist-quotes .obsidian-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .watchlist-quotes :is(table,tbody) { display: block; min-width: 0; }
+  .watchlist-quotes tbody tr { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); align-items: center; padding: 6px; }
+  .terminal-shell .watchlist-quotes tbody td { display: grid; padding: 4px; gap: 2px; border: 0; }
+  .watchlist-quotes td:nth-child(2) svg { justify-self: end; }
+  .watchlist-quotes tbody td:nth-child(n+3)::before {
+    content: attr(data-label); color: var(--tf-text-muted); font: 500 11px var(--tf-font-sans);
+  }
+}
+@container (max-width: 620px) {
+  .watchlist-quotes tbody tr { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .watchlist-quotes .obsidian-instrument-subtitle { white-space: normal; }
+  .watchlist-quotes tbody td:nth-child(even) > * { justify-self: end; }
+  .watchlist-quotes tbody td:nth-child(odd) { text-align: left !important; }
+  .watchlist-quotes tbody td:last-child { text-align: right !important; }
+  .terminal-shell .watchlist-quotes tbody td.mono { white-space: normal; overflow-wrap: anywhere; }
+}
+
+@media (min-width: 360px) and (max-width: 740px) {
+  .market-desk .mx-work .md-grid.cash-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #cash-portfolio .cash-fields label:has(select) { grid-column: 1 / -1; }
+}
+@media (min-width: 1200px) {
+  .paper-desk .pf-import-window {
+    grid-template-columns: repeat(3,minmax(140px,1fr)) repeat(2,minmax(230px,1.4fr)) minmax(120px,auto);
+  }
+}
+
+@media (min-width: 1160px) {
+  .archive-tools { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+}
+@media (min-width: 801px) and (pointer: fine) {
+  .app-shell[data-density=compact]:not(.terminal-shell) .page-content,
+  [data-density=compact] #terminal-tab-content > :is(.market-desk,.paper-desk,.forex-lab,.recording-hub,.obsidian-page) { --field-height: 34px; }
+  [data-density=compact] .page-content .card:not(.market-card,.metric,.readiness-card,.scan-toolbar,.signal-results,.signal-evidence) { padding: 14px; }
+  [data-density=compact] :is(.metric.card,.in-stats button) { padding: 10px 14px; }
+  [data-density=compact] :is(.metric-number,.in-stats strong) { font-size: 24px; margin: 2px 0; }
+  [data-density=compact] .page-content :is(.page-heading-actions,.strategy-actions,.settings-tools,.paper-desk) :is(.small-tool,.btn) { min-height: 34px; padding: 6px 10px; }
+  [data-density=compact] :is(.paper-desk,.recording-hub,.journal-layout,.data-library,.strategy-builder) .research-controls { padding-block: 6px; }
+  [data-density=compact] .market-desk .mx-work :is(section,article) { padding: 14px; }
+  [data-density=compact] .market-desk .mx-compact :is(section,article) { padding: 10px; }
+  [data-density=compact] .market-desk .mx-work .md-table :is(td,th) { padding-block: 5px; }
+  [data-density=compact] .market-desk .mx-work nav button { padding: 4px 8px; min-height: 30px; }
+  [data-density=compact] .market-desk .mx-work .md-inline :is(input,select,button):not([type=checkbox],[type=radio],[type=file],[type=range]) { padding-block: 5px; min-height: var(--field-height); }
+  [data-density=compact] :is(.mx-daily,.page-heading,.mx-work) > details.yf-panel:not([open]),
+  [data-density=compact] .page-content > details.yf-panel:not([open]) { padding: 4px 12px; border-radius: 8px; }
+  [data-density=compact] details.yf-panel > summary { font-size: 13px; }
+  [data-density=compact] .yf-panel .yf-line :is(input,select,button):not([type=file],[type=checkbox],[type=radio]) { padding: 5px 8px; min-height: 34px; }
+  [data-density=compact] .yf-panel .yf-line select { padding-right: 30px; }
+  [data-density=compact] :is(.journal-layout,.data-library,.strategy-builder) :is(td,th) { padding-block: 8px; }
+}
+@media (max-width: 800px) {
+  .mx-navigation .strip-navigation { flex-basis: 100%; }
+  .mx-navigation .mx-strip { gap: 4px; }
+  .mx-navigation .mx-strip button { min-height: 36px; padding-inline: 8px; }
+  :is(.in-page-tools,.page-links) a { min-height: 44px; }
+  [data-density=compact] .page-heading-actions { gap: 6px; }
+  [data-density=compact] .page-heading-actions .btn { width: auto; }
+  [data-density=compact] :is(.page-heading,.in-title) h1 { font-size: 21px; }
+  .app-shell .page-heading > details.yf-panel:not([open]), .app-shell .mx-daily > details.yf-panel:not([open]) { padding: 6px 10px; }
+  .app-shell .page-heading > details.yf-panel:not([open]) { flex: 1 1 auto; }
+  .in-page-name { flex-direction: column; }
+  .in-page-name .in-heading { font-size: 12px; }
+  .india-shell .in-page-tools { gap: 4px; }
+  .india-shell .in-page-tools :is(button,a) { padding-inline: 6px; font-size: 12px; }
+}

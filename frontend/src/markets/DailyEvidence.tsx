@@ -1,3 +1,4 @@
+import {useCandleColors} from '../candleColors';
 import {useState} from 'react';
 import {api} from '../api';
 import {useData} from '../useResearchData';
@@ -7,6 +8,7 @@ import {base,itemPath,useArchive,type RecordOf,type Saved,type Scope} from './da
 type Chart={provider:string;through:string;revision:number;layout:{interval:string;average:number;levels:number[];alert:number|null;basis:string};
   bars:{date:string;high:number;low:number;open:number;close:number;average:number|null}[];crossings:string[]};
 function Plot({chart}:{chart:Chart}){
+  const colors=useCandleColors();
   const bars=chart.bars.slice(-100);
   const lines=chart.layout.levels.concat(chart.layout.alert??[]);
   const points=bars.flatMap(b=>[b.low,b.high,b.average??b.close]).concat(lines);
@@ -17,7 +19,7 @@ function Plot({chart}:{chart:Chart}){
     <svg viewBox="0 0 800 200" role="img" aria-label={'Saved '+chart.layout.interval+' candlestick chart'} preserveAspectRatio="none">
       {lines.map((p,i)=><path key={i} stroke={i===chart.layout.levels.length?'#ffbf67':'#94b9d3'} strokeDasharray="7 4" d={'M0 '+y(p)+'h800'}/>)}
       {bars.map((b,i)=>{
-        const x=step*(i+.5),color=b.close>=b.open?'#54dcc3':'#ff887e';
+        const x=step*(i+.5),color=b.close>=b.open?colors.up:colors.down;
         return <g key={b.date}><title>{b.date+' · O '+b.open+' H '+b.high+' L '+b.low+' C '+b.close}</title>
           <line x1={x} x2={x} y1={y(b.high)} y2={y(b.low)} stroke={color}/>
           <rect x={x-step*.32} y={y(Math.max(b.open,b.close))} width={step*.64} height={Math.max(1,Math.abs(y(b.close)-y(b.open)))} fill={color}/></g>;

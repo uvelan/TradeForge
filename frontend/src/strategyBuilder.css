@@ -2,12 +2,16 @@
 .strategy-builder {
   display: grid;
   gap: 18px;
-  max-width: 1280px;
+  grid-template-columns: minmax(0, 1fr);
   margin-inline: auto;
 }
 
+.strategy-builder > .page-heading { margin-bottom: 0; }
+
 .strategy-block {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 14px;
   padding: 20px;
 }
@@ -25,6 +29,8 @@
   gap: 10px;
   flex-wrap: wrap;
 }
+
+.strategy-actions :is(.small-tool, .btn) { max-width: 100%; white-space: normal; }
 
 .strategy-heading {
   justify-content: space-between;

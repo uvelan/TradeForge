@@ -29,6 +29,12 @@ test('page two exports the inspected rows and provenance; pending and failed pag
   await page.getByLabel('Transition order').selectOption('oldest');
   await page.getByRole('combobox',{name:'Columns',exact:true}).selectOption('Market');
   await expect(page.locator('.signal-results tbody .signal-row')).toHaveCount(25);
+  const eighth=page.locator('.signal-results tbody .signal-row').nth(7);
+  await eighth.click();
+  await expect(eighth).toBeInViewport();
+  await page.getByRole('button',{name:'Close evidence'}).click();
+  await expect(eighth).toBeFocused();
+  await expect(eighth).toBeInViewport();
   hold=true;
   await page.getByRole('button',{name:'Next page'}).click();
   await expect.poll(()=>Boolean(delayed)).toBe(true);

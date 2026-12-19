@@ -2,6 +2,20 @@
   display:flex;gap:6px;min-width:0;min-height:0;
 }
 .workspace-side-panels {grid-column:var(--right);grid-row:1/4;flex-direction:column}
+@media (min-width:801px) {
+  /* Keep the inspector's initial popover inside its dock, clear of chart actions.
+     A user-dragged position still takes precedence via inline inset. */
+  .workspace-side-panels {anchor-name:--inspector-dock}
+  .workspace-side-panels .inspector-settings .indicator-editor:popover-open {
+    width:min(420px,var(--panel-dock-width));
+    position-anchor:--inspector-dock;
+    right:anchor(right);
+  }
+  .panel-workspace[data-dock-side=left] .workspace-side-panels .inspector-settings .indicator-editor:popover-open {
+    left:anchor(left, 12px);
+    right:auto;
+  }
+}
 .workspace-bottom-panels {grid-column:1/-1;grid-row:4}
 .empty-side .workspace-side-panels,.empty-bottom .workspace-bottom-panels {display:none}
 .workspace-tile {
@@ -48,6 +62,12 @@
   .workspace-side-panels .workspace-tile {
     --side-share:calc((100% + 6px) / var(--side-panel-count) - 6px);
     flex:0 0 auto;height:clamp(84px,var(--preview-height,var(--tile-height,var(--side-share))),100%);
+  }
+  /* PanelResizeHandle saves whole pixels. Start on the same grid and avoid overflowing the stack. */
+  @supports (height: round(down, 1.5px, 1px)) {
+    .workspace-side-panels .workspace-tile {
+      --side-share:round(down, (100% + 6px) / var(--side-panel-count) - 6px, 1px);
+    }
   }
   /* The row anchors the tile bottoms. Each upper pane tracks the tiles in its footprint. */
   .terminal-suite .terminal-chart-zone {margin-bottom:var(--chart-bottom-inset,0px)}

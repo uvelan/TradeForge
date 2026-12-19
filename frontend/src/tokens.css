@@ -11,15 +11,17 @@
   --tf-bg-input: #0a121d;
   --tf-bg-backdrop: rgba(4, 9, 16, 0.78);
 
+  --tf-chart-grid: #162435;
+
   /* Borders & Dividers */
-  --tf-border-subtle: #1c2c3d;
+  --tf-border-subtle: #223348;
   --tf-border-default: #293e54;
   --tf-border-strong: #3b5774;
 
   /* Typography & Ink */
   --tf-text-primary: #eef5fc;
   --tf-text-secondary: #b2c5d8;
-  --tf-text-muted: #849bb2;
+  --tf-text-muted: #98aec4;
   --tf-text-on-accent: #042920;
 
   /* Precision Mint & Semantic Accents */
@@ -78,9 +80,9 @@
   --tf-radius-pill: 9999px;
 
   /* Elevation & Layout */
-  --tf-shadow-card: 0 4px 20px rgba(2, 6, 12, 0.25);
+  --tf-shadow-card: 0 2px 6px rgba(2, 6, 12, 0.14);
   --tf-shadow-overlay: 0 20px 60px rgba(2, 6, 12, 0.72);
-  --tf-sidebar-width: 256px;
+  --tf-sidebar-width: 236px;
   --tf-topbar-height: 64px;
   --tf-touch-min: 44px;
 
@@ -92,15 +94,15 @@
   --line: var(--tf-border-default);
 
   /* Obsidian Market Terminal tokens (compact density, sub-tabs, sessions, depth) */
-  --tf-bg-surface-compact: #121920;
-  --tf-bg-surface-interactive: #18222c;
-  --tf-bg-surface-lowest: #080f16;
-  --tf-bg-surface-low: #151c23;
-  --tf-bg-surface-container: #192027;
-  --tf-bg-surface-high: #242b32;
+  --tf-bg-surface-compact: var(--tf-bg-surface);
+  --tf-bg-surface-interactive: var(--tf-bg-surface-elevated);
+  --tf-bg-surface-lowest: var(--tf-bg-canvas);
+  --tf-bg-surface-low: var(--tf-bg-surface);
+  --tf-bg-surface-container: var(--tf-bg-surface-elevated);
+  --tf-bg-surface-high: var(--tf-bg-surface-hover);
   --tf-bg-surface-highest: #2e353d;
-  --tf-border-panel: #22313f;
-  --tf-border-micro: #1b2836;
+  --tf-border-panel: var(--tf-border-default);
+  --tf-border-micro: var(--tf-border-subtle);
   --tf-outline: #84958a;
   --tf-outline-variant: #3b4a41;
 

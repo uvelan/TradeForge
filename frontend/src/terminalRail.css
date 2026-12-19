@@ -1,5 +1,5 @@
 /* Desktop work area. Each scroll container keeps its own evidence and controls. */
-.terminal-shell { --tf-border-default:#30414a; --tf-bg-surface:#111b23; --tf-accent:#35dbac; font-variant-numeric:tabular-nums }
+.terminal-shell { font-variant-numeric:tabular-nums }
 .terminal-suite-header {clip-path:inset(50%);position:absolute;width:1px;height:1px;overflow:hidden}
 .terminal-suite :is(.replay-card,.terminal-surface) h2 {font-size:15px;line-height:1.3;margin:0 0 10px;font-weight:600}
 .terminal-suite .terminal-pair select {max-width:11rem}
@@ -17,13 +17,21 @@
  .terminal-suite .panel-workspace.empty-side .terminal-layout {grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(185px,.7fr);--left:1;--mid:2;--right:3}
  .terminal-suite .panel-workspace.empty-side :is(.terminal-identity,.terminal-controls,.terminal-action-strip,.terminal-chart-zone) {grid-column:1/-1}
  .terminal-suite .terminal-core {display:contents}
- .terminal-suite .terminal-identity,.terminal-suite .terminal-controls {grid-row:1;grid-column:var(--left)/span 2;align-self:stretch;margin:0}
+ .terminal-suite .terminal-identity {grid-row:1;grid-column:var(--left)/span 2;align-self:stretch;margin:0}
  .terminal-suite .terminal-identity {display:flex;justify-content:space-between;padding:8px 12px;background:#14212a;border:1px solid var(--tf-border-default);border-radius:8px}
- .terminal-suite .terminal-controls {pointer-events:none;align-self:center;justify-self:center;background:none;border:0;min-height:0;padding:0}
- .terminal-controls .timeframe-buttons {pointer-events:auto}
- .terminal-control-right,.terminal-controls .broker-picker {pointer-events:auto}
+ .terminal-suite .terminal-controls {background:none;border:0;min-height:0;padding:0}
  .terminal-suite .terminal-action-strip {grid-column:var(--left)/span 2;grid-row:2;min-width:0;background:#14212a;border:1px solid var(--tf-border-default);border-radius:6px;padding:5px 8px}
- .terminal-suite .terminal-action-strip button {min-height:30px;font-size:12px;padding:4px 8px}
+ .terminal-suite .terminal-action-strip button {min-height:30px;font-size:12px;padding:4px 6px}
+ .terminal-suite .terminal-action-strip {container: chart-actions / inline-size}
+ @container chart-actions (min-width: 840px) {
+   .terminal-action-strip .research-controls > button:first-child {min-width:144px}
+ }
+ @container chart-actions (600px <= width < 840px) {
+   .terminal-action-strip:not(:has(small,p)) .research-controls {display:contents}
+   .terminal-suite .terminal-action-strip:not(:has(small,p)) button {
+     flex:1 1 0;align-self:stretch;min-width:0;padding-inline:3px;white-space:normal;text-wrap:balance;
+   }
+ }
  .terminal-suite .terminal-action-strip .decision-trigger {margin-left:auto;color:#07251c;background:#35dbac}
  .terminal-suite .terminal-chart-zone {grid-column:var(--left)/span 2;grid-row:3;display:flex;min-height:0;min-width:0;border:1px solid var(--tf-border-default);border-radius:8px;overflow:hidden;background:#0c141c}
  .terminal-chart-columns {flex:1;min-width:0;min-height:0;overflow:auto}
@@ -75,7 +83,7 @@
 }
 
 .terminal-suite .session-strip {display:grid;gap:3px;border:0;padding:0}
-.terminal-suite .session-strip span {display:grid;grid-template-columns:1fr 1.1fr 1fr;align-items:center;padding:5px 8px;border:1px solid #294139;border-radius:4px;color:#beccc9;background-color:#101d20}
+.terminal-suite .session-strip span {display:grid;grid-template-columns:minmax(6em,auto) 1fr auto;align-items:center;padding:5px 8px;border:1px solid #294139;border-radius:4px;color:#beccc9;background-color:#101d20}
 .session-strip b {text-align:right}
 @media(min-width:801px){
  .terminal-suite .chart-tool-rail {flex-shrink:0}
@@ -90,7 +98,9 @@
 .terminal-suite .chart-tool-rail {min-height:0;overflow-y:auto;overflow-x:hidden}
 .chart-tool-rail > button {flex-shrink:0}
 .drawing-strip {display:flex;align-items:center;flex-wrap:wrap;gap:2px;padding:3px 6px;background:var(--tf-bg-shell);border-bottom:1px solid var(--tf-border-default)}
-.hide-tools .drawing-strip {display:none}
+.drawing-strip .level-prompt {margin-inline:8px;color:var(--tf-accent);font-size:12px;font-weight:600}
+.hide-tools .drawing-strip:not(:has(.level-prompt)),
+.hide-tools .drawing-strip > :not(.level-prompt) {display:none}
 .drawing-strip > button,.drawing-strip .rail-picker > summary {
   display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:30px;padding:3px 7px;
   border:1px solid transparent;border-radius:4px;background:transparent;color:var(--tf-text-primary);font-size:12px;font-weight:500;cursor:pointer;
@@ -194,4 +204,81 @@
  /* The full evidence label forces a second toolbar row in a four-pane layout. */
  .terminal-suite .multi-chart .chart-surface:not(:fullscreen) .save-chart-evidence > svg {display:block}
  .terminal-suite .multi-chart .chart-surface:not(:fullscreen) .save-chart-evidence > span {display:none}
+}
+
+/* The instrument, intervals and price share the actual pane width, including after a dock resize. */
+.terminal-suite .terminal-identity { container: instrument / inline-size; min-width: 0; gap: 6px 12px; }
+.terminal-identity .terminal-pair { flex: 1 1 0; min-width: 0; }
+.terminal-identity .terminal-pair > div:last-child { min-width: 0; overflow-wrap: anywhere; }
+.terminal-identity .terminal-head-price { order: 2; flex: none; flex-direction: column; align-items: end; gap: 0; }
+.terminal-identity .terminal-controls { order: 1; min-width: 0; }
+@media (min-width: 801px) {
+  @container instrument (min-width: 620px) {
+    .terminal-identity .terminal-pair { gap: 8px; }
+    .terminal-identity .terminal-pair :is(span, small) { line-height: 1.35; }
+    .terminal-identity .terminal-controls { flex: 0 1 clamp(300px, 46cqi, 440px); gap: 6px; }
+    .terminal-identity .timeframe-buttons { width: 100%; flex-wrap: nowrap; }
+    .terminal-identity .timeframe-buttons button { flex: 1; padding: 5px 2px; min-height: 30px; }
+    .terminal-identity .terminal-head-price { min-width: 104px; line-height: 1.2; }
+  }
+  @container instrument (min-width: 960px) {
+    .terminal-identity .terminal-head-price {
+      display: grid; grid-template-columns: auto auto; justify-content: end;
+      align-items: center; column-gap: 10px; flex: 1 1 0; min-width: max-content;
+    }
+    .terminal-head-price small { grid-column: 1 / -1; }
+    .terminal-identity .terminal-pair { min-width: 306px; }
+  }
+  @container instrument (620px <= width < 810px) {
+    .terminal-identity .pair-badge { display: none; }
+  }
+}
+@container instrument (width < 620px) {
+  .terminal-identity .terminal-controls { order: 4; flex: 1 0 100%; padding: 0; }
+  .terminal-identity .terminal-head-price { flex-shrink: 1; }
+  .terminal-identity .timeframe-buttons { width: 100%; }
+  .terminal-identity .timeframe-buttons button { flex: 1; padding-inline: 5px; }
+}
+@container instrument (max-width: 420px) {
+  .terminal-identity .pair-badge { display: none; }
+  .terminal-identity .terminal-pair select { max-width: 100%; }
+  .terminal-identity .terminal-head-price strong { font-size: 16px; }
+}
+.terminal-identity .workspace-overflow { order: 3; flex-basis: 100%; margin: 0; justify-content: center; }
+.terminal-suite .terminal-chart-zone { container: chart-zone / inline-size; }
+.terminal-suite .chart-surface:not(:fullscreen) .chart-viewport-actions { flex: none; }
+@container chart-zone (max-width: 610px) {
+  .terminal-suite .chart-surface:not(:fullscreen) .snapshot-btn:has(> svg):not([aria-expanded]) { font-size: 0; gap: 0; padding-inline: 7px; }
+  .terminal-suite .chart-surface:not(:fullscreen) .save-chart-evidence > svg { display: block; }
+  .terminal-suite .chart-surface:not(:fullscreen) .save-chart-evidence > span { display: none; }
+}
+@media (min-width: 801px) {
+  .terminal-suite:has(> .broker-heartbeat) .panel-workspace { min-height: 670px; }
+  /* Use the space reserved for MT5 even when the viewport is shorter than the workspace. */
+  .terminal-suite:has(> .broker-heartbeat) .panel-workspace .terminal-layout { min-height: inherit; }
+  .terminal-suite:has(> .broker-heartbeat) .terminal-layout:not(:has(.multi-chart)) { --bottom-default-height: max(140px, 20cqh); }
+}
+.workspace-tile:is(.tile-watchlist, .tile-sessions, .tile-replay) { container: tile / inline-size; }
+.terminal-suite .replay-card .broker-picker { margin-top: 6px; }
+.terminal-suite .session-strip .session-indicator-window { grid-column: 1 / -1; }
+.terminal-suite .session-strip span { gap: 4px 10px; }
+@container tile (max-width: 260px) {
+  .terminal-suite .watch-row { padding-inline: 8px; gap: 4px; flex-wrap: wrap; }
+  .terminal-suite .watch-row :is(.obsidian-sparkline, .watch-symbol small) { display: none; }
+  .terminal-suite .watch-row :is(strong, .watch-price) { white-space: nowrap; font-size: 11px; }
+  .terminal-suite .session-strip span { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; overflow-wrap: normal; }
+  .terminal-suite .session-strip span small { grid-column: 1 / -1; }
+  .terminal-suite .session-strip span b { grid-column: 2; grid-row: 1; }
+}
+
+@media (min-width: 801px) and (max-width: 1150px) {
+  .terminal-suite:has(> .broker-heartbeat) .panel-workspace { min-height: 730px; }
+}
+@media (max-width: 800px) {
+  .terminal-identity .terminal-controls { order: 4; flex: 1 0 100%; }
+  .terminal-suite .terminal-action-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 142px), 1fr)); gap: 6px; padding: 8px; }
+  .terminal-suite .terminal-action-strip .research-controls { display: contents; }
+  .terminal-suite .terminal-action-strip button { margin: 0; padding-inline: 6px; white-space: normal; }
+  .terminal-suite .terminal-action-strip .decision-trigger { margin-left: 0; grid-column: 1 / -1; }
+  .terminal-suite .terminal-action-strip :is(small, p) { grid-column: 1 / -1; max-width: none; }
 }

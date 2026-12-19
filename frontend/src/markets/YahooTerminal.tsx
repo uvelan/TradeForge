@@ -1,5 +1,7 @@
+import {useCandleColors} from '../candleColors';
+import {chartTheme} from '../chartTheme';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
-import {CandlestickSeries,ColorType,createChart,type BusinessDay} from 'lightweight-charts';
+import {CandlestickSeries,createChart,type BusinessDay} from 'lightweight-charts';
 import {createPortal} from 'react-dom';
 import {CloudOff,RefreshCw,PanelsTopLeft,Search} from 'lucide-react';
 import {api} from '../api';
@@ -96,18 +98,18 @@ export function aggregate(bars:DailyBar[],interval:Interval){
 function HistoryChart({bars,digits,label}:{bars:DailyBar[];digits:number;label:string}){
   const ref=useRef<HTMLDivElement>(null);
   const [hover,inspect]=useState<DailyBar>();
+  const {up,down}=useCandleColors();
   useEffect(()=>{
     inspect(undefined);
     const host=ref.current!;
     const chart=createChart(host,{
       autoSize:true,
-      layout:{background:{type:ColorType.Solid,color:'#0b1522'},textColor:'#aac1d8',fontSize:12},
-      grid:{vertLines:{color:'#192939'},horzLines:{color:'#192939'}},
+      ...chartTheme(host),
       timeScale:{timeVisible:false,borderColor:'#293e54',rightOffset:3},
       rightPriceScale:{borderColor:'#293e54'},
     });
     const series=chart.addSeries(CandlestickSeries,{
-      upColor:'#36d6ad',wickUpColor:'#36d6ad',downColor:'#ff887e',wickDownColor:'#ff887e',borderVisible:false,
+      upColor:up,wickUpColor:up,downColor:down,wickDownColor:down,borderVisible:false,
       priceFormat:{type:'price',precision:digits,minMove:10**-digits},
     });
     series.setData(bars.map(({date,open,high,low,close})=>({time:date,open,high,low,close})));
@@ -119,7 +121,7 @@ function HistoryChart({bars,digits,label}:{bars:DailyBar[];digits:number;label:s
       inspect(bars.find(b=>b.date===date));
     });
     return ()=>chart.remove();
-  },[bars,digits]);
+  },[bars,digits,up,down]);
   const bar=hover??bars.at(-1)!;
   return <>
     <div className="yt-ohlc"><strong>{bar.date}</strong>

@@ -10,14 +10,14 @@
 .tf-review article,
 .tf-review .tf-bounds {
   padding: 12px;
-  border: 1px solid #2b3941;
+  border: 1px solid var(--tf-border-subtle);
   border-radius: 8px;
-  background: #0d171f;
+  background: var(--tf-bg-shell);
   margin: 8px 0;
 }
 .tf-review summary {
   cursor: pointer;
-  color: #6aded0;
+  color: var(--tf-accent);
 }
 .tf-actions {
   display: flex;
@@ -56,10 +56,10 @@
   max-width: 100%;
   box-sizing: border-box;
   border-radius: 5px;
-  border: 1px solid #374955;
+  border: 1px solid var(--tf-border-default);
   padding: 7px;
-  background: #0b151b;
-  color: #edf5f6;
+  background: var(--tf-bg-input);
+  color: var(--tf-text-primary);
   font: inherit;
 }
 .tf-review .tick-preview-chart {

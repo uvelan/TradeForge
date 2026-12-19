@@ -2,13 +2,12 @@
   color:var(--tf-text-secondary);
   font-size:12px;
   font-variant-numeric:tabular-nums;
-  padding:6px 12px;
-  border-bottom:1px solid var(--tf-border-default);
+  padding:4px 10px 6px;
 }
-.broker-heartbeat > div {display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;}
+.broker-heartbeat > div {display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;}
 .broker-heartbeat b {color:#ffd183;margin-left:4px;}
 .broker-heartbeat b:is([data-state="CONNECTED"],[data-state="FRESH"]) {color:var(--tf-accent);}
 .broker-heartbeat b:is([data-state="DISCONNECTED"],[data-state="STALE"]) {color:#ff958f;}
-.broker-heartbeat button {margin-left:auto;color:var(--tf-text-primary);border:0;background:none;padding:6px;text-decoration:underline;text-underline-offset:3px;}
+.broker-heartbeat button {margin-left:auto;color:var(--tf-text-primary);border:0;background:none;padding:3px 0;min-height:28px;text-decoration:underline;text-underline-offset:3px;}
 .broker-heartbeat table {width:100%;max-width:600px;font-size:12px;text-align:left;}
 .broker-heartbeat :is(td,th) {padding:3px 6px;}

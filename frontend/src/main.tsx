@@ -10,6 +10,7 @@ import DecisionReview from './DecisionReview';
 import {TimezoneProvider} from './timezone';
 import {CandleColorsProvider} from './candleColors';
 import './formControls.css';
+import './workspaceDensity.css';
 
 import {completeKiteLogin} from './markets/kiteCallback';
 

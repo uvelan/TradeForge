@@ -187,12 +187,12 @@ export function StrategyBuilder({openChart,onPlan}:{onPlan?:(plan:Plan)=>void;op
   }
 
   return <div className="strategy-builder">
-    <div className="page-heading"><div><span className="eyebrow">LIBRARY / RULES ENGINE</span><h1>Strategy Builder</h1><p>Define reusable rules and compare immutable versions.</p></div></div>
+    <div className="page-heading"><div><h1>Strategy Builder</h1><p>Define reusable rules and compare immutable versions.</p></div></div>
     <section className="card strategy-block" aria-label="Strategy library">
-      <SectionTitle eyebrow="ARCHETYPES & VERSIONS" title="Strategy library" action={library.length>0&&<Badge tone="neutral">{library.length} strategies</Badge>}/>
-      <div className="strategy-actions">
+      <SectionTitle eyebrow="ARCHETYPES & VERSIONS" title="Strategy library" action={library.length>0&&<Badge tone="neutral">{library.length} {library.length===1?'strategy':'strategies'}</Badge>}/>
+      <div className="strategy-actions" role="group" aria-label="Strategy templates">
         {templates.map(template=><button className="small-tool" key={template.id} type="button" disabled={busy}
-          onClick={()=>begin(template)}>Use {template.definition.name} template</button>)}
+          aria-label={'Use '+template.definition.name+' template'} onClick={()=>begin(template)}>{template.definition.name}</button>)}
         {templates[0]&&<button className="btn btn-primary" type="button" disabled={busy} onClick={()=>begin(templates[0],true)}>New strategy</button>}
       </div>
       {libraryLoading?<div className="loading-zone" role="status"><Spinner/><span>Loading strategy library…</span></div>:library.length?<ul className="strategy-library">{library.map(item=><li key={item.strategy_id}>

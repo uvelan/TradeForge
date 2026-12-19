@@ -1,6 +1,12 @@
-.app-shell details.yf-panel { margin:0 0 14px; padding:16px 18px; color:var(--tf-text-primary); font:14px/1.55 var(--tf-font-sans); background:var(--tf-bg-shell); border-radius:10px; border:1px solid var(--tf-border-default); min-width:0; }
+.app-shell details.yf-panel { margin:0 0 16px; padding:12px 16px; color:var(--tf-text-primary); font:14px/1.55 var(--tf-font-sans); background:var(--tf-bg-shell); border-radius:var(--tf-radius-lg); border:1px solid var(--tf-border-subtle); min-width:0; }
 .app-shell .market-desk details.yf-panel { margin:0; }
-.yf-panel>summary { color:var(--tf-accent); cursor:pointer; font-weight:600; }
+.app-shell details.yf-panel > summary { display:flex; align-items:center; gap:8px; color:var(--tf-text-primary); cursor:pointer; font-weight:600; }
+.app-shell details.yf-panel > summary::after {
+  content:""; flex:none; width:7px; height:7px; margin:0 6px 3px auto;
+  border:solid var(--tf-text-muted); border-width:0 1.5px 1.5px 0; transform:rotate(45deg);
+}
+.app-shell details.yf-panel[open] > summary::after { transform:rotate(225deg); margin-block:3px 0; }
+.app-shell details.yf-panel > summary:hover, .app-shell details.yf-panel[open] > summary { color:var(--tf-accent); }
 .yf-panel>summary svg,.yf-panel a svg { vertical-align:middle; }
 .yf-panel p,.tf-trace figcaption { color:var(--tf-text-secondary); margin:8px 0; }
 .yf-panel [role=alert] { color:#ff968b; }

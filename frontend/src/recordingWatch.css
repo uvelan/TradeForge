@@ -32,7 +32,6 @@
 }
 .watch-heading strong, .watch-heading .mono { color: #f1f7ff; font-size: 15px; }
 .watch-heading .mono { margin-right: auto; }
-.watch-panel input[type="checkbox"] { accent-color: #29cfab; }
 .watch-panel a { color: #63d8c1; }
 .watch-alert details[open] summary { color: #74decc; }
 .watch-alert .field { margin-top: 12px; }

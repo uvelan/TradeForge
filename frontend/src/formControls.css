@@ -1,7 +1,7 @@
 :root {
-  --tf-control-bg: rgb(255 255 255 / 4%);
-  --tf-control-border: rgb(255 255 255 / 8%);
-  --tf-control-hover: rgb(255 255 255 / 16%);
+  --tf-control-bg: var(--tf-bg-input);
+  --tf-control-border: #47617b;
+  --tf-control-hover: #708ea8;
   --tf-control-radius: 10px;
   --tf-control-height: 40px;
   --tf-control-compact: 32px;
@@ -16,7 +16,9 @@
 }
 
 /* Keep native form semantics and picker behavior while sharing the same chrome. */
-:root :is(input, textarea, select, button).tf-control, :root .tf-multi-trigger {
+:root :is(input, textarea, select, button).tf-control,
+:root input:is([type="file"], [type="checkbox"], [type="radio"]),
+:root .tf-multi-trigger {
   appearance: none;
   color-scheme: dark;
   box-sizing: border-box;
@@ -32,13 +34,11 @@
   color: var(--tf-text-primary);
   caret-color: var(--tf-accent);
   font: 400 14px/1.4 var(--tf-font-sans);
-  scrollbar-color: var(--tf-border-strong) transparent;
-  scrollbar-width: thin;
   transition: border-color var(--tf-control-motion), background-color var(--tf-control-motion), box-shadow var(--tf-control-motion);
 }
 :root .tf-control[data-density="compact"], :where(.layout-row, .terminal-identity, .replay-controls, .drawing-toolbar) { --field-height: var(--tf-control-compact) }
 :root .tf-control[data-density="large"] { --field-height: var(--tf-control-large) }
-:root .tf-control::placeholder { color: rgb(255 255 255 / 40%); opacity: 1 }
+:root .tf-control::placeholder { color: var(--tf-text-muted); opacity: 1 }
 .tf-control::selection { background: var(--tf-accent); color: var(--tf-text-on-accent) }
 :root .tf-control:where(:enabled):hover, :root .tf-multi-trigger:hover { border-color: var(--tf-control-hover) }
 :root .tf-control:where(:enabled):active { border-color: var(--tf-accent) }
@@ -54,35 +54,71 @@
 .tf-control::-webkit-inner-spin-button, .tf-control::-webkit-outer-spin-button, .tf-control::-webkit-search-cancel-button { appearance: none; margin: 0 }
 :root input.tf-control[type="number"] { appearance: textfield; font-variant-numeric: tabular-nums }
 :root textarea.tf-control { display: block; width: 100%; height: auto; min-height: 5rem; padding: 10px 14px; resize: vertical }
-:root select.tf-control {
+:root select.tf-control,
+:root :is(.app-shell, .market-preview, .daily-link) select:not(.tf-control, [multiple], [size]) {
+  appearance: none;
   cursor: pointer; padding-inline-end: 32px; text-overflow: ellipsis;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23b2c5d8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 10px center;
 }
 :root select.tf-control option { background: var(--tf-bg-surface); color: var(--tf-text-primary) }
-:root input.tf-control[type="file"] { padding: 4px; line-height: calc(var(--field-height, var(--tf-control-height)) - 10px); overflow: hidden; text-overflow: ellipsis }
-.tf-control::file-selector-button {
-  height: 100%; padding: 0 10px; margin-inline-end: 10px; border: 0; border-radius: 6px;
-  background: var(--tf-bg-surface-hover); color: var(--tf-text-primary); font: inherit; line-height: normal; cursor: inherit;
+/* Keep the native picker, localized button text and filename announcement. */
+:root input[type="file"] {
+  width: 100%;
+  padding: 4px 10px 4px 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--tf-text-secondary);
+  font: 500 var(--tf-text-sm)/1.4 var(--tf-font-sans);
+  cursor: pointer;
+}
+:root input[type="file"]::file-selector-button {
+  height: 100%;
+  max-width: 65%;
+  margin-inline-end: 10px;
+  padding-inline: 31px 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  border: 1px solid var(--tf-accent-border);
+  border-radius: var(--tf-radius-sm);
+  color: var(--tf-accent);
+  background: var(--tf-accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%2336d6ad' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4'/%3E%3C/svg%3E") no-repeat 9px center;
+  font: inherit;
+  font-weight: 600;
+  cursor: inherit;
+}
+:root input[type="file"]:enabled:hover::file-selector-button {
+  background-color: color-mix(in srgb, var(--tf-accent) 22%, transparent);
+  border-color: var(--tf-accent);
 }
 :root input.tf-control[type="color"] { width: var(--field-height, var(--tf-control-height)); padding: 5px; cursor: pointer }
 .tf-control::-webkit-color-swatch-wrapper { padding: 0 }
 .tf-control::-webkit-color-swatch { border: 0; border-radius: 5px }
 .tf-control::-moz-color-swatch { border: 0; border-radius: 5px }
 
-:root input.tf-control:is([type="checkbox"], [type="radio"]) {
+:root input:is([type="checkbox"], [type="radio"]) {
   display: inline-grid; place-items: center; vertical-align: middle; flex: none;
-  width: 18px; height: 18px; padding: 0; margin: 0; border-radius: 5px; border-color: var(--tf-border-strong); cursor: pointer;
+  width: 18px; height: 18px; padding: 0; margin: 0;
+  border-radius: 5px;
+  border-color: var(--tf-control-hover);
+  cursor: pointer;
 }
-:root input.tf-control[type="radio"] { border-radius: 50% }
-.tf-control:is([type="checkbox"], [type="radio"])::before {
+:root input[type="radio"] { border-radius: 50% }
+input:is([type="checkbox"], [type="radio"])::before {
   content: ""; width: 10px; height: 10px; background: var(--tf-text-on-accent);
   transform: scale(0); transition: transform var(--tf-control-motion);
 }
-.tf-control[type="checkbox"]::before { clip-path: polygon(0 48%, 15% 33%, 39% 59%, 85% 10%, 100% 24%, 39% 88%) }
-.tf-control[type="radio"]::before { border-radius: 50% }
-:root input.tf-control:checked { background-color: var(--tf-accent); border-color: var(--tf-accent) }
-.tf-control:checked::before { transform: scale(1) }
+input[type="checkbox"]::before { clip-path: polygon(0 48%, 15% 33%, 39% 59%, 85% 10%, 100% 24%, 39% 88%) }
+input[type="radio"]::before { border-radius: 50% }
+:root input:is([type="checkbox"], [type="radio"]):checked {
+  background-color: var(--tf-accent);
+  border-color: var(--tf-accent);
+}
+input:is([type="checkbox"], [type="radio"]):checked::before { transform: scale(1) }
+:root input:is([type="checkbox"], [type="radio"], [type="file"]):enabled:hover { border-color: var(--tf-accent); }
+:root input:is([type="checkbox"], [type="radio"], [type="file"]):disabled { opacity: .5; cursor: not-allowed; }
+:root label:has(> input:is([type="checkbox"], [type="radio"]):disabled) { cursor: not-allowed; }
 :root input.tf-control.tf-switch {
   display: inline-flex; align-items: center; width: 32px; height: 18px; padding: 2px; border-radius: 99px;
 }
@@ -100,7 +136,9 @@
 .tf-control:is(:active,:hover):enabled::-webkit-slider-thumb { transform: scale(1.12) }
 .tf-control:is(:active,:hover):enabled::-moz-range-thumb { transform: scale(1.12) }
 
-:root :is(input, select, textarea, button).tf-control:is(:focus-visible, [aria-expanded="true"]), :root .tf-multi-trigger:focus-within {
+:root :is(input, select, textarea, button).tf-control:is(:focus-visible, [aria-expanded="true"]),
+:root input:is([type="checkbox"], [type="radio"], [type="file"]):focus-visible,
+:root .tf-multi-trigger:focus-within {
   outline: none; border-color: var(--tf-accent); box-shadow: var(--tf-control-focus), var(--tf-control-inset);
 }
 :root :is(input, select, textarea, button).tf-control[aria-invalid="true"] { border-color: var(--tf-bear); box-shadow: var(--tf-control-error) }
@@ -109,10 +147,16 @@
   display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; justify-content: stretch; gap: 6px;
   min-width: 0; max-width: 100%; color: var(--tf-text-secondary); font: 500 12px/1.4 var(--tf-font-sans);
 }
-:root label:has(> .tf-control:is([type="checkbox"], [type="radio"])) {
+:root label:has(> input:is([type="checkbox"], [type="radio"])) {
   display: flex; align-items: center; justify-content: flex-start; flex-wrap: nowrap; gap: 8px; cursor: pointer;
 }
 :root label:has(> input[type="color"]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+:root .candle-color-settings label:has(> input[type="color"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 7ch;
+  gap: 12px;
+}
+:root .candle-color-settings code { justify-self: end; }
 :root label > :is(.tf-control, .select-wrap):not([type="checkbox"], [type="radio"], [type="color"]), :root .select-wrap > select.tf-control { width: 100% }
 :root .tf-search { display: flex; position: relative; align-items: center; min-width: 0; max-width: 100% }
 :root .tf-search > svg { position: absolute; left: 12px; color: var(--tf-text-muted); pointer-events: none }
@@ -159,8 +203,10 @@
   :root { --tf-control-motion: 0s }
 }
 @media (forced-colors: active) {
-  :root input.tf-control:is([type="checkbox"], [type="radio"], [type="range"]), :root select.tf-control { appearance: auto }
-  :root input.tf-control::before { display: none }
+  :root input:is([type="checkbox"], [type="radio"], [type="range"]) { appearance: auto }
+  :root input:is([type="checkbox"], [type="radio"])::before { display: none }
+  :root input[type="file"]::file-selector-button { background-image: none; padding-inline: 10px; }
+  :root input:is([type="checkbox"], [type="radio"], [type="file"]):focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
   :root .tf-control:focus-visible { outline: 2px solid Highlight; outline-offset: 2px }
 }
 
@@ -180,7 +226,51 @@
 
 :root .drawing-snap > input.tf-control[type="checkbox"] { width: 100%; height: 100% }
 
-.tf-options-list { scrollbar-width: thin; scrollbar-color: var(--tf-border-strong) transparent }
 @media (min-width: 600px) and (max-width: 899px) {
   :root form.catalog-fields { align-items: stretch }
+}
+
+/* Native inputs used in the research forms share the same focus and field states. */
+:root :is(.app-shell, .market-preview, .daily-link)
+  :is(select, textarea, input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=hidden], [type=file])):not(.tf-control) {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--tf-control-border);
+  border-radius: var(--tf-control-radius);
+  background-color: var(--tf-control-bg);
+  color: var(--tf-text-primary);
+  font-family: var(--tf-font-sans);
+  caret-color: var(--tf-accent);
+}
+:root :is(.app-shell, .market-preview, .daily-link) :is(input, select, textarea):not(.tf-control, [type=checkbox], [type=radio], [type=file]):focus-visible {
+  border-color: var(--tf-accent);
+  outline: 2px solid var(--tf-focus-ring);
+  outline-offset: 2px;
+}
+:root :is(.app-shell, .market-preview, .daily-link) :is(input, textarea)::placeholder {
+  color: var(--tf-text-muted);
+  opacity: 1;
+}
+
+:root :is(.market-desk .md-inline, .market-desk .md-grid, .yf-line, .tf-feed-line, .pf-grid)
+  :is(button, select, input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file])) {
+  min-height: var(--field-height, var(--tf-control-height));
+  padding-block: 6px;
+  font-size: var(--tf-text-sm);
+}
+.mx-compact { --field-height: var(--tf-control-compact); }
+@media (pointer: coarse) {
+  :root :is(.market-desk, .tf-providers, .yf-panel) :is(button, select) { min-height: var(--tf-touch-min); }
+  :root input[type="file"] { min-height: var(--tf-touch-min); }
+  :root label:has(> input:is([type=checkbox], [type=radio])):not(.drawing-snap) { min-height: var(--tf-touch-min); }
+}
+
+:root :is(.app-shell, .market-preview, .daily-link) select:not(.tf-control, [multiple], [size]):disabled { cursor: not-allowed; }
+:root :is(.app-shell, .market-preview, .daily-link) select:not(.tf-control)[aria-expanded=true] {
+  border-color: var(--tf-accent);
+  box-shadow: var(--tf-control-focus);
+}
+@media (forced-colors: active) {
+  :root :is(.app-shell, .market-preview, .daily-link) select:not(.tf-control, [multiple], [size]),
+  :root select.tf-control { appearance: auto; background-image: none; }
 }

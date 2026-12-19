@@ -1,4 +1,5 @@
-import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
+import {useWorkspaceNavigation} from '../useWorkspaceNavigation';
+import {useEffect,useMemo,useState,type ReactNode} from 'react';
 import {ArrowUpRight,Menu,ShieldCheck,TrendingUp} from 'lucide-react';
 import {api} from '../api';
 import {EventInbox} from '../EventInbox';
@@ -25,10 +26,8 @@ type Context={venue:Venue;symbol:string;navigate:(page:string)=>void};
 export type IndiaNavigation={switchMarket:(market:Market)=>void;exchange:(code:'NSE'|'BSE')=>void};
 export function IndiaShell({switchMarket,exchange,venue,tab,navigate,children,kite}:IndiaNavigation &
     Omit<Context,'symbol'> & {tab:string;children:ReactNode;kite?:string}) {
-  const [open,toggle]=useState(false);
-  const main=useRef<HTMLElement>(null);
+  const {open,setOpen:toggle,trigger,sidebar,main}=useWorkspaceNavigation(tab);
   const current=menu.find(item=>views[item.id]===tab)??menu.find(item=>item.id===(tab==='Research'?'signals':'terminal'))!;
-  useEffect(()=>{main.current?.scrollTo(0,0);},[tab]);
   function group(start:number,end:number){
     return <nav>{menu.slice(start,end).map(item=><button key={item.id}
       aria-current={item===current?'page':undefined} className={'nav-item '+(item===current?'selected':'')}
@@ -36,9 +35,9 @@ export function IndiaShell({switchMarket,exchange,venue,tab,navigate,children,ki
       <item.icon size={18} strokeWidth={1.8}/><span>{item.name}</span>
     </button>)}</nav>;
   }
-  return <div className="app-shell india-shell" data-density="compact" onKeyDown={e=>{if(e.key==='Escape')toggle(false);}}>
+  return <div className="app-shell india-shell" data-density="compact">
     <a className="skip-workspace" href="#workspace-content">Skip to workspace content</a>
-    <aside className={'sidebar '+(open?'side-open':'')} id="india-navigation">
+    <aside className={'sidebar '+(open?'side-open':'')} ref={sidebar} id="india-navigation">
       <div className="brand"><div className="brand-mark"><TrendingUp size={20}/></div>
         <div><strong>Trade<span>Forge</span></strong><small>RESEARCH TERMINAL</small></div></div>
       <div className="workspace-name"><div className="workspace-avatar">IN</div>
@@ -51,7 +50,7 @@ export function IndiaShell({switchMarket,exchange,venue,tab,navigate,children,ki
     {open&&<button className="mobile-shade" aria-label="Close navigation" onClick={()=>toggle(false)}/>}
     <main className="main" ref={main} tabIndex={-1}>
       <header className="topbar">
-        <div className="topbar-start"><button className="icon-btn mobile-menu" aria-label="Open navigation" aria-controls="india-navigation"
+        <div className="topbar-start"><button className="icon-btn mobile-menu" aria-label="Open navigation" ref={trigger} aria-controls="india-navigation"
           aria-expanded={open} onClick={()=>toggle(true)}><Menu size={20}/></button>
           <MarketSwitch market="india" select={switchMarket}/></div>
         <EventInbox/>
@@ -60,11 +59,14 @@ export function IndiaShell({switchMarket,exchange,venue,tab,navigate,children,ki
         </div>
       </header>
       <div id="workspace-content" className="page-content">
-        <div className="in-heading"><h2>Indian equities</h2><span>{venue} / INR / IST</span></div>
         <div className="in-title">
-          <h1>{current.name}</h1>
-          {['Feed','Overview','Data and practice'].includes(tab)&&<ChartButton/>}
-          {kite&&tab!=='Settings'&&<button className="in-kite" onClick={()=>navigate('Settings')}>Kite · {kite}</button>}
+          <div className="in-page-name"><h1>{current.name}</h1><div className="in-heading"><h2>Indian equities</h2> · {venue} / INR / IST</div></div>
+          <div className="in-page-tools">
+            {['Feed','Overview','Data and practice'].includes(tab)&&<ChartButton/>}
+            {tab==='Portfolio'&&<a href="#cash-portfolio">Portfolio lab</a>}
+            {tab==='Data and practice'&&<a href="#cash-data">Practice tools</a>}
+            {kite&&tab!=='Settings'&&<button className="in-kite" onClick={()=>navigate('Settings')}>Kite · {kite}</button>}
+          </div>
         </div>
         {children}
       </div>
@@ -155,7 +157,7 @@ export function IndiaPlan(props:Context){
   return <div className="in-columns"><section>
     <h3>{venue} · {symbol} · paper plan</h3>
     <p>Whole shares, cash limited. Short scenarios are intraday only. Charges, gaps and slippage are excluded.</p>
-    <fieldset disabled={busy}><div className="md-grid">
+    <fieldset disabled={busy}><div className="md-grid cash-fields">
       <label>Direction<select value={side} onChange={e=>update('side',e.target.value)}><option>Long</option><option>Short</option></select></label>
       {([['capital','Capital (INR)'],['risk','Risk (%)'],['entry','Entry (INR)'],['stop','Stop (INR)'],['target','Target (INR)']] as const).map(([key,label])=>
         <label key={key}>{label}<input type="number" step=".01" min=".01" value={plan[key]} onChange={e=>update(key,e.target.value)}/></label>)}

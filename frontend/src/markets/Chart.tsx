@@ -1,3 +1,4 @@
+import {useCandleColors} from '../candleColors';
 import { useId, useMemo, useState } from 'react';
 import { useData } from '../useResearchData';
 import { api } from '../api';
@@ -48,6 +49,7 @@ function indicators(bars: Bar[], anchor: number) {
 }
 
 export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string }) {
+  const colors = useCandleColors();
   const clip = 'view' + useId().replace(/[^a-z0-9]/gi,'');
   const legacyProfile='tf.chart.profile'+(pane?'.'+pane:'');
   const profile=legacyProfile+'.'+day.venue;
@@ -138,14 +140,14 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
         mark(b);
       }}>
       <defs><clipPath id={clip}><rect x="12" y="10" width="826" height="326"/></clipPath></defs>
-      {[0,.25,.5,.75,1].map(v=><g key={v}><path d={'M12 '+(20+310*v)+' H838'} stroke="#263640"/>
+      {[0,.25,.5,.75,1].map(v=><g key={v}><path d={'M12 '+(20+310*v)+' H838'} stroke="var(--tf-border-subtle)"/>
         <text x={846} y={25+310*v}>{fixed(hi-v*span)}</text></g>)}
       <g clipPath={'url(#'+clip+')'}>
       {active('Profile')&&bins.map((v,n)=>{
         const w=v*140/Math.max(1,...bins);return <rect key={n} x={838-w} y={330-(n+1)*310/22} width={w} height={13} fill="#46759a" opacity=".38"/>;
       })}
       {visible.map(([t,o,h,l,c],n)=>{
-        const color=c>=o?'#37c7ac':'#fc7779', width=Math.min(25,step*.68);
+        const color=c>=o?colors.up:colors.down, width=Math.min(25,step*.68);
         const gap=n>0&&t-visible[n-1][0]>60000*frame;
         const ref=visible[n-2];
         const fvg=ref&&[ref,visible[n-1],visible[n]].every(b=>complete(b,frame))&&t-ref[0]===120000*frame&&(l>ref[2]||h<ref[3]);
@@ -174,7 +176,7 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
       {hover!==undefined&&<path d={'M'+x(i)+' 10 V330 M10 '+y(focus[4])+' H838'} stroke="#90a9b9" strokeDasharray="4 4"/>}
       </g>
       {visible.map((b,n)=><g key={b[0]}><rect x={x(n)-step*.31} width={step*.62} y={390-b[5]*47/peak}
-        height={b[5]*47/peak} fill={b[4]>=b[1]?'#268378':'#b6505b'}/>
+        opacity=".55" height={b[5]*47/peak} fill={b[4]>=b[1]?colors.up:colors.down}/>
         {n%Math.ceil(97/step)===0&&<text x={x(n)-7} y={414}>{stamp(day.venue,b[0]).slice(0,5)}</text>}</g>)}
     </svg></div>
     <div className="md-inline"><label>Visible bars<input type="range" min={20} max={180} step={10} value={zoom}
