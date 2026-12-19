@@ -133,8 +133,14 @@ def check_paper_controls(example):
             plan=example.config.revision,registry_id=example.config.registry_id,
             identities=[example.ids["AUDUSD"]]))
     owners = {k:("1"*32,g) for k,(g,_) in example.books.items()}
+    from research_backend.app import paper_activation
+    paper_activation.change(paper_activation.Change(action="ENABLE",revision=paper_activation.ZERO))
     runtime.tick(owners)
     assert runtime.snapshot("TEST")["lanes"][0]["status"] == "RESERVED"
+    change = paper_activation.snapshot("WAITING")
+    assert change["enabled"] and not change["current"] and change["items"][0]["action"]=="RETAINED"
+    paper_activation.change(paper_activation.Change(action="DISABLE",revision=change["revision"]))
+    assert not paper_activation.snapshot("WAITING")["enabled"]
     example.tick({"AUDUSD":110346})
     runtime.tick(owners)
     example.tick({"AUDUSD":110652})

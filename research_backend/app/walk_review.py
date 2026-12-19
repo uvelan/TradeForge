@@ -15,10 +15,14 @@ SESSIONS, CAP, TRIALS = 150, 12, 13
 
 
 def implementation():
-    from . import walk_points
+    from . import walk_points, paper_cycle, paper_runtime, paper_budget, paper_orders, paper_activation, activation_rules
     return digest([trials.implementation(),shadow._version(),walk.policy(),
                    [sha256(Path(p).read_bytes().replace(b"\r\n",b"\n")).hexdigest()
-                    for p in (__file__,walk.__file__,agent_points.__file__,walk_points.__file__)]])
+                    for p in (__file__,walk.__file__,agent_points.__file__,walk_points.__file__,
+                              paper_cycle.__file__,paper_runtime.__file__,paper_budget.__file__,
+                              paper_orders.__file__,paper_ledger.__file__,paper_session.__file__,
+                              paper_goals.__file__,paper_desk.__file__,paper_activation.__file__,
+                              activation_rules.__file__)]])
 
 
 def _name(sample):

@@ -135,12 +135,15 @@ async def manual_workers(app:FastAPI):
     from .walk_review import Worker as WalkWorker
     app.state.walk_worker = WalkWorker()
     walking = asyncio.create_task(app.state.walk_worker.run(stop))
+    from .paper_activation import Worker as ActivationWorker
+    app.state.activation_worker = ActivationWorker()
+    activation = asyncio.create_task(app.state.activation_worker.run(stop))
     try:
         await app.state.rolling.resume()
         yield
     finally:
         stop.set()
-        await asyncio.gather(paper,trials,shadow,ranking,walking,return_exceptions=True)
+        await asyncio.gather(paper,trials,shadow,ranking,walking,activation,return_exceptions=True)
         await app.state.rolling.shutdown()
         # A stalled delivery must not hold the recording and account shutdown path.
         if not mobile.done():
