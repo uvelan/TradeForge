@@ -287,6 +287,16 @@ def check_lesson_history(receipt):
     first_page = method_notes.history(method,receipt,limit=1)
     assert first_page["items"][0]["id"] == second["id"]
     assert method_notes.history(method,receipt,before=first_page["next"])["items"][0]["id"] == first["id"]
+    from research_backend.app import practice
+    sample = practice.sample("fx","B",0,True)
+    decision = practice.sample("fx","B",sample["decision_step"],True)
+    answer = practice.Response(command_id="8"*32,case="fx",variant="B",revision=decision["revision"],
+                               step=decision["step"],choice=decision["choices"][0],confidence=50,
+                               reasoning="Synthetic learner receipt")
+    result = practice.submit(answer)
+    assert practice.submit(answer) == result
+    assert "answer" not in practice.rewind(result["id"],0)["frame"]
+    assert practice.history()["items"][0]["id"]==result["id"]
 
 
 def exercise(root, database, credentials):

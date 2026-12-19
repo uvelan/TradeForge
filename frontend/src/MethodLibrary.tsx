@@ -4,6 +4,7 @@ import {useEffect, useRef, useState} from 'react';
 import {api} from './api';
 import {StrategyCompatibility} from './StrategyCompatibility';
 import {ReplayComparison} from './ReplayComparison';
+import {Practice,supportsPractice} from './Practice';
 import './methodLibrary.css';
 
 const root='/markets/methods';
@@ -75,7 +76,7 @@ function NoteEditor({lesson,previous,event,open}:{lesson:Lesson;previous?:Note;e
   </fieldset>;
 }
 
-function Reading({target,open}:{target:Context;open:(next:Context)=>void}){
+function Reading({target,open,practice}:{target:Context;open:(next:Context)=>void;practice:(method:string)=>void}){
   const query=new URLSearchParams({id:target.id});
   if(target.event)query.set('event_key',target.event);
   const {data,failed}=useLocal<Lesson|Saved>(target.note?'/notes/'+target.note:'/lesson?'+query);
@@ -90,6 +91,7 @@ function Reading({target,open}:{target:Context;open:(next:Context)=>void}){
     <div className="ml-tags">{[lesson.market,lesson.horizon,lesson.timeframe,lesson.difficulty].filter(Boolean).map((t,i)=>
       <span key={i}>{t}</span>)}</div>
     <h3>{lesson.title}</h3>
+    {supportsPractice(lesson.id)&&<button type="button" onClick={()=>practice(lesson.id)}>Open chart practice</button>}
     {lesson.aliases.length>0&&<small>Also indexed as {lesson.aliases.join(' · ')}</small>}
     {event&&<p className="ml-context">{lesson.legacy_reference?
       'Current reference for an older event. The original explanation was not stored.':'Linked to the saved event explanation.'}
@@ -176,7 +178,11 @@ function Browse({open}:{open:(target:Context)=>void}){
 
 function LibraryDialog({initial,close}:{initial?:Context;close:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null);
-  const [page,select]=useState<'search'|'history'|'strategies'|'replay'>('search');
+  const [page,select]=useState<'search'|'history'|'strategies'|'replay'|'practice'>('search');
+  const [source,link]=useState<Context[]>([]);
+  function practice(method?:string){
+    link(method?trail:[]);select('practice');move([]);
+  }
   const [trail,move]=useState<Context[]>(initial?[initial]:[]);
   const target=trail.at(-1);
   const open=(item:Context)=>move(prior=>[...prior,item]);
@@ -198,9 +204,14 @@ function LibraryDialog({initial,close}:{initial?:Context;close:()=>void}){
       <button type="button" aria-pressed={!target&&page==='search'} onClick={()=>{select('search');move([]);}}>Library</button>
       <button type="button" aria-pressed={!target&&page==='strategies'} onClick={()=>{select('strategies');move([]);}}>Strategy compatibility</button>
       <button type="button" aria-pressed={!target&&page==='replay'} onClick={()=>{select('replay');move([]);}}>Replay comparisons</button>
+      <button type="button" aria-pressed={!target&&page==='practice'} onClick={()=>practice()}>Chart practice</button>
       <button type="button" aria-pressed={!target&&page==='history'} onClick={()=>{select('history');move([]);}}>My notes</button>
     </div>
-    {target&&<Reading key={JSON.stringify(target)} target={target} open={open}/>}
+    {target&&<Reading key={JSON.stringify(target)} target={target} open={open} practice={practice}/>}
+    {!target&&page==='practice'&&<>
+      {!!source.length&&<button type="button" onClick={()=>{select('search');move(source);}}>Return to lesson</button>}
+      <Practice key={source.at(-1)?.id??'all'} method={source.at(-1)?.id}/>
+    </>}
     <div hidden={!!target||page!=='search'}><Browse open={open}/></div>
     {page==='strategies'&&<div hidden={!!target}><StrategyCompatibility open={id=>open({id})}/></div>}
     {!target&&page==='history'&&<Personal open={open}/>}
