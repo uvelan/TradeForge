@@ -31,6 +31,15 @@
         ],
         "createdAt": "2026-12-19T09:45:47.782Z",
         "reason": "Codex verified in Chromium at 1440 and 390 px that the incident rows have square corners. Only the selected row has a 3px inset, and it tracks the incident shown in the detail pane."
+      },
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "files": [
+          "frontend/src/local-fonts.css"
+        ],
+        "createdAt": "2026-12-19T11:36:59.490Z",
+        "reason": "Codex review: design/stitch/DESIGN.md specifies Space Grotesk for headlines and KPIs. This file registers the local face used by the display token and catalog headings."
       }
     ]
   }
