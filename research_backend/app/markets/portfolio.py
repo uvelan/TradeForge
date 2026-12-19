@@ -58,6 +58,7 @@ class Group(Input):
 
 
 class Rules(Input):
+    screen_id: str | None = Field(default=None, pattern='^[a-f0-9]{64}$', exclude_if=lambda v:v is None)
     expression: Group | None = None
     invalidation: Group | None = None
     manual_paper: bool = False
@@ -173,7 +174,7 @@ def new(rules):
                 drawdown=0, positions={}, fills=[], closed=[], blocked=[], halted=False, used=[])
 
 
-def signal(r, bars, count=None, peers=None, symbol=None, opening=None, segment=None,*,trace=None,legacy=False):
+def signal(r, bars, count=None, peers=None, symbol=None, opening=None, segment=None,*,trace=None,legacy=False,eligible=None):
     def finish(reason,direction=0):
         if trace is not None:
             trace.update(reason=reason,side=direction)
@@ -240,6 +241,8 @@ def signal(r, bars, count=None, peers=None, symbol=None, opening=None, segment=N
         return finish("STRUCTURE")
     if invalidated:
         return finish("INVALIDATED")
+    if r.screen_id and eligible is not True:
+        return finish("GATE_DATA_MISSING" if eligible is None else "SCREEN_EXCLUDED")
     return finish("SIGNAL",direction)
 
 
@@ -426,6 +429,13 @@ def load_sessions(run):
     return venue,sessions
 
 
+def research_gate(rules, venue, symbol, opening):
+    if not rules.screen_id:
+        return None
+    from .fundamentals import eligible_at
+    return eligible_at(rules.screen_id,venue,symbol,opening)
+
+
 def replay_signal(source,version,index,comparisons):
     from .. import db
     import json
@@ -451,7 +461,8 @@ def replay_signal(source,version,index,comparisons):
     aligned=all([b[0] for b in p]==[b[0] for b in bars] for p in peers.values())
     segment=next((a for a,b in data.get("segments",[]) if a<cutoff<=b),data["start"])
     trace=dict(reason="PEER_MISALIGNED")
-    direction=signal(rules,bars,None,peers,data["symbol"],data["start"],segment,trace=trace) if aligned else 0
+    direction=signal(rules,bars,None,peers,data["symbol"],data["start"],segment,trace=trace,
+                     eligible=research_gate(rules,data["venue"],data["symbol"],data["start"])) if aligned else 0
     status="BUY" if direction==1 else "SELL" if direction==-1 else "NO_SIGNAL"
     if trace["reason"] in ("GAP","GATE_DATA_MISSING") or not aligned or len(bars)<=rules.window or (rules.signal=="RANGE" and bars[0][0]!=data["start"]):
         status="INSUFFICIENT_DATA"
@@ -468,6 +479,7 @@ def simulate(run,venue,sessions):
         book = books.setdefault(period,new(r))
         book.update(day_net=0, used=[], halted=False)
         symbols = sorted(group)
+        eligible={s:research_gate(r,venue,s,group[s][0][0]) for s in symbols}
         tariff(r,venue,group[symbols[0]][0][0])
         check(all(x.comparison in group and len(group)>1 for x in r.gates() if x.pattern in ("SMT","PSP")),
               "Missing same-day SMT comparison",409)
@@ -489,7 +501,7 @@ def simulate(run,venue,sessions):
                     if s not in book["used"]:
                         bar = group[s][i]
                         trace={}
-                        side=signal(r,group[s],i,group,s,first[0][0],segment,trace=trace)
+                        side=signal(r,group[s],i,group,s,first[0][0],segment,trace=trace,eligible=eligible[s])
                         decisions[s].append([i,trace["reason"],side,trace.get("gates")])
                         enter(book,r,venue,s,side,bar[1],bar[0])
             for s in symbols:

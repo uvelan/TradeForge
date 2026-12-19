@@ -1,3 +1,4 @@
+import {PriceView} from './PriceView';
 import {useCandleColors} from './candleColors';
 import {chartTheme} from './chartTheme';
 import {useEffect, useRef, useState} from 'react';
@@ -25,7 +26,11 @@ function PriceCell({value}:{value?:number}){
   return <td title={value?.toString()}>{value===undefined?'—':Number(value.toPrecision(10))}</td>;
 }
 
-export function PriceChart({slots,side,averages=false}:{slots:Slot[];side:Side;averages?:boolean}){
+export function PriceChart(props:{slots:Slot[];side:Side;averages?:boolean}){
+  const {slots,side}=props;
+  return <PriceView scope={"recorded."+side} label={"Recorded "+side} digits={5} bars={slots.flatMap((s,i)=>s[side]?[{...s[side],time:s.open_ms,partial:s.closed===false||s.status==="PARTIAL",gap:!!i&&!slots[i-1][side]}]:[])}><RecordedPlot {...props}/></PriceView>;
+}
+function RecordedPlot({slots,side,averages=false}:{slots:Slot[];side:Side;averages?:boolean}){
   const host=useRef<HTMLDivElement>(null);
   const {up,down}=useCandleColors();
   const plot=useRef<{chart:IChartApi;series:ISeriesApi<'Candlestick'>;lines:ISeriesApi<'Line'>[];previous:Slot[];side?:Side;fitted:boolean}|null>(null);

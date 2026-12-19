@@ -131,6 +131,7 @@ async def company(req:sources.Stock):
     resources=[("annual","income-statement",{"time_period":"yearly"}),
                ("quarterly","income-statement",{"time_period":"quarterly"}),
                ("cash","cash-flow",{}),("balance","balance-sheet",{}),
+               ("owners","share-holdings",{}),("profile","profile",{}),("peers","competitors",{}),
                ("ratios","key-ratios",{}),("actions","corporate-actions",{}),
                ("news","/v2/news",{"category":"instrument_keys","instrument_keys":req.key})]
     evidence,missing,facts={},{},[]
@@ -140,6 +141,7 @@ async def company(req:sources.Stock):
             params.update(type="consolidated",fs="true")
         try:
             data=await sources.fetch(path,params)
+            units=data.get("units_in","") if isinstance(data,dict) else ""
             if key=="news":
                 items=[intel.Fact(venue=req.venue,symbol=req.symbol,kind="NEWS",source=r["article_link"],
                     title=r["heading"][:300],published=datetime.fromtimestamp(r["published_time"]/1000,UTC).isoformat())
@@ -148,9 +150,9 @@ async def company(req:sources.Stock):
                 data=len(items)
             elif key=="actions":
                 facts.extend(actions(req,data,sources.BASE+path))
-            elif key!="ratios":
+            elif key in ("annual","quarterly","cash","balance"):
                 data=statements(data)
-            evidence[key]=dict(source=sources.BASE+path,params=params,received=p.now(),data=data)
+            evidence[key]=dict(source=sources.BASE+path,params=params,received=p.now(),data=data,units_in=str(units))
         except (HTTPException,KeyError,IndexError,ArithmeticError,TypeError,ValueError,AttributeError) as exc:
             missing[key]=exc.detail if isinstance(exc,HTTPException) else "Unrecognized provider schema"
         await asyncio.sleep(.3)

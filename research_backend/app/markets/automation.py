@@ -219,8 +219,16 @@ async def collect(spec,day,phase,lease=None):
 
 
 async def supervise(stop):
+    from .fundamentals import evaluate_alerts
+    next_check=0
     while not stop.is_set():
         delay=60
+        if asyncio.get_running_loop().time()>=next_check:
+            next_check=asyncio.get_running_loop().time()+60
+            try:
+                await asyncio.to_thread(evaluate_alerts)
+            except Exception:
+                logging.exception('Watchlist evaluation failed')
         try:
             rows=await asyncio.to_thread(db.rows,"SELECT payload FROM desk_policy WHERE key LIKE 'schedule/%'")
             for row in rows:

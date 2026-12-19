@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {ModePicker,PricePlot,usePriceMode} from '../PriceView';
 import {api} from '../api';
 import {price, root, stamp, type Venue} from './model';
 import './featureReview.css';
@@ -6,7 +7,8 @@ import './featureReview.css';
 type Member={identity:string;symbol:string;scale:number;venue:Venue};
 type Point={identity:string|null;venue:Venue|null;symbol:string|null;age_ms:number|null;
   receipt_lag_ms:number|null;available_bars:number;reasons:string[]};
-type Bar={start_ms:number;end_ms:number;bid:{close:number};ask:{close:number};closed:true};
+type QuoteBar={open:number;high:number;low:number;close:number};
+type Bar={start_ms:number;end_ms:number;bid:QuoteBar;ask:QuoteBar;closed:true};
 type Result={ready:boolean;reasons:string[];frame:string;lookback:number;bars:Bar[];primary:Point;peers:Point[];
   order_authority:false;features:null|{bid_sma:number;ask_sma:number;spread:number}};
 type Evidence={id:string;at_ms:number;assessment:Result;legs:{identity:string;scale?:number;seq:number}[];
@@ -18,13 +20,20 @@ const valid=(data:Evidence)=>data.order_authority===false&&data.assessment.order
   data.assessment.bars.every(b=>b.closed&&b.end_ms<=data.at_ms);
 
 function Trace({bars,scale,venue}:{bars:Bar[];scale:number;venue:Venue}){
+  const [side,choose]=useState<'bid'|'ask'>('bid');
+  const mode=usePriceMode('features.'+venue,bars.every(b=>Number.isFinite(b[side].open)), 'Line');
   const prices=bars.flatMap(b=>[b.bid.close,b.ask.close]);
   const low=Math.min(...prices),high=Math.max(...prices);
   const x=(i:number)=>10+380*i/Math.max(1,bars.length-1);
   const y=(v:number)=>98-88*(v-low)/Math.max(1,high-low);
   return <figure className="fr-trace">
     <figcaption>Closed {bars.length===1?'bar':'bars'} · <b>Bid</b> and <em>ask</em> · {venue==='FX'?'UTC':'IST'}</figcaption>
-    <svg viewBox="0 0 400 110" role="img" aria-label="Closing prices of the available bars">
+    <div className="md-inline"><ModePicker control={mode}/>
+      {mode.prefs.mode!=='Line'&&<select aria-label="Quote side" value={side} onChange={e=>choose(e.target.value==='bid'?'bid':'ask')}>
+        <option value="bid">Bid</option><option value="ask">Ask</option>
+      </select>}
+    </div>
+    {mode.prefs.mode==='Line'?<svg viewBox="0 0 400 110" role="img" aria-label="Closing prices of the available bars">
       {[10,54,98].map(n=><path key={n} d={'M10 '+n+' H390'} stroke="#304450"/>)}
       {(['ask','bid'] as const).map(side=><g key={side} color={side==='ask'?'#ffbe79':'#7bdecb'}>
         <polyline points={bars.map((b,i)=>x(i)+','+y(b[side].close)).join(' ')}
@@ -33,7 +42,9 @@ function Trace({bars,scale,venue}:{bars:Bar[];scale:number;venue:Venue}){
           fill="currentColor" r={bars.length>40?1:2.8}>
           <title>{stamp(venue,b.end_ms,true)} · {side} {price(b[side].close,scale)}</title></circle>)}
       </g>)}
-    </svg>
+    </svg>:<PricePlot label={side} prefs={mode.prefs} digits={Math.log10(scale)}
+      format={t=>stamp(venue,t,true)} bars={bars.map(b=>({time:b.end_ms,open:b[side].open/scale,
+        high:b[side].high/scale,low:b[side].low/scale,close:b[side].close/scale}))}/>}
     <details><summary>Inspect closing prices</summary>
       <ol>{bars.map(b=><li key={b.start_ms}>{stamp(venue,b.end_ms,true)} · {price(b.bid.close,scale)} / {price(b.ask.close,scale)}</li>)}</ol>
     </details>

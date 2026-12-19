@@ -1,3 +1,4 @@
+import {PriceView} from '../PriceView';
 import {price,stamp,type Venue} from './model';
 
 export type YahooQuote={
@@ -33,7 +34,7 @@ function MinutePlot({quote}:{quote:YahooQuote}){
   const y=(v:number)=>high===low?44:82-(v-low)/(high-low)*76;
   const line=points.map(([t,v],i)=>
     (i&&t-points[i-1][0]===60000?'L':'M')+x(t).toFixed(2)+' '+y(v).toFixed(2)).join(' ');
-  return <figure>
+  return <PriceView scope={venue+ticker+".reference"} label="Minute closes · reference" bars={points.map(([time,c])=>({time,close:c/100}))} format={t=>stamp(venue,t,true)}><figure>
     <svg viewBox="0 0 600 88" preserveAspectRatio="none" role="img" aria-label={ticker+' Yahoo Finance minute closes'}>
       {[6,44,82].map(n=><path key={n} d={'M0 '+n+'h600'} stroke="currentColor" opacity=".16"/>)}
       <path d={line} stroke="currentColor" fill="none" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
@@ -43,7 +44,7 @@ function MinutePlot({quote}:{quote:YahooQuote}){
       {' '}· Close range ₹{price(low,100)} – ₹{price(high,100)}
       {gap_minutes>0&&<span data-warning="true"> · {gap_minutes} missing {gap_minutes===1?'minute':'minutes'} between bars</span>}
     </figcaption>
-  </figure>;
+  </figure></PriceView>;
 }
 
 export function YahooReference({quote,clock}:{quote:YahooQuote;clock:number}){

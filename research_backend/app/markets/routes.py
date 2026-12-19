@@ -8,7 +8,7 @@ from fastapi.responses import PlainTextResponse, StreamingResponse
 
 from . import auto_breakout, minute_routing, quote_routing, daily_workspace, kite, diagnostics, acquisition, capture, history, providers, studies, tickets, desk, safety, sources, imports, validation, learning, financials, automation
 from . import company_history, eligibility, instrument_registry, rolling
-from . import feature_checks
+from . import feature_checks, fundamentals, chart_research
 from .. import event_routes
 from .. import paper_runtime
 from .. import paper_charts
@@ -49,6 +49,8 @@ async def local(request: Request, response: Response):
 
 router = APIRouter(prefix="/api/markets", dependencies=[Depends(local)])
 router.include_router(quote_routing.router)
+router.include_router(fundamentals.router)
+router.include_router(chart_research.router)
 router.include_router(minute_routing.router)
 router.include_router(auto_breakout.router)
 router.include_router(event_routes.router)

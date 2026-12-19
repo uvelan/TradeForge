@@ -1,0 +1,26 @@
+import {describe,it,expect} from 'vitest';
+import {boxSize,projectPrices,type ChartPreferences} from './priceProjection';
+const prices=(p:number[])=>p.map((close,time)=>({close,time}));
+const prefs:ChartPreferences={mode:'Renko',box:1,reversal:3};
+describe('price projections',()=>{
+  it('tracks gap moves, exact two-brick reversals and original closes',()=>{
+    const out=projectPrices(prices([100,103,102,101,98]),prefs,2);
+    expect(out.blocks.map(b=>[b.from,b.to,b.time])).toEqual([[100,101,1],[101,102,1],[102,103,1],[102,101,3],[101,100,4],[100,99,4],[99,98,4]]);
+    expect(out.blocks[0].close).toBe(103);
+  });
+  it('requires three boxes before changing columns',()=>{
+    const out=projectPrices(prices([100,102,100,99,98,101]),{...prefs,mode:'Point & Figure'},2);
+    expect(out.blocks.map(b=>b.column)).toEqual([0,0,1,1,1,1,2,2,2]);
+    expect(out.blocks.filter(b=>b.time===2)).toHaveLength(0);
+  });
+  it('excludes incomplete prices and stays deterministic at FX precision',()=>{
+    const bars=[...prices([1.02,1.02003]),{close:1.02005,time:2,partial:true}];
+    expect(projectPrices(bars,{...prefs,box:.00001},5).blocks.map(b=>b.to)).toEqual([1.02001,1.02002,1.02003]);
+  });
+  it('freezes the first ATR scale and caps excessive projections',()=>{
+    const rows=prices(Array(14).fill(100)).map(b=>({...b,open:100,high:101,low:99}));
+    expect(boxSize(rows,2)).toBe(2);
+    expect(projectPrices([...rows,{time:14,close:110}],{...prefs,box:0},2).blocks).toHaveLength(5);
+    expect(projectPrices(prices([1,100000]),prefs,2).reason).toMatch(/Increase/);
+  });
+});

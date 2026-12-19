@@ -1,6 +1,7 @@
+import {PriceView} from '../PriceView';
 import {useWorkspaceNavigation} from '../useWorkspaceNavigation';
 import {useEffect,useMemo,useState,type ReactNode} from 'react';
-import {ArrowUpRight,Menu,ShieldCheck,TrendingUp} from 'lucide-react';
+import {Building2,PanelsTopLeft,BriefcaseBusiness,Menu,ShieldCheck,TrendingUp,ArrowUpRight} from 'lucide-react';
 import {api} from '../api';
 import {EventInbox} from '../EventInbox';
 import {ChartButton} from '../PaperCharts';
@@ -12,13 +13,17 @@ import {Assistant} from './Intelligence';
 import {MarketSwitch,type Market} from './MarketWorkspace';
 import {JournalLink} from './JournalLink';
 import {decisionLink} from './DailyEvidence';
-import {Trace} from './Trace';
+import {IndiaCharts} from './IndiaCharts';
+import {MarketSummary} from './MarketSummary';
 import {loadDaily} from './YahooDaily';
 import {yahooTicker} from './daily';
 import {readDeskSetting,saveDeskSetting,root,stamp,useAction,type CatalogItem,type Day,type Venue} from './model';
 import './india.css';
 
-export const views:Record<Section,string>={
+type Destination=Section|'fundamentals'|'watchlists'|'positions';
+const indiaMenu=[...menu.slice(0,3),{id:'fundamentals',name:'Fundamentals',icon:Building2} as const,{id:'watchlists',name:'Watchlists',icon:PanelsTopLeft} as const,{id:'positions',name:'Portfolio & Risk',icon:BriefcaseBusiness} as const,...menu.slice(3)] as const;
+export const views:Record<Destination,string>={
+  fundamentals:'Fundamentals',watchlists:'Watchlists',positions:'Broker',
   overview:'Overview',terminal:'Feed',signals:'Screener',plans:'Trade Planner',ai:'AI Review Center',
   lab:'Portfolio',builder:'Strategy Builder',journal:'Learning Journal',data:'Data and practice',settings:'Settings'
 };
@@ -27,23 +32,23 @@ export type IndiaNavigation={switchMarket:(market:Market)=>void;exchange:(code:'
 export function IndiaShell({switchMarket,exchange,venue,tab,navigate,children,kite}:IndiaNavigation &
     Omit<Context,'symbol'> & {tab:string;children:ReactNode;kite?:string}) {
   const {open,setOpen:toggle,trigger,sidebar,main}=useWorkspaceNavigation(tab);
-  const current=menu.find(item=>views[item.id]===tab)??menu.find(item=>item.id===(tab==='Research'?'signals':'terminal'))!;
+  const current=indiaMenu.find(item=>views[item.id]===tab)??indiaMenu.find(item=>item.id===(tab==='Research'?'fundamentals':'terminal'))!;
   function group(start:number,end:number){
-    return <nav>{menu.slice(start,end).map(item=><button key={item.id}
+    return <nav>{indiaMenu.slice(start,end).map(item=><button key={item.id}
       aria-current={item===current?'page':undefined} className={'nav-item '+(item===current?'selected':'')}
       onClick={()=>{navigate(views[item.id]);toggle(false);main.current?.focus();}}>
       <item.icon size={18} strokeWidth={1.8}/><span>{item.name}</span>
     </button>)}</nav>;
   }
-  return <div className="app-shell india-shell" data-density="compact">
+  return <div className="app-shell india-shell" data-page={current.id} data-density="compact">
     <a className="skip-workspace" href="#workspace-content">Skip to workspace content</a>
     <aside className={'sidebar '+(open?'side-open':'')} ref={sidebar} id="india-navigation">
       <div className="brand"><div className="brand-mark"><TrendingUp size={20}/></div>
         <div><strong>Trade<span>Forge</span></strong><small>RESEARCH TERMINAL</small></div></div>
       <div className="workspace-name"><div className="workspace-avatar">IN</div>
         <div className="workspace-text"><strong>India workspace</strong><span>Cash equities · INR</span></div></div>
-      <div className="nav-category">WORKSPACE</div>{group(0,6)}
-      <div className="nav-category nav-category-second">LIBRARY &amp; CONFIG</div>{group(6,10)}
+      <div className="nav-category">WORKSPACE</div>{group(0,8)}
+      <div className="nav-category nav-category-second">LIBRARY &amp; CONFIG</div>{group(8,indiaMenu.length)}
       <div className="sidebar-bottom"><div className="risk-safety"><ShieldCheck size={18}/>
         <div><strong>Paper research only</strong><p>Live execution locked</p></div></div></div>
     </aside>
@@ -80,7 +85,7 @@ function useSessions({venue,symbol}:Context) {
   return {rows,error:catalog?.error};
 }
 function useDay(id?:string){return useData<Day>(id?root+'/history/'+encodeURIComponent(id):null,0);}
-export function IndiaOverview(props:Context & {symbols:string[];recordings?:number}) {
+export function IndiaOverview(props:Context & {symbols:string[];select:(s:string)=>void;recordings?:number}) {
   const {venue,symbol,navigate,symbols,recordings}=props;
   const {rows,error}=useSessions(props);
   const latest=useDay(rows?.[0]?.id);
@@ -88,7 +93,7 @@ export function IndiaOverview(props:Context & {symbols:string[];recordings?:numb
   const query=new URLSearchParams({venue,symbol});
   const saved=useData<{kind:string;id:string}[]>(root+'/daily/catalog?'+query,0);
   const id=saved?.data?.find(r=>r.kind==='HISTORY')?.id;
-  const server=useData<{data:{bars:{date:string;close:number}[];basis:string}}>(id?root+'/daily/item/'+id+'?kind=HISTORY&'+query:null,0);
+  const server=useData<{data:{bars:{date:string;close:number}[];provider:string;basis:string}}>(id?root+'/daily/item/'+id+'?kind=HISTORY&'+query:null,0);
   const local=useMemo(()=>loadDaily(yahooTicker(venue,symbol),venue),[venue,symbol]);
   const daily=server?.data?.data.bars??local;
   const useDaily=!!daily.length&&!day;
@@ -96,25 +101,9 @@ export function IndiaOverview(props:Context & {symbols:string[];recordings?:numb
   const metrics=[['Watchlist',symbols.length,'Feed'],[symbol+' sessions',rows?.length,'Replay'],
     ['Recordings',recordings,'Feed'],['Saved strategies',rules?.data?.length,'Strategy Builder']] as const;
   return <>
-    <div className="in-stats">{metrics.map(([label,count,page])=>
-      <button key={label} onClick={()=>navigate(page)}><span>{label}<ArrowUpRight size={14}/></span><strong>{count??'—'}</strong></button>)}</div>
-    <div className="in-columns">
-      <section className="in-history">
-        <div className="md-title"><h3>{symbol} · {venue}</h3><span>{useDaily?'Yahoo Finance · 1D':'Saved sessions · M1'}</span></div>
-        {(error||latest?.error)&&<p role="alert">{error||latest?.error}</p>}
-        {useDaily?<Trace values={daily.map(b=>b.close)} label={daily[0].date+' – '+daily.at(-1)!.date+' · INR · '+(server?.data?.data.basis??'CSV')}/>:day?
-          <><Trace values={day.bars.map(b=>b[4]/day.scale)} label={day.day+' · '+day.provider+' · INR'}/>
-            <p>{day.bars.length} minute bars · {day.missing} missing</p></>:rows?.length===0||error||latest?.error?
-          <><h4>Start with historical prices</h4>
-            <p>No minutes to display for {symbol}. Import a session to replay the chart and review a decision, or use Yahoo Finance for daily tests.</p></>:<p>Reading saved history…</p>}
-        <div className="md-inline"><button className="md-primary" onClick={()=>navigate(useDaily?'Portfolio':'Replay')}>{useDaily?'Open daily backtest':day?'Open replay':'Import minute CSV'}</button>
-          <button onClick={()=>navigate('Data and practice')}>Yahoo daily history</button></div>
-      </section>
-      <section className="in-path"><h3>Research workflow</h3>
-        {([['Scan the watchlist','Screener'],['Size a paper trade','Trade Planner'],['Review a decision','AI Review Center'],['Test a strategy','Portfolio']]).map(([label,page],i)=>
-          <button key={page} onClick={()=>navigate(page)}><b>0{i+1}</b>{label}<ArrowUpRight size={16}/></button>)}
-      </section>
-    </div>
+    <MarketSummary venue={venue} symbol={symbol} symbols={symbols} select={props.select} navigate={navigate}
+        stats={metrics} source={useDaily?(server?.data?.data.provider||'Yahoo Finance')+' · 1D':day?day.provider+' · M1':''}/>
+    {(error||latest?.error)&&<p role="alert">{error||latest?.error}</p>}
   </>;
 }
 
@@ -133,8 +122,16 @@ function describe(plan:Plan) {
     'Capital ₹'+plan.capital+' · risk '+plan.risk+'%',plan.thesis].join('\n'):'';
 }
 const inr=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'});
+// Intraday model v1 in paise, matching markets.portfolio.fees without a custom tariff.
+function estimatedFee(venue:Venue,buy:boolean,amount:number){
+  const brokerage=Math.min(2000,Math.round(amount*3/10000));
+  const exchange=Math.round(amount*(venue==='NSE'?307:375)/10000000);
+  const subtotal=brokerage+exchange+Math.round(amount/1000000);
+  return subtotal+Math.round(subtotal*18/100)+(buy?Math.round(amount*3/100000):100*Math.round(amount/400000));
+}
 export function IndiaPlan(props:Context){
   const {symbol,venue,navigate}=props;
+  const [picking,pick]=useState<'entry'|'stop'|'target'>('entry');
   const [plan,set]=useState(()=>readPlan(props));
   const [persisted,save]=useState(true);
   const [journal,linked]=useState('');
@@ -153,10 +150,11 @@ export function IndiaPlan(props:Context){
   const valid=[plan.capital,plan.entry,plan.stop,plan.target,plan.risk].every(v=>/^\d+(?:\.\d{1,2})?$/.test(v))&&
     [capital,entry,stop,target].every(x=>Number.isSafeInteger(x)&&x>0)&&risk>0&&risk<=100&&loss>0&&gain>0;
   const shares=valid?Math.floor(Math.min(capital/entry,capital*(risk/100)/loss)):0;
+  const fees=estimatedFee(venue,direction===1,shares*entry)+estimatedFee(venue,direction!==1,shares*stop);
   const ready=shares>0&&thesis.trim().length>=5;
-  return <div className="in-columns"><section>
+  return <><details className="in-pick"><summary>Pick levels from chart</summary><div className="ic-line">{(["entry","stop","target"] as const).map(k=><button key={k} aria-pressed={picking===k} onClick={()=>pick(k)}>{k} · {plan[k]||"—"}</button>)}<small>Select a price on a time-based chart.</small></div><IndiaCharts symbol={symbol} venue={venue} choose={p=>{update(picking,p.toFixed(2));pick(picking==="entry"?"stop":picking==="stop"?"target":"entry")}}/></details><div className="in-columns"><section>
     <h3>{venue} · {symbol} · paper plan</h3>
-    <p>Whole shares, cash limited. Short scenarios are intraday only. Charges, gaps and slippage are excluded.</p>
+    <p>Whole shares, cash limited. Short scenarios are intraday only. Sizing excludes charges, gaps and slippage.</p>
     <fieldset disabled={busy}><div className="md-grid cash-fields">
       <label>Direction<select value={side} onChange={e=>update('side',e.target.value)}><option>Long</option><option>Short</option></select></label>
       {([['capital','Capital (INR)'],['risk','Risk (%)'],['entry','Entry (INR)'],['stop','Stop (INR)'],['target','Target (INR)']] as const).map(([key,label])=>
@@ -169,6 +167,7 @@ export function IndiaPlan(props:Context){
     <h3>Position size</h3>
     {valid?<><h4>{shares} shares</h4><p>Capital used {inr.format(shares*entry/100)}</p>
       <p>Planned loss {inr.format(shares*loss/100)} · reward {(gain/loss).toFixed(2)}R</p>
+      {shares>0&&<p>Estimated intraday fees at stop {inr.format(fees/100)} · loss including fees {inr.format((shares*loss+fees)/100)} · default paper tariff</p>}
       {!shares&&<p>Budget is below one share.</p>}</>:<p>Enter positive prices with {direction===1?'stop below entry and target above':'stop above entry and target below'}. Use up to two decimal places. Risk must be above 0 and at most 100%.</p>}
     {thesis.trim().length<5&&<p>Add at least five characters of reasoning to save a plan.</p>}
     <div className="md-inline">
@@ -184,7 +183,7 @@ export function IndiaPlan(props:Context){
     </div>
     {!!expected&&<p>Saved plan v{expected} · open the decision archive for earlier revisions.</p>}
     {(error||records?.error)&&<p role="alert">{error||records?.error}</p>}
-  </section></div>;
+  </section></div></>;
 }
 
 function Cutoff({day,draft}:{day:Day;draft:string}){
@@ -194,7 +193,7 @@ function Cutoff({day,draft}:{day:Day;draft:string}){
     <label>Decision cutoff · {stamp(day.venue,day.bars[index][0]+60000)} IST · candle {index+1}
       <input type="range" className="md-seek" min={0} max={day.bars.length-1} value={index} onChange={e=>seek(+e.target.value)}/>
     </label>
-    <Trace values={day.bars.slice(0,index+1).map(b=>b[4]/day.scale)} label="Close through cutoff · INR"/>
+    <PriceView scope={day.venue+day.symbol+".review"} label="Through cutoff · INR" format={t=>stamp(day.venue,t,true)} bars={day.bars.slice(0,index+1).map(([time,o,h,l,c])=>({time,open:o/day.scale,high:h/day.scale,low:l/day.scale,close:c/day.scale,partial:day.incomplete?.includes(time)}))}/>
     <Assistant expanded initialPlan={draft} day={day} index={index} pause={()=>{}}/>
   </>;
 }
@@ -206,6 +205,7 @@ export function IndiaReview(props:Context) {
   const draft=describe(readPlan(props));
   return <section>
     <div className="md-title"><h3>{symbol} · decision evidence</h3><button onClick={()=>navigate('Trade Planner')}>Edit paper plan</button></div>
+    <div className="ic-line"><button onClick={()=>navigate("Fundamentals")}>View financial evidence</button><button onClick={()=>navigate("Research")}>Check disclosures</button></div>
     <p>Choose a saved {venue} minute session and a candle. Check evidence locally, or request a review if a local model is configured. Daily CSVs cannot supply minute evidence.</p>
     {(error||current?.error)&&<p role="alert">{error||current?.error}</p>}
     {rows?.length?<label>Review session<select value={id||rows[0].id} onChange={e=>select(e.target.value)}>

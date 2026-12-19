@@ -1,3 +1,4 @@
+import {PriceView} from '../PriceView';
 import {useEffect,useState} from 'react';
 import {api} from '../api';
 import {root,scale,stamp,price,type Venue,type Quote} from './model';
@@ -61,14 +62,14 @@ function Midpoints({samples,factor}:{samples:Sample[];factor:number}){
     3+594*(r.observed-first.observed)/Math.max(1,last.observed-first.observed),
     high===low?44:82-76*(r.midpoint-low)/(high-low)
   ].join(',')).join(' ');
-  return <figure>
+  return <PriceView scope={last.provider+".midpoint."+factor} label="Sampled midpoint" digits={Math.log10(factor)+1} bars={samples.map(s=>({time:s.observed,close:s.midpoint/factor}))}><figure>
     <svg viewBox="0 0 600 88" preserveAspectRatio="none" role="img" aria-label={last.provider+' sampled midpoint chart'}>
       {[6,44,82].map(y=><path key={y} d={'M0 '+y+'h600'} stroke="currentColor" opacity=".16"/>)}
       <polyline points={points} stroke="currentColor" fill="none" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
       {samples.length===1&&<circle cx="3" cy="44" r="3" fill="currentColor"/>}
     </svg>
     <figcaption>{last.provider} · {samples.length} midpoint samples over {Math.round((last.observed-first.observed)/1000)}s · Low {format(low)} · High {format(high)}</figcaption>
-  </figure>;
+  </figure></PriceView>;
 }
 
 export function QuoteMonitor({venue,symbol,brokerSymbol,compact=false}:{

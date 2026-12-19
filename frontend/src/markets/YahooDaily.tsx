@@ -1,3 +1,4 @@
+import {PriceView} from '../PriceView';
 import {Trace} from './Trace';
 import {DailyResearch} from './DailyResearch';
 import {useMemo,useState} from 'react';
@@ -74,7 +75,7 @@ function Dataset({ticker,venue,lab,navigate}:Props & {ticker:string}) {
           }
         }}>Remove history</button>
       </div>
-      <Trace values={bars.map(b=>b.close)} label={ticker+' · Local CSV · through '+bars.at(-1)!.date}/>
+      <PriceView scope={ticker+".csv"} bars={bars.map(b=>({...b,time:Date.parse(b.date)}))} digits={ticker.endsWith("=X")?5:2} label={ticker+' · Local CSV · through '+bars.at(-1)!.date}/>
       {lab?<DailyRun key={revision} bars={bars}/>:<p>In Strategy Lab, select {ticker} for a daily test. This file stays in this browser, separate from minute replay.</p>}
     </>}
   </>;

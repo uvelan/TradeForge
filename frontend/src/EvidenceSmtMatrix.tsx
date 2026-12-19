@@ -1,3 +1,4 @@
+import {PriceView} from './PriceView';
 import {smtTime} from './smtClock';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -164,7 +165,7 @@ function MiniCandlesSvg({
   const toY = (price: number) => h - 10 - ((price - min) / span) * (h - 20);
 
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: 140 }} preserveAspectRatio="none" aria-hidden="true">
+    <PriceView scope={"matrix."+accentColor} label="Price" digits={5} bars={candles.map(b=>({...b,time:b.time*1000}))}><svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: 140 }} preserveAspectRatio="none" aria-hidden="true">
       <line x1="0" x2={w} y1={35} y2={35} stroke="var(--tf-border-micro)" strokeDasharray="2 2" />
       <line x1="0" x2={w} y1={65} y2={65} stroke="var(--tf-border-micro)" strokeDasharray="2 2" />
       <line x1="0" x2={w} y1={95} y2={95} stroke="var(--tf-border-micro)" strokeDasharray="2 2" />
@@ -185,7 +186,7 @@ function MiniCandlesSvg({
           </g>
         );
       })}
-    </svg>
+    </svg></PriceView>
   );
 }
 

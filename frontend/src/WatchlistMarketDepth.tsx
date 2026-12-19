@@ -1,3 +1,5 @@
+import {PriceView} from './PriceView';
+import type {Candle} from './types';
 import {SearchInput, SelectControl} from './FormControls';
 import {useEffect, useState} from 'react';
 import {Activity, Download, ListFilter, RefreshCw, TrendingUp} from 'lucide-react';
@@ -21,6 +23,7 @@ type Row = Omit<(typeof instruments)[number], 'digits'> & {
   change: number | null;
   range: [number, number] | null;
   trend: number[];
+  bars:Candle[];
 };
 
 const percent = (value: number | null) => value == null ? '—' : `${value > 0 ? '+' : ''}${value.toFixed(2)}%`;
@@ -60,6 +63,7 @@ export default function WatchlistMarketDepth({onOpenChart}: {
             spread: quote ? (quote.ask - quote.bid) * item.pipFactor : null,
             change: first && last && first.open > 0 ? (last.close / first.open - 1) * 100 : null,
             range: candles.length ? [Math.min(...candles.map(c => c.low)), Math.max(...candles.map(c => c.high))] : null,
+            bars:candles,
             trend: candles.map(c => c.close),
           };
         }));
@@ -154,8 +158,8 @@ export default function WatchlistMarketDepth({onOpenChart}: {
             <h2 className="obsidian-panel-title"><TrendingUp size={14}/> {selected.symbol} intraday price structure</h2>
             <span className="mono muted">MT5 · closed M5 bars</span>
           </div>
-          <EquityCurve data={selected.trend} height={130} ariaLabel={`${selected.symbol} close prices`}
-            emptyTitle="No broker candles" emptyBody="MT5 candle history is unavailable for this instrument."/>
+          {selected.bars.length?<PriceView scope={"watch."+selected.symbol} label={selected.symbol} digits={selected.digits} bars={selected.bars.map(b=>({...b,time:b.time*1000}))}/>:<EquityCurve data={selected.trend} height={130} ariaLabel={`${selected.symbol} close prices`}
+            emptyTitle="No broker candles" emptyBody="MT5 candle history is unavailable for this instrument."/>}
         </section>}
       </div>
       <div className="obsidian-col-5">

@@ -7,5 +7,5 @@
 .fr-trace figcaption {font-size:13px}
 .fr-trace b {color:#7bdecb}
 .fr-trace em {color:#ffbe79; font-style:normal}
-.fr-trace svg {display:block; width:100%; max-width:680px}
+.fr-trace>svg {display:block; width:100%; max-width:680px}
 .fr-trace ol {padding-left:26px; max-height:210px; overflow:auto; font:12px/1.7 var(--tf-font-mono)}

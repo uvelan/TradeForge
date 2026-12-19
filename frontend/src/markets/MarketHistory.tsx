@@ -1,3 +1,4 @@
+import {PriceView} from '../PriceView';
 import { useState } from 'react';
 import { useData } from '../useResearchData';
 import { root } from './model';
@@ -78,7 +79,7 @@ function Prices({asset,dates}: {asset:Asset; dates:Dates}) {
   const slice = rows.slice().reverse().slice(page*50,page*50+50);
   const isPrice = ['Gold','Macro'].includes(asset.category);
   return <>
-    <Curve rows={rows} unit={asset.unit}/>
+    {asset.category==='Macro'?<Curve rows={rows} unit={asset.unit}/>:<PriceView scope={asset.key} label={asset.unit} bars={rows.map(([d,close,open,high,low])=>({time:Date.parse(d),close,open,high,low}))}/>}
     {intervals && <p>Membership comes from reconstructed intervals. A dash means no matching interval. The directory uses one snapshot and omits some former members.</p>}
     <div className="md-table"><table><thead><tr>
       <th>Period</th>{!isPrice&&<><th>Open</th><th>High</th><th>Low</th></>}

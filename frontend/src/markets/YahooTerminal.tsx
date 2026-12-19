@@ -1,3 +1,4 @@
+import {PriceView} from '../PriceView';
 import {useCandleColors} from '../candleColors';
 import {chartTheme} from '../chartTheme';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
@@ -165,7 +166,7 @@ function Series({pair,active,automatic}:{pair:string;active:boolean;automatic:bo
       <p>Historical prices are separate from MT5 evidence and cannot establish an intraday execution price.</p>
     </section>}
     {error&&<p role="alert">{error} {last?'Showing saved prices through '+last.date+'.':'Open Data Library for CSV import.'}</p>}
-    {bars.length>0&&<HistoryChart bars={bars} digits={digits} label={provider}/>}
+    {bars.length>0&&<PriceView scope={"history."+pair} label={ticker} digits={digits} bars={bars.map(b=>({...b,time:Date.parse(b.date)}))}><HistoryChart bars={bars} digits={digits} label={provider}/></PriceView>}
     <p>Completed daily candles only. {interval!=='Daily'&&'Periods are labelled by their first included session and may be partial. '}
       The historical series is independent of live quotes. Broker actions are unavailable here.</p>
   </>;
