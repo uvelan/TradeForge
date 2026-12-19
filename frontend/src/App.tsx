@@ -1178,6 +1178,7 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
     if(surface==='inspector')closeSurface();
     requestAnimationFrame(()=>chartZone.current?.querySelector<HTMLElement>('.chart-input[tabindex="0"]')?.focus({preventScroll:!keyboard}));
   }
+  const levelPrompt=primaryDecision&&picking&&<span className="level-prompt" role="status">Click primary price for {['entry','stop','target'][picked.length]}</span>;
   const decisionActions=(!issued&&onPlan&&watchSymbols.includes(decisionSymbol as SymbolName)&&<div className="research-controls">
           <button className="small-tool" disabled={!primaryDecision||!visibleCandles.length||!replayActive&&(busy||Boolean(error))} onClick={()=>{
             if(!primaryDecision)return;
@@ -1185,7 +1186,7 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
             setPlanPrices([]);setInteraction(picking?{mode:'navigate'}:{mode:'plan',prices:[]});
           }}>{picking?'Cancel level selection':'Select plan levels'}</button>
           {!primaryDecision&&<small id="manual-plan-levels">Enter {decisionSymbol} levels in the trade plan. Chart picking is available on the primary pane.</small>}
-          {primaryDecision&&picking&&<span role="status">Click primary price for {['entry','stop','target'][picked.length]}</span>}
+          {surface==='decision'&&levelPrompt}
           <button className="small-tool" aria-describedby={primaryDecision?undefined:'manual-plan-levels'} disabled={rangeDirty||replayBusy!==undefined||(!replayActive&&!previewReady)||unverifiedDecision||playbook?.eligible===false||replayArchive&&!chartCapture} onClick={()=>{if(rangeDirty||replayBusy||(!replayActive&&!previewReady))return;closeSurface();onPlan({
             ...(visibleOrigin?{signal_reference:visibleOrigin.signal_reference}:{}),...(playbook?{strategy:'London CISD v1',setup:playbook.note,direction:playbook.side==='bearish'?'SELL' as const:'BUY' as const}:{}),symbol:decisionSymbol as SymbolName,timeframe:decisionFrame,snapshot_id:chartCapture,knowledge_cutoff_utc:decisionCutoff==null?undefined:new Date(decisionCutoff*1000).toISOString(),context:`${decisionFeed?.source??source} · ${decisionFeed?.feed_id??'unverified feed'} · ${decisionFeed?.price_basis??'unverified basis'}`,
             entry:inspectedPane&&inspectedPane.view!=='primary'?'':picked[0]??'',stop:inspectedPane&&inspectedPane.view!=='primary'?'':picked[1]??'',target:inspectedPane&&inspectedPane.view!=='primary'?'':picked[2]??'',
@@ -1248,6 +1249,7 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
               <button type="button" key={kind} disabled={cannotDraw}
                 aria-pressed={(armedTool??(activeBook?.interaction.mode==='place'?activeBook.edit?.kind:undefined))===kind}
                 onClick={()=>armTool(kind)}><DrawingToolIcon tool={kind}/>{drawingTools[kind][0]}</button>)}
+            {surface!=='decision'&&levelPrompt}
             <PanelActions id="tools"/>
           </div>
           <div className="terminal-plot-row"><div className="chart-tool-rail" role="toolbar" aria-label="Chart drawing tools">

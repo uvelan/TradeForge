@@ -79,6 +79,36 @@ test('the MT5 chart fills its reserved workspace down to the bottom panels', asy
   }
 });
 
+test('desktop intervals and actions stay in their rows while picking plan levels', async ({page}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('tradeforge.workspace.page', 'terminal');
+    localStorage.setItem('tradeforge.workspace.source', 'DEMO');
+  });
+  await page.goto('/');
+  const intervals = page.locator('.terminal-identity .timeframe-buttons button');
+  const actions = page.locator('.terminal-action-strip button');
+  await expect(intervals).toHaveCount(8);
+  await expect(actions).toHaveCount(7);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1280, 1100, 1440]) {
+    await page.setViewportSize({width, height: 768});
+    const boxes = await page.locator('.terminal-pair, .terminal-head-price, .terminal-identity .timeframe-buttons button')
+      .evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+    expect(Math.max(...boxes.map(b => b.top))).toBeLessThan(Math.min(...boxes.map(b => b.bottom)));
+    const positions = () => actions.evaluateAll(nodes => nodes.map(el => el.getBoundingClientRect().top));
+    const initial = await positions();
+    expect(Math.max(...initial) - Math.min(...initial)).toBeLessThan(1);
+    await page.getByRole('button', {name: 'Select plan levels'}).click();
+    await expect(page.getByText('Click primary price for entry')).toBeVisible();
+    expect(await positions()).toEqual(initial);
+    await page.getByRole('button', {name: 'Cancel level selection'}).click();
+  }
+  await page.getByRole('button', {name: 'Select plan levels'}).click();
+  await page.locator('.drawing-strip').getByRole('button', {name: /^Minimize /}).click();
+  await expect(page.getByText('Click primary price for entry')).toBeVisible();
+  await expect(page.locator('.drawing-strip button:visible')).toHaveCount(0);
+});
+
 test('a narrow chart keeps the instrument, intervals, plot and panels separate', async ({page}) => {
   await page.setViewportSize({width: 900, height: 900});
   await page.addInitScript(() => {
