@@ -43,7 +43,8 @@ test('Yahoo reference prices stay separate and disappear when either broker reco
     const reference=broker||!yahoo_fallback?null:{venue,symbol,provider:'Yahoo Finance',
       status:bse?'DELAYED':'LIVE',ticker:symbol+(bse?'.BO':'.NS'),observed,received:now,
       session_end:now+3600000,live_until:observed+30000,stale_at:now+90000,reference_only:true,
-      last:12345,previous:12000,gap_minutes:1,points:[[observed-180000,12200],[observed-60000,12300]]};
+      last:12345,previous:12000,gap_minutes:1,points:[[observed-180000,12200],[observed-60000,12300]],
+      candles:bse?[[observed-180000,12100,12210,12050,12200],[observed-60000,12200,12310,12150,12300]]:[]};
     return route.fulfill({json:{server_ms:now,providers,selected:broker,reference,gap:null,alert:false}});
   });
   await page.goto('/');
@@ -54,6 +55,9 @@ test('Yahoo reference prices stay separate and disappear when either broker reco
   await expect(panel.getByRole('status')).toHaveText('LIVE');
   await expect(panel).toContainText('₹123.45');
   await expect(panel).toContainText('1 missing minute');
+  await panel.getByText(/Minute reference/).click();
+  await expect(panel.getByLabel('Chart type')).toHaveValue('Line');
+  await expect(panel.locator('option[value="Candlestick"]')).toBeDisabled();
   await expect(panel).not.toContainText('Mid ');
   await expect(button('Record saved watchlist')).toBeDisabled();
   await button('BSE').click();
@@ -61,6 +65,10 @@ test('Yahoo reference prices stay separate and disappear when either broker reco
   await expect(panel).toContainText('RELIANCE.BO · Yahoo Finance');
   await expect(panel.getByRole('status')).toHaveText('DELAYED');
   await expect(panel).toContainText('15 min exchange delay');
+  await panel.getByText(/Minute reference/).click();
+  await expect(panel.getByLabel('Chart type')).toHaveValue('Candlestick');
+  await panel.getByLabel('Chart type').selectOption('Line');
+  await expect(panel.getByRole('img',{name:/Completed minutes · reference · Line/})).toBeVisible();
   await expect(panel).not.toContainText('RELIANCE.NS');
   broker='Upstox';
   await expect(panel).toContainText('Upstox · Fallback',{timeout:10000});

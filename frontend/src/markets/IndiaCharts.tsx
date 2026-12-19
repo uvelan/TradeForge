@@ -113,7 +113,7 @@ function InstrumentChart({symbol,venue,compact,choose,capture,shared,sync,index}
         draw([...drawings.slice(-79),{a:first?.price??p,b:p,start:first?.time??b.time,end:b.time,tool}]);pin(undefined);setTool('Inspect');
       }}/>
       <div className="ic-line ic-status"><small>{synthetic?'Source-bar studies available in Candlestick and Line':first?'Choose end point':studies.error||studies.lines.map(l=>l.label+' '+(l.values.at(-1)?.toFixed(2)??'—')).join('  ')||((day?.bars.length&&intraday?'Recording · ':'Saved · ')+bars.length+' bars')}</small>
-      {!!series?.missing&&<small>{series.missing} missing</small>}</div></>:<p role="status">{m?.error||daily?.error||(!m||!daily?'Loading history…':'No saved '+frame+' bars. Load history in Data Library or Replay.')}</p>}
+      {!!series?.missing&&<small>· {series.missing} {intraday?'missing minutes':'potential daily gaps'}</small>}</div></>:<p role="status">{m?.error||daily?.error||(!m||!daily?'Loading history…':'No saved '+frame+' bars. Load history in Data Library or Replay.')}</p>}
   </div>
 }
 function readMarks(key:string):Mark[]{

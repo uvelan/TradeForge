@@ -62,7 +62,7 @@ def series(venue: Venue, symbol: str, interval: Literal["M1", "1D"] = "1D"):
                  open=b["open"],high=b["high"],low=b["low"],close=b["close"],volume=b.get("volume"))
             for b in d["bars"]]
     return dict(bars=bars, source=d.get("provider") or "Saved daily", basis=d["basis"], id=row["id"],
-                segments=[], missing=d.get("missing",0))
+                segments=[], missing=len(d.get("missing",[])))
 
 
 VOLUME = {"vwap":"VWAP", "anchored":"Anchored VWAP", "obv":"On-balance volume",
