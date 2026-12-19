@@ -62,6 +62,8 @@ def cycle(conn, data, owners, *, evaluation=None, protect_only=False,
         book.evaluation = evaluation
         book.failure = failure
         book.stopping = stopping
+        book.study = {}
+        book.study_enabled = data["state"]=="RUNNING" and not protect_only and not (stopping and stopping())
         book.protect_only = protect_only
         book.paused = data["state"] == "PAUSED"
         previous = book.previous
@@ -86,7 +88,8 @@ def cycle(conn, data, owners, *, evaluation=None, protect_only=False,
         checkpoint = any(s["reservation"] and s["pin"] and
                          s["pin"]["seq"] - ((previous["slots"][k]["pin"] or {}).get("seq",0)) >= 1024
                          for k,s in slots.items())
-        if book.actions or changed or rollover or checkpoint or results != previous["results"]:
+        first_error = getattr(book,"study_error",None) and not previous.get("study_error")
+        if book.actions or changed or rollover or checkpoint or book.study or first_error or results != previous["results"]:
             book.record(config.model_dump(),slots,results)
 
 

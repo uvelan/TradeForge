@@ -154,4 +154,10 @@ def check_paper_controls(example):
     prior = paper_charts.charts(receipt=opened["receipt"])
     assert prior["lanes"][0]["quantity"] == 1000
     assert prior["lanes"][0]["wins"] == 0
+    from research_backend.app import candidate_trials
+    assert candidate_trials.advance(desk.FX)==1
+    assert candidate_trials.advance(desk.FX)==0
+    first = candidate_trials.history()["items"][0]
+    assert candidate_trials.replay(first["id"])["matched"]
+    assert not candidate_trials.history(first["id"])["items"]
     assert not any(e["stage"]=="CLOSED" for e in prior["events"])

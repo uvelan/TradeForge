@@ -1,0 +1,10 @@
+.ct .ct-context {display:grid; grid-template-columns:repeat(auto-fit,minmax(124px,1fr)); gap:10px; padding:12px; border-radius:8px; background:var(--tf-bg-input)}
+.ct-context div {text-transform:capitalize}
+.ct details summary {display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; font:13px var(--tf-font-mono)}
+.ct details summary strong {font-weight:500; overflow-wrap:anywhere}
+.ct details summary span {color:var(--tf-text-secondary); flex:none; text-transform:capitalize}
+.ct details [data-state=SIGNAL] {color:#69d4b5}
+.ct details [data-state=REJECTED] {color:#f5b383}
+.ct-pair {display:grid; grid-template-columns:minmax(110px,1fr) 2fr; align-items:baseline; padding-block:3px; gap:10px}
+.ct-pair small {text-transform:capitalize}
+@media(max-width:480px){.ct details summary {align-items:flex-start; flex-direction:column; gap:4px}}
