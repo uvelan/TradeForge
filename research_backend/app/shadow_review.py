@@ -114,9 +114,13 @@ def advance(stopping=lambda:False):
         if store.policy(conn,CURSOR)!=prior or stopping():
             return False
         if result is not None:
-            pin = store.append(conn,KIND,now,result)
+            # Only the serialized writer clock can establish prior availability.
+            published = providers.now()
+            check(published>=now,"Reversed shadow publication clock",409)
+            result["recorded_ms"] = published
+            pin = store.append(conn,KIND,published,result)
             if result["status"] not in ("NO_SETUP","SHADOW_WIN","SHADOW_LOSS"):
-                event_store.emit(conn,key=pin,at_ms=now,mode="RESEARCH",stage="SHADOW_REVIEW",
+                event_store.emit(conn,key=pin,at_ms=published,mode="RESEARCH",stage="SHADOW_REVIEW",
                                  severity="INFO",symbol=result["symbol"],venue=result["venue"],
                                  reason=result["status"],lesson=METHOD)
         store.point(conn,CURSOR,key)

@@ -1,0 +1,30 @@
+import {expect,test} from '@playwright/test';
+
+test('shadow ranking explains conflict, sparse evidence and occupied slots without trades',async({page},info)=>{
+  await page.setViewportSize({width:1280,height:1350});
+  await page.goto('/');
+  await page.locator('nav').getByRole('button',{name:'Learning Journal',exact:true}).click();
+  await page.getByRole('button',{name:'Browse methods'}).click();
+  const panel=page.getByRole('dialog',{name:'Methods and Strategies'});
+  const btn=(name:string)=>panel.getByRole('button',{name,exact:true});
+  const writes:string[]=[];
+  page.on('request',r=>{if(r.method()!=='GET'&&r.url().includes('/markets/'))writes.push(r.url());});
+  await btn('Evidence ranking').click();
+  await expect(panel.getByText('FX · EURUSD · BUY')).toBeVisible();
+  await panel.locator('summary [data-state="SELECTED"]').click();
+  await expect(panel.locator('.ar details[open]').getByText(/120 resolved observations over 40 sessions/)).toBeVisible();
+  await panel.screenshot({path:info.outputPath('selection.png')});
+  await btn('Opposing signals').click();
+  await expect(panel.getByRole('heading',{name:'Abstain'})).toBeVisible();
+  await btn('Sparse history').click();
+  await expect(panel.locator('.ar .ml-example')).toContainText('insufficient evidence');
+  await btn('Occupied slot').click();
+  await expect(panel.locator('.ar .ml-example')).toContainText('group occupied');
+  await btn('Indian cash').click();
+  await expect(panel.getByText('NSE · ALPHA · BUY')).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  expect(await panel.evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThanOrEqual(1);
+  await btn('Ranking history').click();
+  await expect(panel.getByText(/No rankings yet/)).toBeVisible();
+  expect(writes).toEqual([]);
+});
