@@ -8,11 +8,11 @@
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--tf-border-default, #344454);
-  border-radius: 12px;
+  border-radius: var(--tf-radius-lg);
   background: var(--tf-bg-surface, #141d25);
   color: var(--tf-text-primary, #edf3f7);
   font: 500 13px/1.4 var(--tf-font-sans, 'DM Sans', sans-serif);
-  box-shadow: 0 12px 32px -8px #0009;
+  box-shadow: var(--tf-shadow-overlay);
 }
 .tf-options-search {
   display: flex;
@@ -25,15 +25,15 @@
 }
 
 .tf-options-search input::placeholder, .tf-options-empty {color: var(--tf-text-muted, #a6b4c1)}
-.tf-options-list {min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 6px}
+.tf-options-list {min-height: 0; overflow: auto; overscroll-behavior: contain; scroll-padding-block: 6px; padding: 6px}
 .tf-options-list [role=option] {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 36px;
+  min-height: 38px;
   box-sizing: border-box;
   padding: 6px 8px;
-  border-radius: 7px;
+  border-radius: var(--tf-radius-sm);
   overflow-wrap: anywhere;
   cursor: pointer;
 }
@@ -94,4 +94,10 @@
 @media (pointer: coarse) {
   .tf-options-list [role=option] {min-height: 44px}
   .tf-options-popup .tf-options-search input {font-size: 16px}
+}
+
+.tf-options-list [role=option][aria-selected=true] { background-color: var(--tf-accent-soft); font-weight: 600; }
+.tf-options-list [role=option][data-active=true] { outline: 1px solid var(--tf-accent); outline-offset: -1px; }
+@media (pointer: coarse) {
+  .tf-options-list [role=option], .tf-options-footer button { min-height: var(--tf-touch-min); }
 }

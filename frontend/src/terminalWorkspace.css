@@ -181,12 +181,22 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  gap: 4px;
+  gap: 3px;
+  padding: 6px;
+  align-items: stretch;
 }
 
-.terminal-dock nav button {
+.terminal-suite .terminal-dock nav button {
+  flex: 1 0 auto;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 5px;
+  white-space: nowrap;
+}
+
+.terminal-suite .terminal-dock nav:has(button:nth-child(5)) button {
+  padding-inline: 3px;
   font-size: 11px;
-  padding: 6px 9px;
 }
 
 .terminal-dock > section {
@@ -458,7 +468,7 @@
     border-radius: var(--tf-radius-md);
     background: var(--tf-bg-surface-elevated);
   }
-  .terminal-core[data-mobile-controls='false'] > .terminal-controls {
+  .terminal-core[data-mobile-controls='false'] .terminal-controls {
     display: none;
   }
   .terminal-suite .chart-data-legend {
@@ -524,5 +534,20 @@
   .app-shell .topbar button, .terminal-suite .terminal-action-strip button { min-width: 44px; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .app-shell *, .app-shell *::before, .app-shell *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .app-shell :is(.sidebar, .nav-item, button, .drawer, .metric) { transition: none; }
+  .app-shell :is(.skeleton-line, .spinning, .obsidian-pill-dot) { animation: none; }
+}
+
+.chart-resources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-bottom: 6px;
+}
+.chart-resources .text-button { color: var(--tf-text-secondary); min-height: 28px; padding: 4px; }
+.chart-resources .text-button:hover { color: var(--tf-accent); }
+@media (max-width: 800px) {
+  .chart-resources { gap: 4px; }
+  .chart-resources .text-button { min-height: 40px; white-space: normal; }
 }

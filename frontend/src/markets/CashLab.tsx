@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { api } from '../api';
 import { useData } from '../useResearchData';
 import { root, useAction } from './model';
@@ -52,7 +52,10 @@ export function CashLab<T extends Extras>({venue,params,set,configuration,restor
   const {run,busy,error}=useAction();
   const [train,training]=useState(10),[test,testing]=useState(5),[report,view]=useState<Walk>();
   const [drift,compare]=useState<Drift[]>();
+  const tariffFile=useRef<HTMLInputElement>(null);
   const gates=params.structure??[];
+  const sectorCount=Object.keys(params.sectors??{}).length;
+  const tariffCount=params.tariffs?.length??0;
   function apply(index:number,patch:Partial<Gate>) {
     set({...params,structure:gates.map((g,i)=>i===index?{...g,...patch}:g)});
   }
@@ -90,9 +93,7 @@ export function CashLab<T extends Extras>({venue,params,set,configuration,restor
         <button onClick={()=>set({...params,[key]:params[key]?null:branch()})}>{params[key]?'Clear group':'Create group'}</button>
       </details>)}
       <div className="md-inline">
-        <label>Sector limit · bps<input type="number" min={1} max={10000} value={params.sector_limit_bps??10000}
-          onChange={e=>set({...params,sector_limit_bps:Number(e.target.value)})}/></label>
-        <label>Sector map · {Object.keys(params.sectors??{}).length} stocks<input type="file" accept=".json" onChange={e=>{
+        <label>Sector map · {sectorCount} {sectorCount===1?'stock':'stocks'}<input type="file" accept=".json" onChange={e=>{
           const file=e.target.files?.[0];if(file)void run(async()=>{
             if(file.size>64000)throw Error('Choose a JSON symbol-to-sector map up to 64 KB.');
             const sectors=JSON.parse(await file.text());
@@ -100,6 +101,8 @@ export function CashLab<T extends Extras>({venue,params,set,configuration,restor
             set({...params,sectors});
           });
         }}/></label>
+        <label>Sector limit · bps<input type="number" min={1} max={10000} value={params.sector_limit_bps??10000}
+          onChange={e=>set({...params,sector_limit_bps:Number(e.target.value)})}/></label>
         <label>Forward entry latency · ms<input type="number" min={0} max={60000} value={params.latency_ms??0}
           onChange={e=>set({...params,latency_ms:Number(e.target.value)})}/></label>
         {params.depth&&<label>Units ahead at best price<input type="number" min={0} max={1000000} value={params.queue_ahead??0}
@@ -118,14 +121,19 @@ export function CashLab<T extends Extras>({venue,params,set,configuration,restor
         {pattern:'BREAK',minutes:5,lookback:3,comparison:''}]})}>Add structure condition</button>
       <label className="mx-check"><input type="checkbox" checked={!!params.depth}
         onChange={e=>set({...params,depth:e.target.checked,queue_ahead:0})}/>Limit forward fills to displayed size · historical candles disabled</label>
-      <label>Dated tariff schedule · {params.tariffs?.length??0} entries<input type="file" accept=".json" onChange={e=>{
-        const f=e.target.files?.[0];if(f)void run(async()=>{
-          if(f.size>100000)throw Error('Select a schedule under 100 KB');
-          const v=JSON.parse(await f.text());if(!Array.isArray(v))throw Error('Use a tariff array');
-          set({...params,tariffs:v});
-        });
-      }}/></label>
-      <button type="button" onClick={()=>set({...params,tariffs:[]})}>Use estimated fees</button>
+      <div className="md-inline">
+        <label>Dated tariff schedule · {tariffCount} {tariffCount===1?'entry':'entries'}<input ref={tariffFile} type="file" accept=".json" onChange={e=>{
+          const f=e.target.files?.[0];if(f)void run(async()=>{
+            if(f.size>100000)throw Error('Select a schedule under 100 KB');
+            const v=JSON.parse(await f.text());if(!Array.isArray(v))throw Error('Use a tariff array');
+            set({...params,tariffs:v});
+          });
+        }}/></label>
+        <button type="button" onClick={()=>{
+          if(tariffFile.current)tariffFile.current.value='';
+          set({...params,tariffs:[]});
+        }}>Use estimated fees</button>
+      </div>
       <div className="md-inline">
         <label>Training days<input type="number" min="2" max="120" value={train} onChange={e=>training(Number(e.target.value))}/></label>
         <label>Test days<input type="number" min="1" max="60" value={test} onChange={e=>testing(Number(e.target.value))}/></label>

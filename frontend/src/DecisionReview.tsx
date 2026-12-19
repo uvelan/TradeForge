@@ -73,7 +73,6 @@ export default function DecisionReview(){
     <main className="page-content" style={{maxWidth:1240}}>
       <div className="page-heading">
         <div>
-          <span className="eyebrow">PRACTICE / BLIND DECISION REVIEW</span>
           <h1>{trade ? 'Review '+trade+' · v'+version : 'Decision reviews'}</h1>
           <p>Assess the frozen historical plan and chart before revealing the recorded outcome.</p>
         </div>

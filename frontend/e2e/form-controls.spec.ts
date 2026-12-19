@@ -1,5 +1,54 @@
 import {expect, test} from '@playwright/test';
 
+test('cash strategy uploads and checkboxes use the shared theme and fit on phones', async ({page}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('tradeforge.workspace.market', 'india');
+    localStorage.setItem('tf.desk.NSE', 'Strategy Builder');
+  });
+  await page.goto('/');
+  const sector = page.getByLabel(/Sector map/);
+  const tariff = page.getByLabel(/Dated tariff schedule/);
+  const depth = page.getByRole('checkbox', {name: /Limit forward fills/});
+  await expect(depth).toBeVisible();
+  await expect(depth).toHaveCSS('appearance', 'none');
+  await expect(depth).toHaveCSS('width', '18px');
+  await expect(depth).toHaveCSS('height', '18px');
+  const unchecked = await depth.evaluate(el => getComputedStyle(el).backgroundColor);
+  await depth.press('Space');
+  await expect(depth).toBeChecked();
+  await expect(depth).not.toHaveCSS('background-color', unchecked);
+  for (const picker of [sector, tariff]) {
+    const button = await picker.evaluate(el => {
+      const style = getComputedStyle(el, '::file-selector-button');
+      return {color: style.color, icon: style.backgroundImage};
+    });
+    await expect(depth).toHaveCSS('background-color', button.color);
+    expect(button.icon).not.toBe('none');
+  }
+  await expect(page.getByLabel('Units ahead at best price')).toBeVisible();
+  await depth.press('Tab');
+  await expect(tariff).toBeFocused();
+  await expect(tariff).not.toHaveCSS('box-shadow', 'none');
+  await sector.setInputFiles({name: 'a-long-sector-map-for-the-narrow-strategy-editor.json',
+    mimeType: 'application/json', buffer: Buffer.from('{"RELIANCE":"Energy"}')});
+  await expect(page.getByLabel(/Sector map · 1 stock/)).toBeVisible();
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({width, height: 800});
+    const [first, second, action] = await Promise.all([
+      sector.boundingBox(), tariff.boundingBox(), page.getByRole('button', {name: 'Use estimated fees'}).boundingBox()
+    ]);
+    expect(first!.x).toBe(second!.x);
+    expect(first!.width).toBe(second!.width);
+    expect(width === 320 ? action!.y - second!.y - second!.height : action!.x - second!.x - second!.width).toBeGreaterThanOrEqual(8);
+    expect(await page.locator('.main').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  await tariff.setInputFiles({name: 'fees.json', mimeType: 'application/json', buffer: Buffer.from('[]')});
+  await page.getByRole('button', {name: 'Use estimated fees'}).click();
+  await expect(tariff).toHaveValue('');
+  await page.emulateMedia({forcedColors: 'active'});
+  await expect(depth).toHaveCSS('appearance', 'auto');
+});
+
 for (const width of [320, 1440]) {
   test('layer search and actions fit at ' + width, async ({page}) => {
     await page.setViewportSize({width, height: 900});

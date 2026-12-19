@@ -1,7 +1,7 @@
 .forex-lab .small-tool[aria-pressed='true'] {
-  background: #123d34;
-  color: #88f6d2;
-  border-color: #30ad8a;
+  background: var(--tf-accent-soft);
+  color: var(--tf-accent);
+  border-color: var(--tf-accent-border);
 }
 .forex-lab .lab-split {
   display: grid;
@@ -11,9 +11,9 @@
 }
 .forex-lab figure {
   margin: 0;
-  background: #101b23;
+  background: var(--tf-bg-surface);
   padding: 16px;
-  border: 1px solid #243942;
+  border: 1px solid var(--tf-border-subtle);
   border-radius: 8px;
 }
 .forex-lab svg[role='img'] {
@@ -47,19 +47,13 @@
   overflow: auto;
 }
 .forex-lab textarea {
-  border: 1px solid #374955;
+  border: 1px solid var(--tf-border-default);
   color: #edf6fa;
-  background: #0d171f;
+  background: var(--tf-bg-shell);
   min-height: 80px;
   padding: 10px;
   border-radius: 6px;
   resize: vertical;
-}
-.forex-lab input[type='checkbox'] {
-  accent-color: #42dcb0;
-}
-.forex-lab .pf-bar > label:has(input[type='checkbox']) {
-  display: flex;
 }
 @media (max-width: 840px) {
   .forex-lab .lab-split {

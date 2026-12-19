@@ -1,7 +1,30 @@
+/* Preserve native wheel, touch, keyboard and programmatic scrolling. */
 * {
   scrollbar-width: none;
 }
 
 *::-webkit-scrollbar {
+  width: 0;
+  height: 0;
   display: none;
+}
+
+.strip-navigation { display: flex; min-width: 0; }
+.strip-navigation > :is(nav, .obsidian-subtab-bar) { flex: 1; min-width: 0; }
+.strip-navigation > button[aria-label] {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 30px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-bg-shell);
+  color: var(--tf-text-secondary);
+}
+.strip-navigation > button[aria-label]:enabled:hover { background: var(--tf-bg-surface-hover); color: var(--tf-accent); }
+.strip-navigation > button[aria-label]:focus-visible { outline-offset: -2px; }
+@media (pointer: coarse) {
+  .strip-navigation > button[aria-label] { min-width: 36px; min-height: 44px; }
 }

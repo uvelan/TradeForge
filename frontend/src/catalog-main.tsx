@@ -1,3 +1,4 @@
+import {chartTheme} from './chartTheme';
 import {Input, SelectControl} from './FormControls';
 import {SearchableDropdowns} from './SearchableDropdowns';
 import {ContextHelp} from './ContextHelp';
@@ -7,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Alert, Box, Button, Chip, CssBaseline, Paper, Stack, ThemeProvider, Typography, createTheme } from "@mui/material";
 import { ArrowLeft } from "lucide-react";
-import { CandlestickSeries, ColorType, createChart } from "lightweight-charts";
+import { CandlestickSeries, createChart } from "lightweight-charts";
 import { chartPoints, timeframes, type Dataset, type Series, type Timeframe } from "./series";
 import { chartTimeOptions, TimezoneProvider, useTimezone } from "./timezone";
 import { CandleColorsProvider, useCandleColors } from "./candleColors";
@@ -62,8 +63,7 @@ function Chart({ series }: { series: Series }) {
     const format = chartTimeOptions(zone);
     const chart = createChart(container.current, {
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: "#080f18" }, textColor: "#849bb2", fontFamily: '"DM Sans", sans-serif', attributionLogo: true },
-      grid: { vertLines: { color: "#162231" }, horzLines: { color: "#162231" } },
+      ...chartTheme(container.current),
       rightPriceScale: { borderColor: "#1c2c3d" },
       timeScale: { borderColor: "#1c2c3d", timeVisible: true, tickMarkFormatter: format.tick },
       localization: { timeFormatter: format.crosshair },
@@ -125,13 +125,12 @@ function Terminal() {
         <Typography sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700, fontSize: 18, letterSpacing: "-0.02em" }}>
           Trade<Box component="span" sx={{ color: "#36d6ad" }}>Forge</Box>
         </Typography>
-        <Typography sx={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 12, color: "#849bb2" }}>FIXED-POINT CATALOG</Typography>
+        <Typography sx={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 12, color: "var(--tf-text-muted)" }}>FIXED-POINT CATALOG</Typography>
         <Button href="/" size="small" variant="text" startIcon={<ArrowLeft size={16} aria-hidden="true" />} sx={{ minHeight: 44, color: "#36d6ad" }}>Return to workspace</Button>
       </Stack>
       <Chip label={`MT5 ${status}`} color={status === "CONNECTED" ? "success" : "default"} variant="outlined" sx={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 11 }} />
     </Stack>
-    <Typography sx={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: "#36d6ad", mb: 0.75 }}>FIXED-POINT STORAGE / CATALOG</Typography>
-    <Typography variant="h4" component="h1" sx={{ mb: 1, fontWeight: 700 }}>Market terminal</Typography>
+    <Typography variant="h4" component="h1" sx={{ fontSize: "var(--tf-text-2xl)", mb: 1, fontWeight: 700 }}>Market terminal</Typography>
     <Typography color="text.secondary" sx={{ mb: 3, fontSize: 14 }}>Generate persisted synthetic EURUSD fixtures or import bounded MT5 history into fixed-point datasets.</Typography>
     {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
     <Paper variant="outlined" sx={{ p: { xs: 2, md: 3 } }}>

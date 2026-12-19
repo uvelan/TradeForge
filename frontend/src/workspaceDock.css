@@ -49,6 +49,12 @@
     --side-share:calc((100% + 6px) / var(--side-panel-count) - 6px);
     flex:0 0 auto;height:clamp(84px,var(--preview-height,var(--tile-height,var(--side-share))),100%);
   }
+  /* PanelResizeHandle saves whole pixels. Start on the same grid and avoid overflowing the stack. */
+  @supports (height: round(down, 1.5px, 1px)) {
+    .workspace-side-panels .workspace-tile {
+      --side-share:round(down, (100% + 6px) / var(--side-panel-count) - 6px, 1px);
+    }
+  }
   /* The row anchors the tile bottoms. Each upper pane tracks the tiles in its footprint. */
   .terminal-suite .terminal-chart-zone {margin-bottom:var(--chart-bottom-inset,0px)}
   .workspace-side-panels {margin-bottom:var(--side-bottom-inset,0px)}

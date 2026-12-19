@@ -1,9 +1,10 @@
+import {chartTheme} from './chartTheme';
 import {smtTime} from './smtClock';
 import {Input, SelectControl, Textarea} from './FormControls';
 import {FvgLayer} from './FvgLayer';
 import {ChartOverlayEvidence,type ChartAnnotation} from './ChartOverlayEvidence';
 import {useEffect,useId,useLayoutEffect,useMemo,useRef,useState,type KeyboardEvent as ReactKeyboardEvent} from 'react';
-import {CandlestickSeries,LineSeries,createChart,createSeriesMarkers,ColorType,CrosshairMode,LineStyle,LineType,MismatchDirection, type MouseEventParams, type IChartApi, type ISeriesApi, type IPriceLine, type SeriesMarker, type UTCTimestamp} from 'lightweight-charts';
+import {CandlestickSeries,LineSeries,createChart,createSeriesMarkers,CrosshairMode,LineStyle,LineType,MismatchDirection, type MouseEventParams, type IChartApi, type ISeriesApi, type IPriceLine, type SeriesMarker, type UTCTimestamp} from 'lightweight-charts';
 import type { IndicatorResult } from './indicators';
 import { comparisonLabels, type SmtEvent } from './smt';
 import {useCandleColors} from './candleColors';
@@ -75,8 +76,9 @@ export function CandleChart({candles,brokerClock=false,active=true,height=340,le
   const surface=useRef<HTMLDivElement>(null);
   const [fullscreen,setFullscreen]=useState(false);
   const [legendChoices,setLegendChoices]=useState<Partial<Record<"single"|"compact",boolean>>>({});
-  const legendMode=startLegendCollapsed?'compact':'single';
-  const legendOpen=legendChoices[legendMode]??(!startLegendCollapsed||fullscreen);
+  const [narrowPlot,setNarrowPlot]=useState(false);
+  const legendMode=startLegendCollapsed||narrowPlot?'compact':'single';
+  const legendOpen=legendChoices[legendMode]??(legendMode==='single'||fullscreen);
   const legendId=useId();
   const [annotations,setAnnotations]=useState<ChartAnnotation[]>([]);
   const [hoveredMark,setHoveredMark]=useState<string>();
@@ -181,8 +183,7 @@ export function CandleChart({candles,brokerClock=false,active=true,height=340,le
   useEffect(()=>{
     if(!element.current)return;
     const chart=createChart(element.current,{width:Math.max(1,element.current.clientWidth),height:Math.max(1,element.current.clientHeight),
-      layout:{background:{type:ColorType.Solid,color:'#080f18'},textColor:'#849bb2',fontFamily:'DM Sans, system-ui, sans-serif',fontSize:11,attributionLogo:true},
-      grid:{vertLines:{color:'#162231'},horzLines:{color:'#162231'}},
+      ...chartTheme(element.current),
       crosshair:{mode:CrosshairMode.Normal,vertLine:{visible:false,labelBackgroundColor:'#172536'},
         horzLine:{color:'#3b5774',labelBackgroundColor:'#172536'}},
       rightPriceScale:{borderColor:'#1c2c3d',scaleMargins:{top:.10,bottom:.12}},
@@ -323,6 +324,7 @@ export function CandleChart({candles,brokerClock=false,active=true,height=340,le
     const resize=new ResizeObserver(()=>{
       const next=size();
       if(next[0]===0||next[1]===0)return;
+      setNarrowPlot(next[0]<540);
       if(next[0]!==dimensions[0]||next[1]!==dimensions[1]){input.cancelEdit();clearKeyboard();chart.resize(next[0],next[1],true);}
       dimensions=next;
       updateReplayGuide();
@@ -1054,8 +1056,8 @@ export function CandleChart({candles,brokerClock=false,active=true,height=340,le
         aria-controls={legendOpen?legendId:undefined} onClick={()=>setLegendChoices(choices=>({...choices,[legendMode]:!legendOpen}))}>Chart legend</button>}
       <button type="button" className="snapshot-btn" aria-label="Show recent candles" title="Show recent candles"
         onClick={()=>showRecentCandles(normalizeCandles(candles))}><SkipForward size={15}/></button>
-      {showSnapshot&&<button type="button" className="snapshot-btn" title="Download chart PNG" onClick={snapshot}><Camera size={15}/> Snapshot</button>}
-      {showSnapshot&&<button type="button" className="snapshot-btn" title="Copy chart image to clipboard"
+      {showSnapshot&&<button type="button" className="snapshot-btn" aria-label="Snapshot" title="Download chart PNG" onClick={snapshot}><Camera size={15}/> Snapshot</button>}
+      {showSnapshot&&<button type="button" className="snapshot-btn" aria-label="Copy image" title="Copy chart image to clipboard"
         disabled={copying} onClick={copyChartImage}><Copy size={15} aria-hidden="true"/> Copy image</button>}
       {copyStatus&&<span role="status">{copyStatus}</span>}
       {onSaveSnapshot&&<button ref={captureButtonRef} type="button" className="snapshot-btn save-chart-evidence" aria-label="Save chart evidence"

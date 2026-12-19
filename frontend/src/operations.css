@@ -67,9 +67,6 @@
   margin-top: 6px;
   color-scheme: dark;
 }
-.ops-grid input[type='checkbox'] {
-  accent-color: #26bf9d;
-}
 .ops-actions button {
   max-width: 100%;
   white-space: normal;

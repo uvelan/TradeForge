@@ -11,6 +11,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
+  scroll-padding-top: var(--tf-topbar-height);
 }
 
 .app-shell > .sidebar > * {
@@ -21,7 +22,6 @@
   background: var(--tf-bg-shell);
 }
 
-.app-shell .brand strong,
 .market-card .price-head strong,
 .terminal-head-price strong {
   font-family: var(--tf-font-mono);
@@ -1183,4 +1183,28 @@
 
 .session-indicator-window {
   grid-column: 1 / -1;
+}
+
+.market-card { container: overview-chart / inline-size; }
+.market-card .chart-toolbar:has(.broker-picker) {
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.market-card .chart-toolbar .broker-picker { grid-column: auto; max-width: none; }
+.market-card .chart-actions > .select-wrap:only-child { width: 100%; }
+.market-card .chart-actions .select-wrap select { width: 100%; min-width: 0; }
+@container overview-chart (max-width: 680px) {
+  .market-card .chart-toolbar:has(.broker-picker) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .market-card .chart-toolbar:has(.broker-picker) .timeframe-buttons { grid-column: 1/-1; width: 100%; }
+  .market-card .timeframe-buttons button { flex: 1; padding-inline: 5px; }
+  .market-card .chart-toolbar { padding: 10px 12px; }
+  .market-card .market-header { gap: 8px; padding: 14px 12px; }
+  .market-card .market-title { flex: 1; min-width: min(160px, 100%); }
+  .market-card .market-title p { font-size: 11px; }
+  .market-card .market-pair-row { flex-wrap: wrap; }
+  .market-card .price-head { margin-left: auto; }
+  .market-card .price-head strong { font-size: 17px; }
+}
+@container overview-chart (max-width: 410px) {
+  .market-card .pair-icon { display: none; }
 }

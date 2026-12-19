@@ -79,12 +79,6 @@
   cursor: pointer;
   padding: 5px;
 }
-.learning-coach input[type='radio'] {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  accent-color: #29c6a1;
-}
 .learning-coach select,
 .learning-coach textarea {
   min-width: 0;

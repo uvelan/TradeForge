@@ -100,7 +100,7 @@ export function CommandPalette({commands,onTarget}: {commands:{id:string;label:s
   };
   return <>
     <button className="small-tool command-trigger" title="Commands" onClick={open}><Search size={17} aria-hidden/><span>Commands</span> <kbd>{shortcut}</kbd></button>
-    <dialog ref={dialog} className="command-palette" onClose={()=>setVisible(false)}>
+    <dialog ref={dialog} className="command-palette" aria-label="Workspace commands" onClose={()=>setVisible(false)}>
       <form onSubmit={event=>{event.preventDefault();if(results[active])run(results[active]);}}>
         <SearchInput label="Search workspace commands" placeholder="Search commands…" type="text" autoFocus value={query} onValueChange={value=>{setQuery(value);setActive(0);setOffset(0);setRemote([]);setNext(null);setFailure('');}}
           onKeyDown={event=>{

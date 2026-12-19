@@ -1,3 +1,5 @@
+import {StripNavigation} from './StripNavigation';
+import {useActiveStrip} from './useActiveStrip';
 import React, {useId} from 'react';
 import { Empty, Spinner } from './components';
 
@@ -18,8 +20,10 @@ export function SubTabNav({
   onChange: (id: string) => void;
   rightSlot?: React.ReactNode;
 }) {
+  const bar = useActiveStrip<HTMLDivElement>(active, '[aria-selected="true"]');
   return (
-    <div className="obsidian-subtab-bar">
+    <StripNavigation strip={bar}>
+    <div ref={bar} className="obsidian-subtab-bar">
       <div className="obsidian-subtab-nav" role="tablist" aria-label="Terminal workspace sections"
         onKeyDown={event => {
           const index = tabs.findIndex(tab => tab.id === active);
@@ -55,6 +59,7 @@ export function SubTabNav({
       </div>
       {rightSlot && <div className="obsidian-subtab-right">{rightSlot}</div>}
     </div>
+    </StripNavigation>
   );
 }
 

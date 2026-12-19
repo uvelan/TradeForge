@@ -1,3 +1,4 @@
+import {DailyOverview,DailyRecords} from './markets/DailyEvidence';
 import {replayTime} from './replayClock';
 import {smtTime} from './smtClock';
 import {Input, SelectControl} from './FormControls';
@@ -132,7 +133,9 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan,on
       event.preventDefault();dismiss();
     }
   }}>
-    <div className="page-heading"><div><span className="eyebrow">SMT RESEARCH / EVIDENCE</span><h1>Signal Explorer</h1><p>Recorded SMT evidence and its latest lifecycle state.</p></div></div>
+    <div className="page-heading"><div><h1>Signal Explorer</h1><p>Recorded SMT evidence and its latest lifecycle state.</p></div></div>
+    <DailyOverview venue="FX"/>
+    <DailyRecords venue="FX"/>
     <section className="card scan-toolbar" aria-label="Saved SMT scans">
       <div className="research-controls">{['Confirmed','Bullish','Bearish'].map(label=><button key={label} className="small-tool" onClick={()=>{
         setName('');apply({...scan,filters:{...emptyFilters,...(label==='Confirmed'?{status:'SMT_CONFIRMED'}:{direction:label.toLowerCase()})}});
