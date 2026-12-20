@@ -1,5 +1,63 @@
 import {expect,test} from '@playwright/test';
 
+test('loading history cannot retain an invalidated SMT alert',async({page})=>{
+  let active=true;
+  const at=Date.now();
+  const signal={id:'a'.repeat(64),agent:'smt',symbol:'EURUSD',venue:'FX',at,action:'SMT_CONFIRMED'};
+  const snapshot={health:{smt:'MONITORING'},order_authority:false,now:at};
+  await page.route('**/markets/agents',r=>r.fulfill({json:{...snapshot,events:active?[signal]:[],next:{rank:'b'.repeat(64)}}}));
+  await page.route('**/markets/agents?stream=rank*',r=>r.fulfill({json:{...snapshot,events:[],next:{}}}));
+  await page.goto('/');
+  await page.locator('.sidebar').getByText('Agents',{exact:true}).click();
+  const monitor=page.locator('.ag');
+  await expect(monitor.locator('.ag-event')).toContainText('smt confirmed');
+  await monitor.getByText('Load earlier events').click();
+  await expect(monitor.getByText('Load earlier events')).toHaveCount(0);
+  active=false;
+  await monitor.getByLabel('Refresh agents').click();
+  await expect(monitor.locator('.ag-event')).toHaveCount(0);
+});
+
+test('history streams stay exhausted when their last pages arrive at different times',async({page})=>{
+  const state={health:{},order_authority:false,now:Date.now(),events:[]};
+  const initial={rank:'a'.repeat(64),shadow:'b'.repeat(64)};
+  const calls:string[]=[];
+  await page.route('**/markets/agents',r=>r.fulfill({json:{...state,next:initial}}));
+  await page.route('**/markets/agents?stream=*',r=>{
+    const query=new URL(r.request().url()).searchParams;
+    calls.push(query.get('stream')!);
+    const next=query.get('before')===initial.shadow?{shadow:'c'.repeat(64)}:{};
+    return r.fulfill({json:{...state,next}});
+  });
+  await page.goto('/');
+  await page.locator('.sidebar').getByText('Agents',{exact:true}).click();
+  const load=page.locator('.ag').getByText('Load earlier events');
+  await load.click();
+  await load.click();
+  await expect(page.locator('.ag footer button')).toHaveCount(0);
+  expect(calls.sort()).toEqual(['rank','shadow','shadow']);
+});
+
+test('an expired variant falls back to the visible baseline when the live window rolls',async({page})=>{
+  let fx=true;
+  const base={at:Date.now(),agent:'shadow',action:'SHADOW_WIN'};
+  const original={...base,id:'fx',symbol:'EURUSD',venue:'FX',net:8000,comparisons:[{version:'MOVE',net:5000,action:'SHADOW_WIN'}]};
+  const cash={...base,id:'cash',symbol:'TCS',venue:'NSE',net:7000};
+  await page.route('**/markets/agents',r=>r.fulfill({json:{health:{},order_authority:false,now:Date.now(),events:[fx?original:cash],next:{}}}));
+  await page.goto('/');
+  await page.locator('.sidebar').getByText('Agents',{exact:true}).click();
+  const monitor=page.locator('.ag');
+  await monitor.getByLabel('Agent market').selectOption('ALL');
+  await monitor.getByText('Performance',{exact:true}).click();
+  const selection=monitor.getByLabel('Strategy performance');
+  await selection.selectOption('MOVE');
+  await expect(monitor.locator('dd').filter({hasText:'0.5000R'}).first()).toBeVisible();
+  fx=false;
+  await monitor.getByLabel('Refresh agents').click();
+  await expect(selection).toHaveValue('');
+  await expect(monitor.locator('dd').filter({hasText:'0.7000R'}).first()).toBeVisible();
+});
+
 test('agents use the local worker endpoint and remember each workspace independently',async({page})=>{
   await page.goto('/');
   const nav=()=>page.locator('.sidebar').getByRole('button',{name:'Agents',exact:true});

@@ -34,8 +34,11 @@ def workers(state):
 
 def _progress(conn):
     # Count only admitted sessions, never observations that failed the protocol.
-    keys = conn.execute("SELECT key FROM desk_policy WHERE key LIKE ? AND payload<>'' "
-                        "ORDER BY key LIMIT 100", (walk_review.ROOT+"active/%",)).fetchall()
+    # Active names end in a hex digest. An indexed range avoids copying every
+    # policy into the PostgreSQL adapter's SQLite compatibility layer for LIKE.
+    prefix = walk_review.ROOT+"active/"
+    keys = conn.execute("SELECT key FROM desk_policy WHERE key>=? AND key<? AND payload<>'' "
+                        "ORDER BY key LIMIT 100", (prefix, prefix+"g")).fetchall()
     for key in keys:
         pin, plan, _, last = walk_review._open(conn, key[0])
         if plan:

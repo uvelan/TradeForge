@@ -3,7 +3,7 @@ import {Activity,ArrowDownWideNarrow,Bell,BookOpenCheck,ChartNoAxesCombined,Chev
   GitCompareArrows,Layers3,Pause,Play,Radio,RefreshCw,Search,ShieldCheck,Workflow} from 'lucide-react';
 import {api} from './api';
 import {readDeskSetting,saveDeskSetting,type Venue} from './markets/model';
-import {combine,freshSelections,includesMarket,markets,stateFor,status,time,words,
+import {combine,freshSelections,includesMarket,markets,retainReceipts,stateFor,status,time,words,
   type Agent,type Market,type Observation,type Snapshot} from './agentEvidence';
 import {HistoryList,Results} from './AgentHistory';
 import './agents.css';
@@ -37,6 +37,7 @@ function useMonitor(paused:boolean,refresh:number){
         const result=await api.get<Snapshot>(root,{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(12000)])});
         if(controller.signal.aborted)return;
         const prior=previous.current;
+        if(prior)add(old=>old.length?retainReceipts(prior.events,old):old);
         notify(prior?freshSelections(result.events,prior,result.now):[]);
         previous.current=result;
         set(result);fail('');
@@ -57,8 +58,8 @@ function useMonitor(paused:boolean,refresh:number){
         return {stream,page};
       }));
       if(controller.signal.aborted)return;
-      add(old=>combine([...(data?.events??[]),...items.flatMap(x=>x.page.events)],old));
-      move(Object.fromEntries(items.map(({stream,page})=>[stream,page.next[stream]??''])));
+      add(old=>retainReceipts([...(data?.events??[]),...items.flatMap(x=>x.page.events)],old));
+      move(old=>({...old,...Object.fromEntries(items.map(({stream,page})=>[stream,page.next[stream]??'']))}));
     }catch(e){if(!controller.signal.aborted)warn((e as Error).message)}
     finally{if(!controller.signal.aborted)loading(false)}
   }

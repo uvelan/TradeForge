@@ -70,6 +70,19 @@ def test_one_shot_and_scope(clock):
     assert not price_alerts.alerts(KEY)
 
 
+def test_pending_reviews_are_never_displaced_by_completed_history(clock):
+    key = arm()
+    clock[0] += 3
+    capture.append(KEY, [quote()])
+    with db.transaction() as conn:
+        for i in range(201):
+            conn.execute("""INSERT INTO desk_alert VALUES(?,?,?,?,?,?,?,'CANCELLED',NULL,NULL,NULL)""",
+                         (f"{i:032x}", KEY, "EURUSD", "ABOVE", 110001, 1, START+4+i))
+    rows = price_alerts.alerts(KEY)
+    assert [r["id"] for r in rows if r["status"] == "FIRED"] == [key]
+    assert sum(r["status"] == "CANCELLED" for r in rows) == 200
+
+
 @pytest.mark.parametrize("elapsed,state", [(45001,"RUNNING"),(60000,"RUNNING"),(1,"STOPPED")])
 def test_expired_recordings(clock,elapsed,state):
     key = arm()

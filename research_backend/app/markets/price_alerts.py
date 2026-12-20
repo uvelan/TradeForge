@@ -85,9 +85,14 @@ def alerts(session: str):
         conn.execute("BEGIN")
         active = running(_session(conn,session),providers.now())
         results = []
-        for item in conn.execute("""SELECT * FROM desk_alert WHERE session=? AND status!='DELETED'
-                ORDER BY status IN ('ARMED','PAUSED') DESC, coalesce(observed,created) DESC, rowid DESC LIMIT 200""",
-                                 (session,)):
+        # Completing newer rules must never hide an unacknowledged trigger.
+        pending = conn.execute("""SELECT * FROM desk_alert WHERE session=?
+                AND status IN ('ARMED','PAUSED','FIRED')
+                ORDER BY status='FIRED', coalesce(observed,created) DESC, id DESC""", (session,))
+        history = conn.execute("""SELECT * FROM desk_alert WHERE session=?
+                AND status NOT IN ('ARMED','PAUSED','FIRED','DELETED')
+                ORDER BY coalesce(observed,created) DESC, id DESC LIMIT 200""", (session,))
+        for item in (*pending, *history):
             row = dict(item)
             if row["status"] in ACTIVE and not active:
                 row["status"] = "EXPIRED"

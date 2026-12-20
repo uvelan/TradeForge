@@ -89,14 +89,16 @@ export function HistoryList({rows,all,title}:{rows:Observation[];all:Observation
 export function Results({rows}:{rows:Observation[]}){
   const [variant,select]=useState('');
   const variants=[...new Set(rows.flatMap(r=>r.comparisons?.map(c=>c.version)??[]))];
+  const selected=variants.includes(variant)?variant:'';
+  useEffect(()=>{if(variant&&!selected)select('')},[variant,selected]);
   const data=rows.filter(r=>r.agent==='shadow').flatMap(r=>{
-    if(!variant)return [r];
-    const v=r.comparisons?.find(c=>c.version===variant);
+    if(!selected)return [r];
+    const v=r.comparisons?.find(c=>c.version===selected);
     return v&&v.action!=='NO_ACTION'?[{...r,net:v.net}]:[];
   });
   const p=performance(data),max=Math.max(...p.series),min=Math.min(...p.series);
   return <div className="ag-panel">
-    <div className="ag-line"><h2>Shadow performance</h2><select aria-label="Strategy performance" value={variant} onChange={e=>select(e.target.value)}>
+    <div className="ag-line"><h2>Shadow performance</h2><select aria-label="Strategy performance" value={selected} onChange={e=>select(e.target.value)}>
       <option value="">Baseline</option>{variants.map(v=><option key={v}>{v}</option>)}</select></div>
     {!p.n?<EmptyHistory>No resolved shadow trades</EmptyHistory>:<div className="ag-detail">
       <dl>{Object.entries({'Resolved':p.n,'Net':risk(p.total),'Win rate':p.winRate,'Average':risk(p.expectancy),

@@ -62,4 +62,13 @@ test('Forex recording thresholds keep their symbol, notify once and retain revie
   await first.getByText('Acknowledge',{exact:true}).click();
   await expect(first).toContainText('acknowledged');
   expect(await page.evaluate(()=>sessionStorage.getItem('notices'))).toBe('TradeForge · FX · EURUSD');
+  // The terminal poll can overtake the alerts poll at the recording deadline.
+  const finalRule={...rule,id:'r2',status:'FIRED',observed:capture.deadline-1};
+  await page.route('**/markets/alerts?session=*',async route=>{
+    if(await button('Desktop alerts').count())return route.fallback();
+    return route.fulfill({json:[finalRule,rule,history]});
+  });
+  Object.assign(capture,{state:'COMPLETE',server_ms:capture.deadline});
+  await expect(button('Desktop alerts')).toHaveCount(0);
+  await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('notices'))).toBe('TradeForge · FX · EURUSDTradeForge · FX · EURUSD');
 });

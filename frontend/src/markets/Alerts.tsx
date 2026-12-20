@@ -44,7 +44,8 @@ export function Alerts({scope,capture}:{scope:Scope;capture:Capture}) {
     for(const row of rows){
       if(row.status!=='FIRED'||seen.current.has(row.id))continue;
       seen.current.add(row.id);
-      if(!desktop||!live||Math.abs(capture.server_ms-row.observed)>10000)continue;
+      // The last capture poll can finish before its final FIRED row arrives.
+      if(!desktop||row.observed>=capture.deadline||Math.abs(capture.server_ms-row.observed)>10000)continue;
       if(Notification.permission!=='granted'){
         enable(false);setNotice('Desktop notifications are blocked. You can still review alerts here.');break;
       }
@@ -54,7 +55,7 @@ export function Alerts({scope,capture}:{scope:Scope;capture:Capture}) {
           body:price(row.price,factor)+(row.edge==='ABOVE'?' ≥ ':' ≤ ')+price(row.level,factor),tag:row.id});
       }catch{enable(false);setNotice('Desktop notifications are unavailable in this browser.');break;}
     }
-  },[rows,desktop,venue,live,capture.server_ms]);
+  },[rows,desktop,venue,capture.deadline,capture.server_ms]);
 
   function submit(url:string,body:unknown,success?:()=>void){
     void run(async()=>{
@@ -83,7 +84,7 @@ export function Alerts({scope,capture}:{scope:Scope;capture:Capture}) {
     {(error||feed?.error)&&<p role="alert">{error||feed?.error}</p>}
     {!feed&&<p role="status">Loading alerts…</p>}
     {rows?.length===0&&<p>No thresholds saved for this recording.</p>}
-    {rows?.length===200&&<p>Showing active rules and recent history, up to 200 rows.</p>}
+    {rows&&rows.length>=200&&<p>All active and unacknowledged alerts are shown, plus up to 200 completed rules.</p>}
     <div className="mx-scroll" aria-live="polite">
       {rows?.map(r=>{
         const factor=scale(venue,r.symbol);

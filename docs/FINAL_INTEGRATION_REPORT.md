@@ -42,3 +42,9 @@ A passing navigation check does not establish live provider access. No unattende
 - Two qualification scripts cleared the process environment and dropped empty Git configuration values in Windows subprocesses. Both now isolate only TradeForge profile settings. A nine-case regression ran the qualification checks followed by Git-dependent tests in the same process and passed. See `environment.log`.
 - Both initially skipped numerical archive checks passed using the pinned EURUSD and GBPUSD CSV and Parquet sources. The remaining skipped test requires a POSIX named pipe, unavailable on Windows. See `t10.log` and `tests/test_terminal.py`.
 - The connected MT5 check used 599 completed one-minute inputs per instrument. Independent EMA and RSI calculations matched all 16 terminal readings across eight instruments. The newest unconfirmed minute stayed excluded. See `real-series.log`.
+
+## Independent review
+
+Two independent reviews covered data integrity and browser behavior. The follow-up fixes keep withdrawn signals out of loaded history, preserve per-stream pagination and retain immutable receipts as polling advances. Selection alerts now compare newly visible rankings with published evidence. The recording view keeps pending triggers available beyond 200 completed rules and handles a fresh trigger on the final poll. The performance filter switches to the baseline when its selected variant leaves the window. Active review lookups use an indexed key range.
+
+Local checks after these fixes passed 57 Python tests, 95 Vitest tests, six Journal inventory checks, seven Chromium scenarios and the production build. These counts overlap the earlier verification runs.

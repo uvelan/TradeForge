@@ -44,6 +44,12 @@ export function combine(newer:Observation[],older:Observation[]){
     .sort((a,b)=>(b.recorded??b.at)-(a.recorded??a.at));
 }
 
+// Keep paged receipts across poll boundaries. SMT is an active-only projection
+// whose members can disappear after corrections, so it must never be cached.
+export function retainReceipts(rows:Observation[],older:Observation[]){
+  return combine(rows.filter(e=>e.agent!=='smt'),older).slice(0,3000);
+}
+
 // One shadow opportunity per receipt. Never sum the same trade across competing variants.
 export function performance(rows:Observation[]){
   const points=rows.filter(r=>r.agent==='shadow'&&r.net!=null).sort((a,b)=>a.at-b.at);
@@ -64,6 +70,9 @@ export function performance(rows:Observation[]){
 
 export function freshSelections(rows:Observation[],previous:Snapshot,now:number){
   const seen=new Set(previous.events.map(e=>e.id));
+  // The rank worker stamps a receipt before computing and committing it.
+  // Compare with published rank evidence, not the wall clock of the last poll.
+  const watermark=Math.max(0,...previous.events.filter(e=>e.agent==='rank').map(e=>e.recorded??0));
   return rows.filter(r=>r.agent==='rank'&&r.action==='SELECTED'&&!seen.has(r.id)&&
-    r.recorded!=null&&r.recorded>previous.now&&r.recorded<=now&&r.at<=r.recorded&&now-r.at<60000);
+    r.recorded!=null&&r.recorded>=watermark&&r.recorded<=now&&r.at<=r.recorded&&now-r.at<60000);
 }

@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {combine,freshSelections,includesMarket,performance,stateFor,type Observation,type Snapshot} from './agentEvidence';
+import {combine,freshSelections,includesMarket,performance,retainReceipts,stateFor,type Observation,type Snapshot} from './agentEvidence';
 const event:Observation={id:'a',agent:'rank',symbol:'EURUSD',venue:'FX',action:'SELECTED',at:99000,recorded:100001};
 it('keeps Indian venues distinct while aggregating India',()=>{
   expect(includesMarket('INDIA','BSE')).toBe(true);
@@ -15,6 +15,19 @@ it('ignores duplicates, backlogs and future selections',()=>{
   const rows=[event,fresh,{...fresh,id:'old',at:1},{...fresh,id:'future',at:110000},{...fresh,id:'backlog',recorded:99999}];
   expect(freshSelections(rows,prior,101000)).toEqual([fresh]);
   expect(combine(rows,[event])).toHaveLength(5);
+});
+it('announces recently committed selections once even when stamped before the last poll',()=>{
+  const prior={now:100010,events:[{...event,recorded:99990}]} as Snapshot;
+  const late={...event,id:'later',recorded:100000};
+  expect(freshSelections([late],prior,105010)).toEqual([late]);
+  expect(freshSelections([late],{...prior,events:[late]},110010)).toEqual([]);
+});
+it('retains immutable receipts as the head advances and drops withdrawn signals',()=>{
+  const page=(end:number)=>Array.from({length:25},(_,i)=>({...event,id:String(end-i)}));
+  let older=retainReceipts([...page(50),...page(25)],[]);
+  for(let end=50;end<=75;end++)older=retainReceipts([...page(end),{...event,agent:'smt'}],older);
+  expect(combine(page(76),older)).toHaveLength(76);
+  expect(older.some(e=>e.agent==='smt')).toBe(false);
 });
 it('computes chronological shadow drawdown and excludes missing outcomes and ranking rows',()=>{
   const rows=[20000,-5000,-8000,4000,null].map((net,i):Observation=>({...event,agent:'shadow',at:i,net}));
