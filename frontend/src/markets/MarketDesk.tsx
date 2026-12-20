@@ -1,3 +1,4 @@
+import {DataCenter} from '../DataCenter';
 import {Agents} from '../Agents';
 import {EquityResearch,FilingImport} from './EquityResearch';
 import {IndiaCharts} from './IndiaCharts';
@@ -302,7 +303,7 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
     </>}
   </div>;
   return india?<IndiaShell {...india} venue={venue} kite={kiteState} tab={tab} navigate={navigate}>
-    {tab==='Agents'?<Agents venue={venue}/>:<div className="market-desk">{desk}</div>}
+    {tab==='AI Data Center'?<DataCenter key={venue} workspace={venue}/>:tab==='Agents'?<Agents venue={venue}/>:<div className="market-desk">{desk}</div>}
   </IndiaShell>:desk;
 }
 

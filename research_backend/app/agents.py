@@ -1,9 +1,15 @@
 """Read-only projection of research workers and their immutable observation streams."""
-from fastapi import APIRouter, HTTPException, Request
+from datetime import UTC, date, datetime
 
-from . import (agent_points, agent_rank, candidate_trials, db, holdings, indicator_routes,
+from typing import Literal
+
+import httpx
+from fastapi import APIRouter, HTTPException, Query, Request
+from pydantic import BaseModel, Field
+
+from . import (agent_entries, agent_model, agent_points, agent_rank, agent_replay, candidate_trials, db, holdings, indicator_routes,
                paper_activation, paper_runtime, shadow_review, study_evidence as store, walk_review)
-from .markets import providers
+from .markets import history, providers
 from .markets.contracts import check
 from .markets.instrument_registry import Key
 from .smt_clock import transition_instant
@@ -174,6 +180,78 @@ def snapshot(request: Request, stream: str | None = None, before: Key | None = N
                 cursors[name] = batch[PAGE-1][0]
     return dict(health=health, smt_poll=poll, now=providers.now(), events=events, lanes=lanes, reviews=reviews,
                 next=cursors, order_authority=False)
+
+
+Scope = Literal["NSE","BSE","INDIA","FX","ALL"]
+
+
+def _scope(sessions, scope):
+    return [s for s in sessions if scope in ("ALL",s["venue"])
+            or (scope == "INDIA" and s["venue"] != "FX")]
+
+
+@router.get("/replay")
+def replay(day: date, shares: int = Query(1, ge=1, le=1_000_000),
+           units: int = Query(1000, ge=1000, le=1_000_000, multiple_of=1000),
+           inr: int = Query(10_000_000, ge=100, le=10**10), usd: int = Query(1_000_000, ge=100, le=10**10),
+           inr_fee: int | None = Query(None, ge=0, le=10**8), usd_fee: int | None = Query(None, ge=0, le=10**8),
+           agreement: bool = False, model_scope: Scope | None = None):
+    check(day < datetime.now(UTC).date(), "Choose a previous trading day")
+    cash = dict(quantity=shares, capital=inr, override=inr_fee)
+    forex = dict(quantity=units, capital=usd, override=usd_fee)
+    result = agent_replay.replay(day.isoformat(), cash, forex)
+    agent_entries.enrich(result["sessions"], history.read, cash, forex, agreement)
+    if model_scope and not result["truncated"]:
+        rows = _scope(result["sessions"],model_scope)
+        snapshots = []
+        for version in range(agent_model.VERSION,0,-1):
+            snapshot = agent_model.saved(rows,cash,forex,model_scope,version=version)
+            if snapshot:
+                snapshots.append(snapshot)
+                if len(snapshots) == 2:
+                    break
+        result["saved_model"] = snapshots[0] if snapshots else None
+        result["previous_model"] = snapshots[1] if len(snapshots)>1 else None
+    return result
+
+
+class ModelRun(BaseModel, extra="forbid"):
+    provider: Literal["ollama","openai"]
+    scope: Scope
+    cloud_consent: bool = False
+    day: date
+    shares: int = Field(1, ge=1, le=1_000_000)
+    units: int = Field(1000, ge=1000, le=1_000_000, multiple_of=1000)
+    inr: int = Field(10_000_000, ge=100, le=10**10)
+    usd: int = Field(1_000_000, ge=100, le=10**10)
+    inr_fee: int | None = Field(None, ge=0, le=10**8)
+    usd_fee: int | None = Field(None, ge=0, le=10**8)
+
+
+@router.get("/models")
+def models():
+    return agent_model.status()
+
+
+@router.post("/model-replay")
+def model_replay(run: ModelRun):
+    check(run.day < datetime.now(UTC).date(), "Choose a previous trading day")
+    check(run.provider != "openai" or run.cloud_consent, "Confirm OpenAI data sharing for this run.", 403)
+    check(agent_model.RUNNING.acquire(blocking=False), "Another model replay is running.", 409)
+    try:
+        with httpx.Client(timeout=90, trust_env=False, follow_redirects=False) as client:
+            decide = agent_model.decision_engine(client,run.provider)
+            cash = dict(quantity=run.shares,capital=run.inr,override=run.inr_fee)
+            forex = dict(quantity=run.units,capital=run.usd,override=run.usd_fee)
+            result = agent_replay.replay(run.day.isoformat(), cash, forex)
+            rows = _scope(result["sessions"],run.scope)
+            check(rows and not result["truncated"], "Complete replay sessions required.", 409)
+            agent_entries.enrich(rows,history.read,cash,forex,False,decide=decide)
+            check(all(s.get("model",{}).get("available") for s in rows),
+                  "Missing five-frame or participation history. Choose a complete market.",409)
+            return agent_model.save(rows,cash,forex,run.scope,run.provider)
+    finally:
+        agent_model.RUNNING.release()
 
 
 @router.get("/chart/{key}")

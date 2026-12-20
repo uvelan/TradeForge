@@ -22,12 +22,12 @@ def millis(day):
     return int(datetime(day.year, day.month, day.day, tzinfo=UTC).timestamp()) * 1000
 
 
-def month_ticks(path, symbol, first):
-    if symbol not in (*SYMBOLS, "EURUSD") or first.day != 1:
+def month_ticks(path, symbol, first, *, supported=None):
+    if symbol not in (supported or (*SYMBOLS, "EURUSD")) or first.day != 1:
         raise ValueError("Expected a supported FX symbol and the first of the month")
     name = f"Exness_{symbol}_{first:%Y_%m}.csv"
     with ZipFile(path) as z:
-        if z.namelist() != [name] or z.getinfo(name).file_size > 600_000_000:
+        if z.namelist() != [name] or z.getinfo(name).file_size > (1_800_000_000 if symbol == "XAUUSD" else 600_000_000):
             raise ValueError("Unexpected Exness monthly archive")
         options = csv.ConvertOptions(column_types={"Timestamp": pa.timestamp("ms", tz="UTC"),
                                                     "Ask": pa.float64(), "Bid": pa.float64()})

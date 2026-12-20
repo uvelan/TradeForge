@@ -58,9 +58,10 @@ test('each Journal workspace target opens through the visible navigation', async
     }
   }
   await info.attach('Journal screen walkthrough',{body:JSON.stringify(screens),contentType:'application/json'});
-  expect(screens).toHaveLength(41);
+  expect(screens).toHaveLength(3*menu.length+8);
   expect(screens.map(s=>s.target)).toEqual(expect.arrayContaining([
-    'workspace.agents','workspace.nse.agents','workspace.bse.agents'
+    'workspace.agents','workspace.nse.agents','workspace.bse.agents',
+    'workspace.collection','workspace.nse.collection','workspace.bse.collection'
   ]));
   expect(screens.every(s=>s.visible>0)).toBe(true);
 });

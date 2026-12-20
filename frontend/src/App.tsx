@@ -1,4 +1,5 @@
 import {Agents} from './Agents';
+import {DataCenter} from './DataCenter';
 import {useWorkspaceNavigation} from './useWorkspaceNavigation';
 import {policy} from './markets/providerPolicy';
 import {EventInbox} from './EventInbox';
@@ -112,6 +113,8 @@ function ChartTabPanel({active,children}:{active:boolean;children:React.ReactNod
 
 function readForexLink() {
   const query=new URLSearchParams(location.search);
+  if(!kiteReturn&&query.has('dataCenter'))return {page:'collection'} as const;
+  if(!kiteReturn&&/^20\d\d-\d\d-\d\d$/.test(query.get('agentReplay')??''))return {page:'agents'} as const;
   if(query.has('midnight'))return {page:'terminal'} as const;
   const id=query.get('plan'), version=Number(query.get('plan_version'));
   if(id && /^[A-Za-z0-9_-]{1,100}$/.test(id) && Number.isSafeInteger(version) && version>0)
@@ -126,7 +129,7 @@ function clearForexLink(midnightOnly=false) {
     for(const key of ['midnight','learning','regimes','paperMonitor','policy','reference','at','case','tf','run','strategy','version','strategy_run'])params.delete(key);
   }
   if(!midnightOnly){
-    for(const key of ['plan','plan_version','scan.event','scan.revision'])params.delete(key);
+    for(const key of ['plan','plan_version','scan.event','scan.revision','agentReplay','agentPace','agentAgreement','dataCenter'])params.delete(key);
   }
   if(url.href!==location.href)history.replaceState(history.state,'',url);
 }
@@ -147,7 +150,7 @@ function App(){
 
 function ForexWorkspace({select,initialLink}:{select:(market:Market)=>void;initialLink:ReturnType<typeof readForexLink>}){
   const {zone}=useTimezone();
-  const [section,setSection]=useWorkspacePreference<Section>('page','overview',menu.map(item=>item.id));
+  const [section,setSection]=useWorkspacePreference<Section>('page','overview',menu.map(item=>item.id),initialLink?.page);
   const [terminalTab,setTerminalTab]=useWorkspacePreference<'chart'|'evidence'|'watchlist'|'journal'|'recordings'|'paper'|'lab'|'markets'>('terminal-tab','chart',['chart','evidence','watchlist','journal','recordings','paper','lab','markets']);
   const {open:sidebar,setOpen:setSidebar,trigger,sidebar:side,main}=useWorkspaceNavigation(section);
   const [reload,setReload]=useState(0);
@@ -316,6 +319,7 @@ function ForexWorkspace({select,initialLink}:{select:(market:Market)=>void;initi
           {planner}
         </TerminalSurface>:planner)}
       {section==='agents'&&<Agents venue="FX" refresh={reload}/>}
+      {section==='collection'&&<DataCenter/>}
       {section==='ai'&&<AIPage refresh={refresh} initialTrade={reviewPlan}/>}
       {section==='lab'&&<div className="strategy-builder"><PageHeading title="Strategy laboratory" action={<div className="page-links">
         <a href="#lab-daily">Daily backtest</a><a href="#lab-history">Historical replay</a><a href="#lab-simulation">Simulation</a>
