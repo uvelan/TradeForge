@@ -19,7 +19,7 @@ function FrozenChart({event}:{event:Observation}){
   if(error)return <p role="alert">{error}</p>;
   if(!chart)return <p role="status">Reading frozen input…</p>;
   if(!chart.bars.length)return <p>No completed input bars.</p>;
-  return <PriceView label={chart.symbol+' · M1 bid · UTC'} bars={chart.bars} digits={Math.log10(chart.scale)}
+  return <PriceView sourceFallback label={chart.symbol+' · M1 bid · UTC'} bars={chart.bars} digits={Math.log10(chart.scale)}
     scope={'agents.'+chart.venue+'.'+chart.symbol} marks={[{time:chart.bars.at(-1)!.time,label:'Last decision input'}]}/>;
 }
 

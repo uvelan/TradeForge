@@ -51,9 +51,9 @@ export function ModePicker({control,compact=false}:{control:Control;compact?:boo
 }
 
 export type Overlay={label:string;values:(number|null)[];color:string;pane?:boolean;markers?:boolean};
-export function PricePlot({bars,digits,prefs,label,format,overlays=[],onPrice,windowSize=100,focusTime,onTime,marks=[],profile=[],drawings=[]}:{
+export function PricePlot({bars,digits,prefs,label,format,overlays=[],onPrice,windowSize=100,focusTime,onTime,marks=[],profile=[],drawings=[],sourceFallback=false}:{
   bars:PriceBar[];digits:number;prefs:ChartPreferences;label:string;format?:(n:number)=>string;overlays?:Overlay[];
-  onPrice?:(b:PriceBar,price:number)=>void;windowSize?:number;focusTime?:number;onTime?:(t?:number)=>void;
+  onPrice?:(b:PriceBar,price:number)=>void;windowSize?:number;focusTime?:number;onTime?:(t?:number)=>void;sourceFallback?:boolean;
   marks?:{time:number;label:string}[];profile?:{price:number;volume:number}[];drawings?:{a:number;b:number;start:number;end:number;tool:string}[];
 }){
   const colors=useCandleColors(),clip=useId();
@@ -61,7 +61,9 @@ export function PricePlot({bars,digits,prefs,label,format,overlays=[],onPrice,wi
   const [rowY,setRowY]=useState<number>();
   const columns=prefs.mode==='Point & Figure';
   const synthetic=prefs.mode==='Renko'||prefs.mode==='Point & Figure';
-  const plot=useMemo(()=>synthetic?projectPrices(bars,prefs,digits):null,[bars,prefs,digits,synthetic]);
+  const projection=useMemo(()=>synthetic?projectPrices(bars,prefs,digits):null,[bars,prefs,digits,synthetic]);
+  const fallback=sourceFallback&&projection&&!projection.blocks.length&&bars.length&&bars.every(hasCandles);
+  const plot=fallback?null:projection;
   const length=plot?(plot.blocks.at(-1)?.column??-1)+1:bars.length;
   const end=Math.max(Math.min(length,zoom),length-back),start=Math.max(0,end-zoom);
   const data=bars.slice(start,end),blocks=plot?.blocks.filter(b=>b.column>=start&&b.column<end);
@@ -95,12 +97,15 @@ export function PricePlot({bars,digits,prefs,label,format,overlays=[],onPrice,wi
     seek(i);setRowY(py);onTime?.(i==null?undefined:(sourceAt(i,py)??data[i])?.time);
   }
   const path=(values:(number|null)[],yy:(v:number)=>number)=>values.map((v,i)=>v==null?'':((!i||values[i-1]==null||data[i]?.gap)?'M':'L')+x(i)+' '+yy(v)).join(' ');
-  return <div className="pv-plot">
+  const minZoom=sourceFallback?2:10;
+  const blocked=[start===0,zoom>=Math.min(500,length),end-start<=minZoom,end===length];
+  return <div className="pv-plot" data-synthetic={!!plot}>
+    {!!fallback&&<p className="pv-fallback" role="status">Showing source candles for {prefs.mode}. {projection?.reason}</p>}
     <div className="pv-info">
       <span className="pv-value">{plot?'Synthetic · '+prefs.mode+' · '+plot.box.toFixed(digits)+' · ':''}{focus&&at(focus.time)} · {plot?'Source ':''}{focus?.close.toFixed(digits)} {block&&' → '+block.to.toFixed(digits)}{!plot&&data[idx]?.partial&&' · Partial'}</span>
-      <div>{([['‹',()=>pan(Math.min(Math.max(0,length-zoom),back+Math.ceil(zoom/2)))],['−',()=>setZoom(Math.min(500,zoom*2))],['+',()=>setZoom(Math.max(10,Math.floor(zoom/2)))],['›',()=>pan(Math.max(0,back-Math.ceil(zoom/2)))]] as const).map(([t,fn],i)=><button key={t} type="button" aria-label={['Earlier prices','Zoom out','Zoom in','Later prices'][i]} onClick={()=>{move();fn();}}>{t}</button>)}</div>
+      <div>{([['‹',()=>pan(Math.min(Math.max(0,length-zoom),back+Math.ceil(zoom/2)))],['−',()=>setZoom(Math.min(500,zoom*2))],['+',()=>setZoom(Math.max(minZoom,Math.floor((sourceFallback?end-start:zoom)/2)))],['›',()=>pan(Math.max(0,back-Math.ceil(zoom/2)))]] as const).map(([t,fn],i)=><button key={t} type="button" disabled={sourceFallback&&blocked[i]} aria-label={['Earlier prices','Zoom out','Zoom in','Later prices'][i]} onClick={()=>{move();fn();}}>{t}</button>)}</div>
     </div>
-    <svg viewBox="0 0 910 266" role="img" aria-label={label+' · '+prefs.mode} preserveAspectRatio="none" tabIndex={0}
+    <svg viewBox="0 0 910 266" role="img" aria-label={label+' · '+(fallback?'Candlestick':prefs.mode)} preserveAspectRatio="none" tabIndex={0}
       onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(Math.max(0,Math.min(end-start-1,idx+(e.key==='ArrowLeft'?-1:1))));}if(e.key==='Enter'&&!plot)onPrice?.(data[idx],data[idx].close);}}
       onPointerMove={e=>{
         const rect=e.currentTarget.getBoundingClientRect();
@@ -157,14 +162,15 @@ export function PricePlot({bars,digits,prefs,label,format,overlays=[],onPrice,wi
   </div>;
 }
 
-export function PriceView({bars,scope,digits=2,label,children,format,marks,overlays,profile}:{
+export function PriceView({bars,scope,digits=2,label,children,format,marks,overlays,profile,sourceFallback}:{
   bars:PriceBar[];scope:string;digits?:number;label:string;children?:ReactNode;format?:(v:number)=>string;marks?:{time:number;label:string}[];
-  overlays?:Overlay[];profile?:{price:number;volume:number}[]
+  overlays?:Overlay[];profile?:{price:number;volume:number}[];sourceFallback?:boolean
 }){
   const control=usePriceMode(scope,bars.length>0&&bars.every(hasCandles));
   const native=children&&control.prefs.mode===(control.ohlc?'Candlestick':'Line');
   return <div className="pv-view">
     <div className="pv-head"><strong>{label}</strong><ModePicker control={control}/></div>
-    {native?children:<PricePlot {...{bars,digits,label,format,marks,overlays,profile}} prefs={control.prefs}/>}
+    {native?children:<PricePlot key={sourceFallback?control.prefs.mode:undefined}
+      {...{bars,digits,label,format,marks,overlays,profile,sourceFallback}} prefs={control.prefs}/>}
   </div>;
 }

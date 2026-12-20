@@ -1,5 +1,7 @@
 # Connected markets
 
+See the [training data plan](research/TRAINING_DATA_PLAN.md) for Indian equities, Forex, gold, silver and MNQ futures, including the coverage checks still needed before replay.
+
 **Research and paper trading only.** Kite is read-only. The server rejects real orders and offsite baskets even with legacy permission flags. The separate OANDA practice adapter is disabled unless explicitly configured. Keep a separate research profile. This guide describes capabilities, not proof of live provider coverage.
 
 Choose **Forex** or **India** in the app header. Within Forex, open **Market Terminal → Connected markets** for practice feeds. Within India, select **NSE** or **BSE**. The preview has its own market selection and starts in India. Drag workspace tabs to reorder them. Compact mode, tab order, selected view and watchlists persist in the browser. The India workspace has Feed, Replay, Screener, Portfolio, Research, Broker and Settings. FX uses Feed, Replay, Research and Broker. F&O and real-money Forex execution are outside this release.
@@ -21,6 +23,16 @@ The local launcher disables MT5 requests. Explicit connected desk actions can co
 | TRADEFORGE_OANDA_PRACTICE_ACCOUNT | Practice account ID |
 | TRADEFORGE_OANDA_PRACTICE_TOKEN | Practice token |
 | TRADEFORGE_OLLAMA_MODEL | Optional locally installed model name |
+| TRADEFORGE_OPENAI_API_KEY | Optional server-side secret for GPT replay. Falls back to OPENAI_API_KEY. |
+| TRADEFORGE_OPENAI_MODEL | Optional GPT model supporting structured outputs on the Responses API. Defaults to gpt-4.1-mini. |
+| TRADEFORGE_INDIA_OLLAMA_MODEL / TRADEFORGE_FX_OLLAMA_MODEL | Optional local model per replay agent. Each uses TRADEFORGE_OLLAMA_MODEL when its override is unset. |
+| TRADEFORGE_INDIA_OPENAI_MODEL / TRADEFORGE_FX_OPENAI_MODEL | Optional GPT model per replay agent. Each inherits the general GPT model when unset. |
+
+Select **India agent** or **Forex agent** under Agents to open that market’s replay. The market menu also offers **All markets** for a combined run. The two agents share the provider selected for a combined run and can use different models. Use separate runs to choose different providers. Model and fee settings are displayed in the replay. India-only snapshots ignore USD settings and Forex-only snapshots ignore INR settings.
+
+For **Agents → Session replay**, start Ollama locally with an installed model or configure a backend key following the [OpenAI quickstart](https://developers.openai.com/api/docs/quickstart). Keep credentials out of the browser, chat and source control. Restart the backend after changing its environment. Use **Check connection** to refresh local availability or key configuration. OpenAI authentication is tested only on an explicit run.
+
+**Run local model** calls Ollama on 127.0.0.1 port 11434. **Send to OpenAI and run** sends one normalized feature summary per eligible proposal, up to 20 paid calls per run. A run exceeding the limit stops without a completed result. Calls already made may be billed. The backend requests [structured output](https://developers.openai.com/api/docs/guides/structured-outputs) with storage disabled. Inference failures never substitute a rule verdict. The most recent successful result for matching replay inputs is stored locally in the market data folder under `model-replay`. The [replay study](research/INDIA_INTRADAY_REPLAY.md) explains eligibility and simulated execution.
 
 ## Connect Kite from India Settings
 

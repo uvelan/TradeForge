@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query, Request, Response
 from fastapi.responses import PlainTextResponse, StreamingResponse
 
-from . import auto_breakout, minute_routing, quote_routing, daily_workspace, kite, diagnostics, acquisition, capture, history, providers, studies, tickets, desk, safety, sources, imports, validation, learning, financials, automation
+from . import data_center, auto_breakout, minute_routing, quote_routing, daily_workspace, kite, diagnostics, acquisition, capture, history, providers, studies, tickets, desk, safety, sources, imports, validation, learning, financials, automation
 from . import company_history, eligibility, instrument_registry, rolling
 from . import feature_checks, fundamentals, chart_research
 from .. import event_routes
@@ -79,6 +79,7 @@ router.include_router(validation.router)
 router.include_router(learning.router)
 router.include_router(financials.router)
 router.include_router(automation.router)
+router.include_router(data_center.router)
 router.include_router(acquisition.router)
 router.include_router(eligibility.router)
 router.include_router(instrument_registry.router)
