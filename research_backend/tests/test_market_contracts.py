@@ -5,6 +5,27 @@ from types import SimpleNamespace
 import sys
 
 
+def test_live_minute_window_must_cover_broker_tick(monkeypatch):
+    import pytest
+    from research_backend.app.market import mt5_rates
+
+    def bars(start):
+        return [dict(time=start, open=1, high=2, low=1, close=1.5, tick_volume=1)]
+
+    replies = iter([bars(60), bars(120), bars(60), bars(60)])
+    fake = SimpleNamespace(
+        initialize=lambda **kw: True, terminal_info=lambda: SimpleNamespace(connected=True),
+        symbol_select=lambda *_: True, TIMEFRAME_M1=1,
+        account_info=lambda: SimpleNamespace(server="MetaQuotes-Demo"),
+        symbol_info=lambda _: SimpleNamespace(chart_mode=0),
+        symbol_info_tick=lambda _: SimpleNamespace(time=125),
+        copy_rates_from_pos=lambda *_: next(replies))
+    monkeypatch.setitem(sys.modules, "MetaTrader5", fake)
+    assert mt5_rates("AUDUSD", "M1", include_latest=True)[0]["time"] == 120
+    with pytest.raises(RuntimeError, match="behind the latest broker tick"):
+        mt5_rates("AUDUSD", "M1", include_latest=True)
+
+
 def test_mt5_picker_includes_forex_and_selected_markets(monkeypatch):
     def instrument(name, mode, base, quote):
         return SimpleNamespace(name=name, trade_calc_mode=mode, currency_base=base,

@@ -29,7 +29,8 @@ def _universe(sample):
     spread = sample["ask"]-sample["bid"]
     max_spread = sample["lane"]["max_spread_ticks"]*item["tick_size"]
     age = data["primary"]["age_ms"]
-    quality = max(1,10000-5000*spread//max_spread-age//2) if spread<=max_spread and age<=10000 else 0
+    eligible = sample["bid"] > 0 and max_spread > 0 and 0 <= spread <= max_spread and 0 <= age <= 10000
+    quality = max(1,10000-5000*spread//max_spread-age//2) if eligible else 0
     return dict(identity=item["identity"],symbol=item["symbol"],venue=item["venue"],
                 issuer=sample["issuer"],group="USD" if item["venue"]=="FX" else "INDIA",
                 quality=quality,locked=sample["status"]!="RESERVED",review_ms=sample["review_ms"])

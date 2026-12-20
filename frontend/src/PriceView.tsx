@@ -58,12 +58,14 @@ export function PricePlot({bars,digits,prefs,label,format,overlays=[],onPrice,wi
 }){
   const colors=useCandleColors(),clip=useId();
   const [cursor,seek]=useState<number>(),[zoom,setZoom]=useState(windowSize),[back,pan]=useState(0);
+  const [rowY,setRowY]=useState<number>();
+  const columns=prefs.mode==='Point & Figure';
   const synthetic=prefs.mode==='Renko'||prefs.mode==='Point & Figure';
   const plot=useMemo(()=>synthetic?projectPrices(bars,prefs,digits):null,[bars,prefs,digits,synthetic]);
   const length=plot?(plot.blocks.at(-1)?.column??-1)+1:bars.length;
   const end=Math.max(Math.min(length,zoom),length-back),start=Math.max(0,end-zoom);
   const data=bars.slice(start,end),blocks=plot?.blocks.filter(b=>b.column>=start&&b.column<end);
-  const points=blocks?blocks.flatMap(b=>[b.from,b.to]):data.flatMap(b=>prefs.mode==='Line'?[b.close]:[b.low!,b.high!]);
+  const points=blocks?blocks.flatMap(b=>columns?[b.to-plot!.box/2,b.to+plot!.box/2]:[b.from,b.to]):data.flatMap(b=>prefs.mode==='Line'?[b.close]:[b.low!,b.high!]);
   if(!plot)for(const line of overlays)if(!line.pane)for(const v of line.values.slice(start,end))if(v!=null)points.push(v);
   if(!points.length)return <div className="pv-message" role="status">{plot?.reason||'No prices for this interval.'}</div>;
   const hi=Math.max(...points),lo=Math.min(...points);
@@ -71,25 +73,39 @@ export function PricePlot({bars,digits,prefs,label,format,overlays=[],onPrice,wi
   const step=808/(end-start);
   const x=(i:number)=>8+(i+.5)*step,y=(p:number)=>18+(hi-p)*220/span;
   const at=format??(v=>new Date(v).toISOString().slice(0,16).replace('T',' '));
-  const synced=focusTime==null?-1:data.findIndex(b=>b.time===focusTime);
-  const idx=Math.min(end-start-1,Math.max(0,cursor??(synced>=0&&!plot?synced:end-start-1)));
+  const synced=focusTime==null?-1:blocks?(blocks.find(b=>b.time===focusTime)?.column??-1)-start:data.findIndex(b=>b.time===focusTime);
+  const idx=Math.min(end-start-1,Math.max(0,cursor??(synced>=0?synced:end-start-1)));
   const indexed=new Map(blocks?.map(b=>[b.column,b]));
-  const focus=indexed.get(idx+start)??data[idx];
+  // Each X/O in a column may have a different source candle.
+  function sourceAt(i:number,py?:number){
+    let selected=indexed.get(i+start);
+    if(columns&&selected&&blocks){
+      for(const b of blocks){
+        if(b.column!==i+start)continue;
+        if(py==null?b.time===focusTime:Math.abs(y(b.to)-py)<Math.abs(y(selected.to)-py))selected=b;
+      }
+    }
+    return selected;
+  }
+  const block=sourceAt(idx,rowY),focus=block??data[idx];
   const cross=x(idx);
   const panes=overlays.filter(o=>o.pane);
   const position=(e:React.PointerEvent<SVGSVGElement>|React.MouseEvent<SVGSVGElement>)=>Math.max(0,Math.min(end-start-1,Math.floor(((e.clientX-e.currentTarget.getBoundingClientRect().left)*910/e.currentTarget.getBoundingClientRect().width-8)/step)));
-  function move(i?:number){
-    seek(i);onTime?.(i==null?undefined:(indexed.get(i+start)??data[i])?.time);
+  function move(i?:number,py?:number){
+    seek(i);setRowY(py);onTime?.(i==null?undefined:(sourceAt(i,py)??data[i])?.time);
   }
   const path=(values:(number|null)[],yy:(v:number)=>number)=>values.map((v,i)=>v==null?'':((!i||values[i-1]==null||data[i]?.gap)?'M':'L')+x(i)+' '+yy(v)).join(' ');
   return <div className="pv-plot">
     <div className="pv-info">
-      <span className="pv-value">{plot?'Synthetic · '+prefs.mode+' · '+plot.box.toFixed(digits)+' · ':''}{focus&&at(focus.time)} · {plot?'Source ':''}{focus?.close.toFixed(digits)} {indexed.has(idx+start)&&' → '+indexed.get(idx+start)!.to.toFixed(digits)}{!plot&&data[idx]?.partial&&' · Partial'}</span>
+      <span className="pv-value">{plot?'Synthetic · '+prefs.mode+' · '+plot.box.toFixed(digits)+' · ':''}{focus&&at(focus.time)} · {plot?'Source ':''}{focus?.close.toFixed(digits)} {block&&' → '+block.to.toFixed(digits)}{!plot&&data[idx]?.partial&&' · Partial'}</span>
       <div>{([['‹',()=>pan(Math.min(Math.max(0,length-zoom),back+Math.ceil(zoom/2)))],['−',()=>setZoom(Math.min(500,zoom*2))],['+',()=>setZoom(Math.max(10,Math.floor(zoom/2)))],['›',()=>pan(Math.max(0,back-Math.ceil(zoom/2)))]] as const).map(([t,fn],i)=><button key={t} type="button" aria-label={['Earlier prices','Zoom out','Zoom in','Later prices'][i]} onClick={()=>{move();fn();}}>{t}</button>)}</div>
     </div>
     <svg viewBox="0 0 910 266" role="img" aria-label={label+' · '+prefs.mode} preserveAspectRatio="none" tabIndex={0}
       onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(Math.max(0,Math.min(end-start-1,idx+(e.key==='ArrowLeft'?-1:1))));}if(e.key==='Enter'&&!plot)onPrice?.(data[idx],data[idx].close);}}
-      onPointerMove={e=>move(position(e))} onPointerLeave={()=>move()} onClick={e=>{
+      onPointerMove={e=>{
+        const rect=e.currentTarget.getBoundingClientRect();
+        move(position(e),columns?(e.clientY-rect.top)*266/rect.height:undefined);
+      }} onPointerLeave={()=>move()} onClick={e=>{
         const rect=e.currentTarget.getBoundingClientRect(),py=(e.clientY-rect.top)*266/rect.height;
         if(!plot&&py>=18&&py<=238)onPrice?.(data[position(e)],+(hi-(py-18)*span/220).toFixed(digits));
       }}>
@@ -98,7 +114,8 @@ export function PricePlot({bars,digits,prefs,label,format,overlays=[],onPrice,wi
       <g clipPath={'url(#'+clip+')'}>
       {blocks?blocks.map((b,i)=>{
         const cx=x(b.column-start),up=b.to>b.from,c=up?colors.up:colors.down;
-        const h=Math.max(1,Math.abs(y(b.to)-y(b.from))),top=Math.min(y(b.to),y(b.from)),w=Math.min(step*.43,17);
+        const h=Math.max(1,Math.abs(y(b.to)-y(b.from))),top=columns?y(b.to)-h/2:Math.min(y(b.to),y(b.from));
+        const w=Math.min(step*.43,columns?Math.max(1.4,h*.6):17);
         return prefs.mode==='Renko'?<rect key={i} x={cx-w} y={top} width={w*2} height={h} fill={c}/>:up?
           <path key={i} d={'M'+(cx-w)+' '+top+'l'+w*2+' '+h+'m0 '+(-h)+'l'+(-2*w)+' '+h} stroke={c} strokeWidth={1.6}/>:
           <ellipse key={i} cx={cx} cy={top+h/2} rx={w} ry={h*.46} fill="none" stroke={c} strokeWidth={1.6}/>;
@@ -123,6 +140,7 @@ export function PricePlot({bars,digits,prefs,label,format,overlays=[],onPrice,wi
         return <line key={i} x1={d.tool==='Level'?0:x1} x2={d.tool==='Level'?820:x2} y1={y(d.a)} y2={y(d.b)} stroke="#75b5ff" strokeWidth="2"/>;
       })}
       <path d={'M'+cross+' 0v248'} stroke="var(--tf-text-muted)" strokeDasharray="3 4"/>
+      {block&&cursor!=null&&<path d={'M0 '+y(block.to)+'h820'} stroke="var(--tf-text-muted)" strokeDasharray="3 4"/>}
       </g>
       {(end-start===1?[0]:end-start<5?[0,1]:[0,.5,1]).map(p=>{
         const j=Math.round((end-start-1)*p),v=indexed.get(start+j)??data[j];

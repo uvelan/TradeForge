@@ -11,6 +11,12 @@ type Reading = {
 };
 type Received = {sample:Reading; started:number};
 const clock = (ms:number)=>new Date(ms).toISOString().slice(11,19);
+function quoteAge(ms:number){
+  const minutes=Math.floor(ms/60000);
+  if(minutes>=60)return Math.floor(minutes/60)+'h '+(minutes%60)+'m';
+  if(minutes)return minutes+'m '+Math.floor(ms/1000%60)+'s';
+  return (ms/1000).toFixed(1)+'s';
+}
 const labels:Record<string,string> = {
   CONNECTED:'Connected', DISCONNECTED:'Disconnected', UNKNOWN:'Unknown',
   FRESH:'Fresh', STALE:'Stale', TERMINAL_BUSY:'Terminal busy', STARTING:'Checking',
@@ -77,7 +83,7 @@ export function BrokerHeartbeat({symbol}:{symbol:string}) {
   return <section className="broker-heartbeat" aria-label="MT5 broker heartbeat">
     <div>
       <span>MT5 connection <b data-state={connection}>{labels[connection]}</b></span>
-      <span>{symbol} quote <b data-state={freshness}>{labels[freshness]}</b> {age!=null&&'· '+(age/1000).toFixed(1)+'s'}</span>
+      <span>{symbol} quote <b data-state={freshness}>{labels[freshness]}</b> {age!=null&&'· '+quoteAge(age)}</span>
       {observed!=null&&<span>Checked {clock(observed)} UTC</span>}
       {reason&&connection!=='DISCONNECTED'&&<span>{sample?.clock_lead_ms
         ?'Tick '+(sample.clock_lead_ms/1000).toFixed(3)+'s ahead of PC at check':reason}</span>}

@@ -13,6 +13,7 @@ test('shadow ranking explains conflict, sparse evidence and occupied slots witho
   await expect(panel.getByText('FX · EURUSD · BUY')).toBeVisible();
   await panel.locator('summary [data-state="SELECTED"]').click();
   await expect(panel.locator('.ar details[open]').getByText(/120 resolved observations over 40 sessions/)).toBeVisible();
+  await expect(panel.locator('.ar details[open]')).toContainText('Average net 0.7666R − uncertainty 0.0000R − drawdown cost 0.0000R − turnover cost 0.0007R = 0.7659R');
   await panel.screenshot({path:info.outputPath('selection.png')});
   await btn('Explain this decision').click();
   const why=panel.getByRole('region',{name:'Verified explanation'});

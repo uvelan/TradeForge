@@ -9,6 +9,30 @@ from research_backend.app.markets.chart_research import Request, evaluate
 
 BASE="/api/markets"
 SCOPE={"venue":"NSE","symbol":"TEST"}
+
+
+def test_chart_volume_studies_use_exact_anchor_and_closed_bars(api):
+    bars = [dict(time=i * 60000, open=p, high=p+1, low=p-1, close=p, volume=v)
+            for i,(p,v) in enumerate([(10,2),(12,3),(11,4)])]
+    body = dict(venue="NSE", bars=bars, volume="trade",
+                studies=[dict(id=k, period=2, **({"anchor":60000} if k=="anchored" else {}))
+                         for k in ["vwap","anchored","obv","mfi","cmf","profile"]])
+    url = BASE + "/indicators/evaluate"
+    result = api.post(url, json=body).json()["results"]
+    last = [next(iter(r["series"].values()))[-1]["value"] for r in result[:-1]]
+    assert last == pytest.approx([100/9,80/7,-1,45,0])
+    assert sum(b["volume"] for b in result[-1]["profile"]) == 9
+    for anchor in [None, 1, 180000]:
+        body["studies"][1]["anchor"] = anchor
+        assert api.post(url, json=body).status_code == 422
+    body["studies"][1]["anchor"] = 60000
+    bars[1]["partial"] = True
+    assert api.post(url, json=body).status_code == 422
+    bars[1]["partial"] = False
+    bars[1]["volume"] = None
+    assert api.post(url, json=body).status_code == 422
+
+
 ITEM=dict(**SCOPE,isin="INE000A01001",sector="Technology",source="https://example.org/filing",
           frequency="ANNUAL",scope="CONSOLIDATED",published="2025-05-01T10:00:00+05:30",period="2025-03-31",
           unit="crore",format="csv",content="metric,value\nrevenue,400\nnet_income,20\nequity,100\ndebt,100\nshares,500000\neps,5")

@@ -11,7 +11,7 @@ from fastapi import HTTPException
 from pydantic import Field
 
 from .. import db
-from . import providers, store, sources
+from . import price_alerts, providers, store, sources
 from .contracts import Selection, canonical, check
 
 
@@ -76,6 +76,7 @@ def append(key, rows, issue=None):
                 conn.execute("INSERT INTO desk_transport VALUES(?,?,?,?)",
                              (key, session["observations"] + 1, mode, stamp))
         latest = {}
+        window = price_alerts.window(conn,session,stamp) if rows else None
         seq = session["observations"]
         gaps = session["gaps"]
         for row in rows:
@@ -96,11 +97,12 @@ def append(key, rows, issue=None):
                          (key, seq, symbol, row["observed"], row["received"], row["bid"],
                           row["ask"], row["last"], row["volume"], quality))
             px = row["bid"] if session["venue"]=="FX" else row["last"]
-            if quality=="OBSERVED" and px:
+            if (window and quality=="OBSERVED" and px and window[0] <= row["observed"] <= row["received"] <= stamp
+                    and stamp-row["observed"] <= 10000):
                 conn.execute("""UPDATE desk_alert SET status='FIRED',observed=?,price=?,seq=?
                     WHERE session=? AND symbol=? AND status='ARMED' AND after_seq<? AND created<?
                     AND ((edge='ABOVE' AND level<=?) OR (edge='BELOW' AND level>=?))""",
-                    (row["observed"],px,seq,key,symbol,seq,row["received"],px,px))
+                    (row["observed"],px,seq,key,symbol,seq,row["observed"],px,px))
             if "buy_qty" in row:
                 conn.execute("INSERT INTO desk_book VALUES(?,?,?,?)",
                              (key, seq, row["buy_qty"], row["sell_qty"]))

@@ -152,6 +152,18 @@ def mt5_rates(symbol:str,timeframe:str,limit:int=300,*,include_latest:bool=False
             rates = mt5.copy_rates_from(symbol, interval, datetime.fromtimestamp(last_open, timezone.utc), limit)
         elif window is None:
             rates = mt5.copy_rates_from_pos(symbol, interval, 0, limit if include_latest else limit + 1)
+            # A newly selected symbol can first return a cached minute window.
+            # Check only the known native bid clock, never substitute a tick for OHLC.
+            if live and timeframe == "M1" and rates is not None and len(rates):
+                account = mt5.account_info()
+                if (getattr(account, "server", None) == "MetaQuotes-Demo"
+                        and getattr(mt5.symbol_info(symbol), "chart_mode", None) == 0):
+                    tick = mt5.symbol_info_tick(symbol)
+                    tick_at = getattr(tick, "time", None)
+                    if tick_at and int(rates[-1]["time"]) + 60 <= tick_at:
+                        rates = mt5.copy_rates_from_pos(symbol, interval, 0, limit)
+                        if rates is None or not len(rates) or int(rates[-1]["time"]) + 60 <= tick_at:
+                            raise RuntimeError("MT5 minute history is behind the latest broker tick. Retry after synchronization.")
         else:
             start, end = window
             rates = mt5.copy_rates_range(symbol, interval, datetime.fromtimestamp(start, timezone.utc),

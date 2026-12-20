@@ -1069,7 +1069,11 @@ export function CandleChart({candles,unconfirmed=false,brokerClock=false,active=
       })}
     </div>}
     </div>
-    {alternate&&<div className="pv-replacement"><PricePlot label={symbol} format={chartAt} digits={precision} prefs={priceMode.prefs} bars={unconfirmed?candles.map((b,i)=>({...b,partial:i===candles.length-1})):candles}/></div>}
+    {alternate&&<div className="pv-replacement">
+      <PricePlot key={priceMode.prefs.mode} label={symbol} format={chartAt} digits={precision} prefs={priceMode.prefs}
+        bars={unconfirmed?normalizeCandles(candles).slice(0,-1):normalizeCandles(candles)}/>
+      {!!indicators?.length&&<small>Switch to Candlestick or Line to see studies on the original bars.</small>}
+    </div>}
     <div className="chart-viewport-actions">
       {!drawMode&&<ModePicker control={priceMode} compact/>}
       <ChartOverlayEvidence annotations={annotations} precision={precision} at={at} candle={replayCandleTime}/>

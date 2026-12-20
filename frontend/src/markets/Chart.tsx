@@ -1,4 +1,5 @@
 import {PriceView} from '../PriceView';
+import {replayIndicators} from './replayIndicators';
 import {useStudies} from '../StudiesPicker';
 import {useCandleColors} from '../candleColors';
 import { useId, useMemo, useState } from 'react';
@@ -32,23 +33,6 @@ function group(bars: Bar[], frame: number, day:Day) {
   }
   return out;
 }
-function indicators(bars: Bar[], anchor: number) {
-  let volume=0, weighted=0, ema=0, gain=0, loss=0, atr=0, fast=0, slow=0;
-  return bars.map(([time,,high,low,c,v],i) => {
-    const prev=bars[i-1]?.[4] ?? c;
-    const delta=c-prev;
-    const tr=Math.max(high-low,Math.abs(prev-high),Math.abs(prev-low));
-    if (time >= anchor) { volume+=v; weighted+=(high+low+c)*v/3; }
-    ema=i ? ema+(c-ema)*2/21 : c;
-    fast=i ? fast+(c-fast)*2/13 : c;
-    slow=i ? slow+(c-slow)*2/27 : c;
-    gain=i<=14 ? gain+Math.max(delta,0)/14 : (gain*13+Math.max(delta,0))/14;
-    loss=i<=14 ? loss+Math.max(-delta,0)/14 : (loss*13+Math.max(-delta,0))/14;
-    atr=i<14 ? atr+tr/14 : (atr*13+tr)/14;
-    return { EMA:i>=19?ema:null,VWAP:volume?weighted/volume:null, RSI:i>=14?(gain+loss?100*gain/(gain+loss):50):null,
-      ATR:i>=13?atr:null,MACD:i>=25?fast-slow:null };
-  });
-}
 
 export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string }) {
   const colors = useCandleColors();
@@ -80,7 +64,7 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
   }));
   const volume=bars.some(b=>b[5]>0)?day.basis==='TRADE'?'trade':'proxy':'none';
   const studies=useStudies(prices,profile+'.'+day.symbol,day.venue,volume);
-  const values = indicators(bars,anchor<=(prefix.at(-1)?.[0]??0)?anchor:0);
+  const values = replayIndicators(bars,anchor,i=>prices[i].partial);
   const visible = bars.slice(-zoom), offset=bars.length-visible.length;
   if (!visible.length) return <p>Waiting for usable prices…</p>;
   const hi = Math.max(...visible.map(b=>b[2])), lo = Math.min(...visible.map(b=>b[3]));
@@ -90,9 +74,9 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
   const bins=Array<number>(22).fill(0);
   for (const b of visible) bins[Math.min(21,Math.floor((b[4]-lo)/span*22))]+=b[5];
   const i=hover===undefined?visible.length-1:Math.min(visible.length-1,hover);
-  const recent=bars.slice(Math.max(0,offset+i-20),offset+i+1);
+  const recent=bars.slice(0,offset+i+1).filter((_,n)=>!prices[n].partial).slice(-21);
   const travel=recent.slice(1).reduce((sum,b,j)=>sum+Math.abs(b[4]-recent[j][4]),0);
-  const move=recent.at(-1)![4]-recent[0][4];
+  const move=recent.length?recent.at(-1)![4]-recent[0][4]:0;
   const regime=recent.length<21?'Warm-up':travel&&Math.abs(move)/travel>=.4?
     (move>0?'Directional up':'Directional down'):'Range / mixed';
   const focus=visible[i], read=values[i+offset];
@@ -215,7 +199,7 @@ export function Chart({ day,index,pane }: { day: Day; index: number;pane?:string
       {[1,5,15,60].map(n=>{
         const series=group(prefix,n,day);
         const closed=series.filter(b=>complete(b,n));
-        const m=indicators(closed,0).at(-1);
+        const m=replayIndicators(closed,0).at(-1);
         return <span key={n}>{n}m · {m?.EMA!=null?(closed.at(-1)![4]>m.EMA?'Above':'Below'):'—'} EMA20</span>;
       })}
     </div>

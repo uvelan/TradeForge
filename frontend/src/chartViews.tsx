@@ -96,6 +96,7 @@ export function ChartView({number, active=true, mainSymbol, source, options, ref
     <details onToggle={e=>setShowIndicators(e.currentTarget.open)}><summary>View {number} indicators</summary>
       {showIndicators&&indicators.controls}</details>
     {candles?.length ? <CandleChart key={`${symbol}-${frame}-${source}`} active={active} candles={candles} height={360}
+      unconfirmed={closed?.length!==candles.length}
       symbol={symbol} timeframe={frame} indicators={indicators.chartData} precision={precision(symbol)} link={link} linkId={String(number)}
       onSetTimeframe={frozen||linkedFrame?undefined:value=>{onConfigurationChange?.();setFrame(value);}}
       {...(drawingBook?drawingChartProps(drawingBook,precision(symbol),Boolean(inspecting),armedDrawing):undefined)} drawings={drawingBook?.items}
