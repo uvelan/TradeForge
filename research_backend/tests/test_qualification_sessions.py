@@ -1,9 +1,29 @@
 """Qualification against pinned historical clocks, without operator or provider access."""
 import json
+import os
 
 import pytest
 
 from scripts import qualification_sessions as replay
+
+
+def test_isolation_leaves_unrelated_environment_untouched(tmp_path, monkeypatch):
+    monkeypatch.setenv("TRADEFORGE_TEST_INPUT", "original")
+    changed = []
+    original = os.unsetenv
+
+    def track(name):
+        changed.append(os.fsdecode(name))
+        original(name)
+
+    monkeypatch.setattr(os, "unsetenv", track)
+    with pytest.raises(RuntimeError):
+        with replay._profile_environment(tmp_path):
+            assert "TRADEFORGE_TEST_INPUT" not in os.environ
+            assert os.environ["TRADEFORGE_STORAGE"] == str(tmp_path)
+            raise RuntimeError
+    assert os.environ["TRADEFORGE_TEST_INPUT"] == "original"
+    assert "TRADEFORGE_TEST_INPUT" in changed and "PATH" not in changed
 
 
 def test_accelerated_sessions():

@@ -331,9 +331,16 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
   },[brokerSessions,inputCandles,feed?.session_clock_zone]);
   // Midnight consumes broker-axis candles and checks their close against a UTC cutoff.
   const liveMidnight=liveBroker && active.some(s=>s.id==="midnight_open") && Boolean(feed?.session_clock_zone);
-  const regularSpecs=useMemo(()=>active.filter(s=>!(liveMidnight&&s.id==="midnight_open")&&!(brokerSessions&&s.session)&&!(utcStructure&&isStructureStudy(s.id))),[active,brokerSessions,utcStructure,liveMidnight]);
+  // Filtering broker wall labels against UTC drops the latest 2–3 hours.
+  // Move period studies onto the verified session clock only with a complete
+  // mapping. Never reinterpret archived or explicit availability timestamps.
+  const utcPeriods=utcStructure && sessionInput?.rows.length===inputCandles.length &&
+    inputCandles.every(bar=>bar.available_at===undefined);
+  const sessionSpecs=useMemo(()=>active.filter(s=>(brokerSessions&&s.session)||
+    (utcStructure&&isStructureStudy(s.id))||(utcPeriods&&s.period!==undefined)),
+    [active,brokerSessions,utcStructure,utcPeriods]);
+  const regularSpecs=useMemo(()=>active.filter(s=>!(liveMidnight&&s.id==="midnight_open")&&!sessionSpecs.includes(s)),[active,sessionSpecs,liveMidnight]);
   const sharedSessionContext=brokerSessions && regularSpecs.some(s=>s.crt?.include_context && s.context?.policy==='shared');
-  const sessionSpecs=useMemo(()=>active.filter(s=>(brokerSessions&&s.session)||(utcStructure&&isStructureStudy(s.id))),[active,brokerSessions,utcStructure]);
   const {observed,cutoff}=useObservedCandles(inputCandles,timeframe,evaluating && regularSpecs.length>0,replayCutoff);
   const utc=useObservedCandles(sessionInput?.rows??inputCandles,timeframe,evaluating && (sessionSpecs.length>0 || liveMidnight),replayCutoff);
   const regularBody = useMemo(() => evaluating && regularSpecs.length && cutoff!==undefined && (observed.length || regularSpecs.some(item => item.id.startsWith("previous_")))
@@ -430,7 +437,8 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
     return sessions.results.filter(r=>sessionSpecs.some(s=>s.id===r.id)).map(result=>({...result,series:Object.fromEntries(
       Object.entries(result.series).map(([key,points])=>[key,points.flatMap(point=>{
         const time=sessionInput.chartTimes.get(point.time);
-        return time===undefined?[]:[{...point,time}];
+        if(time===undefined)return [];
+        return [{...point,time,...(point.pivot_time===undefined?{}:{pivot_time:sessionInput.chartTimes.get(point.pivot_time)})}];
       })])
     )}));
   },[sessions,sessionInput,sessionSpecs]);
@@ -450,7 +458,7 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
     const def=definitions.find(d=>d.id===item.id);
     return def?.period && item.period ? [{id:item.id,period:item.period,unit:def.unit}] : [];
   }),[active,definitions]);
-  const plots=useBrokerStudyPlots(brokerClock?inputCandles:undefined,timeframe,scheduleScope,studies,data);
+  const plots=useBrokerStudyPlots(brokerClock&&!utcPeriods?inputCandles:undefined,timeframe,scheduleScope,studies,data);
   const usesBrokerPeriods=(id:string)=>liveBroker && (id==='previous_day'||id==='previous_week') &&
     (settings.find(s=>s.id===id)?.schedules?.[scheduleScope]?.kind??'unknown')==='unknown';
   const indicatorLabel=(definition:Definition)=>usesBrokerPeriods(definition.id)

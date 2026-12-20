@@ -6,8 +6,9 @@ from fastapi import APIRouter, Query, Request
 from pydantic import Field
 
 from .. import db
-from . import broker, calendar, forward, history, intelligence, portfolio, providers, review, tape
+from . import broker, calendar, forward, history, intelligence, portfolio, price_alerts, providers, review, tape
 from .contracts import Input, Venue, check, timestamp
+from .price_alerts import Alert as Alert  # Journal discovery imports the desk's published edge schema.
 
 router=APIRouter()
 
@@ -220,43 +221,7 @@ def adjusted(key:str,through:int,total:bool=False):
                 actions=list(actions),references=[v["id"] for v in actions.values()],reference_only=True)
 
 
-class Alert(Input):
-    session:str = Field(pattern="^[a-f0-9]{32}$")
-    symbol:str
-    edge:str = Field(pattern="^(ABOVE|BELOW)$")
-    price:str = Field(pattern=r"^[0-9]{1,8}(\.[0-9]{1,5})?$")
-
-
-@router.post("/alerts")
-def add_alert(item:Alert):
-    from uuid import uuid4
-    from .contracts import Instrument, units
-    with db.transaction() as conn:
-        conn.execute("BEGIN IMMEDIATE")
-        session = conn.execute("SELECT * FROM market_capture WHERE id=?",(item.session,)).fetchone()
-        check(session and session["state"]=="RUNNING" and item.symbol in json.loads(session["symbols"]),
-              "Choose a running instrument",409)
-        scale = Instrument(venue=session["venue"],symbol=item.symbol).scale
-        check(conn.execute("SELECT count(*) FROM desk_alert WHERE session=? AND status='ARMED'",
-                           (item.session,)).fetchone()[0]<100, "Active alert limit reached")
-        key = uuid4().hex
-        conn.execute("INSERT INTO desk_alert VALUES(?,?,?,?,?,?,?,'ARMED',NULL,NULL,NULL)",
-                     (key,item.session,item.symbol,item.edge,units(item.price,scale),
-                      session["observations"],providers.now()))
-    return {"id":key}
-
-
-@router.get("/alerts")
-def alerts(session:str):
-    return db.rows("SELECT * FROM desk_alert WHERE session=? ORDER BY status='ARMED' DESC,created DESC LIMIT 200",
-                   (session,))
-
-
-@router.post("/alerts/{key}/cancel")
-def cancel(key:str):
-    with db.transaction() as conn:
-        conn.execute("UPDATE desk_alert SET status='CANCELLED' WHERE id=? AND status='ARMED'",(key,))
-    return {"id":key}
+router.include_router(price_alerts.router)
 
 
 @router.post("/bridge")

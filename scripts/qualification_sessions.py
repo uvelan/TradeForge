@@ -324,13 +324,32 @@ def _roll(example):
     return _check("FX_RESET", locks=ids, stream=stream)
 
 
+@contextmanager
+def _profile_environment(root):
+    # On Windows, clearing and restoring the entire environment drops empty
+    # variables from child processes, breaking Git's numbered config pairs.
+    def scoped():
+        return {k: v for k, v in os.environ.items()
+                if k.startswith("TRADEFORGE_") or k == "LOCALAPPDATA"}
+
+    previous = scoped()
+    try:
+        for name in previous:
+            del os.environ[name]
+        os.environ.update(LOCALAPPDATA=str(root), TRADEFORGE_STORAGE=str(root),
+                          TRADEFORGE_DATA_DIR=str(root / "research"))
+        yield
+    finally:
+        for name in scoped():
+            del os.environ[name]
+        os.environ.update(previous)
+
+
 def _replay():
     """Use temporary roots even when the calling verifier already isolated this process."""
     with TemporaryDirectory(prefix="tf-calendar-") as folder:
         root = Path(folder)
-        clean = {k: v for k, v in os.environ.items() if not k.startswith("TRADEFORGE_")}
-        clean.update(LOCALAPPDATA=folder, TRADEFORGE_STORAGE=folder, TRADEFORGE_DATA_DIR=str(root / "research"))
-        with (patch.dict(os.environ, clean, clear=True),
+        with (_profile_environment(root),
               patch.object(socket.socket, "connect", _blocked),
               patch.object(socket, "getaddrinfo", _blocked)):
             with _fixture(root / "fx", ["AUDUSD"]) as example:

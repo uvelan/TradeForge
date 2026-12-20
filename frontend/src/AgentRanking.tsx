@@ -11,6 +11,7 @@ const units=(n:number|null)=>n==null?'Unknown':(n/10000).toFixed(4)+'R';
 type Choice={symbol:string;venue:string;group:string;version:string;side:string;reason:string;disposition:string;
   evidence:string;score_bps:number|null;quality:number;parent:string;issuer:string;definition:string};
 type Score={resolved:number;sessions:number;unknown:number;purged:number;traded:number;
+  score_bps:number|null;improvement_bps:number|null;
   expectancy_bps:number|null;uncertainty_bps:number|null;drawdown_bps:number|null;drawdown_penalty_bps:number|null;
   turnover_penalty_bps:number|null;baseline_bps:number|null;latest_ms:number|null;trial:string};
 type Report={mode:string;order_authority:false;matched:boolean|null;at_ms:number;implementation:string;
@@ -26,8 +27,12 @@ function Decision({row:r,score:s}:{row:Choice;score:Score}){
     <p>{r.side} · {r.venue} · {r.group} exposure · Data quality {r.quality} / 10,000</p>
     <p>{s.resolved} resolved observations over {s.sessions} sessions · {s.unknown} unknown · {s.purged} overlapping windows removed</p>
     <dl>{[['Average net',s.expectancy_bps],['Baseline net',s.baseline_bps],['Uncertainty',s.uncertainty_bps],
-      ['Maximum drawdown',s.drawdown_bps],['Drawdown penalty',s.drawdown_penalty_bps],['Turnover penalty',s.turnover_penalty_bps]]
+      ['Maximum drawdown',s.drawdown_bps],['Drawdown penalty',s.drawdown_penalty_bps],['Turnover penalty',s.turnover_penalty_bps],
+      ['Net vs baseline',s.improvement_bps],['Research score',s.score_bps]]
       .map(([label,value])=><div key={label}><dt>{label}</dt><dd>{units(value as number|null)}</dd></div>)}</dl>
+    {s.score_bps!=null&&<p>Average net {units(s.expectancy_bps)} − uncertainty {units(s.uncertainty_bps)}
+      {' '}− drawdown cost {units(s.drawdown_penalty_bps)} − turnover cost {units(s.turnover_penalty_bps)}
+      {' '}= {units(s.score_bps)}. {r.score_bps==null&&'Excluded from ranking.'}</p>}
     <p>Latest resolved horizon · {s.latest_ms?time(s.latest_ms):'None'}</p>
     <small>Opportunity {r.parent.slice(0,12)} · Trial {s.trial.slice(0,12)} · Evidence {r.evidence.slice(0,12)}</small>
   </details>;

@@ -1,3 +1,4 @@
+import {Agents} from './Agents';
 import {useWorkspaceNavigation} from './useWorkspaceNavigation';
 import {policy} from './markets/providerPolicy';
 import {EventInbox} from './EventInbox';
@@ -226,8 +227,8 @@ function ForexWorkspace({select,initialLink}:{select:(market:Market)=>void;initi
     <aside id="forex-navigation" ref={side} className={'sidebar '+(sidebar?'side-open':'')}>
       <div className="brand"><div className="brand-mark"><TrendingUp size={20} strokeWidth={2.5}/></div><div><strong>Trade<span>Forge</span></strong><small>RESEARCH TERMINAL</small></div></div>
       <div className="workspace-name"><div className="workspace-avatar">TF</div><div className="workspace-text"><strong>Forex workspace</strong><span>Charts and research</span></div></div>
-      <div className="nav-category">WORKSPACE</div><nav>{menu.slice(0,6).map(m=><button className={'nav-item '+(section===m.id?'selected':'')} key={m.id} aria-current={section===m.id?'page':undefined} aria-label={m.name} title={m.name} onClick={()=>go(m.id)}><m.icon size={18} strokeWidth={1.8}/><span>{m.name}</span></button>)}</nav>
-      <div className="nav-category nav-category-second">LIBRARY & CONFIG</div><nav>{menu.slice(6).map(m=><button className={'nav-item '+(section===m.id?'selected':'')} key={m.id} aria-current={section===m.id?'page':undefined} aria-label={m.name} title={m.name} onClick={()=>go(m.id)}><m.icon size={18} strokeWidth={1.8}/><span>{m.name}</span></button>)}</nav>
+      <div className="nav-category">WORKSPACE</div><nav>{menu.slice(0,7).map(m=><button className={'nav-item '+(section===m.id?'selected':'')} key={m.id} aria-current={section===m.id?'page':undefined} aria-label={m.name} title={m.name} onClick={()=>go(m.id)}><m.icon size={18} strokeWidth={1.8}/><span>{m.name}</span></button>)}</nav>
+      <div className="nav-category nav-category-second">LIBRARY & CONFIG</div><nav>{menu.slice(7).map(m=><button className={'nav-item '+(section===m.id?'selected':'')} key={m.id} aria-current={section===m.id?'page':undefined} aria-label={m.name} title={m.name} onClick={()=>go(m.id)}><m.icon size={18} strokeWidth={1.8}/><span>{m.name}</span></button>)}</nav>
       <div className="sidebar-bottom">
         <div className="risk-safety"><ShieldCheck size={18}/><div><strong>Execution Locked</strong><p>No automated orders enabled</p></div></div>
         <div className="profile"><div className="profile-avatar">U</div><div><strong>Local Trader</strong><span>Single-user edition</span></div></div>
@@ -314,6 +315,7 @@ function ForexWorkspace({select,initialLink}:{select:(market:Market)=>void;initi
         (section==='terminal'?<TerminalSurface title="Trade plan" active close={()=>setTerminalPlan(false)}>
           {planner}
         </TerminalSurface>:planner)}
+      {section==='agents'&&<Agents venue="FX" refresh={reload}/>}
       {section==='ai'&&<AIPage refresh={refresh} initialTrade={reviewPlan}/>}
       {section==='lab'&&<div className="strategy-builder"><PageHeading title="Strategy laboratory" action={<div className="page-links">
         <a href="#lab-daily">Daily backtest</a><a href="#lab-history">Historical replay</a><a href="#lab-simulation">Simulation</a>
@@ -1125,7 +1127,7 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
     const closes=candles?.slice(-16).map(bar=>bar.close)??[];
     return closes.length>=2&&<Sparkline values={closes} positive={closes.at(-1)!>=closes[0]} width={46} height={16}/>;
   };
-  const latestNotice=!replayActive&&data?.latest_unconfirmed?(mt5Transport==='sse'?'Latest MT5 bar · close unconfirmed · live stream':mt5Transport==='polling'?'Latest MT5 bar · close unconfirmed · polling fallback':'Latest MT5 bar · close unconfirmed'):'';
+  const latestNotice=!replayActive&&data?.latest_unconfirmed?(mt5Transport==='sse'?'Latest MT5 bar · close unconfirmed · live stream connected':mt5Transport==='polling'?'Latest MT5 bar · close unconfirmed · polling fallback':'Latest MT5 bar · close unconfirmed'):'';
   const resumeReplay=savedReplays.length>0&&<label>Resume saved replay <SelectControl value="" disabled={rangeDirty||Boolean(replayBusy)}
     onChange={event=>{if(event.target.value)void loadReplay('resume',event.target.value);}}>
     <option value="">Choose checkpoint</option>{savedReplays.map(item=><option key={item.id} value={item.id}>

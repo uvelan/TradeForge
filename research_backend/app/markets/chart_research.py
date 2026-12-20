@@ -79,6 +79,7 @@ def capabilities():
 
 class Price(indicators.Bar):
     volume: FiniteFloat | None = Field(default=None, ge=0, le=1e18)
+    partial: bool = False
 
 
 class Study(Input):
@@ -140,6 +141,7 @@ def volume_series(bars, study, venue):
 
 @router.post("/indicators/evaluate")
 def evaluate(req: Request):
+    check(not any(b.partial for b in req.bars),"Studies require completed bars")
     check(all(0<=b.time<=32503680000000 and b.high<=1e15 for b in req.bars),"Invalid research range")
     check(all(a.time<b.time for a,b in zip(req.bars,req.bars[1:])),"Prices must be strictly chronological")
     results = []
@@ -148,6 +150,8 @@ def evaluate(req: Request):
         check(key in indicators.REGISTRY or key in VOLUME,"Unknown study")
         if key in VOLUME:
             check(req.volume!="none" and all(b.volume is not None for b in req.bars),"Volume unavailable")
+            if key=="anchored":
+                check(any(b.time==spec.anchor for b in req.bars),"Choose an anchor in this interval")
             values=volume_series(req.bars,spec,req.venue)
             results.append(dict(id=key,render="overlay" if key in ("vwap","anchored") else "pane",
                 series={} if key=="profile" else {VOLUME[key]:values},profile=values if key=="profile" else []))

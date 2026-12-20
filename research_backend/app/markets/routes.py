@@ -19,6 +19,7 @@ from .. import activation_routes
 from .. import candidate_trials
 from .. import shadow_review
 from .. import agent_rank
+from .. import agents
 from .. import explanation_routes
 from .. import holdings
 from .. import strategy_compat
@@ -64,6 +65,7 @@ router.include_router(activation_routes.router)
 router.include_router(candidate_trials.router)
 router.include_router(shadow_review.router)
 router.include_router(agent_rank.router)
+router.include_router(agents.router)
 router.include_router(explanation_routes.router)
 router.include_router(strategy_compat.router)
 router.include_router(strategy_parity.router)

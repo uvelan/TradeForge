@@ -11,6 +11,17 @@ from research_backend.app.markets import tape
 from research_backend.app.markets.contracts import digest
 
 
+@pytest.mark.parametrize("age,spread,cap,expected",[
+    (-1,5,10,0), (0,-1,10,0), (0,0,0,0), (10001,5,10,0),
+    (10000,10,10,1), (0,5,10,7500), (0,0,10,10000),
+])
+def test_invalid_quotes_cannot_increase_quality(age,spread,cap,expected):
+    row = agent_examples.candidate_example.sample("FX")
+    row.update(ask=row["bid"]+spread,lane={"max_spread_ticks":cap},review_ms=0)
+    row["cut"]["assessment"]["primary"]["age_ms"] = age
+    assert rank._universe(row)["quality"] == expected
+
+
 @pytest.mark.parametrize("case,reason",[
     ("CONCENTRATION","SELECTED"),("INDIA","SELECTED"),("CONFLICT","ABSTAIN"),
     ("SPARSE","ABSTAIN"),("OCCUPIED","ABSTAIN")])

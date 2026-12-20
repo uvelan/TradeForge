@@ -1,3 +1,4 @@
+import {Agents} from '../Agents';
 import {EquityResearch,FilingImport} from './EquityResearch';
 import {IndiaCharts} from './IndiaCharts';
 import {OverviewRisk,IndiaPreferences} from './MarketSummary';
@@ -301,7 +302,7 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
     </>}
   </div>;
   return india?<IndiaShell {...india} venue={venue} kite={kiteState} tab={tab} navigate={navigate}>
-    <div className="market-desk">{desk}</div>
+    {tab==='Agents'?<Agents venue={venue}/>:<div className="market-desk">{desk}</div>}
   </IndiaShell>:desk;
 }
 

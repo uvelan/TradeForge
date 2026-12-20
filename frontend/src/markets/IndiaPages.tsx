@@ -23,7 +23,7 @@ const indiaMenu=[...menu.slice(0,3),{id:'fundamentals',name:'Fundamentals',icon:
 export const views:Record<Destination,string>={
   fundamentals:'Fundamentals',watchlists:'Watchlists',positions:'Broker',
   overview:'Overview',terminal:'Feed',signals:'Screener',plans:'Trade Planner',ai:'AI Review Center',
-  lab:'Portfolio',builder:'Strategy Builder',journal:'Learning Journal',data:'Data and practice',settings:'Settings'
+  agents:'Agents',lab:'Portfolio',builder:'Strategy Builder',journal:'Learning Journal',data:'Data and practice',settings:'Settings'
 };
 type Context={venue:Venue;symbol:string;navigate:(page:string)=>void};
 export type IndiaNavigation={switchMarket:(market:Market)=>void;exchange:(code:'NSE'|'BSE')=>void};
@@ -45,8 +45,8 @@ export function IndiaShell({switchMarket,exchange,venue,tab,navigate,children,ki
         <div><strong>Trade<span>Forge</span></strong><small>RESEARCH TERMINAL</small></div></div>
       <div className="workspace-name"><div className="workspace-avatar">IN</div>
         <div className="workspace-text"><strong>India workspace</strong><span>Cash equities · INR</span></div></div>
-      <div className="nav-category">WORKSPACE</div>{group(0,8)}
-      <div className="nav-category nav-category-second">LIBRARY &amp; CONFIG</div>{group(8,indiaMenu.length)}
+      <div className="nav-category">WORKSPACE</div>{group(0,9)}
+      <div className="nav-category nav-category-second">LIBRARY &amp; CONFIG</div>{group(9,indiaMenu.length)}
       <div className="sidebar-bottom"><div className="risk-safety"><ShieldCheck size={18}/>
         <div><strong>Paper research only</strong><p>Live execution locked</p></div></div></div>
     </aside>
@@ -62,7 +62,7 @@ export function IndiaShell({switchMarket,exchange,venue,tab,navigate,children,ki
         </div>
       </header>
       <div id="workspace-content" className="page-content">
-        <div className="in-title">
+        {tab!=='Agents'&&<div className="in-title">
           <div className="in-page-name"><h1>{current.name}</h1><div className="in-heading"><h2>Indian equities</h2> · {venue} / INR / IST</div></div>
           <div className="in-page-tools">
             {['Feed','Overview','Data and practice'].includes(tab)&&<ChartButton/>}
@@ -70,7 +70,7 @@ export function IndiaShell({switchMarket,exchange,venue,tab,navigate,children,ki
             {tab==='Data and practice'&&<a href="#cash-data">Practice tools</a>}
             {kite&&tab!=='Settings'&&<button className="in-kite" onClick={()=>navigate('Settings')}>Kite · {kite}</button>}
           </div>
-        </div>
+        </div>}
         {children}
       </div>
     </main>

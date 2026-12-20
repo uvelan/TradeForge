@@ -1,0 +1,190 @@
+"""Read-only projection of research workers and their immutable observation streams."""
+from fastapi import APIRouter, HTTPException, Request
+
+from . import (agent_points, agent_rank, candidate_trials, db, holdings, indicator_routes,
+               paper_activation, paper_runtime, shadow_review, study_evidence as store, walk_review)
+from .markets import providers
+from .markets.contracts import check
+from .markets.instrument_registry import Key
+from .smt_clock import transition_instant
+
+router = APIRouter(prefix="/agents", route_class=holdings._PrivateRoute)
+STREAMS = {"trial": candidate_trials.KIND, "rank": agent_rank.KIND,
+           "shadow": shadow_review.KIND, "walk": walk_review.KIND,
+           "activation": paper_activation.KIND}
+PAGE = 25
+
+
+def workers(state):
+    result = {}
+    for name in ("paper", *STREAMS):
+        worker = getattr(state, name+"_worker", None)
+        health = getattr(worker, "health", "OFF")
+        result[name] = dict(health) if isinstance(health, dict) else health
+    monitor = getattr(state, "smt_monitor", {})
+    config = indicator_routes.monitor_configuration()
+    current = monitor.get("result", {}) if config and monitor.get("configuration") == config else {}
+    last = current.get("last_poll_at")
+    result["smt"] = ("OFF" if not config else "CHECK_FEED" if current.get("error")
+                     else "WAITING" if not last else "STALE" if
+                     providers.now()-last*1000 > 3000*indicator_routes.MONITOR_INTERVAL_SECONDS
+                     else "MONITORING")
+    return result, current.get("last_poll_at")
+
+
+def _progress(conn):
+    # Count only admitted sessions, never observations that failed the protocol.
+    # Active names end in a hex digest. An indexed range avoids copying every
+    # policy into the PostgreSQL adapter's SQLite compatibility layer for LIKE.
+    prefix = walk_review.ROOT+"active/"
+    keys = conn.execute("SELECT key FROM desk_policy WHERE key>=? AND key<? AND payload<>'' "
+                        "ORDER BY key LIMIT 100", (prefix, prefix+"g")).fetchall()
+    for key in keys:
+        pin, plan, _, last = walk_review._open(conn, key[0])
+        if plan:
+            yield dict(id=pin, venue=plan["venue"], symbol=plan["symbol"],
+                       version=plan["challenger"]["version"], target=plan["sessions"],
+                       count=last["count"] if last else 0, registered=plan["registered_ms"],
+                       updated=last["decision_ms"] if last else None)
+
+
+def _paper(request, health):
+    if not getattr(request.app.state, "paper_worker", None):
+        return []
+    try:
+        book = paper_runtime.status(request)
+    except HTTPException as error:
+        if error.status_code not in (403, 409):
+            raise
+        health["paper"] = "CHECK_OBSERVATION" if error.status_code == 409 else "OFF"
+        return []
+    health["paper"] = book["state"] if book["state"] in ("PAUSED", "EMERGENCY") else book["health"]
+    return [{k: row[k] for k in ("symbol", "venue", "status", "reason", "wins", "attempts",
+                                   "net", "currency", "evaluation")} for row in book["lanes"]]
+
+
+def _signals():
+    # Use the same correction and invalidation exclusions as the alert inbox.
+    for alert in indicator_routes.active_alerts(PAGE):
+        source = alert.get("provenance", {})
+        if source.get("authority") != "VERIFIED_MT5_CAPTURE" or not alert.get("transitions"):
+            continue
+        instant = transition_instant(alert)
+        if instant is None:
+            continue
+        yield dict(id=alert["event_key"], agent="smt", at=instant*1000, venue="FX",
+                   symbol=source["primary"]["symbol"], peer=source["comparison"]["symbol"],
+                   action=alert["status"], reason=alert["direction"], version=source["timeframe"])
+
+
+def _trial(key, doc):
+    sample = doc["sample"]
+    cut = sample["cut"]
+    data = cut["assessment"]
+    # Only project the public rule fields. Never serialize the session, stream or account.
+    variants = [{k: row.get(k) for k in ("version", "role", "status", "reason", "side", "grammar")}
+                for row in doc["result"]["trials"]]
+    return dict(id=key, agent="trial", symbol=sample["symbol"], venue=cut["item"]["venue"],
+                at=data["at_ms"], parent=doc["parent"], action=sample["status"],
+                reason=sample.get("reason"), version=doc["implementation"], variants=variants,
+                peer=doc["peer"]["symbol"] if doc["peer"] else None,
+                features=data.get("features"), trial=key, scale=sample["scale"])
+
+
+def _ranking(conn, key, doc):
+    # The ranker sorts sources by identity while trial_keys retain insertion order.
+    pins = {}
+    keys = doc["trial_keys"]
+    check(0 < len(keys) <= 4, "Invalid ranking cohort", 409)
+    placeholders = ",".join("?" for _ in keys)
+    batch = conn.execute(f"SELECT id,payload FROM desk_report WHERE kind=? AND id IN ({placeholders})",
+                         (candidate_trials.KIND, *keys)).fetchall()
+    for pin, raw in batch:
+        trial = store.read(pin, candidate_trials.KIND, raw)
+        pins[trial["sample"]["cut"]["item"]["identity"]] = pin
+    check(len(pins) == len(keys) and set(pins) == {s["identity"] for s in doc["sources"]},
+          "Missing ranking input", 409)
+    for row in doc["verdict"]["decisions"]:
+        yield dict(id=key+"."+row["evidence"], agent="rank", at=doc["at_ms"],
+                   recorded=doc["recorded_ms"], symbol=row["symbol"], venue=row["venue"],
+                   action=row["disposition"], reason=row["reason"], parent=row["parent"],
+                   version=row["version"], side=row["side"], score=row["score_bps"],
+                   quality=row["quality"], metrics=doc["metrics"][row["evidence"]],
+                   trial=pins[row["identity"]], evidence=row["evidence"])
+    # An abstention with no signals still represents work on each instrument.
+    evaluated = {r["identity"] for r in doc["verdict"]["decisions"]}
+    for item in doc["inputs"]["universe"]:
+        if item["identity"] not in evaluated:
+            yield dict(id=key+"."+item["identity"], agent="rank", at=doc["at_ms"],
+                       recorded=doc["recorded_ms"], symbol=item["symbol"], venue=item["venue"],
+                       action="ABSTAIN", reason="NO_SIGNAL", trial=pins[item["identity"]])
+
+
+def _events(conn, key, name, doc):
+    if name == "trial":
+        # The paper worker produced this input. Its status is not a fill.
+        event = _trial(key, doc)
+        yield {k: event[k] for k in ("at", "parent", "venue", "symbol", "action", "reason", "trial")} | {
+            "id": key+".paper", "agent": "paper"}
+        signalled = sum(v["status"] == "SIGNAL" for v in event["variants"])
+        yield dict(event, action="EVALUATED", reason=f"{signalled} signals · {len(event['variants'])} variants")
+    elif name == "rank":
+        yield from _ranking(conn, key, doc)
+    else:
+        base = dict(id=key, agent=name, symbol=doc["symbol"], venue=doc["venue"])
+        if name == "shadow":
+            outcome, plan = doc["outcome"], doc["plan"] or {}
+            entry = outcome.get("entry")
+            risk = abs(entry-plan["stop"])+plan["cost"] if plan and entry is not None else 0
+            yield dict(base, at=doc["decision_ms"], recorded=doc["recorded_ms"], trial=doc["source"],
+                       side=doc["side"], action=doc["status"], reason=outcome["reason"],
+                       parent=doc["parent"], scale=doc["scale"], entry=entry,
+                       stop=plan.get("stop"), target=plan.get("target"), rr=plan.get("min_rr_bps"),
+                       net=agent_points._units(outcome["net"], risk), version=doc["version"],
+                       comparisons=[dict(version=r["version"], action=r["status"], reason=r["reason"],
+                                         net=agent_points._units(r["net"], risk)) for r in doc["comparisons"]])
+        elif name == "walk":
+            report = doc["report"]
+            yield dict(base, at=doc["at_ms"], action=report["verdict"], reason=report["reason"],
+                       registered=doc["registered_ms"], report=report)
+        else:
+            yield dict(base, at=doc["at_ms"], action=doc["action"], reason=doc["reason"],
+                       previous=doc["from_rule"], version=doc["to_rule"])
+
+
+@router.get("")
+def snapshot(request: Request, stream: str | None = None, before: Key | None = None):
+    check((stream is None and before is None) or stream in STREAMS, "Unknown research stream")
+    health, poll = workers(request.app.state)
+    events, cursors = ([] if stream else list(_signals())), {}
+    lanes = _paper(request, health) if not stream else []
+    with db.transaction() as conn:
+        conn.execute("BEGIN")
+        reviews = list(_progress(conn)) if not stream else []
+        for name, kind in STREAMS.items():
+            if stream and stream != name:
+                continue
+            batch = store.scan(conn, kind, anchor=before, reverse=True, limit=PAGE+1)
+            for key, raw in batch[:PAGE]:
+                doc = store.read(key, kind, raw)
+                check(doc["mode"] in ("RESEARCH", "SHADOW", "FORWARD", "PAPER"),
+                      "Unexpected research mode", 409)
+                events.extend(_events(conn, key, name, doc))
+            if len(batch) > PAGE:
+                cursors[name] = batch[PAGE-1][0]
+    return dict(health=health, smt_poll=poll, now=providers.now(), events=events, lanes=lanes, reviews=reviews,
+                next=cursors, order_authority=False)
+
+
+@router.get("/chart/{key}")
+def chart(key: Key):
+    with db.transaction() as conn:
+        doc = store.one(conn, candidate_trials.KIND, key)
+    sample = doc["sample"]
+    data = sample["cut"]["assessment"]
+    check(doc["mode"] == "RESEARCH" and data["frame"] == "M1", "Unsupported input", 409)
+    bars = [dict(time=b["start_ms"], **{p: b["bid"][p]/sample["scale"]
+                for p in ("open", "high", "low", "close")}) for b in data["bars"]
+            if b["closed"] and not b.get("gap") and b["end_ms"] <= data["at_ms"]]
+    return dict(venue=sample["cut"]["item"]["venue"], symbol=sample["symbol"],
+                at=data["at_ms"], scale=sample["scale"], bars=bars, order_authority=False)

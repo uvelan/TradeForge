@@ -1,0 +1,17 @@
+.price-alerts .price-rule {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:12px 0;
+  border-top:1px solid var(--tf-border-default);
+}
+.price-alerts .price-rule > div:first-child { min-width:0; overflow-wrap:anywhere }
+.price-alerts .price-rule strong { font:600 13px var(--tf-font-mono); color:var(--tf-text-primary) }
+.price-alerts .price-rule span[data-status] { margin-left:9px; color:var(--tf-text-secondary) }
+.price-alerts .price-rule span[data-status=FIRED] { color:#ffc071 }
+.price-alerts .price-rule span[data-status=ARMED] { color:var(--tf-accent) }
+.price-alerts .price-rule small { display:block; margin-top:5px; color:var(--tf-text-muted) }
+.price-alerts :is(form,input,.md-inline) { min-width:0; max-width:100% }
+.price-alerts button[aria-pressed=true] { color:var(--tf-accent); border-color:var(--tf-accent) }

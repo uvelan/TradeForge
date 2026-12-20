@@ -1,6 +1,35 @@
 import {expect,test} from '@playwright/test';
 import {installProbe} from './workspace-probe';
 
+test('period studies evaluate closed MT5 quotes in UTC and plot on broker time',async({page})=>{
+  const first=Date.UTC(2026,9,1,12)/1000, offset=10800;
+  const candles=Array.from({length:22},(_,i)=>({
+    time:first+i*60+offset,session_utc_open:first+i*60,open:100+i,high:101+i,low:99+i,close:100+i,
+  }));
+  const cutoff=candles[21].session_utc_open;
+  await installProbe(page);
+  await page.clock.setFixedTime(new Date(cutoff*1000));
+  await page.addInitScript(()=>{
+    localStorage.setItem('tradeforge.workspace.page','terminal');
+    localStorage.setItem('tradeforge.workspace.source','MT5');
+    localStorage.setItem('tradeforge.workspace.timeframe','M1');
+    localStorage.setItem('tradeforge.workspace.indicators-v1',JSON.stringify([{id:'ema',period:20},{id:'rsi',period:14}]));
+    Object.assign(window,{EventSource:class extends EventTarget {close(){}}});
+  });
+  await page.route('**/market/mt5/symbols',r=>r.fulfill({json:[{name:'EURUSD',digits:5,description:'Euro'}]}));
+  await page.route('**/market/candles?**',r=>r.fulfill({json:{source:'MT5',feed_id:'mt5:MetaQuotes-Demo',
+    session_clock_zone:'Europe/Helsinki',price_basis:'BID',latest_unconfirmed:true,synthetic:false,candles}}));
+  const response=page.waitForResponse(r=>r.url().endsWith('/indicators/evaluate')&&r.request().postDataJSON().indicators[0]?.id==='ema');
+  await page.goto('/');
+  const evaluation=await response;
+  expect(evaluation.request().postDataJSON().cutoff).toBe(cutoff);
+  expect((await evaluation.json()).results[0].series.EMA.at(-1)).toMatchObject({time:cutoff-60,value:110.5});
+  await expect.poll(()=>page.evaluate(()=>window.workspaceProbe.series('.primary-chart .chart-input').flat()
+    .filter(s=>['EMA','RSI'].includes(s.title)).map(s=>[s.title,s.data.at(-1)]))).toEqual([
+      ['EMA',{time:cutoff+offset-60,value:110.5}],['RSI',{time:cutoff+offset-60,value:100}]
+    ]);
+});
+
 test('MT5 Order Blocks confirms the latest break in UTC and labels its broker candle',async({page})=>{
   const first=Date.UTC(2026,11,4,10)/1000, offset=7200, step=60;
   const candles=[10,12,10,13,11,14,12,15,13,10,11].map((price,i)=>({

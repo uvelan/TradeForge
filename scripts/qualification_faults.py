@@ -5,7 +5,6 @@ session. The model is an optional explanation source only. Its manifest and
 output are fixtures. Neither one is ever connected to an order path.
 """
 import json
-import os
 from pathlib import Path
 import socket
 from tempfile import TemporaryDirectory
@@ -14,7 +13,7 @@ from unittest.mock import patch
 
 from .qualification_sessions import (
     POLICY, QualificationError, START, _audit, _blocked, _check, _clock, _digest, _expect, _fixture,
-    _ms, _pulse,
+    _ms, _profile_environment, _pulse,
 )
 
 
@@ -228,9 +227,7 @@ def _evaluator(example):
 def _replay():
     with TemporaryDirectory(prefix="tf-fault-") as folder:
         root = Path(folder)
-        clean = {k: v for k, v in os.environ.items() if not k.startswith("TRADEFORGE_")}
-        clean.update(LOCALAPPDATA=folder, TRADEFORGE_STORAGE=folder, TRADEFORGE_DATA_DIR=str(root / "research"))
-        with (patch.dict(os.environ, clean, clear=True),
+        with (_profile_environment(root),
               patch.object(socket.socket, "connect", _blocked),
               patch.object(socket, "getaddrinfo", _blocked)):
             checks = [_auth(), _model()]
