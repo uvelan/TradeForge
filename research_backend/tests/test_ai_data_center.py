@@ -68,6 +68,28 @@ def test_mnq_strict_idempotent_and_atomic(tmp_path,monkeypatch):
         assert mnq.scan()==1
 
 
+def test_late_month_end_rechecks_both_archives(tmp_path,monkeypatch):
+    for module in (history,index):
+        monkeypatch.setattr(module,'ROOT',tmp_path)
+        monkeypatch.setattr(module,'RAW',tmp_path)
+    days=[30]
+    def response(url,timeout):
+        stream=BytesIO()
+        with ZipFile(stream,'w') as z:
+            z.writestr('Exness_XAUUSD_2025_01.csv','Exness,Symbol,Timestamp,Bid,Ask\n'+''.join(
+                f'exness,XAUUSD,2025-01-{d} 12:00:00.000Z,2500,2500.10\n' for d in days))
+        stream.seek(0)
+        return stream
+    monkeypatch.setattr(history,'urlopen',response)
+    args=('XAUUSD',date(2025,1,1),date(2025,1,30),date(2025,1,31))
+    assert index.partition(*args,False)['missing']==['2025-01-31']
+    days.append(31)
+    assert index.partition(*args,True)['ticks']==1
+    assert index.partition(*args,False)['ticks']==2
+    monkeypatch.setattr(history,'urlopen',lambda *a,**kw:pytest.fail('unnecessary download'))
+    assert index.partition(*args,False)['missing']==[]
+
+
 def test_new_month_rejects_truncation_before_replacing_raw(tmp_path,monkeypatch):
     for module in (history,index):
         monkeypatch.setattr(module,'ROOT',tmp_path)

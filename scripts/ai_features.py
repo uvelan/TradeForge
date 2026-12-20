@@ -27,6 +27,12 @@ def check_index(index,*,replication=False):
         raise ValueError('A complete monthly inventory is required')
 
 
+def inventory_id(index):
+    """Content identity independent of worker finish order and sync timestamps."""
+    parts=sorted((r['symbol'],r['month'],r['sha256'],r['bars']) for r in index['done'])
+    return index['feed'],index['start'],index['end'],parts
+
+
 def history(root, index, symbol):
     blocks = []
     records = sorted((p for p in index['done'] if p['symbol']==symbol),key=lambda r:r['month'])

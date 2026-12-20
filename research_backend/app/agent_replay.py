@@ -188,18 +188,21 @@ def evaluate(session, quantity=None, capital=None, override=None):
                 spread_minutes=len(quotes), priced_quantity=quantity)
 
 
-def replay(day, cash=None, forex=None):
-    # Prefer the most complete eligible capture for each listing.
-    records = db.rows("""SELECT h.id,h.venue,h.symbol FROM market_hours h
+def replay(day, cash=None, forex=None, scope="ALL"):
+    # Apply the cap only to distinct listings in the requested market.
+    records = db.rows("""WITH ranked AS (
+        SELECT h.id,h.venue,h.symbol,h.count,h.created,
+          row_number() OVER (PARTITION BY h.venue,h.symbol ORDER BY h.count DESC,h.created DESC,h.id) AS priority
+        FROM market_hours h
         LEFT JOIN cash_revision r USING(id) WHERE h.day=? AND coalesce(r.blocked,0)=0 AND
+        (?='ALL' OR h.venue=? OR (?='INDIA' AND h.venue IN ('NSE','BSE'))) AND
         ((h.venue='FX' AND h.provider='MT5' AND h.basis='BID'
           AND h.symbol IN ('EURUSD','GBPUSD','AUDUSD','NZDUSD')) OR
          (h.venue IN ('NSE','BSE') AND h.provider IN ('YAHOO','KITE_NSE','KITE_BSE','UPSTOX')
-          AND h.basis='TRADE'))
-        ORDER BY h.count DESC,h.created DESC,h.id LIMIT 101""", (day,))
-    selected = {}
-    for row in records[:100]:
-        selected.setdefault((row["venue"], row["symbol"]), row["id"])
+          AND h.basis='TRADE')))
+        SELECT id,venue,symbol FROM ranked WHERE priority=1
+        ORDER BY count DESC,created DESC,id LIMIT 101""", (day,scope,scope,scope))
+    selected = {(row["venue"],row["symbol"]):row["id"] for row in records[:100]}
     results = []
     for (venue, symbol), key in sorted(selected.items(), key=lambda x: (x[0][0] == "FX", x[0])):
         session = history.read(key)

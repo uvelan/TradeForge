@@ -11,6 +11,8 @@ from scripts.ai_execution import Costs, CUTOFF, HOLD
 from scripts.ai_opportunities import opportunities, outcomes, PEERS
 from scripts.ai_train import GROUPS, EPOCH, split_times
 
+SAMPLING='training-only-v1'
+
 
 def generate(root,index,symbol,symbol_id,validation,costs,directory,*,balanced=False):
     t,d = ft.history(root,index,symbol)
@@ -43,7 +45,7 @@ def prepare(root,index,symbols,directory,validation,costs,notify,*,balanced=Fals
         files[symbol] = generate(root,index,symbol,i,(validation-EPOCH).days*1440,costs,directory,balanced=balanced)
         notify(rows=sum(f['rows'] for f in files.values()),percent=round(50*(i+1)/len(symbols)))
     save(directory/'dataset.json',dict(files=files,symbols=list(symbols),costs=asdict(costs),
-                                       balanced=balanced,validation=str(validation)))
+                                       balanced=balanced,validation=str(validation),sampling=SAMPLING))
     return files
 
 

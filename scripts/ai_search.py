@@ -13,7 +13,7 @@ from scripts import ai_entries as entries, ai_features as ft, ai_risk as risk
 from scripts.ai_execution import Costs, charges, HOLD
 from scripts.ai_history import ROOT, digest, save
 from scripts.ai_opportunities import CATEGORIES, INPUTS, FAMILIES
-from scripts.ai_policy_data import prepare
+from scripts.ai_policy_data import prepare, SAMPLING
 from scripts.ai_replication import read, export
 from scripts.ai_selector import classify, matrix, rank, replay
 from scripts.ai_train import GROUPS, EPOCH, now
@@ -27,6 +27,8 @@ COSTS=Costs(target_r=2)
 
 def load_rows(root,index,directory,symbols,validation):
     manifest=read(directory/'dataset.json')
+    if str(validation)!=index['start'] and manifest.get('sampling')!=SAMPLING:
+        raise ValueError('Regenerate examples with training-only sampling')
     if (manifest['symbols']!=list(symbols) or manifest['costs']!=asdict(COSTS)
             or not manifest['balanced'] or manifest['validation']!=str(validation)):
         raise ValueError('Wrong search dataset')
@@ -237,7 +239,7 @@ def run(root=ROOT):
         try:
             current=root/'training'/'latest.json'
             source=root/'training'/read(current)['run'] if current.exists() else None
-            if source and read(source/'source.json')!=index:
+            if source and ft.inventory_id(read(source/'source.json'))!=ft.inventory_id(index):
                 source=None
             reports=[]
             for name,symbols in GROUPS.items():
@@ -247,7 +249,9 @@ def run(root=ROOT):
                 folder=path/name
                 folder.mkdir()
                 data=source/name if source else None
-                if not data or read(data/'dataset.json').get('costs')!=asdict(COSTS):
+                manifest=read(data/'dataset.json') if data else {}
+                if (manifest.get('costs')!=asdict(COSTS) or manifest.get('sampling')!=SAMPLING
+                        or not manifest.get('balanced') or manifest.get('validation')!=str(validation)):
                     data=base/'setups'/name
                     prepare(root,index,symbols,data,validation,COSTS,lambda **k:None,balanced=True)
                 frame=load_rows(root,index,data,symbols,validation)

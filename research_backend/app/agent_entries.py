@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 
 from . import agent_charges, agent_exits, agent_pairs, agent_participation, agent_replay
 from .agent_replay import COOLDOWN, HORIZON, INDIA_HORIZON, MINUTE
+from .markets.contracts import check
 
 LONDON = ZoneInfo("Europe/London")
 NEW_YORK = ZoneInfo("America/New_York")
@@ -208,6 +209,9 @@ def enrich(rows, read, cash, forex, agreement, *, decide=None):
     for row in rows:
         settings = forex if row["venue"] == "FX" else cash
         _prepare(read(row["id"]), row, settings, agreement, variants)
+    if decide:
+        check(all(row.get("model",{}).get("available") for row in rows),
+              "Missing five-frame or participation history. Choose a complete market.",409)
     for name, variant in variants.items():
         for (fx, _), batches in variant.items():
             _resolve(batches, forex if fx else cash, targeted=name in TARGET_RULES,

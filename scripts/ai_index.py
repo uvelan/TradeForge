@@ -35,9 +35,9 @@ def dates(a, b):
     return [a + i*DAY for i in range((b-a).days+1)]
 
 
-def quotes(symbol, first, a, b, offline):
+def quotes(symbol, first, a, b, offline, *, refresh=False):
     path = RAW / f'Exness_{symbol}_{first:%Y_%m}.zip'
-    if symbol in LOCAL and not path.exists():
+    if not refresh and symbol in LOCAL and not path.exists():
         parts = local_days(symbol)
         keys = [d for d in dates(a,b) if d.weekday()!=5]
         if keys and all(d in parts for d in keys) and b < datetime.now(UTC).date().replace(day=1):
@@ -52,8 +52,9 @@ def quotes(symbol, first, a, b, offline):
         current = ROOT / 'minutes' / symbol / f'{first:%Y-%m}.json'
         if current.exists() and stream[0][-1] < json.loads(current.read_bytes())['last']:
             raise ValueError('Source would truncate the previous month snapshot')
+        return int(stream[0][-1])
 
-    path, receipt = obtain(symbol, first, b, offline=offline, validate=validate)
+    path, receipt = obtain(symbol, first, b, offline=offline, validate=validate,refresh=refresh)
     if stream is None:
         validate(path)
     return stream, receipt
@@ -77,11 +78,16 @@ def candles(ms, bid, ask, *, feed=EXNESS):
 def partition(symbol, month, a, b, offline):
     path = ROOT / 'minutes' / symbol / f'{month:%Y-%m}.parquet'
     meta = path.with_suffix('.json')
+    refresh=False
+    last_weekday=b-max(0,b.weekday()-4)*DAY
     if meta.exists() and path.exists():
         old = json.loads(meta.read_bytes())
-        if old['start']==str(a) and old['end']==str(b) and old['sha256']==digest(path):
+        # A requested end date does not prove the final weekday was published.
+        refresh=(not offline and a<=last_weekday and old['last']<millis(last_weekday)
+                 and old.get('retry_after','')<=str(datetime.now(UTC).date()))
+        if not refresh and old['start']==str(a) and old['end']==str(b) and old['sha256']==digest(path):
             return old
-    (ms, bid, ask), source = quotes(symbol, month, a, b, offline)
+    (ms, bid, ask), source = quotes(symbol, month, a, b, offline,refresh=refresh)
     left, right = ms.searchsorted([millis(a), millis(b+DAY)])
     if left==right:
         raise ValueError('No quotes in requested dates')
@@ -97,6 +103,9 @@ def partition(symbol, month, a, b, offline):
     record = dict(symbol=symbol, month=f'{month:%Y-%m}', start=str(a), end=str(b), source=source,
                   sha256=digest(tmp), ticks=len(ms), bars=table.num_rows, missing=missing,
                   first=int(ms[0]), last=int(ms[-1]))
+    if refresh and record['last']<millis(last_weekday):
+        today=datetime.now(UTC).date()
+        record['retry_after']=str(today+(1 if b>=today-7*DAY else 30)*DAY)
     tmp.replace(path)
     save(meta, record)
     return record

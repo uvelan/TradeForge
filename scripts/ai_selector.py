@@ -11,7 +11,7 @@ from scripts import ai_risk, ai_entries
 from scripts.ai_execution import REASONS, charges, Costs
 from scripts.ai_history import digest, save
 from scripts.ai_opportunities import INPUTS, CATEGORIES, EXITS, FAMILIES, outcomes
-from scripts.ai_policy_data import prepare
+from scripts.ai_policy_data import prepare, SAMPLING
 from scripts.ai_train import EPOCH, ROUNDS
 
 PAIRS = [ft.FRAMES[a].upper()+'/'+ft.FRAMES[b].upper() for a,b in ft.PAIRS]
@@ -180,6 +180,8 @@ def fit_policy(root,index,directory,symbols,validation,test,notify,costs,prepare
     else:
         directory.mkdir(parents=True)
         manifest=json.loads((prepared/'dataset.json').read_bytes())
+        if manifest.get('sampling')!=SAMPLING:
+            raise ValueError('Regenerate examples with training-only sampling')
         if manifest.get('balanced',False)!=balanced or manifest.get('validation',str(validation))!=str(validation):
             raise ValueError('Mismatched stop policy or sampling boundary')
         if manifest['symbols']!=list(symbols) or manifest['costs']!=asdict(costs):

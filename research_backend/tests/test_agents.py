@@ -12,6 +12,28 @@ from research_backend.app import agent_charges, agent_entries, agent_pairs, agen
 ROOT = "/api/markets/agents"
 
 
+def test_cap_applies_to_best_distinct_listings_in_selected_scope(monkeypatch):
+    import sqlite3
+    day='2025-01-10'
+    from contextlib import closing
+    with closing(sqlite3.connect(':memory:')) as conn, monkeypatch.context() as patch:
+        conn.row_factory=sqlite3.Row
+        conn.execute('create table market_hours(id,venue,symbol,day,provider,basis,count,created)')
+        conn.execute('create table cash_revision(id,blocked)')
+        conn.executemany('insert into market_hours values(?,?,?,?,?,?,?,?)',
+                         [(i,'NSE','RELIANCE',day,'UPSTOX','TRADE',100+i,i) for i in range(105)]
+                         +[(200,'FX','EURUSD',day,'MT5','BID',10,1)])
+        patch.setattr(db,'rows',lambda sql,args:[dict(r) for r in conn.execute(sql,args)])
+        patch.setattr(history,'read',lambda key:dict(conn.execute(
+            'select * from market_hours where id=?',(key,)).fetchone()))
+        patch.setattr(agent_replay,'evaluate',lambda session,**_:session)
+        all_rows=agent_replay.replay(day)
+        assert not all_rows['truncated']
+        assert [s['id'] for s in all_rows['sessions']]==[104,200]
+        result=agent_replay.replay(day,scope='FX')
+        assert not result['truncated'] and [s['id'] for s in result['sessions']]==[200]
+
+
 def test_replay_private_closed_day_and_verified_capture(monkeypatch):
     api = client()
     path = ROOT+"/replay?day=2025-01-10"

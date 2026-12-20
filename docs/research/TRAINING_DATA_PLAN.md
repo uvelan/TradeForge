@@ -80,6 +80,10 @@ Run `.venv/Scripts/python.exe -m scripts.ai_cross_feed` with the MetaQuotes demo
 
 The current default trains loss-weighted gold regression, a five-class silver outcome distribution and Forex LambdaRank across simultaneous opportunities. See [the v6 report](MODEL_V6_REVIEW.md) for the exact split, fees, capture commands, validation failures and 19:55 metal close sensitivity. For v6, both `model.txt` and `exit.txt` predict net outcomes using the mapping stored in `evaluation.json` under `entry`. Never apply the v5 spread deduction to these predictions.
 
+### Sampling correction
+
+The archived v5 and v6 reports and the first weekly search predate a sampling correction. Later signal counts could shift which earlier one-minute and five-minute training examples survived subsampling. Treat these runs as exploratory. New sampled runs draw only for pre-validation rows and require the training-only-v1 cache marker. The full walk-forward archive retained every eligible trigger before the separate per-window training cap, so it never used that subsampling path.
+
 ### Continuous historical walk-forward loop
 
 The [walk-forward report](WALK_FORWARD.md) documents both refit frequencies, success checks, recorded outcomes and CSV paths. A completed walk-forward study takes precedence over the weekly search in AI Data Center. The existing schedule then runs the rolling study after a successful sync advances the archive and brings newer quotes for every instrument. Each cycle reuses the five-year history. The service must be running for daily collection. Pause future runs in AI Data Center to stop the schedule. Live deployment stays separate.

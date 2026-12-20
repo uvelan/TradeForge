@@ -25,6 +25,22 @@ def test_contiguous_history_and_purged_splits():
         wf.samples(rows,a)
 
 
+def test_resume_accepts_identical_archive_but_rejects_changed_content(tmp_path,monkeypatch):
+    monkeypatch.setattr(wf,'check_index',lambda *_:None)
+    base=tmp_path/'walk-forward'
+    rows=[dict(symbol='EURUSD',month=month,sha256=month,bars=12) for month in ('2025-01','2025-02')]
+    source=dict(feed='exness:standard',start='2021-12-20',end='2026-12-19',done=rows)
+    wf.save(base/'abc'/'source.json',source)
+    job=dict(complete=True,daily_models=[],run='abc')
+    wf.save(base/'current.json',job)
+    wf.save(tmp_path/'index.json',dict(source,updated='later',done=rows[::-1]))
+    assert wf.run(tmp_path,resume=True)==job
+    rows[1]['sha256']='changed'
+    wf.save(tmp_path/'index.json',source)
+    with pytest.raises(ValueError,match='Archive changed'):
+        wf.run(tmp_path,resume=True)
+
+
 def test_monthly_selection_cannot_consume_any_part_of_test():
     future=pd.DataFrame(dict(minute=[10*1440]))
     with pytest.raises(ValueError,match='future'):

@@ -26,6 +26,7 @@ def gap_index():
     for row in files:
         relative='minutes/'+row['symbol']+'/'+row['month']+'.parquet'
         if not (GAP/relative).is_file():
+            (GAP/relative).parent.mkdir(parents=True,exist_ok=True)
             copyfile(HISTORY/relative,GAP/relative)
         if digest(GAP/relative)!=row['sha256']:
             raise ValueError('Copied month differs')

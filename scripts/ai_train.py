@@ -161,7 +161,7 @@ def train(root=ROOT, *, target_r=None, prepared=None, replication=False, guarded
         if target_r is None:
             target_r = json.loads(settings.read_bytes())['target_r'] if settings.exists() else 2.
         costs = Costs(target_r=target_r)
-        if prepared and json.loads((prepared/'source.json').read_bytes())!=index:
+        if prepared and ft.inventory_id(json.loads((prepared/'source.json').read_bytes()))!=ft.inventory_id(index):
             raise ValueError('The archive changed since preparation')
         save(settings,dict(target_r=target_r))
         validation,test = period or split_times(index['end'])

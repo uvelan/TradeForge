@@ -14,6 +14,39 @@ from test_agents import client, ROOT
 from test_agent_exits import session
 
 
+def test_replay_restores_bse_snapshot_without_nse_competitor(tmp_path,monkeypatch):
+    from research_backend.app import agents
+    monkeypatch.setattr(agent_model.config,'MARKET_DIR',tmp_path)
+    monkeypatch.setattr(agents.agent_replay,'replay',lambda *_:dict(truncated=False,
+        sessions=[dict(id=v,venue=v,symbol='RELIANCE') for v in ('NSE','BSE')]))
+    monkeypatch.setattr(agent_model,'decision_engine',lambda *_:lambda *_:None)
+    def enrich(rows,*args,**kwargs):
+        for row in rows:
+            row['adaptive']=dict(competing=len(rows)>1)
+            row['model']=dict(available=True)
+    monkeypatch.setattr(agent_entries,'enrich',enrich)
+    api=client()
+    api.headers['origin']='http://127.0.0.1:4180'
+    saved=api.post(ROOT+'/model-replay',json=dict(day='2025-01-10',scope='BSE',provider='ollama'))
+    assert saved.status_code==200
+    restored=api.get(ROOT+'/replay?day=2025-01-10&model_scope=BSE').json()
+    assert restored['saved_model']==saved.json()
+
+
+def test_mixed_evidence_blocks_every_provider_call(monkeypatch):
+    calls=[]
+    def prepare(session,row,settings,agreement,variants):
+        row['model']=dict(available=session=='complete')
+        if row['model']['available']:
+            variants['model'][False,'RELIANCE'][1].append('eligible')
+    monkeypatch.setattr(agent_entries,'_prepare',prepare)
+    monkeypatch.setattr(agent_entries,'_resolve',lambda batches,settings,*,decide,**kw:decide() if decide else None)
+    rows=[dict(id=id_,venue='BSE') for id_ in ('complete','missing')]
+    with pytest.raises(HTTPException) as error:
+        agent_entries.enrich(rows,str,{},{},False,decide=lambda:calls.append('paid request'))
+    assert error.value.status_code==409 and not calls
+
+
 def test_only_verified_exchange_holiday_can_be_omitted(monkeypatch):
     monkeypatch.setattr(replay_context.daily_history,"gaps",lambda *_:["2026-11-24","2026-11-25"])
     for venue, n in [("NSE",2),("BSE",1),("FX",2)]:

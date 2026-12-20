@@ -11,7 +11,7 @@ import pandas as pd
 from scripts import ai_search as search, ai_risk as risk, ai_entries as entries
 from scripts import ai_daily_fit as daily
 from scripts.ai_execution import REASONS
-from scripts.ai_features import check_index
+from scripts.ai_features import check_index, inventory_id
 from scripts.ai_feed_replay import project
 from scripts.ai_history import ROOT, digest, save
 from scripts.ai_opportunities import EXITS, FAMILIES
@@ -277,7 +277,7 @@ def run(root=ROOT,resume=False):
         status=base/'current.json'
         if resume:
             job=read(status)
-            if read(base/job['run']/'source.json')!=index:
+            if inventory_id(read(base/job['run']/'source.json'))!=inventory_id(index):
                 raise ValueError('Archive changed during walk-forward study')
             if job['complete'] and 'daily_models' in job:
                 return job
@@ -295,7 +295,7 @@ def run(root=ROOT,resume=False):
             save(status,job)
         publish()
         try:
-            refresh=not (cache/'source.json').exists() or read(cache/'source.json')!=index
+            refresh=not (cache/'source.json').exists() or inventory_id(read(cache/'source.json'))!=inventory_id(index)
             for name,symbols in GROUPS.items():
                 old=next((m for m in job['models'] if m['name']==name),None)
                 daily_rows=job.setdefault('daily_models',[])

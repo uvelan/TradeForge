@@ -58,3 +58,22 @@ def test_fresh_check_window_boundaries():
     assert (window(GAP)[1]-window(GAP)[0]).days==183
     assert str(window(EARLY)[1])=='2018-01-01'
     assert str(window(GAP)[1])=='2021-11-01'
+
+
+def test_gap_archive_creates_missing_destination(tmp_path,monkeypatch):
+    from scripts import ai_fresh_check as check
+    from scripts.ai_history import digest,save
+    origin=tmp_path/'source'
+    dest=tmp_path/'gap'
+    relative='minutes/EURUSD/2021-10.parquet'
+    path=origin/relative
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b'validated example')
+    row=dict(symbol='EURUSD',month='2021-10',sha256=digest(path))
+    save(origin/'index.json',dict(end='2021-10-31',errors=[],done=[row]))
+    monkeypatch.setattr(check,'HISTORY',origin)
+    monkeypatch.setattr(check,'GAP',dest)
+    monkeypatch.setattr(check,'SYMBOLS',())
+    monkeypatch.setattr(check,'check_index',lambda *a,**kw:None)
+    check.gap_index()
+    assert digest(dest/relative)==row['sha256']

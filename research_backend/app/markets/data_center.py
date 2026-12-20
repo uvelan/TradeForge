@@ -52,7 +52,8 @@ def search_due(report,job):
 
 
 def latest_search():
-    return read(ROOT/'walk-forward'/'current.json') or read(ROOT/'search'/'current.json')
+    return (read(ROOT/'walk-forward'/'current.json') or read(ROOT/'search'/'current.json')
+            or dict(periods=36,models=[]))
 
 
 def search_status():

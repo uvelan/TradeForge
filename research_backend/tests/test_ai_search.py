@@ -52,6 +52,8 @@ def test_weekly_loop_requires_all_instruments_and_complete_new_history():
 
 def test_user_can_pause_and_pass_stops_repeats(tmp_path,monkeypatch):
     monkeypatch.setattr(center,'ROOT',tmp_path)
+    assert center.search_status()['periods']==36
+    save(tmp_path/'search/current.json',dict(complete=False,per_market=16))
     seen=[]
     def run(root):
         seen.append(root)

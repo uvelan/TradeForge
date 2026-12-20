@@ -200,7 +200,7 @@ export function AgentReplay({day,scope}:{day:string;scope:Market}){
   const previous=[result.data.saved_model,result.data.previous_model].find(run=>run&&(run.version??1)<version);
   const preferred=preference??(saved?'model':'adaptive');
   const original=sessions.filter(s=>includesMarket(scope,s.venue)).map(s=>({...s,model:current?.data?.schedules[s.id]}));
-  const engine=<ReplayModel scope={scope} query={query} rows={original} result={current} active={preferred==='model'}
+  const engine=<ReplayModel scope={scope} query={query} rows={original} truncated={truncated} result={current} active={preferred==='model'}
     set={run=>{record(run);choose('model');select('');reset(n=>n+1);
       const url=new URL(location.href);
       if(url.searchParams.has('agentReplay')){url.searchParams.set('agentPace','model');history.replaceState(history.state,'',url)}}}

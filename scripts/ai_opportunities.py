@@ -110,7 +110,11 @@ def opportunities(symbol, symbol_id, pair, time, d, peer_time, peer_data, costs,
     # Keep all out-of-sample signals. Thin common training triggers independently of outcomes.
     rng = np.random.default_rng(300+symbol_id*10+pair)
     family,j = np.nonzero(signals*ok)
-    keep = (end[j]>=validation_minute)|(rng.random(len(j)) < {1:.08,5:.35}.get(width,1.))
+    # Family-major ordering interleaves each family's holdout with later
+    # families' training rows. Only training rows may consume random draws.
+    training=end[j]<validation_minute
+    keep=~training
+    keep[training]=rng.random(training.sum()) < {1:.08,5:.35}.get(width,1.)
     family,j = family[keep],j[keep]
     if not len(j):
         return None

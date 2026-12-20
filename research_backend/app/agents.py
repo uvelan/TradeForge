@@ -199,10 +199,11 @@ def replay(day: date, shares: int = Query(1, ge=1, le=1_000_000),
     check(day < datetime.now(UTC).date(), "Choose a previous trading day")
     cash = dict(quantity=shares, capital=inr, override=inr_fee)
     forex = dict(quantity=units, capital=usd, override=usd_fee)
-    result = agent_replay.replay(day.isoformat(), cash, forex)
+    result = agent_replay.replay(day.isoformat(), cash, forex, model_scope or "ALL")
+    result["sessions"] = _scope(result["sessions"],model_scope or "ALL")
     agent_entries.enrich(result["sessions"], history.read, cash, forex, agreement)
     if model_scope and not result["truncated"]:
-        rows = _scope(result["sessions"],model_scope)
+        rows = result["sessions"]
         snapshots = []
         for version in range(agent_model.VERSION,0,-1):
             snapshot = agent_model.saved(rows,cash,forex,model_scope,version=version)
@@ -243,12 +244,10 @@ def model_replay(run: ModelRun):
             decide = agent_model.decision_engine(client,run.provider)
             cash = dict(quantity=run.shares,capital=run.inr,override=run.inr_fee)
             forex = dict(quantity=run.units,capital=run.usd,override=run.usd_fee)
-            result = agent_replay.replay(run.day.isoformat(), cash, forex)
+            result = agent_replay.replay(run.day.isoformat(), cash, forex,run.scope)
             rows = _scope(result["sessions"],run.scope)
             check(rows and not result["truncated"], "Complete replay sessions required.", 409)
             agent_entries.enrich(rows,history.read,cash,forex,False,decide=decide)
-            check(all(s.get("model",{}).get("available") for s in rows),
-                  "Missing five-frame or participation history. Choose a complete market.",409)
             return agent_model.save(rows,cash,forex,run.scope,run.provider)
     finally:
         agent_model.RUNNING.release()

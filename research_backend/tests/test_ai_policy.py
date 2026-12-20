@@ -5,7 +5,7 @@ import pytest
 
 from scripts.ai_execution import Costs, levels, simulate
 from scripts.ai_selector import calibrate, select, classify
-from scripts.ai_opportunities import setups, bars, FAMILIES
+from scripts.ai_opportunities import setups, bars, FAMILIES, opportunities
 
 
 def candles(n=400):
@@ -14,6 +14,23 @@ def candles(n=400):
           for key in ('open','high','low','close') for side in ('bid','ask')}
     data['ticks']=np.full(n,15)
     return np.arange(n),data
+
+
+def test_appending_future_candles_cannot_change_training_sample():
+    t,d=candles(4000)
+    close=100000+np.random.default_rng(12).integers(-40,41,size=len(t)).cumsum()
+    for side,spread in [('ask',2),('bid',0)]:
+        d[side+'_open']=np.r_[close[0],close[:-1]]+spread
+        d[side+'_close']=close+spread
+        d[side+'_high']=np.maximum(d[side+'_open'],close+spread)+10
+        d[side+'_low']=np.minimum(d[side+'_open'],close+spread)-10
+    def training(n):
+        data={key:values[:n] for key,values in d.items()}
+        rows=opportunities('EURUSD',0,0,t[:n],data,t[:n],data,Costs(),1500,balanced=True)
+        return rows.loc[rows.minute<1500].reset_index(drop=True)
+    original=training(2000)
+    assert original.strategy.nunique()>2
+    pd.testing.assert_frame_equal(original,training(4000))
 
 
 def test_net_r_after_commission_slippage_and_spread_on_both_sides():

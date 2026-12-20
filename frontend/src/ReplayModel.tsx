@@ -11,8 +11,8 @@ type Status=Service&{agents?:Record<'INDIA'|'FX',Service>;limit:number};
 type Output={version?:number;provider:Provider;model:string;saved_at:number;schedules:Record<string,NonNullable<Session['model']>>};
 export type ModelResult={key:string;name:string;data?:Output;error?:string};
 
-export function ReplayModel({scope,query,rows,result,set,back,active}:{
-  scope:Market;query:URLSearchParams;rows:Session[];result?:ModelResult;
+export function ReplayModel({scope,query,rows,truncated,result,set,back,active}:{
+  scope:Market;query:URLSearchParams;rows:Session[];truncated:boolean;result?:ModelResult;
   set:(value:ModelResult)=>void;back:()=>void;active:boolean;
 }){
   const [revision,refresh]=useState(0),[provider,select]=useState<Provider>(result?.data?.provider??'ollama');
@@ -20,7 +20,9 @@ export function ReplayModel({scope,query,rows,result,set,back,active}:{
   const agents=(['INDIA','FX'] as const).filter(k=>scope==='ALL'||(scope==='FX')===(k==='FX'));
   const services=agents.map(k=>(status?.data?.agents?.[k]??status?.data)?.[provider]);
   const cloud=provider==='openai';
-  const ready=services.every(s=>s?.state===(cloud?'Configured':'Ready'));
+  const providerReady=services.every(s=>s?.state===(cloud?'Configured':'Ready'));
+  const incomplete=truncated||!rows.length||rows.some(s=>!s.adaptive?.available);
+  const ready=providerReady&&!incomplete;
   const agentName=scope==='ALL'?'Both agents':scope==='FX'?'Forex agent':'India agent';
   const running=result&&!result.data&&!result.error;
   const count=rows.reduce((n,s)=>n+(s.model?.decisions?.length??0),0);
@@ -48,7 +50,8 @@ export function ReplayModel({scope,query,rows,result,set,back,active}:{
         <button className="ag-play" disabled={!ready||!!running} onClick={run}>{cloud?'Send to OpenAI and run':'Run local model'}</button>
       </div>
     </div>
-    {cloud&&<p>{!ready&&'Set OPENAI_API_KEY on the backend and restart it. '}Running GPT sends normalized signal features to OpenAI for up to {status?.data?.limit??20} paid requests. Account details and symbols stay local.</p>}
+    {incomplete&&<p>{truncated?'Choose a narrower market for model replay.':'Model replay requires five timeframe pairs and participation history for every selected listing.'}</p>}
+    {cloud&&<p>{!providerReady&&'Set OPENAI_API_KEY on the backend and restart it. '}Running GPT sends normalized signal features to OpenAI for up to {status?.data?.limit??20} paid requests. Account details and symbols stay local.</p>}
     {active&&running?<p role="status">Running {result.name} on completed candles. Waiting for decisions…</p>:
       active&&result?.error?<p role="alert">{result.error}</p>:
       active&&result?.data?<p>Decision policy v{result.data.version??1} · Saved locally {new Date(result.data.saved_at).toLocaleString()} · {count?count+' model decisions · Quick takes a smaller gain. Range aims for a wider move. Skip declines entry.':'No setup passed the risk checks. No model calls were made.'} Risk limits and fills remain deterministic.</p>:

@@ -56,13 +56,13 @@ def save(path, data):
             time.sleep(.05*(attempt+1))
 
 
-def obtain(symbol, month, end, *, offline=False, validate=None):
+def obtain(symbol, month, end, *, offline=False, validate=None, refresh=False):
     name = f'Exness_{symbol}_{month:%Y_%m}.zip'
     url = f'https://ticks.ex2archive.com/ticks/{symbol}/{month:%Y/%m}/{name}'
     RAW.mkdir(exist_ok=True, parents=True)
     path = RAW / name
     receipt = RAW / (name+'.json')
-    if path.exists() and receipt.exists():
+    if (offline or not refresh) and path.exists() and receipt.exists():
         info = json.loads(receipt.read_bytes())
         if info.get('url') == url and info.get('through','') >= str(end) and digest(path) == info.get('digest'):
             return path, info
@@ -85,9 +85,9 @@ def obtain(symbol, month, end, *, offline=False, validate=None):
                 if attempt == 2 or getattr(exc,'code',None) in (403,404,429):
                     raise
                 time.sleep(2**attempt)
-        if validate:
-            validate(tmp)
-        info = dict(url=url, digest=digest(tmp), through=str(end), ts=datetime.now(UTC).isoformat())
+        last=validate(tmp) if validate else None
+        info = dict(url=url, digest=digest(tmp), through=str(end), ts=datetime.now(UTC).isoformat(),
+                    last=last)
         tmp.replace(path)
         save(receipt, info)
         return path, info
