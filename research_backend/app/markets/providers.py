@@ -31,6 +31,8 @@ _token = None
 _token_expiry = None
 _kite = None
 _kite_source = None
+_upstox = None
+_upstox_source = None
 _kite_fields = {"KITE_API_KEY": "api_key", "KITE_API_SECRET": "api_secret", "KITE_USER_ID": "user_id"}
 
 
@@ -54,7 +56,28 @@ def load_kite():
         _kite_source = "unreadable"
 
 
+def upstox_source():
+    if os.environ.get("TRADEFORGE_UPSTOX_ACCESS_TOKEN", "").strip():
+        return "environment"
+    return _upstox_source
+
+
+def load_upstox():
+    global _upstox, _upstox_source
+    _upstox = _upstox_source = None
+    if upstox_source() == "environment":
+        return
+    try:
+        _upstox = kite_store.load(upstox=True)
+        if _upstox:
+            _upstox_source = "windows"
+    except (OSError, ValueError):
+        _upstox_source = "unreadable"
+
+
 def env(key):
+    if key == "UPSTOX_ACCESS_TOKEN" and _upstox and upstox_source() != "environment":
+        return _upstox.token
     if key == "KITE_ACCESS_TOKEN" and _token is not None:
         return "" if _token_expiry is not None and now() >= _token_expiry else _token
     if key in _kite_fields and _kite is not None:

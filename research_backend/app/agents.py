@@ -7,7 +7,7 @@ import httpx
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
-from . import (agent_entries, agent_model, agent_points, agent_rank, agent_replay, candidate_trials, db, holdings, indicator_routes,
+from . import (agent_entries, agent_live_ai, agent_model, agent_points, agent_rank, agent_replay, candidate_trials, db, holdings, indicator_routes,
                paper_activation, paper_runtime, shadow_review, study_evidence as store, walk_review)
 from .markets import history, providers
 from .markets.contracts import check
@@ -156,6 +156,14 @@ def _events(conn, key, name, doc):
         else:
             yield dict(base, at=doc["at_ms"], action=doc["action"], reason=doc["reason"],
                        previous=doc["from_rule"], version=doc["to_rule"])
+
+
+@router.get("/live-ai")
+def live_ai():
+    try:
+        return agent_live_ai.snapshot(providers.now())
+    except (OSError, KeyError, ValueError, TypeError, AttributeError, IndexError):
+        raise HTTPException(503,"The AI paper ledger could not be verified. Retrying shortly.") from None
 
 
 @router.get("")

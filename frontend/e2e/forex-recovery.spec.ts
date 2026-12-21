@@ -87,6 +87,31 @@ test('interrupted live feed recovers and manual Yahoo cancels automatic recovery
   await expect(page.locator('.primary-chart canvas').first()).toBeVisible();
 });
 
+test('historical FX panes allow independent pairs and restore the layout after MT5 recovery',async({page})=>{
+  const broker=await setup(page);
+  await page.goto('/');
+  await page.getByRole('button',{name:'4 panes'}).click();
+  await expect(page.locator('.yt-chart')).toHaveCount(4);
+  const third=page.getByRole('region',{name:'Historical view 3',exact:true});
+  await third.getByRole('button',{name:'Weekly'}).click();
+  await page.getByLabel('View 3 instrument').selectOption('USDCAD');
+  await expect(page.getByText('USDCAD=X',{exact:true})).toBeVisible();
+  await expect(third.getByRole('button',{name:'Weekly'})).toHaveAttribute('aria-pressed','true');
+  await source(page).selectOption('YAHOO');
+  await expect(page.locator('.yt-chart')).toHaveCount(4);
+  await expect(page.getByLabel('View 3 instrument')).toHaveValue('USDCAD');
+  await expect(third.getByRole('button',{name:'Weekly'})).toHaveAttribute('aria-pressed','true');
+  await page.getByLabel('View 1 instrument').selectOption('USDCHF');
+  await expect(page.getByText('USDCHF=X',{exact:true})).toBeVisible();
+  await expect(page.getByRole('region',{name:'Historical view 1'}).getByRole('button',{name:'Daily',exact:true})).toHaveAttribute('aria-pressed','true');
+  await page.getByLabel('View 1 instrument').selectOption('EURUSD');
+  await page.getByRole('button',{name:'3 panes'}).click();
+  await expect(page.locator('.yt-chart')).toHaveCount(3);
+  broker.connect();
+  await source(page).selectOption('MT5');
+  await expect(page.locator('.terminal-chart-columns .chart-input')).toHaveCount(3);
+});
+
 test('unsupported instrument never substitutes another market and can retry manually',async({page})=>{
   const broker=await setup(page,'XAUUSD');
   await page.goto('/');

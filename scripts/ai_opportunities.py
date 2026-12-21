@@ -86,23 +86,48 @@ def horizon_distance(symbol,atr,width,minutes):
     return np.ceil(np.maximum(atr*multiple,point(symbol)*2))
 
 
-def opportunities(symbol, symbol_id, pair, time, d, peer_time, peer_data, costs, validation_minute,*,balanced=False):
+def opportunities(symbol, symbol_id, pair, time, d, peer_time, peer_data, costs, validation_minute,
+                  *, balanced=False, decision_minute=None, retests=None, trace=None):
     parent_width,width = PAIRS[pair]
     child = bars(time,d,width)
     parent = bars(time,d,parent_width)
     end,o,h,l,c,ticks,_ = child
     p,po,ph,pl,pc,_,_ = parent
     signals,ok,k,fast,slow,hi,lo = setups(child,parent,bars(peer_time,peer_data,width),width)
+    if retests is not None:
+        if not retests.index.is_unique or not retests.isin([-1,1]).all():
+            raise ValueError('Expected one direction per confirmed retest')
+        signals = retests.reindex(end,fill_value=0).to_numpy(dtype='int8')[None,:]
     atr = rolling(h-l,14,'mean')
     distance = np.ceil(np.maximum(atr*1.6,point(symbol)*2))
     if balanced:
         distance=horizon_distance(symbol,atr,width,np.minimum(HOLD[width],CUTOFF-end%1440))
     next_pos = np.minimum(time.searchsorted(end),len(time)-1)
-    available = (time[next_pos]==end)&(next_pos<len(time)-1)
+    # Offline labels require a following bar. Forward scoring only consumes
+    # the opening quote of the current minute and earlier completed bars.
+    available = time[next_pos]==end
+    if decision_minute is None:
+        available &= next_pos<len(time)-1
+    else:
+        available &= (end==decision_minute)&(next_pos==len(time)-1)
     bid,ask = d['bid_open'][next_pos],d['ask_open'][next_pos]
     spread = ask-bid
     slip,fee = charges(symbol,(bid+ask)/2,costs)
     cost = spread+2*slip+fee
+    if trace is not None and decision_minute is not None:
+        pos = int(end.searchsorted(decision_minute))
+        if pos==len(end) or not available[pos]:
+            trace['filter']='MISSING_TRIGGER'
+        elif not ok[pos] or end[pos]-p[k[pos]]>2*parent_width:
+            trace['filter']='TRIGGER_HISTORY'
+        elif not np.any(signals[:,pos]):
+            trace['filter']='NO_PATTERN'
+        elif not np.isfinite(atr[pos]) or atr[pos]<=0:
+            trace['filter']='NO_VOLATILITY'
+        elif cost[pos]>(.15 if balanced else .30)*distance[pos]:
+            trace['filter']='COST_LIMIT'
+        elif balanced and CUTOFF-end[pos]%1440<HOLD[width]/2:
+            trace['filter']='SESSION_LIMIT'
     # Initial spread and charge budget are observable on the decision quote.
     ok &= available&(cost<=.30*distance)&(atr>0)&(end-p[k]<=2*parent_width)
     if balanced:
@@ -119,6 +144,8 @@ def opportunities(symbol, symbol_id, pair, time, d, peer_time, peer_data, costs,
     if not len(j):
         return None
     side = signals[family,j]
+    if retests is not None:
+        family = np.full_like(family,len(FAMILIES))
     m = k[j]
     pr = np.maximum(1,ph[m]-pl[m])
     size = np.maximum(1,h[j]-l[j])

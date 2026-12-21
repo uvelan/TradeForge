@@ -6,6 +6,9 @@
 }
 .kite-settings > div { min-width: 0; }
 .kite-settings h4 { margin: 0; font-size: 16px; }
+.kite-settings .upstox-steps { margin: 12px 0 18px; padding-inline-start: 22px; font-size: 14px; line-height: 1.5; }
+.upstox-steps li + li { margin-top: 8px; }
+.upstox-steps li::marker { color: var(--mx-mint); font-weight: 650; }
 .kite-settings dl { margin: 18px 0; }
 .kite-settings dl div {
   display: flex;
@@ -21,6 +24,7 @@
 .kite-settings dd { margin: 0; color: var(--tf-warn); }
 .kite-settings dd::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 7px; background: currentColor; border-radius: 50%; }
 .kite-settings dd[data-result=available] { color: var(--mx-mint); }
+.kite-settings dd small { display:block; margin-top:4px; color:var(--tf-text-secondary); }
 .kite-settings dd[data-result=off] { color: var(--tf-text-secondary); }
 .kite-access { padding-left: clamp(20px, 3vw, 42px); border-left: 1px solid var(--tf-border-subtle); }
 .kite-actions, .kite-url { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin: 12px 0; }

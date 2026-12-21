@@ -12,7 +12,7 @@ The first collection covers Indian cash equities, spot FX, USD gold and silver, 
 
 ## AI Data Center
 
-Open AI Data Center in either workspace. Sync now checks the rolling five-year UTC window through yesterday. Daily sync runs once after 03:00 UTC while the local API's manual workers are active. Pausing it stops future scheduled runs. India uses its own Upstox queue and daily continuation for each submitted exchange, symbol and ISIN. Configure `TRADEFORGE_UPSTOX_ACCESS_TOKEN` locally. The queue starts no earlier than January 2022.
+Open AI Data Center in either workspace. Sync now checks the rolling five-year UTC window through yesterday. Daily sync runs once after 03:00 UTC while the local API's manual workers are active. Pausing it stops future scheduled runs. India uses its own Upstox queue and daily continuation for each submitted exchange, symbol and ISIN. [Set up Upstox in India → Settings](../CONNECTED_MARKETS.md#connect-upstox-from-india-settings) or configure `TRADEFORGE_UPSTOX_ACCESS_TOKEN` locally. The queue starts no earlier than January 2022.
 
 For a standalone backfill, run `.venv/Scripts/python.exe -m scripts.ai_index` from the project root. Add `--offline` for cached sources only. SHA-256 checks protect cached bars. The collector validates source identity, price grid, timestamps, bid/ask order and Parquet readback when building files. A nonzero exit means at least one monthly partition failed. Rerun to retry.
 

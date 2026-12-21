@@ -37,10 +37,11 @@
  .terminal-chart-columns {flex:1;min-width:0;min-height:0;overflow:auto}
  .terminal-suite .terminal-chart-columns.multi-chart {
    grid-template-columns:repeat(2,minmax(0,1fr));
-   grid-auto-rows:minmax(0,1fr);
+   grid-auto-rows:minmax(196px,1fr);
  }
+ .terminal-chart-columns[data-count="3"] > .primary-chart {grid-column:1/-1}
  .terminal-suite .terminal-layout:has(.multi-chart) {--bottom-default-height:max(100px,16cqh)}
- .terminal-suite .terminal-chart-columns.multi-chart > * {display:flex;flex-direction:column;min-height:0}
+ .terminal-suite .terminal-chart-columns.multi-chart > :where(.primary-chart,.secondary-chart) {display:flex;flex-direction:column;min-height:0}
  .terminal-suite .terminal-chart-columns.multi-chart .chart-surface:not(:fullscreen) {height:0!important;min-height:0;flex:1 1 0}
  .terminal-suite .multi-chart .secondary-chart {
    display:grid;
@@ -97,7 +98,9 @@
 .terminal-plot-row {display:flex;flex:1;min-width:0;min-height:0}
 .terminal-suite .chart-tool-rail {min-height:0;overflow-y:auto;overflow-x:hidden}
 .chart-tool-rail > button {flex-shrink:0}
-.drawing-strip {display:flex;align-items:center;flex-wrap:wrap;gap:2px;padding:3px 6px;background:var(--tf-bg-shell);border-bottom:1px solid var(--tf-border-default)}
+.chart-toolbar-row {display:flex;align-items:center;flex-wrap:wrap;background:var(--tf-bg-shell);border-bottom:1px solid var(--tf-border-default)}
+.chart-toolbar-row .chart-panes {padding:3px 6px;border-right:1px solid var(--tf-border-subtle)}
+.drawing-strip {display:flex;align-items:center;flex-wrap:wrap;flex:1 1 auto;gap:2px;padding:3px 6px}
 .drawing-strip .level-prompt {margin-inline:8px;color:var(--tf-accent);font-size:12px;font-weight:600}
 .hide-tools .drawing-strip:not(:has(.level-prompt)),
 .hide-tools .drawing-strip > :not(.level-prompt) {display:none}
@@ -246,6 +249,28 @@
 }
 .terminal-identity .workspace-overflow { order: 3; flex-basis: 100%; margin: 0; justify-content: center; }
 .terminal-suite .terminal-chart-zone { container: chart-zone / inline-size; }
+.pane-label.view-controls {
+  --field-height:28px;
+  height:auto;min-height:32px;flex:none;min-width:0;
+  flex-wrap:wrap;gap:4px;padding:3px 6px;overflow-wrap:anywhere;
+}
+.pane-label.view-controls .select-wrap {min-width:0;max-width:100%}
+.pane-label.view-controls select.tf-control {font-size:12px;padding-inline:7px 25px;border-radius:5px;max-width:145px}
+.pane-label .pane-source {font-size:10px;color:var(--tf-text-secondary);margin-left:auto}
+.multi-chart > :is(.primary-chart,.secondary-chart),.overview-chart-grid > * {container: chart-pane / inline-size}
+.multi-chart > :is(.primary-chart,.secondary-chart) {overflow:auto}
+.multi-chart > :is(.primary-chart,.secondary-chart) > .chart-loading {height:auto;min-height:0;overflow-wrap:anywhere}
+@container chart-pane (max-width:510px) {
+  .chart-surface:not(:fullscreen) .chart-viewport-actions .snapshot-btn:has(>svg):not([aria-expanded]) {font-size:0;gap:0;padding-inline:6px}
+  .terminal-suite .multi-chart .chart-surface:not(:fullscreen) .save-chart-evidence > svg {display:block}
+  .terminal-suite .multi-chart .chart-surface:not(:fullscreen) .save-chart-evidence > span {display:none}
+}
+@container chart-pane (max-width:430px) {
+  .pane-label.view-controls .pane-source,.pane-label.view-controls .muted:last-child {flex-basis:100%;font-size:10px}
+}
+@container chart-zone (max-width:670px) {
+  .terminal-suite .terminal-chart-columns.multi-chart {grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(320px,1fr)}
+}
 .terminal-suite .chart-surface:not(:fullscreen) .chart-viewport-actions { flex: none; }
 @container chart-zone (max-width: 610px) {
   .terminal-suite .chart-surface:not(:fullscreen) .snapshot-btn:has(> svg):not([aria-expanded]) { font-size: 0; gap: 0; padding-inline: 7px; }

@@ -58,7 +58,8 @@ def examples(frame,inputs=INPUTS):
     return matrix(frame,inputs),(fixed+protected)/2,protected-fixed
 
 
-def rank(model,exits,frame,*,stable=False,entry=None):
+def predictions(model,exits,frame,*,stable=False,entry=None):
+    """Score decision features without any realized outcomes."""
     x=matrix(frame,model.feature_name())
     center=model.predict(x,num_threads=4)
     if stable:
@@ -81,6 +82,11 @@ def rank(model,exits,frame,*,stable=False,entry=None):
         # Discount the winner's advantage when two independently fitted heads disagree.
         best['score']-=.25*np.abs(protected-fixed)
         best['extra_slip_r']=friction-frame.spread_r.to_numpy()/(1+.5*(frame.cost_r-frame.spread_r).to_numpy())
+    return best
+
+
+def rank(model,exits,frame,*,stable=False,entry=None):
+    best=predictions(model,exits,frame,stable=stable,entry=entry)
     for key in ('net_r','net_bps','held','reason','tie'):
         best[key] = np.where(best.manage,frame[key+'1'],frame[key+'0'])
     return best.sort_values(['minute','symbol','score'],ascending=[True,True,False],

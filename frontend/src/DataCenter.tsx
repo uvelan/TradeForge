@@ -114,7 +114,7 @@ export function DataCenter({workspace}:{workspace?:string}){
     <div className="dc-sources">
       <section className="dc-panel dc-pad"><h2>India · NSE &amp; BSE</h2>
         {data.india.map(r=><p key={r.venue+r.provider}><b>{r.venue} · {r.provider}</b> · {number(r.bars)} bars across {r.symbols} listings<br/>{r.first_day} to {r.last_day}</p>)}
-        {!data.upstox?<p className="dc-warn">Set the local Upstox access token to queue minute history and daily updates.</p>:
+        {!data.upstox?<p className="dc-warn">Set up Upstox in India → Settings to queue minute history and daily updates.</p>:
         <form onSubmit={e=>{e.preventDefault();void update('/india',{venue,symbol,isin},'Indian history queued with daily updates.')}}>
           <label>Exchange<select value={venue} onChange={e=>setVenue(e.target.value)}><option>NSE</option><option>BSE</option></select></label>
           <label>Symbol<input required value={symbol} maxLength={20} onChange={e=>setSymbol(e.target.value.toUpperCase())}/></label>

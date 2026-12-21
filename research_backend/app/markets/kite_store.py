@@ -1,4 +1,4 @@
-"""User-scoped Windows protection for optional Kite application credentials."""
+"""User-scoped Windows protection for optional broker credentials."""
 import ctypes
 import hashlib
 import os
@@ -17,12 +17,16 @@ class Credentials(Input):
     user_id: str = Field(pattern=r"^[A-Za-z0-9]{3,32}$", repr=False)
 
 
-def path():
+class UpstoxToken(Input):
+    token: str = Field(pattern=r"^[A-Za-z0-9._~+/-]{12,4096}={0,2}$", repr=False)
+
+
+def path(provider="Kite"):
     if os.name != "nt" or not os.environ.get("LOCALAPPDATA"):
         return None
     profile = os.path.normcase(str(Path(db.DATABASE).resolve()))
     name = hashlib.sha256(profile.encode()).hexdigest()
-    return Path(os.environ["LOCALAPPDATA"]) / "TradeForge" / "Kite" / (name + ".bin")
+    return Path(os.environ["LOCALAPPDATA"]) / "TradeForge" / provider / (name + ".bin")
 
 
 class Blob(ctypes.Structure):
@@ -37,7 +41,7 @@ def protect(data, scope, *, decrypt=False):
     crypt = ctypes.windll.crypt32
     fn = crypt.CryptUnprotectData if decrypt else crypt.CryptProtectData
     if not fn(ctypes.byref(value), None, ctypes.byref(salt), None, None, 1, ctypes.byref(result)):
-        raise OSError("Windows could not open the Kite credential store")
+        raise OSError("Windows could not open the credential store")
     try:
         return ctypes.string_at(result.data, result.size)
     finally:
@@ -45,16 +49,16 @@ def protect(data, scope, *, decrypt=False):
         ctypes.windll.kernel32.LocalFree(ctypes.c_void_p(result.data))
 
 
-def load():
-    target = path()
+def load(*, upstox=False):
+    target = path("Upstox") if upstox else path()
     if target is None or not target.exists():
         return None
     data = protect(target.read_bytes(), target.stem.encode(), decrypt=True)
-    return Credentials.model_validate_json(data)
+    return (UpstoxToken if upstox else Credentials).model_validate_json(data)
 
 
 def save(credentials):
-    target = path()
+    target = path("Upstox") if isinstance(credentials, UpstoxToken) else path()
     if target is None:
         raise OSError("Windows account protection unavailable")
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -69,7 +73,7 @@ def save(credentials):
         tmp.unlink(missing_ok=True)
 
 
-def forget():
-    target = path()
+def forget(*, upstox=False):
+    target = path("Upstox") if upstox else path()
     if target is not None:
         target.unlink(missing_ok=True)

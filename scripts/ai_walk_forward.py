@@ -41,11 +41,13 @@ def between(frame,start,stop):
                      &(frame.deadline<=stop*MINUTE)]
 
 
-def samples(past,first):
+def samples(past,first,*,include_gaps=False):
     """Train on expanding history, calibrate scores on 90 days, reserve a year for selection."""
     if (past.minute>=first*MINUTE).any() or (past.deadline>first*MINUTE).any():
         raise ValueError('Training crosses the test boundary')
     good=(past.reason0!=4)&(past.reason1!=4)
+    if include_gaps:
+        good=pd.Series(True,index=past.index)
     train=past.loc[good&(past.deadline<=(first-455)*MINUTE)]
     if len(train)>LIMIT:
         # Sample whole timestamp groups so that FX ranking still compares simultaneous setups.
@@ -57,8 +59,8 @@ def samples(past,first):
     return train.copy(),early.copy()
 
 
-def make_experts(past,first,mode,path):
-    train,early=samples(past,first)
+def make_experts(past,first,mode,path,*,learner=search):
+    train,early=samples(past,first,include_gaps=getattr(learner,'PENALIZE_GAPS',False))
     if min(len(train),len(early))<100:
         return {},None
     regimes=classify(train,np.ones(len(train),dtype=bool))
@@ -66,19 +68,19 @@ def make_experts(past,first,mode,path):
     valid=between(past,first-365,first).copy()
     project(valid,regimes)
     experts={}
-    for method,exit_id in search.LEARNERS:
+    for method,exit_id in learner.LEARNERS:
         key=f'{method}-{exit_id}'
         file=path/(key+'.txt')
-        spec=search.fit(train,early,mode,method,exit_id,file)
+        spec=learner.fit(train,early,mode,method,exit_id,file)
         if digest(file)!=spec['sha256']:
             raise ValueError('Fitted model was modified')
         model=lgb.Booster(model_file=str(file))
-        seed=search.decisions(model,spec,early)
-        raw=search.decisions(model,spec,valid)
+        seed=learner.decisions(model,spec,early)
+        raw=learner.decisions(model,spec,valid)
         raw['spread_ratio']=valid.loc[raw.index,'spread_ratio']
         # Prior completed UTC days alone contribute to the rolling score correction.
         ranked=risk.current_tail(risk.evidence(raw,seed))
-        experts[key]=dict(model=model,spec=spec,history=raw,ranked=ranked,
+        experts[key]=dict(model=model,spec=spec,history=raw,ranked=ranked,learner=learner,
                           cutoffs=[max(0.,float(seed.score.quantile(q))) for q in (.995,.999)])
     save(path/'fit.json',dict(first=stamp(first),train=len(train),early=len(early),
          train_end=stamp(first-455),validation=stamp(first-365),regimes=regimes,
@@ -104,7 +106,7 @@ def select(experts,first,gold):
 
 def advance(expert,period):
     """Append the next block only after its selection is recorded on disk."""
-    raw=search.decisions(expert['model'],expert['spec'],period)
+    raw=expert.get('learner',search).decisions(expert['model'],expert['spec'],period)
     raw['spread_ratio']=period.loc[raw.index,'spread_ratio']
     history=expert['history']
     # 90 days of errors plus 42 days for the rolling score floor.
@@ -153,7 +155,7 @@ def audit(root,index,folder,name,symbols,trades,diagnostic):
             raise ValueError('Stress costs differ from quote replay')
         for col in ('entry','stop','target','exit','risk','slip_bps','fee_bps','stress_bps','stress_r'):
             trades[col]=priced[col]
-    for key,labels in [('symbol',symbols),('pair',PAIRS),('strategy',FAMILIES),('regime',REGIMES),
+    for key,labels in [('symbol',symbols),('pair',PAIRS),('strategy',FAMILIES+('Chart retest',)),('regime',REGIMES),
                        ('manage',EXITS),('reason',REASONS)]:
         trades[key+'_name']=trades[key].map(dict(enumerate(labels)))
     target=folder/name
@@ -162,7 +164,7 @@ def audit(root,index,folder,name,symbols,trades,diagnostic):
     save(target/'evaluation.json',dict(trades_sha256=digest(target/'trades.parquet'),**stats(trades)))
 
 
-def walk(root,index,folder,name,symbols,rows,dates,state,publish):
+def walk(root,index,folder,name,symbols,rows,dates,state,publish,*,learner=search):
     mode=entries.kind(symbols)
     gold=mode==entries.GOLD
     all_pools=[]
@@ -173,7 +175,7 @@ def walk(root,index,folder,name,symbols,rows,dates,state,publish):
         path=folder/name/stamp(start)
         path.mkdir(parents=True,exist_ok=True)
         past=rows.loc[(rows.minute<start*MINUTE)&(rows.deadline<=start*MINUTE)]
-        experts,regimes=make_experts(past,start,mode,path)
+        experts,regimes=make_experts(past,start,mode,path,learner=learner)
         del past
         state['fits']+=len(experts)
         for j in range(i,i+3):

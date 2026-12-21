@@ -36,7 +36,7 @@ export function MarketSummary({venue,symbol,symbols,stats,navigate,select}:{
     <div className="in-columns">
       <section className="in-history">
         <h3>Market overview</h3>
-        <IndiaCharts key={symbol} symbol={symbol} venue={venue} compact/>
+        <IndiaCharts symbol={symbol} venue={venue} symbols={symbols} selectPrimary={select} compact/>
         <div className="ic-line"><button className="md-primary" onClick={()=>navigate('Feed')}>Open terminal</button>
           <button onClick={()=>navigate('Portfolio')}>Open daily backtest</button><button onClick={()=>navigate('Data and practice')}>Yahoo daily history</button></div>
       </section>
@@ -83,7 +83,7 @@ export function IndiaPreferences({venue}:{venue:Venue}){
   const [layout,choose]=useState(readDeskSetting('tf.grid.'+venue)??'1');
   return <details><summary>Chart appearance & layout · {venue}</summary>
     <label>Default terminal layout<select value={layout} onChange={e=>{choose(e.target.value);saveDeskSetting('tf.grid.'+venue,e.target.value)}}>
-      <option value="1">Single</option><option value="2">Dual</option><option value="4">Four charts</option>
+      <option value="1">Single</option><option value="2">Dual</option><option value="3">Three charts</option><option value="4">Four charts</option>
     </select></label><CandleColorSettings/><p>Colors are shared across markets. Study and box settings are saved in each chart. Manage notifications in the event inbox.</p>
   </details>;
 }

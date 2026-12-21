@@ -326,13 +326,19 @@ export function CandleChart({candles,unconfirmed=false,brokerClock=false,active=
     const cancelOnEscape=(event:KeyboardEvent)=>{if(chartActive.current&&event.key==='Escape'&&!(event.target as Element|null)?.closest?.('dialog:modal'))input.cancelEdit();};
     const size=()=>[container.clientWidth,container.clientHeight];
     let dimensions=size();
-    const resize=new ResizeObserver(()=>{
+    const resizePlot=()=>{
       const next=size();
       if(next[0]===0||next[1]===0)return;
       setNarrowPlot(next[0]<540);
       if(next[0]!==dimensions[0]||next[1]!==dimensions[1]){input.cancelEdit();clearKeyboard();chart.resize(next[0],next[1],true);}
       dimensions=next;
       updateReplayGuide();
+    };
+    // Changing the legend or canvas can resize the plot while the grid is reflowing.
+    let resizeFrame=0;
+    const resize=new ResizeObserver(()=>{
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame=requestAnimationFrame(resizePlot);
     });
     resize.observe(container);
     document.addEventListener('fullscreenchange',input.cancelEdit);
@@ -418,6 +424,7 @@ export function CandleChart({candles,unconfirmed=false,brokerClock=false,active=
       input.dispose();placementReset.current=undefined;editReset.current=undefined;
       keyboardInput.current=undefined;
       resize.disconnect();
+      cancelAnimationFrame(resizeFrame);
       document.removeEventListener('fullscreenchange',input.cancelEdit);
       window.removeEventListener('keydown',cancelOnEscape);
       container.removeEventListener('wheel',activate);

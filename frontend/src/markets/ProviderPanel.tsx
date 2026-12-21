@@ -45,7 +45,7 @@ export function ProviderSettings({venue}:{venue:Venue}){
       {message&&<span role="status">{message}</span>}
     </div>
     <p>{venue==='FX'?'Swissquote provides sampled quotes only. Extended history starts with the archive provider.':
-      'Connect Kite below. Upstox requires TRADEFORGE_UPSTOX_ACCESS_TOKEN on the server and a matching equity listing.'}
+      'Connect Kite or Upstox below. Upstox requires a matching equity listing.'}
       {' '}Recordings, saved evidence and broker actions stay on the selected feed.</p>
   </form>;
 }

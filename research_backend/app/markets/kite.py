@@ -34,18 +34,18 @@ def idle():
     check(not safety.monitor.task or safety.monitor.task.done(), "Stop the Kite account monitor first.", 409)
 
 
-async def payload(request):
+async def payload(request, provider="Kite", limit=4096):
     # FastAPI's standard validation response can echo invalid secret fields.
     try:
         body = bytearray()
         async for chunk in request.stream():
-            check(len(body) + len(chunk) <= 4096, "Kite request too large.", 413)
+            check(len(body) + len(chunk) <= limit, f"{provider} request too large.", 413)
             body.extend(chunk)
         value = json.loads(body)
-        check(isinstance(value, dict), "Invalid Kite request.", 422)
+        check(isinstance(value, dict), f"Invalid {provider} request.", 422)
         return value
     except (ValueError, RecursionError):
-        raise HTTPException(422, "Invalid Kite request.") from None
+        raise HTTPException(422, f"Invalid {provider} request.") from None
 
 
 def reset(request):

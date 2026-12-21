@@ -12,7 +12,7 @@ In **India → Data and practice**, open [Company history and corporate actions]
 
 Use the repository's Python 3.13 and Node 24 setup. Reinstall from the updated requirements lock for the WebSocket client. For a new practice profile follow the [Linux startup instructions](../README.md). For an existing profile, shut down the app, back up both databases and use the launcher upgrade procedure. Additive research tables store immutable market data, timestamped evidence, transport switches, paper runs and order records. Restarting or restoring a local profile cannot reverse any broker-side instruction.
 
-The local launcher disables MT5 requests. Explicit connected desk actions can contact Kite, OANDA practice, RBI or the loopback model service. This is a single-user application. Run one local process. Never expose the terminal over a public tunnel. Use India Settings for Kite or supply provider credentials through the server environment. Keep them out of source control and verification artifacts.
+The local launcher disables MT5 requests. Explicit connected desk actions can contact Kite, Upstox, OANDA practice, RBI or the loopback model service. This is a single-user application. Run one local process. Never expose the terminal over a public tunnel. Use India Settings for Kite and Upstox or supply provider credentials through the server environment. Keep them out of source control and verification artifacts.
 
 | Variable | Role |
 |---|---|
@@ -20,6 +20,7 @@ The local launcher disables MT5 requests. Explicit connected desk actions can co
 | TRADEFORGE_KITE_ACCESS_TOKEN | Current externally obtained Kite access token |
 | TRADEFORGE_KITE_USER_ID | Pinned user for interactive login and account monitoring |
 | TRADEFORGE_KITE_API_SECRET | Optional server secret for exchanging a one-time request token |
+| TRADEFORGE_UPSTOX_ACCESS_TOKEN | Optional server-managed Upstox token. Takes precedence over India Settings. |
 | TRADEFORGE_OANDA_PRACTICE_ACCOUNT | Practice account ID |
 | TRADEFORGE_OANDA_PRACTICE_TOKEN | Practice token |
 | TRADEFORGE_OLLAMA_MODEL | Optional locally installed model name |
@@ -33,6 +34,16 @@ Select **India agent** or **Forex agent** under Agents to open that market’s r
 For **Agents → Session replay**, start Ollama locally with an installed model or configure a backend key following the [OpenAI quickstart](https://developers.openai.com/api/docs/quickstart). Keep credentials out of the browser, chat and source control. Restart the backend after changing its environment. Use **Check connection** to refresh local availability or key configuration. OpenAI authentication is tested only on an explicit run.
 
 **Run local model** calls Ollama on 127.0.0.1 port 11434. **Send to OpenAI and run** sends one normalized feature summary per eligible proposal, up to 20 paid calls per run. A run exceeding the limit stops without a completed result. Calls already made may be billed. The backend requests [structured output](https://developers.openai.com/api/docs/guides/structured-outputs) with storage disabled. Inference failures never substitute a rule verdict. The most recent successful result for matching replay inputs is stored locally in the market data folder under `model-replay`. The [replay study](research/INDIA_INTRADAY_REPLAY.md) explains eligibility and simulated execution.
+
+## Connect Upstox from India Settings
+
+1. In **India → Settings → Upstox**, open [Upstox Developer Apps](https://account.upstox.com/developer/apps). Sign in and select **Analytics**.
+2. Reuse an active token if you have one. [Generating another token revokes the current one](https://upstox.com/developer/api-documentation/announcements/analytics-token/). If you need a token, select **Generate Token**, then **Confirm**. The [read-only Analytics Token](https://upstox.com/developer/api-documentation/analytics-token/) lasts one year.
+3. Select the **copy icon** beside the shortened token. This copies the full value.
+4. Return to TradeForge, paste the token into **Upstox Analytics Token** and choose **Save Upstox token**. By default it stays in API memory until restart. **Remember on this Windows account** encrypts it with Windows DPAPI under the local app data folder in `TradeForge/Upstox`, scoped to this research database path. Other programs running as the same Windows user may be able to decrypt it.
+5. Choose **Check Upstox connection** to request NSE and BSE RELIANCE quotes. Each exchange reports separately. A positive price and valid timestamp can come from the previous session. Results expire after five minutes. Saving alone does not verify access or change provider priority.
+
+Stop any Upstox recording before replacing or removing the token. **Remove Upstox token** disconnects the local app and deletes its saved copy. Revoke access separately at Upstox. If the server manages the token, clear `TRADEFORGE_UPSTOX_ACCESS_TOKEN` and restart the API to enable local editing.
 
 ## Connect Kite from India Settings
 
@@ -111,7 +122,7 @@ Open this page in the normal Connected markets desk. The isolated preview keeps 
 
 | Source | Setup and coverage |
 |---|---|
-| [Upstox cash history](https://upstox.com/developer/api-documentation/v3/get-historical-candle-data/) | TRADEFORGE_UPSTOX_ACCESS_TOKEN plus an exact stock symbol and ISIN. Use completed dates from January 2022 onward. Fetches 27-day M1 batches, retains source revisions and reports missing days. The symbol is checked against the current [quote](https://upstox.com/developer/api-documentation/get-full-market-quote/). Historical identifiers without a current match need a dated import. |
+| [Upstox cash history](https://upstox.com/developer/api-documentation/v3/get-historical-candle-data/) | [Upstox token](#connect-upstox-from-india-settings) plus an exact stock symbol and ISIN. Use completed dates from January 2022 onward. Fetches 27-day M1 batches, retains source revisions and reports missing days. The symbol is checked against the current [quote](https://upstox.com/developer/api-documentation/get-full-market-quote/). Historical identifiers without a current match need a dated import. |
 | Upstox quotes | The alternate recorder samples full quotes at two-second intervals plus network time. Exchange timestamps, local receipts and available sizes remain separate. No claim of complete tick delivery. |
 | [Twelve Data](https://twelvedata.com/docs/websocket/websocket-getting-started) | TRADEFORGE_TWELVE_DATA_KEY. Subscription coverage varies. A price without both bid and ask remains a reference observation. Quotes are rounded to the instrument grid. |
 | Dukascopy | Select supported UTC hours over up to 366 days. Completed imports are reused. Transient failures are retried twice. Repeating the range resumes at missing hours. Bridge saved data through Replay. The archive has no original arrival times. |

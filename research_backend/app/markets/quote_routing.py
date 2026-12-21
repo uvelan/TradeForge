@@ -98,6 +98,7 @@ async def probe(req, name):
 async def monitor(req: Monitor, request: Request):
     # A session can rotate while either provider is still in flight.
     connection = kite.status(request) if req.venue != "FX" else None
+    upstox_token = providers.env("UPSTOX_ACCESS_TOKEN") if connection else None
 
     async def allowed(name):
         if name == "Kite" and connection["venues"].get(req.venue) in ("disabled", "denied"):
@@ -106,6 +107,8 @@ async def monitor(req: Monitor, request: Request):
 
     results = await asyncio.gather(*(allowed(name) for name in req.priority))
     if connection:
+        if upstox_token != providers.env("UPSTOX_ACCESS_TOKEN"):
+            results[req.priority.index("Upstox")] = dict(provider="Upstox", quality="Session changed")
         current = kite.status(request)
         if current["connection"] != connection["connection"] or current["venues"].get(req.venue) in ("disabled","denied"):
             results[req.priority.index("Kite")] = dict(provider="Kite", quality="Session changed"

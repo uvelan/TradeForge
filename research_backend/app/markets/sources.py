@@ -20,22 +20,27 @@ BASE = "https://api.upstox.com"
 
 def token():
     value = p.env("UPSTOX_ACCESS_TOKEN")
-    check(value, "Configure the server's read-only Upstox data token",503)
+    check(value, "Set up Upstox in India → Settings.",503)
     return value
 
 
 async def fetch(path, params=None, *, public=False):
     headers = {"Accept":"application/json"}
     if not public:
-        headers["Authorization"]="Bearer "+token()
+        access = token()
+        headers["Authorization"]="Bearer "+access
     try:
         async with httpx.AsyncClient(base_url=BASE,headers=headers,timeout=12,
                                      trust_env=False,follow_redirects=False) as client:
             data = json.loads(await p.read(client,path,params=params,limit=8_000_000))
+            if not public:
+                check(access == p.env("UPSTOX_ACCESS_TOKEN"), "Upstox token changed. Retry the request.", 409)
             check(data["status"]=="success" and data.get("data") is not None,"No usable provider data",502)
             return data["data"]
     except httpx.HTTPStatusError as exc:
         code=exc.response.status_code
+        if not public and code in (401, 403):
+            raise HTTPException(403, "Upstox denied access. Check the token, expiry and data permissions.") from None
         raise HTTPException(429 if code==429 else 502, f"Data service HTTP {code}") from None
     except (httpx.HTTPError,KeyError,TypeError,ValueError,TimeoutError):
         raise HTTPException(502,"Data provider unavailable or invalid response") from None

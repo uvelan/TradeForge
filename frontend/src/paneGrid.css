@@ -1,0 +1,63 @@
+/* Charts stay mounted while the grid changes shape. Each pair has its own border. */
+.pane-grid { --grip:8px; isolation:isolate; }
+.pane-grid > :not(.pane-divider) { grid-column:1; grid-row:1; min-width:0; box-sizing:border-box; }
+.pane-grid[data-paired=false] > :nth-child(2),
+.pane-grid[data-paired=true][data-count="3"] > :nth-child(2),
+.pane-grid[data-paired=true][data-count="3"] > :nth-child(3),
+.pane-grid[data-paired=true][data-count="4"] > :nth-child(3),
+.pane-grid[data-paired=true][data-count="4"] > :nth-child(4) {grid-row:3;--row-extra:var(--height-1)}
+.pane-grid[data-paired=false] > :nth-child(3) {grid-row:5;--row-extra:var(--height-2)}
+.pane-grid[data-paired=false] > :nth-child(4) {grid-row:7;--row-extra:var(--height-3)}
+.pane-grid[data-paired=true]:not([data-count="3"]) > :first-child,
+.pane-grid[data-paired=true][data-count="4"] > :nth-child(3),
+.pane-grid[data-paired=true][data-count="3"] > :nth-child(2) {
+  width:calc(var(--column,var(--split-0)) - var(--grip)/2);justify-self:start;
+}
+.pane-grid[data-paired=true]:not([data-count="3"]) > :nth-child(2),
+.pane-grid[data-paired=true][data-count="4"] > :nth-child(4),
+.pane-grid[data-paired=true][data-count="3"] > :nth-child(3) {
+  width:calc(100% - var(--column,var(--split-0)) - var(--grip)/2);justify-self:end;
+}
+.pane-grid[data-count="4"] > :is(:nth-child(3),:nth-child(4)),
+.pane-grid[data-count="3"] > :is(:nth-child(2),:nth-child(3)) { --column:var(--split-1); }
+
+.pane-grid > .pane-divider[role=separator] {
+  grid-column:1;display:grid;place-items:center;position:relative;z-index:3;
+  background:var(--tf-bg-shell);touch-action:none;user-select:none;outline-offset:-2px;
+}
+.pane-grid > .pane-divider[aria-orientation=vertical] {width:var(--grip);justify-self:start;align-self:stretch;cursor:col-resize}
+.pane-grid > .pane-divider[aria-orientation=horizontal] {height:var(--grip);cursor:row-resize}
+.pane-divider::before {content:"";position:absolute;inset:0;background:var(--tf-border-default)}
+.pane-divider[aria-orientation=vertical]::before {margin-inline:3px}
+.pane-divider[aria-orientation=horizontal]::before {margin-block:3px}
+.pane-divider::after {content:"";width:4px;height:34px;border-radius:4px;background:var(--tf-text-muted);z-index:1}
+.pane-divider[aria-orientation=horizontal]::after {width:34px;height:4px}
+@media(pointer:coarse) {
+  .pane-divider::after {position:absolute;border:8px solid transparent;background-clip:padding-box!important;box-sizing:content-box}
+}
+.pane-divider:is(:hover,:focus-visible,:active)::after,
+.pane-divider:is(:hover,:focus-visible,:active)::before {background:var(--tf-accent)}
+.pane-grid button.pane-maximize {
+  display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer;
+  min-width:28px;min-height:28px;padding:4px;border:1px solid var(--tf-border-default);
+  border-radius:5px;background:var(--tf-bg-input);color:var(--tf-text-secondary);
+}
+.pane-grid button.pane-maximize:is(:hover,:focus-visible) {color:var(--tf-accent);border-color:currentColor}
+.pane-grid[data-max="1"] > :not(:nth-child(1)),
+.pane-grid[data-max="2"] > :not(:nth-child(2)),
+.pane-grid[data-max="3"] > :not(:nth-child(3)),
+.pane-grid[data-max="4"] > :not(:nth-child(4)) {display:none!important}
+.pane-grid[data-max] > * {grid-area:1/1!important;width:100%!important;justify-self:stretch}
+.pane-grid[data-max] {--plot-height:max(360px,65dvh)}
+.pane-grid > * {--extra:var(--row-extra,var(--height-0,0px))}
+.pane-grid.overview-chart-grid .chart-surface:not(:fullscreen) {height:var(--plot-height,calc(340px + var(--extra)))!important}
+.pane-grid.yt-grid .yt-pane .yt-chart {height:var(--plot-height,calc(clamp(280px,45vh,650px) + var(--extra)))}
+.yt-terminal[data-tall=true] .pane-grid .yt-chart {height:calc(72vh + var(--extra))}
+.ic-grid.pane-grid .ic-chart:not(:fullscreen) .pv-plot>svg {height:var(--plot-height,calc(var(--ic-height,clamp(190px,32cqw,420px)) + var(--extra)))}
+.ic-grid.pane-grid[data-paired=true]:is([data-count="3"],[data-count="4"]) {--ic-height:clamp(175px,23dvh,250px)}
+@media(max-width:800px){
+  .terminal-suite .pane-grid.terminal-chart-columns > :is(.primary-chart,.secondary-chart) .chart-surface:not(:fullscreen) {
+    height:var(--plot-height,calc(350px + var(--extra)))!important
+  }
+  .pane-grid button.pane-maximize {min-width:38px;min-height:38px}
+}

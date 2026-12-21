@@ -38,18 +38,26 @@ def load_rows(root,index,directory,symbols,validation):
         if digest(path)!=manifest['files'][symbol]['sha256']:
             raise ValueError('Setup checksum mismatch')
         t,d=ft.history(root,index,symbol)
-        rows=risk.context(pd.read_parquet(path),t,d)
-        if not rows.symbol.eq(n).all():
-            raise ValueError('Unexpected symbol order')
-        # Only enter if the full planned horizon fits before the intraday close.
-        close=1195 if symbol.startswith('XA') else 1245
-        horizon=rows.pair.map({j:HOLD[w] for j,(_,w) in enumerate(ft.PAIRS)})
-        rows=rows[risk.admissible(rows)&(rows.minute%1440+horizon<=close)].copy()
-        mid=(d['ask_open'][rows.idx]+d['bid_open'][rows.idx])*.5
-        slip,fee=charges(symbol,mid,COSTS)
-        extra,commission=charges(symbol,mid,Costs(2.,2.,3.5))
-        rows['stress_cost']=(2*(extra-slip)+commission-fee)/(rows.distance+slip+fee)
-        parts.append(rows)
+        parts.append(executable_rows(pd.read_parquet(path),t,d,n,symbol))
+    return with_peers(root,index,symbols,parts)
+
+
+def executable_rows(frame,t,d,n,symbol):
+    rows=risk.context(frame,t,d)
+    if not rows.symbol.eq(n).all():
+        raise ValueError('Unexpected symbol order')
+    # Only enter if the full planned horizon fits before the intraday close.
+    close=1195 if symbol.startswith('XA') else 1245
+    horizon=rows.pair.map({j:HOLD[w] for j,(_,w) in enumerate(ft.PAIRS)})
+    rows=rows[risk.admissible(rows)&(rows.minute%1440+horizon<=close)].copy()
+    mid=(d['ask_open'][rows.idx]+d['bid_open'][rows.idx])*.5
+    slip,fee=charges(symbol,mid,COSTS)
+    extra,commission=charges(symbol,mid,Costs(2.,2.,3.5))
+    rows['stress_cost']=(2*(extra-slip)+commission-fee)/(rows.distance+slip+fee)
+    return rows
+
+
+def with_peers(root,index,symbols,parts):
     frame=pd.concat(parts,ignore_index=True)
     if entries.kind(symbols)!=entries.GOLD:
         entries.relative(frame,root,index,symbols)
