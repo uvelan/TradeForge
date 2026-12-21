@@ -119,6 +119,10 @@
  .drawing-strip {padding:2px;gap:0}
  .drawing-strip > button,.drawing-strip .rail-picker > summary {min-height:44px;padding-inline:5px}
 }
+@media(max-width:375px){
+ /* Keep both rows of drawing shortcuts reachable above the pane selector. */
+ .chart-toolbar-row > .drawing-strip {order:-1}
+}
 
 
 @media(min-width:801px){
