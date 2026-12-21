@@ -203,6 +203,31 @@ def test_live_never_fills_before_observation_and_respects_busy_book(monkeypatch)
     assert book['observations'][-1]['state']=='BUSY'
 
 
+@pytest.mark.parametrize('change',['missing','delayed','repriced','unchanged'])
+def test_shadow_restart_never_rewrites_an_observed_fill(monkeypatch,change):
+    from scripts import ai_reversal_live as monitor
+    h,p,a,b=sample()
+    signal=rev.inspect(rev.contexts(h,p,720),720,a,b)
+    row=rev.simulate(signal,tuple(v[:330] for v in a))
+    assert row['state']=='OPEN'
+    fill=row['filled_ms'],row['entry']
+    if change=='missing':
+        a=tuple(v[:0] for v in a)
+    elif change=='delayed':
+        a=tuple(v[323:] for v in a)
+    elif change=='repriced':
+        a[2][322]+=1
+    monkeypatch.setattr(monitor.live,'ticks',lambda *_:a)
+    monkeypatch.setattr(monitor,'schedule',lambda _:840)
+    now=signal['signal_ms']+rev.HOUR
+    monitor.advance(None,dict(observations=[row]),now,now)
+    assert (row['filled_ms'],row['entry'])==fill
+    if change=='unchanged':
+        assert row['state']=='TARGET' and row['net_r']==3
+    else:
+        assert row['state']=='UNPRICED' and row.get('net_r') is None
+
+
 def test_no_repeated_attempt_and_no_late_fill_on_session_end():
     h,p,a,b=sample()
     sig=rev.inspect(rev.contexts(h,p,720),720,a,b)

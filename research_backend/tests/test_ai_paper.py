@@ -153,6 +153,21 @@ def test_unavailable_feed_and_crossed_market_do_not_supply_ticks():
         ticks(mt, 'EURUSD', 0, 1000)
 
 
+@pytest.mark.parametrize('flag,value',[('diagnostic_only',False),('order_authority',True)])
+def test_session_rejects_non_diagnostic_books_before_writing(tmp_path,monkeypatch,flag,value):
+    import json
+    from scripts import ai_live_paper as live
+    monkeypatch.setattr(live,'restore',lambda:('run',{}))
+    book=dict(run='run',feed=live.FEED,diagnostic_only=True,order_authority=False,trades=[],scans=[])
+    book[flag]=value
+    path=tmp_path/'book.json'
+    original=json.dumps(book)
+    path.write_text(original)
+    with pytest.raises(ValueError,match='Paper book'):
+        live.session(None,tmp_path,65000)
+    assert path.read_text()==original
+
+
 def test_follow_respects_weekends_manual_stop_and_does_not_duplicate_live_book(tmp_path):
     from datetime import UTC, datetime
     from scripts.ai_live_paper import next_session

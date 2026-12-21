@@ -102,6 +102,11 @@ def advance(mt,book,now,started,history=None):
             continue
         stream=live.ticks(mt,rev.SYMBOL,row['signal_ms'],now)
         result=rev.simulate(row,stream,history=history)
+        # A truncated or revised history cannot undo or reprice a recorded fill.
+        if row['state']=='OPEN' and (result['state'] in ('PENDING','EXPIRED') or
+                any(result[key]!=row[key] for key in ('filled_ms','entry','risk','target'))):
+            row.update(state='UNPRICED',closed_ms=now)
+            continue
         if result['state']=='PENDING' and now-row['signal_ms']>rev.FRESH:
             result.update(state='EXPIRED',filter='STALE')
         if result['state']=='OPEN' and (not len(stream[0]) or now-stream[0][-1]>rev.MINUTE):

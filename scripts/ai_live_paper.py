@@ -149,8 +149,9 @@ def session(mt, folder, start):
     path = folder/'book.json'
     book = read(path) if path.exists() else dict(run=run, trades=[], scans=[], feed=FEED,
                                                 diagnostic_only=True, order_authority=False)
-    if book['run'] != run or book['feed'] != FEED:
-        raise ValueError('Paper book belongs to another run or source')
+    if (book.get('run') != run or book.get('feed') != FEED
+            or book.get('diagnostic_only') is not True or book.get('order_authority') is not False):
+        raise ValueError('Paper book requires the same run, feed and diagnostic permissions')
     stop = folder/'stop'
     if stop.exists():
         stop.unlink()
