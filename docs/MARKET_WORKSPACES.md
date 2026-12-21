@@ -1,5 +1,13 @@
 # Forex and India workspaces
 
+Use **Panes** above the charts on the dashboard or in **Market Terminal** to show one, two, three or four charts. On desktop, three panes place the primary chart across the top and two below. Four use a 2 × 2 grid. Narrow screens stack the charts. Forex, NSE and BSE remember separate choices in this browser. Archive replay keeps the layout captured with the replay until you exit.
+
+Use each chart’s symbol and interval controls to compare different instruments or different timeframes for one instrument. Pane 1 also controls the main workspace instrument. In India, use **Find symbol** to add a stock to the current exchange’s watchlist. **Link interval & cursor** is optional. In Forex, **Unlink panes** switches off instrument and timeframe synchronization if enabled. Historical Yahoo charts support daily, weekly and monthly periods only.
+
+Drag a border between charts to resize them. In a four-chart layout, the top and bottom pairs have independent vertical borders. The horizontal border changes both row heights. Double-click a border to reset it, or focus it and use the arrow keys to adjust it and Enter to reset. This browser remembers the sizes for each layout.
+
+Click **Maximize pane** next to a chart’s instrument controls to fill the chart area. Click **Restore pane** or press **Esc** to return to your previous layout with the same instruments and intervals.
+
 ## Switching markets
 
 Use **Forex** or **India** in the header. The full app starts in Forex on a clean profile. The isolated market preview starts in India. Each remembers its own last market. Saved plan, signal and Midnight links open the matching Forex tool. If the requested plan revision is missing, Trade Planner reports it instead of displaying another revision.

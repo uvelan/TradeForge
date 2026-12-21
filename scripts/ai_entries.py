@@ -26,6 +26,10 @@ def moves(time,quotes,horizon):
 
 
 def relative(frame,root,index,symbols):
+    relative_moves(frame, symbols, lambda symbol: history(root,index,symbol))
+
+
+def relative_moves(frame, symbols, quotes):
     """Compare silver with gold, or a currency with the other USD crosses."""
     mode=kind(symbols)
     if mode==GOLD:
@@ -35,7 +39,7 @@ def relative(frame,root,index,symbols):
     signs=np.array([-1 if s.startswith('USD') else 1 for s in peers])
     changes={15:[],60:[]}
     for symbol,sign in zip(peers,signs):
-        time,data=history(root,index,symbol)
+        time,data=quotes(symbol)
         for horizon,series in changes.items():
             series.append((sign*moves(time,data,horizon)).astype('float32'))
     for horizon,series in changes.items():

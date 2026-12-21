@@ -1,6 +1,8 @@
 import {useEffect,useState,useRef} from 'react';
-import {Camera,Maximize2,RotateCcw,TrendingUp} from 'lucide-react';
+import {Camera,Maximize,RotateCcw,TrendingUp} from 'lucide-react';
 import {useData} from '../useResearchData';
+import {ChartPanes,paneCounts} from '../ChartPanes';
+import {PaneGrid,MaximizePane} from '../PaneGrid';
 import {useStudies} from '../StudiesPicker';
 import {PricePlot,ModePicker,usePriceMode,type Overlay} from '../PriceView';
 import type {PriceBar} from '../priceProjection';
@@ -53,18 +55,24 @@ function saveImage(host:HTMLElement){
   const a=document.createElement('a');a.href=url;a.download='TradeForge-price.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 
-type Props={symbol:string;venue:Venue;compact?:boolean;choose?:(price:number)=>void;symbols?:string[];capture?:string};
+type Props={symbol:string;venue:Venue;compact?:boolean;choose?:(price:number)=>void;symbols?:string[];capture?:string;selectPrimary?:(symbol:string)=>void};
 type Shared={time?:number;frame?:string};
-function InstrumentChart({symbol,venue,compact,choose,capture,shared,sync,index}:Props&{shared?:Shared;sync?:(value:Shared)=>void;index:number}){
+function savedFrame(venue:Venue,index:number,symbol:string,defaultFrame='Auto'){
+  const value=readDeskSetting('tf.pane.frame.'+venue+'.'+index)??readDeskSetting('tf.interval.'+venue+'.'+symbol+'.'+index);
+  return value&&(value==='Auto'||frames.includes(value))?value:defaultFrame;
+}
+function InstrumentChart({symbol,venue,compact,choose,capture,shared,sync,index,multiple,symbols,onSymbol,defaultFrame}:Props&{
+  shared?:Shared;sync?:(value:Shared)=>void;index:number;multiple:boolean;onSymbol?:(value:string)=>void;defaultFrame?:string;
+}){
   const key=venue+'.'+symbol+'.'+index;
-  const [selected,select]=useState(()=>readDeskSetting('tf.interval.'+key)??'Auto');
+  const [selected,select]=useState(()=>symbols?.length?savedFrame(venue,index,symbol,defaultFrame):readDeskSetting('tf.interval.'+key)??'Auto');
   const requested=shared?.frame??selected;
-  useEffect(()=>{
-    if(shared?.frame && shared.frame!==selected){
-      select(shared.frame);
-      saveDeskSetting('tf.interval.'+key,shared.frame);
-    }
-  },[shared?.frame,selected,key]);
+  function chooseFrame(value:string){
+    select(value);
+    if(symbols?.length)saveDeskSetting('tf.pane.frame.'+venue+'.'+index,value);
+    saveDeskSetting('tf.interval.'+key,value);
+    sync?.({frame:value});
+  }
   const [revision,refresh]=useState(0);
   const query=new URLSearchParams({venue,symbol});
   const m=useData<Series|null>(root+'/charts/series?'+query+'&interval=M1',revision);
@@ -101,20 +109,24 @@ function InstrumentChart({symbol,venue,compact,choose,capture,shared,sync,index}
   if(readings.length&&last?.partial)readings.unshift('Last completed bar');
   if(studies.error)readings.push(studies.error);
   return <div className="ic-chart" ref={host}>
-    <div className="ic-line"><strong>{symbol} · {venue}</strong>{last&&<><b>₹{last.close.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}</b>
+    <div className="ic-line ic-identity">{onSymbol?<select className="ic-symbol" aria-label={'Pane '+(index+1)+' symbol'}
+      value={symbol} onChange={event=>onSymbol(event.target.value)}>
+      {symbols?.map(t=><option key={t}>{t}</option>)}</select>:<strong>{symbol} · {venue}</strong>}
+      <select className="ic-interval" aria-label={'Chart interval for '+symbol+' · Pane '+(index+1)} value={requested} onChange={e=>chooseFrame(e.target.value)}>
+        <option>Auto</option>{frames.map(f=><option key={f}>{f}</option>)}</select>
+      {onSymbol&&<><MaximizePane/><strong>{venue}</strong></>}
+      {last&&<><b>₹{last.close.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}</b>
       {prev&&<span className={last.close>=prev.close?'positive':'negative'}>{((last.close/prev.close-1)*100).toFixed(2)}%</span>}</>}
       {series&&<span className="ic-source">{series.id==='csv'?'Yahoo Finance':series.source} · {frame} · {series.basis}</span>}
     </div>
     <div className="ic-line ic-tools">
-      <select aria-label={'Chart interval for '+symbol} value={requested} onChange={e=>{const f=e.target.value;select(f);saveDeskSetting('tf.interval.'+key,f);sync?.({frame:f})}}>
-        <option>Auto</option>{frames.map(f=><option key={f}>{f}</option>)}</select>
-      <ModePicker control={control}/>{studies.picker}
+      <ModePicker control={control} compact={multiple}/>{studies.picker}
       {!compact&&!synthetic&&<select value={tool} aria-label={'Drawing tool for '+symbol} onChange={e=>setTool(e.target.value)}>
         {['Inspect','Level','Trend','Rectangle','Fibonacci'].map(t=><option key={t}>{t}</option>)}</select>}
       {!compact&&drawings.length>0&&<button type="button" onClick={()=>draw(drawings.slice(0,-1))}>Undo</button>}
       <button type="button" title="Refresh saved history" aria-label="Refresh saved history" onClick={()=>refresh(v=>v+1)}><RotateCcw size={14}/></button>
       {last&&<button type="button" title="Download price chart" aria-label="Download price chart" onClick={()=>saveImage(host.current!)}><Camera size={14}/></button>}
-      <button type="button" aria-label="Expand chart" title="Expand chart" onClick={()=>document.fullscreenElement?document.exitFullscreen():host.current?.requestFullscreen()}><Maximize2 size={14}/></button>
+      <button type="button" aria-label="Expand chart" title="Fullscreen chart" onClick={()=>document.fullscreenElement?document.exitFullscreen():host.current?.requestFullscreen()}><Maximize size={14}/></button>
     </div>
     {last?<><PricePlot key={frame+control.prefs.mode} {...{bars,drawings}} label={symbol} digits={2} prefs={control.prefs} overlays={layers} profile={studies.profile}
       marks={events?.data?.filter(r=>r.occurs).map(r=>({label:r.title,time:Date.parse(r.occurs!)}))}
@@ -133,22 +145,37 @@ function readMarks(key:string):Mark[]{
 }
 export function IndiaCharts(props:Props){
   const {venue,symbol,symbols=[]}=props;
-  const [count,layout]=useState(()=>symbols.length?Number(readDeskSetting('tf.grid.'+venue))||1:1);
-  const primaryInterval=()=>readDeskSetting('tf.interval.'+venue+'.'+symbol+'.0')??'Auto';
-  const [linked,link]=useState(true),[shared,sync]=useState<Shared>(()=>({frame:primaryInterval()}));
-  const [others,update]=useState<Record<number,string>>({});
+  const [count,layout]=useState(()=>{
+    const saved=symbols.length?readDeskSetting('tf.grid.'+venue):null;
+    return Number(paneCounts.find(n=>n===saved)??1);
+  });
+  const linkKey='tf.pane.link.'+venue;
+  const [linked,link]=useState(()=>readDeskSetting(linkKey)==='1');
+  const [shared,sync]=useState<Shared>(()=>({frame:savedFrame(venue,0,symbol)}));
+  const paneKey=(i:number)=>'tf.pane.'+venue+'.'+i;
   const list=[symbol,...symbols.filter(s=>s!==symbol)];
+  const [others,update]=useState<Record<number,string>>(()=>Object.fromEntries(
+    [1,2,3].map(i=>[i,readDeskSetting(paneKey(i))??list[i%list.length]])
+  ));
+  useEffect(()=>{
+    for(let i=1;i<count;i++)if(symbols.includes(others[i]))saveDeskSetting(paneKey(i),others[i]);
+  },[count,others,symbols,venue]);
+  const syncing=linked&&count>1;
   return <div className="ic-work">
     {symbols.length>0&&<div className="ic-line ic-layout"><TrendingUp size={17}/><strong>Charts</strong>
-      {[1,2,4].map(n=><button key={n} aria-pressed={count===n} onClick={()=>{layout(n);saveDeskSetting('tf.grid.'+venue,String(n))}}>{n} pane{n>1?'s':''}</button>)}
-      {count>1&&<button aria-pressed={linked} onClick={()=>{sync({frame:primaryInterval()});link(!linked)}}>Link interval & cursor</button>}</div>}
-    <div className="ic-grid" data-count={count}>{Array.from({length:[1,2,4].includes(count)?count:1},(_,i)=>{
+      <ChartPanes count={count} onChange={value=>{layout(Number(value));saveDeskSetting('tf.grid.'+venue,value)}}/>
+      {count>1&&<button aria-pressed={linked} onClick={()=>{
+        sync({frame:savedFrame(venue,0,symbol)});link(!linked);saveDeskSetting(linkKey,linked?'0':'1');
+      }}>Link interval & cursor</button>}</div>}
+    <PaneGrid className="ic-grid" scope={venue+(props.compact?'-overview':'-terminal')} count={count}>{Array.from({length:count},(_,i)=>{
       const s=i&&symbols.includes(others[i])?others[i]:list[i%list.length];
-      return <div key={i} className="ic-pane">{i>0&&<select aria-label={'Pane '+(i+1)+' symbol'} value={s} onChange={e=>update({...others,[i]:e.target.value})}>{list.map(t=><option key={t}>{t}</option>)}</select>}
-        <InstrumentChart {...props} index={i} symbol={s} key={venue+s} capture={i?undefined:props.capture}
-          shared={linked&&symbols.length?shared:undefined} sync={linked&&symbols.length?v=>{
-            if(count>1||v.frame)sync(old=>({...old,...v}));
+      return <div key={i} className="ic-pane" role="group" aria-label={'Pane '+(i+1)}>
+        <InstrumentChart {...props} index={i} symbol={s} key={venue+s} capture={i?undefined:props.capture} multiple={count>1}
+          defaultFrame={i?savedFrame(venue,0,symbol):undefined}
+          onSymbol={i?value=>update({...others,[i]:value}):props.selectPrimary}
+          shared={syncing?shared:undefined} sync={symbols.length?v=>{
+            if(syncing||(!i&&v.frame))sync(old=>({...old,...v}));
           }:undefined}/></div>;
-    })}</div>
+    })}</PaneGrid>
   </div>;
 }

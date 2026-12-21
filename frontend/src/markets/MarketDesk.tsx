@@ -11,6 +11,7 @@ import {DailyRecords,DailyOverview,ResearchStatus} from './DailyEvidence';
 import {IndiaShell, IndiaOverview, IndiaPlan, IndiaReview, IndiaJournal, views, type IndiaNavigation} from './IndiaPages';
 import {YahooDaily} from './YahooDaily';
 import {KiteSettings, kiteLabel, type KiteStatus} from './KiteSettings';
+import {UpstoxSettings} from './UpstoxSettings';
 import {kiteReturn, watchKiteChanges} from './kiteCallback';
 import { DataDesk } from './DataDesk';
 import { InstrumentCheck } from './InstrumentCheck';
@@ -231,7 +232,7 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
     {!offlinePreview&&venue!=='FX'&&tab==='Feed'&&(kite?
       <QuoteMonitor key={JSON.stringify([venue,symbol,connection,access])} venue={venue} symbol={symbol}/>:
       <p role="status">Checking feeds…</p>)}
-    {india&&tab==='Feed'&&<IndiaCharts key={"terminal."+symbol} symbol={symbol} venue={venue} symbols={symbols}
+    {india&&tab==='Feed'&&<IndiaCharts symbol={symbol} venue={venue} symbols={symbols} selectPrimary={select}
         capture={item?.state==='RUNNING'&&item.symbols.includes(symbol)?item.id:undefined}/>}
     {india&&tab==='Trade Planner'&&<IndiaPlan key={symbol} {...context}/>}
     {india&&tab==='AI Review Center'&&<IndiaReview key={"review."+symbol} {...context}/>}
@@ -299,6 +300,7 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
     {tab==='Settings'&&!offlinePreview&&venue!=='FX'&&<>
       {kite?.error?<p role="alert">{kite.error} <button onClick={refreshKite}>Retry</button></p>
         :<KiteSettings info={kite?.data} refresh={refreshKite}/>}
+      <UpstoxSettings/>
       {prefs?.data&&<Settings scope={scope} prefs={prefs.data}/>}
     </>}
   </div>;

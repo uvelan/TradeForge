@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Path, Query, Request, Response
 from fastapi.responses import PlainTextResponse, StreamingResponse
 
 from . import data_center, auto_breakout, minute_routing, quote_routing, daily_workspace, kite, diagnostics, acquisition, capture, history, providers, studies, tickets, desk, safety, sources, imports, validation, learning, financials, automation
-from . import company_history, eligibility, instrument_registry, rolling
+from . import company_history, eligibility, instrument_registry, rolling, upstox
 from . import feature_checks, fundamentals, chart_research
 from .. import event_routes
 from .. import paper_runtime
@@ -72,6 +72,7 @@ router.include_router(strategy_parity.router)
 router.include_router(desk.router)
 router.include_router(daily_workspace.router)
 router.include_router(kite.router)
+router.include_router(upstox.router)
 router.include_router(safety.router)
 router.include_router(sources.router)
 router.include_router(imports.router)

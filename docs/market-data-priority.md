@@ -13,7 +13,7 @@ In **Settings → Market data priority**, move providers into the order you want
 
 ## Live monitoring
 
-The monitor checks both providers for the selected instrument when its page is visible. It polls about five seconds after each response, backing off to 15 seconds when both are unavailable. It returns to the preferred fresh feed automatically. The first time an Indian feed is used, connect Kite in Settings or configure the server environment variable TRADEFORGE_UPSTOX_ACCESS_TOKEN. Upstox searches for the exact cash listing and checks the venue, symbol and ISIN. Renew expired logins with the provider.
+The monitor checks both providers for the selected instrument when its page is visible. It polls about five seconds after each response, backing off to 15 seconds when both are unavailable. It returns to the preferred fresh feed automatically. In India → Settings, connect Kite or [set up Upstox](CONNECTED_MARKETS.md#connect-upstox-from-india-settings). The server can also supply TRADEFORGE_UPSTOX_ACCESS_TOKEN. Upstox searches for the exact cash listing and checks the venue, symbol and ISIN. Renew expired logins with the provider.
 
 Quotes require a positive, uncrossed bid and ask. Observations older than ten seconds or more than five seconds ahead are excluded. The monitor compares midpoints when the two feed timestamps differ by at most five seconds. Default alerts start above one pip in Forex or five basis points relative to the selected midpoint in India. A pip is 0.01 for USDJPY and 0.0001 for the other six supported FX pairs. A quiet or closed market can show no fresh quote.
 

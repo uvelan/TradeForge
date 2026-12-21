@@ -7,6 +7,9 @@ import {createPortal} from 'react-dom';
 import {CloudOff,RefreshCw,PanelsTopLeft,Search} from 'lucide-react';
 import {api} from '../api';
 import {Select} from '../components';
+import {ChartPanes,type PaneLayout} from '../ChartPanes';
+import {PaneGrid,MaximizePane} from '../PaneGrid';
+import {useWorkspacePreference} from '../useWorkspacePreference';
 import {policy} from './providerPolicy';
 import {QuoteMonitor} from './ProviderPanel';
 import {loadDaily,yahooPairs} from './YahooDaily';
@@ -132,11 +135,11 @@ function HistoryChart({bars,digits,label}:{bars:DailyBar[];digits:number;label:s
   </>;
 }
 
-function Series({pair,active,automatic}:{pair:string;active:boolean;automatic:boolean}){
+function Series({pair,active,automatic,number}:{pair:string;active:boolean;automatic:boolean;number:number}){
   const {history,busy,error,refresh}=useHistorySeries(pair,active,automatic);
   const ticker=history?.metadata?.ticker??pair+'=X';
   const provider=history?.metadata?.provider==='Dukascopy'?'Dukascopy':history&&!history.metadata?'Local CSV':'Yahoo';
-  const [interval,change]=useState<Interval>('Daily');
+  const [interval,change]=useWorkspacePreference<Interval>('yahoo-interval-'+number,'Daily',['Daily','Weekly','Monthly']);
   const [details,toggle]=useState(false);
   const [range,select]=useState(252);
   const bars=useMemo(()=>aggregate(history?.bars.slice(-range)??[],interval),[history,range,interval]);
@@ -145,6 +148,7 @@ function Series({pair,active,automatic}:{pair:string;active:boolean;automatic:bo
   return <>
     <div className="yt-line yt-context">
       <div><strong>{ticker}</strong><span>{history?.label??'Yahoo Finance'}</span></div>
+      <MaximizePane/>
       {last&&<div><strong>{last.close.toFixed(digits)}</strong><span>Last daily close · {last.date}</span></div>}
     </div>
     <div className="yt-line">
@@ -166,13 +170,24 @@ function Series({pair,active,automatic}:{pair:string;active:boolean;automatic:bo
       <p>Historical prices are separate from MT5 evidence and cannot establish an intraday execution price.</p>
     </section>}
     {error&&<p role="alert">{error} {last?'Showing saved prices through '+last.date+'.':'Open Data Library for CSV import.'}</p>}
-    {bars.length>0&&<PriceView scope={"history."+pair} label={interval+' · '+bars.length+' bars'} digits={digits} bars={bars.map(b=>({...b,time:Date.parse(b.date)}))}><HistoryChart bars={bars} digits={digits} label={provider}/></PriceView>}
+    {bars.length>0&&<PriceView scope={"history."+pair+(number===1?'':'.'+number)} label={interval+' · '+bars.length+' bars'} digits={digits} bars={bars.map(b=>({...b,time:Date.parse(b.date)}))}><HistoryChart bars={bars} digits={digits} label={provider}/></PriceView>}
     <p>Completed daily candles only. {interval!=='Daily'&&'Periods are labelled by their first included session and may be partial. '}
       The historical series is independent of live quotes. Broker actions are unavailable here.</p>
   </>;
 }
 
-export function YahooTerminal({pair,picker,recovery,onPair,active,embedded=false}:{
+function HistoryPane({number,primary,active,automatic}:{
+  number:number;primary:string;active:boolean;automatic:boolean;
+}){
+  const [pair,select]=useWorkspacePreference<string>('yahoo-view-'+number,
+    yahooPairs.filter(symbol=>symbol!==primary)[number-2],yahooPairs);
+  return <div className="yt-pane" role="region" aria-label={'Historical view '+number}>
+    <Select label={'View '+number+' instrument'} value={pair} options={yahooPairs} onChange={select}/>
+    <Series key={pair} number={number} pair={pair} active={active} automatic={automatic}/>
+  </div>;
+}
+
+export function YahooTerminal({pair,picker,recovery,onPair,active,embedded=false,viewCount,setViewCount}:PaneLayout & {
   embedded?:boolean;pair?:string;picker:ReactNode;recovery?:Reconnect;onPair?:(value:string)=>void;active:boolean;
 }){
   const [tall,resize]=useState(false);
@@ -185,7 +200,7 @@ export function YahooTerminal({pair,picker,recovery,onPair,active,embedded=false
     <div className="yt-line">
       <h2>Forex <span>Historical · Not live</span></h2>
       <div className="yt-controls">
-        {pair&&onPair&&<Select label="Yahoo currency pair" value={pair} options={yahooPairs} onChange={onPair}/>}
+        {viewCount==='1'&&pair&&onPair&&<Select label="Yahoo currency pair" value={pair} options={yahooPairs} onChange={onPair}/>}
         {picker}
       </div>
     </div>
@@ -197,6 +212,15 @@ export function YahooTerminal({pair,picker,recovery,onPair,active,embedded=false
       <button disabled={recovery.pending} onClick={recovery.retry}>Retry MT5 now</button>
     </div>}
     {!embedded&&recovery&&pair&&active&&<QuoteMonitor key={'feed:'+recovery.symbol} venue="FX" symbol={pair} brokerSymbol={recovery.symbol}/>}
-    {pair?<Series key={pair} automatic={!!recovery} pair={pair} active={active}/>:<p>No matching Yahoo history for {recovery?.symbol}. Choose Yahoo Finance to select another currency pair.</p>}
+    {pair?<><ChartPanes count={Number(viewCount)} onChange={setViewCount}/>
+      <PaneGrid className="yt-grid" scope="history" count={Number(viewCount)}>
+        <div className="yt-pane" role="region" aria-label="Historical view 1">
+          {viewCount!=='1'&&onPair&&<Select label="View 1 instrument" value={pair} options={yahooPairs} onChange={onPair}/>}
+          <Series key={pair} number={1} automatic={!!recovery} pair={pair} active={active}/>
+        </div>
+        {Array.from({length:Number(viewCount)-1},(_,i)=><HistoryPane key={i} number={i+2}
+          primary={pair} active={active} automatic={!!recovery}/>)}
+      </PaneGrid>
+    </>:<p>No matching Yahoo history for {recovery?.symbol}. Choose Yahoo Finance to select another currency pair.</p>}
   </section>;
 }

@@ -100,6 +100,7 @@ async def lifespan(app:FastAPI):
 @asynccontextmanager
 async def manual_workers(app:FastAPI):
     market_routes.providers.load_kite()
+    market_routes.providers.load_upstox()
     journal_materialize()
     app.state.smt_monitor = {}
     app.state.arrival_capture = CaptureManager()

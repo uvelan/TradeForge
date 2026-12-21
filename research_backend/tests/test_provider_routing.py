@@ -207,6 +207,18 @@ def test_hourly_breakout_never_splices_accounts(desk,monkeypatch):
     assert result.json()["market"]["input_minutes"]==60
 
 
+def test_upstox_disconnected_during_probe_cannot_win(desk,monkeypatch):
+    monkeypatch.setenv("TRADEFORGE_UPSTOX_ACCESS_TOKEN","fixture")
+    async def read(req,name):
+        if name=="Upstox":
+            monkeypatch.delenv("TRADEFORGE_UPSTOX_ACCESS_TOKEN")
+        return dict(symbol=req.symbol,observed=providers.now(),bid=100,ask=102,quality="OBSERVED")
+    monkeypatch.setattr(live,"read_quote",read)
+    data=desk.post("/api/markets/monitor",json=IN|dict(priority=["Upstox","Kite"])).json()
+    assert data["selected"]=="Kite" and data["gap"] is None
+    assert data["providers"][0]==dict(provider="Upstox",quality="Session changed")
+
+
 def test_kite_disconnected_during_probe_cannot_win(desk,monkeypatch):
     sessions=iter(["previous",None])
     monkeypatch.setattr(live.kite,"status",lambda request:dict(connection=next(sessions),venues={}))

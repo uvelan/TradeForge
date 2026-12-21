@@ -51,6 +51,8 @@ import {TimezonePicker,useTimestampFormat,useTimezone} from './timezone';
 import {CandleColorSettings} from './candleColors';
 import {useWorkspacePreference} from './useWorkspacePreference';
 import {ChartView,frameMinutes,useViewCandles} from './chartViews';
+import {ChartPanes,paneCounts,type PaneLayout} from './ChartPanes';
+import {PaneGrid,MaximizePane} from './PaneGrid';
 import {useChartIndicator} from './indicators';
 import {comparisonLabels,prependSmtHistory,smtCoverageNotice,smtFeed,useComparisonMode,useSmt,type SmtRules} from './smt';
 import {SmtMonitor} from './SmtMonitor';
@@ -114,6 +116,7 @@ function ChartTabPanel({active,children}:{active:boolean;children:React.ReactNod
 function readForexLink() {
   const query=new URLSearchParams(location.search);
   if(!kiteReturn&&query.has('dataCenter'))return {page:'collection'} as const;
+  if(!kiteReturn&&query.get('agentLive')==='1')return {page:'agents'} as const;
   if(!kiteReturn&&/^20\d\d-\d\d-\d\d$/.test(query.get('agentReplay')??''))return {page:'agents'} as const;
   if(query.has('midnight'))return {page:'terminal'} as const;
   const id=query.get('plan'), version=Number(query.get('plan_version'));
@@ -129,7 +132,7 @@ function clearForexLink(midnightOnly=false) {
     for(const key of ['midnight','learning','regimes','paperMonitor','policy','reference','at','case','tf','run','strategy','version','strategy_run'])params.delete(key);
   }
   if(!midnightOnly){
-    for(const key of ['plan','plan_version','scan.event','scan.revision','agentReplay','agentPace','agentAgreement','dataCenter'])params.delete(key);
+    for(const key of ['plan','plan_version','scan.event','scan.revision','agentReplay','agentLive','agentPace','agentAgreement','dataCenter'])params.delete(key);
   }
   if(url.href!==location.href)history.replaceState(history.state,'',url);
 }
@@ -392,6 +395,7 @@ function initialSource(): ChartSource {
 }
 
 function Terminal(props: TerminalProps) {
+  const [viewCount,setViewCount]=useWorkspacePreference('chart-views','1',paneCounts);
   // Keep the ordinary terminal preference intact across offline launch and exit.
   const [source,setSource]=useWorkspacePreference<TerminalSource>(
     mt5Disabled ? 'offline-source' : 'source', initialSource(), chartSources,
@@ -430,14 +434,14 @@ function Terminal(props: TerminalProps) {
     }}/>;
   }
   if(source==='YAHOO')return <YahooTerminal pair={manualPair} onPair={selectPair} active={props.active!==false}
-    picker={sourcePicker(manualPair)}/>;
+    viewCount={viewCount} setViewCount={setViewCount} picker={sourcePicker(manualPair)}/>;
   return <TerminalChart {...props} initialLocation={ignoreLocation===props.initialLocation?undefined:props.initialLocation}
-    source={source} setSource={setSource} brokerSymbol={brokerSymbol}
+    source={source} setSource={setSource} brokerSymbol={brokerSymbol} viewCount={viewCount} setViewCount={setViewCount}
     setBrokerSymbol={setBrokerSymbol} sourcePicker={sourcePicker}/>;
 }
 
-function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocation,onChartLesson,onLeaveDecision,onJournalReturn,source,setSource,brokerSymbol,setBrokerSymbol,sourcePicker}:
-  TerminalProps & {source:ChartSource;setSource:(value:ChartSource)=>void;brokerSymbol:string;
+function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocation,onChartLesson,onLeaveDecision,onJournalReturn,source,setSource,brokerSymbol,setBrokerSymbol,sourcePicker,viewCount,setViewCount}:
+  TerminalProps & PaneLayout & {source:ChartSource;setSource:(value:ChartSource)=>void;brokerSymbol:string;
     setBrokerSymbol:React.Dispatch<React.SetStateAction<string>>;sourcePicker:(symbol:string)=>React.ReactNode}){
   const [strip,setStrip]=useState<HTMLDivElement|null>(null);
   const [mobileControls,setMobileControls]=useState(false);
@@ -501,7 +505,6 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
   const [data,setData]=useState<CandleResponse|null>(null);
   const [error,setError]=useState('');const [busy,setBusy]=useState(true);
   const [refreshCount,setRefreshCount]=useState(0);
-  const [viewCount,setViewCount]=useWorkspacePreference('chart-views','1',['1','2','3','4']);
   const [link]=useState(()=>new ChartLink());
   const [linkCrosshair,setLinkCrosshair]=useWorkspacePreference('link-crosshair','off',['on','off']);
   const [linkRange,setLinkRange]=useWorkspacePreference('link-range','off',['on','off']);
@@ -1150,14 +1153,41 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
       await storeCheckpoint(replaySession,position,bookmarks,replayArchive?selection:undefined);
     }} initialBookmarks={replaySession.checkpoint?.bookmarks} step={replayStep}/>;
   const recovery=issued&&<YahooTerminal embedded={expanded} key={symbol} active={active} pair={issued.pair}
+    onPair={value=>setBrokerSymbol(instruments.find(item=>yahooPair(item.name)===value)?.name??value)}
+    viewCount={viewCount} setViewCount={setViewCount}
     picker={expanded?null:<>{brokerPicker}{sourcePicker(symbol)}</>}
     recovery={{symbol,timeframe,message:issued.message,retry:retryNow,pending:issued.pending,delay:retryDelay}}
     />;
   if(!expanded&&recovery)return recovery;
+  const primaryControls=chartViewCount>1&&!replayActive&&!isBinance&&<>
+    <Select label="View 1 instrument" value={symbol} options={primaryOptions} keywords={brokerDirectory.keywords}
+      onChange={value=>source==='MT5'?setBrokerSymbol(value):setSymbol(value as SymbolName)}/>
+    <Select label="View 1 timeframe" value={timeframe} options={chartTimeframes}
+      onChange={value=>setTimeframe(value as Timeframe)}/>
+  </>;
+  const panePicker=<div className="chart-layout-controls">
+    <ChartPanes count={chartViewCount} onChange={setViewCount} locked={replayArchive}/>
+    {chartViewCount>1&&!replayActive&&(linkInstrument==='on'||linkTimeframe==='on')&&
+      <button className="small-tool" onClick={()=>{setLinkInstrument('off');setLinkTimeframe('off')}}>Unlink panes</button>}
+  </div>;
+  const extraCharts=archiveViewIds.slice(1,chartViewCount).map(view=>{
+    const inspecting=inspectedPane?.view===view;
+    return <ChartView key={view} active={active} number={Number(view)}
+      mainSymbol={symbol} source={source} options={options} refresh={refreshCount} cutoff={replayLinked?cutoff:undefined} precision={precisionFor} range={range}
+      frozen={replayActive&&replayLinked?(replaySession?.views[view]??
+        {symbol,timeframe,error:'This pane was not captured in the replay snapshot'}):undefined}
+      link={link} linkedFrame={linkTimeframe==='on'?timeframe:undefined} linkedSymbol={linkInstrument==='on'?symbol:undefined}
+      armedDrawing={replayArchive?paneTool(view):undefined} drawingBook={replayArchive?drawingBooks[view]:undefined} inspecting={inspecting} selectedCandle={inspecting?selectedVisibleTime:undefined}
+      onCandleSelect={replayArchive?time=>inspectPlot(view,time):undefined} onConfigurationChange={invalidateReplayLoad}/>;
+  });
   if(!expanded)return <Card className="market-card">
     <div className="market-header"><div className="market-title"><div className="pair-icon"><Activity size={19}/></div><div><div className="market-pair-row"><h3>{pairText}</h3><Badge tone={source==='DEMO'?'amber':'blue'}>{source==='DEMO'?'SIMULATED':source}</Badge></div><p>Market context · research environment</p></div></div><div className="price-head">{last?<><strong>{last.close.toFixed(digits)}</strong><PriceChange value={change}/></>:<strong>—</strong>}</div></div>
     <div className="chart-toolbar"><div className="timeframe-buttons">{(['M1','M3','M5','M15','M30','H1','H4','D1'] as Timeframe[]).map(t=><button key={t} aria-pressed={timeframe===t} className={timeframe===t?'on':''} onClick={()=>setTimeframe(t)}>{t}</button>)}</div><div className="chart-actions">{!isBinance&&source!=='MT5'&&<Select label="Chart instrument" value={forexSymbol} options={watchSymbols} onChange={s=>setSymbol(s as SymbolName)}/>}{sourcePicker(symbol)}</div>{brokerPicker}</div>
-    <div className="chart-frame">{busy?<div className="chart-loading"><Spinner/> Loading candles</div>:error?<div className="chart-loading error-text"><CloudOff/> {error}</div>:candles.length?<CandleChart unconfirmed={Boolean(latestNotice)} candles={candles} height={300} symbol={symbol} precision={digits}/>:<Empty title="No candles" body="Connect MT5 or import a validated dataset."/>}</div>
+    {panePicker}
+    <PaneGrid className="overview-chart-grid" scope="forex-overview" count={chartViewCount}>
+      <div className="chart-frame"><div className="pane-label view-controls">{primaryControls||<span>{symbol} · {timeframe}</span>}<MaximizePane/></div>{busy?<div className="chart-loading"><Spinner/> Loading candles</div>:error?<div className="chart-loading error-text"><CloudOff/> {error}</div>:candles.length?<CandleChart unconfirmed={Boolean(latestNotice)} candles={candles} height={300} symbol={symbol} precision={digits} link={link} linkId="primary"/>:<Empty title="No candles" body="Connect MT5 or import a validated dataset."/>}</div>
+      {extraCharts}
+    </PaneGrid>
     <div className="chart-footer"><span>{label} {latestNotice} {pollError}</span><span>{candles.length} candles · {zone}</span></div>
   </Card>;
   const decisionSymbol=inspectedPane?.data.symbol??symbol;
@@ -1239,6 +1269,8 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
         </div>
         <div className="terminal-chart-zone" ref={chartZone}>
           {recovery||<>
+          <div className="chart-toolbar-row">
+          {panePicker}
           <div className="drawing-strip" role="toolbar" aria-label="Drawing shortcuts">
           <details className="rail-picker" ref={railPicker} onToggle={event=>{
             if(event.currentTarget.open)event.currentTarget.querySelector('input')?.focus({preventScroll:true});
@@ -1271,6 +1303,7 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
             {surface!=='decision'&&levelPrompt}
             <PanelActions id="tools"/>
           </div>
+          </div>
           <div className="terminal-plot-row"><div className="chart-tool-rail" role="toolbar" aria-label="Chart drawing tools">
           <button className="rail-tool" title="Crosshair (Esc)" aria-label="Cursor" aria-pressed={!armedTool&&!activeBook?.edit} onClick={()=>{setArmedTool(undefined);activeBook?.setEdit(undefined);}}><Crosshair size={18}/></button>
           <button type="button" className="rail-tool rail-draw" aria-label="Draw" title={'Draw '+drawingTools[lastTool][0]}
@@ -1289,8 +1322,11 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
             <Layers size={18}/>
           </button>}
         </div>
-        <div className={'terminal-chart-columns '+(chartViewCount>1?'multi-chart':'')}>
-          <div className="primary-chart" role="region" aria-label="Primary chart" data-inspecting={inspectedPane?.view==='primary'||undefined}><div className="pane-label"><span className="dot green"/>{symbol} · {timeframe} <span className="muted">{replayActive?'REPLAY':exactEvidence?'FROZEN STRATEGY EVIDENCE':'PRICE'}</span><span className="muted">{source}{visibleCandles.length?' · '+new Date(visibleCandles.at(-1)!.time*1000).toISOString().slice(0,16).replace('T',' '):''}</span></div>{!replayActive&&busy?<div className="chart-loading"><Spinner/> Loading candles</div>:!replayActive&&error?<div className="chart-loading error-text"><CloudOff/> {error}</div>:visibleCandles.length?<CandleChart key={`${symbol}-${timeframe}-${source}`} active={active} brokerClock={brokerReplay} unconfirmed={Boolean(latestNotice)} candles={primaryPlotCandles} focus={exactEvidence&&!replayArchive&&initialLocation?.timestamp!==undefined?
+        <PaneGrid className={'terminal-chart-columns '+(chartViewCount>1?'multi-chart':'')} scope="forex-terminal" count={chartViewCount}>
+          <div className="primary-chart" role="region" aria-label="Primary chart" data-inspecting={inspectedPane?.view==='primary'||undefined}><div className="pane-label view-controls">
+            {primaryControls||<><span className="dot green"/>{symbol} · {timeframe}</>}
+            <MaximizePane/>
+            <span className="muted">{replayActive?'REPLAY':exactEvidence?'FROZEN STRATEGY EVIDENCE':'PRICE'}</span><span className="muted">{source}{visibleCandles.length?' · '+new Date(visibleCandles.at(-1)!.time*1000).toISOString().slice(0,16).replace('T',' '):''}</span></div>{!replayActive&&busy?<div className="chart-loading"><Spinner/> Loading candles</div>:!replayActive&&error?<div className="chart-loading error-text"><CloudOff/> {error}</div>:visibleCandles.length?<CandleChart key={`${symbol}-${timeframe}-${source}`} active={active} brokerClock={brokerReplay} unconfirmed={Boolean(latestNotice)} candles={primaryPlotCandles} focus={exactEvidence&&!replayArchive&&initialLocation?.timestamp!==undefined?
             {epoch:initialLocation.timestamp,sequence:initialLocation.sequence}:undefined} link={link} linkId="primary" height={chartViewCount>1?360:510} onSetTimeframe={replayActive?undefined:setTimeframe}
             replayCandleTime={inspectedPane?.view==='primary'||inspectedPane?.view==='comparison'?selectedVisibleTime:undefined}
             onReplayCandleSelect={replayArchive?time=>inspectPlot('primary',time):undefined} timeframe={timeframe} comparison={compare&&comparisonPlotCandles?.length?{symbol:compare,candles:comparisonPlotCandles,precision:precisionFor(compare),placement:displayedPlacement,fixedPlacement:Boolean(frozenPlacement),onPlacementChange:setPlacement,smt:smt.events,smtMode:rules.relationship?'Manual':'Auto',smtWindowOnly:savedSource&&replayActive}:undefined} symbol={symbol} precision={digits} indicators={indicator.chartData} levels={levels} drawings={primaryDrawings}
@@ -1304,17 +1340,8 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
               if(prices.length===3){setPlanPrices(prices);setInteraction({mode:'navigate'});}
               else setInteraction({mode:'plan',prices});
             }:interaction.mode==='level'?addLevel:undefined} showSnapshot showDataLegend startLegendCollapsed={chartViewCount>1}/>:<Empty title="Market data unavailable" body="Connect MetaTrader 5 or import saved MT5 / Dukascopy candles."/>}</div>
-          {archiveViewIds.slice(1,chartViewCount).map(view=>{
-            const inspecting=inspectedPane?.view===view;
-            return <ChartView key={view} active={active} number={Number(view)}
-              mainSymbol={symbol} source={source} options={options} refresh={refreshCount} cutoff={replayLinked?cutoff:undefined} precision={precisionFor} range={range}
-              frozen={replayActive&&replayLinked?(replaySession?.views[view]??
-                {symbol,timeframe,error:'This pane was not captured in the replay snapshot'}):undefined}
-              link={link} linkedFrame={linkTimeframe==='on'?timeframe:undefined} linkedSymbol={linkInstrument==='on'?symbol:undefined}
-              armedDrawing={replayArchive?paneTool(view):undefined} drawingBook={replayArchive?drawingBooks[view]:undefined} inspecting={inspecting} selectedCandle={inspecting?selectedVisibleTime:undefined}
-              onCandleSelect={replayArchive?time=>inspectPlot(view,time):undefined} onConfigurationChange={invalidateReplayLoad}/>;
-          })}
-        </div></div></>}
+          {extraCharts}
+        </PaneGrid></div></>}
         </div>
         </section>
       <WorkspaceSplitter/>

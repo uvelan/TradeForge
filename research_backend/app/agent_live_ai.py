@@ -1,0 +1,148 @@
+"""Read-only view of the atomic weekly MT5 diagnostic ledger."""
+from datetime import UTC, datetime, timedelta
+from functools import lru_cache
+import json
+from pathlib import Path
+
+from . import config
+from .markets.contracts import FX
+
+MODELS = {'XAUUSD':'Gold','XAGUSD':'Silver',**dict.fromkeys(FX,'Forex')}
+CHART = ('path','state','buy','momentum_end','momentum','zone','lower','upper','confirmed',
+         'expires','trigger','score','strategy','selected','filter')
+ORDER = ('state','entry','stop','target','exit','filled_ms','closed_ms','net_r','mark')
+
+
+def fields(row, names):
+    return {key:row[key] for key in names if key in row}
+
+
+def route(row,model,symbol):
+    item = fields(row,CHART)
+    if not isinstance(item['path'],list) or len(item['path'])!=3 or not isinstance(item['state'],str):
+        raise ValueError('Invalid chart')
+    if item.get('selected') and model.get('symbol')==symbol:
+        item.update(decision=model['state'], **fields(model,('floor','raw_score')))
+    return item
+
+
+def markets(scan):
+    result=[]
+    for symbol,name in MODELS.items():
+        if symbol not in scan['setups']:
+            continue
+        q=scan['quotes'][symbol]
+        model=scan['models'][name]
+        routes=[route(item,model,symbol) for item in scan['setups'][symbol]]
+        if routes:
+            result.append(dict(symbol=symbol,model=name,bid=q['bid'],ask=q['ask'],at=q['at'],
+                               cutoff=model['cutoff'],eligible=model['eligible'],routes=routes))
+    return result
+
+
+def decisions(scans,trades):
+    orders={(p['decided_ms'],p['model'],p['symbol']):p for p in trades}
+    active={key for key,p in orders.items() if p['state'] in ('PENDING','OPEN') and p.get('setup')}
+    result=[]
+    for scan in reversed(scans):
+        if not scan.get('setups'):
+            continue
+        for name,model in scan['models'].items():
+            symbol=model.get('symbol')
+            if symbol not in MODELS or not model.get('setup'):
+                continue
+            at=scan['decided_ms']
+            event=route(model['setup'],model,symbol)
+            event.update(symbol=symbol,model=name,decided_ms=at,cutoff=model['cutoff'])
+            key=(at,name,symbol)
+            order=orders.get(key)
+            active.discard(key)
+            if order:
+                event['trade']=fields(order,ORDER)
+            if len(result)<24 or (order and order['state'] in ('PENDING','OPEN')):
+                result.append(event)
+        # A price rejection can complete without any admissible signal.
+        # Preserve that evidence without implying a model score or a fill.
+        for symbol,items in scan['setups'].items():
+            if symbol not in MODELS or len(result)>=24:
+                continue
+            name=MODELS[symbol]
+            model=scan['models'][name]
+            for item in items:
+                if item['state']=='READY' and 'score' not in item and not item.get('selected'):
+                    result.append(dict(route(item,model,symbol),symbol=symbol,model=name,
+                                       decided_ms=scan['decided_ms'],cutoff=model['cutoff']))
+                    if len(result)>=24:
+                        break
+        if len(result)>=24 and not active:
+            break
+    return result
+
+
+@lru_cache(maxsize=1)
+def _read(path: Path, modified: int, size: int):
+    # The writer replaces the file atomically. Cache only the small projection.
+    book=json.loads(path.read_bytes())
+    if (book['feed']!='mt5:MetaQuotes-Demo' or book['diagnostic_only'] is not True
+            or book['order_authority'] is not False):
+        raise ValueError('Unexpected paper source')
+    scans,trades=book['scans'],book['trades']
+    latest=scans[-1] if scans and scans[-1].get('setups') else None
+    return dict(status=book['status'],updated_ms=book['updated_ms'],end_ms=book['end_ms'],
+                scan_ms=latest['decided_ms'] if latest else None,scans=len(scans),
+                markets=markets(latest) if latest else [],decisions=decisions(scans,trades),
+                fills=sum('entry' in p for p in trades),open=sum(p['state']=='OPEN' for p in trades),
+                pending=sum(p['state']=='PENDING' for p in trades))
+
+
+def reversal(version='london-reversal-2'):
+    root=config.MARKET_DIR/'ai-data'/'reversals'/version
+    try:
+        book=json.loads((root/'shadow.json').read_bytes())
+        if (book['version']!=version or book['feed']!='mt5:MetaQuotes-Demo'
+                or book['order_authority'] is not False or book['diagnostic_only'] is not True):
+            raise ValueError('Invalid shadow source')
+        view=fields(book,('status','updated_ms','session_ms','history_sessions'))
+        if book['observations']:
+            view['latest']=fields(book['observations'][-1],ORDER+(
+                'hour','side','lower','upper','level','crt','primary_ref','peer_ref',
+                'primary_extreme','peer_extreme','signal_ms','filter','post_sweep_m5',
+                'smt_source','wick','origin_ms','raid_ms',
+                'expected_sweep','actual_sweep','sweep_boundary','sweep_bid',
+                'eur_distance','gbp_distance','eur_move','gbp_move',
+                'pace1','pace5','pace10','residual_points','required_pace','fill_required_pace',
+                'break_target','needed_points','pace_ratio','history_count','history_pool',
+                'history_hits','history_stops','history_rate','history_stress','history_verdict','clock_rate'))
+        view['studies']=[]
+        for folder,feed in ((root,'exness:standard'),(root/'demo','mt5:MetaQuotes-Demo')):
+            path=folder/'latest.json'
+            if not path.exists():
+                continue
+            report=json.loads(path.read_bytes())
+            if (report['feed']!=feed or report['version']!=version or report['target_r']!=3
+                    or report['order_authority'] is not False):
+                raise ValueError('Invalid study')
+            targets=report.get('target_fills')
+            if targets is None and report.get('exposure_veto')==0:
+                targets=report['counts'].get('TARGET',0)
+            view['studies'].append(dict(feed=feed,passed=report['passed'],
+                qualified=report['qualified_months'],**fields(report['five_year'],('trades','net_r','stress_r')),
+                **(dict(targets=targets) if targets is not None else {})))
+        return view
+    except (OSError,KeyError,TypeError,ValueError,IndexError,AttributeError):
+        return dict(status='UNAVAILABLE')
+
+
+def snapshot(now):
+    day=datetime.fromtimestamp(now/1000,UTC).date()
+    monday=day-timedelta(days=day.weekday())
+    path=config.MARKET_DIR/'ai-data'/'paper-diagnostics'/str(monday)/'book.json'
+    try:
+        info=path.stat()
+        view=_read(path,info.st_mtime_ns,info.st_size)
+    except FileNotFoundError:
+        view=dict(status='NO_SESSION',markets=[],decisions=[],scans=0,fills=0,open=0,pending=0)
+    return dict(view,now=now,order_authority=False,diagnostic_only=True,reversal=reversal(),
+                candidate=reversal('london-reversal-3'),structure=reversal('london-reversal-4'),
+                momentum=reversal('london-reversal-5'),persistence=reversal('london-reversal-6'),
+                discovery=reversal('london-reversal-7'))
