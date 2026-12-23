@@ -1,30 +1,32 @@
-# Release decision · HOLD
+# Release decision · approved for research and simulation
 
-**Local development candidate** `6bcb822b5b8ddf4ada4f5b3e8ee04118f9676683` on `codex/research-v2`. This record follows the code commit. Reviewed on 23 December 2026. The integration coordinator owns local rollback. Independent Codex review was scoped to G1, paper-book accounting, tape commitments, panel selection and automation recovery. It did not authorize a production release. Gemini contributed the initial comparison and practice components. No workflow was dispatched, no remote branch was published and no schedule, model or order access was activated.
+[PR #125](https://github.com/uvelan/TradeForge/pull/125) · Code revision `45f3c484e2edfc558b1a881e9286c038fdc14705` · 23 December 2026
 
-**Allowed scope** is local historical analysis and synthetic paper simulation using a separate profile. The [G1 evidence](g1.md), [G2–G4 checks](integration.md), [operator guide](../../research/CASH_RESEARCH_V2.md) and [restore recipe](../../research/CASH_RECOVERY.md) describe the inputs, measured results and limitations. Checks ran on Windows with Python 3.13, separate Python 3.12 workers, .NET 10 and disposable PostgreSQL 16 under WSL. Each local process tree had a maximum of 480 seconds. Test groups overlap.
+The coordinator and an independent Codex reviewer cleared the code for historical analysis and isolated paper simulation. This decision covers the source merge only. No deployment, live execution, production restore, provider enrollment, model promotion or unattended operation is approved. The merge requires green checks on the final documentation revision as well. The linked PR records that revision separately.
 
-## Recovery and load
+## Hosted gates
 
-| Local workload | Observed evidence |
-|---|---|
-| Rolling recovery | Four symbols and 144 events. Bounded shards matched a single replay through duplicate overlap, interrupted ownership, stale peers, transport loss, low space and abrupt process exit. |
-| Dense recording | 18 passed in 14.57 s, including independent 30 s and 61 s recovery oracles. |
-| Forward session | One simulated full session with overlap, restart and exit passed in 35.30 s. |
-| Market integrity | 122 market release and India paper regressions passed in 67.81 s. |
-| Process restart | 39,692 ticks, 122 late, 42 checks before and 42 after restart. Export and frame digests matched. |
-| Backups and restore | 32 checks in 29.93 s covering malformed manifests, missing or changed files, interrupted import, fresh restore and rollback. Verified reservations, unpriced inventory, balance and duplicate receipt handling in isolated fixtures. |
+- [Linux checks](https://github.com/uvelan/TradeForge/actions/runs/51332320279) passed all 17 jobs. All 4,218 collected backend cases were accounted for with 4,216 passed and two skipped. The eight browser groups passed 406 cases, recording and replay passed 89, and all three saved-session journeys passed. The build ran 118 frontend unit tests. Two additional MCP transport tests passed in the isolated research environment. The build, startup and shutdown, restore, restart, recording, browser journeys and PG16 migration passed. Only two named private T10 cases lacked their original archive.
+- [Public research](https://github.com/uvelan/TradeForge/actions/runs/51332320260) matched the pinned [G1](g1.md) study, including 14 trades and −5,410 paise net, or −6,579 with double slippage. Both engines matched 28 scheduled fills. All ten raw cases across 18 windows matched. FX reconciliation covered 1,646 records in 50 groups.
+- [Market-load](https://github.com/uvelan/TradeForge/actions/runs/51332313015) ran all four workloads on the same head. Dense recording passed 18 cases, forward simulation passed one, and market integrity passed 122. The restart replay recorded 39,692 ticks including 122 late ticks. Its 42 checks and both hashes agreed before and after restart.
 
-The restart export digest was `4f02765c4b2a5421ef72a82079df2f17678913d5171ffb95f2f64ac30113283e`. The frame digest was `eafa61db59b6610800924a4428d04238086ee33d4d1ff7c6262dd99eadeee33d`. The P2 register source digest was `e02659cf9197773932a11679b354daa385a358297a8cd757e4a89ee61bc1a5a9` and the FX ledger digest was `9d5d182e249a3c67ba22c4bd5dcaf27855806cb20c6b9d507a20db72b3d53d7d`.
+| Workload | Elapsed | Peak RSS in KiB |
+|---|---:|---:|
+| Dense recording | 12.81 s | 230,244 |
+| Forward simulation | 18.83 s | 156,032 |
+| Market integrity | 22.45 s | 205,080 |
+| Process restart | 11.06 s | 303,624 |
 
-The PostgreSQL 16 role and SQLite agreed on the expired intent `05d4b8112375efdd0207d4af3c9196300ba6082e21cfb5772308d2ba6b80d1d3` with no delivery. The rehearsal uses the normal importer's read access to schema metadata. Removing that from the disposable harness initially prevented catalog reads. Both G1 checksums matched again after the harness correction.
+Verified the [artifact](https://github.com/uvelan/TradeForge/actions/runs/51332313015/artifacts/17661839955) revision, all four exit statuses and ZIP SHA-256 `e4109c71f1c275312574711effaa46fdc26e4ceb2efe78706897fe4851af8471`. The restart export digest was `4f8eeb7752ee13f3e48a19f4f0e926dddde9f7925730c3c4765f3b57f11d47f6`. The frame digest was `2861b02251e02133e95807ff0da0dabafe56e2e36a5aa81eab333931c0a87a20`.
 
-## Remaining gates
+[Integration evidence](integration.md) records the local checks. [Recovery instructions](../../research/CASH_RECOVERY.md) cover interrupted imports, clean target restore, duplicate receipts, unpriced positions and rollback. The release workflow keeps each individual test invocation below ten minutes. The backend collector checks assignment against the frozen collection and detects unexpected skips or missing outcomes. Browser retries are disabled.
 
-The four [market-load](../../../.github/workflows/market-load.yml) workloads ran independently on local development code. The workflow now limits each command to 480 seconds with a ten-second forced termination grace period. Its outer 45-minute job includes setup and all four independent workloads. The hosted run requires a published revision. It was not dispatched. No hosted run links, reference-runner resource proof or same-revision Linux sign-off are available. The load and release gates remain open. A separate 72-hour unattended qualification is outside the time limit. The short simulated sessions cannot establish continuous uptime.
+## Findings resolved
 
-Prospective FX evidence, provider entitlements, executable quotes, actual desktop delivery and production-scale restore are unverified. The negative February sample and sparse comparison folds do not support promotion. Private FX work on the original checkout remains separate.
+An initial [Linux run](https://github.com/uvelan/TradeForge/actions/runs/51330716530) exposed a genuine priority race, a disconnected startup probe and an invalid future-day fixture. Processing completions before reusing capacity preserves priority. The startup probe tolerates a transient reset for at most 30 seconds before browser assertions begin. The fixture now proves tomorrow's claim is rejected before advancing the clock and testing a changed holiday calendar. The independent reviewer checked the fixes on the code revision above.
 
-## Rollback
+## Boundaries and rollback
 
-Keep admissions and optional schedules disabled. Stop the optional workers and preserve paper obligations. Retain immutable receipts, locks and all original archives. Use a separate checkout and compatible storage copy at `8a57262` for the preceding G1 implementation. Reconcile both stores, open positions and delivery IDs before resuming. Never replace the original profile or remove a database binding. The local restore tests exercised separate targets and the original simulated SQLite profile remained readable.
+The forward session ran on simulated time. No continuous 72-hour qualification was attempted. No real brokerage data access, desktop delivery, prospective FX validation, production-scale recovery or market capacity claim follows from these tests. The public sample is negative and the model folds are sparse. The movement filter remains unchanged.
+
+Keep existing protection active and pause new admissions, schedules and optional workers before rollback. The integration coordinator owns local rollback. Preserve immutable evidence, open positions, reservations and alerts. Use a separate compatible copy of the profile at `8a57262` and verify all books and delivery IDs before resuming. Do not reuse a v2-configured schedule with older incompatible code. The original working checkout and its private FX edits were excluded.

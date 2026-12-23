@@ -600,7 +600,7 @@
       "research_backend/app/markets/stream_integrity.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_recovery.py research_backend/tests/test_qualification_sessions.py research_backend/tests/test_qualification_faults.py",
-    "status": "todo",
+    "status": "pass",
     "evidence": [
       "docs/implementation/research-portfolio/release.md"
     ]
@@ -635,10 +635,18 @@
       "RESTORE"
     ],
     "writes": [
-      "docs/implementation/research-portfolio/release.md"
+      "docs/implementation/research-portfolio/release.md",
+      ".github/workflows/checks.yml",
+      ".github/workflows/research-lab.yml",
+      "scripts/market_collection.py",
+      "scripts/verify_saved_midnight_browser.py",
+      "tests/test_saved_midnight_preview.py",
+      "tools/tests/conftest.py",
+      "research_backend/app/evaluation_pool.py",
+      "research_backend/tests/test_evaluation_pool.py"
     ],
     "accept": "git diff --check && python -m scripts.build_method_index --check && npm --prefix frontend test && npm --prefix frontend run build",
-    "status": "todo",
+    "status": "pass",
     "evidence": [
       "docs/implementation/research-portfolio/release.md"
     ]
