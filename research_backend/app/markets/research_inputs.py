@@ -73,16 +73,28 @@ def prior_sessions(session, count=5, *, previous_week=False):
     """Require consecutive verified trading days, a stable source and no disputed revision."""
     venue = session["venue"]
     day = date.fromisoformat(session["day"])
-    boundary = day - timedelta(days=day.weekday() + 7) if previous_week else day
+    boundary = day - timedelta(days=day.weekday() + 7)
     result = []
-    for _ in range(16):
-        day = calendar.previous_session(venue, day)
-        if not day:
-            return []
-        if day < boundary and len(result) >= count:
-            break
+    # Weekly OHLC stops at the previous Monday even when the week has fewer
+    # than five sessions. Only participation needs a fixed observation count.
+    while (day > boundary if previous_week else len(result) < count):
+        if previous_week:
+            day -= timedelta(days=1)
+            schedule = calendar.schedule(venue, day)
+            if schedule is None:
+                return []
+            if schedule.closed:
+                continue
+        else:
+            day = calendar.previous_session(venue, day)
+            if not day:
+                return []
+            schedule = calendar.schedule(venue, day)
+            if schedule is None or schedule.closed:
+                return []
         keys = db.rows(
-            """SELECT id FROM market_hours WHERE venue=? AND symbol=? AND provider=?
+            """SELECT h.id FROM market_hours h LEFT JOIN cash_revision r USING(id)
+            WHERE venue=? AND symbol=? AND provider=? AND coalesce(r.blocked,0)=0
             AND day=? AND basis='TRADE' AND missing=0
             AND json_extract(payload,'$.through')=json_extract(payload,'$.end') LIMIT 2""",
             (venue, session["symbol"], session["provider"], day.isoformat()),
@@ -93,6 +105,7 @@ def prior_sessions(session, count=5, *, previous_week=False):
         if (
             prior.get("quarantined")
             or not complete(prior)
+            or calendar.schedule_segments(schedule, day) != [[prior["start"], prior["end"]]]
             or any(
                 session[k] != prior[k] for k in ("symbol", "venue", "provider", "basis", "source", "scale")
             )
@@ -101,8 +114,6 @@ def prior_sessions(session, count=5, *, previous_week=False):
         if prior["day"] != day.isoformat() or prior["end"] > session["start"]:
             return []
         result.append(prior)
-        if len(result) >= count and (not previous_week or day == boundary):
-            break
     return result
 
 
@@ -156,7 +167,12 @@ def participation(session):
         return None
     index = candidates[0]
     sector = {b[0] - session["start"]: b[4] for b in index["bars"]}
-    volumes = [{b[0] - p["start"]: b[5] for b in p["bars"]} for p in prior]
+    # Compare the same IST minute even on days with a special opening time.
+    day = date.fromisoformat(session["day"])
+    volumes = []
+    for p in prior:
+        shift = (day - date.fromisoformat(p["day"])).days * 86400000
+        volumes.append({b[0] + shift - session["start"]: b[5] for b in p["bars"]})
     return index["source"]["index"], sector, volumes
 
 

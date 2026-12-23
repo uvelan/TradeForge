@@ -63,6 +63,56 @@ def test_broker_evidence_requires_dated_matching_sector_and_five_days(api, provi
     assert agent_participation.context(dict(current, source="wrong")) is None
 
 
+def test_weekly_context_stops_at_a_closed_monday(api):
+    from research_backend.app.markets import calendar
+
+    identity(api)
+    calendar.save(calendar.Override(venue="NSE", day=DAYS[0], closed=True, reference="test closure"))
+    for day in DAYS[1:]:
+        current = session(day)
+    # A four-session week is complete. Participation still needs five observations.
+    assert research_inputs.prior_sessions(current) == []
+    prior, candles = agent_pairs._context(current)
+    assert prior["day"] == DAYS[-2]
+    assert candles["week"] == (10000, 10200, 9700, 10000)
+    session("2025-01-03")
+    assert len(research_inputs.prior_sessions(current)) == 5
+    assert len(research_inputs.prior_sessions(current, previous_week=True)) == 4
+
+
+def test_participation_matches_wall_clock_and_rechecks_calendar(api):
+    from research_backend.app.markets import calendar
+
+    identity(api)
+    late = calendar.Override(venue="NSE", day=DAYS[0], closed=False, start="10:15", reference="late open")
+    calendar.save(late)
+    for day in DAYS:
+        current = session(day)
+    session(DAYS[-1], index=True)
+    _, _, volumes = agent_participation.context(current)
+    assert min(volumes[-1]) == 60 * lab.MINUTE
+    calendar.save(late.model_copy(update={"start": "09:15"}))
+    assert agent_participation.context(current) is None
+    assert agent_pairs._context(current) == (None, {})
+
+
+def test_prior_sessions_use_only_the_reviewed_revision(api):
+    from research_backend.app.markets import disputes
+
+    for day in DAYS:
+        current = session(day)
+    original = session(DAYS[0])
+    bars = original["bars"]
+    bars[0][5] += 1
+    spec = Session(venue="NSE", symbol="TEST", day=DAYS[0])
+    history.publish(spec, "UPSTOX", "TRADE", original["source"], bars, original["end"])
+    assert research_inputs.prior_sessions(current) == []
+    with db.transaction() as conn:
+        disputes.select(conn, original["id"], "reviewer", "Verified original", current["end"])
+    prior = research_inputs.prior_sessions(current)
+    assert len(prior) == 5 and prior[-1]["id"] == original["id"]
+
+
 def test_gap_and_lookahead(api):
     bars = session(DAYS[0])["bars"]
     before = lab.features(bars, 30)
