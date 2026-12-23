@@ -108,5 +108,10 @@ def test_watch_panel_expires_and_only_projects_paper_fields(monkeypatch,tmp_path
     watch.save(path,data)
     assert agent_live_ai.rejected_panel(32000)["status"]=="STALE"
     assert "secret" not in json.dumps(agent_live_ai.rejected_panel(1600))
+    watch.save(path,dict(data,status="PAUSED"))
+    paused = agent_live_ai.rejected_panel(32000)
+    assert paused["status"] == "PAUSED" and paused["updated_ms"] == 1500
+    assert paused["paper_status"] == "STALE"
+    assert agent_live_ai.rejected_panel(1400)["status"] == "STALE"
     watch.save(path,dict(data,order_authority=True))
     assert agent_live_ai.rejected_panel(1600) is None

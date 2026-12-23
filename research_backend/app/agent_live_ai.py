@@ -249,7 +249,7 @@ class _MarkedBook(BaseModel):
 
 
 class _Rejected(_Diagnostic):
-    status: Literal["MONITORING", "WAITING_FOR_QUOTES", "COMPLETE", "STALE"]
+    status: Literal["MONITORING", "WAITING_FOR_QUOTES", "COMPLETE", "PAUSED", "STALE"]
     paper_status: _PaperStatus
     paper_ms: _Timestamp
     tp: _Count
@@ -278,7 +278,10 @@ def rejected_panel(now):
                        for row in watch.rows)):
             return None
         # A finished replay may retain a paper snapshot whose worker has stopped updating.
-        return dict(watch.model_dump(), status=_status(watch.status, watch.updated_ms, now),
+        # A paused replay is a frozen observation with no expected heartbeat.
+        status = ("PAUSED" if watch.status == "PAUSED" and watch.updated_ms <= now
+                  else _status(watch.status, watch.updated_ms, now))
+        return dict(watch.model_dump(), status=status,
                     paper_status=_status(watch.paper_status, watch.paper_ms, now))
     except (OSError, KeyError, ValueError, TypeError, RecursionError):
         return None

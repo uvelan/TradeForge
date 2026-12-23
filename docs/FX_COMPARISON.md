@@ -123,7 +123,8 @@ The **Live AI** page shows replay P&L next to the six books. The session
 folder contains `rejected.json` for resumption and `rejected.csv` for
 minute snapshots and changes in trade counts. All CSV timestamps are UTC.
 Replay and paper updates have separate timestamps. Active snapshots older
-than 30 seconds are marked stale. A completed replay can still show stale
+than 30 seconds are marked stale. A paused replay retains its last timestamp
+and marks until resumed. A completed replay can still show stale
 paper data until the worker reports a final stopped book.
 The six books retain their session cutoff. Their final values remain in
 the comparison while the replay continues until all eight exits are recorded.
