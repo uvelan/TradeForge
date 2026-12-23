@@ -1,10 +1,12 @@
 """Point-in-time cash identities and provider-scoped replay history."""
-from datetime import date, timedelta
-import json
 
-from . import calendar, company_history as companies, history
-from .contracts import check, digest, timestamp
+import json
+from datetime import date, timedelta
+
 from .. import db
+from . import calendar, history
+from . import company_history as companies
+from .contracts import check, digest, timestamp
 
 BROKERS = {"KITE_NSE", "KITE_BSE", "UPSTOX"}
 
@@ -33,29 +35,45 @@ def issuer_at(venue, symbol, day, at, *, archival=False):
             if (listing["kind"], listing.get("venue"), listing.get("symbol")) != ("LISTING", venue, symbol):
                 continue
             isin = listing["isin"]
-            matches.append(dict(issuer=issuer, isin=isin, since=listing["start"],
-                sector=next((r["sector"] for r in active if r["kind"] == "SECTOR"), None),
-                indices=sorted(r["index"] for r in active if r["kind"] == "MEMBERSHIP"
-                               and r["venue"] == venue and r["isin"] == isin),
-                actions=[(r["ex_date"], r["action"]) for r in active
-                         if r["kind"] == "ACTION" and r["isin"] == isin],
-                evidence=sorted(r["id"] for r in active)))
+            matches.append(
+                {
+                    "issuer": issuer,
+                    "isin": isin,
+                    "since": listing["start"],
+                    "sector": next((r["sector"] for r in active if r["kind"] == "SECTOR"), None),
+                    "indices": sorted(
+                        r["index"]
+                        for r in active
+                        if r["kind"] == "MEMBERSHIP" and r["venue"] == venue and r["isin"] == isin
+                    ),
+                    "actions": [
+                        [r["ex_date"], r["action"]]
+                        for r in active
+                        if r["kind"] == "ACTION" and r["isin"] == isin
+                    ],
+                    "evidence": sorted(r["id"] for r in active),
+                }
+            )
     check(len(matches) <= 1, "Ambiguous dated ownership", 409)
     return matches[0] if matches else None
 
 
 def complete(session):
     bars = session["bars"]
-    return bool(bars and session["through"] == session["end"] and not session["missing"]
-                and len(bars) * 60000 == session["end"] - session["start"]
-                and all(b[0] == session["start"] + i*60000 for i, b in enumerate(bars)))
+    return bool(
+        bars
+        and session["through"] == session["end"]
+        and not session["missing"]
+        and len(bars) * 60000 == session["end"] - session["start"]
+        and all(b[0] == session["start"] + i * 60000 for i, b in enumerate(bars))
+    )
 
 
 def prior_sessions(session, count=5, *, previous_week=False):
     """Require consecutive verified trading days, a stable source and no disputed revision."""
     venue = session["venue"]
     day = date.fromisoformat(session["day"])
-    boundary = day - timedelta(days=day.weekday()+7) if previous_week else day
+    boundary = day - timedelta(days=day.weekday() + 7) if previous_week else day
     result = []
     for _ in range(16):
         day = calendar.previous_session(venue, day)
@@ -63,15 +81,22 @@ def prior_sessions(session, count=5, *, previous_week=False):
             return []
         if day < boundary and len(result) >= count:
             break
-        keys = db.rows("""SELECT id FROM market_hours WHERE venue=? AND symbol=? AND provider=?
+        keys = db.rows(
+            """SELECT id FROM market_hours WHERE venue=? AND symbol=? AND provider=?
             AND day=? AND basis='TRADE' AND missing=0
             AND json_extract(payload,'$.through')=json_extract(payload,'$.end') LIMIT 2""",
-            (venue, session["symbol"], session["provider"], day.isoformat()))
+            (venue, session["symbol"], session["provider"], day.isoformat()),
+        )
         if len(keys) != 1:
             return []
         prior = history.read(keys[0]["id"], inspection=True)
-        if prior.get("quarantined") or not complete(prior) or any(
-                session[k] != prior[k] for k in ("symbol","venue","provider","basis","source","scale")):
+        if (
+            prior.get("quarantined")
+            or not complete(prior)
+            or any(
+                session[k] != prior[k] for k in ("symbol", "venue", "provider", "basis", "source", "scale")
+            )
+        ):
             return []
         if prior["day"] != day.isoformat() or prior["end"] > session["start"]:
             return []
@@ -82,15 +107,19 @@ def prior_sessions(session, count=5, *, previous_week=False):
 
 
 def broker_history(session, *, previous_week=False):
-    if session["provider"] not in ("KITE_"+session["venue"], "UPSTOX") or session["basis"] != "TRADE":
+    if session["provider"] not in ("KITE_" + session["venue"], "UPSTOX") or session["basis"] != "TRADE":
         return None, []
     identity = issuer_at(session["venue"], session["symbol"], session["day"], session["start"], archival=True)
-    if not identity or (session["provider"] == "UPSTOX" and
-                        session["source"] != session["venue"]+"_EQ|"+identity["isin"]):
+    if not identity or (
+        session["provider"] == "UPSTOX" and session["source"] != session["venue"] + "_EQ|" + identity["isin"]
+    ):
         return None, []
     prior = prior_sessions(session, previous_week=previous_week)
-    if not prior or identity["since"] > prior[-1]["day"] or any(
-            prior[-1]["day"] < ex for ex, _ in identity["actions"]):
+    if (
+        not prior
+        or identity["since"] > prior[-1]["day"]
+        or any(prior[-1]["day"] < ex for ex, _ in identity["actions"])
+    ):
         return identity, []
     return identity, prior
 
@@ -99,25 +128,35 @@ def participation(session):
     identity, prior = broker_history(session)
     if not prior or not identity["sector"]:
         return None
-    keys = db.rows("""SELECT id FROM market_hours WHERE venue=? AND day=? AND basis='INDEX'
-                    AND provider=? LIMIT 101""", (session["venue"],session["day"],session["provider"]))
+    keys = db.rows(
+        """SELECT id FROM market_hours WHERE venue=? AND day=? AND basis='INDEX'
+                    AND provider=? LIMIT 101""",
+        (session["venue"], session["day"], session["provider"]),
+    )
     if len(keys) > 100:
         return None
     candidates = []
     for item in keys:
         index = history.read(item["id"], inspection=True)
         source = index["source"]
-        if (isinstance(source, dict) and source.get("sector") == identity["sector"]
-                and source.get("index") in identity["indices"] and not index.get("quarantined")
-                and index["start"] == session["start"] and index["end"] == session["end"]
-                and complete(index) and index["venue"] == session["venue"]
-                and index["provider"] == session["provider"] and index["basis"] == "INDEX"):
+        if (
+            isinstance(source, dict)
+            and source.get("sector") == identity["sector"]
+            and source.get("index") in identity["indices"]
+            and not index.get("quarantined")
+            and index["start"] == session["start"]
+            and index["end"] == session["end"]
+            and complete(index)
+            and index["venue"] == session["venue"]
+            and index["provider"] == session["provider"]
+            and index["basis"] == "INDEX"
+        ):
             candidates.append(index)
     if len(candidates) != 1:
         return None
     index = candidates[0]
-    sector = {b[0]-session["start"]: b[4] for b in index["bars"]}
-    volumes = [{b[0]-p["start"]: b[5] for b in p["bars"]} for p in prior]
+    sector = {b[0] - session["start"]: b[4] for b in index["bars"]}
+    volumes = [{b[0] - p["start"]: b[5] for b in p["bars"]} for p in prior]
     return index["source"]["index"], sector, volumes
 
 
@@ -128,6 +167,8 @@ def warmup(session):
     week = [p for p in reversed(prior) if date.fromisoformat(p["day"]) < monday]
     if not week:
         return None, {}
+
     def ohlc(bars):
         return bars[0][1], max(b[2] for b in bars), min(b[3] for b in bars), bars[-1][4]
+
     return prior[0], {"day": ohlc(prior[0]["bars"]), "week": ohlc([b for p in week for b in p["bars"]])}

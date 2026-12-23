@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/research-lab.yml'
       - 'research_backend/app/markets/research_*.py'
+      - 'docs/research/hw-strategies/ny-reversal-results/**'
       - 'scripts/research_*.py'
       - 'tools/LeanCheck/**'
       - 'tools/research-linux.lock'
@@ -57,10 +58,13 @@ jobs:
       - name: Check pinned NSE history with Qlib, NautilusTrader and LEAN
         run: |
           set -o pipefail
+          python -m scripts.research_fx | tee fx-reconciliation.json
           python -m scripts.research_lab sample --download --python "$RUNNER_TEMP/lab/bin/python" | tee public-replay.jsonl
       - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: public-replay
-          path: public-replay.jsonl
+          path: |
+            public-replay.jsonl
+            fx-reconciliation.json
           if-no-files-found: ignore

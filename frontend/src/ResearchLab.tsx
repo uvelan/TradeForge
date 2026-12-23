@@ -13,6 +13,7 @@ type Row={symbol:string,reason:string|null,signal:{side:string|null,at:number,vo
   trade?:{net:number},counterfactual?:{net:number}};
 type Report={id:string,offset:number,sessions:number,limitations:string[],rows:Row[],desk:Record<string,Brief>,
   study:{provider:string,start:string,end:string,quantity:number,slippage_bp:number,short_eligible:string[]},
+  risk?:{blockers:string[],partial_days:string[],profitable_skips:number,sign_test:{trials:number,bonferroni:number|null}},
   summary:{windows:number,total:Stats,sides:Record<string,Stats>,missed:Record<string,Stats>,
     drift:Record<string,number[]>,split:string|null,rejected:Record<string,number>},
   verification:null|{scope:string,engines:Record<string,{matched:boolean,fills:number}>,
@@ -38,11 +39,16 @@ function Results({data,move,busy}:{data:Report,move:(offset:number)=>void,busy:b
   return <>
     <section className="ag-panel cash-lab">
       <header className="ag-line"><h2>{study.provider} · {study.start} – {study.end}</h2><strong>Promotion blocked</strong></header>
-      <p>{data.sessions} sessions · {study.quantity} shares per trade · {study.slippage_bp} bp per side · Shorts {study.short_eligible.join(', ')||'off'}</p>
+      <p>{data.sessions} sessions · {study.quantity} {study.quantity===1?'share':'shares'} per trade · {study.slippage_bp} bp per side · Shorts {study.short_eligible.join(', ')||'off'}</p>
       <div className="lab-grid">{Object.entries({Combined:s.total,...s.sides}).map(([name,t])=>
-        <article key={name}><small>{name} · {t.count} trades · {t.wins} wins</small>
+        <article key={name}><small>{name} · {t.count} trades · {t.wins} {t.wins===1?'win':'wins'}</small>
           <b className={(t.net??0)<0?'negative':''}>{rupees(t.net)}</b>
           <p>Double slippage {rupees(t.stressed)} · Drawdown {rupees(t.drawdown)}</p></article>)}</div>
+      {data.risk&&<details><summary>Risk review · {data.risk.blockers.length} blockers</summary>
+        {data.risk.blockers.map(x=><p key={x}>{x}</p>)}
+        <p>{data.risk.partial_days.length} incomplete cross-sections · {data.risk.profitable_skips} profitable skips</p>
+        <p>Daily sign test · {data.risk.sign_test.trials} declared trials · Adjusted p-value {data.risk.sign_test.bonferroni?.toFixed(4)??'—'}</p>
+      </details>}
       <details><summary>Rejections and missed outcomes</summary>
         {Object.entries(s.rejected).map(([reason,n])=><p key={reason}>{reason} · {n} skipped · {s.missed[reason]?.count??0} priced · hypothetical {rupees(s.missed[reason]?.net)}</p>)}
         <p>These outcomes can overlap. They are excluded from account returns.</p></details>

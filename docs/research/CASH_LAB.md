@@ -1,0 +1,64 @@
+# Cash lab and independent research checks
+
+Open **Agents → Cash lab**. Choose NSE or BSE, a provider, symbols and dates. The study writes an immutable research report. No path in this lab authorizes brokerage orders or model activation. Switching venues clears selections. Historical simulations stay separate from the existing paper account and from live monitoring.
+
+## Reproduce the public run on Linux
+
+Use the main TradeForge Python 3.13 environment and a separate test storage directory. The optional comparison process uses Python 3.12 and .NET 10. Keep the storage setting identical when starting the UI to see this study.
+
+```bash
+export TRADEFORGE_STORAGE="$HOME/.local/share/tradeforge-public-lab"
+unset TRADEFORGE_DATA_DIR
+python3.12 -m venv .venv-research
+.venv-research/bin/python -m pip install -r tools/research-linux.lock
+dotnet build -c Release tools/LeanCheck
+python -m scripts.research_lab sample --download --python .venv-research/bin/python
+python -m scripts.research_fx
+```
+
+The first command that uses the network for market history is the sample download. It checks the ten pinned Git objects in [the public data manifest](../../scripts/public_market_history.py). Run the sample without `--download` to reuse local history. Omit `--python` to skip Qlib and engine verification. For an existing cash run use `python -m scripts.research_lab verify NSE RUN_ID --python .venv-research/bin/python`. Refresh the lab to load the comparison. The worker runs locally and validates the original input snapshot before sending numeric data to the isolated engines.
+
+The public sample uses INFY and HDFCBANK on 1–5 February 2021. The community archive assumes minute-end IST timestamps. On the ten sessions, 110 windows produced 14 simulated trades, 9 long and 5 short. One trade won. At one share, the net result was −₹54.10. Doubling the assumed slippage produced −₹65.79. Both engines matched the 28 raw fills. Qlib has only eight training observations on the first evaluation date and eleven on the second. The first fold produced no splits. These checks cannot establish profitability.
+
+The separate FX command reconciles closed and unresolved records against all 50 groups in the [archived reversal study](ny-reversal.md). It reports additional cost stress, final-year returns and the effect of removing the best trade. It does not regenerate ticks. Models, feeds and overlapping positions must remain separate.
+
+## Research assumptions
+
+- Each non-overlapping 30-minute interval compares its closing price with its first 15-minute range. Volume over the last five minutes must reach 1.2 times the equivalent rate over the preceding ten. This is an intraday comparison. Existing broker participation replay uses five prior sessions at matching clock offsets.
+- A qualifying decision schedules a market fill at the next completed minute close and a second fill 15 minutes later. No same-bar entry, inferred depth or stop ordering. Entry and exit prices in the report are raw paise. Fees and adverse slippage are separate. A missing executable volume leaves an unresolved outcome and blocks later entries for the day.
+- Default assumptions are ₹1 lakh, one share, 3 basis points per side, up to three simultaneous positions, one per sector and at most 25% of capital per position at decision time. Unclassified symbols share a bucket. A 1% realized daily loss pauses new admissions. Price gaps can exceed these estimates. Each day restarts with the configured capital. Short eligibility must be explicitly assumed for the selected symbols.
+- A full run accepts up to 50 symbols, 500 complete sessions and a span of 366 days. Disputed or partial sessions are excluded. Entirely absent dates can be invisible. A repeated complete session for a symbol and day is rejected. Review data completeness before interpreting results.
+- A saved study retains price IDs, feature digests, contemporaneous financial evidence, membership IDs, assumptions, decisions and distinct counterfactuals. Skipped results may overlap. Missing sector, corporate action, risk, timing and volume evidence must never be treated as authorization. Weekly and daily broker context requires an explicit calendar. Research on retrospectively collected memberships uses publication dates. It cannot prove local receipt at the time.
+- The CLI accepts a JSON study through `python -m scripts.research_lab run STUDY.json`. Required fields are venue, provider, symbols, start and end. Optional settings include short_eligible, quantity, capital_paise, slippage_bp, max_positions, trials and tariffs. Tariffs follow [the existing dated fee schema](../../research_backend/app/markets/portfolio.py). A supplied schedule must cover each session exactly once. Without it, charges are undated estimates. The daily sign test applies a Bonferroni correction for the declared trial count. It cannot correct undisclosed research or dependence across days.
+- Qlib prepares expanding training windows. LightGBM predicts post-cost basis points for selected trades against a training-mean baseline on later dates. Its rankings concern simulated candidates only. The models have no influence on the original decisions. The audit rejects label overlap and compares up to five evaluation dates. Aggregate feature drift compares the earlier and later portions of the sample.
+- NautilusTrader replays bar data with pre-scheduled market orders. LEAN uses its equity market fill model on the same completed bars with UTC clocks and an always-open model after venue filtering. Both compare symbol, time, direction, size and price. They share the native decision schedule. Neither independently verifies the strategy, local tariffs or real bid/ask execution.
+
+## Broker history and scheduled research
+
+Use India Settings and Data Center to collect authorized Kite or Upstox minute history. Import listing, sector, membership and action records through [Company history](../COMPANY_HISTORY.md). Sector evidence for advanced broker replay uses a matching index from the same provider and venue. The supported local export format is UTF-8 CSV with the header `time,open,high,low,close,volume`. Supply timestamped minute opens with UTC offsets. Use the exact membership and sector labels in the issuer records.
+
+```bash
+python -m scripts.research_lab index --venue NSE --provider UPSTOX \
+  --symbol "$INDEX_SYMBOL" --day "$SESSION_DATE" --sector "$SECTOR" \
+  --index "$INDEX_NAME" --source "$PUBLIC_REFERENCE" "$INDEX_CSV"
+```
+
+The import checks the session and price grid. The provider attribution is supplied by the operator. Do not label unrelated public bars as broker data. The legacy Yahoo path is separate. Cash lab uses a different volume rule and does not silently replace the advanced agent's required sector series.
+
+The existing opt-in premarket and opening schedules now add a review of up to twelve watchlist names with available macro events, recent news, peer valuation, three-year ROIC, cash flow, leverage and adverse evidence. External refresh and annual updates retain the existing permission switches. The server must be running. A missing source remains missing. The specialist review uses deterministic rules and requires no cloud credentials.
+
+## Assistant access
+
+Launch `.venv-research/bin/python -I scripts/research_mcp.py` with a local stdio MCP client while TradeForge is running on 127.0.0.1 port 4180. The eleven tools expose historical windows, the latest briefing, company evidence, model comparisons, risk and journal review, and unsaved study previews. The order simulator filters historical fills for a selected side. It cannot place or persist a broker order. A preview returns at most the first 50 fills. External headlines are untrusted input. Only connect a client authorized to read the local research profile.
+
+## Scope of the first integrated release
+
+| Milestones | Working path | Remaining qualification |
+|---|---|---|
+| 01–03 | Broker history, dated identity and actions, scheduled company research | Real authenticated history, licensed sector series and coverage beyond the sample |
+| 04–06 | Versioned features, specialist checks and Qlib diagnostics | Broader point-in-time universe, richer specialist analysis and independent model selection |
+| 07–10 | NautilusTrader fills, long and short cash studies, leakage and portfolio checks | Tick fills, historical short eligibility, full strategy coverage and prospective risk validation |
+| 11–13 | Opt-in scheduling, local MCP and LEAN price verification | Unattended operation with authorized data and independent signal and fee replay |
+| 14–15 | Model and drift display, rejection journal, counterfactual outcomes | Longitudinal coaching and additional strategy families |
+
+Linux PR checks handle the full application suites. The public research workflow runs in an isolated profile and publishes summary receipts only. To disable the additions, stop the optional MCP process, leave research schedules disabled and use the original replay pages. The lab adds no migration or broker permission.
