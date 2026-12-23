@@ -1,5 +1,11 @@
 # Cash lab and independent research checks
 
+### Versioned coverage and decision evidence
+
+The [v2 schema](research-v2.schema.json) describes separate coverage, decision and outcome records. Existing v1 studies keep their original calculation and identifiers. An outcome references the decision digest. A later gap leaves the outcome unresolved with a null net amount. A settled trade can have a zero net amount. No v2 research record authorizes orders or model promotion.
+
+Strict issuer evidence requires local receipt by the session open. Published history is retrospective and does not prove local availability. Historical price inventory describes the saved archive. It does not certify quote arrival, completeness at a past decision, or eligibility for execution.
+
 Open **Agents → Cash lab**. Choose NSE or BSE, a provider, symbols and dates. The study writes an immutable research report. No path in this lab authorizes brokerage orders or model activation. Switching venues clears selections. Historical simulations stay separate from the existing paper account and from live monitoring.
 
 ## Reproduce the public run on Linux
