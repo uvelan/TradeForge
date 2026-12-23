@@ -1,6 +1,6 @@
 # TradeForge implementation plan after PR #124
 
-**Decision record · 23 December 2026 · Proposed work · Research and paper simulation only**
+**Decision record · 23 December 2026 · [Implementation in progress](progress.md) · Research and paper simulation only**
 
 [Work assignments](ASSIGNMENTS.md) · [Machine-readable stages](stages.json) · [Cash lab reference](../../research/CASH_LAB.md) · [Original backlog](../../MULTI_MARKET_BACKLOG.csv)
 
@@ -13,7 +13,7 @@ The first deliverable is a reviewable slice from calendar through Data Center. S
 | Decision now | Evidence required to advance |
 |---|---|
 | **Merged software baseline** | Start from [`a696f47`](https://github.com/uvelan/TradeForge/commit/a696f47287f6e7c493a70b217dda5abb8e00cbe5) on remote main. Keep the chart regression in CI. |
-| **Ready to plan the first PR** | Run BASE, then assign SPEC to Codex and REF to Gemini if permitted. Both use the same pinned revision and a written example. |
+| **First implementation** | See the [verification record](progress.md) for the isolated baseline, contracts, independent examples and remaining G1 work. |
 | **Research expansion is conditional** | Mocked and public cases can proceed. Qualify actual venue, provider, clock, tariff and data rights separately. An unavailable source stays explicitly unverified. |
 | **Strategy promotion remains blocked** | Require a frozen protocol, untouched evidence, reconciled economics, stress results and an independent paper decision. A successful software release can report no eligible model. |
 | **Unattended operation remains unqualified** | Separate recovery, long-duration, provider and delivery evidence is required. Existing opt-ins and interactive ownership remain intact. No live orders or pilot in this plan. |

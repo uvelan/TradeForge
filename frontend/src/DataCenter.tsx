@@ -1,4 +1,5 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
+import {ResearchCoverage,type CoverageReport} from './ResearchCoverage';
 import {CalendarClock,ChevronDown,Database,RefreshCw,ShieldCheck} from 'lucide-react';
 import {api} from './api';
 import {useData} from './useResearchData';
@@ -111,6 +112,7 @@ export function DataCenter({workspace}:{workspace?:string}){
         <p>Daily sync runs after 03:00 UTC while the API is open. It refreshes quotes and scans the MNQ inbox.</p>
       </div>
     </section>
+    <CashCoverage/>
     <div className="dc-sources">
       <section className="dc-panel dc-pad"><h2>India · NSE &amp; BSE</h2>
         {data.india.map(r=><p key={r.venue+r.provider}><b>{r.venue} · {r.provider}</b> · {number(r.bars)} bars across {r.symbols} listings<br/>{r.first_day} to {r.last_day}</p>)}
@@ -129,5 +131,90 @@ export function DataCenter({workspace}:{workspace?:string}){
         <a href="https://databento.com/docs/api-historical/metadata" target="_blank" rel="noreferrer">Check historical cost estimates ↗</a>
       </section>
     </div>
+  </section>;
+}
+
+type SignalReview={
+  scope:string;
+  signals:{id:string;cutoff_ms:number;side:string|null;reason:string|null}[];
+  headlines:Record<string,{items:{id:string;title:string}[];omitted:number}>;
+};
+
+function CashCoverage(){
+  const [venue,setVenue]=useState('NSE');
+  const [pending,setPending]=useState(false);
+  const [error,setError]=useState('');
+  const [report,setReport]=useState<CoverageReport>();
+  const [review,setReview]=useState<{symbol:string;day:string;data:SignalReview}>();
+  const [loading,setLoading]=useState(false);
+  const request=useRef<AbortController|null>(null);
+  useEffect(()=>()=>request.current?.abort(),[]);
+  function reset(){
+    request.current?.abort();
+    setReview(undefined);setLoading(false);
+    setReport(undefined);setError('');setPending(false);
+  }
+  async function windows(index:number){
+    if(!report)return;
+    request.current?.abort();
+    const ctrl=request.current=new AbortController();
+    const {day,symbol}=report.rows[index];
+    setReview(undefined);setLoading(true);setError('');
+    try{
+      const data=await api.get<SignalReview>('/markets/research-lab/coverage/'+venue+'/'+report.id+'/signals?offset='+index,{signal:ctrl.signal});
+      if(!ctrl.signal.aborted)setReview({symbol,day,data});
+    }catch(e){if(!ctrl.signal.aborted)setError((e as Error).message)}
+    finally{if(!ctrl.signal.aborted)setLoading(false)}
+  }
+  async function inspect(form:HTMLFormElement){
+    const fields=new FormData(form);
+    const symbols=String(fields.get('symbols')).trim().toUpperCase().split(/[,\s]+/);
+    reset();
+    const ctrl=request.current=new AbortController();
+    setPending(true);
+    try{
+      const result=await api.post<CoverageReport>('/markets/research-lab/coverage',{
+        venue,symbols,provider:fields.get('provider'),start:fields.get('start'),end:fields.get('end'),
+        clock:fields.get('clock')
+      },{signal:ctrl.signal});
+      if(!ctrl.signal.aborted)setReport(result);
+    }catch(e){if(!ctrl.signal.aborted)setError((e as Error).message)}
+    finally{if(!ctrl.signal.aborted)setPending(false)}
+  }
+  return <section className="dc-panel dc-pad rc-panel" aria-label="Cash session coverage">
+    <h2>Cash session coverage</h2>
+    <p>Check saved minutes against the exchange calendar. Up to 500 symbol-days including closures. Each check saves a local receipt.</p>
+    <form onChange={reset} onSubmit={e=>{e.preventDefault();void inspect(e.currentTarget)}}>
+      <label>Venue<select value={venue} onChange={e=>setVenue(e.target.value)}><option>NSE</option><option>BSE</option></select></label>
+      <label>Provider<select key={venue} name="provider"><option>UPSTOX</option><option>{'KITE_'+venue}</option>
+        <option>YAHOO</option>{venue==='NSE'&&<option>PUBLIC_NSE_COMMUNITY</option>}</select></label>
+      <label>Symbols<input name="symbols" required placeholder="INFY, HDFCBANK" maxLength={1100}/></label>
+      <label>From<input name="start" type="date" required/></label>
+      <label>Through<input name="end" type="date" required/></label>
+      <label>Issuer evidence<select name="clock"><option value="RECEIVED">Received by open</option>
+        <option value="PUBLISHED">Published by open · retrospective</option></select></label>
+      <button disabled={pending}>{pending?'Checking…':'Check saved sessions'}</button>
+    </form>
+    {error&&<p role="alert" className="dc-warn">{error}</p>}
+    {report&&<ResearchCoverage report={report} onSignals={windows}/>}
+    {loading&&<p role="status">Reading decision windows…</p>}
+    {review&&<section aria-label="Historical windows" className="rc-report">
+      <h2>{review.symbol} · {review.day} · IST</h2>
+      <p>{review.data.scope}</p>
+      {!review.data.signals.length?<p>No completed decision windows.</p>:
+        <div className="rc-scroll"><table>
+          <thead><tr><th>Close</th><th>Direction</th><th>Price and volume check</th></tr></thead>
+          <tbody>{review.data.signals.map(s=><tr key={s.id}>
+            <td>{new Date(s.cutoff_ms).toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'})}</td>
+            <td>{s.side??'—'}</td><td>{s.reason?.replaceAll('_',' ')??'Passed'}</td>
+          </tr>)}</tbody>
+        </table></div>}
+      <details><summary>Headlines received by the open</summary>
+        {Object.entries(review.data.headlines).map(([name,group])=><div key={name}>
+          <b>{name==='*'?'Market':name} · {group.items.length} shown · {group.omitted} omitted</b>
+          {group.items.map(item=><p key={item.id}>{item.title}</p>)}
+        </div>)}
+      </details>
+    </section>}
   </section>;
 }

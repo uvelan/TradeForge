@@ -7,12 +7,14 @@ from typing import Literal
 from fastapi import APIRouter
 
 from .. import db
-from . import history, providers, research_lab
+from . import history, providers, research_coverage, research_lab
+from .research_contracts import CoverageQuery
 from .company_evidence import Digest
 from .contracts import canonical, check, digest
 
 router = APIRouter(prefix="/research-lab")
 RUN = "CASH_LAB_V1/"
+COVERAGE = "CASH_COVERAGE_V2/"
 AUDIT = "CASH_CHECK_V1/"
 LIMIT = 500
 _capacity = BoundedSemaphore(1)
@@ -84,6 +86,40 @@ def catalog(venue: Literal["NSE", "BSE"]):
         "order_authority": False,
         "brief": read("ROUTINE_" + venue, brief["id"])["results"]["specialists"] if brief else None,
     }
+
+
+@router.post("/coverage")
+def coverage(query: CoverageQuery):
+    check(_capacity.acquire(blocking=False), "A lab run is already active", 409)
+    try:
+        data = research_coverage.inspect(query).model_dump()
+        return dict(data, id=save(COVERAGE + query.venue, data))
+    finally:
+        _capacity.release()
+
+
+@router.get("/coverage/{venue}/{key}")
+def saved_coverage(venue: Literal["NSE", "BSE"], key: Digest):
+    return dict(read(COVERAGE + venue, key), id=key)
+
+
+@router.get("/coverage/{venue}/{key}/signals")
+def signal_windows(venue: Literal["NSE", "BSE"], key: Digest, offset: int):
+    """Review raw historical signals even if an afternoon gap prevents v1 settlement."""
+    from . import research_facts, research_stream
+
+    report = read(COVERAGE + venue, key)
+    check(0 <= offset < len(report["rows"]), "Invalid session offset")
+    row = report["rows"][offset]
+    check(row["session"] and row["status"] in ("COMPLETE", "PARTIAL"), "No usable revision", 409)
+    session = history.read(row["session"])
+    check(session["venue"] == venue and session["day"] == row["day"]
+          and session["symbol"] == row["symbol"] and session["provider"] == report["query"]["provider"],
+          "Session does not match receipt", 409)
+    return dict(coverage_id=key, session=row["session"], signals=research_stream.replay(session),
+                headlines=research_facts.headlines(venue, [session["symbol"]], session["start"]),
+                scope="Minute-close price and volume screen only. Arrival, eligibility and fills unverified.",
+                promotion="BLOCKED", order_authority=False)
 
 
 @router.post("")

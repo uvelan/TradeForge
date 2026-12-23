@@ -7,7 +7,10 @@
       "docs/implementation/research-portfolio/baseline.md"
     ],
     "accept": "git status -sb && git rev-parse HEAD && git diff --check",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/baseline.md"
+    ]
   },
   {
     "id": "FX",
@@ -19,7 +22,10 @@
       "docs/implementation/research-portfolio/fx-review.md"
     ],
     "accept": "git diff --check && python -m pytest -q research_backend/tests/test_agent_live_ai.py research_backend/tests/test_paper_runtime.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/fx-review.md"
+    ]
   },
   {
     "id": "SPEC",
@@ -34,7 +40,10 @@
       "docs/research/research-v2.schema.json"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_contracts.py research_backend/tests/test_research_lab.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/progress.md"
+    ]
   },
   {
     "id": "REF",
@@ -47,7 +56,10 @@
       "research_backend/tests/test_research_reference.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_reference.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/progress.md"
+    ]
   },
   {
     "id": "DATA",
@@ -81,7 +93,10 @@
       "research_backend/tests/test_research_costs.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_costs.py research_backend/tests/test_portfolio.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/progress.md"
+    ]
   },
   {
     "id": "FEED",

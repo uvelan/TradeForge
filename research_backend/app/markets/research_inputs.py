@@ -11,18 +11,21 @@ from .contracts import check, digest, timestamp
 BROKERS = {"KITE_NSE", "KITE_BSE", "UPSTOX"}
 
 
-def issuer_at(venue, symbol, day, at, *, archival=False):
+def issuer_at(venue, symbol, day, at, *, archival=False, connection=None):
     """Reconstruct original publications only when explicitly running archive diagnostics."""
+    if connection is None:
+        with db.transaction() as conn:
+            conn.execute("BEGIN")
+            return issuer_at(venue, symbol, day, at, archival=archival, connection=conn)
     kind = companies.LINK + venue + "/" + symbol
-    links = db.rows("SELECT id,payload FROM desk_report WHERE kind=? LIMIT 513", (kind,))
+    links = connection.execute("SELECT id,payload FROM desk_report WHERE kind=? LIMIT 513", (kind,)).fetchall()
     check(len(links) <= companies.LIMIT, "Ambiguous issuer links", 409)
     matches = []
     for link in links:
         body = json.loads(link["payload"])
         check(link["id"] == digest([kind, body]), "Issuer link changed", 409)
         issuer = body["issuer_id"]
-        with db.transaction() as conn:
-            versions = companies._load(conn, issuer, None if archival else at)
+        versions = companies._load(connection, issuer, None if archival else at)
         # Never project a later correction back over an earlier publication.
         heads = {}
         for row in versions:

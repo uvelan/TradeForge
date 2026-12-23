@@ -6,6 +6,22 @@ The [v2 schema](research-v2.schema.json) describes separate coverage, decision a
 
 Strict issuer evidence requires local receipt by the session open. Published history is retrospective and does not prove local availability. Historical price inventory describes the saved archive. It does not certify quote arrival, completeness at a past decision, or eligibility for execution.
 
+Open **Data Center → Cash session coverage**. Choose an exchange, provider, exact symbols, dates and issuer clock. Include missing symbols directly even if the Cash lab picker is empty. Each check saves a content-addressed receipt for up to 500 symbol-days and 1,000 candidate revisions. Narrow the range if either limit is exceeded. This check reads local history only. It starts no downloads.
+
+The report counts open symbol-days, exchange closures and dates with no verified schedule separately. A symbol-day is requested coverage, not proof of a listing or of index membership. Missing issuer evidence appears as a blocker. Gaps are half-open intervals in IST and omit exchange breaks. A superseded revision stays in the evidence list. Correct the calendar or resolve a provider dispute before using a conflicting session.
+
+Under `/research/api/markets/research-lab` the following routes are independent of the v1 study.
+
+| Request | Purpose |
+|---|---|
+| `POST /coverage` | Save a report from venue, provider, symbols, start, end and an optional clock (`RECEIVED` by default or `PUBLISHED`). |
+| `GET /coverage/{venue}/{id}` | Read the immutable report after checking its digest. |
+| `GET /coverage/{venue}/{id}/signals?offset=0` | Inspect the first row's raw 30-minute price and volume signals. The zero-based offset selects a symbol-day. |
+
+The signal screen is historical. It assumes availability at minute close, uses the one-share participation threshold and records no fills. Every decision ID depends only on its scheduled input window and definition. The enclosing report retains the full source revision. A missing minute makes its window unavailable without shifting later cutoffs. An unpriced exit cannot erase a previous signal. Suspended, disputed or otherwise unsupported broker execution remains unqualified.
+
+The v2 order-cost helper resolves tariffs by date, side, venue and product. It computes incremental fees on cumulative turnover across partial fills, with an explicit flag for spread already incorporated into prices. No reference has been reconciled to a broker statement. V1 keeps its original fee calculation.
+
 Open **Agents → Cash lab**. Choose NSE or BSE, a provider, symbols and dates. The study writes an immutable research report. No path in this lab authorizes brokerage orders or model activation. Switching venues clears selections. Historical simulations stay separate from the existing paper account and from live monitoring.
 
 ## Reproduce the public run on Linux

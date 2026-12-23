@@ -158,6 +158,16 @@
           ],
           "title": "Expected"
         },
+        "gaps": {
+          "items": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "title": "Gaps",
+          "type": "array"
+        },
         "indices": {
           "items": {
             "type": "string"

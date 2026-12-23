@@ -43,6 +43,7 @@ class CoverageRow(Input):
     expected: int | None
     observed: int | None
     calendar_id: Digest | None
+    gaps: list[list[int]] = Field(default_factory=list)
     session: Digest | None = None
     revisions: list[Digest] = Field(default_factory=list)
     issuer: Issuer | None = None
