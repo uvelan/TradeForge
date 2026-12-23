@@ -1,0 +1,134 @@
+"""Offline G1 migration rehearsal. Only a freshly created WSL cluster and temporary SQLite file."""
+import secrets
+import sqlite3
+import subprocess
+import tempfile
+import time
+from contextlib import closing, contextmanager
+from pathlib import Path
+from unittest.mock import patch
+
+import psycopg
+from sqlalchemy.pool import NullPool
+
+from research_backend.app import db
+from research_backend.app.markets import research_routes as routes, history, research_contracts
+from research_backend.app.markets.contracts import Session
+from scripts import postgres_migrate as migration
+from tradeforge.pg_research import Research
+
+
+@contextmanager
+def temporary_cluster():
+    # Credentials are piped into the WSL child. Bind exclusively to loopback on an unused port.
+    password = secrets.token_urlsafe(32)
+    user = 'g1_' + secrets.token_hex(6)
+    port = 32000 + secrets.randbelow(12000)
+    bootstrap = """
+set -eu
+umask 077
+dir=$(mktemp -d /tmp/tfg1.XXXXXXXX)
+bin=/usr/lib/postgresql/16/bin
+cleanup() {
+  if [ -f "$dir/data/postmaster.pid" ]; then
+    "$bin/pg_ctl" -D "$dir/data" -m fast -w stop >/dev/null || return
+  fi
+  case "$dir" in /tmp/tfg1.????????) rm -rf -- "$dir";; esac
+}
+trap cleanup EXIT
+read -r secret
+printf '%s\\n' "$secret" > "$dir/key"
+"$bin/initdb" -U "$1" --pwfile="$dir/key" -D "$dir/data" --auth=scram-sha-256 --locale=C -E UTF8 >/dev/null
+"$bin/pg_ctl" -D "$dir/data" -l "$dir/log" -o "-p $2 -h 127.0.0.1 -k $dir" -w start >/dev/null
+echo ready
+read -r -t 420 done || true
+"""
+    with subprocess.Popen(["wsl.exe", "-d", "TradeForge", "-u", "postgres", "--exec",
+                           "bash", "-c", bootstrap, "g1", user, str(port)],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as process:
+        process.stdin.write(password + "\n")
+        process.stdin.flush()
+        if process.stdout.readline().strip() != "ready":
+            raise RuntimeError("Could not start temporary WSL PostgreSQL 16")
+        def connect():
+            conn = psycopg.connect(host="127.0.0.1", port=port, user=user, password=password, dbname="postgres",
+                                   autocommit=True, connect_timeout=4, sslmode="disable")
+            conn.execute("SET search_path TO research, pg_catalog")
+            return conn
+        try:
+            for attempt in range(6):
+                try:
+                    with connect() as pg:
+                        pg.execute("SELECT 1")
+                    break
+                except psycopg.OperationalError:
+                    if attempt == 5:
+                        raise
+                    time.sleep(1)
+            yield connect
+        finally:
+            process.stdin.write("done\n")
+            process.stdin.flush()
+            if process.wait(timeout=30):
+                raise RuntimeError("Temporary cluster did not shut down cleanly")
+
+
+
+def exercise():
+    request = research_contracts.CoverageQuery(venue="NSE", provider="KITE_NSE", symbols=["TEST"],
+                                              start="2025-01-06", end="2025-01-07")
+    report = routes.coverage(request)
+    assert report["counts"] == {"COMPLETE": 1, "MISSING": 1}
+    saved = routes.pin_review("NSE", report["id"], 0)
+    assert routes.saved_review("NSE", saved["id"]) == saved
+    return report["id"], saved["id"]
+
+
+def main():
+    with tempfile.TemporaryDirectory() as tmp, patch.object(db, "DATABASE", Path(tmp) / "research.sqlite3"):
+        with closing(sqlite3.connect(db.DATABASE)) as local:
+            local.row_factory = sqlite3.Row
+            db.initialize_sqlite(local)
+            local.commit()
+        spec = Session(venue="NSE", day="2025-01-06", symbol="TEST")
+        start, end = [int(t.timestamp() * 1000) for t in spec.bounds]
+        bars = [[t, 100, 101, 99, 100, 1000] for t in range(start, end, 60000)]
+        history.publish(spec, "KITE_NSE", "TRADE", "M1", bars, end)
+        before = exercise()
+        queries = [
+            "SELECT h.id,coalesce(r.blocked,0) FROM market_hours h LEFT JOIN cash_revision r USING(id) "
+            "WHERE h.venue='NSE' AND h.symbol='TEST' AND h.provider='KITE_NSE' AND h.basis='TRADE' "
+            "AND h.day BETWEEN '2025-01-06' AND '2025-01-07' ORDER BY h.day,h.id LIMIT 1001",
+            "SELECT id,payload FROM desk_report WHERE kind='COMPANY_LINK_V1/NSE/TEST' LIMIT 513",
+            "SELECT id FROM desk_fact WHERE venue='NSE' AND symbol IN ('TEST','*') AND kind IN ('NEWS','EVENT') "
+            "AND known BETWEEN 1 AND 10000 AND received<=10000"
+        ]
+        with closing(sqlite3.connect(db.DATABASE)) as local:
+            for query in queries:
+                print("SQLite", [r[-1] for r in local.execute("EXPLAIN QUERY PLAN " + query)])
+        with temporary_cluster() as connect:
+            with connect() as pg, pg.transaction():
+                pg.execute("CREATE ROLE tf_app")
+                pg.execute("CREATE ROLE tf_reader")
+                pg.execute("CREATE SCHEMA control")
+                pg.execute("CREATE TABLE control.stores(name TEXT PRIMARY KEY, spec TEXT NOT NULL, report TEXT NOT NULL)")
+                migration.import_store(pg, "research", db.DATABASE)
+                for query in queries:
+                    print("PG16", [r[0] for r in pg.execute("EXPLAIN " + query) if "Scan" in r[0]])
+            def app():
+                conn = connect()
+                conn.execute("SET ROLE tf_app")
+                return conn
+            with patch("tradeforge.pg_research.POOL", NullPool(app)), patch.object(db, "connect", lambda: Research(db.DATABASE)):
+                assert exercise() == before
+                with db.transaction() as conn:
+                    conn.execute("BEGIN IMMEDIATE")
+                    conn.execute("INSERT INTO desk_policy VALUES(?,?)", ("g1-rollback", "{}"))
+                    conn.rollback()
+                assert not db.one("SELECT 1 FROM desk_policy WHERE key=?", ("g1-rollback",))
+        assert exercise() == before
+        print("Identical SQLite, migrated PostgreSQL and reopened SQLite receipts", *before)
+
+
+if __name__ == "__main__":
+    main()

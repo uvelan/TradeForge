@@ -14,7 +14,7 @@ _IST_MS = int(IST.utcoffset(None).total_seconds() * 1000)
 _LIMIT = 5
 
 
-def headlines(venue: str, symbols: Iterable[str], cutoff: int) -> dict[str, dict]:
+def headlines(venue: str, symbols: Iterable[str], cutoff: int, *, listings=None) -> dict[str, dict]:
     """Return the newest five unique, received headlines per scope in the last 24h.
 
     Omitted counts include only distinct eligible stories beyond the display limit.
@@ -34,6 +34,11 @@ def headlines(venue: str, symbols: Iterable[str], cutoff: int) -> dict[str, dict
     seen = set()
     with db.transaction() as conn:
         for row in conn.execute(query, (venue, *scopes, cutoff - _DAY_MS, cutoff, cutoff)):
+            if listings is not None and row["symbol"] != "*":
+                start = listings.get(row["symbol"])
+                published = datetime.fromtimestamp(row["known"] // 1000, IST).date().isoformat()
+                if not start or published < start:
+                    continue
             fact = json.loads(row["payload"])
             if fact.get("archival"):
                 continue

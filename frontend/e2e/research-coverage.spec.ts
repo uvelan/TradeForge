@@ -26,6 +26,34 @@ test('a missing day remains visible and venue changes invalidate the receipt',as
   await expect(panel.locator('code')).not.toHaveText(receipt);
 });
 
+test('a delayed receipt cannot overwrite a new exchange',async({page})=>{
+  let release!:()=>void;
+  const delayed=new Promise<void>(resolve=>{release=resolve});
+  let entered!:()=>void;
+  const started=new Promise<void>(resolve=>{entered=resolve});
+  await page.route('**/research-lab/coverage',async route=>{
+    if(route.request().postDataJSON().venue!=='NSE')return route.continue();
+    entered();
+    await delayed;
+    await route.fulfill({json:{id:'stale',query:route.request().postDataJSON(),counts:{},rows:[]}});
+  });
+  await page.goto('/?dataCenter');
+  const panel=page.getByRole('region',{name:'Cash session coverage'});
+  await panel.getByLabel('Symbols').fill('TEST');
+  for(const label of ['From','Through'])await panel.getByLabel(label).fill('2025-01-06');
+  const submit=panel.getByRole('button',{name:'Check saved sessions'});
+  await submit.click();
+  await started;
+  await panel.getByLabel('Venue').selectOption('BSE');
+  await submit.click();
+  await expect(panel).toContainText('Unknown calendar · 1');
+  release();
+  await expect(panel).toContainText('BSE / UPSTOX');
+  await expect(panel).not.toContainText('stale');
+  await expect(panel.getByRole('alert')).toHaveCount(0);
+  await expect(submit).toBeEnabled();
+});
+
 test('reviews a partial session and clears the result after a provider switch',async({page})=>{
   await page.route('**/research-lab/coverage',r=>r.fulfill({json:{
     id:'a'.repeat(64),query:r.request().postDataJSON(),counts:{PARTIAL:1},

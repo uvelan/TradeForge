@@ -100,6 +100,16 @@ def _sector(conn, query, day, schedule, identity, today):
                 and src.get("index") in identity["indices"]):
             (blocked if disputed else candidates).append(data)
     row["revisions"] = [s["id"] for s in candidates + blocked]
+    if len(candidates) > 1 and not blocked:
+        ranges = calendar.schedule_segments(schedule, day)
+        if all(s.get("segments", [[s["start"], s["end"]]]) == ranges
+               and isinstance(s["source"].get("reference"), str) and s["source"]["reference"].strip()
+               and (s["venue"], s["day"], s["provider"], s["basis"]) ==
+               (query.venue, day.isoformat(), query.provider, "INDEX") for s in candidates):
+            row["prefix_candidates"] = [s["id"] for s in candidates]
+            indices = {s["source"]["index"] for s in candidates}
+            if len(indices) == 1:
+                row["index"] = indices.pop()
     if len(candidates) != 1:
         if candidates or blocked:
             return _reject(row, "disputed_index", "disputed")
@@ -128,6 +138,7 @@ def inspect(session, saved, row):
     day = date.fromisoformat(session["day"])
     day_cursor = day
     prior, blockers = [], list(row["strict_blockers"])
+    listing_start = None
     supported = query.provider in ("KITE_" + query.venue, "UPSTOX")
     with db.transaction() as conn:
         conn.execute("BEGIN")
@@ -151,6 +162,8 @@ def inspect(session, saved, row):
                 blockers.append("listing_unavailable_or_changed")
                 identity = None
             sector = _sector(conn, query, day, schedule, identity, today)
+            if identity and query.clock == "RECEIVED":
+                listing_start = identity["since"]
             if sector["status"] != "matched":
                 blockers.append(sector["reason"])
             for _ in range(62):
@@ -174,7 +187,7 @@ def inspect(session, saved, row):
             blockers.append(f"T-{n} {item['reason']}")
     data = dict(venue=query.venue, provider=query.provider, prior=prior, sector=sector,
                 eligible=not blockers, blockers=blockers, order_authority=False,
-                current=session["id"], clock=query.clock)
+                current=session["id"], clock=query.clock, listing_start=listing_start)
     return dict(data, id=digest(data))
 
 
@@ -183,15 +196,26 @@ def at_cutoff(feed, cutoff, sector_data):
     sector = feed["sector"]
     blockers = [b for b in feed["blockers"] if b not in ("MINUTE_GAPS", "index_gaps")]
     sector_prefix = None
-    if sector["status"] in ("matched", "partial"):
-        data = sector_data
-        check(data and data["id"] == sector["session"], "Sector revision changed", 409)
+    candidates = sector.get("prefix_candidates")
+    revisions = candidates or ([sector["session"]] if sector["status"] in ("matched", "partial") else [])
+    if revisions:
+        items = sector_data if isinstance(sector_data, list) else [sector_data]
+        check([s["id"] for s in items] == revisions, "Sector revision changed", 409)
+        data = items[0]
         segments = data.get("segments", [[data["start"], data["end"]]])
         expected = {t for t in _minutes(segments) if t < cutoff}
-        bars = [bar for bar in data["bars"] if bar[0] + coverage.MINUTE <= cutoff]
-        if not expected or {b[0] for b in bars} != expected:
-            blockers.append("index_gaps")
-        sector_prefix = digest([data["source"], data["symbol"], bars])
+        prefixes = set()
+        for item in items:
+            bars = [bar for bar in item["bars"] if bar[0] + coverage.MINUTE <= cutoff]
+            if not expected or len(bars) != len(expected) or {b[0] for b in bars} != expected:
+                blockers.append("index_gaps")
+                break
+            prefixes.add(digest([item["source"], item["symbol"], item["scale"], bars]))
+        else:
+            if len(prefixes) == 1:
+                sector_prefix = prefixes.pop()
+                if candidates:
+                    blockers = [reason for reason in blockers if reason != "disputed_index"]
     context = dict(cutoff_ms=cutoff, prior=[r["session"] for r in feed["prior"]],
                    venue=feed["venue"], provider=feed["provider"], sector_prefix=sector_prefix,
                    evidence=sector["evidence"], eligible=not blockers, blockers=blockers)

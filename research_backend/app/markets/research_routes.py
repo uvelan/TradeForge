@@ -126,10 +126,12 @@ def _review(venue, key, offset, report):
                                                       "unsupported_provider")):
         issuer = None
     fundamentals = research_facts.fundamentals(issuer, session["start"]) if issuer else None
-    headlines = research_facts.headlines(venue, [session["symbol"]], session["start"])
+    headlines = research_facts.headlines(venue, [session["symbol"]], session["start"],
+                                         listings={session["symbol"]: feed["listing_start"] if issuer else None})
     signals = research_stream.replay(session, volumes=research_features.prior_volumes(session, feed))
     sector = feed["sector"]
-    sector_data = history.read(sector["session"]) if sector["status"] in ("matched", "partial") else None
+    refs = sector.get("prefix_candidates") or ([sector["session"]] if sector["status"] in ("matched", "partial") else [])
+    sector_data = [history.read(ref) for ref in refs]
     for decision in signals:
         context = research_feed.at_cutoff(feed, decision["cutoff_ms"], sector_data)
         decision["review"] = research_specialists.review(decision, context, fundamentals, headlines)

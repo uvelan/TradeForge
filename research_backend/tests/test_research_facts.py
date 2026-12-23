@@ -54,6 +54,17 @@ def test_busy_venue_cannot_displace_issuer_or_macro(facts):
         }], "omitted": 0}
 
 
+def test_overnight_ticker_transfer_filters_before_ranking_but_preserves_macro(facts):
+    start = timestamp("2025-06-15T00:00:00+05:30")
+    new = story("New issuer", known=start)
+    facts(*(story(f"Previous owner {i}", known=start-1) for i in range(7)), new,
+          story("Independent macro", symbol="*", kind="MACRO", known=start-1))
+    for links, expected in [({"TEST": "2025-06-15"}, [new[0]]), ({}, [])]:
+        data = headlines("NSE", ["TEST"], NOW, listings=links)
+        assert [item["id"] for item in data["TEST"]["items"]] == expected
+        assert data["TEST"]["omitted"] == 0 and len(data["*"]["items"]) == 1
+
+
 def test_visibility_precedes_ranking_and_counts(facts):
     current = story("Visible at cutoff")
     facts(

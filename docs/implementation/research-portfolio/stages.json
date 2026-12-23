@@ -240,7 +240,10 @@
       "frontend/src/markets/Routine.tsx"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_lab.py tests/test_postgres_adapter.py && npm --prefix frontend run build && npm --prefix frontend run e2e -- research-coverage.spec.ts --workers=1 --retries=0",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/g1.md"
+    ]
   },
   {
     "id": "SIM",

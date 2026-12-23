@@ -2,6 +2,8 @@
 
 from copy import deepcopy
 
+import pytest
+
 from test_research_lab import DAYS, ROOT, api, cash_api, session  # noqa: F401
 from research_backend.app.markets import history, research_stream
 from research_backend.app.markets.contracts import Session
@@ -163,6 +165,30 @@ def test_sector_and_price_gaps_beyond_cutoff_cannot_change_earlier_review(api):
     feed["blockers"] = ["MINUTE_GAPS", "index_gaps"]
     assert research_feed.at_cutoff(feed, first, partial) == expected
     assert not research_feed.at_cutoff(feed, first + 60 * MINUTE, partial)["eligible"]
+
+
+@pytest.mark.parametrize("prior_start", [0, 1])
+def test_conflicting_afternoon_sector_revisions_retain_unanimous_morning_prefix(api, monkeypatch, prior_start):
+    from test_research_lab import identity
+    from research_backend.app.markets import providers
+    from research_backend.app.markets.contracts import timestamp
+
+    monkeypatch.setattr(providers, "now", lambda: timestamp("2025-01-03T10:00:00+05:30"))
+    identity(api)
+    monkeypatch.setattr(providers, "now", lambda: timestamp("2025-01-14T10:00:00+05:30"))
+    for day in DAYS[prior_start:]:
+        session(day)
+    original = session(DAYS[-1], index=True)
+    url = feed_url(api, clock="RECEIVED")
+    before = api.get(url).json()["signals"]
+    bars = deepcopy(original["bars"])
+    bars[200][4] += 1
+    history.publish(Session(venue="NSE", day=DAYS[-1], symbol="SECTOR"), "UPSTOX",
+                    "INDEX", original["source"], bars, original["end"])
+    later = api.get(url).json()
+    assert later["feed"]["sector"]["reason"] == "disputed_index"
+    assert later["signals"][:6] == before[:6]
+    assert "disputed_index" in later["signals"][6]["risk_context"]["blockers"]
 
 
 def test_reversed_partition_completion_preserves_warmup_before_first_entry_and_ignores_exit(api):

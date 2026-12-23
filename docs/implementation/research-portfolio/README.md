@@ -1,6 +1,6 @@
 # TradeForge implementation plan after PR #124
 
-**Decision record · 23 December 2026 · [Latest implementation checkpoint](checkpoint-2.md) · Research and paper simulation only**
+**Decision record · 23 December 2026 · [G1 evidence](g1.md) · [Stage status](stages.json) · Research and paper simulation only**
 
 [Work assignments](ASSIGNMENTS.md) · [Machine-readable stages](stages.json) · [Cash lab reference](../../research/CASH_LAB.md) · [Original backlog](../../MULTI_MARKET_BACKLOG.csv)
 
