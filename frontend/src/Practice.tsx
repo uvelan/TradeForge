@@ -181,6 +181,7 @@ export function Practice({method}:{method?:string}){
   const current=items.find(item=>item.id===id)!;
   const track=stored??{id,variant:mode==='guided'?'A':variant};
   return <div className="lp">
+    <a href="?cashVenue=NSE&cashPractice=1">Practice cash breakouts and abstention</a>
     <div className="ml-tags">{(Object.keys(modes) as Mode[]).map(m=>
       <button type="button" key={m} aria-pressed={m===mode} onClick={()=>{
         open(undefined);switchTo(m);change('B');if(m==='guided'&&id==='agent')select('fx');

@@ -1,6 +1,7 @@
 """Stdio-only assistant access to a running local TradeForge API. No order surface."""
 
 import re
+import json
 from typing import Literal
 
 import httpx
@@ -8,6 +9,20 @@ from mcp.server.mcpserver import MCPServer
 
 app = MCPServer("TradeForge research")
 Venue = Literal["NSE", "BSE"]
+
+
+def _bounded(client, method, path, **kwargs):
+    with client.stream(method, path, **kwargs) as response:
+        response.raise_for_status()
+        raw = bytearray()
+        for block in response.iter_bytes(chunk_size=65536):
+            if len(raw) + len(block) > 2_000_000:
+                raise ValueError("Research response exceeds the two MB limit")
+            raw.extend(block)
+        data = json.loads(raw)
+        if not isinstance(data, dict) or data.get("order_authority"):
+            raise ValueError("Unexpected research response")
+        return data
 
 
 def get(venue, run=None, offset=0, *, window=False):
@@ -23,7 +38,7 @@ def get(venue, run=None, offset=0, *, window=False):
     with httpx.Client(
         base_url="http://127.0.0.1:4180", trust_env=False, timeout=15, follow_redirects=False
     ) as client:
-        return client.get("/research/api/markets/research-lab" + route).raise_for_status().json()
+        return _bounded(client, "GET", "/research/api/markets/research-lab" + route)
 
 
 @app.tool()
@@ -105,13 +120,18 @@ def run_backtest(
     short_eligible: list[str],
     quantity: int = 1,
     slippage_bp: int = 3,
+    direction: Literal["BUY", "SELL", "MIXED"] = "MIXED",
+    offset: int = 0,
 ) -> dict:
     """Preview a cash breakout study without saving the run. Requires local historical data."""
+    if venue not in ("NSE", "BSE") or direction not in ("BUY", "SELL", "MIXED") or not 0 <= offset <= 10000:
+        raise ValueError("Invalid preview selection")
     with httpx.Client(
-        base_url="http://127.0.0.1:4180", trust_env=False, timeout=90, follow_redirects=False
+        base_url="http://127.0.0.1:4180", trust_env=False, timeout=30, follow_redirects=False
     ) as client:
-        response = client.post(
+        return _bounded(client, "POST",
             "/research/api/markets/research-lab/preview",
+            params={"direction": direction, "offset": offset},
             headers={"Origin": "http://127.0.0.1:4180"},
             json={
                 "venue": venue,
@@ -124,7 +144,6 @@ def run_backtest(
                 "slippage_bp": slippage_bp,
             },
         )
-        return response.raise_for_status().json()
 
 
 @app.tool()
@@ -136,13 +155,14 @@ def simulate_order(
     quantity: int,
     side: Literal["BUY", "SELL"],
     slippage_bp: int = 3,
+    offset: int = 0,
 ) -> dict:
     """Replay historical qualifying orders in one session. Never send or persist a ticket."""
     result = run_backtest(
-        venue, provider, [symbol], day, day, [symbol] if side == "SELL" else [], quantity, slippage_bp
+        venue, provider, [symbol], day, day, [symbol] if side == "SELL" else [], quantity, slippage_bp, side, offset
     )
     return {
-        "fills": [f for f in result["fills"] if f["side"] == side],
+        "fills": result["fills"], "count": result["count"], "offset": offset, "truncated": result["truncated"],
         "order_authority": False,
         "limitations": result["limitations"],
     }

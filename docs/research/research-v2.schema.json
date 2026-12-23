@@ -1,0 +1,480 @@
+{
+  "$defs": {
+    "CoverageQuery": {
+      "additionalProperties": false,
+      "description": "Request an inventory, independent of portfolio sizing or trade eligibility.",
+      "properties": {
+        "clock": {
+          "default": "RECEIVED",
+          "enum": [
+            "RECEIVED",
+            "PUBLISHED"
+          ],
+          "title": "Clock",
+          "type": "string"
+        },
+        "end": {
+          "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$",
+          "title": "End",
+          "type": "string"
+        },
+        "provider": {
+          "enum": [
+            "KITE_NSE",
+            "KITE_BSE",
+            "UPSTOX",
+            "YAHOO",
+            "PUBLIC_NSE_COMMUNITY"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "start": {
+          "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$",
+          "title": "Start",
+          "type": "string"
+        },
+        "symbols": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "title": "Symbols",
+          "type": "array"
+        },
+        "venue": {
+          "enum": [
+            "NSE",
+            "BSE"
+          ],
+          "title": "Venue",
+          "type": "string"
+        }
+      },
+      "required": [
+        "venue",
+        "provider",
+        "start",
+        "end",
+        "symbols"
+      ],
+      "title": "CoverageQuery",
+      "type": "object"
+    },
+    "CoverageReport": {
+      "additionalProperties": false,
+      "properties": {
+        "counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Counts",
+          "type": "object"
+        },
+        "order_authority": {
+          "const": false,
+          "default": false,
+          "title": "Order Authority",
+          "type": "boolean"
+        },
+        "promotion": {
+          "const": "BLOCKED",
+          "default": "BLOCKED",
+          "title": "Promotion",
+          "type": "string"
+        },
+        "query": {
+          "$ref": "#/$defs/CoverageQuery"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/CoverageRow"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "version": {
+          "const": "cash-research-v2",
+          "default": "cash-research-v2",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query",
+        "counts",
+        "rows"
+      ],
+      "title": "CoverageReport",
+      "type": "object"
+    },
+    "CoverageRow": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Actions",
+          "type": "array"
+        },
+        "calendar_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Calendar Id"
+        },
+        "day": {
+          "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$",
+          "title": "Day",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Expected"
+        },
+        "gaps": {
+          "items": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "title": "Gaps",
+          "type": "array"
+        },
+        "indices": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Indices",
+          "type": "array"
+        },
+        "isin": {
+          "anyOf": [
+            {
+              "pattern": "^IN[A-Z0-9]{9}[0-9]$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Isin"
+        },
+        "issuer": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{2,39}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Issuer"
+        },
+        "observed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observed"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "revisions": {
+          "items": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "title": "Revisions",
+          "type": "array"
+        },
+        "sector": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sector"
+        },
+        "session": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Session"
+        },
+        "status": {
+          "enum": [
+            "COMPLETE",
+            "PARTIAL",
+            "MISSING",
+            "DISPUTED",
+            "INELIGIBLE",
+            "UNKNOWN_CALENDAR"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "strict_blockers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Strict Blockers",
+          "type": "array"
+        },
+        "symbol": {
+          "title": "Symbol",
+          "type": "string"
+        }
+      },
+      "required": [
+        "day",
+        "symbol",
+        "status",
+        "reason",
+        "expected",
+        "observed",
+        "calendar_id"
+      ],
+      "title": "CoverageRow",
+      "type": "object"
+    },
+    "Decision": {
+      "additionalProperties": false,
+      "description": "No settlement or future-session quality fields enter the decision hash.",
+      "properties": {
+        "available_ms": {
+          "exclusiveMinimum": 0,
+          "title": "Available Ms",
+          "type": "integer"
+        },
+        "clock": {
+          "enum": [
+            "RECEIVED",
+            "PUBLISHED"
+          ],
+          "title": "Clock",
+          "type": "string"
+        },
+        "cutoff_ms": {
+          "exclusiveMinimum": 0,
+          "title": "Cutoff Ms",
+          "type": "integer"
+        },
+        "definition": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        },
+        "feature_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Feature Digest",
+          "type": "string"
+        },
+        "order_authority": {
+          "const": false,
+          "default": false,
+          "title": "Order Authority",
+          "type": "boolean"
+        },
+        "promotion": {
+          "const": "BLOCKED",
+          "default": "BLOCKED",
+          "title": "Promotion",
+          "type": "string"
+        },
+        "provider_revision": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Provider Revision",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "side": {
+          "anyOf": [
+            {
+              "enum": [
+                "BUY",
+                "SELL"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Side"
+        },
+        "symbol": {
+          "title": "Symbol",
+          "type": "string"
+        },
+        "venue": {
+          "enum": [
+            "NSE",
+            "BSE"
+          ],
+          "title": "Venue",
+          "type": "string"
+        },
+        "version": {
+          "const": "cash-research-v2",
+          "default": "cash-research-v2",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "venue",
+        "symbol",
+        "provider_revision",
+        "definition",
+        "clock",
+        "cutoff_ms",
+        "available_ms",
+        "feature_digest",
+        "side"
+      ],
+      "title": "Decision",
+      "type": "object"
+    },
+    "Outcome": {
+      "additionalProperties": false,
+      "properties": {
+        "decision_id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Decision Id",
+          "type": "string"
+        },
+        "net_paise": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Net Paise"
+        },
+        "order_authority": {
+          "const": false,
+          "default": false,
+          "title": "Order Authority",
+          "type": "boolean"
+        },
+        "promotion": {
+          "const": "BLOCKED",
+          "default": "BLOCKED",
+          "title": "Promotion",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "status": {
+          "enum": [
+            "SETTLED",
+            "UNRESOLVED"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "version": {
+          "const": "cash-research-v2",
+          "default": "cash-research-v2",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "decision_id",
+        "status",
+        "net_paise"
+      ],
+      "title": "Outcome",
+      "type": "object"
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/CoverageReport"
+    },
+    {
+      "$ref": "#/$defs/Decision"
+    },
+    {
+      "$ref": "#/$defs/Outcome"
+    }
+  ]
+}

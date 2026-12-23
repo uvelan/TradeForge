@@ -88,6 +88,13 @@ class Membership(Interval):
     isin: ISIN
 
 
+class Suspension(Interval):
+    """A full-session trading suspension for one listed security and exchange."""
+    kind: Literal["SUSPENSION"]
+    venue: Venue
+    isin: ISIN
+
+
 class Sector(Interval):
     kind: Literal["SECTOR"]
     sector: Label
@@ -140,7 +147,7 @@ class Action(Evidence):
         return self
 
 
-Record = Annotated[Listing | Membership | Sector | Filing | Action, Field(discriminator="kind")]
+Record = Annotated[Listing | Membership | Suspension | Sector | Filing | Action, Field(discriminator="kind")]
 
 
 class Batch(Input):

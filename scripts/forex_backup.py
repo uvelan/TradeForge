@@ -66,6 +66,8 @@ def verify(directory):
     if index.resolve() != index:
         raise ValueError("Linked manifest")
     manifest = json.loads(index.read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("files"), dict):
+        raise ValueError("Invalid backup manifest")
     for path in directory.rglob("*"):
         if path.is_symlink() or path.resolve() != path:
             raise ValueError("Unexpected link in backup")
@@ -75,7 +77,7 @@ def verify(directory):
             and path.relative_to(directory).as_posix() not in manifest["files"]
         ):
             raise ValueError("Unexpected backup file")
-    if manifest["format"] != FORMAT or inspect(directory) != manifest["files"]:
+    if manifest.get("format") != FORMAT or inspect(directory) != manifest["files"]:
         raise ValueError("Backup inventory mismatch")
     if reconcile(directory)["dangling_receipts"]:
         raise ValueError("Unresolved publication receipts")

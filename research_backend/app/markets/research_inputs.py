@@ -2,6 +2,7 @@
 
 import json
 from datetime import date, timedelta
+from fractions import Fraction
 
 from .. import db
 from . import calendar, history
@@ -11,18 +12,22 @@ from .contracts import check, digest, timestamp
 BROKERS = {"KITE_NSE", "KITE_BSE", "UPSTOX"}
 
 
-def issuer_at(venue, symbol, day, at, *, archival=False):
+def issuer_at(venue, symbol, day, at, *, archival=False, connection=None, lifecycle=False):
     """Reconstruct original publications only when explicitly running archive diagnostics."""
+    if connection is None:
+        with db.transaction() as conn:
+            conn.execute("BEGIN")
+            return issuer_at(venue, symbol, day, at, archival=archival, connection=conn, lifecycle=lifecycle)
     kind = companies.LINK + venue + "/" + symbol
-    links = db.rows("SELECT id,payload FROM desk_report WHERE kind=? LIMIT 513", (kind,))
+    links = connection.execute("SELECT id,payload FROM desk_report WHERE kind=? LIMIT 513", (kind,)).fetchall()
     check(len(links) <= companies.LIMIT, "Ambiguous issuer links", 409)
     matches = []
+    ended = []
     for link in links:
         body = json.loads(link["payload"])
         check(link["id"] == digest([kind, body]), "Issuer link changed", 409)
         issuer = body["issuer_id"]
-        with db.transaction() as conn:
-            versions = companies._load(conn, issuer, None if archival else at)
+        versions = companies._load(connection, issuer, None if archival else at)
         # Never project a later correction back over an earlier publication.
         heads = {}
         for row in versions:
@@ -31,15 +36,29 @@ def issuer_at(venue, symbol, day, at, *, archival=False):
                     return None
                 heads[row["key"]] = row
         active = [v for v in heads.values() if companies._project(v, day)["active"]]
+        if lifecycle:
+            for r in heads.values():
+                if (r["kind"] == "LISTING" and r["venue"] == venue and r["symbol"] == symbol
+                        and r["end"] and r["end"] <= day):
+                    ended.append(dict(issuer=issuer, isin=r["isin"], until=r["end"], sector=None,
+                                      indices=[], actions=[], evidence=[r["id"]], exclusion=r["end_reason"]))
         for listing in active:
             if (listing["kind"], listing.get("venue"), listing.get("symbol")) != ("LISTING", venue, symbol):
                 continue
             isin = listing["isin"]
+            suspended = any(r["kind"] == "SUSPENSION" and r["venue"] == venue and r["isin"] == isin
+                            for r in active)
+            if suspended and not lifecycle:
+                return None
             matches.append(
                 {
                     "issuer": issuer,
                     "isin": isin,
                     "since": listing["start"],
+                    **({"exclusion": "SUSPENDED" if suspended else None,
+                        "adjustments": [r for r in active if r["kind"] == "ACTION"
+                                        and r["isin"] == isin and r["action"] in ("SPLIT", "BONUS")]}
+                       if lifecycle else {}),
                     "sector": next((r["sector"] for r in active if r["kind"] == "SECTOR"), None),
                     "indices": sorted(
                         r["index"]
@@ -55,7 +74,28 @@ def issuer_at(venue, symbol, day, at, *, archival=False):
                 }
             )
     check(len(matches) <= 1, "Ambiguous dated ownership", 409)
+    if not matches and ended:
+        return max(ended, key=lambda r: r["until"])
     return matches[0] if matches else None
+
+
+def split_series(session, identity):
+    """Version a separate, display-only split and bonus series against a dated identity."""
+    check(session["basis"] == "TRADE" and session["day"] >= identity["since"],
+          "Choose raw prices within the same listing", 409)
+    events = sorted((r for r in identity["adjustments"] if session["day"] < r["ex_date"]),
+                    key=lambda r: (r["ex_date"], r["id"]))
+    factor = Fraction(1)
+    for event in events:
+        old, new = event["old_units"], event["new_units"]
+        factor *= Fraction(old, new + old if event["action"] == "BONUS" else new)
+    bars = [[ms, *(round(x * factor) for x in values), round(volume / factor)]
+            for ms, *values, volume in session["bars"]]
+    check(all(min(b[1:5]) > 0 and max(b[1:]) < 2**53 for b in bars),
+          "Adjusted series outside display range", 409)
+    data = dict(raw=session["id"], isin=identity["isin"], basis="SPLIT_BONUS_V1",
+                references=[r["id"] for r in events], bars=bars, reference_only=True)
+    return dict(data, id=digest(data))
 
 
 def complete(session):

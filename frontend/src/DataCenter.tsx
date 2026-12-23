@@ -1,4 +1,6 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
+import {ResearchCoverage,type CoverageReport} from './ResearchCoverage';
+import {PriorEvidence,type FeedReport} from './PriorEvidence';
 import {CalendarClock,ChevronDown,Database,RefreshCw,ShieldCheck} from 'lucide-react';
 import {api} from './api';
 import {useData} from './useResearchData';
@@ -111,6 +113,7 @@ export function DataCenter({workspace}:{workspace?:string}){
         <p>Daily sync runs after 03:00 UTC while the API is open. It refreshes quotes and scans the MNQ inbox.</p>
       </div>
     </section>
+    <CashCoverage/>
     <div className="dc-sources">
       <section className="dc-panel dc-pad"><h2>India · NSE &amp; BSE</h2>
         {data.india.map(r=><p key={r.venue+r.provider}><b>{r.venue} · {r.provider}</b> · {number(r.bars)} bars across {r.symbols} listings<br/>{r.first_day} to {r.last_day}</p>)}
@@ -130,4 +133,130 @@ export function DataCenter({workspace}:{workspace?:string}){
       </section>
     </div>
   </section>;
+}
+
+type SignalReview={
+  id:string;
+  scope:string;
+  feed:FeedReport;
+  fundamentals?:{
+    issuer_id:string;
+    filing:{period:string;frequency:string;scope:string;published:string;source:string}|null;
+    ratios:Record<string,{value:number|null;reason:string|null}>;
+    adverse_effects:string[];
+    expectation:{source:string|null;reason:string|null};
+  }|null;
+  signals:{
+    id:string;cutoff_ms:number;side:string|null;reason:string|null;
+    features:{intraday_volume:number|null;same_time_volume:number|null}|null;
+    review:{disposition:string;vetoes:string[];findings:{area:string;status:string;detail:string}[]};
+  }[];
+  headlines:Record<string,{items:{id:string;title:string}[];omitted:number}>;
+};
+
+function CashCoverage(){
+  const [venue,setVenue]=useState('NSE');
+  const [pending,setPending]=useState(false);
+  const [error,setError]=useState('');
+  const [report,setReport]=useState<CoverageReport>();
+  const [review,setReview]=useState<{symbol:string;day:string;data:SignalReview}>();
+  const [loading,setLoading]=useState(false);
+  const request=useRef<AbortController|null>(null);
+  useEffect(()=>()=>request.current?.abort(),[]);
+  function reset(){
+    request.current?.abort();
+    setReview(undefined);setLoading(false);
+    setReport(undefined);setError('');setPending(false);
+  }
+  async function windows(index:number){
+    if(!report)return;
+    request.current?.abort();
+    const ctrl=request.current=new AbortController();
+    const {day,symbol}=report.rows[index];
+    setReview(undefined);setLoading(true);setError('');
+    try{
+      const data=await api.post<SignalReview>('/markets/research-lab/coverage/'+venue+'/'+report.id+'/snapshot?offset='+index,{},{signal:ctrl.signal});
+      if(!ctrl.signal.aborted)setReview({symbol,day,data});
+    }catch(e){if(!ctrl.signal.aborted)setError((e as Error).message)}
+    finally{if(!ctrl.signal.aborted)setLoading(false)}
+  }
+  async function inspect(form:HTMLFormElement){
+    const fields=new FormData(form);
+    const symbols=String(fields.get('symbols')).trim().toUpperCase().split(/[,\s]+/);
+    reset();
+    const ctrl=request.current=new AbortController();
+    setPending(true);
+    try{
+      const result=await api.post<CoverageReport>('/markets/research-lab/coverage',{
+        venue,symbols,provider:fields.get('provider'),start:fields.get('start'),end:fields.get('end'),
+        clock:fields.get('clock')
+      },{signal:ctrl.signal});
+      if(!ctrl.signal.aborted)setReport(result);
+    }catch(e){if(!ctrl.signal.aborted)setError((e as Error).message)}
+    finally{if(!ctrl.signal.aborted)setPending(false)}
+  }
+  return <section className="dc-panel dc-pad rc-panel" aria-label="Cash session coverage">
+    <h2>Cash session coverage</h2>
+    <p>Check saved minutes against the exchange calendar. Up to 500 symbol-days including closures. Checks and window reviews save local receipts.</p>
+    <form onChange={reset} onSubmit={e=>{e.preventDefault();void inspect(e.currentTarget)}}>
+      <label>Venue<select value={venue} onChange={e=>setVenue(e.target.value)}><option>NSE</option><option>BSE</option></select></label>
+      <label>Provider<select key={venue} name="provider"><option>UPSTOX</option><option>{'KITE_'+venue}</option>
+        <option>YAHOO</option>{venue==='NSE'&&<option>PUBLIC_NSE_COMMUNITY</option>}</select></label>
+      <label>Symbols<input name="symbols" required placeholder="INFY, HDFCBANK" maxLength={1100}/></label>
+      <label>From<input name="start" type="date" required/></label>
+      <label>Through<input name="end" type="date" required/></label>
+      <label>Issuer evidence<select name="clock"><option value="RECEIVED">Received by open</option>
+        <option value="PUBLISHED">Published by open · retrospective</option></select></label>
+      <button disabled={pending}>{pending?'Checking…':'Check saved sessions'}</button>
+    </form>
+    {error&&<p role="alert" className="dc-warn">{error}</p>}
+    {report&&<ResearchCoverage report={report} onSignals={windows}/>}
+    {loading&&<p role="status">Reading decision windows…</p>}
+    {review&&<section aria-label="Historical windows" className="rc-report">
+      <h2>{review.symbol} · {review.day} · IST</h2>
+      <p>{review.data.scope}</p>
+      <p>Saved window review · <code>{review.data.id}</code></p>
+      <PriorEvidence report={review.data.feed}/>
+      <details><summary>Financial evidence received by the open</summary>
+        {review.data.fundamentals?<FinancialEvidence data={review.data.fundamentals}/>:
+          <p>No verified issuer at the opening cutoff.</p>}
+      </details>
+      {!review.data.signals.length?<p>No completed decision windows.</p>:
+        <div className="rc-scroll"><table>
+          <caption>Volume multiples compare the last five minutes with the preceding ten and the same time across five prior sessions.</caption>
+          <thead><tr><th>Close</th><th>Direction</th><th>Price and volume check</th>
+            <th>Intraday</th><th>Five sessions</th><th>Research findings</th></tr></thead>
+          <tbody>{review.data.signals.map(s=><tr key={s.id}>
+            <td>{new Date(s.cutoff_ms).toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'})}</td>
+            <td>{s.side??'—'}</td><td>{s.reason?.replaceAll('_',' ')??'Passed'}</td>
+            <td>{s.features?.intraday_volume??'—'}</td><td>{s.features?.same_time_volume??'—'}</td>
+            <td style={{whiteSpace:'normal',minWidth:'16rem'}}><details>
+              <summary>{s.review.disposition.replaceAll('_',' ')}</summary>
+              {s.review.vetoes.length>0&&<p>Vetoes · {s.review.vetoes.join(', ').replaceAll('_',' ')}</p>}
+              {s.review.findings.map(f=><p key={f.area}><strong>{f.area} · {f.status}</strong> {f.detail}</p>)}
+            </details></td>
+          </tr>)}</tbody>
+        </table></div>}
+      <details><summary>Headlines received by the open</summary>
+        {Object.entries(review.data.headlines).map(([name,group])=><div key={name}>
+          <b>{name==='*'?'Market':name} · {group.items.length} shown · {group.omitted} omitted</b>
+          {group.items.map(item=><p key={item.id}>{item.title}</p>)}
+        </div>)}
+      </details>
+    </section>}
+  </section>;
+}
+
+function FinancialEvidence({data}:{data:NonNullable<SignalReview['fundamentals']>}){
+  const f=data.filing;
+  return <>
+    <p>{data.issuer_id} · {f?[f.period,f.frequency,f.scope].join(' · '):'No filing available'}</p>
+    {f&&<p>Published {f.published} · {f.source}</p>}
+    {Object.entries(data.ratios).map(([name,item])=><p key={name}>
+      {name.replaceAll('_',' ')} · {item.value===null?(item.reason??'Unavailable'):
+      item.value.toLocaleString('en-GB',{maximumFractionDigits:3})+(name.endsWith('_pct')?'%':'×')}
+    </p>)}
+    {data.adverse_effects.map(effect=><p key={effect}>{effect.replaceAll('_',' ')}</p>)}
+    <p>Expectations · {data.expectation.source??data.expectation.reason??'Unverified'}</p>
+  </>;
 }

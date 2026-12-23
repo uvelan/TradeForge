@@ -87,6 +87,7 @@ export function Agents({venue,refresh=0}:{venue:Venue;refresh?:number}){
     return Object.hasOwn(markets,last)?last:venue;
   });
   const [page,show]=useState<Page>(linkedDay?'Session replay':
+    new URLSearchParams(location.search).has('cashVenue')?'Cash lab':
     new URLSearchParams(location.search).get('agentLive')==='1'?'Live AI':'Overview'),[query,search]=useState('');
   const [decision,choose]=useState('All decisions');
   const [paused,pause]=useState(false),[revision,reload]=useState(0);
@@ -176,7 +177,7 @@ export function Agents({venue,refresh=0}:{venue:Venue;refresh?:number}){
         <Activity size={19}/><span><strong>Forex agent</strong><small>Spread, breakout strength and reversal risk</small></span><ChevronRight size={16}/>
       </button>
     </div>}
-    {lab?<ResearchLab initial={venue==="BSE"?"BSE":"NSE"}/>:live?<LiveAI refresh={refresh}/>:replay?<AgentReplay key={day+':'+(revision+refresh)} scope={scope} day={day}/>:data&&<>
+    {lab?<ResearchLab initial={(new URLSearchParams(location.search).get('cashVenue')||venue)==="BSE"?"BSE":"NSE"}/>:live?<LiveAI refresh={refresh}/>:replay?<AgentReplay key={day+':'+(revision+refresh)} scope={scope} day={day}/>:data&&<>
       {overview&&<div className="ag-summary">
         {([['Workers',agents.length,'Overview'],['Active',active,'Diagnostics'],['Combinations',variants.size,'Strategies'],
           ['Decisions today',today,'Decisions'],['Selected',selected,'Decisions'],['Not selected',ranked.length-selected,'Decisions']] as const)

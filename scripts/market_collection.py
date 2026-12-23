@@ -21,8 +21,23 @@ def pytest_collection_modifyitems(session, config, items):
     assert sorted(identities)==reference, "Collection changed"
     module_names=sorted({node.split("::",1)[0] for node in reference})
     suite=os.environ.get("SUITE","")
-    if suite.startswith("backend-"):
-        module_names=module_names[int(suite.split("-")[1])::6]
+    if suite == "backend" or suite.startswith("backend-"):
+        shard = 0 if suite == "backend" else int(suite.split("-")[1])
+        assert 0 <= shard < 6
+        # Keep all optional runtimes on the runner with the pinned workers and PG16.
+        special = {"research_backend/tests/test_research_lean.py",
+                   "research_backend/tests/test_research_nautilus.py",
+                   "tests/test_research_restore.py"}
+        assert special.issubset(module_names), "Missing required integration modules"
+        module_names = [name for name in module_names if name not in special][shard::6]
+        if shard == 0:
+            module_names.extend(sorted(special))
+        selected, other = [], []
+        assigned = set(module_names)
+        for item in items:
+            (selected if item.nodeid.split("::", 1)[0] in assigned else other).append(item)
+        config.hook.pytest_deselected(items=other)
+        items[:] = selected
     modules=set(module_names)
     expected.update(node for node in reference if node.split("::",1)[0] in modules)
 

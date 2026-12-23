@@ -1,5 +1,27 @@
 # Cash lab and independent research checks
 
+### Versioned coverage and decision evidence
+
+The [v2 schema](research-v2.schema.json) describes separate coverage, decision and outcome records. Existing v1 studies keep their original calculation and identifiers. An outcome references the decision digest. A later gap leaves the outcome unresolved with a null net amount. A settled trade can have a zero net amount. No v2 research record authorizes orders or model promotion.
+
+Strict issuer evidence requires local receipt by the session open. Published history is retrospective and does not prove local availability. Historical price inventory describes the saved archive. It does not certify quote arrival, completeness at a past decision, or eligibility for execution.
+
+Open **Data Center → Cash session coverage**. Choose an exchange, provider, exact symbols, dates and issuer clock. Include missing symbols directly even if the Cash lab picker is empty. Each check saves a content-addressed receipt for up to 500 symbol-days and 1,000 candidate revisions. Narrow the range if either limit is exceeded. This check reads local history only. It starts no downloads.
+
+The report counts open symbol-days, exchange closures and dates with no verified schedule separately. A symbol-day is requested coverage, not proof of a listing or of index membership. Missing issuer evidence appears as a blocker. Gaps are half-open intervals in IST and omit exchange breaks. A superseded revision stays in the evidence list. Correct the calendar or resolve a provider dispute before using a conflicting session.
+
+Under `/research/api/markets/research-lab` the following routes are independent of the v1 study.
+
+| Request | Purpose |
+|---|---|
+| `POST /coverage` | Save a report from venue, provider, symbols, start, end and an optional clock (`RECEIVED` by default or `PUBLISHED`). |
+| `GET /coverage/{venue}/{id}` | Read the immutable report after checking its digest. |
+| `GET /coverage/{venue}/{id}/signals?offset=0` | Inspect the first row's raw 30-minute price and volume signals. The zero-based offset selects a symbol-day. |
+
+The signal screen is historical. It assumes availability at minute close, uses the one-share participation threshold and records no fills. Every decision ID depends only on its scheduled input window and definition. The enclosing report retains the full source revision. A missing minute makes its window unavailable without shifting later cutoffs. An unpriced exit cannot erase a previous signal. Suspended, disputed or otherwise unsupported broker execution remains unqualified.
+
+The v2 order-cost helper resolves tariffs by date, side, venue and product. It computes incremental fees on cumulative turnover across partial fills, with an explicit flag for spread already incorporated into prices. No reference has been reconciled to a broker statement. V1 keeps its original fee calculation.
+
 Open **Agents → Cash lab**. Choose NSE or BSE, a provider, symbols and dates. The study writes an immutable research report. No path in this lab authorizes brokerage orders or model activation. Switching venues clears selections. Historical simulations stay separate from the existing paper account and from live monitoring.
 
 ## Reproduce the public run on Linux
@@ -47,9 +69,31 @@ The import checks the session and price grid. The provider attribution is suppli
 
 The existing opt-in premarket and opening schedules now add a review of up to twelve watchlist names with available macro events, recent news, peer valuation, three-year ROIC, cash flow, leverage and adverse evidence. External refresh and annual updates retain the existing permission switches. The server must be running. A missing source remains missing. The specialist review uses deterministic rules and requires no cloud credentials.
 
+## Dated evidence and saved reviews
+
+In **Data Center → Cash session coverage**, an open exchange can still have an ineligible symbol. A received listing termination or full-day suspension yields zero expected minutes for that symbol. Unexpected saved bars remain visible as revision IDs and cannot be selected for a screen. The same ticker can later belong to another issuer. The new owner cannot inherit an earlier listing's prior sessions.
+
+A window review covers the last five open dates in descending order and the sector reference for the selected day. A holiday is skipped. An unknown calendar stops discovery. A late open can have complete local bars but still lack comparable minutes. The table distinguishes those cases. Only same-venue Kite and Upstox history is joined. The operator's sector source is displayed as provenance. It has not been verified against the provider. Yahoo and community archives keep their own historical screens with these joins disabled.
+
+The intraday multiple compares five-minute volume with half the preceding ten-minute total. The same-time multiple divides that five-minute volume by the median of the five corresponding session totals. An incomplete comparison or zero denominator leaves the value unavailable. The same-time diagnostic does not alter the raw breakout fingerprint. Split and bonus comparisons have independent display-only revisions. They never overwrite raw minutes or substitute adjusted prices for execution.
+
+The financial view requires issuer evidence received by the open. It uses the latest received period and separate earlier comparable filing, when present. Quarterly and annual values remain distinct. The classifier for financial-sector leverage uses sector labels. Consensus references require a compatible pre-release estimate. No EPS surprise is calculated. Text from headlines is displayed as untrusted context. Deterministic findings can abstain and have no order authority.
+
+Use the research-lab prefix for the following endpoints.
+
+| Method and path | Effect |
+|---|---|
+| `GET /coverage/{venue}/{key}/signals?offset=0` | Review the selected saved price revision against available evidence. Read only. |
+| `POST /coverage/{venue}/{key}/snapshot?offset=0` with JSON `{}` | Save that result as an immutable, venue-scoped receipt. The Data Center review button uses this action. |
+| `GET /snapshot/{venue}/{key}` | Read the pinned evidence, measurements and findings without recomputing. Use the review digest, distinct from the coverage digest. |
+
+The receipt freezes the assembled inputs. Separate source reads do not establish a simultaneous cross-store snapshot. Rechecking after a corrected import may create a different digest. Reopening a saved receipt never promotes a superseded price revision.
+
+The daily research schedule offers an optional **Previous session review** for the premarket watchlist. It defaults to off. When selected, the routine checks up to twelve symbols against saved Upstox or venue-specific Kite history and embeds the last reviewable window per symbol in its existing receipt. A stale publication window discards the briefing. This option does not enable imports or create orders.
+
 ## Assistant access
 
-Launch `.venv-research/bin/python -I scripts/research_mcp.py` with a local stdio MCP client while TradeForge is running on 127.0.0.1 port 4180. The eleven tools expose historical windows, the latest briefing, company evidence, model comparisons, risk and journal review, and unsaved study previews. The order simulator filters historical fills for a selected side. It cannot place or persist a broker order. A preview returns at most the first 50 fills. External headlines are untrusted input. Only connect a client authorized to read the local research profile.
+Launch `.venv-research/bin/python -I scripts/research_mcp.py` with a local stdio MCP client while TradeForge is running on 127.0.0.1 port 4180. The eleven tools expose historical windows, the latest briefing, company evidence, model comparisons, risk and journal review, and unsaved study previews. A side-specific simulation selects candidates before allocating slots. It cannot place or persist a broker order. Use the zero-based offset to page through fills in groups of up to 50. External headlines are untrusted input. Only connect a client authorized to read the local research profile.
 
 ## Scope of the first integrated release
 

@@ -5,10 +5,33 @@ on:
     paths:
       - '.github/workflows/research-lab.yml'
       - 'research_backend/app/markets/research_*.py'
+      - 'research_backend/app/markets/calendar.py'
+      - 'research_backend/app/markets/history.py'
+      - 'research_backend/app/markets/company_*.py'
+      - 'research_backend/app/markets/portfolio.py'
+      - 'research_backend/app/markets/*import*.py'
+      - 'research_backend/app/markets/feature_*.py'
+      - 'research_backend/app/agent_charges.py'
+      - 'research_backend/app/agent_participation.py'
+      - 'research_backend/tests/test_research_*.py'
+      - 'frontend/src/Research*.tsx'
+      - 'frontend/src/DataCenter.*'
+      - 'frontend/src/markets/Routine.tsx'
+      - 'research_backend/app/markets/automation.py'
+      - 'frontend/src/PriorEvidence*.tsx'
+      - 'frontend/package-lock.json'
+      - 'frontend/e2e/research-coverage.spec.ts'
+      - 'frontend/e2e/cash-*.spec.ts'
+      - 'research_backend/app/research_*.py'
+      - 'tools/tests/*research*.py'
+      - 'tools/*research*/**'
+      - 'tools/*.lock'
       - 'docs/research/hw-strategies/ny-reversal-results/**'
       - 'scripts/research_*.py'
       - 'tools/LeanCheck/**'
-      - 'tools/research-linux.lock'
+      - 'research_backend/app/*engine*.py'
+      - 'research_backend/app/markets/*engine*.py'
+      - 'research_backend/app/parity_*.py'
   workflow_dispatch:
 
 permissions:
@@ -41,7 +64,8 @@ jobs:
           python -m venv "$RUNNER_TEMP/lab"
           "$RUNNER_TEMP/lab/bin/python" -m pip install -r tools/research-linux.lock
           "$RUNNER_TEMP/lab/bin/python" -m pip check
-          "$RUNNER_TEMP/lab/bin/python" -I scripts/research_mcp.py </dev/null
+          timeout --kill-after=10s 480s "$RUNNER_TEMP/lab/bin/python" -I scripts/research_mcp.py </dev/null
+          timeout --kill-after=10s 480s "$RUNNER_TEMP/lab/bin/python" -m unittest discover -s tools/tests
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
@@ -58,13 +82,15 @@ jobs:
       - name: Check pinned NSE history with Qlib, NautilusTrader and LEAN
         run: |
           set -o pipefail
-          python -m scripts.research_fx | tee fx-reconciliation.json
-          python -m scripts.research_lab sample --download --python "$RUNNER_TEMP/lab/bin/python" | tee public-replay.jsonl
+          timeout --kill-after=10s 480s python -m scripts.research_fx | tee fx-reconciliation.json
+          timeout --kill-after=10s 480s python -m scripts.research_lean --python "$RUNNER_TEMP/lab/bin/python" | tee raw-parity.jsonl
+          timeout --kill-after=10s 480s python -m scripts.research_lab sample --download --python "$RUNNER_TEMP/lab/bin/python" | tee public-replay.jsonl
       - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: public-replay
           path: |
             public-replay.jsonl
+            raw-parity.jsonl
             fx-reconciliation.json
           if-no-files-found: ignore
