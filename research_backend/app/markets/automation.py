@@ -132,6 +132,13 @@ def claim(spec,day,phase,lease=None):
         if conn.execute("""SELECT 1 FROM desk_report WHERE kind=? AND json_extract(payload,'$.day')=?
             AND json_extract(payload,'$.phase')=?""",("ROUTINE_"+spec.venue,day,phase)).fetchone():
             return None
+        if spec.research_provider:
+            from .. import research_jobs
+            if day != datetime.fromtimestamp(now / 1000, IST).date().isoformat():
+                return None
+            intent_id = research_jobs.intent(conn, spec, phase, now)
+            if research_jobs.reconcile(conn, intent_id, now)["action"] != "COLLECT":
+                return None
         result=conn.execute("""INSERT INTO routine_claim VALUES(?,?,?,?,1,?,NULL)
             ON CONFLICT(venue,day,phase) DO UPDATE SET expires=excluded.expires,
             attempts=attempts+1,token=excluded.token
@@ -168,6 +175,11 @@ def publish(spec,day,phase,token,results,failures,lease=None):
             AND phase=? AND token=? AND receipt IS NULL AND expires>?""",
             (key,spec.venue,day,phase,token,now)).rowcount,"Routine lease expired",409)
         conn.execute("INSERT INTO desk_report VALUES(?,?,?,?)",(key,kind,now,canonical(payload)))
+        if spec.research_provider:
+            from .. import research_jobs
+            check(day == datetime.fromtimestamp(now / 1000, IST).date().isoformat(), "Routine day changed", 409)
+            intent_id = research_jobs.intent(conn, spec, phase, now)
+            research_jobs.reconcile(conn, intent_id, now)
     return dict(payload,id=key)
 
 
@@ -240,12 +252,17 @@ async def collect(spec,day,phase,lease=None):
 
 
 async def supervise(stop):
+    from .. import research_jobs
     from .fundamentals import evaluate_alerts
     next_check=0
     while not stop.is_set():
         delay=60
         if asyncio.get_running_loop().time()>=next_check:
             next_check=asyncio.get_running_loop().time()+60
+            try:
+                await asyncio.to_thread(research_jobs.reconcile_pending, providers.now())
+            except Exception:
+                logging.exception("Research receipt recovery failed")
             try:
                 await asyncio.to_thread(evaluate_alerts)
             except Exception:

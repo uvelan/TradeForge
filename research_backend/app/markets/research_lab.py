@@ -332,7 +332,8 @@ def summarize(rows):
     }
 
 
-def evaluate(study, sessions):
+def evaluate(study, sessions, *, direction="MIXED"):
+    check(direction in ("BUY", "SELL", "MIXED"), "Invalid direction")
     books = defaultdict(list)
     evidence = {}
     identities = {}
@@ -365,6 +366,8 @@ def evaluate(study, sessions):
         evidence[day] = desk(study.venue, [s["symbol"] for s in group], min(s["start"] for s in group))
         for s in group:
             for row in observations(s, study, identities[day + "/" + s["symbol"]]):
+                if direction != "MIXED" and row["signal"]["side"] != direction:
+                    continue
                 cohorts[row["signal"]["at"]].append(row)
         realized = 0
         uncertain = False
@@ -378,7 +381,7 @@ def evaluate(study, sessions):
                 uncertain |= row["reason"] == "Unpriced"
                 realized += row.get("trade", {}).get("net", 0)
                 rows.append(row)
-    check(rows, "No usable complete sessions in this selection", 404)
+    check(rows or (direction != "MIXED" and evidence), "No usable complete sessions in this selection", 404)
     return {
         "version": VERSION,
         "risk": risk_review(rows, study),

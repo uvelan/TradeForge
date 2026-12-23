@@ -9,10 +9,14 @@ from fastapi import APIRouter
 from .. import db
 from . import history, providers, research_coverage, research_lab
 from .research_contracts import CoverageQuery
+from . import research_experiments
+from .. import research_lessons
 from .company_evidence import Digest
 from .contracts import canonical, check, digest
 
 router = APIRouter(prefix="/research-lab")
+router.include_router(research_experiments.router)
+router.include_router(research_lessons.router)
 RUN = "CASH_LAB_V1/"
 COVERAGE = "CASH_COVERAGE_V2/"
 SNAPSHOT = "CASH_SNAPSHOT_V2/"
@@ -60,6 +64,7 @@ def summary(key, data):
 
 @router.get("")
 def catalog(venue: Literal["NSE", "BSE"]):
+    from .. import research_jobs
     inventory = db.rows(
         """SELECT h.provider,h.symbol,count(*) AS sessions,min(day) AS first,max(day) AS last
         FROM market_hours h LEFT JOIN cash_revision r USING(id)
@@ -71,7 +76,7 @@ def catalog(venue: Literal["NSE", "BSE"]):
     recent = db.rows(
         """SELECT id,created,json_extract(payload,'$.study.provider') AS provider,
                      json_extract(payload,'$.study.start') AS first,json_extract(payload,'$.study.end') AS last
-                     FROM desk_report WHERE kind=? ORDER BY created DESC,id LIMIT 20""",
+                     FROM desk_report WHERE kind=? ORDER BY created DESC,id LIMIT 201""",
         (RUN + venue,),
     )
     brief = db.one(
@@ -83,7 +88,9 @@ def catalog(venue: Literal["NSE", "BSE"]):
     return {
         "inventory": inventory[:1000],
         "truncated": len(inventory) > 1000,
-        "runs": recent,
+        "runs": recent[:200],
+        "runs_truncated": len(recent) > 200,
+        "jobs": research_jobs.recent(venue),
         "order_authority": False,
         "brief": read("ROUTINE_" + venue, brief["id"])["results"]["specialists"] if brief else None,
     }
@@ -197,7 +204,7 @@ def run(spec: research_lab.Study):
     return summary(save(RUN + spec.venue, result), result)
 
 
-def evaluate(spec):
+def evaluate(spec, *, direction="MIXED"):
     check(_capacity.acquire(blocking=False), "A lab run is already active", 409)
     try:
         names = ",".join("?" for _ in spec.symbols)
@@ -215,9 +222,37 @@ def evaluate(spec):
             "Missing all history for a requested symbol",
             409,
         )
-        return research_lab.evaluate(spec, sessions)
+        return research_lab.evaluate(spec, sessions, direction=direction)
     finally:
         _capacity.release()
+
+
+def _diagnostics(key, data):
+    from statistics import stdev
+    from .research_monitor import monitor
+
+    rows = data["rows"]
+    study = data["study"]
+    returns = [r["trade"]["net"] for r in rows if "trade" in r]
+    observations = [
+        dict(id=digest([r["session"], r["signal"]["at"]]),
+             kind="PRICED" if "trade" in r else "UNPRICED" if r["reason"] == "Unpriced" else "RULE_REJECTION",
+             net_paise=r.get("trade", {}).get("net")) for r in rows
+    ]
+    refs = data["sessions"]
+    marks = ",".join("?" for _ in refs)
+    stale = db.one(f"SELECT id FROM cash_revision WHERE blocked=1 AND id IN ({marks}) LIMIT 1", tuple(refs))
+    cohort = dict(id=key, feed=study["provider"], horizon=research_lab.HOLD,
+                  tariff=digest(study["tariffs"]) if study.get("tariffs") else None,
+                  universe=digest([data["version"], sorted(refs), data.get("identities"),
+                                   {k: v for k, v in study.items() if k not in ("trials", "slippage_bp", "tariffs")}]),
+                  start=study["start"], end=study["end"], n=len(rows),
+                  missing=sum(o["kind"] == "UNPRICED" for o in observations), priced=len(returns),
+                  net=data["summary"]["total"]["net"],
+                  slippage=sum(r["trade"]["slippage"] for r in rows if "trade" in r),
+                  uncertainty=round(stdev(returns) * len(returns)**0.5) if len(returns) > 1 else None,
+                  rejections=data["summary"]["rejected"], stale=bool(stale))
+    return dict(cohort=cohort, monitor=monitor(observations))
 
 
 @router.get("/{venue}/{key}")
@@ -238,6 +273,7 @@ def report(venue: Literal["NSE", "BSE"], key: Digest, offset: int = 0):
         info["risk"]["blockers"].append("Independent fill checks missing or mismatched")
     return dict(
         **info,
+        **_diagnostics(key, data),
         rows=rows,
         offset=offset,
         sessions=len(data["sessions"]),
@@ -247,13 +283,16 @@ def report(venue: Literal["NSE", "BSE"], key: Digest, offset: int = 0):
 
 
 @router.post("/preview")
-def preview(spec: research_lab.Study):
+def preview(spec: research_lab.Study, direction: Literal["BUY", "SELL", "MIXED"] = "MIXED", offset: int = 0):
     # No persistent run or permission changes through assistant tools.
-    data = evaluate(spec)
+    check(0 <= offset <= 10000, "Invalid preview offset")
+    data = evaluate(spec, direction=direction)
+    fills = [dict(symbol=r["symbol"], **r["trade"]) for r in data["rows"] if "trade" in r]
+    check(offset == 0 or offset < len(fills), "Preview offset past end")
     return dict(
-        summary(digest([RUN + spec.venue, data]), data),
-        saved=False,
-        fills=[dict(symbol=r["symbol"], **r["trade"]) for r in data["rows"] if "trade" in r][:50],
+        summary(digest(["PREVIEW", direction, spec.venue, data]), data),
+        saved=False, direction=direction, offset=offset, count=len(fills), truncated=offset + 50 < len(fills),
+        fills=fills[offset:offset + 50],
     )
 
 

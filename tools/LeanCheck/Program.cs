@@ -10,6 +10,12 @@ using QuantConnect.Orders.Fills;
 using QuantConnect.Securities;
 using QuantConnect.Securities.Equity;
 
+if (args is ["--raw"])
+{
+    RawReplay.Run();
+    return;
+}
+if (args.Length != 0) throw new ArgumentException("Unknown replay mode");
 var requests = JsonSerializer.Deserialize<Request[]>(Console.In.ReadToEnd())!;
 var results = new List<object[]>();
 foreach (var request in requests)

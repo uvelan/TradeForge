@@ -84,6 +84,26 @@ def exercise():
     return report["id"], saved["id"]
 
 
+def exercise_recovery():
+    from research_backend.app import research_jobs
+    from research_backend.app.markets import automation
+
+    # Keep the simulated scheduler inside the disposable database. Do not claim
+    # work or dispatch any providers. A missed collection window is terminal.
+    day = Session(venue="NSE", day="2025-01-06", symbol="TEST")
+    now = int(day.bounds[0].timestamp() * 1000) - 300_000
+    spec = automation.Schedule(venue="NSE", enabled=True, research_provider="UPSTOX")
+    automation.configure(spec)
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        research_jobs.intent(conn, spec, "PREMARKET", now)
+    research_jobs.reconcile_pending(now + 86_400_000)
+    job, = routes.catalog("NSE")["jobs"]
+    assert (job["action"], job["reason"]) == ("SKIP", "MISSED_WINDOW"), job
+    assert not db.rows("SELECT id FROM desk_report WHERE kind='RESEARCH_LOCAL_ALERT_V2'")
+    return job
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp, patch.object(db, "DATABASE", Path(tmp) / "research.sqlite3"):
         with closing(sqlite3.connect(db.DATABASE)) as local:
@@ -113,6 +133,10 @@ def main():
                 pg.execute("CREATE SCHEMA control")
                 pg.execute("CREATE TABLE control.stores(name TEXT PRIMARY KEY, spec TEXT NOT NULL, report TEXT NOT NULL)")
                 migration.import_store(pg, "research", db.DATABASE)
+                # Match the normal importer's read-only access to schema metadata.
+                # Legacy SQLite expressions need it to construct the local projection.
+                pg.execute("GRANT USAGE ON SCHEMA control TO tf_app")
+                pg.execute("GRANT SELECT ON control.stores TO tf_app")
                 for query in queries:
                     print("PG16", [r[0] for r in pg.execute("EXPLAIN " + query) if "Scan" in r[0]])
             def app():
@@ -121,12 +145,15 @@ def main():
                 return conn
             with patch("tradeforge.pg_research.POOL", NullPool(app)), patch.object(db, "connect", lambda: Research(db.DATABASE)):
                 assert exercise() == before
+                recovered = exercise_recovery()
                 with db.transaction() as conn:
                     conn.execute("BEGIN IMMEDIATE")
                     conn.execute("INSERT INTO desk_policy VALUES(?,?)", ("g1-rollback", "{}"))
                     conn.rollback()
                 assert not db.one("SELECT 1 FROM desk_policy WHERE key=?", ("g1-rollback",))
         assert exercise() == before
+        assert recovered == exercise_recovery()
+        print("Identical expired job on PostgreSQL and SQLite", recovered["id"])
         print("Identical SQLite, migrated PostgreSQL and reopened SQLite receipts", *before)
 
 

@@ -93,7 +93,7 @@ The daily research schedule offers an optional **Previous session review** for t
 
 ## Assistant access
 
-Launch `.venv-research/bin/python -I scripts/research_mcp.py` with a local stdio MCP client while TradeForge is running on 127.0.0.1 port 4180. The eleven tools expose historical windows, the latest briefing, company evidence, model comparisons, risk and journal review, and unsaved study previews. The order simulator filters historical fills for a selected side. It cannot place or persist a broker order. A preview returns at most the first 50 fills. External headlines are untrusted input. Only connect a client authorized to read the local research profile.
+Launch `.venv-research/bin/python -I scripts/research_mcp.py` with a local stdio MCP client while TradeForge is running on 127.0.0.1 port 4180. The eleven tools expose historical windows, the latest briefing, company evidence, model comparisons, risk and journal review, and unsaved study previews. A side-specific simulation selects candidates before allocating slots. It cannot place or persist a broker order. Use the zero-based offset to page through fills in groups of up to 50. External headlines are untrusted input. Only connect a client authorized to read the local research profile.
 
 ## Scope of the first integrated release
 

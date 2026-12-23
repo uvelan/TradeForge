@@ -1,17 +1,21 @@
 import {useEffect,useRef,useState} from 'react';
 import {api} from './api';
 import './researchLab.css';
+import {PracticeDesk,ExperimentJournal} from './ResearchWorkspace';
+import {ResearchComparison,type Cohort} from './ResearchComparison';
 
 type Venue='NSE'|'BSE';
 type Brief={cutoff:number,companies:Record<string,{sector:string,bear_case:string[],
   fundamentals:Record<string,string|number|null>,news:{title:string,published:string}[]}>,
   macro:{title:string,published:string}[]};
 type Catalog={inventory:{provider:string,symbol:string,first:string,last:string,sessions:number}[],
-  runs:{id:string,provider:string,first:string,last:string}[],brief:Brief|null,truncated:boolean};
+  jobs?:{id:string,day:string,phase:string,action:string,reason?:string,publication?:string}[],
+  runs:{id:string,provider:string,first:string,last:string}[],brief:Brief|null,truncated:boolean,runs_truncated?:boolean};
 type Stats={count:number,wins:number,net:number|null,stressed:number|null,drawdown:number|null};
 type Row={symbol:string,reason:string|null,signal:{side:string|null,at:number,volume_ratio:number|null},
   trade?:{net:number},counterfactual?:{net:number}};
 type Report={id:string,offset:number,sessions:number,limitations:string[],rows:Row[],desk:Record<string,Brief>,
+  cohort?:Cohort,monitor?:{status:string;priced:number;alerts:unknown[]},
   study:{provider:string,start:string,end:string,quantity:number,slippage_bp:number,short_eligible:string[]},
   risk?:{blockers:string[],partial_days:string[],profitable_skips:number,sign_test:{trials:number,bonferroni:number|null}},
   summary:{windows:number,total:Stats,sides:Record<string,Stats>,missed:Record<string,Stats>,
@@ -83,6 +87,8 @@ export function ResearchLab({initial}:{initial:Venue}){
 }
 
 function Workspace({venue}:{venue:Venue}){
+  const [baseline,pin]=useState<Cohort>();
+  const [search,filter]=useState('');
   const [catalog,setCatalog]=useState<Catalog>(),[data,setData]=useState<Report>();
   const [error,fail]=useState(''),[busy,lock]=useState(false),[feed,choose]=useState('');
   const [names,setNames]=useState<string[]>([]),[short,allow]=useState(false);
@@ -100,21 +106,47 @@ function Workspace({venue}:{venue:Venue}){
       }
       const inventory=await api.get<Catalog>(base+'?venue='+venue,options);
       const report=id?await api.get<Report>(base+'/'+venue+'/'+id+'?offset='+offset,options):undefined;
-      if(!ctrl.signal.aborted){setCatalog(inventory);setData(report)}
-    }catch(e){if(!ctrl.signal.aborted)fail((e as Error).message)}
+      const reference=baseline&&report&&baseline.id!==report.id
+        ?await api.get<Report>(base+'/'+venue+'/'+baseline.id+'?offset=0',options):undefined;
+      if(!ctrl.signal.aborted){
+        setCatalog(inventory);setData(report);
+        if(reference)pin(reference.cohort);
+        else if(baseline&&report?.id===baseline.id)pin(report.cohort);
+      }
+    }catch(e){if(!ctrl.signal.aborted){setData(undefined);pin(undefined);fail((e as Error).message)}}
     finally{if(!ctrl.signal.aborted)lock(false)}
   }
-  useEffect(()=>{void load();return ()=>request.current?.abort()},[]);
+  useEffect(()=>{
+    const link=new URLSearchParams(location.search);
+    const id=link.get('cashRun')??'';
+    void load(link.get('cashVenue')===venue&&/^[a-f0-9]{64}$/.test(id)?id:'');
+    return ()=>request.current?.abort();
+  },[]);
   const list=catalog?.inventory.filter(item=>item.provider===feed)??[];
   return <>
     <section className="ag-panel cash-lab">
       <header className="ag-line"><h2>Opening range research · {venue}</h2><button disabled={busy} onClick={()=>load(data?.id,data?.offset)}>Refresh lab</button></header>
       <p>Every 30 minutes, compare the close with the first 15 minutes of that window. Require 1.2× volume, simulate at the next minute close and hold for 15 minutes.</p>
       {catalog?.brief&&<Evidence data={catalog.brief}/>}
+      {!!catalog?.jobs?.length&&<details><summary>Recent local research jobs</summary>
+        {catalog.jobs.map(j=><p key={j.id}>{j.day} · {j.phase} · {j.action==='DELIVERED'?'Local receipt saved':j.action}
+          {j.reason&&' · '+j.reason} {j.publication&&<code>{j.publication}</code>}</p>)}
+      </details>}
+      <form className="ag-tools" onSubmit={e=>{e.preventDefault();if(/^[a-f0-9]{64}$/.test(search))void load(search)}}>
+        <label>Search studies <input value={search} placeholder="Date, feed or run ID" onChange={e=>filter(e.target.value.trim())}/></label>
+        <button disabled={busy||!/^[a-f0-9]{64}$/.test(search)}>Open by ID</button>
+      </form>
       {catalog?.runs.length?<label>Saved run <select disabled={busy} value={data?.id??''} onChange={e=>load(e.target.value)}>
-        <option value="">Choose a run</option>{catalog.runs.map(r=><option key={r.id} value={r.id}>{r.first} – {r.last} · {r.provider} · {r.id.slice(0,8)}</option>)}</select></label>:null}
+        <option value="">Choose a run</option>{catalog.runs.filter(r=>[r.id,r.first,r.last,r.provider].some(v=>v.toLowerCase().includes(search.toLowerCase()))).map(r=><option key={r.id} value={r.id}>{r.first} – {r.last} · {r.provider} · {r.id.slice(0,12)}</option>)}</select></label>:null}
+      {data&&<div className="ag-tools">
+        <a href={'?agents&cashVenue='+venue+'&cashRun='+data.id}>Link to this run</a>
+        {data.cohort&&<button onClick={()=>pin(data.cohort)}>Use as baseline</button>}
+        {baseline&&<button onClick={()=>pin(undefined)}>Clear baseline</button>}
+        {data.monitor&&<p>Drift · {data.monitor.status} · {data.monitor.priced} priced · {data.monitor.alerts.length} alerts</p>}
+      </div>}
+      {baseline&&data?.cohort&&baseline.id!==data.id&&<ResearchComparison left={baseline} right={data.cohort}/>}
       {catalog?.inventory.length?<fieldset disabled={busy}><div className="ag-tools">
-        <label>Provider <select value={feed} onChange={e=>{choose(e.target.value);setNames([]);allow(false)}}>
+        <label>Provider <select value={feed} onChange={e=>{choose(e.target.value);setNames([]);allow(false);setData(undefined);pin(undefined);fail('')}}>
           <option value="">Choose a feed</option>{[...new Set(catalog.inventory.map(x=>x.provider))].map(p=><option key={p}>{p}</option>)}</select></label>
         <label>From <input type="date" value={start} onChange={e=>from(e.target.value)}/></label>
         <label>Through <input type="date" value={end} onChange={e=>to(e.target.value)}/></label></div>
@@ -126,8 +158,11 @@ function Workspace({venue}:{venue:Venue}){
         <button className="lab-run" disabled={!names.length||names.length>50||!start||!end||start>end} onClick={()=>load('',0,true)}>Run paper study</button>
       </fieldset>:catalog&&<p>No complete cash sessions. Import minute history in Data Center or load the pinned public NSE sample.</p>}
       {catalog?.truncated&&<p>Showing the first 1,000 provider and symbol pairs.</p>}
+      {catalog?.runs_truncated&&<p>Showing 200 recent studies. Enter a full run ID to open an older study.</p>}
       {busy&&<p role="status">Reading research evidence…</p>}{error&&<p role="alert">{error}</p>}
     </section>
     {data&&<Results data={data} busy={busy} move={offset=>load(data.id,offset)}/>}
+    <ExperimentJournal/>
+    <PracticeDesk venue={venue}/>
   </>;
 }

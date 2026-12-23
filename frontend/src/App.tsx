@@ -116,6 +116,7 @@ function ChartTabPanel({active,children}:{active:boolean;children:React.ReactNod
 function readForexLink() {
   const query=new URLSearchParams(location.search);
   if(!kiteReturn&&query.has('dataCenter'))return {page:'collection'} as const;
+  if(!kiteReturn&&query.has('cashVenue'))return {page:'agents'} as const;
   if(!kiteReturn&&query.get('agentLive')==='1')return {page:'agents'} as const;
   if(!kiteReturn&&/^20\d\d-\d\d-\d\d$/.test(query.get('agentReplay')??''))return {page:'agents'} as const;
   if(query.has('midnight'))return {page:'terminal'} as const;
@@ -132,6 +133,10 @@ function clearForexLink(midnightOnly=false) {
     for(const key of ['midnight','learning','regimes','paperMonitor','policy','reference','at','case','tf','run','strategy','version','strategy_run'])params.delete(key);
   }
   if(!midnightOnly){
+    params.delete('cashVenue');
+    params.delete('cashRun');
+    params.delete('cashPractice');
+    params.delete('cashLesson');
     for(const key of ['plan','plan_version','scan.event','scan.revision','agentReplay','agentLive','agentPace','agentAgreement','dataCenter'])params.delete(key);
   }
   if(url.href!==location.href)history.replaceState(history.state,'',url);
