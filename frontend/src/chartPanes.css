@@ -36,6 +36,8 @@
 .overview-chart-grid > * { min-width:0; background:var(--tf-bg-shell); }
 .overview-chart-grid .chart-surface:not(:fullscreen) {display:flex;flex-direction:column;min-width:0}
 .overview-chart-grid .chart-surface:not(:fullscreen) .chart-plot-area {display:block;position:relative;min-height:0;flex:1}
+/* The canvas keeps its previous pixel width until the next resize frame. */
+.overview-chart-grid .chart-input {overflow:clip}
 .overview-chart-grid .chart-surface:not(:fullscreen) .chart-viewport-actions {
   position:static;order:-2;flex-wrap:wrap;align-items:center;gap:3px;padding:4px;flex:none;
 }

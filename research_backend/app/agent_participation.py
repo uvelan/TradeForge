@@ -35,7 +35,10 @@ def _points(ticker, day, opening):
 
 
 def context(session):
-    """Same clock offsets on the five preceding sessions. Never include today's volume."""
+    """Use same-clock history, keeping broker and legacy Yahoo evidence separate."""
+    from .markets import research_inputs
+    if session["provider"] in research_inputs.BROKERS:
+        return research_inputs.participation(session)
     if session["symbol"] not in SECTORS or session["provider"] != "YAHOO":
         return None
     index, name = SECTORS[session["symbol"]]

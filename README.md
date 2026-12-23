@@ -1,5 +1,7 @@
 # TradeForge
 
+[Cash lab and independent research checks](docs/research/CASH_LAB.md) · Broker replay, public NSE sample, FX reconciliation and local MCP.
+
 Planning · [Continuous Forex and Indian markets roadmap](docs/MULTI_MARKET_IMPLEMENTATION_PLAN.md) · [Learning Journal and chart demonstrations](docs/LEARNING_JOURNAL_IMPLEMENTATION.md) · [Implementation backlog](docs/MULTI_MARKET_BACKLOG.csv)
 
 Run `.\start-progress.ps1` in PowerShell, then open the local [delivery dashboard](http://127.0.0.1:18765/). The [delivery guide](docs/progress/README.md) covers task checkpoints, recovery and local AI setup.
