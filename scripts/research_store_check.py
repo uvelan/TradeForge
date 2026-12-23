@@ -1,4 +1,5 @@
-"""Offline G1 migration rehearsal. Only a freshly created WSL cluster and temporary SQLite file."""
+"""Offline migration rehearsal on a fresh Linux or WSL cluster and temporary SQLite file."""
+import os
 import secrets
 import sqlite3
 import subprocess
@@ -16,6 +17,12 @@ from research_backend.app.markets import research_routes as routes, history, res
 from research_backend.app.markets.contracts import Session
 from scripts import postgres_migrate as migration
 from tradeforge.pg_research import Research
+
+
+def cluster_shell():
+    if os.name == "nt":
+        return ["wsl.exe", "-d", "TradeForge", "-u", "postgres", "--exec", "bash", "-c"]
+    return ["bash", "-c"]
 
 
 @contextmanager
@@ -43,8 +50,7 @@ printf '%s\\n' "$secret" > "$dir/key"
 echo ready
 read -r -t 420 done || true
 """
-    with subprocess.Popen(["wsl.exe", "-d", "TradeForge", "-u", "postgres", "--exec",
-                           "bash", "-c", bootstrap, "g1", user, str(port)],
+    with subprocess.Popen([*cluster_shell(), bootstrap, "g1", user, str(port)],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as process:
         process.stdin.write(password + "\n")
         process.stdin.flush()

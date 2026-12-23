@@ -19,12 +19,34 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [backend, build-and-restart, browser-1, browser-2, recording, replay]
+        suite: [backend, backend-1, backend-2, backend-3, backend-4, backend-5,
+                build-and-restart, browser-1, browser-2, browser-3, browser-4,
+                browser-5, browser-6, browser-7, browser-8, recording, replay]
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-python@v6
+        if: matrix.suite == 'backend'
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tools/research-linux.lock
+      - uses: actions/setup-dotnet@v5
+        if: matrix.suite == 'backend'
+        with:
+          dotnet-version: '10.0.x'
+      - name: Prepare isolated execution verifiers
+        if: matrix.suite == 'backend'
+        run: |
+          python -m venv "$RUNNER_TEMP/lab"
+          "$RUNNER_TEMP/lab/bin/python" -m pip install -r tools/research-linux.lock
+          timeout --kill-after=10s 480s "$RUNNER_TEMP/lab/bin/python" -m unittest tools.tests.test_research_mcp
+          timeout --kill-after=10s 480s dotnet build -c Release tools/LeanCheck
+          echo "TF_NAUT_PYTHON=$RUNNER_TEMP/lab/bin/python" >> "$GITHUB_ENV"
+          echo "TF_LEAN_DOTNET=$(command -v dotnet)" >> "$GITHUB_ENV"
+          echo "TF_DISPOSABLE_PG16=1" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
@@ -56,14 +78,17 @@ jobs:
           "$pg_bin/initdb" -D "$cluster" --no-locale -E UTF8 --auth-host=reject --auth-local=trust
           "$pg_bin/pg_ctl" -D "$cluster" -o "-k $cluster -c listen_addresses='' " -w start
           trap '"$pg_bin/pg_ctl" -D "$cluster" -m fast -w stop' EXIT
-          python -m scripts.verify_postgres_migration
+          timeout --kill-after=10s 480s python -m scripts.verify_postgres_migration
+          timeout --kill-after=10s 480s python -m scripts.research_store_check
       - name: Backend and archive regressions
-        if: matrix.suite == 'backend'
+        if: startsWith(matrix.suite, 'backend')
+        env:
+          SUITE: ${{ matrix.suite }}
         run: |
           git rev-parse HEAD
           export TF_COLLECTION="$GITHUB_WORKSPACE/evidence/collection.json"
-          python -m pytest -p scripts.market_collection --collect-only -q
-          python -m pytest -p scripts.market_collection -v -rs --tb=short --durations=20 --junitxml=evidence/backend.xml
+          timeout --kill-after=10s 480s python -m pytest -p scripts.market_collection --collect-only -q
+          timeout --kill-after=10s 480s python -m pytest -p scripts.market_collection -v -rs --tb=short --durations=20 --junitxml=evidence/backend.xml
           python - <<'PY'
           from scripts.verify_changes import test_counts
           _, skipped, unexpected = test_counts("evidence/backend.xml", fixtures=True)
@@ -72,19 +97,20 @@ jobs:
           print("Private T10, paired and original Midnight sources are outside the Linux fixture suite.")
           PY
       - uses: actions/setup-node@v5
-        if: matrix.suite != 'backend'
+        if: "!startsWith(matrix.suite, 'backend')"
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - name: Install locked browser
-        if: matrix.suite != 'backend'
+        if: "!startsWith(matrix.suite, 'backend')"
         working-directory: frontend
         run: |
           npm ci
           npx playwright install --with-deps chromium
       - name: Production build, units, recording restart and launcher
         if: matrix.suite == 'build-and-restart'
+        timeout-minutes: 9
         run: |
           npm --prefix frontend run build
           npm --prefix frontend test
@@ -99,7 +125,7 @@ jobs:
           backup=$(python -m scripts.forex_backup create "$TRADEFORGE_STORAGE" "$RUNNER_TEMP/backups")
           python -m scripts.terminal restore-check "$backup"
       - name: Browser regressions
-        if: matrix.suite != 'backend' && matrix.suite != 'build-and-restart'
+        if: "!startsWith(matrix.suite, 'backend') && matrix.suite != 'build-and-restart'"
         working-directory: frontend
         env:
           SUITE: ${{ matrix.suite }}
@@ -107,7 +133,7 @@ jobs:
           run_suite() {
             local label="$1"
             shift
-            PLAYWRIGHT_JUNIT_OUTPUT_FILE="$GITHUB_WORKSPACE/evidence/$label.xml" npx playwright test "$@" --workers=1 --retries=0 --reporter=list,junit --output="$GITHUB_WORKSPACE/evidence/$label" || return 1
+            PLAYWRIGHT_JUNIT_OUTPUT_FILE="$GITHUB_WORKSPACE/evidence/$label.xml" timeout --kill-after=10s 480s npx playwright test "$@" --workers=1 --retries=0 --reporter=list,junit --output="$GITHUB_WORKSPACE/evidence/$label" || return 1
             python - "$GITHUB_WORKSPACE/evidence/$label.xml" <<'PY'
           from scripts.verify_changes import test_counts
           import sys
@@ -117,7 +143,7 @@ jobs:
           PY
           }
           case "$SUITE" in
-            browser-*) run_suite "$SUITE" --shard="${SUITE#browser-}/2" ;;
+            browser-*) run_suite "$SUITE" --shard="${SUITE#browser-}/8" ;;
             recording) run_suite recording --config playwright.recording.config.ts ;;
             replay)
               failed=0

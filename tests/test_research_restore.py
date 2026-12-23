@@ -141,7 +141,7 @@ def test_no_publication_after_interrupted_copy_or_corrupt_manifest(sealed, tmp_p
     assert _audit() == before
 
 
-@pytest.mark.skipif(os.getenv("TF_DISPOSABLE_PG16") != "1", reason="Opt in to disposable WSL PostgreSQL 16")
+@pytest.mark.skipif(os.getenv("TF_DISPOSABLE_PG16") != "1", reason="Opt in to disposable PostgreSQL 16")
 def test_consistent_pg_dump_interruption_retry_and_post_restore_accounting(sealed):
     from scripts.research_restore import rehearsal
 

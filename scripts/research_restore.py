@@ -9,7 +9,7 @@ from sqlalchemy.pool import NullPool
 
 from research_backend.app import db
 from scripts import postgres_migrate as migration
-from scripts.research_store_check import temporary_cluster
+from scripts.research_store_check import cluster_shell, temporary_cluster
 from tradeforge.pg_research import Research
 
 
@@ -44,7 +44,7 @@ def rehearsal(sqlite_path):
         def tool(name, database, options, payload=b""):
             # Do not expose the ephemeral cluster password in the process list or logs.
             launch = 'set -eu; IFS= read -r PGPASSWORD; export PGPASSWORD; exec "$@"'
-            command = ["wsl.exe", "-d", "TradeForge", "-u", "postgres", "--exec", "bash", "-c", launch,
+            command = [*cluster_shell(), launch,
                        "recovery", "/usr/lib/postgresql/16/bin/" + name, "-h", "127.0.0.1", "-p", str(port),
                        "-U", user, "--no-password", "-d", database, *options]
             return subprocess.run(command, input=password + b"\n" + payload, capture_output=True, timeout=75)
