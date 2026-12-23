@@ -257,7 +257,10 @@
       "research_backend/tests/test_research_execution.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_execution.py research_backend/tests/test_india_paper_regressions.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/integration.md"
+    ]
   },
   {
     "id": "TRIAL",
@@ -275,7 +278,10 @@
       "scripts/research_replication.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_trials.py research_backend/tests/test_candidate_trials.py research_backend/tests/test_walk_forward.py && python -m scripts.research_fx",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/integration.md"
+    ]
   },
   {
     "id": "BOOK",
@@ -297,7 +303,10 @@
       "research_backend/tests/test_research_book.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_book.py research_backend/tests/test_paper_session.py research_backend/tests/test_paper_runtime.py research_backend/tests/test_paper_goals.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/integration.md"
+    ]
   },
   {
     "id": "LOTS",
@@ -310,10 +319,14 @@
       "research_backend/app/holdings_actions.py",
       "research_backend/app/invest_rebalance.py",
       "research_backend/tests/test_holdings.py",
-      "research_backend/tests/test_investment.py"
+      "research_backend/tests/test_investment.py",
+      "research_backend/tests/test_research_lots.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_holdings.py research_backend/tests/test_investment.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/integration.md"
+    ]
   },
   {
     "id": "G2",
@@ -333,10 +346,14 @@
       "research_backend/app/method_index.jsonl",
       "research_backend/app/markets/research_lab.py",
       "scripts/postgres_migrate.py",
-      "tradeforge/postgres.py"
+      "tradeforge/postgres.py",
+      "research_backend/app/markets/research_experiments.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_integration.py research_backend/tests/test_paper_charts.py && npm --prefix frontend run e2e -- paper-charts.spec.ts paper-controls.spec.ts --workers=1 --retries=0",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/integration.md"
+    ]
   },
   {
     "id": "NAUT",
@@ -350,7 +367,10 @@
       "research_backend/tests/test_research_nautilus.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_nautilus.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/integration.md"
+    ]
   },
   {
     "id": "MODEL",
@@ -366,7 +386,10 @@
       "research_backend/tests/test_research_panel.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_panel.py research_backend/tests/test_agent_selection.py research_backend/tests/test_agent_rank.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/integration.md"
+    ]
   },
   {
     "id": "LEAN",
@@ -380,7 +403,10 @@
       "research_backend/tests/test_research_lean.py"
     ],
     "accept": "dotnet build -c Release tools/LeanCheck && python -m pytest -q research_backend/tests/test_research_lean.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/integration.md"
+    ]
   },
   {
     "id": "MCP",
@@ -397,7 +423,10 @@
       "research_backend/app/markets/research_lab.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_preview.py && .venv-research/bin/python -m unittest discover -s tools/tests",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/integration.md"
+    ]
   },
   {
     "id": "OPS",
@@ -414,10 +443,14 @@
       "scripts/supervisor.py",
       "research_backend/tests/test_research_jobs.py",
       "research_backend/app/markets/stream_plan.py",
-      "tests/test_supervisor.py"
+      "tests/test_supervisor.py",
+      "scripts/research_store_check.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_jobs.py research_backend/tests/test_automation.py tests/test_supervisor.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/integration.md"
+    ]
   },
   {
     "id": "DIFF",
@@ -431,7 +464,10 @@
       "frontend/src/ResearchComparison.test.tsx"
     ],
     "accept": "npm --prefix frontend test && npm --prefix frontend run build",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/integration.md"
+    ]
   },
   {
     "id": "DRIFT",
@@ -450,7 +486,10 @@
       "research_backend/app/shadow_outcomes.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_monitor.py research_backend/tests/test_paper_activation.py research_backend/tests/test_shadow_review.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/integration.md"
+    ]
   },
   {
     "id": "G3",
@@ -470,10 +509,19 @@
       "research_backend/app/method_index.jsonl",
       "research_backend/app/markets/store.py",
       "scripts/postgres_migrate.py",
-      "tradeforge/postgres.py"
+      "tradeforge/postgres.py",
+      "frontend/src/App.tsx",
+      "frontend/src/Agents.tsx",
+      "frontend/src/ResearchWorkspace.tsx",
+      "frontend/src/researchLab.css",
+      "docs/research/CASH_RESEARCH_V2.md",
+      "docs/implementation/research-portfolio/integration.md"
     ],
     "accept": "npm --prefix frontend run build && npm --prefix frontend run e2e -- cash-lab.spec.ts event-inbox.spec.ts --workers=1 --retries=0",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/integration.md"
+    ]
   },
   {
     "id": "BLIND",
@@ -489,7 +537,10 @@
       "research_backend/tests/test_research_lessons.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_lessons.py research_backend/tests/test_practice.py research_backend/tests/test_practice_cases.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/integration.md"
+    ]
   },
   {
     "id": "LEARN",
@@ -503,7 +554,10 @@
       "docs/research/CASH_PRACTICE.md"
     ],
     "accept": "npm --prefix frontend test && npm --prefix frontend run build",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/integration.md"
+    ]
   },
   {
     "id": "G4",
@@ -524,7 +578,10 @@
       "tradeforge/postgres.py"
     ],
     "accept": "python -m scripts.build_method_index --check && npm --prefix frontend run e2e -- cash-practice.spec.ts method-library.spec.ts --workers=1 --retries=0",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/integration.md"
+    ]
   },
   {
     "id": "LOAD",
@@ -543,7 +600,10 @@
       "research_backend/app/markets/stream_integrity.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_recovery.py research_backend/tests/test_qualification_sessions.py research_backend/tests/test_qualification_faults.py",
-    "status": "todo"
+    "status": "todo",
+    "evidence": [
+      "docs/implementation/research-portfolio/release.md"
+    ]
   },
   {
     "id": "RESTORE",
@@ -556,10 +616,16 @@
       "scripts/verify_postgres_migration.py",
       "docs/research/CASH_RECOVERY.md",
       "tests/test_research_restore.py",
-      "scripts/postgres_archive.py"
+      "scripts/postgres_archive.py",
+      "scripts/research_restore.py",
+      "tests/test_forex_backup.py"
     ],
     "accept": "python -m pytest -q tests/test_research_restore.py tests/test_postgres_adapter.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/research/CASH_RECOVERY.md",
+      "docs/implementation/research-portfolio/release.md"
+    ]
   },
   {
     "id": "RELEASE",
@@ -572,6 +638,9 @@
       "docs/implementation/research-portfolio/release.md"
     ],
     "accept": "git diff --check && python -m scripts.build_method_index --check && npm --prefix frontend test && npm --prefix frontend run build",
-    "status": "todo"
+    "status": "todo",
+    "evidence": [
+      "docs/implementation/research-portfolio/release.md"
+    ]
   }
 ]
