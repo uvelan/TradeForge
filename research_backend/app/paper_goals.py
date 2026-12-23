@@ -124,6 +124,11 @@ def summary(counters, policy, item, at):
         if own["session_id"] != current and not _stats([own])["active"]:
             own = None
     stats = _stats([own] if own else [])
+    if own and "attempt_base" in own:
+        base = own["attempt_base"]
+        require(item["venue"] == "FX" and type(base) is int and 0 <= base <= stats["attempts"],
+                "INVALID_ATTEMPT_BASE")
+        stats["attempts"] -= base
     cause, wait = _check(stats, limits, own["last_ms"] if own else None, at)
     issuer_reason = None
     if any(row["last_ms"] > at for row in counters.values()):
@@ -144,6 +149,14 @@ def summary(counters, policy, item, at):
 
 def reason(counters, policy, item, at):
     return summary(counters, policy, item, at)["reason"]
+
+
+def reset_fx_attempts(counters, policy, item, at):
+    """Explicit paper reset. Preserve settled reservations, goals, P&L and cooldown."""
+    require(item["venue"] == "FX" and reason(counters, policy, item, at) == "ATTEMPT_LIMIT",
+            "ATTEMPT_RESET_UNAVAILABLE")
+    row = counters[item["identity"]]
+    row["attempt_base"] = len(row["reservations"])
 
 
 def reserve(counters, policy, item, at, reservation):

@@ -46,6 +46,8 @@ def _raw(conn, state, item, mark, after):
     # A mark-only read disregards the consumer cursor. Still verify the raw
     # suffix to the current head, bounded to one maximum-sized recorder packet.
     row, events = None, []
+    covered_until = None
+    empty_poll = False
     lower = min(after, quote_seq-1) if after is not None else quote_seq-1
     require(seq-lower <= stream_store.MAX_ROWS, "BOOK_UNAVAILABLE")
     for _, block in proof.blocks(conn, state, lower, seq-lower):
@@ -57,10 +59,20 @@ def _raw(conn, state, item, mark, after):
             if raw["seq"] == quote_seq:
                 require(block["generation"] == state["generation"], "WAITING_FOR_SOURCE")
                 row = raw
+                covered_until = block["end_cursor"]
             if raw["kind"] == "GAP" and (raw["seq"] > quote_seq or raw["reason"] == "NO_TICKS"):
                 require(item["provider"] == "MT5" and sourced and raw["reason"] == "NO_TICKS"
                         and "start_ms" in raw and raw["start_ms"] < raw["end_ms"]
                         <= min(state["cursor"], raw["received_ms"]), "GAP")
+            if raw["seq"] > quote_seq:
+                # Empty MT5 reads prove continuity only when their verified
+                # intervals join the last quote's batch all the way to the head.
+                if (raw["kind"] == "GAP" and raw["start_ms"] == covered_until
+                        and block["generation"] == state["generation"]):
+                    empty_poll = True
+                    covered_until = raw["end_ms"]
+                else:
+                    covered_until = None
             if after is not None and raw["seq"] > after:
                 # Barrier checks consume every intermediate touch, not only
                 # the latest mark that passes the eligibility check below.
@@ -71,10 +83,12 @@ def _raw(conn, state, item, mark, after):
     require(row and row["kind"] in ("QUOTE", "REVISION")
             and all(row[k] == mark[k] for k in ("observed_ms", "received_ms", "ordinal", "bid", "ask")),
             "BOOK_CHANGED")
-    return row, events
+    quiet = (empty_poll and covered_until == state["cursor"] and covered_until > mark["observed_ms"]
+             and row["kind"] == "QUOTE" and not row["late"] and item["provider"] == "MT5")
+    return row, events, quiet
 
 
-def _read(conn, revision, identity, at, lookback, after):
+def _read(conn, revision, identity, at, lookback, after, protecting):
     require(conn.in_transaction, "SNAPSHOT_REQUIRED")
     require(type(at) is int and 0 <= at <= providers.now(), "INVALID_CLOCK")
     plan = stream_plan.read(conn)
@@ -96,7 +110,7 @@ def _read(conn, revision, identity, at, lookback, after):
     require(mark["quote_seq"], "NO_QUOTE")
     require(leg["window"][1] <= mark["observed_ms"] <= mark["received_ms"] <= mark["published_ms"] <= at
             and mark["observed_ms"] <= state["cursor"] <= at, "INVALID_CLOCK")
-    row, events = _raw(conn, state, item, mark, after)
+    row, events, covered = _raw(conn, state, item, mark, after)
     quote = eligibility.Quote(transport="CONNECTED",
         **{k: item[k] for k in ("identity", "provider", "provider_symbol", "mapping_version")},
         **{k: row[k] for k in ("observed_ms", "received_ms", "bid", "ask")})
@@ -104,22 +118,24 @@ def _read(conn, revision, identity, at, lookback, after):
     hours = registry.snapshot(conn, declared, date.fromisoformat(saved["day"]))
     result = eligibility.evaluate(item, quote, at, saved["created_ms"], saved["id"] == leg["window"][0],
                                   hours["digest"])
-    if result["reasons"]:
+    if result["reasons"] and result["reasons"] != ["STALE"]:
         raise Blocked(result["reasons"][0])
     now = providers.now()
     require(at <= now < leg["window"][2], "INVALID_CLOCK")
     require(stream_store._active(state, now), "TRANSPORT_UNAVAILABLE")
-    require(now - quote.observed_ms <= eligibility.MAX_AGE_MS, "STALE")
+    quiet = now - quote.observed_ms > eligibility.MAX_AGE_MS
+    if quiet:
+        require(protecting and covered and now - state["cursor"] <= eligibility.MAX_AGE_MS, "STALE")
     pin = dict(stream_id=stream, revision=revision, **{k: mark[k] for k in (
         "seq", "checkpoint", "generation", "source_id", "quote_seq", "cursor", "published_ms")})
-    return dict(item=item, registry_id=saved["id"], quote=quote, row=row, pin=pin,
-                assessment=assessment, events=events)
+    return dict(item=item, registry_id=saved["id"], quote=None if quiet else quote, row=row, pin=pin,
+                assessment=assessment, events=events, quiet=quiet)
 
 
-def read(conn, revision, identity, at, *, lookback=3, after=None):
+def read(conn, revision, identity, at, *, lookback=3, after=None, protecting=False):
     """Use one caller-owned transaction. Unready features do not prevent a valid exit mark."""
     try:
-        return _read(conn, revision, identity, at, lookback, after)
+        return _read(conn, revision, identity, at, lookback, after, protecting)
     except Blocked:
         raise
     except (HTTPException, TypeError, ValueError, KeyError, IndexError, StopIteration,

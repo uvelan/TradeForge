@@ -91,6 +91,55 @@ def test_duplicate_fill_and_close_after_restart(monkeypatch):
     assert ledger.audit("example")["revision"] == 4
 
 
+def test_mt5_entry_burst_latches_first_touch_after_fill(monkeypatch):
+    s = start(monkeypatch, short=True)
+    key = s.ids["NZDUSD"]
+    assert s.step("reserve")["results"][key]["status"] == "RESERVED"
+    s.now += 1000
+    s.append([(s.now-751, {"NZDUSD": 110100}), (s.now-750, s.prices),
+              (s.now-500, {"NZDUSD": 110100}), (s.now, s.prices)])
+    opened = s.step("burst")
+    assert opened["results"][key]["status"] == "OPEN"
+    assert opened["slots"][key]["exit"] == "STOP"
+    assert s.step("close")["results"][key]["trigger"] == "STOP"
+    assert len(ledger.audit("example")["episodes"]) == 1
+
+
+def test_mt5_tied_ticks_use_source_ordinal(monkeypatch):
+    s = start(monkeypatch)
+    key = s.ids["NZDUSD"]
+    s.step("reserve")
+    s.tick(delay=250)
+    s.append([(s.now, {"NZDUSD": 110031})], ordinal=1)
+    opened = s.step("tie")
+    assert opened["results"][key]["status"] == "OPEN"
+    assert opened["actions"][0]["data"]["price"] == 110046
+
+
+def test_mt5_missing_first_ordinal_stays_blocked(monkeypatch):
+    s = start(monkeypatch)
+    key = s.ids["NZDUSD"]
+    s.step("reserve")
+    s.tick(ordinal=1)
+    s.tick()
+    assert s.step("missing")["results"][key]["reason"] == "MISSED_FIRST_QUOTE"
+
+
+@pytest.mark.parametrize("case,reason", [
+    ("wide", "SPREAD_LIMIT"), ("adverse", "RISK_INCREASE"), ("old", "STALE"),
+])
+def test_mt5_entry_never_falls_through_to_better_tick(monkeypatch, case, reason):
+    s = start(monkeypatch)
+    key = s.ids["NZDUSD"]
+    s.step("reserve")
+    s.tick({"NZDUSD": 110045 if case == "adverse" else 110040},
+           ask=110055 if case == "wide" else 110050 if case == "adverse" else 110045)
+    s.tick(delay=10001 if case == "old" else 500)
+    assert s.step("burst")["results"][key]["reason"] == reason
+    state = ledger.audit("example")
+    assert not state["pending"] and not state["positions"]
+
+
 def test_intervening_touch_and_same_clock_latch(monkeypatch):
     from research_backend.app import event_store
     s = start(monkeypatch)
@@ -154,6 +203,72 @@ def test_unfilled_releases_capacity(monkeypatch, case, reason):
     assert result["reason"] == reason
     state = ledger.audit("example")
     assert not state["pending"] and not state["positions"] and not state["risk_held"]
+
+
+def empty_poll(s, delay=2000, *, symbol="NZDUSD", skip=0):
+    from research_backend.app.markets import stream_store
+    stream = s.groups[0]["stream_id"]
+    generation, cursor = s.books[stream]
+    s.now += delay
+    row = dict(identity=s.ids[symbol], source_id="a"*64, kind="GAP", reason="NO_TICKS",
+               ordinal=0, observed_ms=cursor+skip, received_ms=s.now,
+               start_ms=cursor+skip, end_ms=s.now)
+    stream_store.append(stream, "1"*32, generation, expected_cursor=cursor, cursor=s.now, rows=[row])
+    s.books[stream] = generation, s.now
+
+
+def test_verified_empty_polls_hold_then_resume_protection(monkeypatch):
+    s = start(monkeypatch)
+    key = s.ids["NZDUSD"]
+    s.step("reserve")
+    s.tick()
+    opened = s.step("open")
+    for i in range(8):
+        empty_poll(s)
+        cut = s.step(f"quiet{i}")
+        assert cut["results"][key]["status"] == "HOLD"
+        assert not cut["slots"][key]["exit"] and not cut["actions"]
+    assert cut["results"][key]["reason"] == "NO_TICKS"
+    assert cut["head"] == opened["head"]
+    s.tick()
+    assert s.step("return")["results"][key] == {"status":"HOLD"}
+    s.tick({"NZDUSD":109946})
+    assert s.step("stop")["results"][key]["trigger"] == "STOP"
+    assert len(ledger.audit("example")["episodes"]) == 1
+
+
+@pytest.mark.parametrize("case", ["stop", "target", "flatten"])
+def test_quiet_market_latches_exit_without_stale_fill(monkeypatch, case):
+    s = start(monkeypatch)
+    key = s.ids["NZDUSD"]
+    s.step("reserve")
+    s.tick()
+    s.step("open")
+    if case != "flatten":
+        s.tick({"NZDUSD":109946 if case == "stop" else 110346})
+    empty_poll(s, 10001)
+    cut = s.step("quiet", flatten=case=="flatten")
+    assert cut["results"][key] == dict(status="EXIT_WAIT", reason=case.upper())
+    assert not cut["actions"]
+    s.tick()
+    result = s.step("return")["results"][key]
+    assert result["status"] == "CLOSED" and result["trigger"] == case.upper()
+
+
+@pytest.mark.parametrize("case", ["hole", "stalled", "pending"])
+def test_empty_poll_is_not_a_price_or_unverified_coverage(monkeypatch, case):
+    s = start(monkeypatch)
+    key = s.ids["NZDUSD"]
+    s.step("reserve")
+    if case != "pending":
+        s.tick()
+        s.step("open")
+    empty_poll(s, 10001, skip=int(case == "hole"))
+    if case == "stalled":
+        s.now += 10001
+    cut = s.step("stale")
+    assert cut["results"][key]["status"] == ("CANCELLED" if case == "pending" else "UNPRICED")
+    assert cut["results"][key]["reason"] == "STALE"
 
 
 def test_unprice_then_recover(monkeypatch):

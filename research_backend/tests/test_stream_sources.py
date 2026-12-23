@@ -359,7 +359,14 @@ def test_fence_changes_while_waiting_for_terminal(monkeypatch):
     assert check.await_count == 2
 
 
-def test_worker_round_trip_carries_only_verified_tick_fields(tmp_path, monkeypatch):
+@pytest.mark.parametrize("raw,expected", [
+    (1.11234, 1.11234),
+    (1.0713300000000001, 1.07133),
+    (1.0713299999999997, 1.07133),
+    (1.0713300000000006, None),
+    (1.071331, None),
+])
+def test_worker_round_trip_carries_only_verified_tick_fields(tmp_path, monkeypatch, raw, expected):
     monkeypatch.setattr(stream_ticks, "enabled", lambda: None)
     monkeypatch.setattr(stream_ticks, "Thread", Mock())
     fake = object()
@@ -370,7 +377,7 @@ def test_worker_round_trip_carries_only_verified_tick_fields(tmp_path, monkeypat
     def synthetic(aliases, start, end, feed, *, check):
         check()
         assert aliases == ["EURUSD.a"] and start == START and end == START + 30_000
-        return FEED, tick_history.TickBatch([tick()], 1)
+        return FEED, tick_history.TickBatch([tick(bid=raw)], 1)
 
     monkeypatch.setattr(tick_history, "read_ticks", synthetic)
     request = dict(items=[item()], start=START, end=START+30_000, owner="test", request="synthetic",
@@ -379,6 +386,12 @@ def test_worker_round_trip_carries_only_verified_tick_fields(tmp_path, monkeypat
     stream_ticks._serve(tmp_path)
     verify.assert_called_once_with(fake, request["items"], None)
     response = (tmp_path/"response").read_bytes()
-    assert stream_ticks.recording_worker._decode(response, request) == (FEED, [tick()])
+    feed, ticks = stream_ticks.recording_worker._decode(response, request)
+    assert feed == FEED
+    if expected is None:
+        with pytest.raises(adapter.SourceError, match="INVALID_TICK"):
+            adapter._ticks([item()], ticks, "test", START, START, START+30_000, START+50_000)
+    else:
+        assert ticks == [tick(bid=expected)]
     with pytest.raises(RuntimeError, match="Unexpected recorder response"):
         stream_ticks.recording_worker._decode(response, dict(request, request="different"))

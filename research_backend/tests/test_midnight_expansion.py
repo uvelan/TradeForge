@@ -78,14 +78,18 @@ def test_comparison_replay_is_bound_to_dates_and_sources(client, tmp_path, monke
     from scripts.midnight_compare import compare
     from scripts.midnight_strategy_fixture import write_fixture
     import json
-    manifest = write_fixture(tmp_path)
+    # Copy only the replay archive. The API fixture's SQLite WAL and shared
+    # memory files in tmp_path may disappear as connections close.
+    archive = tmp_path / "history"
+    archive.mkdir()
+    manifest = write_fixture(archive)
     doc = json.loads(manifest.read_bytes())
     doc["partitions"].append(dict(symbol="AUDUSD",day=str(DAY),error="missing"))
     manifest.write_text(json.dumps(doc))
-    schedule = tmp_path/"calendar.json"
+    schedule = archive/"calendar.json"
     schedule.write_text(json.dumps(dict(schema=1,taxonomy="empty test",events=[],sources=[],coverage=[])))
-    monkeypatch.setattr(midnight_history, "HISTORY", tmp_path)
-    compare(tmp_path,tmp_path/"comparison",DAY,DAY)
+    monkeypatch.setattr(midnight_history, "HISTORY", archive)
+    compare(archive,archive/"comparison",DAY,DAY)
     opts = [o for o in client.get("/api/midnight/runs").json() if o.get("window")]
     assert {o["variant"] for o in opts} == {"strict", "sequential", "external", "context"}
     pin=next(o["id"] for o in opts if o["variant"]=="external")
@@ -95,8 +99,8 @@ def test_comparison_replay_is_bound_to_dates_and_sources(client, tmp_path, monke
     assert client.get(path.replace("06-08","06-09"),params={"run":pin}).status_code==422
     # Changing only the archive's manifest bytes must produce a separate pin.
     import shutil
-    extra = tmp_path / "independent"
-    shutil.copytree(tmp_path, extra, ignore=shutil.ignore_patterns("comparison", "independent"))
+    extra = archive / "independent"
+    shutil.copytree(archive, extra, ignore=shutil.ignore_patterns("comparison", "independent"))
     (extra / "manifest.json").write_bytes(manifest.read_bytes() + b" ")
     compare(extra, extra / "comparison-v4", DAY, DAY)
     opts = [o for o in client.get("/api/midnight/runs").json() if o.get("window")]

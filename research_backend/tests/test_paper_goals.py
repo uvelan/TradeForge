@@ -94,6 +94,45 @@ def test_attempt_limit_and_cancellation_do_not_create_profits():
     assert result["wins"] == 0 and result["targets"] == 2 and result["net"] == -1
 
 
+def test_fx_attempt_reset_keeps_history_cooldown_and_session_losses():
+    state, policy = {}, goals.Policy(max_attempts=1, retry_ms=10, loss_limit=100)
+    goals.reserve(state, policy, FX, NOW, "loss")
+    with pytest.raises(Blocked, match="ATTEMPT_RESET_UNAVAILABLE"):
+        goals.reset_fx_attempts(state, policy, FX, NOW)
+    goals.close(state, policy, FX, NOW+1, "loss", -40, "STOP")
+    goals.reset_fx_attempts(state, policy, FX, NOW+2)
+    restored = json.loads(json.dumps(state))
+    current = goals.summary(restored, policy, FX, NOW+2)
+    assert (current["attempts"], current["net"], current["reason"]) == (0, -40, "RETRY_COOLDOWN")
+    assert not goals.reserve(restored, policy, FX, NOW+11, "loss")
+    assert goals.reserve(restored, policy, FX, NOW+11, "next")
+    goals.close(restored, policy, FX, NOW+12, "next", -60, "STOP")
+    assert goals.reason(restored, policy, FX, NOW+12) == "LOSS_LIMIT"
+    with pytest.raises(Blocked, match="ATTEMPT_RESET_UNAVAILABLE"):
+        goals.reset_fx_attempts(restored, policy, FX, NOW+12)
+    assert goals.reserve(restored, policy, FX, NOW+DAY, "tomorrow")
+    assert goals.summary(restored, policy, FX, NOW+DAY)["attempts"] == 1
+
+
+def test_fx_attempt_reset_restores_only_one_budget():
+    state, policy = {}, goals.Policy(retry_ms=0)
+    for item in (FX, PEER, NSE):
+        for n in range(3):
+            key = item["symbol"]+str(n)
+            goals.reserve(state, policy, item, NOW, key)
+            goals.cancel(state, policy, item, NOW, key)
+    goals.reset_fx_attempts(state, policy, FX, NOW)
+    assert goals.reason(state, policy, PEER, NOW) == "ATTEMPT_LIMIT"
+    for item in (NSE, FX):
+        with pytest.raises(Blocked, match="ATTEMPT_RESET_UNAVAILABLE"):
+            goals.reset_fx_attempts(state, policy, item, NOW)
+    for n in range(3):
+        goals.reserve(state, policy, FX, NOW, str(n))
+        goals.cancel(state, policy, FX, NOW, str(n))
+    assert goals.reason(state, policy, FX, NOW) == "ATTEMPT_LIMIT"
+    assert len(state[FX["identity"]]["reservations"]) == 6
+
+
 def test_identity_overrides_inherit_unspecified_fields_and_lock_native_loss_at_equality():
     state = {}
     policy = goals.Policy(retry_ms=0, loss_limit=100, overrides={

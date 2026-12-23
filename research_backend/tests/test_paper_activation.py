@@ -74,7 +74,9 @@ def test_stage_once_restart_apply_at_next_session_and_rollback_open_trade(monkey
     assert refresh(s)[0]["wins"]==1
     db.initialize()
     assert snapshot()["current"]==[staged]
-    tomorrow(s,[110000,110020,110040])
+    tomorrow(s,[110000,110020,110041])
+    s.prices = {"AUDUSD":110040}
+    s.tick()
     with ThreadPoolExecutor(2) as pool:
         list(pool.map(lambda _:runtime.tick(s.owners),range(2)))
     current = snapshot()

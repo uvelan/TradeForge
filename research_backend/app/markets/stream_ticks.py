@@ -2,6 +2,7 @@
 import asyncio
 from decimal import Decimal
 import json
+from math import nextafter
 import os
 from pathlib import Path
 import subprocess
@@ -39,6 +40,15 @@ def verify(mt5, items, expected):
             raise tick_history.TickIntegrityError("UNVERIFIED_MAPPING")
 
 
+def _price(value, scale):
+    # MT5 doubles can be one representable step either side of a decimal
+    # quote. Leave all other values intact for the strict grid checks.
+    if not 0 < value <= 10**12 / scale:
+        return value
+    grid = round(value * scale) / scale
+    return grid if grid > 0 and nextafter(value, grid) == grid else value
+
+
 def _serve(folder):
     Thread(target=recording_worker._watch_parent, daemon=True).start()
     req = json.loads((folder / "request").read_bytes())
@@ -55,11 +65,13 @@ def _serve(folder):
 
     try:
         enabled()
-        aliases = [item["provider_symbol"] for item in req["items"]]
+        scales = {item["provider_symbol"]: item["scale"] for item in req["items"]}
+        aliases = list(scales)
         feed, ticks = tick_history.read_ticks(aliases, req["start"], req["end"], req["feed"], check=check)
         response.update(feed=feed, returned=ticks.returned, rows=[
-            [t.symbol, t.market_utc_ms, t.broker_ms, t.received_utc_ms, t.ordinal, t.bid, t.ask,
-             t.last, t.volume, t.volume_real, t.flags] for t in ticks])
+            [t.symbol, t.market_utc_ms, t.broker_ms, t.received_utc_ms, t.ordinal,
+             _price(t.bid, scales[t.symbol]), _price(t.ask, scales[t.symbol]),
+             _price(t.last, scales[t.symbol]), t.volume, t.volume_real, t.flags] for t in ticks])
     except recording_source.FeedChanged:
         response.update(error="FEED_CHANGED")
     except tick_history.TickIntegrityError as exc:
@@ -137,4 +149,9 @@ async def read(items, start, end, feed, expected, *, after_wait=None):
 
 
 if __name__ == "__main__":
+    if os.name == "nt":
+        # On Windows, NumPy's native loader can block behind the watchdog's
+        # stdin read. Load MT5's dependency before starting that thread.
+        import numpy  # noqa: F401
+
     _serve(Path(sys.argv[1]))

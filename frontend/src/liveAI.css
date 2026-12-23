@@ -1,4 +1,7 @@
 .ai-live{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.ai-comparison .ag-ledger :is(th,td):nth-child(-n+2){text-align:left}
+.ai-comparison .ag-ledger td{font-variant-numeric:tabular-nums}
+.ai-comparison .ag-ledger td:first-child b{color:var(--mint);margin-right:8px}
 .ai-grid{display:grid;grid-template-columns:minmax(298px,27%) minmax(0,1fr);gap:14px;align-items:start}
 .ai-analysis,.ai-watch,.ai-log{min-width:0}
 .ag .ai-symbols button,.ag .ai-route{display:grid;width:100%;border:0;border-bottom:1px solid var(--tf-border-subtle);
@@ -50,3 +53,5 @@
   .ag .ai-route small{font-size:11px}
   .ai-verdict,.ai-log article{padding:12px}
 }
+.ai-rejections summary{cursor:pointer;font-size:13px;font-weight:600;padding:10px 0}
+.ai-rejections .ag-ledger td:last-child{min-width:300px;white-space:normal;text-align:left;line-height:1.5}

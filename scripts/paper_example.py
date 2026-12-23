@@ -74,7 +74,11 @@ class Example:
         history = [(START+minute*60000+1000, {name:110000+sign*(minute-4)*20 if name in PAIRS
                     else [10000,10100,10100,10100,10100,10100,10200][minute] for name in self.symbols})
                    for minute in range(7)]
-        self.prices = history[-1][1]
+        # The first post-close bid pulls one point back into each FX gap.
+        self.prices = history[-1][1].copy()
+        for name in self.symbols:
+            if name in PAIRS:
+                history[-1][1][name] += sign
         self.append(history+[(self.now,self.prices)])
 
     def append(self, history, **extras):
@@ -135,15 +139,16 @@ def check_paper_controls(example):
     owners = {k:("1"*32,g) for k,(g,_) in example.books.items()}
     from research_backend.app import paper_activation
     paper_activation.change(paper_activation.Change(action="ENABLE",revision=paper_activation.ZERO))
+    example.tick()
     runtime.tick(owners)
     assert runtime.snapshot("TEST")["lanes"][0]["status"] == "RESERVED"
     change = paper_activation.snapshot("WAITING")
     assert change["enabled"] and not change["current"] and change["items"][0]["action"]=="RETAINED"
     paper_activation.change(paper_activation.Change(action="DISABLE",revision=change["revision"]))
     assert not paper_activation.snapshot("WAITING")["enabled"]
-    example.tick({"AUDUSD":110346})
+    example.tick()
     runtime.tick(owners)
-    example.tick({"AUDUSD":110652})
+    example.tick({"AUDUSD":110346})
     runtime.tick(owners)
     status = runtime.snapshot("TEST")
     lane = status["lanes"][0]

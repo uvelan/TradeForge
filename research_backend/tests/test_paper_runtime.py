@@ -50,6 +50,105 @@ def refresh(s):
     return runtime.snapshot("TEST")["lanes"]
 
 
+def test_gap_waits_for_fresh_retest_without_spending_attempt(monkeypatch):
+    s = prepare(monkeypatch)
+    s.tick({"AUDUSD": 110060})
+    row, = refresh(s)
+    assert (row["status"], row["attempts"]) == ("WAIT_RETEST", 0)
+    assert not paper_ledger.audit(desk.FX)["pending"]
+    assert refresh(s)[0]["status"] == "WAIT_RETEST"
+    s.tick({"AUDUSD": 110035})
+    row, = refresh(s)
+    assert (row["status"], row["attempts"]) == ("RESERVED", 1)
+    assert refresh(s)[0]["status"] == "WAIT_QUOTE"
+    s.tick({"AUDUSD": 110035})
+    assert refresh(s)[0]["status"] == "OPEN"
+
+
+def test_gap_smaller_than_spread_is_consumed(monkeypatch):
+    s = prepare(monkeypatch)
+    renew(s, s.now+60000, [110000, 110020, 110001])
+    row, = refresh(s)
+    assert (row["reason"], row["attempts"]) == ("FVG_BELOW_SPREAD", 0)
+    s.tick({"AUDUSD": 110000}, ask=110001)
+    assert refresh(s)[0]["status"] == "WAIT_BAR"
+    assert not paper_ledger.audit(desk.FX)["pending"]
+
+
+def test_gap_equal_spread_then_widening_on_first_tick_cancels(monkeypatch):
+    s = prepare(monkeypatch)
+    renew(s, s.now+60000, [110000, 110020, 110005])
+    s.tick({"AUDUSD": 110004})
+    assert refresh(s)[0]["status"] == "RESERVED"
+    s.tick({"AUDUSD": 110002}, ask=110008)
+    s.tick({"AUDUSD": 110002})
+    row, = refresh(s)
+    assert (row["status"], row["reason"]) == ("CANCELLED", "FVG_BELOW_SPREAD")
+    assert not paper_ledger.audit(desk.FX)["positions"]
+
+
+def test_bearish_gap_needs_movement_before_edge_touch(monkeypatch):
+    s = prepare(monkeypatch)
+    renew(s, s.now+60000, [110040, 110020, 110000])
+    assert refresh(s)[0]["status"] == "WAIT_RETEST"
+    s.tick()
+    assert refresh(s)[0]["status"] == "WAIT_RETEST"
+    s.tick({"AUDUSD":109995})
+    assert refresh(s)[0]["status"] == "WAIT_RETEST"
+    s.tick()
+    assert refresh(s)[0]["status"] == "RESERVED"
+    s.tick()
+    assert refresh(s)[0]["quantity"] == -1000
+
+
+def test_gap_breach_inside_packet_cannot_rearm(monkeypatch):
+    s = prepare(monkeypatch)
+    s.tick({"AUDUSD":110060})
+    assert refresh(s)[0]["status"] == "WAIT_RETEST"
+    s.tick({"AUDUSD":109999})
+    s.tick({"AUDUSD":110030})
+    assert refresh(s)[0]["reason"] == "FVG_INVALIDATED"
+    assert refresh(s)[0]["attempts"] == 0
+    assert not paper_ledger.audit(desk.FX)["pending"]
+
+
+def test_gap_does_not_survive_pause_or_next_bar(monkeypatch):
+    s = prepare(monkeypatch)
+    s.tick({"AUDUSD":110060})
+    assert refresh(s)[0]["status"] == "WAIT_RETEST"
+    change("PAUSE")
+    change("RESUME")
+    s.tick({"AUDUSD":110030})
+    assert refresh(s)[0]["status"] == "WAIT_BAR"
+    s.tick({"AUDUSD":110060}, delay=30000)
+    s.tick({"AUDUSD":110060}, delay=30000)
+    assert refresh(s)[0]["status"] == "WAIT_RETEST"
+    s.tick({"AUDUSD":110060}, delay=30000)
+    s.tick({"AUDUSD":110029}, delay=30000)
+    assert refresh(s)[0]["attempts"] == 0
+    assert not paper_ledger.audit(desk.FX)["pending"]
+
+
+def test_mt5_burst_uses_each_pending_pairs_first_tick(monkeypatch):
+    s = prepare(monkeypatch, ("EURUSD", "GBPUSD", "NZDUSD"))
+    assert [lane["status"] for lane in refresh(s)] == ["RESERVED"] * 3
+    submitted = s.now
+    s.now += 2800
+    # One recorder publication, with a pre-latency tick and later better prices.
+    s.append([(submitted + 18, {"EURUSD": 110041}),
+              (submitted + 598, {"GBPUSD": 110039}),
+              (submitted + 609, {"GBPUSD": 110038}),
+              (submitted + 623, {"EURUSD": 110040}),
+              (submitted + 802, {"NZDUSD": 110038}),
+              (submitted + 1200, dict.fromkeys(s.ids, 110030))], received_ms=s.now)
+    assert [lane["status"] for lane in refresh(s)] == ["OPEN"] * 3
+    state = paper_ledger.audit(desk.FX)
+    actual = {p["item"]["symbol"]: (p["opened_ms"]-submitted, p["lots"][0][0])
+              for p in state["positions"].values()}
+    assert actual == {"EURUSD": (623, 110046), "GBPUSD": (598, 110045), "NZDUSD": (802, 110044)}
+    assert not state["pending"]
+
+
 def test_restart_and_rebind_cannot_erase_a_win(monkeypatch):
     s = prepare(monkeypatch,("AUDUSD","EURUSD"),active=["AUDUSD"])
     assert refresh(s)[0]["status"] == "RESERVED"
@@ -276,7 +375,9 @@ def test_registered_next_session_resets_after_clean_close(monkeypatch):
     initial = registry.pinned(s.config.registry_id)["instruments"][0]
     registry.register(registry.Registration(day="2026-02-05",instruments=[
         {k:initial[k] for k in registry.Declaration.model_fields}]))
-    renew(s,tomorrow,[110000,110020,110040])
+    renew(s,tomorrow,[110000,110020,110041])
+    s.tick({"AUDUSD":110040})
+    s.prices = {"AUDUSD":110040}
     row = refresh(s)[0]
     assert row["wins"] == 0 and row["attempts"] == 1 and row["status"] == "RESERVED"
     assert paper_ledger.audit(desk.FX)["cash"] == POLICY["usd_cents"]+291
