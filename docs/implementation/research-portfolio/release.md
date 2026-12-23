@@ -21,7 +21,7 @@ The PostgreSQL 16 role and SQLite agreed on the expired intent `05d4b8112375efdd
 
 ## Remaining gates
 
-The four [market-load](../../../.github/workflows/market-load.yml) workloads ran independently on local development code. The hosted all-workload run requires a published revision and has a 45-minute job timeout with no individual limit under ten minutes. It was not dispatched. No hosted run links, reference-runner resource proof or same-revision Linux sign-off are available. The load and release gates remain open. A separate 72-hour unattended qualification is outside the time limit. The short simulated sessions cannot establish continuous uptime.
+The four [market-load](../../../.github/workflows/market-load.yml) workloads ran independently on local development code. The workflow now limits each command to 480 seconds with a ten-second forced termination grace period. Its outer 45-minute job includes setup and all four independent workloads. The hosted run requires a published revision. It was not dispatched. No hosted run links, reference-runner resource proof or same-revision Linux sign-off are available. The load and release gates remain open. A separate 72-hour unattended qualification is outside the time limit. The short simulated sessions cannot establish continuous uptime.
 
 Prospective FX evidence, provider entitlements, executable quotes, actual desktop delivery and production-scale restore are unverified. The negative February sample and sparse comparison folds do not support promotion. Private FX work on the original checkout remains separate.
 
