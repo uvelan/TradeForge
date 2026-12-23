@@ -307,6 +307,10 @@ class Pool:
                             closed = self._closed
                             expired = monotonic() >= batch.deadline
                             if not closed and not expired:
+                                # A worker can free a slot between submissions. Process
+                                # its result first, since it may unblock higher priority work.
+                                if batch.completed:
+                                    break
                                 accepted = self._submit(batch, task, -negative, inputs)
                     except RuntimeError:
                         return plan.output("ERROR")

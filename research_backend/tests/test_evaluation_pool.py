@@ -109,6 +109,28 @@ def test_priority_inherits_prerequisites_and_small_capacity_runs_in_waves():
         assert pool.evaluate(reversed(deep), 10000)["1199"] == {"status":"OK", "value":1200}
 
 
+def test_priority_rechecks_ready_dependencies_when_slot_released_mid_submission(monkeypatch):
+    ran = []
+    tasks = [Task("research", (), lambda _: ran.append("research"), 1),
+             Task("live", ("quote",), lambda _: ran.append("live"), 100),
+             Task("quote", (), lambda _: ran.append("quote"))]
+    with closing(Pool(workers=1, capacity=1)) as pool:
+        submit = pool._submit
+
+        def finish_quote_first(batch, task, priority, inputs):
+            accepted = submit(batch, task, priority, inputs)
+            if task.key == "quote":
+                # Release the condition until the worker has freed its slot and
+                # posted the result, before the caller tries the next ready task.
+                assert pool._wake.wait_for(lambda: batch.completed, timeout=3)
+            return accepted
+
+        monkeypatch.setattr(pool, "_submit", finish_quote_first)
+        out = pool.evaluate(tasks, 5000)
+    assert ran == ["quote", "live", "research"]
+    assert set(statuses(out).values()) == {"OK"}
+
+
 def test_two_workers_random_completion_and_declaration_order_preserve_values():
     rng = random.Random(17)
     barrier = Barrier(2, timeout=3)

@@ -119,7 +119,10 @@ def test_premarket_snapshot_is_opt_in_offline_and_discarded_if_calendar_changes(
     assert asyncio.run(automation.collect(spec, day, "PREMARKET")) is None
     assert not db.rows("SELECT id FROM desk_report WHERE kind LIKE 'CASH_SNAPSHOT_V2/%'")
     tomorrow = "2025-01-15"
+    assert automation.claim(spec, tomorrow, "PREMARKET") is None
+    now = timestamp(tomorrow + "T09:00:00+05:30")
     token = automation.claim(spec, tomorrow, "PREMARKET")
+    assert token
     calendar.save(calendar.Override(venue="NSE", day=tomorrow, closed=True, reference="late notice"))
     skipped = automation.publish(spec, tomorrow, "PREMARKET", token, dict(research_v2=briefing), {})
     assert skipped["skip"] and "research_v2" not in skipped["results"]

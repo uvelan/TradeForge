@@ -33,13 +33,14 @@ def frontend_preview(api_port, storage):
         )
         try:
             with httpx.Client(trust_env=False, timeout=2) as client:
-                for _ in range(300):
+                deadline = time.monotonic() + 30
+                while time.monotonic() < deadline:
                     if proc.poll() is not None:
                         raise RuntimeError(log_path.read_text(errors="replace")[-2000:])
                     try:
                         if client.get(url + "/api/health").is_success:
                             break
-                    except (httpx.ConnectError, httpx.ReadError) as exc:
+                    except (httpx.ConnectError, httpx.ReadError, httpx.RemoteProtocolError, httpx.TimeoutException) as exc:
                         # Only the startup probe can wait for a resetting loopback proxy.
                         # A failed browser assertion is never retried.
                         with (storage / "startup.log").open("a") as trace:
