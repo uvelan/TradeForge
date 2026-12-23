@@ -8,6 +8,7 @@ import {combine,freshSelections,includesMarket,markets,retainReceipts,stateFor,s
 import {HistoryList,Results} from './AgentHistory';
 import {AgentReplay} from './AgentReplay';
 import {LiveAI} from './LiveAI';
+import {ResearchLab} from './ResearchLab';
 import './agents.css';
 
 const catalog=[
@@ -19,7 +20,7 @@ const catalog=[
   ['activation','Paper rule review',BookOpenCheck,'Tracks rule changes and reversals under the paper approval policy.'],
   ['smt','SMT monitor',Activity,'Checks the configured Forex pair for divergence. Review revisions in Signal Explorer.'],
 ] as const;
-const pages=['Overview','Live AI','Live activity','Session replay','Strategies','Decisions','Performance','Learning','Diagnostics'] as const;
+const pages=['Overview','Live AI','Live activity','Session replay','Strategies','Decisions','Performance','Learning','Diagnostics','Cash lab'] as const;
 type Page=typeof pages[number];
 const root='/markets/agents';
 
@@ -93,7 +94,8 @@ export function Agents({venue,refresh=0}:{venue:Venue;refresh?:number}){
   const [days,period]=useState('0'),[enabled,enable]=useState(false);
   const replay=page==='Session replay';
   const live=page==='Live AI';
-  const monitor=useMonitor(paused||replay||live,revision+refresh);
+  const lab=page==='Cash lab';
+  const monitor=useMonitor(paused||replay||live||lab,revision+refresh);
   const {data,error,events}=monitor;
   const now=data?.now??0;
   const rows=events.filter(r=>includesMarket(scope,r.venue)&&(!+days||r.at>=now-(+days*86400000)));
@@ -138,7 +140,7 @@ export function Agents({venue,refresh=0}:{venue:Venue;refresh?:number}){
     <header className="ag-line ag-heading">
       <div><h1>Agents</h1>{venue!=='FX'&&<span className="in-heading">Workspace · {venue} / INR / IST</span>}
         <span><ShieldCheck size={14}/> Read-only research</span>{live&&<span>Forex and metals · Paper only</span>}</div>
-      {!live&&<div className="ag-tools">
+      {!lab&&!live&&<div className="ag-tools">
         <select aria-label="Agent market" value={scope} onChange={e=>{
           changeMarket(e.target.value as Market);
         }}>{Object.entries(markets).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
@@ -155,9 +157,9 @@ export function Agents({venue,refresh=0}:{venue:Venue;refresh?:number}){
         <button disabled={paused&&!replay} aria-label="Refresh agents" title={replay?'Reload session and reset playback':paused?'Resume updates to refresh':'Refresh agents'} onClick={()=>reload(n=>n+1)}><RefreshCw size={15}/></button>
       </div>}
     </header>
-    {!live&&!replay&&error&&<p role="alert">Updates unavailable · {error} {data&&'Showing the last successful snapshot.'}</p>}
-    {!live&&!replay&&!data&&!error&&<p role="status">Reading worker health and observation history…</p>}
-    {!live&&!replay&&data&&
+    {!lab&&!live&&!replay&&error&&<p role="alert">Updates unavailable · {error} {data&&'Showing the last successful snapshot.'}</p>}
+    {!lab&&!live&&!replay&&!data&&!error&&<p role="status">Reading worker health and observation history…</p>}
+    {!lab&&!live&&!replay&&data&&
       <div className="ag-line ag-meta">
         <span data-status={error?'Check':paused?'Paused':'Active'}><i/>{error?'Stale':paused?'Paused':'Connected'} · {time(now).slice(11)} UTC</span>
         <span>{rows.length} loaded events · {new Set(rows.map(e=>e.symbol)).size} instruments</span>
@@ -174,7 +176,7 @@ export function Agents({venue,refresh=0}:{venue:Venue;refresh?:number}){
         <Activity size={19}/><span><strong>Forex agent</strong><small>Spread, breakout strength and reversal risk</small></span><ChevronRight size={16}/>
       </button>
     </div>}
-    {live?<LiveAI refresh={refresh}/>:replay?<AgentReplay key={day+':'+(revision+refresh)} scope={scope} day={day}/>:data&&<>
+    {lab?<ResearchLab initial={venue==="BSE"?"BSE":"NSE"}/>:live?<LiveAI refresh={refresh}/>:replay?<AgentReplay key={day+':'+(revision+refresh)} scope={scope} day={day}/>:data&&<>
       {overview&&<div className="ag-summary">
         {([['Workers',agents.length,'Overview'],['Active',active,'Diagnostics'],['Combinations',variants.size,'Strategies'],
           ['Decisions today',today,'Decisions'],['Selected',selected,'Decisions'],['Not selected',ranked.length-selected,'Decisions']] as const)

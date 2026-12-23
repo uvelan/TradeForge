@@ -153,6 +153,7 @@ def publish(spec,day,phase,token,results,failures,lease=None):
                          for name,a,b in windows(item))
             if not eligible or now-asof>(10000 if phase=="OPEN_REVIEW" else 300000):
                 payload["results"].pop("watchlist",None)
+                payload["results"].pop("specialists",None)
                 payload["skip"]="Market window changed, expired or unverified"
             payload["calendar"]=item.model_dump() if item else None
         key=digest([kind,payload])
@@ -207,6 +208,14 @@ async def collect(spec,day,phase,lease=None):
                 if spec.annual:
                     await gather(asset.symbol+" annual",financials.update,asset)
         results["watchlist"]=await asyncio.to_thread(learning.premarket,venue)
+        watch = results["watchlist"]
+        if watch.get("rows") and watch.get("asof"):
+            from .research_lab import desk
+            try:
+                results["specialists"] = await asyncio.to_thread(
+                    desk, venue, [r["symbol"] for r in watch["rows"][:12]], watch["asof"])
+            except (HTTPException, KeyError, ValueError):
+                failures["specialists"] = "Dated evidence unavailable"
     else:
         results["coaching"]=await asyncio.to_thread(learning.progress,venue,day)
         results["drift"]=await asyncio.to_thread(validation.drift,venue)

@@ -13,6 +13,9 @@ PAIRS = (("m15_m1", 15, 1), ("h1_m5", 60, 5), ("h4_m15", 240, 15),
 
 
 def _context(session):
+    from .markets import research_inputs
+    if session["provider"] in research_inputs.BROKERS:
+        return research_inputs.warmup(session)
     path = config.MARKET_DIR/"replay-context"/(session["id"]+".json")
     if not path.exists():
         return None, {}
