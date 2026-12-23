@@ -106,8 +106,10 @@ session and setup IDs on resume and on every refresh. A legacy replay
 without those IDs cannot be resumed safely. It only reads the
 paper checkpoint and MetaQuotes-Demo tick history.
 
-Each hypothetical position enters on the first tick at least 250 ms after
-the setup, with 1,000 units, a 10-pip stop and a 30-pip target. They can
+Each hypothetical position uses the first tick at least 250 ms and strictly
+less than 30 seconds after the setup. If no such tick is available the
+watcher waits for history and never substitutes a later entry. Each entry
+uses 1,000 units, a 10-pip stop and a 30-pip target. Positions can
 overlap and bypass approval, retest and portfolio limits. These are separate
 what-if outcomes. No live or paper reservations are created. Net marks
 include the entry fee. Exit estimates and settled results include both

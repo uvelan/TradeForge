@@ -23,6 +23,12 @@ def test_first_eligible_and_same_time_first_touch_is_final():
     assert watch.advance(row,quotes) == row
 
 
+def test_replay_does_not_substitute_a_late_entry():
+    assert watch.advance(setup(),tape((30999,99996,99999)))["entry_ms"] == 30999
+    with pytest.raises(ValueError,match="Original executable quote unavailable"):
+        watch.advance(setup(),tape((1249,99996,99999),(31000,99996,99999)))
+
+
 def test_sell_uses_ask_and_gap_through_stop():
     row = watch.advance(setup("SELL"),tape((1250,100001,100004),(1600,99699,99702)))
     assert row["outcome"] == "OPEN" and row["net_cents"] == 294
