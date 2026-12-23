@@ -15,6 +15,7 @@ from .contracts import canonical, check, digest
 router = APIRouter(prefix="/research-lab")
 RUN = "CASH_LAB_V1/"
 COVERAGE = "CASH_COVERAGE_V2/"
+SNAPSHOT = "CASH_SNAPSHOT_V2/"
 AUDIT = "CASH_CHECK_V1/"
 LIMIT = 500
 _capacity = BoundedSemaphore(1)
@@ -106,9 +107,12 @@ def saved_coverage(venue: Literal["NSE", "BSE"], key: Digest):
 @router.get("/coverage/{venue}/{key}/signals")
 def signal_windows(venue: Literal["NSE", "BSE"], key: Digest, offset: int):
     """Review raw historical signals even if an afternoon gap prevents v1 settlement."""
-    from . import research_facts, research_stream
+    return _review(venue, key, offset, read(COVERAGE + venue, key))
 
-    report = read(COVERAGE + venue, key)
+
+def _review(venue, key, offset, report):
+    from . import research_facts, research_features, research_feed, research_specialists, research_stream
+
     check(0 <= offset < len(report["rows"]), "Invalid session offset")
     row = report["rows"][offset]
     check(row["session"] and row["status"] in ("COMPLETE", "PARTIAL"), "No usable revision", 409)
@@ -116,10 +120,73 @@ def signal_windows(venue: Literal["NSE", "BSE"], key: Digest, offset: int):
     check(session["venue"] == venue and session["day"] == row["day"]
           and session["symbol"] == row["symbol"] and session["provider"] == report["query"]["provider"],
           "Session does not match receipt", 409)
-    return dict(coverage_id=key, session=row["session"], signals=research_stream.replay(session),
-                headlines=research_facts.headlines(venue, [session["symbol"]], session["start"]),
+    feed = research_feed.inspect(session, report, row)
+    issuer = row["issuer"] if report["query"]["clock"] == "RECEIVED" else None
+    if any(reason in feed["blockers"] for reason in ("listing_unavailable_or_changed", "calendar_changed",
+                                                      "unsupported_provider")):
+        issuer = None
+    fundamentals = research_facts.fundamentals(issuer, session["start"]) if issuer else None
+    headlines = research_facts.headlines(venue, [session["symbol"]], session["start"])
+    signals = research_stream.replay(session, volumes=research_features.prior_volumes(session, feed))
+    sector = feed["sector"]
+    sector_data = history.read(sector["session"]) if sector["status"] in ("matched", "partial") else None
+    for decision in signals:
+        context = research_feed.at_cutoff(feed, decision["cutoff_ms"], sector_data)
+        decision["review"] = research_specialists.review(decision, context, fundamentals, headlines)
+        decision["risk_context"] = context
+    return dict(coverage_id=key, session=row["session"], signals=signals,
+                feed=feed, fundamentals=fundamentals, headlines=headlines,
                 scope="Minute-close price and volume screen only. Arrival, eligibility and fills unverified.",
                 promotion="BLOCKED", order_authority=False)
+
+
+def scheduled_review(venue, provider, day, symbols):
+    """Build a read-only previous-session briefing for the existing routine transaction."""
+    from datetime import date
+    from . import calendar
+
+    previous = calendar.previous_session(venue, date.fromisoformat(day))
+    check(previous is not None, "No verified previous trading date", 409)
+    stamp = previous.isoformat()
+    query = CoverageQuery(venue=venue, provider=provider, start=stamp, end=stamp, symbols=symbols,
+                          clock="RECEIVED")
+    check(_capacity.acquire(blocking=False), "A lab run is already active", 409)
+    try:
+        data = research_coverage.inspect(query).model_dump()
+        key = digest([COVERAGE + venue, data])
+        rows = []
+        for index, row in enumerate(data["rows"]):
+            item = dict(symbol=row["symbol"], status=row["status"], reason=row["reason"],
+                        session=row["session"], last_window=None)
+            if row["session"]:
+                from fastapi import HTTPException
+                try:
+                    preview = _review(venue, key, index, data)
+                    signals = preview["signals"]
+                    item["last_window"] = signals[-1] if signals else None
+                    item["feed_id"] = preview["feed"]["id"]
+                except HTTPException:
+                    item.update(status="UNAVAILABLE", reason="EVIDENCE_CHANGED")
+            rows.append(item)
+        # Embedded within the routine receipt only. A rejected lease publishes no side effects.
+        return dict(day=stamp, provider=provider, rows=rows, coverage_digest=key, order_authority=False)
+    finally:
+        _capacity.release()
+
+
+@router.post("/coverage/{venue}/{key}/snapshot")
+def pin_review(venue: Literal["NSE", "BSE"], key: Digest, offset: int):
+    check(_capacity.acquire(blocking=False), "A lab run is already active", 409)
+    try:
+        data = signal_windows(venue, key, offset)
+        return dict(data, id=save(SNAPSHOT + venue, data))
+    finally:
+        _capacity.release()
+
+
+@router.get("/snapshot/{venue}/{key}")
+def saved_review(venue: Literal["NSE", "BSE"], key: Digest):
+    return dict(read(SNAPSHOT + venue, key), id=key)
 
 
 @router.post("")

@@ -1,5 +1,7 @@
 # First implementation checkpoint
 
+This is the historical first checkpoint. See the [second checkpoint](checkpoint-2.md) for current development status and remaining G1 checks.
+
 [Plan](README.md) · [Assignments](ASSIGNMENTS.md) · [Dependency graph](stages.json) · [Lab semantics](../../research/CASH_LAB.md)
 
 **Local development only.** Started at `a696f47` in the isolated `codex/research-v2` worktree. The first commit `776bbe9` pins the plan, contracts, independent examples and baseline. No new database tables, live credentials, order routes or ledger writes. G1 and all release gates remain open.

@@ -69,6 +69,28 @@ The import checks the session and price grid. The provider attribution is suppli
 
 The existing opt-in premarket and opening schedules now add a review of up to twelve watchlist names with available macro events, recent news, peer valuation, three-year ROIC, cash flow, leverage and adverse evidence. External refresh and annual updates retain the existing permission switches. The server must be running. A missing source remains missing. The specialist review uses deterministic rules and requires no cloud credentials.
 
+## Dated evidence and saved reviews
+
+In **Data Center → Cash session coverage**, an open exchange can still have an ineligible symbol. A received listing termination or full-day suspension yields zero expected minutes for that symbol. Unexpected saved bars remain visible as revision IDs and cannot be selected for a screen. The same ticker can later belong to another issuer. The new owner cannot inherit an earlier listing's prior sessions.
+
+A window review covers the last five open dates in descending order and the sector reference for the selected day. A holiday is skipped. An unknown calendar stops discovery. A late open can have complete local bars but still lack comparable minutes. The table distinguishes those cases. Only same-venue Kite and Upstox history is joined. The operator's sector source is displayed as provenance. It has not been verified against the provider. Yahoo and community archives keep their own historical screens with these joins disabled.
+
+The intraday multiple compares five-minute volume with half the preceding ten-minute total. The same-time multiple divides that five-minute volume by the median of the five corresponding session totals. An incomplete comparison or zero denominator leaves the value unavailable. The same-time diagnostic does not alter the raw breakout fingerprint. Split and bonus comparisons have independent display-only revisions. They never overwrite raw minutes or substitute adjusted prices for execution.
+
+The financial view requires issuer evidence received by the open. It uses the latest received period and separate earlier comparable filing, when present. Quarterly and annual values remain distinct. The classifier for financial-sector leverage uses sector labels. Consensus references require a compatible pre-release estimate. No EPS surprise is calculated. Text from headlines is displayed as untrusted context. Deterministic findings can abstain and have no order authority.
+
+Use the research-lab prefix for the following endpoints.
+
+| Method and path | Effect |
+|---|---|
+| `GET /coverage/{venue}/{key}/signals?offset=0` | Review the selected saved price revision against available evidence. Read only. |
+| `POST /coverage/{venue}/{key}/snapshot?offset=0` with JSON `{}` | Save that result as an immutable, venue-scoped receipt. The Data Center review button uses this action. |
+| `GET /snapshot/{venue}/{key}` | Read the pinned evidence, measurements and findings without recomputing. Use the review digest, distinct from the coverage digest. |
+
+The receipt freezes the assembled inputs. Separate source reads do not establish a simultaneous cross-store snapshot. Rechecking after a corrected import may create a different digest. Reopening a saved receipt never promotes a superseded price revision.
+
+The daily research schedule offers an optional **Previous session review** for the premarket watchlist. It defaults to off. When selected, the routine checks up to twelve symbols against saved Upstox or venue-specific Kite history and embeds the last reviewable window per symbol in its existing receipt. A stale publication window discards the briefing. This option does not enable imports or create orders.
+
 ## Assistant access
 
 Launch `.venv-research/bin/python -I scripts/research_mcp.py` with a local stdio MCP client while TradeForge is running on 127.0.0.1 port 4180. The eleven tools expose historical windows, the latest briefing, company evidence, model comparisons, risk and journal review, and unsaved study previews. The order simulator filters historical fills for a selected side. It cannot place or persist a broker order. A preview returns at most the first 50 fills. External headlines are untrusted input. Only connect a client authorized to read the local research profile.

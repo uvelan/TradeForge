@@ -34,7 +34,7 @@ export function ResearchCoverage({report,onSignals}: {report: CoverageReport;onS
           <tbody>{report.rows.map((r,index)=><tr key={r.day+'-'+r.symbol}>
             <td>{r.day}</td><td>{r.symbol}</td><td>{r.status.replaceAll('_',' ')}</td>
             <td>{fmt(r.observed)} / {fmt(r.expected)}</td>
-            <td>{action[r.status]}
+            <td>{r.status==='INELIGIBLE'&&r.reason!=='CLOSED'?'Review listing history':action[r.status]}
               {r.session&&onSignals&&['PARTIAL','COMPLETE'].includes(r.status)&&
                 <button type="button" onClick={()=>onSignals(index)}
                   aria-label={'Review windows for '+r.symbol+' '+r.day}>Review windows</button>}</td>

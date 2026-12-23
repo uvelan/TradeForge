@@ -25,9 +25,12 @@ class Schedule(Input):
     coach: bool=False
     post_open: bool=False
     learning_review: bool=True
+    research_provider: Literal["UPSTOX", "KITE_NSE", "KITE_BSE"] | None = None
 
     @model_validator(mode="after")
     def scope(self):
+        if self.research_provider and self.research_provider not in ("UPSTOX", "KITE_" + self.venue):
+            raise ValueError("Choose the matching exchange for the offline research review")
         if len({a.symbol for a in self.assets})!=len(self.assets) or any(a.venue!=self.venue for a in self.assets):
             raise ValueError("Each symbol must be unique and match the venue")
         if self.annual and (not self.refresh_external or self.venue!="NSE"):
@@ -154,6 +157,7 @@ def publish(spec,day,phase,token,results,failures,lease=None):
             if not eligible or now-asof>(10000 if phase=="OPEN_REVIEW" else 300000):
                 payload["results"].pop("watchlist",None)
                 payload["results"].pop("specialists",None)
+                payload["results"].pop("research_v2",None)
                 payload["skip"]="Market window changed, expired or unverified"
             payload["calendar"]=item.model_dump() if item else None
         key=digest([kind,payload])
@@ -216,6 +220,14 @@ async def collect(spec,day,phase,lease=None):
                     desk, venue, [r["symbol"] for r in watch["rows"][:12]], watch["asof"])
             except (HTTPException, KeyError, ValueError):
                 failures["specialists"] = "Dated evidence unavailable"
+            if phase == "PREMARKET" and spec.research_provider:
+                from .research_routes import scheduled_review
+                try:
+                    symbols = sorted({r["symbol"] for r in watch["rows"][:12]})
+                    results["research_v2"] = await asyncio.to_thread(
+                        scheduled_review, venue, spec.research_provider, day, symbols)
+                except (HTTPException, KeyError, ValueError):
+                    failures["research_v2"] = "Previous-session evidence unavailable"
     else:
         results["coaching"]=await asyncio.to_thread(learning.progress,venue,day)
         results["drift"]=await asyncio.to_thread(validation.drift,venue)

@@ -32,9 +32,16 @@ test('reviews a partial session and clears the result after a provider switch',a
     rows:[{day:'2025-01-06',symbol:'TEST',status:'PARTIAL',reason:'MINUTE_GAPS',observed:374,
       expected:375,session:'b'.repeat(64),strict_blockers:['MINUTE_GAPS'],isin:null,issuer:null,sector:null}]
   }}));
-  await page.route('**/coverage/NSE/*/signals?offset=0',r=>r.fulfill({json:{
-    scope:'Raw screen only',signals:[{id:'x',cutoff_ms:1736223300000,side:'BUY',reason:null},
-      {id:'y',cutoff_ms:1736225100000,side:null,reason:'MINUTE_GAPS'}],
+  const review={disposition:'ABSTAIN',vetoes:['LOW_VOLUME'],findings:[
+    {area:'volume',status:'WEAK',detail:'Participation too low'}]};
+  await page.route('**/coverage/NSE/*/snapshot?offset=0',r=>r.fulfill({json:{
+    id:'c'.repeat(64),scope:'Raw screen only',signals:[
+      {id:'x',cutoff_ms:1736223300000,side:'BUY',reason:null,review,features:{intraday_volume:1.25,same_time_volume:2.77778}},
+      {id:'y',cutoff_ms:1736225100000,side:null,reason:'MINUTE_GAPS',review,features:null}],
+    feed:{venue:'NSE',provider:'UPSTOX',prior:[],eligible:false,blockers:['missing_day'],
+      sector:{status:'missing',reason:'no_sector_index',day:'2025-01-06',missing:null}},
+    fundamentals:{issuer_id:'TESTCO',filing:null,ratios:{net_margin_pct:{value:null,reason:'Revenue is zero'}},
+      adverse_effects:[],expectation:{source:null,reason:'Missing estimate'}},
     headlines:{TEST:{items:[{id:'n',title:'An issuer event'}],omitted:2}}
   }}));
   await page.goto('/?dataCenter');
@@ -46,6 +53,13 @@ test('reviews a partial session and clears the result after a provider switch',a
   await expect(panel).toContainText('Import missing minutes');
   const view=page.getByRole('region',{name:'Historical windows'});
   await expect(view).toContainText('MINUTE GAPS');
+  await expect(view).toContainText('2.77778');
+  await view.getByText('ABSTAIN').first().click();
+  await expect(view.getByText('Participation too low',{exact:false}).first()).toBeVisible();
+  await view.getByText(/Prior sessions ·/).click();
+  await expect(view).toContainText('no sector index');
+  await view.getByText('Financial evidence received by the open').click();
+  await expect(view).toContainText('Revenue is zero');
   await view.getByText('Headlines received by the open').click();
   await expect(view).toContainText('2 omitted');
   await panel.getByLabel('Provider').selectOption('YAHOO');

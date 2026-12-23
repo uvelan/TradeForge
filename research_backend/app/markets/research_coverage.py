@@ -78,10 +78,17 @@ def _row(conn, query, day, symbol, schedule, keys):
     row["expected"] = sum((b - a) // MINUTE for a, b in segments)
     archival = query.clock == "PUBLISHED"
     identity = research_inputs.issuer_at(query.venue, symbol, row["day"], segments[0][0],
-                                         archival=archival, connection=conn)
+                                         archival=archival, connection=conn, lifecycle=True)
     blockers = ["RETROSPECTIVE"] if archival else []
     if identity:
         row.update({k: identity[k] for k in ("issuer", "isin", "sector", "indices", "evidence", "actions")})
+        if identity["exclusion"]:
+            reason = identity["exclusion"]
+            row.update(expected=0, observed=None if keys else 0)
+            if keys:
+                blockers.append("UNEXPECTED_PRICES")
+            return CoverageRow(**row, status="INELIGIBLE", reason=reason,
+                               strict_blockers=blockers + [reason])
         if not identity["sector"] or not identity["indices"]:
             blockers.append("MISSING_UNIVERSE")
         if any(ex == row["day"] for ex, _ in identity["actions"]):

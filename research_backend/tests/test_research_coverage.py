@@ -72,3 +72,57 @@ def test_holiday_and_split_session_coverage(api):
     assert report["counts"] == {"INELIGIBLE": 1, "MISSING": 4}
     assert report["rows"][1]["expected"] == 360
     assert len(report["rows"][1]["gaps"]) == 2
+
+
+def test_suspension_is_evidence_scoped_and_correctable_without_rewriting_receipts(api):
+    from test_company_history import LISTING, SOURCE, submit
+
+    suspension = dict(SOURCE, kind="SUSPENSION", key="halt", venue="NSE", isin=LISTING["isin"],
+                      start=DAYS[1], end=DAYS[3])
+    submit(api, LISTING, dict(suspension, venue="BSE"), status=409)
+    receipt = submit(api, LISTING, suspension)
+    submit(api, dict(suspension, key="overlap"), status=409)
+    session(DAYS[1])
+    options = dict(clock="PUBLISHED", end=DAYS[3])
+    before = check_report(api, **options)
+    assert [r["reason"] for r in before["rows"]] == ["NO_SESSION", "SUSPENDED", "SUSPENDED", "NO_SESSION"]
+    assert before["rows"][1]["expected"] == 0 and before["rows"][1]["session"] is None
+    assert "UNEXPECTED_PRICES" in before["rows"][1]["strict_blockers"]
+    assert check_report(api, end=DAYS[1])["rows"][1]["status"] == "COMPLETE"
+    submit(api, dict(suspension, replaces=receipt["ids"][1], end=DAYS[2]))
+    assert check_report(api, **options)["rows"][2]["reason"] == "NO_SESSION"
+    assert api.get(ROOT + "/coverage/NSE/" + before["id"]).json() == before
+
+
+def test_ended_listing_and_reused_ticker_do_not_inherit_another_issuers_history(api):
+    from test_company_history import LISTING, SECOND, submit
+
+    submit(api, dict(LISTING, end=DAYS[1], end_reason="DELISTED"))
+    submit(api, dict(LISTING, start=DAYS[2], isin=SECOND), issuer="DEMO002")
+    session(DAYS[2])
+    old, gap, new = check_report(api, clock="PUBLISHED", end=DAYS[2])["rows"]
+    assert old["issuer"] == "DEMO001"
+    assert gap["reason"] == "DELISTED" and gap["expected"] == 0
+    assert new["issuer"] == "DEMO002" and new["isin"] == SECOND
+    assert new["reason"] == "ISIN_MISMATCH" and new["session"] is None
+
+
+def test_adjustments_use_only_published_effective_actions_and_leave_raw_prices_untouched(api):
+    from test_company_history import ISIN, LISTING, SOURCE, submit
+    from research_backend.app.markets import research_inputs
+
+    split = dict(SOURCE, key="a", kind="ACTION", action="SPLIT", isin=ISIN, ex_date=DAYS[1],
+                 old_units=1, new_units=2)
+    bonus = dict(split, key="b", action="BONUS", ex_date=DAYS[2], new_units=1)
+    submit(api, LISTING, split, bonus)
+    raw = session(DAYS[0])
+    def series(day):
+        current = session(day)
+        info = research_inputs.issuer_at("NSE", "TEST", day, current["start"], archival=True, lifecycle=True)
+        return research_inputs.split_series(raw, info)
+
+    before, after, both = [series(day) for day in DAYS[:3]]
+    assert len({raw["id"], before["id"], after["id"], both["id"]}) == 4
+    assert [s["bars"][0][1] for s in (before, after, both)] == [10000, 5000, 2500]
+    assert both["bars"][0][-1] == 40000 and len(both["references"]) == 2
+    assert history.read(raw["id"])["bars"][0][1] == 10000

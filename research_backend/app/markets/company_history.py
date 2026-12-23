@@ -82,6 +82,7 @@ def _identity(row):
     fields = {
         "LISTING": ("venue", "symbol", "isin"),
         "MEMBERSHIP": ("venue", "isin", "index"),
+        "SUSPENSION": ("venue", "isin"),
         "SECTOR": (),
         "FILING": ("period", "frequency", "scope"),
         "ACTION": ("isin", "action"),
@@ -110,15 +111,15 @@ def _validate(rows):
                 _check_intervals(groups, (field, row["venue"], row[field]), row)
         elif kind == "SECTOR":
             _check_intervals(groups, (kind,), row)
-        elif kind == "MEMBERSHIP":
-            index = " ".join(row["index"].upper().split())
+        elif kind in ("MEMBERSHIP", "SUSPENSION"):
+            index = " ".join(row.get("index", "").upper().split())
             _check_intervals(groups, (kind, row["venue"], row["isin"], index), row)
             covered = row["start"]
             for listing in sorted(listings, key=lambda v: v["start"]):
                 if (listing["venue"] == row["venue"] and listing["isin"] == row["isin"]
                         and listing["start"] <= covered < _end(listing)):
                     covered = _end(listing)
-            check(covered >= _end(row), "Membership lacks continuous dated listing evidence", 409)
+            check(covered >= _end(row), f"{kind.title()} lacks continuous dated listing evidence", 409)
         elif kind in ("FILING", "ACTION"):
             identity = _identity(row)
             if kind == "ACTION":

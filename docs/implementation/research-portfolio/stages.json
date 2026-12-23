@@ -77,7 +77,10 @@
       "research_backend/tests/test_research_coverage.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_coverage.py research_backend/tests/test_company_history.py research_backend/tests/test_archive_coverage.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/checkpoint-2.md"
+    ]
   },
   {
     "id": "COST",
@@ -110,10 +113,14 @@
       "research_backend/app/markets/research_inputs.py",
       "research_backend/app/markets/instrument_registry.py",
       "scripts/research_lab.py",
-      "research_backend/tests/test_research_lab.py"
+      "research_backend/tests/test_research_lab.py",
+      "research_backend/app/markets/research_feed.py"
     ],
-    "accept": "python -m pytest -q research_backend/tests/test_agent_participation.py research_backend/tests/test_research_lab.py",
-    "status": "todo"
+    "accept": "python -m pytest -q research_backend/tests/test_agent_participation.py research_backend/tests/test_research_lab.py research_backend/tests/test_research_prefix.py",
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/checkpoint-2.md"
+    ]
   },
   {
     "id": "FACT",
@@ -129,7 +136,10 @@
       "research_backend/tests/test_research_facts.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_facts.py research_backend/tests/test_equity_research.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/checkpoint-2.md"
+    ]
   },
   {
     "id": "COVER",
@@ -140,10 +150,15 @@
     ],
     "writes": [
       "frontend/src/ResearchCoverage.tsx",
-      "frontend/src/ResearchCoverage.test.tsx"
+      "frontend/src/ResearchCoverage.test.tsx",
+      "frontend/src/PriorEvidence.tsx",
+      "frontend/src/PriorEvidence.test.tsx"
     ],
     "accept": "npm --prefix frontend test && npm --prefix frontend run build",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/checkpoint-2.md"
+    ]
   },
   {
     "id": "SNAP",
@@ -159,7 +174,10 @@
       "research_backend/tests/test_research_features.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_features.py research_backend/tests/test_feature_cache.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/checkpoint-2.md"
+    ]
   },
   {
     "id": "TIME",
@@ -175,7 +193,10 @@
       "research_backend/app/evaluation_pool.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_prefix.py research_backend/tests/test_strategy_parity.py research_backend/tests/test_parity_crt.py research_backend/tests/test_parity_midnight.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/checkpoint-2.md"
+    ]
   },
   {
     "id": "DESK",
@@ -189,7 +210,10 @@
       "research_backend/tests/test_research_specialists.py"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_specialists.py research_backend/tests/test_agent_explain.py",
-    "status": "todo"
+    "status": "pass",
+    "evidence": [
+      "docs/implementation/research-portfolio/checkpoint-2.md"
+    ]
   },
   {
     "id": "G1",
@@ -212,7 +236,8 @@
       "frontend/e2e/research-coverage.spec.ts",
       "scripts/postgres_migrate.py",
       "research_backend/app/markets/automation.py",
-      "scripts/research_lab.py"
+      "scripts/research_lab.py",
+      "frontend/src/markets/Routine.tsx"
     ],
     "accept": "python -m pytest -q research_backend/tests/test_research_lab.py tests/test_postgres_adapter.py && npm --prefix frontend run build && npm --prefix frontend run e2e -- research-coverage.spec.ts --workers=1 --retries=0",
     "status": "todo"
