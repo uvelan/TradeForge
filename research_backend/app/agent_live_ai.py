@@ -3,6 +3,9 @@ from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 import json
 from pathlib import Path
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field
 
 from . import config
 from .markets.contracts import FX
@@ -133,6 +136,154 @@ def reversal(version='london-reversal-2'):
         return dict(status='UNAVAILABLE')
 
 
+_Timestamp = Annotated[int, Field(ge=0, le=253_402_300_799_999)]
+_Count = Annotated[int, Field(ge=0, le=2**53 - 1)]
+_Cents = Annotated[int, Field(ge=-(2**53 - 1), le=2**53 - 1)]
+_Pair = Literal["EURUSD", "GBPUSD", "NZDUSD", "AUDUSD"]
+_ArmName = Literal["A", "B", "C", "D", "E", "F"]
+_PaperStatus = Literal["STARTING", "MONITORING", "WAITING_FOR_QUOTES", "DRAINING", "PAUSED", "STOPPED", "STALE"]
+
+
+def _status(status, stamp, now):
+    if stamp > now or (status not in ("COMPLETE", "STOPPED") and now - stamp > 30_000):
+        return "STALE"
+    return status
+
+
+class _Event(BaseModel):
+    at: _Timestamp
+    symbol: _Pair
+    status: str = Field(min_length=1, max_length=80)
+    reason: str | None = Field(max_length=160)
+    detail: str | None = Field(default=None, max_length=1024)
+    close_ms: _Timestamp | None = None
+
+
+class _Rejection(_Event):
+    source: _ArmName | Literal["ml", "gemma", "bonsai"]
+
+
+class _Arm(BaseModel):
+    arm: _ArmName
+    attempts: _Count
+    fills: _Count
+    open: _Count
+    pending: _Count
+    closed: _Count
+    wins: _Count
+    net_cents: _Cents
+    drawdown_cents: _Cents
+    latest: _Event | None
+
+
+class _Reviewer(BaseModel):
+    count: _Count
+    approvals: _Count
+    errors: _Count
+    latency_ms: _Count | None
+
+
+class _Diagnostic(BaseModel):
+    diagnostic_only: Literal[True]
+    order_authority: Literal[False]
+    updated_ms: _Timestamp
+
+
+class _Comparison(_Diagnostic):
+    status: _PaperStatus
+    ready: int = Field(ge=0, le=4)
+    setups: _Count
+    review_start_ms: _Timestamp
+    rejections: list[_Rejection] = Field(max_length=24)
+    rows: list[_Arm] = Field(max_length=6)
+    reviewers: dict[str, _Reviewer]
+
+
+def comparison(now):
+    path = config.MARKET_DIR / "ai-data" / "fx-comparison" / "status.json"
+    try:
+        return project_comparison(json.loads(path.read_bytes()), now)
+    except (OSError, ValueError, RecursionError):
+        return None
+
+
+def project_comparison(data, now):
+    try:
+        if (type(data["version"]) is not int or data["version"] not in (1, 2)
+                or data["order_authority"] is not False or data["diagnostic_only"] is not True):
+            return None
+        arms = "ABCD" if data["version"] == 1 else "ABCDEF"
+        # Whitelist the reviewer names and drop all other worker metadata.
+        public = dict(data, reviewers={k: data["reviewers"][k] for k in ("ml", "gemma", "bonsai")},
+                      review_start_ms=data.get("review_start_ms", data.get("started_ms", data["updated_ms"])),
+                      rejections=data.get("rejections", [])[:24])
+        panel = _Comparison.model_validate(public, strict=True)
+        if [r.arm for r in panel.rows] != list(arms) or any(r.wins > r.closed for r in panel.rows):
+            return None
+        return dict(panel.model_dump(), status=_status(panel.status, panel.updated_ms, now))
+    except (KeyError, ValueError, TypeError, RecursionError):
+        return None
+
+
+class _ReplayEntry(BaseModel):
+    symbol: _Pair
+    side: Literal["BUY", "SELL"]
+    entry_ms: _Timestamp
+    entry: _Count
+    sl: _Count
+    tp: _Count
+    mark_ms: _Timestamp
+    mark: _Count
+    outcome: Literal["OPEN", "SL", "TP"]
+    exit: _Count | None
+    net_cents: _Cents
+
+
+class _MarkedBook(BaseModel):
+    arm: _ArmName
+    open: _Count
+    closed: _Count
+    realized_cents: _Cents
+    floating_cents: _Cents | None
+    net_cents: _Cents | None
+
+
+class _Rejected(_Diagnostic):
+    status: Literal["MONITORING", "WAITING_FOR_QUOTES", "COMPLETE", "STALE"]
+    paper_status: _PaperStatus
+    paper_ms: _Timestamp
+    tp: _Count
+    sl: _Count
+    open: _Count
+    realized_cents: _Cents
+    net_cents: _Cents
+    liquidation_cents: _Cents
+    rows: list[_ReplayEntry] = Field(min_length=8, max_length=8)
+    paper: list[_MarkedBook] = Field(min_length=6, max_length=6)
+
+
+def rejected_panel(now):
+    path = config.MARKET_DIR / "ai-data" / "fx-comparison" / "rejected-panel.json"
+    try:
+        data = json.loads(path.read_bytes())
+        if data["diagnostic_only"] is not True or data["order_authority"] is not False:
+            return None
+        watch = _Rejected.model_validate(data, strict=True)
+        if [p.arm for p in watch.paper] != list("ABCDEF"):
+            return None
+        outcomes = [row.outcome for row in watch.rows]
+        if ((watch.open, watch.tp, watch.sl) != tuple(outcomes.count(k) for k in ("OPEN", "TP", "SL"))
+                or (watch.status == "COMPLETE") != (watch.open == 0)
+                or any(row.mark_ms < row.entry_ms or (row.exit is None) != (row.outcome == "OPEN")
+                       for row in watch.rows)):
+            return None
+        # A finished replay may retain a paper snapshot whose worker has stopped updating.
+        return dict(watch.model_dump(), status=_status(watch.status, watch.updated_ms, now),
+                    paper_status=_status(watch.paper_status, watch.paper_ms, now))
+    except (OSError, KeyError, ValueError, TypeError, RecursionError):
+        return None
+
+
 def snapshot(now):
     day=datetime.fromtimestamp(now/1000,UTC).date()
     monday=day-timedelta(days=day.weekday())
@@ -142,7 +293,8 @@ def snapshot(now):
         view=_read(path,info.st_mtime_ns,info.st_size)
     except FileNotFoundError:
         view=dict(status='NO_SESSION',markets=[],decisions=[],scans=0,fills=0,open=0,pending=0)
-    return dict(view,now=now,order_authority=False,diagnostic_only=True,reversal=reversal(),
+    return dict(view,now=now,order_authority=False,diagnostic_only=True,comparison=comparison(now),
+                rejected=rejected_panel(now),reversal=reversal(),
                 candidate=reversal('london-reversal-3'),structure=reversal('london-reversal-4'),
                 momentum=reversal('london-reversal-5'),persistence=reversal('london-reversal-6'),
                 discovery=reversal('london-reversal-7'))

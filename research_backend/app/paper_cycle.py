@@ -9,7 +9,8 @@ from .paper_budget import Blocked, require
 
 def _snapshot(book, config, slot, identity):
     pin = slot["pin"]
-    kwargs = dict(lookback=slot["definition"]["lookback"], after=pin["seq"] if pin else None)
+    kwargs = dict(lookback=slot["definition"]["lookback"], after=pin["seq"] if pin else None,
+                  protecting=slot["reservation"] in book.state["positions"])
     args = book.conn, config.revision, identity, book.at
     try:
         view = paper_quotes.read(*args, **kwargs)
@@ -37,6 +38,8 @@ def _snapshot(book, config, slot, identity):
         elif event["kind"] == "REVISION" or event.get("late"):
             view["break"] = "REVISED"
     row = view["row"]
+    if view["quiet"]:
+        view["entry_block"] = "NO_TICKS"
     if row["kind"] != "QUOTE" or row.get("late"):
         view["break"] = "REVISED"
     view["end"] = next(b for a,b in view["item"]["calendar"]["segments"] if a <= book.at < b)
@@ -47,7 +50,7 @@ def _snapshot(book, config, slot, identity):
             boundary += timedelta(days=1)
         view["end"] = min(view["end"], int(boundary.timestamp())*1000)
         start = int((boundary - timedelta(days=1)).timestamp())*1000
-        if view["quote"].observed_ms < start or (view["assessment"]["primary"]["last_close_ms"] or 0) <= start:
+        if row["observed_ms"] < start or (view["assessment"]["primary"]["last_close_ms"] or 0) <= start:
             view["entry_block"] = "SESSION_WARMUP"
     return view
 
@@ -59,12 +62,15 @@ def _marks(book, views, identity):
         slot = book.state["positions"].get(key) or book.state["pending"][key]
         other = slot["item"]["identity"]
         if other != identity:
-            require(other in views and "break" not in views[other], "UNAVAILABLE_MARK")
+            require(other in views and "break" not in views[other] and views[other]["quote"] is not None,
+                    "UNAVAILABLE_MARK")
             marks.append(views[other]["quote"])
     return marks
 
 
 def _notify_lock(book, item, key):
+    if getattr(book, "diagnostic_only", False):
+        return  # isolated comparisons never publish desktop account events
     lock = paper_goals.reason(book.counters, book.goals, item, book.at)
     stages = {"WIN_TARGET_REACHED":"WIN_LOCK","LOSS_LIMIT":"LOSS_LOCK","ATTEMPT_LIMIT":"ATTEMPT_LOCK"}
     if lock in stages:
@@ -83,12 +89,13 @@ def _cancel(book, slot, reason):
         paper_goals.cancel(book.counters, book.goals, pending["item"], book.at, key)
         _notify_lock(book, pending["item"], key)
     slot["reservation"] = None
+    slot.pop("entry_gap", None)
     return dict(result, reason=reason)
 
 
-def _trigger(position, view, target):
+def _trigger(position, events, target):
     side = position["side"]
-    for event in view["events"]:
+    for event in events:
         if event["kind"] != "QUOTE" or event["observed_ms"] < position["opened_ms"]:
             continue
         price = side * event["bid" if side > 0 else "ask"]
@@ -111,13 +118,13 @@ def _protect(book, config, lane, slot, view, rate, error, flatten):
         return dict(status="UNPRICED", reason=error)
     # Never backdate a fill. An intervening touch latches the exit until executable depth returns.
     reason = (slot["exit"] or ("FLATTEN" if flatten else None) or view.get("break")
-              or _trigger(position, view, slot["target"])
+              or _trigger(position, view["events"], slot["target"])
               or ("TIME" if book.at >= view["end"]-config.close_before_ms else None))
     if not reason:
-        return dict(status="HOLD")
+        return dict(status="HOLD", reason="NO_TICKS") if view["quiet"] else dict(status="HOLD")
     slot["exit"] = reason
     row = view["row"]
-    if (row["kind"] != "QUOTE" or row.get("late")
+    if (view["quiet"] or row["kind"] != "QUOTE" or row.get("late")
             or row["observed_ms"] <= position["quote"]["observed_ms"]):
         return dict(status="EXIT_WAIT", reason=reason)
     try:
@@ -140,6 +147,18 @@ def _protect(book, config, lane, slot, view, rate, error, flatten):
     return dict(result, trigger=reason, costs=costs)
 
 
+def _entry_view(view, after):
+    # _snapshot has already rejected gaps, revisions and out-of-order ticks.
+    # Only MT5 supplies an ordered tick history. Sampled books still need a
+    # single eligible observation at the current mark.
+    eligible = [r for r in view["events"] if r["kind"] == "QUOTE" and r["observed_ms"] >= after]
+    if len(eligible) < 2 or view["item"]["provider"] != "MT5":
+        return dict(view, events=eligible)
+    first = eligible[0]
+    quote = view["quote"].model_copy(update={k: first[k] for k in ("observed_ms", "received_ms", "bid", "ask")})
+    return dict(view, row=first, quote=quote, events=eligible)
+
+
 def _entry(book, config, lane, slot, views, rate):
     key = slot["reservation"]
     pending = book.state["pending"][key]
@@ -147,34 +166,120 @@ def _entry(book, config, lane, slot, views, rate):
     if book.goals:
         require(book.counters[lane.identity]["session_id"] == paper_goals.session_id(view["item"], book.at),
                 "SESSION_BOUNDARY")
-    after = pending["submitted_ms"] + config.latency_ms
-    eligible = [r for r in view["events"] if r["kind"] == "QUOTE" and r["observed_ms"] >= after]
-    if not eligible:
+    ticks = view["events"]
+    if not ticks:
         return dict(status="WAIT_QUOTE")
-    # A later mark cannot replace an earlier eligible price in a batch.
-    require(len(eligible) == 1 and eligible[0]["seq"] == view["row"]["seq"], "MISSED_FIRST_QUOTE")
+    ordered = view["item"]["provider"] == "MT5"
+    require(ticks[-1]["seq"] == view["pin"]["quote_seq"] and
+            (ticks[0]["ordinal"] == 0 if ordered else len(ticks) == 1), "MISSED_FIRST_QUOTE")
+    if gap := slot.pop("entry_gap", None):
+        _check_gap(gap, view["quote"])
     marks = _marks(book, views, lane.identity)
     fill, costs = orders.execution(lane, view, key, pending, digest([book.command,key,"entry"]),
                                    rate, marks=marks)
     result = book.post("FILL", fill)
     if result["status"] == "REJECTED":
         _cancel(book, slot, result["reason"])
+    elif result["status"] == "OPEN":
+        # The stream pin already covers the suffix. Do not lose a touch
+        # between the entry and the last quote of this publication.
+        slot["exit"] = _trigger(book.state["positions"][key], ticks[1:], slot["target"])
     return dict(result, costs=costs)
+
+
+def _gap_setup(assessment, side):
+    # The sealed three-bar baseline detects formation only. Its prices, and
+    # therefore both boundaries of the retest, are on the bid chart.
+    bars = assessment["bars"]
+    first, last = bars[0]["bid"], bars[-1]["bid"]
+    low, high = ((first["high"], last["low"]) if side == "BUY" else
+                 (last["high"], first["low"]))
+    require(low < high, "INVALID_ZONE")
+    return dict(side=side, low=low, high=high, close_ms=bars[-1]["end_ms"],
+                bars=digest(bars), away=last["close"] > high if side == "BUY" else last["close"] < low)
+
+
+def _distance(gap, bid):
+    """Signed distance from the near edge. Negative inside, positive outside."""
+    distance = bid - gap["high"] if gap["side"] == "BUY" else gap["low"] - bid
+    require(distance >= gap["low"] - gap["high"], "FVG_INVALIDATED")
+    return distance
+
+
+def _check_gap(gap, quote):
+    require(gap["high"] - gap["low"] >= quote.ask - quote.bid, "FVG_BELOW_SPREAD")
+    return _distance(gap, quote.bid)
+
+
+def _retested(gap, view):
+    quote = view["quote"]
+    require(digest(view["assessment"]["bars"]) == gap["bars"], "REVISED")
+    distance = _check_gap(gap, quote)
+    # Don't infer a pullback from a stationary quote at the formation edge.
+    # A breach in the middle of a recorder packet invalidates the setup too.
+    for event in view["events"]:
+        if event["kind"] != "QUOTE" or event["observed_ms"] < gap["close_ms"]:
+            continue
+        if _distance(gap, event["bid"]) > 0:
+            gap["away"] = True
+    if quote.observed_ms < gap["close_ms"]:
+        return False
+    if distance > 0:
+        gap["away"] = True
+    return distance < 0 or (distance == 0 and gap["away"])
 
 
 def _propose(book, config, lane, slot, views, rate):
     view = views[lane.identity]
     assessment = view["assessment"]
+    close = assessment["primary"]["last_close_ms"]
+    gap = slot.pop("retest", None)
+    if gap and close != gap["close_ms"]:
+        gap = None
+    reason = None
     if book.goals:
         reason = paper_goals.reason(book.counters, book.goals, view["item"], book.at)
-        if reason and (not getattr(book,"evaluation",None) or lane.identity not in book.evaluation["pins"]):
+        if reason and (gap or not getattr(book,"evaluation",None) or lane.identity not in book.evaluation["pins"]):
             raise Blocked(reason)
     else:
         require(slot["attempted"] == 0, "ATTEMPT_LIMIT")
     require(slot["definition"] == rules.definition(view["item"]), "DEFINITION_CHANGED")
+    if gap:
+        direction = gap["side"]
+    else:
+        if slot["last_close"] == close or close <= book.decisions.get(lane.identity,0):
+            return dict(status="WAIT_BAR")
+        direction = _formation(book, config, lane, slot, view, reason)
+        if not direction:
+            return dict(status="NO_SIGNAL", close_ms=close)
+        if slot["definition"]["id"] == "FX_GAP_V1":
+            gap = _gap_setup(assessment, direction)
+    if gap:
+        touched = _retested(gap, view)
+        # Diagnostic reviewers may only delay or veto a formation. They cannot
+        # supply a direction, a price, a fill, or a substitute for the retest.
+        waiting = book.review(gap, view) if getattr(book, "diagnostic_only", False) else False
+        if waiting or not touched:
+            slot["retest"] = gap
+            return dict(status="WAIT_REVIEW" if waiting else "WAIT_RETEST",
+                        close_ms=close, direction=direction)
+    cutoff = view["end"] - config.cutoff_before_ms
+    require(book.at + config.latency_ms < cutoff, "ENTRY_CUTOFF")
+    proposal = orders.propose(lane, view, direction, min(cutoff, book.at+config.expiry_ms),
+                              rate, _marks(book, views, lane.identity))
+    result = book.post("RESERVE", proposal)
+    if result["status"] == "RESERVED":
+        if book.goals:
+            paper_goals.reserve(book.counters, book.goals, view["item"], book.at, result["reservation"])
+        slot.update(reservation=result["reservation"], target=proposal.target, attempted=slot["attempted"]+1)
+        if gap:
+            slot["entry_gap"] = gap
+    return dict(result, close_ms=close, direction=direction, assessment=assessment)
+
+
+def _formation(book, config, lane, slot, view, reason):
+    assessment = view["assessment"]
     close = assessment["primary"]["last_close_ms"]
-    if slot["last_close"] == close or close <= book.decisions.get(lane.identity,0):
-        return dict(status="WAIT_BAR")
     if book.owners is not None:
         from .strategy_dispatch import evidence
         batch = book.evaluation
@@ -203,33 +308,31 @@ def _propose(book, config, lane, slot, views, rate):
         if record:
             slot["entry_filter"] = record
             require(not record["skipped"],"MOVE_FILTER")
-    if not direction:
-        return dict(status="NO_SIGNAL", close_ms=close)
-    cutoff = view["end"] - config.cutoff_before_ms
-    require(book.at + config.latency_ms < cutoff, "ENTRY_CUTOFF")
-    proposal = orders.propose(lane, view, direction, min(cutoff, book.at+config.expiry_ms),
-                              rate, _marks(book, views, lane.identity))
-    result = book.post("RESERVE", proposal)
-    if result["status"] == "RESERVED":
-        if book.goals:
-            paper_goals.reserve(book.counters, book.goals, view["item"], book.at, result["reservation"])
-        slot.update(reservation=result["reservation"], target=proposal.target, attempted=slot["attempted"]+1)
-    return dict(result, close_ms=close, direction=direction, assessment=assessment)
+    return direction
 
 
 def advance(book, config, slots, rate, flatten):
     book.goals = config.goals
     lanes = {lane.identity:lane for lane in config.lanes}
-    views, errors, results = {}, {}, {}
+    views, errors = {}, {}
     for identity in sorted(lanes):
         slot = slots[identity]
         try:
             view = _snapshot(book, config, slot, identity)
-            slot["pin"] = view["pin"]
+            # A protection-only pass must not consume a waiting setup's ticks.
+            if not (slot.get("retest") and getattr(book, "protect_only", False)):
+                slot["pin"] = view["pin"]
             views[identity] = view
         except Blocked as error:
             errors[identity] = str(error)
 
+    return _advance_views(book, config, slots, rate, flatten, views, errors)
+
+
+def _advance_views(book, config, slots, rate, flatten, views, errors):
+    """Apply the same verified snapshot to each isolated comparison book."""
+    lanes = {lane.identity: lane for lane in config.lanes}
+    results = {}
     pending, new = [], []
     for identity in sorted(lanes):
         slot, view = slots[identity], views.get(identity)
@@ -251,6 +354,7 @@ def advance(book, config, slots, rate, flatten):
         if key and book.at >= book.state["pending"][key]["proposal"]["expires_ms"]:
             reason = "EXPIRED"
         if reason:
+            slot.pop("retest", None)
             results[identity] = _cancel(book, slot, reason) if key else dict(status="BLOCKED", reason=reason)
         else:
             (pending if key else new).append(identity)
@@ -258,13 +362,21 @@ def advance(book, config, slots, rate, flatten):
     if getattr(book,"evaluation",None):
         order = {key:index for index,key in enumerate(book.evaluation["order"])}
         new.sort(key=lambda key:(order.get(key,len(order)),key))
+    # Freeze all pending entry marks together. Marking a peer at its last
+    # tick would advance its ledger clock past its first executable tick.
+    entry_views = views.copy()
+    for identity in pending:
+        order = book.state["pending"][slots[identity]["reservation"]]
+        entry_views[identity] = _entry_view(views[identity], order["submitted_ms"] + config.latency_ms)
     for identity in pending + new:
         lane, slot = lanes[identity], slots[identity]
         try:
             require(not any(s["exit"] for s in slots.values()), "EXIT_PENDING")
             require(not getattr(book,"stopping",None) or not book.stopping(), "STOPPING")
-            fn = _entry if slot["reservation"] else _propose
-            results[identity] = fn(book, config, lane, slot, views, rate)
+            if slot["reservation"]:
+                results[identity] = _entry(book, config, lane, slot, entry_views, rate)
+            else:
+                results[identity] = _propose(book, config, lane, slot, views, rate)
         except Blocked as error:
             if slot["reservation"]:
                 results[identity] = _cancel(book, slot, str(error))

@@ -63,6 +63,7 @@ def test_small_gap_can_be_a_valid_baseline_trade_and_a_move_abstention(monkeypat
         if len(history) == 8:
             # The first and third wicks still separate, but the move is only 15 ticks.
             history[6][1]["AUDUSD"] = 110015
+            history[7][1]["AUDUSD"] = 110014  # post-close retest
         return original(self,history,**extra)
     monkeypatch.setattr(Example,"append",narrow)
     (key,outcome,trial), = evidence(monkeypatch)
