@@ -9,6 +9,7 @@ import {agentPages as pages,navigateAgentTab,readAgentTab} from './agentNavigati
 import {HistoryList,Results} from './AgentHistory';
 import {AgentReplay} from './AgentReplay';
 import {LiveAI} from './LiveAI';
+import {IndiaPaper} from './IndiaPaper';
 import {ResearchLab} from './ResearchLab';
 import './agents.css';
 
@@ -177,11 +178,7 @@ export function Agents({venue,refresh=0,exchange}:{venue:Venue;refresh?:number;e
         <Activity size={19}/><span><strong>Forex agent</strong><small>Spread, breakout strength and reversal risk</small></span><ChevronRight size={16}/>
       </button>
     </div>}
-    {live&&venue!=='FX'&&<section className="ag-panel ag-empty" aria-label={venue+' research'}>
-      <h2>{venue} · Research only</h2>
-      <p>No paper feed connected for this exchange.</p>
-      <button onClick={()=>navigate('Cash lab')}>Open {venue} Cash lab</button>
-    </section>}
+    {live&&venue!=='FX'&&<IndiaPaper key={venue} venue={venue} openLab={()=>navigate('Cash lab')}/>}
     {live&&venue==='FX'&&<LiveAI refresh={refresh}/>}
     {lab&&<ResearchLab initial={venue==='BSE'?'BSE':'NSE'} exchange={exchange}/>}
     {replay&&<AgentReplay key={day+':'+(revision+refresh)} scope={scope} day={day}/>}

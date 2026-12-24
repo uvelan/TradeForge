@@ -1,0 +1,37 @@
+.ag .ip{min-width:0;padding:0;overflow:hidden}
+.ip .ip-bar,.ip .ip-detail,.ip .ip-foot{padding:16px 20px;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.ip-bar p{margin-top:5px}
+.ip .ip-note{background:var(--tf-bg-shell);padding:10px 20px;color:var(--signal);font-size:13px}
+.ip-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--edge)}
+.ip-summary div{padding:16px 20px;min-width:0}
+.ip-summary div+div{border-left:1px solid var(--edge)}
+.ip-summary dd{font-size:clamp(16px,2vw,22px);font-weight:650;overflow-wrap:anywhere}
+.ip .ip-warning{color:var(--attention)}
+.ip-empty{padding:30px 20px;display:grid;justify-items:center;gap:8px;text-align:center;border-top:1px solid var(--edge)}
+.ip-list{max-height:430px;overflow:auto}
+.ip-list:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+.ip-list table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}
+.ip-list :is(td,th){text-align:right;padding:10px 14px;border-top:1px solid var(--edge)}
+.ip-list th:first-child{text-align:left}
+.ip-list thead th{position:sticky;top:0;background:var(--tf-bg-shell);color:var(--muted)}
+.ip-foot{border-top:1px solid var(--edge)}
+@media(max-width:760px){
+ .ip-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ip .ip-bar,.ip .ip-detail,.ip .ip-foot,.ip-summary div,.ip .ip-note{padding:12px}
+ .ip-summary div:nth-child(odd){border-left:0}
+ .ip-summary div:nth-child(n+3){border-top:1px solid var(--edge)}
+ .ip .ag-tools{flex-wrap:wrap}
+ .ag .ip-list table,.ag .ip-list tbody{display:block;min-width:0}
+ .ip-list thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .ip-list tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;border-top:1px solid var(--edge);padding:12px}
+ .ip-list tr :is(th,td){padding:0;border:0;display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+ .ip-list tr td:last-child{grid-area:1/2;font-size:15px;font-weight:650;justify-content:end}
+ .ip-list tr td:nth-child(2){grid-area:4/1}
+ .ip-list td:before{color:var(--muted);font-size:11px}
+ .ip-list td:nth-child(2):before{content:"Score"}
+ .ip-list td:nth-child(3):before{content:"Entry"}
+ .ip-list td:nth-child(4):before{content:"Buy"}
+ .ip-list td:nth-child(5):before{content:"Exit"}
+ .ip-list td:nth-child(6):before{content:"Sell / mark"}
+ .ip-list td:nth-child(7):before{content:"Est. fees"}
+}
