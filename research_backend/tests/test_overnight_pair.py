@@ -66,6 +66,50 @@ def test_pair_counts_preserve_source_and_separate_review_expiry_from_admission()
     assert row["ml"]["verdict"] == "SKIP"
 
 
+@pytest.mark.parametrize("extra", [
+    dict(score=float("nan")), dict(score="0.12"), dict(score=True),
+    dict(score=.20, error="UNAVAILABLE"), dict(score=.20, late={}), {},
+])
+def test_bad_control_pass_cannot_open_a_candidate(extra):
+    row = _rev(ml=_vote("PASS", "ABOVE_CUTOFF", **extra))
+    assert trained.inputs("B", row, frozen())["ml"]["verdict"] == "SKIP"
+    assert row["ml"]["verdict"] == "PASS"
+
+
+@pytest.mark.parametrize("missing", ["control", "policy", "demo"])
+def test_restart_keeps_existing_positions_protected_when_admissions_fail(tmp_path, monkeypatch, missing):
+    folder = tmp_path/"candidate"/"2026-12-24"
+    folder.mkdir(parents=True)
+    (folder/"book.json").touch()
+    monkeypatch.setattr(pair, "ROOT", folder.parent)
+    monkeypatch.setattr(cmp, "OVERNIGHT", tmp_path/"control")
+    monkeypatch.setattr(cmp.providers, "now", lambda: NOW)
+    monkeypatch.setattr(pair.overnight, "inspect_desk", lambda: dict(
+        ready=True, mode="PAPER", demo=missing != "demo", order_authority=False))
+    def read(*args):
+        if missing == "control":
+            raise FileNotFoundError
+        return dict(status="MONITORING", run="x", updated_ms=NOW, started_ms=NOW-100, config={}, reviews={})
+    def policy(*args):
+        if missing == "policy":
+            raise ValueError("policy changed")
+        return {"candidate": {}}
+    monkeypatch.setattr(pair, "source", read)
+    monkeypatch.setattr(pair, "pin", policy)
+    prior = dict(run="x", config={}, control_started_ms=NOW-100, research={"candidate": {}},
+                 reviews={}, status="MONITORING", books={"B":dict(state=dict(positions={"id":{}},pending={},unsettled=[]))})
+    monkeypatch.setattr(cmp, "_checkpoint", lambda p: prior)
+    monkeypatch.setattr(cmp, "start", lambda *a,**k: (prior, object()))
+    class Protected(Exception):
+        pass
+    def tick(s, config, stop, *, protect_only):
+        assert protect_only and s is prior
+        raise Protected
+    monkeypatch.setattr(cmp, "tick", tick)
+    with pytest.raises(Protected):
+        pair.watch(folder, None, "sha")
+
+
 def test_candidate_rejects_unverified_settings(tmp_path):
     p = tmp_path/"candidate.json"
     p.write_text("{}")

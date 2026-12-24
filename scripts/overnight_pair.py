@@ -102,24 +102,39 @@ def source(path, run=None):
 def watch(folder, policy, sha):
     ctrl = cmp.OVERNIGHT / folder.name / "book.json"
     path = folder / "book.json"
-    control = source(ctrl)
-    run = control["run"]
-    at = cmp.providers.now()
-    frozen = pin(policy, sha, run, at)
-    if not path.exists():
+    prior = cmp._checkpoint(path) if path.exists() else None
+    try:
+        control = source(ctrl)
+        run = control["run"]
+        frozen = pin(policy, sha, run, cmp.providers.now())
         state = overnight.inspect_desk()
         if (not state["demo"] or not state["ready"] or state["mode"] != "PAPER"
                 or state["order_authority"] is not False or control["status"] not in ACTIVE
-                or not 0 <= at-control["updated_ms"] <= 10000 or (ROOT/"stop").exists()):
+                or not 0 <= cmp.providers.now()-control["updated_ms"] <= 10000
+                or any((d/"stop").exists() for d in (ROOT, folder, ctrl.parent, cmp.OVERNIGHT))):
             raise ValueError("Need a fresh running demo paper desk")
-    s, config = cmp.start(cmp.providers.now(), run, path, overnight=True)
-    if path.exists():
-        if s["research"] != frozen or s["control_started_ms"] != control["started_ms"]:
+        if prior and (prior["research"] != frozen or prior["run"] != run
+                      or prior["control_started_ms"] != control["started_ms"] or prior["config"] != control["config"]):
             raise ValueError("Session pin mismatch")
-    else:
+    except Exception as exc:
+        if not prior or not cmp._exposed(prior):
+            raise
+        # The archived paper ledger is still authoritative for exits. Do not
+        # resume admissions on a different run or an unverified demo profile.
+        print("Protecting existing paper positions only", type(exc).__name__, flush=True)
+        s, config = cmp.start(cmp.providers.now(), None, path, overnight=True)
+        while cmp._exposed(s):
+            stop = any((d/"stop").exists() for d in (ROOT, folder, ctrl.parent, cmp.OVERNIGHT))
+            cmp.tick(s, config, stop, protect_only=True)
+            save(path, s)
+            if cmp._exposed(s):
+                time.sleep(1)
+        return
+    s, config = cmp.start(cmp.providers.now(), run, path, overnight=True)
+    if not prior:
+        if s["config"] != control["config"]:
+            raise ValueError("Paper settings differ")
         s.update(research=frozen, control_started_ms=control["started_ms"])
-    if s["config"] != control["config"]:
-        raise ValueError("Paper settings differ")
     print("Paper comparison", folder.name, sha, flush=True)
     while True:
         stop = any((d/"stop").exists() for d in (ROOT, folder, ctrl.parent, cmp.OVERNIGHT))
@@ -130,7 +145,7 @@ def watch(folder, policy, sha):
             stop |= control["status"] in ("DRAINING", "STOPPED")
             if fresh and not stop and s["status"] != "DRAINING":
                 mirror(s, control)
-        except (OSError, KeyError, ValueError, TypeError, cmp.Blocked) as exc:
+        except (OSError, KeyError, ValueError, TypeError, IndexError, AttributeError, cmp.Blocked) as exc:
             print("Control unavailable", type(exc).__name__, flush=True)
             fresh = False
         views = cmp.tick(s, config, stop, protect_only=not fresh)

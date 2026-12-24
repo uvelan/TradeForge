@@ -1,6 +1,4 @@
 """Opt-in rules for a separately pinned candidate. Source reviewer votes stay immutable."""
-from math import isfinite
-
 from scripts import overnight_model as model, overnight_policies as rules
 
 
@@ -20,9 +18,14 @@ def inputs(arm, row, frozen):
     if not cfg or not v or arm not in "BCDIKL":
         return row
     # Only change scored decisions. Preserve all cost, risk and availability vetoes.
-    if (v.get("reason") not in ("ABOVE_CUTOFF", "BELOW_CUTOFF")
-            or "error" in v or "late" in v or "score" not in v or not isfinite(v["score"])):
+    if v.get("verdict") == "SKIP" and v.get("reason") != "BELOW_CUTOFF":
         return row
+    score = v.get("score")
+    if (type(score) not in (int, float) or not -float("inf") < score < float("inf")
+            or "error" in v or "late" in v
+            or (v.get("verdict"), v.get("reason")) not in (("PASS", "ABOVE_CUTOFF"), ("SKIP", "BELOW_CUTOFF"))):
+        return dict(row, ml=dict(v, verdict="SKIP", reason="UNAVAILABLE", error="INVALID_SCORE",
+                                 detail="No valid scored decision."))
     cut = cfg["cutoffs"].get(arm, cfg["cutoffs"]["B"])
     yes = v["score"] >= cut
     return dict(row, ml=dict(v, cutoff=cut, verdict="PASS" if yes else "SKIP",
