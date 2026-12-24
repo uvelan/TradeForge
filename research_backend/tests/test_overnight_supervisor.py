@@ -1,5 +1,8 @@
 from pathlib import Path
 import json, tempfile, unittest
+
+import pytest
+
 from scripts.overnight_supervisor import _lock, _write_state, run
 
 WED_OK = 1798034400000   # 2026-12-23 14:00 UTC (Wed)
@@ -16,19 +19,24 @@ class Proc:
     def __init__(self, codes=(None,)): self.codes = iter(codes)
     def poll(self): return next(self.codes, 0)
 
+@pytest.mark.parametrize(("settings", "drain"), [
+    ({}, False),
+    (dict(demo=False, state="PAUSED"), False),
+    (dict(demo=False), True),
+    (dict(eligible=False), True),
+    (dict(state="OFF"), True),
+], ids=["verified", "paused", "unverified", "ineligible", "off"])
+def test_orphan_requires_verified_desk_to_resume(tmp_path, settings, drain):
+    day = "2026-12-23"
+    observed = []
+    snap = _snap(oldest=day, registered=False, **settings)
+    phase = run(tmp_path, lambda: snap, lambda *_: pytest.fail("renewal"),
+                lambda: observed.append((tmp_path / day / "stop").exists()), None,
+                allow_renewal=True, clock=lambda: WED_OK, once=True)
+    assert (phase, observed) == ("orphan_protect", [drain])
+
+
 class TestOvernightSupervisor(unittest.TestCase):
-    def test_orphan_requires_verified_desk_to_resume(self):
-        for settings, drain in [({}, False), (dict(demo=False, state="PAUSED"), False),
-                                (dict(demo=False), True), (dict(eligible=False), True),
-                                (dict(state="OFF"), True)]:
-            with self.subTest(settings=settings), tempfile.TemporaryDirectory() as d:
-                b, day = Path(d), "2026-12-23"
-                observed = []
-                snap = _snap(oldest=day, registered=False, **settings)
-                phase = run(b, lambda: snap, lambda *_: self.fail("renewal"),
-                            lambda: observed.append((b / day / "stop").exists()), None,
-                            allow_renewal=True, clock=lambda: WED_OK, once=True)
-                self.assertEqual((phase, observed), ("orphan_protect", [drain]))
 
     def test_cutoff_waits_for_next_day_without_retries(self):
         with tempfile.TemporaryDirectory() as d:

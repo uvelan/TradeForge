@@ -13,7 +13,9 @@ test('overnight comparisons remain separate and read only', async ({page})=>{
   });
   await page.goto('/?agentLive=1');
   const panel=page.getByRole('region',{name:'Overnight research · 12 paper books'});
-  await expect(panel.locator('tbody tr')).toHaveCount(12);
+  const ledger=panel.locator(':scope > .ag-ledger');
+  await expect(ledger.locator('tbody tr td:first-child b')).toHaveText(Array.from('ABCDEFGHIJKL'));
+  expect(await ledger.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(1);
   await expect(panel.getByText(/Prior performance weights/)).toBeVisible();
   await expect(panel.getByRole('button')).toHaveCount(0);
   await expect(page.getByRole('region',{name:'FX paper comparison'}).locator('tbody tr')).toHaveCount(6);
