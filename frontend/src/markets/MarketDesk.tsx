@@ -1,5 +1,6 @@
 import {DataCenter} from '../DataCenter';
 import {Agents} from '../Agents';
+import {indiaAgentExchange,leaveAgentTab} from '../agentNavigation';
 import {EquityResearch,FilingImport} from './EquityResearch';
 import {IndiaCharts} from './IndiaCharts';
 import {OverviewRisk,IndiaPreferences} from './MarketSummary';
@@ -112,7 +113,12 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
     : venue==='FX'?['Feed','Replay','Research','Broker']:['Feed','Replay','Screener','Portfolio','Research','Broker','Settings'];
   pages.push('Data and practice');
   const tabKey=mode?'tf.preview.'+mode+'.desk.'+venue:'tf.desk.'+venue;
-  const [tab,switchTab]=useState(()=>{if(kiteReturn&&pages.includes('Settings'))return 'Settings';const last=readDeskSetting(tabKey);return last&&(pages.includes(last)||(india&&Object.values(views).includes(last)))?last:india?'Overview':pages[0];});
+  const [tab,switchTab]=useState(()=>{
+    if(kiteReturn&&pages.includes('Settings'))return 'Settings';
+    if(india&&indiaAgentExchange()===venue)return 'Agents';
+    const last=readDeskSetting(tabKey);
+    return last&&(pages.includes(last)||(india&&Object.values(views).includes(last)))?last:india?'Overview':pages[0];
+  });
   const deskNav = useActiveStrip<HTMLElement>(tab, 'button[aria-pressed="true"]:not(:last-child)');
   const compactKey=tabKey+'.compact';
   const [compact,toggle]=useState(()=>(readDeskSetting(compactKey)??readDeskSetting('tf.desk.compact'))==='1');
@@ -132,7 +138,10 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
   function remember(key:string,value:string) {
     if(!saveDeskSetting(key,value))setUnsaved(true);
   }
-  function navigate(name:string) {remember(tabKey,name);switchTab(name);}
+  function navigate(name:string) {
+    if(india&&tab==='Agents'&&name!=='Agents')leaveAgentTab();
+    remember(tabKey,name);switchTab(name);
+  }
   const [symbols, setSymbols] = useState(() => watch(venue));
   const [symbol, select] = useState(()=>symbols.find(s=>s===readDeskSetting('tf.selection.'+venue))??symbols[0]);
   useEffect(()=>{remember('tf.selection.'+venue,symbol);},[venue,symbol]);
@@ -305,18 +314,23 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
     </>}
   </div>;
   return india?<IndiaShell {...india} venue={venue} kite={kiteState} tab={tab} navigate={navigate}>
-    {tab==='AI Data Center'?<DataCenter key={venue} workspace={venue}/>:tab==='Agents'?<Agents venue={venue}/>:<div className="market-desk">{desk}</div>}
+    {tab==='AI Data Center'?<DataCenter key={venue} workspace={venue}/>:tab==='Agents'?<Agents venue={venue} exchange={india.exchange}/>:<div className="market-desk">{desk}</div>}
   </IndiaShell>:desk;
 }
 
 export default function MarketDesk({market,switchMarket}: {market: Market;switchMarket?:(market:Market)=>void}) {
-  const [exchange,select]=useWorkspacePreference<'NSE'|'BSE'>(offlinePreview?'preview-exchange':'india-exchange','NSE',['NSE','BSE']);
+  const [exchange,select]=useWorkspacePreference<'NSE'|'BSE'>(offlinePreview?'preview-exchange':'india-exchange','NSE',['NSE','BSE'],
+    switchMarket&&!kiteReturn?indiaAgentExchange():undefined);
   const venue:Venue=market==='forex'?'FX':exchange;
   const [revision,bump]=useState(0);
   const refreshProviders=useCallback(()=>bump(n=>n+1),[]);
   const capabilities = useData<Record<Venue, Provider>>(root + '/capabilities', revision);
   if(switchMarket) {
-    const india={switchMarket,exchange:select};
+    const india={switchMarket,exchange:(next:'NSE'|'BSE')=>{
+      if(next===exchange)return;
+      leaveAgentTab(next);
+      select(next);
+    }};
     if(!capabilities?.data)return <div className="india-loading">
       <MarketSwitch market={market} select={switchMarket}/>
       <p role="status">{capabilities?.error||'Reading local configuration…'}</p>

@@ -113,7 +113,7 @@ export function DataCenter({workspace}:{workspace?:string}){
         <p>Daily sync runs after 03:00 UTC while the API is open. It refreshes quotes and scans the MNQ inbox.</p>
       </div>
     </section>
-    <CashCoverage/>
+    <CashCoverage workspace={workspace}/>
     <div className="dc-sources">
       <section className="dc-panel dc-pad"><h2>India · NSE &amp; BSE</h2>
         {data.india.map(r=><p key={r.venue+r.provider}><b>{r.venue} · {r.provider}</b> · {number(r.bars)} bars across {r.symbols} listings<br/>{r.first_day} to {r.last_day}</p>)}
@@ -154,8 +154,8 @@ type SignalReview={
   headlines:Record<string,{items:{id:string;title:string}[];omitted:number}>;
 };
 
-function CashCoverage(){
-  const [venue,setVenue]=useState('NSE');
+function CashCoverage({workspace}:{workspace?:string}){
+  const [venue,setVenue]=useState(workspace??'NSE');
   const [pending,setPending]=useState(false);
   const [error,setError]=useState('');
   const [report,setReport]=useState<CoverageReport>();
@@ -197,6 +197,7 @@ function CashCoverage(){
   }
   return <section className="dc-panel dc-pad rc-panel" aria-label="Cash session coverage">
     <h2>Cash session coverage</h2>
+    {workspace&&venue!==workspace&&<p className="dc-warn">Coverage uses {venue}. Your workspace remains {workspace}.</p>}
     <p>Check saved minutes against the exchange calendar. Up to 500 symbol-days including closures. Checks and window reviews save local receipts.</p>
     <form onChange={reset} onSubmit={e=>{e.preventDefault();void inspect(e.currentTarget)}}>
       <label>Venue<select value={venue} onChange={e=>setVenue(e.target.value)}><option>NSE</option><option>BSE</option></select></label>

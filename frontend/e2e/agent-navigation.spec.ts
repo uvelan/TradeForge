@@ -1,0 +1,61 @@
+import {expect,test,type Page} from '@playwright/test';
+
+const tab=(page:Page,name:string)=>page.getByRole('group',{name:'Agent views'}).getByRole('button',{name,exact:true});
+const exchange=(page:Page,name:string)=>page.getByRole('group',{name:'Indian exchange'}).getByRole('button',{name,exact:true});
+const active=async(page:Page,venue:string,name:string)=>{
+  await expect(exchange(page,venue)).toHaveAttribute('aria-pressed','true');
+  await expect(tab(page,name)).toHaveAttribute('aria-pressed','true');
+};
+
+test('BSE cash link takes priority over saved Forex, clears cash parameters and restores history',async({page})=>{
+  let polls=0;
+  await page.route('**/markets/agents/live-ai**',r=>{polls++;return r.abort()});
+  await page.route('**/markets/research-lab?venue=*',r=>r.fulfill({json:{inventory:[],runs:[]}}));
+  await page.goto('/?agents&cashVenue=BSE&cashRun=expired&cashPractice=1&cashLesson=expired&keep=1#desk');
+  await active(page,'BSE','Cash lab');
+  await expect(page.getByRole('button',{name:'BSE cash'})).toHaveAttribute('aria-pressed','true');
+  await tab(page,'Live AI').click();
+  await active(page,'BSE','Live AI');
+  expect(page.url()).not.toMatch(/cashVenue|cashRun|cashPractice|cashLesson|[?&]agents\b/);
+  expect(new URL(page.url()).searchParams.get('keep')).toBe('1');
+  expect(new URL(page.url()).hash).toBe('#desk');
+  await page.goBack();
+  await active(page,'BSE','Cash lab');
+  await page.goForward();
+  await active(page,'BSE','Live AI');
+  await page.reload();
+  await active(page,'BSE','Live AI');
+  expect(polls).toBe(0);
+  await tab(page,'Cash lab').click();
+  await page.getByRole('button',{name:'NSE cash'}).click();
+  await active(page,'NSE','Cash lab');
+  await page.reload();
+  await active(page,'NSE','Cash lab');
+  await page.locator('.sidebar').getByRole('button',{name:'Overview',exact:true}).click();
+  expect(page.url()).not.toMatch(/agentVenue|agentTab|cashVenue/);
+});
+
+test('NSE replay link keeps its day on exchange switch and removes stale replay settings on exit',async({page})=>{
+  await page.route('**/markets/agents/replay?*',r=>r.fulfill({json:{sessions:[],horizon:15,truncated:false}}));
+  await page.goto('/?agentReplay=2026-12-22&agentMarket=NSE&agentPace=on&agentAgreement=on');
+  await active(page,'NSE','Session replay');
+  await expect(page.getByLabel('Agent market',{exact:true})).toHaveValue('NSE');
+  await exchange(page,'BSE').click();
+  await active(page,'BSE','Session replay');
+  await expect(page.getByLabel('Agent market',{exact:true})).toHaveValue('BSE');
+  await expect(page.getByLabel('Replay date')).toHaveValue('2026-12-22');
+  await tab(page,'Decisions').click();
+  expect(page.url()).not.toMatch(/agentReplay|agentPace|agentMarket|agentAgreement/);
+  await page.reload();
+  await active(page,'BSE','Decisions');
+});
+
+test('legacy global and FX replay links preserve their intent with India saved',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('tradeforge.workspace.market','india'));
+  await page.route('**/markets/agents/replay?*',r=>r.fulfill({json:{sessions:[],horizon:15,truncated:false}}));
+  for(const scope of ['ALL','FX']){
+    await page.goto('/?agentReplay=2026-12-22&agentMarket='+scope);
+    await expect(page.locator('.india-shell')).toHaveCount(0);
+    await expect(page.getByLabel('Agent market',{exact:true})).toHaveValue(scope);
+  }
+});

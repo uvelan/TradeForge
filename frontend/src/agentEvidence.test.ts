@@ -1,6 +1,28 @@
 import {expect,it} from 'vitest';
-import {combine,freshSelections,includesMarket,performance,retainReceipts,stateFor,type Observation,type Snapshot} from './agentEvidence';
+import {combine,freshSelections,includesMarket,marketDay,performance,replayDates,restoredMarket,retainReceipts,stateFor,type Observation,type Snapshot} from './agentEvidence';
 const event:Observation={id:'a',agent:'rank',symbol:'EURUSD',venue:'FX',action:'SELECTED',at:99000,recorded:100001};
+it('restores deliberate exchange and global filters but keeps a cash workspace out of Forex',()=>{
+  expect(restoredMarket('BSE','FX')).toBe('BSE');
+  expect(restoredMarket('NSE','FX')).toBe('NSE');
+  expect(restoredMarket('NSE','BSE')).toBe('BSE');
+  expect(restoredMarket('BSE','ALL')).toBe('ALL');
+  expect(restoredMarket('FX','ALL')).toBe('ALL');
+  expect(restoredMarket('BSE','unknown')).toBe('BSE');
+});
+it('counts decisions and offers previous dates using the same market day',()=>{
+  const midnight=Date.parse('2026-12-24T18:30:00Z');
+  for(const scope of ['NSE','BSE','INDIA'] as const){
+    expect(marketDay(scope,midnight)).toBe(marketDay(scope,midnight-1)+1);
+    expect(replayDates(scope,midnight)).toEqual({max:'2026-12-24',weekday:'2026-12-24'});
+  }
+  for(const scope of ['FX','ALL'] as const){
+    expect(marketDay(scope,midnight)).toBe(marketDay(scope,midnight-1));
+    expect(replayDates(scope,midnight).max).toBe('2026-12-23');
+    expect(replayDates(scope,Date.parse('2026-12-25T00:00:00Z')).max).toBe('2026-12-24');
+  }
+  expect(replayDates('NSE',Date.parse('2026-12-27T18:30:00Z'))).toEqual({max:'2026-12-27',weekday:'2026-12-25'});
+  expect(replayDates('BSE',Date.parse('2024-02-29T18:30:00Z')).weekday).toBe('2024-02-29');
+});
 it('keeps Indian venues distinct while aggregating India',()=>{
   expect(includesMarket('INDIA','BSE')).toBe(true);
   expect(includesMarket('NSE','BSE')).toBe(false);

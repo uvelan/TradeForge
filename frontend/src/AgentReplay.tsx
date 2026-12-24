@@ -219,7 +219,10 @@ export function AgentReplay({day,scope}:{day:string;scope:Market}){
   const rows=original.map(s=>applyRule(s,rule));
   const active=rows.find(s=>s.id===selected)??rows.find(s=>s.venue==='NSE'&&s.signals.length)??rows.find(s=>s.signals.length)??rows[0];
   const date=new Date(day+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
-  if(!active)return <p>No eligible saved sessions for this market and date. Choose a day with MT5 bid bars or Indian trade bars.</p>;
+  if(!active)return <p>No eligible saved sessions for this market and date. {scope==='FX'
+    ?'Choose a day with MT5 bid bars (UTC).'
+    :scope==='ALL'?'Choose a day with MT5 bid bars or Indian trade bars.'
+    :`Choose a day with ${scope==='INDIA'?'NSE or BSE':scope} cash trade bars (IST).`}</p>;
   const fx=active.venue==='FX',unit=currency(active),a=accounts[unit],step=fx?1000:1;
   return <>
     <div className="ag-line"><h2><History size={18}/>{date}</h2><span>Historical simulation · No orders</span></div>

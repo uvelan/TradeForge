@@ -3,7 +3,7 @@ import {Activity,ChevronRight,Pause,Play,RefreshCw} from 'lucide-react';
 import {api} from './api';
 import {time,words} from './agentEvidence';
 import './liveAI.css';
-import {PairedPaper,type Pair} from './PairedPaper';
+import {heartbeatStamp,PairedPaper,type Pair} from './PairedPaper';
 
 type Route={
   path:number[];state:string;momentum_end:number;momentum?:number;buy?:boolean;
@@ -130,7 +130,7 @@ function health(data:Snapshot|undefined,paused:boolean,error:string){
   if(!data)return 'Connecting';
   if(data.status==='NO_SESSION')return 'No session';
   if(data.status==='STOPPED'||data.status==='INTERRUPTED')return words(data.status);
-  if(!data.updated_ms||data.now-data.updated_ms>45000)return 'Stale heartbeat';
+  if(!data.updated_ms||data.updated_ms>data.now||data.now-data.updated_ms>45000)return 'Stale heartbeat';
   if(data.status==='WARMING_UP')return 'Warming up';
   if(data.status==='FEED_UNAVAILABLE')return 'Feed unavailable';
   if(!data.scan_ms||data.now-data.scan_ms>120000)return 'Waiting for a fresh scan';
@@ -435,11 +435,12 @@ export function LiveAI({refresh}:{refresh:number}){
     data?.markets.find(m=>leading(m).zone)??data?.markets[0];
   return <div className="ai-live">
     <div className="ag-line">
-      <div className="ag-line ag-meta">
-        <span role="status" data-status={status==='Monitoring'?'Active':'Check'}><i/>{status}</span>
+      <div className="ag-line ag-meta" role="group" aria-label="Three-chart scanner">
+        <strong>Three-chart scanner</strong>
+        <span role="status" aria-label="Scanner status" data-status={status==='Monitoring'?'Active':'Check'}><i/>{status}</span>
         <span>MetaQuotes-Demo</span>
         {data?.scan_ms&&<span>Last scan {time(data.scan_ms)} UTC</span>}
-        {data?.updated_ms&&<span>Heartbeat {clock(data.updated_ms)}</span>}
+        {!!data?.updated_ms&&<span>Heartbeat {heartbeatStamp(data.updated_ms,data.now)} at last poll</span>}
       </div>
       <div className="ag-tools">
         <button onClick={()=>pause(!paused)} disabled={!data}>{paused?<Play size={14}/>:<Pause size={14}/>}{paused?'Resume display':'Pause display'}</button>
