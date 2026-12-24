@@ -76,6 +76,9 @@ class Book:
         q, item = view["quote"], view["item"]
         key = digest([item["identity"], gap["close_ms"], gap["bars"], gap["side"]])
         if key not in self.records:
+            # Paired research only admits a setup observed by the running control.
+            if (getattr(self, "research", None) or {}).get("candidate"):
+                return True
             if q.observed_ms < gap["close_ms"]:
                 return True
             facts = dict(symbol=item["symbol"], side=gap["side"], close_ms=gap["close_ms"],
@@ -88,8 +91,12 @@ class Book:
             self.setup_id = key
             self.records[key].setdefault("formation", view["assessment"]["bars"])
             evaluate(self, self.records[key])
-        self.reviewed[item["symbol"]] = self.records[key]
-        return waiting(self.arm, self.records[key], self.at, q.observed_ms)
+        row = self.records[key]
+        if (getattr(self, "research", None) or {}).get("candidate"):
+            from scripts.overnight_trained import inputs
+            row = inputs(self.arm, row, self.research)
+        self.reviewed[item["symbol"]] = row
+        return waiting(self.arm, row, self.at, q.observed_ms)
 
     def post(self, action, request):
         data = request if isinstance(request, dict) else request.model_dump()

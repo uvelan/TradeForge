@@ -56,6 +56,24 @@ def one(items, cursor=0, expected=None):
     return asyncio.run(pull())
 
 
+def test_live_terminal_recovers_delayed_high_without_backdating(monkeypatch):
+    # A terminal can initially return no ticks across several polls. A quote
+    # published five seconds late still belongs to the original candle.
+    delayed = tick(ms=54_000, received=60_000, bid=1.11236)
+
+    async def read(items, start, end, *args, **kwargs):
+        assert START <= start < end <= START+60_000
+        return FEED, [delayed] if start <= delayed.market_utc_ms < end else []
+
+    monkeypatch.setattr(stream_ticks, "read", read)
+    end, rows = one([item()], START+58_000)
+    assert end == START+60_000
+    assert [r["kind"] for r in rows] == ["QUOTE", "GAP"]
+    assert rows[0]["observed_ms"] == START+54_000 and rows[0]["received_ms"] == end
+    assert rows[0]["bid"] == 111236
+    assert rows[1]["reason"] == "NO_TICKS" and rows[1]["start_ms"] == START+58_000
+
+
 def test_tick_order_overlap_and_late_revision(monkeypatch):
     members = [item(), item(symbol="GBPUSD")]
     observed = [tick(), tick(ordinal=1), tick(29_997, symbol="GBPUSD.a", received=50_001)]

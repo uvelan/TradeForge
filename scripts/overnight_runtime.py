@@ -6,11 +6,12 @@ from research_backend.app import paper_ledger as ledger
 from research_backend.app.markets.contracts import digest
 from scripts import overnight_model as model, overnight_policies as rules, overnight_report as report
 from scripts.ai_history import save
+from scripts import overnight_trained as trained
 
 
 def evaluate(book, record):
     if "quant" not in record:
-        record["quant"] = model.vote(book.research["model"], record, book.at)
+        record["quant"] = trained.quant(book.research, record)
     arm = book.arm
     if arm not in rules.ARMS:
         return
@@ -18,7 +19,7 @@ def evaluate(book, record):
     # independently because another pair could have used the portfolio budget.
     if arm in record and (arm != "J" or record[arm]["verdict"] != "PASS"):
         return
-    vote = rules.decide(arm, record, now_ms=book.at, risk=_risk(book.state), weights=book.research["weights"])
+    vote = trained.decide(arm, record, book.research, book.at, _risk(book.state))
     if vote and (arm not in record or vote["verdict"] != "PASS"):
         record[arm] = vote
 
@@ -49,7 +50,7 @@ def _check_reviews(session, frozen):
                   else (last["high"], first["low"]))
         if bounds != (facts["low"], facts["high"]) or bounds[0] >= bounds[1]:
             raise ValueError("Review setup mismatch")
-        if setup.get("quant") != model.vote(frozen["model"], setup, at):
+        if setup.get("quant") != trained.quant(frozen, setup):
             raise ValueError("Quant approval mismatch")
         for arm in rules.ARMS:
             cached = setup.get(arm)
@@ -59,7 +60,7 @@ def _check_reviews(session, frozen):
             # Only J uses risk. Its actual budget is rechecked at every
             # retest and independently against the pre-reservation ledger.
             risk = dict(open=0, pending=0, unpriced=False, gross_risk_bps=0)
-            expected = rules.decide(arm, setup, now_ms=when, risk=risk, weights=frozen["weights"])
+            expected = trained.decide(arm, setup, frozen, when, risk)
             if (not expected or expected["verdict"] != "PASS" or when > session["updated_ms"]
                     or (arm != "J" and cached != expected)):
                 raise ValueError(f"{arm} approval mismatch")
@@ -71,7 +72,10 @@ def reconcile(session, *, protection=False):
             or session["diagnostic_only"] is not True or list(session["books"]) != list(report.ARMS)):
         raise ValueError("Wrong overnight profile")
     frozen = session.get("research") or {}
-    if not protection and frozen.get("pin") != digest([frozen.get("model"), frozen.get("weights")]):
+    payload = [frozen.get("model"), frozen.get("weights")]
+    if "candidate" in frozen:
+        payload.append(frozen["candidate"])
+    if not protection and frozen.get("pin") != digest(payload):
         raise ValueError("Model pin changed")
     if not protection:
         if "review_pin" in session and session["review_pin"] != digest(session["reviews"]):
@@ -106,7 +110,7 @@ def reconcile(session, *, protection=False):
                         raise ValueError("Risk approval mismatch")
                 from scripts.ai_comparison import ALL_ARMS
                 for reviewer in ALL_ARMS[arm]:
-                    vote = setup.get(reviewer, {})
+                    vote = trained.inputs(arm, setup, frozen).get(reviewer, {})
                     when = vote.get("finished_ms")
                     if (vote.get("verdict") != "PASS" or "error" in vote or type(when) is not int
                             or not setup["at"] <= when <= quote["observed_ms"] <= stamp

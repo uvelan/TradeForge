@@ -1,0 +1,45 @@
+import {expect,test} from '@playwright/test';
+
+test('paired paper books filter carry-in trades, expire stale marks and keep realized P&L',async({page})=>{
+  const now=Date.now();
+  await page.clock.install({time:now});
+  const rows=Array.from('ABCDEFGHIJKL',arm=>({arm,attempts:0,fills:0,pending:0,open:0,closed:0,
+    wins:0,net_cents:0,drawdown_cents:0,latest:null}));
+  const common={status:'MONITORING',updated_ms:now,ready:4,setups:3,order_authority:false,diagnostic_only:true,
+    reviewers:{ml:{count:0,approvals:0,errors:0,latency_ms:null}}};
+  const trade={symbol:'EURUSD',side:'SELL',opened_ms:now-500,closed_ms:null,mark_ms:now,cents:32};
+  const book=(early:boolean)=>({...common,started_ms:now-(early?5000:1000),
+    rows:rows.map(r=>({arm:r.arm,priced:!early||r.arm!=='A',pending:0,
+      counts:{passed:7,reserved:1,cancelled:0,no_retest:5,invalidated:0,stale:1},trades:r.arm!=='A'?[]:early?
+      [{...trade,opened_ms:now-4000}]:[trade,{...trade,symbol:'GBPUSD',closed_ms:now-5,mark_ms:null,cents:-10}]}))});
+  const paired={...common,current:book(true),trained:book(false)};
+  await page.route('**/markets/agents/live-ai',r=>{
+    expect(r.request().method()).toBe('GET');
+    return r.fulfill({json:{...common,now,scans:0,pending:0,open:0,fills:0,markets:[],decisions:[],overnight:{...common,rows,paired}}});
+  });
+  await page.goto('/?agentLive=1');
+  const panel=page.getByRole('region',{name:'Current and trained paper agents'});
+  const summaries=panel.locator('summary');
+  await expect(summaries).toHaveCount(12);
+  const values=summaries.first().locator('.pp-values');
+  await expect(values.first()).toContainText('1 / 0');
+  await expect(values.first().locator('strong')).toHaveText('Unpriced');
+  await expect(values.last()).toContainText('1 / 1');
+  await expect(values.last().locator('strong')).toHaveText('$0.22');
+  await summaries.nth(2).click();
+  const diagnostics=panel.locator('details[open] .pp-checks').first();
+  await expect(diagnostics).toBeVisible();
+  await expect(diagnostics).toContainText('7 filter passes');
+  await expect(diagnostics).toContainText('5 expired without a retest');
+  await summaries.first().click();
+  await expect(panel.getByText('GBPUSD · SELL')).toBeVisible();
+  await panel.getByRole('button',{name:'Shared window'}).click();
+  await expect(values.first()).toContainText('0 / 0');
+  await expect(values.first().locator('strong')).toHaveText('$0.00');
+  await expect(values.last()).toContainText('1 / 1');
+  await page.clock.fastForward(12000);
+  await expect(values.last().locator('strong')).toHaveText('Unpriced');
+  await expect(values.last()).toContainText('−$0.10');
+  await page.setViewportSize({width:390,height:900});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)).toBeLessThanOrEqual(2);
+});
