@@ -50,6 +50,45 @@ def test_native_paper_replay_and_ledger_tamper(monkeypatch, tmp_path):
         rt.reconcile(session)
 
 
+@pytest.mark.parametrize("field", ["spread", "low", "high", "quote_ms"])
+def test_checkpoint_rejects_changed_training_inputs(monkeypatch, tmp_path, field):
+    sim, folder, session, cfg = setup_books(monkeypatch, tmp_path)
+    cmp.tick(session, cfg)
+    next(iter(session["reviews"].values()))["facts"][field] += 60000
+    with pytest.raises(ValueError, match="setup mismatch"):
+        rt.reconcile(session)
+
+
+@pytest.mark.parametrize("reserved", [False, True])
+def test_revalidate_cached_consensus_before_resuming(monkeypatch, tmp_path, reserved):
+    sim, folder, session, cfg = setup_books(monkeypatch, tmp_path)
+    cmp.tick(session, cfg)
+    for r in session["reviews"].values():
+        for name in ("ml", "gemma", "bonsai"):
+            r[name] = dict(verdict="PASS", reason="ALIGNED", finished_ms=r["at"], latency_ms=0)
+    sim.tick()
+    cmp.tick(session, cfg)
+    if reserved:
+        sim.tick()
+        cmp.tick(session, cfg)
+    assert bool(session["books"]["I"]["actions"]) == reserved
+    rt.reconcile(session)
+    record = next(iter(session["reviews"].values()))
+    assert record["I"]["verdict"] == "PASS"
+    # Remove the other books' dependency on Gemma to isolate I's replay.
+    for arm in "CDE":
+        session["books"][arm] = deepcopy(session["books"]["H"])
+        session["books"][arm]["state"]["account"]["portfolio"] = "fx_comparison_" + arm
+    rt.reconcile(session)
+    del record["gemma"]
+    with pytest.raises(ValueError, match="approval mismatch"):
+        rt.reconcile(session)
+    path = folder/"book.json"
+    cmp.save(path, session)
+    restored, _ = cmp.start(sim.now, session["run"], path, overnight=True)
+    assert restored["status"] == "DRAINING" and restored["research_invalid"]
+
+
 def test_restart_boundaries_and_control_gap(monkeypatch, tmp_path):
     sim, folder, session, cfg = setup_books(monkeypatch, tmp_path)
     path = folder/"book.json"

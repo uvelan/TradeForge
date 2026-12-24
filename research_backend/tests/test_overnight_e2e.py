@@ -2,6 +2,8 @@
 import json
 from types import SimpleNamespace
 
+import pytest
+
 from research_backend.app import agent_live_ai, config, paper_runtime
 from scripts import ai_comparison as cmp, overnight, overnight_exports, overnight_runtime
 from test_paper_runtime import isolated, prepare
@@ -57,4 +59,7 @@ def test_from_recorder_to_twelve_ledgers_report_and_exports(monkeypatch, tmp_pat
     exported = overnight_exports.export(session,tmp_path/"offline")
     assert exported["counts"]["labeled_rows"] == 4 and not exported["engine_executed"]
     assert (folder/"morning.md").is_file()
+    next(iter(session["reviews"].values()))["ml"]["reason"] = "ALTERED"
+    with pytest.raises(ValueError, match="review archive"):
+        overnight_runtime.reconcile(session)
     assert agent_live_ai.comparison(sim.now,overnight=True)["status"]=="STOPPED"

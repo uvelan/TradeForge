@@ -41,7 +41,8 @@ def _snapshot(conn, day):
     items = old["instruments"]
     key = registry.current_id(conn, day)
     current = registry.read(conn, key) if key else None
-    eligible = (ctrl["profile"] == plan["profile"] and ctrl["plan"] == plan["revision"]
+    eligible = (registry.current_id(conn, old["day"]) == cfg.registry_id
+                and ctrl["profile"] == plan["profile"] and ctrl["plan"] == plan["revision"]
                 and set(ctrl["pools"][desk.FX]) == {i["identity"] for i in items}
                 and old["order_authority"] is False and old["day"] <= day and _matches(items, group))
     if current:
@@ -58,7 +59,7 @@ def _snapshot(conn, day):
     return dict(state=ctrl["state"], order_authority=False, mode="PAPER", eligible=eligible,
                 ready=ready, registered=bool(key), flat=desk.flat(book.state),
                 profile=ctrl["profile"], revision=ctrl["revision"], previous=ctrl.get("previous"), plan=ctrl["plan"],
-                source=cfg.registry_id), items
+                source=cfg.registry_id, cutoff_before_ms=cfg.cutoff_before_ms), items
 
 
 def _demo():
@@ -81,19 +82,31 @@ def inspect_desk(*, demo=None):
     oldest = cmp._session_folder(folder)
     path = oldest/"book.json"
     prior = cmp._checkpoint(path) if path.exists() else None
-    with db.transaction() as conn:
-        conn.execute("BEGIN")
-        state, _ = _snapshot(conn, str(today))
     orphan = oldest.name if prior and cmp._exposed(prior) else None
-    probe = state["eligible"] and state["state"] == "RUNNING" and today.weekday() < 5
-    return dict(state, demo=(probe and _demo()) if demo is None else demo,
-                oldest=orphan, stopped=bool(prior and prior["status"] == "STOPPED"))
+    try:
+        with db.transaction() as conn:
+            conn.execute("BEGIN")
+            state, _ = _snapshot(conn, str(today))
+        probe = state["eligible"] and state["state"] == "RUNNING" and today.weekday() < 5
+        verified = (probe and _demo()) if demo is None else demo
+    except Exception:
+        # _session_folder has already scanned all dated checkpoints. A
+        # persistent stop must still complete after draining an offline desk.
+        if (not orphan and not (cmp.OVERNIGHT / "stop").exists()) or (prior and prior["version"] != 3):
+            raise
+        # The validated diagnostic checkpoint still needs a protective worker.
+        # Never pin controls or permit admissions from this fallback.
+        return dict(state="OFF", order_authority=False, mode="PAPER", eligible=False,
+                    ready=False, registered=False, flat=False, demo=False, stopped=False,
+                    profile="unavailable", revision="unavailable", plan="unavailable", oldest=orphan)
+    return dict(state, demo=verified, oldest=orphan, stopped=bool(prior and prior["status"] == "STOPPED"))
 
 
 def renew(expected, day):
     today = _today()
     if (day != str(today) or today.weekday() >= 5 or expected["demo"] is not True
-            or expected.get("oldest") or not _demo()):
+            or expected.get("oldest") or overnight_supervisor.entry_closed(providers.now(), expected)
+            or not _demo()):
         return False
     with db.transaction() as conn:
         conn.execute("BEGIN")
@@ -105,7 +118,8 @@ def renew(expected, day):
         base = cmp.OVERNIGHT
         folder = base/day
         if (cmp._session_folder(folder) != folder or (folder/"book.json").exists()
-                or current or today != _today() or actual["state"] != "RUNNING" or not actual["flat"]
+                or current or today != _today() or overnight_supervisor.entry_closed(providers.now(), actual)
+                or actual["state"] != "RUNNING" or not actual["flat"]
                 or not actual["eligible"] or any(actual[k] != expected.get(k) for k in actual)
                 or (base/"stop").exists() or (base/day/"stop").exists()
                 or any(e["reasons"] for e in entries)

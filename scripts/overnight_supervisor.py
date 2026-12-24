@@ -16,6 +16,8 @@ def _is_day(v: object) -> bool:
 def _valid(s: object) -> bool:
     return (isinstance(s, dict) and s.get("state") in STATES
             and s.get("order_authority") is False and s.get("mode") == "PAPER"
+            and ("cutoff_before_ms" not in s or
+                 (type(s["cutoff_before_ms"]) is int and 2000 <= s["cutoff_before_ms"] <= 7200000))
             and all(isinstance(s.get(k), bool) for k in ("demo", "flat", "eligible", "registered", "stopped"))
             and all(isinstance(s.get(k), str) and s[k] == s[k].strip() and bool(s[k]) for k in ("profile", "plan", "revision"))
             and (s.get("oldest") is None or _is_day(s.get("oldest"))))
@@ -57,6 +59,15 @@ def _now(clock) -> tuple[int, str, bool, bool]:
     dt = datetime.fromtimestamp(ms / 1000, tz=timezone.utc)
     return ms, dt.strftime("%Y-%m-%d"), dt.weekday() < 5, (dt.hour, dt.minute) >= (20, 44)
 
+def entry_closed(ms, snap):
+    # Match ai_comparison.start's UTC admission window. Open holds have a later drain.
+    return ms % 86400000 >= (20 * 60 + 45) * 60000 - snap.get("cutoff_before_ms", 300000)
+
+def _needs_drain(meta, snap, stop_latched, weekday, expired):
+    return (snap["state"] in {"EMERGENCY", "OFF"} or stop_latched or expired or not weekday
+            or not snap["eligible"] or (snap["state"] == "RUNNING" and not snap["demo"])
+            or (meta["pin"] and meta["pin"][:2] != [snap["profile"], snap["plan"]]))
+
 def _follow_controls(conn, meta, snap):
     """Advance only through a directly observed pause or its matching resume."""
     pin = meta["pin"]
@@ -79,7 +90,8 @@ def _launch(base, conn, meta, snap, pin, day, weekday, expired, stop_latched, al
         if snap["state"] == "PAUSED": return "paused", None
         if snap["state"] != "RUNNING": return "desk_off", None
         if not weekday: return "weekend", None
-        if expired: return "expired_day", None
+        ms, current_day, _, _ = _now(clock)
+        if expired or current_day != day or entry_closed(ms, snap): return "expired_day", None
         if meta["pin"] is not None and meta["pin"] != pin: return "pin_mismatch", None
         if not (snap["demo"] and snap["eligible"]): return "ineligible", None
         if not snap["registered"]:
@@ -88,19 +100,20 @@ def _launch(base, conn, meta, snap, pin, day, weekday, expired, stop_latched, al
                 if renew(snap, day) is not True: return "renew_failed", None
             except Exception:
                 return "renew_failed", None
-            _, d2, w2, e2 = _now(clock)
             try: s2 = inspect()
             except Exception: return "reinspect_error", None
+            ms, d2, w2, e2 = _now(clock)
             if (not _valid(s2) or d2 != day or not w2 or e2 or (base / "stop").exists() or (base / day / "stop").exists()
                     or s2["state"] != "RUNNING" or not (s2["demo"] and s2["eligible"] and s2["registered"] and s2["flat"])
                     or s2["oldest"] is not None or s2["stopped"] or [s2["profile"], s2["plan"], s2["revision"]] != (meta["pin"] or pin)):
                 if isinstance(s2, dict) and s2.get("state") == "EMERGENCY": _touch_stop(base, day)
                 return "reinspect_blocked", None
             snap = s2
+            if entry_closed(ms, snap): return "expired_day", None
         if not snap.get("ready", True):
             return "awaiting_recorder", None
         if meta["pin"] is None: meta["pin"] = pin
-    elif snap["state"] == "EMERGENCY" or stop_latched or not weekday or expired:
+    elif _needs_drain(meta, snap, stop_latched, weekday, expired):
         _touch_stop(base, snap["oldest"])
     if meta["started"]:
         if meta["retries"] >= 3: return "max_restarts", None
@@ -137,9 +150,7 @@ def run(base: Path, inspect, renew, spawn, publish, *, allow_renewal=False,
                         phase = "unsafe_drain"
                     else: phase = "child_invalid_snapshot" if proc is not None else "invalid_snapshot"
                 elif proc is not None:
-                    if (snap["state"] in {"EMERGENCY", "OFF"} or stop_latched or expired or not weekday
-                            or not snap["eligible"] or (snap["state"] == "RUNNING" and not snap["demo"])
-                            or (meta["pin"] and meta["pin"][:2] != [snap["profile"], snap["plan"]])):
+                    if _needs_drain(meta, snap, stop_latched, weekday, expired):
                         _touch_stop(base, snap["oldest"] or day)
                         phase = "emergency_drain" if snap["state"] == "EMERGENCY" else "draining"
                     else: phase = "paused_protect" if snap["state"] == "PAUSED" else "running"

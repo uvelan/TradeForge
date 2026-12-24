@@ -353,7 +353,7 @@ def start(at, run, path, *, overnight=False):
             from scripts.overnight_runtime import reconcile
             try:
                 reconcile(session)
-            except (KeyError, ValueError, TypeError):
+            except (KeyError, ValueError, TypeError, IndexError, AttributeError):
                 if not _exposed(session):
                     raise
                 # A damaged model or vote must not disable protective exits.
@@ -496,6 +496,8 @@ def monitor(folder, session, config, workers):
         tick(session, config, stop, protect_only=workers is None)
         if workers and session["status"] in ("MONITORING", "WAITING_FOR_QUOTES"):
             workers.poll(current_reviews(session))
+        if overnight and not session.get("research_invalid"):
+            session["review_pin"] = digest(session["reviews"])
         save(path, session)
         warning = session.get("reconciliation")
         if warning and warned != warning:

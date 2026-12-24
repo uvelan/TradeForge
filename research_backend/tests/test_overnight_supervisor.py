@@ -4,6 +4,7 @@ from scripts.overnight_supervisor import _lock, _write_state, run
 
 WED_OK = 1798034400000   # 2026-12-23 14:00 UTC (Wed)
 WED_EXP = 1798058700000  # 2026-12-23 20:45 UTC (Wed)
+WED_CUTOFF = WED_EXP - 300000
 SAT_OK = 1798293600000   # 2026-12-26 14:00 UTC (Sat)
 
 def _snap(**kw):
@@ -16,6 +17,79 @@ class Proc:
     def poll(self): return next(self.codes, 0)
 
 class TestOvernightSupervisor(unittest.TestCase):
+    def test_orphan_requires_verified_desk_to_resume(self):
+        for settings, drain in [({}, False), (dict(demo=False, state="PAUSED"), False),
+                                (dict(demo=False), True), (dict(eligible=False), True),
+                                (dict(state="OFF"), True)]:
+            with self.subTest(settings=settings), tempfile.TemporaryDirectory() as d:
+                b, day = Path(d), "2026-12-23"
+                observed = []
+                snap = _snap(oldest=day, registered=False, **settings)
+                phase = run(b, lambda: snap, lambda *_: self.fail("renewal"),
+                            lambda: observed.append((b / day / "stop").exists()), None,
+                            allow_renewal=True, clock=lambda: WED_OK, once=True)
+                self.assertEqual((phase, observed), ("orphan_protect", [drain]))
+
+    def test_cutoff_waits_for_next_day_without_retries(self):
+        with tempfile.TemporaryDirectory() as d:
+            b, now, phases, launches = Path(d), [WED_CUTOFF], [], []
+
+            def advance(_):
+                state = json.loads((b / "supervisor.json").read_text())
+                phases.append((state["phase"], state["retries"]))
+                if len(phases) == 5:
+                    now[0] = WED_OK + 86400000
+                if len(phases) == 6:
+                    (b / "stop").touch()
+                self.assertLess(len(phases), 7)
+
+            def spawn():
+                launches.append(now[0])
+                return Proc((0,))
+
+            end = run(b, _snap, None, spawn, None, continuous=True,
+                      clock=lambda: now[0], sleep=advance)
+            self.assertEqual(end, "manual_stop")
+            self.assertEqual(phases, [("expired_day", 0)] * 5 + [("running", 0)])
+            self.assertEqual(launches, [WED_OK + 86400000])
+
+    def test_cutoff_blocks_renewal_but_active_worker_drains_at_2044(self):
+        with tempfile.TemporaryDirectory() as d:
+            b, now, calls = Path(d), [WED_CUTOFF - 1], []
+            phase = run(b, lambda: _snap(registered=False, cutoff_before_ms=360000),
+                        lambda *_: calls.append("renew"), lambda: calls.append("spawn"),
+                        None, allow_renewal=True, clock=lambda: now[0], once=True)
+            self.assertEqual((phase, calls), ("expired_day", []))
+            self.assertEqual(run(b, lambda: _snap(cutoff_before_ms=None), None, None, None,
+                                 clock=lambda: now[0], once=True), "invalid_snapshot")
+
+            def advance(_):
+                calls.append(json.loads((b / "supervisor.json").read_text())["phase"])
+                self.assertEqual((b / "2026-12-23" / "stop").exists(), len(calls) == 3)
+                now[0] = WED_CUTOFF if len(calls) == 1 else WED_EXP - 60000
+                self.assertLess(len(calls), 4)
+
+            run(b, _snap, None, lambda: Proc((None, None, 0)), None,
+                clock=lambda: now[0], sleep=advance)
+            self.assertEqual(calls, ["running", "running", "draining"])
+
+    def test_reinspection_reaches_cutoff(self):
+        with tempfile.TemporaryDirectory() as d:
+            now, calls = [WED_CUTOFF - 1], []
+
+            def inspect():
+                if calls:
+                    now[0] = WED_CUTOFF
+                return _snap(registered=bool(calls))
+
+            def renew(*_):
+                calls.append("renew")
+                return True
+
+            phase = run(Path(d), inspect, renew, lambda: calls.append("spawn"), None,
+                        allow_renewal=True, clock=lambda: now[0], once=True)
+            self.assertEqual((phase, calls), ("expired_day", ["renew"]))
+
     def test_normal_renew_and_publish(self):
         with tempfile.TemporaryDirectory() as d:
             b, calls, s = Path(d), [], [_snap(registered=False)]

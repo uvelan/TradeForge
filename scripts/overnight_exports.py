@@ -107,6 +107,13 @@ def _book_a_labels(session: dict, updated_ms: int) -> dict[str, tuple[int, int]]
 def export(session: dict, folder: Path) -> dict:
     _chk(isinstance(session, dict), "bad session")
     _chk(session.get("version") == 3 and session.get("diagnostic_only") is True and session.get("order_authority") is False, "bad header")
+    _chk(session.get("status") == "STOPPED" and session.get("reconciled") is True,
+         "export requires a reconciled, stopped session")
+    _chk(isinstance(session.get("books"), dict) and bool(session["books"]), "bad books")
+    for book in session["books"].values():
+        state = book.get("state") if isinstance(book, dict) else None
+        _chk(isinstance(state, dict) and not any(state.get(k) for k in ("pending", "positions", "unsettled")),
+             "unsettled exposure")
     started_ms, updated_ms = session.get("started_ms"), session.get("updated_ms")
     _chk(_is_int(started_ms) and _is_int(updated_ms) and 0 <= started_ms <= updated_ms, "bad session window")
     reviews = session.get("reviews")

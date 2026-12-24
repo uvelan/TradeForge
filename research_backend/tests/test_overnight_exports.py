@@ -13,7 +13,7 @@ def _bars():
 
 def _session():
     return {
-        "version": 3, "diagnostic_only": True, "order_authority": False, "started_ms": 1000, "updated_ms": 5000,
+        "status": "STOPPED", "reconciled": True, "version": 3, "diagnostic_only": True, "order_authority": False, "started_ms": 1000, "updated_ms": 5000,
         "books": {
             "A": {"actions": [{"action": "RESERVE", "setup_id": R1, "result": {"status": "RESERVED", "reservation": "res-1"}}, {"action":"FILL","at":4200,"data":{"reservation":"res-1","fill_id":"exit-1"},"result":{"status":"CLOSED"}}], "state": {"episodes": [{"reservation": "res-1", "final_fill":"exit-1","closed_ms": 4000, "native_net": -250, "note": "SECRET_EP"}]}},
             "B": {"actions": [{"action": "RESERVE", "setup_id": R2, "result": {"status": "RESERVED", "reservation": "res-2"}}], "state": {"episodes": [{"reservation": "res-2", "closed_ms": 4500, "native_net": 900}]}},
@@ -61,6 +61,10 @@ def test_privacy_and_no_raw_ids(tmp_path: Path):
 
 def test_adverse_inputs_and_folder_guard(tmp_path: Path):
     cases = [
+        lambda s: s.update(status="MONITORING"),
+        lambda s: s.update(reconciled=False),
+        lambda s: s["books"]["A"]["state"].update(unsettled={"u": {}}),
+        lambda s: s["books"]["B"]["state"].update(pending={"p": {}}),
         lambda s: s.__setitem__("version", 2),
         lambda s: s.__setitem__("order_authority", True),
         lambda s: s["reviews"][R1]["facts"].__setitem__("symbol", "USDJPY"),

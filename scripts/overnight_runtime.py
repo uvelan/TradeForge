@@ -18,14 +18,51 @@ def evaluate(book, record):
     # independently because another pair could have used the portfolio budget.
     if arm in record and (arm != "J" or record[arm]["verdict"] != "PASS"):
         return
-    state = book.state
-    amount, capital = state["risk_held"], state["account"]["capital"]
-    risk = dict(open=len(state["positions"]), pending=len(state["pending"]),
-                unpriced=amount is None or any(p["unpriced"] for p in state["positions"].values()),
-                gross_risk_bps=((amount or 0)*10000 + capital-1)//capital)
-    vote = rules.decide(arm, record, now_ms=book.at, risk=risk, weights=book.research["weights"])
+    vote = rules.decide(arm, record, now_ms=book.at, risk=_risk(book.state), weights=book.research["weights"])
     if vote and (arm not in record or vote["verdict"] != "PASS"):
         record[arm] = vote
+
+
+def _risk(state):
+    amount, capital = state["risk_held"], state["account"]["capital"]
+    return dict(open=len(state["positions"]), pending=len(state["pending"]),
+                unpriced=amount is None or any(p["unpriced"] for p in state["positions"].values()),
+                gross_risk_bps=((amount or 0)*10000 + capital-1)//capital)
+
+
+def _check_reviews(session, frozen):
+    """Check even as-yet unconsumed approvals before allowing a retest."""
+    identities = {s["definition"]["symbol"]: key
+                  for key, s in session["books"]["A"]["slots"].items()}
+    for ref, setup in session["reviews"].items():
+        facts, bars = setup["facts"], setup["formation"]
+        at = setup["at"]
+        if (rules._chk_facts(facts) or [b["bid"] for b in bars] != facts["bars"]
+                or not session["started_ms"] <= at <= session["updated_ms"]
+                or not facts["close_ms"] <= facts["quote_ms"] <= at
+                or facts["spread"] != facts["ask"] - facts["bid"]
+                or bars[-1]["end_ms"] != facts["close_ms"]
+                or ref != digest([identities.get(facts["symbol"]), facts["close_ms"], digest(bars), facts["side"]])):
+            raise ValueError("Review setup mismatch")
+        first, _, last = facts["bars"]
+        bounds = ((first["high"], last["low"]) if facts["side"] == "BUY"
+                  else (last["high"], first["low"]))
+        if bounds != (facts["low"], facts["high"]) or bounds[0] >= bounds[1]:
+            raise ValueError("Review setup mismatch")
+        if setup.get("quant") != model.vote(frozen["model"], setup, at):
+            raise ValueError("Quant approval mismatch")
+        for arm in rules.ARMS:
+            cached = setup.get(arm)
+            if cached is None or cached["verdict"] != "PASS":
+                continue
+            when = cached["finished_ms"]
+            # Only J uses risk. Its actual budget is rechecked at every
+            # retest and independently against the pre-reservation ledger.
+            risk = dict(open=0, pending=0, unpriced=False, gross_risk_bps=0)
+            expected = rules.decide(arm, setup, now_ms=when, risk=risk, weights=frozen["weights"])
+            if (not expected or expected["verdict"] != "PASS" or when > session["updated_ms"]
+                    or (arm != "J" and cached != expected)):
+                raise ValueError(f"{arm} approval mismatch")
 
 
 def reconcile(session, *, protection=False):
@@ -36,6 +73,10 @@ def reconcile(session, *, protection=False):
     frozen = session.get("research") or {}
     if not protection and frozen.get("pin") != digest([frozen.get("model"), frozen.get("weights")]):
         raise ValueError("Model pin changed")
+    if not protection:
+        if "review_pin" in session and session["review_pin"] != digest(session["reviews"]):
+            raise ValueError("Changed review archive")
+        _check_reviews(session, frozen)
     for arm, book in session["books"].items():
         account = dict(session["config"]["account"], portfolio="fx_comparison_"+arm)
         stamp = session["started_ms"]
@@ -59,6 +100,10 @@ def reconcile(session, *, protection=False):
                         or book["slots"][identity]["definition"]["symbol"] != facts["symbol"]
                         or bars[-1]["end_ms"] != facts["close_ms"]):
                     raise ValueError("Reservation setup mismatch")
+                if arm == "J":
+                    decision = rules.decide(arm, setup, now_ms=stamp, risk=_risk(state), weights=frozen["weights"])
+                    if not decision or decision["verdict"] != "PASS":
+                        raise ValueError("Risk approval mismatch")
                 from scripts.ai_comparison import ALL_ARMS
                 for reviewer in ALL_ARMS[arm]:
                     vote = setup.get(reviewer, {})
