@@ -16,6 +16,7 @@ from scripts.india_features import FEATURES, examples
 from scripts.india_indices import BROAD, MAPPING, NAMES, Index
 from scripts.india_train import regular_sessions
 from scripts.india_upstox import LISTINGS
+from scripts.india_walk import MODELS, QUANTILES
 
 VENUES = ("NSE", "BSE")
 MINUTE = 60_000
@@ -51,8 +52,17 @@ class Candidate:
         self.model = lgb.Booster(model_str=raw.decode("utf8"))
         self.venue, self.through = venue, last["test_end"]
         self.threshold, self.name = last["candidate"]["threshold"], last["config_id"]
-        self.unit = "probability" if self.name.startswith("classifier-") else "bps"
-        objective = "binary" if self.unit == "probability" else "regression"
+        # Both classifier and smooth train binary objectives. Derive units from the
+        # recorded training grid, never from a partial name or the sign of a cutoff.
+        family, _, quantile = self.name.rpartition("-")
+        objectives = {row[0]: row[1] for row in MODELS}
+        objective = objectives.get(family)
+        if (objective not in ("binary", "regression") or family == "reference"
+                or report["model_grid"] != [list(row) for row in MODELS]
+                or float(quantile) not in QUANTILES or float(quantile) not in report["validation_quantiles"]
+                or (objective == "binary" and not 0 <= self.threshold <= 1)):
+            raise ValueError("Invalid candidate configuration")
+        self.unit = "probability" if objective == "binary" else "bps"
         if (self.model.feature_name() != report["features"] or not np.isfinite(self.threshold)
                 or self.model.dump_model()["objective"].split()[0] != objective
                 or self.model.current_iteration() != last["candidate"]["rounds"]):

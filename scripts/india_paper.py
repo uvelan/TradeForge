@@ -2,7 +2,7 @@
 import argparse
 import asyncio
 from contextlib import closing
-from datetime import datetime
+from datetime import date, datetime
 import json
 from pathlib import Path
 import sqlite3
@@ -27,7 +27,13 @@ def write(path, data):
 
 
 def read(path):
-    return json.loads(path.read_bytes()) if path.exists() else None
+    try:
+        data = json.loads(path.read_bytes())
+    except FileNotFoundError:
+        return None
+    if not isinstance(data, dict) or not data:
+        raise ValueError("Invalid paper record")
+    return data
 
 
 def parse_quotes(venue, data):
@@ -72,11 +78,25 @@ async def observe(venue):
         return "INVALID_FEED", {}, 0
 
 
-def regular(venue, day):
+_verified_days = {}
+
+
+async def regular(venue, day):
     start = opening(day)
+    end = start + 375*MINUTE
     try:
-        return any(a <= start and b >= start + 360*MINUTE for a,b in calendar.segments(venue, day))
-    except HTTPException:
+        schedule = calendar.schedule(venue, day)
+        if schedule is not None:
+            return not schedule.closed and calendar.schedule_segments(schedule, day) == [[start, end]]
+        # Never use the historical-import weekday fallback to run a live session.
+        if _verified_days.get(venue) != day:
+            rows = await sources.fetch("/v2/market/timings/" + str(day), public=True)
+            hours = [(r["start_time"], r["end_time"]) for r in rows if r["exchange"] == venue]
+            if hours != [(start, end)]:
+                return False
+            _verified_days[venue] = day
+        return True
+    except (HTTPException, ValueError, TypeError, KeyError):
         return False
 
 
@@ -84,8 +104,10 @@ def load_book(folder, candidate, day):
     venue = candidate.venue
     path = folder / (venue + "-state.json")
     book = read(path)
-    if book:
-        if book["venue"] != venue or book["model"] != candidate.info or book["day"] > str(day):
+    if book is not None:
+        if (book["venue"] != venue or book["model"] != candidate.info or book["day"] > str(day)
+                or date.fromisoformat(book["day"]).isoformat() != book["day"]
+                or not isinstance(book["trades"], list) or not isinstance(book["decisions"], dict)):
             raise ValueError("Ledger does not match this model, day or exchange")
         if book["day"] == str(day) or any(t["closed_ms"] is None for t in book["trades"]):
             return book
@@ -93,12 +115,12 @@ def load_book(folder, candidate, day):
     return ledger.empty(candidate, day)
 
 
-def publish(folder, model, book, status, quotes, count, now):
+def publish(folder, model, book, status, quotes, count, now, *, session=False):
     venue = model.venue
     if now < book["updated_ms"]:
         raise ValueError("Clock reversed")
     day = datetime.fromtimestamp(now/1000, IST).date()
-    active = status == "NORMAL_OPEN" and regular(venue, day) and opening(day) <= now < opening(day)+375*MINUTE
+    active = status == "NORMAL_OPEN" and session and opening(day) <= now < opening(day)+375*MINUTE
     if book["day"] != str(day):
         status, active = "UNRESOLVED", False
     elif status == "NORMAL_OPEN" and not active:
@@ -108,56 +130,78 @@ def publish(folder, model, book, status, quotes, count, now):
         status = "WAITING_FOR_QUOTES"
     book["updated_ms"] = now
     write(folder / (venue+"-state.json"), book)
-    replay = read(folder / (venue+"-replay.json"))
-    if replay and (replay["model"] != model.info or replay["venue"] != venue):
-        raise ValueError("Wrong replay")
+    # A stale or malformed optional replay must never halt a running paper book.
+    try:
+        replay = read(folder / (venue+"-replay.json"))
+        if replay is not None and (replay["model"] != model.info or replay["venue"] != venue
+                                   or not isinstance(replay["trades"], list)):
+            replay = None
+    except (OSError, ValueError, KeyError, TypeError):
+        replay = None
     write(folder / (venue+".json"), dict(venue=venue, currency="INR", provider="UPSTOX", paper_only=True,
           order_authority=False, updated_ms=now, status=status, instruments=count, ready=len(good),
           model_sha256=model.sha, live=ledger.project(book, good, now), replay=replay))
 
 
-async def watch(models, folder):
-    last = {}
-    while True:
-        providers.load_upstox()
-        now = providers.now()
-        day = datetime.fromtimestamp(now/1000, IST).date()
-        minute = (now-opening(day))//MINUTE - 1
-        results = await asyncio.gather(*(observe(v) for v in VENUES))
-        active = []
-        for venue, (status, quotes, count) in zip(VENUES, results):
-            model = models[venue]
+async def watch(model, folder):
+    venue = model.venue
+    last = window = task = None
+    try:
+        while True:
+            providers.load_upstox()
+            status, quotes, count = await observe(venue)
+            day = datetime.fromtimestamp(providers.now()/1000, IST).date()
+            session = status == "NORMAL_OPEN" and await regular(venue, day)
+            now = providers.now()
+            if datetime.fromtimestamp(now/1000, IST).date() != day:
+                continue
+            minute = (now-opening(day))//MINUTE - 1
+            completed = opening(day)+(minute+1)*MINUTE
             book = load_book(folder, model, day)
-            publish(folder, model, book, status, quotes, count, providers.now())
-            if last.get(venue) != status:
+            publish(folder, model, book, status, quotes, count, now, session=session)
+            if last != status:
                 print(venue, day, status, count, flush=True)
-                last[venue] = status
-            if (status == "NORMAL_OPEN" and count and minute in range(30,345,5)
-                    and book["day"] == str(day) and book["last_scan"] != opening(day)+(minute+1)*MINUTE
-                    and regular(venue, day) and str(day) > model.through):
-                active.append(venue)
-        if active:
-            inputs = await load_inputs(day, minute, active)
-            for venue in active:
-                model = models[venue]
-                book = load_book(folder, model, day)
-                ledger.scan(book, model, day, minute, inputs, providers.now())
-                # All admissions require a new quote and print after inference completed.
-                for d in ledger.pending_signals(book):
-                    d["at"] = providers.now()
-                write(folder / (venue+"-state.json"), book)
-        near_open = -2 <= minute < 375 and day.weekday() < 5
-        await asyncio.sleep(4 if near_open and any(x[0]=="NORMAL_OPEN" for x in results) else 30 if near_open else 90)
+                last = status
+            eligible = (session and count and minute in range(30,345,5) and now-completed < 45000
+                        and book["day"] == str(day) and book["last_scan"] != completed
+                        and str(day) > model.through)
+            # Slow candle requests must never suspend quote polling or time exits.
+            if task is not None and task.done():
+                try:
+                    inputs = task.result()
+                    if eligible and window == completed:
+                        ledger.scan(book, model, day, minute, inputs, now)
+                        at = providers.now()
+                        if now <= at < completed+45000:
+                            for decision in ledger.pending_signals(book):
+                                decision["at"] = at
+                            write(folder / (venue+"-state.json"), book)
+                except Exception as exc:
+                    print(venue, "signal window skipped:", type(exc).__name__, flush=True)
+                task = None
+            if eligible and task is None and window != completed:
+                window = completed
+                task = asyncio.create_task(asyncio.wait_for(load_inputs(day, minute, [venue]), 45))
+            near_open = -2 <= minute < 375
+            await asyncio.sleep(4 if session else 30 if near_open else 90)
+    finally:
+        if task is not None:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
 
 
-async def supervise(models, folder):
+async def supervise(models, venue, folder):
     while True:
         try:
-            await watch(models, folder)
+            await watch(Candidate(models, venue), folder)
         except Exception as exc:
-            # Keep the last ledger intact. Never replace an unreadable book with a blank one.
-            print("India paper paused:", type(exc).__name__, flush=True)
+            # Never replace an unreadable book or interrupt the other exchange.
+            print(venue, "paper paused:", type(exc).__name__, flush=True)
             await asyncio.sleep(30)
+
+
+async def run_workers(models, folder):
+    await asyncio.gather(*(supervise(models, v, folder) for v in VENUES))
 
 
 async def audit(models, folder):
@@ -167,7 +211,7 @@ async def audit(models, folder):
         raise ValueError("Use completed sessions only")
     for v in VENUES:
         status, _, count = await observe(v)
-        if status == "NORMAL_OPEN" or not count or not regular(v, today):
+        if status == "NORMAL_OPEN" or not count or not await regular(v, today):
             raise ValueError(f"{v} session or source unavailable")
     inputs = await load_inputs(today, 359, VENUES)
     for v, model in models.items():
@@ -182,14 +226,14 @@ def main():
     parser.add_argument("mode", choices=("watch", "replay-today"))
     parser.add_argument("models", type=Path)
     args = parser.parse_args()
-    models = {v: Candidate(args.models, v) for v in VENUES}
     ROOT.mkdir(parents=True, exist_ok=True)
     if args.mode == "replay-today":
+        models = {v: Candidate(args.models, v) for v in VENUES}
         asyncio.run(audit(models, ROOT))
     else:
         with closing(sqlite3.connect(ROOT/"writer.sqlite3", timeout=0)) as lock:
             lock.execute("BEGIN IMMEDIATE")
-            asyncio.run(supervise(models, ROOT))
+            asyncio.run(run_workers(args.models, ROOT))
 
 
 if __name__ == "__main__":

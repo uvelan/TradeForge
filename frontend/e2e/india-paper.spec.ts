@@ -5,8 +5,8 @@ for(const venue of ['NSE','BSE']){
     const now=Date.parse('2026-12-24T05:15:00Z');
     await page.clock.setFixedTime(now+500);
     const trade={symbol:'INFY',score:0.34,opened_ms:now-3000,closed_ms:null,buy:10000,sell:null,
-      mark:10100,mark_ms:now,fees:15,realized:null,floating:85};
-    const live={day:'2026-12-24',model:{id:'classifier',unit:'probability',threshold:.3,audit_bps:-10,sha256:'test'},
+      mark:10100,mark_ms:now,mark_until_ms:now+8000,fees:15,realized:null,floating:85};
+    const live={venue,day:'2026-12-24',model:{id:'classifier',unit:'probability',threshold:.3,audit_bps:null,sha256:'test'},
       trades:[trade],realized:0,floating:85,pending:0,scored:10,signals:1,blocked:0};
     const replay={...live,venue,realized:-130,floating:0,
       trades:[{...trade,sell:9885,closed_ms:now,realized:-130,floating:null}]};
@@ -27,8 +27,12 @@ for(const venue of ['NSE','BSE']){
     await expect(panel).toContainText('Historical replay');
     await expect(panel).toContainText('-₹1.30');
     await panel.getByRole('button',{name:'Live paper'}).click();
-    await page.clock.setFixedTime(now+12000);
+    await expect(panel).toContainText('Held-out mean unavailable');
+    await page.clock.setFixedTime(now+8500);
     await expect(panel).toContainText('Unpriced');
+    await page.clock.setFixedTime(now+21000);
+    await expect(panel).toContainText('Feed stale');
+    await expect(panel).not.toContainText('fresh quotes');
     expect(calls).toBeGreaterThan(0);
     await page.setViewportSize({width:390,height:844});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)).toBeLessThanOrEqual(1);

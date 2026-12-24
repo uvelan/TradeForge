@@ -4,13 +4,13 @@ import './indiaPaper.css';
 
 type Venue='NSE'|'BSE';
 type Trade={symbol:string;score:number;opened_ms:number;closed_ms:number|null;buy:number;sell:number|null;
-  mark:number|null;mark_ms:number|null;fees:number|null;realized:number|null;floating:number|null};
-type Book={day:string;trades:Trade[];realized:number;floating:number|null;pending:number;scored:number;
+  mark:number|null;mark_ms:number|null;mark_until_ms:number|null;fees:number|null;realized:number|null;floating:number|null};
+type Book={venue:Venue;day:string;trades:Trade[];realized:number;floating:number|null;pending:number;scored:number;
   signals:number;blocked:number;last_scan:number|null;
-  model:{sha256:string;id:string;threshold:number;unit:'bps'|'probability';audit_bps:number}};
+  model:{sha256:string;id:string;threshold:number;unit:'bps'|'probability';audit_bps:number|null}};
 type Snapshot={venue:Venue;paper_only:true;order_authority:false;provider:'UPSTOX';currency:'INR';
   status:string;updated_ms:number;instruments:number;ready:number;model_sha256:string;
-  live:Book;replay?:Book&{venue:Venue}};
+  live:Book;replay?:Book|null};
 const inr=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'});
 const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const money=(value:number|null)=>value==null?'Unpriced':inr.format(value/100);
@@ -25,8 +25,12 @@ function checked(x:Snapshot,venue:Venue){
   if(x.venue!==venue||x.order_authority!==false)throw Error();
   if(x.status==='OFFLINE')return;
   if(x.paper_only!==true||x.provider!=='UPSTOX'||x.currency!=='INR'||!Number.isSafeInteger(x.updated_ms)||
-      !x.model_sha256||x.live.model.sha256!==x.model_sha256||
-      (x.replay&&(x.replay.venue!==venue||x.replay.model.sha256!==x.model_sha256)))throw Error();
+      !x.model_sha256||typeof x.status!=='string')throw Error();
+  for(const b of x.replay?[x.live,x.replay]:[x.live]){
+    if(b.venue!==venue||b.model.sha256!==x.model_sha256||!Number.isFinite(b.model.threshold)||
+        (b.model.audit_bps!==null&&!Number.isFinite(b.model.audit_bps))||!Array.isArray(b.trades)||
+        b.trades.some(t=>!Number.isFinite(t.score)||!Number.isSafeInteger(t.opened_ms)))throw Error();
+  }
   return x;
 }
 
@@ -58,10 +62,12 @@ export function IndiaPaper({venue,openLab}:{venue:Venue;openLab:()=>void}){
   </section>;
   const book=replay&&snapshot.replay?snapshot.replay:snapshot.live;
   const age=now-snapshot.updated_ms;
-  const stale=error||age<0||age>(snapshot.status==='NORMAL_OPEN'?20000:150000);
+  const active=['NORMAL_OPEN','WAITING_FOR_QUOTES'].includes(snapshot.status);
+  const stale=error||age<0||age>(active?20000:150000);
   const status=stale?'Feed stale':labels[snapshot.status]??snapshot.status.replaceAll('_',' ').toLowerCase();
   const open=book.trades.filter(t=>t.closed_ms===null);
-  const priced=(t:Trade)=>!stale&&snapshot.status==='NORMAL_OPEN'&&t.mark_ms!=null&&now>=t.mark_ms&&now-t.mark_ms<=10000;
+  const priced=(t:Trade)=>!stale&&snapshot.status==='NORMAL_OPEN'&&t.mark_ms!=null&&t.mark_until_ms!=null&&
+    now>=t.mark_ms&&now<=t.mark_until_ms&&now-t.mark_ms<=10000;
   const floating=open.every(priced)?book.floating:null;
   const net=floating===null?null:book.realized+floating;
   const model=book.model;
@@ -78,7 +84,7 @@ export function IndiaPaper({venue,openLab}:{venue:Venue;openLab:()=>void}){
       </div>
     </div>
     <div className="ip-note">{replay?'Historical replay · Next open to 15-minute close · Excludes spread and slippage':
-      'Live paper · One share per position · '+snapshot.ready+'/10 fresh quotes'} · {book.day} · INR · No broker orders</div>
+      'Live paper · One share per position · '+(stale?'Quotes unavailable':snapshot.ready+'/10 fresh quotes at last update')} · {book.day} · INR · No broker orders</div>
     <dl className="ip-summary">
       <div><dt>Net P&amp;L</dt><dd className={tone(net)}>{money(net)}</dd></div>
       <div><dt>Realized</dt><dd className={tone(book.realized)}>{money(book.realized)}</dd></div>
@@ -105,7 +111,7 @@ export function IndiaPaper({venue,openLab}:{venue:Venue;openLab:()=>void}){
         })}</tbody>
       </table>
     </div>}
-    <div className="ag-line ip-foot"><p>Research candidate · Held-out mean {model.audit_bps.toFixed(2)} bps per trade.
+    <div className="ag-line ip-foot"><p>Research candidate · Held-out mean {model.audit_bps==null?'unavailable':model.audit_bps.toFixed(2)+' bps per trade'}.
       P&amp;L includes estimated round-trip charges. Open trades use the fresh bid.</p>{lab}</div>
   </section>;
 }

@@ -40,6 +40,7 @@ def scan(book, model, day, minute, inputs, now):
             or book["day"] != str(day) or book["venue"] != model.venue or book["model"] != model.info
             or str(day) <= model.through):
         return
+    held = {t["symbol"] for t in book["trades"] if t["closed_ms"] is None}
     for symbol in LISTINGS:
         key = f"{minute}:{symbol}"
         bars = blocks.get((model.venue, symbol))
@@ -51,8 +52,12 @@ def scan(book, model, day, minute, inputs, now):
         take = score >= model.threshold
         book["scored"] += 1
         book["signals"] += int(take)
+        state = "PENDING" if take else "PASS"
+        if take and symbol in held:
+            state = "BLOCKED"
+            book["blocked"] += 1
         book["decisions"][key] = dict(symbol=symbol, at=now, score=score, expiry=completed + MINUTE,
-                                      due=completed + 15 * MINUTE, state="PENDING" if take else "PASS")
+                                      due=completed + 15 * MINUTE, state=state)
     book["last_scan"] = completed
 
 
@@ -97,18 +102,19 @@ def project(book, quotes, now):
     rows = []
     for t in book["trades"]:
         q = quotes.get(t["symbol"])
-        row = dict(t, mark=None, mark_ms=None, floating=None)
+        row = dict(t, mark=None, mark_ms=None, mark_until_ms=None, floating=None)
         if t["closed_ms"] is not None:
             realized += t["realized"]
         elif (fresh(q, now) and q["venue"] == book["venue"] and q["symbol"] == t["symbol"]
               and q["observed"] >= t["opened_ms"]):
             value, fees = net(book["venue"], t["buy"], q["bid"])
-            row.update(mark=q["bid"], mark_ms=q["observed"], floating=value, fees=fees)
+            row.update(mark=q["bid"], mark_ms=q["observed"], mark_until_ms=q["trade_ms"]+10000,
+                       floating=value, fees=fees)
             floating += value
         else:
             priced = False
         rows.append(row)
-    return dict(day=book["day"], model=book["model"], trades=rows, scored=book["scored"],
+    return dict(venue=book["venue"], day=book["day"], model=book["model"], trades=rows, scored=book["scored"],
                 signals=book["signals"], last_scan=book["last_scan"], blocked=book["blocked"],
                 pending=len(pending_signals(book)), realized=realized, floating=floating if priced else None)
 
