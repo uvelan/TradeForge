@@ -1,5 +1,31 @@
 import {expect,test} from '@playwright/test';
 
+for(const venue of ['NSE','BSE']){
+  test(venue+' cash coverage and history start in the selected workspace',async({page})=>{
+    await page.setViewportSize({width:1440,height:900});
+    await page.addInitScript(()=>localStorage.setItem('tradeforge.workspace.market','india'));
+    await page.route('**/markets/data-center',route=>route.fulfill({json:{
+      start:'2025-01-01',end:'2025-01-31',months:[],rows:[],total:0,collector:{},
+      running:false,interrupted:false,daily:false,upstox:true,india:[],job:{},contracts:[]}}));
+    await page.route('**/research-lab/coverage',route=>route.fulfill({json:{
+      id:'a'.repeat(64),query:route.request().postDataJSON(),counts:{},rows:[]}}));
+    await page.goto('/');
+    await page.getByRole('button',{name:venue,exact:true}).click();
+    await page.getByRole('button',{name:'AI Data Center',exact:true}).click();
+    const panel=page.getByRole('region',{name:'Cash session coverage'});
+    await expect(panel.getByLabel('Venue')).toHaveValue(venue);
+    await expect(page.locator('.dc-sources').getByLabel('Exchange')).toHaveValue(venue);
+    await panel.getByLabel('Symbols').fill('TEST');
+    for(const label of ['From','Through'])await panel.getByLabel(label).fill('2025-01-06');
+    const request=page.waitForRequest('**/research-lab/coverage');
+    await panel.getByRole('button',{name:'Check saved sessions'}).click();
+    expect((await request).postDataJSON()).toMatchObject({venue,provider:'UPSTOX'});
+    const other=venue==='BSE'?'NSE':'BSE';
+    await panel.getByLabel('Venue').selectOption(other);
+    await expect(panel).toContainText('Coverage uses '+other+'. Your workspace remains '+venue+'.');
+  });
+}
+
 test('a missing day remains visible and venue changes invalidate the receipt',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/?dataCenter');

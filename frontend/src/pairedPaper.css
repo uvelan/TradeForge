@@ -34,7 +34,9 @@
 @container (max-width:810px){
  .pp-grid{grid-template-columns:45px minmax(0,1fr) minmax(0,1fr)}
  .pp summary>span:first-child{gap:2px}
- .pp summary>span:first-child>span,.pp-head>div:first-child>*{display:none}
+ .pp summary>span:first-child>span{display:none}
+ .pp-head>div:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--edge)}
+ .pp-head>div:nth-child(2){grid-column:2}
  .pp-grid>*{padding:8px 5px}
  .pp .pp-values{grid-template-columns:1.15fr 1fr;gap:3px}
  .pp .pp-values>:first-child{text-align:left}

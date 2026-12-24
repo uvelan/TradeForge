@@ -79,10 +79,10 @@ function Results({data,move,busy}:{data:Report,move:(offset:number)=>void,busy:b
     </section></>;
 }
 
-export function ResearchLab({initial}:{initial:Venue}){
+export function ResearchLab({initial,exchange}:{initial:Venue;exchange?:(next:Venue)=>void}){
   const [venue,setVenue]=useState(initial);
   return <><div className="ag-tools">{(['NSE','BSE'] as const).map(v=>
-    <button key={v} aria-pressed={venue===v} onClick={()=>setVenue(v)}>{v} cash</button>)}</div>
+    <button key={v} aria-pressed={venue===v} onClick={()=>exchange?exchange(v):setVenue(v)}>{v} cash</button>)}</div>
     <Workspace key={venue} venue={venue}/></>;
 }
 

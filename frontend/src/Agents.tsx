@@ -3,8 +3,9 @@ import {Activity,ArrowDownWideNarrow,Bell,BookOpenCheck,ChartNoAxesCombined,Chev
   GitCompareArrows,Layers3,Pause,Play,Radio,RefreshCw,Search,ShieldCheck,Workflow} from 'lucide-react';
 import {api} from './api';
 import {readDeskSetting,saveDeskSetting,type Venue} from './markets/model';
-import {combine,freshSelections,includesMarket,markets,retainReceipts,stateFor,status,time,words,
+import {combine,freshSelections,includesMarket,marketDay,markets,marketZone,replayDates,restoredMarket,retainReceipts,stateFor,status,time,words,
   type Agent,type Market,type Observation,type Snapshot} from './agentEvidence';
+import {agentPages as pages,navigateAgentTab,readAgentTab} from './agentNavigation';
 import {HistoryList,Results} from './AgentHistory';
 import {AgentReplay} from './AgentReplay';
 import {LiveAI} from './LiveAI';
@@ -20,7 +21,6 @@ const catalog=[
   ['activation','Paper rule review',BookOpenCheck,'Tracks rule changes and reversals under the paper approval policy.'],
   ['smt','SMT monitor',Activity,'Checks the configured Forex pair for divergence. Review revisions in Signal Explorer.'],
 ] as const;
-const pages=['Overview','Live AI','Live activity','Session replay','Strategies','Decisions','Performance','Learning','Diagnostics','Cash lab'] as const;
 type Page=typeof pages[number];
 const root='/markets/agents';
 
@@ -70,25 +70,20 @@ function useMonitor(paused:boolean,refresh:number){
     load:older.length<3000&&Object.values(cursors).some(Boolean)?load:undefined};
 }
 
-export function Agents({venue,refresh=0}:{venue:Venue;refresh?:number}){
+export function Agents({venue,refresh=0,exchange}:{venue:Venue;refresh?:number;exchange?:(next:'NSE'|'BSE')=>void}){
   const key='tf.agents.'+venue;
-  const linkedDay=new URLSearchParams(location.search).get('agentReplay');
-  const [day,setDay]=useState(()=>{
-    const previous=new Date(Date.now()-86400000);
-    while([0,6].includes(previous.getUTCDay()))previous.setUTCDate(previous.getUTCDate()-1);
-    return linkedDay||previous.toISOString().slice(0,10);
-  });
+  const [page,show]=useState<Page>(()=>readAgentTab()??'Overview'),[query,search]=useState('');
+  const linkedDay=page==='Session replay'?new URLSearchParams(location.search).get('agentReplay'):null;
+  const [chosenDay,setDay]=useState(linkedDay);
   const [scope,filter]=useState<Market>(()=>{
     if(linkedDay){
       const market=new URLSearchParams(location.search).get('agentMarket');
       return market&&Object.hasOwn(markets,market)?market as Market:'ALL';
     }
-    const last=readDeskSetting(key) as Market;
-    return Object.hasOwn(markets,last)?last:venue;
+    return restoredMarket(venue,readDeskSetting(key));
   });
-  const [page,show]=useState<Page>(linkedDay?'Session replay':
-    new URLSearchParams(location.search).has('cashVenue')?'Cash lab':
-    new URLSearchParams(location.search).get('agentLive')==='1'?'Live AI':'Overview'),[query,search]=useState('');
+  const dates=replayDates(scope,Date.now());
+  const day=chosenDay??dates.weekday;
   const [decision,choose]=useState('All decisions');
   const [paused,pause]=useState(false),[revision,reload]=useState(0);
   const [agent,inspect]=useState<Agent>(),[health,match]=useState(''),[sort,order]=useState('Workflow');
@@ -115,37 +110,42 @@ export function Agents({venue,refresh=0}:{venue:Venue;refresh?:number}){
   if(sort==='Latest')list.sort((a,b)=>(b.latest?.at??0)-(a.latest?.at??0));
   const ranked=rows.filter(e=>e.agent==='rank');
   const selected=ranked.filter(e=>e.action==='SELECTED').length;
-  const today=ranked.filter(e=>time(e.at).slice(0,10)===time(now).slice(0,10)).length;
+  const todayKey=marketDay(scope,now);
+  const isToday=(e:Observation)=>marketDay(scope,e.at)===todayKey;
+  const today=ranked.filter(isToday).length;
   const variants=new Set(rows.flatMap(e=>e.variants?.filter(v=>v.role==='COMBINATION').map(v=>v.version)??[]));
   const found=rows.filter(e=>(!current||e.agent===current.id)&&matches([e.symbol,e.venue,e.action,e.reason,e.version,e.side,
     agents.find(a=>a.id===e.agent)?.title,...(e.variants??[]).map(v=>v.version)].join(' ')));
   const overview=page==='Overview';
   function navigate(next:Page){
-    if(live&&next!=='Live AI'){
-      const url=new URL(location.href);url.searchParams.delete('agentLive');history.replaceState(history.state,'',url);
-    }
-    if(linkedDay&&next!=='Session replay'){
-      const url=new URL(location.href);url.searchParams.delete('agentReplay');url.searchParams.delete('agentPace');url.searchParams.delete('agentMarket');history.replaceState(history.state,'',url);
-    }
+    navigateAgentTab(next,venue);
     show(next);search('');match('');inspect(undefined);choose('All decisions');
   }
   function changeMarket(next:Market){
-    filter(next);saveDeskSetting(key,next);inspect(undefined);
+    const persisted=restoredMarket(venue,next);
+    filter(next);saveDeskSetting(key,persisted);inspect(undefined);
+    const limits=replayDates(next,Date.now());
+    const reset=chosenDay&&chosenDay>limits.max;
+    if(reset)setDay(limits.weekday);
     if(linkedDay){
       const url=new URL(location.href);
-      url.searchParams.set('agentMarket',next);
+      url.searchParams.set('agentVenue',venue);
+      url.searchParams.set('agentMarket',persisted);
+      if(reset)url.searchParams.set('agentReplay',limits.weekday);
       history.replaceState(history.state,'',url);
     }
   }
   return <section className="ag" aria-label="Agent workspace">
     <header className="ag-line ag-heading">
       <div><h1>Agents</h1>{venue!=='FX'&&<span className="in-heading">Workspace · {venue} / INR / IST</span>}
-        <span><ShieldCheck size={14}/> Read-only research</span>{live&&<span>Forex and metals · Paper only</span>}</div>
+        <span><ShieldCheck size={14}/> Read-only research</span>{live&&venue==='FX'&&<span>Forex and metals · Paper only</span>}</div>
       {!lab&&!live&&<div className="ag-tools">
         <select aria-label="Agent market" value={scope} onChange={e=>{
           changeMarket(e.target.value as Market);
         }}>{Object.entries(markets).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
-        {replay?<input type="date" aria-label="Replay date" value={day} max={new Date(Date.now()-86400000).toISOString().slice(0,10)}
+        {scope!==venue&&<><span>Viewing {markets[scope]}</span>
+          <button onClick={()=>changeMarket(venue)}>Use {markets[venue]}</button></>}
+        {replay?<input type="date" aria-label="Replay date" value={day} max={dates.max}
           onChange={e=>{
             const value=e.target.value;setDay(value);
             if(linkedDay&&value){
@@ -177,7 +177,15 @@ export function Agents({venue,refresh=0}:{venue:Venue;refresh?:number}){
         <Activity size={19}/><span><strong>Forex agent</strong><small>Spread, breakout strength and reversal risk</small></span><ChevronRight size={16}/>
       </button>
     </div>}
-    {lab?<ResearchLab initial={(new URLSearchParams(location.search).get('cashVenue')||venue)==="BSE"?"BSE":"NSE"}/>:live?<LiveAI refresh={refresh}/>:replay?<AgentReplay key={day+':'+(revision+refresh)} scope={scope} day={day}/>:data&&<>
+    {live&&venue!=='FX'&&<section className="ag-panel ag-empty" aria-label={venue+' research'}>
+      <h2>{venue} · Research only</h2>
+      <p>No paper feed connected for this exchange.</p>
+      <button onClick={()=>navigate('Cash lab')}>Open {venue} Cash lab</button>
+    </section>}
+    {live&&venue==='FX'&&<LiveAI refresh={refresh}/>}
+    {lab&&<ResearchLab initial={venue==='BSE'?'BSE':'NSE'} exchange={exchange}/>}
+    {replay&&<AgentReplay key={day+':'+(revision+refresh)} scope={scope} day={day}/>}
+    {!live&&!lab&&!replay&&data&&<>
       {overview&&<div className="ag-summary">
         {([['Workers',agents.length,'Overview'],['Active',active,'Diagnostics'],['Combinations',variants.size,'Strategies'],
           ['Decisions today',today,'Decisions'],['Selected',selected,'Decisions'],['Not selected',ranked.length-selected,'Decisions']] as const)
@@ -237,7 +245,7 @@ export function Agents({venue,refresh=0}:{venue:Venue;refresh?:number}){
           {current&&<div className="ag-panel ag-inspect"><h2><current.Icon size={18}/>{current.title}</h2>
             <p>{current.description}</p><div className="ag-line"><span>Worker state</span><b>{words(current.state)}</b></div>
             <div className="ag-line"><span>Latest observation</span><b>{current.latest?time(current.latest.at):'No evidence'}</b></div>
-            <button onClick={()=>show('Live activity')}>View activity <ChevronRight size={14}/></button></div>}
+            <button onClick={()=>{navigateAgentTab('Live activity',venue);show('Live activity')}}>View activity <ChevronRight size={14}/></button></div>}
           <HistoryList title="Latest activity" rows={found.slice(0,5)} all={rows}/>
           {!current&&<div className="ag-panel ag-inspect"><h2><Workflow size={18}/>Research workflow</h2>
             <p>Paper observations feed strategy trials and ranking. Outcome review checks later prices. Walk-forward reports compare rules across sessions.</p>
@@ -255,11 +263,11 @@ export function Agents({venue,refresh=0}:{venue:Venue;refresh?:number}){
         {page==='Learning'&&<p>Fixed-rule validation · Reviews compare development and holdout results. These workers do not train a model or approve live orders.</p>}
         <HistoryList key={page} title={page} all={rows} rows={found.filter(e=>page==='Live activity'||
           (page==='Decisions'&&e.agent==='rank'&&(decision==='All decisions'||
-            (decision==='Decisions today'?time(e.at).slice(0,10)===time(now).slice(0,10):(decision==='Selected')===(e.action==='SELECTED'))))||
+            (decision==='Decisions today'?isToday(e):(decision==='Selected')===(e.action==='SELECTED'))))||
           (page==='Strategies'&&e.agent==='trial')||
           (page==='Performance'&&e.agent==='shadow')||(page==='Learning'&&['walk','activation'].includes(e.agent)))}/>
       </>}
-      <footer className="ag-line"><span>Counts cover loaded records only · UTC · No live orders</span>
+      <footer className="ag-line"><span>Counts cover loaded records only · Today in {marketZone(scope)} · Event times in UTC · No live orders</span>
         {monitor.load&&<button disabled={monitor.busy} onClick={monitor.load}>{monitor.busy?'Loading…':'Load earlier events'}</button>}</footer>
       {monitor.historyError&&<p role="alert">{monitor.historyError}</p>}
     </>}

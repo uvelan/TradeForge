@@ -1,5 +1,87 @@
 import {expect,test} from '@playwright/test';
 
+test('resuming after a long pause waits for a successful snapshot before showing live health',async({page})=>{
+  let now=Date.parse('2026-12-24T10:30:00Z');
+  await page.clock.install({time:now});
+  let release!:()=>void;
+  const delayed=new Promise<void>(resolve=>{release=resolve});
+  let phase='initial';
+  await page.route('**/markets/agents/live-ai',async route=>{
+    if(phase==='resume'){
+      await delayed;
+      return route.fulfill({status:503,json:{detail:'Book unavailable'}});
+    }
+    const base={status:'MONITORING',updated_ms:now,diagnostic_only:true,order_authority:false};
+    const book={...base,started_ms:now-60000,ready:4,setups:1,
+      rows:Array.from('ABCDEFGHIJKL',arm=>({arm,priced:true,pending:0,trades:[]}))};
+    const paired={...base,current:book,trained:book};
+    await route.fulfill({json:{...base,now,scan_ms:now,markets:[],decisions:[],
+      overnight:{...base,ready:4,setups:1,rows:[],reviewers:{},paired}}});
+  });
+  await page.goto('/?agentLive=1');
+  const scanner=page.getByRole('status',{name:'Scanner status'});
+  const panel=page.getByRole('region',{name:'Current and trained paper agents'});
+  await expect(scanner).toHaveText('Monitoring');
+  await expect(panel.getByText(/monitoring/)).toHaveCount(2);
+  await page.getByRole('button',{name:'Pause display'}).click();
+  await expect(scanner).toHaveText('Display paused');
+  now+=60000;
+  await page.clock.fastForward(60000);
+  phase='resume';
+  const request=page.waitForRequest('**/markets/agents/live-ai');
+  await page.getByRole('button',{name:'Resume display'}).click();
+  await request;
+  await expect(scanner).toHaveText('Reconnecting');
+  await expect(panel.getByText(/Display offline/)).toHaveCount(2);
+  release();
+  await expect(scanner).toHaveText('Disconnected');
+  await expect(panel.getByText(/Display offline/)).toHaveCount(2);
+  phase='recovery';
+  await page.getByRole('button',{name:'Refresh AI monitor'}).click();
+  await expect(scanner).toHaveText('Monitoring');
+  await expect(panel.getByText(/monitoring/)).toHaveCount(2);
+  await expect(panel.getByText(/Updated 2026-12-24 10:31:00 UTC/)).toHaveCount(2);
+});
+
+test('scanner and paper books expose independent freshness, units and mobile tab focus',async({page})=>{
+  const now=Date.parse('2026-12-24T10:30:00Z');
+  await page.clock.setFixedTime(now);
+  const base={status:'MONITORING',updated_ms:now,diagnostic_only:true,order_authority:false};
+  const book={...base,started_ms:now-60000,ready:4,setups:1,
+    rows:Array.from('ABCDEFGHIJKL',arm=>({arm,priced:true,pending:0,trades:[]}))};
+  const paired={...base,current:book,trained:{...book,updated_ms:now-20000}};
+  await page.route('**/markets/agents/live-ai',r=>r.fulfill({json:{...base,now,updated_ms:now-86400000,
+    scan_ms:now-86400000,markets:[],decisions:[],overnight:{...base,ready:4,setups:1,rows:[],reviewers:{},paired}}}));
+  await page.goto('/?agentLive=1');
+  const scanner=page.getByRole('group',{name:'Three-chart scanner'});
+  await expect(scanner.getByRole('status')).toHaveText('Stale heartbeat');
+  await expect(scanner).toContainText('Heartbeat 2026-12-23 10:30:00 UTC · 24h old');
+  const panel=page.getByRole('region',{name:'Current and trained paper agents'});
+  const current=panel.locator('.pp-head>div').filter({hasText:'Current'});
+  const trained=panel.locator('.pp-head>div').filter({hasText:'Trained'});
+  await expect(current).toContainText('monitoring');
+  await expect(current).toContainText('Updated 2026-12-24 10:30:00 UTC · 0s old');
+  await expect(trained).toContainText('Stale');
+  await expect(trained).toContainText('Updated 2026-12-24 10:29:40 UTC · 20s old');
+  for(const width of [1440,390,360]){
+    await page.setViewportSize({width,height:844});
+    await expect(panel.getByText('USD · UTC',{exact:true})).toBeVisible();
+    await expect(panel.getByText('12 agent pairs',{exact:true})).toBeVisible();
+    const tabs=page.getByRole('group',{name:'Agent views'});
+    await tabs.getByRole('button',{name:'Overview'}).focus();
+    await page.keyboard.press('Tab');
+    const live=tabs.getByRole('button',{name:'Live AI'});
+    await expect(live).toBeFocused();
+    expect(await live.evaluate(el=>{
+      const style=getComputedStyle(el);
+      return style.outlineStyle!=='none'&&parseFloat(style.paddingInlineStart)+parseFloat(style.outlineOffset)>=4;
+    })).toBe(true);
+    expect(await panel.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  await page.getByRole('button',{name:'Pause display'}).click();
+  await expect(panel.getByText(/Display offline/)).toHaveCount(2);
+});
+
 test('paired paper books filter carry-in trades, expire stale marks and keep realized P&L',async({page})=>{
   const now=Date.now();
   await page.clock.install({time:now});

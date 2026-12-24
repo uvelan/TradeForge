@@ -10,6 +10,12 @@ type Book={status:string;updated_ms:number;started_ms:number;ready:number;setups
 export type Pair={diagnostic_only:true;order_authority:false;updated_ms:number;current:Book;trained:Book};
 
 const clock=(ms:number)=>time(ms).slice(11);
+export function heartbeatStamp(ms:number,now:number){
+  const seconds=Math.floor((now-ms)/1000);
+  const age=seconds<0?'clock ahead':seconds<60?seconds+'s old':
+    seconds<3600?Math.floor(seconds/60)+'m old':Math.floor(seconds/3600)+'h old';
+  return time(ms)+' UTC · '+age;
+}
 const names=['Rules','LightGBM','ML + Gemma','ML + both reviewers','Gemma','Bonsai','Directional debate',
   'Quant model','Consensus','Risk check','Trend / reversal','Weighted votes'];
 function amount(v:number|null){
@@ -61,7 +67,7 @@ export function PairedPaper({pair,offline}:{pair:Pair;offline:boolean}){
   if(pair.diagnostic_only!==true||pair.order_authority!==false||
      books.some(b=>b?.rows?.map(r=>r.arm).join('')!=='ABCDEFGHIJKL'))return null;
   const from=shared?pair.trained.started_ms:0;
-  const stale=(b:Book)=>offline||b.status==='STALE'||b.updated_ms>now||now-b.updated_ms>10000;
+  const stale=(b:Book)=>offline||b.status==='STALE'||!b.updated_ms||b.updated_ms>now||now-b.updated_ms>10000;
   return <section className="ag-panel pp" aria-label="Current and trained paper agents">
     <div className="ag-line"><h2>Current vs trained · MT5 paper</h2>
       <div className="ag-tools" role="group" aria-label="Trade window">
@@ -72,8 +78,9 @@ export function PairedPaper({pair,offline}:{pair:Pair;offline:boolean}){
     <div className="pp-grid pp-head">
       <div><b>12 agent pairs</b><small>USD · UTC</small></div>
       {books.map((b,i)=><div key={i}>
-        <b>{i?'Trained':'Current'} · {clock(b.started_ms)} UTC</b>
-        <small className={stale(b)?'pp-missing':''}>{offline?'Display offline':stale(b)?'Stale':words(b.status)} · {b.ready}/4 pairs · {b.setups} setups · {clock(b.updated_ms)}</small>
+        <b>{i?'Trained':'Current'} · Started {clock(b.started_ms)} UTC</b>
+        <small className={stale(b)?'pp-missing':''}>{offline?'Display offline':stale(b)?'Stale':words(b.status)} · {b.ready}/4 pairs · {b.setups} setups</small>
+        <small>{b.updated_ms?'Updated '+heartbeatStamp(b.updated_ms,now):'No heartbeat'}</small>
       </div>)}
     </div>
     <div className="pp-grid pp-caption"><span>Agent</span>

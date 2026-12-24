@@ -1,4 +1,5 @@
 import {Agents} from './Agents';
+import {clearAgentParams,indiaAgentExchange,pushWorkspace,readAgentTab,useAgentHistory,useWorkspaceEntry,workspaceEntry} from './agentNavigation';
 import {DataCenter} from './DataCenter';
 import {useWorkspaceNavigation} from './useWorkspaceNavigation';
 import {policy} from './markets/providerPolicy';
@@ -116,9 +117,7 @@ function ChartTabPanel({active,children}:{active:boolean;children:React.ReactNod
 function readForexLink() {
   const query=new URLSearchParams(location.search);
   if(!kiteReturn&&query.has('dataCenter'))return {page:'collection'} as const;
-  if(!kiteReturn&&query.has('cashVenue'))return {page:'agents'} as const;
-  if(!kiteReturn&&query.get('agentLive')==='1')return {page:'agents'} as const;
-  if(!kiteReturn&&/^20\d\d-\d\d-\d\d$/.test(query.get('agentReplay')??''))return {page:'agents'} as const;
+  if(!kiteReturn&&readAgentTab()&&!indiaAgentExchange())return {page:'agents'} as const;
   if(query.has('midnight'))return {page:'terminal'} as const;
   const id=query.get('plan'), version=Number(query.get('plan_version'));
   if(id && /^[A-Za-z0-9_-]{1,100}$/.test(id) && Number.isSafeInteger(version) && version>0)
@@ -133,32 +132,45 @@ function clearForexLink(midnightOnly=false) {
     for(const key of ['midnight','learning','regimes','paperMonitor','policy','reference','at','case','tf','run','strategy','version','strategy_run'])params.delete(key);
   }
   if(!midnightOnly){
-    params.delete('cashVenue');
-    params.delete('cashRun');
-    params.delete('cashPractice');
-    params.delete('cashLesson');
-    for(const key of ['plan','plan_version','scan.event','scan.revision','agentReplay','agentLive','agentPace','agentAgreement','dataCenter'])params.delete(key);
+    clearAgentParams(params);
+    for(const key of ['plan','plan_version','scan.event','scan.revision','dataCenter'])params.delete(key);
   }
-  if(url.href!==location.href)history.replaceState(history.state,'',url);
+  if(!midnightOnly&&readAgentTab())pushWorkspace(url);
+  else if(url.href!==location.href)history.replaceState(history.state,'',url);
 }
 
 function App(){
-  const [market,select]=useWorkspacePreference<Market>('market','forex',['forex','india'],kiteReturn?'india':undefined);
+  const [revision,refresh]=useState(0);
+  const restore=useCallback(()=>refresh(n=>n+1),[]);
+  return <Workspace key={revision} restore={restore}/>;
+}
+
+function Workspace({restore}:{restore:()=>void}){
+  const entry=workspaceEntry();
+  const [market,select]=useWorkspacePreference<Market>('market','forex',['forex','india'],
+    kiteReturn||indiaAgentExchange()?'india':entry?(entry.venue==='FX'?'forex':'india'):undefined);
   const [link,setLink]=useState(readForexLink);
+  // The India shell loads asynchronously. Back must work even before its providers arrive.
+  useAgentHistory(market==='india'&&!link,restore);
   const decision=readDecisionLink();
   if(decision&&!kiteReturn&&!link)return <DecisionPage scope={{venue:decision.venue,symbol:decision.symbol}} plan={decision.plan}/>;
-  if(market==='india'&&!link)return <MarketWorkspace market="india" select={select}/>;
+  if(market==='india'&&!link)return <MarketWorkspace market="india" select={switchMarket}/>;
   function switchMarket(next:Market) {
-    if(next==='india')clearForexLink();
+    if(next===(link?'forex':market))return;
+    clearForexLink();
     setLink(undefined);
     select(next);
   }
-  return <ForexWorkspace select={switchMarket} initialLink={link}/>;
+  return <ForexWorkspace select={switchMarket} initialLink={link} restore={restore}/>;
 }
 
-function ForexWorkspace({select,initialLink}:{select:(market:Market)=>void;initialLink:ReturnType<typeof readForexLink>}){
+function ForexWorkspace({select,initialLink,restore}:{select:(market:Market)=>void;initialLink:ReturnType<typeof readForexLink>;restore:()=>void}){
   const {zone}=useTimezone();
-  const [section,setSection]=useWorkspacePreference<Section>('page','overview',menu.map(item=>item.id),initialLink?.page);
+  const entry=workspaceEntry();
+  const restored=entry?.venue==='FX'?menu.find(item=>item.id===entry.section)?.id:undefined;
+  const [section,setSection]=useWorkspacePreference<Section>('page','overview',menu.map(item=>item.id),initialLink?.page??restored);
+  useWorkspaceEntry('FX',section);
+  useAgentHistory(section==='agents'||!!history.state?.agentExit,restore);
   const [terminalTab,setTerminalTab]=useWorkspacePreference<'chart'|'evidence'|'watchlist'|'journal'|'recordings'|'paper'|'lab'|'markets'>('terminal-tab','chart',['chart','evidence','watchlist','journal','recordings','paper','lab','markets']);
   const {open:sidebar,setOpen:setSidebar,trigger,sidebar:side,main}=useWorkspaceNavigation(section);
   const [reload,setReload]=useState(0);
