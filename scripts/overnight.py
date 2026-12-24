@@ -206,9 +206,16 @@ def main():
         session = overnight_runtime.reconcile(cmp._checkpoint(folder/"book.json"))
         print(json.dumps(export(session, args.out), indent=2))
     else:
-        for name in ("supervisor.json", "panel.json"):
-            if (base/name).exists():
-                print((base/name).read_text(encoding="utf8"))
+        from research_backend.app.agent_live_ai import project_comparison
+        if (base/"supervisor.json").exists():
+            print((base/"supervisor.json").read_text(encoding="utf8"))
+        if (base/"status.json").exists():
+            # Recheck heartbeat and quote freshness even if the writer has stopped.
+            raw = json.loads((base/"status.json").read_bytes())
+            panel = project_comparison(raw, providers.now(), overnight=True)
+            if panel is None:
+                raise ValueError("Invalid overnight status")
+            print(json.dumps(panel))
 
 
 if __name__ == "__main__":

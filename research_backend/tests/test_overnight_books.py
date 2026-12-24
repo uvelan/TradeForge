@@ -55,6 +55,32 @@ def test_v3_cold_start_reporting_and_read_only_marks(monkeypatch, tmp_path):
     assert stale["status"] == "STALE" and stale["rows"][0]["total_cents"] is None
 
 
+def test_status_expires_cached_open_marks_without_erasing_realized(monkeypatch, tmp_path, capsys):
+    import json
+    import sys
+    from scripts import overnight
+    from research_backend.app.agent_live_ai import project_comparison
+
+    sim, folder, session, cfg = setup_books(monkeypatch, tmp_path)
+    cmp.tick(session, cfg)
+    sim.tick()
+    views = cmp.tick(session, cfg)
+    summary = cmp.report(session, views=views)
+    summary["rows"][0]["net_cents"] = 125
+    panel = project_comparison(summary, sim.now, overnight=True)
+    assert panel["rows"][0]["floating_cents"] is not None
+    cmp.save(folder.parent/"status.json", summary)
+    cmp.save(folder.parent/"panel.json", panel)
+    monkeypatch.setattr(cmp, "OVERNIGHT", folder.parent)
+    monkeypatch.setattr(sys, "argv", ["overnight", "status"])
+    stamp = panel["rows"][0]["mark_ms"]
+    monkeypatch.setattr(overnight.providers, "now", lambda: stamp+10_001)
+    capsys.readouterr()
+    overnight.main()
+    row = json.loads(capsys.readouterr().out)["rows"][0]
+    assert row["floating_cents"] is None and row["net_cents"] == 125
+
+
 @pytest.mark.parametrize("side,expected", [(1, 6), (-1, -17)])
 def test_v3_bid_ask_marks_and_freshness(side, expected):
     from types import SimpleNamespace
