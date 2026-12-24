@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from . import config
 from .markets.contracts import FX
+from .markets.eligibility import MAX_AGE_MS
 
 MODELS = {'XAUUSD':'Gold','XAGUSD':'Silver',**dict.fromkeys(FX,'Forex')}
 CHART = ('path','state','buy','momentum_end','momentum','zone','lower','upper','confirmed',
@@ -172,6 +173,8 @@ class _Arm(BaseModel):
     closed: _Count
     wins: _Count
     net_cents: _Cents
+    floating_cents: _Cents | None = None
+    mark_ms: _Timestamp | None = None
     drawdown_cents: _Cents
     latest: _Event | None
 
@@ -226,7 +229,20 @@ def project_comparison(data, now, *, overnight=False):
                 or any(v.errors + v.approvals + v.waiting_history > v.count
                        or (v.waiting_history and name != "quant") for name, v in panel.reviewers.items())):
             return None
-        return dict(panel.model_dump(), status=_status(panel.status, panel.updated_ms, now))
+        status = _status(panel.status, panel.updated_ms, now)
+        for row in panel.rows:
+            if not overnight:
+                row.floating_cents = row.mark_ms = None
+            elif not row.open:
+                # Older workers never sent marks. A flat book has no floating exposure.
+                if row.floating_cents not in (None, 0) or row.mark_ms is not None:
+                    return None
+                if "floating_cents" not in row.model_fields_set:
+                    row.floating_cents = 0
+            elif (status == "STALE" or row.floating_cents is None or row.mark_ms is None
+                  or not now - MAX_AGE_MS <= row.mark_ms <= panel.updated_ms <= now):
+                row.floating_cents = row.mark_ms = None
+        return dict(panel.model_dump(), status=status)
     except (KeyError, ValueError, TypeError, RecursionError):
         return None
 

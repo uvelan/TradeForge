@@ -21,9 +21,10 @@ def test_v3_cold_start_reporting_and_read_only_marks(monkeypatch, tmp_path):
     sim, folder, session, cfg = setup_books(monkeypatch, tmp_path)
     cmp.tick(session, cfg)
     sim.tick()
-    cmp.tick(session, cfg)
+    views = cmp.tick(session, cfg)
     snapshot = deepcopy(session)
-    panel = project_comparison(cmp.report(session), sim.now, overnight=True)
+    summary = cmp.report(session, views=views)
+    panel = project_comparison(summary, sim.now, overnight=True)
     quant = panel["reviewers"]["quant"]
     assert quant["errors"] == 0 and quant["waiting_history"] == quant["count"] == 4
     assert session == snapshot
@@ -33,6 +34,19 @@ def test_v3_cold_start_reporting_and_read_only_marks(monkeypatch, tmp_path):
     assert report["order_authority"] is False and len(report["rows"]) == 12
     a = report["rows"][0]
     assert a["open"] == 4 and a["realized_cents"] == 0
+    for row, diag in zip(panel["rows"], report["rows"], strict=True):
+        assert row["arm"] == diag["arm"]
+        assert row["floating_cents"] == diag["floating_cents"]
+        assert row["net_cents"] == diag["realized_cents"]
+        assert "positions" not in row
+    mark_ms = panel["rows"][0]["mark_ms"]
+    for delta in (10_000, 10_001):
+        display = project_comparison(summary, mark_ms+delta, overnight=True)
+        assert display["rows"][0]["floating_cents"] == (a["floating_cents"] if delta == 10_000 else None)
+    partial = dict(views)
+    partial.pop(next(iter(partial)))
+    assert cmp.report(session, views=partial)["rows"][0]["floating_cents"] is None
+    assert project_comparison(cmp.report(session), sim.now, overnight=True)["rows"][0]["floating_cents"] is None
     assert a["floating_cents"] == a["total_cents"] and a["floating_cents"] < 0
     assert report["rows"][7]["total_cents"] == 0
     assert (folder/"book.json").read_bytes() == before
@@ -44,7 +58,7 @@ def test_v3_cold_start_reporting_and_read_only_marks(monkeypatch, tmp_path):
 @pytest.mark.parametrize("side,expected", [(1, 6), (-1, -17)])
 def test_v3_bid_ask_marks_and_freshness(side, expected):
     from types import SimpleNamespace
-    from scripts.overnight import _marked_row
+    from scripts.overnight_pnl import marked_row
     item = dict(currency="USD", scale=100000, identity="pair", symbol="AUDUSD")
     pos = dict(item=item, lots=[[65000, 1000]], quantity=1000, net=-4, registry_id="pin",
                unpriced=False, side=side, opened_ms=500, quote={"observed_ms": 900})
@@ -52,13 +66,13 @@ def test_v3_bid_ask_marks_and_freshness(side, expected):
     book = dict(state=state, actions=[])
     quote = SimpleNamespace(observed_ms=1000, bid=65010, ask=65013)
     views = {"pair": dict(registry_id="pin", quote=quote)}
-    row = _marked_row("A", book, views, 11000)
+    row = marked_row("A", book, views, 11000)
     assert row["floating_cents"] == expected and row["total_cents"] == 70+expected
     for now in (999, 11001):
-        assert _marked_row("A", book, views, now)["total_cents"] is None
+        assert marked_row("A", book, views, now)["total_cents"] is None
     views["pair"]["registry_id"] = "other"
-    assert _marked_row("A", book, views, 1000)["total_cents"] is None
-    assert _marked_row("A", book, {}, 1000)["realized_cents"] == 70
+    assert marked_row("A", book, views, 1000)["total_cents"] is None
+    assert marked_row("A", book, {}, 1000)["realized_cents"] == 70
 
 
 def test_native_paper_replay_and_ledger_tamper(monkeypatch, tmp_path):

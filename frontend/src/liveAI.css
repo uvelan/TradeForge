@@ -2,6 +2,13 @@
 .ai-comparison > .ag-ledger{max-height:none}
 .ai-comparison .ag-ledger :is(th,td):nth-child(-n+2){text-align:left}
 .ai-comparison .ag-ledger td{font-variant-numeric:tabular-nums}
+.ai-comparison .ai-overnight :is(th,td):nth-child(2){text-align:right}
+.ai-comparison .ai-overnight :is(th,td):nth-child(4){text-align:left}
+.ai-overnight :is(th,td):first-child{position:sticky;left:0;background:var(--tf-bg-shell);z-index:1}
+@media(max-width:700px){
+  .ai-overnight :is(th,td){padding-inline:7px}
+  .ai-overnight td:first-child{white-space:normal;min-width:105px;max-width:120px}
+}
 .ai-comparison .ag-ledger td:first-child b{color:var(--mint);margin-right:8px}
 .ai-grid{display:grid;grid-template-columns:minmax(298px,27%) minmax(0,1fr);gap:14px;align-items:start}
 .ai-analysis,.ai-watch,.ai-log{min-width:0}

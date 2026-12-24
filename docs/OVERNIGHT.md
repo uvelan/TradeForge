@@ -49,7 +49,7 @@ The root stop request is persistent. Keep the recorder, desk and worker availabl
 
 ## Check current paper P&L
 
-Run `python -B -m scripts.overnight pnl` in the same storage profile for all twelve books. This command replays the current checkpoint and reads verified recorder quotes. It also checks for older unresolved exposure before selecting today. Realized and floating results are in USD cents. Longs mark at bid, shorts at ask. Open results include booked fees and any reductions, excluding future exit costs. A missing or stale mark makes floating and total values null. The live table reports realized P&L only. No book is required to trade.
+Run `python -B -m scripts.overnight pnl` in the same storage profile for all twelve books. This command replays the current checkpoint and reads verified recorder quotes. It also checks for older unresolved exposure before selecting today. Realized and floating results are in USD cents. Longs mark at bid, shorts at ask. Open results include booked fees and any reductions, excluding future exit costs. A missing or stale mark makes floating and total values null. The overnight table shows both values separately. The oldest open mark in each book must be no more than ten seconds old. A paused display, a lost connection or an unverified open mark shows Unpriced. Realized P&L and drawdown use completed episodes. No book is required to trade.
 
 ## Read and export a session
 

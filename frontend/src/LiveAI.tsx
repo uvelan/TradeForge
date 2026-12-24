@@ -29,7 +29,7 @@ type Comparison={status:string;updated_ms:number;ready:number;setups:number;
   rejections?:{source:string;at:number;close_ms:number|null;symbol:string;status:string;reason:string|null;detail:string|null}[];
   reviewers:Record<string,{count:number;approvals:number;errors:number;waiting_history?:number;latency_ms:number|null}>;
   rows:{arm:'A'|'B'|'C'|'D'|'E'|'F'|'G'|'H'|'I'|'J'|'K'|'L';attempts:number;fills:number;pending:number;open:number;closed:number;
-    wins:number;net_cents:number;drawdown_cents:number;
+    wins:number;net_cents:number;floating_cents?:number|null;mark_ms?:number|null;drawdown_cents:number;
     latest:{symbol:string;status:string;reason:string|null;detail?:string|null;at:number}|null}[]};
 type RejectedWatch={status:string;updated_ms:number;order_authority:boolean;diagnostic_only:boolean;
   tp:number;sl:number;open:number;net_cents:number;liquidation_cents:number;realized_cents:number;
@@ -362,7 +362,20 @@ function RejectedMonitor({watch:w}:{watch:RejectedWatch}){
     </table></div>
   </section>;
 }
-function PaperComparison({book,overnight=false}:{book:Comparison;overnight?:boolean}){
+function PaperComparison({book,overnight=false,offline=false}:{book:Comparison;overnight?:boolean;offline?:boolean}){
+  const [now,setNow]=useState(Date.now);
+  useEffect(()=>{
+    if(!overnight||offline||!book.rows.some(r=>r.open))return;
+    setNow(Date.now());
+    const timer=window.setInterval(()=>setNow(Date.now()),500);
+    return ()=>window.clearInterval(timer);
+  },[book,overnight,offline]);
+  function floating(r:Comparison['rows'][number]){
+    if(!r.open)return r.floating_cents===null?'Unpriced':usd(0);
+    if(offline||book.status==='STALE'||r.floating_cents==null||r.mark_ms==null||
+        r.mark_ms>book.updated_ms||r.mark_ms>now||now-r.mark_ms>10000)return 'Unpriced';
+    return usd(r.floating_cents);
+  }
   const waiting=book.reviewers.quant?.waiting_history;
   function decision(r:{reason:string|null;status:string;detail?:string|null}){
     if(overnight && (r.detail==='quant: vote error'||r.detail==='unavailable/error quant:vote error'
@@ -376,14 +389,16 @@ function PaperComparison({book,overnight=false}:{book:Comparison;overnight?:bool
     <div className="ag-line"><h2>{title}</h2>
       <span>{words(book.status)} · {book.ready}/4 pairs ready · {book.setups} {book.setups===1?'setup':'setups'} · {clock(book.updated_ms)} UTC</span>
     </div>
-    <div className="ag-ledger"><table>
-      <thead><tr>{['Strategy','Last decision · UTC','Attempts','Pending','Open','Win rate','Realized P&L','Max drawdown'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+    <div className={overnight?'ag-ledger ai-overnight':'ag-ledger'}><table>
+      <thead><tr>{['Strategy',...(overnight?['Floating P&L','Realized P&L']:[]),'Last decision · UTC','Attempts','Pending','Open','Win rate',...(!overnight?['Realized P&L']:[]),'Max drawdown'].map(h=><th key={h}>{h}</th>)}</tr></thead>
       <tbody>{book.rows.map(r=><tr key={r.arm}>
-        <td><b>{r.arm}</b> · {arms[r.arm]}</td>
+        <td><b>{r.arm}</b><span> · {arms[r.arm]}</span></td>
+        {overnight&&<><td title={r.mark_ms!=null?'Oldest mark '+clock(r.mark_ms)+' UTC':undefined}>{floating(r)}</td>
+          <td>{usd(r.net_cents)}</td></>}
         <td>{r.latest?clock(r.latest.at)+' · '+r.latest.symbol+' · '+decision(r.latest):'Watching'}</td>
         <td>{r.attempts}</td><td>{r.pending}</td><td>{r.open}</td>
         <td>{r.closed?Math.round(r.wins/r.closed*100)+'% ('+r.wins+'/'+r.closed+')':'—'}</td>
-        <td>{usd(r.net_cents)}</td><td>{usd(r.drawdown_cents)}</td>
+        {!overnight&&<td>{usd(r.net_cents)}</td>}<td>{usd(r.drawdown_cents)}</td>
       </tr>)}</tbody>
     </table></div>
     <div className="ag-report-line">{Object.entries(book.reviewers).map(([key,r])=><small key={key}>
@@ -394,6 +409,7 @@ function PaperComparison({book,overnight=false}:{book:Comparison;overnight?:bool
     </small>)}</div>
     {overnight&&<p>A–F are independent controls. G–L test additional filters. H, K’s reversal filter and L require a fitted model with at least 40 distinct closed A setups from prior settled sessions.
       No broker orders are enabled.</p>}
+    {overnight&&<p>Floating P&amp;L uses the bid for longs and ask for shorts, including fees paid. Missing or stale prices show as Unpriced.</p>}
     <p>All books require a gap and retest. Realized P&amp;L and drawdown exclude open positions.
       {book.review_start_ms&&<> Setup and review counts start at {clock(book.review_start_ms)} UTC.</>}</p>
     {!!book.rejections?.length&&<details className="ai-rejections">
@@ -433,7 +449,7 @@ export function LiveAI({refresh}:{refresh:number}){
     {paused&&<p>Display updates are paused. Paper trading continues independently.</p>}
     {data?.rejected&&<RejectedMonitor watch={data.rejected}/>}
     {data?.comparison&&<PaperComparison book={data.comparison}/>}
-    {data?.overnight&&<PaperComparison book={data.overnight} overnight/>}
+    {data?.overnight&&<PaperComparison book={data.overnight} overnight offline={paused||!!error}/>}
     {data?.reversal&&<Reversal shadow={data.reversal} candidate={data.candidate} structure={data.structure} momentum={data.momentum} persistence={data.persistence} discovery={data.discovery} now={data.now}/>}
     {!market&&data&&!error&&<p>No three-chart scan is available this week. This view checks the paper monitor every five seconds.</p>}
     {data&&market&&<>

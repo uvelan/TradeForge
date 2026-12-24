@@ -137,39 +137,9 @@ def renew(expected, day):
     return True
 
 
-def _marked_row(arm, book, views, now):
-    """Bids for longs, asks for shorts. Entry fees and reductions are already in pos.net."""
-    from research_backend.app.markets.eligibility import MAX_AGE_MS
-    from research_backend.app.paper_budget import value
-
-    state = book["state"]
-    realized = sum(e["native_net"] for e in state["episodes"])
-    positions = []
-    for pos in state["positions"].values():
-        item, side = pos["item"], pos["side"]
-        view = views.get(item["identity"])
-        q = view["quote"] if view else None
-        row = dict(symbol=item["symbol"], side="BUY" if side == 1 else "SELL",
-                   units=pos["quantity"], lots=pos["lots"], opened_ms=pos["opened_ms"],
-                   mark=None, mark_ms=None, floating_cents=None)
-        if (q and not pos["unpriced"] and item["currency"] == "USD"
-                and view["registry_id"] == pos["registry_id"]
-                and 0 <= now-q.observed_ms <= MAX_AGE_MS
-                and q.observed_ms >= max(pos["opened_ms"], pos["quote"]["observed_ms"])):
-            mark = q.bid if side == 1 else q.ask
-            delta = sum(value(item, side*(mark-price), qty) for price, qty in pos["lots"])
-            row.update(mark=mark, mark_ms=q.observed_ms, floating_cents=pos["net"]+delta)
-        positions.append(row)
-    amounts = [p["floating_cents"] for p in positions]
-    floating = None if None in amounts or state["unsettled"] else sum(amounts)
-    return dict(arm=arm, attempts=sum(a["result"]["status"] == "RESERVED" for a in book["actions"]),
-                open=len(positions), pending=len(state["pending"]), closed=len(state["episodes"]),
-                realized_cents=realized, floating_cents=floating, positions=positions,
-                total_cents=None if floating is None else realized+floating)
-
-
 def pnl(folder):
     """Read a reconciled checkpoint and verified recorder quotes without submitting any actions."""
+    from scripts.overnight_pnl import marked_row
     from research_backend.app.markets import paper_quotes
     from research_backend.app.paper_budget import Blocked
 
@@ -196,7 +166,7 @@ def pnl(folder):
     return dict(status=status, day=folder.name, order_authority=False, diagnostic_only=True,
                 updated_ms=session["updated_ms"], as_of_ms=now, ready=session["ready"],
                 setups=len(session["reviews"]), model=model["status"], training_rows=model["count"],
-                rows=[_marked_row(arm, book, views, now) for arm, book in books.items()])
+                rows=[marked_row(arm, book, views, now) for arm, book in books.items()])
 
 
 def main():
