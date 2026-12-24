@@ -250,9 +250,11 @@ def tick(session, config, stop=False, *, protect_only=False):
                         blocked[item["symbol"]] = reason
             if blocked:
                 session["reconciliation"] = dict(status="RECONCILIATION_REQUIRED", blocked=blocked)
+    # Keep the exact observation used by this tick out of the replay checkpoint.
+    return views
 
 
-def report(session):
+def report(session, *, views=None):
     rows = []
     for arm, book in session["books"].items():
         state = book["state"]
@@ -267,6 +269,12 @@ def report(session):
                          net_cents=sum(e["native_net"] for e in episodes),
                          drawdown_cents=book["worst_drawdown"],
                          latest=next((e for e in reversed(events) if is_decision(e)), None)))
+    if session["version"] == 3 and views is not None:
+        from scripts.overnight_pnl import marked_row
+        for row in rows:
+            arm = row["arm"]
+            mark = marked_row(arm, session["books"][arm], views, session["updated_ms"])
+            row.update(floating_cents=mark["floating_cents"], mark_ms=mark["mark_ms"])
     results = list(current_reviews(session).values())
     reviewers = {}
     rejections = []
@@ -281,6 +289,13 @@ def report(session):
         reviewers[name] = dict(count=len(reviews), approvals=sum(v["verdict"]=="PASS" for v in reviews),
                                errors=sum("error" in v for v in reviews),
                                latency_ms=round(sum(v["latency_ms"] for v in reviews)/len(reviews)) if reviews else None)
+    # Cold starts are expected abstentions. Leave archived votes intact for replay.
+    if (session["version"] == 3 and not session.get("research_invalid")
+            and session["research"]["model"]["status"] == "INSUFFICIENT_HISTORY"):
+        waiting = sum(v.get("error") == "UNAVAILABLE" and v.get("reason") == "UNAVAILABLE"
+                      and v.get("verdict") == "SKIP" for r in results if (v := r.get("quant")))
+        reviewers["quant"]["waiting_history"] = waiting
+        reviewers["quant"]["errors"] -= waiting
     keys = ("status", "updated_ms", "started_ms", "end_ms", "ready", "closes", "run",
             "order_authority", "diagnostic_only", "version")
     for arm,book in session["books"].items():
@@ -493,7 +508,7 @@ def monitor(folder, session, config, workers):
         if workers and session["status"] != "DRAINING":
             workers.poll(current_reviews(session))
         stop = (folder/"stop").exists() or (overnight and (base/"stop").exists())
-        tick(session, config, stop, protect_only=workers is None)
+        views = tick(session, config, stop, protect_only=workers is None)
         if workers and session["status"] in ("MONITORING", "WAITING_FOR_QUOTES"):
             workers.poll(current_reviews(session))
         if overnight and not session.get("research_invalid"):
@@ -506,7 +521,7 @@ def monitor(folder, session, config, workers):
                   " registry and quote history. Admissions remain blocked.", flush=True)
         warned = warning
         # A damaged research archive must not interrupt protective exits.
-        summary = report(dict(session, reviews={}) if session.get("research_invalid") else session)
+        summary = report(dict(session, reviews={}) if session.get("research_invalid") else session, views=views)
         save(base/"status.json", summary)
         panel = agent_live_ai.project_comparison(summary,session["updated_ms"],overnight=overnight)
         if panel:

@@ -2,6 +2,17 @@
 .ai-comparison > .ag-ledger{max-height:none}
 .ai-comparison .ag-ledger :is(th,td):nth-child(-n+2){text-align:left}
 .ai-comparison .ag-ledger td{font-variant-numeric:tabular-nums}
+.ai-comparison .ai-overnight :is(th,td):nth-child(2){text-align:right}
+.ai-comparison .ai-overnight :is(th,td):nth-child(4){text-align:left}
+.ai-comparison.ag-panel>p{max-width:none;padding-block:6px;margin:0}
+.ai-comparison.ag-panel>p:first-of-type{padding-top:14px}
+.ai-comparison.ag-panel>p:last-of-type{padding-bottom:14px}
+.ai-overnight :is(th,td):first-child{position:sticky;left:0;background:var(--tf-bg-shell);z-index:1}
+@media(max-width:700px){
+  .ai-comparison .ai-overnight :is(th,td){padding-inline:7px}
+  .ai-comparison .ai-overnight th{font-size:10px;letter-spacing:.04em}
+  .ai-overnight td:first-child{white-space:normal;min-width:121px;max-width:124px}
+}
 .ai-comparison .ag-ledger td:first-child b{color:var(--mint);margin-right:8px}
 .ai-grid{display:grid;grid-template-columns:minmax(298px,27%) minmax(0,1fr);gap:14px;align-items:start}
 .ai-analysis,.ai-watch,.ai-log{min-width:0}

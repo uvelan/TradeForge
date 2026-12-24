@@ -137,9 +137,41 @@ def renew(expected, day):
     return True
 
 
+def pnl(folder):
+    """Read a reconciled checkpoint and verified recorder quotes without submitting any actions."""
+    from scripts.overnight_pnl import marked_row
+    from research_backend.app.markets import paper_quotes
+    from research_backend.app.paper_budget import Blocked
+
+    session = overnight_runtime.reconcile(cmp._checkpoint(folder/"book.json"))
+    books = session["books"]
+    identities = {pos["item"]["identity"] for book in books.values()
+                  for pos in book["state"]["positions"].values()}
+    views = {}
+    with db.transaction() as conn:
+        conn.execute("BEGIN")
+        at = providers.now()
+        for key in sorted(identities):
+            try:
+                views[key] = paper_quotes.read(conn, session["config"]["revision"], key, at)
+            except Blocked:
+                continue
+    now = providers.now()
+    if not 0 <= now-session["updated_ms"] <= 30_000 and session["status"] != "STOPPED":
+        views = {}
+        status = "STALE"
+    else:
+        status = session["status"]
+    model = session["research"]["model"]
+    return dict(status=status, day=folder.name, order_authority=False, diagnostic_only=True,
+                updated_ms=session["updated_ms"], as_of_ms=now, ready=session["ready"],
+                setups=len(session["reviews"]), model=model["status"], training_rows=model["count"],
+                rows=[marked_row(arm, book, views, now) for arm, book in books.items()])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("watch", "stop", "report", "export", "status"))
+    parser.add_argument("action", choices=("watch", "stop", "report", "export", "status", "pnl"))
     parser.add_argument("--renew", action="store_true", help="Opt in to matching weekday demo registries")
     parser.add_argument("--day", type=date.fromisoformat)
     parser.add_argument("--out", type=Path)
@@ -163,6 +195,8 @@ def main():
         print(overnight_supervisor.run(base, inspect_desk, renew, spawn,
                                        lambda day: overnight_runtime.publish(base/day),
                                        allow_renewal=args.renew, continuous=True))
+    elif args.action == "pnl":
+        print(json.dumps(pnl(cmp._session_folder(folder)), indent=2))
     elif args.action == "report":
         print(json.dumps(overnight_runtime.publish(folder), indent=2))
     elif args.action == "export":
@@ -172,9 +206,16 @@ def main():
         session = overnight_runtime.reconcile(cmp._checkpoint(folder/"book.json"))
         print(json.dumps(export(session, args.out), indent=2))
     else:
-        for name in ("supervisor.json", "panel.json"):
-            if (base/name).exists():
-                print((base/name).read_text(encoding="utf8"))
+        from research_backend.app.agent_live_ai import project_comparison
+        if (base/"supervisor.json").exists():
+            print((base/"supervisor.json").read_text(encoding="utf8"))
+        if (base/"status.json").exists():
+            # Recheck heartbeat and quote freshness even if the writer has stopped.
+            raw = json.loads((base/"status.json").read_bytes())
+            panel = project_comparison(raw, providers.now(), overnight=True)
+            if panel is None:
+                raise ValueError("Invalid overnight status")
+            print(json.dumps(panel))
 
 
 if __name__ == "__main__":
