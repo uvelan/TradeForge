@@ -24,7 +24,20 @@ type Shadow={status:string;session_ms?:number;updated_ms?:number;history_session
     smt_source?:string;wick?:boolean;origin_ms?:number;raid_ms?:number;
     signal_ms?:number;filter?:string;primary_ref?:number;peer_ref?:number;primary_extreme?:number;peer_extreme?:number};
   studies?:{feed:string;passed:boolean;trades:number;net_r:number;stress_r:number;qualified:number;targets?:number}[]};
-type Snapshot={status:string;now:number;scan_ms?:number;updated_ms?:number;end_ms?:number;
+type Comparison={status:string;updated_ms:number;ready:number;setups:number;
+  review_start_ms?:number;diagnostic_only?:boolean;order_authority?:boolean;
+  rejections?:{source:string;at:number;close_ms:number|null;symbol:string;reason:string;detail:string}[];
+  reviewers:Record<string,{count:number;approvals:number;errors:number;latency_ms:number|null}>;
+  rows:{arm:'A'|'B'|'C'|'D'|'E'|'F';attempts:number;fills:number;pending:number;open:number;closed:number;
+    wins:number;net_cents:number;drawdown_cents:number;
+    latest:{symbol:string;status:string;reason:string|null;at:number}|null}[]};
+type RejectedWatch={status:string;updated_ms:number;order_authority:boolean;diagnostic_only:boolean;
+  tp:number;sl:number;open:number;net_cents:number;liquidation_cents:number;realized_cents:number;
+  paper_status:string;paper_ms:number;
+  paper:{arm:Comparison['rows'][number]['arm'];open:number;closed:number;realized_cents:number;floating_cents:number|null;net_cents:number|null}[];
+  rows:{symbol:string;side:string;entry_ms:number;entry:number;sl:number;tp:number;outcome:string;
+    mark_ms:number;mark:number;exit:number|null;net_cents:number}[]};
+type Snapshot={status:string;now:number;scan_ms?:number;updated_ms?:number;end_ms?:number;comparison?:Comparison|null;rejected?:RejectedWatch|null;
   scans:number;open:number;fills:number;pending:number;markets:Market[];decisions:Event[];
   order_authority:false;diagnostic_only:true;reversal?:Shadow;candidate?:Shadow;structure?:Shadow;momentum?:Shadow;persistence?:Shadow;discovery?:Shadow};
 
@@ -100,6 +113,32 @@ function useBook(refresh:number,paused:boolean){
         const result=await api.get<Snapshot>('/markets/agents/live-ai',{
           signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])});
         if(result.order_authority!==false||result.diagnostic_only!==true)throw Error('Unexpected data source');
+        // An older desktop API can keep recording open positions during a worker upgrade.
+        if(import.meta.env.DEV && !result.comparison){
+          try{
+            const response=await fetch('/__fx-comparison',{cache:'no-store',
+              signal:AbortSignal.any([controller.signal,AbortSignal.timeout(1500)])});
+            if(response.ok){
+              const panel:Comparison=await response.json();
+              if(panel.diagnostic_only===true&&panel.order_authority===false&&
+                  panel.rows.map(r=>r.arm).join('')==='ABCDEF'){
+                if(panel.status!=='STOPPED'&&Math.abs(Date.now()-panel.updated_ms)>30000)panel.status='STALE';
+                result.comparison=panel;
+              }
+            }
+          }catch{/* Optional panel. Keep the other live monitors available. */}
+        }
+        if(import.meta.env.DEV && !result.rejected){
+          try{
+            const response=await fetch('/__fx-rejected',{cache:'no-store',
+              signal:AbortSignal.any([controller.signal,AbortSignal.timeout(1500)])});
+            if(response.ok){
+              const watch:RejectedWatch=await response.json();
+              if(watch.diagnostic_only===true&&watch.order_authority===false&&watch.rows.length===8&&
+                 watch.paper.map(p=>p.arm).join('')==='ABCDEF')result.rejected=watch;
+            }
+          }catch{/* The replay worker runs independently of the paper desk. */}
+        }
         if(!controller.signal.aborted){set(result);fail('')}
       }catch(e){if(!controller.signal.aborted)fail((e as Error).message)}
       finally{if(!controller.signal.aborted)timer=window.setTimeout(read,5000)}
@@ -313,6 +352,77 @@ function Reversal({shadow,candidate,structure,momentum,persistence,discovery,now
   </section>;
 }
 
+const arms={A:'Rules',B:'Rules + LightGBM',C:'Rules + LightGBM + Gemma',D:'Rules + LightGBM + Gemma + Bonsai',
+  E:'Rules + Gemma only',F:'Rules + Bonsai only'};
+const reviewerNames:Record<string,string>={ml:'LightGBM',gemma:'Gemma 3',bonsai:'Bonsai 2'};
+const usd=(cents:number)=>(cents<0?'−':'')+'$'+(Math.abs(cents)/100).toFixed(2);
+function RejectedMonitor({watch:w}:{watch:RejectedWatch}){
+  const stale=w.status!=='COMPLETE'&&Math.abs(Date.now()-w.updated_ms)>30000;
+  const stamp=(ms:number)=>time(ms).slice(5);
+  return <section className="ag-panel ai-comparison" aria-label="Rejected setup replay">
+    <div className="ag-line"><h2>Rejected setups · hypothetical entries</h2>
+      <span>{stale?'Stale':words(w.status)} · {stamp(w.updated_ms)} UTC</span>
+    </div>
+    <div className="ag-report-line">
+      <b>{w.open} open · {w.tp} TP · {w.sl} SL</b>
+      <span>Net {usd(w.net_cents)}</span><span>Realized {usd(w.realized_cents)}</span>
+      <span>After exit costs {usd(w.liquidation_cents)}</span>
+    </div>
+    <div className="ag-ledger"><table>
+      <thead><tr>{['Entry UTC','Pair','Side','Entry','SL','TP','Mark or exit','Quote UTC','Result','Net P&L'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+      <tbody>{w.rows.map(r=><tr key={r.symbol+r.entry_ms}>
+        <td>{stamp(r.entry_ms)}</td><td>{r.symbol}</td><td>{r.side}</td>
+        <td>{price(r.entry)}</td><td>{price(r.sl)}</td><td>{price(r.tp)}</td>
+        <td>{price(r.exit??r.mark)}</td><td>{stamp(r.mark_ms)}</td><td>{r.outcome}</td><td>{usd(r.net_cents)}</td>
+      </tr>)}</tbody>
+    </table></div>
+    <p>Eight independent entries on the first executable quote, without retest or model approval.
+      Open trades use the last bid for buys and ask for sells. The first TP or SL touch fixes each result.</p>
+    <div className="ag-line"><h3>Paper P&amp;L at the same check</h3>
+      <span>{stale?'Stale':words(w.paper_status)} · {stamp(w.paper_ms)} UTC</span></div>
+    <div className="ag-ledger"><table>
+      <thead><tr>{['Strategy','Open','Closed','Realized','Floating','Net P&L'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+      <tbody>{w.paper.map(r=><tr key={r.arm}><td><b>{r.arm}</b> · {arms[r.arm]}</td><td>{r.open}</td><td>{r.closed}</td>
+        <td>{usd(r.realized_cents)}</td><td>{r.floating_cents==null?'Unpriced':usd(r.floating_cents)}</td>
+        <td>{r.net_cents==null?'Unpriced':usd(r.net_cents)}</td></tr>)}</tbody>
+    </table></div>
+  </section>;
+}
+function PaperComparison({book}:{book:Comparison}){
+  return <section className="ag-panel ai-comparison" aria-label="FX paper comparison">
+    <div className="ag-line"><h2>FX paper comparison</h2>
+      <span>{words(book.status)} · {book.ready}/4 pairs ready · {book.setups} {book.setups===1?'setup':'setups'} · {clock(book.updated_ms)} UTC</span>
+    </div>
+    <div className="ag-ledger"><table>
+      <thead><tr>{['Strategy','Last decision · UTC','Attempts','Pending','Open','Win rate','Net P&L','Max drawdown'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+      <tbody>{book.rows.map(r=><tr key={r.arm}>
+        <td><b>{r.arm}</b> · {arms[r.arm]}</td>
+        <td>{r.latest?clock(r.latest.at)+' · '+r.latest.symbol+' · '+words(r.latest.reason??r.latest.status):'Watching'}</td>
+        <td>{r.attempts}</td><td>{r.pending}</td><td>{r.open}</td>
+        <td>{r.closed?Math.round(r.wins/r.closed*100)+'% ('+r.wins+'/'+r.closed+')':'—'}</td>
+        <td>{usd(r.net_cents)}</td><td>{usd(r.drawdown_cents)}</td>
+      </tr>)}</tbody>
+    </table></div>
+    <div className="ag-report-line">{Object.entries(book.reviewers).map(([key,r])=><small key={key}>
+      <b>{reviewerNames[key]}</b>
+      {' · '}{r.approvals}/{r.count} passed{r.latency_ms!=null?' · '+(r.latency_ms/1000).toFixed(2)+'s avg':''}
+      {r.errors>0?' · '+r.errors+' errors':''}
+    </small>)}</div>
+    <p>All books require a gap and retest. P&amp;L includes closed trades only.
+      {book.review_start_ms&&<> Setup and review counts start at {clock(book.review_start_ms)} UTC.</>}</p>
+    {!!book.rejections?.length&&<details className="ai-rejections">
+      <summary>Recent rejections · {book.rejections.length}</summary>
+      <div className="ag-ledger"><table>
+        <thead><tr>{['UTC','Pair','Reviewer or book','Reason','Evidence'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+        <tbody>{book.rejections.map((r,i)=><tr key={r.at+'-'+r.source+'-'+i}>
+          <td>{clock(r.at)}</td><td>{r.symbol}</td><td>{reviewerNames[r.source]??r.source}</td>
+          <td>{words(r.reason)}</td><td>{r.detail}</td>
+        </tr>)}</tbody>
+      </table></div>
+    </details>}
+  </section>;
+}
+
 export function LiveAI({refresh}:{refresh:number}){
   const [paused,pause]=useState(false),[revision,reload]=useState(0);
   const {data,error}=useBook(refresh+revision,paused);
@@ -335,6 +445,8 @@ export function LiveAI({refresh}:{refresh:number}){
     </div>
     {error&&<p role="alert">{error} {data&&'Showing the last successful snapshot.'}</p>}
     {paused&&<p>Display updates are paused. Paper trading continues independently.</p>}
+    {data?.rejected&&<RejectedMonitor watch={data.rejected}/>}
+    {data?.comparison&&<PaperComparison book={data.comparison}/>}
     {data?.reversal&&<Reversal shadow={data.reversal} candidate={data.candidate} structure={data.structure} momentum={data.momentum} persistence={data.persistence} discovery={data.discovery} now={data.now}/>}
     {!market&&data&&!error&&<p>No three-chart scan is available this week. This view checks the paper monitor every five seconds.</p>}
     {data&&market&&<>

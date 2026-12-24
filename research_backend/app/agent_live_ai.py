@@ -3,6 +3,9 @@ from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 import json
 from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel
 
 from . import config
 from .markets.contracts import FX
@@ -133,6 +136,111 @@ def reversal(version='london-reversal-2'):
         return dict(status='UNAVAILABLE')
 
 
+class _Event(BaseModel):
+    at: int
+    symbol: str
+    status: str
+    reason: str | None
+    detail: str | None = None
+    close_ms: int | None = None
+
+
+class _Rejection(_Event):
+    source: Literal["A", "B", "C", "D", "E", "F", "ml", "gemma", "bonsai"]
+
+
+class _Arm(BaseModel):
+    arm: Literal["A", "B", "C", "D", "E", "F"]
+    attempts: int
+    fills: int
+    open: int
+    pending: int
+    closed: int
+    wins: int
+    net_cents: int
+    drawdown_cents: int
+    latest: _Event | None
+
+
+class _Reviewer(BaseModel):
+    count: int
+    approvals: int
+    errors: int
+    latency_ms: int | None
+
+
+def comparison(now):
+    path = config.MARKET_DIR/"ai-data"/"fx-comparison"/"status.json"
+    try:
+        return project_comparison(json.loads(path.read_bytes()),now)
+    except (OSError, ValueError):
+        return None
+
+
+def project_comparison(data, now):
+    try:
+        arms = {1:list("ABCD"), 2:list("ABCDEF")}.get(data["version"])
+        if (data["order_authority"] is not False or data["diagnostic_only"] is not True
+                or [r["arm"] for r in data["rows"]] != arms):
+            return None
+        stamp = data["updated_ms"]
+        status = data["status"]
+        if status != "STOPPED" and not 0 <= now-stamp <= 30000:
+            status = "STALE"
+        return dict(status=status, updated_ms=stamp, ready=int(data["ready"]), setups=int(data["setups"]),
+                    order_authority=False, diagnostic_only=True,
+                    review_start_ms=int(data.get("review_start_ms",data.get("started_ms",stamp))),
+                    rejections=[_Rejection.model_validate(r,strict=True).model_dump()
+                                for r in data.get("rejections",[])[:24]],
+                    rows=[_Arm.model_validate(r, strict=True).model_dump() for r in data["rows"]],
+                    reviewers={k:_Reviewer.model_validate(data["reviewers"][k], strict=True).model_dump()
+                               for k in ("ml", "gemma", "bonsai")})
+    except (OSError, KeyError, ValueError, TypeError):
+        return None
+
+
+class _ReplayEntry(BaseModel):
+    symbol: Literal["EURUSD","GBPUSD","NZDUSD","AUDUSD"]
+    side: Literal["BUY","SELL"]
+    entry_ms: int
+    entry: int
+    sl: int
+    tp: int
+    mark_ms: int
+    mark: int
+    outcome: Literal["OPEN","SL","TP"]
+    exit: int | None
+    net_cents: int
+
+
+class _MarkedBook(BaseModel):
+    arm: Literal["A","B","C","D","E","F"]
+    open: int
+    closed: int
+    realized_cents: int
+    floating_cents: int | None
+    net_cents: int | None
+
+
+def rejected_panel(now):
+    path = config.MARKET_DIR/"ai-data"/"fx-comparison"/"rejected-panel.json"
+    try:
+        data = json.loads(path.read_bytes())
+        if (data["diagnostic_only"] is not True or data["order_authority"] is not False
+                or len(data["rows"]) != 8 or [p["arm"] for p in data["paper"]] != list("ABCDEF")):
+            return None
+        fields = ("updated_ms","paper_ms","tp","sl","open","realized_cents","net_cents","liquidation_cents")
+        status = data["status"]
+        if status != "COMPLETE" and not 0 <= now-data["updated_ms"] <= 30000:
+            status = "STALE"
+        return dict({k:int(data[k]) for k in fields}, status=status,paper_status=data["paper_status"],
+                    diagnostic_only=True,order_authority=False,
+                    rows=[_ReplayEntry.model_validate(r,strict=True).model_dump() for r in data["rows"]],
+                    paper=[_MarkedBook.model_validate(p,strict=True).model_dump() for p in data["paper"]])
+    except (OSError,KeyError,ValueError,TypeError):
+        return None
+
+
 def snapshot(now):
     day=datetime.fromtimestamp(now/1000,UTC).date()
     monday=day-timedelta(days=day.weekday())
@@ -142,7 +250,8 @@ def snapshot(now):
         view=_read(path,info.st_mtime_ns,info.st_size)
     except FileNotFoundError:
         view=dict(status='NO_SESSION',markets=[],decisions=[],scans=0,fills=0,open=0,pending=0)
-    return dict(view,now=now,order_authority=False,diagnostic_only=True,reversal=reversal(),
+    return dict(view,now=now,order_authority=False,diagnostic_only=True,comparison=comparison(now),
+                rejected=rejected_panel(now),reversal=reversal(),
                 candidate=reversal('london-reversal-3'),structure=reversal('london-reversal-4'),
                 momentum=reversal('london-reversal-5'),persistence=reversal('london-reversal-6'),
                 discovery=reversal('london-reversal-7'))

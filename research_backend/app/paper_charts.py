@@ -50,7 +50,7 @@ def _quote(conn, control, plan, cut, item, at, replay, cuts):
     supported = replay and not fallback
     if current and stream_store._active(state, at) and view["checkpoint"] == state["checkpoint"]:
         try:
-            raw, _ = paper_quotes._raw(conn, state, item, view, None)
+            raw, _, _ = paper_quotes._raw(conn, state, item, view, None)
             supported = raw["kind"] == "QUOTE" and not raw["late"] and scope[1] <= raw["observed_ms"]
         except Blocked:
             supported = False

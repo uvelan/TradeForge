@@ -77,13 +77,14 @@ def cycle(conn, data, owners, *, evaluation=None, protect_only=False,
             for slot in slots.values():
                 slot["pin"] = None
         for slot in slots.values():
-            # No standing order can depend on intermediate touches here.
-            if not slot["reservation"]:
+            # A waiting setup needs the entire suffix to detect a breach.
+            if not slot["reservation"] and not slot.get("retest"):
                 slot["pin"] = None
         results = paper_cycle.advance(book,active,slots,None,data["state"] == "EMERGENCY")
         # Retain changes, new known-at decisions and all economic effects.
         # Do not write an identical idle receipt on every poll or every tick.
         changed = any(s["last_close"] != previous["slots"][k]["last_close"] or
+                      s.get("retest") != previous["slots"][k].get("retest") or
                       s["exit"] != previous["slots"][k]["exit"] for k,s in slots.items())
         checkpoint = any(s["reservation"] and s["pin"] and
                          s["pin"]["seq"] - ((previous["slots"][k]["pin"] or {}).get("seq",0)) >= 1024
@@ -179,6 +180,7 @@ def change(req):
                 slots = deepcopy(book.previous["slots"])
                 results = dict(book.previous["results"])
                 for identity, slot in slots.items():
+                    slot.pop("retest", None)
                     if slot["reservation"] in book.state["pending"]:
                         results[identity] = paper_cycle._cancel(book,slot,req.action)
                     elif slot["reservation"] and req.action == "EMERGENCY":

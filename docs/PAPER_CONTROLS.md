@@ -10,9 +10,16 @@ Lesson `paper.reservations.v1` · Open **Data and practice** in the Indian marke
 4. The signal uses completed M1 bars. The initial FX stop is ten pips, and cash uses at least twenty ticks. The target is three times the stop distance before costs. Effective R:R includes fees and slippage. Too high a threshold can prevent all entries. A win target is a stopping rule. Zero trades and losing days are possible.
 5. The panel shows signed open quantity, net closed results in the native currency, profitable episodes, target touches that led to closure, attempts and current restrictions. Use the activity inbox for the ordered decisions and lock events. No external channel is enabled by this workflow.
 
+## FX gap entries
+
+The gap must be at least as wide as the current ask minus bid. The paper monitor checks this at formation, while waiting for the retest and on the first executable quote after the reservation. A wider spread rejects the setup or cancels the pending entry (`FVG_BELOW_SPREAD`). A later, cheaper quote cannot replace that first executable quote.
+
+`WAIT_RETEST` uses no attempt. During the minute after formation, a fresh bid must pull back into a bullish gap or rise into a bearish gap. A touch at the near edge counts only after price has moved away from it. A stationary bid at the edge does not qualify. Crossing the far edge while waiting invalidates the setup (`FVG_INVALIDATED`). A pause, a break in the evidence or a new completed bar clears the wait. Only a reservation consumes an attempt. Open positions keep their original exits.
+
 ## Keep the daily goal honest
 
 - A reservation counts once, including when later cancelled or expired. A retry requires remaining attempts, an elapsed cooldown, a different qualifying bar and all current checks. A gap, stale price, issuer lock or uncertain first executable quote can prevent a fill.
+- An explicit FX paper attempt reset records the number of prior reservations in the session receipt. The displayed attempt count starts again at zero for that pair. Prior reservations still count toward realized results, win and loss limits, cooldowns and duplicate protection. The next FX session starts with the usual budget. The running monitor never resets an exhausted budget automatically within a session.
 - The complete episode determines the result. Subtract entry charges and add every reduction's net cash flow. Ignore partial profits until inventory reaches zero. Count a strictly positive final net once, even on a profitable time exit. Track a target exit independently. A breakeven result earns no win.
 - Removing and reselecting a slot preserves consumed decisions and counters. The two cash listings of the same ISIN also share issuer restrictions. Account terms stay pinned when changing slots. The driver supports per-instrument policy overrides in isolated sessions. The desktop applies one confirmed set of limits across the selected symbols.
 - FX sessions roll at New York 17:00 with daylight-saving changes. The UTC recording-day boundary also closes out intraday exposure before that dated registry ends. It cannot reset the FX loss budget. Indian counters use the local trading date across all segments. A later session needs a current explicit registry with the same mappings, fresh observations and reconciliation. Inferred observation days alone cannot unlock execution.
