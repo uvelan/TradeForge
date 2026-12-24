@@ -13,7 +13,7 @@ if __name__ == "__main__":
 
 from fastapi import HTTPException
 
-from research_backend.app.india_paper import ROOT
+from research_backend.app.india_paper import ROOT, validated_replay
 from research_backend.app.markets import calendar, providers, sources
 from research_backend.app.markets.contracts import IST, timestamp, units
 from scripts import india_book as ledger
@@ -132,11 +132,8 @@ def publish(folder, model, book, status, quotes, count, now, *, session=False):
     write(folder / (venue+"-state.json"), book)
     # A stale or malformed optional replay must never halt a running paper book.
     try:
-        replay = read(folder / (venue+"-replay.json"))
-        if replay is not None and (replay["model"] != model.info or replay["venue"] != venue
-                                   or not isinstance(replay["trades"], list)):
-            replay = None
-    except (OSError, ValueError, KeyError, TypeError):
+        replay = validated_replay(read(folder / (venue+"-replay.json")), venue, model.info)
+    except (OSError, ValueError, RecursionError):
         replay = None
     write(folder / (venue+".json"), dict(venue=venue, currency="INR", provider="UPSTOX", paper_only=True,
           order_authority=False, updated_ms=now, status=status, instruments=count, ready=len(good),

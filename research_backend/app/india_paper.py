@@ -67,6 +67,20 @@ class Snapshot(Receipt):
     live: Book
 
 
+def validated_replay(data, venue, model):
+    """A replay is optional. Only publish finite, settled rows from the pinned model."""
+    if data is None:
+        return None
+    try:
+        record = Book.model_validate(data)
+        if (record.venue == venue and record.model.model_dump() == model
+                and all(t.closed_ms is not None for t in record.trades)):
+            return record.model_dump()
+    except (ValueError, OverflowError):
+        pass
+    return None
+
+
 @router.get("/india-paper/{venue}")
 def snapshot(venue: Literal["NSE", "BSE"], response: Response):
     response.headers["Cache-Control"] = "no-store"
@@ -76,15 +90,7 @@ def snapshot(venue: Literal["NSE", "BSE"], response: Response):
         if (result.venue != venue or result.live.venue != venue or not result.paper_only or result.order_authority
                 or not result.model_sha256 or result.live.model.sha256 != result.model_sha256):
             raise ValueError
-        replay = None
-        if data.get("replay") is not None:
-            try:
-                record = Book.model_validate(data["replay"])
-                if (record.venue == venue and record.model == result.live.model
-                        and all(t.closed_ms is not None for t in record.trades)):
-                    replay = record.model_dump()
-            except ValueError:
-                pass  # A damaged optional replay must not obscure live positions.
+        replay = validated_replay(data.get("replay"), venue, result.live.model.model_dump())
         return dict(result.model_dump(), replay=replay)
     except FileNotFoundError:
         return {"venue": venue, "status": "OFFLINE", "order_authority": False}

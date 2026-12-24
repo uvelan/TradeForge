@@ -151,12 +151,17 @@ def test_held_listing_cannot_reopen_on_delayed_exit():
     assert book["blocked"] == 1
 
 
-def test_stale_replay_does_not_hide_live_trade(tmp_path,monkeypatch):
+@pytest.mark.parametrize("damage", ["stale","overflow"])
+def test_bad_replay_does_not_hide_live_trade(tmp_path,monkeypatch,damage):
     monkeypatch.setattr(view,"ROOT",tmp_path)
     model = candidate("BSE")
     replay = ledger.project(ledger.empty(model,DAY),{},T)
-    replay["model"] = dict(model.info,sha256="old-model")
-    desk.write(tmp_path/"BSE-replay.json",replay)
+    path = tmp_path/"BSE-replay.json"
+    if damage=="stale":
+        replay["model"] = dict(model.info,sha256="old-model")
+        desk.write(path,replay)
+    else:
+        path.write_text(json.dumps(replay).replace('"realized": 0', '"realized": 1e999'))
     desk.publish(tmp_path,model,signalled("BSE"),"NORMAL_OPEN",quote("BSE",T+500),10,T+600,session=True)
     result = view.snapshot("BSE",Response())
     assert result["replay"] is None and len(result["live"]["trades"]) == 1
