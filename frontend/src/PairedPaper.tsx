@@ -23,10 +23,11 @@ function summarize(row:Row,from:number,now:number,stale:boolean){
   const closed=trades.filter(t=>t.closed_ms!==null);
   const valid=(t:Trade)=>!stale&&t.mark_ms!=null&&t.mark_ms<=now&&now-t.mark_ms<=10000&&t.cents!=null;
   const realized=closed.reduce((n,t)=>n+t.cents!,0);
-  // An unpriced position opened before this window contributes no P&L here.
-  const excludedOpen=from>0&&row.trades.some(t=>t.closed_ms===null&&t.opened_ms<from);
-  const floating=excludedOpen&&!open.length?0:
-    !row.priced||!open.every(valid)?null:open.reduce((n,t)=>n+t.cents!,0);
+  // The full book can be unpriced solely because a carry-in has no mark.
+  const excluded=row.trades.filter(t=>t.closed_ms===null&&t.opened_ms<from);
+  const priced=row.priced||excluded.some(t=>t.cents===null||t.mark_ms===null);
+  const floating=excluded.length&&!open.length?0:
+    !priced||!open.every(valid)?null:open.reduce((n,t)=>n+t.cents!,0);
   return {
     figures:<span className="pp-values"><span>{open.length} / {closed.length}</span>
       {amount(floating)}{amount(realized)}<strong>{amount(floating===null?null:floating+realized)}</strong></span>,
@@ -36,6 +37,7 @@ function summarize(row:Row,from:number,now:number,stale:boolean){
         {amount(t.closed_ms!==null||valid(t)?t.cents:null)}
         <small>{clock(t.opened_ms)} → {t.closed_ms===null?'Open':clock(t.closed_ms)} UTC</small>
       </div>)}
+      {excluded.length>0&&<small>{excluded.length} earlier open position{excluded.length===1?'':'s'} excluded</small>}
       {row.pending>0&&<small>{row.pending} pending now</small>}
       {row.counts&&<small className="pp-checks">
         Full session · {row.arm!=='A'&&<>{row.counts.passed} filter passes · </>}
