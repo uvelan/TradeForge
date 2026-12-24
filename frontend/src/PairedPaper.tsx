@@ -50,16 +50,18 @@ function summarize(row:Row,from:number,now:number,stale:boolean){
 
 export function PairedPaper({pair,offline}:{pair:Pair;offline:boolean}){
   const [shared,change]=useState(false);
-  const [now,tick]=useState(Date.now);
+  // A newly delivered book may be newer than the most recent interval tick.
+  const [,tick]=useState(0);
+  const now=Date.now();
   useEffect(()=>{
-    const id=window.setInterval(()=>tick(Date.now()),500);
+    const id=window.setInterval(()=>tick(n=>n+1),500);
     return ()=>window.clearInterval(id);
   },[]);
   const books=[pair.current,pair.trained];
   if(pair.diagnostic_only!==true||pair.order_authority!==false||
      books.some(b=>b?.rows?.map(r=>r.arm).join('')!=='ABCDEFGHIJKL'))return null;
   const from=shared?pair.trained.started_ms:0;
-  const stale=(b:Book)=>offline||b.status==='STALE'||now-b.updated_ms>10000;
+  const stale=(b:Book)=>offline||b.status==='STALE'||b.updated_ms>now||now-b.updated_ms>10000;
   return <section className="ag-panel pp" aria-label="Current and trained paper agents">
     <div className="ag-line"><h2>Current vs trained · MT5 paper</h2>
       <div className="ag-tools" role="group" aria-label="Trade window">

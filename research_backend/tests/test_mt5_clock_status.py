@@ -18,6 +18,7 @@ Time since Last Good Sync Time: 32.10s
 
 def mock_status(monkeypatch, status=STATUS, code=0):
     def query(args, **kwargs):
+        assert diag.Path(args[0]).parts[-2:] == ("System32", "w32tm.exe")
         assert args[1:] == ["/query", "/status", "/verbose"]
         assert kwargs["timeout"] == 5
         return subprocess.CompletedProcess(args, code, status)
@@ -43,6 +44,7 @@ def test_clock_only_needs_no_terminal(monkeypatch, capsys):
     (STATUS.replace("Error: 0", "Error: 1"), 0),
     (STATUS.replace("32.10s", "3000.10s"), 0),
     (STATUS.replace("32.10s", "unknown"), 0),
+    (STATUS.replace("Error: 0", "Error: 0 invalid"), 0),
     (STATUS, 1),
     ("Unrecognized status", 0),
 ])

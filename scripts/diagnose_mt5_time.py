@@ -3,6 +3,8 @@ import argparse
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 import json
+import os
+from pathlib import Path
 import platform
 import re
 import subprocess
@@ -21,7 +23,8 @@ def sync_status():
     if platform.system() != "Windows":
         return {"available": False, "synchronized": False}
     try:
-        output = subprocess.run(["w32tm", "/query", "/status", "/verbose"], capture_output=True,
+        tool = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "w32tm.exe"
+        output = subprocess.run([str(tool), "/query", "/status", "/verbose"], capture_output=True,
                                 text=True, errors="replace", timeout=5)
     except (OSError, subprocess.TimeoutExpired):
         return {"available": False, "synchronized": False}
@@ -33,10 +36,10 @@ def sync_status():
             continue
         key, value = key.strip(), value.strip()
         if key in {"Leap Indicator", "Stratum", "Last Sync Error"}:
-            number = re.match(r"([0-9]{1,10})(?=[ (]|$)", value)
+            number = re.fullmatch(r"([0-9]{1,10})(?:\s*\(.*\))?", value)
             if number:
                 fields[key] = int(number[1])
-        elif key == "Time since Last Good Sync Time" and re.fullmatch(r"[0-9]+(?:[.,][0-9]+)?s", value):
+        elif key == "Time since Last Good Sync Time" and re.fullmatch(r"[0-9]{1,12}(?:[.,][0-9]+)?s", value):
             fields["sync_age_seconds"] = float(value[:-1].replace(",", "."))
     synchronized = (output.returncode == 0 and fields.get("Leap Indicator") in (0, 1, 2)
                     and 1 <= fields.get("Stratum", 0) <= 15 and fields.get("Last Sync Error") == 0

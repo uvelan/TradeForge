@@ -11,13 +11,14 @@ test('paired paper books filter carry-in trades, expire stale marks and keep rea
   function trades(arm:string,early:boolean){
     if(early&&(arm==='F'||arm==='G')){
       const missing={...trade,cents:null,mark_ms:null};
-      return [{...missing,symbol:'AUDUSD',opened_ms:now-4000},arm==='F'?trade:missing];
+      const priced={...trade,opened_ms:now-1800,mark_ms:now-1600};
+      return [{...missing,symbol:'AUDUSD',opened_ms:now-4000},arm==='F'?priced:missing];
     }
     if(arm!=='A')return [];
     return early?[{...trade,opened_ms:now-4000}]:
       [trade,{...trade,symbol:'GBPUSD',closed_ms:now-5,mark_ms:null,cents:-10}];
   }
-  const book=(early:boolean)=>({...common,started_ms:now-(early?5000:1000),
+  const book=(early:boolean)=>({...common,started_ms:now-(early?5000:3000),
     rows:rows.map(r=>({arm:r.arm,priced:!early||!['A','F','G'].includes(r.arm),pending:0,
       counts:{passed:7,reserved:1,cancelled:0,no_retest:5,invalidated:0,stale:1},trades:trades(r.arm,early)}))});
   const paired={...common,current:book(true),trained:book(false)};
@@ -51,6 +52,13 @@ test('paired paper books filter carry-in trades, expire stale marks and keep rea
   await expect(values.first()).toContainText('0 / 0');
   await expect(values.first().locator('strong')).toHaveText('$0.00');
   await expect(values.last()).toContainText('1 / 1');
+  // A backwards host step can put the snapshot in the future while the quote is still in the past.
+  await page.clock.pauseAt(new Date(now+60000));
+  await page.clock.setSystemTime(now-1500);
+  await page.clock.fastForward(600);
+  await expect(mixed.locator('strong')).toHaveText('Unpriced');
+  await page.clock.fastForward(1600);
+  await expect(mixed.locator('strong')).toHaveText('$0.32');
   await page.clock.fastForward(12000);
   await expect(mixed.locator('strong')).toHaveText('Unpriced');
   await expect(values.last().locator('strong')).toHaveText('Unpriced');
