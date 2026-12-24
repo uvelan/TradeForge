@@ -1,0 +1,63 @@
+# Overnight V3 paper research
+
+V3 is opt-in. It creates twelve separate paper ledgers using the same verified FX observations. The original [six-book comparison](FX_COMPARISON.md) keeps its own ledger and lock. The **Agents → Live AI** screen shows the overnight results separately when a valid V3 projection is available. The [implementation board](http://127.0.0.1:4396/) tracks development only.
+
+## What each book tests
+
+| Book | Additional decision after the native M1 gap rules |
+|---|---|
+| A | Baseline with no model veto |
+| B | Trained v6 Forex filter |
+| C | B and Gemma |
+| D | B, Gemma and Bonsai |
+| E | Gemma alone |
+| F | Bonsai alone |
+| G | Both language reviewers must approve. Weigh the three candles, wick and 15/60-minute moves for evidence supporting and opposing the proposed side. |
+| H | Regularized logistic classifier with gap width, cost, impulse and follow-through |
+| I | The same reviewers as D, with explicit validity checks and a strictly later observed quote. Use D as the timing control. |
+| J | Reject when two holds are already in use, held risk reaches 150 basis points, pricing is missing or the setup spread exceeds 25 points. Native sizing still applies. |
+| K | Use B on a confirmed trend and H on a potential reversal. Skip ambiguous regimes. |
+| L | Require valid votes from all four reviewers. At least two must approve with at least two thirds of the total weight. |
+
+Every book uses the existing risk, spread, retest, latency and protection rules. All model and policy decisions are vetoes. Only the paper engine can admit an existing setup. New policies expire at the end of the one-minute window and require a quote after approval. Unknown votes expire without admission. A–F retain the original comparison timing.
+
+At the start of a new session, V3 replays receipts for settled prior UTC days. H needs at least 40 completed, distinct A examples. It reserves the last fifth chronologically and drops training labels unavailable at that boundary. Training requires at least 24 examples with both classes. A close is observable at the ledger receipt time. The five-candidate historical screen uses prior data only and never changes a policy. Reliability weights use the last reconciled session's B, E, F and H results with smoothing and an equal-weight fallback. The model and weights are frozen in the daily checkpoint. Until H is ready, H, the reversal path in K and L can decline every setup. Check the model status before comparing counts.
+
+## Operate from the repository root
+
+Use the project Python environment and the same storage profile as the local app. First confirm a running **paper** FX desk, a verified MetaQuotes demo terminal, the existing recorder, current instrument registry and stream, the local v6 model and both configured Ollama reviewers. The supported symbols are EURUSD, GBPUSD, AUDUSD and NZDUSD. Keep the desktop awake and connected. The supervisor does not start the terminal, configure credentials, resume the desk or install a service.
+
+```powershell
+python -B -m scripts.overnight status
+python -B -m scripts.overnight watch
+```
+
+Run one supervisor in the foreground. For a single UTC session use `python -B -m scripts.ai_comparison --overnight` instead. To allow the supervisor to register an unchanged set on a subsequent weekday, start it with `watch --renew`. This **writes the shared observation registry**. Leave it off unless that is intended. A flat paper account, unchanged plan, matching declarations, demo checks, an available writer lock and a second check inside the registry transaction are required. A conflicting registry, prior unresolved exposure, missing recorder or stale data prevents new admissions. The desk must adopt the registered day before the child starts.
+
+The supervisor writes a heartbeat during polling. It excludes duplicate supervisors, limits restarts to three per UTC day and waits across daily close and weekends. The configured end is 20:45 UTC. The supervisor begins draining by 20:44 UTC and the paper engine applies its own cutoff. A pause blocks admissions and preserves protection. A directly observed pause and resume can advance the control revision. Changed profile, plan, skipped control history, emergency, missing prices or reversed clock require inspection. Never clear a safety gate to make a test pass.
+
+## Stop, verify and roll back
+
+From another shell using the same environment run
+
+```powershell
+python -B -m scripts.overnight stop
+python -B -m scripts.overnight status
+```
+
+The root stop request is persistent. Keep the recorder, desk and worker available for protective exits. Verify a fresh STOPPED result, zero pending and open positions in every book, and a reconciled brief. A stopped process or stale heartbeat alone cannot confirm flatness. If no worker remains with outstanding exposure, start the supervisor with the stop request still present to protect the oldest checkpoint. If the restart budget is exhausted, inspect the cause before starting a single protected worker. Preserve the registry and original quotes on RECONCILIATION_REQUIRED. A manual stop does not affect the original six books. Retain all data and leave the supervisor off to roll back. Only an operator should remove a root stop after confirming flatness and deciding to restart. A stopped day remains closed.
+
+## Read and export a session
+
+Use the desired UTC day and a new output directory with an existing parent.
+
+```powershell
+python -B -m scripts.overnight report --day 2026-12-23
+python -B -m scripts.overnight export --day 2026-12-23 --out .\overnight-review-20261223
+```
+
+The market storage directory contains `ai-data/fx-overnight/`. Inspect `supervisor.json`, `status.json` and `panel.json` for activity and `YYYY-MM-DD/book.json` for the authoritative checkpoint. The worker writes `morning.md` and `morning.json` on clean close. A manual interim report is provisional. Values are realized USD cents. Combined net sums alternative simulations and is unsuitable as a portfolio return. Missed winners and avoided losses compare closed A trades on the same pair and signal minute. Replaying recorded actions checks ledger consistency. It cannot establish broker fills, complete tick replay or future performance.
+
+Export checks the settled ledger and writes `qlib_features.csv`, `trading_agents_evidence.jsonl`, `nautilus_quotes.csv` and a SHA-256 manifest. Respect label availability when importing. Quotes are samples without volume or complete tick history. These files require downstream adapters. V3 does not execute external frameworks, connect a broker, use Alpaca MCP or install crypto market makers. Keep the files local unless separately approved.
+
+See the [delivery plan](implementation/overnight-v3/plan.md), [review findings](implementation/overnight-v3/audit.md) and [verification record](implementation/overnight-v3/verification.md).

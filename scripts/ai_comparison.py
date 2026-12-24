@@ -1,4 +1,4 @@
-"""One UTC session of six independent local-only FX paper strategies."""
+"""One UTC session of six local FX paper books, or twelve with --overnight."""
 import argparse
 from contextlib import closing
 from copy import deepcopy
@@ -20,6 +20,9 @@ BASE = ROOT / "fx-comparison"
 ARMS = {"A": (), "B": ("ml",), "C": ("ml", "gemma"), "D": ("ml", "gemma", "bonsai"),
         "E": ("gemma",), "F": ("bonsai",)}
 VERSION = 2
+OVERNIGHT = ROOT / "fx-overnight"
+EXPERIMENTS = {name: (name,) for name in "GHIJKL"}
+ALL_ARMS = {**ARMS, **EXPERIMENTS}
 IDLE = {"WAIT_OVERLAP", "WAIT_QUOTE", "LATE_RECEIPT", "STALE", "MARKET_UNAVAILABLE",
         "NO_TICKS", "TRANSPORT_UNAVAILABLE", "SESSION_WARMUP", "WAITING_FOR_SOURCE"}
 
@@ -46,12 +49,12 @@ def waiting(arm, record, at, observed):
     """All required reviewers must approve before an executable retest."""
     if at >= record["facts"]["close_ms"] + 60000:
         raise Blocked("REVIEW_EXPIRED")
-    for name in ARMS[arm]:
+    for name in ALL_ARMS[arm]:
         result = record.get(name)
         if result is None or result["finished_ms"] > at:
             return True
         require(result["verdict"] == "PASS", name.upper()+"_"+result["reason"])
-        if observed < result["finished_ms"]:
+        if observed < result["finished_ms"] or (arm in EXPERIMENTS and observed == result["finished_ms"]):
             return True
     return False
 
@@ -80,6 +83,11 @@ class Book:
                          quote_ms=q.observed_ms, bars=[b["bid"] for b in view["assessment"]["bars"]],
                          stop_points=100, target_points=300)
             self.records[key] = dict(facts=facts, at=self.at, seq=view["pin"]["quote_seq"])
+        if hasattr(self, "research"):
+            from scripts.overnight_runtime import evaluate
+            self.setup_id = key
+            self.records[key].setdefault("formation", view["assessment"]["bars"])
+            evaluate(self, self.records[key])
         self.reviewed[item["symbol"]] = self.records[key]
         return waiting(self.arm, self.records[key], self.at, q.observed_ms)
 
@@ -96,7 +104,12 @@ class Book:
                 evidence["blocked"] = "UNVERIFIED_REGISTRY"
         self.state, result = ledger._effect(self.state, action, data, self.at, evidence)
         self.data["state"] = self.state
-        self.data["actions"].append(dict(at=self.at, action=action, data=data, result=result))
+        receipt = dict(at=self.at, action=action, data=data, result=result)
+        if hasattr(self, "research"):
+            receipt["evidence"] = evidence
+            if action == "RESERVE":
+                receipt["setup_id"] = self.setup_id
+        self.data["actions"].append(receipt)
         return result
 
     def step(self, config, views, errors, flatten):
@@ -134,7 +147,7 @@ class Book:
                 continue
             if event["reason"] and row["status"] in ("BLOCKED","CANCELLED","CANCELED","EXPIRED","REJECTED"):
                 record = self.reviewed.get(symbol, {})
-                vote = next((record[k] for k in ARMS[self.arm] if k in record and
+                vote = next((record[k] for k in ALL_ARMS[self.arm] if k in record and
                              event["reason"] == k.upper()+"_"+record[k]["reason"]), None)
                 event["close_ms"] = gap["close_ms"] if gap else close
                 if vote:
@@ -212,6 +225,8 @@ def tick(session, config, stop=False, *, protect_only=False):
                    or _control_gap(session, controls, config) or incompatible.intersection(errors.values())
                    or at >= session["end_ms"] - config.close_before_ms)
         for book in books:
+            if session["version"] == 3:
+                book.research = session.get("research")
             book.paused = paused
             book.step(config, views, errors, flatten)
         ready = [v for v in views.values() if v["assessment"]["ready"]
@@ -255,7 +270,7 @@ def report(session):
     results = list(current_reviews(session).values())
     reviewers = {}
     rejections = []
-    for name in ARMS["D"]:
+    for name in (("ml", "gemma", "bonsai", "quant") if session["version"] == 3 else ARMS["D"]):
         reviews = [r[name] for r in results if name in r]
         for r in results:
             vote = r.get(name)
@@ -314,7 +329,7 @@ def _exposed(session):
 
 def _checkpoint(path):
     session = json.loads(path.read_bytes())
-    expected = {1: list("ABCD"), VERSION: list(ARMS)}.get(session["version"])
+    expected = {1: list("ABCD"), VERSION: list(ARMS), 3: list(ALL_ARMS)}.get(session["version"])
     require(list(session["books"]) == expected and session["diagnostic_only"] is True
             and session["order_authority"] is False, "INVALID_COMPARISON_CHECKPOINT")
     return session
@@ -330,8 +345,21 @@ def _session_folder(today):
     return today
 
 
-def start(at, run, path):
+def start(at, run, path, *, overnight=False):
     session = _checkpoint(path) if path.exists() else None
+    if session:
+        require((session["version"] == 3) == overnight, "WRONG_COMPARISON_PROFILE")
+        if overnight:
+            from scripts.overnight_runtime import reconcile
+            try:
+                reconcile(session)
+            except (KeyError, ValueError, TypeError):
+                if not _exposed(session):
+                    raise
+                # A damaged model or vote must not disable protective exits.
+                # Reject actual ledger or slot damage even on this recovery path.
+                reconcile(session, protection=True)
+                session.update(status="DRAINING", research_invalid=True)
     exposed = session and _exposed(session)
     with db.transaction() as conn:
         conn.execute("BEGIN")
@@ -344,6 +372,7 @@ def start(at, run, path):
                     all(set(b["slots"]) == {lane.identity for lane in pinned.lanes}
                         for b in session["books"].values()), "INVALID_COMPARISON_CHECKPOINT")
             if (session["status"] == "DRAINING" or (path.parent/"stop").exists()
+                    or (overnight and (path.parent.parent/"stop").exists())
                     or at >= session["end_ms"] - pinned.close_before_ms
                     or controls["state"] == "EMERGENCY" or _control_gap(session, controls, pinned)
                     or (run is not None and session["run"] != run)):
@@ -387,15 +416,18 @@ def start(at, run, path):
     else:
         end = at - at%86400000 + (20*60+45)*60000
         require(at < end-config.cutoff_before_ms, "OUTSIDE_SESSION")
-        session = dict(version=VERSION, order_authority=False, diagnostic_only=True,
+        session = dict(version=3 if overnight else VERSION, order_authority=False, diagnostic_only=True,
                        control_revision=controls["revision"], control_state=controls["state"],
                        config=config.model_dump(), run=run, started_ms=at, updated_ms=at, end_ms=end,
                        status="STARTING", reviews={}, ready=0, closes={},
-                       books={arm:new_book(config, slots, arm, at) for arm in ARMS})
+                       books={arm:new_book(config, slots, arm, at) for arm in (ALL_ARMS if overnight else ARMS)})
+        if overnight:
+            from scripts.overnight_runtime import freeze
+            session["research"] = freeze(path.parent.parent, at)
     return session, config
 
 
-def _reviewers():
+def _reviewers(*, overnight=False):
     import MetaTrader5 as mt
     from scripts.ai_comparison_models import Reviewers, forward, live
     run, models = forward.restore()
@@ -403,37 +435,48 @@ def _reviewers():
         raise RuntimeError("MT5 unavailable")
     try:
         live.check_terminal(mt)
+        if overnight:
+            require(mt.account_info().trade_mode == mt.ACCOUNT_TRADE_MODE_DEMO, "DEMO_REQUIRED")
         return run, Reviewers(mt, models["Forex"])
     except Exception:
         mt.shutdown()
         raise
 
 
-def watch(folder, standby=False):
+def watch(folder, standby=False, *, overnight=False):
+    base = OVERNIGHT if overnight else BASE
+    require(folder.parent == base, "WRONG_COMPARISON_ROOT")
     workers = None
     try:
         if standby:
             print("Waiting for comparison writer lock", flush=True)
-        with closing(sqlite3.connect(BASE/"worker.sqlite3", timeout=300 if standby else 0)) as lock:
+        with closing(sqlite3.connect(base/"worker.sqlite3", timeout=300 if standby else 0)) as lock:
             lock.execute("BEGIN IMMEDIATE")
             at = providers.now()
             today = folder.parent / str(datetime.fromtimestamp(at / 1000, UTC).date())
             folder = _session_folder(today)
             path = folder/"book.json"
+            def resume(stamp, run):
+                return start(stamp, run, path, overnight=overnight)
             prior = _checkpoint(path) if path.exists() else None
             if prior and _exposed(prior):
-                session, config = start(at, prior["run"], path)
+                session, config = resume(at, prior["run"])
                 if session["status"] in ("DRAINING", "PAUSED"):
                     return monitor(folder, session, config, None)
             try:
-                run, workers = _reviewers()
+                run, workers = _reviewers(overnight=True) if overnight else _reviewers()
             except Exception:
                 if not prior or not _exposed(prior):
                     raise
                 print("Reviewers unavailable, protecting outstanding comparison positions only.", flush=True)
-                session, config = start(providers.now(), None, path)
+                session, config = resume(providers.now(), None)
                 return monitor(folder, session, config, None)
-            session, config = start(providers.now(), run, path)
+            if overnight and not (prior and _exposed(prior)):
+                from scripts.overnight import inspect_desk
+                state = inspect_desk(demo=True)
+                require(state["ready"] and not (base/"stop").exists() and not (folder/"stop").exists(),
+                        "CHECK_DEMO_REGISTRY_OR_STOP")
+            session, config = resume(providers.now(), run)
             monitor(folder, session, config, workers)
     finally:
         if workers:
@@ -443,11 +486,14 @@ def watch(folder, standby=False):
 
 def monitor(folder, session, config, workers):
     path = folder/"book.json"
+    base = folder.parent
+    overnight = session["version"] == 3
     warned = None
     while True:
         if workers and session["status"] != "DRAINING":
             workers.poll(current_reviews(session))
-        tick(session, config, (folder/"stop").exists(), protect_only=workers is None)
+        stop = (folder/"stop").exists() or (overnight and (base/"stop").exists())
+        tick(session, config, stop, protect_only=workers is None)
         if workers and session["status"] in ("MONITORING", "WAITING_FOR_QUOTES"):
             workers.poll(current_reviews(session))
         save(path, session)
@@ -457,14 +503,18 @@ def monitor(folder, session, config, workers):
                   "Keep the recorder running. Preserve book.json and verify the original plan,"
                   " registry and quote history. Admissions remain blocked.", flush=True)
         warned = warning
-        summary = report(session)
-        save(BASE/"status.json", summary)
-        panel = agent_live_ai.project_comparison(summary,session["updated_ms"])
+        # A damaged research archive must not interrupt protective exits.
+        summary = report(dict(session, reviews={}) if session.get("research_invalid") else session)
+        save(base/"status.json", summary)
+        panel = agent_live_ai.project_comparison(summary,session["updated_ms"],overnight=overnight)
         if panel:
             try:
-                save(BASE/"panel.json",panel)
+                save(base/"panel.json",panel)
             except OSError as error:
                 print("Panel update failed:",type(error).__name__,flush=True)
+        if overnight and session["status"] == "STOPPED" and not session.get("research_invalid"):
+            from scripts.overnight_runtime import publish
+            publish(folder)
         if session["status"] == "STOPPED" or (workers is None and not _exposed(session)):
             break
         time.sleep(1)
@@ -476,8 +526,10 @@ def main():
     action.add_argument("--stop", action="store_true", help="Drain only the comparison books")
     action.add_argument("--report", action="store_true", help="Report the oldest unresolved session or today")
     action.add_argument("--standby", action="store_true", help="Wait for the current writer lock")
+    parser.add_argument("--overnight", action="store_true", help="Use the separate twelve-book paper experiment")
     args = parser.parse_args()
-    folder = BASE/str(datetime.now(UTC).date())
+    base = OVERNIGHT if args.overnight else BASE
+    folder = base/str(datetime.now(UTC).date())
     if args.report:
         print(json.dumps(outcomes(_checkpoint(_session_folder(folder)/"book.json")), indent=2))
         return
@@ -485,7 +537,7 @@ def main():
     if args.stop:
         (_session_folder(folder)/"stop").touch()
         return
-    watch(folder, args.standby)
+    watch(folder, args.standby, overnight=args.overnight)
 
 
 if __name__ == "__main__":

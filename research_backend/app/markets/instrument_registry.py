@@ -206,6 +206,10 @@ def read(conn, key):
 
 @router.post("/register")
 def register(req: Registration):
+    return _register(req)
+
+
+def _register(req: Registration, guard=None):
     # One serialized transaction pins the winning calendar, listing evidence and predecessor.
     day = date.fromisoformat(req.day)
     with db.transaction() as conn:
@@ -214,6 +218,8 @@ def register(req: Registration):
         prior = read(conn, current) if current else None
         listings = _listings(conn, req.listings_id, day)
         entries = [_entry(conn, item, day, req.listings_id, listings) for item in req.instruments]
+        if guard is not None:
+            guard(conn, current, entries)
         if prior and prior["listings_id"] == req.listings_id and prior["instruments"] == entries:
             return prior
         check(req.expected_id == current, "Registry changed. Reload this day before replacing it.", 409)

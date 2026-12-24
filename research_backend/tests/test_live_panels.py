@@ -17,6 +17,21 @@ def comparison():
                            for k in ("ml", "gemma", "bonsai", "secret")})
 
 
+def test_overnight_has_separate_profile_and_strict_projection(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "MARKET_DIR", tmp_path)
+    path = tmp_path / "ai-data" / "fx-overnight" / "status.json"
+    path.parent.mkdir(parents=True)
+    data = comparison()
+    data.update(version=3, rows=[dict(data["rows"][0], arm=k) for k in "ABCDEFGHIJKL"])
+    data["reviewers"]["quant"] = data["reviewers"]["ml"]
+    path.write_text(json.dumps(data))
+    view = live.comparison(201, overnight=True)
+    assert "secret" not in json.dumps(view) and len(view["rows"]) == 12
+    assert live.comparison(201) is None and live.project_comparison(data, 201) is None
+    for changes in [dict(rows=data["rows"][:-1]), dict(order_authority=True), dict(version=2)]:
+        assert live.project_comparison(data | changes, 201, overnight=True) is None
+
+
 def test_only_public_comparison_fields_and_versioned_arms():
     panel = comparison()
     result = live.project_comparison(panel, 30_200)

@@ -140,7 +140,7 @@ _Timestamp = Annotated[int, Field(ge=0, le=253_402_300_799_999)]
 _Count = Annotated[int, Field(ge=0, le=2**53 - 1)]
 _Cents = Annotated[int, Field(ge=-(2**53 - 1), le=2**53 - 1)]
 _Pair = Literal["EURUSD", "GBPUSD", "NZDUSD", "AUDUSD"]
-_ArmName = Literal["A", "B", "C", "D", "E", "F"]
+_ArmName = Literal["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
 _PaperStatus = Literal["STARTING", "MONITORING", "WAITING_FOR_QUOTES", "DRAINING", "PAUSED", "STOPPED", "STALE"]
 
 
@@ -160,7 +160,7 @@ class _Event(BaseModel):
 
 
 class _Rejection(_Event):
-    source: _ArmName | Literal["ml", "gemma", "bonsai"]
+    source: _ArmName | Literal["ml", "gemma", "bonsai", "quant"]
 
 
 class _Arm(BaseModel):
@@ -195,30 +195,34 @@ class _Comparison(_Diagnostic):
     setups: _Count
     review_start_ms: _Timestamp
     rejections: list[_Rejection] = Field(max_length=24)
-    rows: list[_Arm] = Field(max_length=6)
+    rows: list[_Arm] = Field(max_length=12)
     reviewers: dict[str, _Reviewer]
 
 
-def comparison(now):
-    path = config.MARKET_DIR / "ai-data" / "fx-comparison" / "status.json"
+def comparison(now, *, overnight=False):
+    folder = "fx-overnight" if overnight else "fx-comparison"
+    path = config.MARKET_DIR / "ai-data" / folder / "status.json"
     try:
-        return project_comparison(json.loads(path.read_bytes()), now)
+        return project_comparison(json.loads(path.read_bytes()), now, overnight=overnight)
     except (OSError, ValueError, RecursionError):
         return None
 
 
-def project_comparison(data, now):
+def project_comparison(data, now, *, overnight=False):
     try:
-        if (type(data["version"]) is not int or data["version"] not in (1, 2)
+        if (type(data["version"]) is not int or data["version"] not in ((3,) if overnight else (1, 2))
                 or data["order_authority"] is not False or data["diagnostic_only"] is not True):
             return None
-        arms = "ABCD" if data["version"] == 1 else "ABCDEF"
+        arms = {1: "ABCD", 2: "ABCDEF", 3: "ABCDEFGHIJKL"}[data["version"]]
+        names = ("ml", "gemma", "bonsai", "quant") if overnight else ("ml", "gemma", "bonsai")
         # Whitelist the reviewer names and drop all other worker metadata.
-        public = dict(data, reviewers={k: data["reviewers"][k] for k in ("ml", "gemma", "bonsai")},
+        public = dict(data, reviewers={k: data["reviewers"][k] for k in names},
                       review_start_ms=data.get("review_start_ms", data.get("started_ms", data["updated_ms"])),
                       rejections=data.get("rejections", [])[:24])
         panel = _Comparison.model_validate(public, strict=True)
-        if [r.arm for r in panel.rows] != list(arms) or any(r.wins > r.closed for r in panel.rows):
+        if ([r.arm for r in panel.rows] != list(arms) or any(r.wins > r.closed for r in panel.rows)
+                or any(r.source not in (*arms, *names) for r in panel.rejections)
+                or any(v.errors + v.approvals > v.count for v in panel.reviewers.values())):
             return None
         return dict(panel.model_dump(), status=_status(panel.status, panel.updated_ms, now))
     except (KeyError, ValueError, TypeError, RecursionError):
@@ -296,7 +300,7 @@ def snapshot(now):
         view=_read(path,info.st_mtime_ns,info.st_size)
     except FileNotFoundError:
         view=dict(status='NO_SESSION',markets=[],decisions=[],scans=0,fills=0,open=0,pending=0)
-    return dict(view,now=now,order_authority=False,diagnostic_only=True,comparison=comparison(now),
+    return dict(view,now=now,order_authority=False,diagnostic_only=True,comparison=comparison(now),overnight=comparison(now,overnight=True),
                 rejected=rejected_panel(now),reversal=reversal(),
                 candidate=reversal('london-reversal-3'),structure=reversal('london-reversal-4'),
                 momentum=reversal('london-reversal-5'),persistence=reversal('london-reversal-6'),

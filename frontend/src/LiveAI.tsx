@@ -28,7 +28,7 @@ type Comparison={status:string;updated_ms:number;ready:number;setups:number;
   review_start_ms?:number;diagnostic_only?:boolean;order_authority?:boolean;
   rejections?:{source:string;at:number;close_ms:number|null;symbol:string;status:string;reason:string|null;detail:string|null}[];
   reviewers:Record<string,{count:number;approvals:number;errors:number;latency_ms:number|null}>;
-  rows:{arm:'A'|'B'|'C'|'D'|'E'|'F';attempts:number;fills:number;pending:number;open:number;closed:number;
+  rows:{arm:'A'|'B'|'C'|'D'|'E'|'F'|'G'|'H'|'I'|'J'|'K'|'L';attempts:number;fills:number;pending:number;open:number;closed:number;
     wins:number;net_cents:number;drawdown_cents:number;
     latest:{symbol:string;status:string;reason:string|null;at:number}|null}[]};
 type RejectedWatch={status:string;updated_ms:number;order_authority:boolean;diagnostic_only:boolean;
@@ -37,7 +37,7 @@ type RejectedWatch={status:string;updated_ms:number;order_authority:boolean;diag
   paper:{arm:Comparison['rows'][number]['arm'];open:number;closed:number;realized_cents:number;floating_cents:number|null;net_cents:number|null}[];
   rows:{symbol:string;side:string;entry_ms:number;entry:number;sl:number;tp:number;outcome:string;
     mark_ms:number;mark:number;exit:number|null;net_cents:number}[]};
-type Snapshot={status:string;now:number;scan_ms?:number;updated_ms?:number;end_ms?:number;comparison?:Comparison|null;rejected?:RejectedWatch|null;
+type Snapshot={status:string;now:number;scan_ms?:number;updated_ms?:number;end_ms?:number;comparison?:Comparison|null;overnight?:Comparison|null;rejected?:RejectedWatch|null;
   scans:number;open:number;fills:number;pending:number;markets:Market[];decisions:Event[];
   order_authority:false;diagnostic_only:true;reversal?:Shadow;candidate?:Shadow;structure?:Shadow;momentum?:Shadow;persistence?:Shadow;discovery?:Shadow};
 
@@ -327,8 +327,9 @@ function Reversal({shadow,candidate,structure,momentum,persistence,discovery,now
 }
 
 const arms={A:'Rules',B:'Rules + LightGBM',C:'Rules + LightGBM + Gemma',D:'Rules + LightGBM + Gemma + Bonsai',
-  E:'Rules + Gemma only',F:'Rules + Bonsai only'};
-const reviewerNames:Record<string,string>={ml:'LightGBM',gemma:'Gemma 3',bonsai:'Bonsai 2'};
+  E:'Rules + Gemma only',F:'Rules + Bonsai only',G:'Directional debate',H:'Chronological model',I:'Unanimous consensus',
+  J:'Portfolio risk check',K:'Trend and reversal',L:'Prior performance weights'};
+const reviewerNames:Record<string,string>={ml:'LightGBM',gemma:'Gemma 3',bonsai:'Bonsai 2',quant:'Chronological model'};
 const usd=(cents:number)=>(cents<0?'−':'')+'$'+(Math.abs(cents)/100).toFixed(2);
 function RejectedMonitor({watch:w}:{watch:RejectedWatch}){
   const stamp=(ms:number)=>time(ms).slice(5);
@@ -361,9 +362,10 @@ function RejectedMonitor({watch:w}:{watch:RejectedWatch}){
     </table></div>
   </section>;
 }
-function PaperComparison({book}:{book:Comparison}){
-  return <section className="ag-panel ai-comparison" aria-label="FX paper comparison">
-    <div className="ag-line"><h2>FX paper comparison</h2>
+function PaperComparison({book,overnight=false}:{book:Comparison;overnight?:boolean}){
+  const title=overnight?'Overnight research · 12 paper books':'FX paper comparison';
+  return <section className="ag-panel ai-comparison" aria-label={title}>
+    <div className="ag-line"><h2>{title}</h2>
       <span>{words(book.status)} · {book.ready}/4 pairs ready · {book.setups} {book.setups===1?'setup':'setups'} · {clock(book.updated_ms)} UTC</span>
     </div>
     <div className="ag-ledger"><table>
@@ -381,6 +383,8 @@ function PaperComparison({book}:{book:Comparison}){
       {' · '}{r.approvals}/{r.count} passed{r.latency_ms!=null?' · '+(r.latency_ms/1000).toFixed(2)+'s avg':''}
       {r.errors>0?' · '+r.errors+' errors':''}
     </small>)}</div>
+    {overnight&&<p>A–F are independent controls. G–L test additional filters. H and L need prior settled history.
+      No broker orders are enabled.</p>}
     <p>All books require a gap and retest. P&amp;L includes closed trades only.
       {book.review_start_ms&&<> Setup and review counts start at {clock(book.review_start_ms)} UTC.</>}</p>
     {!!book.rejections?.length&&<details className="ai-rejections">
@@ -420,6 +424,7 @@ export function LiveAI({refresh}:{refresh:number}){
     {paused&&<p>Display updates are paused. Paper trading continues independently.</p>}
     {data?.rejected&&<RejectedMonitor watch={data.rejected}/>}
     {data?.comparison&&<PaperComparison book={data.comparison}/>}
+    {data?.overnight&&<PaperComparison book={data.overnight} overnight/>}
     {data?.reversal&&<Reversal shadow={data.reversal} candidate={data.candidate} structure={data.structure} momentum={data.momentum} persistence={data.persistence} discovery={data.discovery} now={data.now}/>}
     {!market&&data&&!error&&<p>No three-chart scan is available this week. This view checks the paper monitor every five seconds.</p>}
     {data&&market&&<>
