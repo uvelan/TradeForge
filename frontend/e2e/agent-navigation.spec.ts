@@ -68,6 +68,24 @@ test('a replay override preserves the parent and moves a cash-only day back into
   await active(page,'NSE','Session replay');
 });
 
+test('Back restores Forex while Indian capabilities are still loading',async({page})=>{
+  const release=Promise.withResolvers<void>();
+  await page.route('**/markets/capabilities',async route=>{
+    await release.promise;
+    await route.abort();
+  });
+  await page.goto('/?agentLive=1');
+  const live=page.getByRole('group',{name:'Three-chart scanner'});
+  await expect(live).toBeVisible();
+  await page.getByRole('button',{name:'India',exact:true}).click();
+  await expect(page.locator('.india-loading')).toBeVisible();
+  try{
+    await page.goBack();
+    await expect(live).toBeVisible();
+  }finally{release.resolve()}
+  await expect(page.locator('.india-loading')).toHaveCount(0);
+});
+
 test('returning forward to Forex leaves the Indian research tab',async({page})=>{
   await page.goto('/?agentVenue=BSE&agentTab=Live+AI');
   await active(page,'BSE','Live AI');

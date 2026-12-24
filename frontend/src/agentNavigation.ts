@@ -1,4 +1,4 @@
-import {createContext,useContext,useLayoutEffect} from 'react';
+import {useLayoutEffect} from 'react';
 import type {Venue} from './markets/model';
 
 export const agentPages=['Overview','Live AI','Live activity','Session replay','Strategies','Decisions','Performance','Learning','Diagnostics','Cash lab'] as const;
@@ -41,23 +41,23 @@ export function workspaceEntry():{venue:Venue;section:string}|undefined{
   if(entry&&['FX','NSE','BSE'].includes(entry.venue)&&typeof entry.section==='string'&&!readAgentTab())return entry;
 }
 
-export const RestoreAgentHistory=createContext<(()=>void)|null>(null);
-
-export function useAgentHistory(venue:Venue,section:string,enabled=true){
-  const restore=useContext(RestoreAgentHistory);
+export function useWorkspaceEntry(venue:Venue,section:string,enabled=true){
   useLayoutEffect(()=>{
-    if(!enabled||!restore)return;
-    if(history.state?.agentExit&&!readAgentTab()){
+    if(enabled&&history.state?.agentExit&&!readAgentTab()){
       history.replaceState({...history.state,agentExit:{venue,section}},'');
     }
-    // Ordinary chart and planner sessions never create agent history entries.
-    if(section!=='agents'&&section!=='Agents'&&!history.state?.agentExit)return;
+  },[enabled,venue,section]);
+}
+
+export function useAgentHistory(enabled:boolean,restore:()=>void){
+  useLayoutEffect(()=>{
+    if(!enabled)return;
     function onPop(){
-      if(readAgentTab()||history.state?.agentExit)restore?.();
+      if(readAgentTab()||history.state?.agentExit)restore();
     }
     window.addEventListener('popstate',onPop);
     return ()=>window.removeEventListener('popstate',onPop);
-  },[enabled,restore,venue,section]);
+  },[enabled,restore]);
 }
 
 export function clearAgentParams(params:URLSearchParams){

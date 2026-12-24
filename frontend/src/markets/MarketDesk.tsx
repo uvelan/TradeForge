@@ -1,6 +1,6 @@
 import {DataCenter} from '../DataCenter';
 import {Agents} from '../Agents';
-import {indiaAgentExchange,leaveAgentTab,useAgentHistory,workspaceEntry} from '../agentNavigation';
+import {indiaAgentExchange,leaveAgentTab,useWorkspaceEntry,workspaceEntry} from '../agentNavigation';
 import {EquityResearch,FilingImport} from './EquityResearch';
 import {IndiaCharts} from './IndiaCharts';
 import {OverviewRisk,IndiaPreferences} from './MarketSummary';
@@ -120,7 +120,7 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
     const last=entry?.venue===venue?entry.section:readDeskSetting(tabKey);
     return last&&(pages.includes(last)||(india&&Object.values(views).includes(last)))?last:india?'Overview':pages[0];
   });
-  useAgentHistory(venue,tab,!!india);
+  useWorkspaceEntry(venue,tab,!!india);
   const deskNav = useActiveStrip<HTMLElement>(tab, 'button[aria-pressed="true"]:not(:last-child)');
   const compactKey=tabKey+'.compact';
   const [compact,toggle]=useState(()=>(readDeskSetting(compactKey)??readDeskSetting('tf.desk.compact'))==='1');
