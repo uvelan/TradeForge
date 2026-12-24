@@ -15,6 +15,52 @@ def setup_books(monkeypatch, tmp_path):
     return sim, folder, session, config
 
 
+def test_v3_cold_start_reporting_and_read_only_marks(monkeypatch, tmp_path):
+    from scripts import overnight
+    from research_backend.app.agent_live_ai import project_comparison
+    sim, folder, session, cfg = setup_books(monkeypatch, tmp_path)
+    cmp.tick(session, cfg)
+    sim.tick()
+    cmp.tick(session, cfg)
+    snapshot = deepcopy(session)
+    panel = project_comparison(cmp.report(session), sim.now, overnight=True)
+    quant = panel["reviewers"]["quant"]
+    assert quant["errors"] == 0 and quant["waiting_history"] == quant["count"] == 4
+    assert session == snapshot
+    cmp.save(folder/"book.json", session)
+    before = (folder/"book.json").read_bytes()
+    report = overnight.pnl(folder)
+    assert report["order_authority"] is False and len(report["rows"]) == 12
+    a = report["rows"][0]
+    assert a["open"] == 4 and a["realized_cents"] == 0
+    assert a["floating_cents"] == a["total_cents"] and a["floating_cents"] < 0
+    assert report["rows"][7]["total_cents"] == 0
+    assert (folder/"book.json").read_bytes() == before
+    monkeypatch.setattr(overnight.providers, "now", lambda: snapshot["updated_ms"] + 30_001)
+    stale = overnight.pnl(folder)
+    assert stale["status"] == "STALE" and stale["rows"][0]["total_cents"] is None
+
+
+@pytest.mark.parametrize("side,expected", [(1, 6), (-1, -17)])
+def test_v3_bid_ask_marks_and_freshness(side, expected):
+    from types import SimpleNamespace
+    from scripts.overnight import _marked_row
+    item = dict(currency="USD", scale=100000, identity="pair", symbol="AUDUSD")
+    pos = dict(item=item, lots=[[65000, 1000]], quantity=1000, net=-4, registry_id="pin",
+               unpriced=False, side=side, opened_ms=500, quote={"observed_ms": 900})
+    state = dict(positions={"key": pos}, episodes=[dict(native_net=70)], pending={}, unsettled=[])
+    book = dict(state=state, actions=[])
+    quote = SimpleNamespace(observed_ms=1000, bid=65010, ask=65013)
+    views = {"pair": dict(registry_id="pin", quote=quote)}
+    row = _marked_row("A", book, views, 11000)
+    assert row["floating_cents"] == expected and row["total_cents"] == 70+expected
+    for now in (999, 11001):
+        assert _marked_row("A", book, views, now)["total_cents"] is None
+    views["pair"]["registry_id"] = "other"
+    assert _marked_row("A", book, views, 1000)["total_cents"] is None
+    assert _marked_row("A", book, {}, 1000)["realized_cents"] == 70
+
+
 def test_native_paper_replay_and_ledger_tamper(monkeypatch, tmp_path):
     sim, folder, session, cfg = setup_books(monkeypatch, tmp_path)
     assert session["version"] == 3 and list(session["books"]) == list("ABCDEFGHIJKL")

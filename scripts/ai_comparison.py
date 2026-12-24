@@ -281,6 +281,13 @@ def report(session):
         reviewers[name] = dict(count=len(reviews), approvals=sum(v["verdict"]=="PASS" for v in reviews),
                                errors=sum("error" in v for v in reviews),
                                latency_ms=round(sum(v["latency_ms"] for v in reviews)/len(reviews)) if reviews else None)
+    # Cold starts are expected abstentions. Leave archived votes intact for replay.
+    if (session["version"] == 3 and not session.get("research_invalid")
+            and session["research"]["model"]["status"] == "INSUFFICIENT_HISTORY"):
+        waiting = sum(v.get("error") == "UNAVAILABLE" and v.get("reason") == "UNAVAILABLE"
+                      and v.get("verdict") == "SKIP" for r in results if (v := r.get("quant")))
+        reviewers["quant"]["waiting_history"] = waiting
+        reviewers["quant"]["errors"] -= waiting
     keys = ("status", "updated_ms", "started_ms", "end_ms", "ready", "closes", "run",
             "order_authority", "diagnostic_only", "version")
     for arm,book in session["books"].items():

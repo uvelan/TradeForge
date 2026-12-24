@@ -9,13 +9,19 @@ test('overnight comparisons remain separate and read only', async ({page})=>{
   await page.route('**/markets/agents/live-ai',route=>{
     expect(route.request().method()).toBe('GET');
     return route.fulfill({json:{...common,now,scans:0,pending:0,open:0,fills:0,markets:[],decisions:[],
-      comparison:{...common,rows:rows.slice(0,6)},overnight:{...common,rows}}});
+      comparison:{...common,rows:rows.slice(0,6)},overnight:{...common,
+        reviewers:{...common.reviewers,quant:{count:3,approvals:0,errors:0,waiting_history:3,latency_ms:0}},
+        rows:rows.map(row=>row.arm==='H'?{...row,latest:{at:now,symbol:'AUDUSD',status:'BLOCKED',
+          reason:'H_INVALID_VOTE',detail:'quant: vote error'}}:row)}}});
   });
   await page.goto('/?agentLive=1');
   const panel=page.getByRole('region',{name:'Overnight research · 12 paper books'});
   const ledger=panel.locator(':scope > .ag-ledger');
   await expect(ledger.locator('tbody tr td:first-child b')).toHaveText(Array.from('ABCDEFGHIJKL'));
   expect(await ledger.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(1);
+  await expect(panel.getByText('Realized P&L',{exact:true})).toBeVisible();
+  await expect(panel.getByText(/AUDUSD · awaiting settled history/)).toBeVisible();
+  await expect(panel.getByText(/3 awaiting settled history/)).toBeVisible();
   await expect(panel.getByText(/Prior performance weights/)).toBeVisible();
   await expect(panel.getByRole('button')).toHaveCount(0);
   await expect(page.getByRole('region',{name:'FX paper comparison'}).locator('tbody tr')).toHaveCount(6);

@@ -180,6 +180,7 @@ class _Reviewer(BaseModel):
     count: _Count
     approvals: _Count
     errors: _Count
+    waiting_history: _Count = 0
     latency_ms: _Count | None
 
 
@@ -222,7 +223,8 @@ def project_comparison(data, now, *, overnight=False):
         panel = _Comparison.model_validate(public, strict=True)
         if ([r.arm for r in panel.rows] != list(arms) or any(r.wins > r.closed for r in panel.rows)
                 or any(r.source not in (*arms, *names) for r in panel.rejections)
-                or any(v.errors + v.approvals > v.count for v in panel.reviewers.values())):
+                or any(v.errors + v.approvals + v.waiting_history > v.count
+                       or (v.waiting_history and name != "quant") for name, v in panel.reviewers.items())):
             return None
         return dict(panel.model_dump(), status=_status(panel.status, panel.updated_ms, now))
     except (KeyError, ValueError, TypeError, RecursionError):

@@ -27,10 +27,10 @@ type Shadow={status:string;session_ms?:number;updated_ms?:number;history_session
 type Comparison={status:string;updated_ms:number;ready:number;setups:number;
   review_start_ms?:number;diagnostic_only?:boolean;order_authority?:boolean;
   rejections?:{source:string;at:number;close_ms:number|null;symbol:string;status:string;reason:string|null;detail:string|null}[];
-  reviewers:Record<string,{count:number;approvals:number;errors:number;latency_ms:number|null}>;
+  reviewers:Record<string,{count:number;approvals:number;errors:number;waiting_history?:number;latency_ms:number|null}>;
   rows:{arm:'A'|'B'|'C'|'D'|'E'|'F'|'G'|'H'|'I'|'J'|'K'|'L';attempts:number;fills:number;pending:number;open:number;closed:number;
     wins:number;net_cents:number;drawdown_cents:number;
-    latest:{symbol:string;status:string;reason:string|null;at:number}|null}[]};
+    latest:{symbol:string;status:string;reason:string|null;detail?:string|null;at:number}|null}[]};
 type RejectedWatch={status:string;updated_ms:number;order_authority:boolean;diagnostic_only:boolean;
   tp:number;sl:number;open:number;net_cents:number;liquidation_cents:number;realized_cents:number;
   paper_status:string;paper_ms:number;
@@ -363,16 +363,24 @@ function RejectedMonitor({watch:w}:{watch:RejectedWatch}){
   </section>;
 }
 function PaperComparison({book,overnight=false}:{book:Comparison;overnight?:boolean}){
+  const waiting=book.reviewers.quant?.waiting_history;
+  function decision(r:{reason:string|null;status:string;detail?:string|null}){
+    if(overnight && (r.detail==='quant: vote error'||r.detail==='unavailable/error quant:vote error'
+      || (r.reason==='UNAVAILABLE'&&r.detail==='No valid prior fit for this setup.'))){
+      return waiting?'awaiting settled history':'chronological model unavailable';
+    }
+    return words(r.reason??r.status);
+  }
   const title=overnight?'Overnight research · 12 paper books':'FX paper comparison';
   return <section className="ag-panel ai-comparison" aria-label={title}>
     <div className="ag-line"><h2>{title}</h2>
       <span>{words(book.status)} · {book.ready}/4 pairs ready · {book.setups} {book.setups===1?'setup':'setups'} · {clock(book.updated_ms)} UTC</span>
     </div>
     <div className="ag-ledger"><table>
-      <thead><tr>{['Strategy','Last decision · UTC','Attempts','Pending','Open','Win rate','Net P&L','Max drawdown'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+      <thead><tr>{['Strategy','Last decision · UTC','Attempts','Pending','Open','Win rate','Realized P&L','Max drawdown'].map(h=><th key={h}>{h}</th>)}</tr></thead>
       <tbody>{book.rows.map(r=><tr key={r.arm}>
         <td><b>{r.arm}</b> · {arms[r.arm]}</td>
-        <td>{r.latest?clock(r.latest.at)+' · '+r.latest.symbol+' · '+words(r.latest.reason??r.latest.status):'Watching'}</td>
+        <td>{r.latest?clock(r.latest.at)+' · '+r.latest.symbol+' · '+decision(r.latest):'Watching'}</td>
         <td>{r.attempts}</td><td>{r.pending}</td><td>{r.open}</td>
         <td>{r.closed?Math.round(r.wins/r.closed*100)+'% ('+r.wins+'/'+r.closed+')':'—'}</td>
         <td>{usd(r.net_cents)}</td><td>{usd(r.drawdown_cents)}</td>
@@ -381,11 +389,12 @@ function PaperComparison({book,overnight=false}:{book:Comparison;overnight?:bool
     <div className="ag-report-line">{Object.entries(book.reviewers).map(([key,r])=><small key={key}>
       <b>{reviewerNames[key]}</b>
       {' · '}{r.approvals}/{r.count} passed{r.latency_ms!=null?' · '+(r.latency_ms/1000).toFixed(2)+'s avg':''}
-      {r.errors>0?' · '+r.errors+' errors':''}
+      {r.waiting_history?' · '+r.waiting_history+' awaiting settled history':''}
+      {r.errors>0?' · '+r.errors+(key==='quant'?' unavailable':' errors'):''}
     </small>)}</div>
-    {overnight&&<p>A–F are independent controls. G–L test additional filters. H and L need prior settled history.
+    {overnight&&<p>A–F are independent controls. G–L test additional filters. H, K’s reversal filter and L require a fitted model with at least 40 distinct closed A setups from prior settled sessions.
       No broker orders are enabled.</p>}
-    <p>All books require a gap and retest. P&amp;L includes closed trades only.
+    <p>All books require a gap and retest. Realized P&amp;L and drawdown exclude open positions.
       {book.review_start_ms&&<> Setup and review counts start at {clock(book.review_start_ms)} UTC.</>}</p>
     {!!book.rejections?.length&&<details className="ai-rejections">
       <summary>Recent rejections · {book.rejections.length}</summary>
@@ -393,7 +402,7 @@ function PaperComparison({book,overnight=false}:{book:Comparison;overnight?:bool
         <thead><tr>{['UTC','Pair','Reviewer or book','Reason','Evidence'].map(h=><th key={h}>{h}</th>)}</tr></thead>
         <tbody>{book.rejections.map((r,i)=><tr key={r.at+'-'+r.source+'-'+i}>
           <td>{clock(r.at)}</td><td>{r.symbol}</td><td>{reviewerNames[r.source]??r.source}</td>
-          <td>{words(r.reason??r.status)}</td><td>{r.detail}</td>
+          <td>{decision(r)}</td><td>{r.detail}</td>
         </tr>)}</tbody>
       </table></div>
     </details>}

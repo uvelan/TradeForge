@@ -47,6 +47,10 @@ python -B -m scripts.overnight status
 
 The root stop request is persistent. Keep the recorder, desk and worker available for protective exits. Verify a fresh STOPPED result, zero pending and open positions in every book, and a reconciled brief. A stopped process or stale heartbeat alone cannot confirm flatness. If no worker remains with outstanding exposure, start the supervisor with the stop request still present to protect the oldest checkpoint. If the restart budget is exhausted, inspect the cause before starting a single protected worker. Preserve the registry and original quotes on RECONCILIATION_REQUIRED. A manual stop does not affect the original six books. Retain all data and leave the supervisor off to roll back. Only an operator should remove a root stop after confirming flatness and deciding to restart. A stopped day remains closed.
 
+## Check current paper P&L
+
+Run `python -B -m scripts.overnight pnl` in the same storage profile for all twelve books. This command replays the current checkpoint and reads verified recorder quotes. It also checks for older unresolved exposure before selecting today. Realized and floating results are in USD cents. Longs mark at bid, shorts at ask. Open results include booked fees and any reductions, excluding future exit costs. A missing or stale mark makes floating and total values null. The live table reports realized P&L only. No book is required to trade.
+
 ## Read and export a session
 
 Use the desired UTC day and a new output directory with an existing parent.

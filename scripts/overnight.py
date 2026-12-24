@@ -137,9 +137,71 @@ def renew(expected, day):
     return True
 
 
+def _marked_row(arm, book, views, now):
+    """Bids for longs, asks for shorts. Entry fees and reductions are already in pos.net."""
+    from research_backend.app.markets.eligibility import MAX_AGE_MS
+    from research_backend.app.paper_budget import value
+
+    state = book["state"]
+    realized = sum(e["native_net"] for e in state["episodes"])
+    positions = []
+    for pos in state["positions"].values():
+        item, side = pos["item"], pos["side"]
+        view = views.get(item["identity"])
+        q = view["quote"] if view else None
+        row = dict(symbol=item["symbol"], side="BUY" if side == 1 else "SELL",
+                   units=pos["quantity"], lots=pos["lots"], opened_ms=pos["opened_ms"],
+                   mark=None, mark_ms=None, floating_cents=None)
+        if (q and not pos["unpriced"] and item["currency"] == "USD"
+                and view["registry_id"] == pos["registry_id"]
+                and 0 <= now-q.observed_ms <= MAX_AGE_MS
+                and q.observed_ms >= max(pos["opened_ms"], pos["quote"]["observed_ms"])):
+            mark = q.bid if side == 1 else q.ask
+            delta = sum(value(item, side*(mark-price), qty) for price, qty in pos["lots"])
+            row.update(mark=mark, mark_ms=q.observed_ms, floating_cents=pos["net"]+delta)
+        positions.append(row)
+    amounts = [p["floating_cents"] for p in positions]
+    floating = None if None in amounts or state["unsettled"] else sum(amounts)
+    return dict(arm=arm, attempts=sum(a["result"]["status"] == "RESERVED" for a in book["actions"]),
+                open=len(positions), pending=len(state["pending"]), closed=len(state["episodes"]),
+                realized_cents=realized, floating_cents=floating, positions=positions,
+                total_cents=None if floating is None else realized+floating)
+
+
+def pnl(folder):
+    """Read a reconciled checkpoint and verified recorder quotes without submitting any actions."""
+    from research_backend.app.markets import paper_quotes
+    from research_backend.app.paper_budget import Blocked
+
+    session = overnight_runtime.reconcile(cmp._checkpoint(folder/"book.json"))
+    books = session["books"]
+    identities = {pos["item"]["identity"] for book in books.values()
+                  for pos in book["state"]["positions"].values()}
+    views = {}
+    with db.transaction() as conn:
+        conn.execute("BEGIN")
+        at = providers.now()
+        for key in sorted(identities):
+            try:
+                views[key] = paper_quotes.read(conn, session["config"]["revision"], key, at)
+            except Blocked:
+                continue
+    now = providers.now()
+    if not 0 <= now-session["updated_ms"] <= 30_000 and session["status"] != "STOPPED":
+        views = {}
+        status = "STALE"
+    else:
+        status = session["status"]
+    model = session["research"]["model"]
+    return dict(status=status, day=folder.name, order_authority=False, diagnostic_only=True,
+                updated_ms=session["updated_ms"], as_of_ms=now, ready=session["ready"],
+                setups=len(session["reviews"]), model=model["status"], training_rows=model["count"],
+                rows=[_marked_row(arm, book, views, now) for arm, book in books.items()])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("watch", "stop", "report", "export", "status"))
+    parser.add_argument("action", choices=("watch", "stop", "report", "export", "status", "pnl"))
     parser.add_argument("--renew", action="store_true", help="Opt in to matching weekday demo registries")
     parser.add_argument("--day", type=date.fromisoformat)
     parser.add_argument("--out", type=Path)
@@ -163,6 +225,8 @@ def main():
         print(overnight_supervisor.run(base, inspect_desk, renew, spawn,
                                        lambda day: overnight_runtime.publish(base/day),
                                        allow_renewal=args.renew, continuous=True))
+    elif args.action == "pnl":
+        print(json.dumps(pnl(cmp._session_folder(folder)), indent=2))
     elif args.action == "report":
         print(json.dumps(overnight_runtime.publish(folder), indent=2))
     elif args.action == "export":
