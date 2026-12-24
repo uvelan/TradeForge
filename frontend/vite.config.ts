@@ -6,7 +6,11 @@ export default defineConfig({
   server: {
     headers: { "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY" },
     port: 4180,
-    proxy: { "/api": "http://127.0.0.1:8000", "/research/api": "http://127.0.0.1:8000" },
+    proxy: {
+      ...(process.env.TRADEFORGE_INDIA_PAPER_SIDECAR === "1"
+        ? {"^/research/api/markets/agents/india-paper/(NSE|BSE)$": "http://127.0.0.1:8477"} : {}),
+      "/api": "http://127.0.0.1:8000", "/research/api": "http://127.0.0.1:8000"
+    },
   },
   build: { rolldownOptions: { input: { terminal: "index.html", catalog: "catalog.html" } } },
 });

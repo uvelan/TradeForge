@@ -9,12 +9,14 @@ from pydantic import BaseModel, Field
 
 from . import (agent_entries, agent_live_ai, agent_model, agent_points, agent_rank, agent_replay, candidate_trials, db, holdings, indicator_routes,
                paper_activation, paper_runtime, shadow_review, study_evidence as store, walk_review)
+from . import india_paper
 from .markets import history, providers
 from .markets.contracts import IST, check
 from .markets.instrument_registry import Key
 from .smt_clock import transition_instant
 
 router = APIRouter(prefix="/agents", route_class=holdings._PrivateRoute)
+router.include_router(india_paper.router)
 STREAMS = {"trial": candidate_trials.KIND, "rank": agent_rank.KIND,
            "shadow": shadow_review.KIND, "walk": walk_review.KIND,
            "activation": paper_activation.KIND}
