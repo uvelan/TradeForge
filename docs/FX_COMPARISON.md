@@ -1,5 +1,7 @@
 # FX paper comparison
 
+For the separate twelve-book experiment, see [Overnight V3](OVERNIGHT.md).
+
 Open **Agents → Live AI → FX paper comparison**. One worker reads each verified
 MT5 observation once and advances six independent paper ledgers on that cut.
 The ledgers start with the current desk configuration and separate counters.

@@ -1,4 +1,5 @@
 .ai-live{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.ai-comparison > .ag-ledger{max-height:none}
 .ai-comparison .ag-ledger :is(th,td):nth-child(-n+2){text-align:left}
 .ai-comparison .ag-ledger td{font-variant-numeric:tabular-nums}
 .ai-comparison .ag-ledger td:first-child b{color:var(--mint);margin-right:8px}
