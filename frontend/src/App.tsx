@@ -1,5 +1,5 @@
 import {Agents} from './Agents';
-import {clearAgentParams,indiaAgentExchange,pushWorkspace,readAgentTab,rememberWorkspace,workspaceEntry} from './agentNavigation';
+import {clearAgentParams,indiaAgentExchange,pushWorkspace,readAgentTab,RestoreAgentHistory,useAgentHistory,workspaceEntry} from './agentNavigation';
 import {DataCenter} from './DataCenter';
 import {useWorkspaceNavigation} from './useWorkspaceNavigation';
 import {policy} from './markets/providerPolicy';
@@ -141,12 +141,8 @@ function clearForexLink(midnightOnly=false) {
 
 function App(){
   const [revision,refresh]=useState(0);
-  useEffect(()=>{
-    function restore(){if(readAgentTab()||history.state?.agentExit)refresh(n=>n+1)}
-    window.addEventListener('popstate',restore);
-    return ()=>window.removeEventListener('popstate',restore);
-  },[]);
-  return <Workspace key={revision}/>;
+  const restore=useCallback(()=>refresh(n=>n+1),[]);
+  return <RestoreAgentHistory value={restore}><Workspace key={revision}/></RestoreAgentHistory>;
 }
 
 function Workspace(){
@@ -171,7 +167,7 @@ function ForexWorkspace({select,initialLink}:{select:(market:Market)=>void;initi
   const entry=workspaceEntry();
   const restored=entry?.venue==='FX'?menu.find(item=>item.id===entry.section)?.id:undefined;
   const [section,setSection]=useWorkspacePreference<Section>('page','overview',menu.map(item=>item.id),initialLink?.page??restored);
-  useLayoutEffect(()=>rememberWorkspace('FX',section),[section]);
+  useAgentHistory('FX',section);
   const [terminalTab,setTerminalTab]=useWorkspacePreference<'chart'|'evidence'|'watchlist'|'journal'|'recordings'|'paper'|'lab'|'markets'>('terminal-tab','chart',['chart','evidence','watchlist','journal','recordings','paper','lab','markets']);
   const {open:sidebar,setOpen:setSidebar,trigger,sidebar:side,main}=useWorkspaceNavigation(section);
   const [reload,setReload]=useState(0);
