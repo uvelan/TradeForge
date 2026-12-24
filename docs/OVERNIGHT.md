@@ -51,6 +51,22 @@ The root stop request is persistent. Keep the recorder, desk and worker availabl
 
 Run `python -B -m scripts.overnight pnl` in the same storage profile for all twelve books. This command replays the current checkpoint and reads verified recorder quotes. It also checks for older unresolved exposure before selecting today. Realized and floating results are in USD cents. Longs mark at bid, shorts at ask. Open results include booked fees and any reductions, excluding future exit costs. A missing or stale mark makes floating and total values null. The overnight table shows both values separately. The oldest open mark in each book must be no more than ten seconds old. A paused display, a lost connection or an unverified open mark shows Unpriced. Realized P&L and drawdown use completed episodes. No book is required to trade.
 
+## Compare a pinned candidate
+
+With the current overnight session monitoring a verified demo desk, launch a second process in the same storage profile. Pass the path to the approved local policy JSON and its separately recorded SHA-256.
+
+```powershell
+python -B -m scripts.overnight_pair $policyPath $approvedSha256
+```
+
+The policy pins the Forex run, cutoff for each of B/C/D/I, fitted H model and probability threshold, K movement limits, L weights and last calibration day. The file must identify a completed prior calibration and a diagnostic-only run without order authority. Keep the policy and market records local.
+
+The candidate starts flat. It copies only control setups formed after launch and shares the original reviewer votes. The two groups poll independently. Full sessions includes earlier positions. Shared window compares trades opened since candidate launch, while earlier holdings and attempt budgets can still affect admissions. Expand a row to inspect full-session decision counts and individual trades. Missing or stale marks suppress affected totals.
+
+Check `ai-data/fx-candidate/paired.json` for display data and the dated `book.json` for receipts. A separate writer lock protects candidate state. For a candidate-only drain, create `ai-data/fx-candidate/stop` and leave the worker and recorder running until settlement. A control stop also drains the candidate. Restart with the original policy. A worker that cannot verify admissions protects outstanding paper positions and exits once flat. This command covers one session.
+
+The MT5 reader checks ten seconds of recent history during short polls. Late ticks retain their actual arrival times. Deploy a recorder restart only after both groups and the main desk have no positions, pending orders or unsettled entries. Changing the recorder generation during exposure can trigger protective exits.
+
 ## Read and export a session
 
 Use the desired UTC day and a new output directory with an existing parent.

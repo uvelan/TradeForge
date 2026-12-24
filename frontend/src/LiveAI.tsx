@@ -3,6 +3,7 @@ import {Activity,ChevronRight,Pause,Play,RefreshCw} from 'lucide-react';
 import {api} from './api';
 import {time,words} from './agentEvidence';
 import './liveAI.css';
+import {PairedPaper,type Pair} from './PairedPaper';
 
 type Route={
   path:number[];state:string;momentum_end:number;momentum?:number;buy?:boolean;
@@ -24,7 +25,7 @@ type Shadow={status:string;session_ms?:number;updated_ms?:number;history_session
     smt_source?:string;wick?:boolean;origin_ms?:number;raid_ms?:number;
     signal_ms?:number;filter?:string;primary_ref?:number;peer_ref?:number;primary_extreme?:number;peer_extreme?:number};
   studies?:{feed:string;passed:boolean;trades:number;net_r:number;stress_r:number;qualified:number;targets?:number}[]};
-type Comparison={status:string;updated_ms:number;ready:number;setups:number;
+type Comparison={paired?:Pair;status:string;updated_ms:number;ready:number;setups:number;
   review_start_ms?:number;diagnostic_only?:boolean;order_authority?:boolean;
   rejections?:{source:string;at:number;close_ms:number|null;symbol:string;status:string;reason:string|null;detail:string|null}[];
   reviewers:Record<string,{count:number;approvals:number;errors:number;waiting_history?:number;latency_ms:number|null}>;
@@ -447,6 +448,7 @@ export function LiveAI({refresh}:{refresh:number}){
     </div>
     {error&&<p role="alert">{error} {data&&'Showing the last successful snapshot.'}</p>}
     {paused&&<p>Display updates are paused. Paper trading continues independently.</p>}
+    {data?.overnight?.paired&&<PairedPaper pair={data.overnight.paired} offline={paused||!!error}/>}
     {data?.rejected&&<RejectedMonitor watch={data.rejected}/>}
     {data?.comparison&&<PaperComparison book={data.comparison}/>}
     {data?.overnight&&<PaperComparison book={data.overnight} overnight offline={paused||!!error}/>}

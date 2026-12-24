@@ -203,11 +203,87 @@ class _Comparison(_Diagnostic):
     reviewers: dict[str, _Reviewer]
 
 
+class _PaperTrade(BaseModel):
+    symbol: _Pair
+    side: Literal["BUY", "SELL"]
+    opened_ms: _Timestamp
+    closed_ms: _Timestamp | None
+    cents: _Cents | None
+    mark_ms: _Timestamp | None
+
+
+class _DecisionCounts(BaseModel):
+    passed: _Count
+    reserved: _Count
+    cancelled: _Count
+    no_retest: _Count
+    invalidated: _Count
+    stale: _Count
+
+
+class _PairRow(BaseModel):
+    counts: _DecisionCounts | None = None
+    arm: _ArmName
+    pending: _Count
+    priced: bool
+    trades: list[_PaperTrade] = Field(max_length=128)
+
+
+class _PairBook(BaseModel):
+    updated_ms: _Timestamp
+    started_ms: _Timestamp
+    ready: int = Field(ge=0, le=4)
+    status: _PaperStatus
+    setups: _Count
+    rows: list[_PairRow] = Field(min_length=12, max_length=12)
+
+
+class _Paired(_Diagnostic):
+    current: _PairBook
+    trained: _PairBook
+
+
+def paired(now, control_start):
+    """Expose only paired paper trades from this control session, never raw checkpoint data."""
+    try:
+        path = config.MARKET_DIR / "ai-data" / "fx-candidate" / "paired.json"
+        raw = json.loads(path.read_bytes())
+        if raw["order_authority"] is not False or raw["diagnostic_only"] is not True:
+            return None
+        panel = _Paired.model_validate(raw, strict=True)
+        if (panel.current.started_ms != control_start or panel.trained.updated_ms != panel.updated_ms
+                or not control_start <= panel.trained.started_ms <= panel.updated_ms <= now):
+            return None
+        for book in (panel.current, panel.trained):
+            if (not book.started_ms <= book.updated_ms <= panel.updated_ms
+                    or [r.arm for r in book.rows] != list("ABCDEFGHIJKL")):
+                return None
+            book.status = _status(book.status, book.updated_ms, now)
+            for row in book.rows:
+                for t in row.trades:
+                    if not book.started_ms <= t.opened_ms <= book.updated_ms:
+                        return None
+                    if t.closed_ms is not None:
+                        if not t.opened_ms <= t.closed_ms <= book.updated_ms or t.cents is None or t.mark_ms is not None:
+                            return None
+                    elif (book.status == "STALE" or now-book.updated_ms > MAX_AGE_MS
+                          or t.mark_ms is None or t.cents is None
+                          or not max(t.opened_ms, now-MAX_AGE_MS) <= t.mark_ms <= panel.updated_ms):
+                        t.mark_ms = t.cents = None
+                        row.priced = False
+        return panel.model_dump()
+    except (OSError, KeyError, TypeError, ValueError, RecursionError):
+        return None
+
+
 def comparison(now, *, overnight=False):
     folder = "fx-overnight" if overnight else "fx-comparison"
     path = config.MARKET_DIR / "ai-data" / folder / "status.json"
     try:
-        return project_comparison(json.loads(path.read_bytes()), now, overnight=overnight)
+        panel = project_comparison(json.loads(path.read_bytes()), now, overnight=overnight)
+        if panel and overnight and (pair := paired(now, panel["review_start_ms"])):
+            panel["paired"] = pair
+        return panel
     except (OSError, ValueError, RecursionError):
         return None
 
