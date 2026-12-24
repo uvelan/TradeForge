@@ -1,6 +1,6 @@
 import {DataCenter} from '../DataCenter';
 import {Agents} from '../Agents';
-import {indiaAgentExchange,leaveAgentTab} from '../agentNavigation';
+import {indiaAgentExchange,leaveAgentTab,rememberWorkspace,workspaceEntry} from '../agentNavigation';
 import {EquityResearch,FilingImport} from './EquityResearch';
 import {IndiaCharts} from './IndiaCharts';
 import {OverviewRisk,IndiaPreferences} from './MarketSummary';
@@ -116,9 +116,11 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
   const [tab,switchTab]=useState(()=>{
     if(kiteReturn&&pages.includes('Settings'))return 'Settings';
     if(india&&indiaAgentExchange()===venue)return 'Agents';
-    const last=readDeskSetting(tabKey);
+    const entry=india&&workspaceEntry();
+    const last=entry?.venue===venue?entry.section:readDeskSetting(tabKey);
     return last&&(pages.includes(last)||(india&&Object.values(views).includes(last)))?last:india?'Overview':pages[0];
   });
+  useEffect(()=>{if(india)rememberWorkspace(venue,tab)},[!!india,venue,tab]);
   const deskNav = useActiveStrip<HTMLElement>(tab, 'button[aria-pressed="true"]:not(:last-child)');
   const compactKey=tabKey+'.compact';
   const [compact,toggle]=useState(()=>(readDeskSetting(compactKey)??readDeskSetting('tf.desk.compact'))==='1');
@@ -319,8 +321,10 @@ function Desk({venue, provider, refreshProviders, india}: {india?:IndiaNavigatio
 }
 
 export default function MarketDesk({market,switchMarket}: {market: Market;switchMarket?:(market:Market)=>void}) {
+  const previous=workspaceEntry()?.venue;
+  const requested=indiaAgentExchange()??(previous==='FX'?undefined:previous);
   const [exchange,select]=useWorkspacePreference<'NSE'|'BSE'>(offlinePreview?'preview-exchange':'india-exchange','NSE',['NSE','BSE'],
-    switchMarket&&!kiteReturn?indiaAgentExchange():undefined);
+    switchMarket&&!kiteReturn?requested:undefined);
   const venue:Venue=market==='forex'?'FX':exchange;
   const [revision,bump]=useState(0);
   const refreshProviders=useCallback(()=>bump(n=>n+1),[]);

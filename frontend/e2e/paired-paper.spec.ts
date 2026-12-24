@@ -1,5 +1,48 @@
 import {expect,test} from '@playwright/test';
 
+test('resuming after a long pause waits for a successful snapshot before showing live health',async({page})=>{
+  let now=Date.parse('2026-12-24T10:30:00Z');
+  await page.clock.install({time:now});
+  let release!:()=>void;
+  const delayed=new Promise<void>(resolve=>{release=resolve});
+  let phase='initial';
+  await page.route('**/markets/agents/live-ai',async route=>{
+    if(phase==='resume'){
+      await delayed;
+      return route.fulfill({status:503,json:{detail:'Book unavailable'}});
+    }
+    const base={status:'MONITORING',updated_ms:now,diagnostic_only:true,order_authority:false};
+    const book={...base,started_ms:now-60000,ready:4,setups:1,
+      rows:Array.from('ABCDEFGHIJKL',arm=>({arm,priced:true,pending:0,trades:[]}))};
+    const paired={...base,current:book,trained:book};
+    await route.fulfill({json:{...base,now,scan_ms:now,markets:[],decisions:[],
+      overnight:{...base,ready:4,setups:1,rows:[],reviewers:{},paired}}});
+  });
+  await page.goto('/?agentLive=1');
+  const scanner=page.getByRole('status',{name:'Scanner status'});
+  const panel=page.getByRole('region',{name:'Current and trained paper agents'});
+  await expect(scanner).toHaveText('Monitoring');
+  await expect(panel.getByText(/monitoring/)).toHaveCount(2);
+  await page.getByRole('button',{name:'Pause display'}).click();
+  await expect(scanner).toHaveText('Display paused');
+  now+=60000;
+  await page.clock.fastForward(60000);
+  phase='resume';
+  const request=page.waitForRequest('**/markets/agents/live-ai');
+  await page.getByRole('button',{name:'Resume display'}).click();
+  await request;
+  await expect(scanner).toHaveText('Reconnecting');
+  await expect(panel.getByText(/Display offline/)).toHaveCount(2);
+  release();
+  await expect(scanner).toHaveText('Disconnected');
+  await expect(panel.getByText(/Display offline/)).toHaveCount(2);
+  phase='recovery';
+  await page.getByRole('button',{name:'Refresh AI monitor'}).click();
+  await expect(scanner).toHaveText('Monitoring');
+  await expect(panel.getByText(/monitoring/)).toHaveCount(2);
+  await expect(panel.getByText(/Updated 2026-12-24 10:31:00 UTC/)).toHaveCount(2);
+});
+
 test('scanner and paper books expose independent freshness, units and mobile tab focus',async({page})=>{
   const now=Date.parse('2026-12-24T10:30:00Z');
   await page.clock.setFixedTime(now);

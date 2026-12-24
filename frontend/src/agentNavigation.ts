@@ -10,6 +10,8 @@ function agentRoute(query:URLSearchParams):Route|undefined {
   if(cash==='NSE'||cash==='BSE')return {page:'Cash lab',venue:cash};
   if(/^20\d\d-\d\d-\d\d$/.test(query.get('agentReplay')??'')){
     const market=query.get('agentMarket');
+    const parent=query.get('agentVenue');
+    if(parent==='FX'||parent==='BSE'||parent==='NSE')return {page:'Session replay',venue:parent};
     return {page:'Session replay',venue:market==='NSE'||market==='BSE'?market:market==='INDIA'?'NSE':'FX'};
   }
   if(query.get('agentLive')==='1')return {page:'Live AI',venue:'FX'};
@@ -25,6 +27,23 @@ export function readAgentTab(){
 export function indiaAgentExchange(){
   const venue=agentRoute(new URLSearchParams(location.search))?.venue;
   return venue==='FX'?undefined:venue;
+}
+
+// Mark the other side of Back/Forward when a user leaves an agent URL.
+// The workspace preferences alone can be overwritten by visiting the previous entry.
+export function pushWorkspace(url:URL){
+  history.pushState({...history.state,agentExit:{}},'',url);
+}
+
+export function workspaceEntry():{venue:Venue;section:string}|undefined{
+  const entry=history.state?.agentExit;
+  if(entry&&['FX','NSE','BSE'].includes(entry.venue)&&typeof entry.section==='string'&&!readAgentTab())return entry;
+}
+
+export function rememberWorkspace(venue:Venue,section:string){
+  if(history.state?.agentExit&&!readAgentTab()){
+    history.replaceState({...history.state,agentExit:{venue,section}},'');
+  }
 }
 
 export function clearAgentParams(params:URLSearchParams){
@@ -54,8 +73,9 @@ export function leaveAgentTab(exchange?:'NSE'|'BSE'){
   const url=new URL(location.href);
   if(!exchange){
     clearAgentParams(url.searchParams);
-    history.replaceState(history.state,'',url);
+    pushWorkspace(url);
   }else if(page==='Session replay'&&url.searchParams.has('agentReplay')){
+    url.searchParams.set('agentVenue',exchange);
     url.searchParams.set('agentMarket',exchange);
     history.pushState(history.state,'',url);
   }else{

@@ -33,6 +33,51 @@ test('BSE cash link takes priority over saved Forex, clears cash parameters and 
   await active(page,'NSE','Cash lab');
   await page.locator('.sidebar').getByRole('button',{name:'Overview',exact:true}).click();
   expect(page.url()).not.toMatch(/agentVenue|agentTab|cashVenue/);
+  await page.goBack();
+  await active(page,'NSE','Cash lab');
+  await page.goForward();
+  await expect(page.getByRole('heading',{name:'Overview',exact:true,level:1})).toBeVisible();
+  await expect(page.locator('.ag')).toHaveCount(0);
+});
+
+test('a replay override preserves the parent and moves a cash-only day back into the UTC range',async({page})=>{
+  await page.clock.setFixedTime(new Date('2026-12-24T19:00:00Z'));
+  const requested:string[]=[];
+  await page.route('**/markets/agents/replay?*',r=>{
+    const q=new URL(r.request().url()).searchParams;
+    requested.push(q.get('model_scope')+' '+q.get('day'));
+    return r.fulfill({json:{sessions:[],horizon:15,truncated:false}});
+  });
+  await page.goto('/?agentReplay=2026-12-24&agentMarket=BSE');
+  await active(page,'BSE','Session replay');
+  const market=page.getByLabel('Agent market',{exact:true});
+  await market.selectOption('FX');
+  await expect(page.getByLabel('Replay date')).toHaveValue('2026-12-23');
+  await expect.poll(()=>requested).toContain('FX 2026-12-23');
+  expect(requested).not.toContain('FX 2026-12-24');
+  await page.reload();
+  await active(page,'BSE','Session replay');
+  await expect(market).toHaveValue('BSE');
+  await market.selectOption('ALL');
+  await page.reload();
+  await active(page,'BSE','Session replay');
+  await expect(market).toHaveValue('ALL');
+  await exchange(page,'NSE').click();
+  await active(page,'NSE','Session replay');
+  await page.reload();
+  await active(page,'NSE','Session replay');
+});
+
+test('returning forward to Forex leaves the Indian research tab',async({page})=>{
+  await page.goto('/?agentVenue=BSE&agentTab=Live+AI');
+  await active(page,'BSE','Live AI');
+  await page.getByRole('button',{name:'Forex',exact:true}).click();
+  await expect(page.locator('.india-shell')).toHaveCount(0);
+  await page.goBack();
+  await active(page,'BSE','Live AI');
+  await page.goForward();
+  await expect(page.getByText('Forex workspace',{exact:true})).toBeVisible();
+  await expect(page.locator('.ag')).toHaveCount(0);
 });
 
 test('NSE replay link keeps its day on exchange switch and removes stale replay settings on exit',async({page})=>{

@@ -103,8 +103,13 @@ function leading(m:Market){
     (priority(b)===priority(a)&&Math.abs(b.momentum??0)>Math.abs(a.momentum??0))?b:a);
 }
 
-function useBook(refresh:number,paused:boolean){
+function useBook(refresh:number){
   const [data,set]=useState<Snapshot>(),[error,fail]=useState('');
+  const [paused,pause]=useState(false),[reconnecting,reconnect]=useState(false);
+  function toggle(){
+    if(paused){reconnect(true);fail('')}
+    pause(!paused);
+  }
   useEffect(()=>{
     if(paused)return;
     const controller=new AbortController();
@@ -114,14 +119,14 @@ function useBook(refresh:number,paused:boolean){
         const result=await api.get<Snapshot>('/markets/agents/live-ai',{
           signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])});
         if(result.order_authority!==false||result.diagnostic_only!==true)throw Error('Unexpected data source');
-        if(!controller.signal.aborted){set(result);fail('')}
+        if(!controller.signal.aborted){set(result);fail('');reconnect(false)}
       }catch(e){if(!controller.signal.aborted)fail((e as Error).message)}
       finally{if(!controller.signal.aborted)timer=window.setTimeout(read,5000)}
     }
     void read();
     return ()=>{controller.abort();clearTimeout(timer)};
   },[refresh,paused]);
-  return {data,error};
+  return {data,error,paused,toggle,reconnecting};
 }
 
 function health(data:Snapshot|undefined,paused:boolean,error:string){
@@ -388,7 +393,7 @@ function PaperComparison({book,overnight=false,offline=false}:{book:Comparison;o
   const title=overnight?'Overnight research · 12 paper books':'FX paper comparison';
   return <section className="ag-panel ai-comparison" aria-label={title}>
     <div className="ag-line"><h2>{title}</h2>
-      <span>{words(book.status)} · {book.ready}/4 pairs ready · {book.setups} {book.setups===1?'setup':'setups'} · {clock(book.updated_ms)} UTC</span>
+      <span>{offline?'Display offline':words(book.status)} · {book.ready}/4 pairs ready · {book.setups} {book.setups===1?'setup':'setups'} · {clock(book.updated_ms)} UTC</span>
     </div>
     <div className={overnight?'ag-ledger ai-overnight':'ag-ledger'}><table>
       <thead><tr>{['Strategy',...(overnight?['Floating P&L','Realized P&L']:[]),'Last decision · UTC','Attempts','Pending','Open','Win rate',...(!overnight?['Realized P&L']:[]),'Max drawdown'].map(h=><th key={h}>{h}</th>)}</tr></thead>
@@ -427,10 +432,11 @@ function PaperComparison({book,overnight=false,offline=false}:{book:Comparison;o
 }
 
 export function LiveAI({refresh}:{refresh:number}){
-  const [paused,pause]=useState(false),[revision,reload]=useState(0);
-  const {data,error}=useBook(refresh+revision,paused);
+  const [revision,reload]=useState(0);
+  const {data,error,paused,toggle,reconnecting}=useBook(refresh+revision);
   const [symbol,select]=useState('');
-  const status=health(data,paused,error);
+  const status=reconnecting&&!paused&&!error?'Reconnecting':health(data,paused,error);
+  const offline=paused||reconnecting||!!error;
   const market=data?.markets.find(m=>m.symbol===symbol)??data?.markets.find(m=>leading(m).selected)??
     data?.markets.find(m=>leading(m).zone)??data?.markets[0];
   return <div className="ai-live">
@@ -443,16 +449,16 @@ export function LiveAI({refresh}:{refresh:number}){
         {!!data?.updated_ms&&<span>Heartbeat {heartbeatStamp(data.updated_ms,data.now)} at last poll</span>}
       </div>
       <div className="ag-tools">
-        <button onClick={()=>pause(!paused)} disabled={!data}>{paused?<Play size={14}/>:<Pause size={14}/>}{paused?'Resume display':'Pause display'}</button>
+        <button onClick={toggle} disabled={!data}>{paused?<Play size={14}/>:<Pause size={14}/>}{paused?'Resume display':'Pause display'}</button>
         <button disabled={paused} aria-label="Refresh AI monitor" onClick={()=>reload(n=>n+1)}><RefreshCw size={15}/></button>
       </div>
     </div>
     {error&&<p role="alert">{error} {data&&'Showing the last successful snapshot.'}</p>}
     {paused&&<p>Display updates are paused. Paper trading continues independently.</p>}
-    {data?.overnight?.paired&&<PairedPaper pair={data.overnight.paired} offline={paused||!!error}/>}
+    {data?.overnight?.paired&&<PairedPaper pair={data.overnight.paired} offline={offline}/>}
     {data?.rejected&&<RejectedMonitor watch={data.rejected}/>}
-    {data?.comparison&&<PaperComparison book={data.comparison}/>}
-    {data?.overnight&&<PaperComparison book={data.overnight} overnight offline={paused||!!error}/>}
+    {data?.comparison&&<PaperComparison book={data.comparison} offline={offline}/>}
+    {data?.overnight&&<PaperComparison book={data.overnight} overnight offline={offline}/>}
     {data?.reversal&&<Reversal shadow={data.reversal} candidate={data.candidate} structure={data.structure} momentum={data.momentum} persistence={data.persistence} discovery={data.discovery} now={data.now}/>}
     {!market&&data&&!error&&<p>No three-chart scan is available this week. This view checks the paper monitor every five seconds.</p>}
     {data&&market&&<>

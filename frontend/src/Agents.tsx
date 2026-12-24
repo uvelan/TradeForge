@@ -122,10 +122,16 @@ export function Agents({venue,refresh=0,exchange}:{venue:Venue;refresh?:number;e
     show(next);search('');match('');inspect(undefined);choose('All decisions');
   }
   function changeMarket(next:Market){
-    filter(next);saveDeskSetting(key,restoredMarket(venue,next));inspect(undefined);
+    const persisted=restoredMarket(venue,next);
+    filter(next);saveDeskSetting(key,persisted);inspect(undefined);
+    const limits=replayDates(next,Date.now());
+    const reset=chosenDay&&chosenDay>limits.max;
+    if(reset)setDay(limits.weekday);
     if(linkedDay){
       const url=new URL(location.href);
-      url.searchParams.set('agentMarket',next);
+      url.searchParams.set('agentVenue',venue);
+      url.searchParams.set('agentMarket',persisted);
+      if(reset)url.searchParams.set('agentReplay',limits.weekday);
       history.replaceState(history.state,'',url);
     }
   }
