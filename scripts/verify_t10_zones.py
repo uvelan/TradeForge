@@ -2,12 +2,9 @@
 
 import argparse
 from collections import Counter
-from contextlib import contextmanager
 from datetime import UTC, datetime
 from decimal import Decimal
-from hashlib import sha256
 from itertools import groupby
-import json
 from operator import itemgetter
 import os
 from pathlib import Path

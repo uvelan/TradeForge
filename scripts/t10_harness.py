@@ -1,11 +1,12 @@
 """Shared helpers for scripts/verify_t10_*.py verification harnesses."""
 from __future__ import annotations
 
+import json
+from collections.abc import Iterator
 from contextlib import contextmanager
 from hashlib import sha256
-import json
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 
 def digest(value: Any) -> str:
