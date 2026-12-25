@@ -54,9 +54,12 @@ def parameters(args):
     return tuple(value(item) for item in args)
 
 
+_SQL_NONCODE = re.compile(r"('(?:[^']|'')*'|--[^\n]*|/\*[\s\S]*?\*/)")
+
+
 def bind(query,args):
-    # Preserve literal text and pass every user value separately to psycopg.
-    parts = re.split(r"('(?:[^']|'')*')",query.replace("%","%%"))
+    # Preserve literals and comments; pass every user value separately to psycopg.
+    parts = _SQL_NONCODE.split(query.replace("%","%%"))
     for i in range(0,len(parts),2):
         parts[i] = re.sub(r"(?<!:):(\w+)",r"%(\1)s",parts[i]) if isinstance(args,Mapping) else parts[i].replace("?","%s")
     return "".join(parts), parameters(args)
@@ -75,7 +78,11 @@ def bind_many(sql, rows):
 
 
 class _MemoryCursor:
-    """Cursor snapshot allowing the temporary SQLite connection to close immediately."""
+    """Cursor snapshot allowing the temporary SQLite connection to close immediately.
+
+    Note: column-name lookups on materialized ``Row`` items are case-sensitive,
+    unlike ``sqlite3.Row``.
+    """
 
     def __init__(self, cursor):
         self.description = cursor.description
@@ -140,15 +147,49 @@ def _lock_timeout_ms(value):
     return 1 if ms <= 0 else ms
 
 
-_ARRIVAL_INSERT = re.compile(r"INSERT\s+INTO\s+arrival_observations\b", re.I)
-_CASE_WHEN_PARAM = re.compile(r"\b(CASE\s+WHEN\s+)(\?|:[A-Za-z_]\w*)(\s+THEN)\b", re.I)
+class _ClosedCursorSnapshot:
+    """Result summary captured before closing a psycopg cursor on context exit."""
+
+    __slots__ = ("rowcount", "statusmessage", "closed")
+
+    def __init__(self, rowcount, statusmessage):
+        self.rowcount = rowcount
+        self.statusmessage = statusmessage
+        self.closed = True
+
+    def close(self):
+        return None
+
+
+_ARRIVAL_INSERT = re.compile(r"INSERT\s+(?:OR\s+IGNORE\s+)?INTO\s+arrival_observations\b", re.I)
+_CASE_END = re.compile(r"\b(CASE|END)\b", re.I)
+_WHEN_PARAM = re.compile(r"\b(WHEN\s+)(\?|:[A-Za-z_]\w*)(\s+THEN)\b", re.I)
 _BUSY_TIMEOUT_PRAGMA = re.compile(r"^PRAGMA\s+BUSY_TIMEOUT\s*=", re.I)
 
 
 def _rewrite_case_when_params(query):
-    parts = re.split(r"('(?:[^']|'')*')", query)
+    parts = _SQL_NONCODE.split(query)
+    depth = 0
     for i in range(0, len(parts), 2):
-        parts[i] = _CASE_WHEN_PARAM.sub(r"\1(\2 <> 0)\3", parts[i])
+        chunk = parts[i]
+        out = []
+        pos = 0
+        for match in _CASE_END.finditer(chunk):
+            seg = chunk[pos:match.start()]
+            if depth > 0:
+                seg = _WHEN_PARAM.sub(r"\1(\2 <> 0)\3", seg)
+            out.append(seg)
+            out.append(match.group(0))
+            if match.group(1).upper() == "CASE":
+                depth += 1
+            else:
+                depth = max(0, depth - 1)
+            pos = match.end()
+        tail = chunk[pos:]
+        if depth > 0:
+            tail = _WHEN_PARAM.sub(r"\1(\2 <> 0)\3", tail)
+        out.append(tail)
+        parts[i] = "".join(out)
     return "".join(parts)
 
 
@@ -294,8 +335,10 @@ class Research:
             self._write()
             with self.pg.cursor() as cursor:
                 cursor.executemany(*bind_many(sql, rows))
-                self.total_changes += max(cursor.rowcount, 0)
-                return cursor
+                rowcount = cursor.rowcount
+                statusmessage = cursor.statusmessage
+                self.total_changes += max(rowcount, 0)
+                return _ClosedCursorSnapshot(rowcount, statusmessage)
         except psycopg.Error as error:
             translate(error)
 

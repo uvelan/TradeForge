@@ -371,6 +371,50 @@ def test_reconcile_empty_store_without_registry_table(tmp_path, monkeypatch):
     assert result == {"recovered": [], "already_registered": [], "total_receipts": 0}
 
 
+@pytest.mark.parametrize("bad_meta,match", [
+    ({"id": "wrong"}, "ID mismatch"),
+    ({"id": "id1", "sha256": "0" * 64}, "missing relative_path"),
+    ({"id": "id1", "relative_path": "market-data/aa/x.parquet"}, "missing sha256"),
+    ({"id": "id1", "relative_path": "market-data/../evil.parquet", "sha256": "0" * 64}, "Invalid catalog path"),
+    ({"id": "id1", "relative_path": "other/aa/x.parquet", "sha256": "0" * 64}, "Invalid catalog path"),
+    ({"id": "id1", "relative_path": "market-data", "sha256": "0" * 64}, "Invalid catalog path"),
+])
+def test_reconcile_dangling_receipt_rejects_malformed_metadata(tmp_path, monkeypatch, bad_meta, match):
+    configure(tmp_path, monkeypatch)
+    with publication.owner_transaction(tmp_path / "research/tradeforge.sqlite3") as owner:
+        publication._install_registry(owner)
+        owner.execute("INSERT INTO partition_publications_v1 VALUES('fixed','id1',?)", (json.dumps(bad_meta),))
+    engine = open_database(tmp_path)
+    try:
+        with pytest.raises(CatalogIntegrityError, match=match):
+            Catalog(tmp_path, engine).reconcile_publications()
+    finally:
+        engine.dispose()
+    assert counts(tmp_path, "fixed") == (1, 0)
+
+
+def test_reconcile_dangling_receipt_rejects_intermediate_symlink(tmp_path, monkeypatch):
+    configure(tmp_path, monkeypatch)
+    meta = {"id": "sym1", "relative_path": "market-data/ab/sym1.parquet", "sha256": "0" * 64}
+    with publication.owner_transaction(tmp_path / "research/tradeforge.sqlite3") as owner:
+        publication._install_registry(owner)
+        owner.execute("INSERT INTO partition_publications_v1 VALUES('fixed','sym1',?)", (json.dumps(meta),))
+    real_is_symlink = Path.is_symlink
+    target_parent = os.path.normcase(os.path.normpath((tmp_path / "market-data/ab").resolve()))
+    monkeypatch.setattr(
+        Path,
+        "is_symlink",
+        lambda self: True if os.path.normcase(os.path.normpath(self)) == target_parent else real_is_symlink(self),
+    )
+    engine = open_database(tmp_path)
+    try:
+        with pytest.raises(CatalogIntegrityError, match="Invalid catalog path"):
+            Catalog(tmp_path, engine).reconcile_publications()
+    finally:
+        engine.dispose()
+    assert counts(tmp_path, "fixed") == (1, 0)
+
+
 def test_install_windows_retry_and_exhaustion(tmp_path, monkeypatch):
     from io import BytesIO
 

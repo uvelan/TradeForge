@@ -30,7 +30,11 @@ class Busy(RuntimeError):
 
 
 def _regular_stat(info):
-    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > 131072:
+    reparse = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
+    if (not stat.S_ISREG(info.st_mode)
+            or info.st_nlink != 1
+            or info.st_size > 131072
+            or (getattr(info, "st_file_attributes", 0) & reparse)):
         raise RuntimeError("Invalid supervisor file")
 
 
@@ -39,7 +43,10 @@ def _regular(path):
 
 
 def _open_nofollow(name, flags):
-    return os.open(name, flags | getattr(os, "O_NOFOLLOW", 0))
+    return os.open(
+        name,
+        flags | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0),
+    )
 
 
 def read_json(root, name):

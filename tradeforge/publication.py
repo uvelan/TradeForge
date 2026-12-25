@@ -283,17 +283,32 @@ def reconcile_dangling_receipts(root, engine, publication_database=None):
             market_root = root / "market-data"
             for legacy_id, raw_metadata in receipts:
                 saved = json.loads(raw_metadata)
-                if saved.get("id") != legacy_id:
+                if not isinstance(saved, dict) or saved.get("id") != legacy_id:
                     raise CatalogIntegrityError("Partition publication receipt ID mismatch")
-                relative = Path(saved["relative_path"])
-                if relative.parts[:1] != ("market-data",) or relative.is_absolute() or ".." in relative.parts:
+                try:
+                    raw_relative = saved["relative_path"]
+                    checksum = saved["sha256"]
+                except KeyError as error:
+                    raise CatalogIntegrityError(f"Partition publication receipt missing {error.args[0]}") from error
+                if not isinstance(raw_relative, str) or not isinstance(checksum, str):
+                    raise CatalogIntegrityError("Partition publication receipt metadata invalid")
+                relative = Path(raw_relative)
+                if (len(relative.parts) < 2 or relative.parts[:1] != ("market-data",)
+                        or relative.is_absolute() or ".." in relative.parts):
                     raise CatalogIntegrityError("Invalid catalog path")
+                if market_root.is_symlink():
+                    raise CatalogIntegrityError("Invalid catalog path")
+                current = market_root
+                for part in relative.parts[1:]:
+                    current = current / part
+                    if current.is_symlink():
+                        raise CatalogIntegrityError("Invalid catalog path")
                 artifact = root / relative
                 try:
                     resolved = artifact.resolve()
                 except OSError as error:
                     raise CatalogIntegrityError("Invalid catalog path") from error
-                if not resolved.is_relative_to(market_root) or artifact.is_symlink():
+                if not resolved.is_relative_to(market_root):
                     raise CatalogIntegrityError("Invalid catalog path")
                 existing = connection.execute(
                     select(*columns).where(table.c.id == legacy_id)
@@ -303,7 +318,7 @@ def reconcile_dangling_receipts(root, engine, publication_database=None):
                         raise CatalogIntegrityError("Partition publication metadata mismatch")
                     already_registered.append(legacy_id)
                     continue
-                verify_artifact(artifact, saved["sha256"])
+                verify_artifact(artifact, checksum)
                 connection.execute(insert(table).values(**saved))
                 recovered.append(legacy_id)
     return {

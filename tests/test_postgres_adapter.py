@@ -132,15 +132,25 @@ def test_fresh_registry_and_reject_missing_evidence_trigger():
 
 def test_write_sql_case_when_and_case_insensitive_arrival_insert():
     rewritten = write_sql(
-        "UPDATE historical_worker_state SET owner=CASE WHEN ? THEN NULL ELSE owner END, "
-        "note='CASE WHEN ? THEN', flag=CASE WHEN :done THEN 1 ELSE 0 END"
+        "UPDATE historical_worker_state SET owner=CASE WHEN ? THEN NULL WHEN :alt THEN 'x' ELSE owner END, "
+        "note='CASE WHEN ? THEN END', -- don't desync ' CASE WHEN ? THEN\n"
+        "flag=CASE WHEN ? THEN /* can't touch ? */ CASE WHEN :done THEN 1 ELSE 0 END ELSE 2 END"
     )
-    assert "CASE WHEN (? <> 0) THEN NULL ELSE owner END" in rewritten
-    assert "note='CASE WHEN ? THEN'" in rewritten
-    assert "CASE WHEN (:done <> 0) THEN 1 ELSE 0 END" in rewritten
+    assert "CASE WHEN (? <> 0) THEN NULL WHEN (:alt <> 0) THEN 'x' ELSE owner END" in rewritten
+    assert "note='CASE WHEN ? THEN END'" in rewritten
+    assert "-- don't desync ' CASE WHEN ? THEN" in rewritten
+    assert "CASE WHEN (? <> 0) THEN /* can't touch ? */ CASE WHEN (:done <> 0) THEN 1 ELSE 0 END ELSE 2 END" in rewritten
     assert write_sql("insert into arrival_observations(x) values(?)").endswith("RETURNING sequence")
+    assert write_sql("INSERT OR IGNORE INTO arrival_observations(x) VALUES(?)").endswith(
+        "ON CONFLICT DO NOTHING RETURNING sequence"
+    )
     assert write_sql("Insert  Into arrival_observations(x) Values(?) RETURNING sequence").count("RETURNING") == 1
     assert "RETURNING" not in write_sql("insert into arrival_observations_other(x) values(?)")
+
+    # Comment containing an apostrophe must not desync parameter binding.
+    bound_sql, bound_args = bind("SELECT ? -- don't touch ?\n/* won't touch :x */ , ?", (1, 2))
+    assert bound_sql == "SELECT %s -- don't touch ?\n/* won't touch :x */ , %s"
+    assert bound_args == (1, 2)
 
 
 def test_cursor_arrival_insert_case_insensitive_sets_lastrowid():
@@ -164,8 +174,12 @@ def test_cursor_arrival_insert_case_insensitive_sets_lastrowid():
     cur.execute("insert into arrival_observations(x) values(?)", (1,))
     assert cur.lastrowid == 42
 
+    cur_ignore = Cursor(FakeConn((77,)))
+    cur_ignore.execute("insert or ignore into arrival_observations(x) values(?)", (1,))
+    assert cur_ignore.lastrowid == 77
+
     cur_empty = Cursor(FakeConn(None))
-    cur_empty.execute("INSERT INTO arrival_observations(x) VALUES(?)", (1,))
+    cur_empty.execute("INSERT OR IGNORE INTO arrival_observations(x) VALUES(?)", (1,))
     assert cur_empty.lastrowid is None
 
 
@@ -196,8 +210,9 @@ def test_research_executemany_closes_cursor_on_success_and_error():
     events = []
 
     class FakeCursor:
-        def __init__(self, rowcount, error=None):
+        def __init__(self, rowcount, statusmessage="", error=None):
             self.rowcount = rowcount
+            self.statusmessage = statusmessage
             self._error = error
             self.closed = False
 
@@ -212,7 +227,9 @@ def test_research_executemany_closes_cursor_on_success_and_error():
             try:
                 yield cursor
             finally:
+                # Mirror psycopg.Cursor.__exit__ calling _reset(), which clears rowcount to -1.
                 cursor.closed = True
+                cursor.rowcount = -1
                 events.append(("closed",))
 
         return SimpleNamespace(cursor=open_cursor)
@@ -220,10 +237,14 @@ def test_research_executemany_closes_cursor_on_success_and_error():
     conn = pg_research.Research.__new__(pg_research.Research)
     conn.total_changes = 0
     conn._write = lambda: None
-    ok_cur = FakeCursor(rowcount=2)
+    ok_cur = FakeCursor(rowcount=2, statusmessage="INSERT 0 2")
     conn.pg = make_pg(ok_cur)
     result = conn.executemany("INSERT INTO t VALUES(?)", [(1,), (2,)])
-    assert result is ok_cur and ok_cur.closed and conn.total_changes == 2
+    assert result.closed is True
+    assert result.rowcount == 2
+    assert result.statusmessage == "INSERT 0 2"
+    assert ok_cur.closed is True and ok_cur.rowcount == -1
+    assert conn.total_changes == 2
     assert ("closed",) in events
 
     err_cur = FakeCursor(rowcount=0, error=psycopg.OperationalError("boom"))
