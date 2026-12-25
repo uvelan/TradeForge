@@ -341,4 +341,156 @@ describe('mt5Stream', () => {
 
     stop();
   });
+
+  it('applies a 12s per-request timeout signal on candle polling', async () => {
+    vi.useFakeTimers();
+    globalThis.EventSource = FakeEventSource as unknown as typeof EventSource;
+    const timeoutController = new AbortController();
+    const timeoutSpy = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeoutController.signal);
+    let capturedSignal: AbortSignal | undefined;
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+      capturedSignal = init?.signal ?? undefined;
+      return new Promise<Response>(() => {});
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const stop = subscribeMt5Live({
+      symbol: 'EURUSD',
+      timeframe: 'M5',
+      onCandles: () => {},
+      pollIntervalMs: 1000,
+      reconnectDelayMs: 60000,
+    });
+
+    FakeEventSource.instances[0].triggerError();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(timeoutSpy).toHaveBeenCalledWith(12000);
+    expect(capturedSignal).toBeDefined();
+    expect(capturedSignal!.aborted).toBe(false);
+
+    timeoutController.abort(new DOMException('Timeout', 'TimeoutError'));
+    expect(capturedSignal!.aborted).toBe(true);
+
+    stop();
+  });
+
+  it('preserves exponential backoff across visibility hide and show until a valid SSE message arrives', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(Math, 'random').mockReturnValue(0.5); // jitter factor = 1.0
+    const fakeDoc = new FakeDocument();
+    globalThis.document = fakeDoc as unknown as Document;
+    globalThis.EventSource = FakeEventSource as unknown as typeof EventSource;
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => makeResp([{ time: 700, open: 1, high: 1, low: 1, close: 1 }]),
+    }) as unknown as typeof fetch;
+
+    const stop = subscribeMt5Live({
+      symbol: 'EURUSD',
+      timeframe: 'M5',
+      onCandles: () => {},
+      reconnectDelayMs: 5000,
+      maxReconnectDelayMs: 60000,
+    });
+
+    // First error schedules reconnect at 5000ms (attempt 0 -> 1)
+    FakeEventSource.instances[0].triggerError();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(FakeEventSource.instances).toHaveLength(2);
+
+    // Hide and show must NOT reset backoff (attempt stays 1 -> next delay is 10000ms)
+    fakeDoc.setHidden(true);
+    fakeDoc.setHidden(false);
+    expect(FakeEventSource.instances).toHaveLength(3);
+
+    FakeEventSource.instances[2].triggerError();
+    await vi.advanceTimersByTimeAsync(9999);
+    expect(FakeEventSource.instances).toHaveLength(3);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(FakeEventSource.instances).toHaveLength(4);
+
+    // Valid SSE message resets backoff back to 5000ms
+    FakeEventSource.instances[3].emit('candles', {
+      candles: makeResp([{ time: 800, open: 1, high: 1.1, low: 0.9, close: 1.05 }]),
+    });
+    FakeEventSource.instances[3].triggerError();
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(FakeEventSource.instances).toHaveLength(4);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(FakeEventSource.instances).toHaveLength(5);
+
+    stop();
+  });
+
+  it('closes EventSource and stays idle when es.onerror fires while document is hidden', async () => {
+    vi.useFakeTimers();
+    const fakeDoc = new FakeDocument();
+    globalThis.document = fakeDoc as unknown as Document;
+    globalThis.EventSource = FakeEventSource as unknown as typeof EventSource;
+    const fetchMock = vi.fn();
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const modes: string[] = [];
+    const stop = subscribeMt5Live({
+      symbol: 'EURUSD',
+      timeframe: 'M5',
+      quoteSymbols: ['EURUSD'],
+      onCandles: () => {},
+      onQuotes: () => {},
+      onTransportChange: m => modes.push(m),
+      pollIntervalMs: 1000,
+      reconnectDelayMs: 5000,
+    });
+
+    const es = FakeEventSource.instances[0];
+    // Simulate document becoming hidden before visibilitychange listener runs
+    fakeDoc.hidden = true;
+    es.triggerError();
+
+    expect(es.closed).toBe(true);
+    expect(modes.at(-1)).toBe('idle');
+    await vi.advanceTimersByTimeAsync(20000);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(FakeEventSource.instances).toHaveLength(1);
+
+    stop();
+  });
+
+  it('cleans up polling and EventSource even if onTransportChange throws during stop', async () => {
+    vi.useFakeTimers();
+    globalThis.EventSource = FakeEventSource as unknown as typeof EventSource;
+    const signals: AbortSignal[] = [];
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+      if (init?.signal) signals.push(init.signal);
+      return new Promise<Response>(() => {});
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const stop = subscribeMt5Live({
+      symbol: 'EURUSD',
+      timeframe: 'M5',
+      quoteSymbols: ['EURUSD'],
+      onCandles: () => {},
+      onQuotes: () => {},
+      onTransportChange: mode => {
+        if (mode === 'idle') throw new Error('observer failure');
+      },
+      pollIntervalMs: 1000,
+      reconnectDelayMs: 60000,
+    });
+
+    const es = FakeEventSource.instances[0];
+    es.triggerError();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(signals.length).toBeGreaterThanOrEqual(2);
+
+    expect(() => stop()).toThrow('observer failure');
+    expect(es.closed).toBe(true);
+    expect(signals.every(s => s.aborted)).toBe(true);
+
+    const callsAfterStop = fetchMock.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(10000);
+    expect(fetchMock.mock.calls.length).toBe(callsAfterStop);
+  });
 });

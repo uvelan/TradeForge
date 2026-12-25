@@ -118,12 +118,34 @@ export function subscribeMt5Live(options: Mt5LiveOptions): () => void {
     }
   }
 
+  function createPollSignal(parent: AbortSignal, timeoutMs: number): { signal: AbortSignal; cleanup: () => void } {
+    if (typeof AbortSignal.any === 'function' && typeof AbortSignal.timeout === 'function') {
+      return { signal: AbortSignal.any([parent, AbortSignal.timeout(timeoutMs)]), cleanup: () => {} };
+    }
+    const child = new AbortController();
+    const onParentAbort = () => child.abort(parent.reason);
+    if (parent.aborted) {
+      child.abort(parent.reason);
+      return { signal: child.signal, cleanup: () => {} };
+    }
+    parent.addEventListener('abort', onParentAbort, { once: true });
+    const timer = setTimeout(() => child.abort(new DOMException('Request timed out', 'TimeoutError')), timeoutMs);
+    return {
+      signal: child.signal,
+      cleanup: () => {
+        clearTimeout(timer);
+        parent.removeEventListener('abort', onParentAbort);
+      },
+    };
+  }
+
   async function pollCandlesOnce() {
     if (closed || transport !== 'polling' || pollInFlight || isHidden()) return;
     const controller = pollingAbort;
     if (!controller || controller.signal.aborted) return;
     const generation = fallbackGeneration;
     pollInFlight = true;
+    const { signal, cleanup } = createPollSignal(controller.signal, 12_000);
     try {
       const params = new URLSearchParams({
         symbol: options.symbol,
@@ -132,9 +154,7 @@ export function subscribeMt5Live(options: Mt5LiveOptions): () => void {
         limit: String(limit),
         include_latest: String(includeLatest),
       });
-      const update = await api.get<CandleResponse>('/market/candles?' + params.toString(), {
-        signal: controller.signal,
-      });
+      const update = await api.get<CandleResponse>('/market/candles?' + params.toString(), { signal });
       if (!closed && transport === 'polling' && generation === fallbackGeneration && !controller.signal.aborted && !isHidden()) {
         options.onCandles(update);
       }
@@ -143,6 +163,7 @@ export function subscribeMt5Live(options: Mt5LiveOptions): () => void {
         options.onError?.('MT5 update unavailable');
       }
     } finally {
+      cleanup();
       if (generation === fallbackGeneration) pollInFlight = false;
     }
   }
@@ -251,6 +272,11 @@ export function subscribeMt5Live(options: Mt5LiveOptions): () => void {
 
     es.onerror = () => {
       if (closed || source !== es) return;
+      if (isHidden()) {
+        stopSse();
+        setTransport('idle');
+        return;
+      }
       startPollingFallback();
     };
   }
@@ -263,7 +289,6 @@ export function subscribeMt5Live(options: Mt5LiveOptions): () => void {
       stopSse();
       setTransport('idle');
     } else if (transport === 'idle') {
-      reconnectAttempt = 0;
       startSse();
     }
   };
@@ -284,8 +309,11 @@ export function subscribeMt5Live(options: Mt5LiveOptions): () => void {
     if (typeof document !== 'undefined') {
       document.removeEventListener('visibilitychange', onVisibilityChange);
     }
-    setTransport('idle');
-    stopPolling();
-    stopSse();
+    try {
+      stopPolling();
+      stopSse();
+    } finally {
+      setTransport('idle');
+    }
   };
 }

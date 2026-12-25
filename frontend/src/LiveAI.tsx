@@ -432,7 +432,7 @@ function RejectedMonitor({watch:w,now}:{watch:RejectedWatch;now?:number}){
         <td>{price(r.exit??r.mark)}</td><td>{stamp(r.mark_ms)}</td><td>{r.outcome}</td><td>{usd(r.net_cents)}</td>
       </tr>)}</tbody>
     </table></div>
-    <p>Eight independent entries on the first executable quote, without retest or model approval.
+    <p>{w.rows.length} independent {w.rows.length===1?'entry':'entries'} on the first executable quote, without retest or model approval.
       Open trades use the last bid for buys and ask for sells. The first TP or SL touch fixes each result.</p>
     <div className="ag-line"><h3>Paper P&amp;L at the same check</h3>
       <span>{stale?'Stale':words(w.paper_status)} · {stamp(w.paper_ms)} UTC</span></div>

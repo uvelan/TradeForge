@@ -96,7 +96,7 @@ export function useBinanceCandles(enabled: boolean, frame: Timeframe, onReconnec
       if (isHidden()) {
         disconnectForHide();
       } else if (!socket) {
-        delay = 1000;
+        setFeed(current => ({ frame, status: "Connecting", candles: current?.candles ?? [] }));
         connect();
       }
     };
