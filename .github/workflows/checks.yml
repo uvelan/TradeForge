@@ -69,12 +69,11 @@ jobs:
             echo "TRADEFORGE_E2E_PYTHON=$(command -v python)"
             echo "TMPDIR=$RUNNER_TEMP/scratch"
           } >> "$GITHUB_ENV"
-      - name: Static checks and dependency audit
+      - name: Static checks
         if: matrix.suite == 'backend'
         run: |
           python -m ruff check --select E9,F63,F7,F82 tradeforge research_backend/app scripts
           python -m mypy
-          python -m pip_audit -r "$RUNNER_TEMP/linux.lock" --strict --vulnerability-service osv --progress-spinner off --format json -o evidence/pip-audit.json
       - name: PostgreSQL migration and transaction checks
         if: matrix.suite == 'backend'
         run: |
@@ -106,6 +105,10 @@ jobs:
               raise SystemExit(f"Unexpected skips {skipped}")
           print("Private T10, paired and original Midnight sources are outside the Linux fixture suite.")
           PY
+      - name: Dependency audit (fail closed)
+        if: ${{ matrix.suite == 'backend' && !cancelled() }}
+        run: |
+          python -m pip_audit -r "$RUNNER_TEMP/linux.lock" --strict --vulnerability-service osv --progress-spinner off --format json -o evidence/pip-audit.json
       - uses: actions/setup-node@v5
         if: "!startsWith(matrix.suite, 'backend')"
         with:

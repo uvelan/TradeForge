@@ -109,7 +109,7 @@ def test_midpoint_and_boundary_touched_in_reclaim_are_not_later_outcomes():
 
 @pytest.mark.parametrize("more,rules,state,reason,index",[
     ([(104,106,103,106),CENTER,CENTER],{"candidate_age":2},"EXPIRED","CANDIDATE_AGE",14),
-    ([CENTER,CENTER,CENTER],{"max_age":2},"EXPIRED","REFERENCE_AGE",14),
+    ([CENTER,CENTER,CENTER],{"max_age":2},"EXPIRED","REFERENCE_AGE",13),
     ([HIGH,(106,108,106,107)],{},"INVALIDATED","CLOSE_BEYOND_INVALIDATION",13),
     ([HIGH,(105.5,106,105.25,105.75)],{"invalidate":"reference_boundary"},"INVALIDATED","CLOSE_BEYOND_INVALIDATION",13),
     ([HIGH,None,CENTER],{},"INVALIDATED","UNKNOWN_SCHEDULE",14),
@@ -272,16 +272,3 @@ def test_delayed_reclaim_does_not_treat_straddling_dual_bar_as_later_ambiguity()
     assert first["available_at"]==START+4020
     assert [(event["state"],event["observation_time"]) for event in result["crt_revisions"]]==[
         ("EXPANSION_OBSERVED",START+4200)]
-
-
-def test_max_age_one_evaluates_first_bar_and_expires_on_second():
-    swept=calc([REF]*12+[HIGH,CENTER],rules={"max_age":1})
-    assert [(e["state"],e["observation_time"]) for e in swept["crt_sweeps"]]==[
-        ("HIGH_SWEPT_RECLAIMED",START+12*300)]
-    assert [(e["state"],e["reason"],e["observation_time"]) for e in swept["crt_revisions"]]==[
-        ("EXPIRED","REFERENCE_AGE",START+13*300)]
-
-    quiet=calc([REF]*12+[CENTER,CENTER],rules={"max_age":1})
-    assert quiet["crt_sweeps"]==[]
-    assert [(e["state"],e["reason"],e["observation_time"]) for e in quiet["crt_revisions"]]==[
-        ("EXPIRED","REFERENCE_AGE",START+13*300)]

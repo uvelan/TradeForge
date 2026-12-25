@@ -648,7 +648,7 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
     return()=>{active=false};
   },[source,refreshCount,directoryRetry]);
   useEffect(()=>{
-    const controller=new AbortController();
+    let active=true;
     setBusy(true);setOutage(undefined);setError('');setPollError('');setData(null);setReplayIndex(null);setLoadedReplay(undefined);setReplaySelection(undefined);setPlanPrices([]);
     setInteraction(current=>current.mode==='plan'?{mode:'navigate'}:current);
     const pendingRestore=restoreRequest.current;
@@ -656,31 +656,31 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
       ? {session_id:pendingRestore.session_id,position:pendingRestore.position,view:pendingRestore.view,time:pendingRestore.time}
       : initialLocation?.decision;
     if(decision&&(pendingRestore||(initialLocation&&symbol===initialLocation.symbol&&source===initialLocation.source&&timeframe===initialLocation.timeframe))){
-      api.replay(decision.session_id,{signal:controller.signal}).then(session=>{
-        if(controller.signal.aborted)return;
+      api.replay(decision.session_id).then(session=>{
+        if(!active)return;
         setLoadedReplay({generation:primaryLoadGeneration,session});
         setReplaySelection({view:decision.view,time:decision.time});
         setReplayIndex(decision.position);
         if(restoreRequest.current===pendingRestore)restoreRequest.current=undefined;
-      }).catch(e=>{if(!controller.signal.aborted)setError(e.message);}).finally(()=>{if(!controller.signal.aborted)setBusy(false);});
-      return ()=>{controller.abort();};
+      }).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setBusy(false);});
+      return ()=>{active=false;};
     }
-    (exactEvidence?api.get<CandleResponse>(initialLocation!.evidencePath!,{signal:controller.signal}):
-      api.candles(symbol,timeframe,source,expanded?600:200,source==='MT5',range,{signal:controller.signal}))
+    (exactEvidence?api.get<CandleResponse>(initialLocation!.evidencePath!):
+      api.candles(symbol,timeframe,source,expanded?600:200,source==='MT5',range))
       .then(main=>{
-        if(controller.signal.aborted)return;
+        if(!active)return;
         if(source==='MT5'&&!exactEvidence&&!validLiveResponse(main,symbol,timeframe)){
           disconnected('No usable MT5 candles received.');return;
         }
         setData(main);setLoadedIndicatorScope(indicatorScope);setLoadedPrimaryGeneration(primaryLoadGeneration);
       })
       .catch(e=>{
-        if(controller.signal.aborted)return;
+        if(!active)return;
         if(source==='MT5'&&!exactEvidence)disconnected(e.message);
         else{setError(e.message);setData(null);}
       })
-      .finally(()=>{if(!controller.signal.aborted)setBusy(false)});
-    return()=>{controller.abort()};
+      .finally(()=>{if(active)setBusy(false)});
+    return()=>{active=false};
   },[symbol,timeframe,source,expanded,refreshCount,range,initialLocation,exactEvidence,primaryLoadGeneration]);
   // Keep the failed chart generation pinned. Retry only this feed and restore
   // a full window before resubscribing, so an outage cannot leave a price gap.
@@ -1671,80 +1671,17 @@ function Dashboard({overview,loading,error,onRetry,go,onReplay}:{onReplay:(locat
   </>
 }
 
-function AccessibleDialog({label,className,onClose,children}:{label:string;className:string;onClose:()=>void;children:React.ReactNode}){
-  const ref=useRef<HTMLDialogElement>(null);
-  const pointerDownOutside=useRef(false);
-  const isOutside=(event:React.MouseEvent<HTMLDialogElement>)=>{
-    const dialog=ref.current;
-    if(!dialog||event.target!==dialog)return false;
-    const rect=dialog.getBoundingClientRect();
-    return event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom;
-  };
-  useEffect(()=>{
-    const opener=document.activeElement instanceof HTMLElement?document.activeElement:null;
-    const dialog=ref.current;
-    if(dialog&&!dialog.open)dialog.showModal();
-    return()=>{
-      if(dialog?.open)dialog.close();
-      if(opener?.isConnected)opener.focus({preventScroll:true});
-    };
-  },[]);
-  return <dialog ref={ref} className={className} aria-label={label}
-    onCancel={event=>{event.preventDefault();onClose();}}
-    onMouseDown={event=>{pointerDownOutside.current=isOutside(event);}}
-    onClick={event=>{if(pointerDownOutside.current&&isOutside(event))onClose();pointerDownOutside.current=false;}}>{children}</dialog>;
-}
-
 function Planner({embedded,refresh,incoming,onConsume,onReview,initialLocation,onLesson,onPassSaved,openSignal}:{embedded:boolean;onPassSaved:()=>void;openSignal:(reference:import('./types').SignalReference)=>Promise<void>;refresh:()=>void;incoming?:Plan;onConsume:()=>void;onReview:(id:string)=>void;initialLocation?:{id:string;version?:number};onLesson:(reference:import("./types").PlanReference,snapshot?:string)=>void}){
   const formatDate=useTimestampFormat();
  const [list,setList]=useState<Trade[]>([]);const [loading,setLoading]=useState(true);const [formOpen,setFormOpen]=useState(()=>Boolean(incoming||loadDraft()));const [plan,setPlan]=useState<Plan>(()=>incoming??loadDraft()??{...initialPlan});const [risk,setRisk]=useState<import('./types').Risk|null>(null);const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');const [error,setError]=useState('');const [closeId,setCloseId]=useState('');const [outcome,setOutcome]=useState({pnl:'0',r:'0',notes:''});
  useEffect(()=>{
    if(incoming)onConsume();
  },[incoming,onConsume]);
- const initialPlanJson=useMemo(()=>JSON.stringify(initialPlan),[]);
- const pendingDraftRef=useRef<string|null>(null);
- const draftTimerRef=useRef<number|undefined>(undefined);
- const flushDraft=useCallback(()=>{
-   if(draftTimerRef.current!==undefined){
-     window.clearTimeout(draftTimerRef.current);
-     draftTimerRef.current=undefined;
-   }
-   const serialized=pendingDraftRef.current;
-   pendingDraftRef.current=null;
-   if(serialized===null)return;
-   try{
-     if(serialized!==initialPlanJson)localStorage.setItem(draftKey,serialized);
-   }catch{/* The draft remains in memory. */}
- },[initialPlanJson]);
- const clearDraft=useCallback(()=>{
-   if(draftTimerRef.current!==undefined){
-     window.clearTimeout(draftTimerRef.current);
-     draftTimerRef.current=undefined;
-   }
-   pendingDraftRef.current=null;
-   try{localStorage.removeItem(draftKey);}catch{/* Ignore storage errors. */}
- },[]);
  useEffect(()=>{
-   const serialized=JSON.stringify(plan);
-   if(serialized===initialPlanJson){
-     pendingDraftRef.current=null;
-     if(draftTimerRef.current!==undefined){
-       window.clearTimeout(draftTimerRef.current);
-       draftTimerRef.current=undefined;
-     }
-     return;
-   }
-   pendingDraftRef.current=serialized;
-   if(draftTimerRef.current!==undefined)window.clearTimeout(draftTimerRef.current);
-   draftTimerRef.current=window.setTimeout(flushDraft,350);
- },[plan,initialPlanJson,flushDraft]);
- useEffect(()=>{
-   window.addEventListener('pagehide',flushDraft);
-   return()=>{
-     window.removeEventListener('pagehide',flushDraft);
-     flushDraft();
-   };
- },[flushDraft]);
+   try {
+     if(JSON.stringify(plan)!==JSON.stringify(initialPlan))localStorage.setItem(draftKey,JSON.stringify(plan));
+   } catch{/* The draft remains in memory. */}
+ },[plan]);
  const [history,setHistory]=useState<Trade>();
  const [historyVersion,setHistoryVersion]=useState<number>();
  const historyRequest=useRef(0);
@@ -1799,7 +1736,7 @@ function Planner({embedded,refresh,incoming,onConsume,onReview,initialLocation,o
  const load=useCallback(()=>api.trades().then(setList).catch(e=>setError(e.message)).finally(()=>setLoading(false)),[]);useEffect(()=>{void load()},[load]);
  const modify=<K extends keyof Plan>(key:K,value:Plan[K])=>{setPlan(p=>({...p,[key]:value}));setRisk(null)};
  async function calculate(){setBusy(true);setError('');try{setRisk(await api.risk(plan))}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
- async function save(){setBusy(true);setError('');try{const result=revision?await api.revisePlan(revision.id,revision.version,plan):await api.createPlan(plan);setMessage((revision?'Saved revision for ':'Created ')+result.id);setSavedContext(plan.snapshot_id?{reference:{trade_id:result.id,version:result.version??(revision?revision.version+1:1)},snapshot:plan.snapshot_id}:undefined);targetRevision();setSavedId(result.id);setFormOpen(false);setRisk(null);setPlan({...initialPlan});clearDraft();await load();refresh()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
+ async function save(){setBusy(true);setError('');try{const result=revision?await api.revisePlan(revision.id,revision.version,plan):await api.createPlan(plan);setMessage((revision?'Saved revision for ':'Created ')+result.id);setSavedContext(plan.snapshot_id?{reference:{trade_id:result.id,version:result.version??(revision?revision.version+1:1)},snapshot:plan.snapshot_id}:undefined);targetRevision();setSavedId(result.id);setFormOpen(false);setRisk(null);setPlan({...initialPlan});try{localStorage.removeItem(draftKey)}catch{}await load();refresh()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  async function finalize(){if(!closeId)return;setBusy(true);setError('');try{await api.closeTrade(closeId,outcome.pnl,outcome.r,outcome.notes);setCloseId('');await load();refresh()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  return <><PageHeading title="Trade planner" daily={embedded?undefined:'archive'} action={<button className="btn btn-primary" onClick={()=>{setFormOpen(true);setMessage('');setError('')}}><Plus size={17}/> New Trade Plan</button>}/>
   <div className="pill-guidance"><ShieldCheck size={17}/><div><strong>Evidence-first workflow</strong><span>Context → Observation → Evidence → Hypothesis → Setup → Trigger → Invalidation → Risk → Execution → Review</span></div></div>
@@ -1808,14 +1745,14 @@ function Planner({embedded,refresh,incoming,onConsume,onReview,initialLocation,o
   {t.recording_origin?<span>Research only</span>:t.status==='PLANNED'?<><button className="text-button" onClick={()=>setCloseId(t.id)}>Record outcome <ArrowRight size={14}/></button>
     <button className="text-button" onClick={()=>setDeclineId(t.id)}>No trade</button></>:t.outcome?`${t.outcome.result_r} R`:'—'}</td></tr>)}</tbody></table></div>:<Empty icon={<Target/>} title="Your trade log is empty" body="Start with a structured plan. Your decisions will be versioned and preserved here."/>}</Card>
   {history&&<PlanHistory key={history.id+(history.versions?.[0]?.version??0)} trade={history} onSignal={ref=>void openSignal(ref).catch(e=>setError(e.message))} initialVersion={historyVersion} onRevise={editLatest} onLesson={version=>onLesson({trade_id:history.id,version},history.versions?.find(item=>item.version===version)?.plan.snapshot_id)} onClose={()=>setHistory(undefined)}/>}
-  {declineId&&<AccessibleDialog className="modal-dialog" label="Record no-trade decision" onClose={()=>setDeclineId('')}><section className="small-modal">
-    <div className="modal-top"><h2>Record no-trade decision</h2><button className="icon-btn" aria-label="Close no-trade decision" onClick={()=>setDeclineId('')}><X/></button></div><TextArea label="Reason for passing" value={reason} onChange={setReason}/>
+  {declineId&&<div className="modal-shade"><section className="small-modal" role="dialog" aria-label="Record no-trade decision">
+    <h2>Record no-trade decision</h2><TextArea label="Reason for passing" value={reason} onChange={setReason}/>
     <div className="research-controls"><button className="small-tool" onClick={()=>setDeclineId('')}>Cancel</button>
       <button className="btn btn-primary" disabled={busy||reason.trim().length<5} onClick={()=>void decline()}>Save no-trade decision</button></div>
     {error&&<Notice tone="red">{error}</Notice>}
-  </section></AccessibleDialog>}
-  {closeId&&<AccessibleDialog className="modal-dialog" label="Record outcome" onClose={()=>setCloseId('')}><div className="small-modal"><div className="modal-top"><h2>Record outcome</h2><button className="icon-btn" aria-label="Close record outcome" onClick={()=>setCloseId('')}><X/></button></div><p className="muted">Manual journal result; this is not broker-reconciled execution accounting.</p><TextField label="Realized P&L (USD)" value={outcome.pnl} onChange={v=>setOutcome(s=>({...s,pnl:v}))}/><TextField label="Result in R" value={outcome.r} onChange={v=>setOutcome(s=>({...s,r:v}))}/><TextArea label="Review notes" value={outcome.notes} onChange={v=>setOutcome(s=>({...s,notes:v}))}/><button className="btn btn-primary full" disabled={busy} onClick={()=>void finalize()}>Save immutable outcome</button></div></AccessibleDialog>}
-  {formOpen&&<AccessibleDialog className="drawer-dialog" label="Trade plan builder" onClose={()=>setFormOpen(false)}><div className="drawer"><div className="drawer-heading"><div><span className="eyebrow">PLAN BUILDER / V1</span><h2>{revision?`Revise ${revision.id} · from v${revision.version}`:'New trade hypothesis'}</h2><p>Complete each evidence field to create an auditable plan.</p></div><button className="icon-btn" aria-label="Close trade plan builder" onClick={()=>setFormOpen(false)}><X size={20}/></button></div><div className="drawer-body">
+  </section></div>}
+  {closeId&&<div className="modal-shade" onMouseDown={()=>setCloseId('')}><div className="small-modal" role="dialog" aria-label="Record outcome" onMouseDown={e=>e.stopPropagation()}><div className="modal-top"><h2>Record outcome</h2><button className="icon-btn" aria-label="Close record outcome" onClick={()=>setCloseId('')}><X/></button></div><p className="muted">Manual journal result; this is not broker-reconciled execution accounting.</p><TextField label="Realized P&L (USD)" value={outcome.pnl} onChange={v=>setOutcome(s=>({...s,pnl:v}))}/><TextField label="Result in R" value={outcome.r} onChange={v=>setOutcome(s=>({...s,r:v}))}/><TextArea label="Review notes" value={outcome.notes} onChange={v=>setOutcome(s=>({...s,notes:v}))}/><button className="btn btn-primary full" disabled={busy} onClick={()=>void finalize()}>Save immutable outcome</button></div></div>}
+  {formOpen&&<div className="drawer-overlay" onMouseDown={()=>setFormOpen(false)}><div className="drawer" role="dialog" aria-label="Trade plan builder" onMouseDown={e=>e.stopPropagation()}><div className="drawer-heading"><div><span className="eyebrow">PLAN BUILDER / V1</span><h2>{revision?`Revise ${revision.id} · from v${revision.version}`:'New trade hypothesis'}</h2><p>Complete each evidence field to create an auditable plan.</p></div><button className="icon-btn" aria-label="Close trade plan builder" onClick={()=>setFormOpen(false)}><X size={20}/></button></div><div className="drawer-body">
     <div className="research-controls"><label><Input type="checkbox" checked={guided}
       onChange={event=>setGuided(event.target.checked)}/> Guided planner</label>
       {guided&&['Context and evidence','Levels and risk'].map((label,index)=><button className="small-tool" key={label}
@@ -1834,7 +1771,7 @@ function Planner({embedded,refresh,incoming,onConsume,onReview,initialLocation,o
         try{
           await api.addJournal('CHART','No trade · '+plan.symbol,reason.trim(),plan.signal_reference,
             {snapshot_id:plan.snapshot_id,tags:['no-trade'],origin:'CHART_PASS'});
-          clearDraft();onPassSaved();
+          localStorage.removeItem(draftKey);onPassSaved();
         }catch(e){setError((e as Error).message);}finally{setBusy(false);}
       }}>Save pass to journal</button>{error&&<p role="alert">{error}</p>}
     </details>}
@@ -1848,11 +1785,11 @@ function Planner({embedded,refresh,incoming,onConsume,onReview,initialLocation,o
     <div className="form-subtitle">Levels and risk</div><div className="form-grid three"><TextField label="Entry" value={plan.entry} onChange={v=>modify('entry',v)}/><TextField label="Stop" value={plan.stop} onChange={v=>modify('stop',v)}/><TextField label="Target" value={plan.target} onChange={v=>modify('target',v)}/></div>
     <div className="form-grid three"><TextField label="Equity USD" value={plan.equity_usd} onChange={v=>modify('equity_usd',v)}/><TextField label="Risk % (max 2)" value={plan.risk_percent} onChange={v=>modify('risk_percent',v)}/><TextField label="Pip value / lot USD" value={plan.pip_value_per_lot_usd} onChange={v=>modify('pip_value_per_lot_usd',v)}/></div>
     <Notice>The pip value and proposed lot step are illustrative; verify broker contract specifications before any real order.</Notice>
-    <PlanAssessment plan={plan}/>
+    <PlanAssessment key={JSON.stringify(plan)} plan={plan}/>
     {risk&&<div className="risk-preview"><div><span>Planned maximum loss</span><strong>${risk.maximum_planned_loss_usd}</strong></div><div><span>Illustrative size</span><strong>{risk.illustrative_lots} lots</strong></div><div><span>Reward/risk</span><strong>1 : {risk.reward_risk}</strong></div></div>}
     </section>
     {error&&<Notice tone="red">{error}</Notice>}
-  </div><div className="drawer-footer"><button className="btn btn-outline" disabled={busy} onClick={()=>void calculate()}><ShieldCheck size={16}/> Calculate Risk</button><button className="btn btn-primary" disabled={busy} onClick={()=>void save()}><FileCheck2 size={16}/> {revision?'Save revision':'Save plan'} <ArrowRight size={16}/></button></div></div></AccessibleDialog>}
+  </div><div className="drawer-footer"><button className="btn btn-outline" disabled={busy} onClick={()=>void calculate()}><ShieldCheck size={16}/> Calculate Risk</button><button className="btn btn-primary" disabled={busy} onClick={()=>void save()}><FileCheck2 size={16}/> {revision?'Save revision':'Save plan'} <ArrowRight size={16}/></button></div></div></div>}
  </>
 }
 

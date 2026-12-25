@@ -46,9 +46,17 @@ def seed(directory):
         )
         with zipfile.ZipFile(io.BytesIO(archive)) as snapshot:
             snapshot.extractall(work)
+        # The historical research_backend was a namespace package. Make the
+        # archived copy regular in this disposable fixture so today's package
+        # initializer cannot shadow the old implementation on sys.path.
+        package = Path(work) / "research_backend" / "__init__.py"
+        if not package.exists():
+            package.touch()
         sys.path.insert(0,work)
         os.environ["TRADEFORGE_STORAGE"] = str(directory.parent)
-        from research_backend.app.main import app
+        from research_backend.app import main
+        assert Path(main.__file__).resolve().is_relative_to(Path(work).resolve()), "Wrong V1 writer"
+        app = main.app
         with TestClient(app, base_url="http://127.0.0.1") as client:
             for name, s in cases():
                 reg = client.post("/api/statements",json=s)

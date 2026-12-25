@@ -28,7 +28,7 @@ def test_blind_until_committed_and_restored_after_restart(client):
 
     # New HTTP app lifespan, same SQLite path, without any client-side state.
     client.close_for_restart()
-    with TestClient(client.app) as restarted:
+    with TestClient(client.app, base_url="http://127.0.0.1") as restarted:
         assert restarted.get(PATH).json()["attempt"] == progress
         entry = restarted.get("/api/journal/entries/" + progress["journal_id"]).json()
         assert entry["lesson_id"] == page["lesson"]["id"]
@@ -58,7 +58,7 @@ def test_journal_is_rolled_back_if_attempt_cannot_be_committed(client):
     with transaction() as db:
         db.execute("""CREATE TRIGGER reject_fixture_attempt BEFORE INSERT ON learning_attempts
                       BEGIN SELECT RAISE(ABORT, 'fixture commit refused'); END""")
-    with client.offline(), TestClient(client.app, raise_server_exceptions=False) as probe:
+    with client.offline(), TestClient(client.app, base_url="http://127.0.0.1", raise_server_exceptions=False) as probe:
         assert probe.post(PATH + "/hypothesis", json=RIGHT).status_code == 500
         assert probe.get(PATH).json()["attempt"] is None
         assert probe.get("/api/journal").json() == []

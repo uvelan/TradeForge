@@ -491,12 +491,16 @@
   background: transparent;
 }
 
-.terminal-surface[aria-label='Trade plan'] .drawer-overlay > .drawer {
+.terminal-surface[aria-label='Trade plan'] .drawer {
   width: 100%;
   max-width: none;
   position: static;
   height: auto;
   box-shadow: none;
+}
+
+.terminal-surface[aria-label='Trade plan']:has(.drawer) > :not(header, .drawer-overlay) {
+  display: none;
 }
 
 .terminal-dock {

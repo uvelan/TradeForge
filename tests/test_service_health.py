@@ -89,6 +89,7 @@ def test_dpapi_failure_never_copies_error_details_to_inbox(root, monkeypatch):
     crypt.CryptUnprotectData.return_value = 0
     kernel = Mock()
     monkeypatch.setattr(postgres, "_bind_dpapi", lambda: (crypt, kernel))
+    monkeypatch.setattr(ctypes, "get_last_error", lambda: 5, raising=False)
     monkeypatch.setattr(ctypes, "WinError", lambda *_args: PermissionError("private profile"), raising=False)
     with lock.exclusive(root, "watchdog"):
         process = owner(root)

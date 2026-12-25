@@ -14,33 +14,33 @@ def test_contender_never_probes_active_sqlite_sidecars(client,monkeypatch):
     with monkeypatch.context() as active:
         active.setattr(main,"check_store_path",unstable)
         with pytest.raises(Busy):
-            with TestClient(client.app):
+            with TestClient(client.app, base_url="http://127.0.0.1"):
                 pytest.fail("Two API owners")
     with client.offline(), monkeypatch.context() as offline:
         offline.setattr(main,"check_store_path",unstable)
         with pytest.raises(RuntimeError,match="Concurrent journal inspection"):
-            with TestClient(client.app):
+            with TestClient(client.app, base_url="http://127.0.0.1"):
                 pytest.fail("Store inspection skipped")
     assert client.get("/api/health").status_code == 200
 
 
 def test_restart_releases_then_restores_single_owner_after_error(client):
     with pytest.raises(Busy):
-        with TestClient(client.app):
+        with TestClient(client.app, base_url="http://127.0.0.1"):
             pytest.fail("Two API owners")
     with pytest.raises(ValueError, match="interruption"):
         with client.offline():
             with pytest.raises(RuntimeError, match="offline"):
                 client.get("/api/health")
-            with TestClient(client.app) as replacement:
+            with TestClient(client.app, base_url="http://127.0.0.1") as replacement:
                 assert replacement.get("/api/health").status_code == 200
             raise ValueError("interruption")
     assert client.get("/api/health").status_code == 200
     with pytest.raises(Busy):
-        with TestClient(client.app):
+        with TestClient(client.app, base_url="http://127.0.0.1"):
             pytest.fail("Original owner was not restored")
     client.close_for_restart()
-    with TestClient(client.app) as final:
+    with TestClient(client.app, base_url="http://127.0.0.1") as final:
         assert final.get("/api/health").status_code == 200
 
 
