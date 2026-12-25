@@ -72,4 +72,4 @@ npx playwright install chromium
 npm run e2e
 ```
 
-The browser suite starts isolated servers. Free ports 8000 and 4180 before running it. See the [implementation status](docs/IMPLEMENTATION_STATUS.md) for coverage and outstanding work.
+The browser suite starts isolated servers. Free ports 8000 and 4180 before running it. Secondary suites are also consolidated in `frontend/playwright.suites.config.ts` — see the [Playwright project map](docs/PLAYWRIGHT_PROJECT_MAP.md) for `--project=<suite>` commands and retained configs, the [credential migration guide](docs/CREDENTIAL_MIGRATION.md) for scoped secrets (`TRADEFORGE_OPENAI_API_KEY` exclusively) and hardened DPAPI vaults, and the [implementation status](docs/IMPLEMENTATION_STATUS.md) for coverage and outstanding work.

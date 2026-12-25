@@ -8,7 +8,15 @@
     "test": "node --test scripts/journal-controls.test.mjs && vitest run",
     "test:health": "node scripts/test-health.cjs",
     "test:venue-clock": "node scripts/test-venue-clock.cjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:suites:list": "playwright test --config playwright.suites.config.ts --list",
+    "e2e:recording": "playwright test --config playwright.suites.config.ts --project=recording",
+    "e2e:availability": "playwright test --config playwright.suites.config.ts --project=availability",
+    "e2e:receipt": "playwright test --config playwright.suites.config.ts --project=receipt",
+    "e2e:playback": "playwright test --config playwright.suites.config.ts --project=playback",
+    "e2e:bookmarks": "playwright test --config playwright.suites.config.ts --project=bookmarks",
+    "e2e:recorded-clock": "playwright test --config playwright.suites.config.ts --project=recorded-clock",
+    "e2e:mt5-clock": "playwright test --config playwright.suites.config.ts --project=mt5-clock"
   },
   "dependencies": {
     "@emotion/react": "11.14.0",
