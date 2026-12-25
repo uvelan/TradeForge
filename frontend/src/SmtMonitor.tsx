@@ -26,12 +26,17 @@ export function SmtMonitor({watch, strict}: {watch?:Watch; strict?:StrictSmtCont
   const statusSequence = useRef(0);
 
   useEffect(() => {
-    const controller = new AbortController();
+    let active = true;
+    let pollController: AbortController | undefined;
     async function load() {
+      if (document.hidden) return;
+      pollController?.abort();
+      const current = new AbortController();
+      pollController = current;
       const sequence = ++statusSequence.current;
-      const isCurrent = () => !controller.signal.aborted && sequence === statusSequence.current;
+      const isCurrent = () => active && !current.signal.aborted && sequence === statusSequence.current;
       try {
-        const response = await fetch(endpoint,{signal:controller.signal});
+        const response = await fetch(endpoint,{signal:current.signal});
         if (!response.ok) throw new Error('Background SMT status unavailable');
         const data:MonitorStatus = await response.json();
         if (isCurrent()) setStatus(data);
@@ -39,9 +44,11 @@ export function SmtMonitor({watch, strict}: {watch?:Watch; strict?:StrictSmtCont
         if (isCurrent()) setStatus(undefined);
       }
     }
+    const onVisibility = () => {if (!document.hidden) void load();};
     void load();
     const timer = window.setInterval(load,5000);
-    return () => {controller.abort(); window.clearInterval(timer);};
+    document.addEventListener('visibilitychange',onVisibility);
+    return () => {active=false; pollController?.abort(); window.clearInterval(timer); document.removeEventListener('visibilitychange',onVisibility);};
   },[refresh]);
 
   async function save(config:Watch, enabled:boolean) {

@@ -14,12 +14,20 @@ export function ArchiveSmtWatch({datasets}:{datasets:Dataset[]}) {
   const [status,setStatus]=useState<WatchStatus>(),[error,setError]=useState('');
   useEffect(()=>{
     let active=true;
+    let controller:AbortController|undefined;
     const poll=async()=>{
-      try{const value=await api.get<WatchStatus>('/indicators/smt/monitor');if(active)setStatus(value);}
-      catch(e){if(active)setError(String(e));}
+      if(document.hidden)return;
+      controller?.abort();
+      const current=new AbortController();
+      controller=current;
+      try{const value=await api.get<WatchStatus>('/indicators/smt/monitor',{signal:current.signal});if(active&&!current.signal.aborted)setStatus(value);}
+      catch(e){if(active&&!current.signal.aborted)setError(String(e));}
     };
-    void poll();const timer=setInterval(poll,5000);
-    return ()=>{active=false;clearInterval(timer);};
+    const onVisibility=()=>{if(!document.hidden)void poll();};
+    void poll();
+    const timer=window.setInterval(poll,5000);
+    document.addEventListener('visibilitychange',onVisibility);
+    return ()=>{active=false;controller?.abort();window.clearInterval(timer);document.removeEventListener('visibilitychange',onVisibility);};
   },[]);
   const available=datasets.filter(d=>d.provider==='DUKASCOPY'&&d.kind==='candles'&&d.timeframe==='M5'&&d.price_basis==='BID');
   const lane=(symbol:string,value:string,set:(value:string)=>void)=><label>{symbol} M5 BID partition<SelectControl required value={value} onChange={e=>set(e.target.value)}>

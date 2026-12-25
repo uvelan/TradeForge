@@ -1030,7 +1030,7 @@ export function CandleChart({candles,unconfirmed=false,brokerClock=false,active=
     onPointerDownCapture={()=>{if(linkId)link?.activate(linkId);focusPaneRef.current?.();}}
     onFocusCapture={()=>{if(linkId)link?.activate(linkId);focusPaneRef.current?.();}}>
     <div className="chart-plot-area" inert={alternate}><div ref={element} className="chart-input" style={{height:'100%',width:'100%'}} aria-label={asLine?"Interactive market line chart":"Interactive market candlestick chart"}
-      role={keyboardPlacement?'group':undefined} tabIndex={keyboardPlacement?0:-1}
+      role={keyboardPlacement?'group':'region'} tabIndex={0}
       aria-describedby={keyboardPlacement?drawingPromptId:undefined}
       onFocus={keyboardPlacement?()=>keyboardInput.current?.focus():undefined}
       onBlur={keyboardPlacement?()=>keyboardInput.current?.clear():undefined}
@@ -1143,6 +1143,3 @@ export function TextArea({label,value,onChange,placeholder='',rows=3}:{label:str
  return <label className="field"><span>{label}</span><Textarea value={value} placeholder={placeholder} rows={rows} onChange={e=>onChange(e.target.value)}/></label>
 }
 export function Success({children}:{children:React.ReactNode}){return <p className="success-row"><Check size={16}/>{children}</p>}
-export function useAsync<T>(fetcher:()=>Promise<T>, deps:unknown[]){const [data,setData]=useState<T|null>(null);const [error,setError]=useState('');const [loading,setLoading]=useState(true);
-  useEffect(()=>{let active=true;setLoading(true);fetcher().then(d=>{if(active){setData(d);setError('')}}).catch(e=>{if(active)setError(e.message)}).finally(()=>{if(active)setLoading(false)});return()=>{active=false};},deps);return {data,error,loading,reload:(next:T)=>setData(next)};
-}

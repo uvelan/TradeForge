@@ -30,7 +30,7 @@ import LearningCoach from './LearningCoach';
 import LearningDrill from './LearningDrill';
 import {lazy,Suspense,useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import { Crosshair, Eraser,   ListFilter,  Minus,  Activity,Archive,ArrowDownToLine,ArrowRight,ArrowUpRight,BarChart3,BookOpen,BrainCircuit,CalendarClock,CheckCircle2,ChevronRight,Clock3,CloudOff,Database,Download,ExternalLink,FileCheck2,FileText,FlaskConical,FolderOpen,Layers,LayoutDashboard,Menu,Plus,Radio,RefreshCw,Settings,ChevronDown,ShieldCheck,ShieldAlert,Target,TrendingUp,Upload, X, Zap} from 'lucide-react';
-import {api,ApiError} from './api';
+import {api,ApiError,isSafeResearchApiUrl} from './api';
 import {type ComparisonPlacement,Badge,CandleChart,Card,Empty,Metric,Notice,PriceChange,SectionTitle,Select,Spinner,Success,TextArea,TextField} from './components';
 import type {BacktestResult,BacktestRun,BacktestRunSummary,ReplaySelection,ReplaySession,ReplayViewRequest,BrokerSymbol,CandleRange,CandleResponse,ChartSource,Dataset,JournalEntry,JournalContext,Overview,Package,Plan,Review,SourceName,SymbolName,Timeframe,Trade} from './types';
 import {SavedRange} from './SavedRange';
@@ -181,9 +181,9 @@ function ForexWorkspace({select,initialLink}:{select:(market:Market)=>void;initi
   const [chartLocation,setChartLocation]=useState<ChartLocation>();
   const [indicatorCommands,setIndicatorCommands]=useState<{id:string;label:string}[]>([]);
   useEffect(()=>{
-    let active=true;
-    api.get<{id:string;label:string}[]>('/indicators').then(values=>{if(active)setIndicatorCommands(values);}).catch(()=>{});
-    return()=>{active=false;};
+    const controller=new AbortController();
+    api.get<{id:string;label:string}[]>('/indicators',{signal:controller.signal}).then(values=>{if(!controller.signal.aborted)setIndicatorCommands(values);}).catch(()=>{});
+    return()=>{controller.abort();};
   },[]);
   const openChart=(location:Omit<ChartLocation,'sequence'>)=>{
     setChartLocation(previous=>({...location,sequence:(previous?.sequence??0)+1}));setTerminalTab('chart');go('terminal');
@@ -191,7 +191,7 @@ function ForexWorkspace({select,initialLink}:{select:(market:Market)=>void;initi
 
   const [overview,setOverview]=useState<Overview|null>(null);const [overviewLoading,setOverviewLoading]=useState(true);const [backendError,setBackendError]=useState('');
   const refresh=useCallback(()=>setReload(v=>v+1),[]);
-  useEffect(()=>{let mounted=true;setOverviewLoading(true);api.overview().then(x=>{if(mounted){setOverview(x);setBackendError('')}}).catch(e=>{if(mounted)setBackendError(e.message)}).finally(()=>{if(mounted)setOverviewLoading(false)});return()=>{mounted=false}},[reload]);
+  useEffect(()=>{const controller=new AbortController();setOverviewLoading(true);api.overview({signal:controller.signal}).then(x=>{if(!controller.signal.aborted){setOverview(x);setBackendError('')}}).catch(e=>{if(!controller.signal.aborted)setBackendError(e.message)}).finally(()=>{if(!controller.signal.aborted)setOverviewLoading(false)});return()=>{controller.abort()}},[reload]);
   const signalRequest=useRef(0);
   useLayoutEffect(()=>()=>{signalRequest.current++;},[]);
   const go=(s:Section)=>{
@@ -210,7 +210,7 @@ function ForexWorkspace({select,initialLink}:{select:(market:Market)=>void;initi
   }
   async function openSignal(reference:import('./types').SignalReference) {
     const request=++signalRequest.current;
-    const record=await api.get<SignalRecord>(`/indicators/signals/${reference.event_key}?status=${reference.status}`);
+    const record=await api.get<SignalRecord>(`/indicators/signals/${encodeURIComponent(reference.event_key)}?status=${encodeURIComponent(reference.status)}`);
     if(request!==signalRequest.current)return;
     clearForexLink();
     const url=new URL(location.href);url.searchParams.set('scan.event',record.event_key);url.searchParams.set('scan.revision',record.status);
@@ -275,8 +275,8 @@ function ForexWorkspace({select,initialLink}:{select:(market:Market)=>void;initi
           />
           <div id="terminal-tab-content" role="tabpanel" aria-labelledby={`terminal-tab-${terminalTab}`}>
             <ErrorBoundary label="terminal tab" resetKey={terminalTab}>
-            {['recordings','paper','lab','markets'].includes(terminalTab)&&
-              <h1 className="obsidian-visually-hidden" aria-labelledby={`terminal-tab-${terminalTab}`}/>}
+            {({recordings:'Recordings',paper:'Paper trading',lab:'Forex Lab',markets:'Connected markets'} as Partial<Record<typeof terminalTab,string>>)[terminalTab]&&
+              <h1 className="obsidian-visually-hidden">{({recordings:'Recordings',paper:'Paper trading',lab:'Forex Lab',markets:'Connected markets'} as Partial<Record<typeof terminalTab,string>>)[terminalTab]}</h1>}
 
             <ChartTabPanel active={terminalTab==='chart'}>
               {midnight?<MidnightReplay onClose={()=>{clearForexLink(true);setMidnight(false);}}/>:<><div className="chart-resources"><button className="text-button" onClick={()=>setMidnight(true)}>Midnight FVG playbook</button> <a className="text-button" href="/?midnight-study=gbp-short" target="_blank" rel="noopener">June 12 annotated charts <ArrowUpRight size={14} aria-hidden/></a></div><Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/></>}
@@ -632,7 +632,7 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
     return()=>{active=false};
   },[source,refreshCount,directoryRetry]);
   useEffect(()=>{
-    let active=true;
+    const controller=new AbortController();
     setBusy(true);setOutage(undefined);setError('');setPollError('');setData(null);setReplayIndex(null);setLoadedReplay(undefined);setReplaySelection(undefined);setPlanPrices([]);
     setInteraction(current=>current.mode==='plan'?{mode:'navigate'}:current);
     const pendingRestore=restoreRequest.current;
@@ -640,31 +640,31 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
       ? {session_id:pendingRestore.session_id,position:pendingRestore.position,view:pendingRestore.view,time:pendingRestore.time}
       : initialLocation?.decision;
     if(decision&&(pendingRestore||(initialLocation&&symbol===initialLocation.symbol&&source===initialLocation.source&&timeframe===initialLocation.timeframe))){
-      api.replay(decision.session_id).then(session=>{
-        if(!active)return;
+      api.replay(decision.session_id,{signal:controller.signal}).then(session=>{
+        if(controller.signal.aborted)return;
         setLoadedReplay({generation:primaryLoadGeneration,session});
         setReplaySelection({view:decision.view,time:decision.time});
         setReplayIndex(decision.position);
         if(restoreRequest.current===pendingRestore)restoreRequest.current=undefined;
-      }).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setBusy(false);});
-      return ()=>{active=false;};
+      }).catch(e=>{if(!controller.signal.aborted)setError(e.message);}).finally(()=>{if(!controller.signal.aborted)setBusy(false);});
+      return ()=>{controller.abort();};
     }
-    (exactEvidence?api.get<CandleResponse>(initialLocation!.evidencePath!):
-      api.candles(symbol,timeframe,source,expanded?600:200,source==='MT5',range))
+    (exactEvidence?api.get<CandleResponse>(initialLocation!.evidencePath!,{signal:controller.signal}):
+      api.candles(symbol,timeframe,source,expanded?600:200,source==='MT5',range,{signal:controller.signal}))
       .then(main=>{
-        if(!active)return;
+        if(controller.signal.aborted)return;
         if(source==='MT5'&&!exactEvidence&&!validLiveResponse(main,symbol,timeframe)){
           disconnected('No usable MT5 candles received.');return;
         }
         setData(main);setLoadedIndicatorScope(indicatorScope);setLoadedPrimaryGeneration(primaryLoadGeneration);
       })
       .catch(e=>{
-        if(!active)return;
+        if(controller.signal.aborted)return;
         if(source==='MT5'&&!exactEvidence)disconnected(e.message);
         else{setError(e.message);setData(null);}
       })
-      .finally(()=>{if(active)setBusy(false)});
-    return()=>{active=false};
+      .finally(()=>{if(!controller.signal.aborted)setBusy(false)});
+    return()=>{controller.abort()};
   },[symbol,timeframe,source,expanded,refreshCount,range,initialLocation,exactEvidence,primaryLoadGeneration]);
   // Keep the failed chart generation pinned. Retry only this feed and restore
   // a full window before resubscribing, so an outage cannot leave a price gap.
@@ -931,32 +931,83 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
     initialLocation.decision.comparison_placement:undefined;
   const displayedPlacement=frozenPlacement??placement;
   const decisionTime=inspectedTime===undefined?inspectionCandles.at(-1)?.time:selectedVisibleTime;
-  const bookmarkIdentity=evidenceBookmarks.map(item=>item.id).join('|');
+  const replayCacheRef=useRef<Map<string,ReplaySession>>(new Map());
+  const failedReplayIdsRef=useRef<Set<string>>(new Set());
+  const bookmarkIdentity=evidenceBookmarks.map(item=>`${item.id}:${item.utc_time==null?'n':'y'}`).join('|');
   useEffect(()=>{
-    let current=true;
-    const pending=new Map<string,Promise<ReplaySession>>();
-    const resolve=(id:string)=>{
-      if(replaySession?.id===id)return Promise.resolve(replaySession);
-      if(!pending.has(id))pending.set(id,api.replay(id));
-      return pending.get(id)!;
+    const unresolved=evidenceBookmarks.filter(item=>(item.source==='MT5'||item.source==='MT5_SAVED')&&item.utc_time==null);
+    if(!unresolved.length)return;
+    const controller=new AbortController();
+    const cache=replayCacheRef.current;
+    const failed=failedReplayIdsRef.current;
+    const fetched=new Map<string,ReplaySession>();
+    const cacheSession=(id:string,session:ReplaySession)=>{
+      if(cache.has(id))cache.delete(id);
+      cache.set(id,session);
+      while(cache.size>30){
+        const oldest=cache.keys().next().value;
+        if(oldest===undefined)break;
+        cache.delete(oldest);
+      }
     };
-    void Promise.all(evidenceBookmarks.map(async item=>{
-      if(item.source!=='MT5'&&item.source!=='MT5_SAVED')return item;
-      try{
-        const session=await resolve(item.session_id);
+    const readCached=(id:string)=>{
+      const hit=cache.get(id);
+      if(!hit)return undefined;
+      cache.delete(id);
+      cache.set(id,hit);
+      return hit;
+    };
+    if(replaySession){
+      failed.delete(replaySession.id);
+      cacheSession(replaySession.id,replaySession);
+      fetched.set(replaySession.id,replaySession);
+    }
+    const uniqueIds=[...new Set(unresolved.map(item=>item.session_id))];
+    const missingIds:string[]=[];
+    for(const id of uniqueIds){
+      const hit=fetched.get(id)??readCached(id);
+      if(hit)fetched.set(id,hit);
+      else if(!failed.has(id))missingIds.push(id);
+    }
+    let nextIndex=0;
+    const runWorker=async()=>{
+      while(!controller.signal.aborted&&nextIndex<missingIds.length){
+        const id=missingIds[nextIndex++];
+        try{
+          const session=await api.replay(id,{signal:controller.signal});
+          if(!controller.signal.aborted){
+            fetched.set(id,session);
+            cacheSession(id,session);
+          }
+        }catch{
+          if(controller.signal.aborted)return;
+          if(failed.size>=100){
+            const oldest=failed.values().next().value;
+            if(oldest!==undefined)failed.delete(oldest);
+          }
+          failed.add(id);
+        }
+      }
+    };
+    const workers=Array.from({length:Math.min(4,missingIds.length)},()=>runWorker());
+    void Promise.all(workers).then(()=>{
+      if(controller.signal.aborted)return;
+      const items=evidenceBookmarks.map(item=>{
+        if((item.source!=='MT5'&&item.source!=='MT5_SAVED')||item.utc_time!=null)return item;
+        const session=fetched.get(item.session_id);
+        if(!session)return item;
         const pane=item.view==='primary'?session.market:session.views[item.view];
         const context=item.view==='primary'?{symbol:session.request?.symbol??session.market.symbol,
           timeframe:session.request?.timeframe??session.market.timeframe}:session.views[item.view];
         const bar=pane&&context&&'candles' in pane&&context.symbol===item.instrument&&context.timeframe===item.candle_timeframe
           ?pane.candles.find(b=>b.time===item.time):undefined;
         return {...item,utc_time:bar?.session_utc_open??null};
-      }catch{return {...item,utc_time:null};}
-    })).then(items=>{
-      if(!current)return;
+      });
+      if(!items.some((item,i)=>item.utc_time!==evidenceBookmarks[i]?.utc_time))return;
       setEvidenceBookmarks(items);
       try{localStorage.setItem(evidenceBookmarksKey,JSON.stringify(items));}catch{}
     });
-    return ()=>{current=false;};
+    return ()=>{controller.abort();};
   },[bookmarkIdentity,replaySession]);
   const decisionReplay=replayArchive&&replaySession&&replayIndex!==null&&inspectedPane&&decisionTime!==undefined?
     {session_id:replaySession.id,position:replayIndex,view:inspectedPane.view,time:decisionTime,...(compare?{comparison_placement:displayedPlacement}:{})}:undefined;
@@ -1610,6 +1661,30 @@ function Dashboard({overview,loading,error,onRetry,go,onReplay}:{onReplay:(locat
   </>
 }
 
+function AccessibleDialog({label,className,onClose,children}:{label:string;className:string;onClose:()=>void;children:React.ReactNode}){
+  const ref=useRef<HTMLDialogElement>(null);
+  const pointerDownOutside=useRef(false);
+  const isOutside=(event:React.MouseEvent<HTMLDialogElement>)=>{
+    const dialog=ref.current;
+    if(!dialog||event.target!==dialog)return false;
+    const rect=dialog.getBoundingClientRect();
+    return event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom;
+  };
+  useEffect(()=>{
+    const opener=document.activeElement instanceof HTMLElement?document.activeElement:null;
+    const dialog=ref.current;
+    if(dialog&&!dialog.open)dialog.showModal();
+    return()=>{
+      if(dialog?.open)dialog.close();
+      if(opener?.isConnected)opener.focus({preventScroll:true});
+    };
+  },[]);
+  return <dialog ref={ref} className={className} aria-label={label}
+    onCancel={event=>{event.preventDefault();onClose();}}
+    onMouseDown={event=>{pointerDownOutside.current=isOutside(event);}}
+    onClick={event=>{if(pointerDownOutside.current&&isOutside(event))onClose();pointerDownOutside.current=false;}}>{children}</dialog>;
+}
+
 function Planner({embedded,refresh,incoming,onConsume,onReview,initialLocation,onLesson,onPassSaved,openSignal}:{embedded:boolean;onPassSaved:()=>void;openSignal:(reference:import('./types').SignalReference)=>Promise<void>;refresh:()=>void;incoming?:Plan;onConsume:()=>void;onReview:(id:string)=>void;initialLocation?:{id:string;version?:number};onLesson:(reference:import("./types").PlanReference,snapshot?:string)=>void}){
   const formatDate=useTimestampFormat();
  const [list,setList]=useState<Trade[]>([]);const [loading,setLoading]=useState(true);const [formOpen,setFormOpen]=useState(()=>Boolean(incoming||loadDraft()));const [plan,setPlan]=useState<Plan>(()=>incoming??loadDraft()??{...initialPlan});const [risk,setRisk]=useState<import('./types').Risk|null>(null);const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');const [error,setError]=useState('');const [closeId,setCloseId]=useState('');const [outcome,setOutcome]=useState({pnl:'0',r:'0',notes:''});
@@ -1723,14 +1798,14 @@ function Planner({embedded,refresh,incoming,onConsume,onReview,initialLocation,o
   {t.recording_origin?<span>Research only</span>:t.status==='PLANNED'?<><button className="text-button" onClick={()=>setCloseId(t.id)}>Record outcome <ArrowRight size={14}/></button>
     <button className="text-button" onClick={()=>setDeclineId(t.id)}>No trade</button></>:t.outcome?`${t.outcome.result_r} R`:'—'}</td></tr>)}</tbody></table></div>:<Empty icon={<Target/>} title="Your trade log is empty" body="Start with a structured plan. Your decisions will be versioned and preserved here."/>}</Card>
   {history&&<PlanHistory key={history.id+(history.versions?.[0]?.version??0)} trade={history} onSignal={ref=>void openSignal(ref).catch(e=>setError(e.message))} initialVersion={historyVersion} onRevise={editLatest} onLesson={version=>onLesson({trade_id:history.id,version},history.versions?.find(item=>item.version===version)?.plan.snapshot_id)} onClose={()=>setHistory(undefined)}/>}
-  {declineId&&<div className="modal-shade"><section className="small-modal" role="dialog" aria-label="Record no-trade decision">
-    <h2>Record no-trade decision</h2><TextArea label="Reason for passing" value={reason} onChange={setReason}/>
+  {declineId&&<AccessibleDialog className="modal-dialog" label="Record no-trade decision" onClose={()=>setDeclineId('')}><section className="small-modal">
+    <div className="modal-top"><h2>Record no-trade decision</h2><button className="icon-btn" aria-label="Close no-trade decision" onClick={()=>setDeclineId('')}><X/></button></div><TextArea label="Reason for passing" value={reason} onChange={setReason}/>
     <div className="research-controls"><button className="small-tool" onClick={()=>setDeclineId('')}>Cancel</button>
       <button className="btn btn-primary" disabled={busy||reason.trim().length<5} onClick={()=>void decline()}>Save no-trade decision</button></div>
     {error&&<Notice tone="red">{error}</Notice>}
-  </section></div>}
-  {closeId&&<div className="modal-shade" onMouseDown={()=>setCloseId('')}><div className="small-modal" role="dialog" aria-label="Record outcome" onMouseDown={e=>e.stopPropagation()}><div className="modal-top"><h2>Record outcome</h2><button className="icon-btn" aria-label="Close record outcome" onClick={()=>setCloseId('')}><X/></button></div><p className="muted">Manual journal result; this is not broker-reconciled execution accounting.</p><TextField label="Realized P&L (USD)" value={outcome.pnl} onChange={v=>setOutcome(s=>({...s,pnl:v}))}/><TextField label="Result in R" value={outcome.r} onChange={v=>setOutcome(s=>({...s,r:v}))}/><TextArea label="Review notes" value={outcome.notes} onChange={v=>setOutcome(s=>({...s,notes:v}))}/><button className="btn btn-primary full" disabled={busy} onClick={()=>void finalize()}>Save immutable outcome</button></div></div>}
-  {formOpen&&<div className="drawer-overlay" onMouseDown={()=>setFormOpen(false)}><div className="drawer" role="dialog" aria-label="Trade plan builder" onMouseDown={e=>e.stopPropagation()}><div className="drawer-heading"><div><span className="eyebrow">PLAN BUILDER / V1</span><h2>{revision?`Revise ${revision.id} · from v${revision.version}`:'New trade hypothesis'}</h2><p>Complete each evidence field to create an auditable plan.</p></div><button className="icon-btn" aria-label="Close trade plan builder" onClick={()=>setFormOpen(false)}><X size={20}/></button></div><div className="drawer-body">
+  </section></AccessibleDialog>}
+  {closeId&&<AccessibleDialog className="modal-dialog" label="Record outcome" onClose={()=>setCloseId('')}><div className="small-modal"><div className="modal-top"><h2>Record outcome</h2><button className="icon-btn" aria-label="Close record outcome" onClick={()=>setCloseId('')}><X/></button></div><p className="muted">Manual journal result; this is not broker-reconciled execution accounting.</p><TextField label="Realized P&L (USD)" value={outcome.pnl} onChange={v=>setOutcome(s=>({...s,pnl:v}))}/><TextField label="Result in R" value={outcome.r} onChange={v=>setOutcome(s=>({...s,r:v}))}/><TextArea label="Review notes" value={outcome.notes} onChange={v=>setOutcome(s=>({...s,notes:v}))}/><button className="btn btn-primary full" disabled={busy} onClick={()=>void finalize()}>Save immutable outcome</button></div></AccessibleDialog>}
+  {formOpen&&<AccessibleDialog className="drawer-dialog" label="Trade plan builder" onClose={()=>setFormOpen(false)}><div className="drawer"><div className="drawer-heading"><div><span className="eyebrow">PLAN BUILDER / V1</span><h2>{revision?`Revise ${revision.id} · from v${revision.version}`:'New trade hypothesis'}</h2><p>Complete each evidence field to create an auditable plan.</p></div><button className="icon-btn" aria-label="Close trade plan builder" onClick={()=>setFormOpen(false)}><X size={20}/></button></div><div className="drawer-body">
     <div className="research-controls"><label><Input type="checkbox" checked={guided}
       onChange={event=>setGuided(event.target.checked)}/> Guided planner</label>
       {guided&&['Context and evidence','Levels and risk'].map((label,index)=><button className="small-tool" key={label}
@@ -1740,7 +1815,7 @@ function Planner({embedded,refresh,incoming,onConsume,onReview,initialLocation,o
     <section hidden={guided&&step!==0}>
     <div className="form-subtitle">Market parameters</div><div className="form-grid three"><label className="field"><span>Instrument</span><Select value={plan.symbol} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('symbol',v as SymbolName)} options={plan.strategy_reference?[plan.symbol]:['EURUSD','GBPUSD','USDJPY','XAUUSD']}/></label><label className="field"><span>Direction</span><Select value={plan.direction} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('direction',v as 'BUY'|'SELL')} options={['BUY','SELL']}/></label><label className="field"><span>Timeframe</span><Select value={plan.timeframe} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('timeframe',v as Timeframe)} options={['M1','M3','M5','M15','M30','H1','H4','D1']}/></label></div>
     <div className="form-grid"><TextField label="Strategy / model" value={plan.strategy} onChange={v=>modify('strategy',v)}/><label className="field"><span>Session</span><Select value={plan.session} onChange={v=>modify('session',v as Plan['session'])} options={['ASIA','LONDON','NEW_YORK','OTHER']}/></label></div>
-    {plan.snapshot_id&&<p><a href={`/research/api/chart-snapshots/${plan.snapshot_id}/image`} target="_blank" rel="noreferrer">Open linked chart capture</a>
+    {plan.snapshot_id&&<p><a href={`/research/api/chart-snapshots/${encodeURIComponent(plan.snapshot_id)}/image`} target="_blank" rel="noreferrer">Open linked chart capture</a>
       <button className="text-button" onClick={()=>modify('snapshot_id',undefined)}>Remove chart capture</button></p>}
     {plan.snapshot_id&&!revision&&<details><summary>Pass on this setup</summary>
       <TextArea label="Reason to pass" value={reason} onChange={setReason}/>
@@ -1767,7 +1842,7 @@ function Planner({embedded,refresh,incoming,onConsume,onReview,initialLocation,o
     {risk&&<div className="risk-preview"><div><span>Planned maximum loss</span><strong>${risk.maximum_planned_loss_usd}</strong></div><div><span>Illustrative size</span><strong>{risk.illustrative_lots} lots</strong></div><div><span>Reward/risk</span><strong>1 : {risk.reward_risk}</strong></div></div>}
     </section>
     {error&&<Notice tone="red">{error}</Notice>}
-  </div><div className="drawer-footer"><button className="btn btn-outline" disabled={busy} onClick={()=>void calculate()}><ShieldCheck size={16}/> Calculate Risk</button><button className="btn btn-primary" disabled={busy} onClick={()=>void save()}><FileCheck2 size={16}/> {revision?'Save revision':'Save plan'} <ArrowRight size={16}/></button></div></div></div>}
+  </div><div className="drawer-footer"><button className="btn btn-outline" disabled={busy} onClick={()=>void calculate()}><ShieldCheck size={16}/> Calculate Risk</button><button className="btn btn-primary" disabled={busy} onClick={()=>void save()}><FileCheck2 size={16}/> {revision?'Save revision':'Save plan'} <ArrowRight size={16}/></button></div></div></AccessibleDialog>}
  </>
 }
 
@@ -1786,8 +1861,13 @@ function AIPage({refresh,initialTrade}:{refresh:()=>void;initialTrade:string}){
    setBusy(true);setError('');setResult('');
    try{
      const item=await api.createExport(selectedTrade.id,selectedTrade.version);
-     setResult(`Package ${item.package_id} created. Ready for download.`);
-     window.open(item.download_url,'_blank');await load();refresh();
+     if(isSafeResearchApiUrl(item.download_url)){
+       setResult(`Package ${item.package_id} created. Ready for download.`);
+       window.open(item.download_url,'_blank','noopener,noreferrer');
+     }else{
+       setError(`Package ${item.package_id} was created, but its download URL was blocked for safety.`);
+     }
+     await load();refresh();
    }catch(e){
      setError((e as Error).message);
      try{await load()}catch{setTrades([]);setChosen('')}
@@ -1800,8 +1880,8 @@ function AIPage({refresh,initialTrade}:{refresh:()=>void;initialTrade:string}){
   {error&&<Notice tone="red">{error}</Notice>}{result&&<Success>{result}</Success>}
   <div className="two-column"><Card><SectionTitle eyebrow="STEP 01" title="Generate review package"/><p className="muted">Open plans without paper fills are eligible. Each export freezes the selected version.</p><label className="field"><span>Trade decision</span><div className="select-wrap"><SelectControl value={chosen} onChange={e=>setChosen(e.target.value)}><option value="">{trades.length?'Select trade plan':'No eligible trade plans'}</option>{trades.map(t=><option key={t.id} value={t.id}>{t.id} · {t.symbol} {t.direction} · v{t.version}</option>)}</SelectControl></div></label><div className="export-checks"><div><CheckCircle2 size={17}/> Immutable plan snapshot</div><div><CheckCircle2 size={17}/> Local risk calculation</div><div><CheckCircle2 size={17}/> Cutoff-filtered event timeline</div><div><CheckCircle2 size={17}/> Versioned response template</div></div><button className="btn btn-primary full" disabled={!selectedTrade||busy} onClick={()=>void exportPackage()}><Download size={17}/> Generate & Download ZIP</button><Notice tone="blue">Current exports include local plans and risk evidence. Historical analogs are not invented or automatically attached.</Notice></Card>
   <Card><SectionTitle eyebrow="STEP 02 + 03" title="Import frontier AI review"/><p className="muted">Upload the package manually to a chat AI. Paste its structured JSON response here.</p><label className="field"><span>AI response (JSON)</span><Textarea className="json-area" value={input} onChange={e=>setInput(e.target.value)} placeholder={'{\n  "package_id": "PKG-...",\n  "assessment": "INSUFFICIENT_DATA",\n  "findings": []\n}'} rows={10}/></label><div className="split-buttons"><button className="btn btn-outline" disabled={!packages.length} onClick={()=>example()}>Load example template</button><button className="btn btn-primary" disabled={!input.trim()||busy} onClick={()=>void importResponse()}><Upload size={16}/> Validate & Import</button></div><small className="muted">The importer checks IDs, schema and evidence references, but cannot independently verify free-text claims.</small></Card></div>
-  <Card><SectionTitle eyebrow="HISTORY" title="Review packages"/><div className="table-scroll"><table><thead><tr><th>PACKAGE</th><th>TRADE DECISION</th><th>PLAN</th><th>CREATED</th><th>ACTION</th></tr></thead><tbody>{packages.map(p=><tr key={p.id}><td className="mono">{p.id}</td><td className="mono">{p.trade_id}</td><td>v{p.plan_version}</td><td>{formatDate(p.created_at)}</td><td><a className="text-button" href={`/research/api/ai/packages/${p.id}/download`} target="_blank" rel="noreferrer"><Download size={14}/> Download</a></td></tr>)}</tbody></table>{!packages.length&&<Empty icon={<FolderOpen/>} title="No exported packages" body="Export your first trade plan to begin a versioned AI review thread."/>}</div></Card>
-  {reviews.length>0&&<Card><SectionTitle eyebrow="REVIEW RESULTS" title="Imported assessments"/><div className="review-list">{reviews.map(r=><div className="review-item" key={r.id}><div><strong>{r.assessment}</strong><small>{r.id} · {formatDate(r.created_at)}</small></div><Badge tone="amber">CONTENT UNVERIFIED</Badge>{r.original_integrity==='DUPLICATE_JSON_KEY'&&<><strong>Ambiguous original · duplicate JSON key {r.duplicate_key}</strong><button className="small-tool" onClick={async()=>{if(r.recorded_package){try{const p=await api.get<{template:object}>('/ai/packages/'+r.package_id+'/recorded');setInput(JSON.stringify({...p.template,corrects_review_id:r.id},null,2))}catch(e){setError(String(e))}}else{const p=packages.find(p=>p.id===r.package_id);if(p)example(p,r.id)}}}>Prepare linked correction</button></>}{r.corrects_review_id&&<small>Corrects original {r.corrects_review_id}</small>}{!!r.recorded_package&&<a className="text-button" href={`/research/api/ai/packages/${r.package_id}/recorded`} target="_blank" rel="noreferrer">Frozen replay evidence</a>}{r.has_original&&<a className="text-button" href={`/research/api/ai/reviews/${encodeURIComponent(r.id)}/original`}><Download size={14}/> Original JSON</a>}</div>)}</div></Card>}
+  <Card><SectionTitle eyebrow="HISTORY" title="Review packages"/><div className="table-scroll"><table><thead><tr><th>PACKAGE</th><th>TRADE DECISION</th><th>PLAN</th><th>CREATED</th><th>ACTION</th></tr></thead><tbody>{packages.map(p=><tr key={p.id}><td className="mono">{p.id}</td><td className="mono">{p.trade_id}</td><td>v{p.plan_version}</td><td>{formatDate(p.created_at)}</td><td><a className="text-button" href={`/research/api/ai/packages/${encodeURIComponent(p.id)}/download`} target="_blank" rel="noreferrer"><Download size={14}/> Download</a></td></tr>)}</tbody></table>{!packages.length&&<Empty icon={<FolderOpen/>} title="No exported packages" body="Export your first trade plan to begin a versioned AI review thread."/>}</div></Card>
+  {reviews.length>0&&<Card><SectionTitle eyebrow="REVIEW RESULTS" title="Imported assessments"/><div className="review-list">{reviews.map(r=><div className="review-item" key={r.id}><div><strong>{r.assessment}</strong><small>{r.id} · {formatDate(r.created_at)}</small></div><Badge tone="amber">CONTENT UNVERIFIED</Badge>{r.original_integrity==='DUPLICATE_JSON_KEY'&&<><strong>Ambiguous original · duplicate JSON key {r.duplicate_key}</strong><button className="small-tool" onClick={async()=>{if(r.recorded_package){try{const p=await api.get<{template:object}>('/ai/packages/'+encodeURIComponent(r.package_id)+'/recorded');setInput(JSON.stringify({...p.template,corrects_review_id:r.id},null,2))}catch(e){setError(String(e))}}else{const p=packages.find(p=>p.id===r.package_id);if(p)example(p,r.id)}}}>Prepare linked correction</button></>}{r.corrects_review_id&&<small>Corrects original {r.corrects_review_id}</small>}{!!r.recorded_package&&<a className="text-button" href={`/research/api/ai/packages/${encodeURIComponent(r.package_id)}/recorded`} target="_blank" rel="noreferrer">Frozen replay evidence</a>}{r.has_original&&<a className="text-button" href={`/research/api/ai/reviews/${encodeURIComponent(r.id)}/original`}><Download size={14}/> Original JSON</a>}</div>)}</div></Card>}
  </>
 }
 
@@ -1935,7 +2015,7 @@ function Journal({refresh,incoming,clearLink,openSignal,initialEntry,initialCont
  {revisionEntry&&<button className="text-button" onClick={()=>{setRevisionEntry(undefined);setTitle('');setContent('');setTags('');}}>Cancel revision</button>}
  {initialContext?.plan_reference&&<p>Linked plan {initialContext.plan_reference.trade_id} · v{initialContext.plan_reference.version}</p>}
  {initialContext?.snapshot_id&&<SnapshotDetails id={initialContext.snapshot_id}/>}
- {initialContext?.snapshot_id&&<p><a href={`/research/api/chart-snapshots/${initialContext.snapshot_id}/image`} target="_blank" rel="noreferrer">Open attached chart capture</a></p>}
+ {initialContext?.snapshot_id&&<p><a href={`/research/api/chart-snapshots/${encodeURIComponent(initialContext.snapshot_id)}/image`} target="_blank" rel="noreferrer">Open attached chart capture</a></p>}
  {incoming&&<p>{signalSummary(incoming)} <button className="text-button" onClick={clearLink}>Remove signal link</button></p>}<label className="field"><span>Entry category</span><Select value={kind} onChange={setKind} options={['T','Q','CHART','RM','M','R']}/></label><TextField label="Title" value={title} onChange={setTitle} placeholder="What did you learn?"/><TextField label="Tags (comma separated)" value={tags} onChange={setTags}/><DecisionTags value={tags.split(',').map(t=>t.trim()).filter(Boolean)} onChange={t=>setTags(t.join(', '))}/><TextArea label="Observation / explanation" value={content} onChange={setContent} placeholder="Record the evidence, uncertainty, and what changed in your thinking." rows={7}/><button className="btn btn-primary full" disabled={busy||title.trim().length<2||content.trim().length<5} onClick={()=>void add()}><Plus size={17}/> Append to journal</button>{message&&<Success>{message}</Success>}{error&&<Notice tone="red">{error}</Notice>}</Card>
  <Card>{focusEntry&&<div className="data-trust">
    <h3>{focusEntry.id} · {focusEntry.title}</h3><p><MidnightJournalLink value={focusEntry.content}/></p>
@@ -1967,7 +2047,7 @@ function Journal({refresh,incoming,clearLink,openSignal,initialEntry,initialCont
    Open linked plan v{e.plan_reference.version}</button>}
  {e.plan_reference&&<JournalPaper trade={e.plan_reference.trade_id} version={e.plan_reference.version}/>}
  {e.snapshot_id&&<SnapshotDetails id={e.snapshot_id} selection={selection}/>}
- {e.snapshot_id&&<a className="text-button" href={`/research/api/chart-snapshots/${e.snapshot_id}/image`} target="_blank" rel="noreferrer">Open chart capture</a>}
+ {e.snapshot_id&&<a className="text-button" href={`/research/api/chart-snapshots/${encodeURIComponent(e.snapshot_id)}/image`} target="_blank" rel="noreferrer">Open chart capture</a>}
  {!e.is_superseded&&<button className="text-button" onClick={()=>{
    setRevisionEntry(e);setKind(e.kind);setTitle(e.title);setContent(e.content);setTags(e.tags?.join(', ')??'');
  }}>Revise entry</button>}{e.signal_reference&&<button className="text-button" onClick={()=>void openSignal(e.signal_reference!).catch(reason=>setError(reason.message))}>Open linked signal revision</button>}<small>{formatDate(e.created_at)}</small></div></div>)}{page&&page.total>0&&!page.items.length&&<p role="status">No entries match these filters.</p>}{page?.total===0&&<Empty icon={<BookOpen/>} title="Build your knowledge base" body="Start a topic (T) or a question (Q); every entry receives a stable ID."/>}</div></Card></div>
@@ -2053,7 +2133,7 @@ function SettingsPage({density,onDensity}:{density:"compact"|"comfortable";onDen
     <ResearchStatus venue="FX"/>
     {!mt5Disabled&&<ProviderSettings venue="FX"/>}
     <div className="settings-layout">
-      <Card><SectionTitle title="Local environment"/><div className="settings-list"><div><span>Persistence</span><strong>SQLite (WAL)</strong></div><div><span>Market archive</span><strong>Parquet · Zstandard</strong></div><div><span>Network binding</span><strong>127.0.0.1</strong></div><div><span>AI workflow</span><strong>Manual ZIP / JSON</strong></div><div><span>Order execution</span><Badge tone="green">DISABLED</Badge></div></div></Card><Card><SectionTitle title="Important operational notes"/><div className="settings-notes"><div><ShieldCheck size={18}/><span>Live trading functions are intentionally unavailable.</span></div><div><Archive size={18}/><span>Copy data directory and verify database recovery on a separate storage device.</span></div><div><CloudOff size={18}/><span>Historical research and journal work offline once datasets are imported.</span></div><div><BookOpen size={18}/><span>AI findings are untrusted until checked against source evidence.</span></div></div><a href="http://127.0.0.1:8000/research/docs" className="btn btn-outline full" target="_blank" rel="noreferrer">Open API documentation <ExternalLink size={15}/></a></Card></div></>}
+      <Card><SectionTitle title="Local environment"/><div className="settings-list"><div><span>Persistence</span><strong>SQLite (WAL)</strong></div><div><span>Market archive</span><strong>Parquet · Zstandard</strong></div><div><span>Network binding</span><strong>127.0.0.1</strong></div><div><span>AI workflow</span><strong>Manual ZIP / JSON</strong></div><div><span>Order execution</span><Badge tone="green">DISABLED</Badge></div></div></Card><Card><SectionTitle title="Important operational notes"/><div className="settings-notes"><div><ShieldCheck size={18}/><span>Live trading functions are intentionally unavailable.</span></div><div><Archive size={18}/><span>Copy data directory and verify database recovery on a separate storage device.</span></div><div><CloudOff size={18}/><span>Historical research and journal work offline once datasets are imported.</span></div><div><BookOpen size={18}/><span>AI findings are untrusted until checked against source evidence.</span></div></div><a href="/research/docs" className="btn btn-outline full" target="_blank" rel="noreferrer">Open API documentation <ExternalLink size={15}/></a></Card></div></>}
 
 function IsolatedMarketPreview() {
   const [market,select]=useWorkspacePreference<Market>('preview-market','india',['forex','india']);

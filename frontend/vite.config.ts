@@ -97,7 +97,7 @@ export default defineConfig({
       "X-Content-Type-Options": "nosniff",
     },
     port: 4180,
-    proxy: { "/api": "http://127.0.0.1:8000", "/research/api": "http://127.0.0.1:8000" },
+    proxy: { "/api": "http://127.0.0.1:8000", "/research/api": "http://127.0.0.1:8000", "/research/docs": "http://127.0.0.1:8000" },
   },
   build: { rolldownOptions: { input: { terminal: "index.html", catalog: "catalog.html" } } },
 });

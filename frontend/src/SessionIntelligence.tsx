@@ -30,6 +30,7 @@ function SessionRow({session,rows,step,cutoff,digits,onZone,strip,indicatorWindo
   const [hours,save]=useWorkspacePreference<string>('session-v1-'+session.id,session.hours);
   const [kill,saveKill]=useWorkspacePreference<string>('kill-v1-'+session.id,session.kill);
   const [overlay,setOverlay]=useWorkspacePreference('overlay-v1-'+session.id,'off',['on','off']);
+  const {zone}=useTimezone();
   const format=useTimestampFormat();
   const bounds=marketSessionBounds(cutoff,session,hours);
   const killZone=classifyKillZone(cutoff,session,kill);
@@ -75,14 +76,14 @@ function SessionRow({session,rows,step,cutoff,digits,onZone,strip,indicatorWindo
   const until=bounds?(cutoff<bounds[0]?bounds[0]-cutoff:cutoff<bounds[1]?bounds[1]-cutoff:0):0;
   const duration=until?`${Math.floor(until/3600)}h ${Math.floor(until%3600/60)}m to ${cutoff<bounds![0]?'open':'close'}`:'Window ended';
   const active=Boolean(bounds&&cutoff>=bounds[0]&&cutoff<bounds[1]);
-  const istClock=(at:number)=>new Date((at+19800)*1000).toISOString().slice(11,16);
-  const offset=bounds?((bounds[0]+19800)%86400)/864:0;
+  const localClock=(at:number)=>sessionClock(at,zone);
+  const offset=bounds?(()=>{const [h,m]=localClock(bounds[0]).split(':').map(Number);return (h*3600+m*60)/864;})():0;
   const killLabel=`Kill zone · ${killZone.bounds?killZone.bounds.map(at=>sessionClock(at,session.zone)).join('–')+' '+session.zone+' · ':''}${killZone.state}`;
   return <section>{strip&&createPortal(<span data-active={active} title={session.zone+' '+hours} style={{backgroundImage:bounds?`linear-gradient(90deg,transparent ${offset}%,#21735e55 ${offset}%,#21735e55 ${Math.min(100,offset+(bounds[1]-bounds[0])/864)}%,transparent 0)`:undefined}}>
-    {session.name} <small>{bounds?istClock(bounds[0])+'–'+istClock(bounds[1])+' IST':weekend?'Weekend closure':'Hours unavailable'}</small>
+    {session.name} <small>{bounds?localClock(bounds[0])+'–'+localClock(bounds[1])+' '+zone:weekend?'Weekend closure':'Hours unavailable'}</small>
     <b>{weekend?'Closed':!bounds?'Invalid hours':active?'In session':cutoff<bounds[0]?'Upcoming':'Ended'}</b>
     <small className="session-indicator-window" data-kill-state={killZone.state}>{killLabel}</small>
-    {hasDifferentIndicatorWindow&&<small className="session-indicator-window">Range indicator · {indicatorBounds?istClock(indicatorBounds[0])+'–'+istClock(indicatorBounds[1])+' IST':'Hours unavailable'}</small>}
+    {hasDifferentIndicatorWindow&&<small className="session-indicator-window">Range indicator · {indicatorBounds?localClock(indicatorBounds[0])+'–'+localClock(indicatorBounds[1])+' '+zone:'Hours unavailable'}</small>}
     </span>,strip)}<h3>{session.name}</h3>
     <label>{session.zone} hours <Input value={hours} maxLength={11} onChange={event=>save(event.target.value)}/></label>
     <p>{bounds?`${format(bounds[0]*1000)} to ${format(bounds[1]*1000)} · ${duration}`:weekend?'Weekend closure':'Use same-day HH:MM-HH:MM hours outside DST ambiguity.'}</p>
