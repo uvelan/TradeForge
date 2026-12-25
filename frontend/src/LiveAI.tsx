@@ -129,7 +129,7 @@ function useBook(refresh:number,paused:boolean){
       if(Date.now()<cooldown.until)return undefined;
       const response=await fetch(url,{cache:'no-store',
         signal:AbortSignal.any([signal,AbortSignal.timeout(1500)])});
-      if(response.status===404){
+      if(response.status===404||response.status===403){
         const nextDelay=Math.min(cooldown.delay?cooldown.delay*2:30_000,300_000);
         cooldown.delay=nextDelay;
         cooldown.until=Date.now()+nextDelay;
@@ -140,6 +140,23 @@ function useBook(refresh:number,paused:boolean){
       cooldown.until=0;
       return (await response.json()) as T;
     }
+    const isRecord=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
+    const isValidComparison=(p:unknown):p is Comparison=>{
+      if(!isRecord(p))return false;
+      if(p.diagnostic_only!==true||p.order_authority!==false||typeof p.status!=='string'||
+          !Number.isFinite(p.updated_ms)||!Number.isFinite(p.ready)||!Number.isFinite(p.setups)||
+          !isRecord(p.reviewers)||!Array.isArray(p.rows))return false;
+      if(p.rows.map(r=>isRecord(r)?r.arm:'').join('')!=='ABCDEF')return false;
+      return p.rows.every(r=>isRecord(r)&&Number.isFinite(r.attempts)&&Number.isFinite(r.fills)&&
+        Number.isFinite(r.pending)&&Number.isFinite(r.open)&&Number.isFinite(r.closed)&&
+        Number.isFinite(r.wins)&&Number.isFinite(r.net_cents)&&Number.isFinite(r.drawdown_cents));
+    };
+    const isValidRejected=(w:unknown):w is RejectedWatch=>{
+      if(!isRecord(w))return false;
+      return w.diagnostic_only===true&&w.order_authority===false&&typeof w.status==='string'&&
+        Number.isFinite(w.updated_ms)&&Array.isArray(w.rows)&&w.rows.length>0&&
+        Array.isArray(w.paper)&&w.paper.map(p=>isRecord(p)?p.arm:'').join('')==='ABCDEF';
+    };
     async function read(){
       if(disposed||isHidden()||inFlight)return;
       if(timer!==undefined){clearTimeout(timer);timer=undefined;}
@@ -156,22 +173,14 @@ function useBook(refresh:number,paused:boolean){
             !result.comparison?fetchDevPanel<Comparison>('/__fx-comparison',comparisonCooldown.current,runController.signal):Promise.resolve(undefined),
             !result.rejected?fetchDevPanel<RejectedWatch>('/__fx-rejected',rejectedCooldown.current,runController.signal):Promise.resolve(undefined),
           ]);
-          if(comparisonSettled.status==='fulfilled'&&comparisonSettled.value){
+          if(comparisonSettled.status==='fulfilled'&&isValidComparison(comparisonSettled.value)){
             const panel=comparisonSettled.value;
-            if(panel.diagnostic_only===true&&panel.order_authority===false&&
-                Array.isArray(panel.rows)&&panel.rows.map(r=>r.arm).join('')==='ABCDEF'){
-              const referenceNow=Number.isFinite(result.now)?result.now:Date.now();
-              if(panel.status!=='STOPPED'&&Math.abs(referenceNow-panel.updated_ms)>30000)panel.status='STALE';
-              result.comparison=panel;
-            }
+            const referenceNow=Number.isFinite(result.now)?result.now:Date.now();
+            if(panel.status!=='STOPPED'&&Math.abs(referenceNow-panel.updated_ms)>30000)panel.status='STALE';
+            result.comparison=panel;
           }
-          if(rejectedSettled.status==='fulfilled'&&rejectedSettled.value){
-            const watch=rejectedSettled.value;
-            if(watch.diagnostic_only===true&&watch.order_authority===false&&
-                Array.isArray(watch.rows)&&watch.rows.length>0&&
-                Array.isArray(watch.paper)&&watch.paper.map(p=>p.arm).join('')==='ABCDEF'){
-              result.rejected=watch;
-            }
+          if(rejectedSettled.status==='fulfilled'&&isValidRejected(rejectedSettled.value)){
+            result.rejected=rejectedSettled.value;
           }
         }
         if(!runController.signal.aborted&&!disposed){set(result);fail('')}

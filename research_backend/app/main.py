@@ -85,7 +85,7 @@ from .saved_history import chart_range, tick_partitions, read_tick_partitions, t
 log = logging.getLogger(__name__)
 SHUTDOWN_STEP_TIMEOUT = 5.0
 SHUTDOWN_CANCEL_TIMEOUT = 2.0
-ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+ALLOWED_HOSTS = ("localhost", "127.0.0.1")
 ALLOWED_ORIGINS = frozenset({
     "http://127.0.0.1:4180",
     "http://localhost:4180",
@@ -96,35 +96,29 @@ ALLOWED_ORIGINS = frozenset({
 })
 
 
-def _origin_key(raw: str) -> tuple[str, str, int] | None:
+def _origin_key(raw: str) -> str | None:
     if not raw or raw == "null" or any(ord(ch) <= 0x20 or ord(ch) >= 0x7f or ch in "\\,;?#@" for ch in raw):
         return None
     parsed = urlsplit(raw)
     if parsed.path or parsed.query or parsed.fragment or parsed.username is not None or parsed.password is not None:
         return None
-    scheme = parsed.scheme.lower()
-    if scheme not in ("http", "https"):
-        return None
-    host = parsed.hostname
-    if not host:
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
         return None
     try:
         port = parsed.port
     except ValueError:
         return None
-    effective_port = port if port is not None else (80 if scheme == "http" else 443)
-    expected_netloc = host.lower() if port is None else f"{host.lower()}:{effective_port}"
-    if parsed.netloc.lower() != expected_netloc:
+    effective_port = port if port is not None else (80 if parsed.scheme == "http" else 443)
+    expected_netloc = parsed.hostname if port is None else f"{parsed.hostname}:{effective_port}"
+    if parsed.netloc != expected_netloc:
         return None
-    return (scheme, host.lower(), effective_port)
+    return raw
 
 
 class OriginPolicyMiddleware:
     def __init__(self, app, allowed_origins=ALLOWED_ORIGINS):
         self.app = app
-        self.allowed_keys = frozenset(
-            key for origin in allowed_origins if (key := _origin_key(origin)) is not None
-        )
+        self.allowed_origins = frozenset(allowed_origins)
 
     async def __call__(self, scope, receive, send):
         if scope["type"] == "http":
@@ -133,7 +127,7 @@ class OriginPolicyMiddleware:
                 for name, value in scope.get("headers", ())
                 if name.lower() == b"origin"
             ]
-            if origins and (len(origins) != 1 or _origin_key(origins[0]) not in self.allowed_keys):
+            if origins and (len(origins) != 1 or _origin_key(origins[0]) not in self.allowed_origins):
                 denied = JSONResponse({"detail": "Untrusted origin"}, status_code=403)
                 await denied(scope, receive, send)
                 return

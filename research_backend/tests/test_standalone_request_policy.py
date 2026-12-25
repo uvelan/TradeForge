@@ -10,7 +10,7 @@ def _client(base_url="http://127.0.0.1:8000"):
 
 
 def test_default_policy_constants():
-    assert main.ALLOWED_HOSTS == ["localhost", "127.0.0.1"]
+    assert main.ALLOWED_HOSTS == ("localhost", "127.0.0.1")
     assert main.ALLOWED_ORIGINS == {
         "http://127.0.0.1:4180",
         "http://localhost:4180",
@@ -134,3 +134,20 @@ def test_control_chars_in_origin_rejected(bad_origin):
     asyncio.run(middleware(scope, receive, send))
     assert messages[0]["status"] == 403
     assert json.loads(messages[1]["body"]) == {"detail": "Untrusted origin"}
+
+
+@pytest.mark.parametrize(
+    "mixed_origin",
+    [
+        "HTTP://127.0.0.1:4180",
+        "http://LOCALHOST:4180",
+        "hTtP://LocalHost:8000",
+    ],
+)
+def test_uppercase_origin_rejected_matching_gateway(mixed_origin):
+    from tradeforge import api as gateway
+
+    assert isinstance(main.ALLOWED_HOSTS, tuple)
+    assert main.ALLOWED_HOSTS == gateway.ALLOWED_HOSTS
+    assert main._origin_key(mixed_origin) not in main.ALLOWED_ORIGINS
+    assert gateway._trusted_origin(mixed_origin.encode("ascii")) is False

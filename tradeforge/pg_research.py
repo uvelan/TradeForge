@@ -163,30 +163,41 @@ class _ClosedCursorSnapshot:
 
 _ARRIVAL_INSERT = re.compile(r"INSERT\s+(?:OR\s+IGNORE\s+)?INTO\s+arrival_observations\b", re.I)
 _CASE_END = re.compile(r"\b(CASE|END)\b", re.I)
+_CASE_SEARCHED = re.compile(r"^\s*WHEN\b", re.I)
 _WHEN_PARAM = re.compile(r"\b(WHEN\s+)(\?|:[A-Za-z_]\w*)(\s+THEN)\b", re.I)
 _BUSY_TIMEOUT_PRAGMA = re.compile(r"^PRAGMA\s+BUSY_TIMEOUT\s*=", re.I)
 
 
 def _rewrite_case_when_params(query):
     parts = _SQL_NONCODE.split(query)
-    depth = 0
+    frames = []  # True for searched CASE WHEN, False for simple CASE <expr> WHEN
+    awaiting_case_head = False
     for i in range(0, len(parts), 2):
         chunk = parts[i]
         out = []
         pos = 0
         for match in _CASE_END.finditer(chunk):
             seg = chunk[pos:match.start()]
-            if depth > 0:
+            if awaiting_case_head and seg.strip():
+                frames.append(bool(_CASE_SEARCHED.match(seg)))
+                awaiting_case_head = False
+            if frames and frames[-1]:
                 seg = _WHEN_PARAM.sub(r"\1(\2 <> 0)\3", seg)
             out.append(seg)
             out.append(match.group(0))
             if match.group(1).upper() == "CASE":
-                depth += 1
+                awaiting_case_head = True
             else:
-                depth = max(0, depth - 1)
+                if awaiting_case_head:
+                    awaiting_case_head = False
+                elif frames:
+                    frames.pop()
             pos = match.end()
         tail = chunk[pos:]
-        if depth > 0:
+        if awaiting_case_head and tail.strip():
+            frames.append(bool(_CASE_SEARCHED.match(tail)))
+            awaiting_case_head = False
+        if frames and frames[-1]:
             tail = _WHEN_PARAM.sub(r"\1(\2 <> 0)\3", tail)
         out.append(tail)
         parts[i] = "".join(out)
