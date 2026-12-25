@@ -17,7 +17,7 @@ from time import monotonic
 import xml.etree.ElementTree as ET
 
 if __package__:
-    from .verification_sources import SOURCES, inspect_source, preflight
+    from ..verification_sources import SOURCES, inspect_source, preflight
 else:
     from verification_sources import SOURCES, inspect_source, preflight
 
@@ -91,8 +91,16 @@ def changes(base, head):
 def dependencies(jobs, *, without_mt5=False):
     if not jobs:
         return
-    for line in (ROOT / "requirements.lock").read_text().splitlines():
-        name, pinned = line.split("==")
+    for raw_line in (ROOT / "requirements.lock").read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith(("#", "--hash=", "\\")):
+            continue
+        spec = line.split(";", 1)[0].split(" --hash=", 1)[0].rstrip(" \\").strip()
+        if "==" not in spec:
+            continue
+        name, pinned = spec.split("==", 1)
+        name = name.split("[", 1)[0].strip()
+        pinned = pinned.strip()
         if name.lower() == "metatrader5" and (without_mt5 or os.name != "nt"):
             continue
         try:
@@ -100,7 +108,7 @@ def dependencies(jobs, *, without_mt5=False):
         except PackageNotFoundError:
             installed_version = None
         if installed_version != pinned:
-            raise ValueError(f"Install requirements.lock with this interpreter. Expected {line}")
+            raise ValueError(f"Install requirements.lock with this interpreter. Expected {spec}")
     if set(jobs) <= {"runner", "backend", "recorder-backend", "restart"}:
         return
     if not shutil.which("node") or not shutil.which("npm"):

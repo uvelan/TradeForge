@@ -17,7 +17,7 @@ CASES = ["method_lessons","method_catalog","method_notes","curriculum","indicato
 def inspect(render=False):
     # Load native extensions before the generator restores its isolated import table.
     from research_backend.app import curriculum as c, method_catalog as library
-    from .build_method_index import generate
+    from ..build_method_index import generate
     actual = json.loads(json.dumps(list(generate())))
     expected = [json.loads(line) for line in library.INDEX.read_text(encoding="utf-8").splitlines()]
     stale = []
