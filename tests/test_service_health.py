@@ -85,10 +85,11 @@ def test_dpapi_failure_never_copies_error_details_to_inbox(root, monkeypatch):
     from tradeforge import postgres
 
     # Simulate decryption failure before any Windows API runs. No saved credentials.
-    fake = Mock()
-    fake.crypt32.CryptUnprotectData.return_value = 0
-    monkeypatch.setattr(ctypes, "windll", fake, raising=False)
-    monkeypatch.setattr(ctypes, "WinError", lambda: PermissionError("private profile"), raising=False)
+    crypt = Mock()
+    crypt.CryptUnprotectData.return_value = 0
+    kernel = Mock()
+    monkeypatch.setattr(postgres, "_bind_dpapi", lambda: (crypt, kernel))
+    monkeypatch.setattr(ctypes, "WinError", lambda *_args: PermissionError("private profile"), raising=False)
     with lock.exclusive(root, "watchdog"):
         process = owner(root)
         with pytest.raises(PermissionError) as failure:

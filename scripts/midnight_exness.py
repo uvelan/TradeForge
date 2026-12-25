@@ -2,6 +2,7 @@
 import argparse
 from datetime import UTC, date, datetime, timedelta
 from hashlib import sha256
+import io
 import json
 from pathlib import Path
 from zipfile import ZipFile
@@ -16,23 +17,80 @@ from scripts.midnight_archive import SYMBOLS, days
 
 FEED = "exness:standard"
 DAY = timedelta(days=1)
+MAX_XAU_CSV_BYTES = 1_000_000_000
+MAX_FX_CSV_BYTES = 500_000_000
+
+
+class _BoundedStream(io.RawIOBase):
+    """Enforce a hard cap on actual decompressed bytes read from a ZIP member."""
+
+    def __init__(self, stream, limit):
+        if limit < 0:
+            raise ValueError("Size limit must be non-negative")
+        self._stream = stream
+        self._limit = limit
+        self._total = 0
+
+    def readable(self):
+        return True
+
+    def readinto(self, buffer):
+        if self._total > self._limit:
+            raise ValueError("Exness CSV decompression exceeds size limit")
+        remaining = self._limit - self._total
+        view = memoryview(buffer).cast("B")
+        if not view:
+            return 0
+        chunk = self._stream.read(min(len(view), remaining + 1))
+        self._total += len(chunk)
+        if self._total > self._limit:
+            raise ValueError("Exness CSV decompression exceeds size limit")
+        n = len(chunk)
+        view[:n] = chunk
+        return n
+
+    def read(self, size=-1):
+        if self._total > self._limit:
+            raise ValueError("Exness CSV decompression exceeds size limit")
+        remaining = self._limit - self._total
+        if size is None or size < 0:
+            chunk = self._stream.read(remaining + 1)
+        elif size == 0:
+            return b""
+        else:
+            chunk = self._stream.read(min(size, remaining + 1))
+        self._total += len(chunk)
+        if self._total > self._limit:
+            raise ValueError("Exness CSV decompression exceeds size limit")
+        return chunk
+
+    def close(self):
+        if not self.closed:
+            try:
+                stream = getattr(self, "_stream", None)
+                if stream is not None:
+                    stream.close()
+            finally:
+                super().close()
 
 
 def millis(day):
     return int(datetime(day.year, day.month, day.day, tzinfo=UTC).timestamp()) * 1000
 
 
-def month_ticks(path, symbol, first, *, supported=None):
+def month_ticks(path, symbol, first, *, supported=None, max_bytes=None):
     if symbol not in (supported or (*SYMBOLS, "EURUSD")) or first.day != 1:
         raise ValueError("Expected a supported FX symbol and the first of the month")
     name = f"Exness_{symbol}_{first:%Y_%m}.csv"
+    limit = (MAX_XAU_CSV_BYTES if symbol == "XAUUSD" else MAX_FX_CSV_BYTES) if max_bytes is None else max_bytes
     with ZipFile(path) as z:
-        if z.namelist() != [name] or z.getinfo(name).file_size > (1_800_000_000 if symbol == "XAUUSD" else 600_000_000):
+        if z.namelist() != [name] or z.getinfo(name).file_size > limit:
             raise ValueError("Unexpected Exness monthly archive")
         options = csv.ConvertOptions(column_types={"Timestamp": pa.timestamp("ms", tz="UTC"),
                                                     "Ask": pa.float64(), "Bid": pa.float64()})
-        with z.open(name) as stream:
-            tab = csv.read_csv(stream, convert_options=options)
+        read_options = csv.ReadOptions(use_threads=False)
+        with z.open(name) as stream, _BoundedStream(stream, limit) as bounded:
+            tab = csv.read_csv(bounded, read_options=read_options, convert_options=options)
     if tab.column_names != ["Exness", "Symbol", "Timestamp", "Bid", "Ask"] or not tab.num_rows:
         raise ValueError("Invalid Exness schema or empty month")
     if any(c.null_count for c in tab.columns) or not pc.all(pc.equal(tab["Symbol"], symbol)).as_py() or not (
