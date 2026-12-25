@@ -1,5 +1,6 @@
 """One UTC session of six independent local-only FX paper strategies."""
 import argparse
+from collections import Counter, defaultdict
 from contextlib import closing
 from copy import deepcopy
 from datetime import UTC, datetime
@@ -113,7 +114,15 @@ class Book:
             gap = previous[key]
             close = view["assessment"]["primary"]["last_close_ms"] if view else None
             prior = self.data["results"].get(key, {})
+            gap_close = gap["close_ms"] if gap else None
+            row_close = row.get("close_ms")
+            same_gap_reserved = (
+                gap is not None
+                and row["status"] == "RESERVED"
+                and (row_close == gap_close if row_close is not None else (close is None or close == gap_close))
+            )
             if (gap and prior.get("status") in ("WAIT_RETEST", "WAIT_REVIEW")
+                    and not same_gap_reserved
                     and ((close and close > gap["close_ms"]) or self.at >= gap["close_ms"]+60000)):
                 review = prior["status"] == "WAIT_REVIEW"
                 self.data["events"].append(dict(at=self.at, symbol=symbol, status="EXPIRED",
@@ -122,6 +131,17 @@ class Book:
                     ("No fresh retest after all required approvals before the next bar." if review else
                      "No eligible return to the gap before the next bar.")))
                 gap = None
+            signal_close = row_close
+            if signal_close is None and gap is not None and (close is None or close == gap["close_ms"]):
+                signal_close = gap["close_ms"]
+            if signal_close is None:
+                signal_close = close
+            if row["status"] == "RESERVED" and row.get("reservation") and signal_close is not None:
+                for action in reversed(self.data["actions"]):
+                    if (action["action"] == "RESERVE"
+                            and action["result"].get("reservation") == row["reservation"]):
+                        action["close_ms"] = signal_close
+                        break
             if row["status"] in ("WAIT_BAR", "HOLD", "WAIT_QUOTE"):
                 continue
             if prior == row and (row["status"].startswith("WAIT_") or (not gap and symbol not in self.reviewed)):
@@ -236,7 +256,7 @@ def report(session):
     for arm,book in session["books"].items():
         for event in book["events"]:
             if ("detail" in event and is_decision(event)
-                    and not event["reason"].startswith(("ML_", "GEMMA_", "BONSAI_"))):
+                    and not (event.get("reason") or "").startswith(("ML_", "GEMMA_", "BONSAI_"))):
                 rejections.append(dict(event,source=arm))
     return dict({k: session[k] for k in keys}, rows=rows, setups=len(results), reviewers=reviewers,
                 review_start_ms=session.get("review_start_ms",session["started_ms"]),
@@ -246,27 +266,51 @@ def report(session):
 
 def outcomes(session):
     """Compare closed A trades to actual fills of the same pair on the same signal bar."""
+    def signal_close_ms(row):
+        for value in (row.get("close_ms"), row["data"].get("close_ms"), row["result"].get("close_ms")):
+            if value is not None:
+                return value
+        return row["at"] // 60000 * 60000
+
     def signals(book):
         orders = {}
         for row in book["actions"]:
-            if row["result"]["status"] == "RESERVED":
+            if row.get("action", "RESERVE") == "RESERVE" and row["result"]["status"] == "RESERVED":
                 orders[row["result"]["reservation"]] = (
-                    row["data"]["quote"]["identity"], row["at"] // 60000)
+                    row["data"]["quote"]["identity"],
+                    signal_close_ms(row),
+                    row["data"].get("side"),
+                    row.get("strategy") or row["data"].get("strategy"))
         return orders
 
     baseline = session["books"]["A"]
-    orders = signals(baseline)
-    closed = {orders[e["reservation"]]: e["native_net"] for e in baseline["state"]["episodes"]}
+    base_orders = signals(baseline)
+    seen_episodes = set()
+    closed_by_key = defaultdict(list)
+    for e in baseline["state"]["episodes"]:
+        res = e["reservation"]
+        if res in seen_episodes:
+            continue
+        seen_episodes.add(res)
+        closed_by_key[base_orders[res]].append(e["native_net"])
     result = report(session)
     for row in result["rows"]:
         book = session["books"][row["arm"]]
         orders = signals(book)
-        taken = {orders[a["data"]["reservation"]] for a in book["actions"]
-                 if a["result"]["status"] == "OPEN"}
+        # Count each unique reservation once (partial fills or duplicate OPEN rows).
         # A pending reservation has not resolved yet. Do not count it as a skip.
-        pending = {orders[k] for k in book["state"]["pending"]}
-        skipped = [closed[k] for k in closed.keys()-taken-pending
-                   if k[1]*60000 >= book.get("first_signal_ms",0)]
+        matched_ids = {a["data"]["reservation"] for a in book["actions"]
+                       if a["result"]["status"] == "OPEN"}
+        matched_ids |= set(book["state"]["pending"])
+        matched_counts = Counter(orders[k] for k in matched_ids)
+        skipped = []
+        first_ms = book.get("first_signal_ms", 0)
+        for k, nets in closed_by_key.items():
+            if k[1] < first_ms:
+                continue
+            consume = matched_counts.get(k, 0)
+            # Identical (identity, close_ms, side, strategy) collisions consume in episode order.
+            skipped.extend(nets[consume:])
         row.update(missed_winners=sum(n>0 for n in skipped), avoided_losses=sum(n<0 for n in skipped),
                    skipped_baseline_net_cents=sum(skipped))
     return result

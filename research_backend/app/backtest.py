@@ -13,7 +13,7 @@ def breakout_signal(previous: dict, current: dict) -> tuple[str, float] | None:
 def breakout_backtest(candles:list[dict],target_r:float=2.0,max_bars:int=12):
     if not 1<=target_r<=5 or not 1<=max_bars<=100:raise ValueError('Invalid backtest parameters')
     if len(candles)<25: raise ValueError('At least 25 complete candles required')
-    outcomes=[]; ambiguity=0; i=1
+    outcomes=[]; raw_vals=[]; ambiguity=0; i=1
     while i + max_bars < len(candles):
         previous=candles[i-1];signal=candles[i]
         # Signal is a completed candle. Entry uses the NEXT bar's open.
@@ -38,15 +38,16 @@ def breakout_backtest(candles:list[dict],target_r:float=2.0,max_bars:int=12):
             last=float(candles[end-1]['close']);result=(last-entry)/risk*(1 if side=='BUY' else -1)
             exit_i=end-1
         if result!='AMBIGUOUS':
+            raw_result=float(result)
+            raw_vals.append(raw_result)
             outcomes.append({'entry_time':candles[i+1]['time'],'exit_time':candles[exit_i]['time'],
-                'side':side,'entry':entry,'stop':stop,'target':round(target,7),'result_r':round(float(result),4)})
+                'side':side,'entry':entry,'stop':stop,'target':round(target,7),'result_r':round(raw_result,4)})
         i=exit_i+1  # No overlapping positions in this laboratory model.
-    vals=[x['result_r'] for x in outcomes]
-    wins=sum(1 for x in vals if x>0)
-    eligible = len(vals) + ambiguity
-    total = sum(vals)
+    wins=sum(1 for x in raw_vals if x>0)
+    eligible = len(raw_vals) + ambiguity
+    total = sum(raw_vals)
     return {'strategy':'Previous bar breakout, next-bar entry, fixed RR, conservative OHLC ambiguity',
-      'trades':outcomes,'count':len(vals),'ambiguous_excluded':ambiguity,
+      'trades':outcomes,'count':len(raw_vals),'ambiguous_excluded':ambiguity,
       'eligible_signals':eligible,
       'ambiguous_rate':round(100*ambiguity/eligible,2) if eligible else None,
       'win_rate':round(wins/eligible*100,2) if eligible and not ambiguity else None,

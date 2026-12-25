@@ -80,3 +80,32 @@ def test_watch_panel_expires_and_only_projects_paper_fields(monkeypatch,tmp_path
     assert "secret" not in json.dumps(agent_live_ai.rejected_panel(1600))
     watch.save(path,dict(data,order_authority=True))
     assert agent_live_ai.rejected_panel(1600) is None
+
+
+def test_watch_panel_rejects_non_strict_top_level_types(monkeypatch, tmp_path):
+    from research_backend.app import agent_live_ai, config
+    monkeypatch.setattr(config, "MARKET_DIR", tmp_path)
+    path = tmp_path/"ai-data"/"fx-comparison"/"rejected-panel.json"
+    entry = watch.advance(setup(), tape((1250, 99996, 99999)))
+    base = dict(status="MONITORING", updated_ms=1500, diagnostic_only=True, order_authority=False,
+                rows=[entry]*8, open=8, sl=0, tp=0, net_cents=-64,
+                liquidation_cents=-104, realized_cents=0, paper_ms=1400, paper_status="MONITORING",
+                paper=[dict(arm=k, open=0, closed=0, realized_cents=0, floating_cents=0, net_cents=0)
+                       for k in watch.ARMS])
+    watch.save(path, base)
+    assert agent_live_ai.rejected_panel(1600) is not None
+    for field in ("updated_ms", "paper_ms", "tp", "sl", "open",
+                  "realized_cents", "net_cents", "liquidation_cents"):
+        for bad in (True, float(base[field]), str(base[field])):
+            watch.save(path, dict(base, **{field: bad}))
+            assert agent_live_ai.rejected_panel(1600) is None
+    for field in ("status", "paper_status"):
+        watch.save(path, dict(base, **{field: 123}))
+        assert agent_live_ai.rejected_panel(1600) is None
+    for field, bad_values in (
+        ("diagnostic_only", (1, "true", None)),
+        ("order_authority", (0, "false", None)),
+    ):
+        for bad in bad_values:
+            watch.save(path, dict(base, **{field: bad}))
+            assert agent_live_ai.rejected_panel(1600) is None
