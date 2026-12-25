@@ -14,20 +14,50 @@ function combineSignal(signal: AbortSignal | null | undefined, timeoutMs: number
   if (!signal) return timeout;
   if (typeof AbortSignal.any === 'function') return AbortSignal.any([signal, timeout]);
   const controller = new AbortController();
-  const abort = () => controller.abort();
-  signal.addEventListener('abort', abort, { once: true });
-  timeout.addEventListener('abort', abort, { once: true });
-  if (signal.aborted || timeout.aborted) controller.abort();
+  const cleanup = () => {
+    signal.removeEventListener('abort', onCallerAbort);
+    timeout.removeEventListener('abort', onTimeoutAbort);
+  };
+  const onCallerAbort = () => {
+    cleanup();
+    controller.abort(signal.reason);
+  };
+  const onTimeoutAbort = () => {
+    cleanup();
+    controller.abort(timeout.reason);
+  };
+  if (signal.aborted) {
+    controller.abort(signal.reason);
+    return controller.signal;
+  }
+  if (timeout.aborted) {
+    controller.abort(timeout.reason);
+    return controller.signal;
+  }
+  signal.addEventListener('abort', onCallerAbort, { once: true });
+  timeout.addEventListener('abort', onTimeoutAbort, { once: true });
   return controller.signal;
 }
 
 export function isSafeResearchApiUrl(url: string): boolean {
-  if (typeof url !== 'string' || !url.startsWith('/research/api/') || url.includes('\\') || /[\r\n\0]/.test(url)) {
+  if (
+    typeof url !== 'string' ||
+    !url.startsWith('/research/api/') ||
+    /[\x00-\x1f\x7f\\]/.test(url) ||
+    /%2f|%5c/i.test(url)
+  ) {
     return false;
   }
   try {
     const parsed = new URL(url, 'http://127.0.0.1');
-    return parsed.origin === 'http://127.0.0.1' && parsed.pathname.startsWith('/research/api/');
+    if (parsed.origin !== 'http://127.0.0.1' || !parsed.pathname.startsWith('/research/api/')) {
+      return false;
+    }
+    const decoded = decodeURIComponent(parsed.pathname);
+    if (/[\x00-\x1f\x7f\\]/.test(decoded) || decoded.split('/').some((seg) => seg === '..')) {
+      return false;
+    }
+    return true;
   } catch {
     return false;
   }
@@ -35,7 +65,7 @@ export function isSafeResearchApiUrl(url: string): boolean {
 
 export function escapeCsvCell(value: unknown): string {
   const raw = value == null ? '' : String(value);
-  const safe = /^[=+\-@\t\r]/.test(raw) ? "'" + raw : raw;
+  const safe = /^([=+@\-\t\r]|\s+[=+@\-])/.test(raw) ? "'" + raw : raw;
   return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 

@@ -1030,7 +1030,7 @@ export function CandleChart({candles,unconfirmed=false,brokerClock=false,active=
     onPointerDownCapture={()=>{if(linkId)link?.activate(linkId);focusPaneRef.current?.();}}
     onFocusCapture={()=>{if(linkId)link?.activate(linkId);focusPaneRef.current?.();}}>
     <div className="chart-plot-area" inert={alternate}><div ref={element} className="chart-input" style={{height:'100%',width:'100%'}} aria-label={asLine?"Interactive market line chart":"Interactive market candlestick chart"}
-      role={keyboardPlacement?'group':undefined} tabIndex={0}
+      role={keyboardPlacement?'group':'region'} tabIndex={0}
       aria-describedby={keyboardPlacement?drawingPromptId:undefined}
       onFocus={keyboardPlacement?()=>keyboardInput.current?.focus():undefined}
       onBlur={keyboardPlacement?()=>keyboardInput.current?.clear():undefined}

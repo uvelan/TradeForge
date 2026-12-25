@@ -932,12 +932,15 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
   const displayedPlacement=frozenPlacement??placement;
   const decisionTime=inspectedTime===undefined?inspectionCandles.at(-1)?.time:selectedVisibleTime;
   const replayCacheRef=useRef<Map<string,ReplaySession>>(new Map());
+  const failedReplayIdsRef=useRef<Set<string>>(new Set());
   const bookmarkIdentity=evidenceBookmarks.map(item=>`${item.id}:${item.utc_time==null?'n':'y'}`).join('|');
   useEffect(()=>{
     const unresolved=evidenceBookmarks.filter(item=>(item.source==='MT5'||item.source==='MT5_SAVED')&&item.utc_time==null);
     if(!unresolved.length)return;
     const controller=new AbortController();
     const cache=replayCacheRef.current;
+    const failed=failedReplayIdsRef.current;
+    const fetched=new Map<string,ReplaySession>();
     const cacheSession=(id:string,session:ReplaySession)=>{
       if(cache.has(id))cache.delete(id);
       cache.set(id,session);
@@ -947,16 +950,43 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
         cache.delete(oldest);
       }
     };
-    if(replaySession)cacheSession(replaySession.id,replaySession);
-    const missingIds=[...new Set(unresolved.map(item=>item.session_id))].filter(id=>!cache.has(id));
+    const readCached=(id:string)=>{
+      const hit=cache.get(id);
+      if(!hit)return undefined;
+      cache.delete(id);
+      cache.set(id,hit);
+      return hit;
+    };
+    if(replaySession){
+      failed.delete(replaySession.id);
+      cacheSession(replaySession.id,replaySession);
+      fetched.set(replaySession.id,replaySession);
+    }
+    const uniqueIds=[...new Set(unresolved.map(item=>item.session_id))];
+    const missingIds:string[]=[];
+    for(const id of uniqueIds){
+      const hit=fetched.get(id)??readCached(id);
+      if(hit)fetched.set(id,hit);
+      else if(!failed.has(id))missingIds.push(id);
+    }
     let nextIndex=0;
     const runWorker=async()=>{
       while(!controller.signal.aborted&&nextIndex<missingIds.length){
         const id=missingIds[nextIndex++];
         try{
           const session=await api.replay(id,{signal:controller.signal});
-          cacheSession(id,session);
-        }catch{if(controller.signal.aborted)return;}
+          if(!controller.signal.aborted){
+            fetched.set(id,session);
+            cacheSession(id,session);
+          }
+        }catch{
+          if(controller.signal.aborted)return;
+          if(failed.size>=100){
+            const oldest=failed.values().next().value;
+            if(oldest!==undefined)failed.delete(oldest);
+          }
+          failed.add(id);
+        }
       }
     };
     const workers=Array.from({length:Math.min(4,missingIds.length)},()=>runWorker());
@@ -964,7 +994,7 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
       if(controller.signal.aborted)return;
       const items=evidenceBookmarks.map(item=>{
         if((item.source!=='MT5'&&item.source!=='MT5_SAVED')||item.utc_time!=null)return item;
-        const session=cache.get(item.session_id);
+        const session=fetched.get(item.session_id);
         if(!session)return item;
         const pane=item.view==='primary'?session.market:session.views[item.view];
         const context=item.view==='primary'?{symbol:session.request?.symbol??session.market.symbol,
@@ -1633,6 +1663,13 @@ function Dashboard({overview,loading,error,onRetry,go,onReplay}:{onReplay:(locat
 
 function AccessibleDialog({label,className,onClose,children}:{label:string;className:string;onClose:()=>void;children:React.ReactNode}){
   const ref=useRef<HTMLDialogElement>(null);
+  const pointerDownOutside=useRef(false);
+  const isOutside=(event:React.MouseEvent<HTMLDialogElement>)=>{
+    const dialog=ref.current;
+    if(!dialog||event.target!==dialog)return false;
+    const rect=dialog.getBoundingClientRect();
+    return event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom;
+  };
   useEffect(()=>{
     const opener=document.activeElement instanceof HTMLElement?document.activeElement:null;
     const dialog=ref.current;
@@ -1644,7 +1681,8 @@ function AccessibleDialog({label,className,onClose,children}:{label:string;class
   },[]);
   return <dialog ref={ref} className={className} aria-label={label}
     onCancel={event=>{event.preventDefault();onClose();}}
-    onMouseDown={event=>{if(event.target===ref.current)onClose();}}>{children}</dialog>;
+    onMouseDown={event=>{pointerDownOutside.current=isOutside(event);}}
+    onClick={event=>{if(pointerDownOutside.current&&isOutside(event))onClose();pointerDownOutside.current=false;}}>{children}</dialog>;
 }
 
 function Planner({embedded,refresh,incoming,onConsume,onReview,initialLocation,onLesson,onPassSaved,openSignal}:{embedded:boolean;onPassSaved:()=>void;openSignal:(reference:import('./types').SignalReference)=>Promise<void>;refresh:()=>void;incoming?:Plan;onConsume:()=>void;onReview:(id:string)=>void;initialLocation?:{id:string;version?:number};onLesson:(reference:import("./types").PlanReference,snapshot?:string)=>void}){
@@ -1823,8 +1861,13 @@ function AIPage({refresh,initialTrade}:{refresh:()=>void;initialTrade:string}){
    setBusy(true);setError('');setResult('');
    try{
      const item=await api.createExport(selectedTrade.id,selectedTrade.version);
-     setResult(`Package ${item.package_id} created. Ready for download.`);
-     if(isSafeResearchApiUrl(item.download_url))window.open(item.download_url,'_blank','noopener,noreferrer');await load();refresh();
+     if(isSafeResearchApiUrl(item.download_url)){
+       setResult(`Package ${item.package_id} created. Ready for download.`);
+       window.open(item.download_url,'_blank','noopener,noreferrer');
+     }else{
+       setError(`Package ${item.package_id} was created, but its download URL was blocked for safety.`);
+     }
+     await load();refresh();
    }catch(e){
      setError((e as Error).message);
      try{await load()}catch{setTrades([]);setChosen('')}

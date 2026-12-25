@@ -47,21 +47,28 @@ export function ArrivalPanel({datasets}:{datasets:Dataset[]}) {
 
   useEffect(() => {
     let active = true;
-    const controller = new AbortController();
+    const manifestController = new AbortController();
+    let pollController: AbortController | undefined;
+    let pollSequence = 0;
     const status = () => {
       if (document.hidden) return;
-      void api.get<Capture>(endpoint+'/capture',{signal:controller.signal})
-        .then(value => {if (active && !controller.signal.aborted) setCapture(value);})
-        .catch(() => {if (active && !controller.signal.aborted) setCapture(undefined);});
+      pollController?.abort();
+      const current = new AbortController();
+      pollController = current;
+      const sequence = ++pollSequence;
+      const isCurrent = () => active && !current.signal.aborted && sequence === pollSequence;
+      void api.get<Capture>(endpoint+'/capture',{signal:current.signal})
+        .then(value => {if (isCurrent()) setCapture(value);})
+        .catch(() => {if (isCurrent()) setCapture(undefined);});
     };
     const onVisibility = () => {if (!document.hidden) status();};
     status();
-    void api.get<Manifest[]>(endpoint+'/manifests',{signal:controller.signal})
-      .then(value => {if (active && !controller.signal.aborted) setManifests(value);})
+    void api.get<Manifest[]>(endpoint+'/manifests',{signal:manifestController.signal})
+      .then(value => {if (active && !manifestController.signal.aborted) setManifests(value);})
       .catch(() => {});
     const timer = window.setInterval(status,3000);
     document.addEventListener('visibilitychange',onVisibility);
-    return () => {active=false; controller.abort(); window.clearInterval(timer); document.removeEventListener('visibilitychange',onVisibility);};
+    return () => {active=false; manifestController.abort(); pollController?.abort(); window.clearInterval(timer); document.removeEventListener('visibilitychange',onVisibility);};
   },[]);
 
   async function run(action:()=>Promise<void>) {

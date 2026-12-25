@@ -12,7 +12,10 @@ describe('isSafeResearchApiUrl', () => {
     expect(isSafeResearchApiUrl('//evil.example/research/api/x')).toBe(false);
     expect(isSafeResearchApiUrl('javascript:alert(1)')).toBe(false);
     expect(isSafeResearchApiUrl('/research/api/../../etc/passwd')).toBe(false);
+    expect(isSafeResearchApiUrl('/research/api/..%2f..%2fetc/passwd')).toBe(false);
+    expect(isSafeResearchApiUrl('/research/api/foo%5cbar')).toBe(false);
     expect(isSafeResearchApiUrl('/research/api/foo\\bar')).toBe(false);
+    expect(isSafeResearchApiUrl('/research/api/foo\tbar')).toBe(false);
     expect(isSafeResearchApiUrl('/research/api/foo\r\nSet-Cookie: a=1')).toBe(false);
     expect(isSafeResearchApiUrl('/other/endpoint')).toBe(false);
   });
@@ -25,6 +28,10 @@ describe('escapeCsvCell', () => {
     expect(escapeCsvCell('+cmd|calc')).toBe("'+cmd|calc");
     expect(escapeCsvCell('-2+3')).toBe("'-2+3");
     expect(escapeCsvCell('@SUM(A1)')).toBe("'@SUM(A1)");
+    expect(escapeCsvCell('\tcmd')).toBe("'\tcmd");
+    expect(escapeCsvCell('\rcmd')).toBe('"\'\rcmd"');
+    expect(escapeCsvCell(' =1+1')).toBe("' =1+1");
+    expect(escapeCsvCell('\n=1+1')).toBe('"\'\n=1+1"');
     expect(escapeCsvCell('a,b')).toBe('"a,b"');
     expect(escapeCsvCell('say "hi"')).toBe('"say ""hi"""');
     expect(escapeCsvCell('=a,"b"\nc')).toBe('"\'=a,""b""\nc"');
