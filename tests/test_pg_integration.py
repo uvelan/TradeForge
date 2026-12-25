@@ -27,7 +27,7 @@ from research_backend.app import (
     operations,
     recording_hub,
 )
-from scripts.ops import postgres_migrate
+from scripts import postgres_migrate
 from tradeforge import pg_research, postgres
 from tradeforge.pg_research import Research
 

@@ -247,13 +247,12 @@ export default function EvidenceSmtMatrix({
   const loadMatrix = () => setRevision(value => value + 1);
 
   useEffect(() => {
-    const controller = new AbortController();
+    let active = true;
     async function load() {
       const market = mt5Disabled ? Promise.resolve({
         instruments: matrixSymbols.map(symbol => ({symbol, digits: undefined})),
         candles: [] as PromiseSettledResult<CandleResponse>[],
-      }) : api.brokerSymbols({signal:controller.signal}).catch(() => []).then(async brokerSymbols => {
-        if (controller.signal.aborted) return {instruments: [] as MatrixInstrument[], candles: [] as PromiseSettledResult<CandleResponse>[]};
+      }) : api.brokerSymbols().catch(() => []).then(async brokerSymbols => {
         const instruments = matrixSymbols.map(symbol => {
           const broker = brokerSymbols.find(item => item.name.toUpperCase() === symbol) ??
             brokerSymbols.find(item => item.name.toUpperCase().startsWith(symbol));
@@ -263,21 +262,21 @@ export default function EvidenceSmtMatrix({
             digits: digits !== undefined && Number.isInteger(digits) && digits >= 0 && digits <= 100 ? digits : undefined,
           };
         });
-        const requests=instruments.map(({symbol})=>api.candles(symbol,timeframe,'MT5',60,false,undefined,{signal:controller.signal}));
+        const requests=instruments.map(({symbol})=>api.candles(symbol,timeframe,'MT5',60));
         void requests[0].then(feed=>{
-          if(!controller.signal.aborted)setPrimaryResult({requestKey,instrument:instruments[0],feed});
+          if(active)setPrimaryResult({requestKey,instrument:instruments[0],feed});
         }).catch(()=>{});
         const candles = await Promise.allSettled(requests);
         return {instruments, candles};
       });
       const [overviewResult, catalog, saved, {instruments, candles}] = await Promise.all([
-        api.overview({signal:controller.signal}).catch(() => null),
-        api.get<{id: string; label: string}[]>('/indicators',{signal:controller.signal}).catch(() => []),
-        api.get<{items: SignalRecord[]}>(`/indicators/signals?limit=12&timeframe=${encodeURIComponent(timeframe)}&source=MT5`,{signal:controller.signal})
+        api.overview().catch(() => null),
+        api.get<{id: string; label: string}[]>('/indicators').catch(() => []),
+        api.get<{items: SignalRecord[]}>(`/indicators/signals?limit=12&timeframe=${encodeURIComponent(timeframe)}&source=MT5`)
           .catch((error: Error) => ({error: error.message, items: []})),
         market,
       ]);
-      if (controller.signal.aborted) return;
+      if (!active) return;
       const next={requestKey,instruments,feeds:candles.map(result=>result.status==='fulfilled'?result.value:undefined),
         overview:overviewResult,catalog,signals:saved.items,error:'error' in saved?String(saved.error):''};
       const observation=pairedObservation(next,timeframe);
@@ -285,15 +284,12 @@ export default function EvidenceSmtMatrix({
       setResult(next);
     }
     void load();
-    return () => {controller.abort();};
+    return () => {active = false;};
   }, [timeframe, requestKey]);
 
   useEffect(() => {
-    const tick = () => { if (!document.hidden) setNow(new Date()); };
-    const onVisibility = () => { if (!document.hidden) setNow(new Date()); };
-    const timer = window.setInterval(tick, 30000);
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', onVisibility); };
+    const timer = window.setInterval(() => setNow(new Date()), 30000);
+    return () => window.clearInterval(timer);
   }, []);
   const observationTime=now.getTime()/1000;
   const killZones=activeKillZones(observationTime,{asia:asiaKill,london:londonKill,'new-york':newYorkKill});
