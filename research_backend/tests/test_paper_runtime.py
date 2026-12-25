@@ -381,3 +381,42 @@ def test_registered_next_session_resets_after_clean_close(monkeypatch):
     row = refresh(s)[0]
     assert row["wins"] == 0 and row["attempts"] == 1 and row["status"] == "RESERVED"
     assert paper_ledger.audit(desk.FX)["cash"] == POLICY["usd_cents"]+291
+
+
+def test_runtime_logs_sanitized_exceptions_without_secrets(monkeypatch, caplog):
+    import asyncio
+    import logging
+    from research_backend.app import strategy_dispatch
+
+    s = prepare(monkeypatch)
+    secret = "SECRET_TOKEN_DO_NOT_LOG_98765"
+
+    def fail_eval(*args, **kwargs):
+        raise RuntimeError(f"evaluator failed with {secret}")
+
+    monkeypatch.setattr(strategy_dispatch, "configured", fail_eval)
+    with caplog.at_level(logging.ERROR, logger=runtime.__name__):
+        runtime.tick(s.owners)
+
+    assert "Paper evaluator failed (RuntimeError)" in caplog.text
+    assert secret not in caplog.text
+
+    caplog.clear()
+
+    async def run_monitor():
+        worker = runtime.Worker(SimpleNamespace(owners=s.owners))
+        stop = asyncio.Event()
+
+        def fail_tick(*args, **kwargs):
+            stop.set()
+            raise ValueError(f"tick exploded with {secret}")
+
+        monkeypatch.setattr(runtime, "tick", fail_tick)
+        await worker._monitor(stop, object())
+        assert worker.health == "RECONCILE_REQUIRED"
+
+    with caplog.at_level(logging.ERROR, logger=runtime.__name__):
+        asyncio.run(run_monitor())
+
+    assert "Paper worker tick failed (ValueError)" in caplog.text
+    assert secret not in caplog.text

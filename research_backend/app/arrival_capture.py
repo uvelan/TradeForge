@@ -23,7 +23,20 @@ from .storage import write_partition
 LEASE_MS = 90_000
 LOOKBACK = 32
 MAX_SCOPES = 8
+HEARTBEAT_BUSY_RETRIES = 3
+HEARTBEAT_RETRY_DELAY = 0.05
+RELEASE_BUSY_RETRIES = 3
 SCOPE_FIELDS = ("provider", "feed_id", "symbol", "timeframe", "price_basis")
+
+
+def _is_sqlite_busy(error: BaseException) -> bool:
+    if not isinstance(error, sqlite3.OperationalError):
+        return False
+    code = getattr(error, "sqlite_errorcode", None)
+    if code is not None:
+        return (code & 0xFF) in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)
+    message = str(error).lower()
+    return "locked" in message or "busy" in message
 
 
 def canonical(value):
@@ -289,7 +302,9 @@ class CaptureManager:
     async def start(self, config):
         async with self.lock:
             if self.worker and self.worker.task and not self.worker.task.done():
-                if self.worker.config == config and not self.worker.stop.is_set():
+                if self.worker.stop.is_set():
+                    raise ValueError("Previous capture worker is still stopping")
+                if self.worker.config == config:
                     return self.status()
                 raise ValueError("Stop the existing capture session before reconfiguring")
             clock = self.clock_factory()
@@ -297,6 +312,28 @@ class CaptureManager:
             worker = self.worker = Worker(config,sessions,started,clock)
             worker.task = asyncio.create_task(self.run(worker))
             return self.status()
+
+    async def _heartbeat(self, worker):
+        for attempt in range(HEARTBEAT_BUSY_RETRIES + 1):
+            if worker.stop.is_set():
+                return
+            try:
+                await asyncio.to_thread(heartbeat, worker)
+                if worker.warning == "STORAGE_BUSY":
+                    worker.warning = None
+                return
+            except sqlite3.OperationalError as error:
+                if not _is_sqlite_busy(error) or attempt >= HEARTBEAT_BUSY_RETRIES:
+                    raise
+                worker.warning = "STORAGE_BUSY"
+                try:
+                    await asyncio.wait_for(
+                        worker.stop.wait(),
+                        timeout=HEARTBEAT_RETRY_DELAY * (attempt + 1),
+                    )
+                    return
+                except TimeoutError:
+                    continue
 
     async def run(self, worker):
         retries = 0
@@ -321,36 +358,65 @@ class CaptureManager:
                                           "CAPTURE_LEASE_LOST","FEED_IDENTITY_CHANGED"}:
                             worker.state = "FAILED"
                             return
+                if worker.stop.is_set():
+                    break
                 statuses = {state["state"] for state in worker.scopes.values()}
                 worker.state = ("DISCONNECTED" if statuses == {"DISCONNECTED"} else
                                 "RUNNING" if statuses == {"RUNNING"} else
                                 "BLOCKED" if statuses == {"BLOCKED"} else "DEGRADED")
                 retries = min(retries+1, 3) if "DISCONNECTED" in statuses else 0
                 # Heartbeat is independent of successful broker acquisition.
-                await asyncio.to_thread(heartbeat, worker)
+                await self._heartbeat(worker)
                 try:
                     await asyncio.wait_for(worker.stop.wait(),timeout=min(30,worker.config.poll_seconds*2**retries))
                 except TimeoutError:
                     continue
         except Exception as error:
             worker.state = "FAILED"
-            worker.warning = (str(error) if isinstance(error, ValueError)
-                              else "CAPTURE_WORKER_FAILED")
+            if isinstance(error, ValueError):
+                worker.warning = str(error)
+            elif _is_sqlite_busy(error):
+                worker.warning = "STORAGE_BUSY"
+            else:
+                worker.warning = "CAPTURE_WORKER_FAILED"
         finally:
-            await asyncio.to_thread(release,tuple(worker.sessions.values()))
-            if worker.state != "FAILED":
-                worker.state = "STOPPED"
+            release_ok = False
+            try:
+                for attempt in range(RELEASE_BUSY_RETRIES + 1):
+                    try:
+                        await asyncio.to_thread(release, tuple(worker.sessions.values()))
+                        release_ok = True
+                        break
+                    except sqlite3.OperationalError as error:
+                        if not _is_sqlite_busy(error) or attempt >= RELEASE_BUSY_RETRIES:
+                            raise
+                        await asyncio.sleep(HEARTBEAT_RETRY_DELAY * (attempt + 1))
+            except asyncio.CancelledError:
+                worker.warning = worker.warning or "LEASE_RELEASE_INTERRUPTED"
+                raise
+            except Exception:
+                worker.state = "FAILED"
+                worker.warning = "LEASE_RELEASE_FAILED"
+            finally:
+                if worker.state not in {"FAILED", "STOPPED"}:
+                    worker.state = "STOPPED" if release_ok else "FAILED"
 
-    async def stop(self):
+    async def stop(self, timeout: float = 5):
         async with self.lock:
-            if self.worker and self.worker.task and not self.worker.task.done():
-                self.worker.state = "STOPPING"
-                self.worker.stop.set()
-                await asyncio.to_thread(release, tuple(self.worker.sessions.values()))
+            worker = self.worker
+            if worker and worker.task and not worker.task.done():
+                worker.state = "STOPPING"
+                worker.stop.set()
                 try:
-                    await asyncio.wait_for(asyncio.shield(self.worker.task),timeout=5)
+                    await asyncio.wait_for(asyncio.shield(worker.task), timeout=timeout)
                 except TimeoutError:
-                    self.worker.warning = "WAITING_FOR_PROVIDER_OR_STORAGE"
+                    worker.warning = "WAITING_FOR_PROVIDER_OR_STORAGE"
+                except asyncio.CancelledError:
+                    current = asyncio.current_task()
+                    if (current is not None and current.cancelling() > 0) or not worker.task.cancelled():
+                        raise
+            elif worker and worker.state not in {"FAILED", "STOPPED"}:
+                worker.state = "STOPPED"
             return self.status()
 
 

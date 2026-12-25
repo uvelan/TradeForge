@@ -274,3 +274,166 @@ def test_simulation_registry_rejects_recorded_consumption():
     assert not strategy_eligible(event,400,registry=view)
     assert event["timing"]["availability_basis"]=="MODELED_NOMINAL_CLOSE_PLUS_DELAY"
     assert not strategy_eligible(event,400,registry=EvidenceRegistry())
+
+
+def test_manager_cancel_releases_owned_lease_and_reaches_terminal_state(client):
+    import threading
+
+    entered = threading.Event()
+    allow_exit = threading.Event()
+
+    async def run():
+        clock = Clock(61_000)
+
+        def blocking_provider(symbol, frame, limit, *, include_latest, provenance):
+            entered.set()
+            allow_exit.wait(timeout=5)
+            return provider([candle(0)])(symbol, frame, limit, include_latest=include_latest, provenance=provenance)
+
+        manager = CaptureManager(provider=blocking_provider, clock_factory=lambda: clock)
+        settings = CaptureConfig(**SETTINGS)
+        await manager.start(settings)
+        assert await asyncio.to_thread(entered.wait, 5)
+        assert len(rows("SELECT * FROM arrival_leases")) == 1
+
+        manager.worker.task.cancel()
+        allow_exit.set()
+        with pytest.raises(asyncio.CancelledError):
+            await manager.worker.task
+
+        assert manager.worker.state == "STOPPED"
+        assert rows("SELECT * FROM arrival_leases") == []
+
+    asyncio.run(run())
+
+
+def test_manager_overlapping_stop_and_start_waits_for_worker_exit(client):
+    import threading
+
+    entered = threading.Event()
+    allow_exit = threading.Event()
+
+    async def run():
+        clock = Clock(61_000)
+
+        def blocking_provider(symbol, frame, limit, *, include_latest, provenance):
+            entered.set()
+            allow_exit.wait(timeout=5)
+            return provider([candle(0)])(symbol, frame, limit, include_latest=include_latest, provenance=provenance)
+
+        manager = CaptureManager(provider=blocking_provider, clock_factory=lambda: clock)
+        settings = CaptureConfig(**SETTINGS)
+        started = await manager.start(settings)
+        session_id = started["scopes"]["EURUSD"]["session_id"]
+        assert await asyncio.to_thread(entered.wait, 5)
+
+        timed_out = await manager.stop(timeout=0.05)
+        assert timed_out["state"] == "STOPPING"
+        assert timed_out["warning"] == "WAITING_FOR_PROVIDER_OR_STORAGE"
+        # Lease must NOT be released before the worker task exits.
+        assert [r["session_id"] for r in rows("SELECT session_id FROM arrival_leases")] == [session_id]
+
+        with pytest.raises(ValueError, match="still stopping"):
+            await manager.start(settings)
+
+        allow_exit.set()
+        await asyncio.wait_for(manager.worker.task, timeout=5)
+        assert manager.worker.state == "STOPPED"
+        assert rows("SELECT * FROM arrival_leases") == []
+
+        restarted = await manager.start(settings)
+        assert restarted["scopes"]["EURUSD"]["session_id"] != session_id
+        assert (await manager.stop())["state"] == "STOPPED"
+        assert rows("SELECT * FROM arrival_leases") == []
+
+    asyncio.run(run())
+
+
+def test_manager_stale_owner_cleanup_preserves_new_lease(client):
+    async def run():
+        clock = Clock(1_000)
+        old_config = CaptureConfig(**SETTINGS)
+        old_sessions, old_started = claim(old_config, clock)
+        old_worker = Worker(old_config, old_sessions, old_started, clock)
+        old_worker.stop.set()
+
+        # Simulate lease expiry and takeover by a new owner with a different session_id.
+        new_clock = Clock(1_000 + 95_000)
+        new_sessions, _ = claim(old_config, new_clock)
+        assert new_sessions["EURUSD"] != old_sessions["EURUSD"]
+
+        manager = CaptureManager(provider=provider([candle(0)]), clock_factory=lambda: clock)
+        await manager.run(old_worker)
+
+        assert old_worker.state == "STOPPED"
+        leases = rows("SELECT session_id FROM arrival_leases")
+        assert leases == [{"session_id": new_sessions["EURUSD"]}]
+
+    asyncio.run(run())
+
+
+def test_manager_heartbeat_busy_retry_and_exhaustion(client, monkeypatch):
+    import sqlite3
+    from research_backend.app import arrival_capture as ac
+
+    monkeypatch.setattr(ac, "HEARTBEAT_RETRY_DELAY", 0.01)
+
+    async def run():
+        clock = Clock(61_000)
+        calls = 0
+
+        def flaky_heartbeat(w):
+            nonlocal calls
+            calls += 1
+            if calls <= 2:
+                raise sqlite3.OperationalError("database is locked")
+            w.stop.set()
+
+        monkeypatch.setattr(ac, "heartbeat", flaky_heartbeat)
+        manager = CaptureManager(provider=provider([candle(0)]), clock_factory=lambda: clock)
+        await manager.start(CaptureConfig(**SETTINGS))
+        await asyncio.wait_for(manager.worker.task, timeout=5)
+        assert calls == 3
+        assert manager.worker.state == "STOPPED"
+        assert manager.worker.warning is None
+        assert rows("SELECT * FROM arrival_leases") == []
+
+        always_busy_calls = 0
+
+        def always_busy(_w):
+            nonlocal always_busy_calls
+            always_busy_calls += 1
+            raise sqlite3.OperationalError("database is locked")
+
+        monkeypatch.setattr(ac, "heartbeat", always_busy)
+        manager2 = CaptureManager(provider=provider([candle(0)]), clock_factory=lambda: Clock(70_000))
+        await manager2.start(CaptureConfig(**SETTINGS))
+        await asyncio.wait_for(manager2.worker.task, timeout=5)
+        assert always_busy_calls == ac.HEARTBEAT_BUSY_RETRIES + 1
+        assert manager2.worker.state == "FAILED"
+        assert manager2.worker.warning == "STORAGE_BUSY"
+        assert rows("SELECT * FROM arrival_leases") == []
+
+    asyncio.run(run())
+
+
+def test_manager_release_failure_still_reaches_terminal_state(client, monkeypatch):
+    import sqlite3
+    from research_backend.app import arrival_capture as ac
+
+    monkeypatch.setattr(ac, "HEARTBEAT_RETRY_DELAY", 0.01)
+    monkeypatch.setattr(ac, "RELEASE_BUSY_RETRIES", 1)
+
+    def broken_release(_sessions):
+        raise sqlite3.OperationalError("disk I/O error")
+
+    monkeypatch.setattr(ac, "release", broken_release)
+
+    async def run():
+        manager = CaptureManager(provider=provider([candle(0)]), clock_factory=lambda: Clock(61_000))
+        await manager.start(CaptureConfig(**SETTINGS))
+        stopped = await manager.stop()
+        assert stopped["state"] == "FAILED"
+        assert stopped["warning"] == "LEASE_RELEASE_FAILED"
+
+    asyncio.run(run())
