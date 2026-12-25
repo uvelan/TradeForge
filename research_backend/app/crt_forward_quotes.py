@@ -2,8 +2,8 @@
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
 import os
-from urllib.request import urlopen
 
+import httpx
 import numpy as np
 
 from scripts.midnight_archive import check_terminal
@@ -16,6 +16,7 @@ from .midnight_market import stamp
 from .three_candle_crt import MAX_GAP_MS
 
 DAY = timedelta(days=1)
+MAX_ARCHIVE_BYTES = 100_000_000
 
 
 class Pending(Exception):
@@ -60,9 +61,23 @@ def _metaquotes(mt, day):
 def _month(symbol, month):
     name = f"Exness_{symbol}_{month:%Y_%m}.zip"
     url = f"https://ticks.ex2archive.com/ticks/{symbol}/{month:%Y/%m}/{name}"
-    with urlopen(url, timeout=30) as stream:
-        raw = stream.read(100_000_001)
-    if not 0 < len(raw) <= 100_000_000:
+    raw = bytearray()
+    with httpx.Client(trust_env=False, follow_redirects=False, timeout=30) as client:
+        with client.stream("GET", url) as response:
+            response.raise_for_status()
+            content_length = response.headers.get("content-length")
+            if content_length is not None:
+                try:
+                    declared = int(content_length)
+                except ValueError:
+                    declared = -1
+                if declared > MAX_ARCHIVE_BYTES:
+                    raise ValueError("Invalid monthly archive size")
+            for chunk in response.iter_bytes():
+                if len(raw) + len(chunk) > MAX_ARCHIVE_BYTES:
+                    raise ValueError("Invalid monthly archive size")
+                raw.extend(chunk)
+    if not 0 < len(raw) <= MAX_ARCHIVE_BYTES:
         raise ValueError("Invalid monthly archive size")
     return month_ticks(BytesIO(raw), symbol, month)
 

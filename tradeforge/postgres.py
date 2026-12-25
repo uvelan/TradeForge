@@ -11,22 +11,61 @@ VERSION = 1
 MARK = b"TradeForge PostgreSQL 1\n"
 
 
+class _Blob(ctypes.Structure):
+    _fields_ = [("size", wintypes.DWORD), ("data", ctypes.c_void_p)]
+
+
+def _bind_dpapi():
+    crypt = ctypes.windll.crypt32
+    kernel = ctypes.windll.kernel32
+    blob_ptr = ctypes.POINTER(_Blob)
+    crypt.CryptProtectData.argtypes = [
+        blob_ptr,
+        wintypes.LPCWSTR,
+        blob_ptr,
+        ctypes.c_void_p,
+        ctypes.c_void_p,
+        wintypes.DWORD,
+        blob_ptr,
+    ]
+    crypt.CryptProtectData.restype = wintypes.BOOL
+    crypt.CryptUnprotectData.argtypes = [
+        blob_ptr,
+        ctypes.POINTER(wintypes.LPWSTR),
+        blob_ptr,
+        ctypes.c_void_p,
+        ctypes.c_void_p,
+        wintypes.DWORD,
+        blob_ptr,
+    ]
+    crypt.CryptUnprotectData.restype = wintypes.BOOL
+    kernel.LocalFree.argtypes = [ctypes.c_void_p]
+    kernel.LocalFree.restype = ctypes.c_void_p
+    return crypt, kernel
+
+
 def protect(data, decrypt=False):
     # Windows DPAPI, current-user scope. Do not include secrets in argv or logs.
-    class Blob(ctypes.Structure):
-        _fields_ = [("size", wintypes.DWORD), ("data", ctypes.c_void_p)]
-
-    buf = ctypes.create_string_buffer(data)
-    src = Blob(len(data), ctypes.addressof(buf))
-    dst = Blob()
-    api = ctypes.windll.crypt32
+    buf = ctypes.create_string_buffer(data, len(data))
+    src = _Blob(len(data), ctypes.addressof(buf))
+    dst = _Blob()
+    api, kernel = _bind_dpapi()
     call = api.CryptUnprotectData if decrypt else api.CryptProtectData
-    if not call(ctypes.byref(src), None, None, None, None, 1, ctypes.byref(dst)):
-        raise ctypes.WinError()
     try:
+        if not call(ctypes.byref(src), None, None, None, None, 1, ctypes.byref(dst)):
+            raise ctypes.WinError()
+        if not dst.data:
+            if dst.size:
+                raise OSError("Windows DPAPI returned an invalid buffer")
+            return b""
         return ctypes.string_at(dst.data, dst.size)
     finally:
-        ctypes.windll.kernel32.LocalFree(ctypes.c_void_p(dst.data))
+        if dst.data:
+            if dst.size:
+                ctypes.memset(dst.data, 0, dst.size)
+            kernel.LocalFree(dst.data)
+        if not decrypt and len(data):
+            ctypes.memset(buf, 0, len(data))
 
 
 def vault():

@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
+import json
 
 import httpx
 
@@ -11,16 +12,36 @@ INTERVALS = {
     "H1": "1h", "H4": "4h", "D1": "1d",
 }
 KLINES_URL = "https://data-api.binance.vision/api/v3/klines"
+MAX_RESPONSE_BYTES = 1_000_000
+
+
+def _fetch_klines(params: dict) -> bytes:
+    with httpx.Client(trust_env=False, follow_redirects=False, timeout=8) as client:
+        with client.stream("GET", KLINES_URL, params=params) as response:
+            response.raise_for_status()
+            content_length = response.headers.get("content-length")
+            if content_length is not None:
+                try:
+                    declared = int(content_length)
+                except ValueError:
+                    declared = -1
+                if declared > MAX_RESPONSE_BYTES:
+                    raise ValueError("Oversized Binance candle response")
+            data = bytearray()
+            for chunk in response.iter_bytes():
+                if len(data) + len(chunk) > MAX_RESPONSE_BYTES:
+                    raise ValueError("Oversized Binance candle response")
+                data.extend(chunk)
+            return bytes(data)
 
 
 def historical_candles(timeframe: str, limit: int) -> list[dict]:
     """Return completed BTC/USDT candles with UTC opening times."""
     cutoff = int(datetime.now(UTC).timestamp() * 1000)
-    response = httpx.get(KLINES_URL, params={
+    raw = _fetch_klines({
         "symbol": "BTCUSDT", "interval": INTERVALS[timeframe], "limit": min(limit + 1, 1000),
-    }, timeout=8)
-    response.raise_for_status()
-    payload = response.json()
+    })
+    payload = json.loads(raw)
     if not isinstance(payload, list):
         raise ValueError("Invalid Binance candle response")
     candles = []

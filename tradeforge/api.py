@@ -3,9 +3,10 @@ import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.responses import JSONResponse
 
 from .catalog import Catalog, CatalogIntegrityError
 from .shadow_reads import ShadowReadError
@@ -15,6 +16,44 @@ from .observation import ObservationOnly, check_profile
 from .market import MT5Connection, MT5Unavailable, Simulator, Timeframe
 
 logger = logging.getLogger(__name__)
+
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+ALLOWED_ORIGINS = frozenset({
+    "http://127.0.0.1:4180",
+    "http://localhost:4180",
+    "http://127.0.0.1:5173",
+    "http://localhost:5173",
+    "http://127.0.0.1:8000",
+    "http://localhost:8000",
+})
+
+
+def _trusted_origin(raw: bytes) -> bool:
+    try:
+        value = raw.decode("ascii")
+    except UnicodeDecodeError:
+        return False
+    if not value or value == "null":
+        return False
+    if any(ord(ch) <= 0x20 or ord(ch) == 0x7F or ch in "\\,;?#@" for ch in value):
+        return False
+    return value in ALLOWED_ORIGINS
+
+
+class OriginPolicyMiddleware:
+    """Reject duplicate, malformed, or untrusted Origin headers on all HTTP methods."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            origins = [value for name, value in scope.get("headers", ()) if name.lower() == b"origin"]
+            if origins and (len(origins) != 1 or not _trusted_origin(origins[0])):
+                denied = JSONResponse({"detail": "Untrusted origin"}, status_code=403)
+                await denied(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
 
 
 def _check_stores(catalog):
@@ -82,20 +121,8 @@ def create_app(storage: Path | None = None, broker: MT5Connection | None = None)
     if research_app is not None:
         app.mount("/research", research_app)
     app.add_middleware(ObservationOnly)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
-
-    @app.middleware("http")
-    async def check_origin(request: Request, call_next):
-        from starlette.responses import JSONResponse
-
-        origin = request.headers.get("origin")
-        if origin is not None and origin not in {
-            "http://127.0.0.1:5173", "http://localhost:5173",
-            "http://127.0.0.1:4180", "http://localhost:4180",
-            "http://127.0.0.1:8000", "http://localhost:8000",
-        }:
-            return JSONResponse({"detail": "Untrusted origin"}, status_code=403)
-        return await call_next(request)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
+    app.add_middleware(OriginPolicyMiddleware)
 
     @app.get("/api/health")
     def health():

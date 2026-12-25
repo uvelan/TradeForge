@@ -177,3 +177,114 @@ def test_unavailable_postgres_aborts_startup_without_fallback(tmp_path):
         assert not db.DATABASE.exists()
         assert not (db.DATABASE.parent.parent / 'database' / 'trading.sqlite3').exists()
     """)
+
+
+def test_origin_policy_middleware(tmp_path):
+    _run(tmp_path, """
+        import asyncio
+        import json
+        from contextlib import asynccontextmanager
+
+        assert api.ALLOWED_HOSTS == ['localhost', '127.0.0.1']
+        assert api.ALLOWED_ORIGINS == frozenset({
+            'http://127.0.0.1:4180', 'http://localhost:4180',
+            'http://127.0.0.1:5173', 'http://localhost:5173',
+            'http://127.0.0.1:8000', 'http://localhost:8000',
+        })
+
+        @asynccontextmanager
+        async def offline_workers(app):
+            yield
+
+        async def raw_request(app, method, path, extra_headers=(), body=b''):
+            headers = [(b'host', b'127.0.0.1'), (b'content-type', b'application/json'), *extra_headers]
+            sent = []
+            delivered = False
+
+            async def receive():
+                nonlocal delivered
+                if not delivered:
+                    delivered = True
+                    return {'type': 'http.request', 'body': body, 'more_body': False}
+                return {'type': 'http.disconnect'}
+
+            async def send(message):
+                sent.append(message)
+
+            scope = {
+                'type': 'http',
+                'asgi': {'version': '3.0'},
+                'http_version': '1.1',
+                'method': method,
+                'scheme': 'http',
+                'path': path,
+                'raw_path': path.encode('ascii'),
+                'query_string': b'',
+                'root_path': '',
+                'headers': headers,
+                'client': ('127.0.0.1', 9000),
+                'server': ('127.0.0.1', 8000),
+            }
+            await app(scope, receive, send)
+            status = next(m['status'] for m in sent if m['type'] == 'http.response.start')
+            payload = b''.join(m.get('body', b'') for m in sent if m['type'] == 'http.response.body')
+            return status, json.loads(payload)
+
+        with patch.object(main, 'manual_workers', offline_workers), client() as service:
+            # Missing Origin allowed on both safe and mutating endpoints
+            assert service.get('/api/health').status_code == 200
+            assert service.post('/api/datasets/simulation', json={}).status_code == 200
+
+            # Every allowlisted Origin allowed on safe and mutating endpoints
+            for origin in sorted(api.ALLOWED_ORIGINS):
+                assert service.get('/api/health', headers={'Origin': origin}).status_code == 200, origin
+                assert service.post('/api/datasets/simulation', json={}, headers={'Origin': origin}).status_code == 200, origin
+
+            # Untrusted host rejected by TrustedHostMiddleware
+            assert service.get('/api/health', headers={'Host': 'evil.test'}).status_code == 400
+
+            # Duplicate, null, malformed, wrong port, wrong scheme, and lookalike hosts rejected on BOTH safe and mutating
+            rejected_header_sets = [
+                [(b'origin', b'http://127.0.0.1:4180'), (b'origin', b'http://127.0.0.1:4180')],
+                [(b'origin', b'http://127.0.0.1:4180'), (b'ORIGIN', b'https://evil.test')],
+                [(b'origin', b'null')],
+                [(b'origin', b'NULL')],
+                [(b'origin', b'')],
+                [(b'origin', b' http://127.0.0.1:4180')],
+                [(b'origin', b'http://127.0.0.1:4180 ')],
+                [(b'origin', b'http://127.0.0.1:4180\\t')],
+                [(b'origin', b'http://127.0.0.1:4180/')],
+                [(b'origin', b'http://127.0.0.1:4180/path')],
+                [(b'origin', b'http://127.0.0.1:4180?x=1')],
+                [(b'origin', b'http://127.0.0.1:4180#frag')],
+                [(b'origin', b'http://user@127.0.0.1:4180')],
+                [(b'origin', b'http://127.0.0.1:4180\\\\')],
+                [(b'origin', b'http://127.0.0.1:4180,http://evil.test')],
+                [(b'origin', b'http://127.0.0.1:4180;x=1')],
+                [(b'origin', b'http://127.0.0.1:4180\\xe9')],
+                [(b'origin', b'http://127.0.0.1:04180')],
+                [(b'origin', b'http://127.0.0.1:9999')],
+                [(b'origin', b'http://127.0.0.1:80')],
+                [(b'origin', b'http://127.0.0.1')],
+                [(b'origin', b'https://127.0.0.1:4180')],
+                [(b'origin', b'HTTP://127.0.0.1:4180')],
+                [(b'origin', b'http://127.0.0.1.evil.test:4180')],
+                [(b'origin', b'http://localhost.evil.test:4180')],
+                [(b'origin', b'http://127.0.0.2:4180')],
+                [(b'origin', b'http://[::1]:4180')],
+            ]
+            for extra in rejected_header_sets:
+                for method, path, body in (
+                    ('GET', '/api/health', b''),
+                    ('POST', '/api/datasets/simulation', b'{}'),
+                ):
+                    status, payload = asyncio.run(raw_request(api.app, method, path, extra, body))
+                    assert status == 403 and payload == {'detail': 'Untrusted origin'}, (method, extra, status, payload)
+
+            # Managed observation mode preserves read-only /api/health with missing/allowed origin and rejects untrusted origin
+            with patch.object(supervisor_lock, 'managed', return_value=True), patch.object(supervisor_lock, 'generation', return_value='g'):
+                assert service.get('/api/health').status_code == 200
+                assert service.get('/api/health', headers={'Origin': 'http://127.0.0.1:4180'}).status_code == 200
+                denied = service.get('/api/health', headers={'Origin': 'null'})
+                assert denied.status_code == 403 and denied.json() == {'detail': 'Untrusted origin'}
+    """)

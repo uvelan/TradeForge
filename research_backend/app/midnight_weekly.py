@@ -58,15 +58,27 @@ def append_snapshot(doc, raw, day, published):
                                         published=published, source=src))
 
 
+MAX_CALENDAR_BYTES = 1_000_000
+
+
 def _fetch():
-    with httpx.stream("GET", URL, timeout=5, headers={"User-Agent": "TradeForge calendar monitor"}) as response:
-        response.raise_for_status()
-        data = bytearray()
-        for chunk in response.iter_bytes():
-            data.extend(chunk)
-            if len(data) > 1_000_000:
-                raise ValueError("Oversized calendar response")
-        return bytes(data)
+    with httpx.Client(trust_env=False, follow_redirects=False, timeout=5) as client:
+        with client.stream("GET", URL, headers={"User-Agent": "TradeForge calendar monitor"}) as response:
+            response.raise_for_status()
+            content_length = response.headers.get("content-length")
+            if content_length is not None:
+                try:
+                    declared = int(content_length)
+                except ValueError:
+                    declared = -1
+                if declared > MAX_CALENDAR_BYTES:
+                    raise ValueError("Oversized calendar response")
+            data = bytearray()
+            for chunk in response.iter_bytes():
+                if len(data) + len(chunk) > MAX_CALENDAR_BYTES:
+                    raise ValueError("Oversized calendar response")
+                data.extend(chunk)
+            return bytes(data)
 
 
 def _refresh(path, doc, day):
