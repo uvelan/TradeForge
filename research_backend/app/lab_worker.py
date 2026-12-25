@@ -67,20 +67,24 @@ def results(conn, key):
 def claim():
     with db.transaction() as conn:
         # The conditional write also handles a competing API process.
-        row = conn.execute(
-            """SELECT study,revision FROM lab_jobs WHERE status='RUNNING'
-                 AND (lease_ms IS NULL OR lease_ms<?) ORDER BY updated_ms,study LIMIT 1""",
-            (now(),),
-        ).fetchone()
-        if not row:
-            return
-        key, rev = row
-        if conn.execute(
-            """UPDATE lab_jobs SET revision=revision+1,lease_ms=?,updated_ms=?
-                WHERE study=? AND revision=? AND status='RUNNING' AND (lease_ms IS NULL OR lease_ms<?)""",
-            (now() + LEASE, now(), key, rev, now()),
-        ).rowcount:
-            return key, rev + 1
+        conn.execute("BEGIN IMMEDIATE")
+        for _ in range(16):
+            stamp = now()
+            row = conn.execute(
+                """SELECT study,revision FROM lab_jobs WHERE status='RUNNING'
+                     AND (lease_ms IS NULL OR lease_ms<?) ORDER BY updated_ms,study LIMIT 1""",
+                (stamp,),
+            ).fetchone()
+            if not row:
+                return None
+            key, rev = row
+            if conn.execute(
+                """UPDATE lab_jobs SET revision=revision+1,lease_ms=?,updated_ms=?
+                    WHERE study=? AND revision=? AND status='RUNNING' AND (lease_ms IS NULL OR lease_ms<?)""",
+                (stamp + LEASE, stamp, key, rev, stamp),
+            ).rowcount:
+                return key, rev + 1
+        return None
 
 
 class Superseded(Exception):
@@ -90,19 +94,35 @@ class Superseded(Exception):
 def work(key, revision):
     bound = (key, revision)
     last = monotonic()
+    active = None
+
+    def renew(lease_conn):
+        try:
+            if not lease_conn.execute(
+                """UPDATE lab_jobs SET lease_ms=? WHERE study=? AND revision=?
+                              AND status='RUNNING'""",
+                (now() + LEASE, *bound),
+            ).rowcount:
+                raise Superseded()
+            lease_conn.commit()
+        except Superseded:
+            lease_conn.rollback()
+            raise
 
     def check():
         nonlocal last
         if monotonic() - last < 1:
             return
         last = monotonic()
-        with db.transaction() as conn:
-            if not conn.execute(
-                """UPDATE lab_jobs SET lease_ms=? WHERE study=? AND revision=?
-                              AND status='RUNNING'""",
-                (now() + LEASE, *bound),
-            ).rowcount:
-                raise Superseded()
+        # Reuse the active connection (ending its read snapshot first) so workers
+        # never hold two PostgreSQL pool connections across run_trial().
+        if active is not None:
+            if active.in_transaction:
+                active.commit()
+            renew(active)
+        else:
+            with db.transaction() as lease_conn:
+                renew(lease_conn)
 
     with db.transaction() as conn:
         spec = specification(conn, key)
@@ -119,7 +139,11 @@ def work(key, revision):
             ).rowcount:
                 return
         with db.transaction() as conn:
-            trial = run_trial(conn, spec, index, candidate, check)
+            active = conn
+            try:
+                trial = run_trial(conn, spec, index, candidate, check)
+            finally:
+                active = None
         trial.update(study=key, index=index, candidate=candidate)
         done[task] = {k: v for k, v in trial.items() if k not in ("actions", "decisions")} | {
             "trial_hash": fingerprint(trial)

@@ -229,3 +229,28 @@ def test_loopback_only_read_only_and_browser_independent(root):
             server.shutdown()
             thread.join(timeout=5)
     assert lock.intent(root) == "STOPPED"
+
+
+def test_record_deduplicates_consecutive_identical_incidents_ignoring_timestamp(root):
+    base = health.now()
+    with lock.exclusive(root, "watchdog"):
+        for i in range(health.HISTORY_LIMIT + 20):
+            ts = (base + timedelta(seconds=i)).isoformat()
+            assert health.record(
+                root,
+                events=[health.service_event("DEGRADED", "DATABASE_UNAVAILABLE", ts, None)],
+                venue_events=[health._event("NSE", "DEGRADED", "DATA_STALE", ts)],
+            )
+        view = surface.snapshot(root)
+        assert len(view["history"]) == 2
+        assert {(e["scope"], e["code"]) for e in view["history"]} == {
+            ("NSE", "DATA_STALE"),
+            ("Service", "DATABASE_UNAVAILABLE"),
+        }
+        # A genuine transition followed by a repeat records both transitions.
+        t1 = (base + timedelta(seconds=300)).isoformat()
+        t2 = (base + timedelta(seconds=301)).isoformat()
+        assert health.record(root, events=[health.service_event("READY", "READY", t1, None)])
+        assert health.record(root, events=[health.service_event("DEGRADED", "DATABASE_UNAVAILABLE", t2, None)])
+        codes = [e["code"] for e in surface.snapshot(root)["history"] if e["scope"] == "Service"]
+        assert codes == ["DATABASE_UNAVAILABLE", "RECOVERED", "DATABASE_UNAVAILABLE"]
