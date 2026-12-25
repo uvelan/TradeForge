@@ -71,4 +71,23 @@ describe('api abort and encoding behavior', () => {
       expect.objectContaining({ method: 'POST' }),
     );
   });
+
+  it('surfaces 413 JSON and non-JSON responses clearly and allows retry', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ detail: 'Request body too large' }), {
+          status: 413,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
+      .mockResolvedValueOnce(new Response('<html>413</html>', { status: 413, headers: { 'Content-Type': 'text/html' } }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } }),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(api.overview()).rejects.toMatchObject({ status: 413, message: 'Request body too large' });
+    await expect(api.overview()).rejects.toMatchObject({ status: 413, message: 'Request failed (413)' });
+    await expect(api.overview()).resolves.toEqual({ ok: true });
+  });
 });

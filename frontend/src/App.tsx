@@ -2088,7 +2088,7 @@ function DataLibrary({refresh,initialDataset,openReplay,onRecording}:{onRecordin
  const [datasetsLoading,setDatasetsLoading]=useState(true);
  const load=useCallback(()=>api.datasets().then(setDatasets).catch(e=>setError(e.message)).finally(()=>setDatasetsLoading(false)),[]);useEffect(()=>{void load()},[load]);
  async function importMT5(){setBusy(true);setError('');try{const d=await api.importMt5(symbol,timeframe,500) as {rows:number};setMsg(`Imported ${d.rows} verified MT5 bars`);await load();refresh()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
- async function importBi5(){if(!file)return;setBusy(true);setError('');try{const d=await api.importBi5(symbol,day,file,hour);setMsg(`Imported ${d.tick_dataset.rows} source ticks, ${d.candle_rows} M5 bars`);await load();refresh()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
+ async function importBi5(){if(!file)return;setBusy(true);setMsg('');setError('');try{const d=await api.importBi5(symbol,day,file,hour);setMsg(`Imported ${d.tick_dataset.rows} source ticks, ${d.candle_rows} M5 bars`);await load();refresh()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  return <><PageHeading title="Market data library" action={<><div className="page-links"><a href="#data-archive">Archives</a><a href="#data-recorder">Recording</a><a href="#data-imports">Imports</a><a href="#data-catalog">Datasets</a></div><a className="btn btn-secondary" href="/catalog.html">Open fixed-point catalog</a></>}/>
  <div className="workspace-stack data-library">
     <YahooDaily venue="FX"/>

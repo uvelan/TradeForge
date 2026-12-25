@@ -183,7 +183,12 @@ class BodySizeLimitMiddleware:
                     invalid = JSONResponse({"detail": "Invalid Content-Length header"}, status_code=400)
                     await invalid(scope, receive, send)
                     return
-                parsed_lengths.append(int(raw_length))
+                normalized = raw_length.lstrip("0") or "0"
+                if len(normalized) > len(str(limit)):
+                    denied = JSONResponse({"detail": "Request body too large"}, status_code=413)
+                    await denied(scope, receive, send)
+                    return
+                parsed_lengths.append(int(normalized))
             if len(set(parsed_lengths)) != 1:
                 invalid = JSONResponse({"detail": "Conflicting Content-Length headers"}, status_code=400)
                 await invalid(scope, receive, send)

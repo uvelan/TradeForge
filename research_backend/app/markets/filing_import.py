@@ -234,7 +234,11 @@ def parse_safe_xml(
         if len(source) > max_bytes:
             raise XMLSecurityError("XML exceeds maximum size")
         text = source.lstrip("\ufeff")
-        if len(text.encode("utf-8")) > max_bytes:
+        try:
+            encoded_len = len(text.encode("utf-8"))
+        except UnicodeEncodeError as exc:
+            raise XMLSecurityError("Invalid XML character") from exc
+        if encoded_len > max_bytes:
             raise XMLSecurityError("XML exceeds maximum size")
         _declared_encoding_str(text)
     elif isinstance(source, (bytes, bytearray, memoryview)):
@@ -252,7 +256,10 @@ def parse_safe_xml(
     if decl_match:
         normalized_decl = _XML_ENCODING_STR_RE.sub('encoding="utf-8"', decl_match.group(0), count=1)
         text = normalized_decl + text[decl_match.end():]
-    utf8_bytes = text.encode("utf-8")
+    try:
+        utf8_bytes = text.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise XMLSecurityError("Invalid XML character") from exc
     builder = _BoundedTreeBuilder(
         max_elements=max_elements,
         max_depth=max_depth,

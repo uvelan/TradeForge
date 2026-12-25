@@ -120,6 +120,46 @@ def test_body_size_middleware_rejects_invalid_content_length(headers):
     assert status == 400 and pulled == 0 and called == []
 
 
+def test_body_size_middleware_rejects_huge_digit_content_length_without_500():
+    called: list[bool] = []
+    mw = BodySizeLimitMiddleware(_echo_app_factory(called), default_max_bytes=100)
+    status, _, pulled = asyncio.run(
+        _drive_middleware(mw, headers=[(b"content-length", b"9" * 5000)], chunks=[])
+    )
+    assert status == 413 and pulled == 0 and called == []
+
+
+def test_middleware_order_host_and_origin_fire_before_413_and_cors_applies(client):
+    oversized = b'{"x":"' + (b"a" * DEFAULT_BODY_MAX_BYTES) + b'"}'
+    bad_host = client.post(
+        "/api/risk/evaluate",
+        content=oversized,
+        headers={"Host": "evil.example", "Content-Type": "application/json"},
+    )
+    assert bad_host.status_code == 400
+    bad_origin = client.post(
+        "/api/risk/evaluate",
+        content=oversized,
+        headers={"Origin": "https://evil.example", "Content-Type": "application/json"},
+    )
+    assert bad_origin.status_code == 403
+    allowed_origin = "http://127.0.0.1:5173"
+    too_large = client.post(
+        "/api/risk/evaluate",
+        content=oversized,
+        headers={"Origin": allowed_origin, "Content-Type": "application/json"},
+    )
+    assert too_large.status_code == 413
+    assert too_large.headers.get("access-control-allow-origin") == allowed_origin
+
+
+def test_parse_safe_xml_rejects_lone_surrogate_as_xml_security_error():
+    from research_backend.app.markets.filing_import import XMLSecurityError, parse_safe_xml
+
+    with pytest.raises(XMLSecurityError):
+        parse_safe_xml("<root>\ud800</root>")
+
+
 def test_body_size_middleware_chunked_exact_and_streaming_abort():
     called: list[bool] = []
     mw = BodySizeLimitMiddleware(_echo_app_factory(called), default_max_bytes=10)
