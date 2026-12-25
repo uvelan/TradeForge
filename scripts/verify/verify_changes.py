@@ -19,6 +19,9 @@ import xml.etree.ElementTree as ET
 if __package__:
     from ..verification_sources import SOURCES, inspect_source, preflight
 else:
+    _scripts_dir = str(Path(__file__).resolve().parents[1])
+    if _scripts_dir not in sys.path:
+        sys.path.insert(0, _scripts_dir)
     from verification_sources import SOURCES, inspect_source, preflight
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,17 +46,19 @@ def select(paths, full=False):
         if path in {"docs/MARKET_DATA_WINDOWS.md", "docs/LOCAL_VERIFICATION.md",
                     "docs/RECORDING_SIGNAL_MONITOR.md", "README.md"}:
             continue
-        if path in {"scripts/verify_changes.py", SELF_TEST}:
+        if path in {"scripts/verify_changes.py", "scripts/verify/verify_changes.py", SELF_TEST}:
             checks = ("runner", "offline", "recording")
         elif path in {"frontend/comparison-e2e/recorded-pair.spec.ts",
-                      "frontend/comparison-e2e/reopen.spec.ts", "scripts/verify_paired_snapshot_restart.py"}:
+                      "frontend/comparison-e2e/reopen.spec.ts", "scripts/verify_paired_snapshot_restart.py",
+                      "scripts/verify/verify_paired_snapshot_restart.py"}:
             checks = ("paired",)
         elif path.startswith("frontend/recording-e2e/") or path in {
             "frontend/src/RecordingHub.tsx", "frontend/src/RecordingSchedule.tsx", "frontend/src/recordingHub.css",
             "frontend/src/RecordingWatch.tsx", "frontend/src/recordingWatch.css",
         }:
             checks = ("recording", "offline", "unit", "build")
-        elif path in {"scripts/verify_recording_engine.py", "research_backend/app/recording_engine.py",
+        elif path in {"scripts/verify_recording_engine.py", "scripts/verify/verify_recording_engine.py",
+                      "research_backend/app/recording_engine.py",
                       "research_backend/app/recording_hub.py", "research_backend/tests/test_recording_engine.py",
                       "research_backend/app/recording_watch.py", "research_backend/app/recording_alerts.py",
                       "research_backend/tests/test_recording_watch.py"}:
@@ -91,16 +96,29 @@ def changes(base, head):
 def dependencies(jobs, *, without_mt5=False):
     if not jobs:
         return
+    import re
+    from packaging.markers import Marker
+
     for raw_line in (ROOT / "requirements.lock").read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith(("#", "--hash=", "\\")):
+        line = raw_line.split("#", 1)[0].strip()
+        if not line or line.startswith(("--hash=", "\\")):
             continue
-        spec = line.split(";", 1)[0].split(" --hash=", 1)[0].rstrip(" \\").strip()
+        line = re.split(r"\s+--hash=", line, maxsplit=1)[0].rstrip(" \\").strip()
+        if not line:
+            continue
+        if ";" in line:
+            spec, marker_expr = (part.strip() for part in line.split(";", 1))
+            if not Marker(marker_expr).evaluate():
+                continue
+        else:
+            spec = line
         if "==" not in spec:
-            continue
+            raise ValueError(f"Unsupported requirement line in requirements.lock: {raw_line}")
         name, pinned = spec.split("==", 1)
         name = name.split("[", 1)[0].strip()
         pinned = pinned.strip()
+        if not name or not pinned:
+            raise ValueError(f"Invalid pinned requirement in requirements.lock: {raw_line}")
         if name.lower() == "metatrader5" and (without_mt5 or os.name != "nt"):
             continue
         try:

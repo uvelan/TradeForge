@@ -14,7 +14,7 @@ def revision(root, requested):
     rev = subprocess.check_output(["git","rev-parse","--verify",(requested or "HEAD")+"^{commit}"],
                                   cwd=root,text=True).strip()
     if requested:
-        relevant = ["scripts/midnight_backtest.py", "scripts/midnight_calendar_report.py",
+        relevant = ["scripts/midnight/midnight_backtest.py", "scripts/midnight/midnight_calendar_report.py",
                     "research_backend/app/midnight_*", "research_backend/app/fvg.py",
                     "research_backend/app/pivots.py"]
         subprocess.run(["git","diff","--quiet",rev,"--",*relevant],cwd=root,check=True)

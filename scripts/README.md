@@ -16,4 +16,4 @@ Canonical entry points preserved at top level (directly or via shim):
 - `python -m scripts.verify_postgres_migration` (`scripts/verify/verify_postgres_migration.py`)
 - `python scripts/verify_changes.py` (`scripts/verify/verify_changes.py`)
 
-Note: `scripts/verify/verify_changes.py` supports comments, environment markers, and `--hash=` lines in `requirements.lock`.
+Note: `scripts/verify/verify_changes.py` parses `requirements.lock` comments (including inline `#`), `--hash=` flags (any whitespace), continuations, and PEP 508 environment markers (via `packaging.markers.Marker`), and fails closed on malformed lines.

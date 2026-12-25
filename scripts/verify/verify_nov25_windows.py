@@ -20,18 +20,35 @@ import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-from nov25_source_oracle import (
-    BI5Source,
-    END,
-    GAP_MS,
-    START,
-    Quote,
-    decode_bi5,
-    decode_mt5_day,
-    expected,
-    open_hour,
-    verify_control,
-)
+if __package__:
+    from ..nov25_source_oracle import (
+        BI5Source,
+        END,
+        GAP_MS,
+        START,
+        Quote,
+        decode_bi5,
+        decode_mt5_day,
+        expected,
+        open_hour,
+        verify_control,
+    )
+else:
+    _scripts_dir = str(Path(__file__).resolve().parents[1])
+    if _scripts_dir not in sys.path:
+        sys.path.insert(0, _scripts_dir)
+    from nov25_source_oracle import (
+        BI5Source,
+        END,
+        GAP_MS,
+        START,
+        Quote,
+        decode_bi5,
+        decode_mt5_day,
+        expected,
+        open_hour,
+        verify_control,
+    )
 
 
 MONTH_PATH = "/api/month-replay/2025-11"
@@ -280,7 +297,8 @@ def run_process(repo, directory, mode, files, isolated_root):
         "PYTHONDONTWRITEBYTECODE": "1",
     }
     proc = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--worker", mode, "--file-map", str(files)],
-                          cwd=repo, env=env, check=False, capture_output=True, text=True)
+                          cwd=repo, env=env | {"PYTHONPATH": os.pathsep.join(p for p in (str(repo), env.get("PYTHONPATH", "")) if p)},
+                          check=False, capture_output=True, text=True)
     if proc.returncode:
         error = proc.stderr.replace(str(isolated_root), "<isolated-storage>").replace(str(repo), "<worktree>")
         raise RuntimeError(f"{mode} worker failed ({proc.returncode}): {error[-5000:]}")

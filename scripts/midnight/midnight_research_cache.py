@@ -37,7 +37,7 @@ def atomic_write(path, payload):
 def revision(registration):
     """The monitor registration pins the existing studies. Pin the audit separately."""
     scripts = Path(__file__).resolve().parent
-    app = scripts.parent / "research_backend/app"
+    app = scripts.parents[1] / "research_backend/app"
     files = [Path(__file__), scripts / "midnight_rejection_audit.py", scripts / "midnight_liquidity.py",
              app / "midnight_rejection_learning.py", app / "midnight_liquidity.py"]
     pins = [registration, sys.version, np.__version__, pa.__version__]
