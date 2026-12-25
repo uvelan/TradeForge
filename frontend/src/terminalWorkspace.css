@@ -174,7 +174,7 @@
   overflow: auto;
   font-size: 12px;
   overflow-wrap: anywhere;
-  border-left: 1px solid var(--tf-border-subtle);
+  border-left: 0;
 }
 
 .terminal-dock nav {
@@ -497,10 +497,6 @@
   position: static;
   height: auto;
   box-shadow: none;
-}
-
-.terminal-dock {
-  border-left: 0;
 }
 
 .terminal-dock nav {
