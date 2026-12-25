@@ -29,7 +29,7 @@ import {type DecisionLocation,SnapshotDetails,ReopenCapture,useCaptureSelection}
 import LearningCoach from './LearningCoach';
 import LearningDrill from './LearningDrill';
 import {lazy,Suspense,useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
-import { Crosshair, Eraser,   ListFilter,  Minus,  Activity,Archive,ArrowDownToLine,ArrowRight,ArrowUpRight,BarChart3,BookOpen,BrainCircuit,CalendarClock,CheckCircle2,ChevronRight,Clock3,CloudOff,Database,Download,ExternalLink,FileCheck2,FileText,FlaskConical,FolderOpen,Layers,LayoutDashboard,Menu,Plus,Radio,RefreshCw,Settings,ChevronDown,ShieldCheck,ShieldAlert,Target,TrendingUp,Upload, X, Zap} from 'lucide-react';
+import { Crosshair, Eraser,   ListFilter,  Minus,  Activity,Archive,ArrowDownToLine,ArrowRight,ArrowUpRight,BarChart3,BookOpen,BrainCircuit,CalendarClock,CheckCircle2,ChevronRight,Clock3,CloudOff,Database,Download,ExternalLink,FileCheck2,FileText,FlaskConical,FolderOpen,Layers,Menu,Plus,Radio,RefreshCw,ChevronDown,ShieldCheck,ShieldAlert,Target,TrendingUp,Upload, X, Zap} from 'lucide-react';
 import {api,ApiError,isSafeResearchApiUrl} from './api';
 import {type ComparisonPlacement,Badge,CandleChart,Card,Empty,Metric,Notice,PriceChange,SectionTitle,Select,Spinner,Success,TextArea,TextField} from './components';
 import type {BacktestResult,BacktestRun,BacktestRunSummary,ReplaySelection,ReplaySession,ReplayViewRequest,BrokerSymbol,CandleRange,CandleResponse,ChartSource,Dataset,JournalEntry,JournalContext,Overview,Package,Plan,Review,SourceName,SymbolName,Timeframe,Trade} from './types';
@@ -46,7 +46,7 @@ import {MarketSwitch, MarketWorkspace, type Market} from './markets/MarketWorksp
 import {TerminalSurface, ChartJournal, ChartPassEditor, DecisionTags} from './TerminalSurface';
 import {InspectorSettingsRow} from './IndicatorPanel';
 import {useStableCandles} from './candleSeriesSync';
-import {TERMINAL_DRAWING_SHORTCUTS,TERMINAL_SHORTCUT_GUIDE,isEditableOrModalElement,resolveTerminalShortcut} from './terminalKeyboard';
+import {TERMINAL_SHORTCUT_GUIDE,isEditableOrModalElement,resolveTerminalShortcut} from './terminalKeyboard';
 import {mergeMt5Candles,subscribeMt5Live,type Mt5TransportMode} from './mt5Stream';
 import {TimezonePicker,useTimestampFormat,useTimezone} from './timezone';
 import {CandleColorSettings} from './candleColors';

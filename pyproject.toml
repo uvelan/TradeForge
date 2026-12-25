@@ -1,0 +1,55 @@
+[project]
+name = "tradeforge"
+version = "0.1.0"
+description = "Local research terminal for Forex and Indian markets"
+requires-python = ">=3.13,<3.14"
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests", "research_backend/tests"]
+addopts = "-ra --strict-markers --strict-config"
+markers = [
+  "pg16: requires a disposable PostgreSQL 16 service",
+  "windows: exercises Windows-native behavior (DPAPI, win32 locks)",
+  "slow: long-running archive, soak, or replay regression",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+extend-exclude = [
+  "frontend/node_modules",
+  "frontend/dist",
+  "storage",
+  ".venv",
+]
+
+[tool.ruff.lint]
+select = ["E9", "F", "B", "I", "S101", "UP"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "B011"]
+"research_backend/tests/**/*.py" = ["S101", "B011"]
+
+[tool.mypy]
+python_version = "3.13"
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+check_untyped_defs = false
+ignore_missing_imports = true
+files = [
+  "tradeforge/service_health.py",
+  "tradeforge/shadow_reads.py",
+  "tradeforge/supervisor_lock.py",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["tradeforge", "research_backend/app"]
+omit = ["*/tests/*", "*/__pycache__/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

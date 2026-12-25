@@ -34,6 +34,7 @@ jobs:
         run: |
           grep -vi '^metatrader5==' requirements.lock > "$RUNNER_TEMP/linux.lock"
           python -m pip install -r "$RUNNER_TEMP/linux.lock"
+          python -m pip install -r requirements-dev.in
           python -m pip check
           mkdir -p evidence "$RUNNER_TEMP/guard" "$RUNNER_TEMP/scratch"
           echo 'import sys; sys.modules["MetaTrader5"] = None' > "$RUNNER_TEMP/guard/sitecustomize.py"
@@ -44,6 +45,29 @@ jobs:
             echo "TRADEFORGE_E2E_PYTHON=$(command -v python)"
             echo "TMPDIR=$RUNNER_TEMP/scratch"
           } >> "$GITHUB_ENV"
+      - name: Static checks and dependency audit
+        if: matrix.suite == 'backend'
+        run: |
+          python -m ruff check tradeforge research_backend/app scripts
+          python -m mypy
+          audit_rc=0
+          python -m pip_audit -r "$RUNNER_TEMP/linux.lock" --strict --vulnerability-service osv --progress-spinner off --format json -o evidence/pip-audit.json || audit_rc=$?
+          if [ "$audit_rc" -gt 1 ]; then
+            exit "$audit_rc"
+          fi
+          python - <<'PY'
+          import json
+          data = json.loads(open("evidence/pip-audit.json", encoding="utf-8").read())
+          vulns = [
+              (dep["name"], v["id"], v.get("severity") or "")
+              for dep in data.get("dependencies", [])
+              for v in dep.get("vulns", [])
+          ]
+          high_crit = [v for v in vulns if any(s in v[2].upper() for s in ("HIGH", "CRITICAL"))]
+          print(f"pip-audit: {len(vulns)} total vulnerabilities, {len(high_crit)} high/critical")
+          if high_crit:
+              raise SystemExit(f"High/critical vulnerabilities found: {high_crit}")
+          PY
       - name: PostgreSQL migration and transaction checks
         if: matrix.suite == 'backend'
         run: |
@@ -63,7 +87,7 @@ jobs:
           git rev-parse HEAD
           export TF_COLLECTION="$GITHUB_WORKSPACE/evidence/collection.json"
           python -m pytest -p scripts.market_collection --collect-only -q
-          python -m pytest -p scripts.market_collection -v -rs --tb=short --durations=20 --junitxml=evidence/backend.xml
+          python -m pytest -p scripts.market_collection -v -rs --tb=short --durations=20 --junitxml=evidence/backend.xml --cov --cov-report=xml:evidence/coverage.xml
           python - <<'PY'
           from scripts.verify_changes import test_counts
           _, skipped, unexpected = test_counts("evidence/backend.xml", fixtures=True)
