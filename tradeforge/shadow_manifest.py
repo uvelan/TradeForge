@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory, TemporaryFile
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from research_backend.app.archive_provenance import SYNTHETIC_PARTITIONS
+from .provenance import SYNTHETIC_PARTITIONS
 from .catalog import CatalogIntegrityError, verify_artifact
 from .market import Timeframe
 
