@@ -105,3 +105,32 @@ def test_duplicate_origin_headers_rejected(method, path, pair):
     response = client.request(method, path, headers=[("origin", pair[0]), ("origin", pair[1])])
     assert response.status_code == 403
     assert response.json() == {"detail": "Untrusted origin"}
+
+
+@pytest.mark.parametrize("bad_origin", ["http://127.0.0.1:4180\x00", "\x00http://127.0.0.1:4180", "http://127.0.0.1:4180\x1f", "http://127.0.0.1:4180\x7f"])
+def test_control_chars_in_origin_rejected(bad_origin):
+    import asyncio
+    import json
+
+    assert main._origin_key(bad_origin) is None
+    messages = []
+
+    async def app(scope, receive, send):
+        pytest.fail("Request with control character in Origin must not reach app")
+
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message):
+        messages.append(message)
+
+    middleware = main.OriginPolicyMiddleware(app)
+    scope = {
+        "type": "http",
+        "method": "GET",
+        "path": "/api/health",
+        "headers": [(b"origin", bad_origin.encode("latin-1"))],
+    }
+    asyncio.run(middleware(scope, receive, send))
+    assert messages[0]["status"] == 403
+    assert json.loads(messages[1]["body"]) == {"detail": "Untrusted origin"}

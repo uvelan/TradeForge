@@ -182,7 +182,14 @@ class Monitor:
             self.latest = {s:r for s,r in self.latest.items() if s in symbols}
             if not symbols:
                 return
-            samples = await asyncio.to_thread(probe, symbols)
+            probe_task = asyncio.create_task(asyncio.to_thread(probe, symbols))
+            try:
+                samples = await asyncio.shield(probe_task)
+            except asyncio.CancelledError:
+                await asyncio.gather(probe_task, return_exceptions=True)
+                raise
+            if self.closing:
+                return
             if time.monotonic()-start > MAX_SAMPLE_AGE_MS/1000:
                 samples = empty(symbols, "PROBE_TIMEOUT")
             try:
@@ -199,11 +206,14 @@ class Monitor:
         self.leases.clear()
         self.recordings.clear()
         task = self.task
-        self.task = None
         if task is not None:
-            if not task.done():
+            if not task.done() and task.cancelling() == 0:
                 task.cancel()
-            await asyncio.gather(task, return_exceptions=True)
+            try:
+                await asyncio.gather(task, return_exceptions=True)
+            finally:
+                if self.task is task:
+                    self.task = None
 
 
 Symbol = Query(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9][A-Za-z0-9._#+-]*$")

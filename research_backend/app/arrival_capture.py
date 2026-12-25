@@ -412,7 +412,8 @@ class CaptureManager:
                 except TimeoutError:
                     worker.warning = "WAITING_FOR_PROVIDER_OR_STORAGE"
                 except asyncio.CancelledError:
-                    if not worker.task.cancelled():
+                    current = asyncio.current_task()
+                    if (current is not None and current.cancelling() > 0) or not worker.task.cancelled():
                         raise
             elif worker and worker.state not in {"FAILED", "STOPPED"}:
                 worker.state = "STOPPED"

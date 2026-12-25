@@ -209,6 +209,40 @@ def test_monitor_shutdown_is_idempotent_and_prevents_respawn(monkeypatch):
     asyncio.run(check())
 
 
+def test_monitor_concurrent_shutdown_waits_for_drain_and_skips_record(monkeypatch):
+    import asyncio
+    import threading
+
+    probe_entered = threading.Event()
+    allow_probe_exit = threading.Event()
+    recorded = []
+
+    def blocking_probe(symbols):
+        probe_entered.set()
+        allow_probe_exit.wait(timeout=5)
+        return hb.empty(symbols, "QUOTE_UNAVAILABLE", "CONNECTED")
+
+    monkeypatch.setattr(hb, "probe", blocking_probe)
+    monkeypatch.setattr(hb, "record", lambda samples: recorded.append(samples))
+
+    async def check():
+        monitor = hb.Monitor()
+        await monitor.observe("EURUSD")
+        assert await asyncio.to_thread(probe_entered.wait, 5)
+
+        first = asyncio.create_task(monitor.shutdown())
+        second = asyncio.create_task(monitor.shutdown())
+        await asyncio.sleep(0.02)
+        assert not first.done() and not second.done()
+
+        allow_probe_exit.set()
+        await asyncio.gather(first, second)
+        assert monitor.task is None
+        assert recorded == []
+
+    asyncio.run(check())
+
+
 def test_record_throttles_retention_delete_out_of_hot_path(client, monkeypatch):
     import sqlite3
 
