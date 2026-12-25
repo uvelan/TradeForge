@@ -154,7 +154,7 @@ def command(job, output, repeats):
             targets = [SELF_TEST]
         if job == "recorder-backend":
             targets = [f"research_backend/tests/test_{name}.py" for name in RECORDER]
-        return ROOT, [python, "-m", "pytest", "-v", "-rs", "--tb=short", "--durations=15",
+        return ROOT, [python, "-m", "pytest", "-m", "not pg16", "-v", "-rs", "--tb=short", "--durations=15",
                       f"--junitxml={output / 'tests.xml'}", *targets]
     if job == "restart":
         return ROOT, [python, "scripts/verify_recording_engine.py"]

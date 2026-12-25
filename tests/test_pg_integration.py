@@ -1,7 +1,9 @@
 """Real PostgreSQL 16 integration tests consolidating Wave 1-4 regressions (W4-C).
 
-Set TF_PG_DSN to a disposable PostgreSQL 16 database DSN with superuser/createdb
-privileges (or TF_PG_REQUIRE=1 in CI to fail loudly instead of skipping).
+Set TF_PG_DSN to a disposable PostgreSQL 16 **cluster** (not merely a disposable
+database on a shared server) with superuser/createdb privileges, because this
+fixture configures the canonical cluster-wide roles (tf_app, tf_reader,
+tf_migration). Set TF_PG_REQUIRE=1 in CI to fail loudly instead of skipping.
 """
 from __future__ import annotations
 
@@ -96,6 +98,9 @@ def pg16_env(tmp_path_factory):
         mig.execute(f"GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA research TO {app_role}")
         mig.execute(f"GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA research TO {app_role}")
         mig.execute(f"GRANT SELECT ON ALL TABLES IN SCHEMA research TO {reader_role}")
+        assert mig.execute(
+            "SELECT datcollate, datctype FROM pg_database WHERE datname = current_database()"
+        ).fetchone() == ("C", "C")
 
     pool = QueuePool(lambda: open_role("app", "research"), pool_size=4, max_overflow=2, recycle=300)
     try:
@@ -135,10 +140,15 @@ def test_pg16_case_completed_true_false_and_multibranch(pg16_env):
 
         conn.execute("BEGIN IMMEDIATE")
         conn.execute("INSERT INTO desk_policy(key,payload) VALUES(?,?)", ("pg_cm1", "old"))
-        conn.execute(
-            "UPDATE desk_policy SET payload=CASE WHEN ? THEN 'first' -- don't break\nWHEN ? THEN 'second' ELSE 'other' END WHERE key=?",
-            (False, True, "pg_cm1"),
-        )
+
+        def boom(*args, **kwargs):
+            raise AssertionError(f"_legacy_read called unexpectedly on UPDATE CASE: {args!r}")
+
+        with patch.object(Research, "_legacy_read", boom):
+            conn.execute(
+                "UPDATE desk_policy SET payload=CASE WHEN ? THEN 'first' -- don't break\nWHEN ? THEN 'second' ELSE 'other' END WHERE key=?",
+                (False, True, "pg_cm1"),
+            )
         assert conn.execute("SELECT payload FROM desk_policy WHERE key=?", ("pg_cm1",)).fetchone()["payload"] == "second"
         conn.rollback()
 

@@ -169,9 +169,9 @@ jobs:
         if: startsWith(matrix.suite, 'backend-')
         run: |
           $env:TF_COLLECTION="$env:TF_EVIDENCE/collection.json"
-          & $env:TF_PYTHON -m pytest -p scripts.market_collection --collect-only -q
+          & $env:TF_PYTHON -m pytest -p scripts.market_collection -m "not pg16" --collect-only -q
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & $env:TF_PYTHON -m pytest -p scripts.market_collection -p tf_shard -v -rs --tb=short --durations=15 "--junitxml=$env:TF_EVIDENCE/tests.xml"
+          & $env:TF_PYTHON -m pytest -p scripts.market_collection -p tf_shard -m "not pg16" -v -rs --tb=short --durations=15 "--junitxml=$env:TF_EVIDENCE/tests.xml"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $env:TF_PYTHON -c "import os; from pathlib import Path; from scripts.verify_changes import test_counts; n, skips, unexpected=test_counts(Path(os.environ['TF_EVIDENCE'])/'tests.xml',fixtures=True); print(n, skips); assert not unexpected"
       - name: Install Chromium
