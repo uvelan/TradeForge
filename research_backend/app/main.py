@@ -15,6 +15,7 @@ import uuid
 from fastapi import APIRouter, FastAPI, HTTPException, Query, UploadFile, File, Request, Response
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
+from starlette._utils import get_route_path
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel,Field, model_validator
 import httpx
@@ -93,6 +94,7 @@ FILING_BODY_MAX_BYTES = 24 * 1024 * 1024 + MULTIPART_OVERHEAD_BYTES
 FACTS_BATCH_MAX_BYTES = 16 * 1024 * 1024
 ROUTE_BODY_LIMITS = {
     "/api/market/import/bi5": BI5_UPLOAD_MAX_BYTES + MULTIPART_OVERHEAD_BYTES,
+    "/api/forex/bi5": BI5_UPLOAD_MAX_BYTES + MULTIPART_OVERHEAD_BYTES,
     "/api/market/import/reviewed": REVIEWED_ARCHIVE_MAX_BYTES + MULTIPART_OVERHEAD_BYTES,
     "/api/markets/fundamentals/import": FILING_BODY_MAX_BYTES,
     "/api/markets/facts": FACTS_BATCH_MAX_BYTES,
@@ -168,7 +170,7 @@ class BodySizeLimitMiddleware:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
-        limit = self._max_bytes(scope.get("path", ""))
+        limit = self._max_bytes(get_route_path(scope))
         content_lengths = [
             value.decode("latin-1").strip()
             for name, value in scope.get("headers", ())

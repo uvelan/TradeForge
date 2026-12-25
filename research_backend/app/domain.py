@@ -658,7 +658,7 @@ def read_package_bytes(pkg: dict, *, missing_status: int = 409,
     try:
         candidate = EXPORT_DIR.resolve() / filename
         info = os.lstat(candidate)
-        if stat.S_ISLNK(info.st_mode) or not stat.S_ISREG(info.st_mode):
+        if stat.S_ISLNK(info.st_mode) or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
             raise HTTPException(missing_status, missing_detail)
         if candidate.resolve(strict=True) != candidate:
             raise HTTPException(missing_status, missing_detail)
@@ -668,9 +668,9 @@ def read_package_bytes(pkg: dict, *, missing_status: int = 409,
         fd = os.open(candidate, flags)
         try:
             finfo = os.fstat(fd)
-            if not stat.S_ISREG(finfo.st_mode):
+            if not stat.S_ISREG(finfo.st_mode) or finfo.st_nlink != 1:
                 raise HTTPException(missing_status, missing_detail)
-            if info.st_ino and finfo.st_ino and (finfo.st_dev, finfo.st_ino) != (info.st_dev, info.st_ino):
+            if (finfo.st_dev, finfo.st_ino) != (info.st_dev, info.st_ino):
                 raise HTTPException(missing_status, missing_detail)
             if finfo.st_size > max_bytes:
                 raise HTTPException(413, "Package file exceeds maximum supported size")

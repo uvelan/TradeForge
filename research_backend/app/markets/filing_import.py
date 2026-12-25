@@ -75,6 +75,7 @@ def normalize(name, raw, unit):
 
 
 MAX_XML_BYTES = 4_000_000
+MAX_XML_DECL_BYTES = 512
 MAX_XML_ELEMENTS = 50_000
 MAX_XML_DEPTH = 64
 MAX_XML_ATTRIBUTES = 200
@@ -86,6 +87,8 @@ _ALLOWED_XML_ENCODINGS = frozenset({
     "iso8859-1",
     "ascii",
 })
+_XML_DECL_PREFIX_BYTES_RE = re.compile(rb"\A\s*<\?xml(?:\s|\Z)")
+_XML_DECL_PREFIX_STR_RE = re.compile(r"\A\s*<\?xml(?:\s|\Z)")
 _XML_DECL_BYTES_RE = re.compile(rb"\A\s*<\?xml\s+([^?]*?)\?>")
 _XML_DECL_STR_RE = re.compile(r"\A\s*<\?xml\s+([^?]*?)\?>")
 _XML_ENCODING_BYTES_RE = re.compile(rb"""\bencoding\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.IGNORECASE)
@@ -107,8 +110,26 @@ def _canonical_encoding(raw_name: str) -> str:
     return name
 
 
+def _match_xml_decl_str(text: str) -> re.Match[str] | None:
+    if _XML_DECL_PREFIX_STR_RE.match(text):
+        match = _XML_DECL_STR_RE.match(text[:MAX_XML_DECL_BYTES])
+        if match is None:
+            raise XMLSecurityError("XML declaration too long")
+        return match
+    return None
+
+
+def _match_xml_decl_bytes(raw: bytes) -> re.Match[bytes] | None:
+    if _XML_DECL_PREFIX_BYTES_RE.match(raw):
+        match = _XML_DECL_BYTES_RE.match(raw[:MAX_XML_DECL_BYTES])
+        if match is None:
+            raise XMLSecurityError("XML declaration too long")
+        return match
+    return None
+
+
 def _declared_encoding_str(text: str) -> str | None:
-    match = _XML_DECL_STR_RE.match(text[:512])
+    match = _match_xml_decl_str(text)
     if not match:
         return None
     enc_match = _XML_ENCODING_STR_RE.search(match.group(1))
@@ -143,7 +164,7 @@ def _decode_xml_bytes(raw: bytes) -> str:
         codec = "utf-8"
     else:
         codec = "utf-8"
-        decl_match = _XML_DECL_BYTES_RE.match(raw[:512])
+        decl_match = _match_xml_decl_bytes(raw)
         if decl_match:
             enc_match = _XML_ENCODING_BYTES_RE.search(decl_match.group(1))
             if enc_match:
@@ -227,7 +248,7 @@ def parse_safe_xml(
         raise XMLSecurityError("Invalid XML character")
     if _FORBIDDEN_XML_RE.search(text):
         raise XMLSecurityError("DTD and entity declarations are unsupported")
-    decl_match = _XML_DECL_STR_RE.match(text)
+    decl_match = _match_xml_decl_str(text)
     if decl_match:
         normalized_decl = _XML_ENCODING_STR_RE.sub('encoding="utf-8"', decl_match.group(0), count=1)
         text = normalized_decl + text[decl_match.end():]

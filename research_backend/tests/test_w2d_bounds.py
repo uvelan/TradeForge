@@ -6,17 +6,21 @@ from hashlib import sha256
 import os
 import xml.etree.ElementTree as ET
 
-from fastapi import HTTPException
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
 import httpx
 import pytest
 from starlette.responses import JSONResponse
 
 from research_backend.app import agent_model, domain
 from research_backend.app.main import (
+    BI5_UPLOAD_MAX_BYTES,
     BodySizeLimitMiddleware,
     DEFAULT_BODY_MAX_BYTES,
+    MULTIPART_OVERHEAD_BYTES,
     REVIEWED_ARCHIVE_MAX_BYTES,
     _BodyTooLarge,
+    app as research_app,
 )
 from research_backend.app.markets import filing_import, intelligence
 
@@ -168,6 +172,67 @@ def test_route_body_size_limits_and_reviewed_upload_boundary(client):
     assert over_reviewed.status_code == 413
 
 
+def test_body_size_middleware_strips_root_path_and_covers_forex_bi5():
+    called: list[bool] = []
+    mw = BodySizeLimitMiddleware(_echo_app_factory(called))
+
+    async def call_with_root(root_path: str, path: str, length: int):
+        sent: list[dict] = []
+        scope = {
+            "type": "http",
+            "method": "POST",
+            "root_path": root_path,
+            "path": path,
+            "headers": [(b"content-length", str(length).encode("ascii"))],
+        }
+
+        async def receive():
+            return {"type": "http.request", "body": b"", "more_body": False}
+
+        async def send(message):
+            sent.append(message)
+
+        await mw(scope, receive, send)
+        return next(m["status"] for m in sent if m["type"] == "http.response.start")
+
+    # Non-matching prefix must fall back to default 4 MiB limit.
+    assert asyncio.run(call_with_root("/research", "/researcher/api/market/import/bi5", DEFAULT_BODY_MAX_BYTES + 1)) == 413
+    # Mounted /research/api/market/import/reviewed enforces 1 MiB + 64 KiB cap.
+    reviewed_cap = REVIEWED_ARCHIVE_MAX_BYTES + MULTIPART_OVERHEAD_BYTES
+    assert asyncio.run(call_with_root("/research", "/research/api/market/import/reviewed", reviewed_cap + 1)) == 413
+
+    # End-to-end mounted app test for /research/api/market/import/bi5 and /research/api/market/import/reviewed.
+    mounted = FastAPI()
+    mounted.mount("/research", research_app)
+    mounted_client = TestClient(mounted, base_url="http://localhost")
+
+    over_default_bi5 = mounted_client.post(
+        "/research/api/market/import/bi5",
+        params={"symbol": "EURUSD", "day": "2099-01-01", "hour": 0},
+        files={"file": ("future.bi5", b"\x00" * (DEFAULT_BODY_MAX_BYTES + 1024), "application/octet-stream")},
+    )
+    assert over_default_bi5.status_code == 422
+
+    over_reviewed_body = mounted_client.post(
+        "/research/api/market/import/reviewed",
+        content=b"x" * (reviewed_cap + 1),
+        headers={"Content-Type": "application/octet-stream"},
+    )
+    assert over_reviewed_body.status_code == 413
+
+    # /api/forex/bi5 allows >4 MiB up to 40_000_000 + multipart overhead.
+    over_default_forex = mounted_client.post(
+        "/research/api/forex/bi5",
+        params={"symbol": "EURUSD", "hour": 0},
+        files={"file": ("wrong.bi5", b"\x00" * (DEFAULT_BODY_MAX_BYTES + 1024), "application/octet-stream")},
+    )
+    assert over_default_forex.status_code == 422
+
+    bi5_cap = BI5_UPLOAD_MAX_BYTES + MULTIPART_OVERHEAD_BYTES
+    assert asyncio.run(call_with_root("/research", "/research/api/forex/bi5", bi5_cap + 1)) == 413
+    assert asyncio.run(call_with_root("/research", "/research/api/market/import/bi5", bi5_cap + 1)) == 413
+
+
 def test_read_package_bytes_rejects_oversized_directory_and_symlink(tmp_path, monkeypatch):
     monkeypatch.setattr(domain, "EXPORT_DIR", tmp_path)
     pkg_id = "PKG-W2D-1"
@@ -187,6 +252,21 @@ def test_read_package_bytes_rejects_oversized_directory_and_symlink(tmp_path, mo
     with pytest.raises(HTTPException) as non_file:
         domain.read_package_bytes({"id": dir_id, "location": str(dir_path), "sha256": ""}, missing_status=404)
     assert non_file.value.status_code == 404
+
+    hardlink_id = "PKG-W2D-HLINK"
+    hardlink_path = tmp_path / f"{hardlink_id}.zip"
+    try:
+        os.link(target, hardlink_path)
+    except OSError:
+        pass
+    else:
+        with pytest.raises(HTTPException) as hl_exc:
+            domain.read_package_bytes(
+                {"id": hardlink_id, "location": str(hardlink_path), "sha256": sha256(data).hexdigest()},
+                missing_status=404,
+            )
+        assert hl_exc.value.status_code == 404
+        hardlink_path.unlink()
 
     outside = tmp_path.parent / f"{tmp_path.name}-outside.zip"
     outside.write_bytes(data)
@@ -255,6 +335,8 @@ def test_parse_safe_xml_allows_valid_encodings_and_exact_bounds():
         b'<?xml version="1.0" encoding="bogus"?><r/>',
         b"\xff\xfe\x00\x00" + "<r/>".encode("utf-32-le"),
         b'\xef\xbb\xbf<?xml version="1.0" encoding="iso-8859-1"?><r/>',
+        b'<?xml version="1.0"' + (b" " * 600) + b' encoding="utf-7"?><r/>',
+        '<?xml version="1.0"' + (" " * 600) + ' encoding="utf-7"?><r/>',
         b"<r>\x00</r>",
     ],
 )
