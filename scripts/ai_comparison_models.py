@@ -142,16 +142,22 @@ def score(model, prefix, facts):
     if rows is None or rows.empty:
         from scripts.ai_execution import CUTOFF, HOLD, charges
         atr = np.mean((d["bid_high"]-d["bid_low"])[-15:-1])
-        risk = int(forward.op.horizon_distance(name, atr, 1, min(HOLD[1],CUTOFF-minute%1440)))
+        remaining = max(0, min(HOLD[1], CUTOFF-minute%1440))
+        raw_risk = float(forward.op.horizon_distance(name, atr, 1, remaining))
         slip, fee = charges(name, (facts["bid"]+facts["ask"])/2, forward.Costs())
         cost = facts["spread"]+2*slip+fee
         reason = trace.get("filter", "NO_FEATURES")
         why = {"TRIGGER_HISTORY":"Missing trigger or parent history", "NO_PATTERN":"No matching pattern",
                "MISSING_TRIGGER":"Missing decision bar", "NO_VOLATILITY":"Insufficient volatility",
                "SESSION_LIMIT":"Less than half the holding window left", "COST_LIMIT":"Excess cost"}
+        risk = int(raw_risk) if math.isfinite(raw_risk) and raw_risk > 0 else 0
+        if reason != "NO_VOLATILITY" and risk > 0 and math.isfinite(cost):
+            cost_detail = (f"Cost {cost:g} points / {risk} model risk points "
+                           f"= {cost/risk:.2%} (limit 15%).")
+        else:
+            cost_detail = f"Cost {cost:g} points / unavailable model risk (limit 15%)."
         return dict(verdict="SKIP", reason=reason, cutoff=cutoff,
-                    detail=f"{why.get(reason,'No usable features')}. Cost {cost:g} points / {risk} model risk points "
-                           f"= {cost/risk:.2%} (limit 15%). Spread {facts['spread']} points.")
+                    detail=f"{why.get(reason,'No usable features')}. {cost_detail} Spread {facts['spread']} points.")
     rows = rows[(rows.strategy == forward.op.FAMILIES.index("FVG")) &
                 (rows.buy == (facts["side"] == "BUY"))].copy().reset_index(drop=True)
     if len(rows) != 1:

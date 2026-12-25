@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from . import config
 from .markets.contracts import FX
@@ -169,6 +169,48 @@ class _Reviewer(BaseModel):
     latency_ms: int | None
 
 
+class _Reviewers(BaseModel):
+    model_config = ConfigDict(strict=True)
+    ml: _Reviewer
+    gemma: _Reviewer
+    bonsai: _Reviewer
+
+
+class _ComparisonPayload(BaseModel):
+    model_config = ConfigDict(strict=True)
+    version: Literal[1, 2]
+    order_authority: Literal[False]
+    diagnostic_only: Literal[True]
+    status: str
+    updated_ms: int
+    ready: int
+    setups: int
+    review_start_ms: int
+    rows: list[_Arm]
+    reviewers: _Reviewers
+
+    @field_validator("version", mode="before")
+    @classmethod
+    def _strict_version(cls, value):
+        if type(value) is not int or value not in (1, 2):
+            raise ValueError("version must be strict int 1 or 2")
+        return value
+
+    @field_validator("order_authority", mode="before")
+    @classmethod
+    def _strict_order_authority(cls, value):
+        if value is not False:
+            raise ValueError("order_authority must be False")
+        return value
+
+    @field_validator("diagnostic_only", mode="before")
+    @classmethod
+    def _strict_diagnostic_only(cls, value):
+        if value is not True:
+            raise ValueError("diagnostic_only must be True")
+        return value
+
+
 def comparison(now):
     path = config.MARKET_DIR/"ai-data"/"fx-comparison"/"status.json"
     try:
@@ -179,21 +221,26 @@ def comparison(now):
 
 def project_comparison(data, now):
     try:
-        arms = {1:list("ABCD"), 2:list("ABCDEF")}.get(data["version"])
-        if (data["order_authority"] is not False or data["diagnostic_only"] is not True
-                or [r["arm"] for r in data["rows"]] != arms):
+        if not isinstance(data, dict):
             return None
-        stamp = data["updated_ms"]
-        status = data["status"]
-        if status != "STOPPED" and not 0 <= now-stamp <= 30000:
+        fallback_start = data.get("review_start_ms", data.get("started_ms", data.get("updated_ms")))
+        parsed = _ComparisonPayload.model_validate({**data, "review_start_ms": fallback_start}, strict=True)
+        arms = {1:list("ABCD"), 2:list("ABCDEF")}[parsed.version]
+        if [r.arm for r in parsed.rows] != arms:
+            return None
+        raw_rejections = data.get("rejections", [])
+        if not isinstance(raw_rejections, list):
+            return None
+        status = parsed.status
+        if status != "STOPPED" and not 0 <= now-parsed.updated_ms <= 30000:
             status = "STALE"
-        return dict(status=status, updated_ms=stamp, ready=int(data["ready"]), setups=int(data["setups"]),
+        return dict(status=status, updated_ms=parsed.updated_ms, ready=parsed.ready, setups=parsed.setups,
                     order_authority=False, diagnostic_only=True,
-                    review_start_ms=int(data.get("review_start_ms",data.get("started_ms",stamp))),
+                    review_start_ms=parsed.review_start_ms,
                     rejections=[_Rejection.model_validate(r,strict=True).model_dump()
-                                for r in data.get("rejections",[])[:24]],
-                    rows=[_Arm.model_validate(r, strict=True).model_dump() for r in data["rows"]],
-                    reviewers={k:_Reviewer.model_validate(data["reviewers"][k], strict=True).model_dump()
+                                for r in raw_rejections[:24]],
+                    rows=[r.model_dump() for r in parsed.rows],
+                    reviewers={k:getattr(parsed.reviewers, k).model_dump()
                                for k in ("ml", "gemma", "bonsai")})
     except (OSError, KeyError, ValueError, TypeError):
         return None
@@ -222,21 +269,53 @@ class _MarkedBook(BaseModel):
     net_cents: int | None
 
 
+class _RejectedPanelPayload(BaseModel):
+    model_config = ConfigDict(strict=True)
+    diagnostic_only: Literal[True]
+    order_authority: Literal[False]
+    status: str
+    paper_status: str
+    updated_ms: int
+    paper_ms: int
+    tp: int
+    sl: int
+    open: int
+    realized_cents: int
+    net_cents: int
+    liquidation_cents: int
+    rows: list[_ReplayEntry]
+    paper: list[_MarkedBook]
+
+    @field_validator("diagnostic_only", mode="before")
+    @classmethod
+    def _strict_diagnostic_only(cls, value):
+        if value is not True:
+            raise ValueError("diagnostic_only must be True")
+        return value
+
+    @field_validator("order_authority", mode="before")
+    @classmethod
+    def _strict_order_authority(cls, value):
+        if value is not False:
+            raise ValueError("order_authority must be False")
+        return value
+
+
 def rejected_panel(now):
     path = config.MARKET_DIR/"ai-data"/"fx-comparison"/"rejected-panel.json"
     try:
         data = json.loads(path.read_bytes())
-        if (data["diagnostic_only"] is not True or data["order_authority"] is not False
-                or len(data["rows"]) != 8 or [p["arm"] for p in data["paper"]] != list("ABCDEF")):
+        parsed = _RejectedPanelPayload.model_validate(data, strict=True)
+        if len(parsed.rows) != 8 or [p.arm for p in parsed.paper] != list("ABCDEF"):
             return None
         fields = ("updated_ms","paper_ms","tp","sl","open","realized_cents","net_cents","liquidation_cents")
-        status = data["status"]
-        if status != "COMPLETE" and not 0 <= now-data["updated_ms"] <= 30000:
+        status = parsed.status
+        if status != "COMPLETE" and not 0 <= now-parsed.updated_ms <= 30000:
             status = "STALE"
-        return dict({k:int(data[k]) for k in fields}, status=status,paper_status=data["paper_status"],
+        return dict({k:getattr(parsed, k) for k in fields}, status=status,paper_status=parsed.paper_status,
                     diagnostic_only=True,order_authority=False,
-                    rows=[_ReplayEntry.model_validate(r,strict=True).model_dump() for r in data["rows"]],
-                    paper=[_MarkedBook.model_validate(p,strict=True).model_dump() for p in data["paper"]])
+                    rows=[r.model_dump() for r in parsed.rows],
+                    paper=[p.model_dump() for p in parsed.paper])
     except (OSError,KeyError,ValueError,TypeError):
         return None
 

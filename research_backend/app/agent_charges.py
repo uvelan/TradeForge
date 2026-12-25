@@ -37,10 +37,16 @@ def costs(venue, side, opening, closing, quantity, entry_spread=None, exit_sprea
     if venue != "FX":
         buy, sell = (opening, closing) if side == "BUY" else (closing, opening)
         return india(venue, buy*quantity, sell*quantity)
-    spread = entry_spread if side == "BUY" else exit_spread
+    raw_spread = entry_spread if side == "BUY" else exit_spread
+    spread = 10 if raw_spread is None else raw_spread
+    if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity < 0:
+        raise ValueError("quantity must be a nonnegative integer")
+    if isinstance(spread, bool) or not isinstance(spread, int) or spread < 0:
+        raise ValueError("spread must be a nonnegative integer")
     # Same commission assumption as the paper desk. One pip only when no quote exists.
+    # For USD-quoted FX pairs, 1 point (1e-5) * 1,000 units = 1 cent; round up fractional cents.
     return dict(commission=2*portfolio_risk.fee(dict(fee_cents_per_lot=350), quantity),
-                spread=(10 if spread is None else spread)*(quantity//1000))
+                spread=(spread*quantity+999)//1000)
 
 
 def attach(venue, events, quotes, quantity, horizon):

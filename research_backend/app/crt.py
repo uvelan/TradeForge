@@ -260,7 +260,7 @@ def evaluate_crt(rows, step, cutoff, frame, rules, delivery, provenance, native_
                 zone["recorded"]=False
                 registry.gap("crt",config,provenance,available)
             zone["age"]+=1
-            if zone["age"]>=rules.max_age or (zone["candidate_due"] is not None and index>=zone["candidate_due"]):
+            if zone["age"]>rules.max_age or (zone["candidate_due"] is not None and index>=zone["candidate_due"]):
                 publish(zone,"EXPIRED","CANDIDATE_AGE" if zone["candidate_due"] is not None and index>=zone["candidate_due"]
                         else "REFERENCE_AGE",available,bar)
                 continue
