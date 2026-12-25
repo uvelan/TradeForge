@@ -28,14 +28,16 @@ _archive_guard = Lock()
 
 @router.get("/sessions")
 def sessions(before: int | None = Query(None, ge=1, le=2**63 - 1), archived: bool = False):
-    sql = """SELECT r.rowid AS cursor,r.id,r.state,r.symbols,r.started_ms,r.samples,r.feed_id,
-        t.from_ms,t.cursor_ms,t.parent_id,a.sha256,a.bytes,a.archived_ms
-        FROM quote_recordings r JOIN tick_runs t ON t.recording_id=r.id
-        LEFT JOIN recording_archives a ON a.recording_id=r.id
-        WHERE (a.recording_id IS NOT NULL)=? AND r.rowid < ?
-        ORDER BY r.rowid DESC LIMIT 31"""
     with snapshot(rec.now_ms) as conn:
-        items = [dict(r) for r in conn.execute(sql, (archived, before or 2**63 - 1))]
+        rowid = "_tf_rowid" if getattr(conn, "pg", None) is not None else "rowid"
+        archive_clause = "a.recording_id IS NOT NULL" if archived else "a.recording_id IS NULL"
+        sql = f"""SELECT r.{rowid} AS cursor,r.id,r.state,r.symbols,r.started_ms,r.samples,r.feed_id,
+            t.from_ms,t.cursor_ms,t.parent_id,a.sha256,a.bytes,a.archived_ms
+            FROM quote_recordings r JOIN tick_runs t ON t.recording_id=r.id
+            LEFT JOIN recording_archives a ON a.recording_id=r.id
+            WHERE {archive_clause} AND r.{rowid} < ?
+            ORDER BY r.{rowid} DESC LIMIT 31"""
+        items = [dict(r) for r in conn.execute(sql, (before or 2**63 - 1,))]
     for item in items:
         item["symbols"] = json.loads(item["symbols"])
     return {"items": items[:30], "next_cursor": items[29]["cursor"] if len(items) > 30 else None}

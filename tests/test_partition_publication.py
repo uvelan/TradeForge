@@ -298,5 +298,129 @@ def test_historical_fixed_id_and_source_hash(tmp_path,monkeypatch):
     print("historical_fixed",key,digest)
 
 
+def test_lock_order_enforced_trading_before_tradeforge(tmp_path, monkeypatch):
+    configure(tmp_path, monkeypatch)
+    owner_db = tmp_path / "research/tradeforge.sqlite3"
+    engine = open_database(tmp_path)
+    try:
+        catalog = Catalog(tmp_path, engine)
+        with publication.owner_transaction(owner_db):
+            with pytest.raises(RuntimeError, match="Lock order violation"):
+                publication.assert_catalog_lock_order(owner_db)
+            with pytest.raises(RuntimeError, match="Lock order violation"):
+                catalog.ingest(Simulator(), "EURUSD", Timeframe.M1, 900, 1080)
+        with engine.connect() as conn:
+            assert not conn.in_transaction()
+            with pytest.raises(RuntimeError, match="Catalog write transaction must be held"):
+                with publication.catalog_transaction(owner_db, conn):
+                    pass
+    finally:
+        engine.dispose()
+    assert counts(tmp_path, "fixed") == (0, 0)
+
+
+def test_reconcile_dangling_receipt_after_owner_commit_is_idempotent(tmp_path, monkeypatch):
+    configure(tmp_path, monkeypatch)
+    code = "import runpy; runpy.run_path('tests/test_partition_publication.py',run_name='__main__')"
+    result = subprocess.run([sys.executable, "-c", code, str(tmp_path), "fixed", "after_owner_commit"])
+    assert result.returncode == 75
+    assert counts(tmp_path, "fixed") == (1, 0)
+    receipt = json.loads(db.one("SELECT metadata FROM partition_publications_v1 WHERE namespace='fixed'")["metadata"])
+    key = receipt["id"]
+
+    engine = open_database(tmp_path)
+    try:
+        catalog = Catalog(tmp_path, engine)
+        first = catalog.reconcile_publications()
+        assert first == {"recovered": [key], "already_registered": [], "total_receipts": 1}
+        assert counts(tmp_path, "fixed") == (1, 1)
+        second = catalog.reconcile_publications()
+        assert second == {"recovered": [], "already_registered": [key], "total_receipts": 1}
+        assert counts(tmp_path, "fixed") == (1, 1)
+    finally:
+        engine.dispose()
+    assert write(tmp_path, "fixed") == key
+    assert counts(tmp_path, "fixed") == (1, 1)
+    record, bars = read(tmp_path, "fixed", key)
+    assert record == receipt and [bar["time"] for bar in bars] == [900, 960, 1020]
+
+
+def test_reconcile_dangling_receipt_rejects_corrupt_artifact(tmp_path, monkeypatch):
+    configure(tmp_path, monkeypatch)
+    code = "import runpy; runpy.run_path('tests/test_partition_publication.py',run_name='__main__')"
+    result = subprocess.run([sys.executable, "-c", code, str(tmp_path), "fixed", "after_owner_commit"])
+    assert result.returncode == 75
+    artifact, = tmp_path.rglob("*.parquet")
+    artifact.write_bytes(b"corrupted")
+    engine = open_database(tmp_path)
+    try:
+        with pytest.raises(CatalogIntegrityError, match="checksum mismatch"):
+            Catalog(tmp_path, engine).reconcile_publications()
+    finally:
+        engine.dispose()
+    assert counts(tmp_path, "fixed") == (1, 0)
+
+
+def test_reconcile_empty_store_without_registry_table(tmp_path, monkeypatch):
+    configure(tmp_path, monkeypatch)
+    engine = open_database(tmp_path)
+    try:
+        result = Catalog(tmp_path, engine).reconcile_publications()
+    finally:
+        engine.dispose()
+    assert result == {"recovered": [], "already_registered": [], "total_receipts": 0}
+
+
+def test_install_windows_retry_and_exhaustion(tmp_path, monkeypatch):
+    from io import BytesIO
+
+    payload = b"tradeforge-parquet-fixture"
+    checksum = hashlib.sha256(payload).hexdigest()
+    target = tmp_path / "fixture.parquet"
+    stage = target.with_name(f".{target.name}.{checksum}.pending")
+    real_replace = os.replace
+    sleeps = []
+    attempts = []
+
+    monkeypatch.setattr(publication.os, "name", "nt")
+    monkeypatch.setattr(publication, "sleep", lambda seconds: sleeps.append(seconds))
+
+    def transient_replace(src, dst):
+        attempts.append((src, dst))
+        if len(attempts) < 5:
+            raise PermissionError("sharing violation")
+        real_replace(src, dst)
+
+    monkeypatch.setattr(publication.os, "replace", transient_replace)
+    publication.install(BytesIO(payload), checksum, target)
+    assert len(attempts) == 5 and sleeps == [0.02] * 4
+    assert target.read_bytes() == payload and not stage.exists()
+
+    # Exhaust all 5 attempts: raise PermissionError and preserve verified stage for retry.
+    target2 = tmp_path / "exhaust.parquet"
+    stage2 = target2.with_name(f".{target2.name}.{checksum}.pending")
+    attempts.clear()
+    sleeps.clear()
+
+    def always_deny(src, dst):
+        attempts.append((src, dst))
+        raise PermissionError("persistent sharing violation")
+
+    monkeypatch.setattr(publication.os, "replace", always_deny)
+    with pytest.raises(PermissionError, match="persistent sharing violation"):
+        publication.install(BytesIO(payload), checksum, target2)
+    assert len(attempts) == 5 and sleeps == [0.02] * 4
+    assert not target2.exists() and stage2.read_bytes() == payload
+
+    # Non-Windows fails immediately without waiting.
+    monkeypatch.setattr(publication.os, "name", "posix")
+    target3 = tmp_path / "posix.parquet"
+    attempts.clear()
+    sleeps.clear()
+    with pytest.raises(PermissionError):
+        publication.install(BytesIO(payload), checksum, target3)
+    assert len(attempts) == 1 and sleeps == []
+
+
 if __name__ == "__main__":
     child()

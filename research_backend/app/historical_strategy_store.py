@@ -1,6 +1,9 @@
 """Immutable historical research ledger and fenced worker state."""
 import json
+import logging
 from time import time
+
+log = logging.getLogger(__name__)
 
 from .analysis_evidence import ResourceLimit, canonical
 from .db import one, transaction, utc_now
@@ -160,10 +163,17 @@ def heartbeat(run_id, owner):
 def finish(run_id, owner, outcome, diagnostic):
     with transaction() as db:
         db.execute("BEGIN IMMEDIATE")
-        db.execute("""UPDATE historical_worker_state SET state=CASE state WHEN 'CANCELLING' THEN 'CANCELLED' ELSE ? END,
+        cursor = db.execute("""UPDATE historical_worker_state SET state=CASE state WHEN 'CANCELLING' THEN 'CANCELLED' ELSE ? END,
                     owner=NULL,lease_until=NULL,diagnostic=? WHERE run_id=? AND owner=?
                     AND state IN ('RUNNING','CANCELLING') AND lease_until>?""",
                    (outcome,str(diagnostic)[:512],run_id,owner,time()))
+        if cursor.rowcount != 1:
+            log.warning(
+                "Historical worker finish skipped: lease expired, cancelled, or ownership changed (run_id=%s owner=%s outcome=%s)",
+                run_id, owner, outcome,
+            )
+            return False
+        return True
 
 
 def cancel(run_id):
@@ -240,7 +250,7 @@ def publish(run_id, owner, snapshot, frontier, entries, completed, metrics):
         if lease["lease_until"]<=time():
             raise LeaseLost()
         db.execute("""UPDATE historical_worker_state SET state=?,frontier=?,ledger_bytes=ledger_bytes+?,metrics=?,
-                          owner=CASE WHEN ? THEN NULL ELSE owner END,
-                          lease_until=CASE WHEN ? THEN NULL ELSE lease_until END
+                          owner=CASE WHEN ?=1 THEN NULL ELSE owner END,
+                          lease_until=CASE WHEN ?=1 THEN NULL ELSE lease_until END
                       WHERE run_id=?""",("COMPLETED" if completed else "RUNNING",frontier,size,canonical(metrics),
-                                         completed,completed,run_id))
+                                         int(bool(completed)),int(bool(completed)),run_id))
