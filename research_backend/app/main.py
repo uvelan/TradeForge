@@ -9,10 +9,13 @@ from hashlib import sha256
 from functools import cache, partial
 import asyncio
 import json
+import logging
+from urllib.parse import urlsplit
 import uuid
 from fastapi import APIRouter, FastAPI, HTTPException, Query, UploadFile, File, Request, Response
-from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel,Field, model_validator
 import httpx
 from tradeforge import supervisor_lock
@@ -77,6 +80,106 @@ from .replay_hour import inspect_hour
 from .replay_structure import inspect_structure_liquidity
 from .replay_zones import inspect_zones
 from .saved_history import chart_range, tick_partitions, read_tick_partitions, tick_source_manifests
+
+
+log = logging.getLogger(__name__)
+SHUTDOWN_STEP_TIMEOUT = 5.0
+SHUTDOWN_CANCEL_TIMEOUT = 2.0
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+ALLOWED_ORIGINS = frozenset({
+    "http://127.0.0.1:4180",
+    "http://localhost:4180",
+    "http://127.0.0.1:5173",
+    "http://localhost:5173",
+    "http://127.0.0.1:8000",
+    "http://localhost:8000",
+})
+
+
+def _origin_key(raw: str) -> tuple[str, str, int] | None:
+    if not raw or raw == "null" or any(ch.isspace() or ord(ch) >= 0x7f or ch in "\\,;?#@" for ch in raw):
+        return None
+    parsed = urlsplit(raw)
+    if parsed.path or parsed.query or parsed.fragment or parsed.username is not None or parsed.password is not None:
+        return None
+    scheme = parsed.scheme.lower()
+    if scheme not in ("http", "https"):
+        return None
+    host = parsed.hostname
+    if not host:
+        return None
+    try:
+        port = parsed.port
+    except ValueError:
+        return None
+    effective_port = port if port is not None else (80 if scheme == "http" else 443)
+    expected_netloc = host.lower() if port is None else f"{host.lower()}:{effective_port}"
+    if parsed.netloc.lower() != expected_netloc:
+        return None
+    return (scheme, host.lower(), effective_port)
+
+
+class OriginPolicyMiddleware:
+    def __init__(self, app, allowed_origins=ALLOWED_ORIGINS):
+        self.app = app
+        self.allowed_keys = frozenset(
+            key for origin in allowed_origins if (key := _origin_key(origin)) is not None
+        )
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            origins = [
+                value.decode("latin-1")
+                for name, value in scope.get("headers", ())
+                if name.lower() == b"origin"
+            ]
+            if origins and (len(origins) != 1 or _origin_key(origins[0]) not in self.allowed_keys):
+                denied = JSONResponse({"detail": "Untrusted origin"}, status_code=403)
+                await denied(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+
+async def _run_shutdown_step(name: str, coro, timeout: float = SHUTDOWN_STEP_TIMEOUT) -> None:
+    try:
+        await asyncio.wait_for(coro, timeout=timeout)
+    except TimeoutError:
+        log.warning("Shutdown step %s timed out after %.1fs", name, timeout)
+    except asyncio.CancelledError:
+        log.warning("Shutdown step %s was cancelled", name)
+    except Exception:
+        log.exception("Shutdown step %s failed", name)
+
+
+async def _await_tasks(
+    name: str,
+    tasks: tuple[asyncio.Task, ...],
+    *,
+    timeout: float = SHUTDOWN_STEP_TIMEOUT,
+    cancel_timeout: float = SHUTDOWN_CANCEL_TIMEOUT,
+    cancel_first: bool = False,
+) -> None:
+    if cancel_first:
+        for task in tasks:
+            if not task.done():
+                task.cancel()
+    pending = {task for task in tasks if not task.done()}
+    if pending:
+        _, pending = await asyncio.wait(pending, timeout=timeout)
+    if pending:
+        log.warning("Shutdown tasks %s timed out after %.1fs; cancelling", name, timeout)
+        for task in pending:
+            if not task.done():
+                task.cancel()
+        _, still_pending = await asyncio.wait(pending, timeout=cancel_timeout)
+        if still_pending:
+            log.warning("Shutdown tasks %s did not finish %.1fs after cancel", name, cancel_timeout)
+    done = [task for task in tasks if task.done()]
+    if done:
+        results = await asyncio.gather(*done, return_exceptions=True)
+        for result in results:
+            if isinstance(result, Exception):
+                log.error("Shutdown task %s failed: %s", name, type(result).__name__)
 
 
 @asynccontextmanager
@@ -145,30 +248,33 @@ async def manual_workers(app:FastAPI):
         yield
     finally:
         stop.set()
-        await asyncio.gather(paper,trials,shadow,ranking,walking,activation,return_exceptions=True)
-        await app.state.rolling.shutdown()
+        await _await_tasks("paper_workers", (paper, trials, shadow, ranking, walking, activation))
+        await _run_shutdown_step("rolling", app.state.rolling.shutdown())
         # A stalled delivery must not hold the recording and account shutdown path.
-        if not mobile.done():
-            mobile.cancel()
-        await asyncio.gather(mobile,return_exceptions=True)
-        routine.cancel()
-        await asyncio.gather(routine,collector,return_exceptions=True)
-        await market_routes.safety.monitor.shutdown()
-        await app.state.markets_recorder.shutdown()
-        await app.state.quote_recorder.shutdown()
-        await app.state.broker_monitor.shutdown()
-        await schedule
-        await ops
-        await watches
-        await automation
-        await portfolio
-        await lab
-        await forward
-        await eurusd_forward
-        await connected
-        await app.state.arrival_capture.stop()
-        await monitor
-        await history
+        await _await_tasks("mobile", (mobile,), cancel_first=True)
+        if not routine.done():
+            routine.cancel()
+        await _await_tasks("routine_collector", (routine, collector))
+        await _run_shutdown_step("safety_monitor", market_routes.safety.monitor.shutdown())
+        await _run_shutdown_step("markets_recorder", app.state.markets_recorder.shutdown())
+        await _run_shutdown_step("quote_recorder", app.state.quote_recorder.shutdown())
+        await _run_shutdown_step("broker_monitor", app.state.broker_monitor.shutdown())
+        await _await_tasks("schedule", (schedule,))
+        await _await_tasks("ops", (ops,))
+        await _await_tasks("watches", (watches,))
+        await _await_tasks("automation", (automation,))
+        await _await_tasks("portfolio", (portfolio,))
+        await _await_tasks("lab", (lab,))
+        await _await_tasks("forward", (forward,))
+        await _await_tasks("eurusd_forward", (eurusd_forward,))
+        await _await_tasks("connected", (connected,))
+        await _run_shutdown_step(
+            "arrival_capture",
+            app.state.arrival_capture.stop(),
+            timeout=SHUTDOWN_STEP_TIMEOUT * 1.2,
+        )
+        await _await_tasks("monitor", (monitor,))
+        await _await_tasks("history", (history,))
 app=FastAPI(title='TradeForge Local API',version='0.1.0',lifespan=lifespan)
 app.add_middleware(ObservationOnly, research=True)
 from .plan_paper import router as paper_router
@@ -219,6 +325,8 @@ app.include_router(saved_midnight_router)
 app.include_router(strategy_evaluation_router)
 app.include_router(historical_strategy_router)
 app.add_middleware(CORSMiddleware,allow_origins=['http://127.0.0.1:5173','http://localhost:5173','http://127.0.0.1:4180','http://localhost:4180'],allow_credentials=False,allow_methods=['GET','POST'],allow_headers=['Content-Type'])
+app.add_middleware(OriginPolicyMiddleware, allowed_origins=ALLOWED_ORIGINS)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
 
 
 @app.get('/api/health')

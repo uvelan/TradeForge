@@ -20,6 +20,9 @@ LEASE = 10
 MAX_SAMPLE_AGE_MS = 3 * CADENCE * 1000
 QUOTE_LIMIT_MS = REFERENCE_RULES["variants"]["reference"]["quote_max_age_ms"]
 RETENTION_MS = 7 * 86400 * 1000
+RETENTION_PRUNE_INTERVAL = 300.0
+_last_prune_monotonic: float | None = None
+_monotonic = time.monotonic
 log = logging.getLogger(__name__)
 
 
@@ -103,13 +106,28 @@ def describe(sample, now):
     return result
 
 
+def prune_history(cutoff_ms: int | None = None) -> int:
+    cutoff = (now_ms() - RETENTION_MS) if cutoff_ms is None else cutoff_ms
+    with db.transaction() as conn:
+        conn.execute("PRAGMA busy_timeout=200")
+        cursor = conn.execute("DELETE FROM broker_heartbeats WHERE observed_ms < ?", (cutoff,))
+        return cursor.rowcount
+
+
 def record(samples):
+    global _last_prune_monotonic
     with db.transaction() as conn:
         conn.execute("PRAGMA busy_timeout=200")
         conn.executemany("""INSERT INTO broker_heartbeats
             (symbol,observed_ms,feed_id,connection,quote_ms,reason)
             VALUES (:symbol,:observed_ms,:feed_id,:connection,:quote_ms,:reason)""", samples.values())
-        conn.execute("DELETE FROM broker_heartbeats WHERE observed_ms < ?", (now_ms()-RETENTION_MS,))
+    now = _monotonic()
+    if _last_prune_monotonic is None or now - _last_prune_monotonic >= RETENTION_PRUNE_INTERVAL:
+        _last_prune_monotonic = now
+        try:
+            prune_history()
+        except sqlite3.Error:
+            log.warning("Broker heartbeat retention prune deferred")
 
 
 class Monitor:
@@ -119,18 +137,27 @@ class Monitor:
         self.latest = {}
         self.task = None
         self.recordings = {}
+        self.closing = False
 
     def ensure_running(self):
+        if self.closing:
+            return
         if self.task is None or self.task.done():
             self.task = asyncio.create_task(self.sample())
 
     def track(self, task, symbols):
         """Keep recording probes independent of browser polling and recorder leases."""
+        if self.closing:
+            return
         self.recordings[task] = tuple(symbols)
         task.add_done_callback(lambda done: self.recordings.pop(done, None))
         self.ensure_running()
 
     async def observe(self, symbol):
+        if self.closing:
+            return dict(symbol=symbol, connection="UNKNOWN", freshness="UNKNOWN",
+                        reason="SHUTTING_DOWN", observed_ms=None, ttl_ms=MAX_SAMPLE_AGE_MS,
+                        quote_limit_ms=QUOTE_LIMIT_MS)
         now = time.monotonic()
         self.leases = {s:stop for s,stop in self.leases.items() if stop > now}
         if symbol not in self.leases:
@@ -146,7 +173,7 @@ class Monitor:
         return describe(self.latest[symbol], now_ms())
 
     async def sample(self):
-        while True:
+        while not self.closing:
             start = time.monotonic()
             symbols = {s for s,stop in self.leases.items() if stop > start}
             for active in self.recordings.values():
@@ -168,9 +195,15 @@ class Monitor:
             await asyncio.sleep(max(0, CADENCE-(time.monotonic()-start)))
 
     async def shutdown(self):
-        if self.task:
-            self.task.cancel()
-            await asyncio.gather(self.task, return_exceptions=True)
+        self.closing = True
+        self.leases.clear()
+        self.recordings.clear()
+        task = self.task
+        self.task = None
+        if task is not None:
+            if not task.done():
+                task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
 
 
 Symbol = Query(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9][A-Za-z0-9._#+-]*$")

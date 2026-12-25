@@ -158,3 +158,83 @@ def test_cancellation_report_uses_ledger_and_never_fabricates_heartbeat(tmp_path
     with (tmp_path/"cancellations.csv").open() as f:
         row, = csv.DictReader(f)
     assert row["connectivity"]=="UNKNOWN" and row["quote"]=="STALE"
+
+
+def test_monitor_shutdown_is_idempotent_and_prevents_respawn(monkeypatch):
+    import asyncio
+
+    async def check():
+        monitor = hb.Monitor()
+        started = asyncio.Event()
+        release = asyncio.Event()
+
+        def fake_probe(symbols):
+            return hb.empty(symbols, "QUOTE_UNAVAILABLE", "CONNECTED")
+
+        monkeypatch.setattr(hb, "probe", fake_probe)
+        monkeypatch.setattr(hb, "record", lambda _: None)
+
+        state = await monitor.observe("EURUSD")
+        assert state["reason"] == "STARTING"
+        assert monitor.task is not None
+
+        await monitor.shutdown()
+        assert monitor.closing is True
+        assert monitor.task is None
+        assert not monitor.leases and not monitor.recordings
+
+        # Repeated shutdown must remain a safe no-op.
+        await monitor.shutdown()
+        assert monitor.task is None
+
+        # Neither ensure_running, observe, nor track may respawn after shutdown.
+        monitor.ensure_running()
+        assert monitor.task is None
+
+        after = await monitor.observe("GBPUSD")
+        assert after["reason"] == "SHUTTING_DOWN"
+        assert monitor.task is None
+
+        async def tracked():
+            started.set()
+            await release.wait()
+
+        bg = asyncio.create_task(tracked())
+        monitor.track(bg, ("EURUSD",))
+        assert monitor.task is None
+        assert not monitor.recordings
+        release.set()
+        await bg
+
+    asyncio.run(check())
+
+
+def test_record_throttles_retention_delete_out_of_hot_path(client, monkeypatch):
+    import sqlite3
+
+    prune_calls = []
+    monkeypatch.setattr(hb, "_last_prune_monotonic", None)
+    monkeypatch.setattr(hb, "RETENTION_PRUNE_INTERVAL", 300.0)
+    monkeypatch.setattr(hb, "prune_history", lambda cutoff_ms=None: prune_calls.append(cutoff_ms) or 0)
+
+    clock = iter([100.0, 100.2, 100.4, 401.0])
+    monkeypatch.setattr(hb, "_monotonic", lambda: next(clock))
+
+    base_ms = hb.now_ms()
+    for idx in range(4):
+        sample = hb.empty(["EURUSD"], "QUOTE_UNAVAILABLE", "CONNECTED")
+        sample["EURUSD"]["observed_ms"] = base_ms + idx * 1000
+        hb.record(sample)
+
+    assert len(prune_calls) == 2
+
+    # Even if pruning fails, the hot insert must already be committed.
+    def failing_prune(cutoff_ms=None):
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(hb, "prune_history", failing_prune)
+    monkeypatch.setattr(hb, "_monotonic", lambda: 800.0)
+    extra = hb.empty(["GBPUSD"], "QUOTE_UNAVAILABLE", "CONNECTED")
+    extra["GBPUSD"]["observed_ms"] = base_ms + 5000
+    hb.record(extra)
+    assert len(hb.history(symbol="GBPUSD", limit=10)) == 1

@@ -290,7 +290,8 @@ def _resume(example, day, declaration):
     stream_store.append(stream, "1"*32, generation, expected_cursor=prior, cursor=start, rows=[gap])
     example.books[stream] = generation, start
     example.prices = {"AUDUSD": 110040}
-    example.append([(start+i*60000+1000, {"AUDUSD": p}) for i, p in enumerate([110000, 110020, 110040])]
+    # Match FX_GAP_V1's fresh-retest contract: pull one point back into the gap.
+    example.append([(start+i*60000+1000, {"AUDUSD": p}) for i, p in enumerate([110000, 110020, 110041])]
                    + [(example.now, example.prices)])
 
 
