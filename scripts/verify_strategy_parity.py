@@ -1,22 +1,13 @@
-"""Offline synthetic parity verification. Rebuild only on explicit request."""
-import argparse
+"""Compatibility shim for scripts.verify.verify_strategy_parity (grouped in W4-B)."""
+import importlib
+import runpy
+import sys
+from pathlib import Path
 
-from research_backend.app import strategy_parity as parity
-
-
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--write",action="store_true",help="Replace the public synthetic receipts")
-    options = parser.parse_args()
-    rows = parity.build()
-    encoded = parity.encode(rows)
-    if options.write:
-        parity.INDEX.write_text(encoded,encoding="utf-8",newline="\n")
-    if encoded != parity.INDEX.read_text(encoding="utf-8"):
-        parser.error("Packaged evidence differs from the current deterministic replay")
-    checked = parity.load()
-    print(len(rows),"synthetic comparisons across",len({r["ref"] for r in rows}),"versions",checked["root"])
-
-
-if __name__=="__main__":
-    main()
+if __name__ == "__main__":
+    _root = str(Path(__file__).resolve().parents[1])
+    if _root not in sys.path:
+        sys.path.insert(0, _root)
+    runpy.run_module("scripts.verify.verify_strategy_parity", run_name="__main__")
+else:
+    sys.modules[__name__] = importlib.import_module("scripts.verify.verify_strategy_parity")
