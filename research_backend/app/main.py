@@ -483,49 +483,65 @@ app.add_middleware(OriginPolicyMiddleware, allowed_origins=ALLOWED_ORIGINS)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
 
 
-@app.get('/api/health')
-def health():return {'status':'ok','mode':'LOCAL_SINGLE_USER','execution_enabled':False,'time_utc':utc_now()}
+from .routers.health_overview import router as health_overview_router, health, overview
+from .routers.datasets_market import (
+    MT5Import,
+    broker_depth,
+    broker_symbols,
+    dataset_coverage,
+    datasets,
+    datasets_router,
+    import_deals,
+    import_dukascopy_bi5,
+    import_mt5,
+    import_reviewed_archive,
+    imported_deals,
+    market_candles,
+    market_router,
+    market_status,
+    quote,
+    stream_mt5_market,
+)
+from .routers.plans_trades import (
+    NoTrade,
+    create,
+    detail,
+    midnight_plan_draft,
+    no_trade,
+    record_outcome,
+    risk,
+    router as plans_trades_router,
+    stats,
+    trades,
+    update_plan,
+)
+from .routers.ai_journal import (
+    create_export,
+    download_ai,
+    download_review_original,
+    import_review,
+    journal,
+    journal_download,
+    journal_trade_decisions,
+    list_packages,
+    new_journal,
+    packages_router as ai_packages_router,
+    review_upload,
+    reviews,
+    router as ai_journal_router,
+)
+from .routers.backtest_analytics import (
+    BacktestRequest,
+    backtest,
+    backtest_runs,
+    load_backtest,
+    router as backtest_analytics_router,
+    run_quotes,
+    save_backtest,
+)
 
-
-@app.get('/api/overview')
-def overview():
-    return {'analytics':analytics(), 'mt5':mt5_connection(),
-      'datasets':rows('SELECT * FROM datasets ORDER BY created_at DESC LIMIT 5'),
-      'recent_trades':list_trades()[:5], 'recent_reviews':rows('SELECT * FROM ai_reviews ORDER BY created_at DESC LIMIT 5'),
-      'journal_count':one('SELECT count(*) AS n FROM journal_entries')['n']}
-
-
-@app.get('/api/market/status')
-def market_status():return {'mt5':mt5_connection(),'dukascopy':{'available':'MANUAL_IMPORT','notice':'Official S3 data can incur requester-pays charges.'},'demo':True}
-
-
-@app.get('/api/market/candles')
-def market_candles(symbol:str='EURUSD',timeframe:str='M5',source:str='DEMO',limit:int=Query(180,ge=10,le=1000),
-                   include_latest:bool=False,start:int|None=None,end:int|None=None,
-                   range_domain:Literal["UTC"]|None=None):
-    if (start is None) != (end is None) or (start is not None and source not in ("MT5_SAVED", "DUKASCOPY_SAVED")):
-        raise HTTPException(422, "Provide both start and end UTC epoch seconds for a saved source")
-    if source == "BINANCE_SPOT":
-        if symbol != "BTCUSDT" or timeframe not in binance.INTERVALS:
-            raise HTTPException(422, "Binance Spot supports BTCUSDT and the standard chart timeframes")
-        try:
-            candles = binance.historical_candles(timeframe, limit)
-        except (httpx.HTTPError, ValueError) as error:
-            raise HTTPException(503, "Binance Spot candle history unavailable") from error
-        return {"source": source, "synthetic": False, "price_basis": "SPOT_TRADE_OHLC", "candles": candles}
-    broker_week = source == 'MT5' and timeframe == 'W1'
-    if (timeframe not in FRAME_MIN and not broker_week) or (source != 'MT5' and symbol not in BASE):
-        raise HTTPException(422,'Unsupported instrument or timeframe')
-    if source=='DEMO': return {'source':'DEMO','synthetic':True,'price_basis':'SIMULATED','feed_id':'demo-v1','candles':demo_candles(symbol,timeframe,limit)}
-    if source=='MT5':
-        provenance = {}
-        try: candles=mt5_rates(symbol,timeframe,limit,include_latest=include_latest,provenance=provenance)
-        except (RuntimeError,ValueError) as ex:raise HTTPException(503,str(ex)) from ex
-        return {'source':'MT5','synthetic':False,'price_basis':'BROKER_BARS_UNSPECIFIED',**live_session_candles(candles,timeframe,provenance),
-                'latest_unconfirmed':include_latest and bool(candles), **provenance}
-    if source in ('MT5_SAVED','DUKASCOPY_SAVED'):
-        return saved_market_candles(symbol,timeframe,source,limit,start,end,range_domain)
-    raise HTTPException(422,'Unsupported source')
+app.include_router(health_overview_router)
+app.include_router(market_router)
 
 
 def saved_market_candles(symbol,timeframe,source,limit,start,end,range_domain=None,clip_at=None):
@@ -541,321 +557,12 @@ def saved_market_candles(symbol,timeframe,source,limit,start,end,range_domain=No
             **(live_session_candles(result["candles"],timeframe,result) if source=="MT5_SAVED" else {})}
 
 
-@app.get('/api/market/quote')
-def quote(symbol:str='EURUSD',source:str='DEMO'):
-    if source != 'MT5' and symbol not in BASE:raise HTTPException(422,'Unsupported symbol')
-    if source=='DEMO':
-        b=demo_candles(symbol,'M5',30)[-1]
-        return {'source':'DEMO','synthetic':True,'symbol':symbol,'bid':b['close'],
-          'ask':round(b['close']+(0.0001 if symbol in ('EURUSD','GBPUSD') else 0.01 if symbol=='USDJPY' else .2),5),
-          'as_of':datetime.fromtimestamp(b['time'],timezone.utc).isoformat(), 'stale':True}
-    if source!='MT5':raise HTTPException(422,'Unsupported source')
-    try:return mt5_quote(symbol)
-    except (RuntimeError,ValueError) as ex:raise HTTPException(503,str(ex)) from ex
-
-
-@app.get('/api/market/mt5/depth')
-def broker_depth(symbol: str = Query(min_length=1, max_length=64)):
-    if not symbol.strip():
-        raise HTTPException(422, "Provide a broker instrument")
-    try:
-        return mt5_depth(symbol)
-    except RuntimeError as error:
-        raise HTTPException(503, str(error)) from error
-
-
-@app.get('/api/market/mt5/symbols')
-def broker_symbols():
-    try:
-        return mt5_symbols()
-    except RuntimeError as error:
-        raise HTTPException(503, str(error)) from error
-
-
-@app.get('/api/market/mt5/stream')
-async def stream_mt5_market(
-    request: Request,
-    symbol: str = 'EURUSD',
-    timeframe: str = 'M5',
-    limit: int = Query(10, ge=2, le=1000),
-    include_latest: bool = True,
-    quote_symbols: str = '',
-):
-    symbols = tuple(dict.fromkeys(s.strip() for s in quote_symbols.split(',') if s.strip()))[:16]
-    try:
-        chunks = await mt5_stream_hub.open_stream(
-            symbol=symbol,
-            timeframe=timeframe,
-            limit=limit,
-            include_latest=include_latest,
-            quote_symbols=symbols,
-            is_disconnected=request.is_disconnected,
-        )
-    except ValueError as error:
-        raise HTTPException(422, str(error)) from error
-    except RuntimeError as error:
-        raise HTTPException(503, str(error)) from error
-    return StreamingResponse(
-        chunks,
-        media_type='text/event-stream',
-        headers={'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no', 'Connection': 'keep-alive'},
-    )
-
-
-@app.get('/api/trades')
-def trades(pre_trade_eligible: bool = False):return list_trades(pre_trade_eligible)
-
-
-@app.get('/api/midnight-strategy-plan/draft')
-def midnight_plan_draft(run_id: str = Query(min_length=1, max_length=150),
-                        case_id: str = Query(pattern=r'^[0-9a-f]{20}$'), at: int = Query(ge=0)):
-    from .strategy_plan import draft
-    from .schemas import StrategyPlanReference
-    return draft(StrategyPlanReference(run_id=run_id, case_id=case_id, at=at))
-
-
-@app.post('/api/trades',status_code=201)
-def create(plan:TradePlan):return create_trade(plan)
-
-
-@app.get('/api/trades/{uid}')
-def detail(uid:str):return get_trade(uid)
-
-
-@app.post('/api/trades/{uid}/revisions')
-def update_plan(uid:str,plan:TradePlan,expected_version:int|None=Query(None,ge=1)):
-    return revise(uid,plan,expected_version)
-
-
-class NoTrade(BaseModel):
-    reason:str = Field(min_length=5,max_length=5000)
-
-
-@app.post('/api/trades/{uid}/decline')
-def no_trade(uid:str,decision:NoTrade):
-    if len(decision.reason.strip())<5:
-        raise HTTPException(422,"Provide the reason for passing on this trade")
-    return decline_trade(uid,decision.reason.strip())
-
-
-@app.post('/api/trades/{uid}/close')
-def record_outcome(uid:str,outcome:Outcome):return close_trade(uid,outcome)
-
-
-@app.post('/api/risk/evaluate')
-def risk(inp:RiskInput):return evaluate(inp.plan)
-
-
-@app.get('/api/analytics')
-def stats():return analytics()
-
-
-@app.post('/api/ai/exports/{uid}',status_code=201)
-def create_export(uid:str, plan_version:int|None=Query(None,ge=1)):return export_ai(uid,plan_version)
-
-
-@app.get('/api/ai/packages')
-def list_packages():return rows('SELECT id,trade_id,plan_version,knowledge_cutoff,sha256,created_at FROM ai_packages WHERE trade_id IS NOT NULL ORDER BY created_at DESC')
-
-
-@app.get('/api/ai/packages/{pkg}/download')
-def download_ai(pkg:str):
-    p=one('SELECT * FROM ai_packages WHERE id=?',(pkg,))
-    if not p:raise HTTPException(404,'Package not found')
-    payload=domain.read_package_bytes(p,missing_status=404,missing_detail="Package file missing",
-                                      checksum_detail="Export checksum mismatch")
-    return Response(payload,media_type='application/zip',headers={'Content-Disposition':f'attachment; filename="{pkg}.zip"'})
-
-
-review_upload = APIRouter(route_class=ReviewUploadRoute)
-
-
-@review_upload.post('/api/ai/reviews',status_code=201)
-async def import_review(review: HistoricalReview | ReviewV1 | ReviewInput, request: Request):
-    original = await request.body()
-    importer = import_historical if isinstance(review, HistoricalReview) else import_ai
-    return await asyncio.to_thread(importer, review, original)
-
-
+app.include_router(plans_trades_router)
+app.include_router(ai_packages_router)
 app.include_router(review_upload)
-
-
-@app.get('/api/ai/reviews/{review_id}/original')
-def download_review_original(review_id: str):
-    row = one("SELECT body,sha256 FROM ai_review_originals WHERE review_id=?", (review_id,))
-    if row is None:
-        raise HTTPException(404, "Original AI review response unavailable")
-    if sha256(row["body"]).hexdigest() != row["sha256"]:
-        raise HTTPException(409, "Original AI review checksum mismatch")
-    return Response(row["body"], media_type="application/json",
-                    headers={"Content-Disposition": 'attachment; filename="ai-review.json"'})
-
-
-@app.get('/api/ai/reviews')
-def reviews():
-    return rows("""SELECT id,package_id,assessment,verification,created_at,
-        COALESCE(i.status,'ORIGINAL_UNAVAILABLE') AS original_integrity,i.duplicate_key,i.corrects_review_id,
-        EXISTS(SELECT 1 FROM recorded_package_sources src WHERE src.package_id=ai_reviews.package_id) AS recorded_package,
-        EXISTS(SELECT 1 FROM ai_review_originals WHERE review_id=ai_reviews.id) AS has_original
-        FROM ai_reviews LEFT JOIN ai_review_integrity i ON i.review_id=ai_reviews.id ORDER BY ai_reviews.rowid DESC""")
-
-
-@app.get('/api/journal')
-def journal():return journal_list()
-
-
-@app.post('/api/journal',status_code=201)
-def new_journal(entry:JournalInput):return journal_add(entry)
-
-
-@app.get('/api/journal/trade-decisions')
-def journal_trade_decisions(limit: int = Query(200, ge=1, le=200),
-                            before: str | None = Query(None, min_length=1, max_length=80)):
-    return domain.trade_journal_page(limit, before)
-
-
-@app.get('/api/journal/download')
-def journal_download():
-    return FileResponse(domain.JOURNAL_FILE,media_type='text/markdown',filename='Forex Intraday Trading - Master Learning Journal.md')
-
-
-@app.get('/api/datasets')
-def datasets():return rows('SELECT * FROM datasets ORDER BY created_at DESC LIMIT 500')
-
-
-@app.get('/api/datasets/{dataset_id}/coverage')
-def dataset_coverage(dataset_id:str):
-    dataset = one("SELECT * FROM datasets WHERE id=? AND kind='candles'", (dataset_id,))
-    if not dataset:
-        raise HTTPException(404, "Candle partition unavailable")
-    try:
-        step = FRAME_MIN[dataset["timeframe"]] * 60
-        values = read_partition(dataset)
-        first = int(datetime.fromisoformat(dataset["first_time"]).timestamp())
-        end = int(datetime.fromisoformat(dataset["last_time"]).timestamp()) + step
-        if not values:
-            raise ValueError("Candle partition is empty")
-        gaps, duplicates = [], 0
-        truncated = dataset["rows_count"] > len(values)
-        cursor = values[0]["time"] if truncated else first
-        previous = None
-        for candle in values:
-            timestamp = candle["time"]
-            if timestamp % step or not first <= timestamp < end or timestamp < cursor - step:
-                raise ValueError("Candle partition timestamps do not match its registered interval")
-            if timestamp == cursor - step:
-                if previous != candle:
-                    raise ValueError("Conflicting duplicate candles")
-                duplicates += 1
-                continue
-            if timestamp > cursor:
-                gaps.append({"start": cursor, "end": timestamp})
-            cursor = timestamp + step
-            previous = candle
-        if cursor < end:
-            gaps.append({"start": cursor, "end": end})
-        return {"source":dataset["provider"]+"_SAVED","synthetic":False,"symbol":dataset["symbol"],
-                "timeframe":dataset["timeframe"],"feed_id":dataset["feed_id"],"price_basis":dataset["price_basis"],
-                "candles":values[-1:], "origin":candle_origin(dataset, values, step), "partitions":[{"id":dataset["id"],"sha256":dataset["sha256"]}],
-                "coverage":{"start":first,"end":end,"gaps":gaps,"duplicate_bars":duplicates,
-                            "truncated":truncated}}
-    except (RuntimeError, OSError, ValueError, KeyError) as error:
-        raise HTTPException(409, f"UNTRUSTED: {error}") from error
-
-
-class MT5Import(BaseModel):
-    symbol:str='EURUSD'
-    timeframe:str='M5'
-    limit:int=Field(300,ge=10,le=2000)
-
-
-@app.post('/api/market/import/mt5')
-def import_mt5(inp:MT5Import):
-    try:
-        provenance = {}
-        rates=mt5_rates(inp.symbol,inp.timeframe,inp.limit,provenance=provenance)
-        if not rates: raise RuntimeError('No completed MT5 bars were returned')
-        if not provenance.get("feed_id"): raise RuntimeError("MT5 feed and price basis are unavailable")
-        feed='mt5-'+sha256(provenance["feed_id"].encode()).hexdigest()[:12]
-        return write_partition('MT5',feed,inp.symbol,'candles',inp.timeframe,provenance["price_basis"],rates)
-    except (RuntimeError,ValueError,ImportError) as ex:raise HTTPException(503,str(ex)) from ex
-
-
-@app.post('/api/market/import/bi5')
-async def import_dukascopy_bi5(symbol:str,day:str,hour:int|None=Query(None,ge=0,le=23),file:UploadFile=File(...)):
-    payload=await file.read(BI5_UPLOAD_MAX_BYTES + 1)
-    if len(payload) > BI5_UPLOAD_MAX_BYTES:
-        raise HTTPException(413, "BI5 files must fit within 40,000,000 bytes")
-    try:
-        if symbol not in BASE:raise ValueError('Unsupported symbol')
-        date=datetime.strptime(day,'%Y-%m-%d').replace(tzinfo=timezone.utc)
-        start = date + timedelta(hours=hour or 0)
-        end = start + (timedelta(hours=1) if hour is not None else timedelta(days=1))
-        if end > datetime.now(timezone.utc):
-            raise ValueError("Select a completed UTC hour or day")
-        return await asyncio.to_thread(import_bi5,payload,symbol,date,hour)
-    except (RuntimeError,ValueError,ImportError) as ex:raise HTTPException(422,str(ex)) from ex
-
-
-@app.post('/api/market/import/reviewed')
-async def import_reviewed_archive(file: UploadFile = File(...)):
-    payload = await file.read(REVIEWED_ARCHIVE_MAX_BYTES + 1)
-    if len(payload) > REVIEWED_ARCHIVE_MAX_BYTES:
-        raise HTTPException(413, "Reviewed archive files must fit within 1 MiB")
-    try:
-        return await asyncio.to_thread(import_reviewed, payload)
-    except OSError as error:
-        if error.errno == errno.ENOSPC:
-            raise HTTPException(507, "Insufficient storage to publish the archive") from error
-        raise
-    except ValueError as error:
-        raise HTTPException(422, str(error)) from error
-    except RuntimeError as error:
-        raise HTTPException(409, str(error)) from error
-
-
-@app.post('/api/market/import/mt5-deals')
-def import_deals(days:int=Query(30,ge=1,le=365)):
-    try:deals=mt5_recent_deals(days)
-    except RuntimeError as ex:raise HTTPException(503,str(ex)) from ex
-    imported=0
-    with transaction() as db:
-        for deal in deals:
-            cur=db.execute('INSERT OR IGNORE INTO imported_fills(id,broker_key,deal_id,symbol,payload,imported_at) VALUES(?,?,?,?,?,?)',
-              (str(uuid.uuid4()),deal['broker_key'],deal['deal_id'],deal['symbol'],json.dumps(deal['payload']),utc_now()))
-            imported+=cur.rowcount
-    return {'imported':imported,'seen':len(deals),'note':'Raw broker deals imported, not yet grouped or financially reconciled'}
-
-
-@app.get('/api/market/imported-deals')
-def imported_deals():return rows('SELECT id,symbol,imported_at FROM imported_fills ORDER BY imported_at DESC LIMIT 200')
-
-
-@app.get('/api/backtest')
-def backtest(symbol:str='EURUSD',timeframe:str='M5',source:str='DEMO',target_r:float=Query(2.0,ge=1,le=5),
-             start:int|None=None,end:int|None=None,tick_dataset_id:str|None=None, tick_archive_range:bool=False,
-             slippage_bps:Decimal=Query(Decimal(0),ge=0,le=100),
-             commission_bps:Decimal=Query(Decimal(0),ge=0,le=100),
-             max_quote_gap_seconds:int=Query(60,ge=1,le=60)):
-    return calculate_backtest(BacktestRequest(
-        symbol=symbol,timeframe=timeframe,source=source,target_r=target_r,start=start,end=end,
-        tick_dataset_id=tick_dataset_id,tick_archive_range=tick_archive_range,slippage_bps=slippage_bps,commission_bps=commission_bps,
-        max_quote_gap_seconds=max_quote_gap_seconds,
-    ))["result"]
-
-
-class BacktestRequest(BaseModel):
-    symbol: str = Field(default="EURUSD", max_length=64)
-    timeframe: str = Field(default="M5", max_length=4)
-    source: str = Field(default="DEMO", max_length=30)
-    target_r: float = Field(default=2, ge=1, le=5)
-    start: int | None = Field(default=None, ge=0)
-    end: int | None = Field(default=None, ge=0)
-    tick_dataset_id: str | None = Field(default=None,max_length=100)
-    tick_archive_range: bool = False
-    slippage_bps: Decimal = Field(default=Decimal(0),ge=0,le=100)
-    commission_bps: Decimal = Field(default=Decimal(0),ge=0,le=100)
-    max_quote_gap_seconds: int = Field(default=60,ge=1,le=60)
+app.include_router(ai_journal_router)
+app.include_router(datasets_router)
+app.include_router(backtest_analytics_router)
 
 
 def calculate_backtest(request: BacktestRequest):
@@ -917,11 +624,6 @@ def run_summary(row: dict) -> dict:
     return {"id": row["id"],"created_at":row["created_at"],**json.loads(row["summary"])}
 
 
-@app.post('/api/backtest/runs',status_code=201)
-def save_backtest(request:BacktestRequest):
-    return persist_backtest(calculate_backtest(request))
-
-
 def persist_backtest(snapshot):
     encoded = json.dumps(snapshot,sort_keys=True,separators=(",",":"),allow_nan=False)
     run_id = sha256(encoded.encode()).hexdigest()
@@ -932,55 +634,6 @@ def persist_backtest(snapshot):
         db.execute("INSERT INTO backtest_runs VALUES (?,?,?,?) ON CONFLICT(id) DO NOTHING",
                    (run_id,json.dumps(summary),encoded,utc_now()))
     return load_backtest(run_id)
-
-
-@app.get('/api/backtest/runs')
-def backtest_runs(limit:int=Query(40,ge=1,le=100)):
-    return [run_summary(row) for row in rows("SELECT id,summary,created_at FROM backtest_runs ORDER BY created_at DESC,id LIMIT ?",(limit,))]
-
-
-@app.get('/api/backtest/runs/{run_id}')
-def load_backtest(run_id:str):
-    row = one("SELECT * FROM backtest_runs WHERE id=?", (run_id,))
-    if row is None:
-        raise HTTPException(404,"Backtest run unavailable")
-    if sha256(row["payload"].encode()).hexdigest() != run_id:
-        raise HTTPException(409,"Saved run checksum mismatch")
-    return {"id":run_id,"created_at":row["created_at"],**json.loads(row["payload"])}
-
-
-@app.get('/api/backtest/runs/{run_id}/trades/{trade_index}/quotes')
-def run_quotes(run_id:str,trade_index:int,response:Response,offset:int=Query(0,ge=0,le=500_000),limit:int=Query(250,ge=1,le=2000)):
-    snapshot = load_backtest(run_id)
-    result = snapshot["result"]
-    if not 0<=trade_index<len(result["trades"]):
-        raise HTTPException(404,"Trade not found in run")
-    if "execution_model" not in result:
-        raise HTTPException(409,"This OHLC run has no recorded quote path")
-    trade = result["trades"][trade_index]
-    lineage = result["lineage"]
-    partitions = lineage.get("tick_partitions") or [lineage["tick_partition"]]
-    datasets = []
-    for partition in partitions:
-        row = one("SELECT * FROM datasets WHERE id=? AND kind='ticks'", (partition["id"],))
-        if row is None or row["sha256"] != partition["sha256"]:
-            raise HTTPException(409,"Original quote partition unavailable")
-        datasets.append(row)
-    try:
-        if result["execution_model"].get("version") == 2:
-            quotes = read_v2_quote_evidence(datasets)
-            response.headers["X-TradeForge-Quote-Order"] = "historical-v2"
-        else:
-            period = result.get("replay_coverage", {}).get("required_period")
-            quotes = read_tick_partitions(datasets, period=period)
-    except (RuntimeError,OSError,ValueError,KeyError) as error:
-        raise HTTPException(409,f"Original quote partitions failed verification: {error}") from error
-    start = (trade["entry_time_ms"],trade["entry_source_order"])
-    end = (trade["exit_time_ms"],trade["exit_source_order"])
-    path = sorted((q for q in quotes if start <= (q["time_ms"],q["source_order"]) <= end),
-                  key=lambda quote:(quote["time_ms"],quote["source_order"]))
-    return {"items":path[offset:offset+limit],"total":len(path),
-            "next_offset":offset+limit if offset+limit < len(path) else None}
 
 
 class ReplayView(BaseModel):
