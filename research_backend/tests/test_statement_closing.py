@@ -90,7 +90,7 @@ def test_reopen_v1_database_and_repeat_after_restart(tmp_path,monkeypatch):
     from research_backend.app.main import app
     prior={}
     for cycle in range(2):
-        with TestClient(app) as client:
+        with TestClient(app, base_url="http://127.0.0.1") as client:
             for case,s in cases():
                 orig=originals[case]
                 path=ROOT+"/"+orig["id"]
@@ -115,7 +115,7 @@ def test_reopen_v1_database_and_repeat_after_restart(tmp_path,monkeypatch):
     code = """import json, sys
 from fastapi.testclient import TestClient
 from research_backend.app.main import app
-with TestClient(app) as client:
+with TestClient(app, base_url="http://127.0.0.1") as client:
     print(json.dumps([client.get('/api/statements/'+key).json() for key in sys.argv[1:]]))
 """
     after_restart = subprocess.check_output(

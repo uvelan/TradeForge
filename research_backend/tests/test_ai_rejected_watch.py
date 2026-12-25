@@ -23,6 +23,12 @@ def test_first_eligible_and_same_time_first_touch_is_final():
     assert watch.advance(row,quotes) == row
 
 
+def test_replay_does_not_substitute_a_late_entry():
+    assert watch.advance(setup(),tape((30999,99996,99999)))["entry_ms"] == 30999
+    with pytest.raises(ValueError,match="Original executable quote unavailable"):
+        watch.advance(setup(),tape((1249,99996,99999),(31000,99996,99999)))
+
+
 def test_sell_uses_ask_and_gap_through_stop():
     row = watch.advance(setup("SELL"),tape((1250,100001,100004),(1600,99699,99702)))
     assert row["outcome"] == "OPEN" and row["net_cents"] == 294
@@ -52,17 +58,47 @@ def test_marked_paper_pnl_keeps_stale_mark_unknown():
     assert watch.paper_rows(book,quotes,20000)[0]["net_cents"] is None
 
 
-def test_pinned_eight_exclude_old_votes_and_future_signals():
+def veto_book():
     lane = dict(quantity=1000,slip_ticks=1,fee_cents_per_lot=350,stop_ticks=100,target_ticks=300)
     book = dict(order_authority=False,diagnostic_only=True,started_ms=0,review_start_ms=2,
                 config=dict(lanes=[lane],latency_ms=250),books=dict.fromkeys(watch.ARMS),
-                reviews={i:dict(at=i,facts=dict(symbol="EURUSD",side="SELL"),
-                                **{k:dict(verdict="SKIP") for k in watch.ARMS["D"]}) for i in range(15)})
-    book["reviews"][3]["bonsai"]["verdict"]="PASS"
+                reviews={str(i):dict(at=i,facts=dict(symbol="EURUSD",side="SELL",close_ms=0),
+                                ml=dict(verdict="SKIP",reason="BELOW_CUTOFF",finished_ms=i+1,score=0,cutoff=1),
+                                **{k:dict(verdict="SKIP",reason="CONFLICT",finished_ms=i+1)
+                                   for k in ("gemma","bonsai")}) for i in reversed(range(15))})
+    return book
+
+
+def test_pinned_eight_exclude_old_votes_and_future_signals():
+    book = veto_book()
+    book["reviews"]["3"]["bonsai"]["verdict"]="PASS"
     assert [r["signal_ms"] for r in watch.cohort(book)] == [2,4,5,6,7,8,9,10]
     book["order_authority"]=True
     with pytest.raises(ValueError):
         watch.cohort(book)
+
+
+@pytest.mark.parametrize("name,fields", [
+    ("ml",dict(reason="NO_FEATURES")), ("ml",dict(score=float("nan"))),
+    ("ml",dict(reason="RISK_FILTER",missing_features=1)), ("ml",dict(reason="RISK_FILTER")),
+    ("gemma",dict(error="RuntimeError")), ("bonsai",dict(reason="UNAVAILABLE")),
+    ("gemma",dict(reason="MISSING_CONTEXT")), ("bonsai",dict(reason="EXPIRED")),
+    ("gemma",dict(finished_ms=60000)), ("ml",dict(finished_ms=1)),
+])
+def test_unverified_votes_are_not_vetoes(name, fields):
+    book = veto_book()
+    book["reviews"]["2"][name].update(fields)
+    assert watch.cohort(book)[0]["signal_ms"] == 3
+
+
+def test_replaced_session_or_setup_stops_replay():
+    book = veto_book()
+    selected = watch.cohort(book)
+    with pytest.raises(watch.CohortChanged):
+        watch.verify_cohort(book, 1, selected)
+    book["reviews"]["replacement"] = book["reviews"].pop("2")
+    with pytest.raises(watch.CohortChanged):
+        watch.verify_cohort(book, 0, selected)
 
 
 def test_watch_panel_expires_and_only_projects_paper_fields(monkeypatch,tmp_path):
@@ -78,6 +114,11 @@ def test_watch_panel_expires_and_only_projects_paper_fields(monkeypatch,tmp_path
     watch.save(path,data)
     assert agent_live_ai.rejected_panel(32000)["status"]=="STALE"
     assert "secret" not in json.dumps(agent_live_ai.rejected_panel(1600))
+    watch.save(path,dict(data,status="PAUSED"))
+    paused = agent_live_ai.rejected_panel(32000)
+    assert paused["status"] == "PAUSED" and paused["updated_ms"] == 1500
+    assert paused["paper_status"] == "STALE"
+    assert agent_live_ai.rejected_panel(1400)["status"] == "STALE"
     watch.save(path,dict(data,order_authority=True))
     assert agent_live_ai.rejected_panel(1600) is None
 

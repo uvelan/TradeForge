@@ -245,8 +245,12 @@ async def _terminal(items, cursor, started, expected, before_read):
             now = providers.now()
         if now <= cursor:
             raise SourceError("CLOCK_DISCONTINUITY")
-        left = max(started, cursor - tick_history.OVERLAP_MS)
         until = min(now, cursor + tick_history.WINDOW_MS)
+        # Short MT5 polls can see a quiet interval before delayed history arrives.
+        # Re-read ten seconds at the live edge. Keep the normal overlap on
+        # catch-up reads and never request more than WINDOW_MS + OVERLAP_MS.
+        overlap = max(tick_history.OVERLAP_MS, 10_000 - (until - cursor))
+        left = max(started, cursor - overlap)
         while True:
             try:
                 await _authorize(before_read)

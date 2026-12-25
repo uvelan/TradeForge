@@ -456,3 +456,12 @@ def test_hot_queries_bypass_legacy_read(monkeypatch, tmp_path):
     assert any("jsonb_typeof" in q for q in executed)
     assert all("ROWID" not in q.upper().replace("_TF_ROWID", "") for q in executed)
     assert all(not pg_research.SPECIAL.search(q) for q in via_conn if q.upper().startswith(("SELECT", "WITH")))
+
+
+def test_case_literal_and_commented_predicate_translation():
+    simple = "SELECT CASE 'x' WHEN ? THEN 1 ELSE 0 END"
+    assert write_sql(simple) == simple
+    searched = "SELECT CASE WHEN /* genuine comment */ ? THEN 1 ELSE 0 END"
+    assert write_sql(searched) == searched.replace("?", "(? <> 0)")
+    nested = "SELECT CASE WHEN ? THEN CASE 'x' WHEN ? THEN 1 END ELSE 0 END"
+    assert write_sql(nested) == nested.replace("?", "(? <> 0)", 1)

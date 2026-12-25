@@ -49,7 +49,7 @@ def seed(directory):
         sys.path.insert(0,work)
         os.environ["TRADEFORGE_STORAGE"] = str(directory.parent)
         from research_backend.app.main import app
-        with TestClient(app) as client:
+        with TestClient(app, base_url="http://127.0.0.1") as client:
             for name, s in cases():
                 reg = client.post("/api/statements",json=s)
                 reg.raise_for_status()

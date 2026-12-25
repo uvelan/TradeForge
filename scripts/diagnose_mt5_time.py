@@ -3,7 +3,10 @@ import argparse
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 import json
+import os
+from pathlib import Path
 import platform
+import re
 import subprocess
 from time import monotonic_ns, sleep
 
@@ -12,23 +15,37 @@ def utc(epoch):
     return datetime.fromtimestamp(epoch, UTC).isoformat()
 
 
+# Allow one missed poll on the documented 1024-second workstation profile.
+MAX_SYNC_AGE_S = 2048
+
+
 def sync_status():
     if platform.system() != "Windows":
-        return {"available": False}
+        return {"available": False, "synchronized": False}
     try:
-        output = subprocess.run(["w32tm", "/query", "/status"], capture_output=True,
+        tool = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "w32tm.exe"
+        output = subprocess.run([str(tool), "/query", "/status", "/verbose"], capture_output=True,
                                 text=True, errors="replace", timeout=5)
     except (OSError, subprocess.TimeoutExpired):
-        return {"available": False}
+        return {"available": False, "synchronized": False}
     fields = {}
     for line in output.stdout.splitlines():
         key, separator, value = line.partition(":")
-        if separator and key.strip() in {"Leap Indicator", "Stratum"}:
-            # Emit numeric synchronization indicators only.
-            first = value.strip().split(maxsplit=1)
-            if first and first[0].isdecimal():
-                fields[key.strip()] = int(first[0])
-    return {"available": output.returncode == 0, "exit_code": output.returncode, **fields}
+        # Keep source names, addresses and raw diagnostic messages private.
+        if not separator:
+            continue
+        key, value = key.strip(), value.strip()
+        if key in {"Leap Indicator", "Stratum", "Last Sync Error"}:
+            number = re.fullmatch(r"([0-9]{1,10})(?:\s*\(.*\))?", value)
+            if number:
+                fields[key] = int(number[1])
+        elif key == "Time since Last Good Sync Time" and re.fullmatch(r"[0-9]{1,12}(?:[.,][0-9]+)?s", value):
+            fields["sync_age_seconds"] = float(value[:-1].replace(",", "."))
+    synchronized = (output.returncode == 0 and fields.get("Leap Indicator") in (0, 1, 2)
+                    and 1 <= fields.get("Stratum", 0) <= 15 and fields.get("Last Sync Error") == 0
+                    and fields.get("sync_age_seconds", MAX_SYNC_AGE_S + 1) <= MAX_SYNC_AGE_S)
+    return {"available": output.returncode == 0, "exit_code": output.returncode,
+            "synchronized": synchronized, **fields}
 
 
 def bars(rates):
@@ -99,7 +116,14 @@ def main():
     parser.add_argument("symbols", nargs="*", default=["EURUSD", "GBPUSD"])
     parser.add_argument("--samples", type=int, choices=range(2, 16), default=5)
     parser.add_argument('--terminal', help='Optional installed terminal executable')
+    parser.add_argument("--clock-only", action="store_true", help="Check Windows Time without connecting to MT5")
     args = parser.parse_args()
+    if args.clock_only:
+        status = sync_status()
+        print(json.dumps(status, indent=2))
+        if not status["synchronized"]:
+            raise SystemExit(1)
+        return
     import MetaTrader5 as mt5
 
     print(json.dumps(report(mt5, args.symbols, args.samples, args.terminal), indent=2))

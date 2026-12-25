@@ -5,6 +5,13 @@ from scripts import forex_backup as backup
 from tradeforge.database import open_database
 
 
+@pytest.mark.parametrize("body", ["{}", "[]", '{"files":[]}', '{"files":{}}'])
+def test_bad_manifest_fails_cleanly(tmp_path, body):
+    (tmp_path / backup.MANIFEST).write_text(body, encoding="utf-8")
+    with pytest.raises(ValueError):
+        backup.verify(tmp_path)
+
+
 def profile(tmp_path, monkeypatch):
     source = tmp_path / "source"
     open_database(source).dispose()

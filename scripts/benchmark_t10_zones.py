@@ -63,7 +63,7 @@ def worker(operation, session_id, source):
     from fastapi.testclient import TestClient
     from research_backend.app.main import app
 
-    with TestClient(app) as raw:
+    with TestClient(app, base_url="http://127.0.0.1") as raw:
         if operation == "prepare":
             return replay(raw, source)
         counts = install_counters()

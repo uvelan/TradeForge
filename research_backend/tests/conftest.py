@@ -17,15 +17,7 @@ def client(tmp_path,monkeypatch,request):
         monkeypatch.setattr(mod,attr,target)
     monkeypatch.setattr(domain,'JOURNAL_FILE',tmp_path/'journal'/'Forex Intraday Trading - Master Learning Journal.md')
     from fastapi.testclient import TestClient
-    from starlette.middleware.trustedhost import TrustedHostMiddleware
     from research_backend.app.main import app
-    # Configure testserver trusted host for tests only; production defaults to localhost/127.0.0.1.
-    for middleware in app.user_middleware:
-        if middleware.cls is TrustedHostMiddleware:
-            hosts = list(middleware.kwargs.get("allowed_hosts", ()))
-            if "testserver" not in hosts:
-                monkeypatch.setitem(middleware.kwargs, "allowed_hosts", [*hosts, "testserver"])
-    monkeypatch.setattr(app, "middleware_stack", None)
     if "canonical_successors" in request.fixturenames:
         # These fixtures drive claim/publish themselves. Install the guard before
         # lifespan can submit its first real claim to the background executor.
@@ -52,7 +44,7 @@ def client(tmp_path,monkeypatch,request):
                     raise RuntimeError("The test API is offline")
                 return super().request(*args, **kwargs)
 
-        yield lifespan.enter_context(RestartableClient(app))
+        yield lifespan.enter_context(RestartableClient(app, base_url="http://127.0.0.1"))
 
 @pytest.fixture
 def plan():

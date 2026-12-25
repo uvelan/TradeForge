@@ -162,46 +162,40 @@ class _ClosedCursorSnapshot:
 
 
 _ARRIVAL_INSERT = re.compile(r"INSERT\s+(?:OR\s+IGNORE\s+)?INTO\s+arrival_observations\b", re.I)
-_CASE_END = re.compile(r"\b(CASE|END)\b", re.I)
-_CASE_SEARCHED = re.compile(r"^\s*WHEN\b", re.I)
-_WHEN_PARAM = re.compile(r"\b(WHEN\s+)(\?|:[A-Za-z_]\w*)(\s+THEN)\b", re.I)
+# Significant SQL tokens; preserve literal/identifier spelling and skip comments.
+_CASE_TOKEN = re.compile(
+    r"(?P<comment>--[^\n]*|/\*[\s\S]*?\*/)|"
+    r"(?P<literal>'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|\[[^\]]*\]|\`[^\`]*\`)|"
+    r"(?P<param>\?|:[A-Za-z_]\w*)|(?P<word>[A-Za-z_]\w*)|(?P<other>[^\s])"
+)
 _BUSY_TIMEOUT_PRAGMA = re.compile(r"^PRAGMA\s+BUSY_TIMEOUT\s*=", re.I)
 
 
 def _rewrite_case_when_params(query):
-    parts = _SQL_NONCODE.split(query)
-    frames = []  # True for searched CASE WHEN, False for simple CASE <expr> WHEN
-    awaiting_case_head = False
-    for i in range(0, len(parts), 2):
-        chunk = parts[i]
-        out = []
-        pos = 0
-        for match in _CASE_END.finditer(chunk):
-            seg = chunk[pos:match.start()]
-            if awaiting_case_head and seg.strip():
-                frames.append(bool(_CASE_SEARCHED.match(seg)))
-                awaiting_case_head = False
-            if frames and frames[-1]:
-                seg = _WHEN_PARAM.sub(r"\1(\2 <> 0)\3", seg)
-            out.append(seg)
-            out.append(match.group(0))
-            if match.group(1).upper() == "CASE":
-                awaiting_case_head = True
-            else:
-                if awaiting_case_head:
-                    awaiting_case_head = False
-                elif frames:
-                    frames.pop()
-            pos = match.end()
-        tail = chunk[pos:]
-        if awaiting_case_head and tail.strip():
-            frames.append(bool(_CASE_SEARCHED.match(tail)))
-            awaiting_case_head = False
-        if frames and frames[-1]:
-            tail = _WHEN_PARAM.sub(r"\1(\2 <> 0)\3", tail)
-        out.append(tail)
-        parts[i] = "".join(out)
-    return "".join(parts)
+    tokens = [t for t in _CASE_TOKEN.finditer(query) if t.lastgroup != "comment"]
+    frames = []
+    replacements = []
+    for i, token in enumerate(tokens):
+        if token.lastgroup != "word":
+            continue
+        word = token.group().upper()
+        following = tokens[i+1:i+3]
+        if word == "CASE":
+            # A simple CASE expression (including literal, identifier, or
+            # placeholder) must not have its comparison value rewritten.
+            frames.append(bool(following and following[0].lastgroup == "word"
+                               and following[0].group().upper() == "WHEN"))
+        elif word == "END":
+            if frames:
+                frames.pop()
+        elif (word == "WHEN" and frames and frames[-1] and len(following) == 2
+              and following[0].lastgroup == "param" and following[1].lastgroup == "word"
+              and following[1].group().upper() == "THEN"):
+            param = following[0]
+            replacements.append((param.start(), param.end(), f"({param.group()} <> 0)"))
+    for start, end, replacement in reversed(replacements):
+        query = query[:start] + replacement + query[end:]
+    return query
 
 
 def write_sql(query):

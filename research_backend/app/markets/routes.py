@@ -9,6 +9,7 @@ from fastapi.responses import PlainTextResponse, StreamingResponse
 from . import data_center, auto_breakout, minute_routing, quote_routing, daily_workspace, kite, diagnostics, acquisition, capture, history, providers, studies, tickets, desk, safety, sources, imports, validation, learning, financials, automation
 from . import company_history, eligibility, instrument_registry, rolling, upstox
 from . import feature_checks, fundamentals, chart_research
+from . import research_routes
 from .. import event_routes
 from .. import paper_runtime
 from .. import paper_charts
@@ -69,6 +70,7 @@ router.include_router(candidate_trials.router)
 router.include_router(shadow_review.router)
 router.include_router(agent_rank.router)
 router.include_router(agents.router)
+router.include_router(research_routes.router)
 router.include_router(explanation_routes.router)
 router.include_router(strategy_compat.router)
 router.include_router(strategy_parity.router)

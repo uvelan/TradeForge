@@ -262,7 +262,7 @@
 }
 
 .obsidian-table tbody tr.active {
-  background: var(--tf-tab-active-bg);
+  background: rgba(54, 214, 173, 0.08);
   box-shadow: inset 2px 0 0 var(--tf-accent);
 }
 
@@ -444,12 +444,12 @@
 
 .obsidian-ladder-bar.ask {
   right: 0;
-  background: var(--tf-bear-soft);
+  background: rgba(248, 113, 113, 0.14);
 }
 
 .obsidian-ladder-bar.bid {
   left: 0;
-  background: var(--tf-accent-soft);
+  background: rgba(54, 214, 173, 0.14);
 }
 
 .obsidian-ladder-row .vol,
@@ -648,7 +648,7 @@
 .terminal-shell .main, #terminal-tab-content {min-width: 0}
 .terminal-shell .page-content {padding: 8px 12px 12px}
 .terminal-shell .footer {padding-block: 8px}
-.terminal-shell ::selection {background: var(--tf-accent); color: var(--tf-obsidian-ink)}
+.terminal-shell ::selection {background: var(--tf-accent); color: #0a0f14}
 .terminal-shell :is(input, textarea) {caret-color: var(--tf-accent)}
 .terminal-shell .page-content > .strip-navigation { margin: -8px -12px 8px; background: var(--tf-bg-surface-lowest); }
 .terminal-shell .obsidian-subtab-bar {min-height: 36px; margin: 0; padding-inline: 12px}
@@ -673,8 +673,8 @@
 .terminal-shell .obsidian-table th {padding: 7px 8px; font-size: 11px}
 .terminal-shell .obsidian-table .mono {white-space: nowrap}
 .terminal-shell .obsidian-table tbody tr:focus-visible {outline: 1px solid var(--tf-accent); outline-offset: -2px}
-.terminal-shell .obsidian-chip.active {background: var(--tf-accent); color: var(--tf-obsidian-ink)}
-.terminal-shell .obsidian-page .btn-primary {background: var(--tf-accent); color: var(--tf-obsidian-ink)}
+.terminal-shell .obsidian-chip.active {background: var(--tf-accent); color: #0a0f14}
+.terminal-shell .obsidian-page .btn-primary {background: var(--tf-accent); color: #0a0f14}
 .terminal-shell .obsidian-page :is(.small-tool,.btn,.obsidian-chip) {min-height: 32px; border-radius: var(--tf-radius-sm)}
 .terminal-shell .obsidian-ladder-row {min-height: 24px; cursor: default; font-size: 11px}
 .terminal-shell .obsidian-ladder-bar {opacity: .85}

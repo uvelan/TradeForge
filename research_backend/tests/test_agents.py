@@ -12,6 +12,36 @@ from research_backend.app import agent_charges, agent_entries, agent_pairs, agen
 ROOT = "/api/markets/agents"
 
 
+def test_replay_day_rolls_over_at_midnight_in_the_selected_market(monkeypatch):
+    from datetime import UTC, datetime, timedelta
+
+    import pytest
+    from fastapi import HTTPException
+    from research_backend.app import agents
+
+    midnight_ist = datetime(2026, 12, 24, 18, 30, tzinfo=UTC)
+    day = midnight_ist.date()
+    now = midnight_ist - timedelta(milliseconds=1)
+
+    class Clock:
+        @staticmethod
+        def now(zone):
+            return now.astimezone(zone)
+
+    monkeypatch.setattr(agents, "datetime", Clock)
+    for scope in ("NSE", "BSE", "INDIA"):
+        with pytest.raises(HTTPException, match="previous trading day"):
+            agents._check_replay_day(day, scope)
+    now = midnight_ist
+    for scope in ("NSE", "BSE", "INDIA"):
+        agents._check_replay_day(day, scope)
+    for scope in ("FX", "ALL", None):
+        with pytest.raises(HTTPException, match="previous trading day"):
+            agents._check_replay_day(day, scope)
+    now += timedelta(hours=5, minutes=30)
+    agents._check_replay_day(day, "FX")
+
+
 def test_cap_applies_to_best_distinct_listings_in_selected_scope(monkeypatch):
     import sqlite3
     day='2025-01-10'

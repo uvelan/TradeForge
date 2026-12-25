@@ -88,13 +88,11 @@ def test_tradeforge_package_has_no_top_level_import_cycles():
     assert {tuple(c) for c in lazy_cycles} <= allowed_lazy, f"New lazy import cycles: {lazy_cycles}"
 
 
-def test_provenance_reexport_and_module_shims():
+def test_provenance_reexport_and_existing_module_paths():
     from research_backend.app import (
         archive_provenance,
-        demo_market,
         market,
         paper_ledger,
-        paper_pool_ledger,
         strategy_compat,
     )
     from tradeforge import provenance
@@ -102,10 +100,9 @@ def test_provenance_reexport_and_module_shims():
     assert archive_provenance.SYNTHETIC_PARTITIONS == provenance.SYNTHETIC_PARTITIONS
     assert archive_provenance.SYNTHETIC_SESSIONS == provenance.SYNTHETIC_SESSIONS
     assert archive_provenance.SYNTHETIC_MANIFESTS == provenance.SYNTHETIC_MANIFESTS
-    assert market is demo_market
-    assert paper_ledger is paper_pool_ledger
-    assert "paper_pool_ledger" in strategy_compat.ENGINES["baseline"].split()
-    assert "paper_ledger" not in strategy_compat.ENGINES["baseline"].split()
+    assert market.__name__.endswith(".market")
+    assert paper_ledger.__name__.endswith(".paper_ledger")
+    assert "paper_ledger" in strategy_compat.ENGINES["baseline"].split()
     # Shims must parse cleanly as BOM-free UTF-8.
     for shim in ("market.py", "paper_ledger.py"):
         raw = (ROOT / "research_backend" / "app" / shim).read_bytes()

@@ -122,7 +122,7 @@ def analyses(evidence):
         parts,_ = get_data(chosen,"M5")
         feeds.append(scope(symbol,"M5",parts,start,end))
     wide = {"primary":feeds[0],"comparison":feeds[1],"cutoff":end}
-    client = TestClient(app)
+    client = TestClient(app, base_url="http://127.0.0.1")
     try:
         lanes = {}
         for label,request in (

@@ -38,7 +38,7 @@ from research_backend.app import db
 db.DATABASE = Path(os.environ["CASE_DB"])
 from research_backend.app.main import app
 
-with TestClient(app) as client:
+with TestClient(app, base_url="http://127.0.0.1") as client:
     root = "/api/statements"
     case = os.environ["CASE_ID"]
     cursor = 5

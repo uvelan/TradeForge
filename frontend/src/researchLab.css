@@ -1,0 +1,27 @@
+.ag .cash-lab{display:grid;grid-template-columns:minmax(0,1fr);padding:16px;gap:12px}
+.ag .cash-lab>.ag-line,.ag .cash-lab>p{padding:0 0 10px}
+.ag .cash-lab fieldset{display:grid;gap:12px;border:0;min-width:0;padding:0;margin:0}
+.ag .cash-lab label{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ag .cash-lab input[type=checkbox]{min-height:0;accent-color:var(--mint)}
+.ag .cash-lab .lab-run{background:var(--tf-accent-soft);color:var(--mint);justify-self:start}
+.ag .cash-lab details{border-top:1px solid var(--edge);padding:10px 0}
+.ag .cash-lab summary{cursor:pointer;color:var(--signal)}
+.ag .cash-lab article{padding:12px;background:var(--tf-bg-input);border-radius:8px}
+.ag .cash-lab :is(code,dd,h3,[role=status]){overflow-wrap:anywhere}
+.ag .cash-lab :is(select,input,svg){max-width:100%;min-width:0}
+.ag .cash-lab article[aria-label] dl{display:grid;grid-template-columns:minmax(6em,auto) minmax(0,1fr);gap:6px 12px}
+.ag .cash-lab article[aria-label] dt{color:var(--muted)}
+.ag .cash-lab article[aria-label] dd{margin:0;font-variant-numeric:tabular-nums}
+.ag .cash-lab [data-state] svg{display:block;color:var(--mint);margin-block:12px}
+.ag .cash-lab [data-state] svg text{fill:currentColor}
+.ag .cash-lab [data-state] fieldset{grid-template-columns:max-content minmax(0,18em);align-items:center}
+.ag .cash-lab [data-state] fieldset :is(button,legend){grid-column:1/-1}
+@media(max-width:540px){.ag .cash-lab [data-state] fieldset{grid-template-columns:minmax(0,1fr)}}
+.ag .lab-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+.ag .lab-grid b{display:block;font:600 22px var(--tf-font-mono);margin:6px 0}
+.ag .lab-grid .negative{color:var(--loss)}
+.ag .lab-symbols{max-height:175px;overflow:auto}
+.ag .lab-scroll{overflow:auto;max-height:480px}
+.ag .lab-scroll table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}
+.ag .lab-scroll :is(th,td){text-align:left;padding:9px;border-bottom:1px solid var(--edge)}
+.ag .lab-scroll th{position:sticky;top:0;background:var(--surface);color:var(--muted)}

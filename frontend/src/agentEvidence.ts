@@ -24,6 +24,21 @@ export type Snapshot={now:number;events:Observation[];next:Record<string,string>
 export function includesMarket(scope:Market,venue:Venue){
   return scope==='ALL'||scope===venue||(scope==='INDIA'&&venue!=='FX');
 }
+export function restoredMarket(venue:Venue,last:string|null):Market{
+  // A deliberate Forex detour in a cash workspace lasts only for this visit.
+  if(!last||!Object.hasOwn(markets,last)||(venue!=='FX'&&last==='FX'))return venue;
+  return last as Market;
+}
+export const marketZone=(scope:Market)=>scope==='FX'||scope==='ALL'?'UTC':'IST';
+// Cash session calendars use fixed UTC+05:30, as in the replay and backend contracts.
+const dayMs=86_400_000;
+export const marketDay=(scope:Market,ms:number)=>Math.floor((ms+(marketZone(scope)==='IST'?330*60_000:0))/dayMs);
+export function replayDates(scope:Market,now:number){
+  const previous=new Date((marketDay(scope,now)-1)*dayMs);
+  const max=previous.toISOString().slice(0,10);
+  while([0,6].includes(previous.getUTCDay()))previous.setUTCDate(previous.getUTCDate()-1);
+  return {max,weekday:previous.toISOString().slice(0,10)};
+}
 export function stateFor(health:Snapshot['health'][Agent],scope:Market){
   if(typeof health==='string')return health;
   const values=Object.entries(health).filter(([key])=>scope==='ALL'||key===(scope==='FX'?'desk_fx_v1':'desk_india_v1')).map(([,v])=>v);

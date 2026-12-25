@@ -58,7 +58,7 @@ def main():
                 except StopIteration:pass
                 from fastapi.testclient import TestClient
                 from research_backend.app.main import app
-                with TestClient(app) as restarted:
+                with TestClient(app, base_url="http://127.0.0.1") as restarted:
                     readback=restarted.get(url)
                     assert readback.status_code==200,readback.text
                     assert readback.json()["prompt_hash"]==prompt["prompt_hash"]

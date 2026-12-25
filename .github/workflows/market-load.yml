@@ -8,7 +8,7 @@ on:
       suite:
         description: Workload to run on the selected revision
         type: choice
-        options: [all, dense-recording, forward-soak, process-restart]
+        options: [all, dense-recording, forward-soak, market-integrity, process-restart]
         default: all
         required: true
 
@@ -53,7 +53,8 @@ jobs:
             if [[ "$SUITE" != all && "$SUITE" != "$name" ]]; then return 0; fi
             export TRADEFORGE_STORAGE="$RUNNER_TEMP/$name"
             export TRADEFORGE_DATA_DIR="$TRADEFORGE_STORAGE/research"
-            /usr/bin/time -v -o "evidence/$name.resources" "$@" 2>&1 | tee "evidence/$name.log" || status=1
+            # Bound each workload independently and retain the failing exit through tee.
+            /usr/bin/time -v -o "evidence/$name.resources" timeout --kill-after=10s 480s "$@" 2>&1 | tee "evidence/$name.log" || status=1
           }
           workload dense-recording python -m pytest research_backend/tests/test_dense_recording.py -v -rs --durations=15 --junitxml=evidence/dense.xml
           workload forward-soak python -m pytest tests/test_ops_soak.py -v -rs --durations=15 --junitxml=evidence/soak.xml

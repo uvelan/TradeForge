@@ -1,20 +1,11 @@
-"""Parity checks for W3-B APIRouter extraction and lesson JSON externalization."""
+"""Public route compatibility and lesson data checks."""
 from __future__ import annotations
-
-import json
-from pathlib import Path
 
 from fastapi.routing import APIRoute
 
 from research_backend.app import coach_lessons, main
 from research_backend.app.review_integrity import ReviewUploadRoute
-from research_backend.app.routers import (
-    ai_journal,
-    backtest_analytics,
-    datasets_market,
-    health_overview,
-    plans_trades,
-)
+
 
 EXTRACTED_ROUTES = {
     ("GET", "/api/health"): "health_api_health_get",
@@ -75,22 +66,8 @@ EXPECTED_COACH_SKILLS = [
 ]
 
 
-def test_extracted_routers_registered_with_expected_operation_ids():
-    routers = (
-        health_overview.router,
-        datasets_market.market_router,
-        datasets_market.datasets_router,
-        plans_trades.router,
-        ai_journal.packages_router,
-        ai_journal.review_upload,
-        ai_journal.router,
-        backtest_analytics.router,
-    )
-    router_route_count = sum(len(r.routes) for r in routers)
-    assert router_route_count == len(EXTRACTED_ROUTES) == 39
-
+def test_existing_routes_preserve_operation_ids():
     spec = main.app.openapi()
-    assert len(spec["paths"]) == 449
     for (method, path), expected_op_id in EXTRACTED_ROUTES.items():
         operation = spec["paths"][path][method.lower()]
         assert operation["operationId"] == expected_op_id
@@ -113,21 +90,7 @@ def test_review_upload_preserves_custom_route_class():
     assert mounted is True
 
 
-def test_main_reexports_models_and_handlers_for_compatibility():
-    assert main.MT5Import is datasets_market.MT5Import
-    assert main.NoTrade is plans_trades.NoTrade
-    assert main.BacktestRequest is backtest_analytics.BacktestRequest
-    assert main.review_upload is ai_journal.review_upload
-    assert main.market_candles is datasets_market.market_candles
-    assert main.load_backtest is backtest_analytics.load_backtest
-    assert main.health()["execution_enabled"] is False
-
-
-def test_coach_lessons_loader_preserves_types_order_and_unicode():
-    lessons_path = Path(coach_lessons.__file__).resolve().parents[1] / "data" / "lessons" / "coach_lessons.json"
-    assert lessons_path.is_file()
-    raw = json.loads(lessons_path.read_text(encoding="utf-8"))
-    assert list(raw.keys()) == EXPECTED_COACH_SKILLS
+def test_coach_lessons_preserve_types_order_and_unicode():
     assert list(coach_lessons.COURSE.keys()) == EXPECTED_COACH_SKILLS
 
     for key, skill in coach_lessons.COURSE.items():

@@ -3,12 +3,13 @@ from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 import json
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, Field
 
 from . import config
 from .markets.contracts import FX
+from .markets.eligibility import MAX_AGE_MS
 
 MODELS = {'XAUUSD':'Gold','XAGUSD':'Silver',**dict.fromkeys(FX,'Forex')}
 CHART = ('path','state','buy','momentum_end','momentum','zone','lower','upper','confirmed',
@@ -136,187 +137,253 @@ def reversal(version='london-reversal-2'):
         return dict(status='UNAVAILABLE')
 
 
+_Timestamp = Annotated[int, Field(ge=0, le=253_402_300_799_999)]
+_Count = Annotated[int, Field(ge=0, le=2**53 - 1)]
+_Cents = Annotated[int, Field(ge=-(2**53 - 1), le=2**53 - 1)]
+_Pair = Literal["EURUSD", "GBPUSD", "NZDUSD", "AUDUSD"]
+_ArmName = Literal["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
+_PaperStatus = Literal["STARTING", "MONITORING", "WAITING_FOR_QUOTES", "DRAINING", "PAUSED", "STOPPED", "STALE"]
+
+
+def _status(status, stamp, now):
+    if stamp > now or (status not in ("COMPLETE", "STOPPED") and now - stamp > 30_000):
+        return "STALE"
+    return status
+
+
 class _Event(BaseModel):
-    at: int
-    symbol: str
-    status: str
-    reason: str | None
-    detail: str | None = None
-    close_ms: int | None = None
+    at: _Timestamp
+    symbol: _Pair
+    status: str = Field(min_length=1, max_length=80)
+    reason: str | None = Field(max_length=160)
+    detail: str | None = Field(default=None, max_length=1024)
+    close_ms: _Timestamp | None = None
 
 
 class _Rejection(_Event):
-    source: Literal["A", "B", "C", "D", "E", "F", "ml", "gemma", "bonsai"]
+    source: _ArmName | Literal["ml", "gemma", "bonsai", "quant"]
 
 
 class _Arm(BaseModel):
-    arm: Literal["A", "B", "C", "D", "E", "F"]
-    attempts: int
-    fills: int
-    open: int
-    pending: int
-    closed: int
-    wins: int
-    net_cents: int
-    drawdown_cents: int
+    arm: _ArmName
+    attempts: _Count
+    fills: _Count
+    open: _Count
+    pending: _Count
+    closed: _Count
+    wins: _Count
+    net_cents: _Cents
+    floating_cents: _Cents | None = None
+    mark_ms: _Timestamp | None = None
+    drawdown_cents: _Cents
     latest: _Event | None
 
 
 class _Reviewer(BaseModel):
-    count: int
-    approvals: int
-    errors: int
-    latency_ms: int | None
+    count: _Count
+    approvals: _Count
+    errors: _Count
+    waiting_history: _Count = 0
+    latency_ms: _Count | None
 
 
-class _Reviewers(BaseModel):
-    model_config = ConfigDict(strict=True)
-    ml: _Reviewer
-    gemma: _Reviewer
-    bonsai: _Reviewer
-
-
-class _ComparisonPayload(BaseModel):
-    model_config = ConfigDict(strict=True)
-    version: Literal[1, 2]
-    order_authority: Literal[False]
+class _Diagnostic(BaseModel):
     diagnostic_only: Literal[True]
-    status: str
-    updated_ms: int
-    ready: int
-    setups: int
-    review_start_ms: int
-    rows: list[_Arm]
-    reviewers: _Reviewers
-
-    @field_validator("version", mode="before")
-    @classmethod
-    def _strict_version(cls, value):
-        if type(value) is not int or value not in (1, 2):
-            raise ValueError("version must be strict int 1 or 2")
-        return value
-
-    @field_validator("order_authority", mode="before")
-    @classmethod
-    def _strict_order_authority(cls, value):
-        if value is not False:
-            raise ValueError("order_authority must be False")
-        return value
-
-    @field_validator("diagnostic_only", mode="before")
-    @classmethod
-    def _strict_diagnostic_only(cls, value):
-        if value is not True:
-            raise ValueError("diagnostic_only must be True")
-        return value
+    order_authority: Literal[False]
+    updated_ms: _Timestamp
 
 
-def comparison(now):
-    path = config.MARKET_DIR/"ai-data"/"fx-comparison"/"status.json"
+class _Comparison(_Diagnostic):
+    status: _PaperStatus
+    ready: int = Field(ge=0, le=4)
+    setups: _Count
+    review_start_ms: _Timestamp
+    rejections: list[_Rejection] = Field(max_length=24)
+    rows: list[_Arm] = Field(max_length=12)
+    reviewers: dict[str, _Reviewer]
+
+
+class _PaperTrade(BaseModel):
+    symbol: _Pair
+    side: Literal["BUY", "SELL"]
+    opened_ms: _Timestamp
+    closed_ms: _Timestamp | None
+    cents: _Cents | None
+    mark_ms: _Timestamp | None
+
+
+class _DecisionCounts(BaseModel):
+    passed: _Count
+    reserved: _Count
+    cancelled: _Count
+    no_retest: _Count
+    invalidated: _Count
+    stale: _Count
+
+
+class _PairRow(BaseModel):
+    counts: _DecisionCounts | None = None
+    arm: _ArmName
+    pending: _Count
+    priced: bool
+    trades: list[_PaperTrade] = Field(max_length=128)
+
+
+class _PairBook(BaseModel):
+    updated_ms: _Timestamp
+    started_ms: _Timestamp
+    ready: int = Field(ge=0, le=4)
+    status: _PaperStatus
+    setups: _Count
+    rows: list[_PairRow] = Field(min_length=12, max_length=12)
+
+
+class _Paired(_Diagnostic):
+    current: _PairBook
+    trained: _PairBook
+
+
+def paired(now, control_start):
+    """Expose only paired paper trades from this control session, never raw checkpoint data."""
     try:
-        return project_comparison(json.loads(path.read_bytes()),now)
-    except (OSError, ValueError):
+        path = config.MARKET_DIR / "ai-data" / "fx-candidate" / "paired.json"
+        raw = json.loads(path.read_bytes())
+        if raw["order_authority"] is not False or raw["diagnostic_only"] is not True:
+            return None
+        panel = _Paired.model_validate(raw, strict=True)
+        if (panel.current.started_ms != control_start or panel.trained.updated_ms != panel.updated_ms
+                or not control_start <= panel.trained.started_ms <= panel.updated_ms <= now):
+            return None
+        for book in (panel.current, panel.trained):
+            if (not book.started_ms <= book.updated_ms <= panel.updated_ms
+                    or [r.arm for r in book.rows] != list("ABCDEFGHIJKL")):
+                return None
+            book.status = _status(book.status, book.updated_ms, now)
+            for row in book.rows:
+                for t in row.trades:
+                    if not book.started_ms <= t.opened_ms <= book.updated_ms:
+                        return None
+                    if t.closed_ms is not None:
+                        if not t.opened_ms <= t.closed_ms <= book.updated_ms or t.cents is None or t.mark_ms is not None:
+                            return None
+                    elif (book.status == "STALE" or now-book.updated_ms > MAX_AGE_MS
+                          or t.mark_ms is None or t.cents is None
+                          or not max(t.opened_ms, now-MAX_AGE_MS) <= t.mark_ms <= panel.updated_ms):
+                        t.mark_ms = t.cents = None
+                        row.priced = False
+        return panel.model_dump()
+    except (OSError, KeyError, TypeError, ValueError, RecursionError):
         return None
 
 
-def project_comparison(data, now):
+def comparison(now, *, overnight=False):
+    folder = "fx-overnight" if overnight else "fx-comparison"
+    path = config.MARKET_DIR / "ai-data" / folder / "status.json"
     try:
-        if not isinstance(data, dict):
+        panel = project_comparison(json.loads(path.read_bytes()), now, overnight=overnight)
+        if panel and overnight and (pair := paired(now, panel["review_start_ms"])):
+            panel["paired"] = pair
+        return panel
+    except (OSError, ValueError, RecursionError):
+        return None
+
+
+def project_comparison(data, now, *, overnight=False):
+    try:
+        if (type(data["version"]) is not int or data["version"] not in ((3,) if overnight else (1, 2))
+                or data["order_authority"] is not False or data["diagnostic_only"] is not True):
             return None
-        fallback_start = data.get("review_start_ms", data.get("started_ms", data.get("updated_ms")))
-        parsed = _ComparisonPayload.model_validate({**data, "review_start_ms": fallback_start}, strict=True)
-        arms = {1:list("ABCD"), 2:list("ABCDEF")}[parsed.version]
-        if [r.arm for r in parsed.rows] != arms:
+        if not isinstance(data.get("rejections", []), list):
             return None
-        raw_rejections = data.get("rejections", [])
-        if not isinstance(raw_rejections, list):
+        arms = {1: "ABCD", 2: "ABCDEF", 3: "ABCDEFGHIJKL"}[data["version"]]
+        names = ("ml", "gemma", "bonsai", "quant") if overnight else ("ml", "gemma", "bonsai")
+        # Whitelist the reviewer names and drop all other worker metadata.
+        public = dict(data, reviewers={k: data["reviewers"][k] for k in names},
+                      review_start_ms=data.get("review_start_ms", data.get("started_ms", data["updated_ms"])),
+                      rejections=data.get("rejections", [])[:24])
+        panel = _Comparison.model_validate(public, strict=True)
+        if ([r.arm for r in panel.rows] != list(arms) or any(r.wins > r.closed for r in panel.rows)
+                or any(r.source not in (*arms, *names) for r in panel.rejections)
+                or any(v.errors + v.approvals + v.waiting_history > v.count
+                       or (v.waiting_history and name != "quant") for name, v in panel.reviewers.items())):
             return None
-        status = parsed.status
-        if status != "STOPPED" and not 0 <= now-parsed.updated_ms <= 30000:
-            status = "STALE"
-        return dict(status=status, updated_ms=parsed.updated_ms, ready=parsed.ready, setups=parsed.setups,
-                    order_authority=False, diagnostic_only=True,
-                    review_start_ms=parsed.review_start_ms,
-                    rejections=[_Rejection.model_validate(r,strict=True).model_dump()
-                                for r in raw_rejections[:24]],
-                    rows=[r.model_dump() for r in parsed.rows],
-                    reviewers={k:getattr(parsed.reviewers, k).model_dump()
-                               for k in ("ml", "gemma", "bonsai")})
-    except (OSError, KeyError, ValueError, TypeError):
+        status = _status(panel.status, panel.updated_ms, now)
+        for row in panel.rows:
+            if not overnight:
+                row.floating_cents = row.mark_ms = None
+            elif not row.open:
+                # Older workers never sent marks. A flat book has no floating exposure.
+                if row.floating_cents not in (None, 0) or row.mark_ms is not None:
+                    return None
+                if "floating_cents" not in row.model_fields_set:
+                    row.floating_cents = 0
+            elif (status == "STALE" or row.floating_cents is None or row.mark_ms is None
+                  or not now - MAX_AGE_MS <= row.mark_ms <= panel.updated_ms <= now):
+                row.floating_cents = row.mark_ms = None
+        return dict(panel.model_dump(), status=status)
+    except (KeyError, ValueError, TypeError, RecursionError):
         return None
 
 
 class _ReplayEntry(BaseModel):
-    symbol: Literal["EURUSD","GBPUSD","NZDUSD","AUDUSD"]
-    side: Literal["BUY","SELL"]
-    entry_ms: int
-    entry: int
-    sl: int
-    tp: int
-    mark_ms: int
-    mark: int
-    outcome: Literal["OPEN","SL","TP"]
-    exit: int | None
-    net_cents: int
+    symbol: _Pair
+    side: Literal["BUY", "SELL"]
+    entry_ms: _Timestamp
+    entry: _Count
+    sl: _Count
+    tp: _Count
+    mark_ms: _Timestamp
+    mark: _Count
+    outcome: Literal["OPEN", "SL", "TP"]
+    exit: _Count | None
+    net_cents: _Cents
 
 
 class _MarkedBook(BaseModel):
-    arm: Literal["A","B","C","D","E","F"]
-    open: int
-    closed: int
-    realized_cents: int
-    floating_cents: int | None
-    net_cents: int | None
+    arm: _ArmName
+    open: _Count
+    closed: _Count
+    realized_cents: _Cents
+    floating_cents: _Cents | None
+    net_cents: _Cents | None
 
 
-class _RejectedPanelPayload(BaseModel):
-    model_config = ConfigDict(strict=True)
-    diagnostic_only: Literal[True]
-    order_authority: Literal[False]
-    status: str
-    paper_status: str
-    updated_ms: int
-    paper_ms: int
-    tp: int
-    sl: int
-    open: int
-    realized_cents: int
-    net_cents: int
-    liquidation_cents: int
-    rows: list[_ReplayEntry]
-    paper: list[_MarkedBook]
-
-    @field_validator("diagnostic_only", mode="before")
-    @classmethod
-    def _strict_diagnostic_only(cls, value):
-        if value is not True:
-            raise ValueError("diagnostic_only must be True")
-        return value
-
-    @field_validator("order_authority", mode="before")
-    @classmethod
-    def _strict_order_authority(cls, value):
-        if value is not False:
-            raise ValueError("order_authority must be False")
-        return value
+class _Rejected(_Diagnostic):
+    status: Literal["MONITORING", "WAITING_FOR_QUOTES", "COMPLETE", "PAUSED", "STALE"]
+    paper_status: _PaperStatus
+    paper_ms: _Timestamp
+    tp: _Count
+    sl: _Count
+    open: _Count
+    realized_cents: _Cents
+    net_cents: _Cents
+    liquidation_cents: _Cents
+    rows: list[_ReplayEntry] = Field(min_length=8, max_length=8)
+    paper: list[_MarkedBook] = Field(min_length=6, max_length=6)
 
 
 def rejected_panel(now):
-    path = config.MARKET_DIR/"ai-data"/"fx-comparison"/"rejected-panel.json"
+    path = config.MARKET_DIR / "ai-data" / "fx-comparison" / "rejected-panel.json"
     try:
         data = json.loads(path.read_bytes())
-        parsed = _RejectedPanelPayload.model_validate(data, strict=True)
-        if len(parsed.rows) != 8 or [p.arm for p in parsed.paper] != list("ABCDEF"):
+        if data["diagnostic_only"] is not True or data["order_authority"] is not False:
             return None
-        fields = ("updated_ms","paper_ms","tp","sl","open","realized_cents","net_cents","liquidation_cents")
-        status = parsed.status
-        if status != "COMPLETE" and not 0 <= now-parsed.updated_ms <= 30000:
-            status = "STALE"
-        return dict({k:getattr(parsed, k) for k in fields}, status=status,paper_status=parsed.paper_status,
-                    diagnostic_only=True,order_authority=False,
-                    rows=[r.model_dump() for r in parsed.rows],
-                    paper=[p.model_dump() for p in parsed.paper])
-    except (OSError,KeyError,ValueError,TypeError):
+        watch = _Rejected.model_validate(data, strict=True)
+        if [p.arm for p in watch.paper] != list("ABCDEF"):
+            return None
+        outcomes = [row.outcome for row in watch.rows]
+        if ((watch.open, watch.tp, watch.sl) != tuple(outcomes.count(k) for k in ("OPEN", "TP", "SL"))
+                or (watch.status == "COMPLETE") != (watch.open == 0)
+                or any(row.mark_ms < row.entry_ms or (row.exit is None) != (row.outcome == "OPEN")
+                       for row in watch.rows)):
+            return None
+        # A finished replay may retain a paper snapshot whose worker has stopped updating.
+        # A paused replay is a frozen observation with no expected heartbeat.
+        status = ("PAUSED" if watch.status == "PAUSED" and watch.updated_ms <= now
+                  else _status(watch.status, watch.updated_ms, now))
+        return dict(watch.model_dump(), status=status,
+                    paper_status=_status(watch.paper_status, watch.paper_ms, now))
+    except (OSError, KeyError, ValueError, TypeError, RecursionError):
         return None
 
 
@@ -329,7 +396,7 @@ def snapshot(now):
         view=_read(path,info.st_mtime_ns,info.st_size)
     except FileNotFoundError:
         view=dict(status='NO_SESSION',markets=[],decisions=[],scans=0,fills=0,open=0,pending=0)
-    return dict(view,now=now,order_authority=False,diagnostic_only=True,comparison=comparison(now),
+    return dict(view,now=now,order_authority=False,diagnostic_only=True,comparison=comparison(now),overnight=comparison(now,overnight=True),
                 rejected=rejected_panel(now),reversal=reversal(),
                 candidate=reversal('london-reversal-3'),structure=reversal('london-reversal-4'),
                 momentum=reversal('london-reversal-5'),persistence=reversal('london-reversal-6'),

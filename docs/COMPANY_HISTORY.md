@@ -50,6 +50,7 @@ To try a correction, copy the filing's **Record ID**. Keep the same issuer, incl
 | MEMBERSHIP | Use venue, ISIN, index, start and optional end within continuously documented listing dates. |
 | SECTOR | Use sector, start and optional end. Intervals cannot overlap for the issuer. |
 | FILING | Use ANNUAL or QUARTERLY, STANDALONE or CONSOLIDATED and integer paise. Supported measures include revenue, net_income, operating_cash_flow, capex, debt, cash, equity and ebitda. At least one must be known. |
+| SUSPENSION | Supply venue, ISIN, start and optional end. The start is inclusive and the end is exclusive. Only full sessions within a continuous listing are supported. End an open suspension with a revision. |
 | ACTION | Supply ISIN, action, ex_date and available record_date and payment_date. DIVIDEND uses cash_paise per share. SPLIT uses old_units and new_units. For BONUS the new units are additional shares. RIGHTS uses the offered units and price_paise. MERGER also needs target_isin and matching terminal listing dates. |
 
 For a repeatable read, retain the issuer, effective day, exact `at_ms` and snapshot `cursor` from `GET /research/api/markets/company-history`. Send all four when reopening the view. The cursor identifies a completed import even when receipt times tie. For `/revisions`, pass issuer_id, key, at_ms and cursor. A cursor of 64 zeroes pins an empty history. If validation fails, reload the evidence and inspect the source and chronology before using it.

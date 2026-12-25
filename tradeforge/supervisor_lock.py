@@ -12,7 +12,9 @@ from pathlib import Path
 from time import monotonic, sleep
 from uuid import uuid4
 
-_HELD = ContextVar("tradeforge_api_owner", default=None)
+_HELD: ContextVar[tuple[tuple[int, int, asyncio.Task | None], Path | None] | None] = ContextVar(
+    "tradeforge_api_owner", default=None
+)
 _generation = None
 _revision = None
 _deadline = 0.0

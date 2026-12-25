@@ -1,5 +1,6 @@
 """No broker, network or model weights required for the comparison tests."""
 import json
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
@@ -12,6 +13,174 @@ from scripts import ai_comparison as cmp, ai_comparison_models as models
 
 def approve(at):
     return dict(verdict="PASS", reason="ALIGNED", finished_ms=at, latency_ms=1)
+
+
+def outstanding(monkeypatch, folder):
+    sim = prepare(monkeypatch, cmp.LOCAL)
+    monkeypatch.setattr(cmp, "BASE", folder)
+    day = datetime.fromtimestamp(sim.now / 1000, UTC).date()
+    path = folder / str(day) / "book.json"
+    session, cfg = cmp.start(sim.now, "pinned", path)
+    cmp.tick(session, cfg)
+    sim.tick()
+    cmp.tick(session, cfg)
+    assert len(session["books"]["A"]["state"]["positions"]) == 4
+    cmp.save(path, session)
+    return sim, path, session
+
+
+def test_emergency_restart_drains_without_models_and_preserves_original_desk(monkeypatch, tmp_path):
+    sim, path, prior = outstanding(monkeypatch, tmp_path)
+    change("EMERGENCY")
+    original = paper_ledger.audit(paper_desk.FX)
+    monkeypatch.setattr(cmp, "_reviewers", lambda: pytest.fail("Drain must not load MT5 or models"))
+    monkeypatch.setattr(cmp.time, "sleep", lambda _: pytest.fail("Unexpected recovery retry"))
+    sim.tick()
+    cmp.watch(path.parent)
+    saved = cmp._checkpoint(path)
+    assert saved["status"] == "STOPPED" and not cmp._exposed(saved)
+    assert saved["config"] == prior["config"] and saved["run"] == "pinned"
+    assert len(saved["books"]["A"]["state"]["episodes"]) == 4
+    assert paper_ledger.audit(paper_desk.FX) == original
+
+
+def test_paused_restart_protects_existing_risk_without_new_reservations(monkeypatch, tmp_path):
+    sim, path, prior = outstanding(monkeypatch, tmp_path)
+    change("PAUSE")
+    session, cfg = cmp.start(sim.now, "pinned", path)
+    cmp.tick(session, cfg, protect_only=True)
+    assert session["status"] == "PAUSED" and cmp._exposed(session)
+    change("RESUME")
+    sim.tick(dict.fromkeys(cmp.LOCAL, 110346))
+    cmp.tick(session, cfg, protect_only=True)
+    assert not cmp._exposed(session)
+    assert cmp.report(session)["rows"][0]["net_cents"] == 1164
+    assert [row["attempts"] for row in cmp.report(session)["rows"]] == [4, 0, 0, 0, 0, 0]
+
+
+def test_next_utc_day_cannot_replace_unpriced_prior_book(monkeypatch, tmp_path, capsys):
+    sim, path, prior = outstanding(monkeypatch, tmp_path)
+    tomorrow = tmp_path / str(datetime.fromtimestamp(sim.now / 1000, UTC).date() + timedelta(days=1))
+    sim.now += 86_400_000
+    monkeypatch.setattr(cmp, "_reviewers", lambda: pytest.fail("Recovery must precede any model restoration"))
+    monkeypatch.setattr(cmp.time, "sleep", lambda _: (_ for _ in ()).throw(InterruptedError()))
+    with pytest.raises(InterruptedError):
+        cmp.watch(tomorrow)
+    saved = cmp._checkpoint(path)
+    assert saved["status"] == "DRAINING" and cmp._session_folder(tomorrow) == path.parent
+    assert all(p["unpriced"] for p in saved["books"]["A"]["state"]["positions"].values())
+    assert saved["run"] == prior["run"] and saved["config"] == prior["config"]
+    assert "RECONCILIATION_REQUIRED" in capsys.readouterr().out
+    assert set(cmp.outcomes(saved)["reconciliation"]["blocked"]) == set(cmp.LOCAL)
+    assert not (tomorrow / "book.json").exists()
+
+
+@pytest.mark.parametrize("restart", [False, True])
+def test_pause_resume_between_polls_cannot_fill_existing_orders(monkeypatch, tmp_path, restart):
+    sim = prepare(monkeypatch, cmp.LOCAL)
+    path = tmp_path / "book.json"
+    session, cfg = cmp.start(sim.now, "pinned", path)
+    cmp.tick(session, cfg)
+    assert all(r["pending"] == (4 if r["arm"] == "A" else 0) for r in cmp.report(session)["rows"])
+    cmp.save(path, session)
+    original_control = session["control_revision"]
+    change("PAUSE")
+    change("RESUME")  # both receipts at the exact same mocked millisecond
+    sim.tick()
+    if restart:
+        session, cfg = cmp.start(sim.now, "pinned", path)
+    cmp.tick(session, cfg)
+    assert session["control_revision"] != original_control
+    assert session["status"] == "STOPPED" and not cmp._exposed(session)
+    assert all(row["fills"] == 0 for row in cmp.report(session)["rows"])
+
+
+def test_emergency_resume_between_polls_latches_drain_after_restart(monkeypatch, tmp_path):
+    sim, path, prior = outstanding(monkeypatch, tmp_path)
+    change("EMERGENCY")
+    change("RESUME")
+    session, cfg = cmp.start(sim.now, "pinned", path)
+    cmp.tick(session, cfg)
+    assert session["status"] == "DRAINING" and cmp._exposed(session)
+    cmp.save(path, session)
+    sim.tick()
+    session, cfg = cmp.start(sim.now, "pinned", path)
+    cmp.tick(session, cfg)
+    assert session["status"] == "STOPPED"
+    assert len(session["books"]["A"]["state"]["episodes"]) == 4
+    assert session["config"] == prior["config"]
+
+
+def test_rebind_with_same_plan_revokes_previous_lanes(monkeypatch, tmp_path):
+    sim, path, prior = outstanding(monkeypatch, tmp_path)
+    change("PAUSE")
+    session, cfg = cmp.start(sim.now, "pinned", path)
+    cmp.tick(session, cfg)
+    assert session["status"] == "PAUSED"
+    change("REBIND", sim, ["EURUSD"])
+    sim.tick()
+    cmp.tick(session, cfg)
+    assert session["status"] == "STOPPED" and not cmp._exposed(session)
+    assert session["config"] == prior["config"]
+
+
+def test_legacy_exposure_drains_without_assuming_control_history(monkeypatch, tmp_path):
+    sim, path, prior = outstanding(monkeypatch, tmp_path)
+    prior.pop("control_revision")
+    prior.pop("control_state")
+    cmp.save(path, prior)
+    session, cfg = cmp.start(sim.now, "pinned", path)
+    assert session["status"] == "DRAINING"
+    sim.tick()
+    cmp.tick(session, cfg)
+    assert session["status"] == "STOPPED" and not cmp._exposed(session)
+
+
+def test_legacy_flat_book_keeps_history_but_discards_retests(monkeypatch, tmp_path):
+    sim = prepare(monkeypatch, cmp.LOCAL)
+    path = tmp_path / "book.json"
+    session, cfg = cmp.start(sim.now, "pinned", path)
+    sim.tick(dict.fromkeys(cmp.LOCAL, 110060))
+    cmp.tick(session, cfg)
+    assert not cmp._exposed(session) and any("retest" in s for s in session["books"]["A"]["slots"].values())
+    revision = session.pop("control_revision")
+    session.pop("control_state")
+    cmp.save(path, session)
+    resumed, cfg = cmp.start(sim.now, "pinned", path)
+    assert resumed["control_revision"] == revision and resumed["reviews"] == session["reviews"]
+    assert not any("retest" in s for b in resumed["books"].values() for s in b["slots"].values())
+    sim.tick()
+    cmp.tick(resumed, cfg)
+    assert not cmp._exposed(resumed)
+
+
+def test_changed_registry_keeps_unpriced_positions_and_reconciliation_reason(monkeypatch, tmp_path):
+    sim, path, _ = outstanding(monkeypatch, tmp_path)
+    session, cfg = cmp.start(sim.now, "pinned", path)
+
+    def unavailable(*args):
+        raise Blocked("REGISTRY_CHANGED")
+
+    monkeypatch.setattr(cmp.cycle, "_snapshot", unavailable)
+    cmp.tick(session, cfg)
+    assert session["status"] == "DRAINING"
+    assert session["reconciliation"]["blocked"] == dict.fromkeys(cmp.LOCAL, "REGISTRY_CHANGED")
+    assert all(p["unpriced"] for p in session["books"]["A"]["state"]["positions"].values())
+
+
+def test_changed_model_cancels_pending_with_original_config(monkeypatch, tmp_path):
+    sim = prepare(monkeypatch, cmp.LOCAL)
+    path = tmp_path / "book.json"
+    session, cfg = cmp.start(sim.now, "original", path)
+    cmp.tick(session, cfg)
+    assert cmp._exposed(session)
+    cmp.save(path, session)
+    sim.tick()
+    resumed, pinned = cmp.start(sim.now, "different", path)
+    cmp.tick(resumed, pinned)
+    assert pinned == cfg and resumed["run"] == "original"
+    assert resumed["status"] == "STOPPED" and not cmp._exposed(resumed)
+    assert all(r["fills"] == 0 for r in cmp.report(resumed)["rows"])
 
 
 def test_independent_books_and_causal_reviews(monkeypatch, tmp_path):

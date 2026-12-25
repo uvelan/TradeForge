@@ -1,8 +1,9 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useState} from 'react';
 import {Activity,ChevronRight,Pause,Play,RefreshCw} from 'lucide-react';
 import {api} from './api';
 import {time,words} from './agentEvidence';
 import './liveAI.css';
+import {heartbeatStamp,PairedPaper,type Pair} from './PairedPaper';
 
 type Route={
   path:number[];state:string;momentum_end:number;momentum?:number;buy?:boolean;
@@ -24,20 +25,20 @@ type Shadow={status:string;session_ms?:number;updated_ms?:number;history_session
     smt_source?:string;wick?:boolean;origin_ms?:number;raid_ms?:number;
     signal_ms?:number;filter?:string;primary_ref?:number;peer_ref?:number;primary_extreme?:number;peer_extreme?:number};
   studies?:{feed:string;passed:boolean;trades:number;net_r:number;stress_r:number;qualified:number;targets?:number}[]};
-type Comparison={status:string;updated_ms:number;ready:number;setups:number;
+type Comparison={paired?:Pair;status:string;updated_ms:number;ready:number;setups:number;
   review_start_ms?:number;diagnostic_only?:boolean;order_authority?:boolean;
-  rejections?:{source:string;at:number;close_ms:number|null;symbol:string;reason:string;detail:string}[];
-  reviewers:Record<string,{count:number;approvals:number;errors:number;latency_ms:number|null}>;
-  rows:{arm:'A'|'B'|'C'|'D'|'E'|'F';attempts:number;fills:number;pending:number;open:number;closed:number;
-    wins:number;net_cents:number;drawdown_cents:number;
-    latest:{symbol:string;status:string;reason:string|null;at:number}|null}[]};
+  rejections?:{source:string;at:number;close_ms:number|null;symbol:string;status:string;reason:string|null;detail:string|null}[];
+  reviewers:Record<string,{count:number;approvals:number;errors:number;waiting_history?:number;latency_ms:number|null}>;
+  rows:{arm:'A'|'B'|'C'|'D'|'E'|'F'|'G'|'H'|'I'|'J'|'K'|'L';attempts:number;fills:number;pending:number;open:number;closed:number;
+    wins:number;net_cents:number;floating_cents?:number|null;mark_ms?:number|null;drawdown_cents:number;
+    latest:{symbol:string;status:string;reason:string|null;detail?:string|null;at:number}|null}[]};
 type RejectedWatch={status:string;updated_ms:number;order_authority:boolean;diagnostic_only:boolean;
   tp:number;sl:number;open:number;net_cents:number;liquidation_cents:number;realized_cents:number;
   paper_status:string;paper_ms:number;
   paper:{arm:Comparison['rows'][number]['arm'];open:number;closed:number;realized_cents:number;floating_cents:number|null;net_cents:number|null}[];
   rows:{symbol:string;side:string;entry_ms:number;entry:number;sl:number;tp:number;outcome:string;
     mark_ms:number;mark:number;exit:number|null;net_cents:number}[]};
-type Snapshot={status:string;now:number;scan_ms?:number;updated_ms?:number;end_ms?:number;comparison?:Comparison|null;rejected?:RejectedWatch|null;
+type Snapshot={status:string;now:number;scan_ms?:number;updated_ms?:number;end_ms?:number;comparison?:Comparison|null;overnight?:Comparison|null;rejected?:RejectedWatch|null;
   scans:number;open:number;fills:number;pending:number;markets:Market[];decisions:Event[];
   order_authority:false;diagnostic_only:true;reversal?:Shadow;candidate?:Shadow;structure?:Shadow;momentum?:Shadow;persistence?:Shadow;discovery?:Shadow};
 
@@ -102,12 +103,13 @@ function leading(m:Market){
     (priority(b)===priority(a)&&Math.abs(b.momentum??0)>Math.abs(a.momentum??0))?b:a);
 }
 
-type PanelCooldown={until:number;delay:number};
-
-function useBook(refresh:number,paused:boolean){
+function useBook(refresh:number){
   const [data,set]=useState<Snapshot>(),[error,fail]=useState('');
-  const comparisonCooldown=useRef<PanelCooldown>({until:0,delay:0});
-  const rejectedCooldown=useRef<PanelCooldown>({until:0,delay:0});
+  const [paused,pause]=useState(false),[reconnecting,reconnect]=useState(false);
+  function toggle(){
+    if(paused){reconnect(true);fail('')}
+    pause(!paused);
+  }
   useEffect(()=>{
     if(paused)return;
     let disposed=false;
@@ -125,38 +127,6 @@ function useBook(refresh:number,paused:boolean){
       if(timer!==undefined)clearTimeout(timer);
       timer=window.setTimeout(()=>{timer=undefined;void read();},5000);
     };
-    async function fetchDevPanel<T>(url:'/__fx-comparison'|'/__fx-rejected',cooldown:PanelCooldown,signal:AbortSignal):Promise<T|undefined>{
-      if(Date.now()<cooldown.until)return undefined;
-      const response=await fetch(url,{cache:'no-store',
-        signal:AbortSignal.any([signal,AbortSignal.timeout(1500)])});
-      if(response.status===404||response.status===403){
-        const nextDelay=Math.min(cooldown.delay?cooldown.delay*2:30_000,300_000);
-        cooldown.delay=nextDelay;
-        cooldown.until=Date.now()+nextDelay;
-        return undefined;
-      }
-      if(!response.ok)return undefined;
-      cooldown.delay=0;
-      cooldown.until=0;
-      return (await response.json()) as T;
-    }
-    const isRecord=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
-    const isValidComparison=(p:unknown):p is Comparison=>{
-      if(!isRecord(p))return false;
-      if(p.diagnostic_only!==true||p.order_authority!==false||typeof p.status!=='string'||
-          !Number.isFinite(p.updated_ms)||!Number.isFinite(p.ready)||!Number.isFinite(p.setups)||
-          !isRecord(p.reviewers)||!Array.isArray(p.rows))return false;
-      if(p.rows.map(r=>isRecord(r)?r.arm:'').join('')!=='ABCDEF')return false;
-      return p.rows.every(r=>isRecord(r)&&Number.isFinite(r.attempts)&&Number.isFinite(r.fills)&&
-        Number.isFinite(r.pending)&&Number.isFinite(r.open)&&Number.isFinite(r.closed)&&
-        Number.isFinite(r.wins)&&Number.isFinite(r.net_cents)&&Number.isFinite(r.drawdown_cents));
-    };
-    const isValidRejected=(w:unknown):w is RejectedWatch=>{
-      if(!isRecord(w))return false;
-      return w.diagnostic_only===true&&w.order_authority===false&&typeof w.status==='string'&&
-        Number.isFinite(w.updated_ms)&&Array.isArray(w.rows)&&w.rows.length>0&&
-        Array.isArray(w.paper)&&w.paper.map(p=>isRecord(p)?p.arm:'').join('')==='ABCDEF';
-    };
     async function read(){
       if(disposed||isHidden()||inFlight)return;
       if(timer!==undefined){clearTimeout(timer);timer=undefined;}
@@ -167,23 +137,7 @@ function useBook(refresh:number,paused:boolean){
         const result=await api.get<Snapshot>('/markets/agents/live-ai',{
           signal:AbortSignal.any([runController.signal,AbortSignal.timeout(10000)])});
         if(result.order_authority!==false||result.diagnostic_only!==true)throw Error('Unexpected data source');
-        // An older desktop API can keep recording open positions during a worker upgrade.
-        if(import.meta.env.DEV&&(!result.comparison||!result.rejected)){
-          const [comparisonSettled,rejectedSettled]=await Promise.allSettled([
-            !result.comparison?fetchDevPanel<Comparison>('/__fx-comparison',comparisonCooldown.current,runController.signal):Promise.resolve(undefined),
-            !result.rejected?fetchDevPanel<RejectedWatch>('/__fx-rejected',rejectedCooldown.current,runController.signal):Promise.resolve(undefined),
-          ]);
-          if(comparisonSettled.status==='fulfilled'&&isValidComparison(comparisonSettled.value)){
-            const panel=comparisonSettled.value;
-            const referenceNow=Number.isFinite(result.now)?result.now:Date.now();
-            if(panel.status!=='STOPPED'&&Math.abs(referenceNow-panel.updated_ms)>30000)panel.status='STALE';
-            result.comparison=panel;
-          }
-          if(rejectedSettled.status==='fulfilled'&&isValidRejected(rejectedSettled.value)){
-            result.rejected=rejectedSettled.value;
-          }
-        }
-        if(!runController.signal.aborted&&!disposed){set(result);fail('')}
+        if(!runController.signal.aborted&&!disposed){set(result);fail('');reconnect(false)}
       }catch(e){
         if(!runController.signal.aborted&&!disposed)fail((e as Error).message)
       }finally{
@@ -210,7 +164,7 @@ function useBook(refresh:number,paused:boolean){
       if(typeof document!=='undefined')document.removeEventListener('visibilitychange',onVisibility);
     };
   },[refresh,paused]);
-  return {data,error};
+  return {data,error,paused,toggle,reconnecting};
 }
 
 function health(data:Snapshot|undefined,paused:boolean,error:string){
@@ -219,7 +173,7 @@ function health(data:Snapshot|undefined,paused:boolean,error:string){
   if(!data)return 'Connecting';
   if(data.status==='NO_SESSION')return 'No session';
   if(data.status==='STOPPED'||data.status==='INTERRUPTED')return words(data.status);
-  if(!data.updated_ms||data.now-data.updated_ms>45000)return 'Stale heartbeat';
+  if(!data.updated_ms||data.updated_ms>data.now||data.now-data.updated_ms>45000)return 'Stale heartbeat';
   if(data.status==='WARMING_UP')return 'Warming up';
   if(data.status==='FEED_UNAVAILABLE')return 'Feed unavailable';
   if(!data.scan_ms||data.now-data.scan_ms>120000)return 'Waiting for a fresh scan';
@@ -417,16 +371,15 @@ function Reversal({shadow,candidate,structure,momentum,persistence,discovery,now
 }
 
 const arms={A:'Rules',B:'Rules + LightGBM',C:'Rules + LightGBM + Gemma',D:'Rules + LightGBM + Gemma + Bonsai',
-  E:'Rules + Gemma only',F:'Rules + Bonsai only'};
-const reviewerNames:Record<string,string>={ml:'LightGBM',gemma:'Gemma 3',bonsai:'Bonsai 2'};
+  E:'Rules + Gemma only',F:'Rules + Bonsai only',G:'Directional debate',H:'Chronological model',I:'Unanimous consensus',
+  J:'Portfolio risk check',K:'Trend and reversal',L:'Prior performance weights'};
+const reviewerNames:Record<string,string>={ml:'LightGBM',gemma:'Gemma 3',bonsai:'Bonsai 2',quant:'Chronological model'};
 const usd=(cents:number)=>(cents<0?'−':'')+'$'+(Math.abs(cents)/100).toFixed(2);
-function RejectedMonitor({watch:w,now}:{watch:RejectedWatch;now?:number}){
-  const referenceNow=now!==undefined&&Number.isFinite(now)?now:Date.now();
-  const stale=w.status!=='COMPLETE'&&Math.abs(referenceNow-w.updated_ms)>30000;
+function RejectedMonitor({watch:w}:{watch:RejectedWatch}){
   const stamp=(ms:number)=>time(ms).slice(5);
   return <section className="ag-panel ai-comparison" aria-label="Rejected setup replay">
     <div className="ag-line"><h2>Rejected setups · hypothetical entries</h2>
-      <span>{stale?'Stale':words(w.status)} · {stamp(w.updated_ms)} UTC</span>
+      <span>{words(w.status)} · {stamp(w.updated_ms)} UTC</span>
     </div>
     <div className="ag-report-line">
       <b>{w.open} open · {w.tp} TP · {w.sl} SL</b>
@@ -443,8 +396,8 @@ function RejectedMonitor({watch:w,now}:{watch:RejectedWatch;now?:number}){
     </table></div>
     <p>{w.rows.length} independent {w.rows.length===1?'entry':'entries'} on the first executable quote, without retest or model approval.
       Open trades use the last bid for buys and ask for sells. The first TP or SL touch fixes each result.</p>
-    <div className="ag-line"><h3>Paper P&amp;L at the same check</h3>
-      <span>{stale?'Stale':words(w.paper_status)} · {stamp(w.paper_ms)} UTC</span></div>
+    <div className="ag-line"><h3>Paper P&amp;L at last update</h3>
+      <span>{words(w.paper_status)} · {stamp(w.paper_ms)} UTC</span></div>
     <div className="ag-ledger"><table>
       <thead><tr>{['Strategy','Open','Closed','Realized','Floating','Net P&L'].map(h=><th key={h}>{h}</th>)}</tr></thead>
       <tbody>{w.paper.map(r=><tr key={r.arm}><td><b>{r.arm}</b> · {arms[r.arm]}</td><td>{r.open}</td><td>{r.closed}</td>
@@ -453,27 +406,55 @@ function RejectedMonitor({watch:w,now}:{watch:RejectedWatch;now?:number}){
     </table></div>
   </section>;
 }
-function PaperComparison({book}:{book:Comparison}){
-  return <section className="ag-panel ai-comparison" aria-label="FX paper comparison">
-    <div className="ag-line"><h2>FX paper comparison</h2>
-      <span>{words(book.status)} · {book.ready}/4 pairs ready · {book.setups} {book.setups===1?'setup':'setups'} · {clock(book.updated_ms)} UTC</span>
+function PaperComparison({book,overnight=false,offline=false}:{book:Comparison;overnight?:boolean;offline?:boolean}){
+  const [now,setNow]=useState(Date.now);
+  useEffect(()=>{
+    if(!overnight||offline||!book.rows.some(r=>r.open))return;
+    setNow(Date.now());
+    const timer=window.setInterval(()=>setNow(Date.now()),500);
+    return ()=>window.clearInterval(timer);
+  },[book,overnight,offline]);
+  function floating(r:Comparison['rows'][number]){
+    if(!r.open)return r.floating_cents===null?'Unpriced':usd(0);
+    if(offline||book.status==='STALE'||r.floating_cents==null||r.mark_ms==null||
+        r.mark_ms>book.updated_ms||r.mark_ms>now||now-r.mark_ms>10000)return 'Unpriced';
+    return usd(r.floating_cents);
+  }
+  const waiting=book.reviewers.quant?.waiting_history;
+  function decision(r:{reason:string|null;status:string;detail?:string|null}){
+    if(overnight && (r.detail==='quant: vote error'||r.detail==='unavailable/error quant:vote error'
+      || (r.reason==='UNAVAILABLE'&&r.detail==='No valid prior fit for this setup.'))){
+      return waiting?'awaiting settled history':'chronological model unavailable';
+    }
+    return words(r.reason??r.status);
+  }
+  const title=overnight?'Overnight research · 12 paper books':'FX paper comparison';
+  return <section className="ag-panel ai-comparison" aria-label={title}>
+    <div className="ag-line"><h2>{title}</h2>
+      <span>{offline?'Display offline':words(book.status)} · {book.ready}/4 pairs ready · {book.setups} {book.setups===1?'setup':'setups'} · {clock(book.updated_ms)} UTC</span>
     </div>
-    <div className="ag-ledger"><table>
-      <thead><tr>{['Strategy','Last decision · UTC','Attempts','Pending','Open','Win rate','Net P&L','Max drawdown'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+    <div className={overnight?'ag-ledger ai-overnight':'ag-ledger'}><table>
+      <thead><tr>{['Strategy',...(overnight?['Floating P&L','Realized P&L']:[]),'Last decision · UTC','Attempts','Pending','Open','Win rate',...(!overnight?['Realized P&L']:[]),'Max drawdown'].map(h=><th key={h}>{h}</th>)}</tr></thead>
       <tbody>{book.rows.map(r=><tr key={r.arm}>
-        <td><b>{r.arm}</b> · {arms[r.arm]}</td>
-        <td>{r.latest?clock(r.latest.at)+' · '+r.latest.symbol+' · '+words(r.latest.reason??r.latest.status):'Watching'}</td>
+        <td><b>{r.arm}</b><span> · {arms[r.arm]}</span></td>
+        {overnight&&<><td title={r.mark_ms!=null?'Oldest mark '+clock(r.mark_ms)+' UTC':undefined}>{floating(r)}</td>
+          <td>{usd(r.net_cents)}</td></>}
+        <td>{r.latest?clock(r.latest.at)+' · '+r.latest.symbol+' · '+decision(r.latest):'Watching'}</td>
         <td>{r.attempts}</td><td>{r.pending}</td><td>{r.open}</td>
         <td>{r.closed?Math.round(r.wins/r.closed*100)+'% ('+r.wins+'/'+r.closed+')':'—'}</td>
-        <td>{usd(r.net_cents)}</td><td>{usd(r.drawdown_cents)}</td>
+        {!overnight&&<td>{usd(r.net_cents)}</td>}<td>{usd(r.drawdown_cents)}</td>
       </tr>)}</tbody>
     </table></div>
     <div className="ag-report-line">{Object.entries(book.reviewers).map(([key,r])=><small key={key}>
       <b>{reviewerNames[key]??key}</b>
       {' · '}{r.approvals}/{r.count} passed{r.latency_ms!=null?' · '+(r.latency_ms/1000).toFixed(2)+'s avg':''}
-      {r.errors>0?' · '+r.errors+' errors':''}
+      {r.waiting_history?' · '+r.waiting_history+' awaiting settled history':''}
+      {r.errors>0?' · '+r.errors+(key==='quant'?' unavailable':' errors'):''}
     </small>)}</div>
-    <p>All books require a gap and retest. P&amp;L includes closed trades only.
+    {overnight&&<p>A–F are independent controls. G–L test additional filters. H, K’s reversal filter and L require a fitted model with at least 40 distinct closed A setups from prior settled sessions.
+      No broker orders are enabled.</p>}
+    {overnight&&<p>Floating P&amp;L uses the bid for longs and ask for shorts, including fees paid. Missing or stale prices show as Unpriced.</p>}
+    <p>All books require a gap and retest. Realized P&amp;L and drawdown exclude open positions.
       {book.review_start_ms&&<> Setup and review counts start at {clock(book.review_start_ms)} UTC.</>}</p>
     {!!book.rejections?.length&&<details className="ai-rejections">
       <summary>Recent rejections · {book.rejections.length}</summary>
@@ -481,7 +462,7 @@ function PaperComparison({book}:{book:Comparison}){
         <thead><tr>{['UTC','Pair','Reviewer or book','Reason','Evidence'].map(h=><th key={h}>{h}</th>)}</tr></thead>
         <tbody>{book.rejections.map((r,i)=><tr key={r.at+'-'+r.source+'-'+i}>
           <td>{clock(r.at)}</td><td>{r.symbol}</td><td>{reviewerNames[r.source]??r.source}</td>
-          <td>{words(r.reason)}</td><td>{r.detail}</td>
+          <td>{decision(r)}</td><td>{r.detail}</td>
         </tr>)}</tbody>
       </table></div>
     </details>}
@@ -489,29 +470,33 @@ function PaperComparison({book}:{book:Comparison}){
 }
 
 export function LiveAI({refresh}:{refresh:number}){
-  const [paused,pause]=useState(false),[revision,reload]=useState(0);
-  const {data,error}=useBook(refresh+revision,paused);
+  const [revision,reload]=useState(0);
+  const {data,error,paused,toggle,reconnecting}=useBook(refresh+revision);
   const [symbol,select]=useState('');
-  const status=health(data,paused,error);
+  const status=reconnecting&&!paused&&!error?'Reconnecting':health(data,paused,error);
+  const offline=paused||reconnecting||!!error;
   const market=data?.markets.find(m=>m.symbol===symbol)??data?.markets.find(m=>leading(m).selected)??
     data?.markets.find(m=>leading(m).zone)??data?.markets[0];
   return <div className="ai-live">
     <div className="ag-line">
-      <div className="ag-line ag-meta">
-        <span role="status" data-status={status==='Monitoring'?'Active':'Check'}><i/>{status}</span>
+      <div className="ag-line ag-meta" role="group" aria-label="Three-chart scanner">
+        <strong>Three-chart scanner</strong>
+        <span role="status" aria-label="Scanner status" data-status={status==='Monitoring'?'Active':'Check'}><i/>{status}</span>
         <span>MetaQuotes-Demo</span>
         {data?.scan_ms&&<span>Last scan {time(data.scan_ms)} UTC</span>}
-        {data?.updated_ms&&<span>Heartbeat {clock(data.updated_ms)}</span>}
+        {!!data?.updated_ms&&<span>Heartbeat {heartbeatStamp(data.updated_ms,data.now)} at last poll</span>}
       </div>
       <div className="ag-tools">
-        <button onClick={()=>pause(!paused)} disabled={!data}>{paused?<Play size={14}/>:<Pause size={14}/>}{paused?'Resume display':'Pause display'}</button>
+        <button onClick={toggle} disabled={!data}>{paused?<Play size={14}/>:<Pause size={14}/>}{paused?'Resume display':'Pause display'}</button>
         <button disabled={paused} aria-label="Refresh AI monitor" onClick={()=>reload(n=>n+1)}><RefreshCw size={15}/></button>
       </div>
     </div>
     {error&&<p role="alert">{error} {data&&'Showing the last successful snapshot.'}</p>}
     {paused&&<p>Display updates are paused. Paper trading continues independently.</p>}
-    {data?.rejected&&<RejectedMonitor watch={data.rejected} now={data.now}/>}
-    {data?.comparison&&<PaperComparison book={data.comparison}/>}
+    {data?.overnight?.paired&&<PairedPaper pair={data.overnight.paired} offline={offline}/>}
+    {data?.rejected&&<RejectedMonitor watch={data.rejected}/>}
+    {data?.comparison&&<PaperComparison book={data.comparison} offline={offline}/>}
+    {data?.overnight&&<PaperComparison book={data.overnight} overnight offline={offline}/>}
     {data?.reversal&&<Reversal shadow={data.reversal} candidate={data.candidate} structure={data.structure} momentum={data.momentum} persistence={data.persistence} discovery={data.discovery} now={data.now}/>}
     {!market&&data&&!error&&<p>No three-chart scan is available this week. This view checks the paper monitor every five seconds.</p>}
     {data&&market&&<>

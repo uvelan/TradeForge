@@ -17,6 +17,16 @@
 .dc :is(button,input,select){border-radius:7px;border:1px solid var(--dc-line);color:inherit;
   font:600 13px var(--tf-font-sans);background:var(--tf-bg-input);padding:9px 13px;min-height:38px;max-width:100%}
 .dc button{cursor:pointer}
+.rc-panel,.rc-report{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+.dc .rc-panel form{display:flex;align-items:end;flex-wrap:wrap;gap:10px}
+.dc .rc-panel label{display:grid;gap:4px;min-width:0;max-width:100%;flex:1 1 145px}
+.dc .rc-panel label:last-of-type{flex-basis:240px}
+.rc-report{border-top:1px solid var(--dc-line);padding-top:14px;overflow-wrap:anywhere}
+.rc-report summary{cursor:pointer;color:var(--dc-on)}
+.rc-scroll{overflow:auto;max-height:24rem;margin-top:8px}
+.rc-scroll table{border-collapse:collapse;font-size:13px;white-space:nowrap}
+.rc-scroll :is(td,th){text-align:left;padding:8px 12px;border-bottom:1px solid var(--dc-line)}
+.rc-scroll th{position:sticky;top:0;background:var(--tf-bg-input);color:var(--dc-sub)}
 .dc button:disabled{opacity:.65;cursor:wait}
 .dc button:hover:not(:disabled){border-color:var(--dc-on)}
 .dc button[aria-pressed=true],.dc h2 svg,.dc-status svg,.dc a{color:var(--dc-on)}

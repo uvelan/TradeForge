@@ -43,3 +43,7 @@ frontend/debug.log
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+/tools/LeanCheck/bin/
+/tools/LeanCheck/obj/
+.venv-research/

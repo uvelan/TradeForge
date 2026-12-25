@@ -68,6 +68,8 @@ def test_markets_routes_keep_stricter_missing_origin_rule():
         "null",
         "",
         "not-a-url",
+        "http://[invalid",
+        "http://[::1",
         "http://127.0.0.1:4180/",
         "http://127.0.0.1:4180/path",
         "http://127.0.0.1:4180?a=1",

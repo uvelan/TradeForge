@@ -9,12 +9,14 @@ from pydantic import BaseModel, Field
 
 from . import (agent_entries, agent_live_ai, agent_model, agent_points, agent_rank, agent_replay, candidate_trials, db, holdings, indicator_routes,
                paper_activation, paper_runtime, shadow_review, study_evidence as store, walk_review)
+from . import india_paper
 from .markets import history, providers
-from .markets.contracts import check
+from .markets.contracts import IST, check
 from .markets.instrument_registry import Key
 from .smt_clock import transition_instant
 
 router = APIRouter(prefix="/agents", route_class=holdings._PrivateRoute)
+router.include_router(india_paper.router)
 STREAMS = {"trial": candidate_trials.KIND, "rank": agent_rank.KIND,
            "shadow": shadow_review.KIND, "walk": walk_review.KIND,
            "activation": paper_activation.KIND}
@@ -193,6 +195,12 @@ def snapshot(request: Request, stream: str | None = None, before: Key | None = N
 Scope = Literal["NSE","BSE","INDIA","FX","ALL"]
 
 
+def _check_replay_day(day: date, scope: Scope | None):
+    # ALL and unscoped requests can include FX sessions still open in UTC.
+    zone = IST if scope in ("NSE", "BSE", "INDIA") else UTC
+    check(day < datetime.now(zone).date(), "Choose a previous trading day")
+
+
 def _scope(sessions, scope):
     return [s for s in sessions if scope in ("ALL",s["venue"])
             or (scope == "INDIA" and s["venue"] != "FX")]
@@ -204,7 +212,7 @@ def replay(day: date, shares: int = Query(1, ge=1, le=1_000_000),
            inr: int = Query(10_000_000, ge=100, le=10**10), usd: int = Query(1_000_000, ge=100, le=10**10),
            inr_fee: int | None = Query(None, ge=0, le=10**8), usd_fee: int | None = Query(None, ge=0, le=10**8),
            agreement: bool = False, model_scope: Scope | None = None):
-    check(day < datetime.now(UTC).date(), "Choose a previous trading day")
+    _check_replay_day(day, model_scope)
     cash = dict(quantity=shares, capital=inr, override=inr_fee)
     forex = dict(quantity=units, capital=usd, override=usd_fee)
     result = agent_replay.replay(day.isoformat(), cash, forex, model_scope or "ALL")
@@ -244,7 +252,7 @@ def models():
 
 @router.post("/model-replay")
 def model_replay(run: ModelRun):
-    check(run.day < datetime.now(UTC).date(), "Choose a previous trading day")
+    _check_replay_day(run.day, run.scope)
     check(run.provider != "openai" or run.cloud_consent, "Confirm OpenAI data sharing for this run.", 403)
     check(agent_model.RUNNING.acquire(blocking=False), "Another model replay is running.", 409)
     try:

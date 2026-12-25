@@ -171,6 +171,11 @@ for(const market of ['forex','india']){
           await page.screenshot({path:info.outputPath(market+'-'+width+'.png')});
         }
         expect.soft(errors,count+' panes at '+width+'px').toEqual([]);
+        if(market==='forex'&&view==='overview'&&width===1440){
+          // The renderer must finish resizing inside each pane after switching out of a phone stack.
+          await expect.poll(()=>grid.locator('.chart-input').evaluateAll(inputs=>inputs.every(input=>
+            Math.abs((input.firstElementChild?.clientWidth??0)-input.clientWidth)<=2))).toBe(true);
+        }
         if(count===4&&width===1440&&view!=='terminal'){
           const top=grid.getByRole('separator',{name:'Resize top charts'});
           const first=grid.locator(':scope > :first-child');

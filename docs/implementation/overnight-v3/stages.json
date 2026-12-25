@@ -1,0 +1,190 @@
+[
+  {
+    "id": "BASE",
+    "owner": "Codex",
+    "deps": [],
+    "writes": [
+      "docs/implementation/overnight-v3/plan.md",
+      "scripts/implementation_progress.py"
+    ],
+    "accept": "git diff --check",
+    "status": "pass",
+    "evidence": [
+      "Isolated from the active desk at e1ca9fa"
+    ]
+  },
+  {
+    "id": "PLAN",
+    "owner": "Antigravity",
+    "deps": [
+      "BASE"
+    ],
+    "writes": [
+      "docs/implementation/overnight-v3/review.md"
+    ],
+    "accept": "devkit stages docs/implementation/overnight-v3/stages.json",
+    "status": "pass",
+    "evidence": [
+      "Six failure cases reviewed and incorporated in review.md"
+    ]
+  },
+  {
+    "id": "POLICY",
+    "owner": "Antigravity",
+    "deps": [
+      "PLAN"
+    ],
+    "writes": [
+      "scripts/overnight_policies.py",
+      "research_backend/tests/test_overnight_policies.py"
+    ],
+    "accept": "python -m pytest -q research_backend/tests/test_overnight_policies.py",
+    "status": "pass",
+    "evidence": [
+      "13 combined policy and report tests passed"
+    ]
+  },
+  {
+    "id": "REPORT",
+    "owner": "Antigravity",
+    "deps": [
+      "PLAN"
+    ],
+    "writes": [
+      "scripts/overnight_report.py",
+      "research_backend/tests/test_overnight_report.py",
+      "scripts/overnight_exports.py",
+      "research_backend/tests/test_overnight_exports.py"
+    ],
+    "accept": "python -m pytest -q research_backend/tests/test_overnight_report.py",
+    "status": "pass",
+    "evidence": [
+      "Close receipts, P&L reconciliation, export timing and morning brief passed"
+    ]
+  },
+  {
+    "id": "MODEL",
+    "owner": "Codex",
+    "deps": [
+      "PLAN"
+    ],
+    "writes": [
+      "scripts/overnight_model.py",
+      "research_backend/tests/test_overnight_model.py",
+      "scripts/overnight_discovery.py",
+      "research_backend/tests/test_overnight_discovery.py"
+    ],
+    "accept": "python -m pytest -q research_backend/tests/test_overnight_model.py",
+    "status": "pass",
+    "evidence": [
+      "Purged chronological holdout, duplicate and invalid input tests passed"
+    ]
+  },
+  {
+    "id": "BOOKS",
+    "owner": "Codex",
+    "deps": [
+      "POLICY",
+      "MODEL",
+      "REPORT"
+    ],
+    "writes": [
+      "scripts/ai_comparison.py",
+      "scripts/overnight_runtime.py",
+      "research_backend/tests/test_overnight_books.py"
+    ],
+    "accept": "python -m pytest -q research_backend/tests/test_overnight_books.py",
+    "status": "pass",
+    "evidence": [
+      "Twelve books, exact replay and cross-profile isolation passed"
+    ]
+  },
+  {
+    "id": "OPS",
+    "owner": "Antigravity",
+    "deps": [
+      "PLAN"
+    ],
+    "writes": [
+      "scripts/overnight_supervisor.py",
+      "scripts/overnight.py",
+      "research_backend/app/markets/instrument_registry.py",
+      "research_backend/tests/test_overnight_ops.py",
+      "research_backend/tests/test_overnight_supervisor.py"
+    ],
+    "accept": "python -m pytest -q research_backend/tests/test_overnight_supervisor.py",
+    "status": "pass",
+    "evidence": [
+      "Renewal races, orphan protection, pause, resume, cutoff and next-day restart passed"
+    ]
+  },
+  {
+    "id": "UI",
+    "owner": "Codex",
+    "deps": [
+      "PLAN"
+    ],
+    "writes": [
+      "frontend/src/LiveAI.tsx",
+      "research_backend/app/agent_live_ai.py",
+      "research_backend/tests/test_live_panels.py",
+      "research_backend/app/method_index.jsonl"
+    ],
+    "accept": "python -m pytest -q research_backend/tests/test_live_panels.py",
+    "status": "pass",
+    "evidence": [
+      "Validated independent six- and twelve-book views, including browser coverage"
+    ]
+  },
+  {
+    "id": "AUDIT",
+    "owner": "Antigravity",
+    "deps": [
+      "BOOKS",
+      "OPS",
+      "REPORT",
+      "UI"
+    ],
+    "writes": [
+      "docs/implementation/overnight-v3/audit.md"
+    ],
+    "accept": "git diff --check",
+    "status": "pass",
+    "evidence": [
+      "Independent findings addressed and retested across 84 focused checks"
+    ]
+  },
+  {
+    "id": "E2E",
+    "owner": "Codex",
+    "deps": [
+      "AUDIT"
+    ],
+    "writes": [
+      "research_backend/tests/test_overnight_e2e.py",
+      "frontend/e2e/overnight-v3.spec.ts"
+    ],
+    "accept": "python -m pytest -q research_backend/tests/test_overnight_e2e.py",
+    "status": "pass",
+    "evidence": [
+      "84 Python checks and 2 browser scenarios passed. Live board verified"
+    ]
+  },
+  {
+    "id": "REG",
+    "owner": "Codex",
+    "deps": [
+      "E2E"
+    ],
+    "writes": [
+      "docs/implementation/overnight-v3/verification.md",
+      "docs/FX_COMPARISON.md",
+      "docs/OVERNIGHT.md"
+    ],
+    "accept": "git diff --check",
+    "status": "pass",
+    "evidence": [
+      "All 4,328 Python identities passed, including three supplemental checks. 496 browser checks, 3 Midnight journeys, 118 frontend units and 6 Journal tests passed. Build, restart and restore verified."
+    ]
+  }
+]

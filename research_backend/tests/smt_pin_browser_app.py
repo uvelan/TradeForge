@@ -23,7 +23,7 @@ def seed_watches():
         ("12:15", "13:40", 2, 2),  # C supplies a second browse page.
     ]
     # Advance synchronously without starting the background monitor.
-    client = TestClient(research_app)
+    client = TestClient(research_app, base_url="http://127.0.0.1")
     try:
         for start, end, period, confirmation_bars in watches:
             response = client.post("/api/indicators/smt/monitor/archive", json={

@@ -121,6 +121,25 @@ def test_tracking_connection_comments_cte_and_release(tmp_path, monkeypatch):
         assert conn.locked is True
 
 
+def test_tracking_connection_context_exit_does_not_leak_writer(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DATABASE", tmp_path / "context.sqlite3")
+    with db.transaction() as conn:
+        conn.execute("CREATE TABLE t(x INTEGER)")
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute("INSERT INTO t VALUES (1)")
+            assert conn.locked is True
+        assert not conn.in_transaction and conn.locked is False
+        conn.execute("BEGIN DEFERRED")
+        assert conn.in_transaction and conn.locked is False
+        conn.rollback()
+        with pytest.raises(RuntimeError):
+            with conn:
+                conn.execute("BEGIN IMMEDIATE")
+                raise RuntimeError("abort")
+        assert not conn.in_transaction and conn.locked is False
+
+
 def test_recording_hub_path_validation_and_posix_fsync(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DATABASE", tmp_path / "research.sqlite3")
     for bad in ("", "../escape", "a/b", "a\\b", "rec.jsonl", "rec id", "x\x00y"):
@@ -215,7 +234,7 @@ def test_lab_worker_work_reuses_single_connection_for_lease_renewal(monkeypatch)
     assert tx_opens["count"] == 4
 
 
-def test_job_ownership_refund_and_prune_done(tmp_path, monkeypatch):
+def test_job_ownership_refund(tmp_path, monkeypatch):
     import asyncio
 
     monkeypatch.setattr(db, "DATABASE", tmp_path / "jobs.sqlite3")
@@ -258,55 +277,6 @@ def test_job_ownership_refund_and_prune_done(tmp_path, monkeypatch):
         still_running = job_ownership._get(conn, job_ownership._key("MIDNIGHT", "FX") + "/lease")
     assert still_running == lease
 
-    # Retention scans past >128 low-hex unexpired entries and never prunes MIDNIGHT markers.
-    new_id, old_backup_id, old_midnight_id = "2" * 64, "1" * 64, "3" * 64
-    now = 100 * 86_400_000
-    with db.transaction() as conn:
-        conn.execute("BEGIN IMMEDIATE")
-        conn.execute(
-            "INSERT INTO desk_report VALUES(?,?,?,?)",
-            (new_id, "JOB_RESULT", now - 1_000, '{"job":"BACKUP"}'),
-        )
-        conn.execute(
-            "INSERT INTO desk_report VALUES(?,?,?,?)",
-            (old_backup_id, "JOB_RESULT", 1_000, '{"job":"BACKUP"}'),
-        )
-        conn.execute(
-            "INSERT INTO desk_report VALUES(?,?,?,?)",
-            (old_midnight_id, "JOB_RESULT", 1_000, '{"job":"MIDNIGHT"}'),
-        )
-        for i in range(140):
-            job_ownership._put(conn, f"supervisor/done/{i:064x}", new_id)
-        job_ownership._put(conn, "supervisor/done/" + "f" * 64, old_backup_id)
-        job_ownership._put(conn, "supervisor/done/" + "e" * 64, old_midnight_id)
-        removed = job_ownership.prune_done(conn, max_age_ms=1_000, now=now)
-        assert removed == 1
-        assert job_ownership._get(conn, "supervisor/done/" + "f" * 64) is None
-        assert job_ownership._get(conn, "supervisor/done/" + "e" * 64) == old_midnight_id
-        assert job_ownership._get(conn, f"supervisor/done/{0:064x}") == new_id
-
-        # after_key must stay inside supervisor/done/* and never scan unrelated keys.
-        other_list_id, other_null_id, wrong_kind_id = "4" * 64, "5" * 64, "6" * 64
-        conn.execute("INSERT INTO desk_policy VALUES('EVENT_V1/keep','{}')")
-        for bad_cursor in ("", "EVENT_V1/"):
-            with pytest.raises(ValueError, match="after_key"):
-                job_ownership.prune_done(conn, max_age_ms=1_000, now=now, after_key=bad_cursor)
-        assert conn.execute("SELECT 1 FROM desk_policy WHERE key='EVENT_V1/keep'").fetchone()
-
-        # Non-dict payloads and wrong desk_report.kind must fail closed (never pruned).
-        conn.execute("INSERT INTO desk_report VALUES(?,?,?,?)", (other_list_id, "JOB_RESULT", 1_000, "[]"))
-        conn.execute("INSERT INTO desk_report VALUES(?,?,?,?)", (other_null_id, "JOB_RESULT", 1_000, "null"))
-        conn.execute(
-            "INSERT INTO desk_report VALUES(?,?,?,?)",
-            (wrong_kind_id, "OTHER_RESULT", 1_000, '{"job":"BACKUP"}'),
-        )
-        job_ownership._put(conn, "supervisor/done/" + "d" * 64, other_list_id)
-        job_ownership._put(conn, "supervisor/done/" + "c" * 64, other_null_id)
-        job_ownership._put(conn, "supervisor/done/" + "b" * 64, wrong_kind_id)
-        assert job_ownership.prune_done(conn, max_age_ms=1_000, now=now) == 0
-        assert job_ownership._get(conn, "supervisor/done/" + "d" * 64) == other_list_id
-        assert job_ownership._get(conn, "supervisor/done/" + "c" * 64) == other_null_id
-        assert job_ownership._get(conn, "supervisor/done/" + "b" * 64) == wrong_kind_id
 
 
 def test_paper_repository_read_uses_read_transaction(tmp_path, monkeypatch):

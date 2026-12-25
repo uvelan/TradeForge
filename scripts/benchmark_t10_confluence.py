@@ -80,7 +80,7 @@ def worker(operation, spec, source, repetitions):
     from fastapi.testclient import TestClient
     from research_backend.app.main import app
 
-    with TestClient(app) as raw:
+    with TestClient(app, base_url="http://127.0.0.1") as raw:
         if operation == "prepare":
             return prepare(raw, source)
         session = spec["session"]

@@ -850,8 +850,8 @@ class _TrackingConnection(sqlite3.Connection):
             return
         first = parts[0]
         second = parts[1] if len(parts) > 1 else ""
-        if first == "BEGIN" and second in ("IMMEDIATE", "EXCLUSIVE"):
-            self.locked = True
+        if first == "BEGIN":
+            self.locked = second in ("IMMEDIATE", "EXCLUSIVE")
         elif first in ("COMMIT", "END") or (first == "ROLLBACK" and second != "TO"):
             self.locked = False
         elif first == "RELEASE":
@@ -881,6 +881,13 @@ class _TrackingConnection(sqlite3.Connection):
         result = super().executescript(sql_script)
         self.locked = False
         return result
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        try:
+            return super().__exit__(exc_type, exc_value, traceback)
+        finally:
+            if not self.in_transaction:
+                self.locked = False
 
     def commit(self):
         result = super().commit()

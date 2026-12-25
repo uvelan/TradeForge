@@ -1,0 +1,10 @@
+[
+  {"kind":"price","name":"buy_gain","side":"BUY","qty":2,"open":10000,"close":11000,"bp":5,"gross":2000,"slippage":22},
+  {"kind":"price","name":"sell_gain","side":"SELL","qty":2,"open":11000,"close":10000,"bp":5,"gross":2000,"slippage":22},
+  {"kind":"price","name":"buy_loss","side":"BUY","qty":3,"open":11000,"close":10000,"bp":5,"gross":-3000,"slippage":33},
+  {"kind":"price","name":"sell_loss","side":"SELL","qty":2,"open":10000,"close":10500,"bp":5,"gross":-1000,"slippage":22},
+  {"kind":"price","name":"flat_round_up","side":"BUY","qty":3,"open":10001,"close":10001,"bp":1,"gross":0,"slippage":12},
+  {"kind":"price","name":"exact_vs_plus1","side":"BUY","qty":2,"open":10000,"close":10001,"bp":1,"gross":2,"slippage":6},
+  {"kind":"settle","name":"priced","base_ms":1736221500000,"step_ms":60000,"count":47,"offset":30,"exit_idx":45,"entry_ms":1736223360000,"exit_ms":1736224260000,"entry":10300,"exit":10450,"exit_vol":100,"reason":null},
+  {"kind":"settle","name":"zero_exit_vol","base_ms":1736221500000,"step_ms":60000,"count":47,"offset":30,"exit_idx":45,"entry_ms":1736223360000,"exit_ms":1736224260000,"entry":10300,"exit":10450,"exit_vol":0,"reason":"Unpriced"}
+]

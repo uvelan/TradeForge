@@ -1,5 +1,7 @@
 # FX paper comparison
 
+For the separate twelve-book experiment, see [Overnight V3](OVERNIGHT.md).
+
 Open **Agents → Live AI → FX paper comparison**. One worker reads each verified
 MT5 observation once and advances six independent paper ledgers on that cut.
 The ledgers start with the current desk configuration and separate counters.
@@ -56,13 +58,16 @@ local Ollama with `gemma3:4b` and `bonsai-2:27b`. No cloud fallback is used.
 
 - `python -B -m scripts.ai_comparison` starts today's session or resumes its
   checkpoint after an interruption. A local lock prevents duplicate workers.
-- `--standby` preloads the worker and waits up to five minutes for that lock.
+- `--standby` waits up to five minutes for that lock. The worker checks for
+  unresolved sessions before loading reviewers.
   On the first upgrade from four books, A through D retain their full history
   and exposure. E and F start with the next new bar. Review counts restart
-  at the upgrade time. Historical votes remain in the checkpoint. An older
-  desktop API can keep recording while the local Vite development panel
-  reads the same public projection from `panel.json` over loopback.
-- `python -B -m scripts.ai_comparison --report` reads today's checkpoint.
+  at the upgrade time. Historical votes remain in the checkpoint.
+  Use matching desktop API and frontend versions. Both panels read only the
+  fields validated by the Live AI API. Missing or invalid panels stay hidden.
+- `python -B -m scripts.ai_comparison --report` reads the oldest unresolved
+  checkpoint first, then defaults to today's session. The same priority
+  applies to `--stop` and recovery.
   Missed winners and avoided losses compare each closed A trade against
   fills for the same instrument and M1 signal window. Pending reservations
   are excluded. These counts describe the observed paths, including latency,
@@ -70,6 +75,19 @@ local Ollama with `gemma3:4b` and `bonsai-2:27b`. No cloud fallback is used.
 - `python -B -m scripts.ai_comparison --stop` requests cancellation of pending
   reservations and closure of simulated exposure on available quotes.
   Keep the recorder running until the worker reports stopped.
+
+Each checkpoint records the observed desk control revision. A pause cancels
+pending entries and keeps existing positions protected. Missed transitions,
+a rebind, a changed scope or a legacy checkpoint with exposure and no revision
+trigger exit-only recovery. A flat legacy checkpoint may resume after the
+configuration is verified and waiting retests have been cleared.
+
+If the worker reports `RECONCILIATION_REQUIRED` while draining, check
+`--report` and the session's `book.json` for blocked symbols and reasons.
+Keep the recorder running and preserve the original ledger. Verify the pinned
+plan, dated registry and quote evidence before resuming. An unpriced position
+stays open until it can be reconciled. Never reset the ledger or relabel a
+position to clear an unresolved session.
 
 The session follows the diagnostic scanner's 20:45 UTC cutoff. The worker
 begins closing one minute earlier with the default configuration. Each UTC
@@ -83,11 +101,17 @@ results from sessions affected by missing or delayed quotes.
 `python -B -m scripts.ai_rejected_watch --day YYYY-MM-DD` starts or resumes
 the separate local replay for the original UTC session date. The watcher
 selects the first eight setups rejected by all three reviewers after the
-six-book launch. It verifies that selection on resume. It only reads the
+six-book launch, ordered by signal time and setup ID. Each reviewer must
+return a valid veto during the one-minute window. Errors, expired reviews
+and missing features do not qualify. The watcher verifies the original
+session and setup IDs on resume and on every refresh. A legacy replay
+without those IDs cannot be resumed safely. It only reads the
 paper checkpoint and MetaQuotes-Demo tick history.
 
-Each hypothetical position enters on the first tick at least 250 ms after
-the setup, with 1,000 units, a 10-pip stop and a 30-pip target. They can
+Each hypothetical position uses the first tick at least 250 ms and strictly
+less than 30 seconds after the setup. If no such tick is available the
+watcher waits for history and never substitutes a later entry. Each entry
+uses 1,000 units, a 10-pip stop and a 30-pip target. Positions can
 overlap and bypass approval, retest and portfolio limits. These are separate
 what-if outcomes. No live or paper reservations are created. Net marks
 include the entry fee. Exit estimates and settled results include both
@@ -102,5 +126,9 @@ available for live updates. After a restart use the same session date.
 The **Live AI** page shows replay P&L next to the six books. The session
 folder contains `rejected.json` for resumption and `rejected.csv` for
 minute snapshots and changes in trade counts. All CSV timestamps are UTC.
+Replay and paper updates have separate timestamps. Active snapshots older
+than 30 seconds are marked stale. A paused replay retains its last timestamp
+and marks until resumed. A completed replay can still show stale
+paper data until the worker reports a final stopped book.
 The six books retain their session cutoff. Their final values remain in
 the comparison while the replay continues until all eight exits are recorded.

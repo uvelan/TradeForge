@@ -10,9 +10,9 @@ Verification runs offline against isolated temporary profiles with MT5 imports b
 - **Frontend unit tests (`npm --prefix frontend test`):** Runs `node --test scripts/journal-controls.test.mjs` and Vitest (`vitest run`).
 - **Browser end-to-end (Playwright Chromium):**
   - Default suite: [`frontend/playwright.config.ts`](../frontend/playwright.config.ts) (`npm --prefix frontend run e2e`, sharded as `browser-1/2`, `browser-2/2` on Linux and `browser-1/3`..`3/3` on Windows).
-  - Consolidated secondary suites: [`frontend/playwright.suites.config.ts`](../frontend/playwright.suites.config.ts) with `--project=<name>` for the 7 CI-active secondary suites (`recording`, `availability`, `receipt`, `playback`, `bookmarks`, `recorded-clock`, `mt5-clock`) plus standalone `capacity` and `recorded`. See [PLAYWRIGHT_PROJECT_MAP.md](PLAYWRIGHT_PROJECT_MAP.md) for all 30 configs and CI migration commands.
+  - Secondary browser suites retain their named per-suite Playwright configuration files.
   - Standalone Node Playwright checks: `npm --prefix frontend run test:health` ([`frontend/scripts/test-health.cjs`](../frontend/scripts/test-health.cjs)) and `npm --prefix frontend run test:venue-clock` ([`frontend/scripts/test-venue-clock.cjs`](../frontend/scripts/test-venue-clock.cjs)).
-  - Source-backed & script-driven suites: `scripts/verify_saved_midnight_browser.py` (`midnight-fixtures` / private `midnight`) and `scripts/verify_paired_snapshot_restart.py` (private `paired`), plus T10/paper/reliability scripts documented in [PLAYWRIGHT_PROJECT_MAP.md](PLAYWRIGHT_PROJECT_MAP.md).
+  - Source-backed & script-driven suites: `scripts/verify_saved_midnight_browser.py` (`midnight-fixtures` / private `midnight`) and `scripts/verify_paired_snapshot_restart.py` (private `paired`), plus the existing T10/paper/reliability scripts.
 
 ## Orchestration & CI workflows
 
