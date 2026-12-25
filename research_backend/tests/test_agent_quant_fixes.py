@@ -78,6 +78,29 @@ def test_score_keeps_cost_ratio_when_risk_is_valid(monkeypatch):
     assert "/ 10 model risk points =" in out["detail"]
 
 
+@pytest.mark.parametrize("bad_spread", [float("nan"), float("inf")])
+def test_score_distinguishes_nonfinite_cost_from_unavailable_risk(monkeypatch, bad_spread):
+    minute = 1440 * 100 + 600
+    prefix, facts = _prefix_and_facts(minute)
+    facts["spread"] = bad_spread
+
+    def empty_opps(*args, trace=None, **kwargs):
+        trace["filter"] = "NO_PATTERN"
+        return pd.DataFrame()
+
+    monkeypatch.setattr(models.forward.op, "opportunities", empty_opps)
+    monkeypatch.setattr(models.forward.op, "horizon_distance", lambda *args: 10.0)
+    model = {"meta": {"holdout": {"cutoff": 0.1}}}
+    out = models.score(model, prefix, facts)
+    assert out["verdict"] == "SKIP" and out["reason"] == "NO_PATTERN"
+    assert "Unavailable cost / 10 model risk points" in out["detail"]
+    assert "unavailable model risk" not in out["detail"]
+
+    monkeypatch.setattr(models.forward.op, "horizon_distance", lambda *args: float("nan"))
+    both = models.score(model, prefix, facts)
+    assert "Unavailable cost / unavailable model risk" in both["detail"]
+
+
 def test_agent_replay_preserves_zero_capital(monkeypatch):
     bars = [
         (i * agent_replay.MINUTE, 100_000, 100_010, 99_990, 100_000, 10)
@@ -182,3 +205,12 @@ def test_agent_charges_rejects_invalid_quantity(bad_qty):
 def test_agent_charges_rejects_invalid_spread(bad_spread):
     with pytest.raises(ValueError, match="spread"):
         agent_charges.costs("FX", "BUY", 100_000, 100_010, 1000, entry_spread=bad_spread)
+    with pytest.raises(ValueError, match="exit_spread"):
+        agent_charges.costs("FX", "BUY", 100_000, 100_010, 1000, entry_spread=1, exit_spread=bad_spread)
+    with pytest.raises(ValueError, match="entry_spread"):
+        agent_charges.costs("FX", "SELL", 100_000, 100_010, 1000, entry_spread=bad_spread, exit_spread=1)
+
+
+@pytest.mark.parametrize("qty", [0, 1, 999, 1000, 1001])
+def test_agent_charges_zero_spread(qty):
+    assert agent_charges.costs("FX", "BUY", 100_000, 100_010, qty, entry_spread=0, exit_spread=0)["spread"] == 0

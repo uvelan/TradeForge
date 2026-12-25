@@ -151,11 +151,15 @@ def score(model, prefix, facts):
                "MISSING_TRIGGER":"Missing decision bar", "NO_VOLATILITY":"Insufficient volatility",
                "SESSION_LIMIT":"Less than half the holding window left", "COST_LIMIT":"Excess cost"}
         risk = int(raw_risk) if math.isfinite(raw_risk) and raw_risk > 0 else 0
-        if reason != "NO_VOLATILITY" and risk > 0 and math.isfinite(cost):
+        if not math.isfinite(cost):
+            cost_detail = (f"Unavailable cost / {risk} model risk points (limit 15%)."
+                           if reason != "NO_VOLATILITY" and risk > 0
+                           else "Unavailable cost / unavailable model risk (limit 15%).")
+        elif reason == "NO_VOLATILITY" or risk <= 0:
+            cost_detail = f"Cost {cost:g} points / unavailable model risk (limit 15%)."
+        else:
             cost_detail = (f"Cost {cost:g} points / {risk} model risk points "
                            f"= {cost/risk:.2%} (limit 15%).")
-        else:
-            cost_detail = f"Cost {cost:g} points / unavailable model risk (limit 15%)."
         return dict(verdict="SKIP", reason=reason, cutoff=cutoff,
                     detail=f"{why.get(reason,'No usable features')}. {cost_detail} Spread {facts['spread']} points.")
     rows = rows[(rows.strategy == forward.op.FAMILIES.index("FVG")) &

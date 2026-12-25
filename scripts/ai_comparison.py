@@ -114,8 +114,15 @@ class Book:
             gap = previous[key]
             close = view["assessment"]["primary"]["last_close_ms"] if view else None
             prior = self.data["results"].get(key, {})
+            gap_close = gap["close_ms"] if gap else None
+            row_close = row.get("close_ms")
+            same_gap_reserved = (
+                gap is not None
+                and row["status"] == "RESERVED"
+                and (row_close == gap_close if row_close is not None else (close is None or close == gap_close))
+            )
             if (gap and prior.get("status") in ("WAIT_RETEST", "WAIT_REVIEW")
-                    and row["status"] not in ("RESERVED", "OPEN")
+                    and not same_gap_reserved
                     and ((close and close > gap["close_ms"]) or self.at >= gap["close_ms"]+60000)):
                 review = prior["status"] == "WAIT_REVIEW"
                 self.data["events"].append(dict(at=self.at, symbol=symbol, status="EXPIRED",
@@ -124,9 +131,9 @@ class Book:
                     ("No fresh retest after all required approvals before the next bar." if review else
                      "No eligible return to the gap before the next bar.")))
                 gap = None
-            signal_close = row.get("close_ms")
-            if signal_close is None and gap:
-                signal_close = gap.get("close_ms")
+            signal_close = row_close
+            if signal_close is None and gap is not None and (close is None or close == gap["close_ms"]):
+                signal_close = gap["close_ms"]
             if signal_close is None:
                 signal_close = close
             if row["status"] == "RESERVED" and row.get("reservation") and signal_close is not None:
@@ -302,6 +309,7 @@ def outcomes(session):
             if k[1] < first_ms:
                 continue
             consume = matched_counts.get(k, 0)
+            # Identical (identity, close_ms, side, strategy) collisions consume in episode order.
             skipped.extend(nets[consume:])
         row.update(missed_winners=sum(n>0 for n in skipped), avoided_losses=sum(n<0 for n in skipped),
                    skipped_baseline_net_cents=sum(skipped))

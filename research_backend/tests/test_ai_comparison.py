@@ -234,6 +234,54 @@ def test_step_does_not_emit_expired_when_same_tick_reserves(monkeypatch, tmp_pat
     assert "RESERVED" in statuses and "EXPIRED" not in statuses
 
 
+@pytest.mark.parametrize("include_row_close", [True, False])
+def test_step_expires_old_gap_and_tags_new_bar_reservation(monkeypatch, tmp_path, include_row_close):
+    sim = prepare(monkeypatch, cmp.LOCAL)
+    session, cfg = cmp.start(sim.now, "test", tmp_path/"book.json")
+    key = cfg.lanes[0].identity
+    old_close = 60_000
+    new_close = 120_000
+    book_data = session["books"]["A"]
+    book_data["slots"][key]["retest"] = dict(side="BUY", low=110000, high=110010, close_ms=old_close)
+    book_data["results"][key] = dict(status="WAIT_RETEST", close_ms=old_close)
+    book = cmp.Book(None, new_close, "A", book_data, session["reviews"], cfg)
+    views = {key: dict(pin=None, assessment=dict(primary=dict(last_close_ms=new_close)))}
+
+    def advance(*args, **kwargs):
+        book_data["actions"].append(
+            dict(at=new_close, action="RESERVE", data={}, result=dict(status="RESERVED", reservation="r2")))
+        row = dict(status="RESERVED", reservation="r2")
+        if include_row_close:
+            row["close_ms"] = new_close
+        return {key: row}
+
+    monkeypatch.setattr(cmp.cycle, "_advance_views", advance)
+    book.step(cfg, views, {}, False)
+    expired = [e for e in book_data["events"] if e["status"] == "EXPIRED"]
+    reserved = [e for e in book_data["events"] if e["status"] == "RESERVED"]
+    assert len(expired) == 1 and expired[0]["close_ms"] == old_close
+    assert len(reserved) == 1
+    assert book_data["actions"][0]["close_ms"] == new_close
+
+
+def test_step_expires_old_gap_when_cross_bar_returns_open(monkeypatch, tmp_path):
+    sim = prepare(monkeypatch, cmp.LOCAL)
+    session, cfg = cmp.start(sim.now, "test", tmp_path/"book.json")
+    key = cfg.lanes[0].identity
+    old_close = 60_000
+    new_close = 120_000
+    book_data = session["books"]["A"]
+    book_data["slots"][key]["retest"] = dict(side="BUY", low=110000, high=110010, close_ms=old_close)
+    book_data["results"][key] = dict(status="WAIT_RETEST", close_ms=old_close)
+    book = cmp.Book(None, new_close, "A", book_data, session["reviews"], cfg)
+    views = {key: dict(pin=None, assessment=dict(primary=dict(last_close_ms=new_close)))}
+    monkeypatch.setattr(cmp.cycle, "_advance_views",
+                        lambda *args, **kwargs: {key: dict(status="OPEN", reservation="r_other")})
+    book.step(cfg, views, {}, False)
+    expired = [e for e in book_data["events"] if e["status"] == "EXPIRED"]
+    assert len(expired) == 1 and expired[0]["close_ms"] == old_close
+
+
 def test_outcomes_matches_signal_close_across_minute_duplicates_and_shared_close():
     def reserve(res, identity, at, close_ms, side="BUY", strategy=None):
         row = dict(at=at, action="RESERVE", close_ms=close_ms,
