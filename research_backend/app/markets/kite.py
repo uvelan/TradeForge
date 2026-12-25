@@ -21,7 +21,7 @@ CHECK_TTL_MS = 5 * 60 * 1000
 
 
 def cookie_path(request: Request) -> str:
-    return request.scope.get("root_path", "").rstrip("/") + "/api/markets/kite"
+    return (request.scope.get("root_path") or "").rstrip("/") + "/api/markets/kite"
 
 
 def editable():

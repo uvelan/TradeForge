@@ -17,18 +17,24 @@ MAX_RESPONSE_BYTES = 1_000_000
 
 def _fetch_klines(params: dict) -> bytes:
     with httpx.Client(trust_env=False, follow_redirects=False, timeout=8) as client:
-        with client.stream("GET", KLINES_URL, params=params) as response:
+        with client.stream(
+            "GET", KLINES_URL, params=params, headers={"Accept-Encoding": "identity"}
+        ) as response:
             response.raise_for_status()
-            content_length = response.headers.get("content-length")
-            if content_length is not None:
-                try:
-                    declared = int(content_length)
-                except ValueError:
-                    declared = -1
-                if declared > MAX_RESPONSE_BYTES:
+            encodings = [v.strip().lower() for v in response.headers.get_list("content-encoding") if v.strip()]
+            if any(enc != "identity" for enc in encodings):
+                raise ValueError("Unsupported Binance content encoding")
+            lengths = response.headers.get_list("content-length")
+            if len(lengths) > 1:
+                raise ValueError("Invalid Binance Content-Length header")
+            if len(lengths) == 1:
+                raw_length = lengths[0].strip()
+                if not raw_length.isascii() or not raw_length.isdigit():
+                    raise ValueError("Invalid Binance Content-Length header")
+                if int(raw_length) > MAX_RESPONSE_BYTES:
                     raise ValueError("Oversized Binance candle response")
             data = bytearray()
-            for chunk in response.iter_bytes():
+            for chunk in response.iter_raw():
                 if len(data) + len(chunk) > MAX_RESPONSE_BYTES:
                     raise ValueError("Oversized Binance candle response")
                 data.extend(chunk)

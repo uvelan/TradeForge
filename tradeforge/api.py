@@ -17,7 +17,7 @@ from .market import MT5Connection, MT5Unavailable, Simulator, Timeframe
 
 logger = logging.getLogger(__name__)
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+ALLOWED_HOSTS = ("localhost", "127.0.0.1")
 ALLOWED_ORIGINS = frozenset({
     "http://127.0.0.1:4180",
     "http://localhost:4180",

@@ -25,6 +25,8 @@ class _BoundedStream(io.RawIOBase):
     """Enforce a hard cap on actual decompressed bytes read from a ZIP member."""
 
     def __init__(self, stream, limit):
+        if limit < 0:
+            raise ValueError("Size limit must be non-negative")
         self._stream = stream
         self._limit = limit
         self._total = 0
@@ -33,6 +35,8 @@ class _BoundedStream(io.RawIOBase):
         return True
 
     def readinto(self, buffer):
+        if self._total > self._limit:
+            raise ValueError("Exness CSV decompression exceeds size limit")
         remaining = self._limit - self._total
         view = memoryview(buffer).cast("B")
         if not view:
@@ -46,6 +50,8 @@ class _BoundedStream(io.RawIOBase):
         return n
 
     def read(self, size=-1):
+        if self._total > self._limit:
+            raise ValueError("Exness CSV decompression exceeds size limit")
         remaining = self._limit - self._total
         if size is None or size < 0:
             chunk = self._stream.read(remaining + 1)
@@ -61,7 +67,9 @@ class _BoundedStream(io.RawIOBase):
     def close(self):
         if not self.closed:
             try:
-                self._stream.close()
+                stream = getattr(self, "_stream", None)
+                if stream is not None:
+                    stream.close()
             finally:
                 super().close()
 

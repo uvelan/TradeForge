@@ -63,17 +63,21 @@ def _month(symbol, month):
     url = f"https://ticks.ex2archive.com/ticks/{symbol}/{month:%Y/%m}/{name}"
     raw = bytearray()
     with httpx.Client(trust_env=False, follow_redirects=False, timeout=30) as client:
-        with client.stream("GET", url) as response:
+        with client.stream("GET", url, headers={"Accept-Encoding": "identity"}) as response:
             response.raise_for_status()
-            content_length = response.headers.get("content-length")
-            if content_length is not None:
-                try:
-                    declared = int(content_length)
-                except ValueError:
-                    declared = -1
-                if declared > MAX_ARCHIVE_BYTES:
+            encodings = [v.strip().lower() for v in response.headers.get_list("content-encoding") if v.strip()]
+            if any(enc != "identity" for enc in encodings):
+                raise ValueError("Unsupported Exness content encoding")
+            lengths = response.headers.get_list("content-length")
+            if len(lengths) > 1:
+                raise ValueError("Invalid monthly archive Content-Length header")
+            if len(lengths) == 1:
+                raw_length = lengths[0].strip()
+                if not raw_length.isascii() or not raw_length.isdigit():
+                    raise ValueError("Invalid monthly archive Content-Length header")
+                if int(raw_length) > MAX_ARCHIVE_BYTES:
                     raise ValueError("Invalid monthly archive size")
-            for chunk in response.iter_bytes():
+            for chunk in response.iter_raw():
                 if len(raw) + len(chunk) > MAX_ARCHIVE_BYTES:
                     raise ValueError("Invalid monthly archive size")
                 raw.extend(chunk)

@@ -15,7 +15,12 @@ function isContained(root: string, candidate: string): boolean {
 async function readSafePanel(baseDir: string, target: string): Promise<string> {
   const realRoot = await realpath(baseDir);
   const info = await lstat(target, { bigint: true });
-  if (!info.isFile() || info.isSymbolicLink() || info.size > BigInt(MAX_PANEL_BYTES)) {
+  if (
+    !info.isFile() ||
+    info.isSymbolicLink() ||
+    info.nlink !== 1n ||
+    info.size > BigInt(MAX_PANEL_BYTES)
+  ) {
     throw new Error("Unsafe panel file");
   }
   const realTarget = await realpath(target);
@@ -27,6 +32,7 @@ async function readSafePanel(baseDir: string, target: string): Promise<string> {
     const opened = await handle.stat({ bigint: true });
     if (
       !opened.isFile() ||
+      opened.nlink !== 1n ||
       opened.size > BigInt(MAX_PANEL_BYTES) ||
       opened.dev !== info.dev ||
       opened.ino !== info.ino
@@ -68,14 +74,14 @@ function comparisonPanel():Plugin {
           !/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(host)||
           req.headers["sec-fetch-site"]!=="same-origin"||
           (req.headers.origin && req.headers.origin!=="http://"+host)){
-          res.writeHead(403).end();
+          res.writeHead(403,{"X-Content-Type-Options":"nosniff"}).end();
           return;
         }
         try{
           const json=await readSafePanel(baseDir, req.url==="/__fx-comparison"?panel:rejected);
           res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store",
             "Cross-Origin-Resource-Policy":"same-origin","X-Content-Type-Options":"nosniff"}).end(json);
-        }catch{res.writeHead(404).end()}
+        }catch{res.writeHead(404,{"X-Content-Type-Options":"nosniff"}).end()}
       });
     },
   };

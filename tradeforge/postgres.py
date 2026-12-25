@@ -4,11 +4,15 @@ from ctypes import wintypes
 import json
 import os
 from pathlib import Path
+import re
+import stat
 import subprocess
 
 PORT = 55432
 VERSION = 1
 MARK = b"TradeForge PostgreSQL 1\n"
+MAX_VAULT_BYTES = 16384
+_DPAPI_API = None
 
 
 class _Blob(ctypes.Structure):
@@ -16,8 +20,11 @@ class _Blob(ctypes.Structure):
 
 
 def _bind_dpapi():
-    crypt = ctypes.windll.crypt32
-    kernel = ctypes.windll.kernel32
+    global _DPAPI_API
+    if _DPAPI_API is not None:
+        return _DPAPI_API
+    crypt = ctypes.WinDLL("crypt32", use_last_error=True)
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     blob_ptr = ctypes.POINTER(_Blob)
     crypt.CryptProtectData.argtypes = [
         blob_ptr,
@@ -41,7 +48,51 @@ def _bind_dpapi():
     crypt.CryptUnprotectData.restype = wintypes.BOOL
     kernel.LocalFree.argtypes = [ctypes.c_void_p]
     kernel.LocalFree.restype = ctypes.c_void_p
-    return crypt, kernel
+    _DPAPI_API = (crypt, kernel)
+    return _DPAPI_API
+
+
+def _is_reparse(info):
+    return bool(getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
+
+
+def _check_target(target):
+    if target.is_symlink() or target.resolve() != target:
+        raise OSError("Linked credential storage")
+    try:
+        info = target.lstat()
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or _is_reparse(info):
+        raise OSError("Unsafe credential storage")
+    return info
+
+
+def _read_vault(target):
+    info = _check_target(target)
+    if info is None:
+        raise FileNotFoundError(target)
+    if info.st_size > MAX_VAULT_BYTES:
+        raise OSError("Unsafe credential storage")
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(target, flags)
+    try:
+        opened = os.fstat(fd)
+        if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
+                or opened.st_size > MAX_VAULT_BYTES or _is_reparse(opened)
+                or (info.st_dev, info.st_ino) != (opened.st_dev, opened.st_ino)):
+            raise OSError("Unsafe credential storage")
+        chunks = bytearray()
+        while len(chunks) <= MAX_VAULT_BYTES:
+            chunk = os.read(fd, MAX_VAULT_BYTES + 1 - len(chunks))
+            if not chunk:
+                break
+            chunks.extend(chunk)
+    finally:
+        os.close(fd)
+    if len(chunks) > MAX_VAULT_BYTES:
+        raise OSError("Invalid credential storage")
+    return bytes(chunks)
 
 
 def protect(data, decrypt=False):
@@ -53,7 +104,7 @@ def protect(data, decrypt=False):
     call = api.CryptUnprotectData if decrypt else api.CryptProtectData
     try:
         if not call(ctypes.byref(src), None, None, None, None, 1, ctypes.byref(dst)):
-            raise ctypes.WinError()
+            raise ctypes.WinError(ctypes.get_last_error())
         if not dst.data:
             if dst.size:
                 raise OSError("Windows DPAPI returned an invalid buffer")
@@ -61,19 +112,33 @@ def protect(data, decrypt=False):
         return ctypes.string_at(dst.data, dst.size)
     finally:
         if dst.data:
-            if dst.size:
-                ctypes.memset(dst.data, 0, dst.size)
-            kernel.LocalFree(dst.data)
+            try:
+                if dst.size:
+                    ctypes.memset(dst.data, 0, dst.size)
+            finally:
+                kernel.LocalFree(dst.data)
         if not decrypt and len(data):
             ctypes.memset(buf, 0, len(data))
 
 
 def vault():
-    return Path(os.environ["LOCALAPPDATA"]) / "TradeForge" / "Postgres"
+    base = os.environ.get("LOCALAPPDATA")
+    if not base:
+        raise OSError("LOCALAPPDATA unavailable")
+    folder = Path(base)
+    if not folder.is_absolute():
+        raise OSError("LOCALAPPDATA must be an absolute path")
+    return folder / "TradeForge" / "Postgres"
 
 
 def settings(role="app"):
-    return json.loads(protect((vault() / (role + ".bin")).read_bytes(), True))
+    if not isinstance(role, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", role):
+        raise ValueError("Invalid PostgreSQL role")
+    folder = vault()
+    if folder.is_symlink() or folder.resolve() != folder:
+        raise OSError("Linked credential directory")
+    target = folder / (role + ".bin")
+    return json.loads(protect(_read_vault(target), True))
 
 
 def active(path, schema):

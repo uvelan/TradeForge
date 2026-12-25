@@ -253,6 +253,21 @@ def test_cookie_path_follows_root_path_and_content_type_normalization(desk, remo
     )
     assert dup.status_code == 403
 
+    # Duplicate Content-Type headers rejected on /api/markets/* POST
+    dup_ct = desk.post(
+        KITE + "/credentials",
+        json=CREDS,
+        headers=httpx.Headers([
+            ("Origin", ORIGIN),
+            ("Content-Type", "application/json"),
+            ("Content-Type", "application/json"),
+        ]),
+    )
+    assert dup_ct.status_code == 403
+
+    # root_path=None falls back cleanly
+    assert kite.cookie_path(type("Req", (), {"scope": {"root_path": None}})()) == "/api/markets/kite"
+
     # Standalone (root_path == ""): cookie path uses /api/markets/kite and SameSite=lax on delete
     standalone = FastAPI()
     standalone.include_router(routes.router)
@@ -289,3 +304,10 @@ def test_kite_store_vault_rejects_oversized_and_hardlinked_files(tmp_path, monke
     target.hardlink_to(other)
     with pytest.raises(OSError, match="Unsafe credential storage"):
         kite_store.load()
+
+    # Reparse attribute rejected on forget()
+    target.unlink()
+    target.write_bytes(b"ciphertext")
+    monkeypatch.setattr(kite_store, "_is_reparse", lambda info: True)
+    with pytest.raises(OSError, match="Linked credential storage"):
+        kite_store.forget()

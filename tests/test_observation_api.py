@@ -5,6 +5,8 @@ import sys
 from pathlib import Path
 from textwrap import dedent
 
+import pytest
+
 
 def _run(tmp_path, body, *, colocated=False):
     env = {k: v for k, v in os.environ.items() if not k.startswith("TRADEFORGE_")}
@@ -185,7 +187,7 @@ def test_origin_policy_middleware(tmp_path):
         import json
         from contextlib import asynccontextmanager
 
-        assert api.ALLOWED_HOSTS == ['localhost', '127.0.0.1']
+        assert api.ALLOWED_HOSTS == ('localhost', '127.0.0.1')
         assert api.ALLOWED_ORIGINS == frozenset({
             'http://127.0.0.1:4180', 'http://localhost:4180',
             'http://127.0.0.1:5173', 'http://localhost:5173',
@@ -288,3 +290,40 @@ def test_origin_policy_middleware(tmp_path):
                 denied = service.get('/api/health', headers={'Origin': 'null'})
                 assert denied.status_code == 403 and denied.json() == {'detail': 'Untrusted origin'}
     """)
+
+
+def test_postgres_vault_hardening(tmp_path, monkeypatch):
+    from tradeforge import postgres
+
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    folder = tmp_path / "TradeForge" / "Postgres"
+    folder.mkdir(parents=True)
+    target = folder / "app.bin"
+
+    for bad_role in ("../app", "app/sub", "app\\sub", ""):
+        with pytest.raises(ValueError, match="Invalid PostgreSQL role"):
+            postgres.settings(bad_role)
+
+    target.write_bytes(b"x" * (postgres.MAX_VAULT_BYTES + 1))
+    with pytest.raises(OSError, match="Unsafe credential storage"):
+        postgres.settings("app")
+
+    other = tmp_path / "alias.bin"
+    other.write_bytes(b"ciphertext")
+    target.unlink()
+    target.hardlink_to(other)
+    with pytest.raises(OSError, match="Unsafe credential storage"):
+        postgres.settings("app")
+
+    target.unlink()
+    try:
+        target.symlink_to(other)
+    except OSError:
+        target.write_bytes(b"ciphertext")
+        monkeypatch.setattr(Path, "is_symlink", lambda self: self == target)
+    with pytest.raises(OSError, match="Linked credential storage"):
+        postgres.settings("app")
+
+    monkeypatch.setenv("LOCALAPPDATA", "relative/path")
+    with pytest.raises(OSError, match="absolute path"):
+        postgres.settings("app")

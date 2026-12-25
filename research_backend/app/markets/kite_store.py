@@ -13,6 +13,7 @@ from .. import db
 from .contracts import Input
 
 MAX_BYTES = 16384
+_DPAPI_API = None
 
 
 class Credentials(Input):
@@ -41,8 +42,11 @@ class Blob(ctypes.Structure):
 
 
 def _bind_dpapi():
-    crypt = ctypes.windll.crypt32
-    kernel = ctypes.windll.kernel32
+    global _DPAPI_API
+    if _DPAPI_API is not None:
+        return _DPAPI_API
+    crypt = ctypes.WinDLL("crypt32", use_last_error=True)
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     blob_ptr = ctypes.POINTER(Blob)
     crypt.CryptProtectData.argtypes = [
         blob_ptr,
@@ -66,7 +70,8 @@ def _bind_dpapi():
     crypt.CryptUnprotectData.restype = wintypes.BOOL
     kernel.LocalFree.argtypes = [ctypes.c_void_p]
     kernel.LocalFree.restype = ctypes.c_void_p
-    return crypt, kernel
+    _DPAPI_API = (crypt, kernel)
+    return _DPAPI_API
 
 
 def _is_reparse(info):
@@ -131,9 +136,11 @@ def protect(data, scope, *, decrypt=False):
         return ctypes.string_at(result.data, result.size)
     finally:
         if result.data:
-            if result.size:
-                ctypes.memset(result.data, 0, result.size)
-            kernel.LocalFree(result.data)
+            try:
+                if result.size:
+                    ctypes.memset(result.data, 0, result.size)
+            finally:
+                kernel.LocalFree(result.data)
         if not decrypt and len(data):
             ctypes.memset(src_buf, 0, len(data))
 
@@ -177,5 +184,11 @@ def forget(*, upstox=False):
     target = path("Upstox") if upstox else path()
     if target is not None:
         if target.is_symlink() or target.resolve() != target:
+            raise OSError("Linked credential storage")
+        try:
+            info = target.lstat()
+        except FileNotFoundError:
+            return
+        if _is_reparse(info):
             raise OSError("Linked credential storage")
         target.unlink(missing_ok=True)

@@ -44,8 +44,10 @@ async def local(request: Request, response: Response):
                                desk.screen, desk.analyze, desk.replay_signal, validation.save, validation.walk, sources.compare), "Offline preview operation unavailable", 403)
         origins = {"http://127.0.0.1:4196"} if getattr(request.app.state, "desk_preview", False) else ORIGINS
         origins_seen = request.headers.getlist("origin")
+        content_types = request.headers.getlist("content-type")
         check(len(origins_seen) == 1 and origins_seen[0] in origins and
-              request.headers.get("content-type", "").split(";")[0].strip().lower() == "application/json",
+              len(content_types) == 1 and
+              content_types[0].split(";")[0].strip().lower() == "application/json",
               "Use a trusted local terminal tab", 403)
 
 
