@@ -16,6 +16,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 
+from scripts.t10_harness import digest, private_case as _private_case
 from scripts.verify_t10_structure_liquidity import (
     DAY, END, PRICE_FIELDS, PROFILE, START, STEP, SYMBOLS, load_provider,
     make_session, output_json, structure_reference, utc,
@@ -386,9 +387,7 @@ def counts(keys, values):
     return {key: frequency[key] for key in keys}
 
 
-def digest(value):
-    encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), default=str).encode()
-    return sha256(encoded).hexdigest()
+# digest imported from scripts.t10_harness
 
 
 def boundary_witness(chain):
@@ -510,17 +509,8 @@ def verify_lane(client, session, view, mode, end, lane, *, basis, canonical_ids=
     }
 
 
-@contextmanager
 def private_case(directory, db, storage):
-    original = db.DATABASE, storage.MARKET_DIR
-    db.DATABASE = directory / "tradeforge.sqlite3"
-    storage.MARKET_DIR = directory / "market"
-    directory.mkdir()
-    try:
-        db.initialize()
-        yield
-    finally:
-        db.DATABASE, storage.MARKET_DIR = original
+    return _private_case(directory, db, storage, initialize=True)
 
 
 def run_api(source, target, reference, repo):

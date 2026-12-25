@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from scripts.t10_harness import write_json
 from scripts.verify_t10_crt import bar, digest, import_genuine, lifecycle, replay, seed_controls, successful
 from scripts.verify_t10_structure_liquidity import PRICE_FIELDS, START as DAY, STEP, utc
 
@@ -552,9 +553,7 @@ def restart_verify(client, output):
     return case
 
 
-def write_json(path, value):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, indent=2, default=str) + "\n", encoding="utf-8")
+# write_json imported from scripts.t10_harness
 
 
 def main():
