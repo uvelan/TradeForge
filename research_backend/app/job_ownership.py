@@ -355,7 +355,8 @@ def _refund(lease):
     job, venue = lease["job"], lease["venue"]
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
-        if _owner(conn, job, venue)["owner"] != "MANAGED":
+        owner = _owner(conn, job, venue)
+        if owner["owner"] != "MANAGED" or owner.get("version") != lease["version"]:
             return False
         key = _key(job, venue) + "/lease"
         current = _get(conn, key)
@@ -373,6 +374,8 @@ def prune_done(conn, *, max_age_ms=DONE_RETENTION_MS, now=None, limit=128, after
 
     MIDNIGHT markers have no separate domain-table backstop in _row() and are never pruned.
     """
+    if after_key is not None and not (isinstance(after_key, str) and after_key.startswith(DONE_PREFIX)):
+        raise ValueError(f"after_key must start with {DONE_PREFIX}")
     if max_age_ms <= 0 or limit <= 0 or max_pages <= 0:
         return 0
     cutoff = (now_ms() if now is None else now) - max_age_ms
@@ -382,15 +385,15 @@ def prune_done(conn, *, max_age_ms=DONE_RETENTION_MS, now=None, limit=128, after
     for _ in range(max_pages):
         if cursor == DONE_PREFIX:
             rows = conn.execute(
-                """SELECT key,payload FROM desk_policy WHERE key BETWEEN ? AND ?
+                """SELECT key,payload FROM desk_policy WHERE key >= ? AND key <= ?
                    ORDER BY key LIMIT ?""",
                 (DONE_PREFIX, upper, limit),
             ).fetchall()
         else:
             rows = conn.execute(
-                """SELECT key,payload FROM desk_policy WHERE key > ? AND key <= ?
+                """SELECT key,payload FROM desk_policy WHERE key >= ? AND key > ? AND key <= ?
                    ORDER BY key LIMIT ?""",
-                (cursor, upper, limit),
+                (DONE_PREFIX, cursor, upper, limit),
             ).fetchall()
         if not rows:
             break
@@ -403,7 +406,7 @@ def prune_done(conn, *, max_age_ms=DONE_RETENTION_MS, now=None, limit=128, after
             if not isinstance(receipt_id, str):
                 continue
             report = conn.execute(
-                "SELECT created,payload FROM desk_report WHERE id=?",
+                "SELECT created,payload FROM desk_report WHERE id=? AND kind='JOB_RESULT'",
                 (receipt_id,),
             ).fetchone()
             if report is None or report[0] >= cutoff:
@@ -412,7 +415,7 @@ def prune_done(conn, *, max_age_ms=DONE_RETENTION_MS, now=None, limit=128, after
                 meta = json.loads(report[1])
             except (ValueError, TypeError, RecursionError):
                 continue
-            if isinstance(meta, dict) and meta.get("job") == "MIDNIGHT":
+            if not isinstance(meta, dict) or meta.get("job") == "MIDNIGHT":
                 continue
             conn.execute("DELETE FROM desk_policy WHERE key=?", (key,))
             removed += 1

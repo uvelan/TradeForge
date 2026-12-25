@@ -103,6 +103,22 @@ def test_tracking_connection_comments_cte_and_release(tmp_path, monkeypatch):
         conn.execute("SAVEPOINT inner_sp")
         conn.execute("RELEASE inner_sp")
         assert conn.in_transaction and conn.locked is True
+        conn.rollback()
+
+        # Inline comments between command keywords and quoted CTE names with ')'.
+        conn.execute("BEGIN /* c */ IMMEDIATE")
+        assert conn.locked is True
+        conn.execute("SAVEPOINT sp_inline")
+        conn.execute("ROLLBACK /* c */ TO sp_inline")
+        assert conn.in_transaction and conn.locked is True
+        conn.rollback()
+
+        conn.execute("BEGIN")
+        assert conn.locked is False
+        conn.execute("WITH [a)] AS (SELECT 1 AS v) SELECT v FROM [a)]").fetchall()
+        assert conn.locked is False
+        conn.execute("WITH `a)` AS (SELECT 3 AS v) INSERT INTO t SELECT v FROM `a)`")
+        assert conn.locked is True
 
 
 def test_recording_hub_path_validation_and_posix_fsync(tmp_path, monkeypatch):
@@ -268,6 +284,29 @@ def test_job_ownership_refund_and_prune_done(tmp_path, monkeypatch):
         assert job_ownership._get(conn, "supervisor/done/" + "f" * 64) is None
         assert job_ownership._get(conn, "supervisor/done/" + "e" * 64) == old_midnight_id
         assert job_ownership._get(conn, f"supervisor/done/{0:064x}") == new_id
+
+        # after_key must stay inside supervisor/done/* and never scan unrelated keys.
+        other_list_id, other_null_id, wrong_kind_id = "4" * 64, "5" * 64, "6" * 64
+        conn.execute("INSERT INTO desk_policy VALUES('EVENT_V1/keep','{}')")
+        for bad_cursor in ("", "EVENT_V1/"):
+            with pytest.raises(ValueError, match="after_key"):
+                job_ownership.prune_done(conn, max_age_ms=1_000, now=now, after_key=bad_cursor)
+        assert conn.execute("SELECT 1 FROM desk_policy WHERE key='EVENT_V1/keep'").fetchone()
+
+        # Non-dict payloads and wrong desk_report.kind must fail closed (never pruned).
+        conn.execute("INSERT INTO desk_report VALUES(?,?,?,?)", (other_list_id, "JOB_RESULT", 1_000, "[]"))
+        conn.execute("INSERT INTO desk_report VALUES(?,?,?,?)", (other_null_id, "JOB_RESULT", 1_000, "null"))
+        conn.execute(
+            "INSERT INTO desk_report VALUES(?,?,?,?)",
+            (wrong_kind_id, "OTHER_RESULT", 1_000, '{"job":"BACKUP"}'),
+        )
+        job_ownership._put(conn, "supervisor/done/" + "d" * 64, other_list_id)
+        job_ownership._put(conn, "supervisor/done/" + "c" * 64, other_null_id)
+        job_ownership._put(conn, "supervisor/done/" + "b" * 64, wrong_kind_id)
+        assert job_ownership.prune_done(conn, max_age_ms=1_000, now=now) == 0
+        assert job_ownership._get(conn, "supervisor/done/" + "d" * 64) == other_list_id
+        assert job_ownership._get(conn, "supervisor/done/" + "c" * 64) == other_null_id
+        assert job_ownership._get(conn, "supervisor/done/" + "b" * 64) == wrong_kind_id
 
 
 def test_paper_repository_read_uses_read_transaction(tmp_path, monkeypatch):

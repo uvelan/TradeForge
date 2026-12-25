@@ -785,29 +785,20 @@ class _TrackingCursor(sqlite3.Cursor):
 
 
 _SQL_TOKEN_RE = re.compile(
-    r"('(?:''|[^'])*'|\"(?:\"\"|[^\"])*\"|--[^\n]*|/\*[\s\S]*?\*/|[(),]|[A-Za-z_][A-Za-z0-9_]*)"
+    r"('(?:''|[^'])*'|\"(?:\"\"|[^\"])*\"|`(?:``|[^`])*`|\[[^\]]*\]|--[^\n]*|/\*[\s\S]*?\*/|[(),]|[A-Za-z_][A-Za-z0-9_]*)"
 )
 
 
-def _strip_leading_sql_comments(sql):
-    pos = 0
-    length = len(sql)
-    while pos < length:
-        while pos < length and sql[pos].isspace():
-            pos += 1
-        if sql.startswith("--", pos):
-            end = sql.find("\n", pos + 2)
-            if end == -1:
-                return ""
-            pos = end + 1
-        elif sql.startswith("/*", pos):
-            end = sql.find("*/", pos + 2)
-            if end == -1:
-                return ""
-            pos = end + 2
-        else:
+def _leading_keywords(sql, count=2):
+    keywords = []
+    for match in _SQL_TOKEN_RE.finditer(sql):
+        tok = match.group(0)
+        if tok.startswith(("--", "/*")):
+            continue
+        keywords.append(tok.upper())
+        if len(keywords) >= count:
             break
-    return sql[pos:]
+    return keywords
 
 
 def _top_level_cte_verb(sql):
@@ -816,7 +807,7 @@ def _top_level_cte_verb(sql):
     depth = 0
     for match in _SQL_TOKEN_RE.finditer(sql):
         tok = match.group(0)
-        if tok.startswith(("--", "/*", "'", '"')):
+        if tok.startswith(("--", "/*", "'", '"', "`", "[")):
             continue
         if tok == "(":
             depth += 1
@@ -854,12 +845,11 @@ class _TrackingConnection(sqlite3.Connection):
         self.locked = False
 
     def _track_sql(self, sql):
-        cleaned = _strip_leading_sql_comments(sql)
-        if not cleaned:
+        parts = _leading_keywords(sql)
+        if not parts:
             return
-        parts = cleaned.split(None, 2)
-        first = parts[0].rstrip(";").upper()
-        second = parts[1].rstrip(";").upper() if len(parts) > 1 else ""
+        first = parts[0]
+        second = parts[1] if len(parts) > 1 else ""
         if first == "BEGIN" and second in ("IMMEDIATE", "EXCLUSIVE"):
             self.locked = True
         elif first in ("COMMIT", "END") or (first == "ROLLBACK" and second != "TO"):
@@ -870,7 +860,7 @@ class _TrackingConnection(sqlite3.Connection):
         elif first in ("INSERT", "UPDATE", "DELETE", "REPLACE"):
             self.locked = self.in_transaction
         elif first == "WITH":
-            verb = _top_level_cte_verb(cleaned)
+            verb = _top_level_cte_verb(sql)
             if verb in ("INSERT", "UPDATE", "DELETE", "REPLACE"):
                 self.locked = self.in_transaction
 
