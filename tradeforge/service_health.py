@@ -218,6 +218,10 @@ def _history(root):
     return [_event(**row) for row in data["items"][-HISTORY_LIMIT:]]
 
 
+def _incident_key(item):
+    return (item["scope"], item["state"], item["code"])
+
+
 def record(root, *, events=(), metrics=None, venue_events=()):
     """Keep a bounded history across child generations, independent of the application stores."""
     try:
@@ -230,12 +234,15 @@ def record(root, *, events=(), metrics=None, venue_events=()):
                                  if row["scope"] == "Service" and row["state"] in ("READY", "DEGRADED")), None)
                 if event["code"] == "READY" and previous == "DEGRADED":
                     event = dict(event, code="RECOVERED")
-                if event != last.get(event["scope"]):
+                prev = last.get(event["scope"])
+                if prev is None or _incident_key(event) != _incident_key(prev):
                     history.append(event)
                     last[event["scope"]] = event
             for item in venue_events:
-                if item not in history:
+                prev = last.get(item["scope"])
+                if prev is None or _incident_key(item) != _incident_key(prev):
                     history.append(item)
+                    last[item["scope"]] = item
             if metrics:
                 stamp = now().isoformat()
                 active = {row["scope"]: row for row in host_issues(metrics, stamp)}
@@ -243,9 +250,12 @@ def record(root, *, events=(), metrics=None, venue_events=()):
                     previous = last.get(scope, {}).get("code")
                     if scope in active and active[scope]["code"] != previous:
                         history.append(active[scope])
+                        last[scope] = active[scope]
                     elif (scope not in active and metrics[field] is not None
                           and previous in ("LOW_DISK", "SESSION_DISCONNECTED")):
-                        history.append(_event(scope, "READY", resolved, stamp))
+                        resolved_event = _event(scope, "READY", resolved, stamp)
+                        history.append(resolved_event)
+                        last[scope] = resolved_event
             if history != before:
                 history.sort(key=lambda row: row["at"])
                 lock.write_json(root, "incidents.json", dict(version=1, profile=lock._profile(root),

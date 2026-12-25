@@ -1,5 +1,6 @@
 """Durable local timeline and transactional notification outbox. No network dispatch here."""
 import json
+import logging
 import re
 import sqlite3
 from typing import Annotated, Literal
@@ -14,6 +15,7 @@ from . import db, ops_policy
 from .markets import providers
 from .markets.contracts import Input, canonical, check, digest, valid_symbol
 
+log = logging.getLogger(__name__)
 PREFIX = "EVENT_V1/"
 TIMELINE = PREFIX + "item/"
 CHANNELS = ("DESKTOP", "MOBILE")
@@ -93,8 +95,8 @@ def _binding():
         binding = event_credentials.binding()
         if isinstance(binding, str) and re.fullmatch("[a-f0-9]{64}", binding):
             return binding
-    except Exception:
-        pass
+    except Exception as exc:
+        log.warning("Notification recipient binding unavailable (%s)", type(exc).__name__)
     return None
 
 
@@ -115,8 +117,11 @@ def _saved_preferences(conn):
             if head and json.loads(head[0]) == row[0] and record["profile"] == ops_policy.identity():
                 return saved.model_dump()
             return Preferences(revision=saved.revision+1).model_dump()
-        except (HTTPException, ValueError, KeyError, TypeError, RecursionError):
-            pass
+        except (HTTPException, ValueError, KeyError, TypeError, RecursionError) as exc:
+            log.warning(
+                "Notification preferences evidence invalid; using repair revision (%s)",
+                type(exc).__name__,
+            )
     # Keep external channels off until an operator saves a fresh, verified revision.
     repair = int(digest([row[0] if row else None, "settings-repair"])[:13], 16)
     return Preferences(revision=repair).model_dump()
@@ -194,8 +199,12 @@ def _trusted_job(conn, identity):
         if (row and isinstance(job, dict) and job.get("id") == identity
                 and _verified(row[0], kind, row[1])["proof"] == digest(job)):
             return job
-    except (HTTPException, ValueError, KeyError, TypeError, RecursionError):
-        pass
+    except (HTTPException, ValueError, KeyError, TypeError, RecursionError) as exc:
+        log.warning(
+            "Notification delivery evidence invalid for %s (%s)",
+            identity[:12],
+            type(exc).__name__,
+        )
     return None
 
 
@@ -256,7 +265,9 @@ def _read(conn, seq):
 
 def emit(conn, *, key, stage, severity, mode, at_ms, venue=None, symbol=None, reason=None, lesson=None):
     """Call inside the domain writer transaction. Never commit or contact a transport here."""
-    check(conn.in_transaction, "A writer transaction is required", 409)
+    check(conn.in_transaction and getattr(conn, "locked", True), "A writer transaction is required", 409)
+    if isinstance(conn, sqlite3.Connection):
+        check(not conn.execute("PRAGMA query_only").fetchone()[0], "A writer transaction is required", 409)
     event = _Event(key=key, stage=stage, severity=severity, mode=mode, at_ms=at_ms,
                    venue=venue, symbol=symbol, reason=reason, lesson=lesson).model_dump()
     # BEGIN IMMEDIATE and the PostgreSQL adapter's writer lock serialize sequence assignment.
@@ -354,28 +365,60 @@ def _due(conn, channel, now):
             yield job
 
 
+def _remove_token(conn, channel, token):
+    if isinstance(token, str) and re.fullmatch("[0-9a-f]{32}", token):
+        conn.execute("DELETE FROM desk_policy WHERE key=?", (PREFIX + "token/" + channel + "/" + token,))
+
+
+def _cleanup_tokens(conn, channel, now, *, keep=None, limit=64):
+    """Remove expired or previously completed token pointers in bounded batches."""
+    prefix = PREFIX + f"token/{channel}/"
+    rows = conn.execute(
+        """SELECT key,payload FROM desk_policy WHERE key BETWEEN ? AND ?
+           ORDER BY key LIMIT ?""",
+        (prefix, prefix + "~", limit),
+    ).fetchall()
+    for key, raw in rows:
+        tok = key[len(prefix):]
+        if tok == keep:
+            continue
+        try:
+            link = json.loads(raw)
+        except (ValueError, TypeError, RecursionError):
+            conn.execute("DELETE FROM desk_policy WHERE key=?", (key,))
+            continue
+        job = _trusted_job(conn, link.get("id")) if isinstance(link, dict) else None
+        if (not job or job.get("token") != tok or job["channel"] != channel
+                or job["state"] != "SENDING" or now >= job["expires_ms"]):
+            conn.execute("DELETE FROM desk_policy WHERE key=?", (key,))
+
+
 def claim(channel):
     """Reserve one delivery. The channel worker must recheck valid() just before sending."""
     _channel(channel)
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
         now = providers.now()
+        _cleanup_tokens(conn, channel, now)
         if now < (_get(conn, "rate/"+channel) or 0):
             return None
         prefs, binding = _preferences(conn)
         for job in _due(conn, channel, now):
             _remove_due(conn, job)
+            old_token = job.get("token")
             revoked = _reason(job, prefs)
             if revoked:
                 job.update(state="SUPERSEDED", reason=revoked)
             elif job["state"] == "SENDING":
                 job["state"], job["reason"] = _expired(job)
             if job["state"] in ("SUPERSEDED", "FAILED"):
+                _remove_token(conn, channel, old_token)
                 _save_job(conn, job)
                 continue
             envelope = _read(conn, job["seq"])
             check(dict(channel=channel, id=job["id"]) in envelope["deliveries"],
                   "Channel and event mismatch", 409)
+            _remove_token(conn, channel, old_token)
             job.update(state="SENDING", attempts=job["attempts"]+1, token=uuid4().hex,
                        next_ms=now+LEASE_MS, expires_ms=now+LEASE_MS, reason=None, claimed_ms=now)
             _put(conn, "rate/"+channel, now + RATE_MS)
@@ -449,4 +492,7 @@ def complete(channel, token, success, reason=None, *, retry_after=None):
                 job.update(state="RETRY", reason=code, next_ms=now+delay)
         job["result"] = result
         _save_job(conn, job)
+        # Retain only the just-completed token during its lease window for idempotent replay;
+        # prune all other completed or expired token pointers.
+        _cleanup_tokens(conn, channel, now, keep=token)
         return _public(job)

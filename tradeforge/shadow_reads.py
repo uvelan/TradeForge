@@ -88,10 +88,22 @@ class CandleResolver:
             yield snapshot
 
 
+def _file_stamp(target):
+    """Return (resolved_path, mtime_ns, size) to detect in-place file replacement."""
+    resolved = target.resolve()
+    try:
+        st = resolved.stat()
+    except OSError as error:
+        raise ShadowReadError(f"SHADOW_SOURCE_SNAPSHOT_MISMATCH: cannot stat source file: {error}") from error
+    return (str(resolved), st.st_mtime_ns, st.st_size)
+
+
 @contextmanager
 def open_resolver(path, catalog, database, archive_root):
     # Use one manifest transaction and select rows from the exact database bytes
     # that passed the hash check. Phase A pins offline databases without WAL frames.
+    # No cross-call resolver cache is kept so replacing a file with a new path,
+    # mtime_ns, or size can never serve stale manifest or catalog bytes.
     root = archive_root.resolve()
     def check_journals(stage):
         for suffix in ("-journal", "-wal"):
@@ -127,6 +139,7 @@ def open_resolver(path, catalog, database, archive_root):
             if not pin or Path(pin[1]) != root:
                 raise ShadowReadError("SHADOW_SOURCE_SNAPSHOT_MISMATCH")
             check_journals("before source copy")
+            before_stamp = _file_stamp(database)
             with TemporaryDirectory() as private:
                 copy = Path(private) / "source.sqlite"
                 with copy.open("wb") as handle:
@@ -135,6 +148,8 @@ def open_resolver(path, catalog, database, archive_root):
                     except CatalogIntegrityError as error:
                         raise ShadowReadError(f"SHADOW_SOURCE_SNAPSHOT_MISMATCH: {error}") from error
                 check_journals("after source copy")
+                if _file_stamp(database) != before_stamp:
+                    raise ShadowReadError("SHADOW_SOURCE_SNAPSHOT_MISMATCH: source replaced after source copy")
                 with closing(sqlite3.connect(copy.as_uri()+"?immutable=1&mode=ro",uri=True)) as source:
                     source.row_factory = sqlite3.Row
                     yield CandleResolver(catalog,root,manifest,source)

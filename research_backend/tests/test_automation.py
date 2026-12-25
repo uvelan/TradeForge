@@ -353,3 +353,36 @@ def test_simulation_rejects_strict_and_non_recording_sources():
     assert result["valid"]
     with pytest.raises(ValueError, match="MT5 saved BID"):
         validate(dict(result, status="READY_FOR_EVALUATION"))
+
+
+def test_supervise_retries_transient_sqlite_locks_without_failing_run(monkeypatch):
+    import asyncio
+    import sqlite3
+
+    class _FakeLockError(sqlite3.OperationalError):
+        def __init__(self, msg, code):
+            super().__init__(msg)
+            self.sqlite_errorcode = code
+
+    calls = {"advance": 0, "fail": 0}
+    stop = asyncio.Event()
+    job = {"id": 1, "generation": 0}
+
+    monkeypatch.setattr(worker, "pending", lambda: job)
+
+    def flaky_advance(_job):
+        calls["advance"] += 1
+        if calls["advance"] == 1:
+            raise _FakeLockError("database is locked", sqlite3.SQLITE_BUSY)
+        if calls["advance"] == 2:
+            raise _FakeLockError("database table is locked", sqlite3.SQLITE_LOCKED | (1 << 8))
+        stop.set()
+
+    def unexpected_fail(*_args, **_kwargs):
+        calls["fail"] += 1
+
+    monkeypatch.setattr(worker, "advance", flaky_advance)
+    monkeypatch.setattr(worker, "fail", unexpected_fail)
+    asyncio.run(worker.supervise(stop))
+    assert calls["advance"] == 3
+    assert calls["fail"] == 0

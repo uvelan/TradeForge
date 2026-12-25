@@ -123,6 +123,10 @@ def _prepare(conn, job):
         return
     ends, windows = _boundaries(conn, run, stop) if stop > prev else ([], [])
     minutes = {symbol: {} for symbol in symbols}
+    # Retain full continuous minute history for this run rather than truncating by
+    # warmup_minutes(): market structure, recursive indicator state, rearm_at, and
+    # london_setup depend on every contiguous bar since (gap or from_ms), and the
+    # compare scan enforces exact prefix parity.
     for bar in conn.execute("SELECT * FROM automation_minutes WHERE run_id=?", (run["id"],)):
         minutes[bar["symbol"]][bar["minute"]] = json.loads(bar["payload"])
     inserts = []
@@ -260,6 +264,11 @@ def advance(job):
             )
 
 
+def _is_transient_lock(exc):
+    code = getattr(exc, "sqlite_errorcode", None)
+    return type(code) is int and (code & 0xFF) in (5, 6)
+
+
 async def supervise(stop):
     while not stop.is_set():
         job = None
@@ -269,18 +278,21 @@ async def supervise(stop):
                 await asyncio.to_thread(advance, job)
                 continue
         except Exception as exc:
-            log.exception("Recording strategy processing interrupted")
-            if job:
-                try:
-                    blocked = isinstance(exc, ValueError) and not isinstance(exc, ResourceLimit)
-                    await asyncio.to_thread(
-                        fail,
-                        job,
-                        str(exc) if blocked else "Processing failed. Retry from checkpoint.",
-                        "BLOCKED" if blocked else "ERROR",
-                    )
-                except Exception:
-                    log.exception("Could not publish automation worker error")
+            if _is_transient_lock(exc):
+                log.warning("Recording strategy processing deferred due to transient database lock")
+            else:
+                log.exception("Recording strategy processing interrupted")
+                if job:
+                    try:
+                        blocked = isinstance(exc, ValueError) and not isinstance(exc, ResourceLimit)
+                        await asyncio.to_thread(
+                            fail,
+                            job,
+                            str(exc) if blocked else "Processing failed. Retry from checkpoint.",
+                            "BLOCKED" if blocked else "ERROR",
+                        )
+                    except Exception:
+                        log.exception("Could not publish automation worker error")
         try:
             await asyncio.wait_for(stop.wait(), 1)
         except TimeoutError:

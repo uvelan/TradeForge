@@ -757,6 +757,98 @@ IMMUTABLE_TABLES += ["recording_breakouts", "recording_archives", "recording_occ
                      "arrival_publications", "arrival_manifests", "arrival_partitions", "historical_imports", "historical_bi5_sources", "recorded_strategy_checkpoints", "strategy_versions", "strategy_evaluations", "strategy_decisions", "strategy_midnight_runs"]
 
 
+REQUIRED_PG_TABLES = (
+    "desk_report",
+    "desk_policy",
+    "ai_packages",
+    "ai_review_originals",
+    "ai_review_integrity",
+    "market_hours",
+    "cash_revision",
+    "cash_conflict",
+    "cash_resolution",
+    "recorded_package_sources",
+)
+
+
+class _TrackingCursor(sqlite3.Cursor):
+    def execute(self, sql, parameters=()):
+        result = super().execute(sql, parameters)
+        self.connection._track_sql(sql)
+        return result
+
+    def executemany(self, sql, seq_of_parameters):
+        result = super().executemany(sql, seq_of_parameters)
+        self.connection._track_sql(sql)
+        return result
+
+
+class _TrackingConnection(sqlite3.Connection):
+    """SQLite connection tracking whether the active transaction holds writer ownership."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.locked = False
+
+    def _track_sql(self, sql):
+        parts = sql.split(None, 2)
+        if not parts:
+            return
+        first = parts[0].rstrip(";").upper()
+        second = parts[1].rstrip(";").upper() if len(parts) > 1 else ""
+        if first == "BEGIN" and second in ("IMMEDIATE", "EXCLUSIVE"):
+            self.locked = True
+        elif first in ("COMMIT", "END") or (first == "ROLLBACK" and second != "TO"):
+            self.locked = False
+        elif first in ("INSERT", "UPDATE", "DELETE", "REPLACE"):
+            self.locked = self.in_transaction
+
+    def cursor(self, factory=_TrackingCursor):
+        return super().cursor(factory)
+
+    def execute(self, sql, parameters=()):
+        result = super().execute(sql, parameters)
+        self._track_sql(sql)
+        return result
+
+    def executemany(self, sql, seq_of_parameters):
+        result = super().executemany(sql, seq_of_parameters)
+        self._track_sql(sql)
+        return result
+
+    def executescript(self, sql_script):
+        result = super().executescript(sql_script)
+        self.locked = False
+        return result
+
+    def commit(self):
+        result = super().commit()
+        self.locked = False
+        return result
+
+    def rollback(self):
+        result = super().rollback()
+        self.locked = False
+        return result
+
+
+def check_pg_schema(conn):
+    """Verify key PostgreSQL research tables exist without failing lightweight mocks."""
+    pg = getattr(conn, "pg", None)
+    if pg is None:
+        return []
+    try:
+        present = {
+            row[0]
+            for row in pg.execute(
+                "SELECT tablename FROM pg_tables WHERE schemaname = 'research'"
+            ).fetchall()
+        }
+    except Exception:
+        return []
+    return sorted(name for name in REQUIRED_PG_TABLES if name not in present)
+
+
 def connect():
     from tradeforge.postgres import active
     from .smt_clock import paired_instant, knowledge_time
@@ -766,7 +858,7 @@ def connect():
         db.create_function("smt_knowledge_time", 6, knowledge_time, deterministic=True)
         db.create_function("smt_paired_instant", 3, paired_instant, deterministic=True)
         return db
-    db = sqlite3.connect(str(DATABASE), timeout=10, check_same_thread=False)
+    db = sqlite3.connect(str(DATABASE), timeout=10, check_same_thread=False, factory=_TrackingConnection)
     db.create_function("smt_knowledge_time", 6, knowledge_time, deterministic=True)
     db.create_function("smt_paired_instant", 3, paired_instant, deterministic=True)
     db.row_factory = sqlite3.Row
@@ -809,7 +901,12 @@ def upgrade_package_subject(db):
             for op in ("UPDATE", "DELETE"):
                 db.execute(f"CREATE TRIGGER protect_ai_packages_{op.lower()} BEFORE {op} ON ai_packages "
                            "BEGIN SELECT RAISE(ABORT,'immutable record'); END")
-            for table in ("ai_packages","ai_reviews"):
+            tables = ["ai_packages", "ai_reviews"]
+            if db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='recorded_package_sources'"
+            ).fetchone():
+                tables.append("recorded_package_sources")
+            for table in tables:
                 if db.execute(f"PRAGMA foreign_key_check({table})").fetchone():
                     raise RuntimeError("Package migration found an invalid evidence reference")
         db.commit()
@@ -853,6 +950,11 @@ def initialize():
         from .review_integrity import backfill
         from .markets import disputes
         with transaction() as db:
+            missing = check_pg_schema(db)
+            if missing:
+                raise RuntimeError(
+                    "PostgreSQL research schema missing required tables: " + ", ".join(missing)
+                )
             db.execute("BEGIN IMMEDIATE")
             disputes.migrate(db)
             backfill(db)
@@ -867,6 +969,9 @@ def initialize_sqlite(db):
     db.executescript(SCHEMA)
     from .markets import store as markets_store
     markets_store.install(db)
+    # Index desk_report(kind) so latest-by-rowid lookups avoid sorting on created.
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='desk_report'").fetchone():
+        db.execute("CREATE INDEX IF NOT EXISTS desk_report_kind_lookup ON desk_report(kind)")
     upgrade_trade_symbols(db)
     upgrade_package_subject(db)
     from .historical_strategy_store import install

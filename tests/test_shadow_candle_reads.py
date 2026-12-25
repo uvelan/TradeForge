@@ -298,7 +298,7 @@ def test_native_shadow_window_verifies_source_files_without_legacy_fallback(fixt
     monkeypatch.setattr(storage, "verified_partition_file", legacy_file)
     if corrupt:
         (args[2] / part["relative_path"]).write_bytes(b"corrupted shadow candle fixture")
-    with closing(TestClient(research_app)) as client:
+    with closing(TestClient(research_app, base_url="http://127.0.0.1:8000")) as client:
         response = client.post("/api/replay/sessions", json={"source":"DUKASCOPY_SAVED", "symbol":"EURUSD",
                                "timeframe":"M5", "window_bars":5000, "start":T, "end":T+600})
     if corrupt:
@@ -309,3 +309,27 @@ def test_native_shadow_window_verifies_source_files_without_legacy_fallback(fixt
         market = response.json()["market"]
         assert market["partitions"] == [{"id":part["id"], "sha256":part["sha256"]}]
         assert [bar["time"] for bar in market["candles"]] == [T, T+300]
+
+
+def test_open_resolver_rejects_source_replacement_during_copy(fixture, monkeypatch):
+    from tradeforge import shadow_reads
+
+    args, _, _, manifest = fixture
+    _, database, market = args
+    register(*args, manifest)
+    original_verify = shadow_reads.verify_artifact
+    calls = {"n": 0}
+
+    def touch_after_copy(path, *vargs, **kwargs):
+        original_verify(path, *vargs, **kwargs)
+        if path == database:
+            calls["n"] += 1
+            stat = path.stat()
+            import os
+            os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000))
+
+    monkeypatch.setattr(shadow_reads, "verify_artifact", touch_after_copy)
+    with pytest.raises(shadow_reads.ShadowReadError, match="source replaced after source copy"):
+        with shadow_reads.open_resolver(manifest, "research", database, market):
+            pass
+    assert calls["n"] == 1

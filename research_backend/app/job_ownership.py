@@ -28,6 +28,8 @@ JOBS = {
 }
 INTERACTIVE = {"RECORD", "RECOVERY", "PAPER_START"}
 LEASE_MS = 300_000
+DONE_PREFIX = "supervisor/done/"
+DONE_RETENTION_MS = 90 * 86_400_000
 
 
 class Transfer(Input):
@@ -348,6 +350,47 @@ def _summary(lease):
             (lease["session"], quality)).fetchone()[0] for quality in ("clean", "stale", "wide")}
 
 
+def _refund(lease):
+    """Release a claimed lease and refund its attempt after a clean pre-start abort."""
+    job, venue = lease["job"], lease["venue"]
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        key = _key(job, venue) + "/lease"
+        current = _get(conn, key)
+        if current != lease or lease["state"] != "RUNNING":
+            return False
+        stamp = now_ms()
+        _put(conn, key, dict(
+            lease, state="WAITING", attempt=max(0, lease["attempt"] - 1), until=stamp,
+            last=dict(at_ms=stamp, state="WAITING", reason="Pre-start abort; attempt refunded")))
+        return True
+
+
+def prune_done(conn, *, max_age_ms=DONE_RETENTION_MS, now=None, limit=128):
+    """Delete supervisor/done/* markers whose immutable JOB_RESULT receipt predates max_age_ms."""
+    if max_age_ms <= 0 or limit <= 0:
+        return 0
+    cutoff = (now_ms() if now is None else now) - max_age_ms
+    rows = conn.execute(
+        """SELECT key,payload FROM desk_policy WHERE key BETWEEN ? AND ?
+           ORDER BY key LIMIT ?""",
+        (DONE_PREFIX, DONE_PREFIX + "~", limit),
+    ).fetchall()
+    removed = 0
+    for key, raw in rows:
+        try:
+            receipt_id = json.loads(raw)
+        except (ValueError, TypeError, RecursionError):
+            continue
+        if not isinstance(receipt_id, str):
+            continue
+        report = conn.execute("SELECT created FROM desk_report WHERE id=?", (receipt_id,)).fetchone()
+        if report is not None and report[0] < cutoff:
+            conn.execute("DELETE FROM desk_policy WHERE key=?", (key,))
+            removed += 1
+    return removed
+
+
 async def poll(job, venue):
     """Run at most one eligible local occurrence. Domain claims remain authoritative."""
     claimed = await asyncio.to_thread(_claim, job, venue)
@@ -356,6 +399,7 @@ async def poll(job, venue):
     lease, source = claimed
     evidence, success = None, False
     if not _ready():
+        await asyncio.to_thread(_refund, lease)
         return False
     try:
         if job == "BACKUP":

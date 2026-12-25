@@ -309,3 +309,77 @@ def test_malformed_or_redirected_token_fails_closed(clock):
         with pytest.raises(HTTPException):
             events.complete("DESKTOP", token, True)
         assert delivery(after=1)["state"] == "QUEUED"
+
+
+def test_emit_rejects_readonly_begin_transaction(clock):
+    with db.transaction() as conn:
+        conn.execute("BEGIN")
+        with pytest.raises(HTTPException) as exc:
+            events.emit(conn, **sample())
+        assert exc.value.status_code == 409
+    assert events.page()["latest"] == 0
+    assert emit()["seq"] == 1
+
+
+def test_tokens_pruned_on_complete_and_expired_claim(clock):
+    configure(desktop=True)
+    emit(1, severity="WARNING")
+    emit(2, severity="WARNING")
+    first = events.claim("DESKTOP")
+    first_key = events.PREFIX + "token/DESKTOP/" + first["token"]
+    assert db.one("SELECT key FROM desk_policy WHERE key=?", (first_key,))
+    assert events.complete("DESKTOP", first["token"], True)["state"] == "DELIVERED"
+    # Immediate idempotent replay still works for the just-completed token.
+    assert events.complete("DESKTOP", first["token"], True)["state"] == "DELIVERED"
+    clock[0] += events.RATE_MS
+    second = events.claim("DESKTOP")
+    second_key = events.PREFIX + "token/DESKTOP/" + second["token"]
+    assert db.one("SELECT key FROM desk_policy WHERE key=?", (first_key,)) is None
+    assert db.one("SELECT key FROM desk_policy WHERE key=?", (second_key,))
+    # Advance past lease expiry so the second token is pruned on next claim().
+    clock[0] = second["expires_ms"]
+    reclaimed = events.claim("DESKTOP")
+    assert reclaimed["token"] != second["token"]
+    assert db.one("SELECT key FROM desk_policy WHERE key=?", (second_key,)) is None
+    assert events.complete("DESKTOP", reclaimed["token"], True)["state"] == "DELIVERED"
+    # A subsequent claim prunes the completed token once expired/done.
+    clock[0] += events.RATE_MS
+    assert events.claim("DESKTOP") is None
+    assert db.one(
+        "SELECT key FROM desk_policy WHERE key=?",
+        (events.PREFIX + "token/DESKTOP/" + reclaimed["token"],),
+    ) is None
+
+
+def test_binding_and_corrupt_evidence_log_sanitized_warnings(tmp_path, monkeypatch, caplog):
+    import logging
+    from research_backend.app import event_credentials
+
+    monkeypatch.setattr(db, "DATABASE", tmp_path / "warnings.sqlite3")
+    with db.transaction() as conn:
+        conn.execute("CREATE TABLE journal_entries(id TEXT PRIMARY KEY)")
+        store.install(conn)
+    monkeypatch.setattr(providers, "now", lambda: BASE)
+
+    def broken_binding():
+        raise RuntimeError("TOP_SECRET_CREDENTIAL_VALUE")
+
+    monkeypatch.setattr(event_credentials, "binding", broken_binding)
+    with caplog.at_level(logging.WARNING, logger=events.__name__):
+        assert events._binding() is None
+    assert "TOP_SECRET_CREDENTIAL_VALUE" not in caplog.text
+    assert "RuntimeError" in caplog.text
+
+    # Corrupt preferences evidence triggers sanitized warning without payload leakage.
+    monkeypatch.setattr(events, "_binding", lambda: None)
+    caplog.clear()
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute(
+            "INSERT INTO desk_report VALUES(?,?,?,?)",
+            ("0" * 64, events.PREFIX + "preferences", BASE, '{"settings":{"secret":"SECRET_PREF"}}'),
+        )
+    with caplog.at_level(logging.WARNING, logger=events.__name__):
+        events.get_preferences()
+    assert "SECRET_PREF" not in caplog.text
+    assert "HTTPException" in caplog.text
