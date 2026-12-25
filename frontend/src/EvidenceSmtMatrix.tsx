@@ -14,7 +14,7 @@ import {
   TrendingUp,
   Zap,
 } from 'lucide-react';
-import { api } from './api';
+import { api, escapeCsvCell } from './api';
 import { Badge, Notice, Spinner } from './components';
 import {
   ConfluenceGauge,
@@ -165,7 +165,7 @@ function MiniCandlesSvg({
   const toY = (price: number) => h - 10 - ((price - min) / span) * (h - 20);
 
   return (
-    <PriceView scope={"matrix."+accentColor} label="Price" digits={5} bars={candles.map(b=>({...b,time:b.time*1000}))}><svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: 140 }} preserveAspectRatio="none" aria-hidden="true">
+    <PriceView scope={"matrix."+accentColor} label="Price" digits={5} bars={candles.map(b=>({...b,time:b.time*1000}))}><svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: 140 }} aria-hidden="true">
       <line x1="0" x2={w} y1={35} y2={35} stroke="var(--tf-border-micro)" strokeDasharray="2 2" />
       <line x1="0" x2={w} y1={65} y2={65} stroke="var(--tf-border-micro)" strokeDasharray="2 2" />
       <line x1="0" x2={w} y1={95} y2={95} stroke="var(--tf-border-micro)" strokeDasharray="2 2" />
@@ -247,12 +247,13 @@ export default function EvidenceSmtMatrix({
   const loadMatrix = () => setRevision(value => value + 1);
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
     async function load() {
       const market = mt5Disabled ? Promise.resolve({
         instruments: matrixSymbols.map(symbol => ({symbol, digits: undefined})),
         candles: [] as PromiseSettledResult<CandleResponse>[],
-      }) : api.brokerSymbols().catch(() => []).then(async brokerSymbols => {
+      }) : api.brokerSymbols({signal:controller.signal}).catch(() => []).then(async brokerSymbols => {
+        if (controller.signal.aborted) return {instruments: [] as MatrixInstrument[], candles: [] as PromiseSettledResult<CandleResponse>[]};
         const instruments = matrixSymbols.map(symbol => {
           const broker = brokerSymbols.find(item => item.name.toUpperCase() === symbol) ??
             brokerSymbols.find(item => item.name.toUpperCase().startsWith(symbol));
@@ -262,21 +263,21 @@ export default function EvidenceSmtMatrix({
             digits: digits !== undefined && Number.isInteger(digits) && digits >= 0 && digits <= 100 ? digits : undefined,
           };
         });
-        const requests=instruments.map(({symbol})=>api.candles(symbol,timeframe,'MT5',60));
+        const requests=instruments.map(({symbol})=>api.candles(symbol,timeframe,'MT5',60,false,undefined,{signal:controller.signal}));
         void requests[0].then(feed=>{
-          if(active)setPrimaryResult({requestKey,instrument:instruments[0],feed});
+          if(!controller.signal.aborted)setPrimaryResult({requestKey,instrument:instruments[0],feed});
         }).catch(()=>{});
         const candles = await Promise.allSettled(requests);
         return {instruments, candles};
       });
       const [overviewResult, catalog, saved, {instruments, candles}] = await Promise.all([
-        api.overview().catch(() => null),
-        api.get<{id: string; label: string}[]>('/indicators').catch(() => []),
-        api.get<{items: SignalRecord[]}>(`/indicators/signals?limit=12&timeframe=${timeframe}&source=MT5`)
+        api.overview({signal:controller.signal}).catch(() => null),
+        api.get<{id: string; label: string}[]>('/indicators',{signal:controller.signal}).catch(() => []),
+        api.get<{items: SignalRecord[]}>(`/indicators/signals?limit=12&timeframe=${encodeURIComponent(timeframe)}&source=MT5`,{signal:controller.signal})
           .catch((error: Error) => ({error: error.message, items: []})),
         market,
       ]);
-      if (!active) return;
+      if (controller.signal.aborted) return;
       const next={requestKey,instruments,feeds:candles.map(result=>result.status==='fulfilled'?result.value:undefined),
         overview:overviewResult,catalog,signals:saved.items,error:'error' in saved?String(saved.error):''};
       const observation=pairedObservation(next,timeframe);
@@ -284,12 +285,15 @@ export default function EvidenceSmtMatrix({
       setResult(next);
     }
     void load();
-    return () => {active = false;};
+    return () => {controller.abort();};
   }, [timeframe, requestKey]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 30000);
-    return () => window.clearInterval(timer);
+    const tick = () => { if (!document.hidden) setNow(new Date()); };
+    const onVisibility = () => { if (!document.hidden) setNow(new Date()); };
+    const timer = window.setInterval(tick, 30000);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', onVisibility); };
   }, []);
   const observationTime=now.getTime()/1000;
   const killZones=activeKillZones(observationTime,{asia:asiaKill,london:londonKill,'new-york':newYorkKill});
@@ -381,7 +385,7 @@ export default function EvidenceSmtMatrix({
       s.status,
       s.leader,
     ]);
-    const csv = [header, ...lines].map((row) => row.join(',')).join('\n');
+    const csv = [header, ...lines].map((row) => row.map(escapeCsvCell).join(',')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

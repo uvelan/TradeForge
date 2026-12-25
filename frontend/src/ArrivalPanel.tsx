@@ -47,13 +47,21 @@ export function ArrivalPanel({datasets}:{datasets:Dataset[]}) {
 
   useEffect(() => {
     let active = true;
-    const status = () => api.get<Capture>(endpoint+'/capture')
-      .then(value => {if (active) setCapture(value);})
-      .catch(() => {if (active) setCapture(undefined);});
-    void status();
-    api.get<Manifest[]>(endpoint+'/manifests').then(value => {if (active) setManifests(value);}).catch(() => {});
+    const controller = new AbortController();
+    const status = () => {
+      if (document.hidden) return;
+      void api.get<Capture>(endpoint+'/capture',{signal:controller.signal})
+        .then(value => {if (active && !controller.signal.aborted) setCapture(value);})
+        .catch(() => {if (active && !controller.signal.aborted) setCapture(undefined);});
+    };
+    const onVisibility = () => {if (!document.hidden) status();};
+    status();
+    void api.get<Manifest[]>(endpoint+'/manifests',{signal:controller.signal})
+      .then(value => {if (active && !controller.signal.aborted) setManifests(value);})
+      .catch(() => {});
     const timer = window.setInterval(status,3000);
-    return () => {active=false; window.clearInterval(timer);};
+    document.addEventListener('visibilitychange',onVisibility);
+    return () => {active=false; controller.abort(); window.clearInterval(timer); document.removeEventListener('visibilitychange',onVisibility);};
   },[]);
 
   async function run(action:()=>Promise<void>) {

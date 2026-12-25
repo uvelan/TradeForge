@@ -47,10 +47,19 @@ export function signalSummary(signal:SignalRecord) {
   const {primary,comparison,timeframe}=signal.provenance;
   return `SMT ${signal.direction} | ${primary.symbol} / ${comparison.symbol} ${timeframe} | ${labels[signal.status]} | ${signal.event_key}`;
 }
-const datetime = (value:string)=>value?String(Date.parse(value+'Z')/1000):'';
+const datetime = (value:string)=>{
+  if(!value)return '';
+  const ms=Date.parse(value+'Z');
+  return Number.isFinite(ms)?String(ms/1000):'';
+};
 function apiQuery(scan:Scan){
   const params=new URLSearchParams({sort:scan.sort});
-  for(const [key,value] of Object.entries(scan.filters))if(value.trim())params.set(key,key==='start'||key==='end'?datetime(value):value.trim());
+  for(const [key,value] of Object.entries(scan.filters)){
+    const trimmed=value.trim();
+    if(!trimmed)continue;
+    const formatted=key==='start'||key==='end'?datetime(trimmed):trimmed;
+    if(formatted)params.set(key,formatted);
+  }
   return params.toString();
 }
 
@@ -91,17 +100,21 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan,on
     restore(next);setReload(n=>n+1);
   }
   useEffect(()=>{
+    let controller:AbortController|undefined;
     function reopen(){
       const link=readSignalLink(new URLSearchParams(location.search));
       if(!link)return;
       const {key,status}=link;
+      controller?.abort();
+      const current=new AbortController();
+      controller=current;
       const token=++selectionRequest.current;
-      api.get<SignalRecord>('/indicators/signals/'+key+'?status='+status).then(record=>{if(selectionRequest.current===token)onSelect(record);})
-        .catch(e=>{if(selectionRequest.current===token)setError(e.message);});
+      api.get<SignalRecord>('/indicators/signals/'+encodeURIComponent(key)+'?status='+encodeURIComponent(status),{signal:current.signal}).then(record=>{if(!current.signal.aborted&&selectionRequest.current===token)onSelect(record);})
+        .catch(e=>{if(!current.signal.aborted&&selectionRequest.current===token)setError(e.message);});
     }
     reopen();
     const back=()=>{restore(readScan(new URLSearchParams(location.search)));reopen();};
-    window.addEventListener('popstate',back);return()=>window.removeEventListener('popstate',back);
+    window.addEventListener('popstate',back);return()=>{controller?.abort();window.removeEventListener('popstate',back);};
   },[onSelect]);
   const [compact,setCompact]=useState(()=>matchMedia('(max-width: 960px)').matches);
   useEffect(()=>{
@@ -125,13 +138,13 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan,on
   const [reload,setReload]=useState(0);
   const format=useTimestampFormat();
   useEffect(()=>{
-    let active=true;
+    const controller=new AbortController();
     setResult(undefined);setError('');
     const params=new URLSearchParams(query);
     if(cursor)params.set('cursor',cursor);
-    api.get<Page>('/indicators/signals?'+params).then(page=>{if(active)setResult(page);})
-      .catch(reason=>{if(active)setError(reason.message);});
-    return()=>{active=false;};
+    api.get<Page>('/indicators/signals?'+params,{signal:controller.signal}).then(page=>{if(!controller.signal.aborted)setResult(page);})
+      .catch(reason=>{if(!controller.signal.aborted)setError(reason.message);});
+    return()=>{controller.abort();};
   },[query,cursor,reload]);
   function selectFilter(key:keyof typeof emptyFilters,label:string,options:[string,string][]) {
     return <label>{label}<SelectControl value={draft[key]} onChange={e=>setDraft({...draft,[key]:e.target.value})}>
@@ -222,7 +235,7 @@ export function SignalExplorer({selected,onSelect,onPlan,onJournal,onOpenPlan,on
                 onClick={()=>{selectionRequest.current++;choose(record);}}>{fields.Pair}</button>
             {record.watch_published_at!=null&&<div className="signal-transitions">{record.transitions.map(t=><button className="text-button" key={t.status}
               onClick={()=>{const token=++selectionRequest.current;
-                api.get<SignalRecord>('/indicators/signals/'+record.event_key+'?status='+t.status)
+                api.get<SignalRecord>('/indicators/signals/'+encodeURIComponent(record.event_key)+'?status='+encodeURIComponent(t.status))
                   .then(item=>{if(selectionRequest.current===token)choose(item);})
                   .catch(e=>{if(selectionRequest.current===token)setError(e.message);});}}>
               {labels[t.status]} · {smtTime(record,t.time,format,t.status)}</button>)}</div>}</>:fields[c]}</td>)}</tr>;
@@ -247,7 +260,7 @@ function LondonWorkspaceLink({id,onOpen}:{id:string;onOpen:(location:DecisionLoc
   async function open(){
     setBusy(true);setError('');
     try{
-      const decision=await api.post<DecisionLocation['decision']>('/replay/sessions/'+id+'/london-workspace',{});
+      const decision=await api.post<DecisionLocation['decision']>('/replay/sessions/'+encodeURIComponent(id)+'/london-workspace',{});
       if(current.current)onOpen({symbol:'EURUSD',timeframe:'M1',source:'DUKASCOPY_SAVED',decision});
     }catch(e){if(current.current)setError((e as Error).message);}
     finally{if(current.current)setBusy(false);}
@@ -271,10 +284,10 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal
   const [snapshot,setSnapshot]=useState<string>();
   const [captures,setCaptures]=useState<{id:string;created_at:string}[]>([]);
   useEffect(()=>{
-    let active=true;
-    api.get<{id:string;created_at:string}[]>('/chart-snapshots?'+new URLSearchParams({event_key:signal.event_key,status:signal.status}))
-      .then(items=>{if(active)setCaptures(items);}).catch(()=>{});
-    return ()=>{active=false;};
+    const controller=new AbortController();
+    api.get<{id:string;created_at:string}[]>('/chart-snapshots?'+new URLSearchParams({event_key:signal.event_key,status:signal.status}),{signal:controller.signal})
+      .then(items=>{if(!controller.signal.aborted)setCaptures(items);}).catch(()=>{});
+    return ()=>{controller.abort();};
   },[signal.event_key,signal.status]);
   const [copied,setCopied]=useState(false);
   const [focus,setFocus]=useState<{epoch:number;sequence:number}>();
@@ -283,7 +296,7 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal
   const relatedKey=signal.event_key;
   function openRelated(){
     setRelatedError('');
-    api.get<NonNullable<typeof related>>('/indicators/signals/'+relatedKey+'/plans').then(setRelated)
+    api.get<NonNullable<typeof related>>('/indicators/signals/'+encodeURIComponent(relatedKey)+'/plans').then(setRelated)
       .catch(error=>setRelatedError(error.message));
   }
   const replay=index!==undefined&&Boolean(capture);
@@ -314,7 +327,7 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal
     if(capture||loading)return;
     setLoading(true);setError('');
     try {
-      const data=await api.get<Capture>('/indicators/signals/'+signal.event_key+'/candles?status='+signal.status+(primary.source.endsWith('_SAVED') && signal.chart_cutoff==null?'&view=retrospective':''));
+      const data=await api.get<Capture>('/indicators/signals/'+encodeURIComponent(signal.event_key)+'/candles?status='+encodeURIComponent(signal.status)+(primary.source.endsWith('_SAVED') && signal.chart_cutoff==null?'&view=retrospective':''));
       if(!data.primary.length||!data.comparison.length)throw new Error('Recorded candles are unavailable');
       setCapture(data);
     }catch(reason){setError((reason as Error).message);}finally{setLoading(false);}
@@ -400,7 +413,7 @@ export function EvidenceInspector({signal,onPlan,onJournal,onOpenPlan,onTerminal
       <option value="">Choose a capture to attach</option>
       {captures.map(item=><option key={item.id} value={item.id}>{format(item.created_at)} · {item.id.slice(0,12)}</option>)}
     </SelectControl></div></label>}
-    {!replay&&snapshot&&<><p><a className="text-button" href={`/research/api/chart-snapshots/${snapshot}/image`} target="_blank" rel="noreferrer">Open saved chart capture</a></p><SnapshotDetails id={snapshot}/></>}
+    {!replay&&snapshot&&<><p><a className="text-button" href={`/research/api/chart-snapshots/${encodeURIComponent(snapshot)}/image`} target="_blank" rel="noreferrer">Open saved chart capture</a></p><SnapshotDetails id={snapshot}/></>}
     {!replay&&<details onToggle={event=>{if(event.currentTarget.open)openRelated();}}>
       <summary>Related plans</summary>
       {relatedError?<p role="alert">{relatedError}</p>:!related?<p>Loading plan links</p>:!related.length?<p>No plans are linked to this record.</p>:

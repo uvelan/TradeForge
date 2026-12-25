@@ -50,14 +50,14 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
   const [runsLoaded,setRunsLoaded]=useState(false);
   useEffect(()=>{
     if(bound)return;
-    let active=true;
-    api.get<ReplayInput[]>('/midnight/runs').then(next=>{
-      if(!active)return;
+    const controller=new AbortController();
+    api.get<ReplayInput[]>('/midnight/runs',{signal:controller.signal}).then(next=>{
+      if(controller.signal.aborted)return;
       setRuns(next);setRunsLoaded(true);
       const preferred=autoSelect&&next.find(x=>x.variant==='adaptive'&&x.window&&x.window.start<='2026-06-12'&&x.window.end>='2026-06-12');
       if(preferred){setVariant('adaptive');setRun(preferred.id);}
-    }).catch(()=>{if(active)setRunsLoaded(true);});
-    return ()=>{active=false;};
+    }).catch(()=>{if(!controller.signal.aborted)setRunsLoaded(true);});
+    return ()=>{controller.abort();};
   },[bound,autoSelect]);
   const inputVersion=variant==='baseline'?'strict':variant;
   const inputs=runs.filter(r=>r.variant===inputVersion&&(!r.window||variant!=='baseline'));
@@ -93,13 +93,13 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
   const path=(policy==='regime'?'/midnight-regime/':policy==='continuation'?'/midnight-continuation/':'/midnight/')+[pair,day,variant].map(encodeURIComponent).join('/');
   const boundPath='/strategies/v1/'+encodeURIComponent(strategy??'')+'/midnight-runs/'+encodeURIComponent(strategyRun??'')+'/replay';
   const query=bound?boundPath+'?frame_minutes='+tf+(at===undefined?'':'&at='+at)+(selected?'&case='+encodeURIComponent(selected):''):path+'?frame_minutes='+tf+(at===undefined?'':'&at='+at)+(run?'&run='+encodeURIComponent(run):'')+(shadow?'&policy='+policy:'');
-  useEffect(()=>{let current=true; api.get<Frame>(query).then(data=>{if(!current)return;
+  useEffect(()=>{const controller=new AbortController(); api.get<Frame>(query,{signal:controller.signal}).then(data=>{if(controller.signal.aborted)return;
     if(bound&&(data.strategy_id!==strategy||data.strategy_run_id!==strategyRun||String(data.version)!==version||
       data.run?.id!==run||data.symbol!==pair||data.day!==day||data.variant!==variant)){
       setLoaded({key:query,error:'The saved run does not match this replay link.'});return;
     }
     setLoaded({key:query,data});})
-    .catch(e=>{if(current)setLoaded({key:query,error:e.message});});return()=>{current=false;};},[query,revision,bound,strategy,strategyRun,version,run,pair,day,variant]);
+    .catch(e=>{if(!controller.signal.aborted)setLoaded({key:query,error:e.message});});return()=>{controller.abort();};},[query,revision,bound,strategy,strategyRun,version,run,pair,day,variant]);
   const current=loaded?.key===query;
   const previous=!bound&&loaded?.key.split('?')[0]===path && (new URLSearchParams(loaded.key.split('?')[1]).get('run')??'')===run?loaded.data:undefined;
   const frame=current?loaded?.data:previous&&at!==undefined?{...previous,cutoff:at,
@@ -121,17 +121,21 @@ export function MidnightReplay({onClose}:{onClose:()=>void}){
   },[saved?.journal_id,activeId]);
   const missing=operatorView && (c?.operator_error || (saved?.kind==='paper' && (!visiblePlan?.target || !c?.operator_events)
     ?'Saved execution evidence unavailable for this journal decision.':undefined));
-  useEffect(()=>{const url=new URL(location.href);url.searchParams.set('midnight',[pair,day,variant].join('/'));
-    if(at!==undefined)url.searchParams.set('at',String(at));else url.searchParams.delete('at');
-    const drawingId=referenceMarks.find(x=>x.label===reference)?.id;
-    if(drawingId&&at===sessionStart+301*60)url.searchParams.set('reference',drawingId);else url.searchParams.delete('reference');
-    if(selected)url.searchParams.set('case',selected);else url.searchParams.delete('case');
-    if(run)url.searchParams.set('run',run);else url.searchParams.delete('run');
-    if(policy!=='baseline')url.searchParams.set('policy',policy);else url.searchParams.delete('policy');
-    if(paperMonitor)url.searchParams.set('paperMonitor','1');else url.searchParams.delete('paperMonitor');
-    if(regimes)url.searchParams.set('regimes','1');else url.searchParams.delete('regimes');
-    if(learning)url.searchParams.set('learning','1');else url.searchParams.delete('learning');
-    url.searchParams.set('tf',tf);history.replaceState(null,'',url);
+  useEffect(()=>{
+    const timer=window.setTimeout(()=>{
+      const url=new URL(location.href);url.searchParams.set('midnight',[pair,day,variant].join('/'));
+      if(at!==undefined)url.searchParams.set('at',String(at));else url.searchParams.delete('at');
+      const drawingId=referenceMarks.find(x=>x.label===reference)?.id;
+      if(drawingId&&at===sessionStart+301*60)url.searchParams.set('reference',drawingId);else url.searchParams.delete('reference');
+      if(selected)url.searchParams.set('case',selected);else url.searchParams.delete('case');
+      if(run)url.searchParams.set('run',run);else url.searchParams.delete('run');
+      if(policy!=='baseline')url.searchParams.set('policy',policy);else url.searchParams.delete('policy');
+      if(paperMonitor)url.searchParams.set('paperMonitor','1');else url.searchParams.delete('paperMonitor');
+      if(regimes)url.searchParams.set('regimes','1');else url.searchParams.delete('regimes');
+      if(learning)url.searchParams.set('learning','1');else url.searchParams.delete('learning');
+      url.searchParams.set('tf',tf);history.replaceState(null,'',url);
+    },150);
+    return ()=>window.clearTimeout(timer);
   },[pair,day,variant,at,selected,tf,run,reference,learning,policy,regimes,paperMonitor]);
   function reset(){setMonitorLive(false);setChoiceView(undefined);setReference('');setAt(undefined);setSelected('');setManual(null);setActionError('');}
   function move(t:number){setAt(t);setManual(null);setActionError('');}

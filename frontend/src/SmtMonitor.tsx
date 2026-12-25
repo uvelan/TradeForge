@@ -28,6 +28,7 @@ export function SmtMonitor({watch, strict}: {watch?:Watch; strict?:StrictSmtCont
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
+      if (document.hidden) return;
       const sequence = ++statusSequence.current;
       const isCurrent = () => !controller.signal.aborted && sequence === statusSequence.current;
       try {
@@ -39,9 +40,11 @@ export function SmtMonitor({watch, strict}: {watch?:Watch; strict?:StrictSmtCont
         if (isCurrent()) setStatus(undefined);
       }
     }
+    const onVisibility = () => {if (!document.hidden) void load();};
     void load();
     const timer = window.setInterval(load,5000);
-    return () => {controller.abort(); window.clearInterval(timer);};
+    document.addEventListener('visibilitychange',onVisibility);
+    return () => {controller.abort(); window.clearInterval(timer); document.removeEventListener('visibilitychange',onVisibility);};
   },[refresh]);
 
   async function save(config:Watch, enabled:boolean) {
