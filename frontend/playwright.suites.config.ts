@@ -117,6 +117,9 @@ function parseRequestedProjects(argv: readonly string[]): string[] {
   const requested: string[] = [];
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
+    if (arg === "--") {
+      break;
+    }
     if (arg === "--project" && i + 1 < argv.length) {
       requested.push(argv[i + 1]);
       i += 1;
@@ -124,7 +127,10 @@ function parseRequestedProjects(argv: readonly string[]): string[] {
       requested.push(arg.slice("--project=".length));
     }
   }
-  const envSuite = process.env.TRADEFORGE_PW_SUITE?.trim();
+  const envSuite =
+    process.env.TEST_WORKER_INDEX !== undefined
+      ? process.env.__TRADEFORGE_PW_ACTIVE_SUITE?.trim() || process.env.TRADEFORGE_PW_SUITE?.trim()
+      : process.env.TRADEFORGE_PW_SUITE?.trim();
   if (requested.length === 0 && envSuite) {
     requested.push(...envSuite.split(",").map((s) => s.trim()).filter(Boolean));
   }
@@ -135,12 +141,13 @@ function serverKey(suite: SuiteSpec): string {
   return `${suite.app}::bundled=${suite.bundled}`;
 }
 
-function resolveActiveSuite(argv: readonly string[]): SuiteSpec | null {
+function resolveActiveSuites(argv: readonly string[]): SuiteSpec[] | null {
   const requested = parseRequestedProjects(argv);
+  const isWorker = process.env.TEST_WORKER_INDEX !== undefined;
   const isListOnly = argv.includes("--list");
 
   if (requested.length === 0) {
-    if (isListOnly) {
+    if (isListOnly || isWorker) {
       return null;
     }
     const validNames = SUITE_SPECS.map((suite) => suite.name).join(", ");
@@ -168,17 +175,23 @@ function resolveActiveSuite(argv: readonly string[]): SuiteSpec | null {
     );
   }
 
-  return matched[0];
+  if (!isWorker) {
+    // Propagate selected suite(s) into forked Playwright worker processes (which receive no CLI args).
+    process.env.__TRADEFORGE_PW_ACTIVE_SUITE = matched.map((s) => s.name).join(",");
+  }
+
+  return matched;
 }
 
-const activeSuite = resolveActiveSuite(process.argv.slice(2));
+const activeSuites = resolveActiveSuites(process.argv.slice(2));
+const activeSuite = activeSuites?.[0] ?? null;
 const base: PlaywrightTestConfig = browserConfig(
   activeSuite?.app ?? SUITE_SPECS[0].app,
   undefined,
   activeSuite?.bundled ?? false,
 );
 
-const projects: Project[] = SUITE_SPECS.map((suite) => ({
+const projects: Project[] = (activeSuites ?? SUITE_SPECS).map((suite) => ({
   name: suite.name,
   testDir: suite.testDir,
   ...(suite.testMatch !== undefined ? { testMatch: suite.testMatch } : {}),
