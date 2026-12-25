@@ -57,8 +57,11 @@ export function DataCenter({workspace}:{workspace?:string}){
   const [symbol,setSymbol]=useState('');
   const [isin,setIsin]=useState('');
   useEffect(()=>{
-    const id=window.setInterval(()=>reload(r=>r+1),data?.training?.running||data?.search?.running?1000:data?.running?2500:12000);
-    return ()=>window.clearInterval(id);
+    const tick=()=>{if(!document.hidden)reload(r=>r+1);};
+    const onVisibility=()=>{if(!document.hidden)reload(r=>r+1);};
+    const id=window.setInterval(tick,data?.training?.running||data?.search?.running?1000:data?.running?2500:12000);
+    document.addEventListener('visibilitychange',onVisibility);
+    return ()=>{window.clearInterval(id);document.removeEventListener('visibilitychange',onVisibility);};
   },[data?.running,data?.training?.running,data?.search?.running]);
   async function update(path:string,body:object,success:string){
     setBusy(true);setError('');setMessage('');

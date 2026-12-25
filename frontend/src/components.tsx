@@ -458,7 +458,7 @@ export function CandleChart({candles,unconfirmed=false,brokerClock=false,active=
     editReset.current?.();
     paintLayer.current?.select(drawMode?'':directEdit?.selected??'');
   },[drawMode,directEdit?.selected,directEdit?.enabled,directEdit?.revision,directEdit?.snap,
-    comparison?.symbol,comparison?.placement,height,candles,symbol,precision]);
+    comparison?.symbol,comparison?.placement,height,symbol,precision]);
   useEffect(()=>{paintLayer.current?.update(drawings??[]);},[drawings,symbol,precision]);
   const comparisonSymbol=comparison?.symbol;
   const comparisonPrecision=comparison?.precision;
@@ -468,7 +468,7 @@ export function CandleChart({candles,unconfirmed=false,brokerClock=false,active=
     if(!chart||!comparisonSymbol||comparisonPrecision===undefined)return;
     const overlay=placement==='Overlay';
     const pane=overlay?0:chart.addPane().paneIndex();
-    if(!overlay)chart.panes()[0].setStretchFactor(2);
+    if(!overlay)chart.panes()[0]?.setStretchFactor(2);
     if(overlay)chart.applyOptions({leftPriceScale:{visible:true,borderColor:'#263343'}});
     const series=chart.addSeries(CandlestickSeries,{
       priceScaleId:overlay?'left':'right',title:comparisonSymbol,priceLineVisible:false,
@@ -483,7 +483,7 @@ export function CandleChart({candles,unconfirmed=false,brokerClock=false,active=
       committedComparison.current=[];
       if(chartRef.current===chart){
         chart.removeSeries(series);
-        if(!overlay)chart.panes()[0].setStretchFactor(1);
+        if(!overlay)chart.panes()[0]?.setStretchFactor(1);
         if(overlay)chart.applyOptions({leftPriceScale:{visible:false}});
       }
     };
@@ -840,7 +840,7 @@ export function CandleChart({candles,unconfirmed=false,brokerClock=false,active=
             const prefix=indicator.id.includes("_")?indicator.id.replaceAll("_"," ")+" ":"";
             if(pane===undefined&&indicator.render==="pane"){
               pane=chart.addPane(false).paneIndex();
-              chart.panes()[0].setStretchFactor(2.4);
+              chart.panes()[0]?.setStretchFactor(2.4);
             }
             pane??=0;
             const digits=indicator.unit==="price"?precision:2;
@@ -864,11 +864,30 @@ export function CandleChart({candles,unconfirmed=false,brokerClock=false,active=
         }
       }
     }
+    const indicatorPanes=new Set<ReturnType<IChartApi['panes']>[number]>();
     for(const [key,line] of lines){
       if(!displayed.has(key)){
+        try{
+          const linePane=line.getPane();
+          if(linePane.paneIndex()>0)indicatorPanes.add(linePane);
+        }catch{/* Pane may already be detached. */}
         chart.removeSeries(line);
         lines.delete(key);
       }
+    }
+    if(indicatorPanes.size>0){
+      try{
+        const currentPanes=chart.panes();
+        const emptyIndices=[...indicatorPanes]
+          .map(candidate=>({candidate,index:currentPanes.indexOf(candidate)}))
+          .filter(({candidate,index})=>index>0&&candidate.getSeries().length===0)
+          .map(({index})=>index)
+          .sort((a,b)=>b-a);
+        for(const index of emptyIndices){
+          chart.removePane(index);
+        }
+        if(chart.panes().length===1)chart.panes()[0]?.setStretchFactor(1);
+      }catch{/* Chart panes may already be removed or detached. */}
     }
     setAnnotations([...new Map(evidence.map(item=>[item.id,item])).values()]);
     if(markers.length){
@@ -1011,7 +1030,7 @@ export function CandleChart({candles,unconfirmed=false,brokerClock=false,active=
     onPointerDownCapture={()=>{if(linkId)link?.activate(linkId);focusPaneRef.current?.();}}
     onFocusCapture={()=>{if(linkId)link?.activate(linkId);focusPaneRef.current?.();}}>
     <div className="chart-plot-area" inert={alternate}><div ref={element} className="chart-input" style={{height:'100%',width:'100%'}} aria-label={asLine?"Interactive market line chart":"Interactive market candlestick chart"}
-      role={keyboardPlacement?'group':undefined} tabIndex={keyboardPlacement?0:-1}
+      role={keyboardPlacement?'group':'region'} tabIndex={0}
       aria-describedby={keyboardPlacement?drawingPromptId:undefined}
       onFocus={keyboardPlacement?()=>keyboardInput.current?.focus():undefined}
       onBlur={keyboardPlacement?()=>keyboardInput.current?.clear():undefined}
@@ -1124,6 +1143,3 @@ export function TextArea({label,value,onChange,placeholder='',rows=3}:{label:str
  return <label className="field"><span>{label}</span><Textarea value={value} placeholder={placeholder} rows={rows} onChange={e=>onChange(e.target.value)}/></label>
 }
 export function Success({children}:{children:React.ReactNode}){return <p className="success-row"><Check size={16}/>{children}</p>}
-export function useAsync<T>(fetcher:()=>Promise<T>, deps:unknown[]){const [data,setData]=useState<T|null>(null);const [error,setError]=useState('');const [loading,setLoading]=useState(true);
-  useEffect(()=>{let active=true;setLoading(true);fetcher().then(d=>{if(active){setData(d);setError('')}}).catch(e=>{if(active)setError(e.message)}).finally(()=>{if(active)setLoading(false)});return()=>{active=false};},deps);return {data,error,loading,reload:(next:T)=>setData(next)};
-}

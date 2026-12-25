@@ -91,8 +91,29 @@ def changes(base, head):
 def dependencies(jobs, *, without_mt5=False):
     if not jobs:
         return
-    for line in (ROOT / "requirements.lock").read_text().splitlines():
-        name, pinned = line.split("==")
+    import re
+    from packaging.markers import Marker
+
+    for raw_line in (ROOT / "requirements.lock").read_text(encoding="utf-8").splitlines():
+        line = raw_line.split("#", 1)[0].strip()
+        if not line or line.startswith(("--hash=", "\\")):
+            continue
+        line = re.split(r"\s+--hash=", line, maxsplit=1)[0].rstrip(" \\").strip()
+        if not line:
+            continue
+        if ";" in line:
+            spec, marker_expr = (part.strip() for part in line.split(";", 1))
+            if not Marker(marker_expr).evaluate():
+                continue
+        else:
+            spec = line
+        if "==" not in spec:
+            raise ValueError(f"Unsupported requirement line in requirements.lock: {raw_line}")
+        name, pinned = spec.split("==", 1)
+        name = name.split("[", 1)[0].strip()
+        pinned = pinned.strip()
+        if not name or not pinned:
+            raise ValueError(f"Invalid pinned requirement in requirements.lock: {raw_line}")
         if name.lower() == "metatrader5" and (without_mt5 or os.name != "nt"):
             continue
         try:
@@ -100,7 +121,7 @@ def dependencies(jobs, *, without_mt5=False):
         except PackageNotFoundError:
             installed_version = None
         if installed_version != pinned:
-            raise ValueError(f"Install requirements.lock with this interpreter. Expected {line}")
+            raise ValueError(f"Install requirements.lock with this interpreter. Expected {spec}")
     if set(jobs) <= {"runner", "backend", "recorder-backend", "restart"}:
         return
     if not shutil.which("node") or not shutil.which("npm"):
@@ -128,7 +149,7 @@ def command(job, output, repeats):
             targets = [SELF_TEST]
         if job == "recorder-backend":
             targets = [f"research_backend/tests/test_{name}.py" for name in RECORDER]
-        return ROOT, [python, "-m", "pytest", "-v", "-rs", "--tb=short", "--durations=15",
+        return ROOT, [python, "-m", "pytest", "--ignore=tests/test_pg_integration.py", "-m", "not pg16", "-v", "-rs", "--tb=short", "--durations=15",
                       f"--junitxml={output / 'tests.xml'}", *targets]
     if job == "restart":
         return ROOT, [python, "scripts/verify_recording_engine.py"]

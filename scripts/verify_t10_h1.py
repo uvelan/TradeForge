@@ -173,7 +173,7 @@ def run_case(storage, case):
     from research_backend.app.main import app
 
     reference = build_reference(storage)
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         if case == "genuine":
             return genuine(client, storage, reference)
         return controlled(client, reference, case)

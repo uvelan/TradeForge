@@ -143,7 +143,7 @@ def worker():
         key = populate()
     else:
         key = sys.argv[2]
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         if writing:
             client.post("/api/market/engine/sessions/" + key + "/archive").raise_for_status()
         print(json.dumps(inspect(client, key)))

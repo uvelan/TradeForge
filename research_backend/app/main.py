@@ -9,10 +9,14 @@ from hashlib import sha256
 from functools import cache, partial
 import asyncio
 import json
+import logging
+from urllib.parse import urlsplit
 import uuid
 from fastapi import APIRouter, FastAPI, HTTPException, Query, UploadFile, File, Request, Response
-from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
+from starlette._utils import get_route_path
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel,Field, model_validator
 import httpx
 from tradeforge import supervisor_lock
@@ -77,6 +81,216 @@ from .replay_hour import inspect_hour
 from .replay_structure import inspect_structure_liquidity
 from .replay_zones import inspect_zones
 from .saved_history import chart_range, tick_partitions, read_tick_partitions, tick_source_manifests
+
+
+log = logging.getLogger(__name__)
+SHUTDOWN_STEP_TIMEOUT = 5.0
+SHUTDOWN_CANCEL_TIMEOUT = 2.0
+BI5_UPLOAD_MAX_BYTES = 40_000_000
+REVIEWED_ARCHIVE_MAX_BYTES = 1_048_576
+MULTIPART_OVERHEAD_BYTES = 64 * 1024
+DEFAULT_BODY_MAX_BYTES = 4 * 1024 * 1024
+FILING_BODY_MAX_BYTES = 24 * 1024 * 1024 + MULTIPART_OVERHEAD_BYTES
+FACTS_BATCH_MAX_BYTES = 16 * 1024 * 1024
+ROUTE_BODY_LIMITS = {
+    "/api/market/import/bi5": BI5_UPLOAD_MAX_BYTES + MULTIPART_OVERHEAD_BYTES,
+    "/api/forex/bi5": BI5_UPLOAD_MAX_BYTES + MULTIPART_OVERHEAD_BYTES,
+    "/api/market/import/reviewed": REVIEWED_ARCHIVE_MAX_BYTES + MULTIPART_OVERHEAD_BYTES,
+    "/api/markets/fundamentals/import": FILING_BODY_MAX_BYTES,
+    "/api/markets/facts": FACTS_BATCH_MAX_BYTES,
+}
+ALLOWED_HOSTS = ("localhost", "127.0.0.1")
+ALLOWED_ORIGINS = frozenset({
+    "http://127.0.0.1:4180",
+    "http://localhost:4180",
+    "http://127.0.0.1:5173",
+    "http://localhost:5173",
+    "http://127.0.0.1:8000",
+    "http://localhost:8000",
+})
+
+
+def _origin_key(raw: str) -> str | None:
+    if not raw or raw == "null" or any(ord(ch) <= 0x20 or ord(ch) >= 0x7f or ch in "\\,;?#@" for ch in raw):
+        return None
+    try:
+        parsed = urlsplit(raw)
+    except ValueError:
+        return None
+    if parsed.path or parsed.query or parsed.fragment or parsed.username is not None or parsed.password is not None:
+        return None
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return None
+    try:
+        port = parsed.port
+    except ValueError:
+        return None
+    effective_port = port if port is not None else (80 if parsed.scheme == "http" else 443)
+    expected_netloc = parsed.hostname if port is None else f"{parsed.hostname}:{effective_port}"
+    if parsed.netloc != expected_netloc:
+        return None
+    return raw
+
+
+class OriginPolicyMiddleware:
+    def __init__(self, app, allowed_origins=ALLOWED_ORIGINS):
+        self.app = app
+        self.allowed_origins = frozenset(allowed_origins)
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            origins = [
+                value.decode("latin-1")
+                for name, value in scope.get("headers", ())
+                if name.lower() == b"origin"
+            ]
+            if origins and (len(origins) != 1 or _origin_key(origins[0]) not in self.allowed_origins):
+                denied = JSONResponse({"detail": "Untrusted origin"}, status_code=403)
+                await denied(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+
+class _BodyTooLarge(Exception):
+    pass
+
+
+class BodySizeLimitMiddleware:
+    """Enforce declared and streamed HTTP body caps before buffering in routes."""
+
+    def __init__(self, app, default_max_bytes: int = DEFAULT_BODY_MAX_BYTES, route_limits=None):
+        self.app = app
+        self.default_max_bytes = default_max_bytes
+        self.route_limits = {
+            path.rstrip("/") or "/": limit
+            for path, limit in (ROUTE_BODY_LIMITS if route_limits is None else route_limits).items()
+        }
+
+    def _max_bytes(self, path: str) -> int:
+        return self.route_limits.get(path.rstrip("/") or "/", self.default_max_bytes)
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        limit = self._max_bytes(get_route_path(scope))
+        content_lengths = [
+            value.decode("latin-1").strip()
+            for name, value in scope.get("headers", ())
+            if name.lower() == b"content-length"
+        ]
+        if content_lengths:
+            parsed_lengths = []
+            for raw_length in content_lengths:
+                if not raw_length or not raw_length.isascii() or not raw_length.isdigit():
+                    invalid = JSONResponse({"detail": "Invalid Content-Length header"}, status_code=400)
+                    await invalid(scope, receive, send)
+                    return
+                normalized = raw_length.lstrip("0") or "0"
+                if len(normalized) > len(str(limit)):
+                    denied = JSONResponse({"detail": "Request body too large"}, status_code=413)
+                    await denied(scope, receive, send)
+                    return
+                parsed_lengths.append(int(normalized))
+            if len(set(parsed_lengths)) != 1:
+                invalid = JSONResponse({"detail": "Conflicting Content-Length headers"}, status_code=400)
+                await invalid(scope, receive, send)
+                return
+            if parsed_lengths[0] > limit:
+                denied = JSONResponse({"detail": "Request body too large"}, status_code=413)
+                await denied(scope, receive, send)
+                return
+
+        received = 0
+        exceeded = False
+        response_started = False
+
+        async def limited_receive():
+            nonlocal received, exceeded
+            if exceeded:
+                raise _BodyTooLarge()
+            message = await receive()
+            if message["type"] == "http.request":
+                body = message.get("body", b"")
+                received += len(body)
+                if received > limit:
+                    exceeded = True
+                    raise _BodyTooLarge()
+            return message
+
+        async def tracked_send(message):
+            nonlocal response_started
+            if exceeded and not response_started:
+                return
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+
+        try:
+            await self.app(scope, limited_receive, tracked_send)
+        except _BodyTooLarge:
+            pass
+        if exceeded and not response_started:
+            denied = JSONResponse({"detail": "Request body too large"}, status_code=413)
+            await denied(scope, receive, send)
+
+
+async def _run_shutdown_step(name: str, coro, timeout: float = SHUTDOWN_STEP_TIMEOUT) -> None:
+    try:
+        await asyncio.wait_for(coro, timeout=timeout)
+    except TimeoutError:
+        log.warning("Shutdown step %s timed out after %.1fs", name, timeout)
+    except asyncio.CancelledError:
+        current = asyncio.current_task()
+        if current is not None and current.cancelling() > 0:
+            raise
+        log.warning("Shutdown step %s was cancelled", name)
+    except Exception:
+        log.exception("Shutdown step %s failed", name)
+
+
+async def _await_tasks(
+    name: str,
+    tasks: tuple[asyncio.Task, ...],
+    *,
+    timeout: float = SHUTDOWN_STEP_TIMEOUT,
+    cancel_timeout: float = SHUTDOWN_CANCEL_TIMEOUT,
+    cancel_first: bool | tuple[asyncio.Task, ...] = False,
+) -> None:
+    already_cancelled = {task for task in tasks if task.cancelling() > 0}
+    to_cancel = tasks if cancel_first is True else (cancel_first if cancel_first else ())
+    for task in to_cancel:
+        if not task.done() and task not in already_cancelled:
+            task.cancel()
+            already_cancelled.add(task)
+    pending = {task for task in tasks if not task.done()}
+    cancelled_pending = pending & already_cancelled
+    coop_pending = pending - already_cancelled
+    if cancelled_pending:
+        _, still_cancelled = await asyncio.wait(cancelled_pending, timeout=cancel_timeout)
+        if still_cancelled:
+            log.warning("Shutdown tasks %s did not finish %.1fs after cancel", name, cancel_timeout)
+    coop_pending = {task for task in coop_pending if not task.done()}
+    if coop_pending:
+        _, coop_pending = await asyncio.wait(coop_pending, timeout=timeout)
+    if coop_pending:
+        log.warning("Shutdown tasks %s timed out after %.1fs; cancelling", name, timeout)
+        newly_cancelled = set()
+        for task in coop_pending:
+            if not task.done() and task not in already_cancelled and task.cancelling() == 0:
+                task.cancel()
+                already_cancelled.add(task)
+                newly_cancelled.add(task)
+        if newly_cancelled:
+            _, still_pending = await asyncio.wait(newly_cancelled, timeout=cancel_timeout)
+            if still_pending:
+                log.warning("Shutdown tasks %s did not finish %.1fs after cancel", name, cancel_timeout)
+    done = [task for task in tasks if task.done()]
+    if done:
+        results = await asyncio.gather(*done, return_exceptions=True)
+        for result in results:
+            if isinstance(result, Exception):
+                log.error("Shutdown task %s failed: %s", name, type(result).__name__)
 
 
 @asynccontextmanager
@@ -145,30 +359,78 @@ async def manual_workers(app:FastAPI):
         yield
     finally:
         stop.set()
-        await asyncio.gather(paper,trials,shadow,ranking,walking,activation,return_exceptions=True)
-        await app.state.rolling.shutdown()
-        # A stalled delivery must not hold the recording and account shutdown path.
-        if not mobile.done():
-            mobile.cancel()
-        await asyncio.gather(mobile,return_exceptions=True)
-        routine.cancel()
-        await asyncio.gather(routine,collector,return_exceptions=True)
-        await market_routes.safety.monitor.shutdown()
-        await app.state.markets_recorder.shutdown()
-        await app.state.quote_recorder.shutdown()
-        await app.state.broker_monitor.shutdown()
-        await schedule
-        await ops
-        await watches
-        await automation
-        await portfolio
-        await lab
-        await forward
-        await eurusd_forward
-        await connected
-        await app.state.arrival_capture.stop()
-        await monitor
-        await history
+        outer_cancel: asyncio.CancelledError | None = None
+        capture_stopped = False
+        history_awaited = False
+
+        async def _run_optional(factory):
+            nonlocal outer_cancel
+            if outer_cancel is not None:
+                return
+            try:
+                await factory()
+            except asyncio.CancelledError as exc:
+                current = asyncio.current_task()
+                if current is not None and current.cancelling() > 0:
+                    outer_cancel = exc
+                else:
+                    log.warning("Shutdown step was cancelled internally")
+
+        async def _stop_capture():
+            nonlocal capture_stopped
+            await _run_shutdown_step(
+                "arrival_capture",
+                app.state.arrival_capture.stop(),
+                timeout=SHUTDOWN_STEP_TIMEOUT * 1.2,
+            )
+            capture_stopped = True
+
+        async def _stop_history():
+            nonlocal history_awaited
+            await _await_tasks("history", (history,))
+            history_awaited = True
+
+        try:
+            await _run_optional(lambda: _await_tasks("paper_workers", (paper, trials, shadow, ranking, walking, activation)))
+            await _run_optional(lambda: _run_shutdown_step("rolling", app.state.rolling.shutdown()))
+            # A stalled delivery must not hold the recording and account shutdown path.
+            await _run_optional(lambda: _await_tasks("mobile", (mobile,), cancel_first=True))
+            await _run_optional(lambda: _await_tasks("routine_collector", (routine, collector), cancel_first=(routine,)))
+            await _run_optional(lambda: _run_shutdown_step("safety_monitor", market_routes.safety.monitor.shutdown()))
+            await _run_optional(lambda: _run_shutdown_step("markets_recorder", app.state.markets_recorder.shutdown()))
+            await _run_optional(lambda: _run_shutdown_step("quote_recorder", app.state.quote_recorder.shutdown()))
+            await _run_optional(lambda: _run_shutdown_step("broker_monitor", app.state.broker_monitor.shutdown()))
+            await _run_optional(lambda: _await_tasks("schedule", (schedule,)))
+            await _run_optional(lambda: _await_tasks("ops", (ops,)))
+            await _run_optional(lambda: _await_tasks("watches", (watches,)))
+            await _run_optional(lambda: _await_tasks("automation", (automation,)))
+            await _run_optional(lambda: _await_tasks("portfolio", (portfolio,)))
+            await _run_optional(lambda: _await_tasks("lab", (lab,)))
+            await _run_optional(lambda: _await_tasks("forward", (forward,)))
+            await _run_optional(lambda: _await_tasks("eurusd_forward", (eurusd_forward,)))
+            await _run_optional(lambda: _await_tasks("connected", (connected,)))
+            await _run_optional(_stop_capture)
+            await _run_optional(lambda: _await_tasks("monitor", (monitor,)))
+            await _run_optional(_stop_history)
+        finally:
+            if not capture_stopped or not history_awaited:
+                current = asyncio.current_task()
+                uncancelled = 0
+                if current is not None:
+                    while current.cancelling() > 0:
+                        current.uncancel()
+                        uncancelled += 1
+                try:
+                    if not capture_stopped:
+                        await _stop_capture()
+                    if not history_awaited:
+                        await _stop_history()
+                finally:
+                    if current is not None and uncancelled:
+                        for _ in range(uncancelled):
+                            current.cancel()
+            if outer_cancel is not None:
+                raise outer_cancel
 app=FastAPI(title='TradeForge Local API',version='0.1.0',lifespan=lifespan)
 app.add_middleware(ObservationOnly, research=True)
 from .plan_paper import router as paper_router
@@ -218,7 +480,10 @@ app.include_router(strategy_router)
 app.include_router(saved_midnight_router)
 app.include_router(strategy_evaluation_router)
 app.include_router(historical_strategy_router)
+app.add_middleware(BodySizeLimitMiddleware)
 app.add_middleware(CORSMiddleware,allow_origins=['http://127.0.0.1:5173','http://localhost:5173','http://127.0.0.1:4180','http://localhost:4180'],allow_credentials=False,allow_methods=['GET','POST'],allow_headers=['Content-Type'])
+app.add_middleware(OriginPolicyMiddleware, allowed_origins=ALLOWED_ORIGINS)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
 
 
 @app.get('/api/health')
@@ -521,6 +786,9 @@ def import_mt5(inp:MT5Import):
 
 @app.post('/api/market/import/bi5')
 async def import_dukascopy_bi5(symbol:str,day:str,hour:int|None=Query(None,ge=0,le=23),file:UploadFile=File(...)):
+    payload=await file.read(BI5_UPLOAD_MAX_BYTES + 1)
+    if len(payload) > BI5_UPLOAD_MAX_BYTES:
+        raise HTTPException(413, "BI5 files must fit within 40,000,000 bytes")
     try:
         if symbol not in BASE:raise ValueError('Unsupported symbol')
         date=datetime.strptime(day,'%Y-%m-%d').replace(tzinfo=timezone.utc)
@@ -528,15 +796,14 @@ async def import_dukascopy_bi5(symbol:str,day:str,hour:int|None=Query(None,ge=0,
         end = start + (timedelta(hours=1) if hour is not None else timedelta(days=1))
         if end > datetime.now(timezone.utc):
             raise ValueError("Select a completed UTC hour or day")
-        payload=await file.read(40_000_001)
         return await asyncio.to_thread(import_bi5,payload,symbol,date,hour)
     except (RuntimeError,ValueError,ImportError) as ex:raise HTTPException(422,str(ex)) from ex
 
 
 @app.post('/api/market/import/reviewed')
 async def import_reviewed_archive(file: UploadFile = File(...)):
-    payload = await file.read(1_048_577)
-    if len(payload) > 1_048_576:
+    payload = await file.read(REVIEWED_ARCHIVE_MAX_BYTES + 1)
+    if len(payload) > REVIEWED_ARCHIVE_MAX_BYTES:
         raise HTTPException(413, "Reviewed archive files must fit within 1 MiB")
     try:
         return await asyncio.to_thread(import_reviewed, payload)

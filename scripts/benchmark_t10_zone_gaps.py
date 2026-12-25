@@ -20,7 +20,7 @@ def measure(directory, repo):
     from research_backend.app.main import app
 
     timings = {}
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         session = replay(client, manifest)
         endpoint = f"/api/replay/sessions/{session}/zones"
         counts = install_counters()

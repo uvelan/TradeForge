@@ -131,7 +131,7 @@ from research_backend.app import db, storage
 from research_backend.app.main import app
 db.DATABASE = Path(sys.argv[1])
 storage.MARKET_DIR = Path(sys.argv[2])
-with TestClient(app) as api:
+with TestClient(app, base_url="http://127.0.0.1") as api:
     response = api.get(sys.argv[3])
     response.raise_for_status()
     print(response.json()["prompt_hash"])

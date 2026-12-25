@@ -347,3 +347,25 @@ def test_raw_record_sqlite_scalar_types():
     assert bytes.fromhex(result["raw"]["hex"]) == b"\x00\xff"
     assert result["text"] == tagged_text
     assert result["real"] == {"sqlite_type":"real", "hex":"-inf"}
+
+
+def test_register_rejects_mid_copy_wal_creation(catalog_pair, tmp_path, monkeypatch):
+    from tradeforge import shadow_manifest
+
+    args, *_ = catalog_pair
+    research_db = args[1]
+    wal = research_db.parent / (research_db.name + "-wal")
+    original = shadow_manifest._check_quiescent_sidecars
+    checks = {"count": 0}
+
+    def inject_wal_on_recheck(database):
+        original(database)
+        if database == research_db.resolve():
+            checks["count"] += 1
+            if checks["count"] == 1:
+                wal.write_bytes(b"synthetic mid-copy wal")
+
+    monkeypatch.setattr(shadow_manifest, "_check_quiescent_sidecars", inject_wal_on_recheck)
+    with pytest.raises(ValueError, match="quiescent SQLite backup"):
+        register(*args, tmp_path / "toctou.sqlite")
+    wal.unlink(missing_ok=True)

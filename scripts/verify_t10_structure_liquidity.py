@@ -527,7 +527,7 @@ def run_api(source, target, reference):
         from research_backend.app.main import app
 
         symbols = reference["symbols"]
-        with TestClient(app) as client:
+        with TestClient(app, base_url="http://127.0.0.1") as client:
             for symbol in SYMBOLS:
                 _, _, path, pin = load_provider(source, symbol)
                 response = client.post("/api/market/import/reviewed", files={"file": (path.name, path.read_bytes())})
@@ -565,7 +565,7 @@ def run_api(source, target, reference):
         controlled = {}
         for label, lane in reference["controlled"].items():
             symbol = lane["symbol"]
-            with private_storage(workspace / label), TestClient(app) as client:
+            with private_storage(workspace / label), TestClient(app, base_url="http://127.0.0.1") as client:
                 rows = [{key: float(item) if isinstance(item, Decimal) else item for key, item in bar.items()}
                         for bar in lane["bars"]]
                 part = storage.write_partition("DUKASCOPY", "controlled-t10-structure", symbol,

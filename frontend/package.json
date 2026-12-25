@@ -6,6 +6,8 @@
     "dev": "vite --host 127.0.0.1 --strictPort",
     "build": "tsc --noEmit && vite build",
     "test": "node --test scripts/journal-controls.test.mjs && vitest run",
+    "test:health": "node scripts/test-health.cjs",
+    "test:venue-clock": "node scripts/test-venue-clock.cjs",
     "e2e": "playwright test"
   },
   "dependencies": {

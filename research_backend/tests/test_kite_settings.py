@@ -29,9 +29,12 @@ def desk(tmp_path, monkeypatch):
         monkeypatch.setattr(p, name, None)
     with db.transaction() as conn:
         store.install(conn)
+    research_app = FastAPI()
+    research_app.include_router(routes.router)
     app = FastAPI()
-    app.include_router(routes.router, prefix="/research")
+    app.mount("/research", research_app)
     with TestClient(app, base_url=ORIGIN, client=("127.0.0.1", 9000), headers={"Origin": ORIGIN}) as client:
+        client.research_app = research_app
         yield client
 
 
@@ -141,7 +144,7 @@ def test_invalid_input_preview_and_identity_guards(desk, remote, monkeypatch):
     for action in ("disconnect", "forget", "login"):
         assert post(desk, action).status_code == 409
     assert post(desk, "credentials", **CREDS).status_code == 409
-    desk.app.state.desk_preview = True
+    desk.research_app.state.desk_preview = True
     for action in ("credentials", "login", "session", "check", "forget", "disconnect"):
         assert post(desk, action, **CREDS).status_code == 403
     assert desk.get(KITE+"/status").status_code == 403
@@ -216,3 +219,95 @@ def test_connection_tag_changes_on_reauthentication_even_for_same_account(desk, 
     second = post(desk, "session", **begin(desk)).json()["connection"]
     assert second and second != first
     assert post(desk, "disconnect").json()["connection"] is None
+
+
+def test_cookie_path_follows_root_path_and_content_type_normalization(desk, remote, monkeypatch, tmp_path):
+    monkeypatch.setattr(p, "throttle", lambda *_: None)
+    # Mounted under /research: cookie set and delete paths use /research/api/markets/kite and SameSite=lax
+    assert post(desk, "credentials", **CREDS).status_code == 200
+    login = post(desk, "login")
+    set_cookie = login.headers["set-cookie"]
+    assert "Path=/research/api/markets/kite" in set_cookie
+    assert "samesite=lax" in set_cookie.lower()
+    url = urlsplit(login.json()["url"])
+    nonce = parse_qs(parse_qs(url.query)["redirect_params"][0])["tf_kite"][0]
+    session = post(desk, "session", state=nonce, request_token="testRequest")
+    assert session.status_code == 200
+    del_cookie = session.headers["set-cookie"]
+    assert "Path=/research/api/markets/kite" in del_cookie
+    assert "samesite=lax" in del_cookie.lower()
+
+    # Content-Type media type normalized with strip().lower()
+    normalized = desk.post(
+        KITE + "/credentials",
+        json=CREDS,
+        headers={"Origin": ORIGIN, "Content-Type": "  Application/JSON ; charset=utf-8"},
+    )
+    assert normalized.status_code == 200
+
+    # Duplicate Origin headers rejected on /api/markets/* POST
+    dup = desk.post(
+        KITE + "/credentials",
+        json=CREDS,
+        headers=httpx.Headers([("Origin", ORIGIN), ("Origin", ORIGIN), ("Content-Type", "application/json")]),
+    )
+    assert dup.status_code == 403
+
+    # Duplicate Content-Type headers rejected on /api/markets/* POST
+    dup_ct = desk.post(
+        KITE + "/credentials",
+        json=CREDS,
+        headers=httpx.Headers([
+            ("Origin", ORIGIN),
+            ("Content-Type", "application/json"),
+            ("Content-Type", "application/json"),
+        ]),
+    )
+    assert dup_ct.status_code == 403
+
+    # root_path=None falls back cleanly
+    assert kite.cookie_path(type("Req", (), {"scope": {"root_path": None}})()) == "/api/markets/kite"
+
+    # Standalone (root_path == ""): cookie path uses /api/markets/kite and SameSite=lax on delete
+    standalone = FastAPI()
+    standalone.include_router(routes.router)
+    with TestClient(standalone, base_url=ORIGIN, client=("127.0.0.1", 9000), headers={"Origin": ORIGIN}) as client:
+        assert client.post("/api/markets/kite/credentials", json=CREDS).status_code == 200
+        s_login = client.post("/api/markets/kite/login", json={})
+        assert s_login.status_code == 200, s_login.text
+        assert "Path=/api/markets/kite" in s_login.headers["set-cookie"]
+        assert "samesite=lax" in s_login.headers["set-cookie"].lower()
+        s_url = urlsplit(s_login.json()["url"])
+        s_nonce = parse_qs(parse_qs(s_url.query)["redirect_params"][0])["tf_kite"][0]
+        s_session = client.post("/api/markets/kite/session", json=dict(state=s_nonce, request_token="testRequest"))
+        assert s_session.status_code == 200, s_session.text
+        assert "Path=/api/markets/kite" in s_session.headers["set-cookie"]
+        assert "samesite=lax" in s_session.headers["set-cookie"].lower()
+
+
+def test_kite_store_vault_rejects_oversized_and_hardlinked_files(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DATABASE", tmp_path / "vault.db")
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    target = tmp_path / "TradeForge" / "Kite" / "vault.bin"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(kite_store, "path", lambda provider="Kite": target)
+
+    # Oversized vault rejected
+    target.write_bytes(b"x" * (kite_store.MAX_BYTES + 1))
+    with pytest.raises(OSError, match="Unsafe credential storage"):
+        kite_store.load()
+
+    # Hardlinked vault rejected
+    other = tmp_path / "alias.bin"
+    other.write_bytes(b"ciphertext")
+    target.unlink()
+    target.hardlink_to(other)
+    with pytest.raises(OSError, match="Unsafe credential storage"):
+        kite_store.load()
+
+    # Reparse attribute rejected on forget()
+    target.unlink()
+    target.write_bytes(b"ciphertext")
+    monkeypatch.setattr(kite_store, "_is_reparse", lambda info: True)
+    with pytest.raises(OSError, match="Linked credential storage"):
+        kite_store.forget()

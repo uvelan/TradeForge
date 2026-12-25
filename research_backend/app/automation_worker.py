@@ -123,6 +123,10 @@ def _prepare(conn, job):
         return
     ends, windows = _boundaries(conn, run, stop) if stop > prev else ([], [])
     minutes = {symbol: {} for symbol in symbols}
+    # Retain full continuous minute history for this run rather than truncating by
+    # warmup_minutes(): market structure, recursive indicator state, rearm_at, and
+    # london_setup depend on every contiguous bar since (gap or from_ms), and the
+    # compare scan enforces exact prefix parity.
     for bar in conn.execute("SELECT * FROM automation_minutes WHERE run_id=?", (run["id"],)):
         minutes[bar["symbol"]][bar["minute"]] = json.loads(bar["payload"])
     inserts = []
@@ -260,28 +264,61 @@ def advance(job):
             )
 
 
+LOCK_BACKOFF_BASE = 1
+LOCK_BACKOFF_MAX = 30
+LOCK_ESCALATE_AFTER = 5
+
+
+def _is_transient_lock(exc):
+    code = getattr(exc, "sqlite_errorcode", None)
+    return type(code) is int and (code & 0xFF) in (5, 6)
+
+
 async def supervise(stop):
+    lock_streak = 0
     while not stop.is_set():
         job = None
+        delay = LOCK_BACKOFF_BASE
         try:
             job = await asyncio.to_thread(pending)
             if job:
                 await asyncio.to_thread(advance, job)
+                lock_streak = 0
                 continue
+            lock_streak = 0
         except Exception as exc:
-            log.exception("Recording strategy processing interrupted")
-            if job:
-                try:
-                    blocked = isinstance(exc, ValueError) and not isinstance(exc, ResourceLimit)
-                    await asyncio.to_thread(
-                        fail,
-                        job,
-                        str(exc) if blocked else "Processing failed. Retry from checkpoint.",
-                        "BLOCKED" if blocked else "ERROR",
+            if _is_transient_lock(exc):
+                lock_streak += 1
+                delay = min(LOCK_BACKOFF_MAX, LOCK_BACKOFF_BASE * (2 ** (lock_streak - 1)))
+                if lock_streak >= LOCK_ESCALATE_AFTER:
+                    log.error(
+                        "Recording strategy processing repeatedly deferred due to database lock "
+                        "(streak=%d, retry_in=%ss)",
+                        lock_streak,
+                        delay,
                     )
-                except Exception:
-                    log.exception("Could not publish automation worker error")
+                else:
+                    log.warning(
+                        "Recording strategy processing deferred due to transient database lock "
+                        "(streak=%d, retry_in=%ss)",
+                        lock_streak,
+                        delay,
+                    )
+            else:
+                lock_streak = 0
+                log.exception("Recording strategy processing interrupted")
+                if job:
+                    try:
+                        blocked = isinstance(exc, ValueError) and not isinstance(exc, ResourceLimit)
+                        await asyncio.to_thread(
+                            fail,
+                            job,
+                            str(exc) if blocked else "Processing failed. Retry from checkpoint.",
+                            "BLOCKED" if blocked else "ERROR",
+                        )
+                    except Exception:
+                        log.exception("Could not publish automation worker error")
         try:
-            await asyncio.wait_for(stop.wait(), 1)
+            await asyncio.wait_for(stop.wait(), delay)
         except TimeoutError:
             pass

@@ -151,7 +151,7 @@ from research_backend.app import db, midnight_calendar
 db.DATABASE = Path(sys.argv[1]) / "test.sqlite3"
 midnight_calendar.QUOTE_MANIFEST = Path(sys.argv[1]) / "quotes.json"
 from research_backend.app.main import app
-with TestClient(app) as http:
+with TestClient(app, base_url="http://127.0.0.1") as http:
     def counts():
         with db.transaction() as con:
             return [con.execute("SELECT count(*) FROM "+table).fetchone()[0]

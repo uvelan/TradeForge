@@ -5,6 +5,7 @@ Use UTC ISO 8601 with Z. Enforced immutable event/version tables.
 from __future__ import annotations
 from contextlib import contextmanager
 from datetime import datetime, timezone
+import re
 import sqlite3
 from .config import DATABASE
 
@@ -757,6 +758,165 @@ IMMUTABLE_TABLES += ["recording_breakouts", "recording_archives", "recording_occ
                      "arrival_publications", "arrival_manifests", "arrival_partitions", "historical_imports", "historical_bi5_sources", "recorded_strategy_checkpoints", "strategy_versions", "strategy_evaluations", "strategy_decisions", "strategy_midnight_runs"]
 
 
+REQUIRED_PG_TABLES = (
+    "desk_report",
+    "desk_policy",
+    "ai_packages",
+    "ai_review_originals",
+    "ai_review_integrity",
+    "market_hours",
+    "cash_revision",
+    "cash_conflict",
+    "cash_resolution",
+    "recorded_package_sources",
+)
+
+
+class _TrackingCursor(sqlite3.Cursor):
+    def execute(self, sql, parameters=()):
+        result = super().execute(sql, parameters)
+        self.connection._track_sql(sql)
+        return result
+
+    def executemany(self, sql, seq_of_parameters):
+        result = super().executemany(sql, seq_of_parameters)
+        self.connection._track_sql(sql)
+        return result
+
+
+_SQL_TOKEN_RE = re.compile(
+    r"('(?:''|[^'])*'|\"(?:\"\"|[^\"])*\"|`(?:``|[^`])*`|\[[^\]]*\]|--[^\n]*|/\*[\s\S]*?\*/|[(),]|[A-Za-z_][A-Za-z0-9_]*)"
+)
+
+
+def _leading_keywords(sql, count=2):
+    keywords = []
+    for match in _SQL_TOKEN_RE.finditer(sql):
+        tok = match.group(0)
+        if tok.startswith(("--", "/*")):
+            continue
+        keywords.append(tok.upper())
+        if len(keywords) >= count:
+            break
+    return keywords
+
+
+def _top_level_cte_verb(sql):
+    """Return the main statement verb following a WITH clause, or None."""
+    state = "WAIT_AS"
+    depth = 0
+    for match in _SQL_TOKEN_RE.finditer(sql):
+        tok = match.group(0)
+        if tok.startswith(("--", "/*", "'", '"', "`", "[")):
+            continue
+        if tok == "(":
+            depth += 1
+            if state == "WAIT_BODY":
+                state = "IN_BODY"
+            continue
+        if tok == ")":
+            depth = max(0, depth - 1)
+            if state == "IN_BODY" and depth == 0:
+                state = "AFTER_BODY"
+            continue
+        if depth != 0:
+            continue
+        upper = tok.upper()
+        if state == "WAIT_AS":
+            if upper == "AS":
+                state = "WAIT_BODY"
+        elif state == "WAIT_BODY":
+            if upper in ("NOT", "MATERIALIZED"):
+                continue
+            return None
+        elif state == "AFTER_BODY":
+            if tok == ",":
+                state = "WAIT_AS"
+            else:
+                return upper
+    return None
+
+
+class _TrackingConnection(sqlite3.Connection):
+    """SQLite connection tracking whether the active transaction holds writer ownership."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.locked = False
+
+    def _track_sql(self, sql):
+        parts = _leading_keywords(sql)
+        if not parts:
+            return
+        first = parts[0]
+        second = parts[1] if len(parts) > 1 else ""
+        if first == "BEGIN":
+            self.locked = second in ("IMMEDIATE", "EXCLUSIVE")
+        elif first in ("COMMIT", "END") or (first == "ROLLBACK" and second != "TO"):
+            self.locked = False
+        elif first == "RELEASE":
+            if not self.in_transaction:
+                self.locked = False
+        elif first in ("INSERT", "UPDATE", "DELETE", "REPLACE"):
+            self.locked = self.in_transaction
+        elif first == "WITH":
+            verb = _top_level_cte_verb(sql)
+            if verb in ("INSERT", "UPDATE", "DELETE", "REPLACE"):
+                self.locked = self.in_transaction
+
+    def cursor(self, factory=_TrackingCursor):
+        return super().cursor(factory)
+
+    def execute(self, sql, parameters=()):
+        result = super().execute(sql, parameters)
+        self._track_sql(sql)
+        return result
+
+    def executemany(self, sql, seq_of_parameters):
+        result = super().executemany(sql, seq_of_parameters)
+        self._track_sql(sql)
+        return result
+
+    def executescript(self, sql_script):
+        result = super().executescript(sql_script)
+        self.locked = False
+        return result
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        try:
+            return super().__exit__(exc_type, exc_value, traceback)
+        finally:
+            if not self.in_transaction:
+                self.locked = False
+
+    def commit(self):
+        result = super().commit()
+        self.locked = False
+        return result
+
+    def rollback(self):
+        result = super().rollback()
+        self.locked = False
+        return result
+
+
+def check_pg_schema(conn):
+    """Verify key PostgreSQL research relations exist (tables, partitioned tables, views).
+
+    Real database/permission errors propagate so startup fails closed.
+    """
+    pg = getattr(conn, "pg", None)
+    if pg is None:
+        return []
+    rows = pg.execute(
+        """SELECT c.relname FROM pg_class c
+           JOIN pg_namespace n ON n.oid = c.relnamespace
+           WHERE n.nspname = 'research' AND c.relkind IN ('r', 'p', 'v', 'm')"""
+    ).fetchall()
+    present = {row[0] for row in rows}
+    return sorted(name for name in REQUIRED_PG_TABLES if name not in present)
+
+
 def connect():
     from tradeforge.postgres import active
     from .smt_clock import paired_instant, knowledge_time
@@ -766,7 +926,7 @@ def connect():
         db.create_function("smt_knowledge_time", 6, knowledge_time, deterministic=True)
         db.create_function("smt_paired_instant", 3, paired_instant, deterministic=True)
         return db
-    db = sqlite3.connect(str(DATABASE), timeout=10, check_same_thread=False)
+    db = sqlite3.connect(str(DATABASE), timeout=10, check_same_thread=False, factory=_TrackingConnection)
     db.create_function("smt_knowledge_time", 6, knowledge_time, deterministic=True)
     db.create_function("smt_paired_instant", 3, paired_instant, deterministic=True)
     db.row_factory = sqlite3.Row
@@ -809,7 +969,12 @@ def upgrade_package_subject(db):
             for op in ("UPDATE", "DELETE"):
                 db.execute(f"CREATE TRIGGER protect_ai_packages_{op.lower()} BEFORE {op} ON ai_packages "
                            "BEGIN SELECT RAISE(ABORT,'immutable record'); END")
-            for table in ("ai_packages","ai_reviews"):
+            tables = ["ai_packages", "ai_reviews"]
+            if db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='recorded_package_sources'"
+            ).fetchone():
+                tables.append("recorded_package_sources")
+            for table in tables:
                 if db.execute(f"PRAGMA foreign_key_check({table})").fetchone():
                     raise RuntimeError("Package migration found an invalid evidence reference")
         db.commit()
@@ -854,6 +1019,11 @@ def initialize():
         from .markets import disputes
         with transaction() as db:
             db.execute("BEGIN IMMEDIATE")
+            missing = check_pg_schema(db)
+            if missing:
+                raise RuntimeError(
+                    "PostgreSQL research schema missing required tables: " + ", ".join(missing)
+                )
             disputes.migrate(db)
             backfill(db)
         return
@@ -867,6 +1037,9 @@ def initialize_sqlite(db):
     db.executescript(SCHEMA)
     from .markets import store as markets_store
     markets_store.install(db)
+    # Index desk_report(kind) so latest-by-rowid lookups avoid sorting on created.
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='desk_report'").fetchone():
+        db.execute("CREATE INDEX IF NOT EXISTS desk_report_kind_lookup ON desk_report(kind)")
     upgrade_trade_symbols(db)
     upgrade_package_subject(db)
     from .historical_strategy_store import install

@@ -231,7 +231,7 @@ def main():
         os.environ["TRADEFORGE_DATA_DIR"] = str(Path(workspace) / "research")
         from research_backend.app.main import app
 
-        with TestClient(app) as client:
+        with TestClient(app, base_url="http://127.0.0.1") as client:
             result = {symbol: verify_symbol(client, args.source_storage, symbol) for symbol in SYMBOLS}
 
     print(json.dumps({

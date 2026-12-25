@@ -85,10 +85,12 @@ def test_dpapi_failure_never_copies_error_details_to_inbox(root, monkeypatch):
     from tradeforge import postgres
 
     # Simulate decryption failure before any Windows API runs. No saved credentials.
-    fake = Mock()
-    fake.crypt32.CryptUnprotectData.return_value = 0
-    monkeypatch.setattr(ctypes, "windll", fake, raising=False)
-    monkeypatch.setattr(ctypes, "WinError", lambda: PermissionError("private profile"), raising=False)
+    crypt = Mock()
+    crypt.CryptUnprotectData.return_value = 0
+    kernel = Mock()
+    monkeypatch.setattr(postgres, "_bind_dpapi", lambda: (crypt, kernel))
+    monkeypatch.setattr(ctypes, "get_last_error", lambda: 5, raising=False)
+    monkeypatch.setattr(ctypes, "WinError", lambda *_args: PermissionError("private profile"), raising=False)
     with lock.exclusive(root, "watchdog"):
         process = owner(root)
         with pytest.raises(PermissionError) as failure:
@@ -228,3 +230,28 @@ def test_loopback_only_read_only_and_browser_independent(root):
             server.shutdown()
             thread.join(timeout=5)
     assert lock.intent(root) == "STOPPED"
+
+
+def test_record_deduplicates_consecutive_identical_incidents_ignoring_timestamp(root):
+    base = health.now()
+    with lock.exclusive(root, "watchdog"):
+        for i in range(health.HISTORY_LIMIT + 20):
+            ts = (base + timedelta(seconds=i)).isoformat()
+            assert health.record(
+                root,
+                events=[health.service_event("DEGRADED", "DATABASE_UNAVAILABLE", ts, None)],
+                venue_events=[health._event("NSE", "DEGRADED", "DATA_STALE", ts)],
+            )
+        view = surface.snapshot(root)
+        assert len(view["history"]) == 2
+        assert {(e["scope"], e["code"]) for e in view["history"]} == {
+            ("NSE", "DATA_STALE"),
+            ("Service", "DATABASE_UNAVAILABLE"),
+        }
+        # A genuine transition followed by a repeat records both transitions.
+        t1 = (base + timedelta(seconds=300)).isoformat()
+        t2 = (base + timedelta(seconds=301)).isoformat()
+        assert health.record(root, events=[health.service_event("READY", "READY", t1, None)])
+        assert health.record(root, events=[health.service_event("DEGRADED", "DATABASE_UNAVAILABLE", t2, None)])
+        codes = [e["code"] for e in surface.snapshot(root)["history"] if e["scope"] == "Service"]
+        assert codes == ["DATABASE_UNAVAILABLE", "RECOVERED", "DATABASE_UNAVAILABLE"]

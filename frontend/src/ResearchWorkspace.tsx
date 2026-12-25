@@ -66,11 +66,11 @@ export function PracticeDesk({venue}:{venue:string}){
   </details>;
 }
 
-function ExecutionChart({fills}:{fills:Fill[]}){
+export function ExecutionChart({fills}:{fills:Fill[]}){
   if(!fills.length)return <p>No fills recorded.</p>;
   const prices=fills.map(f=>f.price_paise);
   const low=Math.min(...prices),span=Math.max(1,Math.max(...prices)-low);
-  const points=fills.map((f,i)=>[16+288*i/Math.max(fills.length-1,1),72-54*(f.price_paise-low)]);
+  const points=fills.map((f,i)=>[16+288*i/Math.max(fills.length-1,1),72-54*(f.price_paise-low)/span]);
   return <>
     <svg viewBox="0 0 320 90" style={{maxWidth:460,width:'100%'}} aria-label="Fill prices in execution order" role="img">
       <polyline points={points.map(p=>p.join(',')).join(' ')} fill="none" stroke="currentColor"/>

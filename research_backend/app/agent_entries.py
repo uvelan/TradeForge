@@ -192,6 +192,11 @@ def _resolve(batches, settings, *, targeted=False, decide=None):
         reserve = event["reserve"] if override is None else override
         venue = session["venue"]
         if event["opening"]*quantity*100//session["scale"]+reserve > balances[venue]:
+            for field in ("opening", "closing", "bps", "charges", "reserve", "spread_source",
+                          "held", "exit_reason", "exit_mark"):
+                event.pop(field, None)
+            event["skip"] = "Insufficient balance"
+            result["rejected"]["balance"] += 1
             continue
         free = at+duration*MINUTE
         ready = free+COOLDOWN*MINUTE

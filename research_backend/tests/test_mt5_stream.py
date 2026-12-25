@@ -117,7 +117,7 @@ def test_mt5_stream_endpoint_returns_503_when_mt5_unavailable(monkeypatch):
         raise RuntimeError("MT5 terminal not connected")
 
     monkeypatch.setattr("research_backend.app.mt5_stream.mt5_stream_hub._candle_reader", fail_rates)
-    client = TestClient(app)
+    client = TestClient(app, base_url="http://127.0.0.1")
     res = client.get("/api/market/mt5/stream?symbol=EURUSD&timeframe=M5")
     assert res.status_code == 503
     assert "MT5 terminal not connected" in res.json()["detail"]

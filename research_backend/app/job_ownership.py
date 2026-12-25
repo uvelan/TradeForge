@@ -348,6 +348,25 @@ def _summary(lease):
             (lease["session"], quality)).fetchone()[0] for quality in ("clean", "stale", "wide")}
 
 
+def _refund(lease):
+    """Release a claimed lease and refund its attempt after a clean pre-start abort."""
+    job, venue = lease["job"], lease["venue"]
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        owner = _owner(conn, job, venue)
+        if owner["owner"] != "MANAGED" or owner.get("version") != lease["version"]:
+            return False
+        key = _key(job, venue) + "/lease"
+        current = _get(conn, key)
+        if current != lease or lease["state"] != "RUNNING":
+            return False
+        stamp = now_ms()
+        _put(conn, key, dict(
+            lease, state="WAITING", attempt=max(0, lease["attempt"] - 1), until=stamp,
+            last=dict(at_ms=stamp, state="WAITING", reason="Pre-start abort; attempt refunded")))
+        return True
+
+
 async def poll(job, venue):
     """Run at most one eligible local occurrence. Domain claims remain authoritative."""
     claimed = await asyncio.to_thread(_claim, job, venue)
@@ -356,6 +375,7 @@ async def poll(job, venue):
     lease, source = claimed
     evidence, success = None, False
     if not _ready():
+        await asyncio.to_thread(_refund, lease)
         return False
     try:
         if job == "BACKUP":

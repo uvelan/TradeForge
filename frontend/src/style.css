@@ -1183,10 +1183,13 @@ kbd,
 table {
   border-collapse: collapse;
   width: 100%;
-  min-width: 540px;
   text-align: left;
   font-size: var(--tf-text-sm);
   font-variant-numeric: tabular-nums;
+}
+
+.table-scroll table {
+  min-width: 540px;
 }
 
 th {

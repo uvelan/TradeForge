@@ -68,7 +68,7 @@ def run(phase):
     from scripts.u01_comparison_archive import reference
 
     db.initialize()
-    client = TestClient(app)
+    client = TestClient(app, base_url="http://127.0.0.1")
     app.state.smt_monitor = {}
     root = Path(os.environ["TRADEFORGE_DATA_DIR"])
     data = reference(date(2026,11,13), root if phase in ("start","uninterrupted") else None)

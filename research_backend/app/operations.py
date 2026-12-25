@@ -52,9 +52,54 @@ def save(update: ops_policy.Settings):
         raise HTTPException(409, str(exc)[:200]) from exc
 
 
+def _status_counts(conn, table):
+    pg = getattr(conn, "pg", None)
+    sql = f"SELECT status,count(*) FROM {table} GROUP BY status"
+    if pg is not None:
+        import psycopg
+        from tradeforge.pg_research import translate
+        try:
+            with pg.cursor() as cur:
+                cur.execute(sql)
+                return dict(cur.fetchall())
+        except psycopg.Error as error:
+            translate(error)
+    return dict(conn.execute(sql))
+
+
+def _templates(conn):
+    pg = getattr(conn, "pg", None)
+    if pg is not None:
+        import psycopg
+        from tradeforge.pg_research import translate
+        sql = """SELECT f.id,
+                f.spec::jsonb #>> '{request,name}' AS name,
+                f.spec::jsonb #>> '{feed}' AS feed
+            FROM forward_runs f JOIN forward_heads h ON f.id=h.run
+            WHERE f.mode='BACKTEST' AND h.status='COMPLETE' AND h.error IS NULL
+              AND CASE WHEN jsonb_typeof(h.state::jsonb -> 'closed') = 'number'
+                       THEN (h.state::jsonb ->> 'closed')::numeric > 0
+                       ELSE false END
+            ORDER BY f._tf_rowid DESC LIMIT 50"""
+        try:
+            with pg.cursor() as cur:
+                cur.execute(sql)
+                return [{"id": r[0], "name": r[1], "feed": r[2]} for r in cur.fetchall()]
+        except psycopg.Error as error:
+            translate(error)
+    return [
+        dict(r)
+        for r in conn.execute("""SELECT f.id,json_extract(f.spec,'$.request.name') AS name,
+            json_extract(f.spec,'$.feed') AS feed FROM forward_runs f JOIN forward_heads h ON f.id=h.run
+            WHERE f.mode='BACKTEST' AND h.status='COMPLETE' AND h.error IS NULL
+              AND json_extract(h.state,'$.closed')>0 ORDER BY f.rowid DESC LIMIT 50""")
+    ]
+
+
 def feed(conn, stamp):
-    r = conn.execute("""SELECT r.*,t.cursor_ms,t.parent_id,t.duplicates,t.empty_reads,t.retries,t.last_error
-        FROM quote_recordings r LEFT JOIN tick_runs t ON t.recording_id=r.id ORDER BY r.rowid DESC LIMIT 1""").fetchone()
+    rowid = "_tf_rowid" if getattr(conn, "pg", None) is not None else "rowid"
+    r = conn.execute(f"""SELECT r.*,t.cursor_ms,t.parent_id,t.duplicates,t.empty_reads,t.retries,t.last_error
+        FROM quote_recordings r LEFT JOIN tick_runs t ON t.recording_id=r.id ORDER BY r.{rowid} DESC LIMIT 1""").fetchone()
     if not r:
         return None
     key = r["id"]
@@ -132,6 +177,7 @@ def health():
             row = conn.execute(sql).fetchone()
             return dict(row) if row else None
 
+        rowid = "_tf_rowid" if getattr(conn, "pg", None) is not None else "rowid"
         return {
             "at_ms": stamp,
             "recording": feed(conn, stamp),
@@ -142,38 +188,22 @@ def health():
                 "SELECT day,status,attempts,updated_ms,detail FROM ops_backups ORDER BY day DESC LIMIT 1"
             ),
             "latest_start": latest(
-                "SELECT * FROM ops_starts ORDER BY rowid DESC LIMIT 1"
+                f"SELECT * FROM ops_starts ORDER BY {rowid} DESC LIMIT 1"
             ),
             "watching": automation_routes.latest(conn)["enabled"],
-            "forward": dict(
-                conn.execute(
-                    "SELECT status,count(*) FROM forward_heads GROUP BY status"
-                )
-            ),
+            "forward": _status_counts(conn, "forward_heads"),
             "blocked": conn.execute(
                 "SELECT count(*) FROM forward_heads WHERE error IS NOT NULL"
             ).fetchone()[0],
-            "automation": dict(
-                conn.execute(
-                    "SELECT status,count(*) FROM automation_runs GROUP BY status"
-                )
-            ),
-            "lab": dict(
-                conn.execute("SELECT status,count(*) FROM lab_jobs GROUP BY status")
-            ),
+            "automation": _status_counts(conn, "automation_runs"),
+            "lab": _status_counts(conn, "lab_jobs"),
             "expired": conn.execute(
                 "SELECT count(*) FROM lab_jobs WHERE lease_ms<?", (stamp,)
             ).fetchone()[0],
             "paper_errors": conn.execute(
                 "SELECT count(*) FROM paper_progress WHERE error IS NOT NULL"
             ).fetchone()[0],
-            "templates": [
-                dict(r)
-                for r in conn.execute("""SELECT f.id,json_extract(f.spec,'$.request.name') AS name,
-              json_extract(f.spec,'$.feed') AS feed FROM forward_runs f JOIN forward_heads h ON f.id=h.run
-              WHERE f.mode='BACKTEST' AND h.status='COMPLETE' AND h.error IS NULL
-                AND json_extract(h.state,'$.closed')>0 ORDER BY f.rowid DESC LIMIT 50""")
-            ],
+            "templates": _templates(conn),
         }
 
 

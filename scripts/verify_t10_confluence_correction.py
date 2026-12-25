@@ -289,7 +289,7 @@ def run_worker(args):
     from research_backend.app.main import app
 
     plan = json.loads(args.plan.read_text(encoding="utf-8")) if args.plan else None
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         if args.worker == "writer":
             return writer(client, args.case, args.source_storage)
         if args.worker == "baseline_reopen":

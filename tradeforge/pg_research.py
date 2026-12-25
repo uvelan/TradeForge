@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from itertools import chain
 import re
 import sqlite3
+import threading
 import psycopg
 from psycopg.pq import TransactionStatus
 from sqlalchemy.pool import QueuePool
@@ -53,9 +54,12 @@ def parameters(args):
     return tuple(value(item) for item in args)
 
 
+_SQL_NONCODE = re.compile(r"('(?:[^']|'')*'|--[^\n]*|/\*[\s\S]*?\*/)")
+
+
 def bind(query,args):
-    # Preserve literal text and pass every user value separately to psycopg.
-    parts = re.split(r"('(?:[^']|'')*')",query.replace("%","%%"))
+    # Preserve literals and comments; pass every user value separately to psycopg.
+    parts = _SQL_NONCODE.split(query.replace("%","%%"))
     for i in range(0,len(parts),2):
         parts[i] = re.sub(r"(?<!:):(\w+)",r"%(\1)s",parts[i]) if isinstance(args,Mapping) else parts[i].replace("?","%s")
     return "".join(parts), parameters(args)
@@ -71,6 +75,127 @@ def bind_many(sql, rows):
         return sql, ()
     query, values = bind(write_sql(sql), first)
     return query, chain((values,), map(parameters, pending))
+
+
+class _MemoryCursor:
+    """Cursor snapshot allowing the temporary SQLite connection to close immediately.
+
+    Note: column-name lookups on materialized ``Row`` items are case-sensitive,
+    unlike ``sqlite3.Row``.
+    """
+
+    def __init__(self, cursor):
+        self.description = cursor.description
+        self.rowcount = cursor.rowcount
+        self.arraysize = cursor.arraysize
+        self._closed = False
+        self._index = 0
+        if cursor.description:
+            names = tuple(col[0] for col in cursor.description)
+            rows = []
+            for raw in cursor.fetchall():
+                row = Row(raw)
+                row.names = names
+                rows.append(row)
+            self._rows = rows
+        else:
+            self._rows = []
+
+    def fetchone(self):
+        if self._closed:
+            raise sqlite3.ProgrammingError("Cannot operate on a closed cursor.")
+        if self._index >= len(self._rows):
+            return None
+        row = self._rows[self._index]
+        self._index += 1
+        return row
+
+    def fetchmany(self, size=None):
+        if self._closed:
+            raise sqlite3.ProgrammingError("Cannot operate on a closed cursor.")
+        if size is None:
+            size = self.arraysize
+        end = self._index + max(size, 0)
+        chunk = self._rows[self._index:end]
+        self._index = min(end, len(self._rows))
+        return chunk
+
+    def fetchall(self):
+        if self._closed:
+            raise sqlite3.ProgrammingError("Cannot operate on a closed cursor.")
+        chunk = self._rows[self._index:]
+        self._index = len(self._rows)
+        return chunk
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        row = self.fetchone()
+        if row is None:
+            raise StopIteration
+        return row
+
+    def close(self):
+        self._closed = True
+        self._rows = []
+
+
+def _lock_timeout_ms(value):
+    ms = int(value)
+    # PostgreSQL treats 0ms as infinite wait; SQLite treats 0 as fail fast.
+    return 1 if ms <= 0 else ms
+
+
+class _ClosedCursorSnapshot:
+    """Result summary captured before closing a psycopg cursor on context exit."""
+
+    __slots__ = ("rowcount", "statusmessage", "closed")
+
+    def __init__(self, rowcount, statusmessage):
+        self.rowcount = rowcount
+        self.statusmessage = statusmessage
+        self.closed = True
+
+    def close(self):
+        return None
+
+
+_ARRIVAL_INSERT = re.compile(r"INSERT\s+(?:OR\s+IGNORE\s+)?INTO\s+arrival_observations\b", re.I)
+# Significant SQL tokens; preserve literal/identifier spelling and skip comments.
+_CASE_TOKEN = re.compile(
+    r"(?P<comment>--[^\n]*|/\*[\s\S]*?\*/)|"
+    r"(?P<literal>'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|\[[^\]]*\]|\`[^\`]*\`)|"
+    r"(?P<param>\?|:[A-Za-z_]\w*)|(?P<word>[A-Za-z_]\w*)|(?P<other>[^\s])"
+)
+_BUSY_TIMEOUT_PRAGMA = re.compile(r"^PRAGMA\s+BUSY_TIMEOUT\s*=", re.I)
+
+
+def _rewrite_case_when_params(query):
+    tokens = [t for t in _CASE_TOKEN.finditer(query) if t.lastgroup != "comment"]
+    frames = []
+    replacements = []
+    for i, token in enumerate(tokens):
+        if token.lastgroup != "word":
+            continue
+        word = token.group().upper()
+        following = tokens[i+1:i+3]
+        if word == "CASE":
+            # A simple CASE expression (including literal, identifier, or
+            # placeholder) must not have its comparison value rewritten.
+            frames.append(bool(following and following[0].lastgroup == "word"
+                               and following[0].group().upper() == "WHEN"))
+        elif word == "END":
+            if frames:
+                frames.pop()
+        elif (word == "WHEN" and frames and frames[-1] and len(following) == 2
+              and following[0].lastgroup == "param" and following[1].lastgroup == "word"
+              and following[1].group().upper() == "THEN"):
+            param = following[0]
+            replacements.append((param.start(), param.end(), f"({param.group()} <> 0)"))
+    for start, end, replacement in reversed(replacements):
+        query = query[:start] + replacement + query[end:]
+    return query
 
 
 def write_sql(query):
@@ -90,7 +215,8 @@ def write_sql(query):
                               "WHERE routine_claim.receipt IS NULL AND routine_claim.attempts<3 AND routine_claim.expires<=?")
     if "INTO journal_entry_context" in query:
         query = query.replace("json_object(", "json_build_object(").replace("json_array(", "json_build_array(")
-    if query.startswith("INSERT INTO arrival_observations"):
+    query = _rewrite_case_when_params(query)
+    if _ARRIVAL_INSERT.match(query) and not re.search(r"\bRETURNING\b", query, re.I):
         query += " RETURNING sequence"
     return query
 
@@ -103,8 +229,10 @@ class Cursor:
 
     def execute(self, sql, args=()):
         self.inner = self.connection._run(sql,args)
-        if sql.strip().startswith("INSERT INTO arrival_observations"):
-            self.lastrowid = self.inner.fetchone()[0]
+        if _ARRIVAL_INSERT.match(sql.strip()):
+            row = self.inner.fetchone()
+            if row is not None:
+                self.lastrowid = row[0]
         return self
 
     def __iter__(self):
@@ -152,14 +280,18 @@ class Research:
         return self.pg.info.transaction_status != TransactionStatus.IDLE
 
     def close(self):
+        failed = False
         try:
             if self.in_transaction:
                 self.rollback()
+        except BaseException:
+            failed = True
+            raise
         finally:
             if self.handle is None:
                 self.pg.close()
             else:
-                if self.pg.closed:
+                if failed or self.pg.closed or self.in_transaction:
                     self.handle.invalidate()
                 self.handle.close()
 
@@ -206,10 +338,12 @@ class Research:
     def executemany(self, sql, rows):
         try:
             self._write()
-            cursor = self.pg.cursor()
-            cursor.executemany(*bind_many(sql, rows))
-            self.total_changes += max(cursor.rowcount,0)
-            return cursor
+            with self.pg.cursor() as cursor:
+                cursor.executemany(*bind_many(sql, rows))
+                rowcount = cursor.rowcount
+                statusmessage = cursor.statusmessage
+                self.total_changes += max(rowcount, 0)
+                return _ClosedCursorSnapshot(rowcount, statusmessage)
         except psycopg.Error as error:
             translate(error)
 
@@ -217,8 +351,10 @@ class Research:
         query = query.strip()
         upper = query.upper()
         try:
-            if upper.startswith("PRAGMA BUSY_TIMEOUT="):
-                self.lock_ms = int(query.split("=")[1])
+            if _BUSY_TIMEOUT_PRAGMA.match(upper):
+                self.lock_ms = _lock_timeout_ms(query.split("=", 1)[1].strip().rstrip(";"))
+                if self.in_transaction:
+                    self.pg.execute(f"SET LOCAL lock_timeout = '{self.lock_ms}ms'")
                 return self.pg.execute("SELECT 1")
             if upper=="PRAGMA QUICK_CHECK(1)":
                 return self.pg.execute("""SELECT CASE WHEN EXISTS (
@@ -259,43 +395,53 @@ class Research:
         # SQLite's authorizer identifies tables referenced by views, subqueries
         # and CTEs. It never authorizes mutations of the projection by callers.
         local = sqlite3.connect(":memory:")
-        local.row_factory = sqlite3.Row
-        for fn, kwargs in self.functions:
-            local.create_function(*fn,**kwargs)
-        own = not self.in_transaction
-        if own:
-            self.pg.execute("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        own = False
         try:
+            local.row_factory = sqlite3.Row
+            for fn, kwargs in self.functions:
+                local.create_function(*fn, **kwargs)
+            own = not self.in_transaction
+            if own:
+                self.pg.execute("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
             spec = schema_spec(self.pg)
             for table in spec["tables"].values():
                 local.execute(table["ddl"])
             for view in spec["views"]:
                 local.execute(view)
             names = set()
-            def record(action,table,field,database,origin):
+
+            def record(action, table, field, database, origin):
                 if action == sqlite3.SQLITE_READ and table in spec["tables"]:
                     names.add(table)
                 return sqlite3.SQLITE_OK
+
             local.set_authorizer(record)
-            local.execute("EXPLAIN "+query,args).close()
+            local.execute("EXPLAIN " + query, args).close()
             local.set_authorizer(None)
             for name in names:
-                copy_rows(self.pg,"research",local,name,spec["tables"][name])
+                copy_rows(self.pg, "research", local, name, spec["tables"][name])
             local.execute("PRAGMA query_only=ON")
-            return local.execute(query,args)
+            cursor = local.execute(query, args)
+            try:
+                return _MemoryCursor(cursor)
+            finally:
+                cursor.close()
         finally:
+            local.close()
             if own:
                 self.rollback()
 
 
 def schema_spec(pg):
     global _spec
-    if _spec is None:
-        _spec = metadata(pg,"research")[0]
-    return _spec
+    with _spec_lock:
+        if _spec is None:
+            _spec = metadata(pg, "research")[0]
+        return _spec
 
 
 _spec = None
+_spec_lock = threading.Lock()
 
 
 def translate(error):
