@@ -85,6 +85,18 @@ from .saved_history import chart_range, tick_partitions, read_tick_partitions, t
 log = logging.getLogger(__name__)
 SHUTDOWN_STEP_TIMEOUT = 5.0
 SHUTDOWN_CANCEL_TIMEOUT = 2.0
+BI5_UPLOAD_MAX_BYTES = 40_000_000
+REVIEWED_ARCHIVE_MAX_BYTES = 1_048_576
+MULTIPART_OVERHEAD_BYTES = 64 * 1024
+DEFAULT_BODY_MAX_BYTES = 4 * 1024 * 1024
+FILING_BODY_MAX_BYTES = 24 * 1024 * 1024 + MULTIPART_OVERHEAD_BYTES
+FACTS_BATCH_MAX_BYTES = 16 * 1024 * 1024
+ROUTE_BODY_LIMITS = {
+    "/api/market/import/bi5": BI5_UPLOAD_MAX_BYTES + MULTIPART_OVERHEAD_BYTES,
+    "/api/market/import/reviewed": REVIEWED_ARCHIVE_MAX_BYTES + MULTIPART_OVERHEAD_BYTES,
+    "/api/markets/fundamentals/import": FILING_BODY_MAX_BYTES,
+    "/api/markets/facts": FACTS_BATCH_MAX_BYTES,
+}
 ALLOWED_HOSTS = ("localhost", "127.0.0.1")
 ALLOWED_ORIGINS = frozenset({
     "http://127.0.0.1:4180",
@@ -132,6 +144,85 @@ class OriginPolicyMiddleware:
                 await denied(scope, receive, send)
                 return
         await self.app(scope, receive, send)
+
+
+class _BodyTooLarge(Exception):
+    pass
+
+
+class BodySizeLimitMiddleware:
+    """Enforce declared and streamed HTTP body caps before buffering in routes."""
+
+    def __init__(self, app, default_max_bytes: int = DEFAULT_BODY_MAX_BYTES, route_limits=None):
+        self.app = app
+        self.default_max_bytes = default_max_bytes
+        self.route_limits = {
+            path.rstrip("/") or "/": limit
+            for path, limit in (ROUTE_BODY_LIMITS if route_limits is None else route_limits).items()
+        }
+
+    def _max_bytes(self, path: str) -> int:
+        return self.route_limits.get(path.rstrip("/") or "/", self.default_max_bytes)
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        limit = self._max_bytes(scope.get("path", ""))
+        content_lengths = [
+            value.decode("latin-1").strip()
+            for name, value in scope.get("headers", ())
+            if name.lower() == b"content-length"
+        ]
+        if content_lengths:
+            parsed_lengths = []
+            for raw_length in content_lengths:
+                if not raw_length or not raw_length.isascii() or not raw_length.isdigit():
+                    invalid = JSONResponse({"detail": "Invalid Content-Length header"}, status_code=400)
+                    await invalid(scope, receive, send)
+                    return
+                parsed_lengths.append(int(raw_length))
+            if len(set(parsed_lengths)) != 1:
+                invalid = JSONResponse({"detail": "Conflicting Content-Length headers"}, status_code=400)
+                await invalid(scope, receive, send)
+                return
+            if parsed_lengths[0] > limit:
+                denied = JSONResponse({"detail": "Request body too large"}, status_code=413)
+                await denied(scope, receive, send)
+                return
+
+        received = 0
+        exceeded = False
+        response_started = False
+
+        async def limited_receive():
+            nonlocal received, exceeded
+            if exceeded:
+                raise _BodyTooLarge()
+            message = await receive()
+            if message["type"] == "http.request":
+                body = message.get("body", b"")
+                received += len(body)
+                if received > limit:
+                    exceeded = True
+                    raise _BodyTooLarge()
+            return message
+
+        async def tracked_send(message):
+            nonlocal response_started
+            if exceeded and not response_started:
+                return
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+
+        try:
+            await self.app(scope, limited_receive, tracked_send)
+        except _BodyTooLarge:
+            pass
+        if exceeded and not response_started:
+            denied = JSONResponse({"detail": "Request body too large"}, status_code=413)
+            await denied(scope, receive, send)
 
 
 async def _run_shutdown_step(name: str, coro, timeout: float = SHUTDOWN_STEP_TIMEOUT) -> None:
@@ -379,6 +470,7 @@ app.include_router(strategy_router)
 app.include_router(saved_midnight_router)
 app.include_router(strategy_evaluation_router)
 app.include_router(historical_strategy_router)
+app.add_middleware(BodySizeLimitMiddleware)
 app.add_middleware(CORSMiddleware,allow_origins=['http://127.0.0.1:5173','http://localhost:5173','http://127.0.0.1:4180','http://localhost:4180'],allow_credentials=False,allow_methods=['GET','POST'],allow_headers=['Content-Type'])
 app.add_middleware(OriginPolicyMiddleware, allowed_origins=ALLOWED_ORIGINS)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
@@ -684,6 +776,9 @@ def import_mt5(inp:MT5Import):
 
 @app.post('/api/market/import/bi5')
 async def import_dukascopy_bi5(symbol:str,day:str,hour:int|None=Query(None,ge=0,le=23),file:UploadFile=File(...)):
+    payload=await file.read(BI5_UPLOAD_MAX_BYTES + 1)
+    if len(payload) > BI5_UPLOAD_MAX_BYTES:
+        raise HTTPException(413, "BI5 files must fit within 40,000,000 bytes")
     try:
         if symbol not in BASE:raise ValueError('Unsupported symbol')
         date=datetime.strptime(day,'%Y-%m-%d').replace(tzinfo=timezone.utc)
@@ -691,15 +786,14 @@ async def import_dukascopy_bi5(symbol:str,day:str,hour:int|None=Query(None,ge=0,
         end = start + (timedelta(hours=1) if hour is not None else timedelta(days=1))
         if end > datetime.now(timezone.utc):
             raise ValueError("Select a completed UTC hour or day")
-        payload=await file.read(40_000_001)
         return await asyncio.to_thread(import_bi5,payload,symbol,date,hour)
     except (RuntimeError,ValueError,ImportError) as ex:raise HTTPException(422,str(ex)) from ex
 
 
 @app.post('/api/market/import/reviewed')
 async def import_reviewed_archive(file: UploadFile = File(...)):
-    payload = await file.read(1_048_577)
-    if len(payload) > 1_048_576:
+    payload = await file.read(REVIEWED_ARCHIVE_MAX_BYTES + 1)
+    if len(payload) > REVIEWED_ARCHIVE_MAX_BYTES:
         raise HTTPException(413, "Reviewed archive files must fit within 1 MiB")
     try:
         return await asyncio.to_thread(import_reviewed, payload)
