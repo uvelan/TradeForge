@@ -284,7 +284,7 @@ LESSONS = {
         live="Follow the paper receipt and its rejection code. Compare held capital and risk with the account limits."),
     "trade.partial": _lesson(
         "Partial exits and one closed episode", ["partial sale", "FIFO", "remaining quantity", "CLOSED"], BOTH,
-        "Entry through final exit", APP + "paper_ledger.py", prerequisites=("paper.reservations.v1",),
+        "Entry through final exit", APP + "paper_pool_ledger.py", prerequisites=("paper.reservations.v1",),
         summary="Each partial sale reduces exposure. The paper ledger records the completed episode when "
                 "the remaining position reaches zero.",
         rule="Match reductions to the oldest open lots first. Sum realized price differences times quantities "

@@ -62,8 +62,8 @@ def _find_cycles(modules: set[str], *, top_level_only: bool) -> list[list[str]]:
 
 def test_only_api_entry_point_imports_research_backend():
     offenders: dict[str, list[str]] = {}
-    for py_file in sorted(TRADEFORGE_DIR.glob("*.py")):
-        if py_file.name == "api.py":
+    for py_file in sorted(TRADEFORGE_DIR.rglob("*.py")):
+        if py_file == TRADEFORGE_DIR / "api.py":
             continue
         bad = sorted(
             mod
@@ -89,7 +89,14 @@ def test_tradeforge_package_has_no_top_level_import_cycles():
 
 
 def test_provenance_reexport_and_module_shims():
-    from research_backend.app import archive_provenance, demo_market, market, paper_ledger, paper_pool_ledger
+    from research_backend.app import (
+        archive_provenance,
+        demo_market,
+        market,
+        paper_ledger,
+        paper_pool_ledger,
+        strategy_compat,
+    )
     from tradeforge import provenance
 
     assert archive_provenance.SYNTHETIC_PARTITIONS == provenance.SYNTHETIC_PARTITIONS
@@ -97,3 +104,10 @@ def test_provenance_reexport_and_module_shims():
     assert archive_provenance.SYNTHETIC_MANIFESTS == provenance.SYNTHETIC_MANIFESTS
     assert market is demo_market
     assert paper_ledger is paper_pool_ledger
+    assert "paper_pool_ledger" in strategy_compat.ENGINES["baseline"].split()
+    assert "paper_ledger" not in strategy_compat.ENGINES["baseline"].split()
+    # Shims must parse cleanly as BOM-free UTF-8.
+    for shim in ("market.py", "paper_ledger.py"):
+        raw = (ROOT / "research_backend" / "app" / shim).read_bytes()
+        assert not raw.startswith(b"\xef\xbb\xbf"), shim
+        ast.parse(raw.decode("utf-8"), filename=shim)

@@ -40,7 +40,7 @@ ENGINES = {
         markets/calendar markets/studies""",
     "daily": "markets/daily_engine markets/daily_workspace markets/daily_store markets/daily_history",
     "breakout": "backtest tick_replay markets/auto_breakout",
-    "baseline": """paper_baselines paper_cycle paper_session paper_budget paper_orders paper_ledger
+    "baseline": """paper_baselines paper_cycle paper_session paper_budget paper_orders paper_pool_ledger
         paper_runtime paper_goals paper_activation activation_rules strategy_dispatch strategy_arbitration evaluation_pool
         markets/paper_quotes markets/feature_readiness markets/feature_cache markets/feature_projection
         markets/eligibility markets/instrument_registry strategy_catalog strategy_definitions strategy_evaluator
