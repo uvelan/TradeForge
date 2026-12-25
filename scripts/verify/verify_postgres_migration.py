@@ -419,7 +419,7 @@ def main():
         for role in ("tf_app","tf_reader","tf_migration"):
             admin.execute(f"CREATE ROLE {role} LOGIN")
         admin.execute("ALTER ROLE tf_reader SET default_transaction_read_only=on")
-        admin.execute(f"CREATE DATABASE {database} OWNER tf_migration")
+        admin.execute(f"CREATE DATABASE {database} OWNER tf_migration TEMPLATE template0 LC_COLLATE 'C' LC_CTYPE 'C'")
     def local(**kwargs):
         return native(host=str(socket),user=kwargs["user"],dbname=database,autocommit=True)
     with TemporaryDirectory() as tmp, patch.object(psycopg,"connect",local):
