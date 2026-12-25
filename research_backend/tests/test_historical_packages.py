@@ -119,3 +119,21 @@ def test_legacy_package_migration_preserves_zip_reviews_and_decisions(client,pla
     assert client.post("/api/ai/reviews",content=review,headers={"Content-Type":"application/json"}).json()["id"]==rid
     with transaction() as conn:
         assert list(conn.execute("PRAGMA foreign_key_check"))==[]
+
+
+def test_read_package_bytes_enforces_size_cap_and_regular_file(client):
+    import pytest
+    from fastapi import HTTPException
+    from research_backend.app import domain
+
+    payload = b"PK\x03\x04bounded-package"
+    digest = sha256(payload).hexdigest()
+    pkg_id = "PKG-BOUNDS-TEST"
+    path = domain.EXPORT_DIR / f"{pkg_id}.zip"
+    path.write_bytes(payload)
+    record = {"id": pkg_id, "location": str(path), "sha256": digest}
+
+    assert domain.read_package_bytes(record, max_bytes=len(payload)) == payload
+    with pytest.raises(HTTPException) as exc:
+        domain.read_package_bytes(record, max_bytes=len(payload) - 1)
+    assert exc.value.status_code == 413

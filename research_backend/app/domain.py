@@ -8,6 +8,7 @@ import io
 import json
 import os
 import re
+import stat
 import uuid
 import zipfile
 from pathlib import PureWindowsPath
@@ -639,9 +640,13 @@ def publish_package(items,package_id,cutoff,*,trade_id=None,plan_version=None,re
     return {'package_id':package_id,'sha256':digest,'download_url':f'/research/api/ai/packages/{package_id}/download'}
 
 
+MAX_PACKAGE_BYTES = 50 * 1024 * 1024
+
+
 def read_package_bytes(pkg: dict, *, missing_status: int = 409,
                        missing_detail: str = "Package file unavailable",
-                       checksum_detail: str = "Package checksum mismatch") -> bytes:
+                       checksum_detail: str = "Package checksum mismatch",
+                       max_bytes: int = MAX_PACKAGE_BYTES) -> bytes:
     """Read only the canonical active-root copy of an immutable export."""
     key = pkg["id"]
     filename = f"{key}.zip"
@@ -652,11 +657,33 @@ def read_package_bytes(pkg: dict, *, missing_status: int = 409,
     # Keep the catalog row intact and apply the same filename rule as restore.
     try:
         candidate = EXPORT_DIR.resolve() / filename
-        if candidate.resolve(strict=True) != candidate or not candidate.is_file():
+        info = os.lstat(candidate)
+        if stat.S_ISLNK(info.st_mode) or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
             raise HTTPException(missing_status, missing_detail)
-        payload = candidate.read_bytes()
+        if candidate.resolve(strict=True) != candidate:
+            raise HTTPException(missing_status, missing_detail)
+        if info.st_size > max_bytes:
+            raise HTTPException(413, "Package file exceeds maximum supported size")
+        flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+        fd = os.open(candidate, flags)
+        try:
+            finfo = os.fstat(fd)
+            if not stat.S_ISREG(finfo.st_mode) or finfo.st_nlink != 1:
+                raise HTTPException(missing_status, missing_detail)
+            if (finfo.st_dev, finfo.st_ino) != (info.st_dev, info.st_ino):
+                raise HTTPException(missing_status, missing_detail)
+            if finfo.st_size > max_bytes:
+                raise HTTPException(413, "Package file exceeds maximum supported size")
+            with os.fdopen(fd, "rb") as handle:
+                fd = -1
+                payload = handle.read(max_bytes + 1)
+        finally:
+            if fd >= 0:
+                os.close(fd)
     except (OSError, RuntimeError):
         raise HTTPException(missing_status, missing_detail) from None
+    if len(payload) > max_bytes:
+        raise HTTPException(413, "Package file exceeds maximum supported size")
     if hashlib.sha256(payload).hexdigest() != pkg["sha256"]:
         raise HTTPException(409, checksum_detail)
     return payload
