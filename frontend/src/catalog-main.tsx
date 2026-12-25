@@ -3,6 +3,7 @@ import {chartTheme} from './chartTheme';
 import {Input, SelectControl} from './FormControls';
 import {SearchableDropdowns} from './SearchableDropdowns';
 import {ContextHelp} from './ContextHelp';
+import {ErrorBoundary} from './ErrorBoundary';
 import './local-fonts.css';
 import './scrollbars.css';
 import { useEffect, useRef, useState } from "react";
@@ -166,7 +167,9 @@ function Terminal() {
         {series.dataset.validation_status === "VERIFIED_WITH_GAPS" && <Alert severity="info" sx={{ mb: 2 }}>
           Some requested intervals have no broker candles. The dataset may include market closures or missing history.
         </Alert>}
-        <PriceView scope={"catalog."+series.dataset.symbol} label={series.dataset.symbol} digits={Math.round(Math.log10(series.dataset.price_scale))} bars={chartPoints(series).map(b=>({...b,time:Number(b.time)*1000}))}><Chart series={series} /></PriceView>
+        <PriceView scope={"catalog."+series.dataset.symbol} label={series.dataset.symbol} digits={Math.round(Math.log10(series.dataset.price_scale))} bars={chartPoints(series).map(b=>({...b,time:Number(b.time)*1000}))}>
+          <ErrorBoundary label="catalog chart" resetKey={series.dataset.id}><Chart series={series} /></ErrorBoundary>
+        </PriceView>
       </> : <Typography color="text.secondary" sx={{ py: 10, textAlign: "center" }}>
         {busy ? "Loading datasets…" : "Generate simulated EURUSD candles to open the interactive chart."}
       </Typography>}
@@ -178,5 +181,5 @@ import './tokens.css';
 import './formControls.css';
 
 createRoot(document.getElementById("root")!).render(<ThemeProvider theme={theme}><CssBaseline /><TimezoneProvider><CandleColorsProvider>
-  <ContextHelp/><SearchableDropdowns/><Terminal />
+  <ContextHelp/><SearchableDropdowns/><ErrorBoundary label="market catalog" fullPage><Terminal /></ErrorBoundary>
 </CandleColorsProvider></TimezoneProvider></ThemeProvider>);

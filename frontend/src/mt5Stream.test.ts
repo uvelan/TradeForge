@@ -54,12 +54,27 @@ const makeResp = (candles: CandleResponse['candles'], feed = 'mt5:demo'): Candle
 describe('mt5Stream', () => {
   const originalEs = globalThis.EventSource;
   const originalFetch = globalThis.fetch;
+  const originalDocument = globalThis.document;
+
+  class FakeDocument extends EventTarget {
+    hidden = false;
+    setHidden(value: boolean) {
+      this.hidden = value;
+      this.dispatchEvent(new Event('visibilitychange'));
+    }
+  }
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
     FakeEventSource.instances = [];
     globalThis.EventSource = originalEs;
     globalThis.fetch = originalFetch;
+    if (originalDocument === undefined) {
+      delete (globalThis as { document?: Document }).document;
+    } else {
+      globalThis.document = originalDocument;
+    }
   });
 
   it('merges same-bar revisions, new bars, feed switches, and ignores stale tails', () => {
@@ -132,5 +147,198 @@ describe('mt5Stream', () => {
     es.emit('candles', { candles: makeResp([{ time: 1000, open: 1, high: 1, low: 1, close: 9.99 }]) });
     await vi.advanceTimersByTimeAsync(10000);
     expect(received).toEqual([1.01, 1.02, 1.15]);
+  });
+
+  it('pauses on document hide, skips polling while hidden, and resumes SSE once on show', async () => {
+    vi.useFakeTimers();
+    const fakeDoc = new FakeDocument();
+    globalThis.document = fakeDoc as unknown as Document;
+    globalThis.EventSource = FakeEventSource as unknown as typeof EventSource;
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ bid: 1.23 }),
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const modes: string[] = [];
+    fakeDoc.hidden = true;
+
+    const stop = subscribeMt5Live({
+      symbol: 'EURUSD',
+      timeframe: 'M5',
+      quoteSymbols: ['EURUSD'],
+      onCandles: () => {},
+      onQuotes: () => {},
+      onTransportChange: m => modes.push(m),
+      pollIntervalMs: 5000,
+      quotePollIntervalMs: 10000,
+    });
+
+    // Starts idle while hidden
+    expect(FakeEventSource.instances).toHaveLength(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // Becoming visible opens SSE once
+    fakeDoc.setHidden(false);
+    expect(FakeEventSource.instances).toHaveLength(1);
+    expect(modes.at(-1)).toBe('sse');
+
+    // Duplicate visibilitychange while still visible does not double-connect
+    fakeDoc.dispatchEvent(new Event('visibilitychange'));
+    expect(FakeEventSource.instances).toHaveLength(1);
+
+    // Fallback to polling, then hide cancels polling and closes reconnect timer
+    FakeEventSource.instances[0].triggerError();
+    expect(modes.at(-1)).toBe('polling');
+    fetchMock.mockClear();
+
+    fakeDoc.setHidden(true);
+    expect(modes.at(-1)).toBe('idle');
+    await vi.advanceTimersByTimeAsync(30000);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(FakeEventSource.instances).toHaveLength(1);
+
+    // Showing again resumes SSE once
+    fakeDoc.setHidden(false);
+    expect(FakeEventSource.instances).toHaveLength(2);
+    expect(modes.at(-1)).toBe('sse');
+
+    stop();
+  });
+
+  it('aborts in-flight poll requests when stopped', async () => {
+    vi.useFakeTimers();
+    globalThis.EventSource = FakeEventSource as unknown as typeof EventSource;
+    const signals: AbortSignal[] = [];
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+      if (init?.signal) signals.push(init.signal);
+      return new Promise<Response>(() => {});
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const stop = subscribeMt5Live({
+      symbol: 'EURUSD',
+      timeframe: 'M5',
+      quoteSymbols: ['EURUSD'],
+      onCandles: () => {},
+      onQuotes: () => {},
+      pollIntervalMs: 1000,
+      quotePollIntervalMs: 5000,
+      reconnectDelayMs: 60000,
+    });
+
+    // Switch to polling (triggers immediate quote poll) and advance to trigger candle poll
+    FakeEventSource.instances[0].triggerError();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(signals.length).toBeGreaterThanOrEqual(2);
+    expect(signals.every(s => !s.aborted)).toBe(true);
+
+    stop();
+    expect(signals.every(s => s.aborted)).toBe(true);
+  });
+
+  it('uses capped exponential backoff with jitter and resets on valid SSE message', async () => {
+    vi.useFakeTimers();
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.5); // jitter factor = 1.0
+    globalThis.EventSource = FakeEventSource as unknown as typeof EventSource;
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => makeResp([{ time: 700, open: 1, high: 1, low: 1, close: 1 }]),
+    }) as unknown as typeof fetch;
+
+    const stop = subscribeMt5Live({
+      symbol: 'EURUSD',
+      timeframe: 'M5',
+      onCandles: () => {},
+      reconnectDelayMs: 5000,
+      maxReconnectDelayMs: 60000,
+    });
+
+    const expectedDelays = [5000, 10000, 20000, 40000, 60000, 60000];
+    for (const delay of expectedDelays) {
+      const countBefore = FakeEventSource.instances.length;
+      FakeEventSource.instances.at(-1)!.triggerError();
+      await vi.advanceTimersByTimeAsync(delay - 1);
+      expect(FakeEventSource.instances).toHaveLength(countBefore);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(FakeEventSource.instances).toHaveLength(countBefore + 1);
+    }
+
+    // Valid SSE message resets backoff back to base 5000ms
+    FakeEventSource.instances.at(-1)!.emit('candles', {
+      candles: makeResp([{ time: 800, open: 1, high: 1.1, low: 0.9, close: 1.05 }]),
+    });
+    const countAfterMessage = FakeEventSource.instances.length;
+    randomSpy.mockReturnValue(0); // jitter factor = 0.8 => 4000ms
+    FakeEventSource.instances.at(-1)!.triggerError();
+    await vi.advanceTimersByTimeAsync(3999);
+    expect(FakeEventSource.instances).toHaveLength(countAfterMessage);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(FakeEventSource.instances).toHaveLength(countAfterMessage + 1);
+
+    stop();
+  });
+
+  it('ignores stale candle and quote poll results after fallback generation advances', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    globalThis.EventSource = FakeEventSource as unknown as typeof EventSource;
+
+    let resolveCandle!: (value: Response) => void;
+    let resolveQuote!: (value: Response) => void;
+    const fetchMock = vi.fn((url: string) => {
+      if (url.includes('/market/candles')) {
+        return new Promise<Response>(resolve => {
+          resolveCandle = resolve;
+        });
+      }
+      return new Promise<Response>(resolve => {
+        resolveQuote = resolve;
+      });
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const receivedCandles: number[] = [];
+    const receivedQuotes: Array<Record<string, number | null>> = [];
+    const errors: string[] = [];
+
+    const stop = subscribeMt5Live({
+      symbol: 'EURUSD',
+      timeframe: 'M5',
+      quoteSymbols: ['EURUSD'],
+      onCandles: u => receivedCandles.push(u.candles.at(-1)!.close),
+      onQuotes: q => receivedQuotes.push(q),
+      onError: e => errors.push(e),
+      pollIntervalMs: 1000,
+      quotePollIntervalMs: 10000,
+      reconnectDelayMs: 5000,
+    });
+
+    // Enter polling fallback and start both quote & candle polls
+    FakeEventSource.instances[0].triggerError();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(resolveCandle).toBeDefined();
+    expect(resolveQuote).toBeDefined();
+
+    // Reconnect switches back to SSE and aborts/invalidates old polling generation
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(FakeEventSource.instances).toHaveLength(2);
+
+    // Late resolutions from the stale polling generation must be discarded
+    resolveCandle({
+      ok: true,
+      json: async () => makeResp([{ time: 999, open: 1, high: 1, low: 1, close: 9.99 }]),
+    } as Response);
+    resolveQuote({
+      ok: true,
+      json: async () => ({ bid: 9.99 }),
+    } as Response);
+    for (let i = 0; i < 8; i++) await Promise.resolve();
+
+    expect(receivedCandles).toEqual([]);
+    expect(receivedQuotes).toEqual([]);
+    expect(errors).toEqual([]);
+
+    stop();
   });
 });
