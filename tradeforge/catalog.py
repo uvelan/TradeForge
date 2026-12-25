@@ -99,14 +99,22 @@ class Catalog:
                     symbol, timeframe, start, end, 1, candles]
         dataset_id = hashlib.sha256(json.dumps(identity, separators=(",", ":")).encode()).hexdigest()
         relative = Path("market-data", dataset_id[:2], f"{dataset_id}.parquet")
-        from .publication import catalog_transaction, encoded_partition, publish
+        from .publication import (
+            CATALOG_WRITER,
+            assert_catalog_lock_order,
+            catalog_transaction,
+            encoded_partition,
+            publish,
+        )
 
+        # Lock order: database/trading.sqlite3 (8347602) -> research/tradeforge.sqlite3 (8347601).
         table = pa.Table.from_pylist(candles, schema=CANDLE_SCHEMA)
         with encoded_partition(table) as (spool, checksum), self.engine.begin() as connection:
+            assert_catalog_lock_order(self.publication_database)
             # Serialize compatibility projections; only the canonical owner may
             # install bytes. A retry can recreate a missing projection verbatim.
             if connection.dialect.name == "postgresql":
-                connection.exec_driver_sql("SELECT pg_advisory_xact_lock(8347602)")
+                connection.exec_driver_sql(f"SELECT pg_advisory_xact_lock({CATALOG_WRITER})")
             else:
                 connection.exec_driver_sql("BEGIN IMMEDIATE")
             existing = self._entry(connection, dataset_id)
@@ -123,6 +131,11 @@ class Catalog:
                 if existing is None:
                     connection.execute(insert(self.table).values(**record))
         return dataset_id
+
+    def reconcile_publications(self):
+        """Recover dangling fixed publication receipts using lock order trading.sqlite3 -> tradeforge.sqlite3."""
+        from .publication import reconcile_dangling_receipts
+        return reconcile_dangling_receipts(self.root, self.engine, self.publication_database)
 
     def list(self):
         with self.engine.connect() as connection:

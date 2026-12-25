@@ -29,10 +29,24 @@ class Busy(RuntimeError):
     pass
 
 
-def _regular(path):
-    info = path.lstat()
-    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > 131072:
+def _regular_stat(info):
+    reparse = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
+    if (not stat.S_ISREG(info.st_mode)
+            or info.st_nlink != 1
+            or info.st_size > 131072
+            or (getattr(info, "st_file_attributes", 0) & reparse)):
         raise RuntimeError("Invalid supervisor file")
+
+
+def _regular(path):
+    _regular_stat(path.lstat())
+
+
+def _open_nofollow(name, flags):
+    return os.open(
+        name,
+        flags | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0),
+    )
 
 
 def read_json(root, name):
@@ -78,7 +92,12 @@ def exclusive(root: Path, name: str):
     """Closing the handle releases the lock even on crash. Never unlink a lock file."""
     path = runtime(root, name + ".lock")
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a+b") as handle:
+    try:
+        _regular(path)
+    except FileNotFoundError:
+        pass
+    with open(path, "a+b", opener=_open_nofollow) as handle:
+        _regular_stat(os.fstat(handle.fileno()))
         try:
             _lock(handle)
         except OSError as exc:
@@ -132,6 +151,12 @@ def write_json(root: Path, name: str, payload: dict):
                 if os.name != "nt" or attempt == 4:
                     raise
                 sleep(0.02)
+        if os.name == "posix":
+            descriptor = os.open(path.parent, os.O_RDONLY)
+            try:
+                os.fsync(descriptor)
+            finally:
+                os.close(descriptor)
     finally:
         tmp.unlink(missing_ok=True)
 

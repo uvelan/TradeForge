@@ -462,3 +462,52 @@ def test_masked_overflow_recovery_preserves_counts_and_established_family(client
     assert client.get(f"{API}/{identifier}/intents").json()==[]
     print("overflow replay", "committed",progress["unresolved_by_reason"],"resumed",summary,
           "established family",row["family"],"decision",decision["decision_id"])
+
+
+def test_finish_reports_expired_lease_explicitly(prepared, caplog):
+    import logging
+    from research_backend.app.db import transaction
+
+    _, run, _, _ = prepared()
+    identifier = store.enqueue(run)
+    assert store.claim("owner-a") == identifier
+
+    # Wrong owner reports False and logs warning.
+    with caplog.at_level(logging.WARNING, logger="research_backend.app.historical_strategy_store"):
+        assert store.finish(identifier, "wrong-owner", "FAILED", "stale") is False
+    assert any("lease expired" in rec.message for rec in caplog.records)
+
+    # Expired lease reports False and logs warning without modifying state.
+    caplog.clear()
+    with transaction() as conn:
+        conn.execute("UPDATE historical_worker_state SET lease_until=1 WHERE run_id=?", (identifier,))
+    with caplog.at_level(logging.WARNING, logger="research_backend.app.historical_strategy_store"):
+        assert store.finish(identifier, "owner-a", "FAILED", "expired") is False
+    assert any("lease expired" in rec.message for rec in caplog.records)
+    assert store.status(identifier)["state"] == "RUNNING"
+
+    # Live lease succeeds and returns True.
+    with transaction() as conn:
+        conn.execute("UPDATE historical_worker_state SET lease_until=lease_until+1e12 WHERE run_id=?", (identifier,))
+    assert store.finish(identifier, "owner-a", "FAILED", "clean stop") is True
+    assert store.status(identifier)["state"] == "FAILED"
+
+
+def test_publish_completed_false_and_true_preserve_and_clear_lease(prepared):
+    _, run, model, evidence = prepared()
+    identifier = store.enqueue(run)
+    assert store.claim("owner-b") == identifier
+    seen_states = []
+
+    def record_publish(snapshot, frontier, entries, completed, metrics):
+        store.publish(identifier, "owner-b", snapshot, frontier, entries, completed, metrics)
+        state = store.status(identifier)
+        seen_states.append((completed, state["state"], state["owner"], state["lease_until"]))
+
+    engine.run_chunks(run, evidence, model, record_publish, chunk_size=2)
+    assert any(completed is False and st == "RUNNING" and owner == "owner-b" and lease is not None
+               for completed, st, owner, lease in seen_states)
+    assert seen_states[-1][0] is True
+    assert seen_states[-1][1] == "COMPLETED"
+    assert seen_states[-1][2] is None
+    assert seen_states[-1][3] is None

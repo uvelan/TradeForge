@@ -191,11 +191,12 @@ def discover():
         recipe = cfg["config"]
         if not recipe:
             return
+        rowid = "_tf_rowid" if getattr(conn, "pg", None) is not None else "rowid"
         row = conn.execute(
-            """SELECT s.id FROM paper_sessions s JOIN paper_progress p ON s.id=p.session
-            WHERE s.rowid>? AND p.status='COMPLETE' AND p.updated<=? AND NOT EXISTS
+            f"""SELECT s.id FROM paper_sessions s JOIN paper_progress p ON s.id=p.session
+            WHERE s.{rowid}>? AND p.status='COMPLETE' AND p.updated<=? AND NOT EXISTS
             (SELECT 1 FROM lab_occurrences o WHERE o.revision=? AND o.session=s.id)
-            ORDER BY s.rowid LIMIT 1""",
+            ORDER BY s.{rowid} LIMIT 1""",
             (cfg["after_session"], schedule_cutoff(cfg["daily_utc"], now()) * 1000 + 999, cfg["revision"]),
         ).fetchone()
         if not row:
