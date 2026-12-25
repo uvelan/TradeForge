@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Activity,ChevronRight,Pause,Play,RefreshCw} from 'lucide-react';
 import {api} from './api';
 import {time,words} from './agentEvidence';
@@ -102,49 +102,104 @@ function leading(m:Market){
     (priority(b)===priority(a)&&Math.abs(b.momentum??0)>Math.abs(a.momentum??0))?b:a);
 }
 
+type PanelCooldown={until:number;delay:number};
+
 function useBook(refresh:number,paused:boolean){
   const [data,set]=useState<Snapshot>(),[error,fail]=useState('');
+  const comparisonCooldown=useRef<PanelCooldown>({until:0,delay:0});
+  const rejectedCooldown=useRef<PanelCooldown>({until:0,delay:0});
   useEffect(()=>{
     if(paused)return;
-    const controller=new AbortController();
-    let timer:number;
+    let disposed=false;
+    let controller:AbortController|null=null;
+    let timer:number|undefined;
+    let inFlight=false;
+    const isHidden=()=>typeof document!=='undefined'&&document.hidden;
+    const cancelPending=()=>{
+      if(timer!==undefined){clearTimeout(timer);timer=undefined;}
+      if(controller){controller.abort();controller=null;}
+      inFlight=false;
+    };
+    const scheduleNext=()=>{
+      if(disposed||isHidden())return;
+      if(timer!==undefined)clearTimeout(timer);
+      timer=window.setTimeout(()=>{timer=undefined;void read();},5000);
+    };
+    async function fetchDevPanel<T>(url:'/__fx-comparison'|'/__fx-rejected',cooldown:PanelCooldown,signal:AbortSignal):Promise<T|undefined>{
+      if(Date.now()<cooldown.until)return undefined;
+      const response=await fetch(url,{cache:'no-store',
+        signal:AbortSignal.any([signal,AbortSignal.timeout(1500)])});
+      if(response.status===404){
+        const nextDelay=Math.min(cooldown.delay?cooldown.delay*2:30_000,300_000);
+        cooldown.delay=nextDelay;
+        cooldown.until=Date.now()+nextDelay;
+        return undefined;
+      }
+      if(!response.ok)return undefined;
+      cooldown.delay=0;
+      cooldown.until=0;
+      return (await response.json()) as T;
+    }
     async function read(){
+      if(disposed||isHidden()||inFlight)return;
+      if(timer!==undefined){clearTimeout(timer);timer=undefined;}
+      const runController=new AbortController();
+      controller=runController;
+      inFlight=true;
       try{
         const result=await api.get<Snapshot>('/markets/agents/live-ai',{
-          signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])});
+          signal:AbortSignal.any([runController.signal,AbortSignal.timeout(10000)])});
         if(result.order_authority!==false||result.diagnostic_only!==true)throw Error('Unexpected data source');
         // An older desktop API can keep recording open positions during a worker upgrade.
-        if(import.meta.env.DEV && !result.comparison){
-          try{
-            const response=await fetch('/__fx-comparison',{cache:'no-store',
-              signal:AbortSignal.any([controller.signal,AbortSignal.timeout(1500)])});
-            if(response.ok){
-              const panel:Comparison=await response.json();
-              if(panel.diagnostic_only===true&&panel.order_authority===false&&
-                  panel.rows.map(r=>r.arm).join('')==='ABCDEF'){
-                if(panel.status!=='STOPPED'&&Math.abs(Date.now()-panel.updated_ms)>30000)panel.status='STALE';
-                result.comparison=panel;
-              }
+        if(import.meta.env.DEV&&(!result.comparison||!result.rejected)){
+          const [comparisonSettled,rejectedSettled]=await Promise.allSettled([
+            !result.comparison?fetchDevPanel<Comparison>('/__fx-comparison',comparisonCooldown.current,runController.signal):Promise.resolve(undefined),
+            !result.rejected?fetchDevPanel<RejectedWatch>('/__fx-rejected',rejectedCooldown.current,runController.signal):Promise.resolve(undefined),
+          ]);
+          if(comparisonSettled.status==='fulfilled'&&comparisonSettled.value){
+            const panel=comparisonSettled.value;
+            if(panel.diagnostic_only===true&&panel.order_authority===false&&
+                Array.isArray(panel.rows)&&panel.rows.map(r=>r.arm).join('')==='ABCDEF'){
+              const referenceNow=Number.isFinite(result.now)?result.now:Date.now();
+              if(panel.status!=='STOPPED'&&Math.abs(referenceNow-panel.updated_ms)>30000)panel.status='STALE';
+              result.comparison=panel;
             }
-          }catch{/* Optional panel. Keep the other live monitors available. */}
-        }
-        if(import.meta.env.DEV && !result.rejected){
-          try{
-            const response=await fetch('/__fx-rejected',{cache:'no-store',
-              signal:AbortSignal.any([controller.signal,AbortSignal.timeout(1500)])});
-            if(response.ok){
-              const watch:RejectedWatch=await response.json();
-              if(watch.diagnostic_only===true&&watch.order_authority===false&&watch.rows.length===8&&
-                 watch.paper.map(p=>p.arm).join('')==='ABCDEF')result.rejected=watch;
+          }
+          if(rejectedSettled.status==='fulfilled'&&rejectedSettled.value){
+            const watch=rejectedSettled.value;
+            if(watch.diagnostic_only===true&&watch.order_authority===false&&
+                Array.isArray(watch.rows)&&watch.rows.length>0&&
+                Array.isArray(watch.paper)&&watch.paper.map(p=>p.arm).join('')==='ABCDEF'){
+              result.rejected=watch;
             }
-          }catch{/* The replay worker runs independently of the paper desk. */}
+          }
         }
-        if(!controller.signal.aborted){set(result);fail('')}
-      }catch(e){if(!controller.signal.aborted)fail((e as Error).message)}
-      finally{if(!controller.signal.aborted)timer=window.setTimeout(read,5000)}
+        if(!runController.signal.aborted&&!disposed){set(result);fail('')}
+      }catch(e){
+        if(!runController.signal.aborted&&!disposed)fail((e as Error).message)
+      }finally{
+        if(controller===runController){
+          controller=null;
+          inFlight=false;
+          scheduleNext();
+        }
+      }
     }
-    void read();
-    return ()=>{controller.abort();clearTimeout(timer)};
+    const onVisibility=()=>{
+      if(disposed)return;
+      if(isHidden()){
+        cancelPending();
+      }else if(!inFlight&&timer===undefined){
+        void read();
+      }
+    };
+    if(typeof document!=='undefined')document.addEventListener('visibilitychange',onVisibility);
+    if(!isHidden())void read();
+    return ()=>{
+      disposed=true;
+      cancelPending();
+      if(typeof document!=='undefined')document.removeEventListener('visibilitychange',onVisibility);
+    };
   },[refresh,paused]);
   return {data,error};
 }
@@ -356,8 +411,9 @@ const arms={A:'Rules',B:'Rules + LightGBM',C:'Rules + LightGBM + Gemma',D:'Rules
   E:'Rules + Gemma only',F:'Rules + Bonsai only'};
 const reviewerNames:Record<string,string>={ml:'LightGBM',gemma:'Gemma 3',bonsai:'Bonsai 2'};
 const usd=(cents:number)=>(cents<0?'−':'')+'$'+(Math.abs(cents)/100).toFixed(2);
-function RejectedMonitor({watch:w}:{watch:RejectedWatch}){
-  const stale=w.status!=='COMPLETE'&&Math.abs(Date.now()-w.updated_ms)>30000;
+function RejectedMonitor({watch:w,now}:{watch:RejectedWatch;now?:number}){
+  const referenceNow=now!==undefined&&Number.isFinite(now)?now:Date.now();
+  const stale=w.status!=='COMPLETE'&&Math.abs(referenceNow-w.updated_ms)>30000;
   const stamp=(ms:number)=>time(ms).slice(5);
   return <section className="ag-panel ai-comparison" aria-label="Rejected setup replay">
     <div className="ag-line"><h2>Rejected setups · hypothetical entries</h2>
@@ -376,7 +432,7 @@ function RejectedMonitor({watch:w}:{watch:RejectedWatch}){
         <td>{price(r.exit??r.mark)}</td><td>{stamp(r.mark_ms)}</td><td>{r.outcome}</td><td>{usd(r.net_cents)}</td>
       </tr>)}</tbody>
     </table></div>
-    <p>Eight independent entries on the first executable quote, without retest or model approval.
+    <p>{w.rows.length} independent {w.rows.length===1?'entry':'entries'} on the first executable quote, without retest or model approval.
       Open trades use the last bid for buys and ask for sells. The first TP or SL touch fixes each result.</p>
     <div className="ag-line"><h3>Paper P&amp;L at the same check</h3>
       <span>{stale?'Stale':words(w.paper_status)} · {stamp(w.paper_ms)} UTC</span></div>
@@ -404,7 +460,7 @@ function PaperComparison({book}:{book:Comparison}){
       </tr>)}</tbody>
     </table></div>
     <div className="ag-report-line">{Object.entries(book.reviewers).map(([key,r])=><small key={key}>
-      <b>{reviewerNames[key]}</b>
+      <b>{reviewerNames[key]??key}</b>
       {' · '}{r.approvals}/{r.count} passed{r.latency_ms!=null?' · '+(r.latency_ms/1000).toFixed(2)+'s avg':''}
       {r.errors>0?' · '+r.errors+' errors':''}
     </small>)}</div>
@@ -445,7 +501,7 @@ export function LiveAI({refresh}:{refresh:number}){
     </div>
     {error&&<p role="alert">{error} {data&&'Showing the last successful snapshot.'}</p>}
     {paused&&<p>Display updates are paused. Paper trading continues independently.</p>}
-    {data?.rejected&&<RejectedMonitor watch={data.rejected}/>}
+    {data?.rejected&&<RejectedMonitor watch={data.rejected} now={data.now}/>}
     {data?.comparison&&<PaperComparison book={data.comparison}/>}
     {data?.reversal&&<Reversal shadow={data.reversal} candidate={data.candidate} structure={data.structure} momentum={data.momentum} persistence={data.persistence} discovery={data.discovery} now={data.now}/>}
     {!market&&data&&!error&&<p>No three-chart scan is available this week. This view checks the paper monitor every five seconds.</p>}
