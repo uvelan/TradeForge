@@ -25,12 +25,11 @@ extend-exclude = [
 ]
 
 [tool.ruff.lint]
-select = ["E9", "F", "B", "I", "S101", "UP"]
-ignore = ["S101"]
+select = ["E9", "F", "B", "I", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["S101", "B011"]
-"research_backend/tests/**/*.py" = ["S101", "B011"]
+"tests/**/*.py" = ["B011"]
+"research_backend/tests/**/*.py" = ["B011"]
 
 [tool.mypy]
 python_version = "3.13"

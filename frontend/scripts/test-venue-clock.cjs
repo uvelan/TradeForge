@@ -3,6 +3,8 @@ const {chromium}=require('playwright');
 const {spawn}=require('node:child_process');
 const {createInterface}=require('node:readline');
 const assert=require('node:assert/strict');
+const {resolve}=require('node:path');
+const repoRoot=resolve(__dirname,'../..');
 
 const simulation=String.raw`
 import os, sys, time
@@ -67,7 +69,7 @@ with TemporaryDirectory() as tmp:
 async function main(){
   let browser=await chromium.launch();
   const child=spawn(process.env.TRADEFORGE_TEST_PYTHON||'python',['-B','-u','-c',simulation],
-    {stdio:['pipe','pipe','inherit']});
+    {cwd:repoRoot,stdio:['pipe','pipe','inherit']});
   const stream=createInterface({input:child.stdout})[Symbol.asyncIterator]();
   const finished=new Promise(resolve=>child.once('exit',resolve));
   try{

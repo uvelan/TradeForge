@@ -3,7 +3,8 @@ const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const {spawn} = require('node:child_process');
 const {createInterface} = require('node:readline');
-const {join} = require('node:path');
+const {join,resolve} = require('node:path');
+const repoRoot = resolve(__dirname, '../..');
 
 const fixture = String.raw`
 from datetime import timedelta
@@ -41,7 +42,7 @@ with TemporaryDirectory() as tmp, lock.exclusive(Path(tmp), "watchdog"), server(
 async function run() {
   const browser = await chromium.launch();
   const child = spawn(process.env.TRADEFORGE_TEST_PYTHON || 'python', ['-B', '-u', '-c', fixture],
-    {stdio: ['pipe','pipe','inherit']});
+    {cwd: repoRoot, stdio: ['pipe','pipe','inherit']});
   const lines = createInterface({input: child.stdout})[Symbol.asyncIterator]();
   const errors = [];
   try {

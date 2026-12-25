@@ -34,7 +34,9 @@ jobs:
         run: |
           grep -vi '^metatrader5==' requirements.lock > "$RUNNER_TEMP/linux.lock"
           python -m pip install -r "$RUNNER_TEMP/linux.lock"
-          python -m pip install -r requirements-dev.in
+          if [ "${{ matrix.suite }}" = "backend" ]; then
+            python -m pip install -c "$RUNNER_TEMP/linux.lock" -r requirements-dev.in
+          fi
           python -m pip check
           mkdir -p evidence "$RUNNER_TEMP/guard" "$RUNNER_TEMP/scratch"
           echo 'import sys; sys.modules["MetaTrader5"] = None' > "$RUNNER_TEMP/guard/sitecustomize.py"
@@ -50,24 +52,7 @@ jobs:
         run: |
           python -m ruff check tradeforge research_backend/app scripts
           python -m mypy
-          audit_rc=0
-          python -m pip_audit -r "$RUNNER_TEMP/linux.lock" --strict --vulnerability-service osv --progress-spinner off --format json -o evidence/pip-audit.json || audit_rc=$?
-          if [ "$audit_rc" -gt 1 ]; then
-            exit "$audit_rc"
-          fi
-          python - <<'PY'
-          import json
-          data = json.loads(open("evidence/pip-audit.json", encoding="utf-8").read())
-          vulns = [
-              (dep["name"], v["id"], v.get("severity") or "")
-              for dep in data.get("dependencies", [])
-              for v in dep.get("vulns", [])
-          ]
-          high_crit = [v for v in vulns if any(s in v[2].upper() for s in ("HIGH", "CRITICAL"))]
-          print(f"pip-audit: {len(vulns)} total vulnerabilities, {len(high_crit)} high/critical")
-          if high_crit:
-              raise SystemExit(f"High/critical vulnerabilities found: {high_crit}")
-          PY
+          python -m pip_audit -r "$RUNNER_TEMP/linux.lock" --strict --vulnerability-service osv --progress-spinner off --format json -o evidence/pip-audit.json
       - name: PostgreSQL migration and transaction checks
         if: matrix.suite == 'backend'
         run: |
