@@ -127,11 +127,11 @@ jobs:
           }
           case "$SUITE" in
             browser-*) run_suite "$SUITE" --shard="${SUITE#browser-}/2" ;;
-            recording) run_suite recording --config playwright.recording.config.ts ;;
+            recording) run_suite recording --config playwright.suites.config.ts --project=recording ;;
             replay)
               failed=0
               for job in availability receipt playback bookmarks recorded-clock mt5-clock; do
-                run_suite "$job" --config "playwright.$job.config.ts" || failed=1
+                run_suite "$job" --config playwright.suites.config.ts --project="$job" || failed=1
               done
               exit "$failed" ;;
           esac

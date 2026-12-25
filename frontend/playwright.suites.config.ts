@@ -142,9 +142,11 @@ function serverKey(suite: SuiteSpec): string {
 }
 
 function resolveActiveSuites(argv: readonly string[]): SuiteSpec[] | null {
-  const requested = parseRequestedProjects(argv);
+  const dashIndex = argv.indexOf("--");
+  const flagArgs = dashIndex >= 0 ? argv.slice(0, dashIndex) : argv;
+  const requested = [...new Set(parseRequestedProjects(flagArgs))];
   const isWorker = process.env.TEST_WORKER_INDEX !== undefined;
-  const isListOnly = argv.includes("--list");
+  const isListOnly = flagArgs.includes("--list");
 
   if (requested.length === 0) {
     if (isListOnly || isWorker) {
@@ -207,6 +209,6 @@ export default defineConfig({
   ...base,
   // Omit top-level testDir so each project strictly resolves its own directory.
   testDir: undefined,
-  ...(activeSuite ? { outputDir: activeSuite.outputDir } : {}),
+  ...(activeSuites && activeSuites.length === 1 ? { outputDir: activeSuites[0].outputDir } : {}),
   projects,
 });
