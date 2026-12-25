@@ -49,15 +49,21 @@ def test_upgrade_package_subject_checks_recorded_package_sources(tmp_path):
 
 def test_check_pg_schema_and_desk_report_index(tmp_path, monkeypatch):
     assert db.check_pg_schema(SimpleNamespace()) == []
-    fake_pg = SimpleNamespace(
-        execute=lambda _sql: SimpleNamespace(fetchall=lambda: [("desk_report",), ("desk_policy",)])
-    )
-    missing = db.check_pg_schema(SimpleNamespace(pg=fake_pg))
-    assert "ai_packages" in missing and "desk_report" not in missing
+    queries = []
 
-    # A lightweight mock whose execute raises must never fail startup checks.
-    broken_pg = SimpleNamespace(execute=lambda _sql: (_ for _ in ()).throw(AttributeError("mock")))
-    assert db.check_pg_schema(SimpleNamespace(pg=broken_pg)) == []
+    def fake_execute(sql):
+        queries.append(sql)
+        return SimpleNamespace(fetchall=lambda: [("desk_report",), ("desk_policy",)])
+
+    missing = db.check_pg_schema(SimpleNamespace(pg=SimpleNamespace(execute=fake_execute)))
+    assert "ai_packages" in missing and "desk_report" not in missing
+    assert "pg_class" in queries[0] and "pg_namespace" in queries[0]
+    assert "('r', 'p', 'v', 'm')" in queries[0]
+
+    # Real DB/permission errors must propagate (fail-closed).
+    broken_pg = SimpleNamespace(execute=lambda _sql: (_ for _ in ()).throw(PermissionError("denied")))
+    with pytest.raises(PermissionError, match="denied"):
+        db.check_pg_schema(SimpleNamespace(pg=broken_pg))
 
     monkeypatch.setattr(db, "DATABASE", tmp_path / "idx.sqlite3")
     db.initialize()
@@ -65,6 +71,38 @@ def test_check_pg_schema_and_desk_report_index(tmp_path, monkeypatch):
         "SELECT name FROM sqlite_master WHERE type='index' AND name='desk_report_kind_lookup'"
     )
     assert row and row["name"] == "desk_report_kind_lookup"
+
+
+def test_tracking_connection_comments_cte_and_release(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DATABASE", tmp_path / "track.sqlite3")
+    with db.transaction() as conn:
+        conn.execute("CREATE TABLE t(x INTEGER)")
+
+    with db.transaction() as conn:
+        conn.execute("-- leading comment\nBEGIN IMMEDIATE")
+        assert conn.locked is True
+        conn.rollback()
+        assert conn.locked is False
+
+        conn.execute("/* block comment */ BEGIN")
+        assert conn.locked is False
+        conn.execute("WITH a AS (SELECT 1 AS v) SELECT v FROM a").fetchall()
+        assert conn.locked is False
+        conn.execute("WITH a AS (SELECT 1 AS v) INSERT INTO t SELECT v FROM a")
+        assert conn.locked is True
+        conn.rollback()
+        assert conn.locked is False
+
+        conn.execute("SAVEPOINT sp")
+        conn.execute("INSERT INTO t VALUES (2)")
+        assert conn.in_transaction and conn.locked is True
+        conn.execute("RELEASE sp")
+        assert not conn.in_transaction and conn.locked is False
+
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute("SAVEPOINT inner_sp")
+        conn.execute("RELEASE inner_sp")
+        assert conn.in_transaction and conn.locked is True
 
 
 def test_recording_hub_path_validation_and_posix_fsync(tmp_path, monkeypatch):
@@ -184,6 +222,7 @@ def test_job_ownership_refund_and_prune_done(tmp_path, monkeypatch):
     }
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
+        job_ownership._put(conn, job_ownership._key("MIDNIGHT", "FX"), {"owner": "MANAGED", "version": "b" * 64})
         job_ownership._put(conn, job_ownership._key("MIDNIGHT", "FX") + "/lease", lease)
 
     monkeypatch.setattr(job_ownership, "_claim", lambda _j, _v: (lease, {}))
@@ -193,19 +232,42 @@ def test_job_ownership_refund_and_prune_done(tmp_path, monkeypatch):
         saved = job_ownership._get(conn, job_ownership._key("MIDNIGHT", "FX") + "/lease")
     assert saved["state"] == "WAITING" and saved["attempt"] == 1
 
-    # Retention removes only done markers whose immutable receipt predates max_age_ms.
-    old_id, new_id = "1" * 64, "2" * 64
+    # _refund must not mutate /lease if ownership switched to LEGACY mid-flight.
+    with db.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        job_ownership._put(conn, job_ownership._key("MIDNIGHT", "FX"), {"owner": "LEGACY"})
+        job_ownership._put(conn, job_ownership._key("MIDNIGHT", "FX") + "/lease", lease)
+    assert job_ownership._refund(lease) is False
+    with db.transaction() as conn:
+        still_running = job_ownership._get(conn, job_ownership._key("MIDNIGHT", "FX") + "/lease")
+    assert still_running == lease
+
+    # Retention scans past >128 low-hex unexpired entries and never prunes MIDNIGHT markers.
+    new_id, old_backup_id, old_midnight_id = "2" * 64, "1" * 64, "3" * 64
     now = 100 * 86_400_000
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
-        conn.execute("INSERT INTO desk_report VALUES(?,?,?,?)", (old_id, "JOB_RESULT", 1_000, "{}"))
-        conn.execute("INSERT INTO desk_report VALUES(?,?,?,?)", (new_id, "JOB_RESULT", now - 1_000, "{}"))
-        job_ownership._put(conn, "supervisor/done/" + "a" * 64, old_id)
-        job_ownership._put(conn, "supervisor/done/" + "b" * 64, new_id)
-        removed = job_ownership.prune_done(conn, max_age_ms=90 * 86_400_000, now=now)
+        conn.execute(
+            "INSERT INTO desk_report VALUES(?,?,?,?)",
+            (new_id, "JOB_RESULT", now - 1_000, '{"job":"BACKUP"}'),
+        )
+        conn.execute(
+            "INSERT INTO desk_report VALUES(?,?,?,?)",
+            (old_backup_id, "JOB_RESULT", 1_000, '{"job":"BACKUP"}'),
+        )
+        conn.execute(
+            "INSERT INTO desk_report VALUES(?,?,?,?)",
+            (old_midnight_id, "JOB_RESULT", 1_000, '{"job":"MIDNIGHT"}'),
+        )
+        for i in range(140):
+            job_ownership._put(conn, f"supervisor/done/{i:064x}", new_id)
+        job_ownership._put(conn, "supervisor/done/" + "f" * 64, old_backup_id)
+        job_ownership._put(conn, "supervisor/done/" + "e" * 64, old_midnight_id)
+        removed = job_ownership.prune_done(conn, max_age_ms=1_000, now=now)
         assert removed == 1
-        assert job_ownership._get(conn, "supervisor/done/" + "a" * 64) is None
-        assert job_ownership._get(conn, "supervisor/done/" + "b" * 64) == new_id
+        assert job_ownership._get(conn, "supervisor/done/" + "f" * 64) is None
+        assert job_ownership._get(conn, "supervisor/done/" + "e" * 64) == old_midnight_id
+        assert job_ownership._get(conn, f"supervisor/done/{0:064x}") == new_id
 
 
 def test_paper_repository_read_uses_read_transaction(tmp_path, monkeypatch):

@@ -386,3 +386,42 @@ def test_supervise_retries_transient_sqlite_locks_without_failing_run(monkeypatc
     asyncio.run(worker.supervise(stop))
     assert calls["advance"] == 3
     assert calls["fail"] == 0
+
+
+def test_supervise_exponential_lock_backoff_escalation_and_reset(monkeypatch, caplog):
+    import asyncio
+    import logging
+    import sqlite3
+
+    class _FakeLockError(sqlite3.OperationalError):
+        def __init__(self, msg, code):
+            super().__init__(msg)
+            self.sqlite_errorcode = code
+
+    stop = asyncio.Event()
+    delays = []
+    steps = iter(["lock"] * 7 + ["idle", "lock", "stop"])
+
+    def fake_pending():
+        action = next(steps)
+        if action == "stop":
+            stop.set()
+            return None
+        if action == "idle":
+            return None
+        raise _FakeLockError("database is locked", sqlite3.SQLITE_BUSY)
+
+    async def fake_wait_for(coro, timeout):
+        coro.close()
+        delays.append(timeout)
+
+    monkeypatch.setattr(worker, "pending", fake_pending)
+    monkeypatch.setattr(asyncio, "wait_for", fake_wait_for)
+    with caplog.at_level(logging.WARNING, logger=worker.__name__):
+        asyncio.run(worker.supervise(stop))
+
+    assert delays == [1, 2, 4, 8, 16, 30, 30, 1, 1, 1]
+    warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
+    errors = [r for r in caplog.records if r.levelno == logging.ERROR]
+    assert len(warnings) == 5  # streaks 1..4 plus post-reset streak 1
+    assert len(errors) == 3  # streaks 5, 6, 7

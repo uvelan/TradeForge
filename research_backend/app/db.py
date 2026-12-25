@@ -5,6 +5,7 @@ Use UTC ISO 8601 with Z. Enforced immutable event/version tables.
 from __future__ import annotations
 from contextlib import contextmanager
 from datetime import datetime, timezone
+import re
 import sqlite3
 from .config import DATABASE
 
@@ -783,6 +784,68 @@ class _TrackingCursor(sqlite3.Cursor):
         return result
 
 
+_SQL_TOKEN_RE = re.compile(
+    r"('(?:''|[^'])*'|\"(?:\"\"|[^\"])*\"|--[^\n]*|/\*[\s\S]*?\*/|[(),]|[A-Za-z_][A-Za-z0-9_]*)"
+)
+
+
+def _strip_leading_sql_comments(sql):
+    pos = 0
+    length = len(sql)
+    while pos < length:
+        while pos < length and sql[pos].isspace():
+            pos += 1
+        if sql.startswith("--", pos):
+            end = sql.find("\n", pos + 2)
+            if end == -1:
+                return ""
+            pos = end + 1
+        elif sql.startswith("/*", pos):
+            end = sql.find("*/", pos + 2)
+            if end == -1:
+                return ""
+            pos = end + 2
+        else:
+            break
+    return sql[pos:]
+
+
+def _top_level_cte_verb(sql):
+    """Return the main statement verb following a WITH clause, or None."""
+    state = "WAIT_AS"
+    depth = 0
+    for match in _SQL_TOKEN_RE.finditer(sql):
+        tok = match.group(0)
+        if tok.startswith(("--", "/*", "'", '"')):
+            continue
+        if tok == "(":
+            depth += 1
+            if state == "WAIT_BODY":
+                state = "IN_BODY"
+            continue
+        if tok == ")":
+            depth = max(0, depth - 1)
+            if state == "IN_BODY" and depth == 0:
+                state = "AFTER_BODY"
+            continue
+        if depth != 0:
+            continue
+        upper = tok.upper()
+        if state == "WAIT_AS":
+            if upper == "AS":
+                state = "WAIT_BODY"
+        elif state == "WAIT_BODY":
+            if upper in ("NOT", "MATERIALIZED"):
+                continue
+            return None
+        elif state == "AFTER_BODY":
+            if tok == ",":
+                state = "WAIT_AS"
+            else:
+                return upper
+    return None
+
+
 class _TrackingConnection(sqlite3.Connection):
     """SQLite connection tracking whether the active transaction holds writer ownership."""
 
@@ -791,17 +854,25 @@ class _TrackingConnection(sqlite3.Connection):
         self.locked = False
 
     def _track_sql(self, sql):
-        parts = sql.split(None, 2)
-        if not parts:
+        cleaned = _strip_leading_sql_comments(sql)
+        if not cleaned:
             return
+        parts = cleaned.split(None, 2)
         first = parts[0].rstrip(";").upper()
         second = parts[1].rstrip(";").upper() if len(parts) > 1 else ""
         if first == "BEGIN" and second in ("IMMEDIATE", "EXCLUSIVE"):
             self.locked = True
         elif first in ("COMMIT", "END") or (first == "ROLLBACK" and second != "TO"):
             self.locked = False
+        elif first == "RELEASE":
+            if not self.in_transaction:
+                self.locked = False
         elif first in ("INSERT", "UPDATE", "DELETE", "REPLACE"):
             self.locked = self.in_transaction
+        elif first == "WITH":
+            verb = _top_level_cte_verb(cleaned)
+            if verb in ("INSERT", "UPDATE", "DELETE", "REPLACE"):
+                self.locked = self.in_transaction
 
     def cursor(self, factory=_TrackingCursor):
         return super().cursor(factory)
@@ -833,19 +904,19 @@ class _TrackingConnection(sqlite3.Connection):
 
 
 def check_pg_schema(conn):
-    """Verify key PostgreSQL research tables exist without failing lightweight mocks."""
+    """Verify key PostgreSQL research relations exist (tables, partitioned tables, views).
+
+    Real database/permission errors propagate so startup fails closed.
+    """
     pg = getattr(conn, "pg", None)
     if pg is None:
         return []
-    try:
-        present = {
-            row[0]
-            for row in pg.execute(
-                "SELECT tablename FROM pg_tables WHERE schemaname = 'research'"
-            ).fetchall()
-        }
-    except Exception:
-        return []
+    rows = pg.execute(
+        """SELECT c.relname FROM pg_class c
+           JOIN pg_namespace n ON n.oid = c.relnamespace
+           WHERE n.nspname = 'research' AND c.relkind IN ('r', 'p', 'v', 'm')"""
+    ).fetchall()
+    present = {row[0] for row in rows}
     return sorted(name for name in REQUIRED_PG_TABLES if name not in present)
 
 
@@ -950,12 +1021,12 @@ def initialize():
         from .review_integrity import backfill
         from .markets import disputes
         with transaction() as db:
+            db.execute("BEGIN IMMEDIATE")
             missing = check_pg_schema(db)
             if missing:
                 raise RuntimeError(
                     "PostgreSQL research schema missing required tables: " + ", ".join(missing)
                 )
-            db.execute("BEGIN IMMEDIATE")
             disputes.migrate(db)
             backfill(db)
         return

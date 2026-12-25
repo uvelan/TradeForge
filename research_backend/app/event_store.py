@@ -371,7 +371,7 @@ def _remove_token(conn, channel, token):
 
 
 def _cleanup_tokens(conn, channel, now, *, keep=None, limit=64):
-    """Remove expired or previously completed token pointers in bounded batches."""
+    """Remove expired, orphaned, or non-replayable token pointers in bounded batches."""
     prefix = PREFIX + f"token/{channel}/"
     rows = conn.execute(
         """SELECT key,payload FROM desk_policy WHERE key BETWEEN ? AND ?
@@ -389,7 +389,8 @@ def _cleanup_tokens(conn, channel, now, *, keep=None, limit=64):
             continue
         job = _trusted_job(conn, link.get("id")) if isinstance(link, dict) else None
         if (not job or job.get("token") != tok or job["channel"] != channel
-                or job["state"] != "SENDING" or now >= job["expires_ms"]):
+                or now >= job["expires_ms"]
+                or (job["state"] != "SENDING" and "result" not in job)):
             conn.execute("DELETE FROM desk_policy WHERE key=?", (key,))
 
 
@@ -492,7 +493,7 @@ def complete(channel, token, success, reason=None, *, retry_after=None):
                 job.update(state="RETRY", reason=code, next_ms=now+delay)
         job["result"] = result
         _save_job(conn, job)
-        # Retain only the just-completed token during its lease window for idempotent replay;
-        # prune all other completed or expired token pointers.
+        # Retain completed tokens during their lease window for idempotent replay;
+        # prune expired, orphaned, or non-replayable token pointers.
         _cleanup_tokens(conn, channel, now, keep=token)
         return _public(job)

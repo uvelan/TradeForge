@@ -333,3 +333,29 @@ def test_open_resolver_rejects_source_replacement_during_copy(fixture, monkeypat
         with shadow_reads.open_resolver(manifest, "research", database, market):
             pass
     assert calls["n"] == 1
+
+
+def test_open_resolver_detects_atomic_replace_with_same_size_and_mtime(fixture, monkeypatch):
+    import os
+    import shutil
+    from tradeforge import shadow_reads
+
+    args, _, _, manifest = fixture
+    _, database, market = args
+    register(*args, manifest)
+    original_verify = shadow_reads.verify_artifact
+
+    def replace_preserving_mtime(path, *vargs, **kwargs):
+        original_verify(path, *vargs, **kwargs)
+        if path == database:
+            orig_stat = path.stat()
+            replacement = path.with_name(path.name + ".replacement")
+            shutil.copyfile(path, replacement)
+            os.utime(replacement, ns=(orig_stat.st_atime_ns, orig_stat.st_mtime_ns))
+            assert replacement.stat().st_ino != orig_stat.st_ino
+            os.replace(replacement, path)
+
+    monkeypatch.setattr(shadow_reads, "verify_artifact", replace_preserving_mtime)
+    with pytest.raises(shadow_reads.ShadowReadError, match="source replaced after source copy"):
+        with shadow_reads.open_resolver(manifest, "research", database, market):
+            pass

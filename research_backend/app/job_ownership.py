@@ -355,6 +355,8 @@ def _refund(lease):
     job, venue = lease["job"], lease["venue"]
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
+        if _owner(conn, job, venue)["owner"] != "MANAGED":
+            return False
         key = _key(job, venue) + "/lease"
         current = _get(conn, key)
         if current != lease or lease["state"] != "RUNNING":
@@ -366,28 +368,56 @@ def _refund(lease):
         return True
 
 
-def prune_done(conn, *, max_age_ms=DONE_RETENTION_MS, now=None, limit=128):
-    """Delete supervisor/done/* markers whose immutable JOB_RESULT receipt predates max_age_ms."""
-    if max_age_ms <= 0 or limit <= 0:
+def prune_done(conn, *, max_age_ms=DONE_RETENTION_MS, now=None, limit=128, after_key=None, max_pages=64):
+    """Delete expired supervisor/done/* markers across the keyspace without prefix starvation.
+
+    MIDNIGHT markers have no separate domain-table backstop in _row() and are never pruned.
+    """
+    if max_age_ms <= 0 or limit <= 0 or max_pages <= 0:
         return 0
     cutoff = (now_ms() if now is None else now) - max_age_ms
-    rows = conn.execute(
-        """SELECT key,payload FROM desk_policy WHERE key BETWEEN ? AND ?
-           ORDER BY key LIMIT ?""",
-        (DONE_PREFIX, DONE_PREFIX + "~", limit),
-    ).fetchall()
+    upper = DONE_PREFIX + "~"
+    cursor = DONE_PREFIX if after_key is None else after_key
     removed = 0
-    for key, raw in rows:
-        try:
-            receipt_id = json.loads(raw)
-        except (ValueError, TypeError, RecursionError):
-            continue
-        if not isinstance(receipt_id, str):
-            continue
-        report = conn.execute("SELECT created FROM desk_report WHERE id=?", (receipt_id,)).fetchone()
-        if report is not None and report[0] < cutoff:
+    for _ in range(max_pages):
+        if cursor == DONE_PREFIX:
+            rows = conn.execute(
+                """SELECT key,payload FROM desk_policy WHERE key BETWEEN ? AND ?
+                   ORDER BY key LIMIT ?""",
+                (DONE_PREFIX, upper, limit),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """SELECT key,payload FROM desk_policy WHERE key > ? AND key <= ?
+                   ORDER BY key LIMIT ?""",
+                (cursor, upper, limit),
+            ).fetchall()
+        if not rows:
+            break
+        cursor = rows[-1][0]
+        for key, raw in rows:
+            try:
+                receipt_id = json.loads(raw)
+            except (ValueError, TypeError, RecursionError):
+                continue
+            if not isinstance(receipt_id, str):
+                continue
+            report = conn.execute(
+                "SELECT created,payload FROM desk_report WHERE id=?",
+                (receipt_id,),
+            ).fetchone()
+            if report is None or report[0] >= cutoff:
+                continue
+            try:
+                meta = json.loads(report[1])
+            except (ValueError, TypeError, RecursionError):
+                continue
+            if isinstance(meta, dict) and meta.get("job") == "MIDNIGHT":
+                continue
             conn.execute("DELETE FROM desk_policy WHERE key=?", (key,))
             removed += 1
+        if len(rows) < limit:
+            break
     return removed
 
 

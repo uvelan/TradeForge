@@ -89,13 +89,13 @@ class CandleResolver:
 
 
 def _file_stamp(target):
-    """Return (resolved_path, mtime_ns, size) to detect in-place file replacement."""
+    """Return (resolved_path, dev, ino, mtime_ns, size) to detect in-place file replacement."""
     resolved = target.resolve()
     try:
         st = resolved.stat()
     except OSError as error:
         raise ShadowReadError(f"SHADOW_SOURCE_SNAPSHOT_MISMATCH: cannot stat source file: {error}") from error
-    return (str(resolved), st.st_mtime_ns, st.st_size)
+    return (str(resolved), st.st_dev, st.st_ino, st.st_mtime_ns, st.st_size)
 
 
 @contextmanager
@@ -103,7 +103,7 @@ def open_resolver(path, catalog, database, archive_root):
     # Use one manifest transaction and select rows from the exact database bytes
     # that passed the hash check. Phase A pins offline databases without WAL frames.
     # No cross-call resolver cache is kept so replacing a file with a new path,
-    # mtime_ns, or size can never serve stale manifest or catalog bytes.
+    # dev, ino, mtime_ns, or size can never serve stale manifest or catalog bytes.
     root = archive_root.resolve()
     def check_journals(stage):
         for suffix in ("-journal", "-wal"):

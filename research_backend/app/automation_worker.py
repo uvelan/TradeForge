@@ -264,23 +264,48 @@ def advance(job):
             )
 
 
+LOCK_BACKOFF_BASE = 1
+LOCK_BACKOFF_MAX = 30
+LOCK_ESCALATE_AFTER = 5
+
+
 def _is_transient_lock(exc):
     code = getattr(exc, "sqlite_errorcode", None)
     return type(code) is int and (code & 0xFF) in (5, 6)
 
 
 async def supervise(stop):
+    lock_streak = 0
     while not stop.is_set():
         job = None
+        delay = LOCK_BACKOFF_BASE
         try:
             job = await asyncio.to_thread(pending)
             if job:
                 await asyncio.to_thread(advance, job)
+                lock_streak = 0
                 continue
+            lock_streak = 0
         except Exception as exc:
             if _is_transient_lock(exc):
-                log.warning("Recording strategy processing deferred due to transient database lock")
+                lock_streak += 1
+                delay = min(LOCK_BACKOFF_MAX, LOCK_BACKOFF_BASE * (2 ** (lock_streak - 1)))
+                if lock_streak >= LOCK_ESCALATE_AFTER:
+                    log.error(
+                        "Recording strategy processing repeatedly deferred due to database lock "
+                        "(streak=%d, retry_in=%ss)",
+                        lock_streak,
+                        delay,
+                    )
+                else:
+                    log.warning(
+                        "Recording strategy processing deferred due to transient database lock "
+                        "(streak=%d, retry_in=%ss)",
+                        lock_streak,
+                        delay,
+                    )
             else:
+                lock_streak = 0
                 log.exception("Recording strategy processing interrupted")
                 if job:
                     try:
@@ -294,6 +319,6 @@ async def supervise(stop):
                     except Exception:
                         log.exception("Could not publish automation worker error")
         try:
-            await asyncio.wait_for(stop.wait(), 1)
+            await asyncio.wait_for(stop.wait(), delay)
         except TimeoutError:
             pass
